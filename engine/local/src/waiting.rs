@@ -206,6 +206,8 @@ impl<S: Subject> Together<S> {
             if let Some((answer, _, marked)) = own.as_ref().map(|own: &Own| own.0.answer()).transpose()?.flatten() {
                 if marked || open.confirmed(&answer.head, answer.end)? { return given(answer.reply); }
             }
+            // Remove our own waiting request while we hold the exclusive lock, so help() never re-judges it.
+            own = None;
             let replies = asked.iter().map(|asked| judge(&mut open, Asked::Own(asked)).ok_or("this request cannot be read")).collect::<std::result::Result<_, _>>()?;
             let helped = if help { open.help(&mut judge) } else { Ok(vec![]) };
             // Whatever went wrong there must not end up in this write. So start again, for these requests alone.
@@ -279,16 +281,17 @@ impl<S: Subject> Open<S> {
             fs::rename(&request.path, request.named("taken"))?;
             return Ok(Some(request));
         }
-        let Some((answer, end, marked)) = request.answer()? else {
-            // Whoever took this has stopped. If that happens twice, the request can be the reason.
-            let once = request.path.extension().is_some_and(|name| name == "taken");
-            if once { fs::rename(&request.path, request.named("again"))?; }
-            return Ok(once.then_some(request));
-        };
-        if marked { return Ok(None); }
-        if !self.confirmed(&answer.head, answer.end)? { return Ok(Some(request)); }
-        request.mark(end)?;
-        Ok(None)
+        if let Some((answer, end, marked)) = request.answer()? {
+            if marked { return Ok(None); }
+            if self.confirmed(&answer.head, answer.end)? {
+                request.mark(end)?;
+                return Ok(None);
+            }
+        }
+        // Whoever took this has stopped without confirming it. If that happens twice, the request can be the reason.
+        let once = request.path.extension().is_some_and(|name| name == "taken");
+        if once { fs::rename(&request.path, request.named("again"))?; }
+        Ok(once.then_some(request))
     }
 }
 

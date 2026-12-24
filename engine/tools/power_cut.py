@@ -213,9 +213,11 @@ UPGRADE, DOWNGRADE = Step("history", "upgrade", proof=in_format(2)), Step("histo
 # Somebody goes back, is interrupted, and then wants the new format after all.
 TURN = Step("history", "downgrade", proof=lambda place: place.events() >= 2, again=lambda place, **rest: place.itl("history", "upgrade", **rest))
 PACK = Step("history", "pack", "--free", proof=lambda place: json.loads(place.itl("history", "--json"))["packs"] > 0 and place.events() >= 2)
+PACK_ONCE = Step("history", "pack", proof=lambda place: place.events() >= 2, again=lambda place, **rest: None)
 
 
 COMPRESS = Step("pack", "--free", proof=lambda place: json.loads(place.itl("audit"))["packs"] > 0)
+COMPRESS_ONCE = Step("pack", proof=named, again=lambda place, **rest: None)
 
 
 def many(name, count):
@@ -231,6 +233,8 @@ SCENARIOS = {
     "rotate": (lambda place: started(place, 500), lambda: list(writes())),
     # The older part compressed, twice.
     "pack": (lambda place: started(place, 110), lambda: [COMPRESS, *(request(f"m{n}", *(event(f"m{n}-{i}") for i in range(90))) for n in range(2)), COMPRESS, request("after", event("a"))]),
+    # A pack that fails or is killed, followed by an ordinary write instead of retrying pack.
+    "pack-write": (lambda place: started(place, 110), lambda: [COMPRESS_ONCE, request("after", event("a"))]),
     "rebuild": (without_rows, lambda: [request("after", event("a"))]),
     "restore": (restoring, None),
     # From the format of an older itl.
@@ -246,6 +250,7 @@ SCENARIOS = {
     "one-file/downgrade": (lambda place: notes(place, noted("x"), UPGRADE, noted("y")), lambda: [DOWNGRADE, noted("a")]),
     # The older part compressed. Its blocks have 64 KB of events or 4 MB of payloads, some from the time of the first format.
     "packed/pack": (lambda place: notes(place, noted("x"), many("y", 300), UPGRADE), lambda: [PACK, noted("a"), many("z", 300), PACK, noted("b")]),
+    "packed/write": (lambda place: notes(place, noted("x"), many("y", 300), UPGRADE), lambda: [PACK_ONCE, noted("a")]),
     "packed/again": (lambda place: notes(place, UPGRADE, many("x", 300), PACK, many("y", 300)), lambda: [PACK, noted("a")]),
     "packed/payloads": (lambda place: notes(place, noted("x"), UPGRADE, noted(*"mnopq", size=20000)), lambda: [PACK, noted("a")]),
     "packed/append": (lambda place: notes(place, UPGRADE, many("x", 300), PACK, noted("y")), lambda: [noted("a"), noted("b", "c", size=60)]),

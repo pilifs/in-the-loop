@@ -18,20 +18,23 @@ pub(super) fn worktree(start: &Path) -> Option<PathBuf> {
         let entry = folder.join(".git");
         if entry.symlink_metadata().is_err_and(|e| e.kind() == ErrorKind::NotFound) { continue; }
         own(folder)?;
+        let regular = |path: &Path| path.symlink_metadata().ok().filter(|meta| meta.is_file()).and_then(|_| fs::read_to_string(path).ok());
         let git = if own(&entry)?.is_dir() { entry } else {
             // A linked worktree. A submodule looks the same, but has a setting that names its folder.
-            let text = fs::read_to_string(&entry).ok()?;
+            let text = regular(&entry)?;
             folder.join(text.strip_prefix("gitdir: ")?.trim_end_matches(['\r', '\n']))
         };
-        let common = match fs::read_to_string(git.join("commondir")) {
-            Ok(text) => git.join(text.trim_end_matches(['\r', '\n'])),
+        let commondir = git.join("commondir");
+        let common = match commondir.symlink_metadata() {
+            Ok(meta) if meta.is_file() => git.join(fs::read_to_string(&commondir).ok()?.trim_end_matches(['\r', '\n'])),
             Err(e) if e.kind() == ErrorKind::NotFound => git.clone(),
-            Err(_) => return None,
+            _ => return None,
         };
-        let head = fs::read_to_string(git.join("HEAD")).ok()?;
-        let fine = own(&git)?.is_dir() && (head.starts_with("ref: refs/") || super::full_id(head.trim_end()))
+        let head = regular(&git.join("HEAD"))?;
+        let fine = own(&git)?.is_dir() && own(&common)?.is_dir()
+            && (head.starts_with("ref: refs/") || super::full_id(head.trim_end()))
             && common.join("objects").is_dir() && common.join("refs").is_dir()
-            && plain(&fs::read_to_string(common.join("config")).ok()?);
+            && plain(&regular(&common.join("config"))?);
         return fine.then(|| folder.to_owned());
     }
     None
@@ -116,5 +119,14 @@ fn a_worktree_found_here_is_the_one_that_git_finds() {
         if certain { assert_eq!(found, asked, "{}", at.display()); }
         assert_eq!(super::root(&at).ok(), asked);
     }
+    // Non-regular metadata files (such as a FIFO or symlink) must never block or be trusted here.
+    let special = base.join("special");
+    fs::create_dir(&special).unwrap();
+    assert!(Command::new("mkfifo").arg(special.join(".git")).status().unwrap().success());
+    assert_eq!(worktree(&special), None);
+    let non_regular = new("non-regular");
+    fs::remove_file(non_regular.join(".git/config")).unwrap();
+    std::os::unix::fs::symlink(base.join("more"), non_regular.join(".git/config")).unwrap();
+    assert_eq!(worktree(&non_regular), None);
     fs::remove_dir_all(base).unwrap();
 }

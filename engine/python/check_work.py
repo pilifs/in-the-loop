@@ -275,12 +275,14 @@ def run(program, base):
         assert writer.apply(put("many", 1, 0), id="m1")["repeated"] and writer.value("many") == (2, 2)
         assert writer.apply(*(put(f"many/{n}", n, 0) for n in range(300)))["head"] == two.status()["head"]
     lines = [json.dumps({"id": f"l{n}", "by": me, "changes": [put(f"line/{n % 40}", n, 0)]}) for n in range(50)]
-    done = subprocess.run([program, "work", "apply", "--stream"], cwd=main / "one", input="\n".join([*lines[:30], "{", *lines[30:]]),
-                          capture_output=True, text=True)
+    oversized = json.dumps({"id": "too-big", "by": me, "changes": [put("big", "x" * (8 * 1024 * 1024), 0)]})
+    done = subprocess.run([program, "work", "apply", "--stream"], cwd=main / "one",
+                          input="\n".join([*lines[:30], "{", oversized, *lines[30:]]), capture_output=True, text=True)
     answers = [json.loads(line) for line in done.stdout.splitlines()]
-    assert (done.returncode, done.stderr, len(answers), answers[30]["status"]) == (0, "", 51, 3), done.stderr
-    assert [answer["request"] for answer in answers if answer["request"]] == [f"l{n}" for n in range(50)]
-    assert [answer.get("status") for answer in answers if answer["request"]] == [None] * 40 + [6] * 10
+    assert (done.returncode, done.stderr, len(answers), answers[30]["status"]) == (0, "", 52, 3), done.stderr
+    assert answers[31]["status"] == 3 and answers[31]["request"] == "too-big" and "8 MiB" in answers[31]["error"], answers[31]
+    assert [answer["request"] for answer in answers if answer["request"] and answer["request"] != "too-big"] == [f"l{n}" for n in range(50)]
+    assert [answer.get("status") for answer in answers if answer["request"] and answer["request"] != "too-big"] == [None] * 40 + [6] * 10
     head = one.status()["head"]
 
     # Whatever stops the program from recording stops the caller.

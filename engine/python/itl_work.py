@@ -183,7 +183,7 @@ class _Stream:
     """Takes the place of `_run` and sends all requests to one `itl work apply --stream`."""
 
     def __init__(self, run):
-        self.run, self.process, self.pending, self.older = run, None, bytearray(), False
+        self.run, self.process, self.pending, self.errors, self.older = run, None, bytearray(), bytearray(), False
 
     def __call__(self, args, text, directory, timeout):
         if args[-1] != "apply" or self.older:
@@ -191,6 +191,9 @@ class _Stream:
         first = self.process is None
         if first:
             self.process = subprocess.Popen([*args, "--stream"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=directory)
+            self.errors = bytearray()
+        else:
+            self.errors.clear()
         try:
             with suppress(BrokenPipeError):  # it says why on the other pipe
                 self.process.stdin.write(text + b"\n")
@@ -206,36 +209,62 @@ class _Stream:
                 self.older = True  # it has not read anything
                 return self.run(args, text, directory, timeout)
             return code or -1, b"", message
-        answer = json.loads(line)
+        try:
+            answer = json.loads(line)
+        except (ValueError, RecursionError):
+            self.stop(0)
+            return 0, line, ""
+        if not isinstance(answer, dict):
+            self.stop(0)
+            return 0, line, ""
         return (answer["status"], b"", f"itl: {answer['error']}") if "error" in answer else (0, line, "")
+
+    def _keep_error(self, chunk):
+        self.errors.extend(chunk)
+        if len(self.errors) > 65536:
+            del self.errors[:-65536]
+            cut = self.errors.find(b"\n")
+            if cut != -1:
+                del self.errors[:cut + 1]
 
     def _line(self, args, timeout):
         """The next line, or None if the program ended."""
-        end = time.monotonic() + timeout
-        with selectors.DefaultSelector() as pipe:
-            pipe.register(self.process.stdout, selectors.EVENT_READ)
+        end = None if timeout is None else time.monotonic() + timeout
+        with selectors.DefaultSelector() as pipes:
+            pipes.register(self.process.stdout, selectors.EVENT_READ)
+            pipes.register(self.process.stderr, selectors.EVENT_READ)
             while b"\n" not in self.pending:
-                if not pipe.select(max(end - time.monotonic(), 0)):
+                ready = pipes.select(None if end is None else max(end - time.monotonic(), 0))
+                if not ready:
                     raise subprocess.TimeoutExpired(args, timeout)
-                chunk = os.read(self.process.stdout.fileno(), 65536)
-                if not chunk:
-                    return None
-                self.pending.extend(chunk)
+                for key, _ in ready:
+                    chunk = os.read(key.fd, 65536)
+                    if key.fileobj is self.process.stderr:
+                        if chunk:
+                            self._keep_error(chunk)
+                        else:
+                            pipes.unregister(key.fd)
+                    elif not chunk:
+                        return None
+                    else:
+                        self.pending.extend(chunk)
+                if b"\n" not in self.pending and end is not None and time.monotonic() >= end:
+                    raise subprocess.TimeoutExpired(args, timeout)
         line, _, self.pending = self.pending.partition(b"\n")
         return bytes(line)
 
     def stop(self, timeout):
         process, self.process, self.pending = self.process, None, bytearray()
+        errors, self.errors = bytes(self.errors), bytearray()
         if process is None:
             return 0, ""
         with process:
-            with suppress(BrokenPipeError):  # it had ended before it read everything
-                process.stdin.close()
             try:
-                process.wait(timeout)
+                _, rest = process.communicate(timeout=timeout)
             except subprocess.TimeoutExpired:
                 process.kill()
-            return process.wait(), process.stderr.read().decode(errors="replace")
+                _, rest = process.communicate()
+            return process.returncode, (errors + (rest or b"")).decode(errors="replace")
 
 
 def _matches(request, answer):

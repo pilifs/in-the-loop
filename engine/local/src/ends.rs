@@ -151,7 +151,7 @@ impl Ends {
         }
         File::open(dir)?.sync_all()?;
         reached("laid out")?;
-        next.save(dir)?;
+        next.save(self, dir)?;
         reached("half")?;
         next.again(dir)
     }
@@ -159,7 +159,7 @@ impl Ends {
     /// Say the same in the other slot too. From then on nothing needs what an earlier one named.
     pub fn again(&self, dir: &Path) -> Result<Self> {
         let next = Self { turn: self.turn + 1, ..self.clone() };
-        next.save(dir)?;
+        next.save(self, dir)?;
         reached("confirmed")?;
         Ok(next)
     }
@@ -174,8 +174,13 @@ impl Ends {
     /// Fill the slot of this turn. The other one has to be on the disk, so sync the file first.
     fn put(&self, ends: &File) -> Result<()> { Ok(ends.write_all_at(&self.slot()?, SLOT as u64 * (self.turn % 2))?) }
 
-    fn save(&self, dir: &Path) -> Result<()> {
+    /// Write this slot again before syncing it, unless the other one is torn. If an earlier sync of
+    /// this slot failed, Linux reports that only once and would otherwise take it for saved.
+    fn keep(&self, ends: &File) -> Result<()> { if self.torn { Ok(()) } else { self.put(ends) } }
+
+    fn save(&self, before: &Self, dir: &Path) -> Result<()> {
         let ends = open(dir, "ends")?;
+        before.keep(&ends)?;
         ends.sync_data()?;
         self.put(&ends)?;
         Ok(ends.sync_data()?)
@@ -189,6 +194,7 @@ impl Ends {
             events: self.events + size(groups), payloads: self.payloads + size(payloads),
         };
         let ends = open(dir, "ends")?;
+        self.keep(&ends)?;
         let mut others = vec![&ends];
         let files = [(Part::Payloads, payloads), (Part::Events, groups)].into_iter().filter(|(_, all)| size(all) > 0)
             .map(|(part, all)| self.write(dir, part, all)).collect::<Result<Vec<_>>>()?;
@@ -277,8 +283,13 @@ impl Ends {
         }
         if self.turn == 0 { File::open(dir)?.sync_all()?; }
         reached("written")?;
-        if kept.events == self.events && !self.torn { return Ok(self); }
-        kept.save(dir)?;
+        if kept.events == self.events && !self.torn {
+            let ends = open(dir, "ends")?;
+            self.keep(&ends)?;
+            ends.sync_data()?;
+            return Ok(self);
+        }
+        kept.save(&self, dir)?;
         reached("confirmed")?;
         Ok(kept)
     }

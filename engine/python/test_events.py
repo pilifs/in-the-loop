@@ -186,6 +186,10 @@ import json, sys
 assert sys.argv[1:] == ["events", "append", "--stream", "--launch", "step", "head"]
 for line in sys.stdin:
     key = json.loads(line)[0]["key"]
+    if key == "warn":
+        for i in range(2000): print(f"itl: warning: slow disk {{i:04d}} " + "x" * 40, file=sys.stderr)
+        sys.stderr.flush()
+    if key == "bad": print("123", flush=True); continue
     if key == "end": sys.exit("itl: other commands kept the history busy")
     if key == "hang": sys.stdin.read()
     print(json.dumps({{"conflict": {{"error": "conflicting occurrence {ref}", "status": 5}},
@@ -207,15 +211,21 @@ print(json.dumps({"added": ["single", *(row["key"] for row in json.load(sys.stdi
                 return history
             row = lambda key: [event("docs", key, "Edited", {})]  # noqa: E731
             with client(current, timeout=5).writer() as append:
-                self.assertEqual([append(row(key)) for key in "ab"], [["a"], ["b"]])
+                self.assertEqual([append(row(key)) for key in ("a", "b", "warn")], [["a"], ["b"], ["warn"]])
                 process = append.process
                 with self.assertRaises(OccurrenceConflict) as conflict:
                     append(row("conflict"))
                 self.assertEqual(conflict.exception.ident, ref)
                 self.assertRaises(LaunchUnavailable, append, row("launch"))
                 self.assertIs(append.process, process)
-                self.assertRaisesRegex(ValueError, "kept the history busy", append, row("end"))
+                with self.assertRaisesRegex(ValueError, "kept the history busy") as ended:
+                    append(row("end"))
+                self.assertNotIn("slow disk", str(ended.exception))
                 self.assertEqual(append(row("c")), ["c"])
+                with self.assertRaisesRegex(ValueError, "unreadable answer"):
+                    append(row("bad"))
+                self.assertIsNone(append.process)
+                self.assertEqual(append(row("e")), ["e"])
                 process = append.process
             self.assertEqual(process.returncode, 0)
             with client(current, timeout=0.3).writer() as append:

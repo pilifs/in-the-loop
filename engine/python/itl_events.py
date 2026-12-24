@@ -232,7 +232,7 @@ class _Writer:
     """One `itl events append --stream`, which answers each line that it gets with one line."""
 
     def __init__(self, history):
-        self.history, self.process, self.pending, self.older = history, None, bytearray(), False
+        self.history, self.process, self.pending, self.errors, self.older = history, None, bytearray(), bytearray(), False
 
     def __call__(self, rows):
         batch, _ = _group(rows)
@@ -243,8 +243,10 @@ class _Writer:
             args.insert(1, "--stream")
             self.process = subprocess.Popen([cli, command, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                             stderr=subprocess.PIPE, **options)
+            self.errors = bytearray()
             first = True
         else:
+            self.errors.clear()
             first = False
         try:
             with suppress(BrokenPipeError):  # it says why on the other pipe
@@ -265,33 +267,55 @@ class _Writer:
             raise _refusal(answer["status"], f"itl: {answer['error']}", True)
         return answer["added"]
 
+    def _keep_error(self, chunk):
+        self.errors.extend(chunk)
+        if len(self.errors) > 65536:
+            del self.errors[:-65536]
+            cut = self.errors.find(b"\n")
+            if cut != -1:
+                del self.errors[:cut + 1]
+
     def _answer(self):
         """The next line, or None if the program ended."""
         end = None if self.history.timeout is None else time.monotonic() + self.history.timeout
-        with selectors.DefaultSelector() as pipe:
-            pipe.register(self.process.stdout, selectors.EVENT_READ)
+        with selectors.DefaultSelector() as pipes:
+            pipes.register(self.process.stdout, selectors.EVENT_READ)
+            pipes.register(self.process.stderr, selectors.EVENT_READ)
             while b"\n" not in self.pending:
-                if not pipe.select(None if end is None else max(end - time.monotonic(), 0)):
+                ready = pipes.select(None if end is None else max(end - time.monotonic(), 0))
+                if not ready:
                     raise TimeoutError("ITL command timed out, outcome unknown")
-                chunk = os.read(self.process.stdout.fileno(), 65536)
-                if not chunk:
-                    return None
-                self.pending.extend(chunk)
+                for key, _ in ready:
+                    chunk = os.read(key.fd, 65536)
+                    if key.fileobj is self.process.stderr:
+                        if chunk:
+                            self._keep_error(chunk)
+                        else:
+                            pipes.unregister(key.fd)
+                    elif not chunk:
+                        return None
+                    else:
+                        self.pending.extend(chunk)
+                if b"\n" not in self.pending and end is not None and time.monotonic() >= end:
+                    raise TimeoutError("ITL command timed out, outcome unknown")
         line, _, self.pending = self.pending.partition(b"\n")
-        return json.loads(line)
+        answer = json.loads(line)
+        if not isinstance(answer, dict):
+            raise ValueError("ITL returned an unreadable answer")
+        return answer
 
     def _stop(self):
         process, self.process, self.pending = self.process, None, bytearray()
+        errors, self.errors = bytes(self.errors), bytearray()
         if process is None:
             return 0, ""
         with process:
-            with suppress(BrokenPipeError):  # it had ended before it read everything
-                process.stdin.close()
             try:
-                process.wait(timeout=self.history.timeout)
+                _, rest = process.communicate(timeout=self.history.timeout)
             except subprocess.TimeoutExpired:
                 process.kill()
-            return process.wait(), process.stderr.read().decode(errors="replace").strip()
+                _, rest = process.communicate()
+            return process.returncode, (errors + (rest or b"")).decode(errors="replace").strip()
 
 
 def _stream_pages(process, at, timeout):

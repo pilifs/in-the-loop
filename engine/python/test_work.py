@@ -116,6 +116,38 @@ class Client(unittest.TestCase):
                 writer.apply(itl_work.PAUSE, id="b")
         self.assertEqual([words for words, _ in self.calls], [["work", "apply"]] * 2)
 
+    def test_a_streaming_writer_drains_warnings_allows_no_timeout_and_recovers_from_bad_output(self):
+        import sys
+        script = """
+import json, pathlib, sys
+marker = pathlib.Path(sys.argv[0]).with_name("bad-once")
+for line in sys.stdin:
+    req = json.loads(line)
+    rid = req["id"]
+    if rid == "warn":
+        for i in range(2000):
+            print(f"itl: warning: slow disk {i:04d} " + "x" * 40, file=sys.stderr)
+        sys.stderr.flush()
+    if rid == "bad" and not marker.exists():
+        marker.touch()
+        print("not-json", flush=True)
+        continue
+    if rid == "crash":
+        print("itl: damaged journal", file=sys.stderr)
+        sys.exit(2)
+    print(json.dumps({"request": rid, "head": "h", "repeated": False, "replies": [{"changed": True}]}), flush=True)
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            program = Path(folder) / "itl"
+            program.write_text(f"#!{sys.executable}\n{script}")
+            program.chmod(0o755)
+            with Work(folder, program=str(program), timeout=None, attempts=2, wait=0).writer() as writer:
+                self.assertEqual(writer.apply(itl_work.PAUSE, id="warn")["request"], "warn")
+                self.assertEqual(writer.apply(itl_work.PAUSE, id="bad")["request"], "bad")
+                with self.assertRaises(Unavailable) as caught:
+                    writer.apply(itl_work.PAUSE, id="crash")
+                self.assertEqual(str(caught.exception), "damaged journal")
+
     def test_pages_are_joined_and_a_missing_event_is_none(self):
         pages = [(0, json.dumps({"events": [1, 2], "after": 2}).encode(), ""), (0, b'{"events":[3],"after":null}', "")]
         work = self.work(*pages)

@@ -147,9 +147,16 @@ fn damage_in_a_pack_is_noticed_and_named() {
     wrong(all(&dir).unwrap_err());
     fs::remove_file(dir.join(&name)).unwrap();
     wrong(Store::lock_copy(dir.clone()).unwrap().history().err().unwrap());
-    // Any copy of it is as good.
+    // Any copy of it is as good, unless a symlink replaces the pack file.
+    let outside = temp.0.join("elsewhere");
+    fs::write(&outside, &good).unwrap();
+    fs::set_permissions(&outside, std::os::unix::fs::PermissionsExt::from_mode(0o600)).unwrap();
+    std::os::unix::fs::symlink(&outside, dir.join(&name)).unwrap();
+    assert!(crate::snapshot::Taken::new(&dir, ends.clone()).is_err());
+    fs::remove_file(dir.join(&name)).unwrap();
     fs::write(dir.join(&name), &good).unwrap();
     fs::set_permissions(dir.join(&name), std::os::unix::fs::PermissionsExt::from_mode(0o600)).unwrap();
+    assert!(crate::snapshot::Taken::new(&dir, ends.clone()).is_ok());
     all(&dir).unwrap();
     agree(&dir, &reader(&dir));
 }

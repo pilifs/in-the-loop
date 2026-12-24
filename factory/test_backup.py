@@ -161,6 +161,14 @@ class Copies(unittest.TestCase):
             file.seek(4096 * (backup.confirmed(journal)["turn"] % 2) + 100)
             file.write(b"torn")
         self.assertEqual(backup.events(journal), len("first.second."))
+        # A slot whose digest only appears inside its body, or with trailing bytes, is rejected.
+        body = json.dumps({"turn": 99, "head": head("first."), "events": 6}).encode()
+        digest = hashlib.sha256(body).hexdigest().encode()
+        for bogus in (
+            f'{{"sha256":"{"0" * 64}","tip":{{"pad":"{digest.decode()}","turn":99}}}}'.encode(),
+            b'{"sha256":"' + digest + b'","tip":' + body + b"}junk",
+        ):
+            self.assertEqual(backup.ends(b"", bogus.ljust(8192, b"\0")), {})
         record(journal, "first.second.third.")
         self.assertEqual((backup.confirmed(journal), self.save(2)), ({}, []))
 
@@ -192,7 +200,7 @@ class Copies(unittest.TestCase):
         text = json.dumps({"turn": 4, "head": head("first."), "events": 6})
         slot = f'{{"sha256":"{hashlib.sha256(text.encode()).hexdigest()}","tip":{text}}}'.encode().ljust(8192, b"\0")
         (journal / "ends").write_bytes(slot)
-        for path in (journal / "home", journal / "rows-3/tip", older / "home", older / "journal/CURRENT", older / "rows-2/tip"):
+        for path in (journal / "home", journal / "rows-3/tip", journal / "waiting/req.wait", older / "home", older / "journal/CURRENT", older / "rows-2/tip"):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps({"path": str(self.tmp)}))
 

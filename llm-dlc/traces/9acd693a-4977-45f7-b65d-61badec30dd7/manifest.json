@@ -1,0 +1,124 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "9acd693a-4977-45f7-b65d-61badec30dd7",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review the work in main:10. A review was started but left partially complete here: ~/.cache/in-the-loop/reports/jet-storage-review-2026-12-23.md. Feel free to make changes directly on top of its work ",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-24T16:04:12Z",
+  "ended": "2026-12-24T16:37:01Z",
+  "duration_seconds": 1969,
+  "stats": {
+    "turns": 2,
+    "api_calls": 75,
+    "tool_calls": 179,
+    "tool_errors": 7,
+    "compactions": 1,
+    "peak_context_tokens": 510741,
+    "usage": {
+      "input_tokens": 763579,
+      "output_tokens": 168015,
+      "cache_read_input_tokens": 14870219,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Read": 92,
+    "Bash": 40,
+    "Edit": 23,
+    "manage_task": 14,
+    "update_steps": 8,
+    "Write": 2
+  },
+  "files_touched": [
+    "engine/adapters/src/git/nearest.rs",
+    "engine/cli/src/work.rs",
+    "engine/cli/tests/work.rs",
+    "engine/local/src/ends.rs",
+    "engine/local/src/ends/tests.rs",
+    "engine/local/src/pack/tests.rs",
+    "engine/local/src/snapshot.rs",
+    "engine/local/src/waiting.rs",
+    "engine/local/src/waiting/tests.rs",
+    "engine/python/check_work.py",
+    "engine/python/itl_events.py",
+    "engine/python/itl_work.py",
+    "engine/python/test_events.py",
+    "engine/python/test_work.py",
+    "engine/tools/power_cut.py",
+    "factory/services/backup.py",
+    "factory/test_backup.py",
+    "~/.cache/in-the-loop/write-foundation-review-tmp/repro.py",
+    "~/.cache/in-the-loop/write-foundation-review-tmp/repro1_detail.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-24T16:04:12Z",
+      "ended": "2026-12-24T16:23:28Z",
+      "turns": 2,
+      "api_calls": 31,
+      "usage": {
+        "input_tokens": 518974,
+        "output_tokens": 126591,
+        "cache_read_input_tokens": 8680197,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 510741
+    },
+    {
+      "index": 1,
+      "started": "2026-12-24T16:23:28Z",
+      "ended": "2026-12-24T16:37:01Z",
+      "turns": 0,
+      "api_calls": 44,
+      "usage": {
+        "input_tokens": 244605,
+        "output_tokens": 41424,
+        "cache_read_input_tokens": 6190022,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 197761
+    }
+  ],
+  "log": {
+    "sha256": "1bcad0f9981f907457a8c87f7b987460da3ff5f075c0aab1e36f9e81a1c2aada",
+    "bytes": 1809555,
+    "lines": 279,
+    "gzip_bytes": null,
+    "cutId": "ce17656a6b7ea56b6f53dcfa1e8b6b2e4d8ce9174bf9281eb8276e047e7ac816",
+    "generation": 1,
+    "stream": "9acd693a-4977-45f7-b65d-61badec30dd7"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "sxvllrqxtzlwmwxrsumxpunwywsvstwm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden storage ends sync, waiting helpers, and streaming clients",
+      "body": "Address defects found while reviewing the write-foundation stack (fb0e068cfab1..d8067176704f):\n\n1. Rewrite the current slot in Ends::keep() before ends.sync_data() in commit(), save() (used by lay_out/again/settle), and settle()'s early return whenever !self.torn. On Linux, a failed fdatasync clears the writeback error after reporting once, so a later ordinary write after a failed pack ends sync previously left both slots pointing to the old events file and lost confirmed writes on power cut. Added unit coverage in ends/tests.rs plus pack-write / packed/write scenarios in power_cut.py (with pack-write --fails in engine/cli/tests/work.rs).\n2. Drop own waiting file immediately after checking own.0.answer() under the exclusive lock in Together::add() so help() never re-judges its own request, and apply the .taken -> .again two-helper cap to unconfirmed answers in Open::take(). Added regression tests in waiting/tests.rs.\n3. Enforce the 8 MiB request size limit in engine/cli/src/work.rs::asked() so itl work apply --stream matches single apply. Tested in check_work.py.\n4. Drain stderr concurrently with stdout (capped at 64 KiB on newline boundaries) and use communicate() on shutdown in both engine/python/itl_events.py (_Writer) and engine/python/itl_work.py (_Stream) to prevent pipe deadlocks; handle timeout=None and unreadable/non-dict JSON replies in _Stream and _Writer. Tested in test_events.py and test_work.py.\n5. Check common .git directory ownership and regular-file metadata on .git/commondir/HEAD/config in engine/adapters/src/git/nearest.rs; harden pack opens in engine/local/src/snapshot.rs::Taken::new with O_NOFOLLOW | O_NONBLOCK and check_private(); exclude waiting/ and tighten slot SHA-256 framing in factory/services/backup.py.\n\nVerified with cargo test across the engine workspace (itl-local 54/54, itl-adapters 1/1, cli work/adoption/queries/streams/agents all passed), test_events.py (17/17), test_work.py (8/8), test_backup.py (16/16), test_costs.py lint & run --changed (all 22 Rust binaries, 64/64 replays, 156/157 Python suites; sole failure is the sandbox bwrap restriction in verification/test_workflow_replay.py), doc_links.py --changed, crowd.py (format 2 and shared with --kill 30 --pack), and power_cut.py --kills/--fails across write, pack, pack-write, packed/write, one-file/append, and packed/turn (0 lost, 0 refused).",
+      "log_sha256": "1bcad0f9981f907457a8c87f7b987460da3ff5f075c0aab1e36f9e81a1c2aada"
+    }
+  ],
+  "logs": {
+    "1bcad0f9981f907457a8c87f7b987460da3ff5f075c0aab1e36f9e81a1c2aada": {
+      "url": null,
+      "bytes": 1809555,
+      "lines": 279,
+      "gzip_bytes": null,
+      "cutId": "ce17656a6b7ea56b6f53dcfa1e8b6b2e4d8ce9174bf9281eb8276e047e7ac816",
+      "stream": "9acd693a-4977-45f7-b65d-61badec30dd7",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-write-foundation-review"
+}

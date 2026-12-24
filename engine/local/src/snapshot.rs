@@ -17,7 +17,11 @@ impl Taken {
     /// Call this while nobody can write.
     pub fn new(dir: &Path, ends: Ends) -> Result<Self> {
         let parts = ends.parts().iter().map(|part| Ok((ends.file(*part), Captured { older: None, ..ends.part(dir, *part)? }))).collect::<Result<_>>()?;
-        let packs = ends.packs.iter().map(|pack| Ok((pack.name(), File::open(dir.join(pack.name()))?))).collect::<io::Result<_>>()?;
+        let packs = ends.packs.iter().map(|pack| -> Result<_> {
+            let file = File::options().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(dir.join(pack.name()))?;
+            super::check_private(&file.metadata()?, false)?;
+            Ok((pack.name(), file))
+        }).collect::<Result<_>>()?;
         Ok(Self { ends, parts, packs })
     }
 

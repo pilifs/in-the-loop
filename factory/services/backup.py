@@ -115,9 +115,10 @@ def ends(tip: bytes, slots: bytes) -> dict:
     with contextlib.suppress(ValueError, AttributeError):
         if not tip or json.loads(tip).get("this history needs a newer itl") == 2:
             for slot in (slots[:4096].rstrip(b"\0"), slots[4096:].rstrip(b"\0")):
-                text = slot.partition(b'"tip":')[2][:-1]
-                if hashlib.sha256(text).hexdigest().encode() in slot:
-                    found.append(json.loads(text))
+                if slot.startswith(b'{"sha256":"') and slot.endswith(b"}"):
+                    text = slot.partition(b'"tip":')[2][:-1]
+                    if slot[11:75] == hashlib.sha256(text).hexdigest().encode():
+                        found.append(json.loads(text))
     return max(found, key=lambda tip: tip["turn"], default={})
 
 
@@ -169,8 +170,8 @@ def pack(tar: tarfile.TarFile, itl: Path) -> None:
         for part, file in zip(parts, files):
             with file:
                 tar.addfile(part, file)
-        # The rows for lookups are left out, since itl makes them again where they are missing.
-        add(*(path for path in sorted(folder.iterdir()) if path.name not in ("queue", "ends", *own) and not path.name.startswith("rows-")))
+        # The rows for lookups and transient waiting requests are left out.
+        add(*(path for path in sorted(folder.iterdir()) if path.name not in ("queue", "waiting", "ends", *own) and not path.name.startswith("rows-")))
 
     add(itl)
     for folder in sorted(itl.iterdir()):

@@ -339,6 +339,7 @@ fn apply(request: Request) -> Result<()> {
 
 /// A request as somebody wrote it.
 fn asked(bytes: &[u8]) -> std::result::Result<Request, Failure> {
+    if bytes.len() > crate::lines::LONGEST { return Err(Failure { code: 3, text: LARGE.into() }); }
     let mut request: Request = serde_json::from_slice(bytes).map_err(|e| unreadable(&e))?;
     check_integers(bytes).map_err(|e| Failure { code: 3, text: e.to_string() })?;
     // The files are reviewed like code, so there is no way around them.

@@ -212,3 +212,50 @@ fn a_history_changes_its_format_and_nothing_else() {
     assert_eq!(reader(&dir).revision(&head.sha256).unwrap(), Some(head));
     assert!(!dir.join("payloads").exists() && !dir.join("ends").exists());
 }
+
+#[test]
+fn a_write_rewrites_its_own_slot_before_syncing_it() {
+    let temp = Temp::new();
+    let dir = history(&temp, 2);
+    let slot_at = |turn: u64| SLOT * (turn as usize % 2);
+    let read_slot = |turn: u64| -> Option<Ends> {
+        let raw = bytes(&dir, "ends");
+        let slice = &raw[slot_at(turn)..slot_at(turn) + SLOT];
+        let end = slice.iter().rposition(|b| *b != 0)? + 1;
+        rows::unseal(&slice[..end]).ok()
+    };
+    let zero_slot = |turn: u64| {
+        let mut raw = bytes(&dir, "ends");
+        raw[slot_at(turn)..slot_at(turn) + SLOT].fill(0);
+        fs::write(dir.join("ends"), raw).unwrap();
+    };
+    // Simulate a failed sync that left `before`'s slot unwritten on disk while `before` is in cache.
+    let before = Ends::load(&dir).unwrap();
+    assert!(!before.torn);
+    zero_slot(before.turn);
+    let again = before.again(&dir).unwrap();
+    assert_eq!(read_slot(before.turn), Some(before.clone()));
+    assert_eq!(read_slot(again.turn), Some(again.clone()));
+
+    // The same before an ordinary commit.
+    zero_slot(again.turn);
+    let next = again.commit(&dir, &[], &[], &again.head).unwrap();
+    assert_eq!(read_slot(again.turn), Some(again));
+    assert_eq!(read_slot(next.turn), Some(next.clone()));
+
+    // The same when settle() cuts trailing bytes without advancing events.
+    let mut events = fs::read(dir.join("events")).unwrap();
+    events.push(b'x');
+    fs::write(dir.join("events"), events).unwrap();
+    zero_slot(next.turn);
+    let settled = next.clone().settle::<itl_standard::Archive>(&dir).unwrap();
+    assert_eq!(settled, next);
+    assert_eq!(read_slot(next.turn), Some(next.clone()));
+
+    // When the other slot is torn, keep() must not overwrite the sole intact slot.
+    let torn = Ends { torn: true, ..next.clone() };
+    zero_slot(torn.turn);
+    let file = open(&dir, "ends").unwrap();
+    torn.keep(&file).unwrap();
+    assert_eq!(read_slot(torn.turn), None);
+}

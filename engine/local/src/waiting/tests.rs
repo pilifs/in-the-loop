@@ -208,3 +208,52 @@ fn whoever_gives_up_was_not_recorded_unless_somebody_took_the_request() {
     // Trying again says what is true.
     assert!(!ask(&dir, 2).unwrap().0 && ask(&dir, 1).unwrap().0);
 }
+
+#[test]
+fn a_waiter_that_takes_the_lock_judges_its_own_request_once_and_caps_unconfirmed_helpers() {
+    use std::sync::{Arc, Mutex};
+
+    let (_temp, dir) = new_history();
+    ask(&dir, 1000).unwrap();
+    // A waiter posts its request, then wins the lock itself: it must never re-judge its own file in help().
+    let first = writer(&dir);
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let answer = thread::scope(|scope| {
+        let dir_ref = &dir;
+        let seen_ref = Arc::clone(&seen);
+        let asking = scope.spawn(move || {
+            let mut together = Together { dir: dir_ref.to_owned(), waits: WAITS, kept: None, aside: None, rest: None };
+            together.add(&[b"42".to_vec()], Vec::clone, |lookup, asked| {
+                seen_ref.lock().unwrap().push(matches!(asked, Asked::Own(_)));
+                judge(lookup, asked)
+            }).unwrap()
+        });
+        until(|| files(&dir) == ["wait"]);
+        drop(first);
+        asking.join().unwrap()
+    });
+    assert_eq!(answer, vec![(true, 2)]);
+    assert_eq!(*seen.lock().unwrap(), vec![true]);
+    assert!(files(&dir).is_empty());
+    agree(&dir, &reader(&dir));
+
+    // A helper that wrote an unconfirmed answer and stopped still counts toward the two-helper cap.
+    let mut first = writer(&dir);
+    thread::scope(|scope| {
+        let asking = scope.spawn(|| ask(&dir, 77).unwrap());
+        until(|| files(&dir) == ["wait"]);
+        let path = || fs::read_dir(dir.join("waiting")).unwrap().next().unwrap().unwrap().path();
+        assert_eq!(first.help(&mut judge).unwrap().len(), 1);
+        assert_eq!(files(&dir), ["taken"]);
+        // Second helper sees the unconfirmed answer and advances it to .again.
+        assert!(first.take(path()).unwrap().is_some());
+        assert_eq!(files(&dir), ["again"]);
+        // A third helper leaves it for its owner.
+        assert!(first.take(path()).unwrap().is_none());
+        assert!(first.help(&mut judge).unwrap().is_empty());
+        drop(first);
+        assert_eq!(asking.join().unwrap(), (true, 3));
+    });
+    assert!(files(&dir).is_empty());
+    agree(&dir, &reader(&dir));
+}
