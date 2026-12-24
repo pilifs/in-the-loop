@@ -151,6 +151,10 @@ class Jobs(unittest.TestCase):
             self.assertFalse(any("log:" in line for line in answer.lines))
             jobs.listing()
             self.assertFalse(view.call_args.kwargs["with_steps"])
+        with mock.patch.object(jobs, "view", side_effect=AssertionError("an unknown state needs no look at the queue")):
+            for state in ("blokced", "collected", ""):
+                with self.assertRaisesRegex(jobs.Refused, "no state of an open job. Choose .*blocked, .*finished"):
+                    jobs.listing(state)
         self.assertIn("  receipt: unavailable", jobs.one({**row, "result": {"problem": "unavailable"}}))
 
 

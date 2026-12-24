@@ -13,6 +13,7 @@ import unittest
 from unittest import mock
 
 from factory.briefs import brief_queue
+from factory.briefs import keeper_receipts
 from factory.landing.commit_writer import Authority
 from factory.briefs import queue_state
 from factory.briefs import run_record
@@ -382,12 +383,72 @@ class PrivateCache(unittest.TestCase):
             self.assertEqual(read()["items"][0]["state"], "expired")
             self.assertEqual(view.call_count, 1)
             (writer.root / "verification/.state/results/finish").mkdir(parents=True)
-            self.assertIn("jobs", read()["reasons"])
+            self.assertEqual((read()["moved"], read()["reasons"]), (["jobs"], []))    # no job is on this list
             refresh()
             self.assertEqual(view.call_count, 2)
             now += 61
             refresh()
             self.assertEqual(view.call_count, 3)
+
+    def test_which_rows_a_source_can_change(self):
+        rows = {"brief": {"id": "brief/a", "run": "one"}, "batch": {"id": "brief/b", "run": "two", "batch": "x"}, "service": {"id": "service/restart"},
+                "queued": {"id": "job/q", "run": "one", "state": "queued"}, "finished": {"id": "job/f", "run": "three", "state": "finished"},
+                "collection": {"id": "jobs/collection", "state": "scheduled"}, "build": {"id": "readiness/k"}, "keeper": {"id": "keeper/k"}}
+        work, jobs = {"brief", "batch", "queued", "finished", "collection", "build"}, {"queued", "finished", "collection", "build"}
+        for source, touched in {"line": work, "queue": work, "kinds": work, "jobs": jobs | {"batch"}, "grant": jobs | {"service"}, "keeper": {"keeper"},
+                                "runs": {"brief", "queued", "finished", "collection", "build"}, "a new source": set(rows)}.items():
+            boundary = {"runs": {"one": ["a"], "two": ["b"]}, "ledger": [0, 0, None]}
+            meta = {"boundary": boundary, "observedAt": 0, "nextDeadline": 9, "expiresAt": 20}
+            now = {**boundary, "runs": {"one": ["changed"], "two": ["b"]}}
+            found = {name for name, row in rows.items() if upcoming._outdated(None, [row], meta, now, [source], 1)}
+            self.assertEqual((source, found), (source, touched))
+            self.assertEqual(upcoming._outdated(None, [], meta, now, [source], 1), [source])
+        look = lambda at, *some: upcoming._outdated(None, some, meta, boundary, [], at)
+        self.assertEqual([look(at, rows["finished"] | {"dueAt": 5}) for at in (4, 5, 20)], [[], ["deadline"], ["expired"]])
+        self.assertEqual([look(at) for at in (8, 9)], [[], ["deadline"]])
+
+    @cost("tool")
+    def test_a_list_is_stale_only_if_one_of_its_rows_has_changed(self):
+        with fixture(1, 21) as (writer, jobs):
+            now = time.time()
+            with writer.ledger() as ledger, ledger.transaction():
+                ledger.db.execute("UPDATE deliveries SET due=? WHERE event=(SELECT id FROM events ORDER BY seq DESC LIMIT 1)", (now + 30,))
+            keeper, run = writer.root / keeper_receipts.STATE, run_record.Run(writer.root, "at-work")
+            keeper.parent.mkdir(parents=True, exist_ok=True)
+            keeper.write_text(json.dumps(keeper_receipts.read(writer.root)))
+            run.update(session="session", legs=[{}])
+            with queue_state.locked(writer.root, "start a run") as queue:
+                queue["entries"][0].update(state="domain", settings={"setup": "none"}, runs={"domain": "at-work"}, done=["domain-start"])
+            self.assertTrue(upcoming._refresh(writer, read_jobs=lambda _: jobs, clock=lambda: now))
+            def look(*args, after=1):
+                doc = upcoming.read(writer, options(*args), clock=lambda: now + after)
+                return doc["moved"], doc["reasons"]
+            lists = {"all": (), "deliveries": ("--consumer", "metrics"), "jobs": ("--job", jobs["jobs"][0]["id"]), "nothing": ("--job", "none")}
+            looks = lambda: {name: look(*args)[1] for name, args in lists.items()}
+            calm = dict.fromkeys(lists, [])
+            for path in (keeper, run.path):    # the same text again
+                path.write_bytes(path.read_bytes())
+            self.assertEqual((look(), looks()), (([], []), calm))
+            keeper.write_text(json.dumps(keeper_receipts.read(writer.root) | {"at": "later"}))
+            self.assertEqual((look()[0], looks()), (["keeper"], {**calm, "nothing": ["keeper"]}))
+            # A time that passes changes only the row that waits for it.
+            self.assertEqual({name: look(*args, after=31)[1] for name, args in lists.items()},
+                             {"all": ["deadline"], "deliveries": ["deadline"], "jobs": [], "nothing": ["keeper", "deadline"]})
+            # The other one was due at once, and later it's late. Then it needs a look, and this list isn't empty any more.
+            late = "--attention", "--consumer", "metrics"
+            self.assertEqual([look(*late, after=at) for at in (1, 70)], [(["keeper"], ["keeper"]), (["keeper"], ["keeper", "deadline"])])
+            self.assertTrue(upcoming._refresh(writer, read_jobs=lambda _: jobs, clock=lambda: now + 1))
+            now += 1
+            with writer.ledger() as ledger:    # one that waits for a person comes and goes
+                ledger.fact("upcoming-fixture", "ProjectionRequested", "metrics", "more", {"revision": "x"}, ["metrics"])
+            self.assertEqual((look()[0], looks()), (["ledger"], {**calm, "nothing": ["ledger"]}))
+            with writer.ledger() as ledger:
+                ledger.claim("metrics", now=now)
+            self.assertEqual(looks(), {**calm, "all": ["ledger"], "deliveries": ["ledger"], "nothing": ["ledger"]})
+            now = time.time()
+            self.assertTrue(upcoming._refresh(writer, read_jobs=lambda _: jobs, clock=lambda: now))
+            run.update(legs=[{}, {}])
+            self.assertEqual((look()[0], looks()), (["runs"], {**calm, "all": ["runs"], "nothing": ["runs"]}))
 
     @cost("tool")
     def test_continuous_movement_discards_publication_with_bounded_retry(self):
@@ -434,7 +495,7 @@ class PrivateCache(unittest.TestCase):
                 self.assertEqual(retry_detail, {"outcome": "unavailable"})
             self.assertEqual(len(calls), 2)
             self.assertEqual(path.read_bytes(), before)
-            self.assertEqual(upcoming.read(writer, options())["state"], "stale")
+            self.assertEqual(upcoming.read(writer, options())["moved"], ["jobs"])
 
     @cost("tool")
     def test_a_new_commit_or_an_open_merge_in_a_run_s_workspace_calls_for_no_attention(self):
@@ -518,7 +579,8 @@ class PrivateCache(unittest.TestCase):
             self.assertEqual(head.strip(), jobs["snapshot"]["revision"])
             read = lambda: upcoming.read(writer, options())
             self.assertTrue(upcoming._refresh(writer, read_jobs=lambda _: None))
-            self.assertEqual(read()["sources"]["jobs"], "unavailable")
+            self.assertEqual((read()["sources"]["jobs"], read()["state"], read()["reasons"]), ("unavailable", "partial", ["jobs unavailable"]))
+            self.assertIn("INCOMPLETE · verify before acting · jobs unavailable", upcoming.human(read()))
             self.assertTrue(upcoming._refresh(writer, read_jobs=lambda _: jobs))
             with writer.ledger() as ledger:
                 ledger.claim("metrics")

@@ -2027,7 +2027,7 @@ def process(transcript: Path, redact: Redactor, status: str, live: bool, current
     with perf.phase("summary and metrics"):
         summary, tables = (render or not path(sid).exists() for path in (summary_path, metrics_path))
         if summary or tables:
-            page = trace_publisher.readable(services(), sid, m, services().traces.trace_reader(bound=services()))
+            page = trace_publisher.readable(bound := services(), sid, m, bound.traces.trace_reader(bound=bound))
             if trace_publisher.current_withheld(page):    # there is no page of a log that nobody may read
                 summary = tables = False
         if summary:
