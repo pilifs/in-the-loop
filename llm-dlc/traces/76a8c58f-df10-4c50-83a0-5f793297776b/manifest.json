@@ -1,0 +1,91 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "76a8c58f-df10-4c50-83a0-5f793297776b",
+  "status": "open",
+  "title": "OCO main:29 OpenCode/Pi workers",
+  "first_prompt": "main:29 (OCO) is building support for OpenCode and Pi: starting their workers, delivering tasks to them, and checking what they really did. Its first commit is being saved now. Review it for any possi",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.358"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-24T18:46:08.169Z",
+  "ended": "2026-12-24T19:01:34.262Z",
+  "duration_seconds": 926,
+  "stats": {
+    "turns": 2,
+    "api_calls": 35,
+    "tool_calls": 73,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 247312,
+    "usage": {
+      "input_tokens": 74,
+      "output_tokens": 48126,
+      "cache_read_input_tokens": 5503637,
+      "cache_creation_input_tokens": 225761
+    }
+  },
+  "tools": {
+    "Bash": 69,
+    "CronCreate": 1,
+    "TaskStop": 1,
+    "ToolSearch": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "~/.cache/in-the-loop/reports/opencode-pi-review-2026-12-24.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-24T18:46:08.169Z",
+      "ended": "2026-12-24T19:01:34.262Z",
+      "turns": 2,
+      "api_calls": 35,
+      "usage": {
+        "input_tokens": 74,
+        "output_tokens": 48126,
+        "cache_read_input_tokens": 5503637,
+        "cache_creation_input_tokens": 225761
+      },
+      "peak_context_tokens": 247312
+    }
+  ],
+  "log": {
+    "sha256": "59ac3e0b1557915f59aa19cae3b9cfacbc10a0727e2c82303e55da51d73ad11c",
+    "bytes": 618022,
+    "lines": 471,
+    "gzip_bytes": null,
+    "cutId": "157f47e7ac82940298fe4df4b924c6252bb4d130952b0fdfdcee84ad43bf3dbe",
+    "generation": 1,
+    "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "umvltnzywznzzpzppovnopmruswnpuyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read OpenCode and Pi results as the pinned clients write them",
+      "body": "Pi saves its own system message ahead of the user's prompt, so the reader refused every real first turn as an ambiguous delivery. System messages are now left out before the prompt is matched. A shell started over RPC, an extension's message, or any message during a compaction is refused.\n\nOpenCode reports a tool success also for a shell that failed or went to the background, and it continues a reply that hit the output limit in another step. The first counted as finished, the second gave only the tail as the whole reply. The reader now checks the shell's status and exit code and each step's finish reason. It also refuses a shell, a skill or a changed selection made through the API during the attempt, and an execution that started before the message was queued.\n\nThe record shapes were read in the sources of OpenCode v2.6.7 and Pi v1.11.0. No stock binary was run. Two new tests fail on the previous readers and pass now. The check of the changed files passed with 34 tests and 77 saved cases, and the test register and guide links agree. The scripted clients of the coming offline trial have to send the finish reason and the shell's metadata.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "59ac3e0b1557915f59aa19cae3b9cfacbc10a0727e2c82303e55da51d73ad11c"
+    }
+  ],
+  "logs": {
+    "59ac3e0b1557915f59aa19cae3b9cfacbc10a0727e2c82303e55da51d73ad11c": {
+      "url": null,
+      "bytes": 618022,
+      "lines": 471,
+      "gzip_bytes": null,
+      "cutId": "157f47e7ac82940298fe4df4b924c6252bb4d130952b0fdfdcee84ad43bf3dbe",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-opencode-pi-review"
+}

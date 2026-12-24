@@ -37,15 +37,20 @@ def history(native, events, previous=None):
     return dict(count=len(events), seq=seq, sha256=digest(events)), events[count:]
 
 
+# Only a direct API call makes these. The shell and the texts are effects and inputs nobody attributed to the prompt.
+OUTSIDE = ("shell.started", "skill.activated", "agent.selected", "model.selected", "permissions")
+
+
 def observe(events, pending):
     """Execution boundaries only name the session. Require one unambiguous delivery inside the attempt."""
     expected = pending["message"]
     compact = pending["operation"] == "compact"
     queued = delivered = started = succeeded = compacting = compacted = finished = False
-    step = call = reply = None
+    step = call = reply = finish = None
     names = {}
     for event in events:
         kind, data = event["type"].removeprefix("session."), event["data"]
+        require(kind not in OUTSIDE, "OpenCode session changed outside the attempt")
         if kind.startswith("inbox."):
             require(data["inboxID"] == expected and not succeeded, "unexpected OpenCode delivery")
             if kind == "inbox.enqueued":
@@ -59,18 +64,20 @@ def observe(events, pending):
                 require(kind == "inbox.delivered" and queued and not delivered, "ambiguous OpenCode delivery")
                 delivered = True
         elif kind == "execution.started":
-            require(not started, "competing OpenCode execution")
+            require(queued and not started, "competing OpenCode execution")
             started = True
         elif kind.startswith("execution."):
             require(kind == "execution.succeeded" and started and delivered and not succeeded,
                     "missing or conflicting OpenCode execution")
             succeeded = True
+            reply = reply if finish == "stop" else None
         elif kind in ("step.started", "text.ended", "tool.input.started", "tool.called", "tool.success",
-                      "tool.failed", "compaction.started", "compaction.ended", "compaction.failed", "step.failed"):
+                      "tool.failed", "compaction.started", "compaction.ended", "compaction.failed", "step.failed",
+                      "step.ended"):
             require(delivered and started and not succeeded, "unowned OpenCode event")
             if kind == "step.started":
                 require(data["model"] == {"providerID": "fixture", "id": "local"}, "OpenCode changed model")
-                step, reply = data["assistantMessageID"], None
+                step, reply, finish = data["assistantMessageID"], None, None
             elif kind.startswith("compaction."):
                 require(compact and data["reason"] == "manual", "unexpected OpenCode compaction")
                 if kind == "compaction.started":
@@ -83,7 +90,11 @@ def observe(events, pending):
             else:
                 require(kind not in ("tool.failed", "step.failed") and step and data["assistantMessageID"] == step,
                         "failed or unmatched OpenCode step")
-                if kind == "text.ended":
+                if kind == "step.ended":
+                    # A reply cut off by the output limit goes on in another step, which holds only its tail.
+                    finish = data.get("finish")
+                    require(finish in ("stop", "tool-calls"), "incomplete OpenCode reply")
+                elif kind == "text.ended":
                     reply = (reply or "") + data["text"]
                 elif kind == "tool.input.started":
                     names[step, data["id"]] = data["name"]
@@ -94,5 +105,9 @@ def observe(events, pending):
                     reply = None
                 else:
                     require(not finished and call == (step, data["id"]), "unmatched OpenCode tool result")
+                    # The shell also reports success for a command that failed or still runs in the background.
+                    result = data.get("metadata") or {}
+                    require(result.get("status") == "completed" and result.get("exit") == 0,
+                            "failed or unfinished OpenCode shell")
                     finished = True
     return Observation(call[1] if call else None, finished, reply if succeeded else None, succeeded and compacted)

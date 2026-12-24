@@ -17,11 +17,16 @@ completion advances the checkpoint. Replaying evidence never sends a prompt.
   and replayed log prefix. The execution boundary alone names a whole session.
   Match the inbox ID, prompt, delivery, steps, tools and final reply to one
   execution. A second delivery in the interval makes attribution ambiguous.
+  The tool event reports success even for a shell that failed or went to the
+  background, so read its status and exit code. A step that hit the output
+  limit goes on in the next step. Refuse it, because the last step has only
+  the tail of the reply.
 - [Pi](pi_client.py) checks a complete version 3 session file before launch.
   It checks the file against RPC entries and walks the active leaf back to
   the root. An unchanged append cursor can hide a branch change. Refuse a
   changed path, unexplained append or changed ancestor. Only new entries
-  can answer an attempt. A retry can follow `agent_end`, so wait for settlement.
+  can answer an attempt. The first of them is Pi's own system message, ahead
+  of the prompt. A retry can follow `agent_end`, so wait for settlement.
 
 Run `python3 llm-dlc/tools/test_client_continuity.py` to replay synthetic
 records without either executable. The checks deliberately cover one prompt

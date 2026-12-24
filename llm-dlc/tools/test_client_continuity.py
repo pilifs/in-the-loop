@@ -101,6 +101,71 @@ class Continuity(unittest.TestCase):
         with self.assertRaises(Problem):
             pi.observe(entries, pending, events)
 
+    def test_pi_prompt_follows_the_saved_system_message(self):
+        def said(role, **data):
+            return dict(type="message", message=dict(role=role, **data))
+
+        call = dict(type="toolCall", id="c", name="bash", arguments=dict(command="true"))
+        model = dict(provider="fixture", model="local")
+        entries = [dict(type="model_change"), said("system", content="", sections={}), said("user", content="review"),
+                   said("assistant", **model, content=[call], stopReason="toolUse"),
+                   said("toolResult", toolCallId="c", isError=False),
+                   said("assistant", **model, content=[dict(type="text", text="OK")], stopReason="stop")]
+        events = [dict(type="tool_execution_start", toolCallId="c", toolName="bash", args=call["arguments"]),
+                  dict(type="message_end", message=entries[-1]["message"]), dict(type="agent_settled", aborted=False)]
+        pending = dict(operation="prompt", promptSha256=sha256(b"review"))
+        self.assertEqual(pi.observe(entries, pending, events), continuity.Observation("c", True, "OK"))
+        # A shell started over RPC and an extension's message are not the prompt's.
+        for extra in (said("bashExecution", command="true"), dict(type="custom_message", content="more")):
+            with self.assertRaisesRegex(Problem, "unexpected Pi input"):
+                pi.observe(entries[:3] + [extra] + entries[3:], pending, events)
+        compaction = [dict(type="compaction", summary="so far")]
+        self.assertTrue(pi.observe(compaction, dict(operation="compact"), []).compacted)
+        with self.assertRaisesRegex(Problem, "compaction"):
+            pi.observe(entries + compaction, dict(operation="compact"), [])
+
+    def test_opencode_success_can_hide_a_failed_shell_or_a_cut_off_reply(self):
+        pending = dict(operation="prompt", message="msg_a", promptSha256=sha256(b"review"))
+        model = dict(id="local", providerID="fixture")
+
+        def event(kind, **data):
+            return dict(type="session."+kind, data=data)
+
+        def answer(step, text, finish="stop"):
+            return [event("step.started", assistantMessageID=step, model=model),
+                    event("text.ended", assistantMessageID=step, text=text),
+                    event("step.ended", assistantMessageID=step, finish=finish)]
+
+        def turn(*steps):
+            return [event("inbox.enqueued", inboxID="msg_a", item=dict(type="user", payload=dict(text="review"))),
+                    event("execution.started"), event("inbox.delivered", inboxID="msg_a"), *steps,
+                    event("execution.succeeded")]
+
+        def shell(**metadata):
+            key = dict(assistantMessageID="msg_b", id="c")
+            return [event("step.started", assistantMessageID="msg_b", model=model),
+                    event("tool.input.started", name="shell", **key), event("tool.called", input={}, **key),
+                    event("tool.success", metadata=metadata, **key),
+                    event("step.ended", assistantMessageID="msg_b", finish="tool-calls")]
+
+        good = turn(*shell(status="completed", exit=0), *answer("msg_c", "OK"))
+        self.assertEqual(oc.observe(good, pending), continuity.Observation("c", True, "OK"))
+        for metadata in (dict(status="running", shellID="s"), dict(status="completed", exit=1),
+                         dict(status="completed", signal="SIGKILL"), {}):
+            with self.assertRaisesRegex(Problem, "shell"):
+                oc.observe(turn(*shell(**metadata), *answer("msg_c", "OK")), pending)
+        cut = turn(*answer("msg_b", "First half,", "length"), event("synthetic", text="Continue"),
+                   *answer("msg_c", " second half."))
+        with self.assertRaisesRegex(Problem, "incomplete"):
+            oc.observe(cut, pending)
+        # The step limit ends an execution on a tool call: there is no final reply to take.
+        self.assertIsNone(oc.observe(turn(*answer("msg_b", "Next,", "tool-calls")), pending).reply)
+        for kind in oc.OUTSIDE:
+            with self.assertRaisesRegex(Problem, "outside"):
+                oc.observe(good[:3] + [event(kind)] + good[3:], pending)
+        with self.assertRaisesRegex(Problem, "competing"):
+            oc.observe([good[1], good[0], *good[2:]], pending)
+
     def test_opencode_reconciles_the_inbox_id_and_one_execution(self):
         native = dict(id="ses_a", project="p", directory=str(self.root))
         pending = dict(operation="prompt", message="msg_a", promptSha256=sha256(b"review"))
@@ -118,7 +183,7 @@ class Continuity(unittest.TestCase):
         emit("inbox.delivered", inboxID="msg_a")
         emit("step.started", assistantMessageID="msg_b", model=dict(id="local", providerID="fixture"))
         emit("text.ended", assistantMessageID="msg_b", text="new reply")
-        emit("step.ended")
+        emit("step.ended", assistantMessageID="msg_b", finish="stop")
         self.assertIsNone(oc.observe(events[1:], pending).reply)
         emit("execution.succeeded")
         _, suffix = oc.history(native, events, old)

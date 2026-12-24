@@ -72,11 +72,14 @@ def history(native, cwd, previous=None, *, live=None):
 
 def observe(entries, pending, events):
     """Reconcile a lost response only with *new* entries and the matching live boundary."""
+    # Pi saves its system prompt, and any later change to it, ahead of the prompt that first uses it.
+    messages = [e["message"] for e in entries if e["type"] == "message" and e["message"]["role"] != "system"]
+    require(all(m["role"] in ("user", "assistant", "toolResult") for m in messages)
+            and not any(e["type"] == "custom_message" for e in entries), "unexpected Pi input or shell")
     if pending["operation"] == "compact":
         summaries = [e for e in entries if e["type"] == "compaction" and e.get("summary")]
-        require(len(summaries) == 1, "missing or ambiguous Pi compaction")
+        require(len(summaries) == 1 and not messages, "missing or ambiguous Pi compaction")
         return Observation(compacted=True)
-    messages = [e["message"] for e in entries if e["type"] == "message"]
     prompts = [m for m in messages if m["role"] == "user"]
     require(len(prompts) == 1 and messages[0] == prompts[0], "ambiguous Pi delivery")
     content = prompts[0]["content"]
