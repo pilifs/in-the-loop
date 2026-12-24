@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-24T00:21:32.434Z",
-  "duration_seconds": 180919,
+  "ended": "2026-12-24T00:23:43.868Z",
+  "duration_seconds": 181051,
   "stats": {
     "turns": 13,
-    "api_calls": 2392,
-    "tool_calls": 4817,
+    "api_calls": 2405,
+    "tool_calls": 4843,
     "tool_errors": 57,
     "compactions": 6,
     "peak_context_tokens": 539794,
     "usage": {
-      "input_tokens": 3564669,
-      "output_tokens": 799223,
-      "cache_read_input_tokens": 644689462,
+      "input_tokens": 3576154,
+      "output_tokens": 803506,
+      "cache_read_input_tokens": 651025774,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2364,
-    "Bash": 2279,
-    "apply_patch": 163,
+    "exec": 2377,
+    "Bash": 2290,
+    "apply_patch": 165,
     "sleep": 8,
     "send_message_to_user_async": 3
   },
@@ -298,24 +298,24 @@
     {
       "index": 6,
       "started": "2026-12-23T21:06:08.413Z",
-      "ended": "2026-12-24T00:21:32.434Z",
+      "ended": "2026-12-24T00:23:43.868Z",
       "turns": 1,
-      "api_calls": 415,
+      "api_calls": 428,
       "usage": {
-        "input_tokens": 474329,
-        "output_tokens": 128745,
-        "cache_read_input_tokens": 115710016,
+        "input_tokens": 485814,
+        "output_tokens": 133028,
+        "cache_read_input_tokens": 122046328,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 482196
+      "peak_context_tokens": 493475
     }
   ],
   "log": {
-    "sha256": "8a5558ae0d8357f3ec66693118a0b5db9c4e44f7da971bdbd518adf4da5bbe70",
-    "bytes": 25808509,
-    "lines": 19904,
+    "sha256": "75d2633c836b3aaa45c20f0075545b5f9639f93478efdd0693ea73b8d9d2d8f8",
+    "bytes": 25911098,
+    "lines": 20015,
     "gzip_bytes": null,
-    "cutId": "d1067a5a8ea0e502f78a6c254834906e135579ee70e8934453c9a786e6be3e78",
+    "cutId": "a24c09fe682839d9da352594c5f2b4cf24816ce64b9be06717d46bd11a70ba6b",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -656,6 +656,14 @@
       "summary": "Locate moved claims in one pass and respect assessment holds",
       "body": "Reuse the visible pair already read for judgment. When another assessment owns the result, check the hold in the original workspace before telling the caller where it is. This also avoids rereading the pair for every misplaced answer.\n\nA synthetic case with 21 misplaced answers used one review scan instead of 22. Its ordinary destination remained visible, and the held one returned only the hold ID. Eighteen focused tests, 1,578 quick tests and 77 replays passed.",
       "log_sha256": "8a5558ae0d8357f3ec66693118a0b5db9c4e44f7da971bdbd518adf4da5bbe70"
+    },
+    {
+      "change_id": "xwlzyownywkopklnkqqqwuzyzlvmxowk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep plan questions from blocking a case’s checked judgments",
+      "body": "The writer tried to read a claim ID from every candidate in a case. Maintainer questions do not have one. Exclude those rows from the judgment lookup while preserving them on the candidate page.\n\nReplayed 18b31065ef10 in a private projection. Four checked judgments now link to existing upstream work, including three previously skipped in the case with questions. Eight unfinished entries wait. A second pass reproduced the same register and page. The writer integration, 1,578 quick tests and 77 saved replays passed.",
+      "log_sha256": "75d2633c836b3aaa45c20f0075545b5f9639f93478efdd0693ea73b8d9d2d8f8"
     }
   ],
   "logs": {
@@ -1034,6 +1042,15 @@
       "lines": 19904,
       "gzip_bytes": null,
       "cutId": "d1067a5a8ea0e502f78a6c254834906e135579ee70e8934453c9a786e6be3e78",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "75d2633c836b3aaa45c20f0075545b5f9639f93478efdd0693ea73b8d9d2d8f8": {
+      "url": null,
+      "bytes": 25911098,
+      "lines": 20015,
+      "gzip_bytes": null,
+      "cutId": "a24c09fe682839d9da352594c5f2b4cf24816ce64b9be06717d46bd11a70ba6b",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }

@@ -382,10 +382,13 @@ class PublishedReviews(unittest.TestCase):
         import judged_results
         import review_candidates
         import test_judged_results as sample
+        import test_review_candidates as widgets
 
         case = sample.ACase()
         case.setUp()
         self.addCleanup(case.doCleanups)
+        # A plan question has its own candidate ID, alongside the measured claim in this review.
+        case.publish(widgets.review(widgets.REGRESSED, widgets.CONTROL, questions=["Should ties round up?"]))
         case.write(judged_results.FILE, {"schema": judged_results.SCHEMA, "results": [
             sample.judgment("report", **sample.FULL, release="It was not asked."), {"claim": "q99", "outcome": "open"}]})
         case.judge()

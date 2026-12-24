@@ -424,7 +424,9 @@ def recorded(root: Path) -> dict[str, list[str]]:
         return {}
     out, cases = {}, {}
     for row in review_candidates.joined(root)["candidates"]:
-        cases.setdefault(posixpath.dirname(row["review"]), []).append(row)
+        # Questions for maintainers share the review but have no claim to judge.
+        if "claim" in row:
+            cases.setdefault(posixpath.dirname(row["review"]), []).append(row)
     for file in files:
         case = file.parent.relative_to(root).as_posix()
         try:
