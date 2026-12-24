@@ -60,13 +60,38 @@ def jobs_of(mine, since, outstanding=OUTSTANDING):
     outstanding nor stuck, so a replaced failure never holds a phase up for good."""
     active = [j for j in mine if not j.get("supersededBy")]
     out = [j["id"] for j in active if j.get("state") in outstanding]
+    said = {j["id"]: {"state": j["state"], "why": j.get("why")} for j in active if j.get("state") in outstanding}
     back = [j["id"] for j in mine if j.get("state") not in outstanding and since is not None and any(
         (stamp_epoch(a.get("finishedAt")) or 0) > since for a in j.get("attempts") or [])]
     # A job that will not start as things are, and has never run: nothing came back for the run to read, and nothing will.
     stuck = [f"{j['id']} ({j.get('state')})" for j in active if j.get("state") in STUCK and not j.get("attempts")]
     rows = [reason for job in active for reason in job.get("operationalReasons", [])]
     return {"outstanding": out, "returnedSince": back, "stuck": stuck, "all": len(mine),
-            **({"observations": rows} if rows else {})}
+            **({"outstandingWhy": said} if said else {}), **({"observations": rows} if rows else {})}
+
+
+def outstanding_work(jobs, most=3):
+    """What the outstanding jobs of a `jobs_of` answer wait for, by name. The queue's own reason names a missing
+    receipt. Finished jobs come first, since they need only a collect."""
+    said = jobs.get("outstandingWhy") or {}
+    done = [j for j in jobs["outstanding"] if (said.get(j) or {}).get("state") == "finished"]
+    rest = [j for j in jobs["outstanding"] if j not in done]
+
+    def named(ids, most):
+        lines = []
+        for ident in ids[:most]:
+            row = said.get(ident) or {}
+            why = " ".join(str(row.get("why") or row.get("state") or "outstanding").split())
+            lines.append(f"{ident}: {why if len(why) <= 120 else why[:117] + '...'}")
+        return "; ".join(lines) + (f"; and {len(ids) - most} more" if len(ids) > most else "")
+
+    count = len(jobs["outstanding"])
+    parts = [f"{count} outstanding job{'s' if count > 1 else ''}"]
+    if done:
+        parts.append(f"{len(done)} only to collect (python3 jobs/pipeline.py collect): {named(done, most)}")
+    if rest:
+        parts.append(f"{len(rest)} not finished: {named(rest, most)}")
+    return ". ".join(parts)
 
 
 def _pipeline():
