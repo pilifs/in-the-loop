@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
@@ -57,6 +58,22 @@ class Working(unittest.TestCase):
         self.base.write_text(BASE.replace("old", "new"))
         os.utime(self.base, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
         self.assertEqual(self.check()[0]["name"], "Local.test_new")
+
+    def test_a_new_workspace_starts_from_what_another_saved_and_still_reads_its_own_files(self):
+        self.check()
+        first = self.root
+        for name, method in (("same", "test_old"), ("edited", "test_new")):
+            self.root = first.with_name(name)
+            shutil.copytree(first, self.root)  # keeps the times
+            self.dest, self.base = self.root / costs.INVENTORY_PATH, self.root / self.base.name
+            stamp = self.base.stat()
+            self.base.write_text(BASE.replace("test_old", method))
+            os.utime(self.base, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+            newest = self.cache / "in-the-loop/test-cost-view/working-damaged"
+            newest.mkdir(mode=0o700, exist_ok=True)
+            (newest / cost_view.DATABASE).write_bytes(b"damaged")
+            (newest / cost_view.DATABASE).chmod(0o600)
+            self.assertEqual(self.check(warm=name == "same")[0]["name"], "Child." + method)
 
     def test_identical_link_targets_inherit_from_different_directories(self):
         self.base.unlink()

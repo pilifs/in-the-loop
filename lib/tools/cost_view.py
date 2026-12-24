@@ -5,7 +5,7 @@ comparison rediscovers targets and replays all timing and decision evidence.
 Shadow and working generations live separately. Only pinned comparisons check
 against a second, fresh estimate. Lint always reads the sources independently.
 """
-from contextlib import closing, contextmanager, ExitStack
+from contextlib import closing, contextmanager, ExitStack, suppress
 from dataclasses import dataclass
 import functools
 import hashlib
@@ -218,6 +218,21 @@ class Working:
             print(f"Test analysis cache unavailable ({type(exc).__name__}).", file=sys.stderr)
 
 
+def borrowed(cache, own, version):
+    """What another workspace saved last, for a workspace that has nothing yet. Its paths are relative, and discover
+    checks each entry against this tree's files, so it can only save work."""
+    others = []
+    for path in cache.glob("working-*/" + DATABASE):
+        with suppress(OSError, ValueError):
+            if path != own and stat.S_ISDIR(private(path.parent)):
+                others.append((path.lstat().st_mtime_ns, path))
+    for _, path in sorted(others, reverse=True)[:5]:  # other versions of these tools may have saved the newest
+        with suppress(OSError, ValueError):
+            if files := load(path, version, False)[0]:
+                return files
+    return {}
+
+
 def working_sources(root):
     """Only source discovery is optional. Evidence errors must reach the caller."""
     try:
@@ -227,7 +242,7 @@ def working_sources(root):
         path = directory(cache / ("working-" + workspace), root) / DATABASE
         version = analyzer()
         old, _ = load(path, version, False)
-        tests, files, counts = discover(root, old, working=True)
+        tests, files, counts = discover(root, old or borrowed(cache, path, version), working=True)
         header = dict(schema=SCHEMA, workspace=workspace, analyzer=version)
         return Working(path, header, tests, files, counts)
     except (OSError, sqlite3.Error, ValueError, TypeError, KeyError, AttributeError, SyntaxError, RuntimeError) as exc:

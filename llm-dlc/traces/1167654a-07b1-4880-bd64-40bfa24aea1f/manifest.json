@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-24T18:07:26.069Z",
-  "duration_seconds": 3497,
+  "ended": "2026-12-24T19:31:09.783Z",
+  "duration_seconds": 8521,
   "stats": {
-    "turns": 3,
-    "api_calls": 41,
-    "tool_calls": 84,
-    "tool_errors": 1,
+    "turns": 12,
+    "api_calls": 97,
+    "tool_calls": 162,
+    "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 248145,
+    "peak_context_tokens": 393736,
     "usage": {
-      "input_tokens": 86,
-      "output_tokens": 61563,
-      "cache_read_input_tokens": 7286987,
-      "cache_creation_input_tokens": 226594
+      "input_tokens": 216,
+      "output_tokens": 124885,
+      "cache_read_input_tokens": 24634433,
+      "cache_creation_input_tokens": 372185
     }
   },
   "tools": {
-    "Bash": 78,
-    "TaskStop": 2,
+    "Bash": 150,
+    "TaskStop": 5,
+    "Monitor": 4,
     "ToolSearch": 2,
-    "Monitor": 1,
     "Write": 1
   },
   "files_touched": [
@@ -42,24 +42,24 @@
     {
       "index": 0,
       "started": "2026-12-24T17:09:09.187Z",
-      "ended": "2026-12-24T18:07:26.069Z",
-      "turns": 3,
-      "api_calls": 41,
+      "ended": "2026-12-24T19:31:09.783Z",
+      "turns": 12,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 86,
-        "output_tokens": 61563,
-        "cache_read_input_tokens": 7286987,
-        "cache_creation_input_tokens": 226594
+        "input_tokens": 216,
+        "output_tokens": 124885,
+        "cache_read_input_tokens": 24634433,
+        "cache_creation_input_tokens": 372185
       },
-      "peak_context_tokens": 248145
+      "peak_context_tokens": 393736
     }
   ],
   "log": {
-    "sha256": "ef6ae48e05f2c1c7aaf42980ae6a703ed72b46f9dabcbcd5e07ac83ee5271c16",
-    "bytes": 602779,
-    "lines": 560,
+    "sha256": "c3716aec22c1ec7a04837d9fd84efe41cdf782178e920a149d2d75832dcbd658",
+    "bytes": 1114304,
+    "lines": 1114,
     "gzip_bytes": null,
-    "cutId": "73af139339fbedc67f63ac9feae63595f3a71ec45141903911252783115781a4",
+    "cutId": "420a395e0715024f33f51510d4b72ec4267c00cd68b5b37fb3de2a50cd9d3866",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -72,6 +72,14 @@
       "summary": "Read each test helper once in the cost inventory",
       "body": "The estimate and the lint of the test inventory walked a helper function again for every test that reaches it, and the lint parsed each Python test file three times. A function's calls are now kept with its parsed file, and the lint uses the parsed file again unless a tier tag has to change. Nothing is saved between runs, so the lint stays a fresh check.\n\nBoth commands also run without Python's garbage collector, which went through the syntax trees many times and again at the exit, although all of them stay in use. This applies only when the commands are started from the command line.\n\nMeasured under the same load with the files already in memory: lint 31.9 s before and 10.8 s after, estimate 24.2 s and 9.4 s. The estimate has the same bytes. The tag edits of all 335 Python test files are the same with the recorded, altered and missing rows. Old and new code gave the same rows on random trees. The check before a commit passed with 44 of 44 tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ef6ae48e05f2c1c7aaf42980ae6a703ed72b46f9dabcbcd5e07ac83ee5271c16"
+    },
+    {
+      "change_id": "omtmxnqopqpvwxsoopzlkmxvxutozrps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Start a new workspace from saved test analysis",
+      "body": "Reusing the analysis of test sources helped only from the second estimate in a workspace on, and agents often start in a new one. A workspace that has nothing saved now starts from what another workspace saved last. Every entry is still checked against the files of the workspace that uses it, so a wrong or old one is read again.\n\nOn this repository the first estimate in a new workspace takes 1.6 s in place of 9.3 s, with the same bytes. The new test fails without the change and also covers a damaged file of another workspace and an edit that keeps the size and time. 1,148 random estimates match the original readers, 531 of them started from another workspace.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c3716aec22c1ec7a04837d9fd84efe41cdf782178e920a149d2d75832dcbd658"
     }
   ],
   "logs": {
@@ -81,6 +89,15 @@
       "lines": 560,
       "gzip_bytes": null,
       "cutId": "73af139339fbedc67f63ac9feae63595f3a71ec45141903911252783115781a4",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "c3716aec22c1ec7a04837d9fd84efe41cdf782178e920a149d2d75832dcbd658": {
+      "url": null,
+      "bytes": 1114304,
+      "lines": 1114,
+      "gzip_bytes": null,
+      "cutId": "420a395e0715024f33f51510d4b72ec4267c00cd68b5b37fb3de2a50cd9d3866",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }

@@ -1575,8 +1575,9 @@ Calling `estimate(root)` alone computes the document without recording a request
 `python3 factory test add FILE ...` runs `python3 lib/tools/test_costs.py estimate --reuse` before tagging
 the named files. You can run the estimate alone to see the number of Python files and Rust targets reused
 and parsed. Each workspace has a private SQLite file under `$XDG_CACHE_HOME/in-the-loop/test-cost-view/working-*/`
-(by default under `~/.cache`). The cache holds static test facts and their dependencies. Deleting it costs
-one cold estimate. Plain `estimate`, `lint` and the landing writer always make their own fresh analysis.
+(by default under `~/.cache`). The cache holds static test facts and their dependencies. A workspace without
+one starts from what another workspace saved last, with the same check of every entry against its own files.
+Deleting them all costs one cold estimate. Plain `estimate`, `lint` and the landing writer always make their own fresh analysis.
 
 Discovery sees uncommitted files. Only an unchanged set of source inputs for a test file can reuse its
 prior analysis. The reader checks the actual text it parsed, including inherited methods and helpers, and
