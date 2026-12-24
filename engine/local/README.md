@@ -143,6 +143,8 @@ What can follow the ends is therefore either confirmed or was never told to anyb
 
 - The next command, also a question, keeps every whole group there whose payloads are there too, writes and syncs it
   again, and cuts the rest.
+- A power cut can leave both slots intact and one write behind. If more events follow the visible end, a live reader
+  that cannot finish recovery reports an unfinished append. Otherwise it could quietly omit a confirmed group.
 - In a private copy nobody can finish anything. If a slot is torn and something follows the ends, the copy is refused.
 - If something is missing that the slots or the rows have seen as confirmed, no command writes or cuts anything.
 - The tip only says that a newer `itl` is needed, in a way that all older versions refuse. It gets its name after

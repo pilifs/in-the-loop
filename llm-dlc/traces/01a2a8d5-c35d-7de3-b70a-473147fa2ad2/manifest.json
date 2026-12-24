@@ -12,49 +12,50 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-24T21:29:54.517Z",
-  "duration_seconds": 372,
+  "ended": "2026-12-24T21:34:25.864Z",
+  "duration_seconds": 644,
   "stats": {
     "turns": 1,
-    "api_calls": 37,
-    "tool_calls": 71,
-    "tool_errors": 0,
+    "api_calls": 58,
+    "tool_calls": 107,
+    "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 175921,
+    "peak_context_tokens": 203032,
     "usage": {
-      "input_tokens": 166660,
-      "output_tokens": 12936,
-      "cache_read_input_tokens": 4219091,
+      "input_tokens": 193984,
+      "output_tokens": 22631,
+      "cache_read_input_tokens": 8203078,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 37,
-    "Bash": 34
+    "exec": 57,
+    "Bash": 49,
+    "send_message_to_user_async": 1
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-24T21:23:42.211Z",
-      "ended": "2026-12-24T21:29:54.517Z",
+      "ended": "2026-12-24T21:34:25.864Z",
       "turns": 1,
-      "api_calls": 37,
+      "api_calls": 58,
       "usage": {
-        "input_tokens": 166660,
-        "output_tokens": 12936,
-        "cache_read_input_tokens": 4219091,
+        "input_tokens": 193984,
+        "output_tokens": 22631,
+        "cache_read_input_tokens": 8203078,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 175921
+      "peak_context_tokens": 203032
     }
   ],
   "log": {
-    "sha256": "b5bb89812eab0d26c665c6b7da02b627d5385e5962098dd1e683d93637f81a51",
-    "bytes": 1308761,
-    "lines": 290,
+    "sha256": "ab79b687bd20b1a2b8d2a5cb305355ef71979b0f615586c0884f34f2c77bc7d4",
+    "bytes": 1509058,
+    "lines": 466,
     "gzip_bytes": null,
-    "cutId": "5757a2593360dd3ccfe6c75f6bf50d1c171ee5143e363b6e72f77d7c5b63452a",
+    "cutId": "4ffe716bdce4a2136ad96b43a9b12fb4545b7d6a22f34ad24e5071d0a467531a",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -67,6 +68,14 @@
       "summary": "Bound streaming writes and match refusals to work requests",
       "body": "Both Python writers blocked on a full input pipe before timing the reply. A stand-in that waited 600 ms before reading a 500 kB request succeeded with an 80 ms limit. The clients now write in pipe-sized pieces and read diagnostics and replies in the same wait. On that input both report an unknown outcome after about 84 ms.\n\nA refusal for a different work request or one without a status now preserves the request for retry. An unreadable event answer closes the stream. All 25 client tests passed, including sending and receiving more than a pipe holds at once. The changed run passed 173 targets and 159 replays, with the slower suite deferred.",
       "log_sha256": "b5bb89812eab0d26c665c6b7da02b627d5385e5962098dd1e683d93637f81a51"
+    },
+    {
+      "change_id": "truxyklntvqxlmvuzkvokvyyqoxslvso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse a stale journal head after failed recovery",
+      "body": "A power cut can leave both slots intact at the previous write. When the attempt to settle the journal failed, the next read could still answer from that earlier head. Live readers of checkout and shared journals now require recovery if events follow the visible end. Optional cleanup and rebuilding lookup tables can still wait.\n\nBoth regression checks failed before the change and passed afterward. With the ends file read-only in two throwaway journals, the CLI now reports the interruption instead of returning the previous head. After restoring write access both journals recover the acknowledged head. The changed tests passed across 22 Rust binaries, three Python files and 159 replays. Guide links are clean.",
+      "log_sha256": "ab79b687bd20b1a2b8d2a5cb305355ef71979b0f615586c0884f34f2c77bc7d4"
     }
   ],
   "logs": {
@@ -76,6 +85,15 @@
       "lines": 290,
       "gzip_bytes": null,
       "cutId": "5757a2593360dd3ccfe6c75f6bf50d1c171ee5143e363b6e72f77d7c5b63452a",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "ab79b687bd20b1a2b8d2a5cb305355ef71979b0f615586c0884f34f2c77bc7d4": {
+      "url": null,
+      "bytes": 1509058,
+      "lines": 466,
+      "gzip_bytes": null,
+      "cutId": "4ffe716bdce4a2136ad96b43a9b12fb4545b7d6a22f34ad24e5071d0a467531a",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
