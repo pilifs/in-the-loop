@@ -612,14 +612,13 @@ def job(root: Path, cases: list[str]) -> tuple[dict, dict, list[str]]:
             raise Problem(f"{case}: it has no program of its own that could run on a release")
     jobs = {case: last_job(root, case, plan) for case, plan in plans.items()}
     named = shlex.join(f"{case}@{jobs[case]}" for case in cases)
-    entries = [load(root / case / "comparison.json").get("entry") for case in cases]
     many = len(cases) > 1
+    # It does not name itself a job of the case. The case's review would wait for it and list it as an attempt.
     return {
         "schema": "itl-job/v2",
         "title": f"Newest release: {len(cases)} cases" if many else f"Newest release: {plans[cases[0]]['url']}",
         "description": "Run each case's own program, with its controls, on the newest published JARs, to say whether what the review found still happens there.",
         "purpose": "test", "workload": "generic", "labels": {"capability": ["public:jvm"]},
-        **({"case": entries[0]} if not many and entries[0] else {}),
         "resources": {"cpus": 4 if many else 2, "memory": "4G" if many else "2G", "duration": "15m" if many else "5m"},
         "steps": [{"name": "Run the programs on the newest release", "run": f"{TOOL} run out/release-check {named}", "phase": "test"}],
         "outputs": [f"{case}/runs" for case in cases],

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-24T00:41:34.845Z",
-  "duration_seconds": 187311,
+  "ended": "2026-12-24T01:01:46.174Z",
+  "duration_seconds": 188523,
   "stats": {
     "turns": 79,
-    "api_calls": 1658,
-    "tool_calls": 2859,
-    "tool_errors": 47,
+    "api_calls": 1721,
+    "tool_calls": 2935,
+    "tool_errors": 48,
     "compactions": 27,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 3448,
-      "output_tokens": 4235613,
-      "cache_read_input_tokens": 537788491,
-      "cache_creation_input_tokens": 12721247
+      "input_tokens": 3576,
+      "output_tokens": 4329450,
+      "cache_read_input_tokens": 564592485,
+      "cache_creation_input_tokens": 12953064
     }
   },
   "tools": {
-    "Bash": 2757,
+    "Bash": 2833,
     "Write": 24,
     "Read": 22,
     "Agent": 19,
@@ -447,24 +447,24 @@
     {
       "index": 27,
       "started": "2026-12-24T00:27:39.730Z",
-      "ended": "2026-12-24T00:41:34.845Z",
+      "ended": "2026-12-24T01:01:46.174Z",
       "turns": 0,
-      "api_calls": 45,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 92,
-        "output_tokens": 69844,
-        "cache_read_input_tokens": 9609303,
-        "cache_creation_input_tokens": 281790
+        "input_tokens": 220,
+        "output_tokens": 163681,
+        "cache_read_input_tokens": 36413297,
+        "cache_creation_input_tokens": 513607
       },
-      "peak_context_tokens": 303341
+      "peak_context_tokens": 535158
     }
   ],
   "log": {
-    "sha256": "8c5f68e2cd078cdad62e30c044e37815a3483d23e59908e0e1e6e9d38d3c656d",
-    "bytes": 26965484,
-    "lines": 20052,
+    "sha256": "4580ae8a531eeeb63f26c14cca6b47637616c0b8129c8b3ceb0279feadd195ae",
+    "bytes": 27658723,
+    "lines": 20565,
     "gzip_bytes": null,
-    "cutId": "f0f7371011bdf65d5da34b0288a63d264d6dec3313eacbcbbb6500c09d27afce",
+    "cutId": "2e97fae9bddccda2cdfb2711d4ce4e0a60982715d36bb9c1a38f75f30297ca7e",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1837,6 +1837,14 @@
       "summary": "Run the release check behind a readiness",
       "body": "Every step of a job runs with an empty home. The check took its JARs from the machine's readiness store and its JDK from the home folder, so its first real job would have failed.\n\nNow the job asks for a readiness. Its task picks the newest releases and fetches their JARs from Maven Central through the resolver's door, and its operation names the JDK, the dependencies and the JARs that the case's own setup kept. The job then runs the programs on exactly those files, without a network.\n\nBehind a closed door, a download that failed looks like a JAR that was never published. One dropped connection was enough for a false statement about a release. The task therefore asks for one last, well-known file only when every request before it was answered. A round without that file fails, and the resolver asks again for what was missing.\n\nA resolution is now also given the results its requester was given with --use-result, because in a run a case's results are on the line and not in the agent's checkout. Of 1,020 real jobs with a readiness, three had such inputs.\n\nIn a job with several cases, one that can't be checked says why and the others go on. A newer release that couldn't be compared keeps the reasons in its note.\n\nChecked with a test that goes the whole way: a stand-in for Maven Central that drops one download, the resolver, the runner and the job with an empty home. Without the rule of the last file it claims something false about the newest version. The operation is valid for all 70 cases of the backlog, and all 1,461 of their dependencies are on this machine or have coordinates. 157 quick tests and 77 saved cases passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8c5f68e2cd078cdad62e30c044e37815a3483d23e59908e0e1e6e9d38d3c656d"
+    },
+    {
+      "change_id": "vqtmmumkpyzoqsttmytptpwormxvtnwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a returned release check out of its case's review",
+      "body": "A release check leaves release.json in a run folder of its case. The landing took that folder for new evidence. The case would have been reviewed and published again without anything new in it, and its recorded judgments could have been marked as outdated.\n\nA check of a single case also named itself a job of that case. The case's review and its safety answer wait for all such jobs.\n\nNow a result that only holds release.json renews the list of results and asks for no review, and a release check names no case.\n\nAll 1,501 recorded landings still get the same answer, and a new test covers both kinds of results.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4580ae8a531eeeb63f26c14cca6b47637616c0b8129c8b3ceb0279feadd195ae"
     }
   ],
   "logs": {
@@ -2620,6 +2628,15 @@
       "lines": 20052,
       "gzip_bytes": null,
       "cutId": "f0f7371011bdf65d5da34b0288a63d264d6dec3313eacbcbbb6500c09d27afce",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "4580ae8a531eeeb63f26c14cca6b47637616c0b8129c8b3ceb0279feadd195ae": {
+      "url": null,
+      "bytes": 27658723,
+      "lines": 20565,
+      "gzip_bytes": null,
+      "cutId": "2e97fae9bddccda2cdfb2711d4ce4e0a60982715d36bb9c1a38f75f30297ca7e",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

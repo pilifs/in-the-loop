@@ -16,6 +16,7 @@ import zipfile
 import release_check as rc
 import held_results
 from factory.base.problem import Problem
+from factory.rules import files, landings
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
@@ -110,7 +111,6 @@ class OnAMachine(unittest.TestCase):
 
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.write(CASE + "/comparison.json", {"entry": "pr-tool-7"})
         self.write(CASE + "/plan.json", {"url": "https://github.com/acme/tool/pull/7", "revisions": {"parent": "p", "fix": "f"}, "claims": PLAN,
                                          "route": {"kind": "public-comparison", "asset": CASE + "/public"}, "verificationBatch": {"name": "b", "row": "r"}})
         self.write(rc.CARDS, {"projects": {"acme/tool": {"group": "org.acme"}}})
@@ -125,7 +125,7 @@ class OnAMachine(unittest.TestCase):
             rc.job(self.root, [CASE])
         self.write("verification/batches/b.json", {"rows": {"r": {"history": [{"job": "first"}, {"job": "second"}]}}})
         spec, operation, inputs = rc.job(self.root, [CASE + "/"])
-        self.assertEqual((inputs, spec["case"], spec["outputs"], readiness.problems(operation)), (["second"], "pr-tool-7", [CASE + "/runs"], []))
+        self.assertEqual((inputs, spec["outputs"], readiness.problems(operation)), (["second"], [CASE + "/runs"], []))
         self.assertTrue(all(step["run"].endswith(f" {CASE}@second") for step in spec["steps"] + operation["task"]["steps"]))
         self.write(CASE + "/runs/third/observations.json", {})
         for job, jdk in (("third", "17"), ("unrelated", "8")):
@@ -136,11 +136,9 @@ class OnAMachine(unittest.TestCase):
         self.assertEqual((inputs, spec["outputs"], [Path(read).name for read in operation["reads"]]), ([], [CASE + "/runs"], ["17"]))
         other = CASE + "-another"
         self.write(other + "/plan.json", rc.load(self.root / CASE / "plan.json"))
-        self.write(other + "/comparison.json", {"entry": "pr-tool-8"})
         self.write(other + "/handoff.json", {"jdk": {"path": "~/jdks/21"}})
         spec, _, inputs = rc.job(self.root, [CASE, other])
         self.assertEqual((inputs, spec["outputs"]), (["second"], [CASE + "/runs", other + "/runs"]))
-        self.assertNotIn("case", spec)
         with mock.patch.dict(os.environ, XDG_STATE_HOME=str(self.root / "state")):
             held_results.add(self.root, CASE, "private synthetic case", sessions=[])
             with self.assertRaisesRegex(Problem, "H1") as caught:
@@ -169,6 +167,16 @@ class OnAMachine(unittest.TestCase):
                 rc.fetch(self.root, folder, [CASE + "@first"])
         self.assertFalse(list(folder.glob("central-*")))
         self.assertTrue(missing.closed)
+
+
+class AfterwardsOnTheLine(unittest.TestCase):
+    def test_a_returned_check_renews_the_list_and_is_no_new_evidence_for_a_review(self):
+        receipt = "verification/results/undated/check/result.json"
+        for name, reviews in (("release.json", []), ("observations.json", [CASE])):
+            output = f"{CASE}/runs/check/{name}"
+            read = {"trees": {}, "blobs": {"tip:" + receipt: {"id": "check", "outputs": [{"path": output}]}}}
+            asked, pages, _ = landings.wanted(files.Recorded(read), {"after": "tip", "evidence": {"changedPaths": [receipt, output]}})
+            self.assertEqual(([row["case"] for row in asked], "candidate-page" in pages), (reviews, not reviews))
 
 
 CODE = ("factory", "llm-dlc/tools/factory", "llm-dlc/tools/release_check.py", "llm-dlc/tools/held_results.py", "llm-dlc/tools/cache_files.py",
@@ -226,7 +234,6 @@ class AsAJob(unittest.TestCase):
         sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
         for case, url in ((CASE, "https://github.com/acme/tool/pull/7"), (OTHER, "https://github.com/acme/other/pull/8")):
             self.write(case + "/plan.json", {"url": url, "revisions": {}, "claims": PLAN, "route": {"kind": "public-comparison", "asset": case + "/public"}})
-            self.write(case + "/comparison.json", {"entry": case})
             self.write(case + "/handoff.json", {"jdk": {"path": str(JDK)}, "tasks": [{"receipt": "receipt.json"}]})
             self.write(case + "/public/caller/PublicCaller.java", CALLER)
             self.write(case + "/public/comparison.json", {"questions": [{"id": q, "args": [a], "expected": {"fix": {}}} for q, a in (("q1", "name"), ("q2", "one"), ("q3", "one"))]})

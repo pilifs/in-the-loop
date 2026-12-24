@@ -77,10 +77,12 @@ def wanted(authority, event):
             capabilities = labels.get("capability") if isinstance(labels, dict) else None
             if isinstance(capabilities, list) and "factory-policy-review" in capabilities:
                 continue
+            # What a release says about a case is no new evidence for its review.
             cases = {
                 name.split("/runs/")[0]
                 for out in result.get("outputs", ())
                 if (name := out.get("path", "")).startswith("verification/projects/") and "/runs/" in name
+                and not name.endswith("/release.json")
             }
             declared = labels.get("proof-case", []) if isinstance(labels, dict) else []
             for name in [declared] if isinstance(declared, str) else declared:
