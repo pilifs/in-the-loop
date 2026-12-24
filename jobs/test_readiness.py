@@ -827,16 +827,23 @@ class AnOperation(unittest.TestCase):
         self.assertEqual(len(seen), 4)
         other, = [row for row in seen if row[2] == "two.example"]
         self.assertLess(other[0], seen[-1][0])
-        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict(os.environ, {"ITL_FETCH_QUEUE": str(Path(d)/"queue")}):
-            with readiness.turn("https://a.invalid/x"):
-                thread = threading.Thread(target=ask, args=("https://b.invalid/y",))
-                thread.start()
-                thread.join(.5)
-                self.assertFalse(thread.is_alive())
-        # And two requests to one host keep the rule's distance; one to another host does not wait for it.
         one = [row for row in seen if row[2] == "one.example"]
         self.assertTrue(all(later[0] - earlier[1] >= gap - 0.02 for earlier, later in zip(one, one[1:])), one)
         self.assertLess(seen[-1][1] - seen[0][0], 4 * 0.05 + 3 * gap + 0.5)
+
+        # Hold one host's only slot. Ask the kernel which turns can start without waiting
+        # instead of giving a second thread half a second to finish and release its files.
+        flock = readiness.fcntl.flock
+        def try_lock(file, flags):
+            return flock(file, flags | readiness.fcntl.LOCK_NB)
+
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict(os.environ, {
+                "ITL_FETCH_QUEUE": str(Path(d) / "queue"), "ITL_FETCH_RULE": json.dumps({"perHost": 1, "gap": 0, "local": []})}):
+            with readiness.turn("https://a.invalid/x"), unittest.mock.patch.object(readiness.fcntl, "flock", try_lock):
+                with self.assertRaises(BlockingIOError), readiness.turn("https://a.invalid/again"):
+                    pass
+                with readiness.turn("https://b.invalid/y"):
+                    pass
 
     def test_every_request_to_outside_takes_its_turn_whichever_file_it_is_for(self):
         """The control the review of 2026-11-28 found vacuous: a test saw that the queue's file was there, and no
