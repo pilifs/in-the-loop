@@ -235,6 +235,8 @@ def missing(case: str, row: dict, claim: dict, judgment: dict, release: dict | N
         said.append('"release": say what is known about the release')
     if "steps" in judgment and (runnable or not words(judgment["steps"])):
         said.append(STEPS if not runnable else '"steps" is for a case without a Java caller. Here a program shows it: "program"')
+    if "steps" in judgment and "program" in judgment:
+        said.append('Choose either "steps" or "program" for this result')
     for key, choices in (("origin", reports.CHOICES["origin"]), ("surface", reports.CHOICES["surface"])):
         if key in judgment and judgment[key] not in choices.split():
             said.append(f'"{key}": one of {choices}')
@@ -323,7 +325,11 @@ def record(case: str, row: dict, claim: dict, control: dict | None, judgment: di
     ran = f"One program on JDK {facts['jdk']}, on the setup's own builds of both revisions." if facts.get("jdk") else "One program, on the setup's own builds of both revisions."
     # Changing the sign of the defect must change the recorded judgment even if the program stays the same.
     sign = f'The report program must print {json.dumps(answers["shows"], ensure_ascii=False)}.' if answers.get("program") else None
-    steps = f"To see it: {shown(answers['steps'], 2000)}" if answers.get("steps") else None
+    steps = None
+    if text := answers.get("steps"):
+        # The public summary drops markup and shortens long text. The report uses the exact instructions.
+        summary = shown(text, 2000)
+        steps = f"To see it: {summary}" + (f" (steps {confirmation.digest(text)[:16]})" if summary != text else "")
     return {
         "id": row["id"], "date": facts["on"], "lastTested": facts["tested"], "assessor": facts["by"], "public": True, "attack": answers["attack"],
         "title": answers["title"], "summary": shown(answers["why"], 700), "subject": f"{pull} · {row['claim']} · {row.get('assessment') or 'original'}",
