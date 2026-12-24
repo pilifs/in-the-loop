@@ -58,6 +58,8 @@ inodes instead and no command could start (ENOSPC: check `df -i /tmp`).
 - Set `TMPDIR` to a folder under `~/.cache/in-the-loop/` for tests, probes and scratch files, and redirect a
   command's output to a file there when the shell loses it. A Codex turn started by `agent_client.py` gets such
   a folder of its own.
+- `test_costs.py run` gives its tests a temporary folder of their own inside your `TMPDIR` and removes it at the end
+  (since 2026-12-23). A test started directly still leaves its files in `TMPDIR`.
 - Never put `TMPDIR` inside the checkout for a test run: `llm-dlc/tools/test_claude_setup.py` and
   `test_performance.py` then fail, because the repository's `CLAUDE.md` turns up above their fixtures.
 - Deleting what is already in `/tmp` is the user's decision: a run under way has live folders there.
@@ -267,9 +269,13 @@ only a slow test notices shows at the landing, not at the commit that caused it.
   host or a customer's detail into a prompt or a command.
 - The key the markers' ids are made under, and the record of the values they stand for, are this machine's private
   state (`finding-ids.key` and `finding-values.json` in the tools' state folder). Don't read, print or copy
-  either: the tools read them, and `sync.py allow approve` shows a value to the person who decides. Tests make
+  either: the tools read them, and `sync.py allow approve --show-values` shows a value to the person who decides. Tests make
   their own key in their own state folder (`XDG_STATE_HOME`, which the test runner sets), and compute an id only
   after they have pointed the state folder there: an id made before is under another key.
+- What a terminal shows can end up in a published log, because an agent that reads a pane has it in its session
+  (VF-077). The user runs commands that print real values, such as those with `--show-values`, in a tmux session of
+  its own. Never read that one. Their usual session may be read (the user, 2026-11-27). A command that can print a
+  real value masks it unless a flag asks for it.
 - Redaction decisions are a person's unless `python3 llm-dlc/tools/sync.py delegate status` says a person
   delegated them to a run's watcher. A watcher that wants that asks (`sync.py delegate request --run NAME`) and
   tells the user the code; it never sets it up for itself, and a worker never decides. `sync.py delegate off`
@@ -578,7 +584,7 @@ and on the S batch 41 of 49 first jobs failed for setup reasons (VF-070, VF-072 
 Look in [`verification/findings.md`](../verification/findings.md) and the run's decisions
 (`python3 llm-dlc/tools/decisions.py list`) before building a fix for something the machine or the tooling did
 to you. On 2026-11-17 a per-run `TMPDIR` for the test runner was built and taken out again the same day: the
-user had already settled the matter (VF-036, "nothing to change now").
+user had already settled the matter (VF-036, "nothing to change now"). They took it up again on 2026-12-23, and it is built now.
 
 **Why:** the fix was work the user had decided against, in shared code other streams were using.
 
@@ -1109,8 +1115,8 @@ path and at which revision.
 
 **Why:** the brief generated for the project-depth list wrote Commons IO #874 and #905 and Spring #37394 and #37401
 with separate fixtures, and pointed at none of example 403's Lucene index, the Proof Workflow's Commons IO control
-or the Log4j 2 class-path discovery results, all of them committed (VF-097 item 6). The generation texts now call
-the lookup; a brief or a setup written by hand has no text to do it.
+or the Log4j 2 class-path discovery results, all of them committed (VF-097 item 6). Nothing runs
+the lookup for you: the texts that called it went with brief generation on 2026-12-22.
 
 ## A run's results page says where the work stops
 

@@ -29,7 +29,7 @@ Output lands in a published transcript, so use only the masked commands below. D
    - **Leave it redacted**: nothing to do. This is the default, and the right answer whenever it is unclear what the value is.
    - **Real** (an error): stays open. Say what fixes it. It might be a new rule in `llm-dlc/tools/redaction_rules.py`, followed by `sync.py stamp`, or, for a log already published, `sync.py unpublish SID SHA --reason TEXT`, which is the user's call.
 
-   Findings of kind `local-secret` or `account-id` can never be accepted, so they are always real. If the excerpt is too little to judge by, say so, and tell the user that `sync.py allow approve` prints the real value in their terminal before it asks for confirmation.
+   Findings of kind `local-secret` or `account-id` can never be accepted, so they are always real. If the excerpt is too little to judge by, say so, and tell the user that `sync.py allow approve --show-values` prints the real value in their terminal before it asks for confirmation.
 
 4. Propose what the user wants kept readable yourself, one command per reason:
 
@@ -38,7 +38,7 @@ Output lands in a published transcript, so use only the masked commands below. D
    ```
 
    The id is the one in the marker (`review` lists it). A proposal records the id, the kind and the reason: not the value, and no masked value. The allow list refuses kinds the redactor removes (`ERROR` findings such as an email); for those, give the user `python3 llm-dlc/tools/sync.py review accept ID --reason "why"` to run instead.
-   Then ask the user to run `python3 llm-dlc/tools/sync.py allow approve` in their own terminal, not in this session. It prints every proposal's real value and asks once for `false positive`, with no rescan, and commits the decision itself, so nothing is left for you to commit. Remind them to read those values before confirming, since you have seen only masked ones.
+   Then ask the user to run `python3 llm-dlc/tools/sync.py allow approve --show-values` in a terminal that no agent reads, not in this session. It prints every proposal's real value (masked without the flag) and asks once for `false positive`, with no rescan, and commits the decision itself, so nothing is left for you to commit. Remind them to read those values before confirming, since you have seen only masked ones.
 
 5. If `check` notes that approved entries are still named by a plain hash, tell the user that `python3 llm-dlc/tools/sync.py allow rekey` renames them under the machine's key, that it is theirs to run, and that `--dry-run` shows what it would do.
 

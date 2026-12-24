@@ -345,13 +345,15 @@ class RunningATier(unittest.TestCase):
         flaky = ("import pathlib, time; m = pathlib.Path(os.environ['MARKS']) / 'x-ran'; first = not m.exists(); "
                  "m.write_text(''); time.sleep(0.5); self.assertFalse(first, 'made-up flake')")
         (self.root / "tools/targets/test_x.py").write_text(body.format(c="X", t="unit", b=flaky))
-        (self.root / "tools/test_y.py").write_text(body.format(c="Y", t="tool", b="pass"))
+        leaves = "import tempfile; open(os.path.join(os.environ['MARKS'], 'left-%s'), 'w').write(tempfile.mkdtemp())"
+        (self.root / "tools/test_y.py").write_text(body.format(c="Y", t="tool", b=leaves % "python"))
         # The direct executable is the same binary on both attempts.
         test_bin=self.root/"bin-tests"
         test_bin.write_text("#!"+sys.executable+"\nimport os,sys,time\n"
                             "if '--list' in sys.argv: print('a::b: test\\n1 test, 0 benchmarks'); sys.exit(0)\n"
                             "m=os.path.join(os.environ['MARKS'],'cargo-ran')\nfirst=not os.path.exists(m)\n"
                             "open(m,'a').write(str(time.time())+'\\n')\n"
+                            + leaves % "rust" + "\n"
                             "print('test a::b ... '+('FAILED' if first else 'ok'))\n"
                             "print('test result: '+('FAILED. 0 passed; 1 failed' if first else 'ok. 1 passed; 0 failed')+'; 0 ignored')\n"
                             "sys.exit(101 if first else 0)\n")
@@ -364,6 +366,10 @@ class RunningATier(unittest.TestCase):
         self.assertIn("FLAKY tools/targets/test_x.py", out.stdout)
         self.assertIn("FLAKY cargo test: a::b", out.stdout)
         self.assertEqual(out.stdout.splitlines()[-1], "unit tier: 3 of 3 passed; flaky: tools/targets/test_x.py, cargo test")
+        for language in ("python", "rust"):  # a folder that a test leaves behind goes with the run (VF-036)
+            left = Path((self.root / f"left-{language}").read_text())
+            self.assertTrue(left.parent.parent.name.startswith("itl-tests-own-"), left)
+            self.assertFalse(left.exists())
         started = float((self.root / "cargo-ran").read_text().split()[0])
         self.assertLess(started, (self.root / "x-ran").stat().st_mtime, "cargo started before the first Python file ended")
         (self.root / "cargo-ran").unlink()

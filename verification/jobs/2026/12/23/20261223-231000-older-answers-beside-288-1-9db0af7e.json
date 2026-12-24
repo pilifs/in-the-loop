@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-231000-older-answers-beside-288-1-9db0af7e",
+  "title": "Decide the answers of 288-spring-framework-cve-2024-38820-locale-sensitive-disallowed-fields beside the route again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the steps of job 20261117-133148-example-288-fixed-security-again-with-th once more with the current checker. Its answers count for 288-spring-framework-cve-2024-38820-locale-sensitive-disallowed-fields and came from an older one.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ]
+  },
+  "expected": "every step exits 0: each verdict is the one the task expects",
+  "case": "288-1",
+  "batch": {
+    "id": "older-answers-beside-the-route",
+    "row": "288-1",
+    "work": "9db0af7eb37fe6da1916399277bbfbe09844e5860864bb8f97d3fc1af124b3d4"
+  },
+  "submitted": {
+    "by": "the clean-up of the findings list",
+    "at": "2026-12-23T23:10:00+00:00"
+  },
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "python3",
+    "patch",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "4G",
+    "duration": "25m",
+    "timeout": "1h30m"
+  },
+  "steps": [
+    {
+      "name": "fixed-security at the frozen bound",
+      "run": "python3 examples/288-spring-framework-cve-2024-38820-locale-sensitive-disallowed-fields/proofs/prove.py fixed-security --timeout 3300 --work verification/.work-288/older-answers-beside-the-route",
+      "cwd": "."
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/.work-288/older-answers-beside-the-route/fixed-security/outcome.json",
+    "verification/.work-288/older-answers-beside-the-route/fixed-security/evidence.json",
+    "verification/.work-288/older-answers-beside-the-route/fixed-security/work/harness",
+    "verification/.work-288/older-answers-beside-the-route/fixed-security/work/lemma-0/harness"
+  ]
+}

@@ -1,0 +1,478 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "older-answers-beside-the-route",
+ "title": "Older answers beside the route on today's checker",
+ "created": "2026-12-23T23:10:00+00:00",
+ "submitted": {
+  "by": "the clean-up of the findings list"
+ },
+ "template": {
+  "title": "Decide the answers of {example} beside the route again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the steps of job {job} once more with the current checker. Its answers count for {example} and came from an older one.",
+  "purpose": "verify",
+  "workload": "verification",
+  "priority": -1,
+  "labels": {
+   "capability": [
+    "jvmcontract:prove"
+   ]
+  },
+  "links": {
+   "findings": [
+    "VF-055"
+   ]
+  },
+  "expected": "every step exits 0: each verdict is the one the task expects",
+  "steps": [],
+  "stopOnFailure": false
+ },
+ "rows": [
+  {
+   "row": "286-1",
+   "vars": {
+    "example": "286-spring-framework-cve-2022-22968-case-sensitive-disallowed-fields",
+    "job": "20261117-133148-example-286-the-three-answers-beside-the"
+   },
+   "override": {
+    "steps": [
+     {
+      "name": "vulnerable-security at the frozen bound",
+      "run": "python3 examples/286-spring-framework-cve-2022-22968-case-sensitive-disallowed-fields/proofs/prove.py vulnerable-security --timeout 3300 --work verification/.work-286/older-answers-beside-the-route",
+      "cwd": "."
+     },
+     {
+      "name": "fixed-security at the frozen bound",
+      "run": "python3 examples/286-spring-framework-cve-2022-22968-case-sensitive-disallowed-fields/proofs/prove.py fixed-security --timeout 3300 --work verification/.work-286/older-answers-beside-the-route",
+      "cwd": "."
+     },
+     {
+      "name": "mutant-security at the frozen bound",
+      "run": "python3 examples/286-spring-framework-cve-2022-22968-case-sensitive-disallowed-fields/proofs/prove.py mutant-security --timeout 3300 --work verification/.work-286/older-answers-beside-the-route",
+      "cwd": "."
+     }
+    ],
+    "outputs": [
+     "verification/.work-286/older-answers-beside-the-route/vulnerable-security/outcome.json",
+     "verification/.work-286/older-answers-beside-the-route/vulnerable-security/evidence.json",
+     "verification/.work-286/older-answers-beside-the-route/vulnerable-security/work/harness",
+     "verification/.work-286/older-answers-beside-the-route/fixed-security/outcome.json",
+     "verification/.work-286/older-answers-beside-the-route/fixed-security/evidence.json",
+     "verification/.work-286/older-answers-beside-the-route/fixed-security/work/harness",
+     "verification/.work-286/older-answers-beside-the-route/fixed-security/work/lemma-0/harness",
+     "verification/.work-286/older-answers-beside-the-route/mutant-security/outcome.json",
+     "verification/.work-286/older-answers-beside-the-route/mutant-security/evidence.json",
+     "verification/.work-286/older-answers-beside-the-route/mutant-security/work/harness"
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "python3",
+     "patch",
+     "jvmcontract"
+    ],
+    "resources": {
+     "cpus": 1.0,
+     "memory": "4G",
+     "duration": "40m",
+     "timeout": "3h"
+    }
+   }
+  },
+  {
+   "row": "286-2",
+   "vars": {
+    "example": "286-spring-framework-cve-2022-22968-case-sensitive-disallowed-fields",
+    "job": "20261118-011232-example-286-s-vulnerable-protected-state"
+   },
+   "override": {
+    "steps": [
+     {
+      "name": "vulnerable-protected-state-mutation at the frozen bound 8 (5.3.18): the refutation, alone",
+      "run": "python3 examples/286-spring-framework-cve-2022-22968-case-sensitive-disallowed-fields/proofs/prove.py vulnerable-protected-state-mutation --timeout 1700 --work verification/.work-286/older-answers-beside-the-route",
+      "cwd": "."
+     }
+    ],
+    "outputs": [
+     "verification/.work-286/older-answers-beside-the-route/vulnerable-protected-state-mutation/outcome.json",
+     "verification/.work-286/older-answers-beside-the-route/vulnerable-protected-state-mutation/evidence.json",
+     "verification/.work-286/older-answers-beside-the-route/vulnerable-protected-state-mutation/stderr.txt",
+     "verification/.work-286/older-answers-beside-the-route/vulnerable-protected-state-mutation/work/harness/PropertyHarness.java"
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "python3",
+     "jvmcontract"
+    ],
+    "resources": {
+     "cpus": 2.0,
+     "memory": "4G",
+     "duration": "15m",
+     "timeout": "1h30m"
+    }
+   }
+  },
+  {
+   "row": "287-1",
+   "vars": {
+    "example": "287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72",
+    "job": "20261117-133148-example-287-the-three-answers-beside-the"
+   },
+   "override": {
+    "steps": [
+     {
+      "name": "vulnerable-security at the frozen bound",
+      "run": "python3 examples/287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72/proofs/prove.py vulnerable-security --timeout 1800 --work verification/.work-287/older-answers-beside-the-route",
+      "cwd": "."
+     },
+     {
+      "name": "fixed-security at the frozen bound",
+      "run": "python3 examples/287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72/proofs/prove.py fixed-security --timeout 1800 --work verification/.work-287/older-answers-beside-the-route",
+      "cwd": "."
+     },
+     {
+      "name": "mutant-security at the frozen bound",
+      "run": "python3 examples/287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72/proofs/prove.py mutant-security --timeout 1800 --work verification/.work-287/older-answers-beside-the-route",
+      "cwd": "."
+     }
+    ],
+    "outputs": [
+     "verification/.work-287/older-answers-beside-the-route/vulnerable-security/outcome.json",
+     "verification/.work-287/older-answers-beside-the-route/vulnerable-security/evidence.json",
+     "verification/.work-287/older-answers-beside-the-route/vulnerable-security/work/harness",
+     "verification/.work-287/older-answers-beside-the-route/fixed-security/outcome.json",
+     "verification/.work-287/older-answers-beside-the-route/fixed-security/evidence.json",
+     "verification/.work-287/older-answers-beside-the-route/fixed-security/work/harness",
+     "verification/.work-287/older-answers-beside-the-route/mutant-security/outcome.json",
+     "verification/.work-287/older-answers-beside-the-route/mutant-security/evidence.json",
+     "verification/.work-287/older-answers-beside-the-route/mutant-security/work/harness"
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "python3",
+     "patch",
+     "jvmcontract"
+    ],
+    "resources": {
+     "cpus": 2.0,
+     "memory": "6G",
+     "duration": "45m",
+     "timeout": "3h"
+    }
+   }
+  },
+  {
+   "row": "287-2",
+   "vars": {
+    "example": "287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72",
+    "job": "20261119-155814-foundation-requalification-of-287-preser"
+   },
+   "override": {
+    "steps": [
+     {
+      "name": "287 preservation at its frozen bounds",
+      "run": "python3 examples/287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72/proofs/prove.py preservation --timeout 3600 --work verification/.work-287/older-answers-beside-the-route",
+      "cwd": "."
+     }
+    ],
+    "outputs": [
+     "verification/.work-287/older-answers-beside-the-route/preservation/outcome.json",
+     "verification/.work-287/older-answers-beside-the-route/preservation/evidence.json",
+     "verification/.work-287/older-answers-beside-the-route/preservation/stderr.txt",
+     "verification/.work-287/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java"
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "python3",
+     "jvmcontract"
+    ],
+    "resources": {
+     "cpus": 2.0,
+     "memory": "6G",
+     "duration": "10m",
+     "timeout": "2h"
+    }
+   }
+  },
+  {
+   "row": "288-1",
+   "vars": {
+    "example": "288-spring-framework-cve-2024-38820-locale-sensitive-disallowed-fields",
+    "job": "20261117-133148-example-288-fixed-security-again-with-th"
+   },
+   "override": {
+    "steps": [
+     {
+      "name": "fixed-security at the frozen bound",
+      "run": "python3 examples/288-spring-framework-cve-2024-38820-locale-sensitive-disallowed-fields/proofs/prove.py fixed-security --timeout 3300 --work verification/.work-288/older-answers-beside-the-route",
+      "cwd": "."
+     }
+    ],
+    "outputs": [
+     "verification/.work-288/older-answers-beside-the-route/fixed-security/outcome.json",
+     "verification/.work-288/older-answers-beside-the-route/fixed-security/evidence.json",
+     "verification/.work-288/older-answers-beside-the-route/fixed-security/work/harness",
+     "verification/.work-288/older-answers-beside-the-route/fixed-security/work/lemma-0/harness"
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "python3",
+     "patch",
+     "jvmcontract"
+    ],
+    "resources": {
+     "cpus": 2.0,
+     "memory": "4G",
+     "duration": "25m",
+     "timeout": "1h30m"
+    }
+   }
+  },
+  {
+   "row": "289-1",
+   "vars": {
+    "example": "289-spring-security-cve-2022-22978-regex-request-matcher-bypass",
+    "job": "20261117-122454-example-289-the-four-proof-tasks-again-w"
+   },
+   "override": {
+    "steps": [
+     {
+      "name": "vulnerable-security at the frozen bound, 8",
+      "run": "python3 examples/289-spring-security-cve-2022-22978-regex-request-matcher-bypass/proofs/prove.py vulnerable-security --timeout 1800 --work verification/.work-289/older-answers-beside-the-route",
+      "cwd": "."
+     },
+     {
+      "name": "fixed-security at the frozen bound, 8",
+      "run": "python3 examples/289-spring-security-cve-2022-22978-regex-request-matcher-bypass/proofs/prove.py fixed-security --timeout 1800 --work verification/.work-289/older-answers-beside-the-route",
+      "cwd": "."
+     },
+     {
+      "name": "mutant-security at the frozen bound, 8",
+      "run": "python3 examples/289-spring-security-cve-2022-22978-regex-request-matcher-bypass/proofs/prove.py mutant-security --timeout 1800 --work verification/.work-289/older-answers-beside-the-route",
+      "cwd": "."
+     }
+    ],
+    "outputs": [
+     "verification/.work-289/older-answers-beside-the-route/vulnerable-security/outcome.json",
+     "verification/.work-289/older-answers-beside-the-route/vulnerable-security/evidence.json",
+     "verification/.work-289/older-answers-beside-the-route/vulnerable-security/work/harness/PropertyHarness.java",
+     "verification/.work-289/older-answers-beside-the-route/vulnerable-security/work/harness/PropertyClaim.java",
+     "verification/.work-289/older-answers-beside-the-route/fixed-security/outcome.json",
+     "verification/.work-289/older-answers-beside-the-route/fixed-security/evidence.json",
+     "verification/.work-289/older-answers-beside-the-route/fixed-security/work/harness/PropertyHarness.java",
+     "verification/.work-289/older-answers-beside-the-route/fixed-security/work/harness/PropertyClaim.java",
+     "verification/.work-289/older-answers-beside-the-route/mutant-security/outcome.json",
+     "verification/.work-289/older-answers-beside-the-route/mutant-security/evidence.json",
+     "verification/.work-289/older-answers-beside-the-route/mutant-security/work/harness/PropertyHarness.java",
+     "verification/.work-289/older-answers-beside-the-route/mutant-security/work/harness/PropertyClaim.java"
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "python3",
+     "patch",
+     "jvmcontract"
+    ],
+    "resources": {
+     "cpus": 2.0,
+     "memory": "4G",
+     "duration": "20m",
+     "timeout": "1h30m"
+    }
+   }
+  },
+  {
+   "row": "289-2",
+   "vars": {
+    "example": "289-spring-security-cve-2022-22978-regex-request-matcher-bypass",
+    "job": "20261119-155814-foundation-requalification-of-289-preser"
+   },
+   "override": {
+    "steps": [
+     {
+      "name": "289 preservation at its frozen bounds",
+      "run": "python3 examples/289-spring-security-cve-2022-22978-regex-request-matcher-bypass/proofs/prove.py preservation --timeout 1800 --work verification/.work-289/older-answers-beside-the-route",
+      "cwd": "."
+     }
+    ],
+    "outputs": [
+     "verification/.work-289/older-answers-beside-the-route/preservation/outcome.json",
+     "verification/.work-289/older-answers-beside-the-route/preservation/evidence.json",
+     "verification/.work-289/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java"
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "python3",
+     "patch",
+     "jvmcontract"
+    ],
+    "resources": {
+     "cpus": 2.0,
+     "memory": "4G",
+     "duration": "10m",
+     "timeout": "1h"
+    }
+   }
+  },
+  {
+   "row": "290-1",
+   "vars": {
+    "example": "290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules",
+    "job": "20261117-133148-example-290-the-four-answers-beside-the"
+   },
+   "override": {
+    "steps": [
+     {
+      "name": "vulnerable-security at the frozen bound",
+      "run": "python3 examples/290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules/proofs/prove.py vulnerable-security --timeout 1800 --work verification/.work-290/older-answers-beside-the-route",
+      "cwd": "."
+     },
+     {
+      "name": "fixed-security at the frozen bound",
+      "run": "python3 examples/290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules/proofs/prove.py fixed-security --timeout 1800 --work verification/.work-290/older-answers-beside-the-route",
+      "cwd": "."
+     },
+     {
+      "name": "mutant-security at the frozen bound",
+      "run": "python3 examples/290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules/proofs/prove.py mutant-security --timeout 1800 --work verification/.work-290/older-answers-beside-the-route",
+      "cwd": "."
+     }
+    ],
+    "outputs": [
+     "verification/.work-290/older-answers-beside-the-route/vulnerable-security/outcome.json",
+     "verification/.work-290/older-answers-beside-the-route/vulnerable-security/evidence.json",
+     "verification/.work-290/older-answers-beside-the-route/vulnerable-security/work/harness",
+     "verification/.work-290/older-answers-beside-the-route/fixed-security/outcome.json",
+     "verification/.work-290/older-answers-beside-the-route/fixed-security/evidence.json",
+     "verification/.work-290/older-answers-beside-the-route/fixed-security/work/harness",
+     "verification/.work-290/older-answers-beside-the-route/mutant-security/outcome.json",
+     "verification/.work-290/older-answers-beside-the-route/mutant-security/evidence.json",
+     "verification/.work-290/older-answers-beside-the-route/mutant-security/work/harness"
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "python3",
+     "patch",
+     "jvmcontract"
+    ],
+    "resources": {
+     "cpus": 2.0,
+     "memory": "4G",
+     "duration": "10m",
+     "timeout": "1h"
+    }
+   }
+  },
+  {
+   "row": "290-2",
+   "vars": {
+    "example": "290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules",
+    "job": "20261119-163916-recheck-290-preservation-with-qualified"
+   },
+   "override": {
+    "steps": [
+     {
+      "name": "290 preservation at its frozen bounds",
+      "run": "python3 examples/290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules/proofs/prove.py preservation --timeout 1800 --work verification/.work-290/older-answers-beside-the-route",
+      "cwd": "."
+     }
+    ],
+    "outputs": [
+     "verification/.work-290/older-answers-beside-the-route/preservation/outcome.json",
+     "verification/.work-290/older-answers-beside-the-route/preservation/evidence.json",
+     "verification/.work-290/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java"
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "python3",
+     "patch",
+     "jvmcontract"
+    ],
+    "resources": {
+     "cpus": 2.0,
+     "memory": "4G",
+     "duration": "10m",
+     "timeout": "1h"
+    }
+   }
+  },
+  {
+   "row": "307-1",
+   "vars": {
+    "example": "307-spring-security-fe9e4549-bcrypt-standard-charset-utf8",
+    "job": "20261119-155814-foundation-requalification-of-307-preser"
+   },
+   "override": {
+    "steps": [
+     {
+      "name": "307 preservation at its frozen bounds",
+      "run": "python3 examples/307-spring-security-fe9e4549-bcrypt-standard-charset-utf8/proofs/prove.py preservation --timeout 1800 --work verification/.work-307/older-answers-beside-the-route",
+      "cwd": "."
+     }
+    ],
+    "outputs": [
+     "verification/.work-307/older-answers-beside-the-route/preservation/outcome.json",
+     "verification/.work-307/older-answers-beside-the-route/preservation/evidence.json",
+     "verification/.work-307/older-answers-beside-the-route/preservation/stderr.txt",
+     "verification/.work-307/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java",
+     "verification/.work-307/older-answers-beside-the-route/preservation/work/pair-work/harness/PropertyHarness.java"
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract"
+    ],
+    "resources": {
+     "cpus": 2.0,
+     "memory": "6G",
+     "duration": "10m",
+     "timeout": "1h"
+    }
+   }
+  },
+  {
+   "row": "307-2",
+   "vars": {
+    "example": "307-spring-security-fe9e4549-bcrypt-standard-charset-utf8",
+    "job": "20261119-155814-foundation-requalification-of-307-mutant"
+   },
+   "override": {
+    "steps": [
+     {
+      "name": "307 mutant-preservation at its frozen bounds",
+      "run": "python3 examples/307-spring-security-fe9e4549-bcrypt-standard-charset-utf8/proofs/prove.py mutant-preservation --timeout 1800 --work verification/.work-307/older-answers-beside-the-route",
+      "cwd": "."
+     }
+    ],
+    "outputs": [
+     "verification/.work-307/older-answers-beside-the-route/mutant-preservation/outcome.json",
+     "verification/.work-307/older-answers-beside-the-route/mutant-preservation/evidence.json",
+     "verification/.work-307/older-answers-beside-the-route/mutant-preservation/stderr.txt",
+     "verification/.work-307/older-answers-beside-the-route/mutant-preservation/work/pair/RegressionPair.java",
+     "verification/.work-307/older-answers-beside-the-route/mutant-preservation/work/pair-work/harness/PropertyHarness.java"
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract"
+    ],
+    "resources": {
+     "cpus": 2.0,
+     "memory": "6G",
+     "duration": "10m",
+     "timeout": "1h"
+    }
+   }
+  }
+ ]
+}
