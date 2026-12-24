@@ -438,13 +438,13 @@ class PyModule:
 
 
 def _py_module(path: Path) -> PyModule:
-    st = path.stat()
-    return _py_module_as_of(path, st.st_mtime_ns, st.st_size)
+    return _py_module_as_of(path, path.read_text())
 
 
 @functools.lru_cache(maxsize=None)
-def _py_module_as_of(path: Path, _mtime_ns: int, _size: int) -> PyModule:
-    return PyModule(path)
+def _py_module_as_of(path: Path, src: str) -> PyModule:
+    """A rewrite can preserve the file's size and mtime. Only reuse a parse of the exact input."""
+    return PyModule(path, src)
 
 
 def clear_python_cache() -> None:
@@ -582,11 +582,8 @@ def cost_decorators(src: str, rel: str, rows: dict, root: Path | None = ROOT) ->
     other, and the import of `cost` present exactly when a decorator is: (new source, test methods changed). A
     method a base class gives several TestCases takes the highest tag they ask for. REL is the file's path from the
     repository root."""
-    path = root / rel if root else None
-    if path and path.is_file() and path.read_text() == src:
-        mod = copy.copy(_py_module(path.resolve()))  # usually parsed already; a copy, so that `is not mod` stays as strict
-    else:
-        mod = PyModule(path, src)
+    # Reuse the parse only for this text. Keep the local module distinct from imported bases.
+    mod = copy.copy(_py_module_as_of(root / rel, src)) if root else PyModule(None, src)
     want, nodes = {}, {}
     for cname, _cls, mname, node, ms in python_cases(mod, root or ROOT):
         if ms[mname][0] is not mod:

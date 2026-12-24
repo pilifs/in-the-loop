@@ -2,6 +2,7 @@
 """Tests for cost_inventory.py and test_costs.py's `estimate`, on made-up sources, logs and results; nothing is run
 but the parsing. Run: python3 lib/tools/test_cost_inventory.py"""
 import json
+import os
 import tempfile
 import textwrap
 import unittest
@@ -415,6 +416,33 @@ class Tagging(unittest.TestCase):
 
 
 class TaggingPython(unittest.TestCase):
+    def test_same_size_and_timestamp_do_not_move_a_tag_to_another_method(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        path = root / "test_order.py"
+        header = "import sys, unittest\nfrom pathlib import Path\nclass T(unittest.TestCase):\n"
+        a, b = "    def test_a(self): pass\n", "    def test_b(self): pass\n"
+        path.write_text(header + a + b)
+        ci.python_tests(root, [path])
+        before = path.stat()
+        src = header + b + a
+        path.write_text(src)
+        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        text, n = ci.cost_decorators(src, path.name, {"T.test_a": {"tier": "tool"}}, root)
+        self.assertEqual(n, 1)
+        self.assertIn(b + '    @cost("tool")\n' + a, text)
+
+    def test_same_size_and_timestamp_do_not_hide_a_changed_base(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        child, parent = root / "test_child.py", root / "base.py"
+        child.write_text("from base import Parent\nclass Child(Parent): pass\n")
+        src = "import unittest\nclass Parent(unittest.TestCase):\n    def test_a(self): pass\n"
+        parent.write_text(src)
+        self.assertEqual(ci.python_tests(root, [child])[0]["name"], "Child.test_a")
+        before = parent.stat()
+        parent.write_text(src.replace("test_a", "test_b"))
+        os.utime(parent, ns=(before.st_atime_ns, before.st_mtime_ns))
+        self.assertEqual(ci.python_tests(root, [child])[0]["name"], "Child.test_b")
+
     SRC = textwrap.dedent("""\
         import sys
         import unittest
