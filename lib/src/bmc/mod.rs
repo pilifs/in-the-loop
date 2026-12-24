@@ -72,6 +72,7 @@
 //! | `Math.hypot(double, double)` and `StrictMath.hypot` on a JDK image | runs the selected image's bytecode, including the FdLibm scaling and high-word helpers. Its synthetic assertion flags cover both settings. Floor and ceiling use bounded operand coverage. `atan2` is exact on nonzero axes, preserving signed zero and quadrant. |
 //! | `Math.sin/cos` and `StrictMath.sin/cos` on finite operand sets | Signed zero follows the specified special cases. For nonzero angles up to eight radians in magnitude, exact rational Taylor bounds certify adjacent binary64 endpoints. Every call covers both permitted roundings independently; the counterexample qualifier requires failure for every choice. A missing bracket leaves the claim open. |
 //! | Calendar factories after an observed UTC Gregorian startup | The JVM qualifies its default and explicit UTC calendars, cutover, era, leniency and zone rules. The checker converts complete canonical civil fields to epoch milliseconds and returns a fresh Date on each getTime. A receipt states the startup assumption. |
+//! | `java.time`'s dates, times, instants, periods, fields, units and fixed offsets | The selected image's bytecode, initializers included. `ZoneOffset.ofTotalSeconds` of seconds that are no constant is one object for equal multiples of a quarter hour, as the cache of Temurin 21.0.13 makes it, and its text is not computed ([`Engine::zone_offset`]). `now()` stays the gap `jdk-static-method`. |
 //! | `invokestatic` of `BigInteger.valueOf(long)` with a JDK image | runs the selected JDK's factory and allocation bytecode, including the constructors and the magnitude array. A path reading an initialized JDK cache field stops at that field. Without the image the factory is a `jdk-static-method` gap |
 //! | Decimal text at `Float.valueOf`, `Double.valueOf` and `BigDecimal(String)` | Decimal floating-point literals round directly to the destination width. Formatting, including shortest digits and special-value string identity, runs the selected JDK formatters and their tables. BigDecimal runs the selected parser, magnitude construction and scale comparison. Five arithmetic tables in BigInteger and BigDecimal are read from their fingerprinted Temurin 21 initializers. A symbolic floating-point input string or an unsupported spelling stays open. |
 //! | `invokestatic` of any other JDK method over integers, booleans, arrays and objects ([`gaps::jdk_static_call`]) | gap: `jdk-static-method`, with no assume form |
@@ -5640,6 +5641,9 @@ impl<'a> Engine<'a> {
             // the stack, so that the instruction can run again once its initializer returns.
             let declaring = if runs_model { self.cp.checker_method(&member.owner, &member.name, &member.descriptor).map(|(cf, _)| cf.name.clone()) } else { self.cp.bytecode_method(&member.owner, &member.name, &member.descriptor).map(|(cf, _)| cf.name.clone()) }.unwrap_or_else(|| member.owner.clone());
             if let Some(step) = self.initialise(path, &declaring) {
+                return step;
+            }
+            if let Some(step) = self.zone_offset(path, member) {
                 return step;
             }
             // A summary of the method, or the hypothesis of its own proof, in place of a call that is neither the

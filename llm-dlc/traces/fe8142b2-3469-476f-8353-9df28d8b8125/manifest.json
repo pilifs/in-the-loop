@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T05:22:59.178Z",
-  "duration_seconds": 10035,
+  "ended": "2026-12-24T06:11:00.763Z",
+  "duration_seconds": 12917,
   "stats": {
     "turns": 1,
-    "api_calls": 250,
-    "tool_calls": 369,
+    "api_calls": 300,
+    "tool_calls": 428,
     "tool_errors": 3,
-    "compactions": 2,
-    "peak_context_tokens": 561845,
+    "compactions": 3,
+    "peak_context_tokens": 566631,
     "usage": {
-      "input_tokens": 502,
-      "output_tokens": 508404,
-      "cache_read_input_tokens": 77347904,
-      "cache_creation_input_tokens": 1480595
+      "input_tokens": 602,
+      "output_tokens": 603415,
+      "cache_read_input_tokens": 97588233,
+      "cache_creation_input_tokens": 1739211
     }
   },
   "tools": {
-    "Bash": 365,
+    "Bash": 424,
     "Read": 1,
     "TaskStop": 1,
     "ToolSearch": 1,
@@ -70,24 +70,38 @@
     {
       "index": 2,
       "started": "2026-12-24T04:26:28.467Z",
-      "ended": "2026-12-24T05:22:59.178Z",
+      "ended": "2026-12-24T06:07:31.121Z",
       "turns": 0,
-      "api_calls": 75,
+      "api_calls": 116,
       "usage": {
-        "input_tokens": 150,
-        "output_tokens": 145855,
-        "cache_read_input_tokens": 18327400,
-        "cache_creation_input_tokens": 386484
+        "input_tokens": 232,
+        "output_tokens": 232447,
+        "cache_read_input_tokens": 37923796,
+        "cache_creation_input_tokens": 552514
       },
-      "peak_context_tokens": 400601
+      "peak_context_tokens": 566631
+    },
+    {
+      "index": 3,
+      "started": "2026-12-24T06:09:45.015Z",
+      "ended": "2026-12-24T06:11:00.763Z",
+      "turns": 0,
+      "api_calls": 9,
+      "usage": {
+        "input_tokens": 18,
+        "output_tokens": 8419,
+        "cache_read_input_tokens": 643933,
+        "cache_creation_input_tokens": 92586
+      },
+      "peak_context_tokens": 106703
     }
   ],
   "log": {
-    "sha256": "93cc9fd66d912da0ba3cb3067fbadd6442dc40578e0068297d9ca41c5e912dff",
-    "bytes": 3630565,
-    "lines": 2456,
+    "sha256": "01b8c6ad58f3ee1e1f68744a8db61820d5990937b1b775b895f8be470a3baa42",
+    "bytes": 4168393,
+    "lines": 2860,
     "gzip_bytes": null,
-    "cutId": "e78137780e1ebabd8876d69ab5498607b74aac5d1a53289b24ca5f0bcfec417b",
+    "cutId": "8d0dc953a5e770b0acc7cbf674fd78964a3c898215e41e88601108877a0571cc",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -156,6 +170,14 @@
       "summary": "Measure Jackson's printed numbers on word sums (verification pending)",
       "body": "Batch proof-01-sums runs the registered obligations of Jackson Core #1203 (A2) on the checker that knows words as sums and reads digits back from tables. The batch proof-01-integers gave the measurement in between: exact JDK integer calls and reciprocal divisions alone decide 17 of the 22 obligations and leave the text of every int open at 120 s.\n\nJobs 20261224-052139-proof-01-sums-a2-bytes-5c36b8c7, 20261224-052139-proof-01-sums-a2-chars-8779f1ce, 20261224-052139-proof-01-sums-a2-formula-8dc59a87, 20261224-052139-proof-01-sums-a2-pairs-d0074a09.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "93cc9fd66d912da0ba3cb3067fbadd6442dc40578e0068297d9ca41c5e912dff"
+    },
+    {
+      "change_id": "sunxsqtownyyvlkzmyrlkqswtmpuonwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run java.time values and offsets of any second from the image",
+      "body": "The native checker now runs LocalDate, LocalTime, LocalDateTime, Instant, Period, ZoneOffset and their units from the JDK image instead of stopping at the first of their calls. The calendar arithmetic is the JDK's own bytecode. It is integer code, so nothing about it is modelled.\n\nZoneOffset.ofTotalSeconds keeps offsets of whole quarter hours in a cache, so two of them are one object and any other two are not. For seconds that are no constant the checker makes one symbolic offset and records under which condition it is an earlier one. A constant offset beside a symbolic one goes the same way: without that, comparing the two by identity gave a wrong answer in one order. The rule is bound to the class file of Temurin 21.0.13. On JDK 25 the same claims stop at the atomic array of ZoneOffset's initializer, and now() stays a named gap.\n\nDividing by a constant builds a divider only as wide as the constant. The quotient and remainder are the same, and a unit test compares it with the full divider. It cut the measured date and printing claims to between a tenth and a half of their time.\n\nLocal probes on ThreeTen-Extra 433: the fix is proved for every offset to the second in 11 s and on the two bounded day grids in 34 s and 47 s. The parent is refuted on the first grid and at the extreme dates. The claim over every pair of dates stays open. The changed-files suite passed with 1,048 tests, and the two new tests also pass on JDK 21.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "01b8c6ad58f3ee1e1f68744a8db61820d5990937b1b775b895f8be470a3baa42"
     }
   ],
   "logs": {
@@ -228,6 +250,15 @@
       "lines": 2456,
       "gzip_bytes": null,
       "cutId": "e78137780e1ebabd8876d69ab5498607b74aac5d1a53289b24ca5f0bcfec417b",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "01b8c6ad58f3ee1e1f68744a8db61820d5990937b1b775b895f8be470a3baa42": {
+      "url": null,
+      "bytes": 4168393,
+      "lines": 2860,
+      "gzip_bytes": null,
+      "cutId": "8d0dc953a5e770b0acc7cbf674fd78964a3c898215e41e88601108877a0571cc",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

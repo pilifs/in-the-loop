@@ -532,9 +532,16 @@ fn dispatched_to_models(cp: &ClassPath, owner: &str, name: &str, descriptor: &st
 /// ([`crate::models::of_the_list_family`]), is outside the values models: no evidence record samples
 /// `name(descriptor)` ([`crate::values::samples_list_call`]). The engine and the scan then take the call for the JDK call it names, a gap (or a
 /// refusal, for an array result), and don't run or walk the model's method. The models' calls among themselves
-/// are theirs, never outside.
+/// are theirs, never outside. A call that reads the clock ([`reads_the_clock`]) is the JDK call it names as well.
 pub fn outside_the_list_records(caller: &str, callee: &str, name: &str, descriptor: &str) -> bool {
-    crate::models::of_the_list_family(callee) && !crate::models::of_the_list_family(caller) && !crate::values::samples_list_call(name, descriptor)
+    reads_the_clock(callee, name)
+        || crate::models::of_the_list_family(callee) && !crate::models::of_the_list_family(caller) && !crate::values::samples_list_call(name, descriptor)
+}
+
+/// `LocalDate.now()` and its like, whose value no bytecode decides. The gap is the call as the caller wrote it, which a
+/// contract can name, and not the native method some calls below it.
+fn reads_the_clock(owner: &str, name: &str) -> bool {
+    owner.starts_with("java/time/") && name == "now"
 }
 
 /// What the engine does with an instance call (or a constructor) that resolves to no application method with code.
@@ -1337,7 +1344,7 @@ impl<'a> Walker<'a> {
                         *self.scan.exact.entry("Enum.valueOf (checked enum constants and name)".into()).or_default() += 1;
                     } else if self.cp.platform_native(&member) {
                         *self.scan.exact.entry(format!("System.{} (all JVM values, counterexamples require reachability)", member.name)).or_default() += 1;
-                    } else if self.cp.is_application(&member.owner) || self.cp.checked_image_class(&member.owner).is_some() {
+                    } else if self.cp.is_application(&member.owner) || (self.cp.checked_image_class(&member.owner).is_some() && !reads_the_clock(&member.owner, &member.name)) {
                         let declaring = self.cp.bytecode_method(&member.owner, &member.name, &member.descriptor).map(|(c, _)| c.name.clone()).unwrap_or_else(|| member.owner.clone());
                         self.initialise(&declaring, &site);
                         self.enqueue(&member.owner, &member.name, &member.descriptor);

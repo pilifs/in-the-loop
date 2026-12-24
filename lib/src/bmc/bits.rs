@@ -1576,17 +1576,27 @@ impl Blaster {
 
     fn udivrem_built(&mut self, a: &Bits, b: &Bits) -> (Bits, Bits) {
         let width = a.len();
-        let mut rem = self.constant(0, width);
+        // What is left at each step is smaller than the divisor. By a constant it needs no more bits than the divisor
+        // less one, and a step has one more: 18 of 64 for the seconds of a day.
+        let own = match b.iter().rposition(|&l| l != FALSE) {
+            Some(top) if b.iter().all(|&l| is_const(l)) => if b[..top].iter().all(|&l| l == FALSE) { top } else { top + 1 },
+            _ => width,
+        };
+        let step = (own + 1).min(width);
+        let less = self.not_bits(&b[..step].to_vec());
+        let mut rem = vec![FALSE; own];
         let mut quot = vec![FALSE; width];
         for i in (0..width).rev() {
             // rem = (rem << 1) | a[i]
             let mut shifted = vec![a[i]];
-            shifted.extend_from_slice(&rem[..width - 1]);
+            shifted.extend_from_slice(&rem[..step - 1]);
             // The carry of shifted + !divisor + 1 is the unsigned comparison.
-            let (diff, fits) = self.add_carry(&shifted, &self.not_bits(b), TRUE);
+            let (diff, fits) = self.add_carry(&shifted, &less, TRUE);
             rem = self.ite_bits(fits, &diff, &shifted);
+            rem.truncate(own);
             quot[i] = fits;
         }
+        rem.resize(width, FALSE);
         (quot, rem)
     }
 
@@ -2141,6 +2151,40 @@ mod tests {
         let y_zero = b.is_zero(&y);
         assert_eq!(b.solve_with(&[y_zero]), Some(true));
         assert_eq!(b.wrong_operation(&b.every_operation()), None);
+    }
+
+    /// Every dividend by every divisor at a width where all can be tried, the constant divisors by their narrower
+    /// circuit: one check for each, that no dividend makes it differ from the circuit for any divisor.
+    #[test]
+    fn a_divider_as_wide_as_its_constant_divisor_is_the_whole_one() {
+        let width = 7;
+        for d in 0..1i64 << width {
+            let mut b = Blaster::new();
+            let (x, y) = (b.fresh(width), b.fresh(width));
+            let divisor = b.constant(d, width);
+            for signed in [false, true] {
+                let divide = |b: &mut Blaster, by: &Bits| if signed { b.sdivrem(&x, by) } else { b.udivrem(&x, by) };
+                let before = b.variables();
+                let (q, r) = divide(&mut b, &divisor);
+                let narrow = b.variables() - before;
+                let before = b.variables();
+                let (whole_q, whole_r) = divide(&mut b, &y);
+                assert!(narrow < b.variables() - before, "{d}: {narrow} gates");
+                let same = [b.eq(&q, &whole_q), b.eq(&r, &whole_r)];
+                let same = b.all(&same);
+                let at = b.eq(&y, &divisor);
+                assert_eq!(b.solve_with(&[at, -same]), Some(false), "by {d}, signed {signed}");
+            }
+        }
+        // The dividend's own bits decide a division by a constant: one input checked by hand on each side.
+        let mut b = Blaster::new();
+        let x = b.fresh(64);
+        let (q, r) = b.sdivrem(&x, &b.constant(86_400, 64).clone());
+        for (value, quotient, remainder) in [(-86_401, -1, -1), (i64::MIN, -106_751_991_167_300, -55_808), (i64::MAX, 106_751_991_167_300, 55_807)] {
+            let at = b.eq(&x, &b.constant(value, 64).clone());
+            assert_eq!(b.solve_with(&[at]), Some(true));
+            assert_eq!((b.eval(&q), b.eval(&r)), (quotient, remainder));
+        }
     }
 
     #[test]

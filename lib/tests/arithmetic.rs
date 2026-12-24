@@ -322,19 +322,41 @@ fn each_circuit_is_the_jdks_bytecode_on_every_operand() {
     assert!(calls.len() > 50 && rows.len() > 25, "only {} circuits, {} of them compared", calls.len(), rows.len());
 }
 
+/// A fixture of this file's folder, compiled.
+fn fixture(name: &str) -> Option<PathBuf> {
+    let classes = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("arithmetic-{name}"));
+    let _ = std::fs::remove_dir_all(&classes);
+    std::fs::create_dir_all(&classes).unwrap();
+    if Command::new("javac").arg("-version").output().is_err() {
+        assert!(std::env::var("JVMCONTRACT_SKIP_MISSING_TOOLS").is_ok_and(|v| v == "1"), "javac not found");
+        return None;
+    }
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("tests/fixtures/arithmetic/{name}.java"));
+    run(Command::new("javac").args(["-proc:none", "-parameters", "-g", "-d"]).arg(&classes).arg(source));
+    Some(classes)
+}
+
+/// What the own checker says of `result` where `guard` holds, for a method of one int or two.
+fn asked(classes: &PathBuf, class: &str, method: &str, guard: &str) -> property::Outcome {
+    let mut options = property::Options::new(std::slice::from_ref(classes), &format!("{class}#{method}"));
+    (options.engine, options.timeout_seconds) = (Engine::Native, 20);
+    (options.assume, options.assert) = (Some(guard.into()), Some("result".into()));
+    property::run(&options).unwrap()
+}
+
+/// The first number of a counterexample that a run of the original bytecode confirmed.
+fn refuted_at(answer: &property::Outcome) -> i64 {
+    assert_eq!(answer.verdict, Verdict::Violation, "{}", answer.output);
+    assert!(answer.replay.as_ref().unwrap().reproduced);
+    answer.counterexample.as_ref().unwrap().inputs[0].value.as_ref().unwrap().as_i64().unwrap()
+}
+
 /// Claims a solver searches for by the hour and a sum or a table's own entries settle, over every int in their guard,
 /// each beside the input at which the same claim is false.
 #[test]
 fn digits_read_back_from_a_table_are_the_number_where_the_table_says_so() {
     jvmcontract::tool_tier!();
-    let classes = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("arithmetic-digits");
-    let _ = std::fs::remove_dir_all(&classes);
-    std::fs::create_dir_all(&classes).unwrap();
-    if Command::new("javac").arg("-version").output().is_err() {
-        assert!(std::env::var("JVMCONTRACT_SKIP_MISSING_TOOLS").is_ok_and(|v| v == "1"), "javac not found");
-        return;
-    }
-    run(Command::new("javac").args(["-proc:none", "-parameters", "-g", "-d"]).arg(&classes).arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/arithmetic/Digits.java")));
+    let Some(classes) = fixture("Digits") else { return };
     for (method, guard, wrong) in [
         ("printed", "n >= 0 && n < 100000000", None),
         // The pair that is misprinted, at whichever place the search meets it.
@@ -346,18 +368,54 @@ fn digits_read_back_from_a_table_are_the_number_where_the_table_says_so() {
         ("halves", "n >= 0", None),
         ("halves", "true", Some(&|n| n < 0)),
     ] {
-        let mut options = property::Options::new(std::slice::from_ref(&classes), &format!("Digits#{method}"));
-        (options.engine, options.timeout_seconds) = (Engine::Native, 20);
-        (options.assume, options.assert) = (Some(guard.into()), Some("result".into()));
-        let answer = property::run(&options).unwrap();
+        let answer = asked(&classes, "Digits", method, guard);
         match wrong {
             None => assert_eq!(answer.verdict, Verdict::Verified, "{method} where {guard}: {}", answer.output),
             Some(wrong) => {
-                assert_eq!(answer.verdict, Verdict::Violation, "{method} where {guard}: {}", answer.output);
-                assert!(answer.replay.as_ref().unwrap().reproduced);
-                let n = answer.counterexample.unwrap().inputs[0].value.as_ref().unwrap().as_i64().unwrap();
+                let n = refuted_at(&answer);
                 assert!(wrong(n), "{method} where {guard} fails at {n}");
             }
         }
     }
+}
+
+/// The JDK's dates, times and zone offsets run from the image, against arithmetic of the fixture's own that a JVM
+/// confirms first. The day after a leap day and the 31st are found, and so is the offset that is not one object.
+#[test]
+fn dates_and_zone_offsets_run_as_the_jdk_computes_them() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = fixture("Dates") else { return };
+    run(Command::new("java").arg("-cp").arg(&classes).arg("Dates"));
+    for (method, guard) in [
+        ("fields", "day >= 11382 && day <= 12477"),
+        ("weeks", "day >= -30 && day <= 30"),
+        ("secondOfDay", "s >= 0 && s < 86400"),
+        ("midnight", "minutes >= 0 && minutes < 1440"),
+        ("leap", "year >= -9999 && year <= 9999"),
+    ] {
+        let answer = asked(&classes, "Dates", method, guard);
+        assert_eq!(answer.verdict, Verdict::Verified, "{method}: {}", answer.output);
+    }
+    assert_eq!(refuted_at(&asked(&classes, "Dates", "fields", "day >= 11382 && day <= 12478")), 12478);
+    let first = refuted_at(&asked(&classes, "Dates", "noThirtyFirst", "day >= 11382 && day <= 11440"));
+    assert!([11412, 11473].contains(&first), "31 March is day 11412: {first}");
+    // The clock is no bytecode's to say. The gap is the call as it is written.
+    let today = asked(&classes, "Dates", "today", "true");
+    assert!(today.verdict == Verdict::Unverifiable && today.problem.as_ref().unwrap().contains("java.time.LocalDate.now()"), "{today:?}");
+
+    let text = asked(&classes, "Dates", "constantText", "true");
+    if text.problem.as_ref().is_some_and(|p| p.contains("java.util.concurrent.atomic.AtomicReferenceArray")) {
+        // This JDK keeps its offsets in an array of atomic references, which the checker does not run.
+        return;
+    }
+    assert_eq!(text.verdict, Verdict::Verified, "{}", text.output);
+    let within = "a >= -64800 && a <= 64800";
+    for (method, guard) in [("oneObject", &*format!("{within} && b >= -64800 && b <= 64800")), ("outOfRange", "true")] {
+        let answer = asked(&classes, "Dates", method, guard);
+        assert_eq!(answer.verdict, Verdict::Verified, "{method}: {}", answer.output);
+    }
+    let two = refuted_at(&asked(&classes, "Dates", "equalIsOne", within));
+    assert_ne!(two % 900, 0, "a quarter of an hour is one object");
+    let text = asked(&classes, "Dates", "text", within);
+    assert!(text.verdict == Verdict::Unverifiable && text.problem.as_ref().unwrap().contains("the text of a zone offset"), "{text:?}");
 }

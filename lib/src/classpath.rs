@@ -444,6 +444,7 @@ pub struct ClassPath {
     string_buffer_layout: std::cell::OnceCell<Option<bool>>,
     basic_base64: std::cell::OnceCell<bool>,
     heap_buffer_copy: std::cell::OnceCell<bool>,
+    zone_offset_cache: std::cell::OnceCell<bool>,
     concurrent_table_layout: std::cell::OnceCell<bool>,
     decimal_tables_image: std::cell::OnceCell<bool>,
     /// The classes whose initializer a check has the observed state of ([`crate::observed`]), set by the check: the
@@ -469,7 +470,7 @@ impl ClassPath {
     /// An empty class path with no JDK. Add entries with [`add`](Self::add) and a JDK with
     /// [`with_default_jdk`](Self::with_default_jdk).
     pub fn new() -> ClassPath {
-        ClassPath { entries: Vec::new(), previous: None, jar_release: configured_jar_release(), observations: configured_observations(), jdk: None, legacy_boot: None, hierarchy: Default::default(), methods: Default::default(), fields: Default::default(), models: true, cache: RefCell::new(HashMap::new()), classes: RefCell::new(None), initializer_runs: Default::default(), image_runs: Default::default(), plain_buffer_formatter: Default::default(), string_unit_replacement: Default::default(), legacy_text: Default::default(), reflection_copies: Default::default(), thread_local_keys: Default::default(), class_table_image: Default::default(), jar_resource_image: Default::default(), properties_reader_image: Default::default(), system_properties_image: Default::default(), linked_map_image: Default::default(), soft_queue_image: Default::default(), generic_interface_image: Default::default(), byte_array_view_image: Default::default(), reference_array_handle_image: Default::default(), wildcard_type_image: Default::default(), method_return_image: Default::default(), explicit_utc: Default::default(), string_buffer_layout: Default::default(), basic_base64: Default::default(), heap_buffer_copy: Default::default(), concurrent_table_layout: Default::default(), decimal_tables_image: Default::default(), observed_initializers: Default::default(), requested_models: Default::default(), loading: Default::default(), refusals: Default::default(), jdk_packages: Default::default() }
+        ClassPath { entries: Vec::new(), previous: None, jar_release: configured_jar_release(), observations: configured_observations(), jdk: None, legacy_boot: None, hierarchy: Default::default(), methods: Default::default(), fields: Default::default(), models: true, cache: RefCell::new(HashMap::new()), classes: RefCell::new(None), initializer_runs: Default::default(), image_runs: Default::default(), plain_buffer_formatter: Default::default(), string_unit_replacement: Default::default(), legacy_text: Default::default(), reflection_copies: Default::default(), thread_local_keys: Default::default(), class_table_image: Default::default(), jar_resource_image: Default::default(), properties_reader_image: Default::default(), system_properties_image: Default::default(), linked_map_image: Default::default(), soft_queue_image: Default::default(), generic_interface_image: Default::default(), byte_array_view_image: Default::default(), reference_array_handle_image: Default::default(), wildcard_type_image: Default::default(), method_return_image: Default::default(), explicit_utc: Default::default(), string_buffer_layout: Default::default(), basic_base64: Default::default(), heap_buffer_copy: Default::default(), zone_offset_cache: Default::default(), concurrent_table_layout: Default::default(), decimal_tables_image: Default::default(), observed_initializers: Default::default(), requested_models: Default::default(), loading: Default::default(), refusals: Default::default(), jdk_packages: Default::default() }
     }
 
     pub(crate) fn with_previous(mut self, previous: Option<std::sync::Arc<crate::relocate::Previous>>) -> Self {
@@ -639,6 +640,7 @@ impl ClassPath {
         self.string_buffer_layout.take();
         self.basic_base64.take();
         self.heap_buffer_copy.take();
+        self.zone_offset_cache.take();
         self.concurrent_table_layout.take();
         self.cache.borrow_mut().clear();
         self.hierarchy.get_mut().clear();
@@ -1709,6 +1711,13 @@ impl ClassPath {
               "31a8fdd027846b8e8cd5f7437707e581c34953dd609eced4d6b3b616ec06b08d"])) // Temurin 25.0.5
     }
 
+    /// `ZoneOffset.ofTotalSeconds` returns one object for a multiple of a quarter hour, which its two caches keep from
+    /// its first call on, and a new one for any other number of seconds.
+    pub(crate) fn zone_offset_cache(&self) -> bool {
+        *self.zone_offset_cache.get_or_init(|| self.matches_jdk_classes(&["java/time/ZoneOffset"],
+            &["71fb155c880fa0c3e4fa125ff62b50534d68661fb120c8c713411afefaca9cd7"])) // Temurin 21.0.13
+    }
+
     /// On these images ByteBuffer.putBuffer copies bytes between base + address + index,
     /// with reachability fences. Ordinary heap buffers have a byte array base and a null session.
     pub(crate) fn heap_buffer_copy(&self) -> bool {
@@ -1938,7 +1947,7 @@ impl ClassPath {
         if self.runs_model(crate::models::CONCURRENT_MAP) || !matches!((name, desc),
             ("<init>", "()V" | "(I)V" | "(IFI)V") | ("isEmpty", "()Z") | ("size", "()I") | ("sumCount", "()J")
             | ("get" | "remove", "(Ljava/lang/Object;)Ljava/lang/Object;") | ("containsKey", "(Ljava/lang/Object;)Z")
-            | ("put", "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")
+            | ("put" | "putIfAbsent", "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")
             | ("putVal", "(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;")
             | ("replaceNode", "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")
             | ("initTable", "()[Ljava/util/concurrent/ConcurrentHashMap$Node;")
@@ -2331,6 +2340,11 @@ impl ClassPath {
             return Some(class);
         }
         if !matches!(name, "java/math/MathContext" | "java/math/RoundingMode" | "java/time/Duration"
+            | "java/time/LocalDate" | "java/time/LocalDate$1" | "java/time/LocalTime" | "java/time/LocalTime$1" | "java/time/LocalDateTime" | "java/time/LocalDateTime$1"
+            | "java/time/Instant" | "java/time/Instant$1" | "java/time/Month" | "java/time/Month$1" | "java/time/DayOfWeek" | "java/time/Period"
+            | "java/time/ZoneId" | "java/time/ZoneOffset"
+            | "java/time/chrono/AbstractChronology" | "java/time/chrono/IsoChronology" | "java/time/chrono/IsoEra"
+            | "java/time/temporal/ChronoField" | "java/time/temporal/ChronoUnit" | "java/time/temporal/ValueRange"
             | "jdk/internal/math/FloatToDecimal" | "jdk/internal/math/DoubleToDecimal" | "jdk/internal/math/MathUtils"
             | "java/io/Reader" | "java/io/StringReader" | "java/io/Reader$2" | "java/io/BufferedReader" | "java/io/ObjectStreamField"
             | "java/io/Writer" | "java/io/StringWriter" | "java/io/PrintWriter" | "java/lang/StringBuffer"
@@ -2363,7 +2377,8 @@ impl ClassPath {
             | "java/util/stream/PipelineHelper" | "java/util/stream/AbstractPipeline" | "java/util/stream/ReferencePipeline" | "java/util/stream/ReferencePipeline$Head"
             | "java/nio/file/StandardOpenOption" | "java/nio/file/LinkOption"
             | "javax/swing/event/EventListenerList" | "java/beans/PropertyChangeSupport" | "java/beans/VetoableChangeSupport"
-            | "java/beans/ChangeListenerMap" | "java/beans/PropertyChangeSupport$PropertyChangeListenerMap" | "java/beans/VetoableChangeSupport$VetoableChangeListenerMap") && !name.starts_with("java/util/stream/ReduceOps$") { return None; }
+            | "java/beans/ChangeListenerMap" | "java/beans/PropertyChangeSupport$PropertyChangeListenerMap" | "java/beans/VetoableChangeSupport$VetoableChangeListenerMap") && !name.starts_with("java/util/stream/ReduceOps$")
+            && !name.starts_with("java/time/temporal/TemporalQueries") { return None; }
         let Loaded { class, origin: Origin::Jdk } = self.load(name).ok()?? else { return None };
         Some(class)
     }

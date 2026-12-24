@@ -31,6 +31,58 @@ fn utc_millis([year, month_zero, day, hour, minute, second, millis]: [i64; 7]) -
 }
 
 impl Engine<'_> {
+    /// `ZoneOffset.ofTotalSeconds` of seconds that are no constant, in range on this path: an offset of those seconds
+    /// that is an earlier one where both have the same multiple of a quarter hour, as the JDK's cache makes it
+    /// ([`crate::classpath::ClassPath::zone_offset_cache`]). Its text is not computed. Seconds out of range run the
+    /// JDK's own bytecode, and so does a constant until the path holds an offset that is not in the bytecode's cache.
+    pub(super) fn zone_offset(&mut self, path: &mut Path, member: &crate::classfile::MemberRef) -> Option<Step> {
+        const OFFSET: &str = "java/time/ZoneOffset";
+        const SECONDS: &str = "totalSeconds";
+        if (member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()) != (OFFSET, "ofTotalSeconds", "(I)Ljava/time/ZoneOffset;")
+            || self.pure.is_some() || self.frame.is_some() || !self.cp.zone_offset_cache() {
+            return None;
+        }
+        let frame = path.frames.last().expect("a frame");
+        let at = frame.at;
+        let Some(Val::I(seconds)) = frame.stack.last().cloned() else { return None };
+        let earlier: Vec<(usize, Bits)> = path.objects.iter().enumerate().filter(|(_, o)| o.class == OFFSET)
+            .filter_map(|(o, object)| match object.fields.get(SECONDS) { Some(Val::I(theirs)) => Some((o, theirs.clone())), _ => None }).collect();
+        if [&seconds].into_iter().chain(earlier.iter().map(|(_, theirs)| theirs)).all(|s| self.b.constant_value(s).is_some()) {
+            return None;
+        }
+        let below = self.b.slt(&seconds, &self.b.constant(-64_800, 32));
+        let above = self.b.slt(&self.b.constant(64_800, 32), &seconds);
+        let outside = self.b.or(below, above);
+        match self.implied(path, -outside) {
+            Ok(true) => {}
+            Ok(false) => return match self.implied(path, outside) {
+                Ok(true) => None,
+                Ok(false) => Some(self.branch(path, outside, at, at)),
+                Err(stop) => Some(Err(stop)),
+            },
+            Err(stop) => return Some(Err(stop)),
+        }
+        let (_, odd) = self.b.sdivrem_lazy(&seconds, &self.b.constant(900, 32));
+        let quarter = self.b.is_zero(&odd);
+        let mut same = Vec::new();
+        for (o, theirs) in earlier {
+            let equal = self.b.eq(&seconds, &theirs);
+            let one = self.b.and(quarter, equal);
+            if one != FALSE {
+                same.push((one, o));
+            }
+        }
+        path.frames.last_mut().expect("a frame").stack.pop();
+        let offset = self.alloc(path, OFFSET);
+        let object = &mut path.objects[offset];
+        object.same = same;
+        object.fields.insert(SECONDS.into(), Val::I(seconds));
+        object.fields.insert("id".into(), Val::Unobserved("the text of a zone offset beside one whose seconds are no constant".into()));
+        self.push(path, Val::R(Some(offset)));
+        self.advance(path);
+        Some(Ok(None))
+    }
+
     fn new_fixed_zone(&mut self, path: &mut Path, offset: Val) -> usize {
         let zone = self.alloc(path, ZONE);
         path.objects[zone].fields.insert(FIXED_OFFSET.into(), offset);
