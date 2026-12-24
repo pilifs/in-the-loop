@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-24T16:32:42.800Z",
-  "duration_seconds": 244379,
+  "ended": "2026-12-24T16:33:11.445Z",
+  "duration_seconds": 244408,
   "stats": {
     "turns": 80,
-    "api_calls": 2136,
-    "tool_calls": 3575,
+    "api_calls": 2137,
+    "tool_calls": 3577,
     "tool_errors": 58,
     "compactions": 32,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 4410,
-      "output_tokens": 5099226,
-      "cache_read_input_tokens": 709647235,
-      "cache_creation_input_tokens": 15449320
+      "input_tokens": 4412,
+      "output_tokens": 5099801,
+      "cache_read_input_tokens": 710147859,
+      "cache_creation_input_tokens": 15450706
     }
   },
   "tools": {
-    "Bash": 3457,
+    "Bash": 3458,
     "Read": 28,
     "Write": 28,
     "Agent": 20,
@@ -37,8 +37,8 @@
     "WebSearch": 9,
     "TaskStop": 6,
     "SendMessage": 5,
+    "Monitor": 3,
     "ListAgents": 2,
-    "Monitor": 2,
     "mcp__easel__chart": 2
   },
   "files_touched": [
@@ -520,24 +520,24 @@
     {
       "index": 32,
       "started": "2026-12-24T04:39:52.293Z",
-      "ended": "2026-12-24T16:32:42.800Z",
+      "ended": "2026-12-24T16:33:11.445Z",
       "turns": 1,
-      "api_calls": 85,
+      "api_calls": 86,
       "usage": {
-        "input_tokens": 172,
-        "output_tokens": 156903,
-        "cache_read_input_tokens": 26901477,
-        "cache_creation_input_tokens": 481605
+        "input_tokens": 174,
+        "output_tokens": 157478,
+        "cache_read_input_tokens": 27402101,
+        "cache_creation_input_tokens": 482991
       },
-      "peak_context_tokens": 500626
+      "peak_context_tokens": 502012
     }
   ],
   "log": {
-    "sha256": "097913e8559bc251816a02f16604a48a92aca61f53574fdbef970b31a5824580",
-    "bytes": 33374275,
-    "lines": 24875,
+    "sha256": "74a7279888c7d858255d77071ae3c29aa6bd85e21ab0e928bf0eccafb61d6a23",
+    "bytes": 33379973,
+    "lines": 24882,
     "gzip_bytes": null,
-    "cutId": "639b13f3541ef2c7014a2490f8d949c6496a391aaabdd356d644268821d04892",
+    "cutId": "0020d22f63f59538d3ed4c9b0ebc85438d94c0912dcc2ac3fe6606e2299d2071",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -578,24 +578,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 36,
-        "tool_calls": 53,
+        "api_calls": 37,
+        "tool_calls": 54,
         "tool_errors": 0,
         "compactions": 0,
-        "peak_context_tokens": 213424,
+        "peak_context_tokens": 215539,
         "usage": {
-          "input_tokens": 72,
-          "output_tokens": 79948,
-          "cache_read_input_tokens": 5310638,
-          "cache_creation_input_tokens": 213422
+          "input_tokens": 74,
+          "output_tokens": 81553,
+          "cache_read_input_tokens": 5524060,
+          "cache_creation_input_tokens": 215537
         }
       },
       "log": {
-        "sha256": "cd43ac4e3e35c8386c32632f87596d0484984d354a6475ab64d9a855607cc5ee",
-        "bytes": 466550,
-        "lines": 297,
+        "sha256": "7f60c03f46a91043710e3f2d049a92a518d9027494c40821372a0de86da2602a",
+        "bytes": 473403,
+        "lines": 303,
         "gzip_bytes": null,
-        "cutId": "52f23901309578b1da2472ebd7450ded21261894347f034a22761155f195432d",
+        "cutId": "45041d0900f9155f39ddd3d3abbcc00e48d849ca6a84f6085195726db10bb27a",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a02a1279862c99a56"
       }
@@ -2107,6 +2107,14 @@
       "summary": "Name the module a report is about",
       "body": "A report said it was seen with the first two JARs of the project in alphabetical order. For a program that needs ten JARs of Spring Framework that named spring-core and spring-aop, whatever the finding was about. The link to the source line says which module it is, so the report now names that one and counts the rest. Five of the prepared reports change.\n\nThe release check could not run Jackson Core #1619, because our own JAR of it is named after the pull request. The card of a project can now say what its project would call such a JAR, and the refusal says so. Two tests that copy a fixed list of files into a small repository get the module that the question before a push added.\n\n1,473 quick tests in 151 targets, 80 saved replays and all 11 tests of the release check pass, the slow one with a real job included.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "097913e8559bc251816a02f16604a48a92aca61f53574fdbef970b31a5824580"
+    },
+    {
+      "change_id": "sxqzmkwowsppsynkwwtvpqsploptltkp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check Jackson Core #1619 on the newest release (verification pending)",
+      "body": "The first release check could not tell which published JAR this case stands for. The project's card says it now.\n\nJob: 20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "74a7279888c7d858255d77071ae3c29aa6bd85e21ab0e928bf0eccafb61d6a23"
     }
   ],
   "logs": {
@@ -3079,6 +3087,24 @@
       "lines": 297,
       "gzip_bytes": null,
       "cutId": "52f23901309578b1da2472ebd7450ded21261894347f034a22761155f195432d",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a02a1279862c99a56",
+      "generation": 1
+    },
+    "74a7279888c7d858255d77071ae3c29aa6bd85e21ab0e928bf0eccafb61d6a23": {
+      "url": null,
+      "bytes": 33379973,
+      "lines": 24882,
+      "gzip_bytes": null,
+      "cutId": "0020d22f63f59538d3ed4c9b0ebc85438d94c0912dcc2ac3fe6606e2299d2071",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "7f60c03f46a91043710e3f2d049a92a518d9027494c40821372a0de86da2602a": {
+      "url": null,
+      "bytes": 473403,
+      "lines": 303,
+      "gzip_bytes": null,
+      "cutId": "45041d0900f9155f39ddd3d3abbcc00e48d849ca6a84f6085195726db10bb27a",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a02a1279862c99a56",
       "generation": 1
     }
