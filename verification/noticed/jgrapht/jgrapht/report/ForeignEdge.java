@@ -1,4 +1,6 @@
+import java.util.List;
 import org.jgrapht.GraphPath;
+import org.jgrapht.alg.interfaces.KShortestPathAlgorithm;
 import org.jgrapht.alg.shortestpath.BhandariKDisjointShortestPaths;
 import org.jgrapht.alg.shortestpath.SuurballeKDisjointShortestPaths;
 import org.jgrapht.graph.DefaultWeightedEdge;
@@ -14,11 +16,12 @@ public class ForeignEdge {
         for (int[] edge : edges) {
             graph.setEdgeWeight(graph.addEdge(edge[0], edge[1]), edge[2]);
         }
-        for (var algorithm : new org.jgrapht.alg.interfaces.KShortestPathAlgorithm[] {
-                new SuurballeKDisjointShortestPaths<>(graph), new BhandariKDisjointShortestPaths<>(graph)}) {
-            for (Object path : algorithm.getPaths(1, 2, 3)) {
-                for (Object edge : ((GraphPath<?, ?>) path).getEdgeList()) {
-                    if (!graph.containsEdge((DefaultWeightedEdge) edge)) {
+        List<KShortestPathAlgorithm<Integer, DefaultWeightedEdge>> algorithms =
+                List.of(new SuurballeKDisjointShortestPaths<>(graph), new BhandariKDisjointShortestPaths<>(graph));
+        for (var algorithm : algorithms) {
+            for (GraphPath<Integer, DefaultWeightedEdge> path : algorithm.getPaths(1, 2, 3)) {
+                for (DefaultWeightedEdge edge : path.getEdgeList()) {
+                    if (!graph.containsEdge(edge)) {
                         System.out.println(algorithm.getClass().getSimpleName() + ": " + path + " has the edge " + edge + ", which is not in the graph");
                     }
                 }
