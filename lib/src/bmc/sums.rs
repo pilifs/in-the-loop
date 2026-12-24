@@ -11,7 +11,7 @@ use super::bits::{Bits, Lit, FALSE, TRUE};
 
 /// A word of more terms than this is taken as it is, and so is one built by a longer chain of operations than
 /// [`CHAIN`], where its sum over the integers is asked for.
-const TERMS: usize = 8;
+const TERMS: usize = 16;
 const CHAIN: usize = 32;
 
 /// A constant plus multiples of words, which are numbered as they come up and in that order here.
@@ -24,6 +24,23 @@ pub(super) struct Sum {
 impl Sum {
     fn word(id: u32) -> Sum {
         Sum { constant: 0, terms: vec![(id, 1)] }
+    }
+
+    pub(super) fn constant(&self) -> i128 {
+        self.constant
+    }
+
+    /// The words and how often each counts.
+    pub(super) fn terms(&self) -> &[(u32, i128)] {
+        &self.terms
+    }
+
+    /// `self` as `d * whole + rest`: the terms that are multiples of `d`, and the others with what the constant leaves,
+    /// which is not negative and smaller than `d`.
+    pub(super) fn split(&self, d: i128) -> (Sum, Sum) {
+        let (whole, rest): (Vec<_>, Vec<_>) = self.terms.iter().partition(|(_, k)| k % d == 0);
+        (Sum { constant: self.constant.div_euclid(d), terms: whole.into_iter().map(|(id, k)| (id, k / d)).collect() },
+         Sum { constant: self.constant.rem_euclid(d), terms: rest })
     }
 
     /// `k * self + l * other`, each number taken through `reduce`. `None` past [`TERMS`] or an `i128`.
@@ -70,6 +87,8 @@ pub(super) struct Sums {
     sums: HashMap<Bits, Sum>,
     first: HashMap<(usize, Sum), Bits>,
     made: HashMap<Bits, Made>,
+    /// The first quotient of a number that is no quotient itself, by all it was divided by ([`Sums::root`]).
+    quotients: HashMap<(Bits, i128), Bits>,
     exact: HashMap<Bits, Rc<Exact>>,
     /// The words whose sums are being worked out. A word and its complement can each be known by the other.
     open: Vec<Bits>,
@@ -224,6 +243,41 @@ impl Sums {
         exact
     }
 
+    /// What the signed value of `x` can be.
+    pub(super) fn limits(&mut self, x: &Bits) -> (i128, i128) {
+        let exact = self.exact(x, 0);
+        (exact.low, exact.high)
+    }
+
+    /// Whether `x` has the value of `sum` over the integers for every value of the words in it.
+    pub(super) fn counts(&mut self, x: &Bits, sum: &Sum) -> bool {
+        self.exact(x, 0).sum == *sum
+    }
+
+    /// Whether a sum fits the width for every value of its words.
+    pub(super) fn fits(&mut self, sum: &Sum, width: usize) -> bool {
+        let (mut low, mut high) = (sum.constant, sum.constant);
+        for &(id, k) in &sum.terms {
+            let (least, most) = self.limits(&self.words[id as usize].clone());
+            (low, high) = (low + (k * least).min(k * most), high + (k * least).max(k * most));
+        }
+        low == wrap(low, width) && high == wrap(high, width)
+    }
+
+    /// What `k * a + l * b` can be over the integers. `None` where the width may be too small for it.
+    pub(super) fn reach(&mut self, a: &Bits, k: i128, b: &Bits, l: i128) -> Option<(i128, i128)> {
+        let ((a_low, a_high), (b_low, b_high)) = (self.limits(a), self.limits(b));
+        let ends = |low: i128, high: i128, k: i128| ((k * low).min(k * high), (k * low).max(k * high));
+        let ((low, high), (l_low, l_high)) = (ends(a_low, a_high, k), ends(b_low, b_high, l));
+        let (low, high) = (low + l_low, high + l_high);
+        (low == wrap(low, a.len()) && high == wrap(high, a.len())).then_some((low, high))
+    }
+
+    /// The word a sum's term counts.
+    pub(super) fn word_of(&self, id: u32) -> Bits {
+        self.words[id as usize].clone()
+    }
+
     /// The word that already is `k * a + l * b`, or else the sum to [`Sums::record`] the one to be built as. `None` for
     /// the sum of a word that is taken as it is.
     pub(super) fn find(&mut self, a: &Bits, k: i128, b: &Bits, l: i128) -> Result<Bits, Option<Sum>> {
@@ -252,6 +306,25 @@ impl Sums {
         self.keep(x, sum);
     }
 
+    /// What `a / d` divides in the end and by how much: a quotient divided again is one division by the product, whatever
+    /// the signs, as both round toward zero. A divisor past the width is not followed.
+    fn root(&self, a: &Bits, d: i128) -> (Bits, i128) {
+        let (mut a, mut d) = (a, d);
+        while let Some(Made::Quotient(whole, by)) = self.made.get(a) {
+            let product = d * i128::from(*by);
+            if product != wrap(product, a.len()) {
+                break;
+            }
+            (a, d) = (whole, product);
+        }
+        (a.clone(), d)
+    }
+
+    /// The quotient of `a` by a constant, where the same number was divided by as much in other steps.
+    pub(super) fn known_quotient(&self, a: &Bits, d: i128) -> Option<Bits> {
+        self.quotients.get(&self.root(a, d)).cloned()
+    }
+
     /// `q` and `r` are the quotient and remainder of `a` by a constant that is neither zero, one nor minus one.
     pub(super) fn record_division(&mut self, a: &Bits, d: i64, q: &Bits, r: &Bits) {
         // What a word is made of has its own sum before the word has, so that following it down ends.
@@ -259,7 +332,12 @@ impl Sums {
         if !self.sums.contains_key(q) {
             self.made.insert(q.clone(), Made::Quotient(a.clone(), d));
         }
-        let quotient = self.of(q);
+        let first = self.quotients.entry(self.root(a, d.into())).or_insert_with(|| q.clone()).clone();
+        let quotient = self.of(&first);
+        if !self.sums.contains_key(q) && value(q).is_none() {
+            // By shifts, which are bits of their own.
+            self.keep(q, quotient.clone());
+        }
         let width = a.len();
         if value(r).is_some() || self.sums.contains_key(r) {
             return;

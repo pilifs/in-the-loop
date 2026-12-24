@@ -10,8 +10,9 @@
 //! under what holds of every one and built as a circuit only where a model got it wrong
 //! ([`bits::Blaster::sdivrem_lazy`], [`bits::Blaster::mul_lazy`]); a quotient times its divisor is the dividend
 //! less the remainder, with no product. Whether a product overflows is read from the leading bits of its factors and
-//! the product itself (`bits::products`). Two words that are one sum of the same words are one word (`sums`), and a word
-//! read back from the cells of a constant table is the table's index where every cell says so (`lookups`).
+//! the product itself (`bits::products`). Two words that are one sum of the same words are one word (`sums`), the
+//! multiples of a constant in a sum are divided by it without a divider (`quotients`), and a word read back from the
+//! cells of a constant table is the table's index where every cell says so (`lookups`).
 //! Loops are unwound up to a bound, as JBMC's are, and a path that needs more is no verdict. Once more paths have
 //! been explored than a small search has ([`Options::merge_after`]), paths are merged where they meet: one that
 //! reaches an instruction with more than one way in (after an `if`, a loop header, a handler) waits there, and the
@@ -153,6 +154,7 @@ pub use loops::{covering_unwind, exhausted_text, Exhausted};
 mod observed;
 pub(crate) mod regex;
 pub(crate) use regex::compiles_constant;
+mod quotients;
 mod reciprocal;
 mod reflection;
 mod thread_locals;
@@ -386,6 +388,8 @@ pub struct Outcome {
     /// How many paths were absorbed into another at a join point ([`Engine::merge`]).
     pub merges: u64,
     pub solves: u64,
+    /// See [`Stats::conflicts`].
+    pub conflicts: u64,
     pub solving: f64,
     pub evaluated: u64,
     pub evaluating: f64,
@@ -402,6 +406,9 @@ pub struct Outcome {
     /// limit, so that they were taken for the division ([`reciprocal`]).
     pub reciprocals: u64,
     pub reciprocals_proved: u64,
+    /// How many divisions by a constant were of a sum with a multiple of it, so that part of the quotient was known
+    /// ([`quotients`]).
+    pub quotients: u64,
     /// How many words computed from what a constant table holds were the table's index at the index's value in the
     /// path's model, and how many of those the path proved to be it ([`lookups`]).
     pub read_backs: u64,
@@ -493,6 +500,7 @@ impl Outcome {
             paths: self.paths,
             merges: self.merges,
             solver_calls: self.solves,
+            conflicts: self.conflicts,
             solving_seconds: self.solving,
             gates_evaluated: self.evaluated,
             evaluating_seconds: self.evaluating,
@@ -502,6 +510,7 @@ impl Outcome {
             multiplications_built: self.refined_multiplications,
             reciprocals: self.reciprocals,
             reciprocals_proved: self.reciprocals_proved,
+            quotients: self.quotients,
             read_backs: self.read_backs,
             read_backs_proved: self.read_backs_proved,
             word_operations: self.word_operations,
@@ -560,6 +569,10 @@ pub struct Stats {
     pub paths: u64,
     pub merges: u64,
     pub solver_calls: u64,
+    /// The solver's conflicts in all its calls, which unlike the seconds are the same on every machine and under any
+    /// load. Absent for a solver that does not count them.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub conflicts: u64,
     pub solving_seconds: f64,
     pub gates_evaluated: u64,
     pub evaluating_seconds: f64,
@@ -572,6 +585,9 @@ pub struct Stats {
     pub reciprocals: u64,
     #[serde(skip_serializing_if = "is_zero")]
     pub reciprocals_proved: u64,
+    /// Divisions by a constant of a sum with a multiple of it. Absent where there is none.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub quotients: u64,
     /// Words read back through a constant table, and those taken for its index. Absent where there is none.
     #[serde(skip_serializing_if = "is_zero")]
     pub read_backs: u64,
@@ -1470,6 +1486,7 @@ enum End {
 }
 
 /// Why the engine stops without a verdict.
+#[derive(Debug)]
 enum Stop {
     Unsupported(String),
     Budget(String),
@@ -1559,6 +1576,8 @@ struct Engine<'a> {
     /// See [`Outcome::reciprocals`].
     reciprocals: u64,
     reciprocals_proved: u64,
+    /// See [`Outcome::quotients`].
+    quotients: u64,
     /// See [`Outcome::read_backs`].
     read_backs: u64,
     read_backs_proved: u64,
@@ -1714,6 +1733,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         trig_brackets: HashMap::new(),
         reciprocals: 0,
         reciprocals_proved: 0,
+        quotients: 0,
         read_backs: 0,
         read_backs_proved: 0,
         assumption_ids: Default::default(),
@@ -1770,6 +1790,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         paths: engine.paths,
         merges: engine.merges,
         solves: engine.b.solves,
+        conflicts: engine.b.work(),
         solving: engine.b.solving.as_secs_f64(),
         evaluated: engine.b.evaluated,
         evaluating: engine.b.evaluating.as_secs_f64(),
@@ -1781,6 +1802,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         refined_multiplications: engine.b.multiplications().1,
         reciprocals: engine.reciprocals,
         reciprocals_proved: engine.reciprocals_proved,
+        quotients: engine.quotients,
         read_backs: engine.read_backs,
         read_backs_proved: engine.read_backs_proved,
         word_operations: engine.b.word_operations() as u64,
@@ -6869,7 +6891,11 @@ impl<'a> Engine<'a> {
             ArithOp::Mul => self.b.mul_lazy(&x, &y),
             ArithOp::Div | ArithOp::Rem => {
                 let zero = self.b.is_zero(&y);
-                let (q, r) = self.b.sdivrem_lazy(&x, &y);
+                let known = match self.b.constant_value(&y) {
+                    Some(d) => self.divided_sum(path, &x, d)?,
+                    None => None,
+                };
+                let (q, r) = known.unwrap_or_else(|| self.b.sdivrem_lazy(&x, &y));
                 let value = wrap(if op == ArithOp::Div { q } else { r });
                 return self.branch_throw(path, zero, "java/lang/ArithmeticException", value);
             }
@@ -6976,6 +7002,15 @@ impl<'a> Engine<'a> {
         let Some(method) = integers::method(owner, name, descriptor) else {
             return unsupported(format!("{}.{name}{descriptor}", owner.replace('/', ".")));
         };
+        if let (integers::Method::FloorDiv | integers::Method::FloorMod, Some(d)) = (method, a.get(1).and_then(|d| self.b.constant_value(d)).filter(|&d| d > 1)) {
+            if let Some((quotient, left)) = self.floor_of_sum(path, &a[0], d)? {
+                let value = if method == integers::Method::FloorDiv { quotient } else { left };
+                let value = if parsed.ret == Type::Long { value } else { self.b.trunc(&value, 32) };
+                self.push(path, wrap(value));
+                self.advance(path);
+                return Ok(None);
+            }
+        }
         let (value, overflow) = method.circuit(&mut self.b, &a, parsed.ret != Type::Long);
         if overflow != FALSE {
             return self.branch_throw(path, overflow, "java/lang/ArithmeticException", wrap(value));

@@ -451,3 +451,31 @@ fn a_product_overflows_where_the_long_product_and_the_division_say_so() {
     assert_eq!(refuted_at(&asked(&classes, "Products", "dividedAlone", "true")), -1);
     assert_eq!(refuted_at(&asked(&classes, "Products", "squareOneMore", "true")).abs(), 3037000500);
 }
+
+/// Numbers put together from parts and taken apart again by constants. Each claim holds up to the last value that fits
+/// its width, which no search over a divider's bits settles, and fails at the next one or below zero.
+#[test]
+fn a_number_put_together_from_parts_divides_into_them() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = fixture("Quotients") else { return };
+    run(Command::new("java").arg("-cp").arg(&classes).arg("Quotients"));
+    let millis = "ms >= 0 && ms < 1000";
+    let time = "h >= 0 && h < 24 && m >= 0 && m < 60 && s >= 0 && s < 60";
+    for (method, guard, wrong) in [
+        ("seconds", format!("s >= 0 && s <= 9223372036854774L && {millis}"), None),
+        ("seconds", format!("s == 9223372036854775L && {millis}"), Some(9223372036854775)),
+        ("seconds", format!("s >= -1 && s <= 1000 && {millis}"), Some(-1)),
+        ("secondsDown", format!("s >= -9223372036854775L && s <= 9223372036854774L && {millis}"), None),
+        ("clock", format!("d >= 0 && d <= 106751991167299L && {time}"), None),
+        ("clock", format!("d == 106751991167300L && {time}"), Some(106751991167300)),
+        ("cycles", "c >= 0 && c <= 5000000 && y >= 0 && y < 400".into(), None),
+        ("cycles", "c >= -1 && c <= 5000000 && y >= 0 && y < 400".into(), Some(-1)),
+        ("steps", "true".into(), None),
+    ] {
+        let answer = asked(&classes, "Quotients", method, &guard);
+        match wrong {
+            None => assert_eq!(answer.verdict, Verdict::Verified, "{method} where {guard}: {}", answer.output),
+            Some(at) => assert_eq!(refuted_at(&answer), at, "{method} where {guard}"),
+        }
+    }
+}

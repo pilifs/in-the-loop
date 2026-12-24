@@ -16,7 +16,7 @@ mod products;
 
 use super::sat::{Gate, WordOp};
 use super::lookups::Lookups;
-use super::sums::Sums;
+use super::sums::{Sum, Sums};
 
 /// A propositional literal: a positive or negative variable number, as a SAT solver numbers them.
 pub type Lit = i32;
@@ -131,6 +131,8 @@ struct Lazy {
     undone: Option<(Bits, Lit)>,
     /// The product of the same two words at the other width, where one of the two is an int's.
     half: Option<usize>,
+    /// Whether the quotient is another division's ([`Sums::known_quotient`]), so that only the remainder is this one's.
+    shared: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -366,13 +368,22 @@ fn is_const(l: Lit) -> bool {
     l == TRUE || l == FALSE
 }
 
-/// Whether the bits are the constant zero.
 /// How many low bits a word needs as a signed number: every bit above them is the last one of them again.
 fn own(x: &[Lit]) -> usize {
-    let sign = x[x.len() - 1];
-    x.iter().rposition(|&l| l != sign).map_or(1, |i| i + 2)
+    let Some(sign) = x.last() else { return 0 };
+    x.iter().rposition(|l| l != sign).map_or(1, |i| i + 2)
 }
 
+/// Makes the bits of `x` that its values, `low` to `high`, have no use for repeat its sign, or its sign a constant.
+fn fit(x: &mut Bits, low: i128, high: i128) {
+    let used = 128 - high.max(-low - 1).leading_zeros() as usize;
+    if used < x.len() {
+        let sign = if low >= 0 { FALSE } else if high < 0 { TRUE } else { x[used] };
+        x[used..].fill(sign);
+    }
+}
+
+/// Whether the bits are the constant zero.
 fn is_zero_const(bits: &Bits) -> bool {
     bits.iter().all(|&l| l == FALSE)
 }
@@ -962,7 +973,10 @@ impl Blaster {
         self.encoding(|s| match s.sums.find(a, k, b, l) {
             Ok(word) => word,
             Err(sum) => {
-                let out = build(s);
+                let mut out = build(s);
+                if let Some((low, high)) = s.sums.reach(a, k, b, l) {
+                    fit(&mut out, low, high);
+                }
                 s.sums.record(&out, sum, a, k, b, l);
                 out
             }
@@ -995,6 +1009,60 @@ impl Blaster {
             return product;
         }
         self.sum(x, c.into(), &zero, 0, |s| s.mul_built(x, &s.constant(c, x.len())))
+    }
+
+    /// The sum `x` is, modulo two to its width.
+    pub(super) fn sum_of(&mut self, x: &Bits) -> Sum {
+        self.sums.of(x)
+    }
+
+    /// The least and the greatest value `x` can have, as far as is known without its circuit.
+    pub(super) fn limits(&mut self, x: &Bits) -> (i128, i128) {
+        self.sums.limits(x)
+    }
+
+    /// Whether `x` is `sum` over the integers whatever its words are, and `parts` of it all fit the width.
+    pub(super) fn counts(&mut self, x: &Bits, sum: &Sum, parts: &[&Sum]) -> bool {
+        self.sums.counts(x, sum) && parts.iter().all(|part| self.sums.fits(part, x.len()))
+    }
+
+    /// The word a term of a sum counts.
+    pub(super) fn word_of(&self, id: u32) -> Bits {
+        self.sums.word_of(id)
+    }
+
+    /// The word a sum is.
+    pub(super) fn weigh(&mut self, sum: &Sum, width: usize) -> Bits {
+        let mut word = self.constant(sum.constant() as i64, width);
+        for &(id, k) in sum.terms() {
+            let factor = self.constant(k as i64, width);
+            let part = self.word_of(id);
+            let part = self.mul(&part, &factor);
+            word = self.add(&word, &part);
+        }
+        word
+    }
+
+    /// Whether a sum has a value over the integers that fits the width.
+    pub(super) fn sum_fits(&mut self, sum: &Sum, width: usize) -> Lit {
+        // As wide as it takes to add it up without wrapping.
+        let mut most = sum.constant().abs();
+        for &(id, k) in sum.terms() {
+            let (low, high) = self.limits(&self.word_of(id).clone());
+            most += k.abs() * low.abs().max(high.abs());
+        }
+        let wide = (129 - most.leading_zeros() as usize).max(width);
+        self.encoding(|s| {
+            let bits = |k: i128| -> Bits { (0..wide).map(|i| if k >> i & 1 == 1 { TRUE } else { FALSE }).collect() };
+            let mut all = bits(sum.constant());
+            for &(id, k) in sum.terms() {
+                let word = s.word_of(id);
+                let part = s.mul_built(&s.sext(&word, wide), &bits(k));
+                all = s.add_carry(&all, &part, FALSE).0;
+            }
+            let back = s.sext(&all[..width].to_vec(), wide);
+            s.eq_built(&all, &back)
+        })
     }
 
     /// The factor and the constant a word is the product of, where it is one.
@@ -1059,6 +1127,9 @@ impl Blaster {
     }
 
     fn ult_built(&mut self, a: &Bits, b: &Bits) -> Lit {
+        // Above the bits either needs, both repeat their signs, which keeps their order.
+        let own = own(a).max(own(b));
+        let (a, b) = (&a[..own].to_vec(), &b[..own].to_vec());
         let nb = self.not_bits(b);
         let (_, carry) = self.add_carry(a, &nb, TRUE);
         -carry
@@ -1072,9 +1143,8 @@ impl Blaster {
         if self.known_equal(a, b) == Some(true) {
             return FALSE;
         }
-        let mut fa = a.clone();
-        let mut fb = b.clone();
-        let last = a.len() - 1;
+        let last = own(a).max(own(b)) - 1;
+        let (mut fa, mut fb) = (a[..=last].to_vec(), b[..=last].to_vec());
         fa[last] = -fa[last];
         fb[last] = -fb[last];
         self.encoding(|s| s.ult_built(&fa, &fb))
@@ -1132,7 +1202,7 @@ impl Blaster {
 
     fn eq_built(&mut self, a: &Bits, b: &Bits) -> Lit {
         let mut acc = TRUE;
-        for (&x, &y) in a.iter().zip(b) {
+        for (&x, &y) in a.iter().zip(b).take(own(a).max(own(b))) {
             let d = self.xor(x, y);
             acc = self.and(acc, -d);
         }
@@ -1192,14 +1262,29 @@ impl Blaster {
         let width = a.len();
         let facts = self.deferred.is_none();
         let undone = self.undone_by(a, b);
+        let by = self.constant_value(b).filter(|d| !(-1..=1).contains(d)).map(i128::from);
+        let (low, high) = self.sums.limits(a);
+        if by.is_some_and(|d| low.abs().max(high.abs()) < d.abs()) {
+            return (self.constant(0, width), a.clone());
+        }
+        // The same number divided in other steps has the same quotient, and what is left follows from it.
+        let known = by.and_then(|d| self.sums.known_quotient(a, d));
         let i = self.lazy.len();
-        let q: Bits = (0..width).map(|_| self.gate(Def::Lazy(i as u32))).collect();
-        let r: Bits = (0..width).map(|_| self.gate(Def::Lazy(i as u32))).collect();
-        self.lazy.push(Lazy { op: Op::DivRem, a: a.clone(), b: b.clone(), q: q.clone(), r: r.clone(), refined: false, facts, fits: None, undone, half: None });
+        let mut q: Bits = known.clone().unwrap_or_else(|| (0..width).map(|_| self.gate(Def::Lazy(i as u32))).collect());
+        let mut r: Bits = (0..width).map(|_| self.gate(Def::Lazy(i as u32))).collect();
+        if let Some(d) = by {
+            // By a constant both are only as large as the dividend lets them be.
+            let (one, other, most) = (low / d, high / d, d.abs() - 1);
+            if known.is_none() {
+                fit(&mut q, one.min(other), one.max(other));
+            }
+            fit(&mut r, low.min(0).max(-most), high.max(0).min(most));
+        }
+        self.lazy.push(Lazy { op: Op::DivRem, a: a.clone(), b: b.clone(), q: q.clone(), r: r.clone(), refined: false, facts, fits: None, undone, half: None, shared: known.is_some() });
         self.divisions.insert((a.clone(), b.clone()), i);
         // Before the facts, which are built from sums of the quotient and the remainder.
-        if let Some(d) = self.constant_value(b).filter(|d| !(-1..=1).contains(d)) {
-            self.sums.record_division(a, d, &q, &r);
+        if let Some(d) = by {
+            self.sums.record_division(a, d as i64, &q, &r);
         }
         if facts {
             self.division_facts(a, b, &q, &r);
@@ -1239,7 +1324,7 @@ impl Blaster {
         let p: Bits = (0..width).map(|_| self.gate(Def::Lazy(i as u32))).collect();
         let facts = self.deferred.is_none();
         let fits = (own(a) + own(b) <= width).then_some(TRUE);
-        self.lazy.push(Lazy { op: Op::Mul, a: a.clone(), b: b.clone(), q: p.clone(), r: Vec::new(), refined: false, facts, fits, undone: None, half: None });
+        self.lazy.push(Lazy { op: Op::Mul, a: a.clone(), b: b.clone(), q: p.clone(), r: Vec::new(), refined: false, facts, fits, undone: None, half: None, shared: false });
         self.pair_with_its_half(&key, i);
         self.products.insert(key, i);
         if facts {
@@ -1407,7 +1492,8 @@ impl Blaster {
                 Def::Lazy(i) => {
                     let l = &self.lazy[i as usize];
                     if !std::mem::replace(&mut found[i as usize], true) {
-                        stack.extend(l.a.iter().chain(&l.b).map(|x| x.unsigned_abs() as usize));
+                        let shared = if l.shared { &l.q[..] } else { &[] };
+                        stack.extend(l.a.iter().chain(&l.b).chain(shared).map(|x| x.unsigned_abs() as usize));
                     }
                 }
                 Def::Word(i) => stack.extend(self.word_ops[i as usize].operands.iter().flatten().map(|x| x.unsigned_abs() as usize)),
@@ -1588,6 +1674,13 @@ impl Blaster {
     fn refine_operation_built(&mut self, i: usize) {
         let (a, b) = (self.lazy[i].a.clone(), self.lazy[i].b.clone());
         let (q, r) = match self.lazy[i].op {
+            // The quotient is another operation's to get right.
+            Op::DivRem if self.lazy[i].shared => {
+                let q = self.lazy[i].q.clone();
+                let back = self.mul_built(&q, &b);
+                let less = self.not_bits(&back);
+                (q, self.add_carry(&a, &less, TRUE).0)
+            }
             Op::DivRem => self.sdivrem(&a, &b),
             Op::Mul => (self.mul(&a, &b), Vec::new()),
         };
@@ -1901,11 +1994,14 @@ impl Blaster {
                     if ready {
                         let (a, b) = (value_in(model, &l.a).expect("ready"), value_in(model, &l.b).expect("ready"));
                         let (q, r) = real_operation(l.op, l.a.len(), a, b);
-                        for (k, &bit) in l.q.iter().enumerate() {
-                            model.set(bit as usize, (q >> k) & 1 == 1);
-                        }
-                        for (k, &bit) in l.r.iter().enumerate() {
-                            model.set(bit as usize, (r >> k) & 1 == 1);
+                        let own = if l.shared { &[][..] } else { &l.q[..] };
+                        let bits = own.iter().enumerate().map(|(k, &bit)| (bit, q >> k & 1 == 1));
+                        for (bit, set) in bits.chain(l.r.iter().enumerate().map(|(k, &bit)| (bit, r >> k & 1 == 1))) {
+                            // One that the limits of the result made constant has that value on every real operand.
+                            debug_assert!(!is_const(bit) || (bit == TRUE) == set, "{:?} of {a} and {b} is outside its limits", l.op);
+                            if !is_const(bit) {
+                                model.set(bit as usize, set);
+                            }
                         }
                         stack.pop();
                         done += 1;
@@ -2202,6 +2298,69 @@ mod tests {
         let y_zero = b.is_zero(&y);
         assert_eq!(b.solve_with(&[y_zero]), Some(true));
         assert_eq!(b.wrong_operation(&b.every_operation()), None);
+    }
+
+    /// Divided by two constants in either order or by their product at once, a number has one quotient. What the second
+    /// step leaves is the real remainder, whichever division came first, also where facts are given on demand.
+    #[test]
+    fn a_number_divided_in_steps_has_one_quotient() {
+        for (first, then, defer) in [(10, 100, false), (10, 100, true), (4, 25, true), (25, 4, false), (-7, 3, true)] {
+            for at_once_first in [false, true] {
+                let mut b = Blaster::new();
+                let n = b.fresh(32);
+                if defer {
+                    b.defer();
+                }
+                let [first, then, both] = [first, then, first * then].map(|d| (d, b.constant(d, 32)));
+                let early = at_once_first.then(|| b.sdivrem_lazy(&n, &both.1));
+                let (upper, _) = b.sdivrem_lazy(&n, &first.1);
+                let (quotient, left) = b.sdivrem_lazy(&upper, &then.1);
+                let (same, rest) = early.unwrap_or_else(|| b.sdivrem_lazy(&n, &both.1));
+                assert_eq!(b.eq(&same, &quotient), TRUE, "{} and {}", first.0, then.0);
+                for value in [1234, -98_765, 999, i32::MIN.into(), i32::MAX.into()] {
+                    let at = b.eq(&n, &b.constant(value, 32));
+                    let real = [value / both.0, value / first.0 % then.0, value % both.0];
+                    let words = [&quotient, &left, &rest];
+                    let is = words.map(|w| w.clone()).iter().zip(real).map(|(w, v)| b.eq(w, &b.constant(v, 32))).collect::<Vec<_>>();
+                    let all = b.all(&is);
+                    assert_eq!(solve_refined(&mut b, &[at, -all]), Some(false), "{value} by {} and {}", first.0, then.0);
+                    assert_eq!(solve_refined(&mut b, &[at]), Some(true));
+                }
+                // Between two inputs the remainder still is one: never as large as the divisor.
+                let small = b.within(&left, 31 - (then.0 as i32).leading_zeros() as usize + 1);
+                assert_eq!(solve_refined(&mut b, &[-small]), Some(false));
+            }
+        }
+        // A product past the width is no divisor: what is left of the first quotient is all of it.
+        let mut b = Blaster::new();
+        let n = b.fresh(32);
+        let by = b.constant(100_000, 32);
+        let (upper, _) = b.sdivrem_lazy(&n, &by);
+        assert_eq!(b.sdivrem_lazy(&upper, &by), (b.constant(0, 32), upper));
+    }
+
+    /// Every range of six-bit values: the word keeps each value of it, and has no bit more than the range needs.
+    #[test]
+    fn a_word_is_as_wide_as_its_values() {
+        for low in -32i128..32 {
+            for high in low..32 {
+                let mut x: Bits = (2..8).collect();
+                fit(&mut x, low, high);
+                for v in low..=high {
+                    let set = |l: Lit| match l {
+                        TRUE => true,
+                        FALSE => false,
+                        l => v >> (l - 2) & 1 == 1,
+                    };
+                    assert!((0..6).all(|i| set(x[i]) == (v >> i & 1 == 1)), "{v} in {low}..={high}: {x:?}");
+                }
+                let free: std::collections::BTreeSet<Lit> = x.iter().copied().filter(|&l| !is_const(l)).collect();
+                // The bits of the larger end, and the sign where it is open.
+                let most = high.max(-low - 1);
+                let needed = (0..).find(|&n| most < 1 << n).unwrap() + usize::from(low < 0 && high >= 0);
+                assert_eq!(free.len(), needed, "{low}..={high}: {x:?}");
+            }
+        }
     }
 
     /// Every dividend by every divisor at a width where all can be tried, the constant divisors by their narrower

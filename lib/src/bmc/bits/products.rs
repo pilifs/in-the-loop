@@ -103,6 +103,11 @@ impl Blaster {
         sizes
     }
 
+    /// Whether `x` is at least `-2^places` and less than `2^places`.
+    pub(in super::super) fn within(&mut self, x: &Bits, places: usize) -> Lit {
+        self.sizes(x).get(places).map_or(TRUE, |&more| -more)
+    }
+
     /// What the product `p` of `a` and `b` is by their leading bits alone, each as a clause: it fits for factors that
     /// small, and where it fits it is at least `2^(i+j)` for factors of at least `2^i` and `2^j`, smaller for smaller
     /// ones, and of their sign or zero. Two negative factors can reach the power itself.
