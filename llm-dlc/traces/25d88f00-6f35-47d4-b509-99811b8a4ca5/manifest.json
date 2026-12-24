@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-24T08:47:33.146Z",
-  "duration_seconds": 23021,
+  "ended": "2026-12-24T09:35:14.685Z",
+  "duration_seconds": 25882,
   "stats": {
     "turns": 1,
-    "api_calls": 721,
-    "tool_calls": 965,
-    "tool_errors": 13,
-    "compactions": 6,
+    "api_calls": 791,
+    "tool_calls": 1062,
+    "tool_errors": 16,
+    "compactions": 7,
     "peak_context_tokens": 566547,
     "usage": {
-      "input_tokens": 1446,
-      "output_tokens": 1136627,
-      "cache_read_input_tokens": 234175656,
-      "cache_creation_input_tokens": 3490797
+      "input_tokens": 1586,
+      "output_tokens": 1265986,
+      "cache_read_input_tokens": 259127735,
+      "cache_creation_input_tokens": 3910390
     }
   },
   "tools": {
-    "Bash": 954,
+    "Bash": 1051,
     "Read": 5,
     "TaskStop": 3,
     "ToolSearch": 2,
@@ -124,24 +124,38 @@
     {
       "index": 6,
       "started": "2026-12-24T08:40:00.880Z",
-      "ended": "2026-12-24T08:47:33.146Z",
+      "ended": "2026-12-24T09:31:41.172Z",
       "turns": 0,
-      "api_calls": 33,
+      "api_calls": 94,
       "usage": {
-        "input_tokens": 66,
-        "output_tokens": 38899,
-        "cache_read_input_tokens": 4988870,
-        "cache_creation_input_tokens": 214198
+        "input_tokens": 188,
+        "output_tokens": 161721,
+        "cache_read_input_tokens": 29226958,
+        "cache_creation_input_tokens": 547977
       },
-      "peak_context_tokens": 228315
+      "peak_context_tokens": 562094
+    },
+    {
+      "index": 7,
+      "started": "2026-12-24T09:34:04.983Z",
+      "ended": "2026-12-24T09:35:14.685Z",
+      "turns": 0,
+      "api_calls": 9,
+      "usage": {
+        "input_tokens": 18,
+        "output_tokens": 6537,
+        "cache_read_input_tokens": 713991,
+        "cache_creation_input_tokens": 85814
+      },
+      "peak_context_tokens": 99931
     }
   ],
   "log": {
-    "sha256": "515c981ff26db1540ab8733b94c4219980e52f32f0929c2b16640288918e262e",
-    "bytes": 9005519,
-    "lines": 5932,
+    "sha256": "3f81de5bea2d860338a45873d77e123d56f3006214d8888a41297de29783470e",
+    "bytes": 9980682,
+    "lines": 6511,
     "gzip_bytes": null,
-    "cutId": "a5bf1d448fb467847cd309ff77521cb756ee38e444d5a8749f1bad460eef3f5f",
+    "cutId": "902640664bbe78752ae60ea4b80668c4820d5bb08c01b213d9fe3d6b9a621c65",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -314,6 +328,14 @@
       "summary": "Hand the unmodified checker to its jobs as a named input (verification pending)",
       "body": "The batch that asks the checker from before this brief failed in its first three jobs after half a second: a job's own view has no scratch folder, and the binary was read from one. That was the manifest's mistake, not an answer.\n\nThe old checker is now an input like any other. A small readiness operation names the runner's own build of lib/ at 0dad3736c209 by path and SHA-256 (013c08c9b14c, the digest the baseline batch recorded), and every job of the batch asks for it. The 13 new jobs supersede the ones that could not run. They no longer build the current checker, which they don't use.\n\nThe memory estimate is corrected as well. The measured jobs of this experiment peak at 0.2 to 1.7 GiB and asked for 10, so they waited for room they didn't need. New batches ask for 3.\n\nVerified: the manifest passes the batch checks, the manifest of the held-back batch comes out byte for byte as committed, and the binary at the named path has the named digest.\n\nJobs: 20261224-083600-proof-03-unmodified-i1-d4a94337 20261224-083600-proof-03-unmodified-i2-164691b0 20261224-083600-proof-03-unmodified-i3-db1f4f8a 20261224-083600-proof-03-unmodified-i4-e31c7da8 20261224-083600-proof-03-unmodified-i5-05e5dbb8 20261224-083600-proof-03-unmodified-i6-ce96385d 20261224-083600-proof-03-unmodified-i7-2267e5c6 20261224-083600-proof-03-unmodified-t1-7f322a62 20261224-083600-proof-03-unmodified-t2-c5ff6e6d 20261224-083600-proof-03-unmodified-t3-b03efa0b 20261224-083600-proof-03-unmodified-t4-9293ea05 20261224-083600-proof-03-unmodified-t5-5ebc2d72 20261224-083600-proof-03-unmodified-t6-06b6742d\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "515c981ff26db1540ab8733b94c4219980e52f32f0929c2b16640288918e262e"
+    },
+    {
+      "change_id": "mnxpllrqntsmpkknnsntmpktssymuwtr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the held-back case T5 the JDK it is asked on (verification pending)",
+      "body": "The first job of T5 ended after 0.6 s, before any checker or JVM started. The earlier setup of the case names JDK 17, its registered questions are compiled and run on JDK 21, and a job sees only what its operations name. The manifest writer now adds an operation that is already answered and names that JDK. T5's job for the unmodified checker had the same gap and had not started, so both are replaced. No question, no driver and no other row changed.\n\nJobs 20261224-083700-proof-03-held-back-t5-9ad99477 and 20261224-083600-proof-03-unmodified-t5-bbd615b9.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3f81de5bea2d860338a45873d77e123d56f3006214d8888a41297de29783470e"
     }
   ],
   "logs": {
@@ -503,6 +525,15 @@
       "lines": 5932,
       "gzip_bytes": null,
       "cutId": "a5bf1d448fb467847cd309ff77521cb756ee38e444d5a8749f1bad460eef3f5f",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "3f81de5bea2d860338a45873d77e123d56f3006214d8888a41297de29783470e": {
+      "url": null,
+      "bytes": 9980682,
+      "lines": 6511,
+      "gzip_bytes": null,
+      "cutId": "902640664bbe78752ae60ea4b80668c4820d5bb08c01b213d9fe3d6b9a621c65",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }

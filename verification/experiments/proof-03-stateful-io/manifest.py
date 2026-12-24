@@ -29,6 +29,9 @@ MEMORY = "10G" if sys.argv[1] in ("settled", "held-back") else "3G"
 # The build of lib/ at 0dad3736c209 that the baseline batch used, by the digest its results name. The runner builds a checker from
 # the job's own commit, so this one is an input: the operation names the runner's build of that tree of lib/ and its digest.
 UNMODIFIED = "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+# What a case's own setup leaves out. The earlier setup of T5 names JDK 17, and its questions are asked on 21. This operation is
+# another case's, and nothing but the JDK is read from it.
+BESIDE = {"T5": ["2bf8e5b101a7"]}
 
 
 def unmodified():
@@ -39,7 +42,8 @@ def unmodified():
 label, created, *cases = sys.argv[1:]
 old = label == "unmodified"
 rows = [dict(row=name, vars=dict(what=NAMES[name]),
-             override=dict(needs=[key(CASES[name][k]) for k in ("readiness", "held") if k in CASES[name]] + [{"readiness": UNMODIFIED}] * old,
+             override=dict(needs=[key(CASES[name][k]) for k in ("readiness", "held") if k in CASES[name]] + [key(k) for k in BESIDE.get(name, [])]
+                           + [{"readiness": UNMODIFIED}] * old,
                            resources=dict(cpus=4, memory=MEMORY, duration="2m" if old else LONGER.get(name, "4m"), timeout="45m", disk="2G")))
         for name in (cases or CASES)]
 print(json.dumps(dict(
