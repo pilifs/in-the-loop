@@ -1981,7 +1981,7 @@ def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store
                                  "(`door.pins`, from its repository's profile) is taken by that digest")
             if aside is not None:
                 (aside / rel).parent.mkdir(parents=True, exist_ok=True)
-                os.replace(arrived, aside / rel)
+                shutil.move(arrived, aside / rel)      # the job's work folder can be on another drive than the store
                 unvouched.kept = aside / rel
             raise unvouched
         # Staging holds verified files and nothing else, at every moment: whatever is there when the task has run
@@ -3071,6 +3071,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
         fails for something else would otherwise repeat every such question (a module's optional metadata)."""
         if door.clean(path) != path:
             return {"status": "absent"}        # not a path of a repository (it leads out of one, or is written to): nobody is asked
+        if path in door.HINTS:
+            return {"status": "absent"}
         if path in none_has:
             return {"status": "absent"}
         if any(door.owns(h, path) for h in owned):

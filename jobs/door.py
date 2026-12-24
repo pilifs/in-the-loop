@@ -99,6 +99,11 @@ def signature(path: str) -> bool:
     return path.endswith(SIGNATURES)
 
 
+# What a Maven client asks first to learn which paths a repository holds, to spare itself questions. Maven Central serves
+# it with nothing that vouches for it, so it would withhold the whole task. A client without it asks for each file.
+HINTS = (".meta/prefixes.txt",)
+
+
 def mutable(path: str) -> bool:
     """Whether a repository may answer this path differently tomorrow: its index of versions, and a snapshot's files.
     Such a file is verified and staged like any other, and never kept for another resolution."""
