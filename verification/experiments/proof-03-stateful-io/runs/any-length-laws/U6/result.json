@@ -1,0 +1,784 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "any-length-laws",
+ "case": "U6",
+ "registrationSha256": "3deb638e437a660ae5acfd8fda5bc981f1ff32bb3656c61414876de4a92a2ea1",
+ "checkerSha256": "b835e549aefbbdf8a73eab9b5e11d88074095ff5580da6617520383f204e4b6c",
+ "leastSeconds": 240,
+ "job": "20261224-184500-proof-03-any-length-u6-c2f9b925",
+ "source": "aa9f6399e4dde8219a5dc76f20b01fe11823523e",
+ "deployments": {
+  "fix": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "8c6c58147a47262680a40c4b8946050d9982a1d707bafde938512006c057b751"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "U6.window-skips": {
+   "fix": {
+    "jvm": {
+     "points": 4959,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.121,
+     "output": "U6.window-skips.fix.json",
+     "sha256": "b918d5eacd947e194ae6927180769bf087b21ce92bd78882cdb31e7b2c10f63b",
+     "paths": 30,
+     "solver_calls": 111,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U6.window-empties": {
+   "fix": {
+    "jvm": {
+     "points": 698,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.131,
+     "output": "U6.window-empties.fix.json",
+     "sha256": "e235e855d7660f972a84560181d43ff90d142509353d6d421db39a226a704e8f",
+     "paths": 31,
+     "solver_calls": 85,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U6.window-slices": {
+   "fix": {
+    "jvm": {
+     "points": 17450,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.421,
+     "output": "U6.window-slices.fix.json",
+     "sha256": "a1dc8d51db8eee3616869b330e458b073fa5dc7faace0b06d46fe5e85cbe5548",
+     "paths": 139,
+     "solver_calls": 588,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U6.window-resets": {
+   "fix": {
+    "jvm": {
+     "points": 47175,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.237,
+     "output": "U6.window-resets.fix.json",
+     "sha256": "74303b441d6e758a3af59c3aa0e0b964ef5de80ec47bfccb6edc689afdd4b207",
+     "paths": 213,
+     "solver_calls": 590,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U6.window-history": {
+   "fix": {
+    "jvm": {
+     "points": 94080,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 60.241,
+     "output": "U6.window-history.fix.json",
+     "sha256": "3cc79d69fa3916a94df6cead9e5340f5cdcd8db60427ef755f0a4e1539b7320f",
+     "paths": 2096,
+     "merges": 1290,
+     "loops": [
+      "Promise.history at pc 33"
+     ],
+     "relations": [
+      "Promise.history at pc 33: CharSequenceReader.idx - OfChars.at stays what it was",
+      "Promise.history at pc 33: CharSequenceReader.idx <= 0 or OfChars.at >= history's local 5",
+      "Promise.history at pc 33: CharSequenceReader.idx <= 2 * history's local 8",
+      "Promise.history at pc 33: CharSequenceReader.idx <= 4 * history's local 8",
+      "Promise.history at pc 33: CharSequenceReader.idx <= OfChars.length",
+      "Promise.history at pc 33: CharSequenceReader.idx <= the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: CharSequenceReader.idx <= the length of OfChars.text",
+      "Promise.history at pc 33: CharSequenceReader.idx <= the length of history's local 7",
+      "Promise.history at pc 33: CharSequenceReader.idx = CharSequenceReader.mark or CharSequenceReader.idx > CharSequenceReader.start",
+      "Promise.history at pc 33: CharSequenceReader.idx = CharSequenceReader.mark or CharSequenceReader.idx >= history's local 5",
+      "Promise.history at pc 33: CharSequenceReader.idx = CharSequenceReader.mark or CharSequenceReader.mark < OfChars.at",
+      "Promise.history at pc 33: CharSequenceReader.idx = CharSequenceReader.mark or CharSequenceReader.mark < OfChars.length",
+      "Promise.history at pc 33: CharSequenceReader.idx = CharSequenceReader.mark or CharSequenceReader.mark < the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: CharSequenceReader.idx = CharSequenceReader.mark or CharSequenceReader.mark < the length of OfChars.text",
+      "Promise.history at pc 33: CharSequenceReader.idx = CharSequenceReader.mark or OfChars.at >= 1",
+      "Promise.history at pc 33: CharSequenceReader.idx = CharSequenceReader.mark or history's local 6 < CharSequenceReader.idx",
+      "Promise.history at pc 33: CharSequenceReader.idx = OfChars.at",
+      "Promise.history at pc 33: CharSequenceReader.idx >= CharSequenceReader.mark",
+      "Promise.history at pc 33: CharSequenceReader.mark <= 2 * history's local 8",
+      "Promise.history at pc 33: CharSequenceReader.mark <= OfChars.at",
+      "Promise.history at pc 33: CharSequenceReader.mark <= OfChars.length",
+      "Promise.history at pc 33: CharSequenceReader.mark <= the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: CharSequenceReader.mark <= the length of OfChars.text",
+      "Promise.history at pc 33: CharSequenceReader.mark <= the length of history's local 7",
+      "Promise.history at pc 33: CharSequenceReader.mark = OfChars.at or CharSequenceReader.idx > CharSequenceReader.mark",
+      "Promise.history at pc 33: CharSequenceReader.mark = OfChars.at or CharSequenceReader.idx >= 1",
+      "Promise.history at pc 33: CharSequenceReader.mark = OfChars.at or CharSequenceReader.mark < OfChars.length",
+      "Promise.history at pc 33: CharSequenceReader.mark = OfChars.at or CharSequenceReader.mark < the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: CharSequenceReader.mark = OfChars.at or CharSequenceReader.mark < the length of OfChars.text",
+      "Promise.history at pc 33: CharSequenceReader.mark = OfChars.at or OfChars.at >= 1",
+      "Promise.history at pc 33: CharSequenceReader.mark = OfChars.at or OfChars.at >= history's local 5",
+      "Promise.history at pc 33: CharSequenceReader.mark = OfChars.at or history's local 6 < OfChars.at",
+      "Promise.history at pc 33: CharSequenceReader.mark = OfChars.length or CharSequenceReader.mark < the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: CharSequenceReader.mark = OfChars.length or history's local 6 < OfChars.length",
+      "Promise.history at pc 33: CharSequenceReader.mark is what it was or history's local 6 > CharSequenceReader.start",
+      "Promise.history at pc 33: OfChars.at <= 0 or CharSequenceReader.idx >= history's local 5",
+      "Promise.history at pc 33: OfChars.at <= 2 * history's local 8",
+      "Promise.history at pc 33: OfChars.at <= 4 * history's local 8",
+      "Promise.history at pc 33: OfChars.at <= OfChars.length",
+      "Promise.history at pc 33: OfChars.at <= the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: OfChars.at <= the length of OfChars.text",
+      "Promise.history at pc 33: OfChars.at <= the length of history's local 7",
+      "Promise.history at pc 33: OfChars.length - OfChars.at <= 2 * history's local 8",
+      "Promise.history at pc 33: OfChars.length - OfChars.at <= 4 * history's local 8",
+      "Promise.history at pc 33: OfChars.length - OfChars.at <= the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: OfChars.length - OfChars.at <= the length of OfChars.text",
+      "Promise.history at pc 33: OfChars.length - OfChars.at <= the length of history's local 7",
+      "Promise.history at pc 33: cell 3 is what it was",
+      "Promise.history at pc 33: history's local 6 <= 2 * history's local 8",
+      "Promise.history at pc 33: history's local 6 <= CharSequenceReader.idx",
+      "Promise.history at pc 33: history's local 6 <= OfChars.at",
+      "Promise.history at pc 33: history's local 6 <= OfChars.length",
+      "Promise.history at pc 33: history's local 6 <= the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: history's local 6 <= the length of OfChars.text",
+      "Promise.history at pc 33: history's local 6 <= the length of history's local 7",
+      "Promise.history at pc 33: history's local 6 = CharSequenceReader.idx or CharSequenceReader.idx > CharSequenceReader.mark",
+      "Promise.history at pc 33: history's local 6 = CharSequenceReader.idx or CharSequenceReader.idx >= 1",
+      "Promise.history at pc 33: history's local 6 = CharSequenceReader.idx or CharSequenceReader.idx >= history's local 5",
+      "Promise.history at pc 33: history's local 6 = CharSequenceReader.idx or OfChars.at >= 1",
+      "Promise.history at pc 33: history's local 6 = CharSequenceReader.idx or history's local 6 < OfChars.at",
+      "Promise.history at pc 33: history's local 6 = CharSequenceReader.idx or history's local 6 < OfChars.length",
+      "Promise.history at pc 33: history's local 6 = CharSequenceReader.idx or history's local 6 < the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: history's local 6 = CharSequenceReader.idx or history's local 6 < the length of OfChars.text",
+      "Promise.history at pc 33: history's local 6 = CharSequenceReader.mark",
+      "Promise.history at pc 33: history's local 6 = OfChars.at or CharSequenceReader.idx >= 1",
+      "Promise.history at pc 33: history's local 6 = OfChars.at or CharSequenceReader.mark < OfChars.at",
+      "Promise.history at pc 33: history's local 6 = OfChars.at or OfChars.at >= 1",
+      "Promise.history at pc 33: history's local 6 = OfChars.at or OfChars.at >= history's local 5",
+      "Promise.history at pc 33: history's local 6 = OfChars.at or history's local 6 < CharSequenceReader.idx",
+      "Promise.history at pc 33: history's local 6 = OfChars.at or history's local 6 < OfChars.length",
+      "Promise.history at pc 33: history's local 6 = OfChars.at or history's local 6 < the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: history's local 6 = OfChars.at or history's local 6 < the length of OfChars.text",
+      "Promise.history at pc 33: history's local 6 = OfChars.length or CharSequenceReader.mark < OfChars.length",
+      "Promise.history at pc 33: history's local 6 = OfChars.length or history's local 6 < the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: history's local 6 is what it was or CharSequenceReader.mark > CharSequenceReader.start",
+      "Promise.history at pc 33: history's local 8 <= history's local 1",
+      "Promise.history at pc 33: history's local 8 > history's local 5",
+      "Promise.history at pc 33: history's local 8 >= history's local 5",
+      "Promise.history at pc 33: the length of HeapCharBuffer.hb - history's local 8 <= the length of history's local 7"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "history",
+       "pc": 33,
+       "line": 212,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 9767,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && steps >= 0 && asked >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U6.control": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.063,
+     "output": "U6.control.fix.json",
+     "sha256": "7d0bf9d570e871bcb555a9f95ed0ed92ba965e76cd931d58c1c2879edfb7af17",
+     "paths": 2,
+     "solver_calls": 8,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U6.false": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "9 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.159,
+     "output": "U6.false.fix.json",
+     "sha256": "aab8138344c3234b60adb34d24ebe60e86007a3d71395bea4a04661c2cb46455",
+     "paths": 1,
+     "solver_calls": 6,
+     "verdict": "refuted",
+     "witness": "9",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "U6.window-skips-far": {
+   "fix": {
+    "jvm": {
+     "points": 5007,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 2.42,
+     "output": "U6.window-skips-far.fix.json",
+     "sha256": "b096a2eb05670d81d232b550f13d499d1202aacb4a0174aeb0692597e7b666a3",
+     "paths": 42,
+     "loops": [
+      "Promise.reads at pc 2"
+     ],
+     "relations": [
+      "Promise.reads at pc 2: CharSequenceReader.idx <= OfChars.length",
+      "Promise.reads at pc 2: CharSequenceReader.idx <= reads's local 1",
+      "Promise.reads at pc 2: CharSequenceReader.idx <= the length of HeapCharBuffer.hb",
+      "Promise.reads at pc 2: CharSequenceReader.idx = OfChars.at",
+      "Promise.reads at pc 2: OfChars.at <= OfChars.length",
+      "Promise.reads at pc 2: OfChars.at <= reads's local 1",
+      "Promise.reads at pc 2: OfChars.at <= the length of HeapCharBuffer.hb",
+      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 <= the length of HeapCharBuffer.hb",
+      "Promise.reads at pc 2: reads's local 2 >= CharSequenceReader.idx",
+      "Promise.reads at pc 2: reads's local 2 >= OfChars.at"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "reads",
+       "pc": 2,
+       "line": 127,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 343,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "cut >= 0 && cut <= text.length && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "no array has more than 2147483645 elements, the most that HotSpot gives one",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U6.window-empties-far": {
+   "fix": {
+    "jvm": {
+     "points": 746,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 1.911,
+     "output": "U6.window-empties-far.fix.json",
+     "sha256": "cc760edec5f55452231df23000a47bc27c2605b25588ca54f2f9cd64e4e0f86b",
+     "paths": 56,
+     "loops": [
+      "Promise.reads at pc 2"
+     ],
+     "relations": [
+      "Promise.reads at pc 2: CharSequenceReader.idx + OfChars.at stays what it was",
+      "Promise.reads at pc 2: CharSequenceReader.idx < reads's local 1",
+      "Promise.reads at pc 2: CharSequenceReader.idx < the length of OfChars.text",
+      "Promise.reads at pc 2: CharSequenceReader.idx <= OfChars.length",
+      "Promise.reads at pc 2: CharSequenceReader.idx <= reads's local 1",
+      "Promise.reads at pc 2: CharSequenceReader.idx <= the length of OfChars.text",
+      "Promise.reads at pc 2: CharSequenceReader.idx = OfChars.at",
+      "Promise.reads at pc 2: CharSequenceReader.idx >= OfChars.length",
+      "Promise.reads at pc 2: OfChars.at < reads's local 1",
+      "Promise.reads at pc 2: OfChars.at < the length of OfChars.text",
+      "Promise.reads at pc 2: OfChars.at <= OfChars.length",
+      "Promise.reads at pc 2: OfChars.at <= reads's local 1",
+      "Promise.reads at pc 2: OfChars.at <= the length of OfChars.text",
+      "Promise.reads at pc 2: OfChars.at >= OfChars.length",
+      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = CharSequenceReader.idx or CharSequenceReader.idx >= OfChars.length",
+      "Promise.reads at pc 2: reads's local 2 = CharSequenceReader.idx or OfChars.at >= OfChars.length",
+      "Promise.reads at pc 2: reads's local 2 = OfChars.at or CharSequenceReader.idx >= OfChars.length",
+      "Promise.reads at pc 2: reads's local 2 = OfChars.at or OfChars.at >= OfChars.length",
+      "Promise.reads at pc 2: reads's local 2 > OfChars.length",
+      "Promise.reads at pc 2: reads's local 2 >= CharSequenceReader.idx",
+      "Promise.reads at pc 2: reads's local 2 >= OfChars.at",
+      "Promise.reads at pc 2: reads's local 2 >= OfChars.length"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "reads",
+       "pc": 2,
+       "line": 127,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 383,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "cut >= 0 && cut <= text.length && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "no array has more than 2147483645 elements, the most that HotSpot gives one",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U6.window-slices-far": {
+   "fix": {
+    "jvm": {
+     "points": 17498,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 49.349,
+     "output": "U6.window-slices-far.fix.json",
+     "sha256": "6266d65f475c7ccb1da515a766ba58063da32431ab9b745a1b0d9925f79eb115",
+     "paths": 167,
+     "merges": 1,
+     "loops": [
+      "Promise.reads at pc 2",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217"
+     ],
+     "relations": [
+      "Promise.reads at pc 2: CharSequenceReader.idx <= OfChars.length",
+      "Promise.reads at pc 2: CharSequenceReader.idx <= reads's local 1",
+      "Promise.reads at pc 2: CharSequenceReader.idx <= the length of OfChars.text",
+      "Promise.reads at pc 2: CharSequenceReader.idx = OfChars.at",
+      "Promise.reads at pc 2: OfChars.at <= OfChars.length",
+      "Promise.reads at pc 2: OfChars.at <= reads's local 1",
+      "Promise.reads at pc 2: OfChars.at <= the length of OfChars.text",
+      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = CharSequenceReader.idx or CharSequenceReader.idx >= OfChars.length",
+      "Promise.reads at pc 2: reads's local 2 = CharSequenceReader.idx or OfChars.at >= OfChars.length",
+      "Promise.reads at pc 2: reads's local 2 = OfChars.at or CharSequenceReader.idx >= OfChars.length",
+      "Promise.reads at pc 2: reads's local 2 = OfChars.at or OfChars.at >= OfChars.length",
+      "Promise.reads at pc 2: reads's local 2 > OfChars.length",
+      "Promise.reads at pc 2: reads's local 2 >= CharSequenceReader.idx",
+      "Promise.reads at pc 2: reads's local 2 >= OfChars.at",
+      "Promise.reads at pc 2: reads's local 2 >= OfChars.length",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: CharSequenceReader.idx <= HeapCharBuffer.capacity",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: CharSequenceReader.idx <= Integer.value",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: CharSequenceReader.idx <= read's local 3",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: CharSequenceReader.idx <= the length of read's local 1",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 4 - CharSequenceReader.idx stays what it was",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 4 < HeapCharBuffer.capacity",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 4 < Integer.value",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 4 <= CharSequenceReader.idx",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 4 <= HeapCharBuffer.capacity",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 4 <= Integer.value",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 4 <= read's local 3",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 4 <= the length of read's local 1",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 4 = CharSequenceReader.idx",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 4 = CharSequenceReader.idx - 1",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 4 = read's local 5",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 5 - CharSequenceReader.idx stays what it was",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 5 < HeapCharBuffer.capacity",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 5 < Integer.value",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 5 <= CharSequenceReader.idx",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 5 <= HeapCharBuffer.capacity",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 5 <= Integer.value",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 5 <= read's local 3",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 5 <= the length of read's local 1",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 5 = CharSequenceReader.idx",
+      "org.apache.commons.io.input.CharSequenceReader.read at pc 217: read's local 5 = CharSequenceReader.idx - 1"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "reads",
+       "pc": 2,
+       "line": 127,
+       "unwind": 1
+      },
+      {
+       "class": "org.apache.commons.io.input.CharSequenceReader",
+       "method": "read",
+       "pc": 217,
+       "line": 242,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 1033,
+     "verdict": "open",
+     "blocker": "the unwinding of 2 loops was exhausted at --unwind 1, and that is the first stop: Promise.reads (line 127, pc 2), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); org.apache.commons.io.input.CharSequenceReader.read (line 242, pc 217), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path a candidate counterexample on a path with the platform file separator requires an independent JVM observation. A larger --unw"
+    }
+   }
+  },
+  "U6.window-resets-far": {
+   "fix": {
+    "jvm": {
+     "points": 47223,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 16.828,
+     "output": "U6.window-resets-far.fix.json",
+     "sha256": "1896068f6e11721fe9edd09afadd75147daf3c8b78a78003818f67deadf04b74",
+     "paths": 198,
+     "merges": 1,
+     "loops": [
+      "Promise.from at pc 5",
+      "Promise.reads at pc 2"
+     ],
+     "relations": [
+      "Promise.from at pc 5: CharSequenceReader.idx + OfChars.at stays what it was",
+      "Promise.from at pc 5: CharSequenceReader.idx < the length of HeapCharBuffer.hb",
+      "Promise.from at pc 5: CharSequenceReader.idx < the length of OfChars.text",
+      "Promise.from at pc 5: CharSequenceReader.idx <= OfChars.length",
+      "Promise.from at pc 5: CharSequenceReader.idx <= the length of HeapCharBuffer.hb",
+      "Promise.from at pc 5: CharSequenceReader.idx <= the length of OfChars.text",
+      "Promise.from at pc 5: CharSequenceReader.idx = OfChars.at",
+      "Promise.from at pc 5: CharSequenceReader.idx >= CharSequenceReader.mark",
+      "Promise.from at pc 5: CharSequenceReader.idx >= OfChars.length",
+      "Promise.from at pc 5: CharSequenceReader.idx >= the length of HeapCharBuffer.hb",
+      "Promise.from at pc 5: CharSequenceReader.idx >= the length of OfChars.text",
+      "Promise.from at pc 5: CharSequenceReader.idx is what it was or OfChars.at > CharSequenceReader.mark",
+      "Promise.from at pc 5: OfChars.at < the length of HeapCharBuffer.hb",
+      "Promise.from at pc 5: OfChars.at < the length of OfChars.text",
+      "Promise.from at pc 5: OfChars.at <= OfChars.length",
+      "Promise.from at pc 5: OfChars.at <= the length of HeapCharBuffer.hb",
+      "Promise.from at pc 5: OfChars.at <= the length of OfChars.text",
+      "Promise.from at pc 5: OfChars.at >= CharSequenceReader.mark",
+      "Promise.from at pc 5: OfChars.at >= OfChars.length",
+      "Promise.from at pc 5: OfChars.at >= the length of HeapCharBuffer.hb",
+      "Promise.from at pc 5: OfChars.at >= the length of OfChars.text",
+      "Promise.from at pc 5: OfChars.at is what it was or CharSequenceReader.idx > CharSequenceReader.mark",
+      "Promise.reads at pc 2: CharSequenceReader.idx + OfChars.at stays what it was",
+      "Promise.reads at pc 2: CharSequenceReader.idx < reads's local 1",
+      "Promise.reads at pc 2: CharSequenceReader.idx <= OfChars.length",
+      "Promise.reads at pc 2: CharSequenceReader.idx <= reads's local 1",
+      "Promise.reads at pc 2: CharSequenceReader.idx <= the length of HeapCharBuffer.hb",
+      "Promise.reads at pc 2: CharSequenceReader.idx <= the length of OfChars.text",
+      "Promise.reads at pc 2: CharSequenceReader.idx = OfChars.at",
+      "Promise.reads at pc 2: CharSequenceReader.idx >= CharSequenceReader.mark",
+      "Promise.reads at pc 2: CharSequenceReader.idx >= OfChars.length",
+      "Promise.reads at pc 2: CharSequenceReader.idx is what it was or OfChars.at > CharSequenceReader.mark",
+      "Promise.reads at pc 2: OfChars.at < reads's local 1",
+      "Promise.reads at pc 2: OfChars.at <= OfChars.length",
+      "Promise.reads at pc 2: OfChars.at <= reads's local 1",
+      "Promise.reads at pc 2: OfChars.at <= the length of HeapCharBuffer.hb",
+      "Promise.reads at pc 2: OfChars.at <= the length of OfChars.text",
+      "Promise.reads at pc 2: OfChars.at >= CharSequenceReader.mark",
+      "Promise.reads at pc 2: OfChars.at >= OfChars.length",
+      "Promise.reads at pc 2: OfChars.at is what it was or CharSequenceReader.idx > CharSequenceReader.mark",
+      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 <= the length of HeapCharBuffer.hb",
+      "Promise.reads at pc 2: reads's local 2 = CharSequenceReader.idx + 1 or CharSequenceReader.idx < the length of OfChars.text",
+      "Promise.reads at pc 2: reads's local 2 = CharSequenceReader.idx + 1 or OfChars.at < the length of OfChars.text",
+      "Promise.reads at pc 2: reads's local 2 = CharSequenceReader.idx or CharSequenceReader.idx >= OfChars.length",
+      "Promise.reads at pc 2: reads's local 2 = CharSequenceReader.idx or OfChars.at >= OfChars.length",
+      "Promise.reads at pc 2: reads's local 2 = OfChars.at + 1 or CharSequenceReader.idx < the length of OfChars.text",
+      "Promise.reads at pc 2: reads's local 2 = OfChars.at + 1 or OfChars.at < the length of OfChars.text",
+      "Promise.reads at pc 2: reads's local 2 = OfChars.at or CharSequenceReader.idx >= OfChars.length",
+      "Promise.reads at pc 2: reads's local 2 = OfChars.at or OfChars.at >= OfChars.length",
+      "Promise.reads at pc 2: reads's local 2 > OfChars.length",
+      "Promise.reads at pc 2: reads's local 2 >= CharSequenceReader.idx",
+      "Promise.reads at pc 2: reads's local 2 >= OfChars.at",
+      "Promise.reads at pc 2: reads's local 2 >= OfChars.length"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "from",
+       "pc": 5,
+       "line": 134,
+       "unwind": 1
+      },
+      {
+       "class": "Promise",
+       "method": "reads",
+       "pc": 2,
+       "line": 127,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 1862,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "cut >= 0 && cut <= text.length && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "no array has more than 2147483645 elements, the most that HotSpot gives one",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "the loop of Promise.from at pc 5 ends: no local of its frame was found that every iteration leaves greater, or every iteration leaves less, so what is proved holds of the runs in which it ends",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U6.window-history-far": {
+   "fix": {
+    "jvm": {
+     "points": 94128,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 300.075,
+     "output": "U6.window-history-far.fix.json",
+     "sha256": "e18c571ff12c86e4fbb766e1f203e3feca9d8972557ba04441db610f2ca6d278",
+     "paths": 777,
+     "merges": 591,
+     "loops": [
+      "Promise.history at pc 33"
+     ],
+     "relations": [
+      "Promise.history at pc 33: CharSequenceReader.idx - OfChars.at stays what it was",
+      "Promise.history at pc 33: CharSequenceReader.idx <= OfChars.length",
+      "Promise.history at pc 33: CharSequenceReader.idx <= the length of OfChars.text",
+      "Promise.history at pc 33: CharSequenceReader.idx = OfChars.at",
+      "Promise.history at pc 33: CharSequenceReader.idx >= CharSequenceReader.mark",
+      "Promise.history at pc 33: CharSequenceReader.mark <= OfChars.at",
+      "Promise.history at pc 33: CharSequenceReader.mark <= OfChars.length",
+      "Promise.history at pc 33: CharSequenceReader.mark <= the length of OfChars.text",
+      "Promise.history at pc 33: OfChars.at < history's local 1",
+      "Promise.history at pc 33: OfChars.at < history's local 5",
+      "Promise.history at pc 33: OfChars.at < the length of history's local 7",
+      "Promise.history at pc 33: OfChars.at <= OfChars.length",
+      "Promise.history at pc 33: OfChars.at <= history's local 1",
+      "Promise.history at pc 33: OfChars.at <= history's local 3",
+      "Promise.history at pc 33: OfChars.at <= history's local 5",
+      "Promise.history at pc 33: OfChars.at <= the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: OfChars.at <= the length of OfChars.text",
+      "Promise.history at pc 33: OfChars.at <= the length of history's local 7",
+      "Promise.history at pc 33: OfChars.at >= OfChars.length",
+      "Promise.history at pc 33: OfChars.at >= the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: OfChars.length - OfChars.at <= CharSequenceReader.idx",
+      "Promise.history at pc 33: OfChars.length - OfChars.at <= history's local 1",
+      "Promise.history at pc 33: OfChars.length - OfChars.at <= history's local 3",
+      "Promise.history at pc 33: OfChars.length - OfChars.at <= history's local 5",
+      "Promise.history at pc 33: OfChars.length - OfChars.at <= history's local 8",
+      "Promise.history at pc 33: OfChars.length - OfChars.at <= the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: OfChars.length - OfChars.at <= the length of OfChars.text",
+      "Promise.history at pc 33: OfChars.length - OfChars.at <= the length of history's local 7",
+      "Promise.history at pc 33: OfChars.length - OfChars.at = history's local 6",
+      "Promise.history at pc 33: OfChars.length - OfChars.at >= the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: history's local 6 + OfChars.at stays what it was",
+      "Promise.history at pc 33: history's local 6 < history's local 1",
+      "Promise.history at pc 33: history's local 6 < history's local 5",
+      "Promise.history at pc 33: history's local 6 < the length of history's local 7",
+      "Promise.history at pc 33: history's local 6 <= CharSequenceReader.idx",
+      "Promise.history at pc 33: history's local 6 <= OfChars.at",
+      "Promise.history at pc 33: history's local 6 <= OfChars.length",
+      "Promise.history at pc 33: history's local 6 <= history's local 1",
+      "Promise.history at pc 33: history's local 6 <= history's local 3",
+      "Promise.history at pc 33: history's local 6 <= history's local 5",
+      "Promise.history at pc 33: history's local 6 <= history's local 8",
+      "Promise.history at pc 33: history's local 6 <= the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: history's local 6 <= the length of OfChars.text",
+      "Promise.history at pc 33: history's local 6 <= the length of history's local 7",
+      "Promise.history at pc 33: history's local 6 = CharSequenceReader.mark",
+      "Promise.history at pc 33: history's local 6 = OfChars.at",
+      "Promise.history at pc 33: history's local 6 >= OfChars.length",
+      "Promise.history at pc 33: history's local 6 >= the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: history's local 8 <= history's local 1",
+      "Promise.history at pc 33: history's local 8 > OfChars.at",
+      "Promise.history at pc 33: history's local 8 > OfChars.length",
+      "Promise.history at pc 33: history's local 8 > history's local 5",
+      "Promise.history at pc 33: history's local 8 > the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: history's local 8 >= OfChars.at",
+      "Promise.history at pc 33: history's local 8 >= OfChars.length",
+      "Promise.history at pc 33: history's local 8 >= history's local 5",
+      "Promise.history at pc 33: history's local 8 >= the length of HeapCharBuffer.hb",
+      "Promise.history at pc 33: the length of HeapCharBuffer.hb - OfChars.at <= CharSequenceReader.idx",
+      "Promise.history at pc 33: the length of HeapCharBuffer.hb - OfChars.at <= OfChars.length",
+      "Promise.history at pc 33: the length of HeapCharBuffer.hb - OfChars.at <= history's local 1",
+      "Promise.history at pc 33: the length of HeapCharBuffer.hb - OfChars.at <= history's local 3",
+      "Promise.history at pc 33: the length of HeapCharBuffer.hb - OfChars.at <= history's local 5",
+      "Promise.history at pc 33: the length of HeapCharBuffer.hb - OfChars.at <= history's local 8",
+      "Promise.history at pc 33: the length of HeapCharBuffer.hb - OfChars.at <= the length of history's local 7",
+      "Promise.history at pc 33: the length of HeapCharBuffer.hb - OfChars.at = history's local 6",
+      "Promise.history at pc 33: the length of HeapCharBuffer.hb - OfChars.at >= OfChars.length"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "history",
+       "pc": 33,
+       "line": 212,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 2365,
+     "verdict": "open",
+     "blocker": "the engine did not finish within the time limit"
+    }
+   }
+  }
+ }
+}

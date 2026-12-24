@@ -12,32 +12,32 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-24T18:05:15.638Z",
-  "duration_seconds": 122970,
+  "ended": "2026-12-24T20:25:20.236Z",
+  "duration_seconds": 131375,
   "stats": {
-    "turns": 24,
-    "api_calls": 876,
-    "tool_calls": 1237,
+    "turns": 25,
+    "api_calls": 923,
+    "tool_calls": 1301,
     "tool_errors": 14,
-    "compactions": 8,
+    "compactions": 9,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 1816,
-      "output_tokens": 1656401,
-      "cache_read_input_tokens": 310423066,
-      "cache_creation_input_tokens": 4680634
+      "input_tokens": 1916,
+      "output_tokens": 1704568,
+      "cache_read_input_tokens": 326181238,
+      "cache_creation_input_tokens": 4962866
     }
   },
   "tools": {
-    "Bash": 1178,
+    "Bash": 1237,
     "Agent": 14,
+    "SendMessage": 13,
     "Write": 12,
-    "SendMessage": 11,
-    "ToolSearch": 8,
+    "ToolSearch": 9,
     "AskUserQuestion": 4,
     "ListAgents": 4,
     "Read": 4,
-    "TaskStop": 2
+    "TaskStop": 4
   },
   "files_touched": [
     "engine/work/src/facts.rs",
@@ -168,24 +168,38 @@
     {
       "index": 8,
       "started": "2026-12-24T00:51:31.660Z",
-      "ended": "2026-12-24T18:05:15.638Z",
-      "turns": 1,
-      "api_calls": 75,
+      "ended": "2026-12-24T19:55:38.065Z",
+      "turns": 2,
+      "api_calls": 95,
       "usage": {
-        "input_tokens": 152,
-        "output_tokens": 111042,
-        "cache_read_input_tokens": 23670369,
-        "cache_creation_input_tokens": 466174
+        "input_tokens": 196,
+        "output_tokens": 128512,
+        "cache_read_input_tokens": 34109202,
+        "cache_creation_input_tokens": 534864
       },
-      "peak_context_tokens": 487725
+      "peak_context_tokens": 556415
+    },
+    {
+      "index": 9,
+      "started": "2026-12-24T19:55:39.817Z",
+      "ended": "2026-12-24T20:25:20.236Z",
+      "turns": 0,
+      "api_calls": 27,
+      "usage": {
+        "input_tokens": 56,
+        "output_tokens": 30697,
+        "cache_read_input_tokens": 5319339,
+        "cache_creation_input_tokens": 213542
+      },
+      "peak_context_tokens": 235093
     }
   ],
   "log": {
-    "sha256": "e1ebc83c10e0f3d9b6d628f9c102a03ebfce14fc7b4ab3e9c298fc33a5e0917d",
-    "bytes": 11344721,
-    "lines": 8744,
+    "sha256": "92c469ca71349ba6ebae59add1a4fe3808b3f524da931a20ee498d6b7e32be76",
+    "bytes": 11899996,
+    "lines": 9205,
     "gzip_bytes": null,
-    "cutId": "d93c12e2142c129c3fad60b1ba92c626d1de312da47503de85deeaad41c1ec2f",
+    "cutId": "27f10d5ab48654b2dc3b20c16aa3411b8da5a9700411c41cea4db1999225c3d1",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1029,6 +1043,14 @@
       "summary": "Set proof-04-unicode-parsing aside",
       "body": "The user holds the queue after proof-01 and proof-03 are done. The queue recorded this at 17:46 UTC, but its own commit of the log entry ran into a time limit of jj on a busy machine. `brief_queue.py release proof-04-unicode-parsing` returns the brief.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e1ebc83c10e0f3d9b6d628f9c102a03ebfce14fc7b4ab3e9c298fc33a5e0917d"
+    },
+    {
+      "change_id": "owrzkwvuqvulxmrsvkuuuqqlmpnvknrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261224-184500-proof-03-any-length-u1-783a98a8: passed: 1 passed step(s) in 15m04s, peak 900.0 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-u6-c2f9b925: passed: 1 passed step(s) in 5m18s, peak 432.2 MiB (estimated 10m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-194802-resolve-268fd9819b3a-v03-build-the-jars: passed: 1 passed step(s) in 25m26s, peak 8.4 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "92c469ca71349ba6ebae59add1a4fe3808b3f524da931a20ee498d6b7e32be76"
     }
   ],
   "logs": {
@@ -1686,6 +1708,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "fc604fa1a66ca40f5fff86a0495e957e73908c8a4d8f6a6c2250c372c4517ad1",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "92c469ca71349ba6ebae59add1a4fe3808b3f524da931a20ee498d6b7e32be76": {
+      "url": null,
+      "bytes": 11899996,
+      "lines": 9205,
+      "gzip_bytes": null,
+      "cutId": "27f10d5ab48654b2dc3b20c16aa3411b8da5a9700411c41cea4db1999225c3d1",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
