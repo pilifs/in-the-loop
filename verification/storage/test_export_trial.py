@@ -7,8 +7,6 @@ import tempfile
 import unittest
 
 HERE = Path(__file__).resolve().parent
-sys.path.append(str(HERE.parents[1] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 

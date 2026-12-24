@@ -1,15 +1,17 @@
 """No active proof volume or host jobs are used by the shared export comparison."""
 import contextlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parents[1] / "lib/tools")]
-from cost_tier import cost  # noqa: E402
+sys.path.insert(0, str(HERE))
+import shared_export_trial as shared  # noqa: E402
 from export_cache import Cache  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -54,6 +56,14 @@ class CacheControls(unittest.TestCase):
                     self.fail("published an unverified base")
             self.assertEqual((cache.builds, cache.failures), (4, 2))
             self.assertEqual(list(cache.root.iterdir()), [])
+
+    def test_a_full_comparison_stops_before_it_unpacks_anything_if_no_method_works(self):
+        with (mock.patch.object(shared, "probe", return_value="refused"), mock.patch.object(shared, "compare") as compare,
+              mock.patch.dict(os.environ, VERIFY_JOB_ID="trial"), mock.patch.object(sys, "argv", ["trial", "--full"]),
+              mock.patch.object(shared.trial, "temporary", lambda parent: tempfile.TemporaryDirectory())):
+            with self.assertRaisesRegex(SystemExit, "no method of sharing.*refused"):
+                shared.main()
+            compare.assert_not_called()
 
     @cost("tool")
     def test_two_writers_preserve_evidence_and_recover_after_eviction(self):

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:32:05.663Z",
-  "ended": "2026-12-24T23:24:54.787Z",
-  "duration_seconds": 21169,
+  "ended": "2026-12-24T23:26:56.767Z",
+  "duration_seconds": 21291,
   "stats": {
     "turns": 11,
-    "api_calls": 97,
-    "tool_calls": 177,
+    "api_calls": 100,
+    "tool_calls": 180,
     "tool_errors": 6,
     "compactions": 1,
     "peak_context_tokens": 379651,
     "usage": {
-      "input_tokens": 208,
-      "output_tokens": 131940,
-      "cache_read_input_tokens": 23447306,
-      "cache_creation_input_tokens": 606946
+      "input_tokens": 214,
+      "output_tokens": 136109,
+      "cache_read_input_tokens": 24116950,
+      "cache_creation_input_tokens": 616770
     }
   },
   "tools": {
-    "Bash": 175,
+    "Bash": 178,
     "Write": 2
   },
   "files_touched": [
@@ -54,24 +54,24 @@
     {
       "index": 1,
       "started": "2026-12-24T19:40:10.315Z",
-      "ended": "2026-12-24T23:24:54.787Z",
+      "ended": "2026-12-24T23:26:56.767Z",
       "turns": 4,
-      "api_calls": 23,
+      "api_calls": 26,
       "usage": {
-        "input_tokens": 48,
-        "output_tokens": 40410,
-        "cache_read_input_tokens": 3048070,
-        "cache_creation_input_tokens": 248846
+        "input_tokens": 54,
+        "output_tokens": 44579,
+        "cache_read_input_tokens": 3717714,
+        "cache_creation_input_tokens": 258670
       },
-      "peak_context_tokens": 219235
+      "peak_context_tokens": 229059
     }
   ],
   "log": {
-    "sha256": "cbae9af5d46a5ae524cda8cbf5e32d87aa30771221db849680f85cc0e4313fb7",
-    "bytes": 1519971,
-    "lines": 1236,
+    "sha256": "a4ea4fe836832b013fe100955b70cafaacbd9e7e81331d78199f55b07ee005a5",
+    "bytes": 1546860,
+    "lines": 1259,
     "gzip_bytes": null,
-    "cutId": "b1470f605ca6a4094e5e53a096384699ff98a258870c686265b174f773651195",
+    "cutId": "743481518dbf146c6137c3701bce609a8128a1d4bedf7dc5f37fb9e500958215",
     "generation": 1,
     "stream": "9885799a-bf32-45b8-a611-a1121b983774"
   },
@@ -116,6 +116,14 @@
       "summary": "Join the earlier trim-note check with the export measurements",
       "body": "One side checks all trim notes before a drive copy starts. The other times the work around a proof job and compares ways to share an unpacked source. No file was changed on both sides except the storage guide, in different sections. Nothing conflicted.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "cbae9af5d46a5ae524cda8cbf5e32d87aa30771221db849680f85cc0e4313fb7"
+    },
+    {
+      "change_id": "umrokxwoynomktwrtrrqwymslxturkky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop a full export comparison that could compare nothing",
+      "body": "With a proof drive the runner starts every ordinary job step in its own sandbox, and the overlay's sandbox can't start inside that one. The drive can't clone files either. A queued full comparison would therefore have unpacked for a long time, reported both methods as unavailable and passed.\n\nA full run now looks for a working method first and stops with the reasons if there is none. The guide says which comparison a queued job can make. The doubled import in the two new test files is gone.\n\nVerified in the runner's own sandbox with both scripts, with the direct tests of all five changed test files, 1,272 quick tests since the reviewed cleanup, 78 replays, the register and the links. No slow tests were run, by the user's decision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a4ea4fe836832b013fe100955b70cafaacbd9e7e81331d78199f55b07ee005a5"
     }
   ],
   "logs": {
@@ -161,6 +169,15 @@
       "lines": 1236,
       "gzip_bytes": null,
       "cutId": "b1470f605ca6a4094e5e53a096384699ff98a258870c686265b174f773651195",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "a4ea4fe836832b013fe100955b70cafaacbd9e7e81331d78199f55b07ee005a5": {
+      "url": null,
+      "bytes": 1546860,
+      "lines": 1259,
+      "gzip_bytes": null,
+      "cutId": "743481518dbf146c6137c3701bce609a8128a1d4bedf7dc5f37fb9e500958215",
       "stream": "9885799a-bf32-45b8-a611-a1121b983774",
       "generation": 1
     }

@@ -221,7 +221,12 @@ def run_pair(root, backend, slots, source, pin, expected, timeout):
             "restoredAfterEviction": len(samples), "trials": samples}
 
 
-def compare(root, count, backends, slots):
+def missing(root, backends):
+    """Which methods can't run here, and why. A job's step is in the runner's sandbox, and no second one starts inside it."""
+    return {backend: why for backend in backends if (why := probe(root, backend))}
+
+
+def compare(root, count, backends, slots, unavailable):
     repo = root / "source"
     report = {"schema": "shared-proof-export-trial/v1", "slots": slots, "syntheticFiles": count, "layouts": {}}
     with trial.isolated(root, repo), mock.patch.object(copies, "ROOT", repo):
@@ -235,8 +240,8 @@ def compare(root, count, backends, slots):
             del data
         reference = None
         for backend in ("unpack", *backends):
-            if backend != "unpack" and (reason := probe(root, backend)):
-                report["layouts"][backend] = {"state": "unavailable", "why": reason}
+            if backend in unavailable:
+                report["layouts"][backend] = {"state": "unavailable", "why": unavailable[backend]}
                 continue
             pair = run_pair(root, backend, slots, source, pin, expected, 30 if count < 1000 else 1800)
             evidence = [s["evidence"] for s in pair["trials"]]
@@ -262,7 +267,12 @@ def main():
         cli.error("queued trials use their own working directory")
     backends = ("overlay", "reflink") if args.backend == "all" else (args.backend,)
     with trial.temporary(args.scratch) as tmp:
-        report = compare(Path(tmp).resolve(), 107_000 if args.full else 40, backends, args.slots)
+        root = Path(tmp).resolve()
+        unavailable = missing(root, backends)
+        if args.full and len(unavailable) == len(backends):
+            # Without one of them hours of unpacking would end in a passed job that compared nothing.
+            sys.exit("no method of sharing works here: " + json.dumps(unavailable))
+        report = compare(root, 107_000 if args.full else 40, backends, args.slots, unavailable)
     if args.output:
         with args.output.open("x") as stream:
             json.dump(report, stream, indent=2)
