@@ -37,15 +37,16 @@ machine. Only the user reads it and decides, at their own terminal, with [`held_
   Check those files and their history first. Collected outputs can include claim text, arguments and source
   files. Permission covers the named paths across outgoing commits and can also release the job's result record.
 
-A push asks the same question and stops at a new finding without an answer. But what a job returned for a case is on the
-line as soon as the job has finished, and the next push publishes it, often before anyone has judged it. So stop a case as
-soon as the question comes up.
+### Before the next push
 
-### In an experiment
+What a job returned is on the line as soon as the job has finished, often before anyone has judged it. So a push asks the
+same question, and waits until somebody has answered for each claim that a job found false on the project's current code,
+or not as predicted. Do it as soon as you see the result.
 
-A brief that studies the checker keeps its results in `verification/experiments/NAME`, without a plan or a judgment. There a
-push waits until somebody has answered for every claim that is false on the project's current code, and for every predicted
-defect that did happen. The first line lists them, the second one answers. Do it as soon as you see the result:
+- **In a case, judge it.** `python3 factory result judge` passes each `attack` answer on, even while the release check is
+  still running. If it names something that no judgment covers, answer for that yourself.
+- **An experiment or an example has no judgment,** so answer yourself. The first line lists what is open, the second one
+  answers. `NAME` is the experiment's folder in `verification/experiments`. For an example or a case give the whole folder.
 
 ```sh
 python3 factory result answer NAME
@@ -54,15 +55,19 @@ python3 factory result answer NAME CLAIM... --why "no: the caller gets its own d
 
 - **Claims that are false on purpose need an answer too,** such as `"no: we made this one false"`. What a brief calls
   negative can still say something true about the project.
-- **An answer holds for that name in every later job.** If your own claim or model was wrong, say so and give the repaired
-  one a new name. Answers stay on this machine, beside the held cases.
-- **If you can't rule it out,** stop the run's folder: `python3 factory result hold verification/experiments/NAME/runs/RUN
-  --why TEXT`. If the job did not pass, stop its own folder in `verification/results/`. Once a person has let it go, answer
-  with `"no: a person looked at it, H1"`.
-- **Write results that a push can read,** in `.json` or `.jsonl` files: for each claim an `id`, the `side` (`parent` for the
-  code before the change) and a `verdict` of `established`, `refuted` or `open`. In other forms it only finds words such as
-  `refuted`, `violation` and `counterexample`, and numbers of failures. It takes the status `failed` for a job's. A file that
-  names no claim is listed as the claim it is called after or by its own name, and a proof without any verdict by its job.
+- **An answer holds in later jobs until the claim changes:** its entry in a plan or a registration, a question's input, or
+  the code or model that was there. A claim without an entry is asked about again at each commit. If your own claim was
+  wrong, say so. The repaired one gets its own question. A push doesn't see a change in a Python script, so give the claim
+  a new name then. Answers stay on this machine, beside the held cases.
+- **If you can't rule it out,** stop the case, or an experiment's run: `python3 factory result hold
+  verification/experiments/NAME/runs/RUN --why TEXT`. If the job did not pass, stop its own folder in
+  `verification/results/`. Once a person has let it go, answer with `"no: a person looked at it, H1"`.
+- **Write results so that a push can read them,** in an experiment and in a case's own script: `.json` or `.jsonl` files with
+  an `id` for each claim, the `side` (`parent` for the code before the change) and a `verdict` of `established`, `refuted` or
+  `open`. In other forms it finds words such as `refuted`, `violation` and `counterexample`, and numbers of failures or
+  mismatches. It takes the status `failed` for a job's. A file that names no claim is listed as the claim it is called after
+  or by its own name, and an experiment's proof without any verdict by its job. A predicted defect that did happen counts
+  as well.
 
 ## Say three things before the proof
 

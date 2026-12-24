@@ -439,6 +439,12 @@ def checked(document: dict) -> dict:
     return {"results": [], **document}
 
 
+def of_asset(root: Path, plan: dict) -> list[str]:
+    """The files of the case's public asset. Python leaves its cache beside a script that somebody ran, and Git ignores it."""
+    asset = (plan.get("route") or {}).get("asset")
+    return [p.relative_to(root).as_posix() for p in sorted((root / asset).rglob("*")) if p.is_file() and "__pycache__" not in p.parts] if asset else []
+
+
 def facts_of(root: Path, case: str, row: dict, plan: dict, judged: dict) -> tuple[dict | None, dict]:
     """The newest release check of CASE, and what else its record takes from the files."""
     fix = confirmation.resolved_receipts(row)["fix"]
@@ -447,9 +453,8 @@ def facts_of(root: Path, case: str, row: dict, plan: dict, judged: dict) -> tupl
     release = load(found[-1]) if found else None
     if not matches(row, release):
         release, found = None, []
-    asset = (plan.get("route") or {}).get("asset")
     files = [p for p in ("plan.json", "comparison.json", "original-deployment.json") if (root / case / p).is_file()]
-    material = [f"{case}/{p}" for p in files] + ([p.relative_to(root).as_posix() for p in sorted((root / asset).rglob("*")) if p.is_file()] if asset else [])
+    material = [f"{case}/{p}" for p in files] + of_asset(root, plan)
     if row.get("supersededBy"):
         material.append(row["supersededBy"]["review"])
     day = re.match(r"(\d{4})(\d\d)(\d\d)-", run.name) if run else None
@@ -635,11 +640,9 @@ def judge(root: Path, case: str, *, by: str, on: str) -> dict:
     lacking = {row["claim"]: row["needs"] for row in beside if row["needs"]}
     if alone:
         return {"case": case, "file": f"{case}/{FILE}", "rows": [], "records": [], "needs": lacking, "newest": {}, "settled": {}, "questions": [],
-                "runnable": False, "noticed": beside}
+                "runnable": False, "noticed": beside, "attacks": {}}
     plan = load(root / case / "plan.json")
-    asset = (plan.get("route") or {}).get("asset")
-    extra = [p.relative_to(root).as_posix() for p in (root / asset).rglob("*") if p.is_file()] if asset else []
-    with finding_workflow.prepared(root, case, extra=extra) as tree:
+    with finding_workflow.prepared(root, case, extra=of_asset(root, plan)) as tree:
         pair = measured(tree, case)
         rows = [row for row in pair if posixpath.dirname(row["review"]) == case]
         named = {j.get("claim") for j in judged["results"]}
@@ -668,7 +671,19 @@ def judge(root: Path, case: str, *, by: str, on: str) -> dict:
             raise ValueError(f"{FILE} changed during review. Check it again")
         atomic_write(file, json.dumps(judged, ensure_ascii=False, indent=1) + "\n")
     return {"case": case, "file": f"{case}/{FILE}", "rows": rows, "records": records, "needs": {**needs, **lacking}, "newest": newest_says, "settled": settled,
-            "questions": plan.get("questions") or [], "runnable": release_check.runnable(plan), "noticed": beside}
+            "questions": plan.get("questions") or [], "runnable": release_check.runnable(plan), "noticed": beside,
+            "attacks": attacks(rows, plan, judged)}
+
+
+def attacks(rows: list[dict], plan: dict, judged: dict) -> dict[str, tuple[str, str]]:
+    """For each judged claim why nobody can use it, and the job it was seen in. A judgment of what the program said earlier is none."""
+    claims, said, found = {c["id"]: c for c in plan["claims"]}, {j.get("claim"): j for j in judged["results"]}, {}
+    for row in rows:
+        judgment, now, job = said.get(row["claim"]), row["observedSha256"][:12], re.search(r"/(\d{8}-[^/]+)/", row["evidence"].get("fix") or "")
+        if judgment and job and judgment.get("seen", now) == now:
+            why = own_answers(row, claims.get(row["claim"], {}), judgment).get("attack")
+            found |= {row["claim"]: (why, job[1])} if held_results.answered(why) else {}
+    return found
 
 
 def told(answer: dict) -> list[str]:

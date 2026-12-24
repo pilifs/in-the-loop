@@ -182,9 +182,9 @@ class Answers(Store):
 EXPERIMENT = "verification/experiments/numbers"
 
 
-def ran(*outputs, purpose="verify"):
+def ran(*outputs, purpose="verify", folder=EXPERIMENT, **record):
     """The record of a job that brought OUTPUTS back for the experiment."""
-    return json.dumps({"id": "a-job", "job": {"spec": {"purpose": purpose}}, "outputs": [{"path": f"{EXPERIMENT}/{name}"} for name in outputs]})
+    return json.dumps({"id": "a-job", "job": {"spec": {"purpose": purpose}}, "outputs": [{"path": f"{folder}/{name}"} for name in outputs], **record})
 
 
 class Experiments(Store):
@@ -208,10 +208,16 @@ class Experiments(Store):
                      [{"id": "A1", "counterexample": {"n": 3}}, {"id": "A2", "counterexample": None}], [{"id": "A1", "outcome": "does not hold"}],
                      [{"id": "A1", "status": "original jvm refutation"}], [{"id": "A1", "finalVerdict": "nobody knows this word"}],
                      [{"id": "A1", "side": "parent", "verdict": "refuted", "again": {"side": "fix", "verdict": "refuted"}}],
-                     [{"id": "A1", "role": "Remaining defect", "verdict": "established"}, {"id": "A2", "role": "Remaining defect", "verdict": "open"}]):
+                     [{"id": "A1", "role": "Remaining defect", "verdict": "established"}, {"id": "A2", "role": "Remaining defect", "verdict": "open"}],
+                     [{"id": "A1", "verdict": "open", "jvmReadbacks": [{"args": [5], "value": True}, {"args": [6], "value": False}]}],
+                     [{"id": "A1", "calls": [{"argument": 2, "returned": False}]}, {"id": "A2", "calls": [{"argument": 2, "returned": True}]}],
+                     {"sides": {"fix": {"table": {"A1": {"calls": 9, "mismatches": 5}, "A2": {"calls": 9, "mismatches": 0}}}}},
+                     [{"id": "A1", "matches": False}], {"standing": {"claims": {"A1": "different", "A2": "same"}}}):
             self.assertEqual(self.asked({"a.json": form}), ["A1"], form)
         self.assertEqual(self.asked({"a.json": {"A1.same-as-parent": {"fix": {"verdict": "refuted"}}}}), ["A1.same-as-parent"])
-        for form in ({"A1/parent": "refuted"}, [{"id": "A1", "expected": "refuted", "ended": "violation", "verdict": "holds"}], [{"job": "j", "status": "failed"}]):
+        for form in ({"A1/parent": "refuted"}, [{"id": "A1", "expected": "refuted", "ended": "violation", "verdict": "holds"}], [{"job": "j", "status": "failed"}],
+                     [{"id": "A1", "prediction": "refuted"}], [{"id": "broken-import-1", "verdict": None}], {"A1": {"status": "false proposition rejected"}},
+                     [{"id": "falseControl", "verdict": "violation"}], {"A1": {"falseControl": {"verdict": "violation"}}}):
             self.assertEqual(self.asked({"a.json": form}), [], form)
 
     def test_a_file_that_names_no_claim_stands_for_the_one_it_is_called_after_or_for_itself(self):
@@ -230,13 +236,26 @@ class Experiments(Store):
         self.assertEqual(self.asked({**files, "runs/one/result.json": {"verdict": "verified"}}, ran(*files, "runs/one/result.json")), [])
         self.assertEqual(self.asked({}, ran("runs/one/raw.tar.gz")), [], "everyone can read its files already")
         self.assertEqual(self.push({f"{EXPERIMENT}/a.json": "{}", JOB.replace("result.json", "outputs/tool/result.json"): "[]"}), [], "not a job's own record")
+        mixed = json.loads(ran("runs/one/raw.tar.gz")); mixed["outputs"].insert(0, {"path": f"{CASE}/runs/a.json"})
+        self.assertIn("answered for a-job.", self.push({f"{EXPERIMENT}/runs/one/raw.tar.gz": "", f"{CASE}/runs/a.json": "{}", JOB: json.dumps(mixed)})[0])
+        self.assertIn(f"cannot read the job's record {JOB}", self.push({f"{EXPERIMENT}/a.json": "{}", JOB: "{"})[0])
+
+    def write(self, files, root=None):
+        for name, content in files.items():
+            path = (root or self.root) / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content if isinstance(content, str) else json.dumps(content))
 
     def test_an_answer_says_no_and_why_and_covers_only_the_names_it_gives(self):
         files = {"summary.json": [{"id": "A2", "verdict": "refuted", "seen": [{"id": "x", "outcome": "false"}]}, {"id": "Outer$Inner", "verdict": "refuted"}]}
         self.assertEqual(self.asked(files), ["A2", "A2/x", "Outer$Inner"])
-        for name, why, said in (("numbers", "harmless", "say no and why"), ("numbers", "maybe: a header", "say no and why"), ("numbers/runs", NO, "by its folder")):
+        for folder in (EXPERIMENT, EXPERIMENT.replace("numbers", "letters")):
+            for root in (self.root, self.root.parent / "other"):
+                self.write({f"{folder}/{name}": rows for name, rows in files.items()}, root)
+        for name, claim, why, said in (("numbers", "A2", "harmless", "say no and why"), ("numbers", "A2", "maybe: a header", "say no and why"),
+                                       ("numbers/runs", "A2", NO, "by its folder"), ("numbers", "A3", NO, "no result here calls these false: A3.*--earlier")):
             with self.assertRaisesRegex(Problem, said):
-                held.answer(self.root, name, ["A2"], why)
+                held.answer(self.root, name, [claim], why)
         held.answer(self.root, EXPERIMENT + "/", ["A2"], NO)
         held.answer(self.root.parent / "other", "numbers", ["A2/x"], NO)
         held.answer(self.root, "letters", ["A2/x"], NO)
@@ -257,16 +276,105 @@ class Experiments(Store):
             (root / name).write_text(json.dumps({"id": claim, "verdict": "refuted"}))
         with mock.patch.object(results, "ROOT", second):
             self.assertEqual((results.answer(EXPERIMENT).lines, results.answer("numbers").code), (["open: A1 B1 C1"], 1))
-            told = results.answer("numbers", "B1", "B2", why=NO).lines
-            self.assertEqual(told, ["answered for 2", "no result here calls these false, so check their names: B2", "open: A1 C1"])
-            self.assertEqual(results.answer("numbers", "A1", "C1", why=NO).lines[-1], "nothing is open")
-            with self.assertRaisesRegex(Problem, "no result of letters"):
+            with self.assertRaisesRegex(Problem, "no result here calls these false: B2"):
+                results.answer("numbers", "B1", "B2", why=NO)
+            self.assertEqual(results.answer("numbers", "B1", why=NO).lines, ["answered for 1", "open: A1 C1"])
+            self.assertEqual(results.answer("numbers", "A1", "C1", "B2", why=NO, earlier=True).lines, ["answered for 3", "nothing is open"])
+            with self.assertRaisesRegex(Problem, "no result of .*letters"):
                 results.answer("letters")
         held.add(second, EXPERIMENT + "/runs/one", "a length skips the check")
         self.assertTrue((held.home() / "H1/case/a.json").is_file())
         # The collector puts the next result of the same run on the line together with those of other jobs.
         new = f"{EXPERIMENT}/runs/one/next.json"
         self.assertEqual((held.before_landing(self.root, [new]), "(H1)" in self.push({new: "{}"})[0]), ([], True))
+
+
+    @cost("tool")
+    def test_an_answer_holds_in_later_jobs_until_the_claim_or_its_code_changes(self):
+        def git(*args):
+            return subprocess.run(["git", "-C", self.root, "-c", "user.name=t", "-c", "user.email=t@t", *args], capture_output=True, text=True, check=True).stdout.strip()
+
+        def commit(**files):
+            self.write({where[name]: content for name, content in files.items()})
+            git("add", "-A")
+            git("commit", "-qm", "a step")
+            return git("rev-parse", "HEAD")
+
+        where = {name: f"{EXPERIMENT}/{path}" for name, path in {"plan": "registration.json", "late": "registration.late.json", "model": "A1.tla",
+                                                                 "study": "cases/A1/Study.java", "other": "cases/A2/Study.java"}.items()}
+        where["asset"] = "verification/shared/caller/comparison.json"  # a program that lies elsewhere, with its questions
+        git("init", "-q")
+        one, two, late = {"id": "A1", "post": "result"}, {"id": "A2", "post": "result"}, {"id": "A1/java-21", "post": "result"}
+        route = {"route": {"asset": "verification/shared/caller"}}
+        first = commit(plan={"checks": [one], **route}, late=[late], study="class Study {}", model="A1 == TRUE", asset={"questions": [{"id": "A1", "input": 5}]})
+        added = commit(plan={"checks": [one, two], **route}, other="class Study {}")
+        changed = [commit(**{name: new}) for name, new in {"study": "class Study { int x; }", "model": "A1 == FALSE", "late": [{**late, "post": "!result"}],
+                                                            "asset": {"questions": [{"id": "A1", "input": 6}]}}.items()]
+        files = {"runs/one/a.json": [{"id": name, "verdict": "refuted"} for name in ("A1", "A1/java-21", "unregistered-1")], "runs/A1/raw.json": {"verdict": "violation"}}
+        everything = ["A1", "A1/java-21", "runs/A1/raw.json", "unregistered-1"]
+        self.write({JOB: ran(*files, sourceCommit=first), **{f"{EXPERIMENT}/{name}": rows for name, rows in files.items()}})
+        held.answer(self.root, "numbers", everything, NO)
+        again = {commit: self.asked(files, ran(*files, sourceCommit=commit)) for commit in (first, added, *changed, "0" * 40)}
+        self.assertEqual(again, {first: [], added: everything[2:], **dict.fromkeys((*changed, "0" * 40), everything)})
+        self.assertEqual(self.asked(files), [], "what an author writes down repeats what the jobs said")
+
+    def test_an_answer_covers_only_results_that_called_the_claim_false_by_then(self):
+        name = "runs/one/a.json"
+        later = {"runs/two/a.json": [{"id": "A2", "verdict": "refuted"}]}
+        self.write({JOB: ran(name, sourceCommit="1" * 40), f"{EXPERIMENT}/{name}": {"id": "A1", "verdict": "refuted"},
+                    JOB.replace("a-job", "b-job"): ran(*later, sourceCommit="2" * 40), **{f"{EXPERIMENT}/{name}": rows for name, rows in later.items()}})
+        held.answer(self.root, "numbers", ["A1"], NO)
+        asked = {commit: self.asked({name: {"id": "A1", "verdict": "refuted"}}, ran(name, sourceCommit=commit * 40)) for commit in "12"}
+        self.assertEqual(asked, {"1": [], "2": ["A1"]}, "the second job said nothing about it")
+        # A third job has replaced the first result since. A push still publishes both, and here only the second one can be seen.
+        third, false = JOB.replace("a-job", "c-job"), json.dumps({"id": "A1", "verdict": "refuted"})
+        self.write({f"{EXPERIMENT}/{name}": {"id": "A1", "verdict": "established"}, f"{EXPERIMENT}/runs/three/a.json": false,
+                    third: ran("runs/three/a.json", sourceCommit="3" * 40)})
+        (held.home() / "answers.jsonl").unlink()
+        both = {f"{EXPERIMENT}/{name}": false, JOB: ran(name, sourceCommit="1" * 40), f"{EXPERIMENT}/runs/three/a.json": false,
+                third: ran("runs/three/a.json", sourceCommit="3" * 40)}
+        held.answer(self.root, "numbers", ["A1"], NO)
+        self.assertIn("answered for A1. ", self.push(both)[0])
+        self.assertIn("add --earlier", self.push(both)[0])
+        held.answer(self.root, "numbers", ["A1"], NO, earlier=True)
+        self.assertEqual(self.push(both), [])
+
+
+class CasesAndExamples(Store):
+    write, RUN = Experiments.write, "runs/20261224-010203-a-job"
+
+    def test_a_push_asks_for_what_a_job_found_false_or_not_as_predicted(self):
+        rows = [{"side": side, "id": claim, "outcome": {"return": "7"}, "prediction": said} for side, claim, said in (
+            ("parent", "q1", "refuted"), ("fix", "q1", "matched"), ("fix", "q5", "refuted"), ("fix", "q6", "unexpected difference"), ("fix", "q7", "unassessed"))]
+        checker = [{"id": "falseControl", "outcome": {"verdict": "violation"}}, {"id": "property", "outcome": {"verdict": "violation"}}]
+        files = {f"{self.RUN}/{name}.json": json.dumps(data) for name, data in {
+            "observations": {"deployments": {"pins": {"observations": rows}}}, "native-fix": {"items": checker}, "native-parent": {"items": checker},
+            "receipts/late-parent/result": {"status": "refuted"}, "model": {"control": {"status": "false proposition rejected"}, "expected": "refuted"}}.items()}
+        for folder in (CASE, CASE + "/assessments/again", "examples/7-tickets"):
+            whole = {f"{folder}/{name}": text for name, text in files.items()}
+            self.assertEqual(self.push(whole), [], "nobody ran it, so an author wrote it")
+            [told] = self.push({**whole, JOB: ran(*files, folder=folder, purpose="test")})
+            self.assertIn(f"{folder}: nobody has answered for property q5 q6.", told)
+            self.assertIn(f"say so for each: {held.ANSWER} {folder} CLAIM", told)
+            self.assertEqual("judge the case or" in told, folder.startswith(CASE))
+        beside = {f"{JOB.removesuffix('result.json')}outputs/{CASE}/{name}": text for name, text in files.items()}
+        self.assertIn("answered for property q5 q6.", self.push({**beside, JOB: ran(*files, folder=CASE)})[0], "it did not pass")
+        elsewhere = {f"{CASE}/assessments/confirm/releases.json": '{"id": "q5", "matches": false}'}
+        self.assertIn("/assessments/confirm: nobody", self.push({**elsewhere, JOB: ran("releases.json", folder=CASE + "/assessments/confirm")})[0])
+
+    def test_a_judgment_or_the_command_answers_for_them(self):
+        name = f"{self.RUN}/observations.json"
+        rows = [{"side": "fix", "id": claim, "outcome": {"return": "7"}, "prediction": "refuted"} for claim in ("q5", "q6")]
+        files = {f"{CASE}/{name}": json.dumps(rows), JOB: ran(name, folder=CASE, sourceCommit="1" * 40)}
+        self.write(files)
+        held.judged(self.root, CASE, {"q1": (NO, "a-job"), "q5": (NO, "a-job"), "q6": (NO, "another-job")})
+        self.assertEqual(held.answers(self.root), {CASE: {"q5": {"1" * 40}}}, "a judgment speaks for the job it has seen")
+        with mock.patch.object(results, "ROOT", self.root):
+            self.assertEqual(results.answer(CASE).lines, ["open: q6"])
+            self.assertEqual(results.answer(CASE + "/", "q6", why=NO).lines, ["answered for 1", "nothing is open"])
+        self.assertEqual(self.push(files), [])
+        with mock.patch.object(held, "home", return_value=self.root / JOB):
+            held.judged(self.root, CASE, {"q5": (NO, "a-job")})  # nothing can be written there, so the push asks
 
 
 class Push(test_checkpoint.Sandbox):
