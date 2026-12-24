@@ -11,8 +11,10 @@ import json
 import sys
 
 HERE = Path(__file__).resolve().parent
-# The answers of this batch rest on a rule that was wrong: a field that was never written was taken for Java's default even
+# In the order they were asked: the unmodified checker first, on the first questions and later on all of them.
+# The answers of the coupled batch rest on a rule that was wrong: a field that was never written was taken for Java's default even
 # where the engine keeps something else under that name. They count where a later batch repeats them.
+ORDER = ["baseline", "unmodified", "coupled", "settled", "held-back"]
 QUARANTINED = {"coupled": "rests on the wrong default rule"}
 
 
@@ -33,7 +35,8 @@ def main():
     parser.add_argument("--open", action="store_true")
     a = parser.parse_args()
     frozen = json.loads((HERE / "registration.json").read_text())["cases"]
-    labels = a.labels or sorted((p.name for p in a.runs.iterdir() if p.is_dir()), key=lambda n: ["baseline", "coupled", "settled", "transfer"].index(n) if n in ("baseline", "coupled", "settled", "transfer") else 9)
+    found = [p.name for p in a.runs.iterdir() if p.is_dir()]
+    labels = a.labels or [n for n in ORDER if n in found] + sorted(set(found) - set(ORDER))
     runs = {(label, case): json.loads(p.read_text()) for label in labels for case in frozen if (p := a.runs / label / case / "result.json").exists()}
     counts, wrong, seconds = collections.defaultdict(collections.Counter), [], collections.Counter()
     for label in labels:

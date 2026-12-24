@@ -202,12 +202,15 @@ def main():
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--seconds", type=int, default=0)
     parser.add_argument("--checker", default=os.environ.get("JVMCONTRACT", str(ROOT / "lib/target/release/jvmcontract")))
+    parser.add_argument("--held", help="the SHA-256 that the checker must have")
     parser.add_argument("--out", type=Path, default=HERE / "runs")
     a = parser.parse_args()
     frozen = json.loads((HERE / "registration.json").read_text())
     if registry.freeze() != frozen:
         sys.exit("the registration does not match registry.py and the sources: freeze and commit it before measuring")
-    checker = shutil.which(a.checker) or a.checker
+    checker = shutil.which(a.checker) or str(Path(a.checker).expanduser())
+    if a.held and sha(checker) != a.held:
+        sys.exit(f"{checker} is not the checker {a.held[:12]}")
     out = a.out / a.label
     for name in a.case:
         shutil.rmtree(out / name, ignore_errors=True)

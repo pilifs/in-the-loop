@@ -1,4 +1,7 @@
-"""Print the job manifest that measures the registered questions, one job a case: python3 manifest.py LABEL CREATED [CASE ...]"""
+"""Print the job manifest that measures the registered questions, one job a case: python3 manifest.py LABEL CREATED [CASE ...]
+
+The label `unmodified` asks the checker as it was before this brief, for the strict answers alone.
+"""
 import json
 import sys
 
@@ -21,6 +24,11 @@ def key(prefix):
 SECONDS = 240
 LONGER = {"I1": "9m", "I2": "6m", "I4": "10m"}
 
+# The build of lib/ at 0dad3736c209 that the baseline batch used, by the digest its results name. The runner builds a checker from
+# the job's own commit, so this one is read from where a build of that revision left it.
+UNMODIFIED = (" --checker ~/.cache/in-the-loop/agent-tmp/proof-03/bin/jvmcontract-baseline-0dad3736c209"
+              " --held 013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8 --no-jvm")
+
 label, created, *cases = sys.argv[1:]
 rows = [dict(row=name, vars=dict(what=NAMES[name]),
              override=dict(needs=[key(CASES[name][k]) for k in ("readiness", "held") if k in CASES[name]],
@@ -37,6 +45,6 @@ print(json.dumps(dict(
         labels=dict(capability=["jvmcontract:prove", "public:jvm"]), requires=["java", "javac", "jvmcontract"],
         resources=dict(cpus=4, memory="6G", duration="4m", timeout="25m", disk="2G"), environment=dict(network="none"),
         steps=[dict(name="Every JVM point, then the strict claims and replays", phase="proof",
-                    run=f"python3 {HERE}/measure.py {label} --case {{row}} --workers 4 --seconds {SECONDS}")],
+                    run=f"python3 {HERE}/measure.py {label} --case {{row}} --workers 4 --seconds {SECONDS}{UNMODIFIED if label == 'unmodified' else ''}")],
         outputs=[f"{HERE}/runs/{label}/{{row}}"]),
     rows=rows), indent=1))
