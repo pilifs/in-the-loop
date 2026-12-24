@@ -1185,7 +1185,7 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, repor
     `needs_source(job id)` may say which jobs it is wanted for (a job that has run needs none); the others come
     with None. HELD: job files, by the id their path gives, that the caller has from another commit already and
     that are left out here, unread (queued_jobs)."""
-    listing = report.listing(rev, _job_listing) if report is not None else _job_listing(rev)
+    listing = report.listing(rev, _job_listing, held, job_id_of) if report is not None else _job_listing(rev)
     paths = sorted(p for p in listing if (job_id := job_id_of(p)) and not (held and job_id in held))
     if not paths:
         return []
@@ -1214,6 +1214,8 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, repor
     # Most extra heads add just a few jobs. In the interactive report, use
     # the normal per-path lookup below instead of walking all queue history.
     batched = {} if report is not None and len(need_log) <= 8 else _batch_last_commits(rev, need_log)
+    if report is not None and batched:
+        report.check_commits(commit for commit, _ in batched.values())
     jobs = []
     for job, path, wanted, not_a_job in parsed:
         if not wanted:
@@ -4202,7 +4204,8 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
     """The one view of every job: its admission, its scheduling state with the reason, its claim, its attempts,
     its result and what was collected of it (`itl-job-lifecycle/v1`). `status`, `wait` and the keepers render or
     read this; nothing else decides what state a job is in. `full`: job ids whose collected receipt is opened
-    (every other collected job is given from the index). Only include steps for explicitly named jobs when asked."""
+    (every other collected job is given from the index). Only include steps for explicitly named jobs when asked.
+    The private for_now projection only returns the fields used by factory now, including all open job details."""
     state = config["runner"]["state_dir"]
     rev = revs[0]
     diagnostics, available = [], {"queue": "available", "live": "available", "collected": "available", "otherHeads": "available"}
@@ -4274,9 +4277,13 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
     permits = permits_now(state)
     priorities = load_priorities(rev) if available["queue"] == "available" else {}
     specs = {job.get("id") or Path(path).stem: job for job, path, _ in queue}
-    known = scheduling.Known(specs, Statuses(state), set(claims) | away, staged_away=staged_away)
+    statuses = Statuses(state)
+    if for_now and available["otherHeads"] == "available":
+        # Use the same result locations for prerequisites as for the queue above.
+        statuses.heads = heads
+    known = scheduling.Known(specs, statuses, set(claims) | away, staged_away=staged_away)
     ordered_queue, _, urgent = setup_permits.order(permits, sorted(queue, key=scheduling.queue_order(priorities)), storage_service_step)
-    capture = originals()
+    capture = None if for_now else originals()
     try:    # when each job was written, announced, first seen by a runner and admitted, as recorded (jobs/job_times.py)
         timed, asked_at = job_times.by_job(times_file(state)), iso(now())
     except Exception:  # noqa: BLE001
@@ -4287,6 +4294,12 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
     for job, path, source in ordered_queue:
         job_id = job.get("id") or Path(path).stem
         seen.add(job_id)
+        if for_now and job_id in collected and job_id not in full and index.get(job_id) is not None:
+            # A collected pass can clear a still-open failure through a chain of
+            # successors. Keep that graph in queue order, without opening attempts.
+            rows.append({"id": job_id, "state": "collected", "supersedes": job.get("supersedes"),
+                         "result": {"status": index[job_id].get("status")}})
+            continue
         row = {"id": job_id, "submittedAt": (job.get("submitted") or {}).get("at"), "title": job.get("title"),
                "format": job.get("schema"), "path": path,
                "purpose": job.get("purpose"), "workload": workload_name(job), "case": job.get("case"), "batch": job.get("batch"),
@@ -4517,6 +4530,13 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
     except (OSError, ValueError):
         last_collect = None
     job_attention.annotate(rows, last_collect)
+    runner = {"pid": pid, "atWork": bool(pid), "elsewhere": runner_away, "code": (mine or {}).get("code"), "reads": reads,
+              "thisCheckout": {"formatLevel": job_format()["level"], "digest": code_digest()},
+              "stale": bool(mine) and bool(mine.get("code", {}).get("digest")) and mine["code"]["digest"] != code_digest()}
+    sources = {"allowed": list(config["runner"]["fetch_allow"]), "asked": sorted(asked.values(), key=lambda a: a["url"])}
+    if for_now:
+        return {"snapshot": {"views": available}, "runner": runner, "drain": drain, "sources": sources,
+                "jobs": [row for row in rows if row["state"] != "collected"]}
     requested = None
     if finished and (store := repo_store()):
         try:
@@ -4538,9 +4558,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
         # `code`: what the runner at work here recorded of its own code; `reads`: the level of the job format the code
         # reads that runs this repository's jobs, and whose code that is; `thisCheckout`: this checkout's own, which is
         # what a job submitted here is written with. A runner whose code is not its checkout's hands over when idle.
-        "runner": {"pid": pid, "atWork": bool(pid), "elsewhere": runner_away, "code": (mine or {}).get("code"), "reads": reads,
-                   "thisCheckout": {"formatLevel": job_format()["level"], "digest": code_digest()},
-                   "stale": bool(mine) and bool(mine.get("code", {}).get("digest")) and mine["code"]["digest"] != code_digest()},
+        "runner": runner,
         # Admission stopped for the whole repository (`drain`; `admit` resumes it), or null: running jobs finish, none starts.
         "drain": drain,
         # The early setups the brief queue permits now, as it wrote them (jobs/setup_permits.py), or null: a queued job
@@ -4570,7 +4588,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
         "stagedForRelease": sorted(i for i in staged if (state / "results" / i / AWAITING_ADMISSION).is_file()),
         "readiness": sorted(requests.values(), key=lambda e: e["key"]),
         # What this machine's runner may fetch from, and what a waiting request asks for beside it.
-        "sources": {"allowed": list(config["runner"]["fetch_allow"]), "asked": sorted(asked.values(), key=lambda a: a["url"])},
+        "sources": sources,
         "jobs": rows,
     }
 

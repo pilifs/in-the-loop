@@ -246,6 +246,13 @@ class Ledger:
         if seconds <= 0:
             raise ValueError("a delivery lease must have a positive duration")
         with contextlib.nullcontext() if self.db.in_transaction else self.transaction():
+            # A test inventory render takes the current line as input. Let its
+            # receipt become visible before another worker checks the same line.
+            if consumer == "test-costs" and self.db.execute(
+                "SELECT 1 FROM deliveries WHERE consumer=? AND state='leased' AND expiry>? LIMIT 1",
+                (consumer, now),
+            ).fetchone():
+                return None
             row = self.db.execute(
                 """SELECT d.event,d.tries,d.detail,e.payload FROM deliveries d JOIN events e ON d.event=e.id
                 WHERE consumer=? AND ((state IN ('pending','retry') AND due<=?) OR (state='leased' AND expiry<=?))

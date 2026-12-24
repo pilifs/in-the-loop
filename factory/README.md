@@ -21,9 +21,12 @@ A stopped run that also appears in the queue asks for help once in the text answ
 Use `python3 llm-dlc/tools/sync.py writer upcoming` for the integration service's private forecast and its freshness.
 
 For one `factory now` report, workspaces with the same Git tree for `verification/jobs` share a file listing.
+Once every job path in the first tree has supplied a job, only added paths can supply another.
+Git lists those additions in batches. An incomplete first tree or uncertain diff falls back to full listings.
 The report checks each head in order for the source commit, any brief landings and any unreadable jobs.
-It reuses successful lookups of full commit IDs only during that call. A missing tree ID falls back to
-listing the commit directly. The runner, keeper and dark comparisons continue to read their own inputs.
+It checks full commit IDs in batches and uses the same snapshot of result locations for job dependencies.
+Collected jobs retain their place in the successor chain so a later pass can still clear an open failure.
+The runner, keeper and dark comparisons continue to read their own inputs.
 
 `python3 factory change show REVISION` reads the same Git history as the writer. For a commit on the writer line,
 an unreadable or missing follow-up ledger returns 3. Only a successful lookup can report no follow-up work.

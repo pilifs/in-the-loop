@@ -324,3 +324,88 @@ Path("llm-dlc/index.json").write_text(" ".join(sys.argv[4:]))
         subjects = subprocess.check_output(["git", "log", "--format=%s", f"{host.base}..{LINE}"],
                                           cwd=host.root, text=True).splitlines()
         self.assertEqual(subjects.count("Render metrics"), 1)
+
+
+class TestCostRenders(unittest.TestCase):
+    def setUp(self):
+        db = Path(self.enterContext(tempfile.TemporaryDirectory())) / "ledger"
+        self.writer = mock.Mock()
+        self.writer.ledger.side_effect = lambda: Ledger(db)
+        self.writer.ref.return_value = "tip"
+        self.writer.ancestor.return_value = True
+        self.receipts = {}
+        self.writer.receipt.side_effect = self.receipts.get
+        self.ledger = self.enterContext(self.writer.ledger())
+        self.estimate = self.enterContext(mock.patch.object(writer_projections, "test_costs_outputs",
+                                                           return_value={"lib/tests/costs.json": b"current"}))
+        self.publish = self.enterContext(mock.patch("factory.landing.writer_outputs.publish", side_effect=self.published))
+
+    def published(self, authority, services, submission, before, files, message, **options):
+        receipt = {"state": "satisfied", "before": before, "after": before}
+        self.receipts[submission] = receipt
+        return receipt
+
+    def request(self, revision):
+        return self.ledger.fact("fixture", "ProjectionRequested", "test-costs", revision,
+                                {"handler": "test-costs", "revision": revision}, ["test-costs"])
+
+    def deliver(self):
+        lease = self.ledger.claim("test-costs")
+        result = writer_projections.render(None, self.writer, lease["event"])
+        self.assertTrue(self.ledger.settle(lease, "done", result))
+        return result
+
+    def test_one_render_serves_different_requests_only_at_the_same_input(self):
+        self.request("first")
+        self.request("second")
+        self.assertEqual(self.deliver()["input"], "tip")
+        self.assertEqual(self.publish.call_args.kwargs["because"], {"first"})
+        self.ledger.rebuild()
+        self.assertEqual(self.deliver(), {"state": "covered", "revision": "tip"})
+        self.request("late")
+        self.assertEqual(self.deliver(), {"state": "covered", "revision": "tip"})
+        self.estimate.assert_called_once()
+        self.publish.assert_called_once()
+        self.assertEqual(self.ledger.consumer_progress("test-costs")[0]["outstanding"], 0)
+        self.writer.ref.return_value = "new"
+        self.request("older")
+        self.assertEqual(self.deliver()["input"], "new")
+        self.assertEqual(self.estimate.call_count, 2)
+
+    def test_the_view_alone_and_a_previous_output_are_not_render_receipts(self):
+        self.request("first")
+        self.deliver()
+        self.receipts.clear()
+        self.request("second")
+        self.publish.side_effect = None
+        self.publish.return_value = {"after": "updated"}
+        self.assertEqual(self.deliver()["revision"], "updated")
+        self.writer.ref.return_value = "updated"
+        self.request("third")
+        self.assertEqual(self.deliver()["input"], "updated")
+        self.assertEqual(self.estimate.call_count, 3)
+
+    def test_failed_publication_leaves_the_next_request_due(self):
+        self.request("first")
+        self.request("second")
+        first = self.ledger.claim("test-costs")
+        self.publish.side_effect = writer_projections.WriterError("stale")
+        with self.assertRaisesRegex(writer_projections.WriterError, "stale"):
+            writer_projections.render(None, self.writer, first["event"])
+        self.assertTrue(self.ledger.settle(first, "retry", {}, delay=60))
+        self.publish.side_effect = self.published
+        self.assertEqual(self.deliver()["requested"], "second")
+        self.assertEqual(self.estimate.call_count, 2)
+
+    def test_a_second_worker_waits_for_the_cost_lease_and_can_recover_after_expiry(self):
+        first, second = self.request("first"), self.request("second")
+        lease = self.ledger.claim("test-costs", now=100, seconds=10)
+        with self.writer.ledger() as other:
+            self.assertIsNone(other.claim("test-costs", event=second["id"], now=101))
+            other.fact("fixture", "ProjectionRequested", "metrics", "first", {}, ["metrics"])
+            self.assertIsNotNone(other.claim("metrics", now=101))
+            recovered = other.claim("test-costs", now=111)
+            self.assertEqual(recovered["event"]["id"], first["id"])
+            self.assertFalse(self.ledger.settle(lease, "done", {}, now=112))
+            self.assertTrue(other.settle(recovered, "done", {}, now=112))
+            self.assertEqual(self.ledger.claim("test-costs", now=113)["event"]["id"], second["id"])
