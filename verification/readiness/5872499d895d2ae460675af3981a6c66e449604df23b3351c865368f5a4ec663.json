@@ -1,0 +1,43 @@
+{
+  "schema": "itl-readiness-operation/v1",
+  "title": "Prepare the pi 1.11.0 stock Linux x64 archive",
+  "consumer": "pi",
+  "describes": {
+    "project": "earendil-works/pi",
+    "version": "1.11.0",
+    "platform": "linux-x64",
+    "task": "read release inventory"
+  },
+  "level": "readable",
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "Use a small system directory without any client installation or profile."
+  },
+  "view": {
+    "env": "HARNESS_VIEW"
+  },
+  "repositories": [],
+  "pinned": [
+    {
+      "path": "pi-linux-x64.tar.gz",
+      "url": "https://github.com/earendil-works/pi/releases/download/v1.11.0/pi-linux-x64.tar.gz",
+      "sha256": "347e2f9f2a33eca08b60587e227ea9262772bf1f344708a9b7fc31f7d2bcb6ba"
+    }
+  ],
+  "task": {
+    "steps": [
+      {
+        "name": "inventory",
+        "run": "tar -tzf \"$HARNESS_VIEW/pi-linux-x64.tar.gz\" > \"$ITL_READINESS_OUT/archive.txt\""
+      }
+    ]
+  },
+  "outputs": [
+    "archive.txt"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "512M",
+    "duration": "3m"
+  }
+}
