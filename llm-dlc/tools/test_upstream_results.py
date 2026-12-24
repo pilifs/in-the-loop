@@ -118,7 +118,7 @@ class ACheckout(sample.Published):
         text = upstream.report(self.root, ready)["text"]
         self.assertEqual(ready["step"], "file")
         self.assertIn("Seen with a build of #7 (`bbbbbbbbbbbb`)", text)
-        self.assertIn("\n\nInstall it twice.\n\nExpected: Counts every widget", text)
+        self.assertIn("\n\nNot run.\n\nInstall it twice.\n\nExpected: Counts every widget", text)
         judged_steps = json.loads((self.root / sample.CASE / "judgments.json").read_text())
         judged_steps["results"][0]["steps"] = "Install it once."
         self.write("judgments.json", judged_steps)

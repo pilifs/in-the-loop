@@ -107,7 +107,10 @@ def written(row: dict, answers: dict, release: dict | None, program: str | None,
     version = re.match(r"[0-9]+([.][0-9]+){0,2}", jdk) if isinstance(jdk, str) else None
     environment = f" on JDK {version[0]}" if version else ""
     if program is None:
-        lines = [answers["why"], "", f"Seen with {build}{environment}. {since}", "", answers["steps"], ""]
+        lines = [answers["why"], "", f"Seen with {build}{environment}. {since}", ""]
+        if note := answers.get("release"):
+            lines += [note, ""]
+        lines += [answers["steps"], ""]
     else:
         ran, shows = seen(row, answers, release)
         own, name = release.get("artifact", "").rpartition(":")[0], Path(answers["program"]).name    # its dependencies stand in the release check
