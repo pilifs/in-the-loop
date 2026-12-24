@@ -1,6 +1,7 @@
 """Disposable jobs, writer line, archive receipts and proof volume. No host queue."""
 import contextlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -16,6 +17,9 @@ import pipeline
 import repository_cleanup as cleanup
 import storage
 import storage_review
+import repository_source
+sys.path.append(str(Path(__file__).resolve().parents[1] / "llm-dlc/tools"))
+import artifacts  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -42,7 +46,7 @@ class Watching(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(copies, "named", return_value={}), \
                 mock.patch.object(pipeline, "repository_copy_mode", return_value="published"):
             router = SimpleNamespace(control=Path(tmp))
-            jobs = [{"id": str(i), "finished": "now"} for i in range(cleanup.LIMIT + 1)]
+            jobs = [{"id": str(i), "finished": "now", "published": True} for i in range(cleanup.LIMIT + 1)]
             with mock.patch.object(cleanup, "candidates", return_value=(jobs, {})), \
                     mock.patch.object(cleanup, "trim_one", side_effect=storage.Held("busy")) as trim:
                 result = cleanup.run_pass(router, None, "published", watch=True)
@@ -55,6 +59,9 @@ class Watching(unittest.TestCase):
 
 
 class Export(unittest.TestCase):
+    durable = False   # The queued storage trial exercises real fsync and journal backup.
+    scratch = None
+
     def git(self, *args):
         return subprocess.check_output(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
                                        cwd=self.repo, text=True).strip()
@@ -65,7 +72,7 @@ class Export(unittest.TestCase):
 
     def setUp(self):
         stack = self.enterContext(contextlib.ExitStack())
-        base = Path(stack.enter_context(tempfile.TemporaryDirectory())).resolve()
+        base = Path(stack.enter_context(tempfile.TemporaryDirectory(dir=self.scratch))).resolve()
         self.repo, self.state = base / "repo", base / "state"
         self.repo.mkdir()
         self.git("init", "-q")
@@ -75,13 +82,14 @@ class Export(unittest.TestCase):
         self.git("update-ref", "refs/remotes/origin/develop", self.source)
         self.git("update-ref", "HEAD", self.source)
         self.router = storage.Router(base / "volume", base / "journal")
-        stack.enter_context(mock.patch.object(self.router, "backup"))
+        if not self.durable:
+            stack.enter_context(mock.patch.object(self.router, "backup"))
+            stack.enter_context(mock.patch.object(attempts.os, "fsync", lambda _: None))
         self.archive = mock.Mock()
         self.originals = {}
         self.archive.occurrence_states.return_value = self.originals
         for module, attr, value in [(copies, "ROOT", self.repo), (pipeline, "ROOT", self.repo),
                                     (pipeline, "open_archive", lambda: self.archive),
-                                    (attempts.os, "fsync", lambda _: None),
                                     (pipeline, "machine_config", lambda: base / "machine")]:
             stack.enter_context(mock.patch.object(module, attr, value))
         self.router.initialize()
@@ -96,8 +104,7 @@ class Export(unittest.TestCase):
         a.save(storage={**allocated, "access": storage.ORDINARY})
         a._bulk = Path(allocated["path"])
         a.work_dir.mkdir()
-        export = subprocess.check_output(["git", "archive", self.source], cwd=self.repo)
-        subprocess.run(["tar", "-x", "-C", a.work_dir], input=export, check=True)
+        pipeline.unpack(self.source, a.work_dir)
         (a.work_dir / "mine").write_bytes(b"new")
         review = storage_review.handoff(self.router, a, {"id": job}, copies.capture, self.repo)
         originals = {name: job + name for name in ("logs", "workdir", "outputs") if name != "workdir" or status != "passed"}
@@ -159,6 +166,96 @@ class Export(unittest.TestCase):
         self.assertEqual(before, attempts.fingerprint(a.work_dir))
         self.assertEqual((a.work_dir / "original").read_bytes(), b"source")
         self.assertEqual(self.run_cleanup()["eligible"], 0)
+
+
+    @cost("tool")
+    def test_two_jobs_share_one_private_backup_and_restore_from_its_base_alone(self):
+        base = self.repo.parent
+        env = {"ITL_ORIGINALS_HOME": str(base / "archive"), "ITL_ORIGINALS_CACHE": str(base / "cache"),
+               "ITL_ORIGINALS_STORE": f"dir:{base / 'store'}", "ITL_ORIGINALS_RESERVE": "0",
+               "ITL_TRANSFERS_HOME": str(base / "transfers"), "ITL_ORIGINALS_UPLOAD": "manual"}
+        self.enterContext(mock.patch.dict(os.environ, env))
+        os.environ.pop("ITL_ORIGINALS_OFF", None)
+        archive = self.enterContext(contextlib.closing(artifacts.Archive()))
+        stores = {name: artifacts.DirStore(base / "store", bucket) for name, bucket in artifacts.BUCKETS.items()}
+        self.archive.rows.side_effect = archive.rows
+        self.archive.releasable.side_effect = archive.releasable
+        backup, history, cold = base / "private.bundle", base / "published.bundle", base / "cold"
+
+        def capture(path, *args, **kw):
+            backup.write_bytes(path.read_bytes())  # preserve the disposable fixture for the recovery drill
+            return archive.capture(path, *args, **kw)
+
+        self.archive.capture.side_effect = capture
+        module = self.enterContext(mock.patch.object(pipeline, "originals"))
+        module.return_value.tool.return_value = artifacts
+        self.git("bundle", "create", str(history), repository_source.PUBLISHED)
+        (self.repo / "original").write_bytes(b"private revision")
+        published = self.source
+        self.source = self.revision("-p", published)
+        first = self.make("one")
+        second = self.make("two")
+        self.admit()
+        for a in first, second:
+            self.router.collected(a.job, a.id)
+        self.assertEqual(self.run_cleanup()["eligible"], 0)
+        self.mode("protected")
+        self.assertEqual(self.run_cleanup("report")["eligible"], 0)
+        self.archive.capture.assert_not_called()
+
+        def process():
+            return self.run_cleanup("protected")
+
+        result = process()
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(result["held"]["awaiting verified source backup"], 2)
+        self.assertEqual(process()["trimmed"], [])
+        self.assertEqual(self.archive.capture.call_count, 1)
+        self.assertEqual(archive.rows(kind=repository_source.KIND)[0]["access"], "restricted")
+        ref = repository_source.PREFIX + self.source
+        self.assertEqual(self.git("rev-parse", ref), self.source)
+        with self.assertRaises(subprocess.CalledProcessError):
+            repository_source.retire(self.router, self.source)
+        archive.upload(stores=stores)
+        pin = self.router.control / "repository-sources" / (self.source + ".json")
+        binding = json.loads(pin.read_bytes())
+        pin.write_text(json.dumps({**binding, "sha256": "0" * 64}))
+        self.assertEqual(len(process()["errors"]), 2)
+        self.assertFalse(copies.note_of(first.bulk))
+        pin.unlink()  # simulate losing the acknowledgement between capture and durable publication
+        self.git("update-ref", ref, published)
+        self.assertEqual(len(process()["errors"]), 2)
+        self.assertEqual(self.git("rev-parse", ref), published)
+        self.git("update-ref", ref, self.source)
+        result = process()
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(len(result["trimmed"]), 2)
+        self.assertEqual(self.archive.capture.call_count, 1)
+        self.assertEqual(binding["sha256"], storage.digest_file(backup))
+
+        self.git("init", "--bare", "-q", str(cold))
+        def recovered(*args):
+            return self.git("-C", str(cold), *args)
+        with self.assertRaises(subprocess.CalledProcessError):
+            recovered("bundle", "verify", "--quiet", str(backup))
+        recovered("bundle", "unbundle", str(history))
+        recovered("update-ref", repository_source.PUBLISHED, published)
+        recovered("bundle", "verify", "--quiet", str(backup))
+        recovered("bundle", "unbundle", str(backup))
+        self.assertEqual(recovered("rev-parse", self.source + "^{tree}"), binding["tree"])
+        copies.tree.cache_clear()
+        with mock.patch.object(copies, "ROOT", cold):
+            for a in first, second:
+                note = copies.note_of(a.bulk)
+                self.assertEqual(note["sourceBackup"], binding)
+                self.assertFalse((a.work_dir / "original").exists())
+                copies.put_back(a.work_dir, note)
+                self.assertEqual((a.work_dir / "original").read_bytes(), b"private revision")
+                self.assertEqual((a.work_dir / "mine").read_bytes(), b"new")
+        self.git("update-ref", repository_source.PUBLISHED, self.source)
+        repository_source.retire(self.router, self.source)
+        self.assertEqual(self.git("for-each-ref", ref), "")
+        self.assertTrue(pin.is_file())
 
 
 if __name__ == "__main__":

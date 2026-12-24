@@ -663,7 +663,7 @@ Never use credentials in a URL, escaping or double-encoded paths, or an external
 
 On a bound proof volume the watching runner can [trim collected repository copies](storage.md#automatic-cleanup).
 The operator's machine setting `repository_copies` defaults to `"off"`. Start with `"report"` to inspect holds
-before allowing `"published"`. The runner schedules cleanup outside job execution and collection.
+before allowing `"published"`. Use `"protected"` only after rehearsing private source recovery. The runner schedules cleanup outside job execution and collection.
 
 **For the runner's operator.** `fetch_allow` is empty until the machine's settings name sources
 (`[runner] fetch_allow = ["https://repo.maven.apache.org/maven2/"]` in the machine's `pipeline.toml`): which

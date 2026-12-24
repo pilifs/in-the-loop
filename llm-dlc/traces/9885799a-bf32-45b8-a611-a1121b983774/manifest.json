@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:32:05.663Z",
-  "ended": "2026-12-24T18:27:19.935Z",
-  "duration_seconds": 3314,
+  "ended": "2026-12-24T18:45:27.945Z",
+  "duration_seconds": 4402,
   "stats": {
-    "turns": 3,
-    "api_calls": 44,
-    "tool_calls": 101,
-    "tool_errors": 3,
+    "turns": 5,
+    "api_calls": 60,
+    "tool_calls": 120,
+    "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 323579,
+    "peak_context_tokens": 357549,
     "usage": {
-      "input_tokens": 92,
-      "output_tokens": 68466,
-      "cache_read_input_tokens": 9790189,
-      "cache_creation_input_tokens": 302028
+      "input_tokens": 128,
+      "output_tokens": 81708,
+      "cache_read_input_tokens": 15258020,
+      "cache_creation_input_tokens": 335998
     }
   },
   "tools": {
-    "Bash": 99,
+    "Bash": 118,
     "Write": 2
   },
   "files_touched": [
@@ -40,24 +40,24 @@
     {
       "index": 0,
       "started": "2026-12-24T17:32:05.663Z",
-      "ended": "2026-12-24T18:27:19.935Z",
-      "turns": 3,
-      "api_calls": 44,
+      "ended": "2026-12-24T18:45:27.945Z",
+      "turns": 5,
+      "api_calls": 60,
       "usage": {
-        "input_tokens": 92,
-        "output_tokens": 68466,
-        "cache_read_input_tokens": 9790189,
-        "cache_creation_input_tokens": 302028
+        "input_tokens": 128,
+        "output_tokens": 81708,
+        "cache_read_input_tokens": 15258020,
+        "cache_creation_input_tokens": 335998
       },
-      "peak_context_tokens": 323579
+      "peak_context_tokens": 357549
     }
   ],
   "log": {
-    "sha256": "5e891dd6be182f30ce3786b47a9c5f46887c291cbd3290b471622fca98e598c3",
-    "bytes": 848936,
-    "lines": 677,
+    "sha256": "5095076873351ccdb4c855d08188a8e71ed67e5121815008da37645ac2fb3dd3",
+    "bytes": 977334,
+    "lines": 820,
     "gzip_bytes": null,
-    "cutId": "c30b488ca2e82059c375631b3f57954f9401c2ff96fe3ef071485025c62e211f",
+    "cutId": "a0f42bcc1b606129c5a13f47ceedb85abace8322c8794e8547310d714080447b",
     "generation": 1,
     "stream": "9885799a-bf32-45b8-a611-a1121b983774"
   },
@@ -78,6 +78,14 @@
       "summary": "Start the cleanup rehearsal from the drive (verification pending)",
       "body": "Job 20261224-182256-measure-a-full-size-export-trim-that-sta-5b5eb55d198a repeats the full-size rehearsal of the automatic cleanup. It also joins the four readers and the independent restore (afe573ac743b) with the private backups of unlanded commits (16b0f3035e82).\n\nThe rehearsal wrote 4 GB, read all of it for an inventory and then timed the trim, so the files were still in memory. At a tenth of the size a trim then took 4.8 seconds, against 25.5 seconds from the drive (one run each, on the busy home drive). Its number of jobs per hour would have looked far too good. The files are now dropped from memory first. The rehearsal also used about 1,070 folders, and the repository has 43,235, so it now makes about as many.\n\nVerified with the small rehearsal, the direct cleanup tests, 133 quick test targets and 78 replays. The full-size numbers are pending.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5e891dd6be182f30ce3786b47a9c5f46887c291cbd3290b471622fca98e598c3"
+    },
+    {
+      "change_id": "tpmnuywvyqkwtssqxwqwtoywplqlmtlw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Join the reviewed cleanup of job folders in one revision (verification pending)",
+      "body": "This joins the four readers and the independent restore (afe573ac743b) with the private backups of unlanded commits and the rehearsal fix (16b0f3035e82). It replaces 3d31c0cdec8a, which was meant to do that and held only the first of them: a commit of named files goes under a merge, not into it. Never land 3d31c0cdec8a by itself.\n\nJob 20261224-184528-measure-a-full-size-export-trim-that-sta repeats the full-size rehearsal with more memory. The earlier one (20261224-182256-measure-a-full-size-export-trim-that-sta-5b5eb55d198a) failed at its start, because its revision lacked the fix that puts the test volume on disk.\n\nVerified with the small rehearsal from an exported copy under the job's environment, 139 quick test targets (one unrelated test passed on its second try) and 78 replays. The full-size numbers are pending.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5095076873351ccdb4c855d08188a8e71ed67e5121815008da37645ac2fb3dd3"
     }
   ],
   "logs": {
@@ -96,6 +104,15 @@
       "lines": 677,
       "gzip_bytes": null,
       "cutId": "c30b488ca2e82059c375631b3f57954f9401c2ff96fe3ef071485025c62e211f",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "5095076873351ccdb4c855d08188a8e71ed67e5121815008da37645ac2fb3dd3": {
+      "url": null,
+      "bytes": 977334,
+      "lines": 820,
+      "gzip_bytes": null,
+      "cutId": "a0f42bcc1b606129c5a13f47ceedb85abace8322c8794e8547310d714080447b",
       "stream": "9885799a-bf32-45b8-a611-a1121b983774",
       "generation": 1
     }
