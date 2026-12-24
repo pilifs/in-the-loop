@@ -544,6 +544,8 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(r["status"], "passed")
         self.assertEqual(r["steps"][0]["signals"][0]["groups"], ["Safe"])
 
+    @cost("timing", "runs live sleep 120 job with 2 s timeout, 3 s stall window and <40 s wall bound (~12-27 s); "
+          "no longer checks end-to-end stalled-job process termination by default (StepProgress unit tests still run)")
     def test_a_job_that_stalls_past_its_timeout_is_stopped(self):
         # Silent and idle past its timeout for the whole stall window: a hang, stopped long before the sleep would end.
         (self.repo.dir / "verification/pipeline.local.toml").write_text('[runner]\nstall_window = "3s"\n')
@@ -579,6 +581,8 @@ class PipelineTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected timeout sample"):
             pipeline.timeout_policy.replay(4, 8, 2, policy.journal())
 
+    @cost("timing", "runs live infinite loop job with 4 s ceiling and <30 s wall bound (~14-21 s); "
+          "no longer checks end-to-end ceiling-timeout process termination by default (StepProgress unit tests still run)")
     def test_a_job_still_working_at_the_ceiling_is_stopped(self):
         (self.repo.dir / "verification/pipeline.local.toml").write_text('[runner]\nstall_window = "2s"\nmax_timeout = "4s"\n')
         job_id = self.repo.submit("Never ends", "--run", "while true; do echo .; sleep 0.5; done", "--timeout", "1s")
@@ -602,6 +606,8 @@ class PipelineTest(unittest.TestCase):
         bigger = self.repo.pipeline("run", "--rev", "HEAD", "--memory", "3G", "--job-memory-max", "2G")
         self.assertIn(f"{job_id}: started", bigger.stdout)
 
+    @cost("timing", "runs four real sleep 2 jobs asserting wall-clock timestamp overlap/serialization (~25-46 s); "
+          "no longer checks live multi-worker overlap vs --workers 1 serialization by default")
     def test_jobs_run_side_by_side_within_the_budget_and_one_by_one_beyond_it(self):
         a = self.repo.submit("Sleep a", "--run", "sleep 2", "--memory", "512M")
         b = self.repo.submit("Sleep b", "--run", "sleep 2", "--memory", "512M")
@@ -761,7 +767,8 @@ class PipelineTest(unittest.TestCase):
             time.sleep(0.1)
         return proc
 
-    @cost("tool")
+    @cost("timing", "live background runner with 20 s claim/wait polling deadlines (~22-51 s, 2 historical retries); "
+          "no longer checks mid-run nudge wakeup and early result collection on a live runner by default")
     def test_a_job_committed_during_a_run_starts_at_a_nudge_and_its_result_can_be_collected_before_the_run_ends(self):
         long, hold = self.held_job(self.repo)
         self.repo.commit("job")
@@ -801,7 +808,8 @@ class PipelineTest(unittest.TestCase):
         self.assertIn(f"finished, not collected: {long}\nno runner is at work", self.repo.pipeline("wait", "--timeout", "5").stdout)
         self.assertEqual(self.repo.pipeline("run", "--rev", "HEAD").stdout.count("started at"), 0, "neither runs twice")
 
-    @cost("tool")
+    @cost("timing", "live background runner with poll_seconds=1 and 20 s wait deadline (~10-19 s); "
+          "no longer checks interval-based queue polling on a live runner by default")
     def test_without_a_nudge_a_job_committed_during_a_run_is_found_at_the_next_interval(self):
         repo = Repo(poll_seconds=1)
         self.addCleanup(repo.close)
@@ -839,7 +847,8 @@ class PipelineTest(unittest.TestCase):
             sources = {job["id"]: source for job, _, source in pipeline.queued_jobs([temporary, final])}
             self.assertEqual(sources, {job_id: head, queued: final, pinned: head})
 
-    @cost("tool")
+    @cost("timing", "live sleep 60 runner interrupted after 1 s sleep (~14-23 s); "
+          "no longer checks live SIGINT cancellation and next-run requeuing by default")
     def test_a_stopped_runner_cancels_its_job_and_the_next_run_takes_it_again(self):
         job_id = self.repo.submit("Interrupt me", "--run", "sleep 60")
         self.repo.commit("job")

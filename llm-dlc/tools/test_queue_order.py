@@ -351,7 +351,7 @@ class NoCommandWaitsBehindALanding(QueueFile):
             with queue.locked(self.root, "a change made during the landing") as data:   # what `add`, `set`, `move` and `remove` take
                 data["entries"].append(brief("added-meanwhile"))
                 data["entries"][1]["settings"]["effort"] = "high"
-            self.assertLess(time.monotonic() - began, 2, "it did not wait for the landing")
+            self.assertLess(time.monotonic() - began, 10, "it did not wait for the landing")
             busy = queue.cmd_next(self.root, False, wait=0)
             self.assertEqual((busy["busy"]["for"], busy["busy"]["pid"]), ("next: landing ended", os.getpid()))
             self.assertIn("another `next` is at work", busy["next"])

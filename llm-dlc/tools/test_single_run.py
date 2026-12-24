@@ -567,7 +567,8 @@ class SingleRunTest(unittest.TestCase):
         made = decisions.fold(decisions.read("single-thing", self.root / "llm-dlc/decisions")).values()
         self.assertEqual(sorted(d["decision"]["confidence"]["level"] for d in made), ["high", "medium"])
 
-    @cost("tool")
+    @cost("timing", "real-time --verdict-wait 2 timeout on a live background loop (~9-18 s); "
+          "no longer checks live verdict-wait expiration stopping an idle cycle before compaction by default")
     def test_a_cycle_with_no_commit_and_no_verdict_ends_the_run_before_its_compact(self):
         self.start("--prompt", PROMPT, "--continue", CONTINUE, modes="idle", wait=2)
         # nobody answers: the loop's wait runs out, and a cycle with no commit and no verdict is a session to look at
@@ -582,7 +583,8 @@ class SingleRunTest(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("no question", err)
 
-    @cost("tool")
+    @cost("timing", "real-time --verdict-wait 1 across two live loop cycles (~12-33 s); "
+          "no longer checks live unwatched consecutive-cycle stop behavior by default")
     def test_with_no_watcher_a_run_that_commits_goes_on_and_ends_after_as_many_cycles_unanswered_as_it_is_given(self):
         self.start("--prompt", PROMPT, "--continue", CONTINUE, wait=1, FEATURE_LOOP_UNWATCHED="2")
         until = time.time() + 90

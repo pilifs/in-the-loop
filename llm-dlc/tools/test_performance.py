@@ -1947,6 +1947,8 @@ class Incremental(SyncFixture):
                         wanted[sid].add(change)
         return wanted
 
+    @cost("timing", "runs jj log across the live repository (~30-38 s, hits 60 s timeout under disk load); "
+          "no longer checks sync.session_state commit-span coverage against real repository history by default")
     def test_the_span_covers_what_jj_counts_as_made(self):
         self.enterContext(mock.patch.dict(promotion._PUBLISHED))  # leave no answer about this repository to other tests
         with mock.patch.object(sync, "REPO", Path(sync.__file__).resolve().parents[2]), \
@@ -2524,7 +2526,7 @@ class Uploads(unittest.TestCase):
             if pair and self.active[what] == 2:
                 pair.set()
         # Let the second worker enter even on a busy host. A serial uploader still fails the peak check.
-        if pair and not pair.wait(timeout=3):
+        if pair and not pair.wait(timeout=15):
             pair.set()  # time out only once
         time.sleep(seconds)
         with self.lock:

@@ -1,0 +1,140 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+  "status": "open",
+  "title": null,
+  "first_prompt": "There is an issue with timing tests on this machine, because we often run under heavy load. Two problems: they increase load a ton, and they fail under heavy load, so it snowballs into a major bottlen",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-24T18:43:07Z",
+  "ended": "2026-12-24T20:04:22Z",
+  "duration_seconds": 4875,
+  "stats": {
+    "turns": 5,
+    "api_calls": 115,
+    "tool_calls": 271,
+    "tool_errors": 6,
+    "compactions": 1,
+    "peak_context_tokens": 509475,
+    "usage": {
+      "input_tokens": 777469,
+      "output_tokens": 174441,
+      "cache_read_input_tokens": 24973337,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Read": 128,
+    "Bash": 69,
+    "Edit": 45,
+    "manage_task": 18,
+    "update_steps": 10,
+    "Write": 1
+  },
+  "files_touched": [
+    "engine/cli/tests/adoption.rs",
+    "jobs/test_door.py",
+    "jobs/test_readiness.py",
+    "jobs/test_view.py",
+    "lib/README.md",
+    "lib/src/jbmc.rs",
+    "lib/src/test_tier.rs",
+    "lib/tests/conformance.rs",
+    "lib/tests/summaries.rs",
+    "lib/tests/tiers.rs",
+    "lib/tools/cost_events.py",
+    "lib/tools/cost_inventory.py",
+    "lib/tools/cost_tier.py",
+    "lib/tools/run_evidence.py",
+    "lib/tools/rust_test_run.py",
+    "lib/tools/test_costs.py",
+    "lib/tools/test_feedback.py",
+    "lib/tools/test_quick_tests.py",
+    "lib/tools/test_test_costs.py",
+    "lib/tools/test_tier_lint.py",
+    "llm-dlc/tools/test_artifacts.py",
+    "llm-dlc/tools/test_feature_loop.py",
+    "llm-dlc/tools/test_performance.py",
+    "llm-dlc/tools/test_queue_order.py",
+    "llm-dlc/tools/test_single_run.py",
+    "llm-dlc/tools/test_turn_split.py",
+    "llm-dlc/tools/test_viewer_export_integration.py",
+    "llm-dlc/tools/test_writer_workflows.py",
+    "verification/test_pipeline.py",
+    "~/.gemini/antigravity-cli/brain/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/slow-timing-tests-report.md",
+    "~/code/in-the-loop/lib/src/test_tier.rs",
+    "~/code/in-the-loop/lib/tests/tiers.rs",
+    "~/code/in-the-loop/lib/tools/cost_events.py",
+    "~/code/in-the-loop/lib/tools/cost_inventory.py",
+    "~/code/in-the-loop/lib/tools/cost_tier.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-24T18:43:07Z",
+      "ended": "2026-12-24T19:21:36Z",
+      "turns": 4,
+      "api_calls": 56,
+      "usage": {
+        "input_tokens": 526364,
+        "output_tokens": 141724,
+        "cache_read_input_tokens": 17688822,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 509475
+    },
+    {
+      "index": 1,
+      "started": "2026-12-24T19:21:36Z",
+      "ended": "2026-12-24T20:04:22Z",
+      "turns": 1,
+      "api_calls": 59,
+      "usage": {
+        "input_tokens": 251105,
+        "output_tokens": 32717,
+        "cache_read_input_tokens": 7284515,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 200929
+    }
+  ],
+  "log": {
+    "sha256": "131a2e56303649c598779d6044f900d59c76616a11379ea88af4aff57876f9a5",
+    "bytes": 1984537,
+    "lines": 409,
+    "gzip_bytes": null,
+    "cutId": "d07b5a4c6af82a3baaf364068083c4f04743ffa7d14004fd156feda110a82e33",
+    "generation": 1,
+    "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qqusomyzqrounqmsozzzwknysstmnwsy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add timing cost tier, case-level Python retries, and timing fixes",
+      "body": "Add a reason-only 'timing' cost tier adjacent to 'proof' across Rust and Python test tooling (cost_tier.py, test_tier.rs, cost_inventory.py, cost_events.py, tiers.rs, rust_test_run.py, test_costs.py, lib/README.md) so wall-clock, sleep and host-load-sensitive tests can be excluded from default, unit and proof runs and run explicitly via 'test_costs.py run --tier timing'. Nothing runs the timing tier automatically yet, as documented in lib/README.md. Rust --tier proof and --tier timing filter by costs.json and fail if a listed target or test is missing.\n\nRetry failed Python test cases in one process via ITL_TESTS_ONLY instead of rerunning the entire file, preserving cached timings for non-retried cases and removing the unused run_evidence.recovered helper.\n\nFix load-induced flakes kept in the default run: loop private-transfer passes in Outage.land_two() until both deliveries finish; raise margins in conformance.rs (jbmc_runs_only_the_stages...), test_test_costs.py (Watching sleep 2), test_performance.py (Uploads.busy wait=15s), test_readiness.py (CDN <5s, local mirror <8s), test_queue_order.py (<10s), and test_viewer_export_integration.py (<30s). Leave LAB's test_requests_to_outside_take_turns_in_one_queue_and_keep_their_distance_to_a_host and the retier:pending conformance test in the default run.\n\nMove 13 slow/load-sensitive Python tests to the timing tier (0 Rust tests moved) with reasons stating both why they depend on timing/load and what behaviour is no longer checked by default, and regenerate lib/tests/costs.json.\n\nVerified with test_costs.py lint, doc_links.py --changed (187 guides, 0 unresolved), test_tier_lint.py (13/13), test_cost_inventory.py (21/21), test_quick_tests.py (6/6), test_feedback.py (2/2), test_test_costs.py (29/29), the 6 modified default-run Python tests, cargo test --profile test-fast for test_tier (2/2), tiers (2/2), and conformance staging tests (2/2), and test_costs.py run --changed (84/84 replays agreed; 68/69 Rust binaries and 213/215 Python quick suites passed, with the remaining 3 failures solely sandbox bwrap/gradlew offline restrictions).",
+      "log_sha256": "131a2e56303649c598779d6044f900d59c76616a11379ea88af4aff57876f9a5"
+    }
+  ],
+  "logs": {
+    "131a2e56303649c598779d6044f900d59c76616a11379ea88af4aff57876f9a5": {
+      "url": null,
+      "bytes": 1984537,
+      "lines": 409,
+      "gzip_bytes": null,
+      "cutId": "d07b5a4c6af82a3baaf364068083c4f04743ffa7d14004fd156feda110a82e33",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-timing-tier"
+}

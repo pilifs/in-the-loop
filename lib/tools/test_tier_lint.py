@@ -120,7 +120,7 @@ class MadeUp(unittest.TestCase):
         self.edit("lib/tests/a.rs", "cost:proof: JBMC on one case, ~1 min; \\\n    proxy: quick", "runs JBMC")
         self.estimate()
         problems = self.lint()
-        self.assertIn("lib/tests/a.rs::slow: its ignore reason doesn't start with 'cost:proof: ': 'runs JBMC'",
+        self.assertIn("lib/tests/a.rs::slow: its ignore reason doesn't start with 'cost:proof: ' or 'cost:timing: ': 'runs JBMC'",
                       problems)
         self.assertIn("lib/tests/a.rs::slow: its proof tag names no proxy (`; proxy: TEST`, or `; proxy: none yet`)",
                       problems)
@@ -129,8 +129,38 @@ class MadeUp(unittest.TestCase):
         self.edit("lib/tests/a.rs", "proxy: quick", "proxy: quick, nothing_by_this_name, benchmark")
         self.estimate()
         self.assertEqual(self.lint(), ["lib/tests/a.rs::slow: its proxy nothing_by_this_name is no test",
-                                       "lib/tests/a.rs::slow: its proxy benchmark is itself proof tier: a proxy runs "
+                                       "lib/tests/a.rs::slow: its proxy benchmark is itself non-default: a proxy runs "
                                        "by default"])
+
+    def test_timing_tier_requires_only_a_reason_and_cannot_serve_as_a_proxy_or_hide_jbmc(self):
+        self.edit("lib/tests/a.rs", "fn quick() {}",
+                  'fn quick() {}\n\n#[test]\n#[ignore = "cost:timing: wall-clock check; no longer checked"]\nfn timed() {}')
+        self.edit("tools/test_b.py", "    def test_quick(self):\n        pass",
+                  '    def test_quick(self):\n        pass\n\n'
+                  '    @cost("timing", "wall-clock check; no longer checked")\n    def test_timed(self):\n        pass')
+        self.estimate()
+        self.assertEqual(self.lint(), [])
+        doc = json.loads(self.inventory.read_text())
+        self.assertEqual({r["name"]: r["tier"] for r in doc["rust"]}["timed"], "timing")
+        self.assertEqual({r["name"]: r["tier"] for r in doc["python"]}["B.test_timed"], "timing")
+        # A proof tag cannot name a timing-tier test as its default-run proxy.
+        self.edit("lib/tests/a.rs", "proxy: quick", "proxy: timed")
+        self.estimate()
+        self.assertEqual(self.lint(), ["lib/tests/a.rs::slow: its proxy timed is itself non-default: a proxy runs by default"])
+        self.edit("lib/tests/a.rs", "proxy: timed", "proxy: quick")
+        # Empty timing reasons are rejected in both languages.
+        self.edit("lib/tests/a.rs", "cost:timing: wall-clock check; no longer checked", "cost:timing:   ")
+        self.edit("tools/test_b.py", '@cost("timing", "wall-clock check; no longer checked")', '@cost("timing")')
+        self.estimate()
+        problems = "\n".join(self.lint())
+        self.assertIn("lib/tests/a.rs::timed: its timing tag gives no reason", problems)
+        self.assertIn('tools/test_b.py::B.test_timed: @cost("timing") without a reason', problems)
+        # A test that calls JBMC cannot be set aside as timing tier.
+        self.edit("lib/tests/a.rs", "cost:timing:   ", "cost:timing: wall-clock check; no longer checked")
+        self.edit("lib/tests/a.rs", "fn timed() {}", "fn timed() {\n    let _ = has_jbmc();\n}")
+        self.edit("tools/test_b.py", '@cost("timing")', '@cost("timing", "wall-clock check; no longer checked")')
+        self.estimate()
+        self.assertIn("lib/tests/a.rs::timed: calls JBMC; tag it as proof tier, not timing tier", self.lint())
 
     def test_a_test_that_starts_calling_jbmc_is_out_of_date_and_then_needs_a_tag_or_a_person(self):
         self.edit("lib/tests/a.rs", "fn quick() {}", "fn quick() {\n    let _ = has_jbmc();\n}")
@@ -171,7 +201,8 @@ class MadeUp(unittest.TestCase):
         self.assertIn("tools/test_b.py::B.test_slow: @cost(\"proof\") without a reason: give what it runs, about how "
                       "long, and its proxy", problems)
         self.assertIn("tools/test_b.py::B.test_quick: skipped unconditionally ('slow'): a test set aside for its "
-                      "cost is @cost(\"proof\", \"WHAT IT RUNS, ~TIME; proxy: TEST\")", problems)
+                      "cost is @cost(\"proof\", \"WHAT IT RUNS, ~TIME; proxy: TEST\") or @cost(\"timing\", \"WHY\")",
+                      problems)
 
     def test_a_python_test_that_runs_tlc_by_default_is_caught(self):
         self.edit("tools/test_b.py", "import sys\n", "import subprocess\nimport sys\n")

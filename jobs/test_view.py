@@ -1023,7 +1023,8 @@ class ARunnersCode(View):
     """VF-097 items 17 and 20: the runner at work ran the line before the run's, said nothing of which, and went on
     running it after the run landed."""
 
-    @cost("tool")
+    @cost("timing", "live --watch runner with poll_seconds=1 and five 90 s polling loops (~22-52 s); "
+          "no longer checks live runner code-format holding and exec handover after landing by default")
     def test_a_runner_records_its_code_holds_a_job_of_a_newer_format_and_hands_over_after_a_landing(self):
         repo = Repo(poll_seconds=1)
         self.addCleanup(repo.close)

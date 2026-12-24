@@ -161,10 +161,22 @@ class Outage:
         self.case.assertEqual(self.fixture.puts, [])
         from factory.landing import writer_effects
 
-        private = self.stage(
-            "private-transfer",
-            lambda: writer_effects.work(self.authority, "private-transfer", writer_effects.transfer, limit=2),
-        )
+        def drain_private():
+            # writer_effects.work caps a single private-transfer pass at 5 s once one item finishes; under heavy disk
+            # load the first transfer can exceed 5 s, so repeat until both deliveries settle within an overall limit.
+            collected, deadline = [], time.monotonic() + 120
+            for _ in range(4):
+                if len(collected) >= 2 or time.monotonic() >= deadline:
+                    break
+                batch = writer_effects.work(
+                    self.authority, "private-transfer", writer_effects.transfer, limit=2 - len(collected)
+                )
+                if not batch:
+                    break
+                collected.extend(batch)
+            return collected
+
+        private = self.stage("private-transfer", drain_private)
         self.case.assertEqual([row["state"] for row in private], ["done", "done"], private)
         with contextlib.closing(artifacts.Archive()) as archive:
             for receipt, plain in [(first, a), (second, b)]:
