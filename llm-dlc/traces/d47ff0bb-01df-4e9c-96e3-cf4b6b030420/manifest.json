@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-24T17:10:00.677Z",
-  "duration_seconds": 119655,
+  "ended": "2026-12-24T17:14:44.486Z",
+  "duration_seconds": 119939,
   "stats": {
     "turns": 24,
-    "api_calls": 819,
-    "tool_calls": 1159,
+    "api_calls": 827,
+    "tool_calls": 1171,
     "tool_errors": 14,
     "compactions": 8,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 1702,
-      "output_tokens": 1564642,
-      "cache_read_input_tokens": 289167416,
-      "cache_creation_input_tokens": 4393312
+      "input_tokens": 1718,
+      "output_tokens": 1575432,
+      "cache_read_input_tokens": 291007274,
+      "cache_creation_input_tokens": 4447737
     }
   },
   "tools": {
-    "Bash": 1104,
+    "Bash": 1116,
     "Agent": 14,
     "Write": 12,
     "SendMessage": 11,
@@ -168,24 +168,24 @@
     {
       "index": 8,
       "started": "2026-12-24T00:51:31.660Z",
-      "ended": "2026-12-24T17:10:00.677Z",
+      "ended": "2026-12-24T17:14:44.486Z",
       "turns": 1,
-      "api_calls": 18,
+      "api_calls": 26,
       "usage": {
-        "input_tokens": 38,
-        "output_tokens": 19283,
-        "cache_read_input_tokens": 2414719,
-        "cache_creation_input_tokens": 178852
+        "input_tokens": 54,
+        "output_tokens": 30073,
+        "cache_read_input_tokens": 4254577,
+        "cache_creation_input_tokens": 233277
       },
-      "peak_context_tokens": 200403
+      "peak_context_tokens": 254828
     }
   ],
   "log": {
-    "sha256": "5e55e3488ddbd4f965d592cfc2c13adf5298c5cce6d2620cdc72b3d4ae0f0ff9",
-    "bytes": 10537813,
-    "lines": 8219,
+    "sha256": "cc4e2ef421f81676d208f3a9436ead6e7fe3db743cd8cfc63a82311ebc7dbeee",
+    "bytes": 10697464,
+    "lines": 8299,
     "gzip_bytes": null,
-    "cutId": "5a01a16d3da043616b64dc5c6fd34f14617163bc9fc59f3e6ad89294f2c0b569",
+    "cutId": "d8a9aeca1305789b23f16fa300590475702981042fb568136aba5c84feb692f1",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1005,6 +1005,14 @@
       "summary": "Merge the landed setup and proof work into the clean-up of the findings list",
       "body": "Takes in the line up to 39ea77300994. Only verification/findings.md had a real conflict. It keeps the line's change to every entry: VF-142 is closed, VF-150 and VF-065 have their new rows, and VF-151 to VF-153 are new. The three new ones get an importance, as every open entry has now: 2 for VF-152, 3 for the other two. The generated files were made again from both sides.\n\nNothing here changes redaction_rules.py, redactor.py or trace_cut.py against the line, nor any other file the results of the redaction are filed under.\n\nAll 202 quick test files that the merged series reaches pass, and 77 saved cases agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5e55e3488ddbd4f965d592cfc2c13adf5298c5cce6d2620cdc72b3d4ae0f0ff9"
+    },
+    {
+      "change_id": "yqxssvusutmywkwnxlnmslozmlnopqqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Settle six findings with the user's answers and keep run records private",
+      "body": "The user answered the open questions of the findings list on 2026-12-24.\n\nVF-061 is decided: the user chooses the client of each brief in advance, stopped cases stay set aside, and only the user makes exceptions. VF-118 is decided: the lz4 cold start stands under its six premises. VF-059 and VF-127 stay parked, at the user's word.\n\nVF-078 is closed: the records of single runs stay private. sync.py no longer publishes such a record even if a run works in the default workspace, and the unused command that copied records there for publication is gone.\n\nVF-130 is closed: a promotion counts an output that a failed job never wrote as not_produced, and no longer among the inputs that went missing. An existing test now checks both counts.\n\nVF-085 is closed too, since its fix has landed.\n\nThe quick tests that the change reaches pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cc4e2ef421f81676d208f3a9436ead6e7fe3db743cd8cfc63a82311ebc7dbeee"
     }
   ],
   "logs": {
@@ -1635,6 +1643,15 @@
       "lines": 8219,
       "gzip_bytes": null,
       "cutId": "5a01a16d3da043616b64dc5c6fd34f14617163bc9fc59f3e6ad89294f2c0b569",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "cc4e2ef421f81676d208f3a9436ead6e7fe3db743cd8cfc63a82311ebc7dbeee": {
+      "url": null,
+      "bytes": 10697464,
+      "lines": 8299,
+      "gzip_bytes": null,
+      "cutId": "d8a9aeca1305789b23f16fa300590475702981042fb568136aba5c84feb692f1",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

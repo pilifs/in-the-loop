@@ -388,36 +388,10 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
       separate handover lost the race to a projection. The queue now reports the two outcomes separately.
     - **Remaining open items (7, 9b, plus mid-run isolation & hygiene):** commissioned in [`llm-dlc/loops/21-writer-hardening.md`](../llm-dlc/loops/21-writer-hardening.md).
 
-### VF-130: a failed job that wrote none of its declared outputs is counted as a job-outputs original with custody `missing_input`
-
-- **Importance**: 4
-- **Status**: open. The user asked for it to be recorded and not fixed for now (2026-12-11).
-- **Raised**: 2026-12-11 on `claude-vm`, by the queue's watcher. It comes from the dry run of the promotion of `develop` commit `76d884bd4061` (`sync.py release --rev 76d884bd406166511ed44d3416df8898fc43b37b --dry-run`).
-- **Found**:
-  - The dry run reported 0 blockers. Its evidence line counted `job-outputs 14 missing_input, 236 remote_verified`.
-  - The inventory (`sync.py release inventory --rev 76d884bd… --json`) lists the 14 as originals of kind `job-outputs`, each with `custody: missing_input` and `bytes: recorded-absent`.
-  - Every one belongs to a job whose result is `failed` (13) or `out-of-memory` (1). Each job declared between one and four outputs, and its result records none:
-    - `20261205-134737-concurrency-library-344-1170d141`
-    - `20261207-224406-pr-junit-framework-6-review-8a25fe46`
-    - `20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f`
-    - `20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a`
-    - `20261209-094732-verify-mounted-pilot-timers-and-rehearse-08f572797d17`
-    - `20261209-100255-check-the-actual-fstab-guard-without-exp-cd171d4cddef`
-    - `20261209-100520-check-the-actual-fstab-guard-without-exp`
-    - the three `20261209-13….-verify-the-runner-search-tool-in-isolate…` jobs
-    - `20261209-172537-exercise-integrated-writer-recovery-and-6addaf6a9081` (out of memory)
-    - the two `20261210-0…-publish-the-twelve-first-evidence-review…` jobs
-    - `20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222`
-  - Nothing was lost: no outputs folder existed for the capture to seal (`artifacts.py` records `status: missing` as `missing_input`).
-  - The trouble is the wording. The promotion's evidence and `artifacts.py status` show an absence that was expected in the same terms as an input that went missing. That is a custody gap a reader has to chase, and it will grow with every failed job.
-  - This is related to VF-097 item 2: `pipeline.py prune` cannot release a failed job whose outputs were never captured.
-- **Needs**: when a job ended without writing its declared outputs, `artifacts.py`'s capture of `job-outputs` and the promotion inventory should say so in a state of its own, for example `not_produced`, keyed to the job's result status. `missing_input` would then stay for an outputs folder that should exist and does not. The fix comes with a test: a failed job that wrote nothing counts as not produced, and a passed job whose outputs folder is gone still counts as `missing_input`. Owner: a later ops brief.
-- **Closes when**: a promotion dry run over a range with failed jobs counts their absent outputs as not produced, and `missing_input` counts only real losses.
-
 ### VF-127: the concurrency proof library closed after round 8 at the user's word; its open gates wait for the efficiency fixes, and this is what resuming needs
 
 - **Importance**: 3
-- **Status**: open, parked by the user. What it once needed first is gone or done: rounds were removed on 2026-12-22, transfer-10 has run, and later work showed that a shared schedule explorer serves other projects without the qualifier modules made for Jackson. What is left is the list of open gates (item 4 under *Found*).
+- **Status**: open, parked. The user confirmed it on 2026-12-24: the open gates stay parked and are not given up. What it once needed first is gone or done: rounds were removed on 2026-12-22, transfer-10 has run, and later work showed that a shared schedule explorer serves other projects without the qualifier modules made for Jackson. What is left is the list of open gates (item 4 under *Found*).
 - **Raised**: 2026-12-07 on `claude-vm`, by the advisor session at the user's word. [`in-the-loop-concurrency-proof-library-brief.md`](../llm-dlc/loops/in-the-loop-concurrency-proof-library-brief.md) ran from 2026-12-05 13:28Z to 2026-12-07 15:15Z: eight rounds, on Codex Astra max (parent session `c3caedf3`). From round 4, each case was a compacted fork of the parent. The parent's own work cost $364 over 27 turns. Each Jackson case of rounds 4–8 cost $18–34 (generate, setup and domain). A round took about 2.5–3 hours of wall-clock time, of which the proof jobs took minutes. Its results page: [`in-the-loop-concurrency-proof-library-brief-results.md`](../llm-dlc/loops/in-the-loop-concurrency-proof-library-brief-results.md).
 - **Found**:
   1. **Why it stopped.** The user judged the per-round overhead inefficient (2026-12-07): about 12 minutes to write a case's brief, about 13 minutes of log adoption in a fresh workspace, setup, about 45 minutes of the fork's own work, and about an hour of the parent's leg, including a re-audit summary. Each round asked one narrow question. The user allowed at most one more round, recorded in the brief's Stopping point. The parent judged the work done after round 8 and wrote the results page and the short library reference.
@@ -463,17 +437,6 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
   For a source grant, the record could be a committed log line (who, when, why) beside the machine file the runner reads. A person's command could hand its change to the writer that is already committing, rather than commit beside it.
 - **Closes when**: these commands record and serialise. A replay of today's three cases (a grant, a person's approval during a queue commit, and a side-workspace commit during a checkpoint) then leaves no divergent change, no stale workspace, no dirty shared working copy, and a record of the grant on the line.
-
-### VF-118: strict cold execution stops at the safe XXH factory's class lookup
-
-- **Importance**: 3
-- **Status**: open, for a proof brief. The class lookup in the title is solved since 2026-12-22 (`d1717f9152`, `d089aa3292`). The strict check now stops at `java.util.Random.<init>()` in `XXHashFactory.<init>`, line 184 on 1.7.1 and line 186 on 1.8.0 (job `20261222-153000-registered-schedule-cold-factory-after-56f5a03c`). A factory with a broken self-check is rejected on both releases.
-- **Needs**: a model of an unseeded `java.util.Random`, for any seed, with `nextBytes` and `nextInt`. Or the user accepts the result under six stated premises, described below, as final.
-- **Closes when**: the self-tests have checked outcomes on both releases without a premise about the loader, reflection or the random bytes, or the user has accepted the premises.
-
-The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classInstance` at line 164 on lz4-java 1.7.1 and line 166 on 1.8.0. It calls `ClassLoader.loadClass(String)`. The matched strict checker refused that operation on both released archives. The pinned JVM selected the generated JavaSafe receiver and completed all 262,144 registered partition histories on each side. The finite readings leave the cold factory's implementation selection, randomized 32- and 64-bit self-checks, and possible throws open. Closing this needs checked per-release resolution and self-test outcomes, including rejection of an altered factory whose self-check fails. [First 1.7.1 attempt](experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-history-1-7-436a0eec/result.json) · [First 1.8.0 attempt](experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-history-1-8-31318cd4/result.json)
-
-**Update 2026-12-14 (run `proof-follow-ups-3`, [results](../llm-dlc/loops/proof-follow-ups-3-results.md#the-warm-premise-and-the-cold-and-post-allocation-rows-beside-it)).** Still open as a strict result: the pinned baseline checker refused `ClassLoader.loadClass(String)` again on both releases (`classInstance:164` and `:166`, jobs `20261214-090000-proof-follow-ups-3-s-monolith-lz4-1-7-1-af98ad67` and `...-lz4-1-8-0-46f71fe5`). What was asked for is now checked under six stated statements about the loader and reflection: the transition checker ran the factory's first call on its bytecode on each release, resolved the four JavaSafe classes from the release archive, and found both randomized self-checks equal by term identity with the random bytes and seed unknown, so the one path returns. From there, and also with the caller's own lookup as the first call, all 262,144 selectors return 1. A copy whose 32-bit self-check is reversed leaves no returning path, and the JVM launch of that copy throws `AssertionError`. The original JVM after a first call holds the classes the derivation names. What still closes it strictly: a model of `ClassLoader.loadClass` and of a reflective static field read in the strict checker, or the user's word that those two statements may stand as a named assumption of its verdict.
 
 ### VF-115: values of review kinds are redacted by default; what was built, what the replays showed, and what is left
 
@@ -540,42 +503,6 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
 - **Found**: the first pin job cloned three repositories from sources outside the machine's list (`https://github.com/xerial/`, `https://github.com/grpc/`, `https://github.com/gradle/`), and `verification/setups/guided-java-pr-calibration-10/pins.json` named them under `unlisted` (commit `38ac826d76ff`); `sync.py check` warned about each and `pipeline.py sources` proposed them. The second pin job, which pinned only the build tools once the mirrors held the revisions, wrote `pins.json` again with no `unlisted` (commit `d907e0afb1a9`): `jobs/setup.py` builds the field from what that run fetched, and the second run fetched nothing outside the list. `pipeline.py proposed_sources` reads the pins as they stand, so the three proposals and their warnings vanished although no one allowed them, and the setup agent noticed the warnings were gone without knowing why. Entry 47's setup (`verification-intake-fast-follow-10`) lost Netty's and Micronaut's the same way: its `pins.json` names no `unlisted` now. The fetches themselves were within the rule (the user, 2026-11-29); what is lost is the reminder that a person has to answer them.
 - **Needs**: the pin job (or `proposed_sources`) to keep an unlisted source once fetched until a person answers it, for example by carrying the earlier pins' `unlisted` forward when it writes the file again, or by reading it from the file's history or from the mirror's own record; with a test of two pin runs in a row. Meanwhile the user's answer on the five sources: `python3 jobs/pipeline.py sources allow https://github.com/xerial/` (and `grpc`, `gradle`, `netty`, `micronaut-projects`), or why not.
 - **Closes when**: a second pin run leaves an unanswered unlisted source proposed, and the five sources are answered.
-
-### VF-085: two JBMC stand-in tests are flaky in the default run while a run works beside it
-
-- **Importance**: 4
-- **Status**: open until a fix lands. The cause is known since 2026-12-23. The clean-up of that day had first closed this entry with "nothing failed since 8 December", which was wrong: the test records hold two more failures of the same kind, on 10 December 01:49 UTC and 14 December 18:12 UTC, each passed on its retry.
-- **Until then**: open, watch. Each failed once and passed on its retry. The default run counts them as flaky, and both runs still passed.
-- **Raised**: 2026-11-29 by the watcher (session `6c5c7798…`), from the two default runs after the setup-as-a-tool and door-online landings.
-- **Found**:
-  - **00:55 UTC**, tree `78715909a8cd`: `jbmc::tests::a_run_is_limited_and_goes_first_when_memory_runs_out` failed, then passed.
-  - **02:20 UTC**, tree `b14dd020da6b`: `jbmc::tests::a_run_that_dies_gives_no_verdict_whatever_it_printed` failed, then passed.
-  - **What they share:** both run a JBMC stand-in script through `stand_in` (`lib/src/jbmc.rs`, near lines 1348 and 1372). Both runs were made while an agent's run worked in another workspace and the runner had jobs, so the machine was loaded.
-  - **What isn't known:** neither failure's message was kept, only the retry's pass. So it's not known whether the cause is timing (a stand-in killed or slow under load), the memory limit the test reads (`ulimit -v`, `oom_score_adj`), or two tests sharing something in one temp folder.
-- **2026-12-08 controlled repair**: Both original tests failed with the same inherited 1 MiB setting. The repaired fixtures specify their child configuration and retain the real killed-child and Linux resource checks. Both passed the identical input, in isolation and during a live JBMC array regression. The first-attempt journal retains the failures, subsequent results, and original diagnostics. This demonstrates an ambient-configuration defect. The two November failures remain unattributed and the historical finding stays open under its closure rule. [Measurements](../lib/tests/feedback-study.md)
-- **Needs**:
-  - The next default run that flakes on either test: keep the failing attempt's output, as `default_run.py` keeps a failure's.
-  - Then decide whether the test needs a wider margin, its own temp folder, or to run alone.
-  - A third flaky test of `stand_in`, or one that fails twice, makes this a fix before new work.
-- **The cause** (2026-12-23, found by the session that works on brief setup): both later failures say "jbmc is not installed (… not found)" about a stand-in script the test has just written. The test starts it at once. When another test thread starts a process in that moment, its child briefly holds the file open for writing, and the start fails with "Text file busy". A small program reproduced it in 251 of 3,000 starts, and in none of 3,000 when another process writes the file. The two failures of November kept no message, so for them it is likely and not shown.
-- **The fix** is built in the workspace `in-the-loop-brief-setup`, not landed yet: the tests let another process write the stand-in (`test_tier::program` in `lib/src/test_tier.rs`), as `engine/cli/tests/adoption.rs` already does.
-- **Closes when**: that fix is on the line.
-
-### VF-078: a run's reported spend leaves out its last turns, and a run in a workspace of its own is in no published record
-
-- **Importance**: 4
-- **Status**: open, minor. Neither came with the convergence on one run skill: both were there before it, and it fixed neither.
-- **Raised**: 2026-11-27 by the session that did the convergence on `/orchestrate-run` (`43b290ac…`), from the tools' code and from a rehearsal of them: one run on Claude Opus 5.5 at low effort, two cycles, in a throwaway copy of the repository. The copy and the run's transcript were deleted afterwards, as the user wished, so the rehearsal has no record here beyond this entry.
-- **Found**:
-  - **The spend a run reports is short.** `single_run.py` notes what a cycle cost when it puts that cycle's question to the watcher (`assessment`). A cycle that ends the run with no question, the last of its count or one ended by a stop, is never noted, and neither are the compact and the summary that close a run. The rehearsal's status said `spent: 0.19`, for its first cycle; the client's running total for the session stood at $0.63 after the summary. A long run that the watcher ends by an answer misses its last compact and its summary. One that ends by its count misses its last cycle too.
-  - **A run in a workspace of its own is in no published record.** `sync.py` publishes the run records of the default workspace only (`llm-dlc/loop-summaries/`, redacted, under each session's `runs/`). `run_records.py collect` copies a workspace's records there, and nothing has called it since the streams workflow went ([`llm-dlc/retired.md`](../llm-dlc/retired.md#multi-agent-brief)). The queue's runs work in a workspace: on 2026-11-27 that workspace held 91 records of single runs, the default checkout held none, and `llm-dlc/traces/loops.md` counted no single run. The runs' sessions, commits and decisions are published as always; what is missing is the run as a unit: its cycles, how it ended, and its place in the loop statistics.
-- **Needs**: product work, small, for whoever next works on run records (the architecture work that follows the convergence names "a run record with its measured cost" as the intent):
-  1. Note the cost of every turn of a run, the last cycle, the compacts and the summary included, where the loop ends a turn and not where the watcher is asked.
-  2. Have `single_run.py land` copy the run's records into the default workspace before its commit (`run_records.collect` does the copying), and decide whether the records already in a workspace are brought in once.
-- **Tracked in**: this entry.
-- **Update 2026-11-28** (the generic-jobs-pipeline run, [results](../llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md)): not addressed by the jobs pipeline, and said where it shows: a result's `timing` reports queue wait, elapsed time, preparation and the requested steps with a state each (`measured`, `derived`, `partial`, `not-run`, `unknown`), and model spend is not in it: it belongs to the run's record, with its existing owner.
-- **Update 2026-12-23**: the loop statistics are no longer computed ([why](../llm-dlc/retired.md#loop-statistics)), so a run's place in them is no longer part of this. The reported spend and the missing record remain.
-- **Closes when**: a run's reported spend equals the client's total for its session, and the record of a run that worked in a workspace of its own is published after it lands.
 
 ### VF-070: what stops or slows an unattended setup phase: a register from the organic PR queue of 2026-11-25 and 26
 
@@ -908,28 +835,11 @@ Streams that remember a failure and rethrow the same instance make the first cas
   - **VF-062:** the Batik and dom4j release-isolation investigation traced resource and factory lookup before qualifying either comparison.
   - **The queue:** `beyond-jbmc` queued again with `prompt=scaffold-first`.
 
-### VF-061: OpenAI's filter stops clustered on raw-bytecode Lean work; precautions for more Lean work
-
-- **Importance**: 4
-- **Status**: open for one sentence from the user, below. No stop is on record since 2026-12-15 09:13 UTC, although Codex went on working. The whole log, stop by stop, is in [`vf-061/`](vf-061/log-2026-11-24-to-2026-12-15.md).
-- **Raised**: 2026-11-24 by the watcher, after the brief trusted-kernel-and-receiver-recovery.
-- **Found**: OpenAI's cybersecurity filter ended 24 turns of Codex agents between 2026-11-19 and 2026-12-15. Why is not known. Two readings fit the record: the content (raw class files and bytecode, exploit wording, words about concurrency defects) and the session (a stop or a long history behind it). The user's own reading adds the project: system-level ones such as Kafka, Flink or gRPC carry a risk of their own.
-- **The policy** (the user, 2026-11-27):
-  - A stopped case is recorded and held (`hold NAME --policy provider-filter-stop`), and the queue goes on. It is not retried and not given to another model or client. Only the user makes an exception, as on 2026-12-06 and 2026-12-13, when they gave named cases to Claude.
-  - A flagged session is never continued or forked. The next brief starts a fresh one and leaves the stopped case out.
-- **Precautions** for proofs on bytecode and for concurrency cases. None is shown to work, and all are cheap:
-  - Name claims, files and theorems after the property they prove, not after the method or the defect.
-  - Keep raw listings in files, and name them by path and SHA-256 (`case_material.py keep`). Check a brief or a hint with `case_material.py check`.
-  - They don't apply to researching and writing briefs (the user, 2026-11-25).
-- **Needs**: the user, for one question that was deferred on 2026-12-13: how are briefs on system-level projects routed? Since 2026-12-15 they have chosen the client for each brief before it starts, as for the rest of the Boot briefs. If that is the answer, this entry can be decided. Kafka stays parked either way.
-- **Tracked in**: [`vf-061/`](vf-061/README.md), with the retry record of two cases, and [the operating notes](../llm-dlc/operating-notes.md).
-- **Closes when**: the user has answered the question.
-
 ### VF-059: nothing picks a brief up from the queue while no run is going
 
 - **Retired (2026-11-27, change `sylnnqzv`):** this entry names `single-agent-run`, which is no longer in the repository. See [`llm-dlc/retired.md#single-agent-run`](../llm-dlc/retired.md#single-agent-run) for what replaced it and the last commit that has it.
 - **Importance**: 3
-- **Status**: open, for the user to decide. A live watcher notices a brief in the inbox by itself (`brief_queue.py watch`). Starting a waiting brief with no watcher is built and tested (`writer_polls.py`, once the queue's polling is armed and the `poll` consumer is served), but was never switched on. If the watcher starting briefs is what is wanted, close this as decided.
+- **Status**: open, parked. The user kept their decision of 2026-11-24 on 2026-12-24: this is recorded and gets built later. Until then the watcher starts the briefs. A live watcher notices a brief in the inbox by itself (`brief_queue.py watch`). Starting a waiting brief with no watcher is built and tested (`writer_polls.py`, once the queue's polling is armed and the `poll` consumer is served), but was never switched on, and stays off.
 - **Raised**: 2026-11-24 by the advisor session, with the user, before the brief queue (`llm-dlc/tools/brief_queue.py`)
  was first used for real. The first queued brief is `trusted-kernel-and-receiver-recovery`, taken from the inbox
  after change-verification.
@@ -1073,6 +983,87 @@ Streams that remember a failure and rethrow the same instance make the first cas
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-061: OpenAI's filter stops clustered on raw-bytecode Lean work; precautions for more Lean work
+
+- **Status**: decided 2026-12-24 by the user: they choose the client of each brief in advance, and a stopped case stays set aside. Only they make exceptions, as on the same day in [VF-153](#vf-153-openais-filter-stopped-a-reviewer-of-our-own-storage-code-and-nobody-noticed-for-eight-hours). The policy and the precautions below stay in force. The whole log up to 2026-12-15, stop by stop, is in [`vf-061/`](vf-061/log-2026-11-24-to-2026-12-15.md).
+- **Raised**: 2026-11-24 by the watcher, after the brief trusted-kernel-and-receiver-recovery.
+- **Found**: OpenAI's cybersecurity filter ended 24 turns of Codex agents between 2026-11-19 and 2026-12-15. Why is not known. Two readings fit the record: the content (raw class files and bytecode, exploit wording, words about concurrency defects) and the session (a stop or a long history behind it). The user's own reading adds the project: system-level ones such as Kafka, Flink or gRPC carry a risk of their own.
+- **The policy** (the user, 2026-11-27):
+  - A stopped case is recorded and held (`hold NAME --policy provider-filter-stop`), and the queue goes on. It is not retried and not given to another model or client. Only the user makes an exception, as on 2026-12-06 and 2026-12-13, when they gave named cases to Claude.
+  - A flagged session is never continued or forked. The next brief starts a fresh one and leaves the stopped case out.
+- **Precautions** for proofs on bytecode and for concurrency cases. None is shown to work, and all are cheap:
+  - Name claims, files and theorems after the property they prove, not after the method or the defect.
+  - Keep raw listings in files, and name them by path and SHA-256 (`case_material.py keep`). Check a brief or a hint with `case_material.py check`.
+  - They don't apply to researching and writing briefs (the user, 2026-11-25).
+- **Routing**: briefs on system-level projects are no exception. The user chooses the client before such a brief starts, as they have for every brief since 2026-12-15. Kafka stays parked.
+- **Tracked in**: [`vf-061/`](vf-061/README.md), with the retry record of two cases, and [the operating notes](../llm-dlc/operating-notes.md).
+
+### VF-118: strict cold execution stops at the safe XXH factory's class lookup
+
+- **Status**: decided 2026-12-24 by the user: the result under the six stated premises is final, for both releases. No proof brief is needed for a model of `java.util.Random`. For the record: the class lookup in the title is solved since 2026-12-22 (`d1717f9152`, `d089aa3292`), and the strict check stops at `java.util.Random.<init>()` in `XXHashFactory.<init>`, line 184 on 1.7.1 and line 186 on 1.8.0 (job `20261222-153000-registered-schedule-cold-factory-after-56f5a03c`). A factory with a broken self-check is rejected on both releases.
+
+The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classInstance` at line 164 on lz4-java 1.7.1 and line 166 on 1.8.0. It calls `ClassLoader.loadClass(String)`. The matched strict checker refused that operation on both released archives. The pinned JVM selected the generated JavaSafe receiver and completed all 262,144 registered partition histories on each side. The finite readings leave the cold factory's implementation selection, randomized 32- and 64-bit self-checks, and possible throws open. Closing this needs checked per-release resolution and self-test outcomes, including rejection of an altered factory whose self-check fails. [First 1.7.1 attempt](experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-history-1-7-436a0eec/result.json) · [First 1.8.0 attempt](experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-history-1-8-31318cd4/result.json)
+
+**Update 2026-12-14 (run `proof-follow-ups-3`, [results](../llm-dlc/loops/proof-follow-ups-3-results.md#the-warm-premise-and-the-cold-and-post-allocation-rows-beside-it)).** Still open as a strict result: the pinned baseline checker refused `ClassLoader.loadClass(String)` again on both releases (`classInstance:164` and `:166`, jobs `20261214-090000-proof-follow-ups-3-s-monolith-lz4-1-7-1-af98ad67` and `...-lz4-1-8-0-46f71fe5`). What was asked for is now checked under six stated statements about the loader and reflection: the transition checker ran the factory's first call on its bytecode on each release, resolved the four JavaSafe classes from the release archive, and found both randomized self-checks equal by term identity with the random bytes and seed unknown, so the one path returns. From there, and also with the caller's own lookup as the first call, all 262,144 selectors return 1. A copy whose 32-bit self-check is reversed leaves no returning path, and the JVM launch of that copy throws `AssertionError`. The original JVM after a first call holds the classes the derivation names. What still closes it strictly: a model of `ClassLoader.loadClass` and of a reflective static field read in the strict checker, or the user's word that those two statements may stand as a named assumption of its verdict.
+
+### VF-130: a failed job that wrote none of its declared outputs is counted as a job-outputs original with custody `missing_input`
+
+- **Status**: closed 2026-12-24, at the user's word. The count of a promotion now says `not_produced` for an output that a job failed to write, and `missing_input` only for one that should be there. `test_a_source_only_job_needs_verified_evidence_of_the_same_empty_failure` holds both. The archive's own state stays `missing_input` in both cases, because the archive doesn't know a job's result.
+- **Raised**: 2026-12-11 on `claude-vm`, by the queue's watcher. It comes from the dry run of the promotion of `develop` commit `76d884bd4061` (`sync.py release --rev 76d884bd406166511ed44d3416df8898fc43b37b --dry-run`).
+- **Found**:
+  - The dry run reported 0 blockers. Its evidence line counted `job-outputs 14 missing_input, 236 remote_verified`.
+  - The inventory (`sync.py release inventory --rev 76d884bd… --json`) lists the 14 as originals of kind `job-outputs`, each with `custody: missing_input` and `bytes: recorded-absent`.
+  - Every one belongs to a job whose result is `failed` (13) or `out-of-memory` (1). Each job declared between one and four outputs, and its result records none:
+    - `20261205-134737-concurrency-library-344-1170d141`
+    - `20261207-224406-pr-junit-framework-6-review-8a25fe46`
+    - `20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f`
+    - `20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a`
+    - `20261209-094732-verify-mounted-pilot-timers-and-rehearse-08f572797d17`
+    - `20261209-100255-check-the-actual-fstab-guard-without-exp-cd171d4cddef`
+    - `20261209-100520-check-the-actual-fstab-guard-without-exp`
+    - the three `20261209-13….-verify-the-runner-search-tool-in-isolate…` jobs
+    - `20261209-172537-exercise-integrated-writer-recovery-and-6addaf6a9081` (out of memory)
+    - the two `20261210-0…-publish-the-twelve-first-evidence-review…` jobs
+    - `20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222`
+  - Nothing was lost: no outputs folder existed for the capture to seal (`artifacts.py` records `status: missing` as `missing_input`).
+  - The trouble is the wording. The promotion's evidence and `artifacts.py status` show an absence that was expected in the same terms as an input that went missing. That is a custody gap a reader has to chase, and it will grow with every failed job.
+  - This is related to VF-097 item 2: `pipeline.py prune` cannot release a failed job whose outputs were never captured.
+- **Needs**: when a job ended without writing its declared outputs, `artifacts.py`'s capture of `job-outputs` and the promotion inventory should say so in a state of its own, for example `not_produced`, keyed to the job's result status. `missing_input` would then stay for an outputs folder that should exist and does not. The fix comes with a test: a failed job that wrote nothing counts as not produced, and a passed job whose outputs folder is gone still counts as `missing_input`. Owner: a later ops brief.
+- **Closes when**: a promotion dry run over a range with failed jobs counts their absent outputs as not produced, and `missing_input` counts only real losses.
+
+### VF-078: a run's reported spend leaves out its last turns, and a run in a workspace of its own is in no published record
+
+- **Status**: closed 2026-12-24. The user decided that the records of single runs stay private, so the command that would have copied them for publication is gone ([why](../llm-dlc/retired.md#copying-run-records)), and `sync.py` publishes no such record even if a run works in the default workspace. The spend is right since 2026-12-04 (`39e8d18cc7`): every turn is recorded, and for 90 of 90 runs that began their session it adds up to the session's total.
+- **Raised**: 2026-11-27 by the session that did the convergence on `/orchestrate-run` (`43b290ac…`), from the tools' code and from a rehearsal of them: one run on Claude Opus 5.5 at low effort, two cycles, in a throwaway copy of the repository. The copy and the run's transcript were deleted afterwards, as the user wished, so the rehearsal has no record here beyond this entry.
+- **Found**:
+  - **The spend a run reports is short.** `single_run.py` notes what a cycle cost when it puts that cycle's question to the watcher (`assessment`). A cycle that ends the run with no question, the last of its count or one ended by a stop, is never noted, and neither are the compact and the summary that close a run. The rehearsal's status said `spent: 0.19`, for its first cycle; the client's running total for the session stood at $0.63 after the summary. A long run that the watcher ends by an answer misses its last compact and its summary. One that ends by its count misses its last cycle too.
+  - **A run in a workspace of its own is in no published record.** `sync.py` publishes the run records of the default workspace only (`llm-dlc/loop-summaries/`, redacted, under each session's `runs/`). `run_records.py collect` copies a workspace's records there, and nothing has called it since the streams workflow went ([`llm-dlc/retired.md`](../llm-dlc/retired.md#multi-agent-brief)). The queue's runs work in a workspace: on 2026-11-27 that workspace held 91 records of single runs, the default checkout held none, and `llm-dlc/traces/loops.md` counted no single run. The runs' sessions, commits and decisions are published as always; what is missing is the run as a unit: its cycles, how it ended, and its place in the loop statistics.
+- **Needs**: product work, small, for whoever next works on run records (the architecture work that follows the convergence names "a run record with its measured cost" as the intent):
+  1. Note the cost of every turn of a run, the last cycle, the compacts and the summary included, where the loop ends a turn and not where the watcher is asked.
+  2. Have `single_run.py land` copy the run's records into the default workspace before its commit (`run_records.collect` does the copying), and decide whether the records already in a workspace are brought in once.
+- **Tracked in**: this entry.
+- **Update 2026-11-28** (the generic-jobs-pipeline run, [results](../llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md)): not addressed by the jobs pipeline, and said where it shows: a result's `timing` reports queue wait, elapsed time, preparation and the requested steps with a state each (`measured`, `derived`, `partial`, `not-run`, `unknown`), and model spend is not in it: it belongs to the run's record, with its existing owner.
+- **Update 2026-12-23**: the loop statistics are no longer computed ([why](../llm-dlc/retired.md#loop-statistics)), so a run's place in them is no longer part of this. The reported spend and the missing record remain.
+- **Closes when**: a run's reported spend equals the client's total for its session, and the record of a run that worked in a workspace of its own is published after it lands.
+
+### VF-085: two JBMC stand-in tests are flaky in the default run while a run works beside it
+
+- **Status**: closed 2026-12-24: the fix is on the line since `9f631615978a` (`0ccf534e107d`). The cause was found on 2026-12-23. The clean-up of that day had first closed this entry with "nothing failed since 8 December", which was wrong: the test records hold two more failures of the same kind, on 10 December 01:49 UTC and 14 December 18:12 UTC, each passed on its retry.
+- **Seen**: Each failed once and passed on its retry. The default run counts them as flaky, and both runs still passed.
+- **Raised**: 2026-11-29 by the watcher (session `6c5c7798…`), from the two default runs after the setup-as-a-tool and door-online landings.
+- **Found**:
+  - **00:55 UTC**, tree `78715909a8cd`: `jbmc::tests::a_run_is_limited_and_goes_first_when_memory_runs_out` failed, then passed.
+  - **02:20 UTC**, tree `b14dd020da6b`: `jbmc::tests::a_run_that_dies_gives_no_verdict_whatever_it_printed` failed, then passed.
+  - **What they share:** both run a JBMC stand-in script through `stand_in` (`lib/src/jbmc.rs`, near lines 1348 and 1372). Both runs were made while an agent's run worked in another workspace and the runner had jobs, so the machine was loaded.
+  - **What isn't known:** neither failure's message was kept, only the retry's pass. So it's not known whether the cause is timing (a stand-in killed or slow under load), the memory limit the test reads (`ulimit -v`, `oom_score_adj`), or two tests sharing something in one temp folder.
+- **2026-12-08 controlled repair**: Both original tests failed with the same inherited 1 MiB setting. The repaired fixtures specify their child configuration and retain the real killed-child and Linux resource checks. Both passed the identical input, in isolation and during a live JBMC array regression. The first-attempt journal retains the failures, subsequent results, and original diagnostics. This demonstrates an ambient-configuration defect. The two November failures remain unattributed and the historical finding stays open under its closure rule. [Measurements](../lib/tests/feedback-study.md)
+- **Needs**:
+  - The next default run that flakes on either test: keep the failing attempt's output, as `default_run.py` keeps a failure's.
+  - Then decide whether the test needs a wider margin, its own temp folder, or to run alone.
+  - A third flaky test of `stand_in`, or one that fails twice, makes this a fix before new work.
+- **The cause** (2026-12-23, found by the session that works on brief setup): both later failures say "jbmc is not installed (… not found)" about a stand-in script the test has just written. The test starts it at once. When another test thread starts a process in that moment, its child briefly holds the file open for writing, and the start fails with "Text file busy". A small program reproduced it in 251 of 3,000 starts, and in none of 3,000 when another process writes the file. The two failures of November kept no message, so for them it is likely and not shown.
+- **The fix**: the tests let another process write the stand-in (`test_tier::program` in `lib/src/test_tier.rs`), as `engine/cli/tests/adoption.rs` already does.
 
 ### VF-142: copying the commit ledger inside the maintenance service can destroy it
 

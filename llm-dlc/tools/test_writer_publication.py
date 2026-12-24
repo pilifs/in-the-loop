@@ -453,11 +453,13 @@ class Transfers(unittest.TestCase):
         originals = promotion.promotion_records.originals(s, promotion.promotion_records.frozen(s, base, head),
                                                          head, traces=[], seed_spool=seed)
         self.assertFalse(originals["unverified"])
+        self.assertEqual(originals["by_kind"]["job-outputs"], {"not_produced": 1})
         self.assertEqual(gzip.decompress(next(seed.rglob("*.gz")).read_bytes()), record.read_bytes())
         spool.chmod(0o600)
         spool.write_bytes(gzip.compress(b"{}"))
         damaged = promotion.inventory(s, base, head)
         self.assertTrue(any("unexplained missing input" in p for p in damaged["open"]))
+        self.assertEqual(damaged["held"]["originals_by_kind"]["job-outputs"], {"missing_input": 1})
 
     @cost("tool")
     def test_a_fence_during_the_test_gate_stops_a_previously_verified_delivery(self):

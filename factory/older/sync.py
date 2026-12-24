@@ -1507,9 +1507,8 @@ def render_summary(sid: str, m: dict, entries: list[dict], repo_prefix: str) -> 
 # holds local paths, so it is published only as a copy redacted by the transcripts' rules, beside
 # the session it names (runs/<record>.md), and linked from that session's summary. A record still
 # being written is published as it stands and again as it grows: a run that was killed never writes
-# an end line, and would otherwise never be published. Only the default workspace publishes: the
-# records of a run that worked in another workspace are that workspace's until run_records.py copies
-# them into the default one, which no command of a run does today.
+# an end line, and would otherwise never be published. Only the default workspace publishes, and only
+# the records of the loops of before 2026-11-19: the record of a single run stays private (VF-078).
 
 RUN_HEADER = trace_publisher.RUN_HEADER
 RUN_END = trace_publisher.RUN_END
