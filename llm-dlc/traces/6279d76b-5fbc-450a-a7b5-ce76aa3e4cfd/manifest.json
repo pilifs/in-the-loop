@@ -12,30 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-24T17:04:57.575Z",
-  "duration_seconds": 146556,
+  "ended": "2026-12-24T17:36:39.102Z",
+  "duration_seconds": 148458,
   "stats": {
-    "turns": 49,
-    "api_calls": 2220,
-    "tool_calls": 3494,
-    "tool_errors": 53,
+    "turns": 53,
+    "api_calls": 2279,
+    "tool_calls": 3571,
+    "tool_errors": 55,
     "compactions": 26,
     "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 4554,
-      "output_tokens": 3967108,
-      "cache_read_input_tokens": 761042656,
-      "cache_creation_input_tokens": 14053402
+      "input_tokens": 4680,
+      "output_tokens": 4045176,
+      "cache_read_input_tokens": 782848652,
+      "cache_creation_input_tokens": 14272204
     }
   },
   "tools": {
-    "Bash": 3372,
+    "Bash": 3448,
     "Read": 22,
     "Write": 20,
     "ToolSearch": 19,
     "TaskStop": 15,
     "Agent": 12,
-    "Monitor": 10,
+    "Monitor": 11,
     "SendMessage": 10,
     "ListAgents": 6,
     "AskUserQuestion": 4,
@@ -426,24 +426,24 @@
     {
       "index": 26,
       "started": "2026-12-24T16:29:41.233Z",
-      "ended": "2026-12-24T17:04:57.575Z",
-      "turns": 0,
-      "api_calls": 57,
+      "ended": "2026-12-24T17:36:39.102Z",
+      "turns": 4,
+      "api_calls": 116,
       "usage": {
-        "input_tokens": 116,
-        "output_tokens": 54227,
-        "cache_read_input_tokens": 11777752,
-        "cache_creation_input_tokens": 247458
+        "input_tokens": 242,
+        "output_tokens": 132295,
+        "cache_read_input_tokens": 33583748,
+        "cache_creation_input_tokens": 466260
       },
-      "peak_context_tokens": 269009
+      "peak_context_tokens": 487811
     }
   ],
   "log": {
-    "sha256": "f2e6d854d272bced66c2cc39a3227950c20176001f1916161a8086692411b1f5",
-    "bytes": 31707849,
-    "lines": 23913,
+    "sha256": "f06d50a571d1748bd3d935f040d8d0b987d7ef804352d489b239c2eff857fc10",
+    "bytes": 32386504,
+    "lines": 24455,
     "gzip_bytes": null,
-    "cutId": "30be9436ac4523470700ca72ce79e9adc7c435007d1ac536bd60d7518f378a83",
+    "cutId": "08221218b3c0ffb751dd2862d561fcf1b29d0778d90ab450dbbd39934aeeef71",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1605,6 +1605,14 @@
       "summary": "Compare the keeper's looks without the runner's attempt files",
       "body": "The dark run and the replays read every attempt of the runner, also when only looks of the keeper were to be compared. One damaged attempt file then stopped the keeper's comparison, which doesn't use any. Now they are read only for looks of the runner, where a damaged file still stops the comparison. The replay also keeps one copy of what earlier looks read about each job, instead of one for each look. AXE-R found both.\n\nThe keeper's test now damages an attempt file: both the pass and the replay go on, and the runner's part reports it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f2e6d854d272bced66c2cc39a3227950c20176001f1916161a8086692411b1f5"
+    },
+    {
+      "change_id": "pmyvknvzxuyzssnrqtsktlrktosysrmz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Render a session's pages without a log nobody may read",
+      "body": "The metrics pages haven't been rendered since 22:27 UTC on 23 December. The redaction rules refused the log of one subagent (1b91236f7fa3) after a rule change, which closes it to readers. The page of its session asked for it and stopped, and all other pages with it.\n\nA withdrawn or refused log now counts for nothing. The subagent is left out and named in the page. A commit shows no work and passes it on to the next one, also if its line count is known. A session whose current log is closed keeps its page. The manifest doesn't change, and a log that is simply missing still stops the render. The page check holds the named subagents against the manifest and against what this machine knows, so that a page can't excuse its own gaps, and its cache notices a later withdrawal. AXE-R found these last two, and that a page which stays as it was has to be checked as it was.\n\nChecked with nine made-up combinations of cause and known sizes, all of which stop the older renderer, and with a real render of the stuck session in a private checkout: 13 of its 14 subagents count.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f06d50a571d1748bd3d935f040d8d0b987d7ef804352d489b239c2eff857fc10"
     }
   ],
   "logs": {
@@ -2694,6 +2702,15 @@
       "lines": 23913,
       "gzip_bytes": null,
       "cutId": "30be9436ac4523470700ca72ce79e9adc7c435007d1ac536bd60d7518f378a83",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "f06d50a571d1748bd3d935f040d8d0b987d7ef804352d489b239c2eff857fc10": {
+      "url": null,
+      "bytes": 32386504,
+      "lines": 24455,
+      "gzip_bytes": null,
+      "cutId": "08221218b3c0ffb751dd2862d561fcf1b29d0778d90ab450dbbd39934aeeef71",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

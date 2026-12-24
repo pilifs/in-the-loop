@@ -4182,11 +4182,22 @@ class TraceReader:
         if leaks:
             raise IngressRefused(f"{sid}: archive ingress refused log {sha} under the current policy")
 
+    @staticmethod
+    def unbound(sid, sha, logs):
+        """Whether the manifest doesn't list this log, or lists something that names none."""
+        return (not re.fullmatch(r"[A-Za-z0-9_-]+", sid) or not isinstance(logs.get(sha), dict)
+                or not re.fullmatch("[a-f0-9]{64}", str(sha)))
+
     def blocked(self, sid, sha, logs):
-        info = logs.get(sha)
-        if (not re.fullmatch(r"[A-Za-z0-9_-]+", sid) or not isinstance(info, dict)
-                or not re.fullmatch("[a-f0-9]{64}", str(sha))):
-            return True
+        return self.unbound(sid, sha, logs) or bool(self.bound.traces.sealed_again(logs, sha)) or self.withheld(sid, sha, logs) is not None
+
+    def withheld(self, sid, sha, logs):
+        """Why nobody may read this log any more, or None: a person withdrew it, or the rules refuse it. A log that is missing, isn't
+        listed or was sealed again is another matter."""
+        if self.unbound(sid, sha, logs):
+            return None
+        if reason := logs[sha].get("withdrawn"):
+            return str(reason)
         try:
             st = (self.bound.state.STATE / "facts" / "publications.jsonl").stat()
             stamp = st.st_ino, st.st_size, st.st_ctime_ns
@@ -4195,10 +4206,10 @@ class TraceReader:
         if stamp != self.facts_stamp:
             self.withdrawn = self.bound.traces.withdrawn_logs()
             self.facts_stamp = stamp
-        if info.get("withdrawn") or (sid, sha) in self.withdrawn or self.bound.traces.sealed_again(logs, sha):
-            return True
+        if (sid, sha) in self.withdrawn:
+            return "withdrawn from publication"
         try:
-            return self.closures is not None and self.closures.closed(sha, refresh=True)
+            return "closed to readers" if self.closures is not None and self.closures.closed(sha, refresh=True) else None
         except self.archive.Unavailable as exc:
             raise TraceInputError(str(exc)) from exc
 

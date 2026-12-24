@@ -385,6 +385,7 @@ class Cuts(unittest.TestCase):
                     "commits": [{"log_sha256": sha, "change_id": "change", "summary": "Fixture"}]}
         services = sync.services()
         reader = mock.Mock()
+        reader.withheld.return_value = None
         reader.read.return_value = (payload, size)
         reader.gzip_size.return_value = size
         outputs = {}
@@ -846,6 +847,7 @@ class Cuts(unittest.TestCase):
         reader = mock.Mock()
         reader.gzip_size.return_value = size
         reader.blocked.return_value = False
+        reader.withheld.side_effect = lambda sid, sha, logs: logs[sha].get("withdrawn")
         reader.read.return_value = (payload, size)
         reader_factory = mock.Mock(return_value=reader)
         outputs = {}
@@ -874,10 +876,100 @@ class Cuts(unittest.TestCase):
         reader.read.assert_called_once_with("one", sha, {sha: {**log, "gzip_bytes": size}}, "metrics rendering")
         self.assertIn(traces / "one/metrics.json", outputs)
         self.assertNotIn(traces / "gone/metrics.json", outputs)
+        # A render of everything goes past it as well, and its page stays as it was.
+        outputs.clear()
+        states = mock.Mock(entries={})
+        trace_publisher.refresh_metrics(services, set(), policy, states, complete=True)
+        self.assertEqual(sorted(path.parent.name for path in outputs), ["one", "two"])
+        del manifests["one"], manifests["two"]
+        self.assertEqual(trace_publisher.render_elsewhere(services, set(), policy, states, complete=True), 0)
         self.assertEqual(
             writer_projections.metric_sessions(["llm-dlc/traces/one/runs/loop.md"]), ["one"]
         )
         self.assertIsNone(writer_projections.metric_sessions(["llm-dlc/standing-sessions.json"]))
+
+    def test_a_page_goes_without_a_log_that_nobody_may_read_any_more_but_stops_for_a_missing_one(self):
+        from test_metrics import at, prompt, reply, usage
+        logs, data = {}, {}
+        def log(*entries, **sizes):
+            text = b"".join(map(row, entries))
+            sha = hashlib.sha256(text).hexdigest()
+            data[sha] = text
+            logs[sha] = {"bytes": len(text), "lines": len(entries), "gzip_bytes": 9, "cutId": "a" * 64, **sizes}
+            return sha
+
+        turns = [turn for n in range(3) for turn in (prompt(at(n), f"turn {n}"), reply(at(n, 1), f"m{n}", usage(output=2 ** n)))]
+        agent = lambda name, output: {"agent": name, "stats": {"usage": usage(output=output)},
+                                      "log": {"sha256": log(prompt(at(0), name), reply(at(0, 2), name, usage(output=output)))}}
+        for how in ("manifest", "publication", "archive"):
+            for sizes in ({}, {"gzip_bytes": None}, {"gzip_bytes": None, "lines": None, "bytes": None}):
+                logs.clear()
+                data.clear()
+                first, second, folded = log(*turns[:2], **sizes), log(*turns[:4]), log(prompt(at(0), "folded"), **sizes)
+                manifest = {"session_id": "one", "log": {"sha256": log(*turns)}, "subagents": [agent("gone", 100), agent("here", 1000)],
+                            "stats": {"usage": usage(fresh=3, output=1 + 2 + 4)}, "commits": [{"change_id": "c1", "summary": "First", "log_sha256": first},
+                                        {"change_id": "c2", "summary": "Second", "log_sha256": second, "also_log_sha256": [folded]}], "logs": logs}
+                shut = {first, folded, manifest["subagents"][0]["log"]["sha256"]}
+                if how == "manifest":
+                    logs.update({sha: {**logs[sha], "withdrawn": "a leak"} for sha in shut})
+                traces = replace(sync.services().traces, withdrawn_logs=lambda: {("one", sha) for sha in shut if how == "publication"},
+                                 PRICING=self.source.parent / "pricing.json")
+                traces.PRICING.write_text(json.dumps({"as_of": "2000-01-01", "models": {}}))
+                class Reader(sync.TraceReader):
+                    def read(self, sid, sha, logs, operation):
+                        if self.blocked(sid, sha, logs) or sha not in data:
+                            raise sync.TraceInputError(f"{sid}: {operation} cannot read {sha}")
+                        return data[sha], 9
+
+                    def resolve(self, sid, sha, logs, operation, **_):
+                        raise AssertionError("only its size was missing")
+                services = replace(sync.services(), traces=replace(traces, trace_reader=lambda bound: reader, session_metrics=lambda *given:
+                                                                   trace_publisher.session_metrics(services, *given)))
+                reader = Reader(bound=services)
+                reader.closures = mock.Mock(closed=lambda sha, refresh: how == "archive" and sha in shut)
+                before = json.dumps(manifest)
+                render = lambda: trace_publisher.whole_metrics(services, "one", manifest, turns, self.policy)
+                with self.subTest(how=how, sizes=sizes):
+                    page = render()
+                    self.assertEqual([(c["log_lines"], c["output_tokens"]) for c in page["commits"]], [(None, 0), (4, 1 + 2 + 1000)])
+                    self.assertEqual((page["after_last_commit"]["output_tokens"], page["totals"]["subagents"]), (4, 1))
+                    self.assertEqual(page["source"]["withheld_subagents"], ["gone"])
+                    self.assertEqual(json.dumps(manifest), before, "the manifest says what was sealed")
+                    page = trace_publisher.metrics.bounded(page)
+                    def problems(named=("gone",), output=1 + 2 + 4 + 1000, calls=4, reader=reader, *, current=None, rendered=True):
+                        said = {**page, "source": {**page["source"], "withheld_subagents": list(named) if isinstance(named, tuple) else named},
+                                "totals": {**page["totals"], "output_tokens": output, "input_tokens": calls}}
+                        view = mock.Mock(read=lambda path: trace_publisher.metrics.dumps(said).encode())
+                        return len(trace_publisher.metrics_problems(services, "one", manifest, current, self.policy,
+                                                                    view=view, reader=reader, rendered=rendered)[0])
+                    reader.gzip_size = lambda sid, sha, logs: None if reader.withheld(sid, sha, logs) else 9
+                    self.assertEqual(problems(), 0)
+                    # The names and the totals can be wrong in a way that fits together. A page may not excuse itself.
+                    for named, output, calls in ((("gone", "here"), 7, 3), ((), 1107, 5), (("gone", "nobody"), 1007, 4), (("gone", "gone"), 1007, 4),
+                                                 ("gone", 1007, 4), (None, 1007, 4), (("here",), 107, 4)):
+                        self.assertTrue(problems(named, output, calls), named)
+                    # A withdrawal changes the page of a session whose logs are all as they were, so a cached answer no longer holds.
+                    if how != "manifest":
+                        checks, found, open_ = mock.Mock(get=(kept := {}).get, put=kept.__setitem__), [], [lambda *_: None, reader.withheld]
+                        for withheld in open_:
+                            with mock.patch.object(reader, "withheld", withheld):
+                                found.append(trace_publisher.metrics_problems(
+                                    services, "one", manifest, b"".join(map(row, turns)), self.policy, checks, ["the same logs"], reader=reader,
+                                    view=mock.Mock(read=lambda path: trace_publisher.metrics.dumps(page).encode()))[0])
+                        self.assertEqual((bool(found[0]), found[1]), (True, []))
+                    # A fresh clone knows what the manifest says, and no more.
+                    self.assertEqual(problems(reader=None), 0)
+                    self.assertEqual(bool(problems((), 1107, 5, reader=None)), how == "manifest")
+                    self.assertEqual(problems(None, rendered=False), 0)
+                    # The current log was closed after a page was rendered. A child may have closed or reopened since.
+                    with mock.patch.dict(logs[manifest["log"]["sha256"]], withdrawn="closed"):
+                        self.assertEqual(problems((), 1107, 5, current=mock.Mock(side_effect=AssertionError("closed log read"))), 0)
+                        self.assertEqual(problems(("gone", "here"), 7, 3), 0)
+                        self.assertTrue(problems(("nobody",), 1107, 5))
+                        self.assertTrue(problems(("gone", "here"), 8, 3))
+                    del data[manifest["subagents"][1]["log"]["sha256"]]
+                    with self.assertRaisesRegex(sync.TraceInputError, "subagent metrics cannot read"):
+                        render()
 
     def test_maintenance_skips_idle_drains_private_transfer_and_metrics_waits_for_unassembled_cut(self):
         with Ledger(self.source.parent / "maint.sqlite") as ledger:
