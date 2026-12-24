@@ -1,0 +1,154 @@
+case=T3 step=parent revision=2abebaa74eb413ece7a56d86f826bc690ee26df9 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: org.apache.commons.csv.CSVParserTest
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress --global-toolchains /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/toolchains.xml --toolchains /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.apache.commons.csv.CSVParserTest,org.apache.commons.csv.CSVParserTest$* -Dsurefire.failIfNoSpecifiedTests=false package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/itl-preload/itl-preload.jar=/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< org.apache.commons:commons-csv >-------------------
+[INFO] Building Apache Commons CSV 1.11.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.4.1:enforce (enforce-maven-version) @ commons-csv ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.4.1:enforce (enforce-java-version) @ commons-csv ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- apache-rat:0.16.1:check (rat-check) @ commons-csv ---
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- artifact:3.5.0:check-buildplan (check-buildplan) @ commons-csv ---
+[INFO] no known issue with org.apache.maven.plugins:maven-enforcer-plugin:3.4.1
+[INFO] no known issue with org.apache.rat:apache-rat-plugin:0.16.1
+[INFO] no known issue with org.apache.maven.plugins:maven-artifact-plugin:3.5.0
+[INFO] no known issue with org.codehaus.mojo:build-helper-maven-plugin:3.5.0
+[INFO] no known issue with org.apache.maven.plugins:maven-antrun-plugin:3.1.0
+[INFO] no known issue with org.apache.maven.plugins:maven-remote-resources-plugin:3.1.0 (>= 1.7.0)
+[INFO] no known issue with org.codehaus.mojo:buildnumber-maven-plugin:3.2.0
+[INFO] no known issue with org.apache.maven.plugins:maven-resources-plugin:3.3.1
+[INFO] no known issue with org.apache.maven.plugins:maven-compiler-plugin:3.13.0
+[INFO] no known issue with org.apache.felix:maven-bundle-plugin:5.1.9 (>= 5.1.9)
+[INFO] no known issue with org.jacoco:jacoco-maven-plugin:0.8.11
+[INFO] no known issue with org.apache.maven.plugins:maven-surefire-plugin:3.2.5
+[INFO] no known issue with org.apache.maven.plugins:maven-jar-plugin:3.3.0 (>= 3.2.0)
+[INFO] no known issue with org.apache.maven.plugins:maven-site-plugin:3.12.1
+[INFO] no known issue with org.apache.maven.plugins:maven-source-plugin:3.2.1 (>= 3.2.1)
+[INFO] no known issue with org.cyclonedx:cyclonedx-maven-plugin:2.8.0
+[INFO] no known issue with org.spdx:spdx-maven-plugin:0.7.3
+[INFO] no known issue with org.moditect:moditect-maven-plugin:1.2.1.Final (>= 1.0.0.Final)
+[INFO] no known issue with org.apache.maven.plugins:maven-install-plugin:3.1.1
+[INFO] no known issue with org.apache.maven.plugins:maven-deploy-plugin:3.1.1
+[INFO] 
+[INFO] --- build-helper:3.5.0:parse-version (parse-version) @ commons-csv ---
+[INFO] 
+[INFO] --- antrun:3.1.0:run (javadoc.resources) @ commons-csv ---
+[INFO] Executing tasks
+[INFO]      [copy] Copying 2 files to /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree/target/apidocs/META-INF
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- remote-resources:3.1.0:process (process-resource-bundles) @ commons-csv ---
+[INFO] Skipping remote resources execution.
+[INFO] 
+[INFO] --- buildnumber:3.2.0:create (default) @ commons-csv ---
+[INFO] Executing: /bin/sh -c cd '/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree' && 'git' 'rev-parse' '--verify' 'HEAD'
+[INFO] Working directory: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree
+[INFO] Storing buildNumber: null at timestamp: 1798087935354
+[INFO] Executing: /bin/sh -c cd '/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree' && 'git' 'symbolic-ref' 'HEAD'
+[INFO] Working directory: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree
+[WARNING] Cannot get the branch information from the git repository: 
+Detecting the current branch failed: fatal: ref HEAD is not a symbolic ref
+
+[INFO] Executing: /bin/sh -c cd '/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree' && 'git' 'rev-parse' '--verify' 'HEAD'
+[INFO] Working directory: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree
+[INFO] Storing scmBranch: UNKNOWN
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ commons-csv ---
+[INFO] skip non existing resourceDirectory /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree/src/main/resources
+[INFO] Copying 2 resources from  to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ commons-csv ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 11 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ commons-csv ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree/target/osgi/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ commons-csv ---
+[INFO] Copying 22 resources from src/test/resources to target/test-classes
+[INFO] Copying 2 resources from  to target/test-classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ commons-csv ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 34 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree/src/test/java/org/apache/commons/csv/CSVFileParserTest.java: Some input files use or override a deprecated API.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree/src/test/java/org/apache/commons/csv/CSVFileParserTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- jacoco:0.8.11:prepare-agent (prepare-agent) @ commons-csv ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ commons-csv ---
+[INFO] Surefire report directory: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/itl-preload/itl-preload.jar=/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/preload.log
+[INFO] Running org.apache.commons.csv.CSVParserTest
+[WARNING] Tests run: 116, Failures: 0, Errors: 0, Skipped: 4, Time elapsed: 0.516 s -- in org.apache.commons.csv.CSVParserTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[WARNING] Tests run: 116, Failures: 0, Errors: 0, Skipped: 4
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.3.0:jar (default-jar) @ commons-csv ---
+[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree/target/commons-csv-1.11.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- site:3.12.1:attach-descriptor (attach-descriptor) @ commons-csv ---
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] 
+[INFO] --- jar:3.3.0:test-jar (default) @ commons-csv ---
+[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree/target/commons-csv-1.11.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- source:3.2.1:jar-no-fork (create-source-jar) @ commons-csv ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- source:3.2.1:test-jar-no-fork (create-source-jar) @ commons-csv ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- cyclonedx:2.8.0:makeAggregateBom (build-sbom-cyclonedx) @ commons-csv ---
+[INFO] Skipping CycloneDX goal
+[INFO] 
+[INFO] --- spdx:0.7.3:createSPDX (build-sbom-spdx) @ commons-csv ---
+[INFO] Skipping SPDX
+[INFO] 
+[INFO] --- moditect:1.2.1.Final:add-module-info (add-module-infos) @ commons-csv ---
+[INFO] Running jdeps --generate-module-info /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree/target/moditect --add-modules org.apache.commons.io,org.apache.commons.codec --module-path /home/filip/.m2/repository/commons-io/commons-io/2.16.0/commons-io-2.16.0.jar:/home/filip/.m2/repository/commons-codec/commons-codec/1.16.1/commons-codec-1.16.1.jar --multi-release=9 /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree/target/commons-csv-1.11.0-SNAPSHOT.jar
+writing to /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree/target/moditect/org.apache.commons.csv/versions/9/module-info.java
+[INFO] Created module descriptor at /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree/target/moditect/generated-sources/org.apache.commons.csv/module-info.java
+[INFO] 
+[INFO] --- dependency:3.6.1:build-classpath (default-cli) @ commons-csv ---
+[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85/20261224-034700-proof-04-unicode-par-t3-landed-tests-032f3c85.001.cfd186/work/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/.build-T3-parent-_rhbaqyr/tree/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  48.850 s
+[INFO] Finished at: 2026-12-24T04:52:44Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "T3", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.12.19.jar", "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "parentSide": {"mode": "tests", "ran": 112}, "profile": [], "runtime": {".": {"entries": 2, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.commons.csv.CSVParserTest"], "reports": 1, "revision": "2abebaa74eb413ece7a56d86f826bc690ee26df9", "skipped": 4, "step": "parent", "tests": 116}
+binding control on commons-csv-1.11.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/csv/Lexer.class changed it is not bound
+1 jar(s) kept; changed classes found: 1
