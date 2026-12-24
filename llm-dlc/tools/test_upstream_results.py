@@ -92,8 +92,12 @@ class Reports(unittest.TestCase):
         self.assertIn("````\n```\n````", "\n".join(upstream.fenced("```")))
 
     def test_a_release_of_many_jars_is_named_by_the_one_it_is_about(self):
-        many = {f"org.acme:{name}:7.1.0": "ab" for name in ("aop", "beans", "widgets", "zoo")}
-        self.assertIn("Seen with `org.acme:widgets:7.1.0` and `org.acme:aop:7.1.0` and 2 more of its JARs on JDK", self.written(release({"jars": many})))
+        many = {f"org.acme:{name}:7.1.0": "ab" for name in ("aop", "beans", "widgets", "zoo", "zoo:tests")}
+        self.assertIn("Seen with `org.acme:widgets:7.1.0` and 3 more of its JARs on JDK", self.written(release({"jars": many})))
+        cause = f"https://github.com/acme/widgets/blob/{'b' * 40}/zoo/src/main/java/Lion.java#L3"
+        self.assertIn("Seen with `org.acme:zoo:7.1.0` and 3 more of its JARs on JDK", self.written(release({"jars": many}), cause=cause))
+        two = {name: "ab" for name in ("org.acme:widgets:7.1.0", "org.acme:zoo:7.1.0", "org.other:lib:1.0")}
+        self.assertIn("Seen with `org.acme:zoo:7.1.0` and `org.acme:widgets:7.1.0` on JDK", self.written(release({"jars": two}), cause=cause))
 
     def test_who_files_learns_whether_the_code_has_changed_meanwhile(self):
         cause, then = f"https://github.com/acme/widgets/blob/{'b' * 40}/Count.java#L3", ["int", "count;", "if(full)", "drop();", "}"]

@@ -76,6 +76,11 @@ class ClassPath(unittest.TestCase):
         self.assertEqual([row.get("use") or row.get("without") or row.get("keep") for row in rows],
                          [["org.acme", "tool-core", "1.6.8", ""], ["org.dep", "lib", "7.0.9", ""], True, "it was never released"])
         self.assertIn("without", rc.swapped([{"file": "fix/tool-core-1.0-SNAPSHOT.jar", "sha256": "a", "own": True}], {}, "1.0", None)[0])
+        ours, card = {"file": "fix/tool-7-exact.jar", "sha256": "a", "own": True}, {"group": "org.acme"}
+        self.assertIn("without", rc.swapped([ours], card, "1.6.8", None)[0])
+        self.assertEqual(rc.swapped([ours], {**card, "called": {"tool-7-exact.jar": "tool-core-1.6.4-SNAPSHOT.jar"}}, "1.6.8", None)[0]["use"], ["org.acme", "tool-core", "1.6.8", ""])
+        with self.assertRaisesRegex(Problem, '"called": {"tool-7-exact.jar"'):
+            rc.prepare({"entries": {"": [ours]}}, card, None, Path())
 
 
 class Standing(unittest.TestCase):
@@ -215,8 +220,8 @@ class AfterwardsOnTheLine(unittest.TestCase):
             self.assertEqual(([row["case"] for row in asked], "candidate-page" in pages), (reviews, not reviews))
 
 
-CODE = ("factory", "llm-dlc/tools/factory", "llm-dlc/tools/release_check.py", "llm-dlc/tools/held_results.py", "llm-dlc/tools/cache_files.py",
-        "examples/tools/targets")
+CODE = ("factory", "llm-dlc/tools/factory", "llm-dlc/tools/release_check.py", "llm-dlc/tools/held_results.py",
+        "llm-dlc/tools/experiment_results.py", "llm-dlc/tools/cache_files.py", "examples/tools/targets")
 JDK = Path.home() / ".sdkman/candidates/java/21.0.13.0+9-tem"
 LIBRARY = """public class Tool { public static String name() { return "old"; } public static int one() { return 1; } }"""
 CALLER = """public class PublicCaller { public static String observe(String... a) { return a[0].equals("name") ? Tool.name() : "" + Tool.one(); } }"""

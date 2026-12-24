@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-24T16:27:49.478Z",
-  "duration_seconds": 244086,
+  "ended": "2026-12-24T16:32:42.800Z",
+  "duration_seconds": 244379,
   "stats": {
     "turns": 80,
-    "api_calls": 2117,
-    "tool_calls": 3547,
+    "api_calls": 2136,
+    "tool_calls": 3575,
     "tool_errors": 58,
     "compactions": 32,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 4372,
-      "output_tokens": 5081305,
-      "cache_read_input_tokens": 700761693,
-      "cache_creation_input_tokens": 15378419
+      "input_tokens": 4410,
+      "output_tokens": 5099226,
+      "cache_read_input_tokens": 709647235,
+      "cache_creation_input_tokens": 15449320
     }
   },
   "tools": {
-    "Bash": 3429,
+    "Bash": 3457,
     "Read": 28,
     "Write": 28,
     "Agent": 20,
@@ -520,24 +520,24 @@
     {
       "index": 32,
       "started": "2026-12-24T04:39:52.293Z",
-      "ended": "2026-12-24T16:27:49.478Z",
+      "ended": "2026-12-24T16:32:42.800Z",
       "turns": 1,
-      "api_calls": 66,
+      "api_calls": 85,
       "usage": {
-        "input_tokens": 134,
-        "output_tokens": 138982,
-        "cache_read_input_tokens": 18015935,
-        "cache_creation_input_tokens": 410704
+        "input_tokens": 172,
+        "output_tokens": 156903,
+        "cache_read_input_tokens": 26901477,
+        "cache_creation_input_tokens": 481605
       },
-      "peak_context_tokens": 429725
+      "peak_context_tokens": 500626
     }
   ],
   "log": {
-    "sha256": "affc41ca5e65088921818a64d4f2ebb4b702d44a3496b4246bf4d84b1558d2df",
-    "bytes": 33140575,
-    "lines": 24688,
+    "sha256": "097913e8559bc251816a02f16604a48a92aca61f53574fdbef970b31a5824580",
+    "bytes": 33374275,
+    "lines": 24875,
     "gzip_bytes": null,
-    "cutId": "65cbf04b340e140cac4fdeea73622bdf9b92e5dc6c96a09fb3d6882f8c238a45",
+    "cutId": "639b13f3541ef2c7014a2490f8d949c6496a391aaabdd356d644268821d04892",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -578,24 +578,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 19,
-        "tool_calls": 33,
+        "api_calls": 36,
+        "tool_calls": 53,
         "tool_errors": 0,
         "compactions": 0,
-        "peak_context_tokens": 156766,
+        "peak_context_tokens": 213424,
         "usage": {
-          "input_tokens": 38,
-          "output_tokens": 43307,
-          "cache_read_input_tokens": 2133023,
-          "cache_creation_input_tokens": 156764
+          "input_tokens": 72,
+          "output_tokens": 79948,
+          "cache_read_input_tokens": 5310638,
+          "cache_creation_input_tokens": 213422
         }
       },
       "log": {
-        "sha256": "c234929dd974125d914d3bf35a42b44ba085795a2bd436f968bb1d51fa44a395",
-        "bytes": 308181,
-        "lines": 183,
+        "sha256": "cd43ac4e3e35c8386c32632f87596d0484984d354a6475ab64d9a855607cc5ee",
+        "bytes": 466550,
+        "lines": 297,
         "gzip_bytes": null,
-        "cutId": "7048cf45260bd45e3730b40fed6aa9b37ada92b9ca91731a523cb1553a18de9b",
+        "cutId": "52f23901309578b1da2472ebd7450ded21261894347f034a22761155f195432d",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a02a1279862c99a56"
       }
@@ -2099,6 +2099,14 @@
       "summary": "Judge the 21 findings that the newest releases confirm",
       "body": "The release check ran every program on the newest published JARs of its project on 2026-12-24. In 27 of 28 folders the program showed on that release exactly what its report says. The judgments that had waited for this are complete, 18 reports and three questions, and become ready for the user once this has landed.\n\nThree claims about Resilience4j can't be asked of a release: 2.4.0 has no acquirePermissionAsync and no queue of waiting requests, checked in its JAR. Their judgments say so. The report itself is about acquirePermission, and its program shows the lost permit in 2.4.0.\n\nJackson Core #1619 is still open. Its own JAR is named after the pull request, so the check couldn't tell which published one it stands for.\n\nThis also joins the line's results with the commit before. 1,863 quick tests in 196 targets and 80 saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "affc41ca5e65088921818a64d4f2ebb4b702d44a3496b4246bf4d84b1558d2df"
+    },
+    {
+      "change_id": "qulszxsywxrsturpkxznrwounlvmlzsl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the module a report is about",
+      "body": "A report said it was seen with the first two JARs of the project in alphabetical order. For a program that needs ten JARs of Spring Framework that named spring-core and spring-aop, whatever the finding was about. The link to the source line says which module it is, so the report now names that one and counts the rest. Five of the prepared reports change.\n\nThe release check could not run Jackson Core #1619, because our own JAR of it is named after the pull request. The card of a project can now say what its project would call such a JAR, and the refusal says so. Two tests that copy a fixed list of files into a small repository get the module that the question before a push added.\n\n1,473 quick tests in 151 targets, 80 saved replays and all 11 tests of the release check pass, the slow one with a real job included.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "097913e8559bc251816a02f16604a48a92aca61f53574fdbef970b31a5824580"
     }
   ],
   "logs": {
@@ -3053,6 +3061,24 @@
       "lines": 183,
       "gzip_bytes": null,
       "cutId": "7048cf45260bd45e3730b40fed6aa9b37ada92b9ca91731a523cb1553a18de9b",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a02a1279862c99a56",
+      "generation": 1
+    },
+    "097913e8559bc251816a02f16604a48a92aca61f53574fdbef970b31a5824580": {
+      "url": null,
+      "bytes": 33374275,
+      "lines": 24875,
+      "gzip_bytes": null,
+      "cutId": "639b13f3541ef2c7014a2490f8d949c6496a391aaabdd356d644268821d04892",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "cd43ac4e3e35c8386c32632f87596d0484984d354a6475ab64d9a855607cc5ee": {
+      "url": null,
+      "bytes": 466550,
+      "lines": 297,
+      "gzip_bytes": null,
+      "cutId": "52f23901309578b1da2472ebd7450ded21261894347f034a22761155f195432d",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a02a1279862c99a56",
       "generation": 1
     }
