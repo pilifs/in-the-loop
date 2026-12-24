@@ -130,6 +130,12 @@ class Repo:
                 said = {"started": answer["started"], "jobs": {job: a["state"] for job, a in answer["jobs"].items() if job in basis["order"]}}
                 again = admission_look.answers(basis)
                 assert again == said, f"decided again from its row: {again}, and not {said}\n{json.dumps(row, indent=1)}"
+                # So can the queue itself: every job is in a commit that the runner read, and the permits say which are early or urgent.
+                held = {Path(name).stem: f"{rev}:{name}" for rev in reversed(basis["scan"]["revs"])
+                        for name in self.git("ls-tree", "-r", "--name-only", rev, "--", "verification/jobs").splitlines()}
+                assert held.keys() >= {*basis["order"], *basis["left"]}, f"the scan's commits lack {sorted({*basis['order'], *basis['left']} - held.keys())}"
+                _, early, urgent = pipeline.setup_order(basis["permits"], [(json.loads(self.git("show", held[job])), None, None) for job in basis["order"]])
+                assert (sorted(early), sorted(urgent)) == (basis["early"], basis["urgent"])
 
 
 class RunnerWakeupTest(unittest.TestCase):

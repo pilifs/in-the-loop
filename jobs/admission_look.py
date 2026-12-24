@@ -25,7 +25,9 @@ class Pass:
         self.basis = None
         with decided.recording(folder, DECISION, "queue"):
             self.basis = {"order": [job["id"] for job, _, _ in queue], "early": sorted(early), "urgent": sorted(urgent), **read,
-                          "running": self._running(), "settings": {k: runner.runner.get(k) for k in SETTINGS}, "level": runner.code["formatLevel"]}
+                          "running": self._running(), "settings": {k: runner.runner.get(k) for k in SETTINGS}, "level": runner.code["formatLevel"],
+                          # Why a job that waits in one of the scanned commits isn't in the order.
+                          "broken": sorted(runner.broken), "stagedAway": {job: row.get("status") for job, row in getattr(runner, "staged_away", {}).items()}}
 
     def _running(self):
         return [[job, e["cpus"], e["memory"]] for job, e in list(self.runner.running.items())]

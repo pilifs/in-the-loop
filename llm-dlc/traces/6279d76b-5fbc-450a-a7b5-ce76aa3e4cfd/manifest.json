@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-24T01:40:38.090Z",
-  "duration_seconds": 91097,
+  "ended": "2026-12-24T01:45:27.947Z",
+  "duration_seconds": 91387,
   "stats": {
     "turns": 46,
-    "api_calls": 1875,
-    "tool_calls": 3079,
+    "api_calls": 1882,
+    "tool_calls": 3088,
     "tool_errors": 44,
     "compactions": 23,
     "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 3858,
-      "output_tokens": 3367568,
-      "cache_read_input_tokens": 639521542,
-      "cache_creation_input_tokens": 12075593
+      "input_tokens": 3872,
+      "output_tokens": 3380913,
+      "cache_read_input_tokens": 642537140,
+      "cache_creation_input_tokens": 12096211
     }
   },
   "tools": {
-    "Bash": 2970,
+    "Bash": 2979,
     "Read": 22,
     "Write": 20,
     "ToolSearch": 16,
@@ -384,24 +384,24 @@
     {
       "index": 23,
       "started": "2026-12-24T01:13:23.630Z",
-      "ended": "2026-12-24T01:40:38.090Z",
+      "ended": "2026-12-24T01:45:27.947Z",
       "turns": 0,
-      "api_calls": 67,
+      "api_calls": 74,
       "usage": {
-        "input_tokens": 136,
-        "output_tokens": 108299,
-        "cache_read_input_tokens": 18797338,
-        "cache_creation_input_tokens": 399753
+        "input_tokens": 150,
+        "output_tokens": 121644,
+        "cache_read_input_tokens": 21812936,
+        "cache_creation_input_tokens": 420371
       },
-      "peak_context_tokens": 421304
+      "peak_context_tokens": 441922
     }
   ],
   "log": {
-    "sha256": "ecff168e90c2792653feff96a10e8bfd0a4ef65d7e2f3f56d23bdb9d5827bd15",
-    "bytes": 28396577,
-    "lines": 20851,
+    "sha256": "634861491f0bff11bac27b9f4bec2fac38ea65536f61db30a77cc4e5c6d447fe",
+    "bytes": 28460267,
+    "lines": 20918,
     "gzip_bytes": null,
-    "cutId": "626f76fc9c14c15e2619655c36b466c94516b226b05ee857c6509e660ac21ee2",
+    "cutId": "05e2c2e47fce56083e70dcd9eb43a1a07011854edc940af0d4ccb626ae2720dd",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1427,6 +1427,14 @@
       "summary": "Merge the review of the hand-over: folder owner and recovery",
       "body": "Brings in three commits by AXE-R. The dark run's folder now names the checkout that owns it in a file of its own, so a damaged status can't let another checkout replace the journal. `python3 factory now` still answers when the writer's control file can't be read. And the specification says what to do with work that itl has when a writer is restored on another machine.\n\nThe only conflict was a generated list of session logs, which the merge tool wrote again. The 52 tests of the touched files, the inventory and all guide links pass on the merged result.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ecff168e90c2792653feff96a10e8bfd0a4ef65d7e2f3f56d23bdb9d5827bd15"
+    },
+    {
+      "change_id": "lusyuxulupptkrxsktzslltnkulumxzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Save the commits and permits that the runner's queue rests on",
+      "body": "The runner keeps what each pass looked at, so that itl can decide the same question later. The row had the jobs of the queue, but not where they came from: the commits of all workspaces at that scan, jobs named on the command line, the minimum priority, the permits for early setups, results waiting in another workspace, and jobs that this runner gave up. These exist only at that moment. Nobody could have found them again afterwards, so they should be saved before itl's own queue is built.\n\nThe runner decides nothing differently. Its tests now find the queue again from each saved row and Git alone: every job of a pass is in one of its commits, and the permits give the same early and urgent jobs. All 107 of these tests pass. The point came from AXE-R's review of the design.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "634861491f0bff11bac27b9f4bec2fac38ea65536f61db30a77cc4e5c6d447fe"
     }
   ],
   "logs": {
@@ -2363,6 +2371,15 @@
       "lines": 20851,
       "gzip_bytes": null,
       "cutId": "626f76fc9c14c15e2619655c36b466c94516b226b05ee857c6509e660ac21ee2",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "634861491f0bff11bac27b9f4bec2fac38ea65536f61db30a77cc4e5c6d447fe": {
+      "url": null,
+      "bytes": 28460267,
+      "lines": 20918,
+      "gzip_bytes": null,
+      "cutId": "05e2c2e47fce56083e70dcd9eb43a1a07011854edc940af0d4ccb626ae2720dd",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

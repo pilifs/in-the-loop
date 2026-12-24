@@ -64,7 +64,7 @@ one file a month, `itl-decisions-YYYY-MM.jsonl`, in `.jj/repo`, which every work
 
 | Decision | Written by | Anything else about it |
 |---|---|---|
-| `jobs/start` | the runner, when the answer for a job is new. One row for the whole queue | `jobs/admission_look.py` decides again from the row |
+| `jobs/start` | the runner, when the answer for a job is new. One row for the whole queue, with the commits that it was read from | `jobs/admission_look.py` decides again from the row |
 | `keeper/act` | the keeper of jobs, refusals included | |
 | `storage/release`, `storage/purge` | `pipeline.py storage` | |
 | `sources/lists` | the runner, once for each version of the lists | the receipt names the version under `resolvedBy` |
