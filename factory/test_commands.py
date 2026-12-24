@@ -105,6 +105,7 @@ class Jobs(unittest.TestCase):
               mock.patch.object(changes, "line", return_value={"last": None, "maintenance": {"state": None}}),
               mock.patch("factory.services.backup.known", return_value=["itl-20200102T030405Z.tar.zst"]) as copies,
               mock.patch("factory.services.dark_run.known", return_value=None) as beside,
+              mock.patch("factory.services.dark_run.given", return_value=[]),
               mock.patch.object(runs, "known", return_value=activity) as known):
             answer = now.now()
             known.assert_called_once_with()

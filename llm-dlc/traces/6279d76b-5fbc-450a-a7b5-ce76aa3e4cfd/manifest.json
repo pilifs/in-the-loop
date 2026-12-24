@@ -12,30 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-24T01:24:34.217Z",
-  "duration_seconds": 90133,
+  "ended": "2026-12-24T01:32:24.145Z",
+  "duration_seconds": 90603,
   "stats": {
     "turns": 46,
-    "api_calls": 1823,
-    "tool_calls": 3003,
+    "api_calls": 1851,
+    "tool_calls": 3047,
     "tool_errors": 43,
     "compactions": 23,
     "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 3752,
-      "output_tokens": 3290296,
-      "cache_read_input_tokens": 623045439,
-      "cache_creation_input_tokens": 11841165
+      "input_tokens": 3810,
+      "output_tokens": 3333340,
+      "cache_read_input_tokens": 630469948,
+      "cache_creation_input_tokens": 11999630
     }
   },
   "tools": {
-    "Bash": 2900,
+    "Bash": 2941,
     "Read": 22,
-    "Write": 18,
-    "ToolSearch": 15,
+    "Write": 19,
+    "ToolSearch": 16,
     "Agent": 12,
     "SendMessage": 10,
-    "TaskStop": 9,
+    "TaskStop": 10,
     "ListAgents": 6,
     "AskUserQuestion": 4,
     "Monitor": 3,
@@ -46,6 +46,7 @@
     "~/.cache/in-the-loop/phase0-2026-12-23/landing-note-draft.md",
     "~/.cache/in-the-loop/reports/itl-parity-2026-12-23/next-work.md",
     "~/.cache/in-the-loop/reports/itl-parity-plan-2026-12-23.md",
+    "~/.cache/in-the-loop/reports/itl-parity-second-landing-2026-12-24.md",
     "~/.cache/in-the-loop/reports/phase-0-agent-interface-plan-2026-12-23.md",
     "~/.cache/in-the-loop/reports/phase-0-landing-2026-12-23.md",
     "~/.cache/in-the-loop/reports/phase-0-step-4-landing-2026-12-23.md",
@@ -382,24 +383,24 @@
     {
       "index": 23,
       "started": "2026-12-24T01:13:23.630Z",
-      "ended": "2026-12-24T01:24:34.217Z",
+      "ended": "2026-12-24T01:32:24.145Z",
       "turns": 0,
-      "api_calls": 15,
+      "api_calls": 43,
       "usage": {
-        "input_tokens": 30,
-        "output_tokens": 31027,
-        "cache_read_input_tokens": 2321235,
-        "cache_creation_input_tokens": 165325
+        "input_tokens": 88,
+        "output_tokens": 74071,
+        "cache_read_input_tokens": 9745744,
+        "cache_creation_input_tokens": 323790
       },
-      "peak_context_tokens": 186876
+      "peak_context_tokens": 345341
     }
   ],
   "log": {
-    "sha256": "929be6c15fd2a82e2e2c6d331f502bdb66d25a7c30042c05b9136218b7cfb670",
-    "bytes": 27716418,
-    "lines": 20333,
+    "sha256": "911b9a9b9659675e5e29255b96df5941f935886d14780349946503bd1bf50125",
+    "bytes": 28160364,
+    "lines": 20607,
     "gzip_bytes": null,
-    "cutId": "8a722f51126932cac905d9f0dc9d583090d693a5a028d2d6ea80fba8cc9349bc",
+    "cutId": "04268aa9a17657229d035e86d98e5a6ac9b790dba2b9abb47475678ae252fefd",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1409,6 +1410,14 @@
       "summary": "Let a person hand follow-up work over to itl, and take it back",
       "body": "Both sides now look whether the uploads and the finding numbers after a landing have happened, and the writer's control file in Git says which of them does such work. Until now itl only decided and recorded. `sync.py writer hand-over uploads --to itl` gives it one kind of work, and `--to older` takes it back. Only a person at a terminal can do either. Nothing has been handed over.\n\nitl gets work only while its dark run agrees with the older side, has nothing open and has seen 200 live landings and two briefs. The older side can always take it back, also without itl's journal. Whoever takes over looks first, so nothing is done twice, and a withdrawn log isn't sent again. A piece that keeps failing holds nothing else up, and a person hears of it after the third try.\n\nThe rule for landings now leaves out logs that are withheld from publication, because their private copy is confirmed before they land. This changes no answer about the 1,550 landings so far. As with every rule change, the count of live landings starts again. A failed read of the findings page no longer looks like a missing page, which would have settled a request for numbers too early.\n\nPractised with the real writer on a stand-in repository: over, stopped right after an upload, back with work still open, and with a restored and a lost journal (factory/test_hand_over.py). The whole history was compared once more without an unexplained difference, and the real programs handed numbers over and back in a throwaway repository.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "929be6c15fd2a82e2e2c6d331f502bdb66d25a7c30042c05b9136218b7cfb670"
+    },
+    {
+      "change_id": "vuxrvusuxkkmywmxqtknnvnlqylrvoyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for a person where itl has work but no dark run",
+      "body": "The writer's control file says which follow-up work itl does, and the writer's backup carries it along. After a restore on a machine without a dark run, or before somebody sets one up, nobody would do that work: the older side only looks and waits. `python3 factory now` now says so and names the command that gives everything back. The older side still never takes work back by itself, because that is a person's decision.\n\nThe guide says to take the work back before switching the dark run off. AXE-R found the gap with a real backup and restore into another folder.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "911b9a9b9659675e5e29255b96df5941f935886d14780349946503bd1bf50125"
     }
   ],
   "logs": {
@@ -2327,6 +2336,15 @@
       "lines": 20333,
       "gzip_bytes": null,
       "cutId": "8a722f51126932cac905d9f0dc9d583090d693a5a028d2d6ea80fba8cc9349bc",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "911b9a9b9659675e5e29255b96df5941f935886d14780349946503bd1bf50125": {
+      "url": null,
+      "bytes": 28160364,
+      "lines": 20607,
+      "gzip_bytes": null,
+      "cutId": "04268aa9a17657229d035e86d98e5a6ac9b790dba2b9abb47475678ae252fefd",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

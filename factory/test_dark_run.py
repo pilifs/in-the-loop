@@ -659,7 +659,9 @@ class Words(unittest.TestCase):
         for change, said in cases:
             with self.subTest(said):
                 self.assertTrue(dark.line({**self.STATUS, **change}, NOW)[0].startswith(said))
-        self.assertEqual(dark.line(None, NOW), [])
+        for given, said in (([], []), (["uploads"], ["needs a person: itl has to do the uploads, and there is no dark run on this machine"])):
+            with mock.patch.object(dark_run, "given", return_value=given):
+                self.assertEqual([line.split(". ")[0] for line in dark.line(None, NOW)], said)
         self.assertEqual(["changed code" in str(dark.said(self.STATUS | {"code": code}, NOW)) for code in ("1234", "1234-changed")], [False, True])
         for change in ({}, {"problem": "not available"}):
             self.assertIn("  1 history: not yet", dark.said({**self.STATUS, **change}, NOW))

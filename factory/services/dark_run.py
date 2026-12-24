@@ -85,6 +85,11 @@ def known() -> dict | None:
         return {"at": datetime.now(timezone.utc).isoformat(), "problem": f"cannot read what it found last: {no}"}
 
 
+def given() -> list[str]:
+    """The work that the writer's control file in Git gives to itl."""
+    return Authority(dark_box.REPO).mode().get("itl", [])
+
+
 def trouble(status: dict, now: datetime) -> str:
     """What somebody has to look at, or nothing."""
     if status.get("problem"):

@@ -8,9 +8,12 @@ from ..words import cut, when
 
 def line(status: dict | None, now: datetime) -> list[str]:
     """One line for `now`, or none where nobody has set this up."""
+    run = load("factory.services.dark_run")
     if status is None:
-        return []
-    if trouble := load("factory.services.dark_run").trouble(status, now):
+        # For example after the writer was restored on another machine. The older side only looks, and would wait forever.
+        return [f"needs a person: itl has to do the {' and the '.join(ours)}, and there is no dark run on this machine. "
+                f"`{run.BACK}` gives everything back to the older side"] if (ours := run.given()) else []
+    if trouble := run.trouble(status, now):
         return [f"needs a person: {trouble}. `python3 factory dark show` says more"]
     return [f"{status['compared']['landings']['all']:,} landings decided beside the older side, no unexplained difference"]
 

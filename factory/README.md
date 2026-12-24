@@ -181,6 +181,8 @@ python3 llm-dlc/tools/sync.py writer hand-over --to older
 - **`itl` gets work only while its dark run is ready:** no difference without an explanation, nothing still open, and enough live landings and
   briefs. The command says what is missing. That alone doesn't decide it: the user approves each area first.
 - **The older side can always have it back,** also if `itl` or its journal is broken. The second line above does that for everything.
+  Do it before you switch the dark run off, and after you restored the writer on a machine without one. Otherwise nobody does this work,
+  and `python3 factory now` asks for a person.
 - **Whoever takes over looks first** ([`effects.py`](services/effects.py)). So nothing is lost or done twice, and what a person has withdrawn
   isn't sent again.
 - **The writer's control file in Git says who acts,** beside whether the writer is paused. While it is paused, nobody does. The change waits
