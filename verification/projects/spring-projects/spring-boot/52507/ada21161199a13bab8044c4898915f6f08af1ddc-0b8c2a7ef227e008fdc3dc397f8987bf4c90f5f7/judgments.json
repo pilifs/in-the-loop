@@ -1,0 +1,16 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "U24.6",
+   "outcome": "harmless",
+   "title": "Two fields of a GELF record can still be null",
+   "why": "Without a message the full text begins with the word null, and an exception without a message gives a null field.",
+   "against": "The pull request leaves the full text as it was and says so. Graylog accepts the record and skips the null field.",
+   "attack": "no: it only concerns two texts in a log record",
+   "seen": "75793b7fea54"
+  }
+ ]
+}

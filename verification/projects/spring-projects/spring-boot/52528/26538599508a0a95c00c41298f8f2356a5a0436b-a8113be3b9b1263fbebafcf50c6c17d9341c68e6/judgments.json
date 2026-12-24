@@ -1,0 +1,16 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "B06.5",
+   "outcome": "harmless",
+   "title": "BasicJsonParser refuses a key with an escaped colon",
+   "why": "A colon written as a Unicode escape is decoded before the key is split from its value, so the parser throws. Before the change it gave a wrong key without a word.",
+   "against": "It is the simple parser for applications without a JSON library, and hardly anything writes a colon in a key that way.",
+   "attack": "no: the application's own configuration is parsed here",
+   "seen": "201e7185ac9c"
+  }
+ ]
+}
