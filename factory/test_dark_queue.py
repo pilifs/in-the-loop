@@ -93,7 +93,7 @@ class ARunnersQueue(unittest.TestCase):
     def test_a_lost_status_or_journal_is_made_again(self):
         jobs, earlier = self.four_jobs()
         self.repaired(jobs[2])
-        same, status = lambda status: {key: status[key] for key in ("compared", "starts", "place", "pass")}, self.follow()
+        same, status = lambda status: {key: status[key] for key in ("compared", "starts", "ended", "place", "pass")}, self.follow()
         # A pass that ended after the box and before it could save its status. The next one goes on where the one before had compared.
         (self.here / "status.json").write_text(json.dumps(earlier))
         self.assertEqual(same(self.follow()), same(status))
@@ -161,8 +161,10 @@ class ARunnersQueue(unittest.TestCase):
             row["basis"]["running"] += [[job, 0, 0] for job in there]
         path.write_text("".join(json.dumps(row) + "\n" for row in rows))
         looks = [id_ for _, id_, _ in dark_queue.saved(None, None)]
-        self.assertEqual([(one["id"], one["what"]) for one in self.follow()["compared"]["starts"]["unexplained"]],
+        status = self.follow()
+        self.assertEqual([(one["id"], one["what"]) for one in status["compared"]["starts"]["unexplained"]],
                          [(looks[2], ["running: - strange"]), (looks[3], ["running: + early"])])
+        self.assertEqual(status["ended"], 3)    # the end of "early" answers no start of ours
 
     @cost("tool")
     def test_a_look_whose_commit_is_gone_is_counted_and_holds_nothing_up(self):
@@ -189,6 +191,11 @@ class ARunnersQueue(unittest.TestCase):
                 seen.append((found["all"], found["waiting"]))
         self.assertEqual(seen, [(min(2 * n, passes), max(passes - 2 * n, 0)) for n in range(1, len(seen) + 1)])
         self.assertGreater(len(seen), 1)
+        # An older status can put comparison several passes behind the journal. Count only ends known by each look.
+        status = {}
+        for n, row in enumerate(dark_queue.saved(None, None), 1):
+            status = dark_queue.compare(self.journal(), [row], status)
+            self.assertEqual((status["starts"], status["ended"]), (n, n - 1))
 
     @cost("tool")
     def test_a_difference_waits_for_a_reason(self):

@@ -102,17 +102,25 @@ def attempts(root: Path) -> list[dict]:
 def answers(work) -> tuple[dict, float | None]:
     """What the journal says about each pass, in the form in which both sides are compared, and when it began."""
     passes, jobs, running, started, began = {}, {}, set(), [], None
+    ends = set()    # replies to our starts. A job found at work can end too.
     for row in work.events():
         began = began or row["recorded"]["at"] / 1000
         event, data = row["event"], row["event"]["data"]
         kind, job = event["kind"], event["item"].partition("/")[2]
         if kind == "QueueSeen":
-            passes[event["id"]] = {"occurred": event["occurred"], "at": row["recorded"]["at"] / 1000, "code": row["recorded"].get("code"), "answer": None}
+            passes[event["id"]] = {"occurred": event["occurred"], "at": row["recorded"]["at"] / 1000, "code": row["recorded"].get("code"),
+                                   "answer": None, "ended": 0}
         elif kind == "StartJob":
             started.append([job, data["source"]])
             jobs.pop(job, None)
+            if reply := row["command"].get("answer"):
+                ends.add(reply)
         elif kind == "JobEnded":
             running.discard(job)
+            # The journal can be ahead of the comparison. Count an end in the pass that recorded it.
+            if event["id"] in ends:
+                ends.remove(event["id"])
+                passes[event["inputs"][0]]["ended"] += 1
         elif kind == "JobStands":
             jobs.pop(job, None)
             if data["state"] == "running":
@@ -148,7 +156,7 @@ def compare(work, rows: list, before: dict) -> dict:
     fresh = dark_run.live(decided_, [importlib.import_module(name) for name in RULES], began)
     last, place = order[len(compared) - 1] if compared else None, rows[-1][0] if rows else before.get("place")
     return {"journal": identity(began, last, place), "pass": last, "place": place, "differ": differ, "starts": starts(decided_),
-            "ended": sum(1 for _ in work.events(kind="StartJob", command_state="completed", data=False)), "live": len(fresh),
+            "ended": sum(one["ended"] for one in decided_), "live": len(fresh),
             "liveStarts": starts(fresh), "last": max((one["occurred"] for one in compared), default=None),
             "compared": {PART: {"all": len(compared), "same": len(decided_) - len(differ), "explained": dict(explained.most_common()), "waiting": 0, "ahead": [],
                                 "unexplained": [one for one in differ if (one["id"], one["pin"]) not in reasons]}}}

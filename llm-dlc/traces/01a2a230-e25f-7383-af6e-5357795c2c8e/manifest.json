@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-24T01:53:18.508Z",
-  "duration_seconds": 59698,
+  "ended": "2026-12-24T03:42:20.250Z",
+  "duration_seconds": 66240,
   "stats": {
     "turns": 8,
-    "api_calls": 2331,
-    "tool_calls": 4957,
-    "tool_errors": 62,
-    "compactions": 5,
+    "api_calls": 2688,
+    "tool_calls": 5803,
+    "tool_errors": 77,
+    "compactions": 6,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 2858544,
-      "output_tokens": 763197,
-      "cache_read_input_tokens": 655902937,
+      "input_tokens": 3201189,
+      "output_tokens": 872726,
+      "cache_read_input_tokens": 777428929,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2427,
-    "exec": 2295,
-    "apply_patch": 211,
-    "sleep": 20,
+    "Bash": 2893,
+    "exec": 2645,
+    "apply_patch": 235,
+    "sleep": 26,
     "send_message_to_user_async": 4
   },
   "files_touched": [
@@ -71,6 +71,10 @@
     "~/.cache/in-the-loop/axe-r-parity/edge/llm-dlc/tools/test_brief_queue.py",
     "~/.cache/in-the-loop/axe-r-parity/edge/llm-dlc/tools/test_machine_budget.py",
     "~/.cache/in-the-loop/axe-r-parity/edge/verification/test_pipeline.py",
+    "~/.cache/in-the-loop/axe-r-parity/root-check/factory/README.md",
+    "~/.cache/in-the-loop/axe-r-parity/root-check/factory/base/decided.py",
+    "~/.cache/in-the-loop/axe-r-parity/root-check/factory/services/dark_queue.py",
+    "~/.cache/in-the-loop/axe-r-parity/root-check/factory/test_dark_queue.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/areas.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/commands/changes.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/commands/tests.py",
@@ -155,11 +159,16 @@
     "~/code/in-the-loop-axe-parity-review/factory/landing/writer_effects.py",
     "~/code/in-the-loop-axe-parity-review/factory/landing/writer_workspace.py",
     "~/code/in-the-loop-axe-parity-review/factory/rules/findings.py",
+    "~/code/in-the-loop-axe-parity-review/factory/services/dark-jobs.toml",
     "~/code/in-the-loop-axe-parity-review/factory/services/dark_box.py",
+    "~/code/in-the-loop-axe-parity-review/factory/services/dark_jobs.py",
+    "~/code/in-the-loop-axe-parity-review/factory/services/dark_queue.py",
     "~/code/in-the-loop-axe-parity-review/factory/services/dark_run.py",
     "~/code/in-the-loop-axe-parity-review/factory/services/effects.py",
     "~/code/in-the-loop-axe-parity-review/factory/test_base.py",
     "~/code/in-the-loop-axe-parity-review/factory/test_commands.py",
+    "~/code/in-the-loop-axe-parity-review/factory/test_dark_jobs.py",
+    "~/code/in-the-loop-axe-parity-review/factory/test_dark_queue.py",
     "~/code/in-the-loop-axe-parity-review/factory/test_dark_run.py",
     "~/code/in-the-loop-axe-parity-review/factory/test_hand_over.py",
     "~/code/in-the-loop-axe-parity-review/jobs/admission_look.py",
@@ -300,24 +309,38 @@
     {
       "index": 5,
       "started": "2026-12-24T00:47:54.638Z",
-      "ended": "2026-12-24T01:53:18.508Z",
+      "ended": "2026-12-24T03:25:00.519Z",
       "turns": 0,
-      "api_calls": 317,
+      "api_calls": 582,
       "usage": {
-        "input_tokens": 308362,
-        "output_tokens": 88948,
-        "cache_read_input_tokens": 56382195,
+        "input_tokens": 548955,
+        "output_tokens": 175852,
+        "cache_read_input_tokens": 171492025,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 311351
+      "peak_context_tokens": 549628
+    },
+    {
+      "index": 6,
+      "started": "2026-12-24T03:25:00.558Z",
+      "ended": "2026-12-24T03:42:20.250Z",
+      "turns": 0,
+      "api_calls": 92,
+      "usage": {
+        "input_tokens": 102052,
+        "output_tokens": 22625,
+        "cache_read_input_tokens": 6416162,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 105168
     }
   ],
   "log": {
-    "sha256": "8a6ead0eba6ad8eb32750b137fbe73060e7959dfdbc4a1ef23198143b995117f",
-    "bytes": 25256828,
-    "lines": 19343,
+    "sha256": "8f943aa1564594ad301f5356eb08a4173f775999ca781607f258e2dc29e4d872",
+    "bytes": 28392431,
+    "lines": 22366,
     "gzip_bytes": null,
-    "cutId": "ed44be46621f37eb48cecc3da2d542b66af6742c4ef0c4468cd5dcb74fbb521e",
+    "cutId": "2c2b094cd7ea062e10127e12ad124274c3940b97c7f1cfaede006999556c5492",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -738,6 +761,14 @@
       "summary": "Keep job completion and the runner snapshot consistent",
       "body": "A finishing worker could move the same attempt from running to finished or broken between two reads for one admission pass. Copy the timestamp and mutable worker state inside the existing lock. Leave formatting, saving and failure reporting outside the lock.\n\nA forced completion used to put one job in the record twice. The regression and a two-thread rehearsal now see one state. Injecting a failed timestamp or write did not hold the lock during gap reporting. The five wakeup tests, 1,550 quick tests, 114 saved cases and test inventory lint passed.",
       "log_sha256": "8a6ead0eba6ad8eb32750b137fbe73060e7959dfdbc4a1ef23198143b995117f"
+    },
+    {
+      "change_id": "lvoxtnotzywsnmvtrozzotvmpvpxvzzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count job ends through the last compared queue pass",
+      "body": "After a status restore, the journal can already hold several later batches. Counting all completed commands reported four ends for one start in a five-job queue. Match each start to its reply during the existing journal scan and charge the end to the pass that saw it. Jobs already running when the journal began have no start to count here.\n\nThe regression failed with two ends at the first of three looks. The queue suite and a separate five-job recovery passed after the fix. The quick run passed 42 tests in five suites and all 134 saved cases. The guide check passed for 188 guides.",
+      "log_sha256": "8f943aa1564594ad301f5356eb08a4173f775999ca781607f258e2dc29e4d872"
     }
   ],
   "logs": {
@@ -1206,6 +1237,15 @@
       "lines": 19343,
       "gzip_bytes": null,
       "cutId": "ed44be46621f37eb48cecc3da2d542b66af6742c4ef0c4468cd5dcb74fbb521e",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "8f943aa1564594ad301f5356eb08a4173f775999ca781607f258e2dc29e4d872": {
+      "url": null,
+      "bytes": 28392431,
+      "lines": 22366,
+      "gzip_bytes": null,
+      "cutId": "2c2b094cd7ea062e10127e12ad124274c3940b97c7f1cfaede006999556c5492",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
