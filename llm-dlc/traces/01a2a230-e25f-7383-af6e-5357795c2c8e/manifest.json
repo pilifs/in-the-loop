@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-24T20:47:53.262Z",
-  "duration_seconds": 127773,
+  "ended": "2026-12-24T20:56:07.136Z",
+  "duration_seconds": 128267,
   "stats": {
     "turns": 12,
-    "api_calls": 3902,
-    "tool_calls": 8475,
-    "tool_errors": 107,
+    "api_calls": 3946,
+    "tool_calls": 8579,
+    "tool_errors": 109,
     "compactions": 7,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 4044479,
-      "output_tokens": 1169091,
-      "cache_read_input_tokens": 1097313879,
+      "input_tokens": 4083617,
+      "output_tokens": 1184746,
+      "cache_read_input_tokens": 1115549214,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4320,
-    "exec": 3694,
-    "apply_patch": 269,
+    "Bash": 4378,
+    "exec": 3738,
+    "apply_patch": 271,
     "sleep": 184,
     "send_message_to_user_async": 7,
     "request_user_input_async": 1
@@ -356,24 +356,24 @@
     {
       "index": 7,
       "started": "2026-12-24T18:06:52.632Z",
-      "ended": "2026-12-24T20:47:53.262Z",
+      "ended": "2026-12-24T20:56:07.136Z",
       "turns": 1,
-      "api_calls": 430,
+      "api_calls": 474,
       "usage": {
-        "input_tokens": 393089,
-        "output_tokens": 109833,
-        "cache_read_input_tokens": 87983657,
+        "input_tokens": 432227,
+        "output_tokens": 125488,
+        "cache_read_input_tokens": 106218992,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 394089
+      "peak_context_tokens": 432646
     }
   ],
   "log": {
-    "sha256": "2d30137dc6192d4d6793b116e0e6174c959719430a3886cdaff4eee88aba0257",
-    "bytes": 37108314,
-    "lines": 31970,
+    "sha256": "ffc26443c9329ff80dcade5c02dd5d2e1a1780425130e1d1bc2c97f7a76f3d90",
+    "bytes": 37460507,
+    "lines": 32355,
     "gzip_bytes": null,
-    "cutId": "82ae5e792448d20cc4e10bec8ff1c71486c1daf354d5205546cda3c5eeade0e8",
+    "cutId": "d0e54c5af530f0fdc0e05aeaa0dd75a2bfe797d085a180489954e60b82c52058",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -850,6 +850,14 @@
       "summary": "Protect replay JSON without exempting source citations",
       "body": "The earlier directory exclusion landed through 2e5a41d67448 while the JSON-only fix was being prepared. Apply the narrower rule from 9528a01189c1 as a forward correction. Keep the already restored replay byte for byte and continue numbering the citations in component code and documentation. No second copy of the original fix is needed.\n\nA pinned projection updated the code and page but kept both replay JSON files. The citation tests, 1,522 quick tests, 153 saved replays and 191 guide checks passed.",
       "log_sha256": "2d30137dc6192d4d6793b116e0e6174c959719430a3886cdaff4eee88aba0257"
+    },
+    {
+      "change_id": "wqukovuqroqnpstqxropzsylqwwuyuzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve the keeper’s local readiness checks in the shadow",
+      "body": "A resolver's result can be visible while its claim still determines which question the store was asked. In c55c237be927 the shadow treated an unasked receipt check as permission to request a runner. Use the recorded local answer for the matching key. A null answer waits for the resolver, a storage error needs resolution, and a verified build is ready.\n\nCarry missing observations on that look's KeeperDecided event without requesting work. Job journal format 4 replays recorded looks on its next pass and resets only the job counters. No scheduler, runner or keeper decision changes.\n\nAll 38 historical keeper looks agreed, including the three collections and 63 runner proposals in the reported case. Verified all three local outcomes through a disposable job view and a format upgrade in an isolated journal. The 211 quick tests, 163 saved replays, targeted checks, inventory lint and 191 guides passed. No slow suite was run for this fix.",
+      "log_sha256": "ffc26443c9329ff80dcade5c02dd5d2e1a1780425130e1d1bc2c97f7a76f3d90"
     }
   ],
   "logs": {
@@ -1381,6 +1389,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "59a2dd18f0bb7d2c0f911ad12ee53102b0e2526a49703c5394c2ea3c258440da",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "ffc26443c9329ff80dcade5c02dd5d2e1a1780425130e1d1bc2c97f7a76f3d90": {
+      "bytes": 37460507,
+      "lines": 32355,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d0e54c5af530f0fdc0e05aeaa0dd75a2bfe797d085a180489954e60b82c52058",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

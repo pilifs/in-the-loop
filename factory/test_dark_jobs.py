@@ -118,6 +118,12 @@ class OneFactAtATime(unittest.TestCase):
         store = lambda *said: {"builds": {"reader": [[KEY, *said]]}}
         shared = lambda a, b: {"builds": {"reader": [[KEY, "receipt", a]], "second": [[KEY, "receipt", b]]}}
         pair = [READER, READER | {"id": "second"}]
+        # c55c237be927: a claim still counted when checking readiness, but the
+        # result had already made the resolver's displayed state "finished".
+        finished = {"finished": {"maker": ["passed", "2026-12-24T01:50:00+00:00", False]}}
+        overlap = [MAKER | {"purpose": "resolve"}, READER]
+        collect_maker = {"collect": ["maker"]}
+        unread = {"unread": ["reader"]}
         key = "d" * 64
         command = f"python3 jobs/readiness.py resolve {pipeline.readiness.FOLDER}/{key}.json --receipt {pipeline.readiness.FOLDER}/receipts/{key}.json"
         resolver = {"id": "resolver", "workload": "resolution", "purpose": "resolve", "schema": pipeline.JOB_SCHEMA_V2,
@@ -155,6 +161,17 @@ class OneFactAtATime(unittest.TestCase):
                 ({}, [READER], store("receipt", "waiting") | {"drain": {"by": "a person"}}),
                 ({}, [READER | early | {"id": "reader"}], store("receipt", "waiting")),
                 ({"runner": ["maker"]}, [MAKER, READER], store("local", None)),
+                (collect_maker, overlap, finished | store("local", None)),
+                (collect_maker | {"resolve": [KEY]}, overlap, finished | store("local", "waiting")),
+                (collect_maker | {"runner": ["reader"]}, overlap, finished | store("local", "satisfied")),
+                (unread, [READER], {}),
+                (unread, [READER], {"builds": None}),
+                (unread, [READER], {"builds": {"reader": None}}),
+                (unread, [READER], store("receipt", None)),
+                (unread, [READER], store("local", None)),  # no resolver in these commits
+                (collect_maker | unread, overlap, finished | {"builds": {"reader": [[key, "local", "waiting"]]}}),
+                (collect_maker | unread, overlap, finished | {"builds": {"reader": [[key, "local", "satisfied"]]}}),
+                ({"runner": ["maker"]} | unread, [MAKER, READER], store("receipt", "satisfied")),
                 ({"runner": ["later"]}, [READER, {"id": "later", "supersedes": "reader"}], store("receipt", "waiting")),
                 # Results that passed are collected together after half an hour. Everything else doesn't wait.
                 ({}, [A], passed()),
