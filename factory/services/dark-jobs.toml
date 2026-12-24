@@ -1,0 +1,62 @@
+# What the dark run's journal for jobs may hold (dark_queue.py).
+schema = "itl-events/v1"
+
+[QueueSeen]
+version = 1
+role = "input"
+says = "The job runner or the keeper of jobs looked at the queue. What it saw is among the decisions that it saved"
+facts = { saved = { elsewhere = "itl-decisions" } }
+
+[QueueLost]
+version = 1
+role = "decision"
+says = "Nobody can say any more what follows from this look, because a commit that the runner read is gone"
+facts = { commit = "git" }
+
+[JobStands]
+version = 1
+role = "decision"
+latest = true
+says = "Where a job stands from now on, until it starts"
+[JobStands.facts]
+# `left`: the runner was told to leave it. `unread`: nobody looked at something that decides. `over`: nobody has to start it any more.
+# `running`: itl did not start it and found it at work, for example when this journal began
+state = ["waiting", "blocked", "deferred", "held", "invalid", "unschedulable", "unread", "left", "over", "running"]
+[JobStands.optional.builds.list.facts]     # what the store of receipts said about the builds that it needs, in this order
+build = "digest"
+asked = ["local", "receipt", "drive"]
+[JobStands.optional.builds.list.optional]
+said = ["satisfied", "failed", "waiting"]
+
+[StartJob]
+version = 1
+role = "decision"
+says = "This job starts now, on this commit. `runner` is when the job runner at work had begun. No other one has the same moment"
+facts = { source = "git", runner = "time" }
+
+[JobEnded]
+version = 1
+role = "input"
+latest = true
+says = "What came of a start. `interrupted`: the runner stopped before the end. `unseen`: it was gone, and no record says why"
+facts = { how = ["passed", "failed", "timeout", "out-of-memory", "error", "cancelled", "interrupted", "unseen"] }
+optional = { attempt = "number" }
+
+[QueueDecided]
+version = 1
+role = "decision"
+says = "The rules were asked what the runner does next. `order` stands for the jobs whose turn comes, one after the other"
+facts = { order = "digest", open = "number" }
+
+[WorkDue]
+version = 1
+role = "decision"
+latest = true
+says = "The results that somebody has to collect from now on, the jobs that need a runner, or the builds that somebody has to make"
+facts = { names = { list = "name" } }
+
+[KeeperDecided]
+version = 1
+role = "decision"
+says = "The rules were asked what the keeper of jobs has to do. `due` is how many kinds of work that is"
+facts = { due = "number" }

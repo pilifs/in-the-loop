@@ -1261,18 +1261,6 @@ def load_priorities(rev=None):
         print(f"warn  {PRIORITIES}: not JSON{f' at {rev[:12]}' if rev else ''}: {e}", file=sys.stderr)
         return {}
     return {k: v for k, v in (document.get("jobs") or {}).items() if isinstance(v, dict) and isinstance(v.get("priority"), int)}
-
-
-def priority_of(job, priorities):
-    """The queue's priority for a job, if it sets one, else the job's own (0 by default). Higher runs first."""
-    entry = priorities.get(job.get("id"))
-    return entry["priority"] if entry else int(job.get("priority", 0))
-
-
-def queue_order(priorities):
-    return lambda t: (-priority_of(t[0], priorities), (t[0].get("submitted") or {}).get("at", ""), t[0].get("id", ""))
-
-
 # Schemas
 
 
@@ -1404,51 +1392,6 @@ def setup_submission(job):
             job["submitted"] = setup_permits.bind_submission(job["submitted"], permit["run"], "setup")
     except ValueError as exc:
         sys.exit(str(exc))
-
-
-def foreground_resolutions(permits, jobs):
-    """A pending proof can depend on a resolution first requested by early setup.
-
-    Recompute on every scan, including later consumers. Only expedite the canonical
-    command, with the same readiness digest.
-    """
-    if not permits or "unreadable" in permits:
-        return set()
-    candidates = {}
-    for job in jobs:
-        if (job.get("workload") != "resolution" or not setup_permits.owner(job)
-                or not isinstance(job.get("steps"), list) or len(job["steps"]) != 1):
-            continue
-        try:
-            if (job["environment"] == {"network": "fetch"} and storage_service_step(job, job["steps"][0])
-                    and job["steps"][0].get("name") == "resolve"):
-                candidates.setdefault(job["labels"]["readiness"][0], set()).add(job["id"])
-        except (ValueError, KeyError, TypeError, AttributeError, IndexError):
-            continue  # malformed jobs still undergo ordinary validation
-    urgent = set()
-    if candidates:
-        for job in jobs:
-            # This pass precedes validation. A retired assembly job cannot authorize a resolver.
-            labels = job.get("labels", {})
-            if (not isinstance(labels, dict) or "proof-line" in labels or not isinstance(job.get("needs"), list)
-                    or setup_permits.lane(permits, job) != "normal" or job.get("supersededBy")):
-                continue
-            for need in job["needs"]:
-                key = need.get("readiness") if isinstance(need, dict) else None
-                if isinstance(key, str):
-                    urgent.update(candidates.get(key, ()))
-    return urgent
-
-
-def setup_order(permits, queue):
-    """Stable partition of the runner's priority order, recomputed after each change of the permits."""
-    if not any(setup_permits.tagged(job) for job, _, _ in queue):
-        return list(queue), set(), set()
-    jobs = [job for job, _, _ in queue]
-    early = {job.get("id") for job in jobs if setup_permits.lane(permits, job) == "early"}
-    urgent = foreground_resolutions(permits, jobs)
-    early -= urgent
-    return sorted(queue, key=lambda row: row[0].get("id") in early), early, urgent
 
 
 def download_at_start(job):
@@ -1915,6 +1858,8 @@ class Runner:
         self.running = {}      # id -> {"plan", "thread", "steps": [Step]}
         self.instance, self.sequence = uuid.uuid4().hex, 0
         self.finished = []     # ids finished in this run
+        self.ended = []        # and their attempts
+        self.since = None      # when it began its work, to the millisecond. No other runner of this repository has the same
         self.scan = None       # job states at the last scan, updated as workers finish
         self.release_job = None
         self.release_passed = False
@@ -1992,34 +1937,18 @@ class Runner:
         """The jobs to run from these commits (queue_revs), in priority order; the priorities are the first commit's."""
         done, claimed = self.done_ids(), {p.name for p in (self.state / "claims").iterdir()}
         priorities = load_priorities(revs[0])
-        out = []
         settled = lambda job_id: job_id in done or job_id in claimed or job_id in self.running or job_id in self.broken
-        self.specs, self.held = {}, {}   # every job's file as this scan read it, and the ones this runner leaves
-        for job, path, source in queued_jobs(revs, lambda job_id: not settled(job_id)):
-            job_id = job.get("id") or Path(path).stem
-            self.specs[job_id] = job
-            if job_id in done or job_id in claimed or job_id in self.running or job_id in self.broken:
-                continue
-            if wanted and job_id not in wanted:
-                self.held[job_id] = "this runner was started for other jobs by name"
-                continue
-            if self.release_job is not None and job != self.release_job:
-                self.held[job_id] = "outside the selected release rehearsal"
-                continue
-            if self.release_job is None and (why := rehearsal_hold(job)):
-                self.held[job_id] = why
-                if wanted and job_id in wanted:
-                    print(f"{job_id}: held: {why}", flush=True)
-                continue
-            if min_priority is not None and priority_of(job, priorities) < min_priority:
-                self.held[job_id] = f"its priority {priority_of(job, priorities)} is under this runner's minimum of {min_priority}"
-                continue
-            out.append((job, path, source))
+        found = queued_jobs(revs, lambda job_id: not settled(job_id))
+        self.specs = {job.get("id") or Path(path).stem: job for job, path, _ in found}    # every job's file as this scan read it
+        out, self.held = scheduling.selected(found, settled, priorities, rehearsal_hold, wanted, min_priority, self.release_job)
+        for job_id in (job_id for job_id in self.held if wanted and job_id in wanted):
+            print(f"{job_id}: held: {self.held[job_id]}", flush=True)
         # A named run explicitly asks for the original job, even after a replacement passed.
         self.scan = None if wanted else self.known(staged_away=self.staged_away)
         if self.scan:
             out = [t for t in out if not self.scan.closed_by(t[0].get("id") or Path(t[1]).stem)]
-        out.sort(key=queue_order(priorities))
+        out.sort(key=scheduling.queue_order(priorities))
+        self.found = [job["id"] for job, _, _ in out]
         return out
 
     def reservation(self, job, job_plan, source):
@@ -2357,7 +2286,7 @@ class Runner:
                  "preparation": {"state": "started"}, "interpretation": {"state": "not reached"}}
         if code := getattr(self, "code", None):
             roles["preparation"]["code"] = {k: code.get(k) for k in ("commit", "digest", "formatLevel")}
-        attempt.save(spec=job, path=path, runnerRoles=roles)
+        attempt.save(spec=job, path=path, runnerRoles=roles, runnerSince=self.since)    # times here are whole seconds, and since isn't
         entry["attempt"] = attempt
         router = storage.Router.from_runner(self.runner)
         if router:
@@ -2518,6 +2447,7 @@ class Runner:
         with self.lock:
             self.running.pop(job_id, None)
             self.finished.append(job_id)
+            self.ended.append(attempt.id)
             if self.scan:
                 self.scan.statuses.found[job_id] = result["status"]
             if job == self.release_job:
@@ -3448,31 +3378,31 @@ def runner_elsewhere():
     return {k: there[k] for k in ("pid", "root", "running")} if there and there["pid"] else None
 
 
-def readiness_answer(config, known):
+def readiness_answer(config, known, heard=None):
     """What a readiness prerequisite's key says to a job that needs it, for the scheduler and the view: the
-    receipt in this runner's store, unless a resolution job for the key is on its way."""
+    receipt in this runner's store, unless a resolution job for the key is on its way. HEARD gets each question to the
+    store and its answer: a receipt is written over when its build is made again, so nobody can look that up later."""
     store = readiness.Store(config["runner"]["readiness_dir"], storage.Router.from_runner(config["runner"]))
+    heard = [] if heard is None else heard
 
     def answer(key):
         if store.router and (why := store.router.wait_reason()):
+            heard.append([key, "drive", "waiting"])
             return {"state": "waiting", "why": why}
-        resolvers = [job_id for job_id, job in known.specs.items() if key in ((job.get("labels") or {}).get("readiness") or [])]
-        on_the_way = [r for r in resolvers if r in known.running or known.statuses.get(r) not in scheduling.TERMINAL]
-        if on_the_way and store.router:
+
+        def local():
             try:
-                local = store.receipt(key)
-                if local and local.get("storageRef") and local.get("state") == "ready" and not store.verify_once(key):
+                receipt = store.receipt(key) if store.router else None
+                if receipt and receipt.get("storageRef") and receipt.get("state") == "ready" and not store.verify_once(key):
                     return {"state": "satisfied", "why": "verified generation is local; archive transfer may still be pending"}
             except (storage.Held, OSError) as exc:
                 return {"state": "waiting", "why": str(exc)}
-        if on_the_way:
-            return {"state": "waiting", "why": f"resolution job {on_the_way[-1]} for readiness {key[:12]} has not finished", "resolvers": resolvers}
-        said = store.check(key, ROOT)
-        if said["state"] == "waiting" and resolvers:
-            said = {"state": "failed", "why": f"resolution job {resolvers[-1]} ended {known.statuses.get(resolvers[-1])} and left no receipt for readiness {key[:12]}"}
-        elif said["state"] == "waiting":
-            said["why"] += f", and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
-        return {**said, "resolvers": resolvers}
+
+        def ask(question, look):
+            found = look()
+            heard.append([key, question, found and found["state"]])
+            return found
+        return scheduling.build(key, known, lambda: ask("local", local), lambda: ask("receipt", lambda: store.check(key, ROOT)))
     return answer
 
 
@@ -3873,7 +3803,10 @@ def cmd_run(args):
     # is: a view never finds a runner at work with no record of its own.
     runner.code = code_identity()
     (runner.state / "last-admission.json").unlink(missing_ok=True)
-    write_json(runner.state / "runner.json", {"schema": "itl-job-runner/v1", "pid": os.getpid(), "host": socket.gethostname(), "startedAt": iso(now()),
+    began = dt.datetime.now(dt.timezone.utc)
+    runner.since = began.isoformat(timespec="milliseconds")
+    write_json(runner.state / "runner.json", {"schema": "itl-job-runner/v1", "pid": os.getpid(), "host": socket.gethostname(),
+                                              "startedAt": iso(began.replace(microsecond=0)),
                                               "root": str(ROOT), "code": runner.code, "handover": config["runner"].get("handover", "landed")})
     lock.truncate(0)
     lock.write(f"{os.getpid()}\n")  # for runner_pid: who is at work here
@@ -3955,9 +3888,10 @@ def cmd_run(args):
             drained = drain
         decisions, known, stuck = {}, None, []
         permits = runner.permits()
-        ordered_queue, background, urgent = setup_order(permits, queue)
+        ordered_queue, background, urgent = setup_permits.order(permits, queue, storage_service_step)
         foreground_waiting = None
-        seen = admission_look.Pass(runner, decision_folder(runner.state), ordered_queue, background, urgent, drain=drain, watch=bool(args.watch),
+        seen = admission_look.Pass(runner, decision_folder(runner.state), ordered_queue, background, urgent, revs=revs, ids=args.ids,
+                                   minPriority=args.min_priority, permits=permits, drain=drain, watch=bool(args.watch),
                                    handover={"landed": landed, "steady": steady, "wanted": wants_landed} if landed else None)
         for position, (job, path, source) in enumerate(ordered_queue):
             job_id = job["id"]
@@ -3994,10 +3928,11 @@ def cmd_run(args):
                                 "line, and `resubmit --drop FIELD` asks for it again without the word")
             job_plan = None if problems else plan(job, config)
             if job.get("needs") and known is None:
-                known = runner.known()
-            needs = scheduling.prerequisites(job, known, readiness_answer(config, known)) if job.get("needs") and not problems else []
+                known = seen.known = runner.known()
+            builds = []
+            needs = scheduling.prerequisites(job, known, readiness_answer(config, known, builds)) if job.get("needs") and not problems else []
             state, why = scheduling.decide(job, problems, job_plan["cannotRun"] if job_plan else [], needs)
-            seen.read(job_id, problems=problems or None, needs=needs or None,
+            seen.read(job_id, problems=problems or None, needs=needs or None, builds=builds or None,
                       plan=job_plan and {k: job_plan.get(k) for k in ("cpus", "memoryLimit", "diskReservation", "cannotRun")})
             if state in ("invalid", "unschedulable", "blocked"):
                 # Not started, with nothing of it run and no attempt consumed. Said once, and asked again at the
@@ -4323,7 +4258,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False):
     priorities = load_priorities(rev) if available["queue"] == "available" else {}
     specs = {job.get("id") or Path(path).stem: job for job, path, _ in queue}
     known = scheduling.Known(specs, Statuses(state), set(claims) | away, staged_away=staged_away)
-    ordered_queue, _, urgent = setup_order(permits, sorted(queue, key=queue_order(priorities)))
+    ordered_queue, _, urgent = setup_permits.order(permits, sorted(queue, key=scheduling.queue_order(priorities)), storage_service_step)
     capture = originals()
     try:    # when each job was written, announced, first seen by a runner and admitted, as recorded (jobs/job_times.py)
         timed, asked_at = job_times.by_job(times_file(state)), iso(now())
@@ -4341,7 +4276,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False):
                "labels": job.get("labels") if is_v2(job) else {"capability": job_capabilities(job)},
                "submitted": job.get("submitted") or {}, "supersedes": job.get("supersedes"),
                "supersededBy": sorted(known.superseders.get(job_id, [])), "source": source, "state": None, "why": None,
-               "priority": priority_of(job, priorities), "priorityReason": (priorities.get(job_id) or {}).get("reason"),
+               "priority": scheduling.priority_of(job, priorities), "priorityReason": (priorities.get(job_id) or {}).get("reason"),
                "needs": [], "plan": None, "claim": None, "attempts": [], "result": None,
                **({"resultInputs": job["resultInputs"]} if job.get("resultInputs") else {})}
         if job_id in timed:
@@ -4408,8 +4343,11 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False):
                 p = None if problems else plan(job, config)
             except ValueError as e:
                 p, problems = None, [str(e)]
-            needs = scheduling.prerequisites(job, known, readiness_answer(config, known)) if job.get("needs") and not problems else []
+            builds = []
+            needs = scheduling.prerequisites(job, known, readiness_answer(config, known, builds)) if job.get("needs") and not problems else []
             verdict, why = scheduling.decide(job, problems, p["cannotRun"] if p else [], needs)
+            if builds:
+                row["builds"] = builds
             for published in (decided, decided_away):
                 notice = published.get(job_id, {})
                 if "spec" in notice and (not admission_history.matches(notice, job, source)
@@ -4465,6 +4403,8 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False):
                 verdict, why = "waiting", storage_wait
             row.update(state=verdict, why=why, needs=needs,
                        plan={k: p[k] for k in ("cpus", "memoryEstimate", "memoryLimit", "durationEstimate", "timeout")} if p else None)
+            if p and p["cannotRun"]:
+                row["plan"]["cannotRun"] = p["cannotRun"]
             if job_id in staged:   # stopped before it ended: it runs again, and the attempt is in its history
                 row["cancelled"] = result_view(staged[job_id], "staged")
         rows.append(row)
@@ -4588,6 +4528,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False):
         # of any other early setup does not start.
         "setupPermits": permits,
         **({"earlySetup": early_setup} if early_setup else {}),
+        "storageWait": storage_wait,    # why no job can start as long as the proof storage isn't usable, or null
         # The free-disk floor as this checkout's settings give it, what is free now, and what the runner at work did
         # about it since it started (null counts when none is at work here).
         "disk": disk_view(config, disk_said),

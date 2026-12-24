@@ -98,7 +98,8 @@ def finding_outputs(authority, revision, folder):
     from factory.landing import finding_numbers
     from factory.landing import writer_outputs
 
-    if authority.command("cat-file", "-e", revision + ":" + finding_numbers.PAGE).returncode != 0:
+    # Only a successful listing can show the page is absent. A read failure must leave numbering due.
+    if not authority.call("ls-tree", "-z", revision, "--", finding_numbers.PAGE):
         return None
     # Search the pinned tree, including stale citations outside the findings page.
     excluded = [":!" + prefix.rstrip("/") for prefix in finding_numbers.KEPT]
@@ -269,7 +270,7 @@ def _awaiting_private_transfer(services, authority, ledger, before, sessions, *,
     return None
 
 
-def render(services, authority, event):
+def render(services, authority, event, acts=lambda: True):
     from factory.landing import writer_outputs
     from factory.landing.writer_commit import preparation
 
@@ -304,6 +305,8 @@ def render(services, authority, event):
                 files = finding_outputs(authority, before, Path(tmp))
             if files is None:
                 return {"state": "not-applicable", "revision": before}
+            if files and not acts():
+                raise WriterError("awaiting itl, which writes these numbers")
         elif name == "candidate-page":
             with scratch("writer-candidates-") as tmp:
                 files = candidate_outputs(authority, before, Path(tmp))

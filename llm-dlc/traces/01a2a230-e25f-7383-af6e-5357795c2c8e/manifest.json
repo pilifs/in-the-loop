@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-24T16:24:10.692Z",
-  "duration_seconds": 111950,
+  "ended": "2026-12-24T16:45:53.010Z",
+  "duration_seconds": 113252,
   "stats": {
-    "turns": 10,
-    "api_calls": 3183,
-    "tool_calls": 6749,
-    "tool_errors": 85,
+    "turns": 11,
+    "api_calls": 3225,
+    "tool_calls": 6841,
+    "tool_errors": 86,
     "compactions": 6,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 3405761,
-      "output_tokens": 957479,
-      "cache_read_input_tokens": 885414452,
+      "input_tokens": 3444018,
+      "output_tokens": 971331,
+      "cache_read_input_tokens": 899234657,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3335,
-    "exec": 2997,
-    "apply_patch": 246,
+    "Bash": 3382,
+    "exec": 3039,
+    "apply_patch": 249,
     "sleep": 164,
     "send_message_to_user_async": 6,
     "request_user_input_async": 1
@@ -58,6 +58,9 @@
     "~/.cache/in-the-loop/axe-r-dark/trial/lib/tools/replay.py",
     "~/.cache/in-the-loop/axe-r-dark/trial/lib/tools/test_replay.py",
     "~/.cache/in-the-loop/axe-r-parity/alias-fix.py",
+    "~/.cache/in-the-loop/axe-r-parity/axe31/lib/README.md",
+    "~/.cache/in-the-loop/axe-r-parity/axe31/lib/tools/replay.py",
+    "~/.cache/in-the-loop/axe-r-parity/axe31/lib/tools/test_replay.py",
     "~/.cache/in-the-loop/axe-r-parity/check-archive/factory/landing/writer_effects.py",
     "~/.cache/in-the-loop/axe-r-parity/check-archive/factory/services/effects.py",
     "~/.cache/in-the-loop/axe-r-parity/check-archive/factory/test_dark_run.py",
@@ -325,24 +328,24 @@
     {
       "index": 6,
       "started": "2026-12-24T03:25:00.558Z",
-      "ended": "2026-12-24T16:24:10.692Z",
-      "turns": 2,
-      "api_calls": 587,
+      "ended": "2026-12-24T16:45:53.010Z",
+      "turns": 3,
+      "api_calls": 629,
       "usage": {
-        "input_tokens": 306624,
-        "output_tokens": 107378,
-        "cache_read_input_tokens": 114401685,
+        "input_tokens": 344881,
+        "output_tokens": 121230,
+        "cache_read_input_tokens": 128221890,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 307157
+      "peak_context_tokens": 345022
     }
   ],
   "log": {
-    "sha256": "471814313399ed723f9b728654b61e1b1480a57e382764dd5ed9d42c4dfe0eb2",
-    "bytes": 30831874,
-    "lines": 25889,
+    "sha256": "9f97a988a51b48afca8b84eb528117a08e37dfe0a99be217f8fc8a24c34f623f",
+    "bytes": 31153836,
+    "lines": 26247,
     "gzip_bytes": null,
-    "cutId": "474eef0f6c40808d019e601c3cbbfaa90d4edea2c7ad2ebfd1c7db20797c7ce7",
+    "cutId": "d9da93f3cef47b38928498ef6ddb9cdebe5fd2bad3c170d28675b74ecd315e60",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -747,6 +750,54 @@
       "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
       "body": "Jobs: 20261224-163404-resolve-14cae864d1c6-newest-releases-for. Each resolves a waiting request. 14cae864d1c6 for 20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb. Admitted by the watcher of the proof-03-stateful-io run.",
       "log_sha256": "471814313399ed723f9b728654b61e1b1480a57e382764dd5ed9d42c4dfe0eb2"
+    },
+    {
+      "change_id": "mytplrzsukyzllrktwmmvtqoxtlqyvmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain how to resume a writer restored without a dark run",
+      "body": "The control ref carries delegated work to a restored writer. A new host can lack the timer that used to do the work, leaving the older worker waiting. Show the operator where to see assignments and how to return them before activation while the writer remains paused.\n\nA stand-in backup restored both assignments on a new host. The older worker waited on resume. Returning both tasks while paused restored the older worker's ownership. All 27 affected tests, 114 saved cases and the guide link check passed.",
+      "log_sha256": "1c8652090b5dcf2eaa6dbcc282a667666458cbdbc78344de40d28a81065fa475"
+    },
+    {
+      "change_id": "xqmsppoytqlvnxtromumkmtlskwzpqzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind the dark run folder before replacing its journal",
+      "body": "The last status cannot be the only ownership check. A missing or malformed report allowed another checkout to replace the journal. Write the checkout path under the lock before a pass can rebuild anything. Keep checking an existing status too, and refuse a stand-in trying to claim an earlier installation.\n\nA second checkout was refused on intact, malformed, truncated and absent status in stand-ins. An older installation could upgrade and its owner still rebuilt on a format change. Fourteen focused tests, all 1,581 quick tests, 114 saved cases and the guide checks passed.",
+      "log_sha256": "254785865fc00efa8a3608b392a6aa3d82beaebc1a1028793367f6b3f5f55d9f"
+    },
+    {
+      "change_id": "xyssrrrwvqnwstoyolxolustlupkvtqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep factory now available when assignment lookup fails",
+      "body": "If a machine has no dark run status, the new warning looks for delegated work in Git. On a failed lookup it discarded the queue, jobs and runs the command had already read. Report the unavailable assignment check and preserve the rest of the summary.\n\nInjected a denied read in the summary test and checked the result outside a repository. The five focused checks, 1,582 quick tests across 151 suites and 114 saved cases passed.",
+      "log_sha256": "1b899185531404026fa26f71afa2a82f66a4766a5f39ff5f6d4466a93f627e43"
+    },
+    {
+      "change_id": "uoxsymlsmksowqtvktrzpxyyquouwqqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep job completion and the runner snapshot consistent",
+      "body": "A finishing worker could move the same attempt from running to finished or broken between two reads for one admission pass. Copy the timestamp and mutable worker state inside the existing lock. Leave formatting, saving and failure reporting outside the lock.\n\nA forced completion used to put one job in the record twice. The regression and a two-thread rehearsal now see one state. Injecting a failed timestamp or write did not hold the lock during gap reporting. The five wakeup tests, 1,550 quick tests, 114 saved cases and test inventory lint passed.",
+      "log_sha256": "8a6ead0eba6ad8eb32750b137fbe73060e7959dfdbc4a1ef23198143b995117f"
+    },
+    {
+      "change_id": "lvoxtnotzywsnmvtrozzotvmpvpxvzzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count job ends through the last compared queue pass",
+      "body": "After a status restore, the journal can already hold several later batches. Counting all completed commands reported four ends for one start in a five-job queue. Match each start to its reply during the existing journal scan and charge the end to the pass that saw it. Jobs already running when the journal began have no start to count here.\n\nThe regression failed with two ends at the first of three looks. The queue suite and a separate five-job recovery passed after the fix. The quick run passed 42 tests in five suites and all 134 saved cases. The guide check passed for 188 guides.",
+      "log_sha256": "8f943aa1564594ad301f5356eb08a4173f775999ca781607f258e2dc29e4d872"
+    },
+    {
+      "change_id": "ymuzwulktsurzpnuvlqwmvnysvryuqxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Limit replay memory at every deliberate code change",
+      "body": "Saving replay cases runs changed functions without going through the break command. Direct experiments use the same code swap. Apply the data limit at the swap, restore the previous code and limit even for nested changes and exceptions, and keep the process limit for subprocess trials. A single finite allocation now tests the limit safely even if the guard regresses.\n\nOn the shop fixture all 16 save-time changes, 15 break-time changes and a direct mutation had the test limit. All 12 replay tests passed, including a separate repeat with a stricter 96 MiB limit. The quick run passed 1,488 tests and all 137 saved cases. The inventory and 188 guide checks passed.",
+      "log_sha256": "9f97a988a51b48afca8b84eb528117a08e37dfe0a99be217f8fc8a24c34f623f"
     }
   ],
   "logs": {
@@ -813,12 +864,39 @@
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
+    "1b899185531404026fa26f71afa2a82f66a4766a5f39ff5f6d4466a93f627e43": {
+      "bytes": 24704795,
+      "lines": 18835,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4db994d3bcab78e39b73e48e5a783308c0b991a0a52113248aeaad6be0cc26a7",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "1c8652090b5dcf2eaa6dbcc282a667666458cbdbc78344de40d28a81065fa475": {
+      "bytes": 24455713,
+      "lines": 18556,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c323aa5ffe4a75bf9ff44c0ba87a32764627e2adc571f3b3e0d0196d90589ab9",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
     "1cab7b3a8c9a284d7ec308d5a7b1b23057cfe2e4fdb3a8a1635c85b13f45a2b1": {
       "bytes": 13274784,
       "lines": 9321,
       "gzip_bytes": null,
       "url": null,
       "cutId": "afb18cf4592bfc1aee9f2500e33aefe62589277996cf23c982f05cd69ea1b4a2",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "254785865fc00efa8a3608b392a6aa3d82beaebc1a1028793367f6b3f5f55d9f": {
+      "bytes": 24596258,
+      "lines": 18743,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "95be455b24acd2db3c7fb2203a6fc000862e1fdf31c3cd4ae62cfe6e441e9319",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
@@ -867,12 +945,30 @@
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
+    "42f01c1d84076552b59799eae3b9e5d00112ceef2362dd015740babe9cc9defd": {
+      "bytes": 30655239,
+      "lines": 25577,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b3155cb6d8ffb748586eddd727ffe80b01dcce5be1741b7028293591e7147dc0",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
     "43a0d2e4082d69a7c9565489d7d887a6184cfc4a50db39d4be5fafa01421a769": {
       "bytes": 9250771,
       "lines": 6703,
       "gzip_bytes": null,
       "url": null,
       "cutId": "478a27cb381951f6d89e492f903b3969878bbc19def45cebf65eb6bd3611b4ae",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "471814313399ed723f9b728654b61e1b1480a57e382764dd5ed9d42c4dfe0eb2": {
+      "bytes": 30831874,
+      "lines": 25889,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "474eef0f6c40808d019e601c3cbbfaa90d4edea2c7ad2ebfd1c7db20797c7ce7",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
@@ -1002,6 +1098,15 @@
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
+    "8a6ead0eba6ad8eb32750b137fbe73060e7959dfdbc4a1ef23198143b995117f": {
+      "bytes": 25256828,
+      "lines": 19343,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ed44be46621f37eb48cecc3da2d542b66af6742c4ef0c4468cd5dcb74fbb521e",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
     "8aabc24e7a1df5bb97ebd89535e7ded9fceeb8ce1b1554d483c626d2c7a84c52": {
       "bytes": 16508021,
       "lines": 11778,
@@ -1017,6 +1122,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "cd61266dca9c37e1402667df08551afd8ff720ebd977df3891a332ee2807d4eb",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "8f943aa1564594ad301f5356eb08a4173f775999ca781607f258e2dc29e4d872": {
+      "bytes": 28392431,
+      "lines": 22366,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2c2b094cd7ea062e10127e12ad124274c3940b97c7f1cfaede006999556c5492",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
@@ -1080,6 +1194,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "683f793a2724779bbe10fa73963194c84d7604fe069ef8273015f8493d101ec4",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "9f97a988a51b48afca8b84eb528117a08e37dfe0a99be217f8fc8a24c34f623f": {
+      "bytes": 31153836,
+      "lines": 26247,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d9da93f3cef47b38928498ef6ddb9cdebe5fd2bad3c170d28675b74ecd315e60",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
@@ -1179,24 +1302,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "8c1bf3db7901b3b97f7deaa336bd44cba37b9f12fe1502ce82c5410d0326cdb7",
-      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
-      "generation": 1
-    },
-    "42f01c1d84076552b59799eae3b9e5d00112ceef2362dd015740babe9cc9defd": {
-      "url": null,
-      "bytes": 30655239,
-      "lines": 25577,
-      "gzip_bytes": null,
-      "cutId": "b3155cb6d8ffb748586eddd727ffe80b01dcce5be1741b7028293591e7147dc0",
-      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
-      "generation": 1
-    },
-    "471814313399ed723f9b728654b61e1b1480a57e382764dd5ed9d42c4dfe0eb2": {
-      "url": null,
-      "bytes": 30831874,
-      "lines": 25889,
-      "gzip_bytes": null,
-      "cutId": "474eef0f6c40808d019e601c3cbbfaa90d4edea2c7ad2ebfd1c7db20797c7ce7",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

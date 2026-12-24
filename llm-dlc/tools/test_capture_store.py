@@ -941,14 +941,14 @@ class Cuts(unittest.TestCase):
         from factory.landing import writer_outputs
 
         missing_auth = mock.Mock()
-        missing_auth.command.return_value = mock.Mock(returncode=1)
+        missing_auth.call.return_value = b""
         self.assertIsNone(writer_projections.finding_outputs(missing_auth, "rev1", self.source.parent))
+        missing_auth.call.side_effect = WriterError("cannot read tree")
+        with self.assertRaisesRegex(WriterError, "cannot read tree"):
+            writer_projections.finding_outputs(missing_auth, "rev1", self.source.parent)
 
         auth = mock.Mock()
-        auth.command.side_effect = [
-            mock.Mock(returncode=0),  # cat-file -e verification/findings.md
-            mock.Mock(returncode=0, stdout=b"rev1:link.md\x00rev1:doc.md\x00"),  # git grep
-        ]
+        auth.command.return_value = mock.Mock(returncode=0, stdout=b"rev1:link.md\x00rev1:doc.md\x00")  # git grep
         auth.call.return_value = (
             b"120000 blob " + b"a" * 40 + b"\tlink.md\x00"
             b"100644 blob " + b"b" * 40 + b"\tdoc.md\x00"

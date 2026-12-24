@@ -1,0 +1,44 @@
+{
+ "id": "made-up/a-comparison-of-another-case",
+ "why": "Nobody can tell which case this is.",
+ "input": {
+  "event": {
+   "case": "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222"
+  },
+  "revision": "6b11774332079d1cbe36de1a4ad5ead813a0e294",
+  "read": {
+   "trees": {
+    "6b11774332079d1cbe36de1a4ad5ead813a0e294": {
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/comparison.json": "100644 blob 2d601a788b417d884d6b6cdfdf4f7eecb4848c80"
+    }
+   },
+   "blobs": {
+    "2d601a788b417d884d6b6cdfdf4f7eecb4848c80": {
+     "schema": "project-pr-comparison/v1",
+     "url": "https://github.com/fixture/project/pull/2",
+     "entry": "fixture-2",
+     "kind": "landed",
+     "before": "1111111111111111111111111111111111111111",
+     "after": "2222222222222222222222222222222222222222"
+    }
+   }
+  }
+ },
+ "answer": {
+  "waitsFor": "comparison schema or registered folder mismatch",
+  "member": "comparison.json",
+  "jobs": [],
+  "folders": [
+   {
+    "kind": "ambiguous",
+    "reason": "comparison schema or registered folder mismatch"
+   }
+  ],
+  "said": {
+   "state": "waiting",
+   "reason": "comparison schema or registered folder mismatch",
+   "member": "comparison.json",
+   "revision": "6b11774332079d1cbe36de1a4ad5ead813a0e294"
+  }
+ }
+}
