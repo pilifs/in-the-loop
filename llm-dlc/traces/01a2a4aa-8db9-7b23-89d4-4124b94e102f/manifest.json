@@ -12,31 +12,31 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-24T23:09:02.806Z",
-  "duration_seconds": 94686,
+  "ended": "2026-12-24T23:21:00.421Z",
+  "duration_seconds": 95404,
   "stats": {
-    "turns": 23,
-    "api_calls": 968,
-    "tool_calls": 1604,
+    "turns": 25,
+    "api_calls": 1013,
+    "tool_calls": 1670,
     "tool_errors": 28,
-    "compactions": 3,
+    "compactions": 4,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 1660927,
-      "output_tokens": 279512,
-      "cache_read_input_tokens": 253139871,
+      "input_tokens": 1751153,
+      "output_tokens": 300792,
+      "cache_read_input_tokens": 257671612,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 801,
-    "Bash": 678,
-    "followup_task": 48,
+    "exec": 833,
+    "Bash": 704,
+    "followup_task": 50,
     "apply_patch": 38,
-    "send_message": 23,
-    "spawn_agent": 6,
+    "send_message": 25,
+    "spawn_agent": 9,
     "interrupt_agent": 4,
-    "list_agents": 2,
+    "list_agents": 3,
     "request_user_input_async": 2,
     "send_message_to_user_async": 2
   },
@@ -131,24 +131,38 @@
     {
       "index": 3,
       "started": "2026-12-24T23:05:03.247Z",
-      "ended": "2026-12-24T23:09:02.806Z",
-      "turns": 1,
-      "api_calls": 40,
+      "ended": "2026-12-24T23:20:14.871Z",
+      "turns": 2,
+      "api_calls": 76,
       "usage": {
-        "input_tokens": 87954,
-        "output_tokens": 6904,
-        "cache_read_input_tokens": 2514168,
+        "input_tokens": 144954,
+        "output_tokens": 26737,
+        "cache_read_input_tokens": 6758531,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 91474
+      "peak_context_tokens": 147830
+    },
+    {
+      "index": 4,
+      "started": "2026-12-24T23:20:14.886Z",
+      "ended": "2026-12-24T23:21:00.421Z",
+      "turns": 1,
+      "api_calls": 9,
+      "usage": {
+        "input_tokens": 33226,
+        "output_tokens": 1447,
+        "cache_read_input_tokens": 287378,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 42674
     }
   ],
   "log": {
-    "sha256": "824f6cc660dcf9a3699ec60a9ed9b748f23827fa97419a4d108e9ecf531a11a0",
-    "bytes": 10725571,
-    "lines": 7677,
+    "sha256": "8311cb26f46d28b1f30a4fad4e032e39533ff7d662211a8269145949294d9815",
+    "bytes": 11405176,
+    "lines": 8044,
     "gzip_bytes": null,
-    "cutId": "475669383fd3914dea2468283bbcc3e70fdc9a1d12a8c67a0f689ba547fa2119",
+    "cutId": "1d8be80ddc06984d62243880636b924d3f8d6350974406787dd793d98ac9172c",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -321,6 +335,14 @@
       "summary": "Job results · 2 passed",
       "body": "Outputs applied for 2 of the 2 job(s). 20261223-233000-setup-three-builds-t-u16-landed-tests-7ac68282: passed: 1 passed step(s) in 0.4s, peak 38.0 MiB (estimated 2m00s, 1.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261224-230748-resolve-001c8e621a84: passed: 1 passed step(s) in 0.4s, peak 36.0 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "824f6cc660dcf9a3699ec60a9ed9b748f23827fa97419a4d108e9ecf531a11a0"
+    },
+    {
+      "change_id": "txunskpmqmuzmwlzqolllzvynllxxmwo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare the JARs of case U18 again (verification pending)",
+      "body": "The first preparation of 2026-12-24 failed in our own setup code: it could not move a file that nothing vouches for to another drive. 9e97c2a61441 fixes that, and no longer asks for the path list that stopped it. The user asked for this second try.\n\n20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8311cb26f46d28b1f30a4fad4e032e39533ff7d662211a8269145949294d9815"
     }
   ],
   "logs": {
@@ -483,6 +505,15 @@
       "lines": 7677,
       "gzip_bytes": null,
       "cutId": "475669383fd3914dea2468283bbcc3e70fdc9a1d12a8c67a0f689ba547fa2119",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "8311cb26f46d28b1f30a4fad4e032e39533ff7d662211a8269145949294d9815": {
+      "url": null,
+      "bytes": 11405176,
+      "lines": 8044,
+      "gzip_bytes": null,
+      "cutId": "1d8be80ddc06984d62243880636b924d3f8d6350974406787dd793d98ac9172c",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

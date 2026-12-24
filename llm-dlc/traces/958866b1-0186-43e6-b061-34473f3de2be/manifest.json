@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T16:35:05.231Z",
-  "ended": "2026-12-24T23:07:18.256Z",
-  "duration_seconds": 23533,
+  "ended": "2026-12-24T23:21:03.934Z",
+  "duration_seconds": 24359,
   "stats": {
-    "turns": 41,
-    "api_calls": 191,
-    "tool_calls": 437,
+    "turns": 47,
+    "api_calls": 206,
+    "tool_calls": 462,
     "tool_errors": 6,
-    "compactions": 2,
+    "compactions": 3,
     "peak_context_tokens": 520327,
     "usage": {
-      "input_tokens": 452,
-      "output_tokens": 306884,
-      "cache_read_input_tokens": 59592845,
-      "cache_creation_input_tokens": 1447026
+      "input_tokens": 486,
+      "output_tokens": 324330,
+      "cache_read_input_tokens": 63914595,
+      "cache_creation_input_tokens": 1589065
     }
   },
   "tools": {
-    "Bash": 435,
+    "Bash": 460,
     "TaskStop": 1,
     "ToolSearch": 1
   },
@@ -66,24 +66,38 @@
     {
       "index": 2,
       "started": "2026-12-24T20:49:15.519Z",
-      "ended": "2026-12-24T23:07:18.256Z",
-      "turns": 19,
-      "api_calls": 75,
+      "ended": "2026-12-24T23:15:18.300Z",
+      "turns": 21,
+      "api_calls": 82,
       "usage": {
-        "input_tokens": 184,
-        "output_tokens": 111453,
-        "cache_read_input_tokens": 21320829,
-        "cache_creation_input_tokens": 471630
+        "input_tokens": 202,
+        "output_tokens": 117543,
+        "cache_read_input_tokens": 24823757,
+        "cache_creation_input_tokens": 486321
       },
-      "peak_context_tokens": 493181
+      "peak_context_tokens": 507872
+    },
+    {
+      "index": 3,
+      "started": "2026-12-24T23:16:10.079Z",
+      "ended": "2026-12-24T23:21:03.934Z",
+      "turns": 4,
+      "api_calls": 8,
+      "usage": {
+        "input_tokens": 16,
+        "output_tokens": 11356,
+        "cache_read_input_tokens": 818822,
+        "cache_creation_input_tokens": 127348
+      },
+      "peak_context_tokens": 148899
     }
   ],
   "log": {
-    "sha256": "ade8b78133b1e91fe787440d4704c0392dfe64cecce52b51f571cc65ab5beea6",
-    "bytes": 4243941,
-    "lines": 3252,
+    "sha256": "7b0ce791d05cf68ae2c624cce946d1cc62ce2c253d797138c668b1bd7d2d3d6c",
+    "bytes": 4573889,
+    "lines": 3479,
     "gzip_bytes": null,
-    "cutId": "e6128462900923220aec98581d5faec326f299b36e9eaafedd13c1bb636af21f",
+    "cutId": "8d7c7c56c290b77240ecb24ef4741dbcb2ee0c150f282d219b37fffbfb760fdc",
     "generation": 1,
     "stream": "958866b1-0186-43e6-b061-34473f3de2be"
   },
@@ -296,6 +310,14 @@
       "summary": "Job results · 2 passed",
       "body": "Outputs applied for 2 of the 2 job(s). 20261223-233000-setup-three-builds-t-u16-landed-tests-7ac68282: passed: 1 passed step(s) in 0.4s, peak 38.0 MiB (estimated 2m00s, 1.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261224-230748-resolve-001c8e621a84: passed: 1 passed step(s) in 0.4s, peak 36.0 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "ade8b78133b1e91fe787440d4704c0392dfe64cecce52b51f571cc65ab5beea6"
+    },
+    {
+      "change_id": "txunskpmqmuzmwlzqolllzvynllxxmwo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare the JARs of case U18 again (verification pending)",
+      "body": "The first preparation of 2026-12-24 failed in our own setup code: it could not move a file that nothing vouches for to another drive. 9e97c2a61441 fixes that, and no longer asks for the path list that stopped it. The user asked for this second try.\n\n20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7b0ce791d05cf68ae2c624cce946d1cc62ce2c253d797138c668b1bd7d2d3d6c"
     }
   ],
   "logs": {
@@ -440,6 +462,15 @@
       "lines": 3252,
       "gzip_bytes": null,
       "cutId": "e6128462900923220aec98581d5faec326f299b36e9eaafedd13c1bb636af21f",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "7b0ce791d05cf68ae2c624cce946d1cc62ce2c253d797138c668b1bd7d2d3d6c": {
+      "url": null,
+      "bytes": 4573889,
+      "lines": 3479,
+      "gzip_bytes": null,
+      "cutId": "8d7c7c56c290b77240ecb24ef4741dbcb2ee0c150f282d219b37fffbfb760fdc",
       "stream": "958866b1-0186-43e6-b061-34473f3de2be",
       "generation": 1
     }

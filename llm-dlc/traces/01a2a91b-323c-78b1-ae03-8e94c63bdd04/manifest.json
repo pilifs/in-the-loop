@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-24T20:13:53.656Z",
-  "duration_seconds": 9738,
+  "ended": "2026-12-24T23:17:38.733Z",
+  "duration_seconds": 20763,
   "stats": {
-    "turns": 5,
-    "api_calls": 326,
-    "tool_calls": 564,
+    "turns": 7,
+    "api_calls": 425,
+    "tool_calls": 762,
     "tool_errors": 10,
     "compactions": 1,
     "peak_context_tokens": 286693,
     "usage": {
-      "input_tokens": 289433,
-      "output_tokens": 92328,
-      "cache_read_input_tokens": 61337618,
+      "input_tokens": 489784,
+      "output_tokens": 142022,
+      "cache_read_input_tokens": 75711205,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 313,
-    "Bash": 232,
-    "apply_patch": 12,
+    "exec": 410,
+    "Bash": 324,
+    "apply_patch": 21,
     "wait": 5,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
@@ -44,8 +44,18 @@
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/storage.py",
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_job_copies_until_itl.py",
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_repository_cleanup.py",
+    "~/code/in-the-loop-st/docs/architecture.md",
+    "~/code/in-the-loop-st/jobs/job_copies_until_itl.py",
+    "~/code/in-the-loop-st/jobs/storage.md",
+    "~/code/in-the-loop-st/jobs/storage.py",
+    "~/code/in-the-loop-st/jobs/storage_cli.py",
+    "~/code/in-the-loop-st/jobs/storage_copy.py",
     "~/code/in-the-loop-st/jobs/test_repository_cleanup.py",
-    "~/code/in-the-loop-st/verification/storage/cleanup_trial.py"
+    "~/code/in-the-loop-st/jobs/test_storage.py",
+    "~/code/in-the-loop-st/verification/storage/cleanup_trial.py",
+    "~/code/in-the-loop-st/verification/storage/export_cache.py",
+    "~/code/in-the-loop-st/verification/storage/export_trial.py",
+    "~/code/in-the-loop-st/verification/storage/shared_export_trial.py"
   ],
   "context_windows": [
     {
@@ -65,24 +75,24 @@
     {
       "index": 1,
       "started": "2026-12-24T19:40:33.959Z",
-      "ended": "2026-12-24T20:13:53.656Z",
-      "turns": 1,
-      "api_calls": 1,
+      "ended": "2026-12-24T23:17:38.733Z",
+      "turns": 3,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 9748,
-        "output_tokens": 385,
-        "cache_read_input_tokens": 9472,
+        "input_tokens": 210099,
+        "output_tokens": 50079,
+        "cache_read_input_tokens": 14383059,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 19220
+      "peak_context_tokens": 218453
     }
   ],
   "log": {
-    "sha256": "68b8a79648bf9d13a0c2794526e8b817d67749b0bd6964fbca249d5bef89626e",
-    "bytes": 2581019,
-    "lines": 2617,
+    "sha256": "0059b7a25f2184b40b52f3c89757a16d38d2c70a9f6d29cf07598973d12ad29a",
+    "bytes": 4278433,
+    "lines": 3460,
     "gzip_bytes": null,
-    "cutId": "b5557940292e4167fb6d72337db2103c2fa6dde26ae6d64247904f2f15c44881",
+    "cutId": "7e620eee3b5ab17efe95af81dd1e1290be41f432d3ea0267c7e1ee0cd0b6a916",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -111,6 +121,14 @@
       "summary": "proof-01-corrected random-calendar · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-calendar-db7ae825: failed: 1 failed step(s) in 0.2s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-calendar is not there (missing) Collected by the shared verification keeper.",
       "log_sha256": "68b8a79648bf9d13a0c2794526e8b817d67749b0bd6964fbca249d5bef89626e"
+    },
+    {
+      "change_id": "txunskpmqmuzmwlzqolllzvynllxxmwo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare the JARs of case U18 again (verification pending)",
+      "body": "The first preparation of 2026-12-24 failed in our own setup code: it could not move a file that nothing vouches for to another drive. 9e97c2a61441 fixes that, and no longer asks for the path list that stopped it. The user asked for this second try.\n\n20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0059b7a25f2184b40b52f3c89757a16d38d2c70a9f6d29cf07598973d12ad29a"
     }
   ],
   "logs": {
@@ -131,9 +149,18 @@
       "cutId": "b5557940292e4167fb6d72337db2103c2fa6dde26ae6d64247904f2f15c44881",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
+    },
+    "0059b7a25f2184b40b52f3c89757a16d38d2c70a9f6d29cf07598973d12ad29a": {
+      "url": null,
+      "bytes": 4278433,
+      "lines": 3460,
+      "gzip_bytes": null,
+      "cutId": "7e620eee3b5ab17efe95af81dd1e1290be41f432d3ea0267c7e1ee0cd0b6a916",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
     }
   },
-  "redaction_policy": 11,
+  "redaction_policy": 12,
   "generator": "llm-dlc/tools/sync.py",
   "workspace": "~/code/in-the-loop"
 }

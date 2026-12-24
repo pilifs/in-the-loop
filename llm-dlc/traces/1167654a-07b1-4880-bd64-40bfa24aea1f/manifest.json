@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-24T23:09:06.203Z",
-  "duration_seconds": 21597,
+  "ended": "2026-12-24T23:21:00.574Z",
+  "duration_seconds": 22311,
   "stats": {
-    "turns": 59,
-    "api_calls": 342,
-    "tool_calls": 466,
-    "tool_errors": 6,
+    "turns": 63,
+    "api_calls": 361,
+    "tool_calls": 483,
+    "tool_errors": 7,
     "compactions": 3,
     "peak_context_tokens": 481469,
     "usage": {
-      "input_tokens": 796,
-      "output_tokens": 351050,
-      "cache_read_input_tokens": 85998721,
-      "cache_creation_input_tokens": 1160773
+      "input_tokens": 842,
+      "output_tokens": 370409,
+      "cache_read_input_tokens": 89179235,
+      "cache_creation_input_tokens": 1202361
     }
   },
   "tools": {
-    "Bash": 429,
+    "Bash": 446,
     "Monitor": 13,
     "TaskStop": 11,
     "SendMessage": 7,
@@ -85,24 +85,24 @@
     {
       "index": 3,
       "started": "2026-12-24T23:00:35.924Z",
-      "ended": "2026-12-24T23:09:06.203Z",
-      "turns": 6,
-      "api_calls": 23,
+      "ended": "2026-12-24T23:21:00.574Z",
+      "turns": 10,
+      "api_calls": 42,
       "usage": {
-        "input_tokens": 52,
-        "output_tokens": 25226,
-        "cache_read_input_tokens": 2553481,
-        "cache_creation_input_tokens": 123802
+        "input_tokens": 98,
+        "output_tokens": 44585,
+        "cache_read_input_tokens": 5733995,
+        "cache_creation_input_tokens": 165390
       },
-      "peak_context_tokens": 145353
+      "peak_context_tokens": 186941
     }
   ],
   "log": {
-    "sha256": "c628c10faf22be20f6cd667d88b13ef63282b3a1f916dda271937f05fedc3a61",
-    "bytes": 3516000,
-    "lines": 3928,
+    "sha256": "4dba8d3e8e83880cc4222a82629486732f40a26a42ed9396f42c81dcc903262c",
+    "bytes": 3657332,
+    "lines": 4102,
     "gzip_bytes": null,
-    "cutId": "b4becfc9c95b3ee068f6da13c0cae8f08c20aaf5ca29e92aa8705e28618dd2ce",
+    "cutId": "6c78559155e0f2768c6a33587bb4a334acb022da4ad8f6f2a5fb0df0a621db0f",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -355,6 +355,14 @@
       "summary": "Job results · 2 passed",
       "body": "Outputs applied for 2 of the 2 job(s). 20261223-233000-setup-three-builds-t-u16-landed-tests-7ac68282: passed: 1 passed step(s) in 0.4s, peak 38.0 MiB (estimated 2m00s, 1.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261224-230748-resolve-001c8e621a84: passed: 1 passed step(s) in 0.4s, peak 36.0 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "c628c10faf22be20f6cd667d88b13ef63282b3a1f916dda271937f05fedc3a61"
+    },
+    {
+      "change_id": "txunskpmqmuzmwlzqolllzvynllxxmwo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare the JARs of case U18 again (verification pending)",
+      "body": "The first preparation of 2026-12-24 failed in our own setup code: it could not move a file that nothing vouches for to another drive. 9e97c2a61441 fixes that, and no longer asks for the path list that stopped it. The user asked for this second try.\n\n20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4dba8d3e8e83880cc4222a82629486732f40a26a42ed9396f42c81dcc903262c"
     }
   ],
   "logs": {
@@ -562,6 +570,15 @@
       "lines": 3928,
       "gzip_bytes": null,
       "cutId": "b4becfc9c95b3ee068f6da13c0cae8f08c20aaf5ca29e92aa8705e28618dd2ce",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "4dba8d3e8e83880cc4222a82629486732f40a26a42ed9396f42c81dcc903262c": {
+      "url": null,
+      "bytes": 3657332,
+      "lines": 4102,
+      "gzip_bytes": null,
+      "cutId": "6c78559155e0f2768c6a33587bb4a334acb022da4ad8f6f2a5fb0df0a621db0f",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }
