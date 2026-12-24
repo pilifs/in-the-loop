@@ -401,6 +401,7 @@ Not yet executed.
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | setup | 1 | original | running | agy / gemini-4-neon (high) | `9e0220e8-95f` | unknown | `tvrtkolpvywm` |
+| setup | 4 | original | established | ? / ? (?) | `—` | $9.68 | `88fc2a75483f` |
 
 ### Runtime Bindings
 
@@ -408,6 +409,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | running | new | phase-start | `9e0220e8-95f8-4109-8477-ff286463bfb3` | — |
+| setup | completed | — | — | `—` | — |
 | domain | deferred | new | phase-start | `new` | — |
 | review | deferred | previous | phase-start | `previous` | — |
 
@@ -416,17 +418,49 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-23T22:32:36Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Settings confirmed by the user on 2026-12-23: two streams side by side, early setup, the user's own texts |
+| 2026-12-24T02:35:17Z | 1 → 1 | setup-handoff | proof-01-arithmetic-setup | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/proof-01-arithmetic-setup.md |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-24T02:35:17Z",
+      "causalOrder": [
+        "2026-12-24T02:35:17Z",
+        "setup-ann-6081043933910278"
+      ],
+      "digest": "6081043933910278366e4baee36797ee3ec2b00d4636ec395f00bb1e6efa3026",
+      "eventId": "setup-ann-6081043933910278",
+      "kind": "setup-annotation",
+      "record": "llm-dlc/loops/proof-01-arithmetic-setup.md",
+      "setupRun": "proof-01-arithmetic-setup"
+    }
+  ],
   "appliedEvents": {
     "ev-1821ce23ac252572": {
       "at": "2026-12-23T22:32:36Z",
       "kind": "created"
+    },
+    "land-bind-8af6b4754f3630": {
+      "at": "2026-12-24T02:35:16Z",
+      "causalOrder": [
+        "2026-12-24T02:35:16Z",
+        "1-land",
+        "8af6b4754f3630"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-run-8af6b4754f3630": {
+      "at": "2026-12-24T02:35:16Z",
+      "causalOrder": [
+        "2026-12-24T02:35:16Z",
+        "1-land",
+        "8af6b4754f3630"
+      ],
+      "kind": "run-recorded"
     },
     "launch-bind-adc522c1b37010": {
       "at": "2026-12-23T22:38:07Z",
@@ -445,6 +479,14 @@ Not yet executed.
         "adc522c1b37010"
       ],
       "kind": "run-recorded"
+    },
+    "setup-ann-6081043933910278": {
+      "at": "2026-12-24T02:35:17Z",
+      "causalOrder": [
+        "2026-12-24T02:35:17Z",
+        "setup-ann-6081043933910278"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "proof-01-arithmetic",
@@ -465,6 +507,26 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "Settings confirmed by the user on 2026-12-23: two streams side by side, early setup, the user's own texts"
+    },
+    {
+      "actor": "proof-01-arithmetic-setup",
+      "affected": [
+        "annotations.setupRecord"
+      ],
+      "at": "2026-12-24T02:35:17Z",
+      "causalOrder": [
+        "2026-12-24T02:35:17Z",
+        "setup-ann-6081043933910278"
+      ],
+      "changes": [],
+      "eventId": "setup-ann-6081043933910278",
+      "eventRef": "6081043933910278366e4baee36797ee3ec2b00d4636ec395f00bb1e6efa3026",
+      "kind": "setup-handoff",
+      "newDefinitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
+      "newRevision": 1,
+      "priorDefinitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
+      "priorRevision": 1,
+      "reason": "Attached setup record annotation from llm-dlc/loops/proof-01-arithmetic-setup.md"
     }
   ],
   "definitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
@@ -504,6 +566,28 @@ Not yet executed.
       "startedAt": "2026-12-23T22:38:07Z",
       "status": "running",
       "workspace": "stream-2"
+    },
+    {
+      "at": "2026-12-24T02:35:16Z",
+      "attempt": 4,
+      "briefRevision": 1,
+      "causalOrder": [
+        "2026-12-24T02:35:16Z",
+        "1-land",
+        "8af6b4754f3630"
+      ],
+      "definitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
+      "endedAt": "2026-12-24T02:34:48Z",
+      "eventId": "land-run-8af6b4754f3630",
+      "landedRevision": "88fc2a75483f25caefdc575c1af3e5a878fea1d1",
+      "phase": "setup",
+      "runId": "proof-01-arithmetic-setup",
+      "status": "established",
+      "usage": {
+        "source": "single-proof-01-arithmetic-setup/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 9.6819
+      }
     }
   ],
   "runtimeBindings": [
@@ -551,6 +635,22 @@ Not yet executed.
       "selectionRule": "new",
       "state": "running",
       "workspace": "stream-2"
+    },
+    {
+      "at": "2026-12-24T02:35:16Z",
+      "attempt": 4,
+      "causalOrder": [
+        "2026-12-24T02:35:16Z",
+        "1-land",
+        "8af6b4754f3630"
+      ],
+      "definitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
+      "eventId": "land-bind-8af6b4754f3630",
+      "landedRevision": "88fc2a75483f25caefdc575c1af3e5a878fea1d1",
+      "phase": "setup",
+      "revision": 1,
+      "run": "proof-01-arithmetic-setup",
+      "state": "completed"
     },
     {
       "bindingPoint": "phase-start",
