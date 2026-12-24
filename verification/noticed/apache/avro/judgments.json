@@ -1,0 +1,74 @@
+{
+ "schema": "judgments/v1",
+ "about": {
+  "jdk": "21.0.13.0+9-tem",
+  "jars": [
+   "org.apache.avro:avro",
+   "com.fasterxml.jackson.core:jackson-core:2.21.8",
+   "com.fasterxml.jackson.core:jackson-databind:2.21.8",
+   "com.fasterxml.jackson.core:jackson-annotations:2.21",
+   "org.slf4j:slf4j-api:2.0.17",
+   "org.slf4j:slf4j-nop:2.0.17"
+  ]
+ },
+ "noticed": [
+  {
+   "name": "union-default",
+   "url": "https://github.com/apache/avro/pull/3709",
+   "outcome": "report",
+   "origin": "pre-existing",
+   "title": "Schema.Field.defaultVal() throws for an array default if the union lists another type first",
+   "why": "The default of a union may match any branch. With an int first, an array of int second and the default [1], the schema parses and records get the default. But defaultVal() asks the first branch for the type of its elements, and an int has none. The same union the other way round returns [1]. What is built on defaultVal() fails too, such as IdlUtils.writeIdlSchema. AVRO-4211 repaired the same method for numbers and strings.",
+   "against": "Reading and building records with such a default works, because they take another way.",
+   "promise": {
+    "says": "When a default value is specified for a record field whose type is a union, the type of the default value must match with one element of the union",
+    "url": "https://avro.apache.org/docs/1.12.0/specification/#unions",
+    "from": "specification"
+   },
+   "notice": {
+    "who": "Whoever reads a field's default, copies a field with it or prints the schema as IDL",
+    "effect": "exception",
+    "input": "unusual"
+   },
+   "attack": "no: such a schema only raises Avro's own exception, and records are still read",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "defaultVal with a union, Not an array, JacksonUtils.toObject",
+    "issues": [],
+    "fixes": []
+   },
+   "cause": "https://github.com/apache/avro/blob/c5724efd903f9b2a30bb5236f5353f942d7ac1f2/lang/java/avro/src/main/java/org/apache/avro/util/internal/JacksonUtils.java#L177",
+   "program": "report/UnionDefault.java",
+   "shows": "Not an array: \"int\""
+  },
+  {
+   "name": "sliced-decimal",
+   "url": "https://github.com/apache/avro/pull/2282",
+   "outcome": "report",
+   "origin": "introduced",
+   "title": "BigDecimalConversion reads the start of the backing array and not the bytes its buffer shows",
+   "why": "fromBytes hands value.array() to the decoder, so the buffer's position, offset and limit don't count. A slice that holds 12.30 behind a 7 is read as 7. A read-only or direct buffer throws, because it gives no array. DecimalConversion in the same file copies the remaining bytes and reads each of them.",
+   "against": "Avro's own readers give every value a buffer that starts at zero. Only a direct call with another buffer is affected.",
+   "promise": {
+    "says": "A buffer's position is the index of the next element to be read or written",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/Buffer.html",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever calls the conversion with a view on a larger buffer",
+    "effect": "data",
+    "input": "unusual"
+   },
+   "attack": "no: Avro's own readers give every value a buffer of its own, so data from outside never sits next to another value there",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "BigDecimalConversion with a sliced or read-only ByteBuffer",
+    "issues": [],
+    "fixes": []
+   },
+   "cause": "https://github.com/apache/avro/blob/c5724efd903f9b2a30bb5236f5353f942d7ac1f2/lang/java/avro/src/main/java/org/apache/avro/Conversions.java#L189",
+   "program": "report/SlicedDecimal.java",
+   "shows": "12.30 behind a 7: 7"
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "schema": "judgments/v1",
+ "noticed": [
+  {
+   "name": "style-rule",
+   "outcome": "report",
+   "origin": "introduced",
+   "title": "The Checkstyle rule against new T[] in a declaration misses generic arrays",
+   "why": "The rule's expression is escaped twice in the XML file, so it looks for the text &lt where a < stands in the code. It finds new int[] { 1 } and misses new Class<?>[] { ... }, the form that the same change removed from two files.",
+   "against": "It only concerns the project's own style.",
+   "promise": {
+    "says": "Please initialize array with values without the new keyword",
+    "url": "https://github.com/spring-projects/spring-boot/pull/52994",
+    "from": "change"
+   },
+   "notice": {
+    "who": "A maintainer who relies on the rule to keep that form out",
+    "effect": "message",
+    "input": "ordinary"
+   },
+   "attack": "no: it is a style rule of the project's own build",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "checkstyle, without the new keyword",
+    "issues": [],
+    "fixes": []
+   },
+   "cause": "https://github.com/spring-projects/spring-boot/blob/4f153f065644f55e201867b43911c63b482cc8ea/config/checkstyle/checkstyle.xml#L108",
+   "release": "The rule stood like this in main on 2026-12-21.",
+   "steps": "Read the `format` of the rule from `config/checkstyle/checkstyle.xml` with an XML parser. It is\n\n```\n(\\[\\] \\w+ =) new \\w+(\\&lt.+\\&gt)?\\[\\]\n```\n\nand `Pattern.compile(format).matcher(line).find()` is true for `int[] sizes = new int[] { 1 };` and false for `Class<?>[] types = new Class<?>[] { String.class };`. With `(&lt;.+&gt;)?` in the file it is true for both. I tried the expression by itself and did not run Checkstyle."
+  }
+ ]
+}

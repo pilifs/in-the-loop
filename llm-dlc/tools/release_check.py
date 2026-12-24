@@ -55,6 +55,8 @@ DATED = re.compile(r"-\d{8}\.\d{6}-\d+(?=[-.])")    # how a repository names one
 CONTROLS = ("control", "preservation")
 HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)    # a job's step has an empty home, and what it may read lies below this one
 JDKS, BUNDLES = HOME / ".sdkman/candidates/java", HOME / ".cache/in-the-loop/readiness/bundles"
+ALONE = re.compile(r"verification/noticed/[\w.-]+/[\w.-]+")    # what somebody noticed where no case has the JARs: a folder for each project
+NAMED = re.compile(r"[\w.-]+:[\w.-]+(:\d[\w.-]*)?")
 PROGRAM = re.compile(r"report/[A-Z]\w*\.java")    # what a report shows: one file, run with the published JARs alone
 SAID = 4000                                      # characters of its output that a report quotes at most
 
@@ -159,8 +161,30 @@ def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def without_a_case(case) -> str | None:
+    """The folder CASE if it holds noticed things alone."""
+    path = Path(case).as_posix()
+    return path if ALONE.fullmatch(path) and ".." not in Path(path).parts else None
+
+
+def by_name(root: Path, case: str) -> dict:
+    """What the programs of such a folder run on: its judgments.json names the JDK, and the JARs as Maven does."""
+    about = load(root / case / "judgments.json").get("about") if (root / case / "judgments.json").is_file() else None
+    if (not isinstance(about, dict) or set(about) != {"jdk", "jars"} or not re.fullmatch(r"[\w.+-]+", str(about["jdk"])) or not about["jars"]
+            or not isinstance(about["jars"], list) or not all(isinstance(jar, str) and NAMED.fullmatch(jar) for jar in about["jars"])):
+        raise Problem(f'{case}/judgments.json needs "about": {{"jdk": A FOLDER OF {JDKS.name}, "jars": ["GROUP:ARTIFACT" for the newest release, "GROUP:ARTIFACT:VERSION", ...]}}')
+    return about
+
+
 def load(path: Path):
     return json.loads(path.read_bytes())
+
+
+def plan_of(root: Path, case: str) -> dict:
+    """The plan of CASE. A folder without a case has only its project."""
+    if without_a_case(case):
+        return {"url": "https://github.com/" + "/".join(Path(case).parts[2:]), "revisions": {}, "claims": []}
+    return load(root / case / "plan.json")
 
 
 def card_of(root: Path, url: str) -> dict:
@@ -227,8 +251,11 @@ def held(root: Path, setup: dict) -> tuple[list[Path], list[Path]]:
 
 def tested(root: Path, case: str, job: str) -> dict:
     """What JOB ran for CASE: the plan, the program, the class path of the merged side and what every claim gave."""
-    folder, run = root / case, run_folder(root, case, job)
-    plan, runtime = load(folder / "plan.json"), load(run / "runtime.json")
+    if without_a_case(case):
+        about = by_name(root, case)
+        return {"case": case, "job": job, "plan": plan_of(root, case), "names": about["jars"], "tested": {}, "jdk": JDKS / about["jdk"]}
+    run = run_folder(root, case, job)
+    plan, runtime = plan_of(root, case), load(run / "runtime.json")
     outcomes = defaultdict(dict)
     for deployment in load(run / "observations.json")["deployments"].values():
         for row in deployment["observations"]:
@@ -357,8 +384,25 @@ def as_tested(source: dict, published, folder: Path) -> dict | None:
     return {name: [laid(jar, folder)[0] for jar in jars] for name, jars in found.items()} if all(map(all, found.values())) else None
 
 
+def fetched(names: list[str], published, folder: Path) -> dict:
+    """The class path of the JARs in NAMES, each without a version in its newest release. The first one is what it is about."""
+    paths, used = [], {}
+    for name in names:
+        group, artifact, *version = name.split(":")
+        version = version[0] if version else newest(published.versions(group, artifact), "0")
+        jar = version and published.jar(group, artifact, version, "")
+        if not jar:
+            raise Problem(f"Maven Central has no {name}")
+        path, used[f"{group}:{artifact}:{version}"] = laid(jar, folder)
+        paths.append(path)
+    artifact, _, version = next(iter(used)).rpartition(":")
+    return {"release": version, "was": version, "artifact": artifact, "jars": used, "paths": {"": paths}, "notes": []}
+
+
 def prepare(source: dict, card: dict, published, folder: Path, line: int = 0) -> dict:
     """Choose the release and lay its class path in FOLDER. The answer says what every entry became."""
+    if "names" in source:
+        return fetched(source["names"], published, folder)
     own = [entry for rows in source["entries"].values() for entry in rows if entry["own"]]
     first = next(((entry, named) for entry in own if (named := BUILT.fullmatch(Path(entry["file"]).name))), None)
     if not first:
@@ -394,6 +438,8 @@ def prepare(source: dict, card: dict, published, folder: Path, line: int = 0) ->
 
 def observed(root: Path, source: dict, paths: dict, folder: Path, work: Path) -> dict:
     """Every question of the case on the class path PATHS, by claim: its outcome, or the problem that stopped it."""
+    if "names" in source:
+        return {}    # only programs of their own, and no question of a case
     from targets import public_comparison, upgrade_replay
     asset, runtime, said = root / source["asset"], source["runtime"], {}
     jdk = source["jdk"]
@@ -442,15 +488,15 @@ def program_path(root: Path, case: str, name) -> Path | None:
 
 
 def named_programs(root: Path, case: str) -> dict[str, str]:
-    """The programs that CASE's judgments name, each with the claim it shows."""
+    """The programs that CASE's judgments name, each with the claim it shows, if there is one."""
     file = root / case / "judgments.json"
-    said = load(file).get("results", []) if file.is_file() else []
-    return {j["program"]: j["claim"] for j in said if program_path(root, case, j.get("program"))}
+    said = load(file) if file.is_file() else {}
+    return {j["program"]: j.get("claim") for j in [*said.get("noticed", []), *said.get("results", [])] if program_path(root, case, j.get("program"))}
 
 
 def shown(root: Path, source: dict, paths: dict, folder: Path, work: Path) -> dict:
     """What each of these programs prints on the class path PATHS, compiled and run by itself."""
-    questions, out = {q["id"]: q for q in load(root / source["asset"] / "comparison.json")["questions"]}, {}
+    questions, out = {q["id"]: q for q in load(root / source["asset"] / "comparison.json")["questions"]} if "asset" in source else {}, {}
     jdk = source["jdk"] / "bin"
     for name, claim in named_programs(root, source["case"]).items():
         program, here = root / source["case"] / name, Path(tempfile.mkdtemp(prefix="program-", dir=work))
@@ -474,7 +520,7 @@ def record(source: dict, prepared: dict, said: dict) -> dict:
     """What the case keeps: which release, how it was put together, what the program said there and what follows."""
     plan = source["plan"]
     return {"schema": SCHEMA, "url": plan["url"], "revisions": plan["revisions"], "job": os.environ.get("VERIFY_JOB_ID"), "of": source["job"],
-            "at": datetime.now(timezone.utc).date().isoformat(), **{key: prepared[key] for key in ("artifact", "release", "was", "jars", "notes")},
+            "at": datetime.now(timezone.utc).date().isoformat(), "jdk": source["jdk"].name, **{key: prepared[key] for key in ("artifact", "release", "was", "jars", "notes")},
             "observations": said, "standing": standing(plan["claims"], source["tested"], said)}
 
 
@@ -498,11 +544,12 @@ def fetch(root: Path, folder: Path, cases: list[str]) -> int:
 def choose(root: Path, folder: Path, cases: list[str], published: Published) -> int:
     chosen = {}
     for case, job in map(parsed, cases):
-        run_folder(root, case, job)    # without its records nothing could be prepared, and nobody would notice
+        if not without_a_case(case):
+            run_folder(root, case, job)    # without its records nothing could be prepared, and nobody would notice
         chosen[case] = answer = {}
         try:
             source = tested(root, case, job)
-            if named_programs(root, case):
+            if "asset" in source and named_programs(root, case):
                 answer["tested"] = as_tested(source, published, folder)
             card = card_of(root, source["plan"]["url"])
             answer["attempts"] = attempts = [prepare(source, card, published, folder)]
@@ -529,7 +576,7 @@ def why(error: Exception) -> str:
 
 
 def unable(root: Path, case: str, job: str, problem: str) -> dict:
-    plan = load(root / case / "plan.json")
+    plan = plan_of(root, case)
     return {"schema": SCHEMA, "url": plan["url"], "revisions": plan["revisions"], "job": os.environ.get("VERIFY_JOB_ID"), "of": job,
             "at": datetime.now(timezone.utc).date().isoformat(), "problem": " ".join(problem.split())[:400]}
 
@@ -594,7 +641,7 @@ def operation(root: Path, jobs: dict[str, str]) -> dict:
     reads, named = set(), [f"{case}@{job}" for case, job in jobs.items()]
     for case, job in jobs.items():
         setup, run = setup_of(root, case), root / case / "runs" / job / "runtime.json"
-        name = load(run)["jdk"] if run.is_file() else Path((setup.get("jdk") or {}).get("path") or "").name
+        name = by_name(root, case)["jdk"] if without_a_case(case) else load(run)["jdk"] if run.is_file() else Path((setup.get("jdk") or {}).get("path") or "").name
         if not name:
             raise Problem(f"{case}: its setup does not say which JDK it runs on")
         # What is gone by now is left out, so that its case alone says so and the others go on.
@@ -614,17 +661,17 @@ def job(root: Path, cases: list[str]) -> tuple[dict, dict, list[str]]:
         cases = list(dict.fromkeys((root / case).resolve().relative_to(root.resolve()).as_posix() for case in cases))
     except (OSError, ValueError):
         raise Problem("name a comparison folder in this checkout") from None
-    if not cases or any(not case.startswith("verification/projects/") or "@" in case for case in cases):
-        raise Problem("name a comparison folder under verification/projects")
+    if not cases or any(not (case.startswith("verification/projects/") or without_a_case(case)) or "@" in case for case in cases):
+        raise Problem("name a comparison folder under verification/projects, or a project under verification/noticed")
     # Existing plans can predate the safety question. Active holds still cover their release checks.
     for case in cases:
         if why := held_results.before_a_job(root, case, {}):
             raise Problem(why[0])
-    plans = {case: load(root / case / "plan.json") for case in cases}
+    plans = {case: plan_of(root, case) for case in cases}
     for case, plan in plans.items():
-        if not runnable(plan):
+        if not (named_programs(root, case) if without_a_case(case) else runnable(plan)):
             raise Problem(f"{case}: it has no program of its own that could run on a release")
-    jobs = {case: measuring_job(root, case, plan) for case, plan in plans.items()}
+    jobs = {case: "-" if without_a_case(case) else measuring_job(root, case, plan) for case, plan in plans.items()}
     named = shlex.join(f"{case}@{jobs[case]}" for case in cases)
     many = len(cases) > 1
     # It does not name itself a job of the case. The case's review would wait for it and list it as an attempt.
@@ -637,7 +684,7 @@ def job(root: Path, cases: list[str]) -> tuple[dict, dict, list[str]]:
         "steps": [{"name": "Run the programs on the newest release", "run": f"{TOOL} run out/release-check {named}", "phase": "test"}],
         "outputs": [f"{case}/runs" for case in cases],
         "expected": "One release.json for each case: which release, what the program said there, and whether the controls let the two be compared.",
-    }, operation(root, jobs), [jobs[case] for case in cases if not (root / case / "runs" / jobs[case] / "observations.json").is_file()]
+    }, operation(root, jobs), [job for case, job in jobs.items() if job != "-" and not (root / case / "runs" / job / "observations.json").is_file()]
 
 
 def latest(root: Path, case: str) -> dict | None:

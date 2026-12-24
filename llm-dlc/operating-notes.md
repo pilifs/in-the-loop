@@ -1494,9 +1494,10 @@ biggest, whoever's it was.
   ([`retired.md`](retired.md#multi-agent-brief)); the text is `FOUNDATION_PROMPT` in `brief_run.py` at the last
   commit that has it.
 - **Folders** (2026-11-15): the user plans to reorganize the folder structure; until then, move no folders.
-- **Questions for maintainers** (2026-12-23): with every proof brief, the watcher adds each question or possible report
-  for another project's maintainers to [the list in VF-065](../verification/findings.md#for-the-user-questions-and-possible-reports),
-  also when it was only read and not run. The user goes through the list later. Agents never contact maintainers.
+- **Questions for maintainers** (2026-12-23): every question or possible report for another project's maintainers goes into
+  the [`judgments.json` of its case](finding-confirmation.md#what-you-noticed-beside-the-claims), also when it was only read
+  and not run. The watcher checks with every proof brief that none is left out. The user goes through
+  `python3 factory upstream` later. Agents never contact maintainers.
 - **Workspaces at the end of work**: forgetting a workspace or removing its folder is done at the user's word.
 - **Several briefs at once** (2026-12-22): each stream of briefs keeps one workspace, with one brief at work in it at a
   time ([how to run them](../.claude/skills/orchestrate-run/queue.md#several-briefs-at-once)). Before the next brief

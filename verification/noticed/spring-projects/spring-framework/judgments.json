@@ -1,0 +1,148 @@
+{
+ "schema": "judgments/v1",
+ "about": {
+  "jdk": "21.0.13.0+9-tem",
+  "jars": [
+   "org.springframework:spring-core",
+   "org.springframework:spring-beans",
+   "org.springframework:spring-aop",
+   "org.springframework:spring-expression",
+   "org.springframework:spring-context",
+   "org.springframework:spring-tx",
+   "org.springframework:spring-web",
+   "org.springframework:spring-webflux",
+   "org.springframework:spring-jms",
+   "org.springframework:spring-test",
+   "org.jspecify:jspecify",
+   "commons-logging:commons-logging:1.3.5",
+   "io.micrometer:micrometer-observation",
+   "io.micrometer:micrometer-commons",
+   "io.projectreactor:reactor-core",
+   "org.reactivestreams:reactive-streams:1.0.4",
+   "jakarta.jms:jakarta.jms-api:3.1.0",
+   "com.google.protobuf:protobuf-java",
+   "com.google.protobuf:protobuf-java-util",
+   "com.google.code.gson:gson:2.11.0",
+   "com.google.guava:guava:33.5.0-jre",
+   "org.slf4j:slf4j-api:2.0.17",
+   "org.slf4j:slf4j-nop:2.0.17"
+  ]
+ },
+ "noticed": [
+  {
+   "name": "json-lines",
+   "url": "https://github.com/spring-projects/spring-framework/pull/37559",
+   "outcome": "report",
+   "origin": "pre-existing",
+   "title": "ProtobufJsonEncoder spreads each message over several lines for application/x-ndjson and application/jsonl",
+   "why": "The default constructor uses JsonFormat.printer(), which prints a message over several lines. For the two streaming types the encoder adds one line break after each message, so two messages arrive as six lines and no line is a JSON value. A client that reads line by line fails at the first one. With JsonFormat.printer().omittingInsignificantWhitespace() every message is one line.",
+   "against": "One can pass a compact printer to the constructor.",
+   "promise": {
+    "says": "Each Line is a Valid JSON Value",
+    "url": "https://jsonlines.org/",
+    "from": "specification"
+   },
+   "notice": {
+    "who": "Whoever streams protobuf messages as JSON lines with the default encoder",
+    "effect": "data",
+    "input": "ordinary"
+   },
+   "attack": "no: every message still arrives whole, and a reader fails at the first line",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "ProtobufJsonEncoder, protobuf with x-ndjson or JSON Lines, several lines",
+    "issues": [],
+    "fixes": []
+   },
+   "cause": "https://github.com/spring-projects/spring-framework/blob/0f5917c1f22796e71dfaba6b81f2afd563e2c64c/spring-web/src/main/java/org/springframework/http/codec/protobuf/ProtobufJsonEncoder.java#L125",
+   "program": "report/JsonLines.java",
+   "shows": "2 messages, 6 lines"
+  },
+  {
+   "name": "inherited-hierarchy",
+   "url": "https://github.com/spring-projects/spring-framework/pull/34723",
+   "outcome": "report",
+   "origin": "pre-existing",
+   "title": "A bean override fails if its test class inherits the context hierarchy from a superclass",
+   "why": "The context of each level is built for the class that declares the hierarchy. The search for overrides sees only that superclass and finds none. Then the override's field cannot be injected, and the test fails with IllegalStateException. Its advice to check the context names doesn't help, because they match. With the hierarchy on the test class itself the same override works.",
+   "against": "All subclasses share these contexts, so the override of one of them cannot simply become part of them.",
+   "promise": {
+    "says": "The bean override must specify a context name that matches a name configured via the name attribute in @ContextConfiguration",
+    "url": "https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/hierarchies.html",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever keeps the context hierarchy in a common base class and mocks a bean in one of the tests",
+    "effect": "exception",
+    "input": "ordinary"
+   },
+   "attack": "no: it only affects an application's own tests",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "bean override, TestBean or MockitoBean with ContextHierarchy on a superclass, no BeanOverrideHandler has been registered",
+    "issues": [],
+    "fixes": []
+   },
+   "cause": "https://github.com/spring-projects/spring-framework/blob/0f5917c1f22796e71dfaba6b81f2afd563e2c64c/spring-test/src/main/java/org/springframework/test/context/bean/override/BeanOverrideContextCustomizerFactory.java#L38",
+   "program": "report/InheritedHierarchy.java",
+   "shows": "@ContextHierarchy on its superclass: Test class Inherited declares @BeanOverride fields [answer], but no BeanOverrideHandler has been registered"
+  },
+  {
+   "name": "default-headers",
+   "url": "https://github.com/spring-projects/spring-framework/pull/37325",
+   "outcome": "report",
+   "origin": "pre-existing",
+   "title": "defaultHeaders cannot add a value to a header that defaultHeader has set",
+   "why": "The builders of WebClient, RestClient and WebTestClient keep the values of defaultHeader(name, values) as Arrays.asList(values), a list of fixed size. So defaultHeaders(headers -> headers.add(name, value)) throws UnsupportedOperationException for that name. Replacing or removing the header works.",
+   "against": "One can give all values in one call of defaultHeader.",
+   "promise": {
+    "says": "Provides access to every defaultHeader(String, String...) declared so far with the possibility to add, replace, or remove",
+    "url": "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/reactive/function/client/WebClient.Builder.html",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever adds a value to a client builder that already has a default header, for example a shared one",
+    "effect": "exception",
+    "input": "ordinary"
+   },
+   "attack": "no: the client's own setup fails at once, before any request is sent",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "defaultHeader and defaultHeaders, UnsupportedOperationException",
+    "issues": [],
+    "fixes": []
+   },
+   "cause": "https://github.com/spring-projects/spring-framework/blob/0f5917c1f22796e71dfaba6b81f2afd563e2c64c/spring-webflux/src/main/java/org/springframework/web/reactive/function/client/DefaultWebClientBuilder.java#L150",
+   "program": "report/DefaultHeaders.java",
+   "shows": "RestClient: java.lang.UnsupportedOperationException"
+  },
+  {
+   "name": "closed-connection",
+   "url": "https://github.com/spring-projects/spring-framework/pull/29116",
+   "outcome": "report",
+   "title": "The JMS SingleConnectionFactory keeps a closed connection if initConnection() cannot replace it",
+   "why": "initConnection() closes the current connection and then asks for a new one. If that fails, the field still holds the closed one. createConnection() hands it out from then on, also after the broker is back. resetConnection() drops the old connection first, so the next call connects again.",
+   "against": "The factory itself calls initConnection() only while it has no connection. It takes a caller that renews a working one by hand.",
+   "promise": {
+    "says": "Closes and reinitializes the Connection if an underlying Connection is present already",
+    "url": "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/jms/connection/SingleConnectionFactory.html",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever renews the shared connection with initConnection() while the broker is away",
+    "effect": "exception",
+    "input": "unusual"
+   },
+   "attack": "no: only the application's own code can call it",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "SingleConnectionFactory, initConnection, closed connection",
+    "issues": [],
+    "fixes": []
+   },
+   "cause": "https://github.com/spring-projects/spring-framework/blob/0f5917c1f22796e71dfaba6b81f2afd563e2c64c/spring-jms/src/main/java/org/springframework/jms/connection/SingleConnectionFactory.java#L409",
+   "program": "report/ClosedConnection.java",
+   "shows": "attempt 2 after the broker is back: connection 1 is closed"
+  }
+ ]
+}

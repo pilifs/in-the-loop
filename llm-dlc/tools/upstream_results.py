@@ -1,12 +1,14 @@
 """What could be told to other projects: what is ready for the user, and what an agent still has to do for the rest.
 
 A result needs the newest release, a judgment (judged_results.py) and, if it is worth a report or a question, a small
-program that shows it by itself. Then the user files it or decides against it. This says how far each result is, and
-writes the text from what the case holds. `python3 factory upstream` shows it.
+program that shows it by itself. Then the user files it or decides against it. The same goes for what somebody noticed
+beside the claims. This says how far each one is, and writes the text from what the case holds. `python3 factory upstream`
+shows it.
 """
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+import contextlib
 import hashlib
 import json
 from pathlib import Path
@@ -78,6 +80,18 @@ def step(row: dict, judgment: dict | None, release: dict | None, program: bytes 
     return PROGRAM, "Its program does not print " + json.dumps(judgment["shows"], ensure_ascii=False)
 
 
+def step_beside(row: dict) -> tuple[str, str]:
+    """How far a noticed thing is. Its answers say all, since no landing has to record them."""
+    record, release = row["confirmation"], judged.ASK_RELEASE.format(posixpath.dirname(row["review"]))
+    if row["told"]:
+        return (TOLD, row["told"]) if judged.a_link(row["told"]) else (DONE, "declined")
+    if row["needs"]:
+        return (CHECK, ASK[CHECK]) if row["needs"] == [release] else (JUDGE, ASK[JUDGE])
+    if record["action"] in judged.reports.DRAFTS:
+        return FILE, ""
+    return (OPEN, record["revisit"] or "") if record["action"] == "hold" else (DONE, record["interpretation"])
+
+
 def strength(row: dict, answers: dict) -> tuple:
     """The strongest first: a report before a question, then by how ordinary the input is, what happens, who promised
     otherwise, and whether the change brought it in."""
@@ -106,11 +120,11 @@ def written(row: dict, answers: dict, release: dict | None, program: str | None,
     number = "#" + row["url"].rsplit("/", 1)[1]
     since = {"introduced": f"It came with {number}.", "pre-existing": f"It was the same before {number}, where I noticed it.",
              "proposal-only": f"It is in {number}, which is still open."}.get(answers.get("origin") or judged.origin(row), f"It concerns {number}.")
-    build = f"a build of {number} (`{row['revisions']['fix'][:12]}`)"
+    build = f"a build of {number} (`{row['revisions']['fix'][:12]}`)" if row["revisions"] else ""
     version = re.match(r"[0-9]+([.][0-9]+){0,2}", jdk) if isinstance(jdk, str) else None
     environment = f" on JDK {version[0]}" if version else ""
     if program is None:
-        lines = [answers["why"], "", f"Seen with {build}{environment}. {since}", ""]
+        lines = [answers["why"], "", (f"Seen with {build}{environment}. " if build else "") + since, ""]
         if note := answers.get("release"):
             lines += [note, ""]
         lines += [answers["steps"], ""]
@@ -201,10 +215,29 @@ def result(root: Path, case: str, row: dict, about: tuple) -> dict:
             now, needs = LAND, RECORDED
         elif now == LAND or (now == FILE and not newer):
             now, needs = JUDGE, ASK[JUDGE]
-    title = answers.get("title")
+    return entry(row, answers, release, program, now, needs)
+
+
+def entry(row: dict, answers: dict, release: dict | None, program: Path | None, now: str, needs: str) -> dict:
+    """One line of the list, and what its report is written from."""
+    case, record, title = posixpath.dirname(row["review"]), row.get("confirmation") or {}, answers.get("title")
     return {"id": row["id"], "case": case, "claim": row["claim"], "url": row["url"], "of": record.get("primary", row["id"]),
             "title": title if judged.a_title(title) else record.get("title") or row["statement"], "step": now, "needs": needs.replace("CASE", case), "outcome": answers.get("outcome"),
             "newest": judged.newest(row, release, answers)[1], "strength": strength(row, answers), "parts": (row, answers, release, program)}
+
+
+def beside(root: Path, holds: set[str]) -> list[dict]:
+    """What was noticed beside the claims, in every case and where there is none. `result judge` says what is wrong with a
+    file that can't be read."""
+    out = []
+    for place in (review_candidates.PROJECTS, "verification/noticed"):
+        for file in (root / place).rglob(judged.FILE):
+            case, data = file.parent.relative_to(root).as_posix(), b"" if file.is_symlink() else file.read_bytes()
+            if b'"noticed"' in data and not hidden(case, holds):
+                with contextlib.suppress(ValueError, KeyError, TypeError, AttributeError, OSError):
+                    out += [entry(row, row["answers"], row["release"], release_check.program_path(root, case, row["answers"].get("program")), *step_beside(row))
+                            for row in judged.noticed(root, case, judged.checked(json.loads(data)))]
+    return out
 
 
 def results(root: Path) -> list[dict]:
@@ -217,8 +250,8 @@ def results(root: Path) -> list[dict]:
             cases[case].append(row)
     for case, rows in cases.items():
         about = of_case(root, case, rows)
-        for row in rows:
-            out.append({**result(root, case, row, about), "card": card(cards, row["url"])})
+        out += [result(root, case, row, about) for row in rows]
+    out = [{**row, "card": card(cards, row["url"])} for row in out + beside(root, holds)]
     alike = Counter(row["of"] for row in out)
     return sorted(({**row, "alike": alike[row["id"]] - 1} for row in out if row["of"] == row["id"]), key=lambda row: row["strength"])
 
@@ -235,14 +268,14 @@ def report(root: Path, ready: dict) -> dict:
     case = ready["case"]
     if ready["step"] != FILE or hidden(case, withheld(root)):
         raise Problem("This result is unavailable for reporting")
-    row, answers, release, listed = ready["parts"]
+    row, answers, release, _ = ready["parts"]
     program = release_check.program_path(root, case, answers.get("program"))
     data = program.read_bytes() if program else None
-    if listed and step(row, answers, release, data)[0] != FILE:
+    if judged.current_output(answers, release, data) != release:
         raise Problem("The program changed. Check it again before reporting")
     fix = judged.confirmation.resolved_receipts(row)["fix"]
     runtime = (root / fix).with_name("runtime.json") if fix else None
-    jdk = load(runtime).get("jdk") if runtime and runtime.is_file() else None
+    jdk = load(runtime).get("jdk") if runtime and runtime.is_file() else (release or {}).get("jdk")
     text = written(row, answers, release, data.decode("utf-8") if data is not None else None, jdk)
     return {"text": text, "to": address(ready["card"]["reports"], ready["title"], text), "wants": ready["card"].get("wants"), "against": answers["against"],
             "notice": answers["notice"]}
@@ -268,8 +301,3 @@ def cases_of(root: Path, names: list[str]) -> list[str]:
     if none := projects - {project(row).lower() for row in rows}:
         raise ValueError(f"no result of {', '.join(sorted(none))} waits for the newest release")
     return list(dict.fromkeys(case for name in names for case in ([row["case"] for row in rows if project(row).lower() == name.lower()] if name.lower() in projects else [name])))
-
-
-def older(root: Path) -> int:
-    """How many entries of the older register are no result of a case, so that they are missing here."""
-    return sum(not review_candidates.ID.search(text) for text in review_candidates.register_entries(root).values())

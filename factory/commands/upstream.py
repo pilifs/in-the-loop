@@ -55,8 +55,6 @@ def upstream(project=""):
         lines += [f"  {name:42} " + ", ".join(f"{many[step]} {words}" for step, words in tool.FOR_AN_AGENT.items() if many[step]) for name, many in tool.by_project(rows)]
     lines.append(", ".join([f"{steps['told']} reported", f"{steps['done']} settled", *([f"{steps['land']} judged and waiting for their landing"] if steps["land"] else []),
                             f"{steps['open']} open until something else is known"]))
-    if not project and (more := tool.older(ROOT)):
-        lines.append(f"{more} older ones are only in VF-065: python3 factory finding show 65")
     return Answer(lines, plain(rows), next=f"upstream show {ready[0]['id']}" if ready else "")
 
 
@@ -74,8 +72,10 @@ def show(id):
         said = {**tool.FOR_AN_AGENT, "land": "judged", "open": "open until something else is known", "told": "reported", "done": "settled"}[row["step"]]
         return Answer([line(row), row["newest"], f"{said[0].upper()}{said[1:]}. {row['needs']}"], plain([row])[0], code=NO)
     text = tool.report(ROOT, row)
-    choice = f"python3 llm-dlc/tools/review_candidates.py choice {row['id']}"
+    choice, file = f"python3 llm-dlc/tools/review_candidates.py choice {row['id']}", f"{row['case']}/judgments.json"
+    noted = ([f'Sent: write "told": "LINK" beside "name": "{row["claim"]}" in {file}, or let an agent do it', 'Not worth their time: the same with "no: REASON"']
+             if row["id"].startswith("NT-") else [f"Sent: {choice} reported --issue URL --why TEXT", f"Not worth their time: {choice} declined --why TEXT"])
     return Answer([line(row), row["newest"], f"Who notices: {text['notice']['who']} ({text['notice']['effect']}, {text['notice']['input']} input)",
                    f"Against it: {text['against']}", *([f"They ask for: {text['wants']}"] if text["wants"] else []), "", f"# {row['title']}", "", text["text"],
-                   f"Send it here: {text['to']}", f"Sent: {choice} reported --issue URL --why TEXT", f"Not worth their time: {choice} declined --why TEXT"],
+                   f"Send it here: {text['to']}", *noted],
                   {**plain([row])[0], **text}, whole=True)

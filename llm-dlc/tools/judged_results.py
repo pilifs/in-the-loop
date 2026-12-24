@@ -9,6 +9,10 @@ Before the proof every predicted defect says in plan.json:
 After it CASE/judgments.json says for each result what it is, why, and what a search upstream found. All the rest comes
 from the case: revisions, observations, controls, releases, files and dates. `python3 factory result judge CASE` says what
 is still missing.
+
+The same file holds under `noticed` what somebody noticed beside the claims, also by reading alone. It has a `name` in place
+of a claim and gives the same answers. The list reads it from there, so no landing has to record it. Where no case has the
+JARs, the file lies in verification/noticed/OWNER/REPOSITORY and names them itself (release_check.by_name).
 """
 from __future__ import annotations
 
@@ -63,6 +67,8 @@ OUTCOMES = {
 CHOOSE = '"outcome": ' + "; ".join(f"{name} ({outcome.means})" for name, outcome in OUTCOMES.items())
 ASKED = ("promise", "notice", "attack")
 KEYS = {"claim", "outcome", "title", "why", "against", "cause", "sameAs", "upstream", "release", "program", "shows", "steps", "next", "origin", "surface", "seen", *ASKED}
+NOTICED = "noticed"
+BESIDE = ("name", "url", "told")    # what a noticed thing says beyond the answers of a judgment
 SHOWS = '"shows": a piece of the program\'s output that only the defect prints'
 STEPS = '"steps": this case has no Java caller, so tell in Markdown what to do and what happens then'
 OURS = held_results.OURS
@@ -142,7 +148,9 @@ def linked(value):
 
 
 def matches(row: dict, release: dict | None) -> bool:
-    """Only a check of the measured job on this pair can supply a version or test date."""
+    """Only a check of the measured job on this pair can supply a version or test date. A noticed thing has no such job."""
+    if row.get("kind") == NOTICED:
+        return isinstance(release, dict)
     receipt = row["evidence"].get("fix") or ""
     job = re.search(r"(?:^|/)runs/([^/]+)/", receipt)
     return bool(isinstance(release, dict) and job and release.get("of") == job[1]
@@ -185,6 +193,8 @@ def newest(row: dict, release: dict | None, judgment: dict) -> tuple[str, str]:
     if "problem" in release:
         return "blocked", f"The newest release could not be run: {release['problem']}."
     standing, version = release["standing"], release["release"]
+    if row.get("kind") == NOTICED:
+        return by_its_program(judgment, release)
     sentence = f"In the newest release: {release_check.worded(standing, row['claim'], version)}."
     state = standing["claims"].get(row["claim"]) if standing["comparable"] else None
     if state == "as before the change":
@@ -192,6 +202,19 @@ def newest(row: dict, release: dict | None, judgment: dict) -> tuple[str, str]:
     if state != "same" and shown_by(judgment, release, "release"):
         return "reproduced", f"In the newest release: its own program shows it in {version}."
     return {"same": "reproduced"}.get(state, "inconclusive"), sentence
+
+
+def by_its_program(judgment: dict, release: dict) -> tuple[str, str]:
+    """No claim and no control speaks for a noticed thing, only its own program."""
+    version, ran = release["release"], programs_run(judgment, release)
+    if not ran:
+        return "not-run", "Its program was not run."
+    if shown_by(judgment, release, "release"):
+        return "reproduced", f"In the newest release: its own program shows it in {version}."
+    if release["standing"]["hasChange"] is False and shown_by(judgment, release, "merge"):
+        return "not-yet", f"In the newest release: {version} does not have the change yet."
+    return ("absent", f"In the newest release: its own program does not show it in {version}.") if printed(ran.get("release")) else (
+        "inconclusive", f"In the newest release: its own program could not be run on {version}.")
 
 
 def release_missing(case: str, judgment: dict, state: str, sentence: str, *, runnable=True) -> str | None:
@@ -386,17 +409,17 @@ def load(path: Path):
 
 def checked(document: dict) -> dict:
     """Never collapse two answers for one claim or discard other fields while marking a file."""
-    if (not isinstance(document, dict) or document.get("schema") != SCHEMA
-            or set(document) - {"schema", "by", "on", "results"} or not isinstance(document.get("results"), list)):
-        raise ValueError(f'{FILE} needs schema {SCHEMA}, a results list and optionally by and on')
-    claims = set()
-    for item in document["results"]:
-        if not isinstance(item, dict) or not words(item.get("claim")):
-            raise ValueError(f"each result in {FILE} needs a claim name")
-        if item["claim"] in claims:
-            raise ValueError(f"{FILE} has more than one judgment for {item['claim']}")
-        claims.add(item["claim"])
-    return document
+    if (not isinstance(document, dict) or document.get("schema") != SCHEMA or set(document) - {"schema", "by", "on", "results", NOTICED, "about"}
+            or not all(isinstance(document.get(key, []), list) for key in ("results", NOTICED)) or not {"results", NOTICED} & set(document)):
+        raise ValueError(f'{FILE} needs schema {SCHEMA}, a results or a noticed list and optionally by and on')
+    names = set()
+    for item, key in [*((item, "claim") for item in document.get("results", [])), *((item, "name") for item in document.get(NOTICED, []))]:
+        if not isinstance(item, dict) or not words(item.get(key)):
+            raise ValueError(f"each {'result' if key == 'claim' else 'noticed thing'} in {FILE} needs a {key}{' name' if key == 'claim' else ''}")
+        if item[key] in names:
+            raise ValueError(f"{FILE} has more than one judgment for {item[key]}")
+        names.add(item[key])
+    return {"results": [], **document}
 
 
 def facts_of(root: Path, case: str, row: dict, plan: dict, judged: dict) -> tuple[dict | None, dict]:
@@ -452,6 +475,37 @@ def proposals(root: Path, case: str, rows: list[dict], judged: dict, *, newest_s
     needs.update(without_first(records, judgments))
     records = {claim: full for claim, full in records.items() if not needs[claim]}
     return list(grouped(records, judgments).values()), {claim: lacking for claim, lacking in needs.items() if lacking}
+
+
+def noticed(root: Path, case: str, document: dict) -> list[dict]:
+    """What DOCUMENT, the judgments.json of CASE, holds beside its results: each thing in the form of a result, so that the
+    list and the report treat both alike, with its `answers` and what it still `needs`."""
+    if not document.get(NOTICED):
+        return []
+    plan, release, out = release_check.plan_of(root, case), release_check.latest(root, case), []
+    for item in document[NOTICED]:
+        answers = linked({key: value for key, value in item.items() if key not in BESIDE})
+        where = item.get("url", plan["url"])
+        known = isinstance(where, str) and bool(re.fullmatch(r"https://github\.com/[^/]+/[^/]+/(pull|issues)/\d+", where))
+        row = {"id": "NT-" + confirmation.digest([case, item["name"]])[:10], "claim": item["name"], "kind": NOTICED, "statement": item["name"], "shape": "",
+               "url": where if known else plan["url"], "pullRequest": "landed", "revisions": plan["revisions"], "review": f"{case}/review.json",
+               "observedSha256": "", "told": item.get("told"), "answers": answers}
+        source = release_check.program_path(root, case, answers.get("program"))
+        row["release"] = own = current_output(answers, release, source.read_bytes() if source else None)
+        needs = missing(case, row, {}, answers, own, runnable="steps" not in answers)
+        worth = answers.get("outcome") in ("report", "ask")
+        if not known:
+            needs.append('"url": the pull request where it was noticed')
+        if worth and not source and "steps" not in answers:
+            needs.append('"program": report/NAME.java beside this file, which shows it by itself')
+        if row["told"] is not None and not a_link(row["told"]) and not re.match(r"no\b\W+\w+", str(row["told"])):
+            needs.append('"told": the link of the report, or "no: REASON" if the user decided against it')
+        # What is known about the release can stand in for a check, but not for a program that shows nothing.
+        if worth and not needs and source and not any(shown_by(answers, own, place) for place in ("release", "merge")):
+            needs.append(f'"shows": its program does not print {json.dumps(answers["shows"], ensure_ascii=False)}' if programs_run(answers, own) else ASK_RELEASE.format(case))
+        row["needs"], row["confirmation"] = needs, None if needs else {"title": answers["title"], "revisit": answers.get("next"), **decided(row, answers)}
+        out.append(row)
+    return out
 
 
 def material(root: Path, case: str, listing: list[str]) -> set[str]:
@@ -527,7 +581,8 @@ def judge(root: Path, case: str, *, by: str, on: str) -> dict:
     that nobody records it for something else later."""
     import finding_decisions
     import finding_workflow
-    case = finding_workflow.scope(root, case).as_posix()
+    alone = release_check.without_a_case(case)
+    case = alone or finding_workflow.scope(root, case).as_posix()
     if why := held_results.before_a_job(root, case, {}):
         raise ValueError(why[0])
     file = root / case / FILE
@@ -535,7 +590,12 @@ def judge(root: Path, case: str, *, by: str, on: str) -> dict:
         raise ValueError(f"{FILE} must be a file in this case")
     original = file.read_bytes() if file.is_file() else None
     judged = checked(json.loads(original)) if original is not None else {}
-    judged = {"schema": SCHEMA, "by": judged.get("by") or by, "on": judged.get("on") or on, "results": judged.get("results") or []}
+    judged = {**judged, "schema": SCHEMA, "by": judged.get("by") or by, "on": judged.get("on") or on, "results": judged.get("results") or []}
+    beside = noticed(root, case, judged)
+    lacking = {row["claim"]: row["needs"] for row in beside if row["needs"]}
+    if alone:
+        return {"case": case, "file": f"{case}/{FILE}", "rows": [], "records": [], "needs": lacking, "newest": {}, "settled": {}, "questions": [],
+                "runnable": False, "noticed": beside}
     plan = load(root / case / "plan.json")
     asset = (plan.get("route") or {}).get("asset")
     extra = [p.relative_to(root).as_posix() for p in (root / asset).rglob("*") if p.is_file()] if asset else []
@@ -567,8 +627,8 @@ def judge(root: Path, case: str, *, by: str, on: str) -> dict:
         if file.is_symlink() or file.read_bytes() != original:
             raise ValueError(f"{FILE} changed during review. Check it again")
         atomic_write(file, json.dumps(judged, ensure_ascii=False, indent=1) + "\n")
-    return {"case": case, "file": f"{case}/{FILE}", "rows": rows, "records": records, "needs": needs, "newest": newest_says, "settled": settled,
-            "questions": plan.get("questions") or [], "runnable": release_check.runnable(plan)}
+    return {"case": case, "file": f"{case}/{FILE}", "rows": rows, "records": records, "needs": {**needs, **lacking}, "newest": newest_says, "settled": settled,
+            "questions": plan.get("questions") or [], "runnable": release_check.runnable(plan), "noticed": beside}
 
 
 def told(answer: dict) -> list[str]:
@@ -576,6 +636,7 @@ def told(answer: dict) -> list[str]:
     judged, lines, open_ = {r["id"]: r for r in answer["records"]}, [], [r for r in answer["rows"] if answer["needs"].get(r["claim"])]
     lines += [f"{claim}: recorded before, {confirmation.status(d)}" for claim, d in answer["settled"].items()]
     lines += [f"{r['claim']}: judged, {confirmation.status(judged[r['id']])}: {judged[r['id']]['title']}" for r in answer["rows"] if r["id"] in judged]
+    lines += [f"{r['claim']}: noticed, {confirmation.status(r['confirmation'])}: {r['confirmation']['title']}" for r in answer["noticed"] if not r["needs"]]
     release, names = ASK_RELEASE.format(answer["case"]), {"parent": "before the change", "fix": "with the change"}
     for row in open_:
         needs, (state, sentence) = answer["needs"][row["claim"]], answer["newest"].get(row["claim"], ("", ""))

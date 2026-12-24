@@ -44,6 +44,7 @@ PINS = {"comparison.json", "routing.json", "handoff.json"}
 JUDGMENTS, CANDIDATES = "verification/review-candidates.json", "verification/review-candidates.md"
 REVIEW = re.compile(r"verification/projects/.+/review\.json")
 RESULT = re.compile(r"verification/results/.+/result\.json")
+JUDGED = re.compile(r"verification/(projects|noticed)/.+/judgments\.json")
 MEASURED = re.compile(r"(?:assessments/[^/]+/)?(?:callers/[^/]+/)?runs/[^/]+/.+")
 # Judged as our own doing, so there is nothing in the project that somebody could use.
 OURS = {"wrong-prediction": "no: our own claim was wrong, not the program", "own-setup": "no: our own setup caused it, not the program"}
@@ -214,11 +215,16 @@ def before_a_push(root, places, contents, leaving, public) -> list[str]:
     if problems := _stopped(active, [path for _, path in places]):
         return problems
     reviews = [place for place in places if REVIEW.fullmatch(place[1])]
+    judged = [place for place in places if JUDGED.fullmatch(place[1])]
     try:
         for data in contents([place for place in places if active and RESULT.fullmatch(place[1])]):
             if problems := _in_record(active, data):
                 return problems
         missing = unanswered(zip((path for _, path in reviews), contents(reviews), strict=True), leaving, public) if reviews else {}
+        # What somebody noticed beside the claims is in no review.
+        for (_, path), data in zip(judged, contents(judged) if judged else (), strict=True):
+            if silent := [str(item.get("name")) for item in json.loads(data).get("noticed") or [] if not answered(item.get("attack"))]:
+                missing.setdefault(path, []).extend(silent)
     except (ValueError, KeyError, TypeError, AttributeError):
         return ["could not read an outgoing job result, a review or its answers. Check them before trying again"]
     return [f"{path}: nobody has answered for {', '.join(claims)}. Record a judgment with its answer first "

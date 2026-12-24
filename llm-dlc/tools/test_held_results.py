@@ -172,6 +172,9 @@ class Answers(Store):
         public = {held.CANDIDATES: b"RC-0000000003 RC-0000000004"}
         self.assertEqual(self.push({CASE + "/review.json": json.dumps(review)}, files, public), [])
         self.assertTrue(self.push({CASE + "/review.json": "{"}))
+        beside = "verification/noticed/acme/widgets/judgments.json"
+        why, = self.push({beside: json.dumps({"noticed": [{"name": "small", "attack": NO}, {"name": "large"}]})})
+        self.assertIn(beside + ": nobody has answered for large.", why)
 
 
 class Push(test_checkpoint.Sandbox):

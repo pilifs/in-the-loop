@@ -8,6 +8,8 @@ question or nothing. Do it in the session that ran the proof, before it ends, be
 3. [What is it?](#then-judge-it) `python3 factory result judge "$case"`
 4. [Can a small program show it?](#show-it-with-a-program) Only for a report or a question.
 
+What you [noticed beside the claims](#what-you-noticed-beside-the-claims) takes the same way.
+
 The landing records the judgment. Only the user files a report. `python3 factory upstream` lists what is ready for them and
 what still needs an agent.
 
@@ -147,6 +149,32 @@ Use a regular source file inside `report/`. If you edit it, rerun the check so t
 measured program.
 If a new program takes an open question further, the project list asks for its release check and then a judgment.
 The earlier decision stands until the new judgment lands. A filing choice or a safety hold still takes precedence.
+
+## What you noticed beside the claims
+
+A proof often shows more than its claims ask, and some of it you only read. If the project should hear about it, write it
+into the same `judgments.json`:
+
+```json
+"noticed": [{"name": "keep-alive", "outcome": "report", "title": "...", "program": "report/KeepAlive.java", "shows": "..."}]
+```
+
+- **It has a name in place of a claim, and gives the same answers,** the one about harm first. `result judge` asks for
+  what is missing.
+- **It needs a program,** or `steps` where Java can't show it. `result check` runs it with the others. Something you only
+  read can stand without one. The list then says that the program is missing.
+- **No landing has to record it.** The list reads it from the file. Once the user has decided, `told` holds the link of the
+  report, or `"no: REASON"`.
+
+Where no case has the JARs, the file lies in `verification/noticed/OWNER/REPOSITORY`. There each thing has the `url` of
+the pull request where it was noticed, and the file says what the programs run on, the project's own JAR first. A JAR
+without a version stands for its newest release:
+
+```json
+"about": {"jdk": "21.0.13.0+9-tem", "jars": ["org.apache.avro:avro", "org.slf4j:slf4j-api:2.0.17"]}
+```
+
+`result judge` and `result check` take that folder like a case.
 
 ## Filing stays the user's
 

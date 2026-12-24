@@ -25,6 +25,7 @@ import sandbox  # noqa: E402
 import test_delayed_setup  # noqa: E402
 
 CASE, OTHER = "verification/projects/acme/tool/7/before-after", "verification/projects/acme/other/8/before-after"
+BESIDE = "verification/noticed/acme/tool"
 PLAN = [{"id": "q1", "role": "Intent"}, {"id": "q2", "role": "Control"}, {"id": "q3", "role": "Remaining defect"}]
 OLD, NEW, SAME = {"return": "old"}, {"return": "new"}, {"return": "1"}
 
@@ -153,6 +154,27 @@ class OnAMachine(unittest.TestCase):
                 rc.job(self.root, ["./" + CASE])
             self.assertNotIn("acme", str(caught.exception))
 
+    def test_a_folder_without_a_case_names_its_jars_and_one_without_a_version_is_the_newest_release(self):
+        folder = "verification/noticed/acme/tool"
+        self.write(folder + "/judgments.json", {"noticed": [{"name": "small", "program": "report/Shown.java"}]})
+        with self.assertRaisesRegex(Problem, "has no program"):
+            rc.job(self.root, [folder])
+        self.write(folder + "/report/Shown.java", "public class Shown { }")
+        for about in (None, {"jdk": "21", "jars": []}, {"jdk": "../21", "jars": ["org.acme:tool"]}, {"jdk": "21", "jars": ["org/acme/tool.jar"]}):
+            self.write(folder + "/judgments.json", {"about": about, "noticed": [{"name": "small", "program": "report/Shown.java"}]})
+            with self.assertRaisesRegex(Problem, 'needs "about"'):
+                rc.job(self.root, [folder])
+        self.write(folder + "/judgments.json", {"about": {"jdk": "21", "jars": ["org.acme:tool", "org.dep:lib:1.0"]}, "noticed": [{"name": "small", "program": "report/Shown.java"}]})
+        spec, operation, inputs = rc.job(self.root, [folder])
+        self.assertEqual((inputs, spec["outputs"], readiness.problems(operation)), ([], [folder + "/runs"], []))
+        jar = self.root / "any.jar"
+        jar.write_bytes(b"bytes")
+        central = mock.Mock(versions=lambda *_: ["1.0", "2.0", "3.0-M1"], jar=lambda group, artifact, version, _: None if version == "9" else jar)
+        laid = rc.fetched(["org.acme:tool", "org.dep:lib:1.0"], central, self.root)
+        self.assertEqual((laid["artifact"], laid["release"], list(laid["jars"])), ("org.acme:tool", "2.0", ["org.acme:tool:2.0", "org.dep:lib:1.0"]))
+        with self.assertRaisesRegex(Problem, "has no org.acme:tool:9"):
+            rc.fetched(["org.acme:tool:9"], central, self.root)
+
     def test_a_retry_reads_its_own_versions_and_needs_a_new_final_answer(self):
         source = {"plan": {"url": "https://github.com/acme/tool/pull/7"}, "held": ([], []),
                   "entries": {"pins": [{"file": "tool-1.1-SNAPSHOT.jar", "own": True}]}}
@@ -254,7 +276,10 @@ class AsAJob(unittest.TestCase):
         self.write(CASE + "/report/Shown.java", "public class Shown { public static void main(String... a) { System.out.println(Tool.name()); System.exit(3); } }")
         self.write(CASE + "/judgments.json", {"results": [{"claim": q, "program": name} for q, name in (
             ("q3", "report/Shown.java"), ("q1", "report/Gone.java"), ("q4", "../elsewhere.java"))]})
-        spec, operation, inputs = rc.job(self.repo.dir, [CASE, OTHER])
+        # Somebody noticed a thing in the first project that no case has the JARs of.
+        self.write(BESIDE + "/report/Alone.java", "public class Alone { public static void main(String... a) { System.out.println(Tool.name()); } }")
+        self.write(BESIDE + "/judgments.json", {"about": {"jdk": JDK.name, "jars": ["org.acme:tool:1.1"]}, "noticed": [{"name": "small", "program": "report/Alone.java"}]})
+        spec, operation, inputs = rc.job(self.repo.dir, [CASE, OTHER, BESIDE])
         self.assertEqual((inputs, {Path(read).expanduser() for read in operation["reads"]}), ([], {JDK, merge.parent}))
         small = {"cpus": 1, "memory": "1G", "duration": "1m"}
         self.write("job.json", {**spec, "resources": small})
@@ -267,13 +292,14 @@ class AsAJob(unittest.TestCase):
         self.assertIn(f"{check}: passed", self.repo.pipeline("run", "--rev", "HEAD", env=self.env).stdout)
         self.assertEqual(len(dropped), 1)
         outputs = self.repo.dir / "verification/.state/results" / check / "outputs"
-        first, second = (rc.load(outputs / case / "runs" / check / "release.json") for case in (CASE, OTHER))
+        first, second, alone = (rc.load(outputs / case / "runs" / check / "release.json") for case in (CASE, OTHER, BESIDE))
         self.assertEqual((first["release"], first["standing"]["hasChange"], first["observations"]["q1"]), ("1.1", False, {"return": "old"}))
         self.assertEqual(first["notes"], ["can't be compared with 2.0: its controls q2 behave differently there; "
                                           "without tool-1.1-SNAPSHOT.jar: org.acme:tool:2.0 is not published"])
         shown = {name: (ran["release"], ran["merge"]) for name, ran in first["programs"].items()}
         self.assertEqual(shown, {"report/Shown.java": ({"exit": 3, "output": "old"}, {"exit": 3, "output": "new"})})
         self.assertIn("write down the Maven group", second["problem"])
+        self.assertEqual((alone["release"], alone["jdk"], alone["programs"]["report/Alone.java"]["release"]), ("1.1", JDK.name, {"exit": 0, "output": "old"}))
 
 
 if __name__ == "__main__":

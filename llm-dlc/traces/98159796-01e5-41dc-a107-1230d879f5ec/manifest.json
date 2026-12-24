@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-24T02:07:11.645Z",
-  "duration_seconds": 192448,
+  "ended": "2026-12-24T02:37:53.328Z",
+  "duration_seconds": 194290,
   "stats": {
     "turns": 79,
-    "api_calls": 1878,
-    "tool_calls": 3154,
-    "tool_errors": 49,
-    "compactions": 29,
+    "api_calls": 1932,
+    "tool_calls": 3239,
+    "tool_errors": 50,
+    "compactions": 30,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 3890,
-      "output_tokens": 4638421,
-      "cache_read_input_tokens": 625177261,
-      "cache_creation_input_tokens": 14032247
+      "input_tokens": 3998,
+      "output_tokens": 4800883,
+      "cache_read_input_tokens": 643962037,
+      "cache_creation_input_tokens": 14511288
     }
   },
   "tools": {
-    "Bash": 3051,
+    "Bash": 3133,
+    "Read": 26,
     "Write": 24,
-    "Read": 23,
     "Agent": 19,
     "ToolSearch": 14,
     "WebSearch": 9,
@@ -475,24 +475,38 @@
     {
       "index": 29,
       "started": "2026-12-24T01:41:21.817Z",
-      "ended": "2026-12-24T02:07:11.645Z",
+      "ended": "2026-12-24T02:10:40.993Z",
       "turns": 0,
-      "api_calls": 66,
+      "api_calls": 70,
       "usage": {
-        "input_tokens": 132,
-        "output_tokens": 124858,
-        "cache_read_input_tokens": 22893731,
-        "cache_creation_input_tokens": 510374
+        "input_tokens": 140,
+        "output_tokens": 134562,
+        "cache_read_input_tokens": 25055745,
+        "cache_creation_input_tokens": 535681
       },
-      "peak_context_tokens": 531925
+      "peak_context_tokens": 557232
+    },
+    {
+      "index": 30,
+      "started": "2026-12-24T02:10:42.473Z",
+      "ended": "2026-12-24T02:37:53.328Z",
+      "turns": 0,
+      "api_calls": 50,
+      "usage": {
+        "input_tokens": 100,
+        "output_tokens": 152758,
+        "cache_read_input_tokens": 16622762,
+        "cache_creation_input_tokens": 453734
+      },
+      "peak_context_tokens": 475285
     }
   ],
   "log": {
-    "sha256": "abfbcefb01d07e8ff8db4913f9b6bbe27a72b581eff2d9cd87ed488b1928ca50",
-    "bytes": 30074272,
-    "lines": 22074,
+    "sha256": "b55143f2e2081a0d1dc23ae6e2fcc1cd897333afb4019bc0e36c51aa492e8236",
+    "bytes": 31003605,
+    "lines": 22647,
     "gzip_bytes": null,
-    "cutId": "8591b84a2f0c074e24cc8d72fb4790e7647cb897601e15ac84af0a564bc3d3cd",
+    "cutId": "3801ce3de2752220ca2c06cf3057473c262516673f476cd3b76ead0e28b2ecd6",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1945,6 +1959,14 @@
       "summary": "Show findings by what their judgment says",
       "body": "The generated page of findings told its readers to classify each one with a command that has five classes of its own. Since the judgments there were two ways to record the same decision, and the page went on calling judged results unclassified.\n\nThe page now has three parts: what is judged, grouped by the outcome, what is still to be judged, and what a plan asked or predicted without a result. It names the two commands that are in use. The 25 questions that plans raised no longer look like open work, because the judgments of their cases answer them.\n\nThe command `classify` and its path through the writer are gone. All 18 requests of that kind in the ledger were completed. Decisions that were recorded with it are still read, by this page and by the viewer.\n\nAn open result gets a fresh start when somebody gives it a new answer, unless its pull request never landed.\n\n152 of 152 quick test targets and 77 replays passed. The review of the earlier steps is part of this line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "abfbcefb01d07e8ff8db4913f9b6bbe27a72b581eff2d9cd87ed488b1928ca50"
+    },
+    {
+      "change_id": "vttqnurpxovnyzwvpxtrpxtyrmmnrlvl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give noticed things the same way to the user as results",
+      "body": "A proof often shows more than its claims ask. Such things went into a table in VF-065 by hand, without a check of the newest release, without a program and without the question about harm.\n\nThey now stand under `noticed` in the judgments.json of their case. They have a name in place of a claim and give the same answers. The release check runs their programs with the others, and `python3 factory upstream` lists them. The list reads the file itself, so no landing has to record anything. Once the user has decided, `told` holds the link of the report or the reason against it. A push stops at one that doesn't answer whether it could harm people.\n\nWhere no case has the JARs, verification/noticed/OWNER/REPOSITORY names a JDK and the JARs. One without a version stands for its newest release.\n\nAll 31 entries of the register without a judged result were compared with the newest sources and trackers. Nine are worth telling and have a program that shows them. Seven of those ran on published releases, one on the merged build. The other 22 are repaired, known or harmless, and verification/noticed/README.md says why. Three Spring Boot rows of the table join them. Seven open results of older examples need nothing.\n\n156 of 156 quick test targets and 77 replays passed. Four of the six folders ran as a real job, with the resolver, the door and the sandbox, and a stand-in for Maven Central. The other two need a JAR that is not on this machine.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b55143f2e2081a0d1dc23ae6e2fcc1cd897333afb4019bc0e36c51aa492e8236"
     }
   ],
   "logs": {
@@ -2800,6 +2822,15 @@
       "lines": 22074,
       "gzip_bytes": null,
       "cutId": "8591b84a2f0c074e24cc8d72fb4790e7647cb897601e15ac84af0a564bc3d3cd",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "b55143f2e2081a0d1dc23ae6e2fcc1cd897333afb4019bc0e36c51aa492e8236": {
+      "url": null,
+      "bytes": 31003605,
+      "lines": 22647,
+      "gzip_bytes": null,
+      "cutId": "3801ce3de2752220ca2c06cf3057473c262516673f476cd3b76ead0e28b2ecd6",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
