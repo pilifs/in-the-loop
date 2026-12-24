@@ -218,7 +218,8 @@ pub(super) fn outgrown(sum: &Number, counter: &Number, failed: &BTreeSet<(Scalar
         return None;
     }
     let below = |power: u8| sum.values.iter().zip(&counter.values).all(|(x, y)| *x <= y << power);
-    (1..=MOST_TIMES).map(|power| (power, Form::AtMostTimes(counter.of.clone(), power))).find(|(power, form)| below(*power) && !failed.contains(&(sum.of.clone(), form.clone()))).map(|(_, form)| (sum.of.clone(), form))
+    // Twice and four times as much are what buffers and encodings come to. Past those the greatest bound says enough.
+    [1, 2, MOST_TIMES].into_iter().map(|power| (power, Form::AtMostTimes(counter.of.clone(), power))).find(|(power, form)| below(*power) && !failed.contains(&(sum.of.clone(), form.clone()))).map(|(_, form)| (sum.of.clone(), form))
 }
 
 /// What excuses the samples that do not have the relation `form` of the number `of`, where others have it: a flag that

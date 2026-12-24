@@ -478,6 +478,9 @@ impl Engine<'_> {
                         return Some(Err(stop));
                     }
                 }
+                if path.objects[original].is_large() && path.objects[original].fill.is_some() {
+                    return Some(self.copy_of_large(path, original, length));
+                }
                 let from = path.objects[original].as_array()?.clone();
                 let class = path.objects[original].class.clone();
                 let negative = self.b.negative(length);
@@ -500,7 +503,7 @@ impl Engine<'_> {
                                 Ok(cells) => cells,
                                 Err(stop) => return Some(Err(stop)),
                             },
-                            Ok(true) => match self.array_cells(path, length) {
+                            Ok(true) => match self.number_cells(path, length) {
                                 Ok(Some(cells)) => cells,
                                 Ok(None) => return Some(self.new_large_copy(path, original, length, held)),
                                 Err(stop) => return Some(Err(stop)),

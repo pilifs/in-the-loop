@@ -1874,24 +1874,22 @@ fn array_list_subclasses_canonical_names_and_duration_execute_their_selected_jdk
     assert_eq!(wrong_duration.verdict, Verdict::Violation, "{}", wrong_duration.output);
 }
 
-/// An array whose size an input gives is followed past the bound by its length alone: what is inside it and what is not is
-/// known, and what its cells hold is not, so that neither is claimed.
+/// An array whose size an input gives is followed past the bound by its length and what was done to it: what is inside it and what
+/// is not is known, and what its cells hold is as long as there were not too many writes.
 #[test]
-fn an_array_as_large_as_the_input_says_has_its_length_and_any_cells() {
+fn an_array_as_large_as_the_input_says_has_its_length_and_what_was_written() {
     jvmcontract::tool_tier!();
     let Some(classes) = classes() else { return };
     assert!(Command::new("java").arg("-cp").arg(classes).arg("claims.Allocated").status().unwrap().success());
-    for name in ["decoded", "ranges", "copied", "fixed"] {
+    for name in ["decoded", "ranges", "copied", "fixed", "zero", "kept", "vast"] {
         let o = run(&options(classes, &format!("claims.Allocated#{name}"), 4, &format!("allocated-{name}")));
         assert_eq!(o.verdict, Verdict::Verified, "{name}: {}", o.output);
         assert!(o.stated.as_ref().is_some_and(|s| s.assumptions.iter().any(|a| a.text.contains("the JVM has the memory for every array"))), "{:?}", o.stated);
         assert!(o.search.as_ref().and_then(|s| s.native.as_ref()).is_some_and(|n| n.large_arrays.iter().any(|at| at.starts_with("claims.Allocated."))), "{}", o.output);
     }
-    for name in ["zero", "kept"] {
-        let o = run(&options(classes, &format!("claims.Allocated#{name}"), 4, &format!("allocated-{name}")));
-        assert_eq!(o.verdict, Verdict::Unverifiable, "{name}: {}", o.output);
-        assert!(o.output.contains(&format!("larger than the tool's own checker holds cells for (in claims.Allocated.{name})")), "{}", o.output);
-    }
+    let o = run(&property::Options { unwind: 80, ..options(classes, "claims.Allocated#rewritten", 4, "allocated-rewritten") });
+    assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
+    assert!(o.output.contains("larger than the tool's own checker holds cells for (in claims.Allocated.rewritten)"), "{}", o.output);
     let small = run(&options(classes, "claims.Allocated#small", 4, "allocated-small"));
     assert_eq!(small.verdict, Verdict::Violation, "{}", small.output);
     // A witness larger than the interpreter holds is a JVM's to run, and none where that JVM has too little memory,
@@ -1899,13 +1897,107 @@ fn an_array_as_large_as_the_input_says_has_its_length_and_any_cells() {
     let heavy = run(&options(classes, "claims.Allocated#heavy", 4, "allocated-heavy"));
     assert_eq!(heavy.verdict, Verdict::Violation, "{}", heavy.output);
     assert!(heavy.replay.as_ref().is_some_and(|r| r.by == "jvm" && r.reproduced), "{}", heavy.output);
-    let vast = run(&options(classes, "claims.Allocated#vast", 4, "allocated-vast"));
-    assert_eq!(vast.verdict, Verdict::Unverifiable, "{}", vast.output);
-    assert!(vast.output.contains("more than the interpreter holds") && vast.output.contains("more memory than that run has"), "{}", vast.output);
+    let lacking = run(&options(classes, "claims.Allocated#lacking", 4, "allocated-lacking"));
+    assert_eq!(lacking.verdict, Verdict::Unverifiable, "{}", lacking.output);
+    assert!(lacking.output.contains("more than the interpreter holds") && lacking.output.contains("more memory than that run has"), "{}", lacking.output);
     // What no JVM grants is no matter of its memory.
     let granted = run(&options(classes, "claims.Allocated#granted", 4, "allocated-granted"));
     assert_eq!(granted.verdict, Verdict::Violation, "{}", granted.output);
     assert!(granted.counterexample.as_ref().is_some_and(|w| w.input.contains("214748364")), "{}", granted.output);
+}
+
+/// The bound that is none: a JVM gives no array more elements.
+const ANY_LENGTH: u32 = i32::MAX as u32;
+
+/// Of a caller's array of any length, what a read, a write and a copy do is what the language and the JDK's documentation say, at
+/// whatever place. The bound is above the one that a JVM has, so that a proof says it of every array.
+#[test]
+fn what_an_array_of_any_length_holds_is_known_wherever_it_is_read() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let sampled = Command::new("java").arg("-cp").arg(classes).arg("claims.Lengths").output().expect("java runs");
+    assert_eq!(String::from_utf8_lossy(&sampled.stdout).trim(), "ok", "{}", String::from_utf8_lossy(&sampled.stderr));
+    for name in ["oneValue", "written", "shifted", "resized", "cut", "piece", "copied", "cloned", "filled", "taken", "given", "outside", "unsigned", "wide", "read"] {
+        proved(classes, &format!("claims.Lengths#{name}"), ANY_LENGTH);
+    }
+    // The interpreter, which repeats a witness, throws where no JVM makes the copy, and makes none it is not willing to hold.
+    use jvmcontract::interp::{Fault, Machine, Value};
+    let cp = jvmcontract::witness::classpath([classes]).unwrap();
+    let mut machine = Machine::new(&cp);
+    let text = machine.new_array(jvmcontract::classfile::Type::Byte, 0).unwrap();
+    let mut copied = |length: i32| machine.call_static("claims/Lengths$Wrong", "resized", "([BI)Z", vec![text, Value::Int(length)]).unwrap_err();
+    let (thrown, held) = (copied(i32::MAX), copied(2_000_000_000));
+    assert!(matches!(&held, Fault::Unsupported(why) if why.contains("more than the interpreter holds")), "{held:?}");
+    let Fault::Throw(error) = thrown else { panic!("{thrown:?}") };
+    assert_eq!(machine.class_of(error), "java/lang/OutOfMemoryError");
+}
+
+/// What does not hold of every array is refuted, by one that is written down with its elements.
+#[test]
+fn a_false_claim_about_an_array_of_any_length_is_refuted_by_a_short_one() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    for name in ["constant", "kept", "shifted", "shared", "twoTexts", "resized", "read"] {
+        let o = run(&options(classes, &format!("claims.Lengths$Wrong#{name}"), ANY_LENGTH, &format!("lengths-wrong-{name}")));
+        assert_eq!(o.verdict, Verdict::Violation, "{name}: {}", o.output);
+        assert!(o.replay.as_ref().is_some_and(|r| r.reproduced), "{name}: {}", o.output);
+        assert!(o.counterexample.as_ref().is_some_and(|w| w.input.len() < 200), "{name}: {}", o.output);
+    }
+}
+
+/// What a library's streams keep and tell beside what they read is no obstacle to a claim about them: a limit in a box, which is
+/// another object for each number, a listener told boxed numbers, a buffer of characters called as a sequence, and a pattern
+/// that an initializer compiles.
+#[test]
+fn a_boxed_limit_a_listener_and_a_buffer_called_as_a_sequence_are_followed() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let sampled = Command::new("java").arg("-cp").arg(classes).arg("claims.Limits").output().expect("java runs");
+    assert_eq!(String::from_utf8_lossy(&sampled.stdout).trim(), "ok", "{}", String::from_utf8_lossy(&sampled.stderr));
+    let asked = |name: &str, assume: Option<&str>| {
+        let mut o = options(classes, &format!("claims.Limits#{name}"), 4, &format!("limits-{name}"));
+        o.assume = assume.map(str::to_string);
+        run(&o)
+    };
+    let ends = Some("end >= 0 && end <= 40");
+    for (name, assume) in [("boxed", ends), ("unboxed", ends), ("told", None), ("heard", None), ("viewed", None), ("aside", None), ("ends", None), ("refusesNone", None)] {
+        let o = asked(name, assume);
+        assert_eq!(o.verdict, Verdict::Verified, "{name}: {}", o.output);
+        let native = o.search.as_ref().and_then(|s| s.native.as_ref()).expect("the own checker's record");
+        assert_eq!(native.loops.is_empty(), !matches!(name, "boxed" | "unboxed"), "{name}: {}", o.output);
+        assert!(name != "told" || native.paths < 40, "a path for each number that is told: {}", native.paths);
+    }
+    for (name, assume) in [("goesOn", ends), ("misheard", None), ("viewedWhole", Some("from >= 0 && from <= text.length"))] {
+        let o = asked(name, assume);
+        assert_eq!(o.verdict, Verdict::Violation, "{name}: {}", o.output);
+    }
+}
+
+/// A message that `String.format` puts together is followed as far as anyone may know it: nobody reads it, and the claim is
+/// decided. What reads its text is refused by name, and an argument whose own text is the application's code is the JDK call it was.
+#[test]
+fn a_formatted_message_that_no_one_reads_is_no_obstacle_and_its_text_is_not_known() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    proved(classes, "claims.Limits#complains", 4);
+    let o = run(&options(classes, "claims.Limits#neverComplains", 4, "limits-never-complains"));
+    assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);
+    assert!(o.replay.as_ref().is_some_and(|r| r.reproduced) && o.counterexample.as_ref().is_some_and(|w| w.input.contains("-7")), "{}", o.output);
+    for (name, why) in [("readsIt", "whose text depends on the default locale"), ("asksIt", "java.lang.String.format")] {
+        let o = run(&options(classes, &format!("claims.Limits#{name}"), 4, &format!("limits-{name}")));
+        assert_eq!(o.verdict, Verdict::Unverifiable, "{name}: {}", o.output);
+        assert!(o.output.contains(why), "{name}: {}", o.output);
+    }
+}
+
+/// An exception that a method declares and lets out is no result of it, whichever engine is asked.
+#[test]
+fn a_declared_exception_that_leaves_the_method_fails_the_claim() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let o = run(&options(classes, "claims.Limits#refuses", 4, "limits-refuses"));
+    assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);
+    assert!(o.output.contains("IOException(\"40\")") && o.counterexample.as_ref().is_some_and(|w| w.input.contains("40")), "{}", o.output);
 }
 
 /// The wrappers of `java.io` run as the JDK's own bytecode over the stream they wrap: a buffer that is refilled and

@@ -87,18 +87,26 @@ public final class Allocated {
         }
     }
 
-    /** A new array holds zeros. Of a large one the checker does not know it. */
+    /** A new array holds zeros. */
     public static boolean zero(int size) {
         if (size <= 0 || size > LONGEST) return true;
         int[] cells = new int[size];
         return cells[size - 1] == 0;
     }
 
-    /** What is written is there to be read. Of a large one the checker does not know it. */
+    /** What is written is there to be read. */
     public static boolean kept(int size, char value) {
         if (size <= 0 || size > LONGEST) return true;
         char[] cells = new char[size];
         cells[0] = value;
+        return cells[0] == value;
+    }
+
+    /** The same after more writes than the checker keeps of a large array. It does not know the first one any more. */
+    public static boolean rewritten(int size, char value) {
+        if (size < 100 || size > LONGEST) return true;
+        char[] cells = new char[size];
+        for (int i = 0; i < 70; i++) cells[i] = value;
         return cells[0] == value;
     }
 
@@ -112,7 +120,7 @@ public final class Allocated {
         return size < 100_000_000 || size > 120_000_000 || new byte[size].length < 110_000_000;
     }
 
-    /** True where the memory is there, 800 MB and more. A run that has less shows nothing. */
+    /** True where the memory is there, 800 MB and more. */
     public static boolean vast(int size) {
         if (size < 100_000_000 || size > 200_000_000) return true;
         try {
@@ -123,11 +131,16 @@ public final class Allocated {
         }
     }
 
+    /** Wrong from 150,000,000 longs on, which is 1.2 GB. A run that has less shows nothing. */
+    public static boolean lacking(int size) {
+        return size < 100_000_000 || size > 200_000_000 || new long[size].length < 150_000_000;
+    }
+
     public static void main(String[] args) {
         for (int size : new int[] {-1, 0, 1, 2, 3, 8, 9, 100, 5000, LONGEST + 1, Integer.MAX_VALUE})
             for (int at : new int[] {-1, 0, 1, 2, 8, 97, 99, 4999, Integer.MAX_VALUE, Integer.MIN_VALUE})
                 for (int count : new int[] {-1, 0, 1, 3, 4, Integer.MAX_VALUE})
-                    if (!ranges(size, at, count) || !decoded(new byte[] {1, 2, 3}, size) || !zero(size) || !kept(size, 'x') || !copied(new byte[] {4, 5}, size) || !copied(new byte[0], size) || !fixed(at))
+                    if (!ranges(size, at, count) || !decoded(new byte[] {1, 2, 3}, size) || !zero(size) || !kept(size, 'x') || !rewritten(size, 'x') || !copied(new byte[] {4, 5}, size) || !copied(new byte[0], size) || !fixed(at))
                         throw new AssertionError(size + " " + at + " " + count);
         if (small(1000) || !small(999) || granted(LONGEST + 1) || granted(Integer.MAX_VALUE) || !granted(5000)) throw new AssertionError();
     }

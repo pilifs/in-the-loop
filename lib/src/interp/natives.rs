@@ -3169,9 +3169,7 @@ fn arrays(m: &mut Machine, name: &str, descriptor: &str, a: &[Value]) -> Exec<Va
         "copyOf" => {
             let Some(r) = a[0].as_ref() else { return Err(m.npe()) };
             let n = a[1].as_int();
-            if n < 0 {
-                return Err(m.throw("java/lang/NegativeArraySizeException", Some(&n.to_string())));
-            }
+            m.check_array_length(n)?;
             let (element, mut data) = match m.heap.get(r) {
                 Object::Array { element, data } => (element.clone(), data.clone()),
                 _ => return unsupported("Arrays.copyOf of a non-array"),
@@ -3189,6 +3187,8 @@ fn arrays(m: &mut Machine, name: &str, descriptor: &str, a: &[Value]) -> Exec<Va
             if from > to {
                 return Err(m.throw("java/lang/IllegalArgumentException", Some(&format!("{from} > {to}"))));
             }
+            // The JDK makes the new array before it looks at the old one.
+            m.check_array_length(to.wrapping_sub(from))?;
             if from < 0 || from as usize > data.len() {
                 return Err(m.throw("java/lang/ArrayIndexOutOfBoundsException", Some(&index_message(from.into(), data.len()))));
             }

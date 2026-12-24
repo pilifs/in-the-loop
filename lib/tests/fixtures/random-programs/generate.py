@@ -1,6 +1,6 @@
 """Random small programs over the state a checker keeps, each with every value a JVM gives it over a small domain.
 
-    python3 generate.py SEED COUNT FOLDER [FEATURE,FEATURE ...]
+    python3 generate.py SEED COUNT FOLDER [FEATURE,FEATURE ... | any]
 
 A program is `static long pN(int a, int b)`: branches, loops and a few operations on objects whose state lies partly outside
 their fields (a thread local, suppressed exceptions, a builder, a stream, an array that may be large). `Table` runs it for every
@@ -17,7 +17,16 @@ piece's start is a difference of two numbers, beside a third. `deque` uses both 
 Strings are compared without their case.
 
 The value of an f is one that only a late input gives, where there is one, so that a bound of a few iterations is past it.
+
+`any` is a set of its own: `static long pN(T[] t, int a, int b)` over an array that a checker may take to have any length. It writes,
+copies within and between arrays, copies to another length, fills, and goes by second names. The table is that of every array of up to
+three elements out of four values. `Q.fN` is false as before. `Q.vN` says of eight of those arrays, each given by its length and its
+elements, what pN returns for it, which is true, and `Q.wN` that it never returns that, which is false. `Q.eN` says of every array that
+pN gives the same for a copy of it. claims.txt has their names and the value. Only the v notice a write that is forgotten or put in the
+wrong place: whatever else an array holds, some array holds what an f forbids, and two copies are wrong alike.
 """
+import collections
+import itertools
 import os
 import random
 import re
@@ -280,10 +289,123 @@ class Late(Program):
             name, self.STATE, step() if self.r.random() < 0.5 else "", " ".join(steps), asked)
 
 
+class Any(Program):
+    """Straight code over an array of any length: what a place holds is what was last written, copied or filled there."""
+
+    def __init__(self, rng):
+        super().__init__(rng, "any")
+        self.element = rng.choice(("byte", "byte", "char", "int", "long"))
+        self.budget = rng.randint(4, 9)
+
+    def place(self):
+        name = self.pick("u", "v", "t")
+        return self.pick("a", "b", "a", "b", "0", "1", "2", "a + 1", "a - 1", "a + b", name + ".length - 1", name + ".length - b", "(x & 3)")
+
+    def value(self):
+        return self.pick("a", "b", "x", "y", "7", "-3", "x + a", "300", "(u.length > a ? u[a] : 5)", "(v.length > 0 ? v[v.length - 1] : 4)")
+
+    def simple(self, scope):
+        u, v, i, j, n = self.pick("u", "v", "t"), self.pick("u", "v", "t"), self.place(), self.place(), self.place()
+        own, value = self.pick("u", "v"), "(%s) (%s)" % (self.element, self.value())
+        return self.pick(
+            "if ({i} >= 0 && {i} < {u}.length) {u}[{i}] = {value};", "try {{ {u}[{i}] = {value}; }} catch (IndexOutOfBoundsException e) {{ y ^= 8; }}",
+            "if ({i} >= 0 && {i} < {u}.length) x += {u}[{i}];", "try {{ x ^= {u}[{i}]; }} catch (IndexOutOfBoundsException e) {{ y += 3; }}",
+            "try {{ System.arraycopy({u}, {i}, {v}, {j}, {n}); }} catch (IndexOutOfBoundsException e) {{ y ^= 4; }}", "try {{ System.arraycopy({u}, {i}, {u}, {j}, {n}); }} catch (IndexOutOfBoundsException e) {{ y ^= 2; }}",
+            "try {{ {own} = java.util.Arrays.copyOfRange({u}, {i}, {j}); }} catch (IndexOutOfBoundsException | IllegalArgumentException e) {{ y += 5; }}",
+            "try {{ {own} = java.util.Arrays.copyOf({u}, {i}); }} catch (NegativeArraySizeException e) {{ y--; }}", "java.util.Arrays.fill({u}, {value});",
+            "try {{ java.util.Arrays.fill({u}, {i}, {j}, {value}); }} catch (IndexOutOfBoundsException | IllegalArgumentException e) {{ y ^= 1; }}",
+            "try {{ {own} = new {element}[{i}]; }} catch (NegativeArraySizeException e) {{ y += 7; }}", "{own} = {u}.clone();", "{own} = {u};", "{{ {element}[] h = u; u = v; v = h; }}", "x += {u}.length;", "x = {value2};", "y += x;",
+        ).format(u=u, v=v, i=i, j=j, n=n, own=own, value=value, value2="(int) (%s)" % self.value(), element=self.element)
+
+    def test(self, scope):
+        u = self.pick("u", "v", "t")
+        return self.pick("a < %s.length" % u, "u == t", "u == v", "b > 1", "x > %d" % self.r.randint(-2, 4), "%s.length > %d" % (u, self.r.randint(0, 3)), "%s.length == a" % u, "a == b", "(%s.length > b ? %s[b] : 1) == %s" % (u, u, self.pick("a", "1", "x")))
+
+    def statement(self, scope, depth):
+        self.budget -= 1
+        kind = self.r.random()
+        if depth and kind < 0.3:
+            other = self.block(scope, depth - 1, 1, 2)
+            return "if (%s) { %s }" % (self.test(scope), self.block(scope, depth - 1, 1, 2)) + (" else { %s }" % other if self.r.random() < 0.6 else "")
+        if depth and kind < 0.4 and self.loops < 1:
+            self.loops += 1
+            return "for (int i = 0; i < %s; i++) { %s }" % (self.pick("2", "b", "2"), self.block(scope, 0, 1, 2).replace("a + 1", "a + i").replace("(x & 3)", "i"))
+        return self.simple(scope)
+
+    def text(self, name):
+        body = []
+        while self.budget > 0:
+            body.append(self.statement([], 2))
+        # Some of the state, and most of the first places of the arrays: a value that was put in the wrong place shows in one of them.
+        state = ["31L * x", "7L * y", "11L * u.length", "13L * v.length", "u == t ? 37 : 0", "a < u.length ? u[a] : 1", "t.length > 0 ? 29L * t[t.length - 1] : 0"]
+        places = ["%s.length > %d ? %dL * %s[%d] : 0" % (name, i, prime, name, i) for (name, i), prime in zip(itertools.product("uvt", range(3)), (3, 5, 17, 19, 23, 41, 43, 47, 53))]
+        used = self.r.sample(state, 2) + self.r.sample(places, 5)
+        return "    static long %s(%s[] t, int a, int b) {\n        int x = 0, y = 0; %s[] u = t, v = new %s[%s];\n        %s\n        return %s;\n    }\n" % (
+            name, self.element, self.element, self.element, self.pick("t.length", "t.length", "2", "a", "b + 1"), "\n        ".join(body), " + ".join("(%s)" % one for one in used))
+
+
+def any_length(rng, count, folder):
+    programs = [Any(rng) for _ in range(count)]
+    source = "public class F {\n%s}\n" % "".join(one.text("p%d" % i) for i, one in enumerate(programs))
+    table = """public class Table {
+    public static void main(String[] args) throws Exception {
+        for (int p = 0; p < %d; p++) {
+            StringBuilder out = new StringBuilder().append(p);
+            java.lang.reflect.Method m = null;
+            for (java.lang.reflect.Method one : F.class.getDeclaredMethods()) if (one.getName().equals("p" + p)) m = one;
+            m.setAccessible(true);
+            Class<?> element = m.getParameterTypes()[0].getComponentType();
+            for (int length = 0; length <= 3; length++) for (int cells = 0; cells < 1 << 2 * length; cells++) for (int a = 0; a < 5; a++) for (int b = 0; b < 4; b++) {
+                Object t = java.lang.reflect.Array.newInstance(element, length);
+                for (int i = 0; i < length; i++) {
+                    int unit = new int[] {0, 1, 5, 2}[cells >> 2 * i & 3];
+                    if (element == char.class) java.lang.reflect.Array.setChar(t, i, (char) unit); else java.lang.reflect.Array.setByte(t, i, (byte) (unit == 2 ? -1 : unit));
+                }
+                Object v;
+                try { v = m.invoke(null, t, a, b); } catch (java.lang.reflect.InvocationTargetException e) { v = "!" + e.getCause().getClass().getName(); }
+                out.append(' ').append(v);
+            }
+            System.out.println(out);
+        }
+    }
+}
+""" % count
+    for name, text in (("F", source), ("Table", table)):
+        open("%s/%s.java" % (folder, name), "w").write(text)
+    classes = folder + "/classes"
+    subprocess.run(["javac", "-g", "-nowarn", "-d", classes, folder + "/F.java", folder + "/Table.java"], check=True)
+    run = subprocess.run(["java", "-cp", classes, "Table"], check=True, capture_output=True, text=True, timeout=60)
+    claims, checks = [], []
+    for row in run.stdout.splitlines():
+        p, *values = row.split(" ")
+        if any(v.startswith("!") for v in values):
+            continue
+        numbers = [int(v) for v in values]
+        often = collections.Counter(numbers)
+        rare = min(sorted(often), key=lambda v: (often[v], rng.random()))
+        head = "%s[] t, int a, int b) { if (t == null || a < 0 || a >= 5 || b < 0 || b >= 4) return; " % programs[int(p)].element
+        order = [(length, cells, a, b) for length in range(4) for cells in range(1 << 2 * length) for a in range(5) for b in range(4)]
+        some = [*sorted(range(len(order)), key=lambda i: (often[numbers[i]], rng.random()))[:4], *rng.sample(range(len(order)), 4)]
+        units = [0, 1, 5, 2 if programs[int(p)].element == "char" else -1]
+        given = " else ".join("if (t.length == %d && a == %d && b == %d%s) want = %dL;" % (
+            length, a, b, "".join(" && t[%d] == %d" % (i, units[cells >> 2 * i & 3]) for i in range(length)), numbers[i]) for i in some for length, cells, a, b in [order[i]])
+        for name, test in (("v", "!="), ("w", "==")):
+            checks.append("    public static void %s%s(%slong want; %s else return; if (F.p%s(t, a, b) %s want) throw new AssertionError(); }\n" % (name, p, head, given, p, test))
+            claims.append("%s%s 0 -" % (name, p))
+        checks.append("    public static void f%s(%sif (F.p%s(t, a, b) == %dL) throw new AssertionError(); }\n" % (p, head, p, rare))
+        checks.append("    public static void e%s(%s%s[] s = t.clone(); if (F.p%s(t, a, b) != F.p%s(s, a, b)) throw new AssertionError(); }\n" % (p, head, programs[int(p)].element, p, p))
+        claims += ["f%s %d -" % (p, rare), "e%s 0 -" % p]
+    open(folder + "/Q.java", "w").write("public class Q {\n%s}\n" % "".join(checks))
+    subprocess.run(["javac", "-g", "-nowarn", "-cp", classes, "-d", classes, folder + "/Q.java"], check=True)
+    open(folder + "/claims.txt", "w").write("\n".join(claims) + "\n")
+
+
 def main():
     seed, count, folder = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
     rng = random.Random(seed)
     os.makedirs(folder, exist_ok=True)
+    if FEATURES == ["any"]:
+        return any_length(rng, count, folder)
     # Each feature has its turn, whatever else a program uses.
     owns = [FEATURES[i % len(FEATURES)] for i in range(count) for _ in range(LATE if FEATURES[i % len(FEATURES)] == "late" else 1)]
     programs = [(Late if own == "late" else Program)(rng, own).text("p%d" % i) for i, own in enumerate(owns)]

@@ -3,7 +3,8 @@
 //! checks one version against what the developer says it guarantees: a postcondition such as
 //! `result >= baseMillis && result <= capMillis`, or a law such as `result == merge(b, a)`.
 //!
-//! The statement is "for all inputs where `assume` holds, the method returns without throwing and `assert` holds".
+//! The statement is "for all inputs where `assume` holds, the method returns without throwing and `assert` holds". An
+//! exception that the method declares is no exception to that.
 //! It is the theorem a property-based test states and samples; here the solver covers every input. The harness is
 //! generated as bytecode ([`crate::harness::generate_property`]), JBMC turns it into a satisfiability problem, and a
 //! satisfying assignment is replayed in the interpreter to show the outcome that violates the property.
@@ -68,7 +69,7 @@ pub struct Options {
     pub sources: Vec<PathBuf>,
     pub base: PathBuf,
     pub unwind: u32,
-    /// The longest array an array parameter is given.
+    /// The longest array an array parameter is given ([`crate::bmc::Options::max_array_length`]).
     pub max_array_length: u32,
     /// Whether to shrink a counterexample in the interpreter before reporting it.
     pub shrink: bool,
@@ -618,6 +619,9 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
     }
     let mut layout = if over_objects { harness::Layout::new(receiver, &names, &descriptor.params, &records, (None, None)) } else { harness::Layout::plain(&names, &descriptor.params) };
     layout.result_fields.0 = result_fields;
+    // A checked exception that the method declares fails the property like any other, unless a throws clause says when.
+    let declared = harness::checked_among(&cp, method.declared_exceptions(&class.pool)?).into_iter();
+    layout.checked = harness::as_caught(&cp, declared.map(|(depth, class)| (depth, harness::Checked { class, application: false })).collect());
     // A write set (`--writes`): its frame is part of the assertion, and the own checker refuses what the harness
     // can't read after the call.
     // The frame also holds where the method throws an exception a throws clause declares (`exit_frame`), and the
@@ -1293,7 +1297,7 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
         }
         // A declared JDK exception JBMC has no model of (a ClassFormatError, say) is taken from the JDK image with its
         // superclasses up to one JBMC models, so that the harness's handler for it and the method's `new` of it agree.
-        if let Err(e) = extract_exception_classes(&jdk_dir, &cp, &signals) {
+        if let Err(e) = extract_exception_classes(&jdk_dir, &cp, &signals, &layout) {
             let _ = writeln!(out, "note: {e}");
         }
     }
@@ -1927,10 +1931,10 @@ pub fn read_declarations(file: &std::path::Path) -> Result<Vec<Declaration>, Err
     parse_declarations(&text, &file.display().to_string())
 }
 
-/// Copies the declared exceptions that are JDK classes, and their superclasses up to one JBMC has a model of,
-/// out of the JDK image into `dir`.
-fn extract_exception_classes(dir: &std::path::Path, cp: &ClassPath, signals: &[Signal]) -> Result<(), Error> {
-    let names: Vec<String> = signals.iter().map(|s| s.class.clone()).collect();
+/// Copies the exceptions of the throws clauses and those the method declares that are JDK classes, and their superclasses up to
+/// one JBMC has a model of, out of the JDK image into `dir`.
+fn extract_exception_classes(dir: &std::path::Path, cp: &ClassPath, signals: &[Signal], layout: &harness::Layout) -> Result<(), Error> {
+    let names: Vec<String> = signals.iter().map(|s| s.class.clone()).chain(layout.checked.iter().map(|c| c.class.clone())).collect();
     extract_exceptions(dir, cp, &names)
 }
 

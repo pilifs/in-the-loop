@@ -12,30 +12,34 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-24T15:28:35.587Z",
-  "duration_seconds": 47083,
+  "ended": "2026-12-24T18:57:06.329Z",
+  "duration_seconds": 59594,
   "stats": {
     "turns": 1,
-    "api_calls": 1438,
-    "tool_calls": 1943,
-    "tool_errors": 26,
-    "compactions": 13,
+    "api_calls": 1772,
+    "tool_calls": 2379,
+    "tool_errors": 30,
+    "compactions": 15,
     "peak_context_tokens": 566781,
     "usage": {
-      "input_tokens": 2880,
-      "output_tokens": 2345913,
-      "cache_read_input_tokens": 475099586,
-      "cache_creation_input_tokens": 7356904
+      "input_tokens": 3550,
+      "output_tokens": 2804388,
+      "cache_read_input_tokens": 588340451,
+      "cache_creation_input_tokens": 8756987
     }
   },
   "tools": {
-    "Bash": 1931,
+    "Bash": 2361,
+    "TaskStop": 6,
     "Read": 5,
-    "TaskStop": 3,
-    "ToolSearch": 3,
+    "ToolSearch": 4,
+    "Write": 2,
     "Skill": 1
   },
-  "files_touched": [],
+  "files_touched": [
+    "lib/tests/fixtures/claims/claims/Lengths.java",
+    "lib/tests/fixtures/claims/claims/Limits.java"
+  ],
   "context_windows": [
     {
       "index": 0,
@@ -222,24 +226,52 @@
     {
       "index": 13,
       "started": "2026-12-24T15:15:29.271Z",
-      "ended": "2026-12-24T15:28:35.587Z",
+      "ended": "2026-12-24T16:25:10.106Z",
       "turns": 0,
-      "api_calls": 15,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 30,
-        "output_tokens": 81079,
-        "cache_read_input_tokens": 2444900,
-        "cache_creation_input_tokens": 241318
+        "input_tokens": 186,
+        "output_tokens": 182265,
+        "cache_read_input_tokens": 33766191,
+        "cache_creation_input_tokens": 552024
       },
-      "peak_context_tokens": 255435
+      "peak_context_tokens": 566141
+    },
+    {
+      "index": 14,
+      "started": "2026-12-24T16:27:33.505Z",
+      "ended": "2026-12-24T17:25:21.651Z",
+      "turns": 0,
+      "api_calls": 120,
+      "usage": {
+        "input_tokens": 240,
+        "output_tokens": 159960,
+        "cache_read_input_tokens": 41085526,
+        "cache_creation_input_tokens": 550561
+      },
+      "peak_context_tokens": 564678
+    },
+    {
+      "index": 15,
+      "started": "2026-12-24T17:28:21.265Z",
+      "ended": "2026-12-24T18:57:06.329Z",
+      "turns": 0,
+      "api_calls": 136,
+      "usage": {
+        "input_tokens": 274,
+        "output_tokens": 197329,
+        "cache_read_input_tokens": 40834048,
+        "cache_creation_input_tokens": 538816
+      },
+      "peak_context_tokens": 552933
     }
   ],
   "log": {
-    "sha256": "04aff545ab3703ffe2aaeebeaa4eaea3a64352f1a08c58c5010d18bed2cd2b15",
-    "bytes": 18444615,
-    "lines": 11916,
+    "sha256": "d692f6dcbea89597efd4dbcd9504a4d20613e682a4c0448e0effa9f0c7be7f48",
+    "bytes": 22204917,
+    "lines": 14626,
     "gzip_bytes": null,
-    "cutId": "c35ad0d4d33fc8166208df07b6ce3180006cb55a347b257c04205fa1768fd678",
+    "cutId": "ddb92b79978d762abeedc94db9c28fd8a75cb5fe7a8b1e1a51cc02ab693ac167",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -484,6 +516,14 @@
       "summary": "Register classes the checker has never seen (verification pending)",
       "body": "Six builds that proof-03 made ready bring along libraries that no work on the checker has looked at. This registers 110 questions about 14 of their classes, with a prediction each, before a JVM or a checker is asked about any of them. The answers say how far the checker's new loop rules and JDK models carry on code they were not made for.\n\nTwo new laws are asked, both written from the JDK's documentation and naming no class under test. shared/Promise.java succeeds shared/Law.java for streams and readers and asks for more: a read of some gives at least one unit before the end, says how many, and leaves every other place of the caller's array alone, and a reset within the mark's limit must not refuse. shared/Placed.java asks a SeekableByteChannel where it stands and how much it holds after reads, seeks, cuts and a write.\n\nThe classes are Guava's ByteStreams.limit, CountingInputStream, ByteSource.concat, CharSource.wrap and CharSource.concat (U1), Jackson's, Jetty's, Woodstox's, Groovy's, Spring's and Netty's in-memory streams (U2), Commons Lang's StrBuilder reader and Commons IO's array channel (U3), HttpCore's ContentLengthInputStream and Commons Compress's in-memory channel (U4), and one more class each of fastutil (U5) and Commons IO (U6).\n\nThe predictions come from reading bytecode. The ones worth a look, if they hold: Groovy's CharSequenceReader.skip gives -1 at the end where Reader documents zero, Commons Lang's reader throws on a skip of Long.MAX_VALUE after a read, Spring's DataBufferInputStream refuses mark(0), Netty's BoundedInputStream counts bytes again after a reset and overflows at Integer.MAX_VALUE, Jackson's MergedStream changes its mind about markSupported, and both channels refuse legal places or sizes with the wrong exception.\n\nregistry.py: the row generator now takes the set of rules to ask. The 160 rows registered earlier are unchanged, which freezing the registration again checks. The registration's SHA-256 is abc895998f5ae77bc990d097ec13682d607d3557a8a91a71ea104df378c030c6. report.py prints the new set in tables of its own.\n\nVerified: the drivers compile on the JDK each build uses, registry.py accepts the frozen registration, and the default tests the change reaches pass (149 of 149). Nothing else was run.\n\nJobs, one a build for the current checker and one for the checker as it was before proof-03:\n20261224-154000-proof-03-unmodified-u1-2e927ebf\n20261224-154000-proof-03-unmodified-u2-0e3d0c6f\n20261224-154000-proof-03-unmodified-u3-031f897e\n20261224-154000-proof-03-unmodified-u4-db9020db\n20261224-154000-proof-03-unmodified-u5-5621b2e2\n20261224-154000-proof-03-unmodified-u6-3e255370\n20261224-154000-proof-03-unseen-laws-u1-42bd7c86\n20261224-154000-proof-03-unseen-laws-u2-aa2b4cae\n20261224-154000-proof-03-unseen-laws-u3-89a2dce9\n20261224-154000-proof-03-unseen-laws-u4-0acb5019\n20261224-154000-proof-03-unseen-laws-u5-ae49238c\n20261224-154000-proof-03-unseen-laws-u6-040e2752\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "04aff545ab3703ffe2aaeebeaa4eaea3a64352f1a08c58c5010d18bed2cd2b15"
+    },
+    {
+      "change_id": "xnqvxmvltxwosslzuwoornxyzxrxolmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow arrays of any length and what was written to them",
+      "body": "The checker held one cell for each element of an array, so a claim about a stream was a claim about texts of a few units. An array may now be its length and what was done to it: written, copied, filled. A read finds the value that was put there last, and zero in a new array. Of a caller's array each place holds some value, and the same one at every reading. With --max-array-length 2147483647 a claim is asked of every array a JVM can make. A counterexample is looked for among short arrays first and is written down with its elements.\n\nStreams that keep more than a position were stopped by what they keep. A limit in a box, a listener that is told boxed numbers, a char buffer called as a CharSequence, and a message from String.format that nobody reads no longer end the search. A piece of a text that is let go with its last unit is known to have one left while it is held. Arrays.copyOfRange runs as the JDK's own bytecode for every element type, because JDK 17 and 25 ask for 2147483647 elements where JDK 21 refuses the range.\n\nTwo mistakes are corrected. A declared checked exception that left the method was not counted against the claim, though the guide said it is. And the samples that suggest a loop's invariant ignored what the path had already settled.\n\nVerified: 2,276 quick tests over 216 targets and all 70 replays. Random programs over arrays of any length are new: in 270 of them no claim was proved that a JVM contradicts. The first form of that test hardly noticed a wrong model, so its claims now name exact values. Of thirteen wrong versions of the model, put in one at a time, the random programs notice eleven and the unit tests all.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d692f6dcbea89597efd4dbcd9504a4d20613e682a4c0448e0effa9f0c7be7f48"
     }
   ],
   "logs": {
@@ -754,6 +794,15 @@
       "lines": 11916,
       "gzip_bytes": null,
       "cutId": "c35ad0d4d33fc8166208df07b6ce3180006cb55a347b257c04205fa1768fd678",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "d692f6dcbea89597efd4dbcd9504a4d20613e682a4c0448e0effa9f0c7be7f48": {
+      "url": null,
+      "bytes": 22204917,
+      "lines": 14626,
+      "gzip_bytes": null,
+      "cutId": "ddb92b79978d762abeedc94db9c28fd8a75cb5fe7a8b1e1a51cc02ab693ac167",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }

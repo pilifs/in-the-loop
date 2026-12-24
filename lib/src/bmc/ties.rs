@@ -482,14 +482,17 @@ impl Engine<'_> {
 
     /// A cell of the array `o` read at `index`, which the path does not follow: any value, the same for one
     /// content and one index.
-    pub(super) fn loose_read(&mut self, path: &Path, o: usize, index: &Bits, width: usize) -> Bits {
+    pub(super) fn loose_read(&mut self, path: &mut Path, o: usize, index: &Bits, width: usize) -> Bits {
         match self.content(path, o) {
             Some(content) => {
                 let mut place = vec![READ];
                 bits_into(&mut place, index);
                 self.ties.bits(&mut self.b, content, place, width).0
             }
-            None => self.b.fresh(width),
+            None => match path.objects[o].fill.clone() {
+                Some(fill) => self.filled_at(path, &fill, index, width),
+                None => self.b.fresh(width),
+            },
         }
     }
 }

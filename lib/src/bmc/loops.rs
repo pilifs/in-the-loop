@@ -36,8 +36,8 @@
 //! 4. **What a broken one teaches.** A candidate that an iteration breaks may be stated again in another form: with
 //!    an excuse that the states breaking it have ([`Engine::weakened`]), or of the numbers the iteration copied
 //!    from ([`Engine::copied`]). A reset puts the mark in the position's place, so what is to hold of the position
-//!    has to hold of the mark. Nothing dropped comes back without a new statement beside it, and after
-//!    [`LEARNING_ROUNDS`] rounds the search only drops. None of these statements is taken on trust: each has to
+//!    has to hold of the mark. Nothing dropped comes back without a new statement beside it, nor more than
+//!    [`MOST_AGAIN`] times, and after [`LEARNING_ROUNDS`] rounds the search only drops. None of these statements is taken on trust: each has to
 //!    hold of the state the path is in and of every way round an iteration.
 //! 5. **Going on.** The path goes on from the head in that state: what is written any value the invariant allows,
 //!    everything else as it is. It leaves the loop where the loop's condition lets it, by an exit, a return or an
@@ -52,6 +52,8 @@
 //! more than [`LOOSE_CELLS`] cells, is any value, and a write at one leaves every cell any value from then on, as
 //! a loop's writes to such an array do ([`Obj::unknown`]): a table looked up by a computed index (a cipher's
 //! S-box) is not followed, which is again more states and never fewer.
+//! An array the engine has no cells of keeps what is done to it after the loop, over a content of any values that the
+//! loop left ([`fills`]).
 //!
 //! In a pair of versions the state the path goes on from is named by the state it was summarized from
 //! ([`ties`]): a summary of the same code from the same state, on the other side or the same, goes on from the same
@@ -85,6 +87,10 @@ use std::collections::{BTreeSet, HashSet};
 
 /// The most rounds of running an iteration and dropping what it does not keep, before the loop is left unwound.
 const MOST_ROUNDS: usize = 120;
+
+/// How often a relation that an iteration broke has another round, where something else was learned in that one. What it takes
+/// to keep it is mostly learned at once, and each round asks about every relation again.
+const MOST_AGAIN: u8 = 2;
 
 /// The rounds in which a statement an iteration breaks may be stated again with an excuse. After them the search only drops
 /// statements, and settles on what is left.
@@ -597,6 +603,7 @@ impl Engine<'_> {
                         array.cells.resize(most.unwrap_or(0), blank);
                         object.unknown = most.is_none();
                         object.content = None;
+                        object.fill = (most.is_none() && self.previous.is_none()).then(fills::any);
                     }
                 }
                 Place::Cells(made) => {
@@ -605,6 +612,7 @@ impl Engine<'_> {
                         // named by the summary under a tie, and is no content kept otherwise ([`ties`]).
                         if path.objects[o].unknown || path.objects[o].array.as_ref().is_some_and(|a| a.cells.len() > LOOSE_CELLS) {
                             path.objects[o].unknown = true;
+                            path.objects[o].fill = (path.objects[o].is_large() && self.previous.is_none()).then(fills::any);
                             path.objects[o].content = match (tie, &named) {
                                 (Some((state, _)), Some(place)) => Some(self.summarized(*state, place[1])),
                                 _ => None,
@@ -727,7 +735,15 @@ impl Engine<'_> {
             }
             // Cells that one of them had are any values from here on, where another's were or they are many.
             path.loose |= unknown;
+            let mut fill = arrays.last().and_then(|&(_, o)| path.objects[o].filling());
+            for &(g, o) in arrays.iter().rev().skip(1) {
+                fill = match (path.objects[o].filling(), fill) {
+                    (Some(one), Some(other)) if unknown && most == 0 => Some(fills::either(g, &one, &other)),
+                    _ => None,
+                };
+            }
             let object = &mut path.objects[at];
+            object.fill = fill.filter(|_| unknown && most == 0);
             object.array = Some(Array { element: last.element.clone(), length, cells, refs: Vec::new() });
             object.unknown = unknown;
             object.content = None;
@@ -915,10 +931,15 @@ impl Engine<'_> {
     }
 
     /// Inputs that take the path to the state `base`: its first with other values of what the path has read and not asked
-    /// about, and one of each of the paths joined in it.
-    fn samples(&self, base: &Path) -> Vec<Model> {
-        let salted = base.models.first().into_iter().flat_map(|first| (0..MOST_MODELS as u64).map(|k| if k == 0 { first.clone() } else { first.salted(k.wrapping_mul(0x9E37_79B9_7F4A_7C15)) }));
-        salted.chain(base.models.iter().skip(1).cloned()).collect()
+    /// about, and one of each of the paths joined in it. The first settles what the path's condition asks before anything is
+    /// drawn anew, which nothing did where the path took no branch yet: a length would be drawn that no array has.
+    fn samples(&mut self, base: &Path) -> Vec<Model> {
+        let Some(mut first) = base.models.first().cloned() else { return Vec::new() };
+        for &lit in &base.cond {
+            self.b.holds(&mut first, lit);
+        }
+        let salted: Vec<Model> = (1..MOST_MODELS as u64).map(|k| first.salted(k.wrapping_mul(0x9E37_79B9_7F4A_7C15))).collect();
+        std::iter::once(first).chain(salted).chain(base.models.iter().skip(1).cloned()).collect()
     }
 
     /// Whether a number is a field that its class declares a boolean.
@@ -988,11 +1009,21 @@ impl Engine<'_> {
                         stated.extend(outgrown(sum, counter, failed));
                     }
                 }
-                if !told && x.values.iter().zip(&y.values).all(|(x, y)| x <= y) {
+                // Where no sample has the two equal, that they never are is stated too: a buffer that is dropped once it has been
+                // read has something left as long as it is there.
+                let strict = own && self.previous.is_none();
+                let every = |order: fn(&i64, &i64) -> bool| x.values.iter().zip(&y.values).all(|(x, y)| order(x, y));
+                if !told && every(i64::le) {
                     stated.push((x.of.clone(), Form::AtMostOf(y.of.clone())));
+                    if strict && every(i64::lt) {
+                        stated.push((x.of.clone(), Form::Below(y.of.clone())));
+                    }
                 }
-                if !told && !below && x.values.iter().zip(&y.values).all(|(x, y)| x >= y) {
+                if !told && !below && every(i64::ge) {
                     stated.push((x.of.clone(), Form::AtLeastOf(y.of.clone())));
+                    if strict && every(i64::gt) {
+                        stated.push((x.of.clone(), Form::Above(y.of.clone())));
+                    }
                 }
                 if y.moves && own && self.previous.is_none() && distances.contains(&0) {
                     stated.extend(excuses(known, &x.of, &Form::Apart(y.of.clone(), 0), &distances.iter().map(|by| *by == 0).collect::<Vec<_>>()));
@@ -1918,6 +1949,8 @@ impl Engine<'_> {
         }
         // Everything stated so far in this search.
         let mut told: BTreeSet<(Scalar, Form)> = BTreeSet::new();
+        // How often each relation that an iteration broke was given another round.
+        let mut again: BTreeMap<(Scalar, Form), u8> = BTreeMap::new();
         for round in 0..MOST_ROUNDS {
             told.extend(candidates.iter().map(|c| (c.of.clone(), c.form.clone())));
             // What this round's iteration takes for granted. The loop's invariant is a set that is still this one at the
@@ -2112,7 +2145,11 @@ impl Engine<'_> {
             // the source once the count beside it is known to be the position. The relations dropped have another round.
             weakened.retain(|candidate| round < LEARNING_ROUNDS && !candidates.iter().any(|c| c.says(candidate)) && !told.contains(&(candidate.of.clone(), candidate.form.clone())));
             if !weakened.is_empty() {
-                weakened.extend(dropped.into_iter().filter(|candidate| candidate.relates() || matches!(candidate.form, Form::Unchanged(_) | Form::Fits(_))));
+                weakened.extend(dropped.into_iter().filter(|candidate| {
+                    let rounds = again.entry((candidate.of.clone(), candidate.form.clone())).or_insert(0);
+                    *rounds += 1;
+                    *rounds <= MOST_AGAIN && (candidate.relates() || matches!(candidate.form, Form::Unchanged(_) | Form::Fits(_)))
+                }));
             }
             for candidate in weakened {
                 if !candidates.iter().any(|c| c.says(&candidate)) {

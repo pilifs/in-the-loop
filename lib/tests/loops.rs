@@ -382,3 +382,18 @@ fn a_relation_that_ends_with_its_source_is_kept_with_what_holds_instead() {
     let o = cursors(classes, "metLate", "true");
     assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
 }
+
+/// An array that is let go with its last unit has one left to give for as long as it is held: the place stays strictly below
+/// the end, which comes before the array's own, through any number of reads. Let go one read later, it is read past the end.
+#[test]
+fn what_is_let_go_with_its_last_unit_has_one_left_while_it_is_held() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let room = "end >= 1 && end <= room && room <= 1000 && steps >= 0";
+    let o = cursors(classes, "handed", &format!("{room} && late == 0"));
+    assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
+    let native = o.search.as_ref().and_then(|s| s.native.as_ref()).expect("the own checker's search");
+    assert!(native.relations.iter().any(|r| r.ends_with(": Handed.at < Handed.end")), "{:?}", native.relations);
+    let o = cursors(classes, "handed", &format!("{room} && late == 1"));
+    assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);
+}

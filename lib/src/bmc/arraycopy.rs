@@ -153,6 +153,7 @@ impl Engine<'_> {
         let [Val::R(src), Val::I(src_pos), Val::R(dst), Val::I(dst_pos), Val::I(len)] = &stack[start..] else {
             return unsupported("invalid arraycopy arguments");
         };
+        let (src_pos, dst_pos, len) = (src_pos.clone(), dst_pos.clone(), len.clone());
         let (Some(src), Some(dst)) = (*src, *dst) else { return self.raise(path, "java/lang/NullPointerException") };
         if path.objects[src].assumed || path.objects[dst].assumed {
             return unsupported("arraycopy with an unknown runtime array type");
@@ -161,8 +162,7 @@ impl Engine<'_> {
             return self.raise(path, "java/lang/ArrayStoreException");
         }
         if path.objects[src].is_large() || path.objects[dst].is_large() {
-            let (from, into, n) = (src_pos.clone(), dst_pos.clone(), len.clone());
-            return self.large_copy(path, (src, from), (dst, into), n);
+            return self.large_copy(path, (src, src_pos), (dst, dst_pos), len);
         }
         for o in [src, dst] {
             if path.objects[o].unknown {
@@ -172,11 +172,12 @@ impl Engine<'_> {
                 // a particular value. Keep the path loose for witness qualification.
                 let array = path.objects[o].array.as_ref().unwrap();
                 if holds_references(&array.element) { return unsupported("summarized reference copy"); }
-                let width = cell_width(&array.element);
-                let cells = (0..array.cells.len()).map(|i| {
+                let (width, count) = (cell_width(&array.element), array.cells.len());
+                let mut cells = Vec::with_capacity(count);
+                for i in 0..count {
                     let index = self.b.constant(i as i64, 32);
-                    self.loose_read(path, o, &index, width)
-                }).collect();
+                    cells.push(self.loose_read(path, o, &index, width));
+                }
                 let object = &mut path.objects[o];
                 object.array.as_mut().unwrap().cells = cells;
                 object.unknown = false;
@@ -188,15 +189,14 @@ impl Engine<'_> {
         if source.element != dest.element && !(holds_references(&source.element) && holds_references(&dest.element)) {
             return self.throw_class_only(path, "java/lang/ArrayStoreException");
         }
-        if [src_pos, dst_pos, len].iter().any(|v| self.b.constant_value(v).is_none()) {
-            let (a, b, n) = (src_pos.clone(), dst_pos.clone(), len.clone());
-            return self.symbolic_copy(path, src, dst, &a, &b, &n);
+        if [&src_pos, &dst_pos, &len].iter().any(|v| self.b.constant_value(v).is_none()) {
+            return self.symbolic_copy(path, src, dst, &src_pos, &dst_pos, &len);
         }
         let src_capacity = source.refs.len().max(source.cells.len());
         let dst_capacity = dest.refs.len().max(dest.cells.len());
-        let source_index = self.b.constant_value(src_pos).expect("concrete index");
-        let dest_index = self.b.constant_value(dst_pos).expect("concrete index");
-        let length = self.b.constant_value(len).expect("concrete length");
+        let source_index = self.b.constant_value(&src_pos).expect("concrete index");
+        let dest_index = self.b.constant_value(&dst_pos).expect("concrete index");
+        let length = self.b.constant_value(&len).expect("concrete length");
         if source_index < 0 || dest_index < 0 || length < 0 || source_index + length > src_capacity as i64 || dest_index + length > dst_capacity as i64 {
             return self.raise(path, "java/lang/ArrayIndexOutOfBoundsException");
         }
@@ -254,9 +254,9 @@ impl Engine<'_> {
         Ok(None)
     }
 
-    /// A copy from or into an array of which only the length is known ([`Engine::new_large_array`]). Its ranges are
-    /// checked like any copy's. What it writes into such an array is lost, as every write there is, and what it takes from
-    /// one is any values.
+    /// A copy from or into an array of which the engine has no cells ([`Engine::new_large_array`]). Its ranges are checked like
+    /// any copy's. What it writes into such an array, and what it takes from one, is as far known as what that holds is
+    /// ([`fills`]).
     fn large_copy(&mut self, path: &mut Path, (src, from): (usize, Bits), (dst, into): (usize, Bits), n: Bits) -> Step {
         let array = |o: usize| path.objects[o].array.as_ref().expect("an array");
         let (source, dest) = (array(src), array(dst));
@@ -281,6 +281,8 @@ impl Engine<'_> {
         }
         self.keeps(path, Some(dst), "arraycopy writes a destination that existed before the call")?;
         path.objects[dst].content = None;
+        // What the source held before the copy, which may be one within an array.
+        let source = path.objects[src].filling().filter(|_| self.previous.is_none());
         if !path.objects[dst].unknown {
             let cells = path.objects[dst].array.as_ref().expect("an array").cells.clone();
             let width = cell_width(&element);
@@ -289,10 +291,21 @@ impl Engine<'_> {
                 let past = self.b.sub(&here, &into);
                 let (before, inside) = (self.b.slt(&here, &into), self.b.slt(&past, &n));
                 let written = self.b.and(-before, inside);
-                let any = self.b.fresh(width);
-                self.b.ite_bits(written, &any, cell)
+                let taken = match &source {
+                    Some(source) if written != FALSE => {
+                        let there = self.b.add(&from, &past);
+                        self.filled_at(path, source, &there, width)
+                    }
+                    _ => self.b.fresh(width),
+                };
+                self.b.ite_bits(written, &taken, cell)
             }).collect();
             path.objects[dst].array.as_mut().expect("an array").cells = cells;
+        } else {
+            path.objects[dst].fill = match (&path.objects[dst].fill, &source) {
+                (Some(before), Some(source)) if path.objects[dst].is_large() => Some(fills::copied(before, &into, &n, source, &from)),
+                _ => None,
+            };
         }
         let stack = &mut path.frames.last_mut().expect("a frame").stack;
         stack.truncate(stack.len() - 5);

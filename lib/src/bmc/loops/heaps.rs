@@ -285,8 +285,10 @@ pub(super) fn differences(start: &Path, back: &Path, replaced: bool, defaulted: 
                 if resized {
                     out.push((Place::Length(o.made), (a.length.len(), false)));
                 }
-                // Cells that hold any values already are written to no effect ([`Obj::unknown`]).
-                if !o.unknown && (resized || q.unknown || a.cells != b.cells) {
+                // Cells that hold any values already are written to no effect ([`Obj::unknown`]), unless something is known of
+                // what they hold ([`fills`]).
+                let refilled = o.fill.is_some() && (resized || o.fill != q.fill);
+                if refilled || !o.unknown && (resized || q.unknown || a.cells != b.cells) {
                     out.push((Place::Cells(o.made), (cell_width(&a.element), false)));
                 }
             }
@@ -327,6 +329,7 @@ pub(super) fn only_added(base: &Path, path: &Path) -> bool {
             o.made == q.made
                 && o.class == q.class
                 && o.unknown == q.unknown
+                && o.fill == q.fill
                 && o.same == q.same
                 && o.fields.len() == q.fields.len()
                 && o.fields.iter().zip(&q.fields).all(|((k, x), (l, y))| k == l && kept(x, y))

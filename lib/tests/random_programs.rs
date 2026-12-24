@@ -121,3 +121,46 @@ fn no_invariant_forgets_what_a_late_round_does() {
     jvmcontract::tool_tier!();
     hold([111, 113], 12, Some("late"), &['f'], &SEARCHES[3..]);
 }
+
+/// What an array of any length holds is what was last written, copied or filled there. Every program returns for a given array
+/// what a JVM returned (`v`), and no claim that is false of a short array is proved (`f`, `w`). A copy of any array gives the same
+/// (`e`). Of thirteen wrong versions of the model, put in one at a time, this set gives a wrong answer for eleven. Two are for the
+/// unit tests: a value past the limit of `bmc/fills.rs`, which these programs do not reach, and a lemma that says too much of two
+/// reads. A longer search is `RANDOM_ARRAYS=100..140 RANDOM_COUNT=40`.
+#[test]
+fn no_search_forgets_what_an_array_of_any_length_holds() {
+    jvmcontract::tool_tier!();
+    if !has("javac") || !has("java") || !has("python3") {
+        return;
+    }
+    let setting = |name: &str| std::env::var(name).ok();
+    let seeds: Vec<u64> = setting("RANDOM_ARRAYS").map_or(vec![3], |range| {
+        let (from, to) = range.split_once("..").expect("RANDOM_ARRAYS is FROM..TO");
+        (from.parse().unwrap()..to.parse().unwrap()).collect()
+    });
+    let mut wrong = Vec::new();
+    for seed in seeds {
+        let folder = generated(seed, setting("RANDOM_COUNT").map_or(24, |n| n.parse().unwrap()), Some("any"));
+        let mut cp = ClassPath::new().with_default_jdk();
+        cp.add(&folder.join("classes")).unwrap();
+        let (mut refuted, mut proved, mut open) = (0, 0, 0);
+        for (nth, line) in std::fs::read_to_string(folder.join("claims.txt")).unwrap().lines().enumerate() {
+            let [name, value, _] = line.split(' ').collect::<Vec<_>>()[..] else { panic!("a claim: {line}") };
+            // Paths are merged from the start for every other claim.
+            let merge_after = [0, 512][nth / 4 % 2];
+            let options = Options { unwind: 3, merge_after, max_array_length: i32::MAX as u32, timeout: Duration::from_secs(2), ..Options::default() };
+            let out = bmc::check(&cp, "Q", name, &options).unwrap();
+            let asked = format!("{name} of {}, merged after {merge_after}", folder.display());
+            match (out.verdict, name.starts_with(['f', 'w'])) {
+                (Verdict::Verified, true) => wrong.push(format!("{asked}: proved, though a JVM returns {value}")),
+                (Verdict::Violation, false) => wrong.push(format!("{asked}: refuted at {:?}, though a JVM finds it true", out.raw_inputs)),
+                (Verdict::Violation, true) => refuted += 1,
+                (Verdict::Verified, false) => proved += 1,
+                _ => open += 1,
+            }
+        }
+        eprintln!("seed {seed}: {refuted} refuted, {proved} proved, {open} open, {} wrong so far", wrong.len());
+        assert!(!wrong.is_empty() || refuted > open && proved > open, "seed {seed}: {refuted} refuted, {proved} proved and {open} open");
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}

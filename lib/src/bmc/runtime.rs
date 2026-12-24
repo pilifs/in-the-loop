@@ -210,6 +210,11 @@ pub(crate) fn properties_delegate(name: &str, arity: usize) -> Option<(&'static 
     })
 }
 
+/// Whether the class is one of the JDK's boxes, which keep a primitive in a field `value`.
+pub(super) fn boxes(class: &str) -> bool {
+    matches!(class, "java/lang/Character" | "java/lang/Boolean" | "java/lang/Byte" | "java/lang/Short" | "java/lang/Integer" | "java/lang/Long" | "java/lang/Float" | "java/lang/Double")
+}
+
 pub const REENTRANT_LOCK: &str = "java/util/concurrent/locks/ReentrantLock";
 pub(super) const REGISTERED_QUEUE: &str = "<JVM.originalReferenceQueue>";
 pub const HOLD_COUNT: &str = "<JVM.reentrantHoldCount>";

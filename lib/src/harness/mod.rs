@@ -962,6 +962,27 @@ pub struct Checked {
     pub application: bool,
 }
 
+/// The checked ones of the exceptions `declared` (a `throws` clause), each with the number of classes above it. An unchecked one
+/// is caught by [`EXCEPTIONS`] already.
+pub(crate) fn checked_among(cp: &crate::classpath::ClassPath, declared: Vec<String>) -> Vec<(usize, String)> {
+    let unchecked = |c: &str| c == "java/lang/RuntimeException" || c == "java/lang/Error";
+    declared.into_iter().filter_map(|name| {
+        let supers = cp.superclasses(&name);
+        (!unchecked(&name) && !supers.iter().any(|s| unchecked(s))).then_some((supers.len(), name))
+    }).collect()
+}
+
+/// The checked exceptions as a harness catches them: most specific first, so that a declared subclass is told from its declared
+/// superclass, with `java/lang/Exception` among them for one that nothing declares. Of none, none: the harness is as it was.
+pub(crate) fn as_caught(cp: &crate::classpath::ClassPath, mut found: Vec<(usize, Checked)>) -> Vec<Checked> {
+    const EXCEPTION: &str = "java/lang/Exception";
+    if !found.is_empty() && !found.iter().any(|(_, c)| c.class == EXCEPTION) {
+        found.push((cp.superclasses(EXCEPTION).len(), Checked { class: EXCEPTION.into(), application: false }));
+    }
+    found.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.class.cmp(&b.1.class)));
+    found.into_iter().map(|(_, c)| c).collect()
+}
+
 /// How an object parameter made by its constructor may be made otherwise (step H2 of
 /// `llm-dlc/loops/foundations-heap.md`): null, or the same object as an earlier parameter of its class, each when a
 /// boolean flat parameter of the harness says so. Both versions are given the same choice, so that their identity
@@ -4194,7 +4215,8 @@ fn generate_property_in(class_internal: &str, method: &str, layout: &Layout, ret
         let catch_type = writer.pool.class(&signal.class);
         code.handler(try_start, try_end, handler, Some(catch_type));
     }
-    for (i, exception) in EXCEPTIONS.iter().enumerate() {
+    let exceptions = layout.exceptions(None);
+    for (i, exception) in exceptions.iter().enumerate() {
         let handler = code.label();
         code.bind(handler);
         code.op(0x57); // pop the exception
@@ -4267,7 +4289,7 @@ fn generate_property_in(class_internal: &str, method: &str, layout: &Layout, ret
     code.max_locals = code.max_locals.max(first_free + 1);
 
     writer.methods.push(MethodWriter { access: flags::PUBLIC | flags::STATIC, name: METHOD.into(), descriptor: check_descriptor, code: Some(code) });
-    let mut source = if records.is_empty() { property_source(class_internal, method, params, ret, assume, &assertion_text, signals) } else { property_source_over(class_internal, method, layout, ret, assume, &assertion_text, signals) };
+    let mut source = if records.is_empty() { property_source(class_internal, method, params, ret, assume, &assertion_text, signals, &exceptions) } else { property_source_over(class_internal, method, layout, ret, assume, &assertion_text, signals) };
     if let Some(frame) = exit_frame {
         source = source.replacen("? e == -expected :", &format!("? e == -expected && ({frame}) :"), 1).replacen("the declared exception where its condition holds;", "the declared exception where its condition holds, and the write set's frame after it;", 1);
     }
@@ -4337,7 +4359,8 @@ fn array_store(element: &Type) -> u8 {
 }
 
 /// The property as Java source, for readers.
-pub fn property_source(class_internal: &str, method: &str, params: &[Param], ret: &Type, assume: Option<&str>, assertion: &str, signals: &[Signal]) -> String {
+#[allow(clippy::too_many_arguments)] // the parts of a property, and what its harness catches
+pub fn property_source(class_internal: &str, method: &str, params: &[Param], ret: &Type, assume: Option<&str>, assertion: &str, signals: &[Signal], exceptions: &[String]) -> String {
     let class = class_internal.replace('/', ".");
     let param_list = params.iter().map(|p| format!("{} {}", p.ty.java_name(), p.name)).collect::<Vec<_>>().join(", ");
     let args = params.iter().map(|p| p.name.clone()).collect::<Vec<_>>().join(", ");
@@ -4376,7 +4399,7 @@ pub fn property_source(class_internal: &str, method: &str, params: &[Param], ret
     for (i, signal) in signals.iter().enumerate() {
         s.push_str(&format!(" catch ({} t) {{ e = -{}; }}", signal.java_name(), i + 1));
     }
-    for (i, exception) in EXCEPTIONS.iter().enumerate() {
+    for (i, exception) in exceptions.iter().enumerate() {
         s.push_str(&format!(" catch ({} t) {{ e = {}; }}", exception.replace('/', "."), i + 1));
     }
     s.push('\n');
@@ -4409,7 +4432,7 @@ pub fn property_source_over(class_internal: &str, method: &str, layout: &Layout,
     let own = |text: &str| if on_receiver { replace_word(text, "this", "self") } else { text.to_string() };
     let (assume_shown, assertion_shown) = (assume.map(own), own(assertion));
     let signals_shown: Vec<Signal> = signals.iter().map(|g| Signal { when: own(&g.when), ..g.clone() }).collect();
-    let mut s = property_source(class_internal, method, &plain, ret, assume_shown.as_deref(), &assertion_shown, &signals_shown);
+    let mut s = property_source(class_internal, method, &plain, ret, assume_shown.as_deref(), &assertion_shown, &signals_shown, &layout.exceptions(None));
     if on_receiver {
         let class = class_internal.replace('/', ".");
         s = s.replacen(&format!("{class}.{method}("), &format!("self.{method}("), 1);

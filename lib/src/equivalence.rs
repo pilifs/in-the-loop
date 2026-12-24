@@ -529,10 +529,7 @@ pub(crate) fn confirmation_line(c: &Confirmation) -> String {
 /// stub is a gap of its own ([`crate::jbmc_gaps`]), refused or assumed as the own checker's is. A class
 /// initializer, and a call of a JDK class JBMC is given the bytecode of ([`JDK_CLASSES`]), are asked of it.
 /// The checked exception classes the target declares in its `throws` clause in either version (the previous
-/// version's first), for the harness to tell apart after [`harness::EXCEPTIONS`] (VF-015): most specific first, so
-/// that a declared subclass is told from its declared superclass, with `java/lang/Exception` among them to catch
-/// a checked exception neither declares. A declared unchecked class is caught by the listed ones already, and left
-/// out. With none declared, none: the harness is as it was.
+/// version's first), for the harness to tell apart after [`harness::EXCEPTIONS`] (VF-015, [`harness::as_caught`]).
 fn declared_checked(options: &Options, relocated: &BTreeSet<String>, versions: [(&crate::classfile::ClassFile, &crate::classfile::Method); 2]) -> Result<Vec<harness::Checked>, Error> {
     let with_jdk = |dir: &Path, classpath: &[PathBuf]| -> Result<ClassPath, Error> { Ok(version_classpath(dir, classpath)?.with_default_jdk()) };
     // `relocated`: the previous version's own build is under `before/`, and of the class path only a closure of
@@ -540,25 +537,17 @@ fn declared_checked(options: &Options, relocated: &BTreeSet<String>, versions: [
     let mut found: Vec<(usize, harness::Checked)> = Vec::new();
     for ((class, method), (build, classpath)) in versions.into_iter().zip([(&options.before, options.before_entries()), (&options.after, options.classpath.as_slice())]) {
         let cp = with_jdk(build, classpath)?;
-        for name in method.declared_exceptions(&class.pool)? {
-            let supers = cp.superclasses(&name);
-            let unchecked = |c: &str| c == "java/lang/RuntimeException" || c == "java/lang/Error";
-            if unchecked(&name) || supers.iter().any(|s| unchecked(s)) || found.iter().any(|(_, c)| c.class == name) {
-                continue;
+        for (depth, class) in harness::checked_among(&cp, method.declared_exceptions(&class.pool)?) {
+            if !found.iter().any(|(_, c)| c.class == class) {
+                let application = relocated.contains(&class);
+                found.push((depth, harness::Checked { class, application }));
             }
-            let application = relocated.contains(&name);
-            found.push((supers.len(), harness::Checked { class: name, application }));
         }
     }
     if found.is_empty() {
         return Ok(Vec::new());
     }
-    if !found.iter().any(|(_, c)| c.class == "java/lang/Exception") {
-        let depth = with_jdk(&options.after, &options.classpath)?.superclasses("java/lang/Exception").len();
-        found.push((depth, harness::Checked { class: "java/lang/Exception".into(), application: false }));
-    }
-    found.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.class.cmp(&b.1.class)));
-    Ok(found.into_iter().map(|(_, c)| c).collect())
+    Ok(harness::as_caught(&with_jdk(&options.after, &options.classpath)?, found))
 }
 
 /// One version's class path: its build, then its libraries, those that exist.
@@ -620,7 +609,7 @@ pub(crate) fn unreproduced_cause(result: &JbmcResult) -> String {
         return format!("The path to it goes past a loop the tool's own checker covers by an invariant ({}): the invariant says less of the loop than its iterations do, so a state past it may be one no run reaches, and nothing is proved or refuted.{first} {again}", native.loops.join(", "));
     }
     if let Some(native) = result.native.as_ref().filter(|n| n.assumes_memory()) {
-        return format!("The path to it makes an array larger than the tool's own checker holds cells for (in {}): past the bound on array parameters only its length is known and its cells may hold any values, so a state past it may be one no run reaches, and nothing is proved or refuted. A larger --max-array-length follows larger arrays exactly", native.large_arrays.join(", "));
+        return format!("The path to it makes an array larger than the tool's own checker holds cells for (in {}): of such an array it keeps the length and a number of writes, and past those its elements may be any values, so a state past it may be one no run reaches, and nothing is proved or refuted. An array within --max-array-length is followed exactly", native.large_arrays.join(", "));
     }
     "A method the target calls is probably missing from JBMC's class path (its models cover little of the JDK beyond java.lang.Math and the integer wrappers) and was treated as returning an arbitrary value".into()
 }

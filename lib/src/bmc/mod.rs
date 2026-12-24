@@ -54,7 +54,7 @@
 //! | `nop`, `aconst_null`, `iconst`, `lconst`, `bipush`/`sipush`, `ldc` of an int or a long, `iload`/`lload`/`aload`, `istore`/`lstore`/`astore`, `pop`, `pop2`, `dup`, `dup_x1`, `dup_x2`, `dup2`, `dup2_x1`, `dup2_x2`, `swap`, `iinc` | implemented |
 //! | `iadd` … `lxor` (arithmetic, shifts, bitwise), `i2l`, `l2i`, `i2b`, `i2c`, `i2s`, `lcmp` | implemented bit for bit; `idiv`, `irem`, `ldiv`, `lrem` throw `ArithmeticException` on zero |
 //! | `ifeq` …, `if_icmpeq` …, `if_acmpeq`/`if_acmpne`, `ifnull`, `ifnonnull`, `goto`, `tableswitch`, `lookupswitch`, `ireturn` … `return` | implemented; a loop's back edge counts against the unwinding bound, per entry of the loop (an outer loop's back edge or a new call starts an inner loop's count again), and a path that needs another iteration goes on from an invariant of the loop where the engine finds one ([`loops`], [`Options::invariants`]); `if_acmp`, `ifnull` and `ifnonnull` on a symbolic reference are formulas over its guards |
-//! | `newarray`, `arraylength`, `iaload` … `saload`, `iastore` … `sastore` on arrays of primitives | implemented, up to [`Options::max_array_length`] cells, and past it with the length alone ([`Engine::new_large_array`]); `ArrayIndexOutOfBoundsException`, `NegativeArraySizeException`, and `NullPointerException` on null |
+//! | `newarray`, `arraylength`, `iaload` … `saload`, `iastore` … `sastore` on arrays of primitives | implemented, up to [`Options::max_array_length`] cells, and past it as the length and what was done to the array ([`fills`]); `ArrayIndexOutOfBoundsException`, `NegativeArraySizeException`, and `NullPointerException` on null |
 //! | `multianewarray` | implemented for bounded shapes with primitive or reference cells. Each allocated row has a fresh identity, trailing unspecified dimensions stay null, and any negative dimension throws before allocation. |
 //! | `anewarray`, `aaload`/`aastore` on arrays of references, and an array's `clone()` | implemented as for primitives, a cell holding an object or null; an `aaload` at an index that is not a constant gives a symbolic reference, the reference of each cell under `index == i` ([`Choice`]), and splits no path; an `aastore` at such an index splits the path per cell ([`Engine::concrete_index`]); a cell may hold a symbolic reference, which an `aastore` stores as it is when every object it may be is of the element type (as `List.of`'s varargs array holds a harness's picks), and splits per object otherwise; `clone()` a new array of the same class and elements; a null array or invalid index throws before the component check, and an incompatible in-bounds store throws `ArrayStoreException` without changing a cell |
 //! | `new`, `getfield`, `putfield`, `invokestatic`, `invokespecial`, `invokevirtual`, `invokeinterface` of the application's own methods | implemented: objects with fields, calls inlined, a virtual call dispatched on its receiver's class, `NullPointerException` on a null receiver; a field resolved as the JVM resolves it (JVMS §5.4.3.2), so a field a subclass declares again is a second one. Through a symbolic reference, `getfield` chooses among its objects' fields by the guards and `putfield` writes each under its guard, `NullPointerException` where it is null; a call on one, or any other instruction that needs its object (`checkcast`, `athrow`, a monitor, an array instruction, a JDK call's argument), splits the path per object first ([`Engine::concrete_ref`]) |
@@ -122,6 +122,7 @@ mod arraycopy;
 mod bulk;
 pub mod boundary;
 mod decode;
+mod fills;
 mod array_list;
 mod calendar;
 mod class_tables;
@@ -177,7 +178,8 @@ pub struct Options {
     pub timeout: Duration,
     /// How many paths may be explored before the engine gives up.
     pub max_paths: u64,
-    /// The longest an array parameter may be, as JBMC's `--max-nondet-array-length`.
+    /// The longest an array parameter may be, as JBMC's `--max-nondet-array-length`. Above [`MOST_CELLS`] a parameter has no
+    /// cells, and what is read of it is ([`fills`]): the bound a JVM has then costs no more than any other.
     pub max_array_length: u32,
     /// How many paths are explored each on its own before the paths that meet are merged ([`Engine::merge`]): a
     /// small search is cheaper unmerged, every solver call being about one concrete path, and merging pays once
@@ -371,6 +373,16 @@ impl Parameters {
 /// explores every path once; on a path that violates the property it asks the solver for an input in the first
 /// stage that has one, and goes on to the next path only while no path has given one in the first stage.
 pub const STAGES: &[(i64, i64)] = &[(0, 20), (-100_000, 100_000)];
+
+/// The most cells that the engine holds of one array, each on its own. A caller's array that may be longer is held as what
+/// is read of it ([`fills`]).
+const MOST_CELLS: u32 = 1 << 16;
+
+/// Beside such an array, the most elements for which an array of a computed length gets cells.
+const FEW_CELLS: u32 = 8;
+
+/// The most elements of such an array that a counterexample is written down with.
+const MOST_SHOWN: usize = 1 << 16;
 
 /// The most questions to the solver in making a witness the least input ([`Engine::least`]).
 const LEAST_QUESTIONS: usize = 2048;
@@ -846,6 +858,9 @@ struct Obj {
     /// values and each write since ([`ties`]), so that two reads of one content at one index are one value. `None`
     /// where it is not kept: a read is then a value of its own.
     content: Option<u64>,
+    /// Of an array the engine has no cells of ([`Obj::is_large`]): what is known of what it holds ([`fills`]). `None` in a pair
+    /// of versions, and where a read is any value.
+    fill: Option<fills::Fill>,
     /// Made by a JDK call under `--gaps assume` that declares a class that is not final ([`Engine::assumed`]): the
     /// JDK's object is of that class or of any below it (`HashSet.clone()`, declared `Object`, returns a `HashSet`),
     /// and `class` is only the declared one. What the object's class would decide beyond what the declared class
@@ -892,11 +907,11 @@ impl Obj {
     }
 
     fn new(class: &str) -> Obj {
-        Obj { class: class.to_string(), bytecode_new: false, fields: BTreeMap::new(), array: None, limit: None, same: Vec::new(), lambda: None, regex: None, member: None, made: MADE.fetch_add(1, std::sync::atomic::Ordering::Relaxed), given: false, before: false, unknown: false, content: None, assumed: false }
+        Obj { class: class.to_string(), bytecode_new: false, fields: BTreeMap::new(), array: None, limit: None, same: Vec::new(), lambda: None, regex: None, member: None, made: MADE.fetch_add(1, std::sync::atomic::Ordering::Relaxed), given: false, before: false, unknown: false, content: None, fill: None, assumed: false }
     }
 
-    /// Whether the object is an array of which only the length is known: the engine holds no cell of it
-    /// ([`Engine::new_large_array`]).
+    /// Whether the object is an array that the engine holds no cell of ([`Engine::new_large_array`]): its length is known, and
+    /// of what it holds as much as [`Obj::fill`] says.
     fn is_large(&self) -> bool {
         self.unknown && self.array.as_ref().is_some_and(|a| a.cells.is_empty() && a.refs.is_empty())
     }
@@ -1609,6 +1624,8 @@ struct Engine<'a> {
     /// The harness's array parameters: slot, element type, length and cells, for reading the input off a model
     /// (the cells as made; a path writes into its own copy of the object).
     arrays: Vec<(u32, Type, Bits, Vec<Bits>)>,
+    /// The array parameters of any length: slot, element type, length and what the caller's array holds ([`fills`]).
+    texts: Vec<(u32, Type, Bits, fills::Fill)>,
     /// What the models the run used take for granted beyond the bytecode (the default locale, under
     /// [`strings::LOCALE_ASSUMPTION`]), for the statement.
     assumed: std::collections::BTreeSet<String>,
@@ -1651,6 +1668,8 @@ struct Engine<'a> {
     /// own array it is, or null.
     choices: Vec<(u32, Vec<(Lit, Option<u32>)>)>,
     max_array_length: u32,
+    /// Whether the caller's arrays may have any length, so that they have no cells ([`fills`]).
+    any_length: bool,
     /// One literal per entry of [`STAGES`], true when every parameter is in the range; built at the first
     /// violation, so that a proof pays nothing for them.
     stage_lits: Vec<Option<Lit>>,
@@ -1775,6 +1794,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         paths: 0,
         params: Vec::new(),
         arrays: Vec::new(),
+        texts: Vec::new(),
         string_arrays: Vec::new(),
         object_arrays: Vec::new(),
         assumed: Default::default(),
@@ -1793,7 +1813,9 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         indexed: None,
         differed: Vec::new(),
         choices: Vec::new(),
-        max_array_length: options.max_array_length,
+        // The arrays that a method makes have cells up to a small bound where a caller's may have any length.
+        max_array_length: if options.max_array_length > MOST_CELLS { FEW_CELLS } else { options.max_array_length },
+        any_length: options.max_array_length > MOST_CELLS,
         stage_lits: vec![None; STAGES.len()],
         gap_mode: options.gaps,
         met: BTreeMap::new(),
@@ -1902,9 +1924,17 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                 _ => None,
             };
             if let Some((element, bound, class)) = held {
+                if bound > MOST_CELLS && (is_string(t) || is_string(&element)) {
+                    break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("outside the fragment: a java.lang.String of up to {bound} code units (the most is {MOST_CELLS})"))));
+                }
                 let length = engine.b.fresh(32);
                 let zero = engine.b.constant(0, 32);
-                let most = engine.b.constant(i64::from(bound), 32);
+                // A caller has no array that the JVM would refuse to make.
+                let longest = crate::interp::LONGEST_ARRAY as u32;
+                if bound > longest {
+                    engine.assumed.insert(format!("no array has more than {longest} elements, the most that HotSpot gives one"));
+                }
+                let most = engine.b.constant(i64::from(bound.min(longest)), 32);
                 cond.push(engine.b.sle(&zero, &length));
                 cond.push(engine.b.sle(&length, &most));
                 if is_string(&element) {
@@ -1930,6 +1960,13 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                     objects.push(Obj { array: Some(Array { element, length, cells: Vec::new(), refs }), ..Obj::new(&class) });
                 } else if let Some(shape) = &object_shape {
                     engine.object_arrays.push(reference_inputs::InputArray::allocate(shape, slot, length, bound, &mut engine.b, &mut objects, &mut cond));
+                } else if bound > MOST_CELLS {
+                    if options.previous.is_some() {
+                        break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("outside the fragment: an array parameter of up to {bound} elements in a pair of versions (the most is {MOST_CELLS})"))));
+                    }
+                    let fill = fills::any();
+                    engine.texts.push((slot, element.clone(), length.clone(), fill.clone()));
+                    objects.push(Obj { array: Some(Array { element, length, cells: Vec::new(), refs: Vec::new() }), unknown: true, fill: Some(fill), ..Obj::new(&class) });
                 } else {
                     let cells: Vec<Bits> = (0..bound).map(|_| engine.b.fresh(cell_width(&element))).collect();
                     engine.arrays.push((slot, element.clone(), length.clone(), cells.clone()));
@@ -2552,7 +2589,7 @@ impl<'a> Engine<'a> {
     }
 
     fn staged_input_solved(&mut self, cond: &[Lit]) -> Result<(usize, Input), Stop> {
-        let mut assumptions = cond.to_vec();
+        let mut assumptions = self.with_short_texts(cond)?;
         for i in 0..STAGES.len() {
             let l = self.stage_literal(i);
             assumptions.push(l);
@@ -2562,12 +2599,32 @@ impl<'a> Engine<'a> {
             }
             assumptions.pop();
         }
-        if !self.solve(cond)? {
+        if !self.solve(&assumptions)? {
             return Err(Stop::Budget("the solver changed its mind about a violating path".into()));
         }
-        let mut assumptions = cond.to_vec();
         self.least(&mut assumptions)?;
         Ok((STAGES.len(), self.input()))
+    }
+
+    /// The condition of a violating path, and of the arrays that may have any length ([`fills`]) that they are as short as one
+    /// of a few bounds, where a violation has such ones: the input is written down with every element, and a question about
+    /// short arrays is an easier one. Refuses where none is short enough to be written down.
+    fn with_short_texts(&mut self, cond: &[Lit]) -> Result<Vec<Lit>, Stop> {
+        let mut assumptions = cond.to_vec();
+        if self.texts.is_empty() {
+            return Ok(assumptions);
+        }
+        for most in [FEW_CELLS as usize, 1 << 10, MOST_SHOWN] {
+            let most = self.b.constant(most as i64, 32);
+            let lengths: Vec<Bits> = self.texts.iter().map(|(_, _, length, _)| length.clone()).collect();
+            let short: Vec<Lit> = lengths.iter().map(|length| self.b.sle(length, &most)).collect();
+            assumptions.push(self.b.all(&short));
+            if self.solve(&assumptions)? {
+                return Ok(assumptions);
+            }
+            assumptions.pop();
+        }
+        Err(Stop::Unsupported(format!("a counterexample was found, and none whose arrays have {MOST_SHOWN} elements or fewer, the most that are written down")))
     }
 
     /// In a run that covered a loop by an invariant ([`loops`]), makes the solver's model of `assumptions` the
@@ -2582,11 +2639,12 @@ impl<'a> Engine<'a> {
     /// byte guard on 6.3.7, whose violating path is found after four minutes and asks some 300 questions of a
     /// formula of millions of variables, 0.2 s each). The model the solver is left with is the input.
     fn least(&mut self, assumptions: &mut Vec<Lit>) -> Result<(), Stop> {
-        if self.loops.is_empty() {
+        if self.loops.is_empty() && self.texts.is_empty() {
             return Ok(());
         }
         let mut numbers: Vec<Bits> = self.params.iter().map(|(_, _, bits)| bits.clone()).collect();
-        let arrays: Vec<(Type, Bits, Vec<Bits>)> = self.arrays.iter().map(|(_, element, length, cells)| (element.clone(), length.clone(), cells.clone())).collect();
+        let arrays: Vec<(Type, Bits, Vec<Bits>)> = self.arrays.iter().map(|(_, element, length, cells)| (element.clone(), length.clone(), cells.clone()))
+            .chain(self.texts.iter().map(|(_, element, length, _)| (element.clone(), length.clone(), Vec::new()))).collect();
         let (mut asked, mut holds) = (0, true);
         let mut next = arrays.into_iter();
         // Half the time the run has left is the descent's: the violation is found already, and stands without it.
@@ -2673,13 +2731,17 @@ impl<'a> Engine<'a> {
                     string_element((!self.b.value(*null)).then(|| cells[..m].iter().map(|c| (self.b.eval(c) & 0xFFFF) as u16).collect::<Vec<u16>>()).as_deref())
                 }).collect());
             }
+            if let Some((_, element, length, fill)) = self.texts.iter().find(|(s, ..)| *s == own) {
+                let n = usize::try_from(self.b.eval(length)).unwrap_or(0).min(MOST_SHOWN);
+                return Some(self.text_shown(fill, n).into_iter().map(|value| unsigned(element, value).to_string()).collect());
+            }
             let (_, element, length, cells) = self.arrays.iter().find(|(s, ..)| *s == own)?;
             let n = usize::try_from(self.b.eval(length)).unwrap_or(0).min(cells.len());
             Some(cells[..n].iter().map(|c| unsigned(element, self.b.eval(c)).to_string()).collect())
         };
         // Which array each parameter holds (its own, unless it is a choice), and the first parameter to hold each.
         let mut first: BTreeMap<u32, u32> = BTreeMap::new();
-        let mut slots: Vec<u32> = self.arrays.iter().map(|(s, ..)| *s).chain(self.string_arrays.iter().map(|(s, ..)| *s))
+        let mut slots: Vec<u32> = self.arrays.iter().map(|(s, ..)| *s).chain(self.texts.iter().map(|(s, ..)| *s)).chain(self.string_arrays.iter().map(|(s, ..)| *s))
             .chain(self.object_arrays.iter().map(|a| a.slot)).collect();
         slots.sort_unstable();
         for slot in &slots {
@@ -2788,6 +2850,11 @@ impl<'a> Engine<'a> {
                 // proof that two versions compute one remainder differently builds no divider.
                 // Only of the operations the assumptions depend on: any other decides nothing of them.
                 Some(true) => {
+                    let disagreeing = self.b.disagreeing(assumptions);
+                    if !disagreeing.is_empty() {
+                        disagreeing.into_iter().for_each(|(i, j)| self.b.agree(i, j));
+                        continue;
+                    }
                     let among = self.b.operations_under(assumptions);
                     match (self.b.inconsistent_pair(&among), self.b.wrong_operation(&among)) {
                         (Some((i, j, swapped)), _) => self.b.add_congruence(i, j, swapped),
@@ -3117,6 +3184,12 @@ impl<'a> Engine<'a> {
             if o.unknown != q.unknown || o.content != q.content {
                 o.content = None;
             }
+            if o.unknown || q.unknown {
+                o.fill = match (o.filling(), q.filling()) {
+                    (Some(x), Some(y)) => Some(fills::either(takes_into, &x, &y)),
+                    _ => None,
+                };
+            }
             o.unknown |= q.unknown;
             let unknown = o.unknown;
             if let (Some(x), Some(y)) = (&mut o.array, &q.array) {
@@ -3432,8 +3505,10 @@ impl<'a> Engine<'a> {
                 }
                 let array = path.objects[o].array.as_ref().expect("an array");
                 check_kind(*kind, &array.element)?;
-                let width = cell_width(&array.element);
+                let (element, length) = (array.element.clone(), array.length.clone());
+                let width = cell_width(&element);
                 self.index_used(path, o, &index);
+                let array = path.objects[o].array.as_ref().expect("an array");
                 // Past a summarized loop a computed index into a large array is not followed ([`loops`]).
                 let constant = self.b.constant_value(&index);
                 let loose = path.objects[o].unknown || (path.loose && array.cells.len() > loops::LOOSE_CELLS && constant.is_none());
@@ -3447,9 +3522,9 @@ impl<'a> Engine<'a> {
                 } else {
                     self.b.select_cell(&array.cells, &index, width)
                 };
-                let value = self.b.extend_cell(&array.element, &value);
-                let value = if array.element.slots() == 2 { Val::J(value) } else { Val::I(value) };
-                let in_bounds = self.b.ult(&index, &array.length);
+                let value = self.b.extend_cell(&element, &value);
+                let value = if element.slots() == 2 { Val::J(value) } else { Val::I(value) };
+                let in_bounds = self.b.ult(&index, &length);
                 self.branch_throw(path, -in_bounds, "java/lang/ArrayIndexOutOfBoundsException", value)
             }
             Insn::ArrayStore(kind) => {
@@ -3490,6 +3565,7 @@ impl<'a> Engine<'a> {
                         // What the cells hold is named by what it was and this write ([`ties`]).
                         let before = engine.content(path, o);
                         path.objects[o].content = engine.written(before, &index, &stored);
+                        path.objects[o].fill = path.objects[o].fill.as_ref().map(|fill| fills::stored(fill, &index, &stored));
                         path.objects[o].unknown = true;
                         engine.advance(path);
                         return;
@@ -3520,7 +3596,7 @@ impl<'a> Engine<'a> {
                     ArrayKind::Ref => return unsupported("arrays of references"),
                 };
                 let count = self.pop_int(path)?;
-                let Some(cells) = self.array_cells(path, &count)? else { return self.new_large_array(path, element, count) };
+                let Some(cells) = self.number_cells(path, &count)? else { return self.new_large_array(path, element, count) };
                 let negative = self.b.negative(&count);
                 let width = cell_width(&element);
                 self.branch_throw_or(path, negative, "java/lang/NegativeArraySizeException", move |engine, path| {
@@ -3627,28 +3703,59 @@ impl<'a> Engine<'a> {
         self.push(path, Val::R(Some(original)));
         self.push(path, Val::I(length.clone()));
         self.branch_exception_or(path, large, &class, |engine, path, class| {
-            let length = engine.pop(path)?;
-            engine.pop(path)?;
-            engine.push(path, length);
-            engine.make_large_array(path, class)
+            let length = engine.pop_int(path)?;
+            let Val::R(Some(original)) = engine.pop(path)? else { unreachable!("pushed above") };
+            let fill = path.objects[original].filling().map(|source| {
+                let (zero, had) = (engine.b.constant(0, 32), path.objects[original].array.as_ref().expect("an array").length.clone());
+                let shorter = engine.b.slt(&length, &had);
+                let n = engine.b.ite_bits(shorter, &length, &had);
+                fills::copied(&fills::zeros(), &zero, &n, &source, &zero)
+            });
+            engine.push(path, Val::I(length));
+            engine.make_large_array_of(path, class, fill)
         }, |_, path| path.resumed = true)
+    }
+
+    /// `Arrays.copyOf` of an array of which the engine has no cells: the copy has them where its length is within the bound.
+    fn copy_of_large(&mut self, path: &mut Path, original: usize, length: &Bits) -> Step {
+        let Some(cells) = self.number_cells(path, length)? else { return self.new_large_copy(path, original, length, 0) };
+        let (element, had) = { let a = path.objects[original].array.as_ref().expect("an array"); (a.element.clone(), a.length.clone()) };
+        let (fill, width) = (path.objects[original].filling().expect("its caller asked"), cell_width(&element));
+        let zero = self.b.constant(0, width);
+        let copied = (0..cells).map(|i| {
+            let here = self.b.constant(i as i64, 32);
+            let inside = self.b.slt(&here, &had);
+            let value = self.filled_at(path, &fill, &here, width);
+            self.b.ite_bits(inside, &value, &zero)
+        }).collect();
+        let (negative, length, class) = (self.b.negative(length), length.clone(), path.objects[original].class.clone());
+        self.branch_throw_or(path, negative, "java/lang/NegativeArraySizeException", move |engine, path| {
+            path.objects.push(Obj { array: Some(Array { element, length, cells: copied, refs: Vec::new() }), ..Obj::new(&class) });
+            let o = path.objects.len() - 1;
+            engine.push(path, Val::R(Some(o)));
+            engine.advance(path);
+        })
     }
 
     /// The array of the length on the stack, or the error of a length that no JVM gives an array.
     fn make_large_array(&mut self, path: &mut Path, class: &str) -> Step {
+        self.make_large_array_of(path, class, Some(fills::zeros()))
+    }
+
+    fn make_large_array_of(&mut self, path: &mut Path, class: &str, fill: Option<fills::Fill>) -> Step {
         let length = self.pop_int(path)?;
         let refused = self.b.slt(&self.b.constant(i64::from(crate::interp::LONGEST_ARRAY), 32), &length);
         let class = class.to_string();
-        self.branch_exception_or(path, refused, "java/lang/OutOfMemoryError", Self::throw_class_only, move |engine, path| engine.hold_large_array(path, &class, length))
+        self.branch_exception_or(path, refused, "java/lang/OutOfMemoryError", Self::throw_class_only, move |engine, path| engine.hold_large_array(path, &class, length, fill))
     }
 
-    fn hold_large_array(&mut self, path: &mut Path, class: &str, length: Bits) {
+    fn hold_large_array(&mut self, path: &mut Path, class: &str, length: Bits, fill: Option<fills::Fill>) {
         let Ok(Type::Array(element)) = Type::parse(class) else { unreachable!("an array's class") };
         let top = path.frames.last().expect("a frame");
         self.large_arrays.insert(format!("{}.{}", top.class.name.replace('/', "."), top.method));
         self.assumed.insert("the JVM has the memory for every array of up to 2147483645 elements that is asked for".into());
         path.loose = true;
-        path.objects.push(Obj { array: Some(Array { element: *element, length, cells: Vec::new(), refs: Vec::new() }), unknown: true, ..Obj::new(class) });
+        path.objects.push(Obj { array: Some(Array { element: *element, length, cells: Vec::new(), refs: Vec::new() }), unknown: true, fill: fill.filter(|_| self.previous.is_none()), ..Obj::new(class) });
         self.push(path, Val::R(Some(path.objects.len() - 1)));
         self.advance(path);
     }
@@ -3660,6 +3767,18 @@ impl<'a> Engine<'a> {
             let size = self.b.constant_value(count).map_or("computed size".into(), |n| format!("{n} elements"));
             Stop::Unsupported(format!("an array of {size} beyond the checked local allocation limit (in {}.{})", top.class.name.replace('/', "."), top.method))
         })
+    }
+
+    /// [`Engine::array_cells`], for an array of numbers, which can do without ([`fills`]). Where the caller's arrays may have any
+    /// length, one of a computed length does so as soon as it may be longer than the bound: each cell copied from such an array
+    /// would be one more place of it to compare with every other.
+    fn number_cells(&mut self, path: &Path, count: &Bits) -> Result<Option<usize>, Stop> {
+        if !self.any_length || self.b.constant_value(count).is_some() {
+            return self.array_cells(path, count);
+        }
+        let mut longer = path.cond.clone();
+        longer.push(self.b.slt(&self.b.constant(i64::from(self.max_array_length), 32), count));
+        Ok(if self.solve(&longer)? { None } else { Some(self.max_array_length as usize) })
     }
 
     /// How many cells a new array of `count` elements has: its size when that is a constant (none when it is
@@ -4249,6 +4368,7 @@ impl<'a> Engine<'a> {
             fixed.extend_from_slice(length);
             fixed.extend(cells.iter().flatten().copied());
         }
+        for (_, _, length, _) in &self.texts { fixed.extend_from_slice(length); }
         for (_, length, strings) in &self.string_arrays {
             fixed.extend_from_slice(length);
             for (null, units, cells) in strings {
@@ -4263,6 +4383,7 @@ impl<'a> Engine<'a> {
         for literal in &mut fixed {
             if !self.b.value(*literal) { *literal = -*literal; }
         }
+        for name in self.texts.iter().map(|(_, _, _, fill)| fill.name()).collect::<Vec<_>>() { fixed.extend(self.b.holding(name)); }
         let here = self.b.all(cond);
         *covered = self.b.or(*covered, here);
         fixed.push(-*covered);
@@ -6116,6 +6237,9 @@ impl<'a> Engine<'a> {
                 return self.call(path, crate::gap_contracts::CLASS, &method, &stub, args);
             }
         }
+        if member.owner == STRING && member.name == "format" {
+            if let Some(step) = self.formatted_text(path, &args) { return step; }
+        }
         if self.gap_mode == GapMode::Strict && !member.interface
             && crate::legacy_text::form_method(&member.owner, &member.name, &member.descriptor)
             && self.cp.legacy_text()
@@ -6263,16 +6387,30 @@ impl<'a> Engine<'a> {
             .is_some_and(|c| self.cp.is_subtype("java/lang/Integer", c));
         // Each reference argument is known before the call is made of it: its cast below reads its class, and
         // the method called may need it known, which it could no longer ask of this instruction once the
-        // receiver is gone from the stack (a split runs the instruction again).
-        for depth in 0..called.params.len() {
+        // receiver is gone from the stack (a split runs the instruction again). A method of the application takes one of
+        // several objects as it is, where each of them passes the casts: a boxed number that no one reads is one path, not
+        // one for each value the box may have.
+        let whichever = kind == 6 && self.cp.is_application(&target.owner);
+        let arguments = path.frames.last().expect("a frame").stack[receiver_at + 1..].to_vec();
+        let types: Vec<(&Type, &Type)> = lambda.instantiated.params.iter().zip(&takes.params[lambda.captured..]).collect();
+        let passes: Vec<bool> = arguments.iter().zip(&types).map(|(v, (from, to))| {
+            whichever && from.is_reference() && to.is_reference() && v.options().is_some_and(|options| options.iter().filter_map(|(_, t)| *t).all(|o| {
+                let object = &path.objects[o];
+                !object.assumed && object.is_instance(self.cp, &class_of(from)) && object.is_instance(self.cp, &class_of(to))
+            }))
+        }).collect();
+        for (depth, _) in passes.iter().rev().enumerate().filter(|(_, passes)| !**passes) {
             if let Some(step) = self.concrete_ref(path, depth) {
                 return step;
             }
         }
-        let arguments = path.frames.last().expect("a frame").stack[receiver_at + 1..].to_vec();
         let mut adapted = Vec::with_capacity(arguments.len());
-        for ((v, src), dst) in arguments.into_iter().zip(&lambda.instantiated.params).zip(&takes.params[lambda.captured..]) {
-            match self.adapt_lambda_value(path, v, src, dst) {
+        for ((v, (from, to)), passes) in arguments.into_iter().zip(types).zip(passes) {
+            if passes {
+                adapted.push(v);
+                continue;
+            }
+            match self.adapt_lambda_value(path, v, from, to) {
                 Ok(v) => adapted.push(v), Err(step) => return step,
             }
         }
@@ -6312,12 +6450,59 @@ impl<'a> Engine<'a> {
         }
     }
 
+    /// A call without arguments on a reference to one of several objects ([`Choice`]) that all run the same method, one
+    /// that does nothing but return a field of its receiver: the field of whichever object it is, as a `getfield` on
+    /// the reference gives it. A path per object would leave each with another object in the field the reference came
+    /// from, which is as many states at a loop's head as a boxed number has values there. `None` where the call may be
+    /// more than its bytecode (a contract, a scope, a pair of versions, a method proved for its callers).
+    fn getter_of_any(&mut self, path: &mut Path, special: bool, member: &crate::classfile::MemberRef, descriptor: &MethodDescriptor) -> Option<Step> {
+        let plain = !special && descriptor.params.is_empty() && !self.scope.active() && self.previous.is_none() && self.pure.is_none() && self.frame.is_none();
+        if !plain || self.effects.iter().any(|e| e.name == member.name) || self.stand_ins.iter().any(|s| s.name == member.name) || self.contracts.keys().any(|gap| gap.name == member.name) {
+            return None;
+        }
+        let Some(Val::C(choice)) = path.frames.last()?.stack.last().cloned() else { return None };
+        let mut run: Option<(Rc<ClassFile>, crate::classfile::Method)> = None;
+        for o in choice.0.iter().filter_map(|(_, t)| *t) {
+            let object = &path.objects[o];
+            if object.assumed || object.unknown || object.lambda.is_some() || object.regex.is_some() || object.is_array() {
+                return None;
+            }
+            let (cf, method) = if runtime::boxes(&object.class) {
+                self.cp.numeric_image_method(&object.class, &member.name, &member.descriptor).filter(|_| object.fields.contains_key("value"))?
+            } else {
+                self.cp.checker_method(&object.class, &member.name, &member.descriptor).filter(|(cf, _)| self.cp.is_application(&cf.name))?
+            };
+            if run.as_ref().is_some_and(|(other, _)| other.name != cf.name) {
+                return None;
+            }
+            run = Some((cf, method));
+        }
+        let (cf, method) = run?;
+        if method.is_static() || method.is_abstract() {
+            return None;
+        }
+        let code = self.code(&cf, &method.name, &method.descriptor).ok()?;
+        let [Insn::Load(Kind::Ref, 0), Insn::GetField(index), Insn::Return(Some(_))] = code.insns[..] else { return None };
+        let field = cf.pool.member(index).ok()?;
+        // A result narrower than the field would be cut by the return.
+        let reference = |descriptor: &str| descriptor.starts_with(['L', '[']);
+        let returned = member.descriptor.strip_prefix("()")?;
+        if returned != field.descriptor && !(reference(returned) && reference(&field.descriptor)) {
+            return None;
+        }
+        path.frames.last_mut()?.stack.pop();
+        Some(self.get_field(path, &choice, &field.owner, &field.name, &field.descriptor))
+    }
+
     /// An `invokespecial`, `invokevirtual` or `invokeinterface` of `member` from the class `caller`, the receiver
     /// and the arguments on the stack.
     fn invoke_instance(&mut self, path: &mut Path, caller: &str, special: bool, member: &crate::classfile::MemberRef) -> Step {
         let descriptor = MethodDescriptor::parse(&member.descriptor).map_err(|e| Stop::Unsupported(e.to_string()))?;
         // The receiver is dispatched on, so it is known first; so are the arguments of a call that is not
         // into the application, whose models and contracts take known references.
+        if let Some(step) = self.getter_of_any(path, special, member, &descriptor) {
+            return step;
+        }
         if let Some(step) = self.concrete_ref(path, descriptor.params.len()) {
             return step;
         }
@@ -6409,7 +6594,7 @@ impl<'a> Engine<'a> {
             if path.objects[o].given {
                 self.reads(path, || "reads an array that was there before the call (clone)".into())?;
             }
-            let copy = Obj { array: path.objects[o].array.clone(), unknown: path.objects[o].unknown, content: path.objects[o].content, ..Obj::new(&path.objects[o].class) };
+            let copy = Obj { array: path.objects[o].array.clone(), unknown: path.objects[o].unknown, content: path.objects[o].content, fill: path.objects[o].fill.clone(), ..Obj::new(&path.objects[o].class) };
             path.objects.push(copy);
             let r = path.objects.len() - 1;
             self.push(path, Val::R(Some(r)));
@@ -6532,7 +6717,9 @@ impl<'a> Engine<'a> {
                 }
             }
             if matches!(path.objects[o].class.as_str(), "java/nio/HeapByteBuffer" | "java/nio/HeapByteBufferR" | "java/nio/HeapCharBuffer" | "java/nio/StringCharBuffer")
-                && !path.objects[o].assumed && !path.objects[o].given && ClassPath::heap_buffer_owner(&member.owner) {
+                && !path.objects[o].assumed && !path.objects[o].given
+                // A char buffer is a CharSequence, and is called as one by code that reads any.
+                && (ClassPath::heap_buffer_owner(&member.owner) || member.owner == "java/lang/CharSequence") {
                 let target = if special { member.owner.clone() } else {
                     self.cp.find_method(&path.objects[o].class, &member.name, &member.descriptor)
                         .map(|(cf, _)| cf.name.clone()).unwrap_or_default()
@@ -6595,7 +6782,7 @@ impl<'a> Engine<'a> {
             }
             // Only a box whose value was initialized by its constructor or the JVM cache.
             let wrapper = path.objects[o].class.as_str();
-            if !special && matches!(wrapper, "java/lang/Character" | "java/lang/Boolean" | "java/lang/Byte" | "java/lang/Short" | "java/lang/Integer" | "java/lang/Long" | "java/lang/Float" | "java/lang/Double") && path.objects[o].fields.contains_key("value")
+            if !special && runtime::boxes(wrapper) && path.objects[o].fields.contains_key("value")
                 && self.cp.numeric_image_method(wrapper, &member.name, &member.descriptor).is_some_and(|(_, m)| !m.is_static()) {
                 let wrapper = wrapper.to_owned();
                 let mut full = vec![Val::R(Some(o))];

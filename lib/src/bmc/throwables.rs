@@ -34,6 +34,9 @@
 //! - `StringBuilder.append(Object)` of such an exception appends its `toString()` as above, of a String its units,
 //!   and of null `null`; of any other object it is the JDK call it was ([`super::strings`]).
 //!
+//! - `String.format` of a constant pattern whose conversions take their arguments whatever they are makes such a message, and
+//!   its text is one of the known limits: reading it is refused by name ([`Engine::formatted_text`]).
+//!
 //! Elsewhere (an exception a JDK call made or threw, one whose class overrides a message method in the JDK, or a
 //! contract given for the call) each method is the JDK call it was, a gap.
 
@@ -234,6 +237,53 @@ impl Engine<'_> {
             .unwrap_or_else(|| unsupported("unqualified exception constructor"));
         path.objects[o].fields.insert(MODEL_DETAILS.into(), Val::R(None));
         Some(step)
+    }
+
+    /// `String.format` of a constant pattern, with or without a locale, where each conversion fits whatever its argument is:
+    /// a new String of which the text is not known. The locale decides that, and a message that no claim reads needs none.
+    /// `None` where the call may throw, where it may run code of the application's (`%s` of an object with its own
+    /// `toString()`, a number format that something on the class path provides), and where the text may be empty, which the
+    /// JDK answers with the one `""`.
+    pub(super) fn formatted_text(&mut self, path: &mut Path, args: &[Val]) -> Option<Step> {
+        let [.., Val::R(Some(pattern)), Val::R(Some(arguments))] = args else { return None };
+        if self.pure.is_some() || self.frame.is_some() {
+            return None;
+        }
+        let pattern = String::from_utf16(&self.constant_units(path, *pattern)?).ok()?;
+        let array = path.objects[*arguments].as_array()?;
+        let given = usize::try_from(self.b.constant_value(&array.length)?).ok()?;
+        let mut given = array.refs.get(..given)?.iter();
+        let (mut rest, mut some) = (pattern.as_str(), false);
+        while let Some((before, conversion)) = rest.split_once('%') {
+            const CONVERSIONS: [(&str, &[&str]); 9] = [
+                ("%", &[]), ("n", &[]), ("s", &["String", "Character", "Boolean", "Byte", "Short", "Integer", "Long", "Float", "Double"]),
+                ("d", WHOLE), (",d", WHOLE), ("x", WHOLE), ("X", WHOLE), ("02x", WHOLE), ("02X", WHOLE),
+            ];
+            const WHOLE: &[&str] = &["Byte", "Short", "Integer", "Long"];
+            let (kind, takes) = CONVERSIONS.iter().find(|(kind, _)| conversion.starts_with(kind))?;
+            rest = &conversion[kind.len()..];
+            some |= !before.is_empty() || *kind != "s";
+            if takes.is_empty() {
+                continue;
+            }
+            // Of null every conversion is the text `null`.
+            let fits = |o: usize| path.objects[o].class.strip_prefix("java/lang/").is_some_and(|class| takes.contains(&class));
+            if !given.next()?.options()?.iter().all(|(_, t)| t.is_none_or(fits)) {
+                return None;
+            }
+        }
+        if !some && rest.is_empty() {
+            return None;
+        }
+        for service in ["java.text.spi.DecimalFormatSymbolsProvider", "java.text.spi.NumberFormatProvider"] {
+            if !self.cp.resources(&format!("META-INF/services/{service}")).ok()?.is_empty() {
+                return None;
+            }
+        }
+        path.objects.push(Obj { limit: Some("a String that String.format made, whose text depends on the default locale, read as text".into()), ..Obj::new(STRING) });
+        self.push(path, Val::R(Some(path.objects.len() - 1)));
+        self.advance(path);
+        Some(Ok(None))
     }
 
     /// These VM or library failures have a known class. Keep unqualified diagnostic

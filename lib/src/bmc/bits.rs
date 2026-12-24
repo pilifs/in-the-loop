@@ -55,6 +55,19 @@ enum Def {
     Lazy(u32),
     /// An output bit of a word-level operation given to a solver that takes terms ([`Word`]), by its index.
     Word(u32),
+    /// A bit of what an array that may hold anything holds at a place ([`Read`]), by the read's index.
+    Read(u32),
+}
+
+/// A read of an array that may hold anything ([`super::fills`]): what the array `of` holds at `index`, which is any value, but
+/// one value for one place. No circuit computes that. The solver chooses the bits, and a model that gives one place two values
+/// is ruled out by a lemma about the two reads ([`Blaster::agree`]), so that reads are compared only where an answer turns on it.
+struct Read {
+    of: u64,
+    index: Bits,
+    value: Bits,
+    /// Whether the solver was given what the index depends on, as [`Lazy::facts`] says of an operation.
+    held: bool,
 }
 
 /// A word-level operation as a solver that takes terms was given it: its operands' bits and its result's.
@@ -196,6 +209,8 @@ pub struct Model {
     /// What an input the model does not fix is when it is first asked for: false, or, where this is not zero, a
     /// bit drawn from it and the input's number ([`Model::salted`]).
     salt: u64,
+    /// What arrays that may hold anything hold at the places that were read ([`Read`]). Elsewhere it is drawn as an input is.
+    places: std::rc::Rc<HashMap<(u64, i64), i64>>,
 }
 
 /// The words of a [`Model`]'s page: 4096 variables.
@@ -211,14 +226,24 @@ impl Model {
 
     /// The value of an input the model does not fix.
     fn free(&self, v: usize) -> bool {
-        if self.salt == 0 {
-            return false;
-        }
-        // splitmix64 of the input's number and the salt.
-        let mut z = (v as u64).wrapping_add(self.salt).wrapping_add(0x9E37_79B9_7F4A_7C15);
+        self.salt != 0 && self.drawn(v as u64) & 1 == 1
+    }
+
+    /// splitmix64 of a number and the salt.
+    fn drawn(&self, of: u64) -> u64 {
+        let mut z = of.wrapping_add(self.salt).wrapping_add(0x9E37_79B9_7F4A_7C15);
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
         z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-        (z ^ (z >> 31)) & 1 == 1
+        z ^ (z >> 31)
+    }
+
+    /// What the array `of` holds at a place.
+    fn place(&self, of: u64, index: i64) -> i64 {
+        match self.places.get(&(of, index)) {
+            Some(&value) => value,
+            None if self.salt == 0 => 0,
+            None => self.drawn(of.rotate_left(40) ^ index as u64) as i64,
+        }
     }
 
     fn get(&self, v: usize) -> Option<bool> {
@@ -319,6 +344,13 @@ pub struct Blaster {
     numbered_inputs: Vec<usize>,
     /// The lemmas about pairs of operations ([`Blaster::add_congruence`]).
     congruent: Vec<Congruence>,
+    /// The reads of arrays that may hold anything, and which one is of which array and place.
+    reads: Vec<Read>,
+    read_at: HashMap<(u64, Bits), usize>,
+    /// The lemmas about pairs of them ([`Blaster::agree`]).
+    agreed: Vec<Congruence>,
+    /// Of the last model, the reads that go together, where not all the solver holds do ([`Blaster::disagreeing`]).
+    together: Option<Vec<usize>>,
     solvers: Solvers,
 }
 
@@ -444,7 +476,7 @@ impl Blaster {
         let words = solver.terms().is_some();
         assert!(!(words && transcript.is_some()), "a transcript records clauses, and this solver is given terms");
         let call_boundary = transcript.as_ref().map(|_| String::new());
-        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, needed: Vec::new(), held: Vec::new(), numbers: 0, numbered_inputs: Vec::new(), congruent: Vec::new(), solvers: Solvers { at: 1, variables: 0, work: 0, again: 0, before: None, idle: 0, refuting: 0, least: LEAST_LEFT } };
+        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, needed: Vec::new(), held: Vec::new(), numbers: 0, numbered_inputs: Vec::new(), congruent: Vec::new(), reads: Vec::new(), read_at: HashMap::new(), agreed: Vec::new(), together: None, solvers: Solvers { at: 1, variables: 0, work: 0, again: 0, before: None, idle: 0, refuting: 0, least: LEAST_LEFT } };
         b.clause(&[TRUE]);
         b
     }
@@ -644,8 +676,9 @@ impl Blaster {
         let Some(first) = self.deferred else { return };
         loop {
             self.give_gates(first);
-            let lazy = &self.lazy;
-            let Some(lemma) = self.congruent.iter_mut().find(|lemma| !lemma.given && lazy[lemma.of.0].facts && lazy[lemma.of.1].facts) else { return };
+            let (lazy, reads) = (&self.lazy, &self.reads);
+            let Some(lemma) = self.congruent.iter_mut().find(|lemma| !lemma.given && lazy[lemma.of.0].facts && lazy[lemma.of.1].facts)
+                .or_else(|| self.agreed.iter_mut().find(|lemma| !lemma.given && reads[lemma.of.0].held && reads[lemma.of.1].held)) else { return };
             lemma.given = true;
             let clause = lemma.clause;
             self.clause(&clause);
@@ -670,6 +703,12 @@ impl Blaster {
                 Def::And(a, b) => self.and_clauses(o, a, b),
                 Def::Xor(x, y) => self.xor_clauses(o, x, y),
                 Def::Ite(c, a, b) => self.ite_clauses(o, c, a, b),
+                Def::Read(i) => {
+                    let read = &mut self.reads[i as usize];
+                    if !std::mem::replace(&mut read.held, true) {
+                        self.needed.extend(read.index.iter().map(|x| x.unsigned_abs() as usize));
+                    }
+                }
                 Def::Lazy(i) => {
                     let l = &mut self.lazy[i as usize];
                     if !std::mem::replace(&mut l.facts, true) {
@@ -798,7 +837,8 @@ impl Blaster {
         self.numbers = 1;
         self.numbered_inputs.clear();
         self.lazy.iter_mut().for_each(|operation| operation.facts = false);
-        self.congruent.iter_mut().for_each(|lemma| lemma.given = false);
+        self.congruent.iter_mut().chain(&mut self.agreed).for_each(|lemma| lemma.given = false);
+        self.reads.iter_mut().for_each(|read| read.held = false);
         self.clause_given(&[TRUE]);
     }
 
@@ -1360,8 +1400,13 @@ impl Blaster {
     /// later is the inputs' values alone ([`Blaster::snapshot`]), from which every operation is computed anew.
     pub fn operations_under(&self, lits: &[Lit]) -> Vec<usize> {
         if self.lazy.is_empty() { return Vec::new(); }
+        self.under(lits).0
+    }
+
+    /// The operations and the reads ([`Read`]) that the literals depend on, each in the order they were made.
+    fn under(&self, lits: &[Lit]) -> (Vec<usize>, Vec<usize>) {
         let mut seen = vec![false; self.defs.len()];
-        let mut found = vec![false; self.lazy.len()];
+        let (mut found, mut read) = (vec![false; self.lazy.len()], vec![false; self.reads.len()]);
         let mut stack: Vec<usize> = lits.iter().map(|l| l.unsigned_abs() as usize).collect();
         while let Some(v) = stack.pop() {
             if std::mem::replace(&mut seen[v], true) {
@@ -1378,9 +1423,112 @@ impl Blaster {
                     }
                 }
                 Def::Word(i) => stack.extend(self.word_ops[i as usize].operands.iter().flatten().map(|x| x.unsigned_abs() as usize)),
+                Def::Read(i) => {
+                    if !std::mem::replace(&mut read[i as usize], true) {
+                        stack.extend(self.reads[i as usize].index.iter().map(|x| x.unsigned_abs() as usize));
+                    }
+                }
             }
         }
-        found.iter().enumerate().filter(|(_, &f)| f).map(|(i, _)| i).collect()
+        let which = |found: Vec<bool>| found.iter().enumerate().filter(|(_, &f)| f).map(|(i, _)| i).collect();
+        (which(found), which(read))
+    }
+
+    /// What the array `of`, which may hold anything, holds at `index` ([`Read`]), `width` bits wide.
+    pub(super) fn read(&mut self, of: u64, index: &Bits, width: usize) -> Bits {
+        let key = (of, index.clone());
+        if let Some(&i) = self.read_at.get(&key) {
+            return self.reads[i].value.clone();
+        }
+        let i = self.reads.len();
+        let value: Bits = (0..width).map(|_| self.gate(Def::Read(i as u32))).collect();
+        self.reads.push(Read { of, index: index.clone(), value: value.clone(), held: self.deferred.is_none() });
+        self.read_at.insert(key, i);
+        value
+    }
+
+    /// The reads that the last model gives one place and two values, in pairs, of those that `lits` depend on. Where there are
+    /// none the model is one of some arrays.
+    pub(super) fn disagreeing(&mut self, lits: &[Lit]) -> Vec<(usize, usize)> {
+        self.together = None;
+        if self.reads.is_empty() || self.disagreements(&self.reads_held()).is_empty() {
+            return Vec::new();
+        }
+        // A read that the question does not depend on decides nothing of it, and finding those out takes longer.
+        let among = self.under(lits).1;
+        let pairs = self.disagreements(&among);
+        self.together = Some(among);
+        pairs
+    }
+
+    fn reads_held(&self) -> Vec<usize> {
+        (0..self.reads.len()).filter(|&i| self.reads[i].held).collect()
+    }
+
+    fn disagreements(&self, among: &[usize]) -> Vec<(usize, usize)> {
+        let mut first: HashMap<(u64, i64), (usize, i64)> = HashMap::new();
+        let mut pairs = Vec::new();
+        for &i in among {
+            let read = &self.reads[i];
+            let value = self.eval(&read.value);
+            let &mut (one, was) = first.entry((read.of, self.eval(&read.index))).or_insert((i, value));
+            if was != value {
+                pairs.push((one, i));
+            }
+        }
+        pairs
+    }
+
+    /// The lemma for two reads that [`Blaster::disagreeing`] found: where the places are the same, so are the values. It holds of
+    /// every array, so it rules out no real execution.
+    pub(super) fn agree(&mut self, i: usize, j: usize) {
+        self.encoding(|s| {
+            let (x, y) = (&s.reads[i], &s.reads[j]);
+            let (at, there, value, other) = (x.index.clone(), y.index.clone(), x.value.clone(), y.value.clone());
+            let clause = [-s.eq_built(&at, &there), s.eq_built(&value, &other)];
+            s.clause(&clause);
+            s.agreed.push(Congruence { of: (i, j), clause, given: true });
+        });
+        self.congruences += 1;
+    }
+
+    /// What the last model has of arrays that may hold anything, by array and place.
+    fn places(&self) -> HashMap<(u64, i64), i64> {
+        let held;
+        let among = match &self.together {
+            Some(among) => among,
+            None => {
+                held = self.reads_held();
+                &held
+            }
+        };
+        let mut places = HashMap::new();
+        for read in among.iter().map(|&i| &self.reads[i]) {
+            places.entry((read.of, self.eval(&read.index))).or_insert_with(|| self.eval(&read.value));
+        }
+        places
+    }
+
+    /// What the last model has of the array `of`: the places that were read, and the values.
+    pub(super) fn seen(&self, of: u64) -> Vec<(i64, i64)> {
+        self.places().into_iter().filter(|((array, _), _)| *array == of).map(|((_, index), value)| (index, value)).collect()
+    }
+
+    /// That the array `of` holds what the last model has of it: at every place that was read there, each read of it gives that
+    /// value. Said of the places as numbers, since where a read is made may depend on more than the input.
+    pub(super) fn holding(&mut self, of: u64) -> Vec<Lit> {
+        let mut seen = self.seen(of);
+        seen.sort_unstable();
+        let reads: Vec<(Bits, Bits)> = self.reads.iter().filter(|read| read.of == of).map(|read| (read.index.clone(), read.value.clone())).collect();
+        let mut held = Vec::new();
+        for (index, value) in seen {
+            for (at, has) in &reads {
+                let (index, value) = (self.constant(index, at.len()), self.constant(value, has.len()));
+                let (here, same) = (self.eq(at, &index), self.eq(has, &value));
+                held.push(self.or(-here, same));
+            }
+        }
+        held
     }
 
     /// Every operation left to the solver.
@@ -1747,6 +1895,9 @@ impl Blaster {
         for &v in &self.numbered_inputs {
             model.set(v, self.value(v as Lit));
         }
+        if !self.reads.is_empty() {
+            model.places = std::rc::Rc::new(self.places());
+        }
         model
     }
 
@@ -1833,6 +1984,21 @@ impl Blaster {
                             stack.pop();
                             done += 1;
                         }
+                    }
+                }
+                Def::Read(i) => {
+                    let read = &self.reads[i as usize];
+                    let mut ready = true;
+                    for &x in &read.index {
+                        ready &= need(model, &mut stack, x).is_some();
+                    }
+                    if ready {
+                        let value = model.place(read.of, value_in(model, &read.index).expect("ready"));
+                        for (k, &bit) in read.value.iter().enumerate() {
+                            model.set(bit as usize, (value >> k) & 1 == 1);
+                        }
+                        stack.pop();
+                        done += 1;
                     }
                 }
                 Def::Word(i) => {
@@ -2320,6 +2486,50 @@ mod tests {
         assert_eq!((b.eval(&x), b.eval(&y), b.eval(&late)), (40, 2, 40));
         let mut model = b.snapshot();
         assert!(b.holds(&mut model, same));
+    }
+
+    /// Two reads of an array that may hold anything are compared once a model gives one place two values, and a new solver is
+    /// told that lemma again when a question depends on both reads.
+    #[test]
+    fn reads_of_one_place_agree_once_a_model_has_them_differ() {
+        let mut b = Blaster::new();
+        b.defer();
+        b.solvers.least = 0;
+        let (x, y) = (b.fresh(32), b.fresh(32));
+        let (one, two) = (b.read(1, &x, 16), b.read(1, &y, 16));
+        assert_eq!(b.read(1, &x, 16), one, "the same place in the same words is the same bits");
+        let (same, differ) = (b.eq(&x, &y), -b.eq(&one, &two));
+        assert_eq!(b.solve_with(&[same, differ]), Some(true), "nothing was said of the two yet");
+        assert_eq!(b.disagreeing(&[same, differ]), [(0, 1)]);
+        // Of a question that has one of the two in it, both may be read as they like.
+        assert_eq!(b.solve_with(&[same, one[0]]), Some(true));
+        assert!(b.disagreeing(&[same, one[0]]).is_empty());
+        b.agree(0, 1);
+        assert_eq!(b.solve_with(&[same, differ]), Some(false));
+        assert_eq!((b.solve_with(&[-same, differ]), b.disagreeing(&[-same, differ]).len()), (Some(true), 0));
+        let (i, j) = (b.eval(&x), b.eval(&y));
+        let mut seen = b.seen(1);
+        seen.sort_unstable();
+        let mut both = [(i, b.eval(&one)), (j, b.eval(&two))];
+        both.sort_unstable();
+        assert_eq!(seen, both);
+        let holding = b.holding(1);
+        assert_eq!(b.solve_with(&[&holding[..], &[same]].concat()), Some(true), "other places may be read there");
+        // The path's own model answers for a read that is made later: the same place has the value it had.
+        let mut model = b.snapshot();
+        let zero = b.constant(0, 32);
+        let again = b.add(&y, &zero);
+        let late = b.read(1, &again, 16);
+        assert!((0..16).all(|k| b.holds(&mut model, late[k]) == b.holds(&mut model, two[k])));
+        // Work that no later question depends on, until a new solver takes over.
+        while b.solvers.at < 3 {
+            let (p, q) = (b.fresh(32), b.fresh(32));
+            let odd = b.mul(&p, &q)[31];
+            assert_eq!(b.solve_with(&[odd]), Some(true));
+        }
+        let lemmas = b.congruences;
+        assert_eq!(b.solve_with(&[same, differ]), Some(false));
+        assert_eq!(b.congruences, lemmas);
     }
 
     /// A run goes on with a new solver once its calls have gone through enough for nothing. What that one is asked it is

@@ -93,8 +93,15 @@ impl Engine<'_> {
             }
             self.keeps(path, Some(o), "Arrays.fill writes a pre-existing array")?;
             if path.objects[o].is_large() {
-                // Nothing of its cells is kept.
                 path.objects[o].content = None;
+                let fill = match (&path.objects[o].fill, &value) {
+                    (Some(before), Val::I(bits) | Val::J(bits)) if !refs => {
+                        let width = cell_width(&path.objects[o].array.as_ref().expect("an array").element);
+                        Some(fills::filled(before, &from, &to, &self.b.trunc(bits, width)))
+                    }
+                    _ => None,
+                };
+                path.objects[o].fill = fill;
                 path.frames.last_mut().unwrap().stack.truncate(start);
                 self.advance(path);
                 return Ok(None);

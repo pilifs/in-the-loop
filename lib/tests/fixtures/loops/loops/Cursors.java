@@ -186,6 +186,42 @@ public final class Cursors {
         return true;
     }
 
+    /** Gives the first units of an array that it holds, then what a source has. It lets go with the last of them, or later. */
+    static final class Handed {
+        final Source rest;
+        final int end;
+        final int late;
+        int[] held;
+        int at;
+
+        Handed(int room, int end, int late, Source rest) {
+            this.rest = rest;
+            this.end = end;
+            this.late = late;
+            held = new int[room];
+        }
+
+        int read() {
+            if (held == null) {
+                return rest.read();
+            }
+            int unit = held[at++];
+            if (at >= end + late) {
+                held = null;
+            }
+            return unit;
+        }
+    }
+
+    /** As long as the array is held a unit is left to give. That its place is at most the end does not say it. */
+    public static boolean handed(int room, int end, int late, int steps) {
+        Handed in = new Handed(room, end, late, new Source(end, 1));
+        for (int i = 0; i < steps; i++) {
+            in.read();
+        }
+        return in.held == null || in.at < in.end;
+    }
+
     /** Has nothing to initialize. */
     static final class Quiet {
         static int one(int n) {
