@@ -206,7 +206,7 @@ class Redactor(redaction_rules.Rules):
         if not self._pooled(len(text)):
             return
         todo: dict[bytes, str] = {}
-        for line in text.splitlines():
+        for line in redaction_rules.log_lines(text):
             if (key := _line_key(line)) not in self._seen and key not in todo:
                 todo[key] = line
         if not self._pooled(sum(map(len, todo.values()))):
@@ -292,7 +292,7 @@ class Redactor(redaction_rules.Rules):
     def __call__(self, jsonl: str) -> bytes:
         with perf.phase("redact"):
             perf.count("redact chars", len(jsonl))
-            if self._pooled(len(jsonl)) and (done := self._in_pool(_worker_redact, jsonl.splitlines())) is not None:
+            if self._pooled(len(jsonl)) and (done := self._in_pool(_worker_redact, redaction_rules.log_lines(jsonl))) is not None:
                 for _data, marked, marks in done:  # what the workers marked is this redactor's to remember
                     self.marked.update(marked)
                     self.marks += marks

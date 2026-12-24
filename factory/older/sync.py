@@ -673,7 +673,7 @@ def edited_paths(b: dict) -> list[str]:
 
 def read_jsonl(data: bytes) -> list[dict]:
     out = []
-    for line in data.decode(errors="replace").splitlines():
+    for line in data.decode(errors="replace").split("\n"):  # splitlines would cut a record that holds U+2028
         try:
             out.append(json.loads(line))
         except ValueError:
@@ -2877,7 +2877,7 @@ def stamp_equivalent(rev: str = "@-") -> int:
 
     def lines():
         def distinct(text: str):
-            for line in text.splitlines():
+            for line in redaction_rules.log_lines(text):
                 key = hashlib.blake2b(line.encode(errors="replace"), digest_size=16).digest()
                 if key not in seen:
                     seen.add(key)
