@@ -1746,9 +1746,17 @@ impl ClassPath {
               "962641c5f9fcb9933ccdd3c5c45e88d7361a57022ecda0771c54c6be87981fe3"])) // Temurin 25.0.5
     }
 
+    /// A buffer over a heap array, or a view of a heap `ByteBuffer` as shorts, chars, ints, longs, floats or doubles.
+    pub(crate) fn heap_buffer_class(name: &str) -> bool {
+        matches!(name, "java/nio/HeapByteBuffer" | "java/nio/HeapByteBufferR" | "java/nio/HeapCharBuffer")
+            || name.strip_prefix("java/nio/ByteBufferAs").and_then(|name| name.split_once("Buffer")).is_some_and(|(word, order)|
+                matches!(word, "Short" | "Char" | "Int" | "Long" | "Float" | "Double") && matches!(order, "B" | "L" | "RB" | "RL"))
+    }
+
+    /// The classes above and the ones they extend.
     pub(crate) fn heap_buffer_owner(name: &str) -> bool {
-        matches!(name, "java/nio/Buffer" | "java/nio/ByteBuffer" | "java/nio/CharBuffer"
-            | "java/nio/HeapByteBuffer" | "java/nio/HeapByteBufferR" | "java/nio/HeapCharBuffer")
+        Self::heap_buffer_class(name) || matches!(name, "java/nio/Buffer" | "java/nio/ByteBuffer" | "java/nio/CharBuffer"
+            | "java/nio/ShortBuffer" | "java/nio/IntBuffer" | "java/nio/LongBuffer" | "java/nio/FloatBuffer" | "java/nio/DoubleBuffer")
     }
 
     pub(crate) fn platform_native(&self, member: &crate::classfile::MemberRef) -> bool {
@@ -1805,14 +1813,17 @@ impl ClassPath {
             &["9195c151584c60db712f4de7684f7d92ec5018e9a94621dd94d9512197172295"])
     }
 
-    /// Methods of an image-backed byte or char buffer with an ordinary Java heap array.
+    /// Methods of an image-backed buffer with an ordinary Java heap array, and of its views as wider words.
     /// Foreign segments and native memory operations keep their separate call boundaries.
     pub(crate) fn heap_buffer_method(&self, owner: &str, name: &str, desc: &str) -> Option<(Rc<ClassFile>, Method)> {
         if !Self::heap_buffer_owner(owner) || !matches!(name, "<init>" | "position" | "limit" | "capacity" | "remaining"
             | "hasRemaining" | "flip" | "rewind" | "clear" | "compact" | "discardMark" | "checkScope"
             | "duplicate" | "slice" | "asReadOnlyBuffer" | "markValue" | "checkSession" | "session"
             | "array" | "hasArray" | "arrayOffset" | "ix" | "isReadOnly" | "isDirect" | "nextGetIndex" | "nextPutIndex"
-            | "get" | "put" | "checkIndex" | "createLimitException" | "createPositionException" | "mark" | "reset") { return None; }
+            | "get" | "put" | "checkIndex" | "createLimitException" | "createPositionException" | "mark" | "reset"
+            | "order" | "byteOffset" | "asShortBuffer" | "asCharBuffer" | "asIntBuffer" | "asLongBuffer" | "asFloatBuffer" | "asDoubleBuffer"
+            | "getShort" | "getChar" | "getInt" | "getLong" | "getFloat" | "getDouble"
+            | "putShort" | "putChar" | "putInt" | "putLong" | "putFloat" | "putDouble") { return None; }
         let Loaded { class, origin: Origin::Jdk } = self.load(owner).ok()?? else { return None };
         let method = class.method(name, desc)?.clone();
         if method.is_static() || method.code.is_none() { return None; }

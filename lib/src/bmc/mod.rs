@@ -73,6 +73,7 @@
 //! | `Math.sin/cos` and `StrictMath.sin/cos` on finite operand sets | Signed zero follows the specified special cases. For nonzero angles up to eight radians in magnitude, exact rational Taylor bounds certify adjacent binary64 endpoints. Every call covers both permitted roundings independently; the counterexample qualifier requires failure for every choice. A missing bracket leaves the claim open. |
 //! | Calendar factories after an observed UTC Gregorian startup | The JVM qualifies its default and explicit UTC calendars, cutover, era, leniency and zone rules. The checker converts complete canonical civil fields to epoch milliseconds and returns a fresh Date on each getTime. A receipt states the startup assumption. |
 //! | `java.time`'s dates, times, instants, periods, fields, units and fixed offsets | The selected image's bytecode, initializers included. `ZoneOffset.ofTotalSeconds` of seconds that are no constant is one object for equal multiples of a quarter hour, as the cache of Temurin 21.0.13 makes it, and its text is not computed ([`Engine::zone_offset`]). `now()` stays the gap `jdk-static-method`. |
+//! | A heap `ByteBuffer` and its views as shorts, chars, ints, longs, floats and doubles | The selected image's bytecode down to `ScopedMemoryAccess`, whose word accesses run on the backing array, on the bound Temurin 21.0.13 and 25.0.5 images. A place not known to be in the array is refused, and so are bulk copies of a view. No claim depends on the size of an array's header or on the machine's byte order ([`byte_views`]). |
 //! | `invokestatic` of `BigInteger.valueOf(long)` with a JDK image | runs the selected JDK's factory and allocation bytecode, including the constructors and the magnitude array. A path reading an initialized JDK cache field stops at that field. Without the image the factory is a `jdk-static-method` gap |
 //! | Decimal text at `Float.valueOf`, `Double.valueOf` and `BigDecimal(String)` | Decimal floating-point literals round directly to the destination width. Formatting, including shortest digits and special-value string identity, runs the selected JDK formatters and their tables. BigDecimal runs the selected parser, magnitude construction and scale comparison. Five arithmetic tables in BigInteger and BigDecimal are read from their fingerprinted Temurin 21 initializers. A symbolic floating-point input string or an unsupported spelling stays open. |
 //! | `invokestatic` of any other JDK method over integers, booleans, arrays and objects ([`gaps::jdk_static_call`]) | gap: `jdk-static-method`, with no assume form |
@@ -1115,6 +1116,8 @@ enum Literal {
     CollectionsEmptySet,
     HashSetPresent,
     JavaLangAccess(String),
+    /// `Buffer.SCOPED_MEMORY_ACCESS`, which the accessors of a buffer read and write words with ([`byte_views`]).
+    RawMemory,
     BasicBase64Decoder,
     BasicBase64Encoder,
     EmptySuppressedArray,
@@ -2785,6 +2788,7 @@ impl<'a> Engine<'a> {
                         Literal::EmptySuppressedArray => throwables::THROWABLE_ARRAY,
                         Literal::ListEmptyStorage(_) => array_list::OBJECT_ARRAY,
                         Literal::JavaLangAccess(provider) => provider.as_str(),
+                        Literal::RawMemory => byte_views::RAW,
                         Literal::AsciiBoxes => "[Ljava/lang/Character;",
                         Literal::LineSeparator => STRING,
                         Literal::Truth(_) => runtime::BOOLEAN,
@@ -4445,13 +4449,32 @@ impl<'a> Engine<'a> {
                         return Ok(None);
                     }
                 }
+                if (declaring.as_str(), member.name.as_str(), member.descriptor.as_str())
+                    == ("java/nio/Buffer", "SCOPED_MEMORY_ACCESS", "Ljdk/internal/misc/ScopedMemoryAccess;")
+                    && ClassPath::heap_buffer_owner(&class.name) && self.cp.heap_buffer_copy() {
+                    let access = self.literal(path, Literal::RawMemory, byte_views::RAW);
+                    self.push(path, Val::R(Some(access)));
+                    self.advance(path);
+                    return Ok(None);
+                }
                 // Only the numeric array-layout constants in the boot image. A raw-memory
                 // operation reached from another buffer implementation still refuses.
+                // A byte array's elements are one byte apart: the bound accessors address
+                // element i at address + i. How long its header is, no claim may depend on.
                 if ClassPath::heap_buffer_owner(&declaring) && member.descriptor == "J"
                     && matches!(member.name.as_str(), "ARRAY_BASE_OFFSET" | "ARRAY_INDEX_SCALE")
                     && self.cp.load(&declaring).ok().flatten().is_some_and(|l| matches!(l.origin, crate::classpath::Origin::Jdk)
                         && l.class.field(&member.name).is_some_and(|f| f.is_static() && f.is_final() && f.descriptor == "J")) {
-                    let value = path.statics.entry((declaring, member.name)).or_insert_with(|| Val::J(self.b.fresh(64))).clone();
+                    if member.name == "ARRAY_INDEX_SCALE" && declaring == "java/nio/HeapByteBuffer" && self.cp.heap_buffer_copy() {
+                        let one = self.b.constant(1, 64);
+                        self.push(path, Val::J(one));
+                        self.advance(path);
+                        return Ok(None);
+                    }
+                    let value = path.statics.entry((declaring, member.name)).or_insert_with(|| {
+                        let size = self.b.fresh(31);
+                        Val::J(self.b.zext(&size, 64))
+                    }).clone();
                     path.unbound_platform_value = Some("the VM's primitive-array layout");
                     self.push(path, value);
                     self.advance(path);
@@ -5390,7 +5413,7 @@ impl<'a> Engine<'a> {
                 path.objects[o].fields.insert("value".into(), Val::I(self.b.constant(i64::from(*truth), 32)));
                 o
             }
-            Literal::CollectionsEmptyList | Literal::CollectionsEmptySet | Literal::HashSetPresent | Literal::JavaLangAccess(_) | Literal::BasicBase64Decoder | Literal::BasicBase64Encoder => self.alloc(path, class),
+            Literal::CollectionsEmptyList | Literal::CollectionsEmptySet | Literal::HashSetPresent | Literal::JavaLangAccess(_) | Literal::RawMemory | Literal::BasicBase64Decoder | Literal::BasicBase64Encoder => self.alloc(path, class),
             Literal::LineSeparator => {
                 let o = self.alloc(path, STRING);
                 path.objects[o].limit = Some(runtime::LINE_SEPARATOR.into());
@@ -6053,6 +6076,12 @@ impl<'a> Engine<'a> {
                 return self.heap_byte_buffer_copy(path, receiver_at);
             }
         }
+        if !contracted && !special && member.owner == byte_views::RAW && ClassPath::heap_buffer_owner(caller) {
+            let accessor = path.literals.get(&Literal::RawMemory).copied();
+            if accessor.is_some_and(|a| matches!(path.frames.last().expect("a frame").stack[receiver_at], Val::R(Some(o)) if o == a)) {
+                return self.raw_word_access(path, member, receiver_at);
+            }
+        }
         let args = self.pop_args(path, descriptor.params.len())?;
         let receiver = self.pop_ref(path)?;
         let o = match self.null_check(path, receiver) {
@@ -6207,7 +6236,7 @@ impl<'a> Engine<'a> {
                     return self.enter_method(path, &member.owner, cf, method, full);
                 }
             }
-            if matches!(path.objects[o].class.as_str(), "java/nio/HeapByteBuffer" | "java/nio/HeapByteBufferR" | "java/nio/HeapCharBuffer")
+            if ClassPath::heap_buffer_class(&path.objects[o].class)
                 && !path.objects[o].assumed && !path.objects[o].given && ClassPath::heap_buffer_owner(&member.owner) {
                 let target = if special { member.owner.clone() } else {
                     self.cp.find_method(&path.objects[o].class, &member.name, &member.descriptor)

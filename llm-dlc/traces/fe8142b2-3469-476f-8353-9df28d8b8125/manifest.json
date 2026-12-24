@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T06:13:16.035Z",
-  "duration_seconds": 13052,
+  "ended": "2026-12-24T06:26:10.834Z",
+  "duration_seconds": 13827,
   "stats": {
     "turns": 1,
-    "api_calls": 306,
-    "tool_calls": 437,
+    "api_calls": 336,
+    "tool_calls": 474,
     "tool_errors": 3,
     "compactions": 3,
     "peak_context_tokens": 566631,
     "usage": {
-      "input_tokens": 614,
-      "output_tokens": 610625,
-      "cache_read_input_tokens": 98269726,
-      "cache_creation_input_tokens": 1761232
+      "input_tokens": 676,
+      "output_tokens": 670082,
+      "cache_read_input_tokens": 103770958,
+      "cache_creation_input_tokens": 1879825
     }
   },
   "tools": {
-    "Bash": 433,
+    "Bash": 468,
+    "TaskStop": 2,
+    "ToolSearch": 2,
     "Read": 1,
-    "TaskStop": 1,
-    "ToolSearch": 1,
     "Write": 1
   },
   "files_touched": [
@@ -84,24 +84,24 @@
     {
       "index": 3,
       "started": "2026-12-24T06:09:45.015Z",
-      "ended": "2026-12-24T06:13:16.035Z",
+      "ended": "2026-12-24T06:26:10.834Z",
       "turns": 0,
-      "api_calls": 15,
+      "api_calls": 45,
       "usage": {
-        "input_tokens": 30,
-        "output_tokens": 15629,
-        "cache_read_input_tokens": 1325426,
-        "cache_creation_input_tokens": 114607
+        "input_tokens": 92,
+        "output_tokens": 75086,
+        "cache_read_input_tokens": 6826658,
+        "cache_creation_input_tokens": 233200
       },
-      "peak_context_tokens": 128724
+      "peak_context_tokens": 247317
     }
   ],
   "log": {
-    "sha256": "c5a28471a65a090df111678c59694ef1f79292acdaa2a0a4c490a508e54a7896",
-    "bytes": 4225928,
-    "lines": 2911,
+    "sha256": "b8e6a355d4f9e7bcb5f6e99498803f534bf3ed2cfdb4672c465a24ff7858dca7",
+    "bytes": 4513729,
+    "lines": 3155,
     "gzip_bytes": null,
-    "cutId": "f212e3b50e564a143c0c400c3110d50cf7ba590eb88e50a649afde393766296e",
+    "cutId": "f03b29a2a1aa8a9f5a31e5f437b5c24559441b8ff602aa1eb292e7c96deedd6f",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -186,6 +186,14 @@
       "summary": "Measure the date claims on java.time bytecode (verification pending)",
       "body": "The seven registered obligations of ThreeTen-Extra 433 run again on both sides, with the inputs, bounds and limits of the baseline. The checker is the one of the previous commit.\n\nJobs: 20261224-061117-proof-01-dates-a5-grid-0dfab17f, 20261224-061117-proof-01-dates-a5-wide-cadba1dc\n\nThe batch before it, proof-01-sums, is collected: all 22 obligations of Jackson Core 1203 came out as registered, the four long ones in 2 to 3 s. The previous checker stopped at 120 s on those.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c5a28471a65a090df111678c59694ef1f79292acdaa2a0a4c490a508e54a7896"
+    },
+    {
+      "change_id": "utynprrovrvtoyykzpqklvywxnlnuylx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read and write words of heap byte buffers in either order",
+      "body": "The native checker now runs the word accessors of a heap ByteBuffer, order() and its views as shorts, chars, ints, longs, floats and doubles from the JDK image. Before, the first call of order() ended the run.\n\nThe accessors end in ScopedMemoryAccess, which gets the array and an address. The address starts at the VM's offset of the first byte, a value no claim may depend on. The checker subtracts that value and needs the rest to be a place inside the array. The word sums make the difference a constant when the position is one, so this is a second use of the reasoning behind Jackson's printed numbers. A place not known to be inside is refused. So are bulk copies of a view.\n\nThe size of an array header and the machine's byte order stay free. A claim that the native order is little-endian is therefore left open, and one that holds in both orders is proved.\n\nLocal probes on Avro 2520: all ten registered obligations come out as registered in 0.03 to 0.2 s, with three arbitrary words together and in both directions. Swapped fields and a signed read are refuted and replayed. The new test compares every accessor with bytes put together by hand on JDK 25.0.5 and 21.0.13. The changed-files suite passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b8e6a355d4f9e7bcb5f6e99498803f534bf3ed2cfdb4672c465a24ff7858dca7"
     }
   ],
   "logs": {
@@ -276,6 +284,15 @@
       "lines": 2911,
       "gzip_bytes": null,
       "cutId": "f212e3b50e564a143c0c400c3110d50cf7ba590eb88e50a649afde393766296e",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "b8e6a355d4f9e7bcb5f6e99498803f534bf3ed2cfdb4672c465a24ff7858dca7": {
+      "url": null,
+      "bytes": 4513729,
+      "lines": 3155,
+      "gzip_bytes": null,
+      "cutId": "f03b29a2a1aa8a9f5a31e5f437b5c24559441b8ff602aa1eb292e7c96deedd6f",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

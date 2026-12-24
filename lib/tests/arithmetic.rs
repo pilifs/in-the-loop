@@ -419,3 +419,23 @@ fn dates_and_zone_offsets_run_as_the_jdk_computes_them() {
     let text = asked(&classes, "Dates", "text", within);
     assert!(text.verdict == Verdict::Unverifiable && text.problem.as_ref().unwrap().contains("the text of a zone offset"), "{text:?}");
 }
+
+/// The accessors of a heap `ByteBuffer` and of its views run from the image, beside the same bytes put together by
+/// hand: every width, both orders, any place, a slice and the refusals at the end. What the machine's own order is
+/// stays open, and so does nothing else about its memory.
+#[test]
+fn words_of_a_buffer_are_its_bytes_in_the_order_asked_for() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = fixture("Buffers") else { return };
+    run(Command::new("java").arg("-cp").arg(&classes).arg("Buffers"));
+    for method in ["read", "write", "views", "slice", "anywhere", "refused", "floats", "nativeOrder"] {
+        let answer = asked(&classes, "Buffers", method, "true");
+        assert_eq!(answer.verdict, Verdict::Verified, "{method}: {}", answer.output);
+    }
+    for method in ["littleByDefault", "viewFollowsTheOrder"] {
+        let x = refuted_at(&asked(&classes, "Buffers", method, "true")) as i32;
+        assert_ne!(x, x.swap_bytes(), "{method}: an int that reads the same either way");
+    }
+    let machine = asked(&classes, "Buffers", "nativeIsLittle", "true");
+    assert!(machine.verdict == Verdict::Unverifiable && machine.problem.as_ref().unwrap().contains("independent JVM observation"), "{machine:?}");
+}
