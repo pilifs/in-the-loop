@@ -1,0 +1,158 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "unverifiable",
+    "target": "Study#chars(int, int)",
+    "domain": "n: int × off: int",
+    "assume": "off >= 0 && off <= 5",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": null,
+    "proof": null,
+    "problem": "the engine did not finish within the time limit",
+    "statement": "/tmp/proof-01-gf009jgn/parent/tmp/jvmcontract-property-126-1798086747479594066-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "unverifiable",
+        "message": "Study#chars(int, int) cannot be verified: the engine did not finish within the time limit",
+        "uri": null,
+        "line": 78
+      }
+    ],
+    "output": "✗ Study#chars(int, int) cannot be verified: the engine did not finish within the time limit\n",
+    "work": "/tmp/proof-01-gf009jgn/parent/tmp/jvmcontract-property-126-1798086747479594066-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 120.019328067,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 16,
+      "stage": null,
+      "native": {
+        "paths": 14,
+        "merges": 0,
+        "solver_calls": 223,
+        "solving_seconds": 119.903882805,
+        "gates_evaluated": 23683,
+        "evaluating_seconds": 0.001377894,
+        "divisions": 8,
+        "divisions_built": 8,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 43142,
+        "clauses": 148621,
+        "seconds": 120.008644422,
+        "loading_seconds": 0.00083874,
+        "decoding_seconds": 0.000286917,
+        "encoding_seconds": 0.066122507,
+        "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 120.0,
+          "seconds": 120.009,
+          "ended": "out-of-time",
+          "ending": "timeout",
+          "phases": {
+            "loading": 0.001,
+            "lowering": 0.0,
+            "symbolic": 0.038,
+            "encoding": 0.066,
+            "solving": 119.904,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 43142,
+            "clauses": 148621
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 120.034,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 120.009,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.025
+      }
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "n",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "off",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "n: int × off: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "off >= 0 && off <= 5",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+]

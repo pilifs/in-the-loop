@@ -225,7 +225,7 @@ class Evidence:
         except (ValueError, TypeError, KeyError) as error:
             raise WriterError(f"candidate refused: invalid change record ({error})") from error
         redact = self.s.state.Redactor(at=new)
-        problems, stats = checkpoint.scan(self.s, redact, commits, blobs, new, [old])
+        problems, stats = checkpoint.scan(self.s, redact, commits, blobs, new, [old], landing_root=self.authority.root)
         problems.extend(self.s.decisions.decision_problems(new))
         if problems:
             raise WriterError("candidate refused: " + " | ".join(problems[:8]))

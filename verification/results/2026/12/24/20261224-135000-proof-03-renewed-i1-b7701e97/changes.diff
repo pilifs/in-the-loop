@@ -1,0 +1,996 @@
+Binary file verification/experiments/proof-03-stateful-io/runs/renewed/I1/raw.tar.gz changed
+--- /dev/null
++++ b/verification/experiments/proof-03-stateful-io/runs/renewed/I1/result.json
+@@ -0,0 +1,992 @@
++{
++ "schema": "stateful-io-run/v1",
++ "label": "renewed",
++ "case": "I1",
++ "registrationSha256": "335f3d1e0a101c7c1f67c4fea514302645a90ed3140bf62862ce3cf33789c854",
++ "checkerSha256": "e1aba7baad63d03c87da958104e37c60bb9eaafa651330f59657757851933ee9",
++ "leastSeconds": 240,
++ "job": "20261224-135000-proof-03-renewed-i1-b7701e97",
++ "source": "defefa71778807bef92cb9040145a9bff2025e5c",
++ "deployments": {
++  "parent": {
++   "archives": [
++    {
++     "file": "commons-io-2.23.0-SNAPSHOT.jar",
++     "sha256": "9e8136a6c9bb6d7c2a8ea4602e758ab217132ef96b7b5b20431f43c41178fa2a"
++    }
++   ],
++   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
++  },
++  "fix": {
++   "archives": [
++    {
++     "file": "commons-io-2.23.0-SNAPSHOT.jar",
++     "sha256": "5478caf3728a2267d1408274326ccf89ec82838c53a4104077619e8f51d31a06"
++    }
++   ],
++   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
++  }
++ },
++ "answers": {
++  "I1.4-full": {
++   "parent": {
++    "jvm": {
++     "points": 336,
++     "false": 196,
++     "threw": 0,
++     "first": [
++      "0 0 1 -> false",
++      "0 0 2 -> false",
++      "0 0 3 -> false",
++      "0 0 4 -> false",
++      "0 0 5 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.06,
++     "output": "I1.4-full.parent.json",
++     "sha256": "6369c12969b8d6b4a4db0d656d02b121c6bf90f64923fb7d3d777c178a42f82e",
++     "paths": 4,
++     "solver_calls": 18,
++     "verdict": "refuted",
++     "witness": "0,0,1",
++     "replayed": {
++      "parent": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "0 0 1 -> false"
++       ]
++      },
++      "fix": {
++       "points": 1,
++       "false": 0,
++       "threw": 0,
++       "first": []
++      }
++     }
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 336,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.266,
++     "output": "I1.4-full.fix.json",
++     "sha256": "ebc97c4f3a36a649886ebea3500268f4c3c7e428c26063493e0f91a46e066bc0",
++     "paths": 66,
++     "solver_calls": 443,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "I1.4-capped": {
++   "parent": {
++    "jvm": {
++     "points": 336,
++     "false": 216,
++     "threw": 0,
++     "first": [
++      "0 0 1 -> false",
++      "0 0 2 -> false",
++      "0 0 3 -> false",
++      "0 0 4 -> false",
++      "0 0 5 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.047,
++     "output": "I1.4-capped.parent.json",
++     "sha256": "dd48644e7a58224bda465ae7232bc0cd4e8165babf72205a22041dcdf122b9f7",
++     "paths": 2,
++     "solver_calls": 17,
++     "verdict": "refuted",
++     "witness": "0,0,1",
++     "replayed": {
++      "parent": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "0 0 1 -> false"
++       ]
++      },
++      "fix": {
++       "points": 1,
++       "false": 0,
++       "threw": 0,
++       "first": []
++      }
++     }
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 336,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.396,
++     "output": "I1.4-capped.fix.json",
++     "sha256": "c6ed241a280b4d350e9f77a67ffe3b27b819aadf504456e81c442f7ab91f2ff7",
++     "paths": 76,
++     "solver_calls": 514,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "I1.5-marked": {
++   "parent": {
++    "jvm": {
++     "points": 2352,
++     "false": 1838,
++     "threw": 0,
++     "first": [
++      "0 0 0 1 -> false",
++      "0 0 0 2 -> false",
++      "0 0 0 3 -> false",
++      "0 0 0 4 -> false",
++      "0 0 0 5 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.059,
++     "output": "I1.5-marked.parent.json",
++     "sha256": "12c073e780e1333e883c4d6f8d696303a39fc7218e939d77679fb779157ecce3",
++     "paths": 1,
++     "solver_calls": 12,
++     "verdict": "refuted",
++     "witness": "0,0,0,1",
++     "replayed": {
++      "parent": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "0 0 0 1 -> false"
++       ]
++      },
++      "fix": {
++       "points": 1,
++       "false": 0,
++       "threw": 0,
++       "first": []
++      }
++     }
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 2352,
++     "false": 931,
++     "threw": 0,
++     "first": [
++      "1 0 0 1 -> false",
++      "1 0 0 2 -> false",
++      "1 0 0 3 -> false",
++      "1 0 0 4 -> false",
++      "1 0 0 5 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.094,
++     "output": "I1.5-marked.fix.json",
++     "sha256": "dc11245dca28673918fe1be0aa016fe3298bf4f3e533e594de7cc2cca77d464c",
++     "paths": 15,
++     "solver_calls": 88,
++     "verdict": "refuted",
++     "witness": "1,0,0,1",
++     "replayed": {
++      "parent": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "1 0 0 1 -> false"
++       ]
++      },
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "1 0 0 1 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "I1.6-back": {
++   "parent": {
++    "jvm": {
++     "points": 56,
++     "false": 6,
++     "threw": 0,
++     "first": [
++      "6 6 1 -> false",
++      "6 6 2 -> false",
++      "6 6 3 -> false",
++      "6 6 4 -> false",
++      "6 6 5 -> false"
++     ],
++     "answer": "broken",
++     "match": false
++    },
++    "strict": {
++     "seconds": 0.217,
++     "output": "I1.6-back.parent.json",
++     "sha256": "cc778ad4f98c9abe8a7421aa95a017c3aeced0c535003d7877f0845e6daa060d",
++     "paths": 31,
++     "solver_calls": 242,
++     "verdict": "refuted",
++     "witness": "6,6,1",
++     "replayed": {
++      "parent": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "6 6 1 -> false"
++       ]
++      },
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "6 6 1 -> false"
++       ]
++      }
++     }
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 56,
++     "false": 56,
++     "threw": 0,
++     "first": [
++      "1 1 1 -> false",
++      "2 1 1 -> false",
++      "2 2 1 -> false",
++      "2 2 2 -> false",
++      "3 1 1 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.079,
++     "output": "I1.6-back.fix.json",
++     "sha256": "23e2ce81ef78993e5032955ce796bd9a58216e67a943e9004de391253fba4efb",
++     "paths": 1,
++     "solver_calls": 17,
++     "verdict": "refuted",
++     "witness": "1,1,1",
++     "replayed": {
++      "parent": {
++       "points": 1,
++       "false": 0,
++       "threw": 0,
++       "first": []
++      },
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "1 1 1 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "I1.7-any-source": {
++   "parent": {
++    "jvm": {
++     "points": 1728,
++     "false": 581,
++     "threw": 0,
++     "first": [
++      "0 1 1 0 1 -> false",
++      "0 1 1 0 3 -> false",
++      "0 1 1 0 2147483647 -> false",
++      "0 1 1 0 2147483648 -> false",
++      "0 1 1 0 9223372036854775807 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.054,
++     "output": "I1.7-any-source.parent.json",
++     "sha256": "3f0146e76c60873c75fb91a385295e7985655782b0112629675296566b130611",
++     "paths": 4,
++     "solver_calls": 19,
++     "verdict": "refuted",
++     "witness": "0,1,1,0,1",
++     "replayed": {
++      "parent": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "0 1 1 0 1 -> false"
++       ]
++      },
++      "fix": {
++       "points": 1,
++       "false": 0,
++       "threw": 0,
++       "first": []
++      }
++     }
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 1728,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 5.677,
++     "output": "I1.7-any-source.fix.json",
++     "sha256": "e7fa26056516ec638b5972e00bc7517be6aaa29416c5ab19fd4e81bcc0e2a59e",
++     "paths": 40,
++     "solver_calls": 218,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "g >= 0 && length >= 0 && most >= 1 && first >= 0 && second >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "I1.8-any-history": {
++   "parent": {
++    "jvm": {
++     "points": 1080,
++     "false": 920,
++     "threw": 0,
++     "first": [
++      "0 1000 1 40 0 -> false",
++      "0 1000 1 40 1 -> false",
++      "0 1000 1 40 2 -> false",
++      "0 1000 1 40 3 -> false",
++      "0 1000 1 40 4 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 240.102,
++     "output": "I1.8-any-history.parent.json",
++     "sha256": "4b59c46d88c182e289b3f4d6ff6a842e58c51252e238ce5b061f12827adb14cb",
++     "paths": 33,
++     "solver_calls": 87,
++     "verdict": "open",
++     "blocker": "the engine did not finish within the time limit"
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 1080,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 240.098,
++     "output": "I1.8-any-history.fix.json",
++     "sha256": "ca69959b71265bc1db092469c2e95bfe0bd186509000c7543fc35eca3f06c5c8",
++     "paths": 578,
++     "merges": 55,
++     "exhausted_unwinding": [
++      {
++       "class": "Study",
++       "method": "anyHistory",
++       "pc": 37,
++       "line": 105,
++       "unwind": 32
++      }
++     ],
++     "solver_calls": 860,
++     "verdict": "open",
++     "blocker": "the engine did not finish within the time limit"
++    }
++   }
++  },
++  "I1.2-control": {
++   "parent": {
++    "jvm": {
++     "points": 1,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.027,
++     "output": "I1.2-control.parent.json",
++     "sha256": "aa4134ad77c6def93dd1523de9e0bf75f3707a34deccebc4f9aff6f59453b04e",
++     "paths": 2,
++     "solver_calls": 13,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "r == 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.044,
++     "output": "I1.2-control.fix.json",
++     "sha256": "9e96c79b7ef485b0f91600e981bfa9f0a3ed1dc21bdc08ba04cb5b0378c44222",
++     "paths": 2,
++     "solver_calls": 14,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "r == 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "I1.3-false": {
++   "parent": {
++    "jvm": {
++     "points": 1,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.053,
++     "output": "I1.3-false.parent.json",
++     "sha256": "bfc5f9ec43902c7a004c7ba56c2f78d6b98b0e9908d917725c6aee8dfd46679d",
++     "paths": 1,
++     "solver_calls": 5,
++     "verdict": "refuted",
++     "witness": "3",
++     "replayed": {
++      "parent": {
++       "points": 1,
++       "false": 0,
++       "threw": 0,
++       "first": []
++      },
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "3 -> false"
++       ]
++      }
++     }
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 1,
++     "threw": 0,
++     "first": [
++      "3 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.045,
++     "output": "I1.3-false.fix.json",
++     "sha256": "b1a949ab6d535e401df77e790353c9f4d56cfd5f358d2291198cf6e69049134b",
++     "paths": 1,
++     "solver_calls": 5,
++     "verdict": "refuted",
++     "witness": "3",
++     "replayed": {
++      "parent": {
++       "points": 1,
++       "false": 0,
++       "threw": 0,
++       "first": []
++      },
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "3 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "I1.9-back-inside": {
++   "parent": {
++    "jvm": {
++     "points": 50,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.185,
++     "output": "I1.9-back-inside.parent.json",
++     "sha256": "749fc79fa1597b3ad536bcbec60ced620caef69ab0ca4a19f1d1aeda195bfd20",
++     "paths": 37,
++     "solver_calls": 238,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "g >= 0 && g <= 6 && p >= 0 && p <= g && p < 6 && k >= 1 && k <= p",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 50,
++     "false": 50,
++     "threw": 0,
++     "first": [
++      "1 1 1 -> false",
++      "2 1 1 -> false",
++      "2 2 1 -> false",
++      "2 2 2 -> false",
++      "3 1 1 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.042,
++     "output": "I1.9-back-inside.fix.json",
++     "sha256": "35061a7d2cdf0cffca98b318935b707bc0603a5c245562bda8b966b679ea855f",
++     "paths": 1,
++     "solver_calls": 18,
++     "verdict": "refuted",
++     "witness": "1,1,1",
++     "replayed": {
++      "parent": {
++       "points": 1,
++       "false": 0,
++       "threw": 0,
++       "first": []
++      },
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "1 1 1 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "I1.10-any-history": {
++   "parent": {
++    "jvm": {
++     "points": 1080,
++     "false": 920,
++     "threw": 0,
++     "first": [
++      "0 1000 1 40 0 -> false",
++      "0 1000 1 40 1 -> false",
++      "0 1000 1 40 2 -> false",
++      "0 1000 1 40 3 -> false",
++      "0 1000 1 40 4 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.072,
++     "output": "I1.10-any-history.parent.json",
++     "sha256": "a461ed31dce71bee2c9f947774b7249538fcb7f9cd8ae85481a253476a836b9c",
++     "paths": 4,
++     "exhausted_unwinding": [
++      {
++       "class": "History",
++       "method": "mixed",
++       "pc": 37,
++       "line": 31,
++       "unwind": 1
++      }
++     ],
++     "solver_calls": 16,
++     "verdict": "refuted",
++     "witness": "0,1,1,1,0",
++     "replayed": {
++      "parent": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "0 1 1 1 0 -> false"
++       ]
++      },
++      "fix": {
++       "points": 1,
++       "false": 0,
++       "threw": 0,
++       "first": []
++      }
++     }
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 1080,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 7.565,
++     "output": "I1.10-any-history.fix.json",
++     "sha256": "ae9f26784eb38e1c3d14c2573c16fb1a63a0fba98335f81e0dd6778a9d9814af",
++     "paths": 97,
++     "loops": [
++      "History.mixed at pc 37"
++     ],
++     "relations": [
++      "History.mixed at pc 37: BoundedReader.charsRead <= BoundedReader.maxCharsFromTargetReader",
++      "History.mixed at pc 37: BoundedReader.charsRead <= Positions.length",
++      "History.mixed at pc 37: BoundedReader.charsRead = Cursor.at",
++      "History.mixed at pc 37: Cursor.at <= BoundedReader.maxCharsFromTargetReader",
++      "History.mixed at pc 37: Cursor.at <= Positions.length",
++      "History.mixed at pc 37: Positions.at <= BoundedReader.maxCharsFromTargetReader",
++      "History.mixed at pc 37: Positions.at <= Positions.length",
++      "History.mixed at pc 37: Positions.at = BoundedReader.charsRead",
++      "History.mixed at pc 37: Positions.at = Cursor.at",
++      "History.mixed at pc 37: mixed's local 9 <= mixed's local 3"
++     ],
++     "solver_calls": 1017,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "g >= 0 && length >= g && most >= 1 && steps >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "I1.11-any-length": {
++   "parent": {
++    "jvm": {
++     "points": 2400,
++     "false": 864,
++     "threw": 0,
++     "first": [
++      "0 1 1 40 0 -> false",
++      "0 1 1 40 1 -> false",
++      "0 1 1 40 2 -> false",
++      "0 1 1 40 3 -> false",
++      "0 1 1 40 4 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.071,
++     "output": "I1.11-any-length.parent.json",
++     "sha256": "d43facbe8c8eec5aea52b7a1d3cc527d46b2e4bafc4ffe29a23da8d93918bfda",
++     "paths": 4,
++     "exhausted_unwinding": [
++      {
++       "class": "History",
++       "method": "anyLength",
++       "pc": 41,
++       "line": 43,
++       "unwind": 1
++      }
++     ],
++     "solver_calls": 16,
++     "verdict": "refuted",
++     "witness": "0,1,1,1,0",
++     "replayed": {
++      "parent": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "0 1 1 1 0 -> false"
++       ]
++      },
++      "fix": {
++       "points": 1,
++       "false": 0,
++       "threw": 0,
++       "first": []
++      }
++     }
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 2400,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 29.461,
++     "output": "I1.11-any-length.fix.json",
++     "sha256": "c75929c0a7b800b8cf3c194112fc2c2ed083e24b4eeec3d0dc837e9aa4f061bb",
++     "paths": 148,
++     "loops": [
++      "History.anyLength at pc 41"
++     ],
++     "relations": [
++      "History.anyLength at pc 41: BoundedReader.charsRead <= BoundedReader.maxCharsFromTargetReader",
++      "History.anyLength at pc 41: BoundedReader.charsRead = Cursor.at or BoundedReader.charsRead > Cursor.limit",
++      "History.anyLength at pc 41: BoundedReader.charsRead = Cursor.at or BoundedReader.charsRead > Positions.length",
++      "History.anyLength at pc 41: BoundedReader.charsRead = Cursor.at or Cursor.at < BoundedReader.maxCharsFromTargetReader",
++      "History.anyLength at pc 41: BoundedReader.charsRead = Cursor.at or Cursor.at >= Cursor.limit",
++      "History.anyLength at pc 41: BoundedReader.charsRead = Cursor.at or Cursor.at >= Positions.length",
++      "History.anyLength at pc 41: BoundedReader.charsRead >= Cursor.at",
++      "History.anyLength at pc 41: Cursor.at <= BoundedReader.maxCharsFromTargetReader",
++      "History.anyLength at pc 41: Cursor.at <= Cursor.limit",
++      "History.anyLength at pc 41: Cursor.at <= Positions.length",
++      "History.anyLength at pc 41: Positions.at <= BoundedReader.charsRead",
++      "History.anyLength at pc 41: Positions.at <= BoundedReader.maxCharsFromTargetReader",
++      "History.anyLength at pc 41: Positions.at <= Cursor.limit",
++      "History.anyLength at pc 41: Positions.at <= Positions.length",
++      "History.anyLength at pc 41: Positions.at = BoundedReader.charsRead or BoundedReader.charsRead > Cursor.limit",
++      "History.anyLength at pc 41: Positions.at = BoundedReader.charsRead or BoundedReader.charsRead > Positions.length",
++      "History.anyLength at pc 41: Positions.at = BoundedReader.charsRead or Positions.at < BoundedReader.maxCharsFromTargetReader",
++      "History.anyLength at pc 41: Positions.at = BoundedReader.charsRead or Positions.at >= Cursor.limit",
++      "History.anyLength at pc 41: Positions.at = BoundedReader.charsRead or Positions.at >= Positions.length",
++      "History.anyLength at pc 41: Positions.at = Cursor.at",
++      "History.anyLength at pc 41: anyLength's local 9 <= anyLength's local 3"
++     ],
++     "solver_calls": 2901,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "g >= 0 && length >= 0 && most >= 1 && steps >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "I1.12-late-drift": {
++   "parent": {
++    "jvm": {
++     "points": 30,
++     "false": 20,
++     "threw": 0,
++     "first": [
++      "2147483647 2147483647 1 1000 0 -> false",
++      "2147483647 2147483647 1 1000 1 -> false",
++      "2147483647 2147483647 1 1000 2 -> false",
++      "2147483647 2147483647 1 1000 3 -> false",
++      "2147483647 2147483647 1 1000 4 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.054,
++     "output": "I1.12-late-drift.parent.json",
++     "sha256": "803559e8600a7d01ee937e31673bd4227cada7cfe7d764b28a4c972f835d7255",
++     "paths": 4,
++     "exhausted_unwinding": [
++      {
++       "class": "History",
++       "method": "drifts",
++       "pc": 37,
++       "line": 55,
++       "unwind": 1
++      }
++     ],
++     "solver_calls": 16,
++     "verdict": "refuted",
++     "witness": "0,1,1,1,0",
++     "replayed": {
++      "parent": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "0 1 1 1 0 -> false"
++       ]
++      },
++      "fix": {
++       "points": 1,
++       "false": 0,
++       "threw": 0,
++       "first": []
++      }
++     }
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 30,
++     "false": 20,
++     "threw": 0,
++     "first": [
++      "2147483647 2147483647 1 1000 0 -> false",
++      "2147483647 2147483647 1 1000 1 -> false",
++      "2147483647 2147483647 1 1000 2 -> false",
++      "2147483647 2147483647 1 1000 3 -> false",
++      "2147483647 2147483647 1 1000 4 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 14.554,
++     "output": "I1.12-late-drift.fix.json",
++     "sha256": "a920c62ac708cb188b718dcbf40638c23e768073cb1035f351bfca724d58f729",
++     "paths": 82,
++     "loops": [
++      "History.drifts at pc 37"
++     ],
++     "relations": [
++      "History.drifts at pc 37: Positions.at <= BoundedReader.charsRead",
++      "History.drifts at pc 37: Positions.at <= BoundedReader.maxCharsFromTargetReader",
++      "History.drifts at pc 37: Positions.at <= Positions.length",
++      "History.drifts at pc 37: Positions.at <= drifts's local 2",
++      "History.drifts at pc 37: Positions.at >= BoundedReader.charsRead",
++      "History.drifts at pc 37: Positions.at >= BoundedReader.maxCharsFromTargetReader",
++      "History.drifts at pc 37: Positions.at is what it was",
++      "History.drifts at pc 37: drifts's local 9 <= drifts's local 3"
++     ],
++     "exhausted_unwinding": [
++      {
++       "class": "History",
++       "method": "drifts",
++       "pc": 37,
++       "line": 55,
++       "unwind": 1
++      }
++     ],
++     "solver_calls": 330,
++     "verdict": "open",
++     "blocker": "The tool's own checker's counterexample drifts(g=1, length=1, most=1, steps=2, script=0) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker covers by an invariant (History.drifts at pc 37): the invariant says less of the loop than its iterations do, so a state past it may be one no run reaches, and nothing is proved or refuted. The first stop is that the unwinding of 1 loop was exhausted at --unwind 1: History.drifts (line 55, pc 37), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). A larger --unwind follows more iterations exactly"
++    }
++   }
++  }
++ }
++}

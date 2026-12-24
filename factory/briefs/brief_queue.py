@@ -1758,6 +1758,10 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                 return _recover_start(root, data, entry, s, run, kind)
             queue_state.bind_run(entry, kind, run)
             return None
+        if kind == "domain":
+            from factory.briefs import project_register
+            if refused := project_register.before_domain(root, entry, s):
+                return refused
         moved = onto_line(root, s["workspace"])
         # What this run is started with, and where each setting came from: kept with the entry, in the queue's log
         # and in the run's own record, so that a run names its kind and its settings long after the kinds have changed.

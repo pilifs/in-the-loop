@@ -1,0 +1,193 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then allowed public repositories), and each build-tool distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "PROOF04_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ],
+    "held": [
+      {
+        "layout": "maven",
+        "read": "/home/filip/.cache/in-the-loop/readiness/produced/3c5577b7d561cd51b8a5279217a2d792df2c328e703438c3637c6ce2c9766ce8",
+        "owns": true
+      }
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "T4: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "T4",
+  "describes": {
+    "batch": "proof-04-unicode-parsing",
+    "case": "T4",
+    "project": "https://github.com/FasterXML/jackson-dataformat-xml.git",
+    "pullRequest": "https://github.com/FasterXML/jackson-dataformat-xml/pull/895",
+    "revisions": {
+      "parent": "f560daa9ecb75c50de084c5a57559f84134554b3",
+      "fix": "c3584c7120d6a11e3d417a081d8600be47103fe9"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "brief": "proof-04-unicode-parsing",
+    "template": "jobs/case_task.py",
+    "templateSha256": "908cfc01429f166d30787259401d9f8c969dd230b7cb1d158d42cd36942996fe",
+    "spec": {
+      "path": "verification/setups/proof-04-unicode-parsing/cases/T4.json",
+      "sha256": "17db18932a28f70a75e44d637f1964ef6cde88225ae8283f811df20194878d07"
+    },
+    "build": "maven on JDK 21",
+    "snapshots": [
+      {
+        "role": "parent",
+        "version": "3.3.0-SNAPSHOT",
+        "coordinates": "tools.jackson:jackson-base:3.3.0-SNAPSHOT"
+      }
+    ],
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "fasterxml/jackson-dataformat-xml",
+      "settings": []
+    },
+    "rebuilt": {
+      "receipt": "ac52ea8fe6473b757c8633fadab7981f8e582ca1034396a15a383ff6f7faf145",
+      "tree": "3c5577b7d561cd51b8a5279217a2d792df2c328e703438c3637c6ce2c9766ce8",
+      "files": 16,
+      "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+      "inputs": [
+        {
+          "source": "jackson-bom",
+          "commit": "f842eb3ee28d56cb1c58728f8ae49aea97fdf2a0",
+          "version": "3.3.0-SNAPSHOT",
+          "commitTime": "2026-08-14T21:14:54+00:00"
+        },
+        {
+          "source": "jackson-parent",
+          "commit": "4353c10457bf3fb679f3944e7a49b3a6e011dc81",
+          "version": "2.23-SNAPSHOT",
+          "commitTime": "2026-05-31T04:38:44+00:00"
+        },
+        {
+          "source": "jackson-annotations",
+          "commit": "474f7c9449f0efc6bf2200aac7ea4c348b429536",
+          "version": "2.23-SNAPSHOT",
+          "commitTime": "2026-08-16T03:14:11+00:00"
+        },
+        {
+          "source": "jackson-core",
+          "commit": "11196f775b2c6674d50651e1420bcd859c447209",
+          "version": "3.3.0-SNAPSHOT",
+          "commitTime": "2026-08-21T20:09:44+00:00"
+        },
+        {
+          "source": "jackson-databind",
+          "commit": "e82178d19415dddce37ede95c125b70b20561954",
+          "version": "3.3.0-SNAPSHOT",
+          "commitTime": "2026-08-21T20:02:11+00:00"
+        },
+        {
+          "source": "jackson-modules-base",
+          "commit": "ee1499227a0d6632c4eb8c3b3e73bfd75830e269",
+          "version": "3.3.0-SNAPSHOT",
+          "commitTime": "2026-08-16T18:01:57+00:00"
+        }
+      ],
+      "is": "a reconstruction: both sides are built against this one tree, which is what the inputs' own repositories build at the chosen revisions, not what their project published"
+    }
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/jackson-dataformat-xml.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    },
+    {
+      "path": "/home/filip/.cache/in-the-loop/readiness/produced/3c5577b7d561cd51b8a5279217a2d792df2c328e703438c3637c6ce2c9766ce8",
+      "sha256": "3c5577b7d561cd51b8a5279217a2d792df2c328e703438c3637c6ce2c9766ce8"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/maven-wrapper-3.9.9-77225ee39ca21e31/apache-maven-3.9.9-bin.zip",
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip",
+      "sha512": "8beac8d11ef208f1e2a8df0682b9448a9a363d2ad13ca74af43705549e72e74c9378823bf689287801cbbfc2f6ea9596201d19ccacfdfb682ee8a2ff4c4418ba"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/proof-04-unicode-parsing/input-lock.json",
+    "entries": [
+      "revision:jackson-dataformat-xml@c3584c7120d6a11e3d417a081d8600be47103fe9",
+      "revision:jackson-dataformat-xml@f560daa9ecb75c50de084c5a57559f84134554b3",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0",
+      "tool:maven-wrapper-3.9.9-77225ee39ca21e31"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/proof-04-unicode-parsing/cases/T4.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/proof-04-unicode-parsing/cases/T4.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    },
+    {
+      "path": "artifacts",
+      "tree": true,
+      "optional": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "15m"
+  }
+}

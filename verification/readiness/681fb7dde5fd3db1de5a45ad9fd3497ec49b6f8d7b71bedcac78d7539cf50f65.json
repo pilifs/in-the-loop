@@ -1,0 +1,165 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then allowed public repositories), and each build-tool distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "PROOF04_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ],
+    "held": [
+      {
+        "layout": "maven",
+        "read": "/home/filip/.cache/in-the-loop/readiness/produced/5548090f2fd89b98873f5e3dd9f8222708082dec3729ce2d951527fd842589dc",
+        "owns": true
+      }
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "T2: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "T2",
+  "describes": {
+    "batch": "proof-04-unicode-parsing",
+    "case": "T2",
+    "project": "https://github.com/FasterXML/jackson-core.git",
+    "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1716",
+    "revisions": {
+      "parent": "2a0ea7beeb9eb0a16f04c14e07b5d0804c64433d",
+      "fix": "15591d013c44ef3b2a84bb639df396149a5917f5"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "brief": "proof-04-unicode-parsing",
+    "template": "jobs/case_task.py",
+    "templateSha256": "908cfc01429f166d30787259401d9f8c969dd230b7cb1d158d42cd36942996fe",
+    "spec": {
+      "path": "verification/setups/proof-04-unicode-parsing/cases/T2.json",
+      "sha256": "febbcd9b0c351f6ea6c2610bbc561b8218860f6df9d98a2b831d949bf128263d"
+    },
+    "build": "maven on JDK 21",
+    "snapshots": [
+      {
+        "role": "parent",
+        "version": "2.21.7-SNAPSHOT",
+        "coordinates": "com.fasterxml.jackson:jackson-base:2.21.7-SNAPSHOT"
+      }
+    ],
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "fasterxml/jackson-core",
+      "settings": [
+        "package-version-template"
+      ]
+    },
+    "rebuilt": {
+      "receipt": "674cd016a4dcd00b57ad0fd1cfcab3eed1d943dbf573e082d325c8f780dfe623",
+      "tree": "5548090f2fd89b98873f5e3dd9f8222708082dec3729ce2d951527fd842589dc",
+      "files": 2,
+      "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+      "inputs": [
+        {
+          "source": "jackson-bom",
+          "commit": "7796a7ddb240ce41c1b6c6a3a435b29948a6a727",
+          "version": "2.21.7-SNAPSHOT",
+          "commitTime": "2026-08-16T03:10:42+00:00"
+        }
+      ],
+      "is": "a reconstruction: both sides are built against this one tree, which is what the inputs' own repositories build at the chosen revisions, not what their project published"
+    }
+  },
+  "level": "tests-run",
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    },
+    {
+      "path": "/home/filip/.cache/in-the-loop/readiness/produced/5548090f2fd89b98873f5e3dd9f8222708082dec3729ce2d951527fd842589dc",
+      "sha256": "5548090f2fd89b98873f5e3dd9f8222708082dec3729ce2d951527fd842589dc"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/maven-wrapper-3.9.11-0a8e45f9de5adff0/apache-maven-3.9.11-bin.zip",
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+      "sha512": "03e2d65d4483a3396980629f260e25cac0d8b6f7f2791e4dc20bc83f9514db8d0f05b0479e699a5f34679250c49c8e52e961262ded468a20de0be254d8207076"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/proof-04-unicode-parsing/input-lock.json",
+    "entries": [
+      "revision:jackson-core@15591d013c44ef3b2a84bb639df396149a5917f5",
+      "revision:jackson-core@2a0ea7beeb9eb0a16f04c14e07b5d0804c64433d",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0",
+      "tool:maven-wrapper-3.9.11-0a8e45f9de5adff0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/proof-04-unicode-parsing/cases/T2.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/proof-04-unicode-parsing/cases/T2.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    },
+    {
+      "path": "artifacts",
+      "tree": true,
+      "optional": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "15m"
+  }
+}

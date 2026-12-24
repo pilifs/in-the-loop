@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-013937-resolve-255da4bf33d4-i4-build-the-jars-a",
+  "title": "Resolve readiness 255da4bf33d4: I4: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/255da4bf33d480e9e991c6adb1136aa0941865971b1b4174f76c9fcb96d69606.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "255da4bf33d480e9e991c6adb1136aa0941865971b1b4174f76c9fcb96d69606"
+    ],
+    "download-admission": [
+      "on-miss"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3"
+    ],
+    "paths": [
+      "verification/readiness/255da4bf33d480e9e991c6adb1136aa0941865971b1b4174f76c9fcb96d69606.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "I4",
+  "submitted": {
+    "at": "2026-12-24T01:39:37+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-03-stateful-io-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "6f5e447723e85fe7527531ca3de37a6777494ab4"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "15m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/255da4bf33d480e9e991c6adb1136aa0941865971b1b4174f76c9fcb96d69606.json --receipt verification/readiness/receipts/255da4bf33d480e9e991c6adb1136aa0941865971b1b4174f76c9fcb96d69606.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/255da4bf33d480e9e991c6adb1136aa0941865971b1b4174f76c9fcb96d69606.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

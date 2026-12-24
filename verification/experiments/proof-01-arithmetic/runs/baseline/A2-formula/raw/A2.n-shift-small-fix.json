@@ -1,0 +1,194 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "violation",
+    "target": "Reciprocal#shiftTooSmall(int)",
+    "domain": "n: int",
+    "assume": "n >= 0",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": {
+      "input": "shiftTooSmall(n=500)",
+      "outcome": "false",
+      "values": [
+        "500"
+      ],
+      "found": "shiftTooSmall(n=31072)",
+      "shrink_runs": 51,
+      "inputs": [
+        {
+          "name": "n",
+          "type": "int",
+          "value": 500
+        }
+      ],
+      "found_inputs": [
+        {
+          "name": "n",
+          "type": "int",
+          "value": 31072
+        }
+      ],
+      "call": {
+        "class": "Reciprocal",
+        "class_file": "Reciprocal.class",
+        "classes": "after",
+        "method": "shiftTooSmall",
+        "descriptor": "(I)Z",
+        "static": true,
+        "arguments": [
+          {
+            "name": "n",
+            "type": "int",
+            "value": 500,
+            "from": "n"
+          }
+        ]
+      }
+    },
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000] as shiftTooSmall(n=31072), shrunk to the input above in 51 interpreter runs, replayed in the interpreter; domain n: int",
+    "problem": null,
+    "statement": "/tmp/proof-01-w5nmh3fn/fix/tmp/jvmcontract-property-150-1798081386612884718-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "property-violated",
+        "message": "Property of Reciprocal#shiftTooSmall(int) violated: `result` where n >= 0:\n  shiftTooSmall(n=500)\n    outcome: false",
+        "uri": null,
+        "line": 6
+      }
+    ],
+    "output": "✗ Property of Reciprocal#shiftTooSmall(int) violated: `result` where n >= 0:\n  shiftTooSmall(n=500)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000] as shiftTooSmall(n=31072), shrunk to the input above in 51 interpreter runs, replayed in the interpreter; domain n: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+    "work": "/tmp/proof-01-w5nmh3fn/fix/tmp/jvmcontract-property-150-1798081386612884718-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.015394581,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 16,
+      "stage": "[-100000:100000]",
+      "native": {
+        "paths": 3,
+        "merges": 0,
+        "solver_calls": 6,
+        "solving_seconds": 0.004596444,
+        "gates_evaluated": 1844,
+        "evaluating_seconds": 0.000024355,
+        "divisions": 1,
+        "divisions_built": 1,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 4975,
+        "clauses": 16963,
+        "seconds": 0.014453625,
+        "loading_seconds": 0.000151646,
+        "decoding_seconds": 0.000044503,
+        "encoding_seconds": 0.004054528,
+        "witness_seconds": 0.000043048
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 120.0,
+          "seconds": 0.014,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.0,
+            "lowering": 0.0,
+            "symbolic": 0.006,
+            "encoding": 0.004,
+            "solving": 0.005,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 4975,
+            "clauses": 16963
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 0.039,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.014,
+        "replay": 0.01,
+        "jvm": 0.0,
+        "other": 0.015
+      }
+    },
+    "replay": {
+      "by": "interpreter",
+      "reproduced": true
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "n",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "n: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "n >= 0",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+]

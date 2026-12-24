@@ -1,0 +1,174 @@
+{
+ "case": "A7",
+ "part": "pairs",
+ "label": "baseline",
+ "registration": {
+  "file": "registration.json",
+  "sha256": "f4fe192b2742e8186f9ec7cff55307bb20ac44a00ab3f5d1701c134b7d959961"
+ },
+ "options": {
+  "engine": "native",
+  "gaps": "strict",
+  "unwind": 32,
+  "array": 16,
+  "seconds": 120
+ },
+ "checker": {
+  "sha256": "013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8",
+  "libTree": "78fdb2b27942d02d392ad46089860f0f530a357d",
+  "settings": {
+   "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
+   "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m"
+  }
+ },
+ "job": "20261224-032000-proof-01-baseline-a7-pairs-675ef6e4",
+ "source": "1958cd5abefac0ee5ea2c70a36e8275bf8f06fc3",
+ "sides": {
+  "parent": {
+   "classPath": [
+    {
+     "file": "parent/commons-numbers-core-1.4-SNAPSHOT.jar",
+     "sha256": "6f893872a5c0110eef7a7777b0cff42823a0538f45f51b59067860ec47f8e90d"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-hvhlmi5o/deployment/parent/commons-numbers-core-1.4-SNAPSHOT.jar b16a93b2024e533613579918b6bdcb0df6cdea1594c7bf5183b9b0ac8033d88d"
+   ],
+   "table": {},
+   "studies": {
+    "Study.class": "5926cf38b5ffa4ecb8f89d8fd5c4f3bbc8e8babb097c0fe7ce0a9de6cec81ffe",
+    "Table.class": "b07a9d64774f23d7a55e988f0c37624dea6a225eec98818ac06c2ee803756980"
+   }
+  },
+  "fix": {
+   "classPath": [
+    {
+     "file": "fix/commons-numbers-core-1.4-SNAPSHOT.jar",
+     "sha256": "1621a84e75306f852ed194f9c06c828c44b09ff932ca78e359ab72fd83521b90"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-hvhlmi5o/deployment/fix/commons-numbers-core-1.4-SNAPSHOT.jar 8e7a73082bfa343736cf3df89fd783710ad05fdbb4da65ffe48c7b573e04a4c2"
+   ],
+   "table": {},
+   "studies": {
+    "Study.class": "5926cf38b5ffa4ecb8f89d8fd5c4f3bbc8e8babb097c0fe7ce0a9de6cec81ffe",
+    "Table.class": "b07a9d64774f23d7a55e988f0c37624dea6a225eec98818ac06c2ee803756980"
+   }
+  }
+ },
+ "checks": [
+  {
+   "id": "A7.6",
+   "side": "pair",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 121.034,
+   "cpuSeconds": 115.702,
+   "peakBytes": 151060480,
+   "exit": 1,
+   "raw": "A7.6-pair.json",
+   "rawSha256": "d88255af288541daf0a8a79302c87714832f9e37aaaae51827069375f5bb0f21",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 2,
+    "merges": 0,
+    "solver_calls": 14,
+    "solving_seconds": 120.06068642,
+    "gates_evaluated": 93651,
+    "evaluating_seconds": 0.001766646,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 83476,
+    "clauses": 281963,
+    "seconds": 120.200858505,
+    "loading_seconds": 0.002094268,
+    "decoding_seconds": 0.000202086,
+    "encoding_seconds": 0.125978782,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "out-of-time",
+      "ending": "timeout",
+      "seconds": 120.201
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the solver did not finish within the time limit",
+   "asPredicted": false
+  },
+  {
+   "id": "A7.n-everywhere",
+   "side": "pair",
+   "role": "negative",
+   "predicted": "refuted",
+   "seconds": 121.854,
+   "cpuSeconds": 117.402,
+   "peakBytes": 155402240,
+   "exit": 1,
+   "raw": "A7.n-everywhere-pair.json",
+   "rawSha256": "0b275a49ccdd4367c0ebc462f09f903561ed343ab2f9ba834ab43cc5ee311bf6",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 7,
+    "merges": 0,
+    "solver_calls": 24,
+    "solving_seconds": 119.811789974,
+    "gates_evaluated": 238696,
+    "evaluating_seconds": 0.005148248,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 83319,
+    "clauses": 281491,
+    "seconds": 120.015447051,
+    "loading_seconds": 0.001953909,
+    "decoding_seconds": 0.000198623,
+    "encoding_seconds": 0.175232037,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "out-of-time",
+      "ending": "timeout",
+      "seconds": 120.015
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the engine did not finish within the time limit",
+   "asPredicted": false
+  }
+ ]
+}

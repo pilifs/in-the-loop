@@ -1,0 +1,2110 @@
+Binary file verification/experiments/proof-03-stateful-io/runs/related-laws/L1/raw.tar.gz changed
+--- /dev/null
++++ b/verification/experiments/proof-03-stateful-io/runs/related-laws/L1/result.json
+@@ -0,0 +1,2106 @@
++{
++ "schema": "stateful-io-run/v1",
++ "label": "related-laws",
++ "case": "L1",
++ "registrationSha256": "335f3d1e0a101c7c1f67c4fea514302645a90ed3140bf62862ce3cf33789c854",
++ "checkerSha256": "c569ccf840b90cfc3a2c379edaa38ab3785cfcb422f190af216240fafaf11511",
++ "leastSeconds": 240,
++ "job": "20261224-151200-proof-03-related-law-l1-5e76a120",
++ "source": "0003c9b05431807ebd761192d160f81e2ae94980",
++ "deployments": {
++  "fix": {
++   "archives": [
++    {
++     "file": "commons-io-2.23.0-SNAPSHOT.jar",
++     "sha256": "8c6c58147a47262680a40c4b8946050d9982a1d707bafde938512006c057b751"
++    }
++   ],
++   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
++  }
++ },
++ "answers": {
++  "L1.jdk-skips": {
++   "fix": {
++    "jvm": {
++     "points": 1323,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.28,
++     "output": "L1.jdk-skips.fix.json",
++     "sha256": "a8712892fef8fba74fe2ded057add32267cd64a6d7ea2e70aa4af3ffa7f45bcf",
++     "paths": 164,
++     "solver_calls": 719,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.jdk-empties": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.087,
++     "output": "L1.jdk-empties.fix.json",
++     "sha256": "4968748588cb47c0ccf7f469952b031d771c477d172023114e191651c84829e0",
++     "paths": 83,
++     "solver_calls": 258,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.jdk-resets": {
++   "fix": {
++    "jvm": {
++     "points": 12400,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 20.722,
++     "output": "L1.jdk-resets.fix.json",
++     "sha256": "0993b7513295f44ca1a2bd60a2bad1b6757302f3949cc862dc42002cebe8ccf4",
++     "paths": 702,
++     "merges": 182,
++     "solver_calls": 2889,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.jdk-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.074,
++     "output": "L1.jdk-unmarked.fix.json",
++     "sha256": "d33d7391873f7582d2cdc4dbb7a9389ce2c705b66bf3c87422bbc2a238e24ee5",
++     "paths": 83,
++     "solver_calls": 190,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.array-skips": {
++   "fix": {
++    "jvm": {
++     "points": 1323,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.081,
++     "output": "L1.array-skips.fix.json",
++     "sha256": "72a2457ca1cc25b412b5e28d612f7a98e24690e89b5c133a874eaaef0b92072b",
++     "paths": 29,
++     "solver_calls": 92,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.array-empties": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.044,
++     "output": "L1.array-empties.fix.json",
++     "sha256": "47e21cdbc0f4161f7c6d586702ae5b416976716240918dde65f40dcc6bd74f15",
++     "paths": 23,
++     "solver_calls": 32,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.array-resets": {
++   "fix": {
++    "jvm": {
++     "points": 12400,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.065,
++     "output": "L1.array-resets.fix.json",
++     "sha256": "bb36ea1b41d917dbd89f050c60f309ead7d34790f346047fda39454c8d87220b",
++     "paths": 107,
++     "solver_calls": 131,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.array-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.047,
++     "output": "L1.array-unmarked.fix.json",
++     "sha256": "d718a7d5afb2741536fd53a581a3a7e7c5304da6d0c082c8c97c54b2685ba211",
++     "paths": 23,
++     "solver_calls": 32,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.array-history": {
++   "fix": {
++    "jvm": {
++     "points": 26240,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 34.039,
++     "output": "L1.array-history.fix.json",
++     "sha256": "fe7a3483db4ab1d56265eb8ae05ca2a7568b7623f345630bd840e1ba75cb142c",
++     "paths": 1260,
++     "merges": 525,
++     "loops": [
++      "Law.history at pc 20"
++     ],
++     "relations": [
++      "Law.history at pc 20: Law.at <= 0 or UnsynchronizedByteArrayInputStream.markedOffset < history's local 1",
++      "Law.history at pc 20: Law.at <= 0 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: Law.at <= 0 or UnsynchronizedByteArrayInputStream.offset >= the length of Law.text",
++      "Law.history at pc 20: Law.at <= 0 or history's local 6 < history's local 1",
++      "Law.history at pc 20: Law.at <= 2 * history's local 7",
++      "Law.history at pc 20: Law.at <= 4 * history's local 7",
++      "Law.history at pc 20: Law.at <= history's local 1",
++      "Law.history at pc 20: Law.at <= history's local 3",
++      "Law.history at pc 20: Law.at <= history's local 5",
++      "Law.history at pc 20: Law.at <= the length of Law.text",
++      "Law.history at pc 20: Law.at >= the length of Law.text",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= 0 or Law.at >= history's local 5",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= 0 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= 0 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= 0 or UnsynchronizedByteArrayInputStream.offset >= the length of Law.text",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= 0 or history's local 6 >= history's local 5",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= 0 or history's local 6 >= the length of Law.text",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= 2 * history's local 7",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= Law.at",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= UnsynchronizedByteArrayInputStream.offset",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= history's local 1",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= history's local 5",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= the length of Law.text",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = Law.at or Law.at >= 1",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = Law.at or Law.at >= history's local 5",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = Law.at or Law.at >= the length of Law.text",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = Law.at or UnsynchronizedByteArrayInputStream.markedOffset < UnsynchronizedByteArrayInputStream.offset",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = Law.at or UnsynchronizedByteArrayInputStream.markedOffset < history's local 1",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = Law.at or UnsynchronizedByteArrayInputStream.markedOffset < the length of Law.text",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = Law.at or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = Law.at or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = Law.at or history's local 6 < Law.at",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = Law.at or history's local 6 < the length of Law.text",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = UnsynchronizedByteArrayInputStream.offset or Law.at >= 1",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = UnsynchronizedByteArrayInputStream.offset or Law.at >= history's local 5",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.markedOffset < Law.at",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.markedOffset < history's local 1",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.markedOffset < the length of Law.text",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.offset >= the length of Law.text",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = UnsynchronizedByteArrayInputStream.offset or history's local 6 < Law.at",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = UnsynchronizedByteArrayInputStream.offset or history's local 6 < UnsynchronizedByteArrayInputStream.offset",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = UnsynchronizedByteArrayInputStream.offset or history's local 6 < the length of Law.text",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.offset - Law.at stays what it was",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.offset <= 0 or Law.at >= history's local 5",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.offset <= 0 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.offset <= 0 or UnsynchronizedByteArrayInputStream.markedOffset < history's local 1",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.offset <= 0 or history's local 6 < history's local 1",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.offset <= 2 * history's local 7",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.offset <= 4 * history's local 7",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.offset <= history's local 1",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.offset <= history's local 5",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.offset <= the length of Law.text",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.offset = Law.at",
++      "Law.history at pc 20: history's local 2 is what it was or Law.at < history's local 1",
++      "Law.history at pc 20: history's local 2 is what it was or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 6 + Law.at stays what it was",
++      "Law.history at pc 20: history's local 6 - UnsynchronizedByteArrayInputStream.markedOffset stays what it was",
++      "Law.history at pc 20: history's local 6 <= 0 or Law.at >= history's local 5",
++      "Law.history at pc 20: history's local 6 <= 0 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 <= 0 or UnsynchronizedByteArrayInputStream.markedOffset >= history's local 5",
++      "Law.history at pc 20: history's local 6 <= 0 or UnsynchronizedByteArrayInputStream.markedOffset >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 <= 0 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: history's local 6 <= 0 or UnsynchronizedByteArrayInputStream.offset >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 <= 2 * history's local 7",
++      "Law.history at pc 20: history's local 6 <= Law.at",
++      "Law.history at pc 20: history's local 6 <= UnsynchronizedByteArrayInputStream.offset",
++      "Law.history at pc 20: history's local 6 <= history's local 1",
++      "Law.history at pc 20: history's local 6 <= history's local 3",
++      "Law.history at pc 20: history's local 6 <= history's local 5",
++      "Law.history at pc 20: history's local 6 <= history's local 7",
++      "Law.history at pc 20: history's local 6 <= the length of Law.text",
++      "Law.history at pc 20: history's local 6 = Law.at",
++      "Law.history at pc 20: history's local 6 = Law.at or Law.at >= 1",
++      "Law.history at pc 20: history's local 6 = Law.at or Law.at >= history's local 5",
++      "Law.history at pc 20: history's local 6 = Law.at or Law.at >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 = Law.at or UnsynchronizedByteArrayInputStream.markedOffset < Law.at",
++      "Law.history at pc 20: history's local 6 = Law.at or UnsynchronizedByteArrayInputStream.markedOffset < the length of Law.text",
++      "Law.history at pc 20: history's local 6 = Law.at or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: history's local 6 = Law.at or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < UnsynchronizedByteArrayInputStream.offset",
++      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < the length of Law.text",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.markedOffset",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.offset or Law.at >= 1",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.offset or Law.at >= history's local 5",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.markedOffset < Law.at",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.markedOffset < UnsynchronizedByteArrayInputStream.offset",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.markedOffset < the length of Law.text",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.offset >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.offset or history's local 6 < Law.at",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.offset or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.offset or history's local 6 < the length of Law.text",
++      "Law.history at pc 20: history's local 6 = history's local 7 or Law.at < history's local 1",
++      "Law.history at pc 20: history's local 6 = history's local 7 or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 6 >= the length of Law.text",
++      "Law.history at pc 20: history's local 7 <= 0 or Law.at < history's local 1",
++      "Law.history at pc 20: history's local 7 <= 0 or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 7 <= history's local 1",
++      "Law.history at pc 20: history's local 7 = Law.at or Law.at < history's local 1",
++      "Law.history at pc 20: history's local 7 = Law.at or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 7 = UnsynchronizedByteArrayInputStream.markedOffset or UnsynchronizedByteArrayInputStream.markedOffset < history's local 1",
++      "Law.history at pc 20: history's local 7 = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.offset < history's local 1",
++      "Law.history at pc 20: history's local 7 = UnsynchronizedByteArrayInputStream.offset or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 7 >= Law.at",
++      "Law.history at pc 20: history's local 7 >= UnsynchronizedByteArrayInputStream.markedOffset",
++      "Law.history at pc 20: history's local 7 >= UnsynchronizedByteArrayInputStream.offset",
++      "Law.history at pc 20: history's local 7 >= history's local 5",
++      "Law.history at pc 20: history's local 7 >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - Law.at <= history's local 1",
++      "Law.history at pc 20: the length of Law.text - Law.at <= history's local 3",
++      "Law.history at pc 20: the length of Law.text - Law.at <= history's local 5",
++      "Law.history at pc 20: the length of Law.text - Law.at <= history's local 7",
++      "Law.history at pc 20: the length of Law.text - Law.at = history's local 6",
++      "Law.history at pc 20: the length of Law.text - Law.at = history's local 7 or Law.at < history's local 1",
++      "Law.history at pc 20: the length of Law.text - Law.at = history's local 7 or history's local 6 < history's local 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.markedOffset = history's local 6 + 4 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.markedOffset = history's local 6 + 4 or UnsynchronizedByteArrayInputStream.markedOffset >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.markedOffset = history's local 6 + 4 or UnsynchronizedByteArrayInputStream.markedOffset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.markedOffset = history's local 6 + 4 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.markedOffset = history's local 6 + 4 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.markedOffset = history's local 6 + 4 or history's local 6 >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.markedOffset = history's local 6 + 4 or history's local 6 >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.markedOffset >= 4 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.markedOffset >= 4 or UnsynchronizedByteArrayInputStream.markedOffset >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.markedOffset >= 4 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.markedOffset >= 4 or history's local 6 >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset <= 2 * history's local 7",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset <= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = Law.at + 1 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = Law.at + 1 or Law.at >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = Law.at + 1 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = Law.at + 1 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = Law.at + 2 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = Law.at + 2 or Law.at >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = Law.at + 2 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = Law.at + 2 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = Law.at + 3 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = Law.at + 3 or Law.at >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = Law.at + 3 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = Law.at + 3 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.markedOffset + 1 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.markedOffset + 1 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.markedOffset + 1 or UnsynchronizedByteArrayInputStream.markedOffset < history's local 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.markedOffset + 1 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.markedOffset + 1 or UnsynchronizedByteArrayInputStream.offset >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.markedOffset + 2 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.markedOffset + 2 or Law.at >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.markedOffset + 2 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.markedOffset + 2 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.markedOffset + 3 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.markedOffset + 3 or Law.at >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.markedOffset + 3 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.markedOffset + 3 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.offset + 1 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.offset + 1 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.offset + 1 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.offset + 1 or UnsynchronizedByteArrayInputStream.offset >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.offset + 2 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.offset + 2 or Law.at >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.offset + 2 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = UnsynchronizedByteArrayInputStream.offset + 2 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = history's local 6 + 1 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = history's local 6 + 1 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = history's local 6 + 1 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = history's local 6 + 1 or UnsynchronizedByteArrayInputStream.offset >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = history's local 6 + 1 or history's local 6 < history's local 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = history's local 6 + 2 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = history's local 6 + 2 or Law.at >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = history's local 6 + 2 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = history's local 6 + 2 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = history's local 6 + 3 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = history's local 6 + 3 or Law.at >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = history's local 6 + 3 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset = history's local 6 + 3 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset >= 1 or Law.at >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset >= 1 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset >= 1 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset >= 1 or UnsynchronizedByteArrayInputStream.offset >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset >= 1 or history's local 6 < history's local 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset >= 2 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset >= 2 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset >= 3 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - UnsynchronizedByteArrayInputStream.offset >= 3 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 <= history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 <= history's local 3",
++      "Law.history at pc 20: the length of Law.text - history's local 6 <= history's local 5",
++      "Law.history at pc 20: the length of Law.text - history's local 6 <= history's local 7",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 1 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 1 or Law.at >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 1 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 1 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 3 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 3 or Law.at >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 3 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 3 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.markedOffset + 1 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.markedOffset + 1 or UnsynchronizedByteArrayInputStream.markedOffset < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.markedOffset + 1 or UnsynchronizedByteArrayInputStream.markedOffset >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.markedOffset + 1 or UnsynchronizedByteArrayInputStream.markedOffset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.markedOffset + 1 or UnsynchronizedByteArrayInputStream.markedOffset >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.markedOffset + 1 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.markedOffset + 1 or history's local 6 >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.markedOffset + 4 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.markedOffset + 4 or UnsynchronizedByteArrayInputStream.markedOffset >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.markedOffset + 4 or UnsynchronizedByteArrayInputStream.markedOffset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.markedOffset + 4 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.markedOffset + 4 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.markedOffset + 4 or history's local 6 >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.markedOffset + 4 or history's local 6 >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.offset + 1 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.offset + 1 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.offset + 1 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.offset + 1 or UnsynchronizedByteArrayInputStream.offset >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.offset + 3 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.offset + 3 or Law.at >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.offset + 3 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = UnsynchronizedByteArrayInputStream.offset + 3 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = history's local 7 or Law.at < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = history's local 7 or history's local 6 < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or Law.at >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or UnsynchronizedByteArrayInputStream.markedOffset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or UnsynchronizedByteArrayInputStream.markedOffset >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or UnsynchronizedByteArrayInputStream.offset >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or history's local 6 >= history's local 5",
++      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or history's local 6 >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - history's local 6 >= 4 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 >= 4 or UnsynchronizedByteArrayInputStream.markedOffset >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 >= 4 or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 >= 4 or history's local 6 >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 <= Law.at",
++      "Law.history at pc 20: the length of Law.text - history's local 7 <= history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 <= history's local 3",
++      "Law.history at pc 20: the length of Law.text - history's local 7 <= history's local 5",
++      "Law.history at pc 20: the length of Law.text - history's local 7 <= history's local 6",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = Law.at or Law.at < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = Law.at or history's local 6 < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = UnsynchronizedByteArrayInputStream.markedOffset + 1 or UnsynchronizedByteArrayInputStream.markedOffset < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = history's local 6 + 1 or history's local 6 < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = history's local 6 or Law.at < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = history's local 6 or history's local 6 < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 >= 1 or history's local 6 < history's local 1"
++     ],
++     "exhausted_unwinding": [
++      {
++       "class": "Law",
++       "method": "history",
++       "pc": 20,
++       "line": 152,
++       "unwind": 1
++      }
++     ],
++     "solver_calls": 7779,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && steps >= 0 && asked >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.buffered-skips": {
++   "fix": {
++    "jvm": {
++     "points": 1323,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.157,
++     "output": "L1.buffered-skips.fix.json",
++     "sha256": "90c02085dd9614331b4adb57a0bfe691fc0fd639e8863a40442d2ae7198e9e21",
++     "paths": 45,
++     "solver_calls": 225,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.buffered-empties": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.07,
++     "output": "L1.buffered-empties.fix.json",
++     "sha256": "8c6c54be6d7a5519a657b906edfeb0553ab39597d1a76e3046aad26855f282c9",
++     "paths": 23,
++     "solver_calls": 70,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.buffered-resets": {
++   "fix": {
++    "jvm": {
++     "points": 12400,
++     "false": 1620,
++     "threw": 0,
++     "first": [
++      "[0] 0 0 0 1 -> false",
++      "[0] 0 0 0 2 -> false",
++      "[0] 0 0 0 9 -> false",
++      "[0] 0 0 0 2147483648 -> false",
++      "[0] 0 1 0 2 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.648,
++     "output": "L1.buffered-resets.fix.json",
++     "sha256": "241d4ec8cd06f32e47c15662cec1700802810d04fbadfe72cf1e7125058be8e8",
++     "paths": 104,
++     "solver_calls": 447,
++     "verdict": "refuted",
++     "witness": "0,0,0,0,1",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[0] 0 0 0 1 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.buffered-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.073,
++     "output": "L1.buffered-unmarked.fix.json",
++     "sha256": "5d975c734b7225a51728d8c44a658f813002d68477e4af9a3519924e40c573a1",
++     "paths": 23,
++     "solver_calls": 51,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.buffered-history": {
++   "fix": {
++    "jvm": {
++     "points": 26240,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": false
++    },
++    "strict": {
++     "seconds": 28.555,
++     "output": "L1.buffered-history.fix.json",
++     "sha256": "51505dedb89125df01e3f3cac35bc7b6e2f721b7b38cdc332e7c54437300cd99",
++     "paths": 689,
++     "merges": 143,
++     "exhausted_unwinding": [
++      {
++       "class": "Law",
++       "method": "history",
++       "pc": 20,
++       "line": 152,
++       "unwind": 2
++      },
++      {
++       "class": "Law",
++       "method": "of",
++       "pc": 7,
++       "line": 69,
++       "unwind": 2
++      }
++     ],
++     "solver_calls": 1262,
++     "verdict": "refuted",
++     "witness": "-128,1073741839,-448778668,4611686020574871552",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[128] 1073741839 -448778668 4611686020574871552 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.lines-skips": {
++   "fix": {
++    "jvm": {
++     "points": 1323,
++     "false": 848,
++     "threw": 0,
++     "first": [
++      "\"\u0000\" 1 1 -> false",
++      "\"\u0000\" 1 2 -> false",
++      "\"\u0000\" 1 3 -> false",
++      "\"\u0000\" 1 9 -> false",
++      "\"\u0000\" 1 2147483647 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.065,
++     "output": "L1.lines-skips.fix.json",
++     "sha256": "7adbe9e66466609d0fb16c81a5b6f72a9edbebfb16fef55c2b45f8c5529df0cd",
++     "paths": 6,
++     "solver_calls": 38,
++     "verdict": "refuted",
++     "witness": "0,1,1",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "\"\u0000\" 1 1 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.lines-empties": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.057,
++     "output": "L1.lines-empties.fix.json",
++     "sha256": "39628e4ab46e7e8124b3038606b9f34edf0f9e8396213f59ec6947ceefe54fe9",
++     "paths": 23,
++     "solver_calls": 70,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.lines-resets": {
++   "fix": {
++    "jvm": {
++     "points": 12400,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 16.793,
++     "output": "L1.lines-resets.fix.json",
++     "sha256": "2fb6445fd67e130de5d69f3896f34683467213dc20897064d10cbd60d4101578",
++     "paths": 656,
++     "merges": 135,
++     "solver_calls": 3318,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.lines-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.152,
++     "output": "L1.lines-unmarked.fix.json",
++     "sha256": "90d39762c29d3f50f3578b7e318b4065c62b8e9a033922add0605ba8949c2640",
++     "paths": 23,
++     "solver_calls": 51,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.circular-skips": {
++   "fix": {
++    "jvm": {
++     "points": 1323,
++     "false": 152,
++     "threw": 0,
++     "first": [
++      "[0,0,97] 1 1 -> false",
++      "[0,0,97] 1 2 -> false",
++      "[0,0,97] 1 3 -> false",
++      "[0,0,97] 1 9 -> false",
++      "[0,0,97] 1 2147483647 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.229,
++     "output": "L1.circular-skips.fix.json",
++     "sha256": "f71f08820fd3b0641a9dd1b8392b72ff29db9e24338f88681632de818a9cba15",
++     "paths": 34,
++     "solver_calls": 217,
++     "verdict": "refuted",
++     "witness": "0.127.0.-1,1,3",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[0,127,0,255] 1 3 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.circular-empties": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.051,
++     "output": "L1.circular-empties.fix.json",
++     "sha256": "196a80526a194dc4d4d5f0e0b49d3278e927e7c1e239bd8fc07e4d13fd2798bf",
++     "paths": 23,
++     "solver_calls": 92,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.circular-resets": {
++   "fix": {
++    "jvm": {
++     "points": 12400,
++     "false": 6725,
++     "threw": 0,
++     "first": [
++      "[0] 0 0 1 0 -> false",
++      "[0] 0 0 1 1 -> false",
++      "[0] 0 0 1 2 -> false",
++      "[0] 0 0 1 9 -> false",
++      "[0] 0 0 1 2147483648 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.19,
++     "output": "L1.circular-resets.fix.json",
++     "sha256": "e62b339aa73a764880950c2b0329b13ab0d3dc333435d7e05098afd495b83faa",
++     "paths": 7,
++     "solver_calls": 54,
++     "verdict": "refuted",
++     "witness": "0,0,0,1,0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[0] 0 0 1 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.circular-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 108,
++     "threw": 0,
++     "first": [
++      "[0] 1 -> false",
++      "[0] 2 -> false",
++      "[97] 1 -> false",
++      "[97] 2 -> false",
++      "[255] 1 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.154,
++     "output": "L1.circular-unmarked.fix.json",
++     "sha256": "fb7678f701a696cbceb6b5007d977f796dda6214913d4d4df7fa7ab947338c9c",
++     "paths": 4,
++     "solver_calls": 32,
++     "verdict": "refuted",
++     "witness": "0,1",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[0] 1 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.bounded-skips": {
++   "fix": {
++    "jvm": {
++     "points": 6615,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.544,
++     "output": "L1.bounded-skips.fix.json",
++     "sha256": "87eea2c2b39bcb56a8aed06190ddeb2332430159e1a943007fcb6fb92ed2d95c",
++     "paths": 66,
++     "solver_calls": 629,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.bounded-empties": {
++   "fix": {
++    "jvm": {
++     "points": 940,
++     "false": 612,
++     "threw": 0,
++     "first": [
++      "[] 0 0 -> false",
++      "[] 0 1 -> false",
++      "[] 1 0 -> false",
++      "[] 1 1 -> false",
++      "[] 2 0 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.141,
++     "output": "L1.bounded-empties.fix.json",
++     "sha256": "faef342376d2bc36a2238d3c6e0e858969fc0a91cf4d9fe76cb80c0417674b73",
++     "paths": 1,
++     "solver_calls": 16,
++     "verdict": "refuted",
++     "witness": ",0,0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[] 0 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.bounded-resets": {
++   "fix": {
++    "jvm": {
++     "points": 62000,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.513,
++     "output": "L1.bounded-resets.fix.json",
++     "sha256": "59f2a0415293bd2899143ceb8c33258e2da463320193afab6c69fe3b4efb0b40",
++     "paths": 355,
++     "solver_calls": 1729,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.bounded-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 940,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.104,
++     "output": "L1.bounded-unmarked.fix.json",
++     "sha256": "21a19d4aec6f0ac29e53fe8e6ef6f5b26bf03afd9f7e1e7db6f83fd0db9fde02",
++     "paths": 55,
++     "solver_calls": 282,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.bounded-history": {
++   "fix": {
++    "jvm": {
++     "points": 131200,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 23.309,
++     "output": "L1.bounded-history.fix.json",
++     "sha256": "157e8e85c071b3974f359e391c6f6203a290dadf49fe8d9ae510756954e65c9e",
++     "paths": 772,
++     "merges": 227,
++     "loops": [
++      "Law.history at pc 20"
++     ],
++     "relations": [
++      "Law.history at pc 20: BoundedInputStream.count + BoundedInputStream.mark stays what it was",
++      "Law.history at pc 20: BoundedInputStream.count + Law.at stays what it was",
++      "Law.history at pc 20: BoundedInputStream.count <= 0 or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: BoundedInputStream.count <= 0 or ByteArrayInputStream.pos >= the length of Law.text",
++      "Law.history at pc 20: BoundedInputStream.count <= 0 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: BoundedInputStream.count <= 0 or history's local 6 < history's local 1",
++      "Law.history at pc 20: BoundedInputStream.count <= 2 * history's local 7",
++      "Law.history at pc 20: BoundedInputStream.count <= 4 * history's local 7",
++      "Law.history at pc 20: BoundedInputStream.count <= history's local 1",
++      "Law.history at pc 20: BoundedInputStream.count <= history's local 3",
++      "Law.history at pc 20: BoundedInputStream.count <= the length of Law.text",
++      "Law.history at pc 20: BoundedInputStream.count = BoundedInputStream.mark",
++      "Law.history at pc 20: BoundedInputStream.count = BoundedInputStream.mark or BoundedInputStream.count > history's local 5",
++      "Law.history at pc 20: BoundedInputStream.count = BoundedInputStream.mark or BoundedInputStream.count >= the length of Law.text",
++      "Law.history at pc 20: BoundedInputStream.count = BoundedInputStream.mark or BoundedInputStream.mark < Law.at",
++      "Law.history at pc 20: BoundedInputStream.count = BoundedInputStream.mark or BoundedInputStream.mark < history's local 1",
++      "Law.history at pc 20: BoundedInputStream.count = BoundedInputStream.mark or ByteArrayInputStream.mark < BoundedInputStream.count",
++      "Law.history at pc 20: BoundedInputStream.count = BoundedInputStream.mark or ByteArrayInputStream.pos > BoundedInputStream.mark",
++      "Law.history at pc 20: BoundedInputStream.count = BoundedInputStream.mark or ByteArrayInputStream.pos > history's local 5",
++      "Law.history at pc 20: BoundedInputStream.count = BoundedInputStream.mark or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: BoundedInputStream.count = BoundedInputStream.mark or Law.at > history's local 5",
++      "Law.history at pc 20: BoundedInputStream.count = BoundedInputStream.mark or Law.at >= 1",
++      "Law.history at pc 20: BoundedInputStream.count = BoundedInputStream.mark or history's local 6 < BoundedInputStream.count",
++      "Law.history at pc 20: BoundedInputStream.count = Law.at",
++      "Law.history at pc 20: BoundedInputStream.count >= BoundedInputStream.mark",
++      "Law.history at pc 20: BoundedInputStream.count >= the length of Law.text",
++      "Law.history at pc 20: BoundedInputStream.mark + Law.at stays what it was",
++      "Law.history at pc 20: BoundedInputStream.mark <= 0 or BoundedInputStream.count >= the length of Law.text",
++      "Law.history at pc 20: BoundedInputStream.mark <= 0 or ByteArrayInputStream.mark >= the length of Law.text",
++      "Law.history at pc 20: BoundedInputStream.mark <= 0 or ByteArrayInputStream.pos >= the length of Law.text",
++      "Law.history at pc 20: BoundedInputStream.mark <= 0 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: BoundedInputStream.mark <= 0 or history's local 6 >= the length of Law.text",
++      "Law.history at pc 20: BoundedInputStream.mark <= 2 * history's local 7",
++      "Law.history at pc 20: BoundedInputStream.mark <= Law.at",
++      "Law.history at pc 20: BoundedInputStream.mark <= history's local 1",
++      "Law.history at pc 20: BoundedInputStream.mark <= history's local 3",
++      "Law.history at pc 20: BoundedInputStream.mark <= the length of Law.text",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at or BoundedInputStream.count > BoundedInputStream.mark",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at or BoundedInputStream.count > history's local 5",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at or BoundedInputStream.mark < history's local 1",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at or ByteArrayInputStream.mark < Law.at",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at or ByteArrayInputStream.pos > BoundedInputStream.mark",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at or ByteArrayInputStream.pos > history's local 5",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at or Law.at > history's local 5",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at or Law.at >= 1",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at or Law.at >= the length of Law.text",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at or history's local 6 < Law.at",
++      "Law.history at pc 20: BoundedInputStream.mark >= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.mark + BoundedInputStream.count stays what it was",
++      "Law.history at pc 20: ByteArrayInputStream.mark + BoundedInputStream.mark stays what it was",
++      "Law.history at pc 20: ByteArrayInputStream.mark + ByteArrayInputStream.pos stays what it was",
++      "Law.history at pc 20: ByteArrayInputStream.mark + Law.at stays what it was",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= 0 or BoundedInputStream.count >= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= 0 or BoundedInputStream.mark >= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= 0 or ByteArrayInputStream.pos >= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= 0 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= 0 or history's local 6 >= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= 2 * history's local 7",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= BoundedInputStream.count",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= ByteArrayInputStream.pos",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= Law.at",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= history's local 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= history's local 3",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count or BoundedInputStream.count > BoundedInputStream.mark",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count or BoundedInputStream.count > history's local 5",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count or BoundedInputStream.count >= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count or ByteArrayInputStream.mark < ByteArrayInputStream.pos",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count or ByteArrayInputStream.mark < Law.at",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count or ByteArrayInputStream.pos > history's local 5",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count or Law.at > history's local 5",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count or Law.at >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count or history's local 6 < BoundedInputStream.count",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.mark",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos or BoundedInputStream.count > history's local 5",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos or ByteArrayInputStream.mark < BoundedInputStream.count",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos or ByteArrayInputStream.mark < Law.at",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos or ByteArrayInputStream.pos > BoundedInputStream.mark",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos or ByteArrayInputStream.pos > history's local 5",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos or ByteArrayInputStream.pos >= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos or Law.at > history's local 5",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos or Law.at >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos or history's local 6 < ByteArrayInputStream.pos",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at or BoundedInputStream.count > history's local 5",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at or BoundedInputStream.mark < Law.at",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at or ByteArrayInputStream.mark < BoundedInputStream.count",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at or ByteArrayInputStream.mark < ByteArrayInputStream.pos",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at or ByteArrayInputStream.pos > history's local 5",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at or Law.at > history's local 5",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at or Law.at >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at or Law.at >= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at or history's local 6 < Law.at",
++      "Law.history at pc 20: ByteArrayInputStream.mark >= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.pos + BoundedInputStream.count stays what it was",
++      "Law.history at pc 20: ByteArrayInputStream.pos + BoundedInputStream.mark stays what it was",
++      "Law.history at pc 20: ByteArrayInputStream.pos + Law.at stays what it was",
++      "Law.history at pc 20: ByteArrayInputStream.pos <= 0 or BoundedInputStream.count >= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.pos <= 0 or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: ByteArrayInputStream.pos <= 0 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.pos <= 0 or history's local 6 < history's local 1",
++      "Law.history at pc 20: ByteArrayInputStream.pos <= 2 * history's local 7",
++      "Law.history at pc 20: ByteArrayInputStream.pos <= 4 * history's local 7",
++      "Law.history at pc 20: ByteArrayInputStream.pos <= history's local 1",
++      "Law.history at pc 20: ByteArrayInputStream.pos <= history's local 3",
++      "Law.history at pc 20: ByteArrayInputStream.pos <= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.count",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.mark",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.mark or BoundedInputStream.count > BoundedInputStream.mark",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.mark or BoundedInputStream.count > history's local 5",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.mark or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.mark or BoundedInputStream.mark < Law.at",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.mark or BoundedInputStream.mark < history's local 1",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.mark or ByteArrayInputStream.mark < ByteArrayInputStream.pos",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.mark or ByteArrayInputStream.pos > history's local 5",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.mark or ByteArrayInputStream.pos >= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.mark or Law.at > history's local 5",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.mark or Law.at >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.mark or history's local 6 < ByteArrayInputStream.pos",
++      "Law.history at pc 20: ByteArrayInputStream.pos = Law.at",
++      "Law.history at pc 20: ByteArrayInputStream.pos >= BoundedInputStream.mark",
++      "Law.history at pc 20: ByteArrayInputStream.pos >= the length of Law.text",
++      "Law.history at pc 20: Law.at <= 0 or BoundedInputStream.count >= the length of Law.text",
++      "Law.history at pc 20: Law.at <= 0 or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: Law.at <= 0 or ByteArrayInputStream.pos >= the length of Law.text",
++      "Law.history at pc 20: Law.at <= 0 or history's local 6 < history's local 1",
++      "Law.history at pc 20: Law.at <= 2 * history's local 7",
++      "Law.history at pc 20: Law.at <= 4 * history's local 7",
++      "Law.history at pc 20: Law.at <= history's local 1",
++      "Law.history at pc 20: Law.at <= history's local 3",
++      "Law.history at pc 20: Law.at <= the length of Law.text",
++      "Law.history at pc 20: Law.at >= the length of Law.text",
++      "Law.history at pc 20: history's local 2 is what it was or BoundedInputStream.count < history's local 1",
++      "Law.history at pc 20: history's local 2 is what it was or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: history's local 2 is what it was or ByteArrayInputStream.pos < history's local 1",
++      "Law.history at pc 20: history's local 2 is what it was or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 6 + BoundedInputStream.count stays what it was",
++      "Law.history at pc 20: history's local 6 + BoundedInputStream.mark stays what it was",
++      "Law.history at pc 20: history's local 6 + ByteArrayInputStream.mark stays what it was",
++      "Law.history at pc 20: history's local 6 + ByteArrayInputStream.pos stays what it was",
++      "Law.history at pc 20: history's local 6 + Law.at stays what it was",
++      "Law.history at pc 20: history's local 6 <= 0 or BoundedInputStream.count >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 <= 0 or BoundedInputStream.mark >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 <= 0 or ByteArrayInputStream.mark >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 <= 0 or ByteArrayInputStream.pos >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 <= 0 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 <= 2 * history's local 7",
++      "Law.history at pc 20: history's local 6 <= BoundedInputStream.count",
++      "Law.history at pc 20: history's local 6 <= ByteArrayInputStream.pos",
++      "Law.history at pc 20: history's local 6 <= Law.at",
++      "Law.history at pc 20: history's local 6 <= history's local 1",
++      "Law.history at pc 20: history's local 6 <= history's local 3",
++      "Law.history at pc 20: history's local 6 <= history's local 7",
++      "Law.history at pc 20: history's local 6 <= the length of Law.text",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count or BoundedInputStream.count > BoundedInputStream.mark",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count or BoundedInputStream.count > history's local 5",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count or BoundedInputStream.count >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count or ByteArrayInputStream.mark < BoundedInputStream.count",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count or ByteArrayInputStream.pos > history's local 5",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count or Law.at > history's local 5",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count or Law.at >= 1",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count or history's local 6 < ByteArrayInputStream.pos",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count or history's local 6 < Law.at",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.mark",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.mark",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos or BoundedInputStream.count > history's local 5",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos or ByteArrayInputStream.mark < ByteArrayInputStream.pos",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos or ByteArrayInputStream.pos > BoundedInputStream.mark",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos or ByteArrayInputStream.pos > history's local 5",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos or ByteArrayInputStream.pos >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos or Law.at > history's local 5",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos or Law.at >= 1",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos or history's local 6 < BoundedInputStream.count",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos or history's local 6 < Law.at",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 6 = Law.at",
++      "Law.history at pc 20: history's local 6 = Law.at or BoundedInputStream.count > history's local 5",
++      "Law.history at pc 20: history's local 6 = Law.at or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: history's local 6 = Law.at or BoundedInputStream.mark < Law.at",
++      "Law.history at pc 20: history's local 6 = Law.at or ByteArrayInputStream.mark < Law.at",
++      "Law.history at pc 20: history's local 6 = Law.at or ByteArrayInputStream.pos > history's local 5",
++      "Law.history at pc 20: history's local 6 = Law.at or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: history's local 6 = Law.at or Law.at > history's local 5",
++      "Law.history at pc 20: history's local 6 = Law.at or Law.at >= 1",
++      "Law.history at pc 20: history's local 6 = Law.at or Law.at >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < BoundedInputStream.count",
++      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < ByteArrayInputStream.pos",
++      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 6 = history's local 7 or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: history's local 6 = history's local 7 or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 6 >= the length of Law.text",
++      "Law.history at pc 20: history's local 7 <= 0 or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: history's local 7 <= 0 or ByteArrayInputStream.pos < history's local 1",
++      "Law.history at pc 20: history's local 7 <= 0 or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 7 <= history's local 1",
++      "Law.history at pc 20: history's local 7 = BoundedInputStream.count or BoundedInputStream.count < history's local 1",
++      "Law.history at pc 20: history's local 7 = BoundedInputStream.count or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 7 = BoundedInputStream.mark or BoundedInputStream.mark < history's local 1",
++      "Law.history at pc 20: history's local 7 = BoundedInputStream.mark or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 7 = ByteArrayInputStream.mark or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: history's local 7 = ByteArrayInputStream.mark or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 7 = ByteArrayInputStream.pos or ByteArrayInputStream.pos < history's local 1",
++      "Law.history at pc 20: history's local 7 = ByteArrayInputStream.pos or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 7 = Law.at or Law.at < history's local 1",
++      "Law.history at pc 20: history's local 7 = Law.at or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 7 >= BoundedInputStream.count",
++      "Law.history at pc 20: history's local 7 >= BoundedInputStream.mark",
++      "Law.history at pc 20: history's local 7 >= ByteArrayInputStream.mark",
++      "Law.history at pc 20: history's local 7 >= ByteArrayInputStream.pos",
++      "Law.history at pc 20: history's local 7 >= Law.at",
++      "Law.history at pc 20: history's local 7 >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.mark <= history's local 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.mark <= history's local 3",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.mark <= history's local 5",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.mark <= history's local 7",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.mark = BoundedInputStream.count",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.mark = BoundedInputStream.mark",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.mark = ByteArrayInputStream.pos",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.mark = Law.at",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.mark = history's local 6",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.mark = history's local 7 or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.mark = history's local 7 or ByteArrayInputStream.pos < history's local 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.mark = history's local 7 or history's local 6 < history's local 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = BoundedInputStream.count + 1 or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = BoundedInputStream.count + 1 or BoundedInputStream.count >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = BoundedInputStream.count + 1 or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = BoundedInputStream.count + 1 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = BoundedInputStream.count + 2 or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = BoundedInputStream.count + 2 or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = BoundedInputStream.count + 2 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = BoundedInputStream.mark + 1 or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = BoundedInputStream.mark + 1 or BoundedInputStream.mark < history's local 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = BoundedInputStream.mark + 1 or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = BoundedInputStream.mark + 1 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = BoundedInputStream.mark + 2 or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = BoundedInputStream.mark + 2 or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = BoundedInputStream.mark + 2 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = ByteArrayInputStream.mark + 1 or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = ByteArrayInputStream.mark + 1 or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = ByteArrayInputStream.mark + 1 or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = ByteArrayInputStream.mark + 1 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = ByteArrayInputStream.mark + 2 or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = ByteArrayInputStream.mark + 2 or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = ByteArrayInputStream.mark + 2 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = ByteArrayInputStream.pos + 1 or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = ByteArrayInputStream.pos + 1 or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = ByteArrayInputStream.pos + 1 or ByteArrayInputStream.pos >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = ByteArrayInputStream.pos + 1 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = ByteArrayInputStream.pos + 2 or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = ByteArrayInputStream.pos + 2 or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = ByteArrayInputStream.pos + 2 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = Law.at + 1 or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = Law.at + 1 or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = Law.at + 1 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = Law.at + 1 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = Law.at + 2 or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = Law.at + 2 or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = Law.at + 2 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = history's local 6 + 1 or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = history's local 6 + 1 or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = history's local 6 + 1 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = history's local 6 + 1 or history's local 6 < history's local 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = history's local 6 + 2 or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = history's local 6 + 2 or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos = history's local 6 + 2 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos >= 1 or BoundedInputStream.count >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos >= 1 or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos >= 1 or ByteArrayInputStream.pos >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos >= 1 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos >= 1 or history's local 6 < history's local 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos >= 2 or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos >= 2 or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: the length of Law.text - ByteArrayInputStream.pos >= 2 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 <= history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 <= history's local 3",
++      "Law.history at pc 20: the length of Law.text - history's local 6 <= history's local 5",
++      "Law.history at pc 20: the length of Law.text - history's local 6 <= history's local 7",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = BoundedInputStream.count",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = BoundedInputStream.count + 1 or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = BoundedInputStream.count + 1 or BoundedInputStream.count >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = BoundedInputStream.count + 1 or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = BoundedInputStream.count + 1 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = BoundedInputStream.mark",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = BoundedInputStream.mark + 1 or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = BoundedInputStream.mark + 1 or BoundedInputStream.mark < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = BoundedInputStream.mark + 1 or BoundedInputStream.mark >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = BoundedInputStream.mark + 1 or BoundedInputStream.mark >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = BoundedInputStream.mark + 1 or ByteArrayInputStream.mark >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = BoundedInputStream.mark + 1 or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = BoundedInputStream.mark + 1 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = BoundedInputStream.mark + 1 or history's local 6 >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = ByteArrayInputStream.mark",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = ByteArrayInputStream.mark + 1 or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = ByteArrayInputStream.mark + 1 or BoundedInputStream.mark >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = ByteArrayInputStream.mark + 1 or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = ByteArrayInputStream.mark + 1 or ByteArrayInputStream.mark >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = ByteArrayInputStream.mark + 1 or ByteArrayInputStream.mark >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = ByteArrayInputStream.mark + 1 or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = ByteArrayInputStream.mark + 1 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = ByteArrayInputStream.mark + 1 or history's local 6 >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = ByteArrayInputStream.pos",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = ByteArrayInputStream.pos + 1 or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = ByteArrayInputStream.pos + 1 or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = ByteArrayInputStream.pos + 1 or ByteArrayInputStream.pos >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = ByteArrayInputStream.pos + 1 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 1 or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 1 or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 1 or Law.at >= 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 1 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = history's local 7 or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = history's local 7 or ByteArrayInputStream.pos < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 = history's local 7 or history's local 6 < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or BoundedInputStream.count >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or BoundedInputStream.mark >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or ByteArrayInputStream.mark >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or ByteArrayInputStream.pos >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or history's local 6 >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - history's local 7 <= BoundedInputStream.count",
++      "Law.history at pc 20: the length of Law.text - history's local 7 <= BoundedInputStream.mark",
++      "Law.history at pc 20: the length of Law.text - history's local 7 <= ByteArrayInputStream.mark",
++      "Law.history at pc 20: the length of Law.text - history's local 7 <= ByteArrayInputStream.pos",
++      "Law.history at pc 20: the length of Law.text - history's local 7 <= Law.at",
++      "Law.history at pc 20: the length of Law.text - history's local 7 <= history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 <= history's local 3",
++      "Law.history at pc 20: the length of Law.text - history's local 7 <= history's local 5",
++      "Law.history at pc 20: the length of Law.text - history's local 7 <= history's local 6",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = BoundedInputStream.count or BoundedInputStream.count < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = BoundedInputStream.count or history's local 6 < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = BoundedInputStream.mark + 1 or BoundedInputStream.mark < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = BoundedInputStream.mark or BoundedInputStream.mark < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = BoundedInputStream.mark or history's local 6 < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = ByteArrayInputStream.mark + 1 or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = ByteArrayInputStream.mark or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = ByteArrayInputStream.mark or history's local 6 < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = ByteArrayInputStream.pos or ByteArrayInputStream.pos < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = ByteArrayInputStream.pos or history's local 6 < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = Law.at or Law.at < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = Law.at or history's local 6 < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = history's local 6 + 1 or history's local 6 < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = history's local 6 or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 = history's local 6 or history's local 6 < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 >= 1 or ByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: the length of Law.text - history's local 7 >= 1 or history's local 6 < history's local 1"
++     ],
++     "solver_calls": 9810,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && most >= 0 && most <= 5 && steps >= 0 && asked >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.zeros-skips": {
++   "fix": {
++    "jvm": {
++     "points": 135,
++     "false": 54,
++     "threw": 0,
++     "first": [
++      "0 0 0 -> false",
++      "0 0 1 -> false",
++      "0 0 2 -> false",
++      "0 0 3 -> false",
++      "0 0 9 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.059,
++     "output": "L1.zeros-skips.fix.json",
++     "sha256": "7cf771e24c4e7ffa2fe14bea0ec261d5255e6859f19d6c19ea266cf76d57796f",
++     "paths": 1,
++     "solver_calls": 12,
++     "verdict": "refuted",
++     "witness": "0,0,0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "0 0 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.zeros-empties": {
++   "fix": {
++    "jvm": {
++     "points": 15,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.047,
++     "output": "L1.zeros-empties.fix.json",
++     "sha256": "3e87a5176ec6c1ecee5adaa90a15c2e7c8fced5caf053cecb97d16efc1dec5bb",
++     "paths": 19,
++     "solver_calls": 46,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "size >= 0 && size <= 4 && p >= 0 && p <= size + 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.zeros-resets": {
++   "fix": {
++    "jvm": {
++     "points": 875,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 1.766,
++     "output": "L1.zeros-resets.fix.json",
++     "sha256": "71838f0f50dea982dee55111e2f0b577c45705446b97f0682fe0bd0f2cd94216",
++     "paths": 168,
++     "solver_calls": 396,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "size >= 0 && size <= 4 && p >= 0 && p <= size && limit >= 0 && q >= 0 && q <= size - p + 0 && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.zeros-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 15,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.058,
++     "output": "L1.zeros-unmarked.fix.json",
++     "sha256": "b825bc2df345042e3b372bbaa74cdaffed41be2e213766f9e059da563b6fdd94",
++     "paths": 19,
++     "solver_calls": 35,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "size >= 0 && size <= 4 && p >= 0 && p <= size + 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.nulls-skips": {
++   "fix": {
++    "jvm": {
++     "points": 135,
++     "false": 54,
++     "threw": 0,
++     "first": [
++      "0 0 0 -> false",
++      "0 0 1 -> false",
++      "0 0 2 -> false",
++      "0 0 3 -> false",
++      "0 0 9 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.046,
++     "output": "L1.nulls-skips.fix.json",
++     "sha256": "2fc0a126e40d8f208e26f5cd748fe977696efe703adff90e806617ae30f25b7a",
++     "paths": 1,
++     "solver_calls": 12,
++     "verdict": "refuted",
++     "witness": "0,0,0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "0 0 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.nulls-empties": {
++   "fix": {
++    "jvm": {
++     "points": 15,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.047,
++     "output": "L1.nulls-empties.fix.json",
++     "sha256": "424081342418ff3abd8622e82ad63d13ac86c33722dba7723899562b84d1249b",
++     "paths": 19,
++     "solver_calls": 46,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "size >= 0 && size <= 4 && p >= 0 && p <= size + 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.encoded-skips": {
++   "fix": {
++    "jvm": {
++     "points": 1323,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.368,
++     "output": "L1.encoded-skips.fix.json",
++     "sha256": "6bc29535ca8d85f930176a25f20a1038c791c3cbefcdbea3bbfefb1718901fdf",
++     "paths": 96,
++     "solver_calls": 711,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.encoded-empties": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.09,
++     "output": "L1.encoded-empties.fix.json",
++     "sha256": "424e34e4a433813c410eee724dae56f8f915c51668fb19d62a36b5c48fd7ab42",
++     "paths": 43,
++     "solver_calls": 90,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.encoded-resets": {
++   "fix": {
++    "jvm": {
++     "points": 12400,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.532,
++     "output": "L1.encoded-resets.fix.json",
++     "sha256": "5cbad735022d68f27c1c4a807724666492a50bfd7b65b10a0ae3ba75ca25ea66",
++     "paths": 247,
++     "solver_calls": 724,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.encoded-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 146,
++     "threw": 0,
++     "first": [
++      "\"\u0000\" 1 -> false",
++      "\"\u0000\" 2 -> false",
++      "\"a\" 1 -> false",
++      "\"a\" 2 -> false",
++      "\"\u007f\" 1 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.191,
++     "output": "L1.encoded-unmarked.fix.json",
++     "sha256": "94b3ef7eb5843547a4305c29d91843488f0c2b2002c26f2936118d742fbae59d",
++     "paths": 9,
++     "solver_calls": 39,
++     "verdict": "refuted",
++     "witness": "20,1",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "\"\u0014\" 1 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.joined-skips": {
++   "fix": {
++    "jvm": {
++     "points": 4959,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 14.093,
++     "output": "L1.joined-skips.fix.json",
++     "sha256": "7ae634da05eb4f200ed968dab4b0c815b03674900956d4106bbf7d28dd32a437",
++     "paths": 163,
++     "solver_calls": 2205,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.joined-empties": {
++   "fix": {
++    "jvm": {
++     "points": 698,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.08,
++     "output": "L1.joined-empties.fix.json",
++     "sha256": "3032accbc9876daa478bc648a815d5e593df062b28be09e8b3f2e9cc01a3ac69",
++     "paths": 65,
++     "solver_calls": 246,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.control": {
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.041,
++     "output": "L1.control.fix.json",
++     "sha256": "34d6df1455846b32de9f20091347e1a2e62bfb92e0fd54e93584cf419770e2ee",
++     "paths": 2,
++     "solver_calls": 7,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "asked == 2",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.false": {
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 1,
++     "threw": 0,
++     "first": [
++      "9 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.058,
++     "output": "L1.false.fix.json",
++     "sha256": "dd8be18a98ebf52c648f57d85f7c15493fb7f38f2b141c4977a649b51055254f",
++     "paths": 1,
++     "solver_calls": 5,
++     "verdict": "refuted",
++     "witness": "9",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "9 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.buffered-rereads": {
++   "fix": {
++    "jvm": {
++     "points": 2480,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.301,
++     "output": "L1.buffered-rereads.fix.json",
++     "sha256": "d15e4e043e83d5a989b09f55095eb6bb4f2ae54b6a914b3f9d285a236d05c1df",
++     "paths": 261,
++     "solver_calls": 1307,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n == 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  }
++ }
++}

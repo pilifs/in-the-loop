@@ -1,0 +1,28 @@
+{
+ "schema": "judgments/v1",
+ "results": [
+  {
+   "claim": "V10.8",
+   "outcome": "ask",
+   "title": "spring.web.resources.chain.enabled drops the resolvers of a ResourceHandlerRegistrationCustomizer",
+   "why": "Since all customizers are applied, Boot's own one runs after those of the application. It calls resourceChain as well, and each call starts a new chain. So the resolvers that an application has added are gone, without a message and whatever order its customizer has.",
+   "against": "An application can add its resolvers through a WebMvcConfigurer instead.",
+   "promise": "none: nothing says what happens when two customizers set up a chain",
+   "notice": {
+    "who": "Whoever adds a resolver with a customizer and turns on Boot's chain, for example for versioned files",
+    "effect": "data",
+    "input": "unusual"
+   },
+   "attack": "no: the application itself sets the property and brings the customizer",
+   "cause": "https://github.com/spring-projects/spring-boot/blob/a0d427d4b53e22dacc61b99efcdedc5243b19366/module/spring-boot-webmvc/src/main/java/org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration.java#L650",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "ResourceHandlerRegistrationCustomizer",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/LostResolver.java",
+   "shows": "chain.enabled=true: [CachingResourceResolver, PathResourceResolver]"
+  }
+ ]
+}

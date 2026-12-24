@@ -481,7 +481,7 @@ def registered_questions(root, directory):
     """The claims of the plan in DIRECTORY, once its routing, runtime and readback pins agree. A comparison that is
     blocked or still open is reported with its first blocker, without inventing claims."""
     import project_routing
-    from project_evidence import check_readback_pins, pinned_runtime, registered_plan
+    from project_evidence import check_answers, check_readback_pins, pinned_runtime, registered_plan
 
     pair = json.loads((directory / "comparison.json").read_bytes())
     if pair.get("blocker"):
@@ -493,6 +493,7 @@ def registered_questions(root, directory):
     plan = registered_plan(directory, pair)
     if plan.get("route", {}).get("kind") == "pinned-source":
         return {"disposition": "pinned-source", "routingSha256": pair["routingSha256"], "questions": []}
+    check_answers(root, directory.relative_to(root), plan)
     questions = [{k: r[k] for k in ("id", "role", "statement", "domain", "basis", "subjectId", "method", "control", "falsifier")
                   if k in r} for r in plan["claims"]]
     if plan.get("blocker"):

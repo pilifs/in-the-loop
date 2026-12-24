@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261224-083600-proof-03-unmodified-i6-48a2e628/20261224-083600-proof-03-unmodified-i6-48a2e628.001.213381/work/verification/experiments/proof-03-stateful-io/measure.py", line 267, in <module>
+    main()
+    ~~~~^^
+  File "/srv/in-the-loop/proof-data/work/20261224-083600-proof-03-unmodified-i6-48a2e628/20261224-083600-proof-03-unmodified-i6-48a2e628.001.213381/work/verification/experiments/proof-03-stateful-io/measure.py", line 212, in main
+    if a.held and sha(checker) != a.held:
+                  ~~~^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261224-083600-proof-03-unmodified-i6-48a2e628/20261224-083600-proof-03-unmodified-i6-48a2e628.001.213381/work/verification/experiments/proof-03-stateful-io/registry.py", line 363, in sha
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                          ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 778, in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/filip/.cache/in-the-loop/agent-tmp/proof-03/bin/jvmcontract-baseline-0dad3736c209'

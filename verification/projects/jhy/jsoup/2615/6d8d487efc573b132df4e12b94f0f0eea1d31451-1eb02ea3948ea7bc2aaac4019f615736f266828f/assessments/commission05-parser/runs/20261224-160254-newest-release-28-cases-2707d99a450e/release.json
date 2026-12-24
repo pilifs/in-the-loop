@@ -1,0 +1,82 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/jhy/jsoup/pull/2615",
+ "revisions": {
+  "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+  "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+ },
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "20261210-043255-pr-jsoup-2615-c8871b-review-d6cfde53",
+ "at": "2026-12-24",
+ "jdk": "21.0.13.0+9-tem",
+ "artifact": "org.jsoup:jsoup",
+ "release": "1.24.1",
+ "was": "1.24.1-SNAPSHOT",
+ "jars": {
+  "org.jsoup:jsoup:1.24.1": "fabbb4aaf7fb5340aed0613826ecd110427999d765d8e0367cedde2950d7097c"
+ },
+ "notes": [],
+ "observations": {
+  "q6": {
+   "return": "html(head(template(template)),body) errors=2"
+  },
+  "q9": {
+   "return": "html(head(template(table)),body) errors=0"
+  },
+  "q7": {
+   "return": "html(head(template(table)),body) errors=1"
+  },
+  "q6-closed-sibling": {
+   "return": "html(head(template#closed,template(template)),body) errors=2"
+  },
+  "q1": {
+   "return": "form#a(form#b)"
+  },
+  "q2": {
+   "return": "form#b(form#a)"
+  },
+  "q3": {
+   "return": "form#a"
+  },
+  "q10": {
+   "return": "table(form#o),input#c o=[c]"
+  },
+  "q11": {
+   "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
+  },
+  "q12": {
+   "return": "table(form#o),input#c o=[c]"
+  }
+ },
+ "standing": {
+  "comparable": true,
+  "controls": [
+   "q9",
+   "q3",
+   "q10"
+  ],
+  "broken": [],
+  "hasChange": true,
+  "claims": {
+   "q6": "same",
+   "q9": "same",
+   "q7": "same",
+   "q6-closed-sibling": "same",
+   "q1": "same",
+   "q2": "same",
+   "q3": "same",
+   "q10": "same",
+   "q11": "same",
+   "q12": "same"
+  }
+ },
+ "programs": {
+  "report/TemplateField.java": {
+   "sha256": "87bb6b42638563830a352ba2a8af74ab70f67cf27e0d89181379322d4aed5060",
+   "release": {
+    "exit": 0,
+    "output": "the form sends [item=placeholder, item=book]"
+   }
+  }
+ }
+}

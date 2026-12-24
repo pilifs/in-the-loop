@@ -1,0 +1,46 @@
+{
+  "schema": "itl-readiness-operation/v1",
+  "title": "Newest releases for 1 cases",
+  "level": "readable",
+  "describes": {
+    "task": "newest release",
+    "cases": [
+      "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032@20261201-142000-java-pr-project-dept-jackson-core-1619-4bd7d7c2"
+    ],
+    "on": "2026-12-24",
+    "platform": "linux-x86_64"
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "Nothing is prepared. Every published JAR comes through the door."
+  },
+  "reads": [
+    "~/.cache/in-the-loop/readiness/bundles/48dfc55d4f03bec2ce3392bea997f5a79e4094552ae641e8d52c46d76980b263",
+    "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+  ],
+  "door": {
+    "tools": []
+  },
+  "repositories": [
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "task": {
+    "steps": [
+      {
+        "name": "Choose the releases",
+        "run": "python3 llm-dlc/tools/release_check.py fetch \"$ITL_READINESS_OUT\" verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032@20261201-142000-java-pr-project-dept-jackson-core-1619-4bd7d7c2"
+      }
+    ],
+    "timeout": 3600
+  },
+  "outputs": [
+    {
+      "path": "chosen.json"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "5m"
+  }
+}

@@ -1,0 +1,48 @@
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261224-083600-proof-03-unmodified-t5-5ebc2d72/20261224-083600-proof-03-unmodified-t5-5ebc2d72.001.682373/work/verification/experiments/proof-03-stateful-io/measure.py", line 267, in <module>
+    main()
+    ~~~~^^
+  File "/srv/in-the-loop/proof-data/work/20261224-083600-proof-03-unmodified-t5-5ebc2d72/20261224-083600-proof-03-unmodified-t5-5ebc2d72.001.682373/work/verification/experiments/proof-03-stateful-io/measure.py", line 228, in main
+    sides = {name: {s: prepared[name, s].result() for s in SIDES if (name, s) in prepared} for name in a.case}
+                       ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 450, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 395, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/srv/in-the-loop/proof-data/work/20261224-083600-proof-03-unmodified-t5-5ebc2d72/20261224-083600-proof-03-unmodified-t5-5ebc2d72.001.682373/work/verification/experiments/proof-03-stateful-io/measure.py", line 79, in __init__
+    self.classes = compile_side(name, case, side, self.cp, work)
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261224-083600-proof-03-unmodified-t5-5ebc2d72/20261224-083600-proof-03-unmodified-t5-5ebc2d72.001.682373/work/verification/experiments/proof-03-stateful-io/measure.py", line 72, in compile_side
+    subprocess.run([javac, "-proc:none", "-parameters", "-g", "-nowarn", "-encoding", "UTF-8", "-cp", cp, "-d", out, *files], check=True, capture_output=True, text=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 555, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 1875, in _execute_child
+    self._posix_spawn(args, executable, env, restore_signals, close_fds,
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                      p2cread, p2cwrite,
+                      ^^^^^^^^^^^^^^^^^^
+                      c2pread, c2pwrite,
+                      ^^^^^^^^^^^^^^^^^^
+                      errread, errwrite)
+                      ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 1819, in _posix_spawn
+    self.pid = os.posix_spawn(executable, args, env, **kwargs)
+               ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac'

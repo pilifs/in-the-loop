@@ -91,6 +91,11 @@ class AnEarlySetup(unittest.TestCase):
                 with self.assertRaises(self.p.batch.Problem):
                     self.p.batch.work_identity(old)
 
+    def test_a_test_started_by_a_setup_agent_has_no_permit(self):
+        """The runner hands the variable on empty: four suites failed in the setup of boot-v01-v10 on its permit."""
+        with mock.patch.dict(os.environ, ITL_EARLY_SETUP=""):
+            self.assertIsNone(setup_permits.current())
+
     def test_pin_tasks_overrides_and_replay_retain_generation(self):
         import setup
         req = dict(batch="early", created="2026-12-01T12:00:00Z", cases=[], sources=[])
@@ -295,7 +300,8 @@ with cap.on_miss(state, "work", claim["generation"]):
 """
         for operation in ("link", "replace"):
             for point in ("before", "after"):
-                run = subprocess.run([sys.executable, "-c", child, root, operation, point], cwd=HERE, timeout=5)
+                # The child imports the pipeline before reaching the selected interruption point.
+                run = subprocess.run([sys.executable, "-c", child, root, operation, point], cwd=HERE, timeout=30)
                 self.assertEqual(run.returncode, 19)
                 visible = pipeline.live_claims(path.parent)
                 if operation == "link" and point == "before":

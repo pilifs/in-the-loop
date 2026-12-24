@@ -1,0 +1,16 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q6",
+   "outcome": "harmless",
+   "title": "Linking a buffer recycler to no pool now throws another exception",
+   "why": "The check for null comes first now. A recycler that already has a pool gives a NullPointerException instead of an IllegalStateException.",
+   "against": "Passing null is a mistake of the caller, and both versions refuse it.",
+   "attack": "no: both versions refuse it",
+   "seen": "353f1715ab98"
+  }
+ ]
+}

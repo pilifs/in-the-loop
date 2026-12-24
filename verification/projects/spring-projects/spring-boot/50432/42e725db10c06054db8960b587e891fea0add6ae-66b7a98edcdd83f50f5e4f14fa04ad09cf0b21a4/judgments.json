@@ -1,0 +1,16 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "U30.5",
+   "outcome": "harmless",
+   "title": "Boot sets leave-group-on-close to false even when the property is missing",
+   "why": "The setting is now assigned from the properties in any case. A customizer that ran before Boot's loses its value.",
+   "against": "Boot's customizer is the first in the order on purpose, so that all others can change what it sets. One with the usual order still wins.",
+   "attack": "no: only the application's own configuration decides",
+   "seen": "60cad0c804d8"
+  }
+ ]
+}

@@ -1,0 +1,272 @@
+transplanted lang/java/avro/src/test/java/org/apache/avro/TestBigDecimalConversion.java
+transplanted lang/java/avro/src/test/java/org/apache/avro/specific/TestRecordWithLogicalTypes.java
+transplanted lang/java/avro/src/test/java/org/apache/avro/specific/TestSpecificToFromByteArray.java
+transplanted lang/java/avro/src/test/resources/TestRecordWithLogicalTypes.avsc
+case=I7 step=transplant revision=4ec81bd0cdc8615e833582f257684cb61c892578 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-11.0.33-10=11.0.33+10, jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: lang/java/avro; landed test classes at this pin: org.apache.avro.TestBigDecimalConversion org.apache.avro.specific.TestRecordWithLogicalTypes org.apache.avro.specific.TestSpecificToFromByteArray
+profile setting this-case: applied
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress --global-toolchains /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/toolchains.xml --toolchains /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/toolchains.xml -Dmaven.test.failure.ignore=true -pl lang/java/avro -am -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dremoteresources.skip=true -Dtest=org.apache.avro.TestBigDecimalConversion,org.apache.avro.TestBigDecimalConversion$*,org.apache.avro.specific.TestRecordWithLogicalTypes,org.apache.avro.specific.TestRecordWithLogicalTypes$*,org.apache.avro.specific.TestSpecificToFromByteArray,org.apache.avro.specific.TestSpecificToFromByteArray$* -Dsurefire.failIfNoSpecifiedTests=false package
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/itl-preload/itl-preload.jar=/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Cache configuration is not available at configured path /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/.mvn/maven-build-cache-config.xml, cache is enabled with defaults
+[INFO] Using XX hash algorithm for cache
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Apache Avro Toplevel                                               [pom]
+[INFO] Apache Avro Java                                                   [pom]
+[INFO] Apache Avro                                                     [bundle]
+[INFO] 
+[INFO] -------------------< org.apache.avro:avro-toplevel >--------------------
+[INFO] Building Apache Avro Toplevel 1.12.0-SNAPSHOT                      [1/3]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] Going to calculate checksum for project [groupId=org.apache.avro, artifactId=avro-toplevel]
+[INFO] Project inputs calculated in 13 ms. XX checksum [8730369114654b0a] calculated in 3 ms.
+[INFO] Attempting to restore project org.apache.avro:avro-toplevel from build cache
+[INFO] Remote cache is incomplete or missing, trying local build for org.apache.avro:avro-toplevel
+[INFO] Local build was not found by checksum 8730369114654b0a for org.apache.avro:avro-toplevel
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-maven-version) @ avro-toplevel ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-java-version) @ avro-toplevel ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (default-cli) @ avro-toplevel ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce) @ avro-toplevel ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-banned-dependencies) @ avro-toplevel ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.0.0:process (process-resource-bundles) @ avro-toplevel ---
+[INFO] Skipping remote resources execution.
+[INFO] 
+[INFO] --- apache-rat:0.15:check (default) @ avro-toplevel ---
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- site:3.12.1:attach-descriptor (attach-descriptor) @ avro-toplevel ---
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] No site descriptor found: nothing to attach.
+[INFO] 
+[INFO] --------------------< org.apache.avro:avro-parent >---------------------
+[INFO] Building Apache Avro Java 1.12.0-SNAPSHOT                          [2/3]
+[INFO]   from lang/java/pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] Going to calculate checksum for project [groupId=org.apache.avro, artifactId=avro-parent]
+[INFO] Project inputs calculated in 5 ms. XX checksum [e2d018f8e66cf30f] calculated in 1 ms.
+[INFO] Attempting to restore project org.apache.avro:avro-parent from build cache
+[INFO] Remote cache is incomplete or missing, trying local build for org.apache.avro:avro-parent
+[INFO] Local build was not found by checksum e2d018f8e66cf30f for org.apache.avro:avro-parent
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-maven-version) @ avro-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-java-version) @ avro-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (default-cli) @ avro-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce) @ avro-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-banned-dependencies) @ avro-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.0.0:process (process-resource-bundles) @ avro-parent ---
+[INFO] Skipping remote resources execution.
+[INFO] 
+[INFO] --- spotless:2.27.2:check (spotless-check) @ avro-parent ---
+[INFO] Spotless check skipped
+[INFO] 
+[INFO] --- bundle:5.1.8:manifest (bundle-manifest) @ avro-parent ---
+[WARNING] Ignoring project type pom - supportedProjectTypes = [bundle]
+[INFO] 
+[INFO] --- checkstyle:3.2.2:check (checkstyle-check) @ avro-parent ---
+[INFO] 
+[INFO] --- site:3.12.1:attach-descriptor (attach-descriptor) @ avro-parent ---
+[INFO] No site descriptor found: nothing to attach.
+[INFO] 
+[INFO] --- cyclonedx:2.7.9:makeBom (default) @ avro-parent ---
+[INFO] Skipping CycloneDX
+[INFO] 
+[INFO] ------------------------< org.apache.avro:avro >------------------------
+[INFO] Building Apache Avro 1.12.0-SNAPSHOT                               [3/3]
+[INFO]   from lang/java/avro/pom.xml
+[INFO] -------------------------------[ bundle ]-------------------------------
+[INFO] Going to calculate checksum for project [groupId=org.apache.avro, artifactId=avro]
+[INFO] Scanning plugins configurations to find input files. Probing is enabled, values will be checked for presence in file system
+[INFO] Found 311 input files. Project dir processing: 17, plugins: 8 millis
+[INFO] Project inputs calculated in 34 ms. XX checksum [8e5aed849099dd39] calculated in 103 ms.
+[INFO] Attempting to restore project org.apache.avro:avro from build cache
+[INFO] Remote cache is incomplete or missing, trying local build for org.apache.avro:avro
+[INFO] Local build was not found by checksum 8e5aed849099dd39 for org.apache.avro:avro
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-maven-version) @ avro ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-java-version) @ avro ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (default-cli) @ avro ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce) @ avro ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-banned-dependencies) @ avro ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.0.0:process (process-resource-bundles) @ avro ---
+[INFO] Skipping remote resources execution.
+[INFO] 
+[INFO] --- resources:3.3.0:resources (default-resources) @ avro ---
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- compiler:3.10.1:compile (default-compile) @ avro ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 172 source files to /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/target/classes
+[WARNING] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/main/java/org/apache/avro/reflect/FieldAccessUnsafe.java:[27,16] sun.misc.Unsafe is internal proprietary API and may be removed in a future release
+[WARNING] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/main/java/org/apache/avro/Protocol.java:[613,28] createRecord(java.util.List<org.apache.avro.Schema.Field>) in org.apache.avro.Schema has been deprecated
+[WARNING] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/main/java/org/apache/avro/reflect/ReflectData.java:[946,28] createRecord(java.util.List<org.apache.avro.Schema.Field>) in org.apache.avro.Schema has been deprecated
+[WARNING] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/main/java/org/apache/avro/reflect/FieldAccessUnsafe.java:[32,24] sun.misc.Unsafe is internal proprietary API and may be removed in a future release
+[WARNING] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/main/java/org/apache/avro/reflect/FieldAccessUnsafe.java:[36,25] sun.misc.Unsafe is internal proprietary API and may be removed in a future release
+[WARNING] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/main/java/org/apache/avro/reflect/FieldAccessUnsafe.java:[38,17] sun.misc.Unsafe is internal proprietary API and may be removed in a future release
+[WARNING] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/main/java/org/apache/avro/reflect/FieldAccessUnsafe.java:[81,27] objectFieldOffset(java.lang.reflect.Field) in sun.misc.Unsafe has been deprecated
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/main/java/org/apache/avro/Schema.java: Some input files use unchecked or unsafe operations.
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/main/java/org/apache/avro/Schema.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- spotless:2.27.2:check (spotless-check) @ avro ---
+[INFO] Spotless check skipped
+[INFO] 
+[INFO] --- bundle:5.1.8:manifest (bundle-manifest) @ avro ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.3.0:testResources (default-testResources) @ avro ---
+[INFO] Copying 12 resources
+[INFO] 
+[INFO] --- compiler:3.10.1:testCompile (default-testCompile) @ avro ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 110 source files to /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/target/test-classes
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/test/java/org/apache/avro/generic/TestGenericLogicalTypes.java: Some input files use unchecked or unsafe operations.
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/test/java/org/apache/avro/generic/TestGenericLogicalTypes.java: Recompile with -Xlint:unchecked for details.
+[INFO] -------------------------------------------------------------
+[WARNING] COMPILATION WARNING : 
+[INFO] -------------------------------------------------------------
+[WARNING] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemaCompatibility.java:[117,53] createRecord(java.util.List<org.apache.avro.Schema.Field>) in org.apache.avro.Schema has been deprecated
+[WARNING] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchema.java:[235,61] toString(java.util.Collection<org.apache.avro.Schema>,boolean) in org.apache.avro.Schema has been deprecated
+[INFO] 2 warnings 
+[INFO] -------------------------------------------------------------
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/test/java/org/apache/avro/specific/TestRecordWithLogicalTypes.java:[161,37] cannot find symbol
+  symbol:   class BigDecimalConversion
+  location: class org.apache.avro.Conversions
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/test/java/org/apache/avro/TestBigDecimalConversion.java:[38,62] cannot find symbol
+  symbol:   class BigDecimalConversion
+  location: class org.apache.avro.Conversions
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/test/java/org/apache/avro/TestBigDecimalConversion.java:[40,54] cannot find symbol
+  symbol:   method bigDecimal()
+  location: class org.apache.avro.LogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/test/java/org/apache/avro/specific/TestRecordWithLogicalTypes.java:[161,115] cannot find symbol
+  symbol:   class BigDecimalConversion
+  location: class org.apache.avro.Conversions
+[INFO] 4 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Apache Avro Toplevel 1.12.0-SNAPSHOT:
+[INFO] 
+[INFO] Apache Avro Toplevel ............................... SUCCESS [  8.803 s]
+[INFO] Apache Avro Java ................................... SUCCESS [  4.762 s]
+[ERROR] Apache Avro ........................................ FAILURE [ 10.966 s]
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  32.656 s
+[INFO] Finished at: 2026-12-24T02:03:28Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.10.1:testCompile (default-testCompile) on project avro: Compilation failure: Compilation failure: 
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/test/java/org/apache/avro/specific/TestRecordWithLogicalTypes.java:[161,37] cannot find symbol
+[ERROR]   symbol:   class BigDecimalConversion
+[ERROR]   location: class org.apache.avro.Conversions
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/test/java/org/apache/avro/TestBigDecimalConversion.java:[38,62] cannot find symbol
+[ERROR]   symbol:   class BigDecimalConversion
+[ERROR]   location: class org.apache.avro.Conversions
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/test/java/org/apache/avro/TestBigDecimalConversion.java:[40,54] cannot find symbol
+[ERROR]   symbol:   method bigDecimal()
+[ERROR]   location: class org.apache.avro.LogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca/20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca.001.862ec2/work/verification/setups/proof-03-stateful-io/out/I7/landed-tests/.build-I7-transplant-muldnpsb/tree/lang/java/avro/src/test/java/org/apache/avro/specific/TestRecordWithLogicalTypes.java:[161,115] cannot find symbol
+[ERROR]   symbol:   class BigDecimalConversion
+[ERROR]   location: class org.apache.avro.Conversions
+[ERROR] -> [Help 1]
+org.apache.maven.lifecycle.LifecycleExecutionException: Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.10.1:testCompile (default-testCompile) on project avro: Compilation failure
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:342)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.buildcache.BuildCacheMojosExecutionStrategy.execute (BuildCacheMojosExecutionStrategy.java:132)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+Caused by: org.apache.maven.plugin.compiler.CompilationFailureException: Compilation failure
+    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.execute (AbstractCompilerMojo.java:1310)
+    at org.apache.maven.plugin.compiler.TestCompilerMojo.execute (TestCompilerMojo.java:183)
+    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.buildcache.BuildCacheMojosExecutionStrategy.execute (BuildCacheMojosExecutionStrategy.java:132)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[ERROR] 
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :avro
+build-exit=1
+{"buildExit": 1, "case": "I7", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-11.0.33-10": {"feature": 11, "implementor": "Eclipse Adoptium", "version": "11.0.33+10"}, "jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [{"applied": true, "id": "this-case"}]}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.avro.TestBigDecimalConversion", "org.apache.avro.specific.TestRecordWithLogicalTypes", "org.apache.avro.specific.TestSpecificToFromByteArray"], "reports": 0, "revision": "4ec81bd0cdc8615e833582f257684cb61c892578", "skipped": 0, "step": "transplant", "tests": 0, "verdict": "does-not-build"}

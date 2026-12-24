@@ -461,7 +461,10 @@ class BuildDiagnostics(unittest.TestCase):
         self.assertIn("requires Maven version 3.9.16 (running Maven 3.8.5)", mismatch.why)
         for text, outcome in [("[ERROR] Detected Maven Version: 3.10.0 is not in the allowed range [3.9.16]", "build-tool-version"),
                               ("javac: error: release version 26 not supported", "unsupported-release"),
-                              ("* What went wrong:\nAn ordinary Gradle failure", "gradle-build")]:
+                              ("* What went wrong:\nAn ordinary Gradle failure", "gradle-build"),
+                              # The step names the failed test and its cause, which the build tool's own words do not (VF-140).
+                              ("* What went wrong:\nThere were failing tests\ncase_task: tests-failed fix 1 of 18 test(s): g.ATest.a: java.io.IOException: gone", "tests-failed"),
+                              ("[ERROR] There are test failures.\ncase_task: needs-network fix 1 test(s) that the landing changed", "needs-network")]:
             self.assertEqual(readiness.consumer_failure({"name": "fix", "exitCode": 1}, text).outcome, outcome)
 
     def test_build_errors_are_named_and_public_failed_receipt_preserves_why(self):
@@ -510,6 +513,17 @@ class BuildDiagnostics(unittest.TestCase):
                              "case_task: missing-jar parent produced no JAR for ['core']"])
         self.assertEqual(readiness.consumer_failure({"name": "parent", "exitCode": 1}, gradle).outcome, "missing-jar")
 
+    def test_a_plugin_that_a_newer_java_compiled_names_the_jdk_the_build_has_to_run_on(self):
+        said = ("[ERROR] Failed to execute goal x:compile on project jimfs: Execution default-compile failed: " + "a long way of saying it, " * 40
+                + "com/google/errorprone/Plugin has been compiled by a more recent version of the Java Runtime (class file version 61.0), this version")
+        failure = readiness.consumer_failure({"name": "fix", "exitCode": 1}, said)
+        self.assertEqual(failure.outcome, "unsupported-release")
+        self.assertIn("the build requires JDK 17+ to run on", failure.why)
+        rule = "[ERROR] Rule 0: RequireJavaVersion failed with message:\n[ERROR] Detected JDK version 11 is not in the allowed range [17,18)."
+        failure = readiness.consumer_failure({"name": "fix", "exitCode": 1}, rule)
+        self.assertEqual(failure.outcome, "maven-enforcer")
+        self.assertIn("allowed range [17,18)", failure.why)
+
     def test_a_fetch_run_that_ran_out_of_time_goes_on_to_the_offline_round(self):
         # The fetch run's clock counts what its door waited for (a download slot, a host's turn): an offline round with
         # the same limit says whether the task itself is too slow. A deterministic failure still ends the resolution.
@@ -521,6 +535,19 @@ class BuildDiagnostics(unittest.TestCase):
             self.assertIsNone(readiness.fetch_run_failure(record))
             record["steps"][0]["exitCode"] = 137
             self.assertEqual(readiness.fetch_run_failure(record).outcome, "out-of-memory")
+
+    def test_a_missing_jdk_ends_the_run_that_only_asks_for_the_inputs(self):
+        # Such a step exits 0 whatever Gradle said, so that the other pin's inputs are asked for too.
+        gone = "Cannot find a Java installation on your machine matching: {languageVersion=26, vendor=any}"
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "consumer-fetch.log"
+            for text, code, outcome in ((gone, 1, "toolchain-missing"), (gone, 0, None), ("Could not find g:a:1.0.", 1, None),
+                                        ("* What went wrong:\nExecution failed for task ':itlResolve'.", 1, None)):
+                log.write_text(f"{text}\nresolve-exit={code}: nothing was built\n")
+                record = {"exitedZero": True, "door": {"refused": [], "unverifiable": 0}, "log": str(log),
+                          "steps": [{"name": "resolve-fix", "run": "ask", "exitCode": 0, "logStart": 0, "logEnd": log.stat().st_size}]}
+                failure = readiness.fetch_run_failure(record)
+                self.assertEqual(failure and failure.outcome, outcome, text)
 
 
 class WhatIsWithheld(NestedBuild):
@@ -1000,9 +1027,8 @@ class TheJudgmentRule(unittest.TestCase):
     and proposed; under "refuse" it is withheld; and what no mode allows stays refused."""
 
     def setUp(self):
-        readiness.NOTICED.clear()
-        readiness.NOTICED.update(unlisted={}, redirects=[], mode="warn")
-        self.addCleanup(readiness.NOTICED.clear)
+        # Put back afterwards. Cleared alone, it broke whichever test followed a redirect next.
+        self.enterContext(unittest.mock.patch.dict(readiness.NOTICED, {"unlisted": {}, "redirects": [], "mode": "warn"}, clear=True))
 
     def test_an_unlisted_request_is_noted_by_the_folder_that_would_allow_it(self):
         allow = ["https://repo.maven.apache.org/maven2/"]
@@ -1307,7 +1333,7 @@ class DynamicHostConcurrencyTest(unittest.TestCase):
                     t.join(30)
                 self.assertEqual(peak[0], 1)
 
-                # Custom host with limit=2 and gap=0.08 keeps concurrency <= 2 and spaces starts by >= gap.
+                # Custom host with limit=2 and gap=0.08 permits two active requests and spaces reservations.
                 starts = []
                 active[0] = peak[0] = 0
 
@@ -1321,14 +1347,17 @@ class DynamicHostConcurrencyTest(unittest.TestCase):
                         with lock:
                             active[0] -= 1
 
+                began = time.monotonic()
                 threads = [threading.Thread(target=paced, args=(f"https://paced.example/f{i}",)) for i in range(4)]
                 for t in threads:
                     t.start()
                 for t in threads:
                     t.join(30)
                 starts.sort()
+                self.assertEqual(len(starts), len(threads))
                 self.assertLessEqual(peak[0], 2)
-                self.assertTrue(all(b - a >= 0.06 for a, b in zip(starts, starts[1:])), starts)
+                # Counted from the beginning: a thread that wakes up late on a busy machine is nearer to the next one.
+                self.assertTrue(all(at - began >= 0.08 * n - 0.01 for n, at in enumerate(starts)), (began, starts))
 
     def test_http_429_and_503_trigger_shared_dynamic_backoff_and_clean_recovery(self):
         calls = [0]

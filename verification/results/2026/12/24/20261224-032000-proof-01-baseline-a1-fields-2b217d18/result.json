@@ -1,0 +1,697 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261224-032000-proof-01-baseline-a1-fields-2b217d18",
+  "title": "A1 fields · Unsigned fields in signed holders",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 4.7s, peak 109.6 MiB (estimated 10m00s, 4.0 GiB); 22 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/24/20261224-032000-proof-01-baseline-a1-fields-2b217d18.json",
+    "sha256": "ae5dfc9c7329bb5b016b0a7ed600d2a4f528e2e52d0ad8af6eccd93fed00eb59",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261224-032000-proof-01-baseline-a1-fields-2b217d18",
+      "title": "A1 fields · Unsigned fields in signed holders",
+      "description": "One share of a registered case on both original deployments, with the checker as it stands at the registration (lib tree 78fdb2b27942). The JVM tables run first, then each strict native check at 120 s, then every witness on the JVM again. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "jvmcontract:equivalence",
+          "public:jvm"
+        ]
+      },
+      "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+      "case": "A1",
+      "batch": {
+        "id": "proof-01-baseline",
+        "row": "A1-fields",
+        "work": "2b217d18c3e605ee88419aa7cbbf9b5bc0b65fcec3c3dc5dde2ecf95ff8b2131"
+      },
+      "submitted": {
+        "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md",
+        "at": "2026-12-24T03:20:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "9dfdd154e00871b6d379a404d6537e106ca6c3a68580a2a0bc4c0879c2a722a0"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "10m",
+        "timeout": "60m",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "measure",
+          "phase": "proof",
+          "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A1 baseline --part fields"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields"
+      ]
+    }
+  },
+  "sourceCommit": "1958cd5abefac0ee5ea2c70a36e8275bf8f06fc3",
+  "runnerRoles": {
+    "source": "1958cd5abefac0ee5ea2c70a36e8275bf8f06fc3",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "1249074a0670d39db179a416e25feb75fefc0845",
+        "digest": "d896d6602bc3212f6b9822429458ef25a70dcc630800b99a08cb5616dd903628",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "9dfdd154e00871b6d379a404d6537e106ca6c3a68580a2a0bc4c0879c2a722a0",
+          "bundleDigest": "6216bafed54dec11fdd57d1a2545e9aeed620e487246b321438df61eb5f99737",
+          "resolvedBy": {
+            "job": "20261223-225553-resolve-9dfdd154e008-a1-build-the-jars-a",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "1249074a0670d39db179a416e25feb75fefc0845",
+        "digest": "d896d6602bc3212f6b9822429458ef25a70dcc630800b99a08cb5616dd903628",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-24T02:59:27+00:00",
+  "finishedAt": "2026-12-24T03:01:09+00:00",
+  "wallSeconds": 102.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "24b05ec0d2a049d9afe2593addbedf54",
+      "sequence": 10,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 91457978368
+        }
+      ]
+    },
+    "code": {
+      "digest": "d896d6602bc3212f6b9822429458ef25a70dcc630800b99a08cb5616dd903628",
+      "commit": "1249074a0670d39db179a416e25feb75fefc0845",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 114946048,
+    "wallSeconds": 4.7,
+    "cpuSeconds": 7.2,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "measure",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A1 baseline --part fields",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 4.469766852002067,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 4.671,
+      "cpuSeconds": 7.243,
+      "cpuThrottledSeconds": 0.729,
+      "peakMemoryBytes": 114946048,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure.log",
+        "lines": 21,
+        "bytes": 6179,
+        "sha256": "340fbe091aeaef9b6550bc079e99d61246dcbf9235986fc03024b1b7196c4f41",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "A1.1                   parent  undecided    NOT as predicted     0.042 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(",
+        "A1.1                   fix     undecided    NOT as predicted     0.041 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(",
+        "A1.1-parent-value      parent  undecided    NOT as predicted     0.041 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(",
+        "A1.1-parent-value      fix     undecided    NOT as predicted     0.041 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(",
+        "A1.2                   parent  undecided    NOT as predicted     0.031 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(",
+        "A1.2                   fix     undecided    NOT as predicted     0.041 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(",
+        "A1.3                   parent  undecided    NOT as predicted     0.031 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(",
+        "A1.3                   fix     undecided    NOT as predicted     0.041 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(",
+        "A1.4                   parent  undecided    NOT as predicted     0.031 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(",
+        "A1.4                   fix     undecided    NOT as predicted     0.041 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(",
+        "A1.5                   parent  undecided    NOT as predicted     0.041 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(",
+        "A1.5                   fix     undecided    NOT as predicted     0.041 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(",
+        "A1.6                   parent  undecided    NOT as predicted     0.041 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(",
+        "A1.6                   fix     undecided    NOT as predicted     0.041 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(",
+        "A1.long-definition     fix     undecided    NOT as predicted     0.041 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(",
+        "A1.long-count          fix     undecided    NOT as predicted     0.041 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(",
+        "A1.int-definition      fix     undecided    NOT as predicted     0.041 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Integer.numberOfTrailingZeros(I)I@jdk-21.0.13 (java.lang.Integer.numberOfTrailing",
+        "A1.int-count           fix     undecided    NOT as predicted     0.041 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Integer.numberOfTrailingZeros(I)I@jdk-21.0.13 (java.lang.Integer.numberOfTrailing",
+        "A1.n-arithmetic-shift  fix     refuted      as predicted         0.041 s  [-1]",
+        "A1.n-zero              fix     undecided    NOT as predicted     0.041 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(",
+        "A1.n-sign              fix     undecided    NOT as predicted     0.031 s  the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros("
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.1-fix.json",
+      "change": "added",
+      "bytes": 6038,
+      "sha256": "2dd19a6a2c6144c8c6915b9e789a927766cb9ab1880b8c97bf4127246e8e67fa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.1-parent-value-fix.json",
+      "change": "added",
+      "bytes": 6056,
+      "sha256": "7c59a48d506bfcd2e4b0b1e66cbc90ce13466b35fa6ec6c3589a2cc3c20f2433",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.1-parent-value-parent.json",
+      "change": "added",
+      "bytes": 6062,
+      "sha256": "870b9163d930c392b3f76bd597bc77a8d42fb51a4f75bf726ec4f4259e57eef9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.1-parent.json",
+      "change": "added",
+      "bytes": 6047,
+      "sha256": "da30add433da48acee59ffa4578b510bb62030cfed235719e448096c8794ff5d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.2-fix.json",
+      "change": "added",
+      "bytes": 6043,
+      "sha256": "3634efb8cf3be3dbc306f144f1ea19add8c963629b01791704c2919ca0546e40",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.2-parent.json",
+      "change": "added",
+      "bytes": 6046,
+      "sha256": "0bba6d4c95041c0d3ad24a7e10c87724e2c61058f1bba52aa2b8744d2114b0ff",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.3-fix.json",
+      "change": "added",
+      "bytes": 6007,
+      "sha256": "f74046f42050fe70899db1897c9f2c2caa308fae6eff6d80cbd7febac5bce164",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.3-parent.json",
+      "change": "added",
+      "bytes": 6014,
+      "sha256": "f1c292bbed4872699afde978fb2a3c548abcb46c64a13f80e285286152fcb387",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.4-fix.json",
+      "change": "added",
+      "bytes": 6202,
+      "sha256": "c40232401ac1364b609c7a1c3495eb42cd404c9685368b03845869fd63b3e2b9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.4-parent.json",
+      "change": "added",
+      "bytes": 6212,
+      "sha256": "598830b5ea94eaa11ab9f8e1841a4af341e28172e6ade14ef30c94d36906befc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.5-fix.json",
+      "change": "added",
+      "bytes": 6034,
+      "sha256": "eda1162da92835064fad9b79ac5798f69dce8b26d33eb295e52fbb395582f9eb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.5-parent.json",
+      "change": "added",
+      "bytes": 6042,
+      "sha256": "f88f1bb9c651df7ee1c28524efd7f2fa3484360075413365f9322d4d71d2fa3e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.6-fix.json",
+      "change": "added",
+      "bytes": 6254,
+      "sha256": "d7f0e8e37653b9c734169a660091f5359a40b1ca5f24ecdb846dd49aff18aa78",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.6-parent.json",
+      "change": "added",
+      "bytes": 6260,
+      "sha256": "dda45fc16ff96bd6ce75226cd7c10471ba38507c9870ac14438d7a5a9773213b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.int-count-fix.json",
+      "change": "added",
+      "bytes": 5924,
+      "sha256": "65b729017a7452d7d57ec771c5a26380893818cc1f75990f56b8834082ef21eb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.int-definition-fix.json",
+      "change": "added",
+      "bytes": 5958,
+      "sha256": "35f3cb484a83dc6f2e2c2b3eae445c489431b432e784c89efada4971f6c13fa2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.long-count-fix.json",
+      "change": "added",
+      "bytes": 5916,
+      "sha256": "daa935535738585f57f1f10cf6a1532192505c875228611441dffc9bfcd6fae4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.long-definition-fix.json",
+      "change": "added",
+      "bytes": 5950,
+      "sha256": "ae349467ba07dbf8df41778cd033150f86ed13bc84296e5d1abbebce50da5046",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.n-arithmetic-shift-fix.json",
+      "change": "added",
+      "bytes": 6004,
+      "sha256": "6aa633bcd0414885fe873825456895bd797db3af81795c7624a2c49266c718ec",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.n-sign-fix.json",
+      "change": "added",
+      "bytes": 5952,
+      "sha256": "81df26d589732d885d6178f8b6d358ea802e844da0b68900c14929ef341f2d3f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.n-zero-fix.json",
+      "change": "added",
+      "bytes": 5932,
+      "sha256": "fb685654fd90ada4dd4f5bed37d75699f2cc75c72106ae873b305ab89fb23168",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/summary.json",
+      "change": "added",
+      "bytes": 39234,
+      "sha256": "e8f8d06cfa2d07d0f67a1d4d78f5d8aa645ed915920649037a66625aeb9b698b",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T03:19:47+00:00",
+    "applied": [
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.1-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.1-parent-value-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.1-parent-value-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.1-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.2-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.2-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.3-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.3-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.4-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.4-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.5-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.5-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.6-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.6-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.int-count-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.int-definition-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.long-count-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.long-definition-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.n-arithmetic-shift-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.n-sign-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.n-zero-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.1-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.1-parent-value-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.1-parent-value-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.1-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.2-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.2-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.3-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.3-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.4-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.4-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.5-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.5-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.6-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.6-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.int-count-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.int-definition-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.long-count-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.long-definition-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.n-arithmetic-shift-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.n-sign-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/raw/A1.n-zero-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields/summary.json": null
+    },
+    "why": null,
+    "staged": "29eea30a9f40d25aee8137e1e693af52b3ff3b9adf8086c95b17881f3f0489f2",
+    "disk": {
+      "resultBytes": 225280,
+      "retainedBytes": 4133117952
+    }
+  },
+  "attempt": {
+    "id": "20261224-032000-proof-01-baseline-a1-fields-2b217d18.001.4288d6",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261224-032000-proof-01-baseline-a1-fields-2b217d18/001-4288d6",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "9dfdd154e00871b6d379a404d6537e106ca6c3a68580a2a0bc4c0879c2a722a0",
+      "view": "/srv/in-the-loop/proof-data/work/20261224-032000-proof-01-baseline-a1-fields-2b217d18/20261224-032000-proof-01-baseline-a1-fields-2b217d18.001.4288d6/readiness/9dfdd154e00871b6",
+      "env": "PROOF01_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261224-032000-proof-01-baseline-a1-fields-2b217d18/20261224-032000-proof-01-baseline-a1-fields-2b217d18.001.4288d6/readiness/9dfdd154e00871b6/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261224-032000-proof-01-baseline-a1-fields-2b217d18/20261224-032000-proof-01-baseline-a1-fields-2b217d18.001.4288d6/readiness/9dfdd154e00871b6/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261224-032000-proof-01-baseline-a1-fields-2b217d18/20261224-032000-proof-01-baseline-a1-fields-2b217d18.001.4288d6/readiness/9dfdd154e00871b6/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/12bbd2a30091052673129fb1295467d1928a9371cb197748427be53765d3762c",
+        "ITL_RETAINED_JARS_DIGEST": "12bbd2a30091052673129fb1295467d1928a9371cb197748427be53765d3762c"
+      },
+      "bundleDigest": "6216bafed54dec11fdd57d1a2545e9aeed620e487246b321438df61eb5f99737",
+      "receiptAt": "2026-12-23T23:16:18+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261223-225553-resolve-9dfdd154e008-a1-build-the-jars-a",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "78fdb2b27942d02d392ad46089860f0f530a357d",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/78fdb2b27942d02d392ad46089860f0f530a357d/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 96.6,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/baseline/A1-fields",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 22
+      },
+      "producer": "20261224-032000-proof-01-baseline-a1-fields-2b217d18.001.4288d6"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": null,
+      "state": "unknown"
+    },
+    "elapsed": {
+      "seconds": 102.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 96.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 4.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 7.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 4.7
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T02:58:33+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T02:59:26+00:00",
+      "admittedAt": "2026-12-24T02:59:27+00:00",
+      "startedAt": "2026-12-24T02:59:27+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 54.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T030109Z-450452e338f7f285",
+      "outputs": "20261224T030109Z-580451731889841e",
+      "diff": "20261224T030109Z-664666a796804aac"
+    }
+  },
+  "storage": {
+    "allocation": "20261224-032000-proof-01-baseline-a1-fields-2b217d18.001.4288d6",
+    "generation": "0a5a5943c41491300581dddad77e30b6",
+    "access": "ordinary",
+    "review": {
+      "members": 59,
+      "bytes": 296267,
+      "allocation": "8bc294eb0f539b6851ff75963ff93259",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 258032918528,
+    "peakBytes": 4133089280,
+    "endBytes": 4133089280,
+    "retainedBytes": 4133089280,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4133068800,
+        "bytes": 4133068800,
+        "inodes": 157089
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+A7.int                 pair    undecided    NOT as predicted   121.027 s  the engine did not finish within the time limit
+A7.int-everywhere      pair    undecided    NOT as predicted   121.671 s  the engine did not finish within the time limit
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261224-032000-proof-01-baseline-a7-int-963de569/20261224-032000-proof-01-baseline-a7-int-963de569.001.a133d6/work/verification/experiments/proof-01-arithmetic/measure.py", line 300, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/srv/in-the-loop/proof-data/work/20261224-032000-proof-01-baseline-a7-int-963de569/20261224-032000-proof-01-baseline-a7-int-963de569.001.a133d6/work/verification/experiments/proof-01-arithmetic/measure.py", line 296, in main
+    return run(a.case, a.label, set(filter(None, a.only.split(","))), a.seconds, a.registration.resolve(), a.part, not a.no_table, a.runs.expanduser().resolve())
+  File "/srv/in-the-loop/proof-data/work/20261224-032000-proof-01-baseline-a7-int-963de569/20261224-032000-proof-01-baseline-a7-int-963de569.001.a133d6/work/verification/experiments/proof-01-arithmetic/measure.py", line 268, in run
+    row = judge(check, side, status, decoded.outcomes[0], pair, base)
+  File "/srv/in-the-loop/proof-data/work/20261224-032000-proof-01-baseline-a7-int-963de569/20261224-032000-proof-01-baseline-a7-int-963de569.001.a133d6/work/verification/experiments/proof-01-arithmetic/measure.py", line 174, in judge
+    got = {s: replay(pair[s], check["entry"], values) for s in SIDES}
+              ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261224-032000-proof-01-baseline-a7-int-963de569/20261224-032000-proof-01-baseline-a7-int-963de569.001.a133d6/work/verification/experiments/proof-01-arithmetic/measure.py", line 92, in replay
+    answer, = jvm(env, "Replay", [" ".join([method, *map(str, values)])])
+              ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261224-032000-proof-01-baseline-a7-int-963de569/20261224-032000-proof-01-baseline-a7-int-963de569.001.a133d6/work/verification/experiments/proof-01-arithmetic/measure.py", line 85, in jvm
+    done = subprocess.run(command, input=None if lines is None else "".join(x + "\n" for x in lines), cwd=env["cwd"],
+                          check=True, timeout=300, text=True, capture_output=True)
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java', '-Xmx512m', '-Dfile.encoding=UTF-8', '-Duser.timezone=UTC', '-cp', '/tmp/proof-01-h16elav1/parent/replay:/tmp/proof-01-h16elav1/parent/classes:/tmp/proof-01-h16elav1/deployment/parent/commons-numbers-core-1.4-SNAPSHOT.jar', 'Replay']' returned non-zero exit status 1.

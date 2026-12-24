@@ -1,0 +1,61 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q6",
+   "outcome": "report",
+   "title": "Removing an entry that a composite map hides returns false, but deletes it from the second map",
+   "why": "CollectionUtils.compositeMap(first, second) shows only the first map's entry for a key that both have. Removing the second map's entry through entrySet() returns false, as if nothing had happened. But the entry is gone from the second map.",
+   "against": "A caller has to know the hidden value to run into this.",
+   "promise": {
+    "says": "Collection.remove returns true if an element was removed as a result of this call",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html#remove(java.lang.Object)",
+    "from": "specification"
+   },
+   "notice": {
+    "who": "Whoever removes entries from a composite map whose two maps share a key",
+    "effect": "data",
+    "input": "unusual"
+   },
+   "attack": "no: a caller changes only its own maps",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "CompositeMap; compositeMap entrySet remove",
+    "issues": [
+     "https://github.com/spring-projects/spring-framework/issues/37484"
+    ],
+    "fixes": []
+   },
+   "seen": "9d4b2724dac4"
+  },
+  {
+   "claim": "q5",
+   "outcome": "report",
+   "title": "Removing an entry from a composite map brings back the hidden value of the same key",
+   "why": "If both maps have the key, entrySet().remove() with the visible entry removes it from the first map only. The value of the second one appears then. #37394 repaired the same for keySet(). #37484 is the opposite case, where an entry that isn't visible is removed.",
+   "against": "It needs two maps with the same key and different values.",
+   "promise": {
+    "says": "The set supports element removal, which removes the corresponding mapping from the map",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#entrySet()",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever removes entries from CollectionUtils.compositeMap",
+    "effect": "data",
+    "input": "unusual"
+   },
+   "attack": "no: the program itself builds the map and removes the entry",
+   "cause": "https://github.com/spring-projects/spring-framework/blob/891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/spring-core/src/main/java/org/springframework/util/CompositeMap.java#L152",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "CompositeMap entrySet remove; compositeMap",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/HiddenValue.java",
+   "shows": "key is now: hidden"
+  }
+ ]
+}

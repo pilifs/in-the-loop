@@ -1,0 +1,296 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "unmodified",
+ "case": "I3",
+ "registrationSha256": "09d50e5f2358dd690ea53d91a8fe6e3e735390acea23d519e65d60883a73aef9",
+ "checkerSha256": "013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8",
+ "leastSeconds": 240,
+ "job": "20261224-083600-proof-03-unmodified-i3-db1f4f8a",
+ "source": "fe30ad7a0c8dc75e13c1018285d492d9788da35d",
+ "deployments": {
+  "parent": {
+   "archives": [
+    {
+     "file": "jimfs-HEAD-SNAPSHOT.jar",
+     "sha256": "d084b5670e6b5a964cd1efffecdbeacf0552fba5bd5711783ba02a6ca517f25f"
+    },
+    {
+     "file": "guava-33.5.0-jre.jar",
+     "sha256": "1e301f0c52ac248b0b14fdc3d12283c77252d4d6f48521d572e7d8c4c2cc4ac7"
+    },
+    {
+     "file": "failureaccess-1.0.3.jar",
+     "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+    },
+    {
+     "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+     "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+    },
+    {
+     "file": "error_prone_annotations-2.41.0.jar",
+     "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
+    },
+    {
+     "file": "j2objc-annotations-3.1.jar",
+     "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
+    },
+    {
+     "file": "icu4j-77.1.jar",
+     "sha256": "b3640b9f416a4411fd33c59abbeea8fd57d024c23e1819bf9673220a97499fe3"
+    },
+    {
+     "file": "auto-service-annotations-1.1.1.jar",
+     "sha256": "16a76dd00a2650568447f5d6e3a9e2c809d9a42367d56b45215cfb89731f4d24"
+    },
+    {
+     "file": "jsr305-3.0.2.jar",
+     "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+    },
+    {
+     "file": "jspecify-1.0.0.jar",
+     "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+    }
+   ],
+   "subjectFrom": "jimfs-HEAD-SNAPSHOT.jar"
+  },
+  "fix": {
+   "archives": [
+    {
+     "file": "jimfs-HEAD-SNAPSHOT.jar",
+     "sha256": "e1c4e0b1ee3091433d913fa2c5a1919522e07cf6a88decb7e3e0a35be318c13c"
+    },
+    {
+     "file": "guava-33.5.0-jre.jar",
+     "sha256": "1e301f0c52ac248b0b14fdc3d12283c77252d4d6f48521d572e7d8c4c2cc4ac7"
+    },
+    {
+     "file": "failureaccess-1.0.3.jar",
+     "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+    },
+    {
+     "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+     "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+    },
+    {
+     "file": "error_prone_annotations-2.41.0.jar",
+     "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
+    },
+    {
+     "file": "j2objc-annotations-3.1.jar",
+     "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
+    },
+    {
+     "file": "icu4j-77.1.jar",
+     "sha256": "b3640b9f416a4411fd33c59abbeea8fd57d024c23e1819bf9673220a97499fe3"
+    },
+    {
+     "file": "auto-service-annotations-1.1.1.jar",
+     "sha256": "16a76dd00a2650568447f5d6e3a9e2c809d9a42367d56b45215cfb89731f4d24"
+    },
+    {
+     "file": "jsr305-3.0.2.jar",
+     "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+    },
+    {
+     "file": "jspecify-1.0.0.jar",
+     "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+    }
+   ],
+   "subjectFrom": "jimfs-HEAD-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "I3.1-empty": {
+   "parent": {
+    "strict": {
+     "seconds": 0.037,
+     "output": "I3.1-empty.parent.json",
+     "sha256": "3ba4f51309cf37ca4e643bff43a946b951380318e7d8608b7c857d3f63d8b7c3",
+     "paths": 7,
+     "solver_calls": 6,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.034,
+     "output": "I3.1-empty.fix.json",
+     "sha256": "0649039e7cd3a93c35bbc44393bd3341cd405c238e700f40281d7a2c689bf834",
+     "paths": 7,
+     "solver_calls": 6,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "I3.2-memory": {
+   "parent": {
+    "strict": {
+     "seconds": 0.033,
+     "output": "I3.2-memory.parent.json",
+     "sha256": "55f7bfa37d328115c70e9101a84510306f7a9357f4519bbf3dd527ff61cc56ff",
+     "paths": 6,
+     "solver_calls": 5,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.attribute.FileTime.fromMillis(J)Ljava/nio/file/attribute/FileTime;@jdk-21.0.13 (java.nio.file.attribute.FileTime.fromMillis(long) at com.google.common.jimfs.MemoryStudy.empty:17). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.034,
+     "output": "I3.2-memory.fix.json",
+     "sha256": "357d27bf788ad352611087073cac9c5bc08c2adfe23a7a1dd217000de5ccb94a",
+     "paths": 6,
+     "solver_calls": 5,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.attribute.FileTime.fromMillis(J)Ljava/nio/file/attribute/FileTime;@jdk-21.0.13 (java.nio.file.attribute.FileTime.fromMillis(long) at com.google.common.jimfs.MemoryStudy.empty:17). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "I3.3-grown": {
+   "parent": {
+    "strict": {
+     "seconds": 0.037,
+     "output": "I3.3-grown.parent.json",
+     "sha256": "b459b250cc9c3498be3819169a23e351dfd5ab44ab92f8394c2903ed9dec376e",
+     "paths": 9,
+     "solver_calls": 8,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.036,
+     "output": "I3.3-grown.fix.json",
+     "sha256": "0e7a5b7a8d0b713410ee653fc6bd4937b81617bea4c1f1a5d5528352fa713f91",
+     "paths": 9,
+     "solver_calls": 8,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "I3.4-control": {
+   "parent": {
+    "strict": {
+     "seconds": 0.029,
+     "output": "I3.4-control.parent.json",
+     "sha256": "c073daa880ade72a897edb787fdbe47d5359d6cd229d2ee3a51257d06b028659",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.032,
+     "output": "I3.4-control.fix.json",
+     "sha256": "1d635491cc613f4043f2ebb607024d3d8d4bc5906c2eabae4de953f8e8f2f4f7",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "I3.5-false": {
+   "parent": {
+    "strict": {
+     "seconds": 0.03,
+     "output": "I3.5-false.parent.json",
+     "sha256": "0152e68c396f37853c1162673176feb9a1b13a0893e050eeda4733d65fc43235",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.033,
+     "output": "I3.5-false.fix.json",
+     "sha256": "6baa65715bc2a6e1bf3a1334886e5eb9fbbd46bd960eed027ade32a91733a60a",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "I3.6-any-reads": {
+   "parent": {
+    "strict": {
+     "seconds": 0.028,
+     "output": "I3.6-any-reads.parent.json",
+     "sha256": "5da750701913e25597cd0fd327e66bbcc6e0227e31df8873d5517e7cc1b85d15",
+     "paths": 3,
+     "solver_calls": 2,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.attribute.FileTime.fromMillis(J)Ljava/nio/file/attribute/FileTime;@jdk-21.0.13 (java.nio.file.attribute.FileTime.fromMillis(long) at com.google.common.jimfs.HistoryStudy.reads:13). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.029,
+     "output": "I3.6-any-reads.fix.json",
+     "sha256": "3e9aec5326da0ad6ed9296ec6b6011d74caf45d161ba0a213a4ac93bc21ca942",
+     "paths": 3,
+     "solver_calls": 2,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.attribute.FileTime.fromMillis(J)Ljava/nio/file/attribute/FileTime;@jdk-21.0.13 (java.nio.file.attribute.FileTime.fromMillis(long) at com.google.common.jimfs.HistoryStudy.reads:13). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "I3.7-control": {
+   "parent": {
+    "strict": {
+     "seconds": 0.028,
+     "output": "I3.7-control.parent.json",
+     "sha256": "3e8ab9a9bb1288ccc216c51baaafbf7bb43f9cb69ffb08e7ecfc684836a0ca50",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.attribute.FileTime.fromMillis(J)Ljava/nio/file/attribute/FileTime;@jdk-21.0.13 (java.nio.file.attribute.FileTime.fromMillis(long) at com.google.common.jimfs.MemoryStudy.empty:17). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.023,
+     "output": "I3.7-control.fix.json",
+     "sha256": "4f737adf956975171a22912384a1ee857e81b8fbf087ecdd6c8a0a3ec7215381",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.attribute.FileTime.fromMillis(J)Ljava/nio/file/attribute/FileTime;@jdk-21.0.13 (java.nio.file.attribute.FileTime.fromMillis(long) at com.google.common.jimfs.MemoryStudy.empty:17). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "I3.8-false": {
+   "parent": {
+    "strict": {
+     "seconds": 0.028,
+     "output": "I3.8-false.parent.json",
+     "sha256": "6548a04d456f6f6d461ab3122204d3df5f672a44e80c4781af7311377864da75",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.attribute.FileTime.fromMillis(J)Ljava/nio/file/attribute/FileTime;@jdk-21.0.13 (java.nio.file.attribute.FileTime.fromMillis(long) at com.google.common.jimfs.HistoryStudy.endFirst:42). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.025,
+     "output": "I3.8-false.fix.json",
+     "sha256": "5ebaf38df748bd0cb28ebebf224f2c5224a182719ada0d42b01e221769ed199d",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.nio.file.attribute.FileTime.fromMillis(J)Ljava/nio/file/attribute/FileTime;@jdk-21.0.13 (java.nio.file.attribute.FileTime.fromMillis(long) at com.google.common.jimfs.HistoryStudy.endFirst:42). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  }
+ }
+}

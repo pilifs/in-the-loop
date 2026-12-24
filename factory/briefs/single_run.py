@@ -772,9 +772,13 @@ def session_context(folder: Path, client: str, session: str) -> dict:
     return {**unknown, "basis": "its log holds no model call's usage"}
 
 
+JUDGE = ("When a comparison refutes a claim, or confirms a defect it predicted, judge that result before you finish: "
+         "python3 factory result judge CASE.")
+
+
 def proof_guidance(queued: dict) -> str:
     """Domain ownership for this leg, delivered beside the person's first and continuation messages."""
-    guidance = ownership(queued)
+    guidance = "\n\n".join(filter(None, [ownership(queued), JUDGE if queued.get("phase") == "domain" else ""]))
     if open_domain(queued):
         return (guidance + "\n\nThis brief runs until a person holds it. Treat milestones as a foundation for "
                 "further work. Record progress and evidence in the results page without declaring completion. "
@@ -896,6 +900,11 @@ def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) 
             env["FEATURE_LOOP_EVENT_ATTEMPTS"] = "1"
             if folder_name := launch_env.get("ITL_EVENT_ATTEMPT_ROSTER"):
                 env["FEATURE_LOOP_EVENT_ROSTER"] = folder_name
+    # A folder of the run's own for temporary files. The queue often starts a run where none is set, and a test that then
+    # used /tmp failed inside the sandbox, which hides it: five runs met that on 2026-12-22.
+    scratch = agent_client.tmp_of(run.name)
+    scratch.mkdir(parents=True, exist_ok=True)
+    env["TMPDIR"] = str(scratch)
     env["ITL_HOOKS"] = "off"  # the leg has a recorder of its own, or none: it is not part of the watcher's session
     env.pop("ITL_SETUP_ROUTING_INDEX",None)
     env.pop("ITL_EARLY_SETUP", None)

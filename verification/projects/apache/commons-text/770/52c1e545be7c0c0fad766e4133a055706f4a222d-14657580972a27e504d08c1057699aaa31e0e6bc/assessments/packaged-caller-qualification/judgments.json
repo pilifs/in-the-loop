@@ -1,0 +1,32 @@
+{
+ "schema": "judgments/v1",
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "report",
+   "title": "DamerauLevenshteinDistance counts three changes from CA to ABC, but two are enough",
+   "why": "CA becomes AC by swapping two neighbours, and AC becomes ABC by inserting B. The class returns 3. It computes the restricted form of the distance, optimal string alignment, which doesn't allow a second change inside a swapped pair. So the result can be larger than the sum of two steps on the way there: 1 and 1, but 3 together.",
+   "against": "Both forms are in use, and the pull request that added the class linked to the restricted one. Then the documentation should name it.",
+   "promise": {
+    "says": "This is the number of changes needed to change one sequence into another, where each change is a single character modification (deletion, insertion, substitution, or transposition of two adjacent characters)",
+    "url": "https://github.com/apache/commons-text/blob/14657580972a27e504d08c1057699aaa31e0e6bc/src/main/java/org/apache/commons/text/similarity/DamerauLevenshteinDistance.java",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever compares words with this class and expects the distance it is named after",
+    "effect": "data",
+    "input": "ordinary"
+   },
+   "attack": "no: it only tells how similar two texts are",
+   "cause": "https://github.com/apache/commons-text/blob/14657580972a27e504d08c1057699aaa31e0e6bc/src/main/java/org/apache/commons/text/similarity/DamerauLevenshteinDistance.java#L52",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "Damerau in issues and pull requests, and in Jira TEXT",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/OverlappingEdits.java",
+   "shows": "CA to ABC: 3"
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "report",
+   "title": "An adapter registered for a type is ignored in a list with a wildcard of that type",
+   "why": "The search for the adapter uses the wildcard, and that never equals the type the adapter was registered for.",
+   "against": "The author of the change left it out on purpose and says so.",
+   "promise": {
+    "says": "registerTypeAdapter(Base.class, adapter) is still ignored when the element type is ? extends Base",
+    "url": "https://github.com/google/gson/pull/3112",
+    "from": "change"
+   },
+   "notice": {
+    "who": "Whoever registers an adapter and declares a list with a wildcard",
+    "effect": "data",
+    "input": "ordinary"
+   },
+   "attack": "no: the application chooses its types and adapters",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "wildcard adapter",
+    "issues": [
+     "https://github.com/google/gson/pull/3112"
+    ],
+    "fixes": []
+   },
+   "seen": "6ed62b68c74e"
+  }
+ ]
+}

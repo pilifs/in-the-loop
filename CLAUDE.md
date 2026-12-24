@@ -50,6 +50,8 @@ A missing manifest binding needs the producer’s landing or merge.
   Any agent may rehearse on stand-ins or preview with `python3 llm-dlc/tools/sync.py release --rev REV --dry-run`.
   [Stop on BLOCKS even on exit zero](llm-dlc/specification.md#reading-the-promotion-preview).
   Remove `--dry-run` only with authorization. Restoring release facts is for the watcher or a person.
+- A result that [might be a security problem](llm-dlc/finding-confirmation.md#first-ask-whether-it-could-be-a-security-problem) waits for the user.
+  Write nothing about it, run `python3 factory result hold CASE --why TEXT` and go on with the other cases.
 - [Private archive](llm-dlc/specification.md#original-outputs) · Use `python3 llm-dlc/tools/artifacts.py list` and `fetch`
   for ordinary artifacts. Only the watcher’s `analyze` reads restricted material, including transcripts, private run records
   and anything unclassified. It returns counts and digests. Agents never delete or withdraw artifacts. Only `withdraw --dry-run` is available.

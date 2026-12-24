@@ -731,17 +731,16 @@ def load_example(folder):
     return example  # whether build.py can run it is not_executable()'s question
 
 
-_TAGS = {}
+_TAGS = {}      # by the file they were read from, since EXAMPLES can be another folder
 
 
 def tag_vocabulary():
     """tag -> (facet, description), from examples/tags.json."""
-    if not _TAGS:
-        for facet, tags in json.loads((EXAMPLES / "tags.json").read_text()).items():
-            if not facet.startswith("$"):
-                for tag, description in tags.items():
-                    _TAGS[tag] = (facet, description)
-    return _TAGS
+    path = EXAMPLES / "tags.json"
+    if path not in _TAGS:
+        _TAGS[path] = {tag: (facet, description) for facet, tags in json.loads(path.read_text()).items() if not facet.startswith("$")
+                       for tag, description in tags.items()}
+    return _TAGS[path]
 
 
 def tag_links(tags, base="../README.md"):

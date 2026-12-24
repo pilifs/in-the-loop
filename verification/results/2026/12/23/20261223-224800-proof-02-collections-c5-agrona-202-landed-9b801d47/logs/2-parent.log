@@ -1,0 +1,37 @@
+case=c5-agrona-202 step=parent revision=45d86347910231d66e5f7270d3b03053a1f80b23 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-1.8.0_512=1.8.0_512; the build runs on jdk-1.8.0_512
+main modules: agrona; landed test classes at this pin: org.agrona.collections.Int2IntHashMapTest org.agrona.collections.Int2ObjectHashMapTest org.agrona.collections.Object2IntHashMapTest; not at this pin: org.agrona.collections.Object2ObjectHashMapTest
+profile setting native-library-left-out: not applied (the tree has no agrona-native-lib)
+build: /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c/work/verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/.build-c5-agrona-202-parent-g4c_hkim/gradle-dist-6.1.1-all/gradle-6.1.1/bin/gradle -I /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c/readiness/134aa8bf91e46826/itl-readiness.init.gradle -I /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c/work/verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/.build-c5-agrona-202-parent-g4c_hkim/preload.init.gradle -I /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c/work/verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/.build-c5-agrona-202-parent-g4c_hkim/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/8.0.512.0+9-tem -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c/work/verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/.build-c5-agrona-202-parent-g4c_hkim/mavenlocal-empty --continue :agrona:test --tests org.agrona.collections.Int2IntHashMapTest --tests org.agrona.collections.Int2ObjectHashMapTest --tests org.agrona.collections.Object2IntHashMapTest :agrona:jar :agrona:itlRuntimeClasspath
+
+Welcome to Gradle 6.1.1!
+
+Here are the highlights of this release:
+ - Reusable dependency cache
+ - Configurable compilation order between Groovy/Kotlin/Java/Scala
+ - New sample projects in Gradle's documentation
+
+For more details see https://docs.gradle.org/6.1.1/release-notes.html
+
+To honour the JVM settings for this build a new JVM will be forked. Please consider using the daemon: https://docs.gradle.org/6.1.1/userguide/gradle_daemon.html.
+Daemon will be stopped at the end of the build stopping after processing
+> Task :agrona:compileJava
+> Task :agrona:processResources NO-SOURCE
+> Task :agrona:classes
+> Task :agrona:generatePrimitiveSpecialisations
+> Task :agrona:compileGeneratedJava
+> Task :agrona:processGeneratedResources NO-SOURCE
+> Task :agrona:generatedClasses
+> Task :agrona:compileTestJava
+> Task :agrona:processTestResources
+> Task :agrona:testClasses
+> Task :agrona:test
+> Task :agrona:jar
+> Task :agrona:itlRuntimeClasspath
+
+BUILD SUCCESSFUL in 19s
+8 actionable tasks: 8 executed
+build-exit=0
+{"buildExit": 0, "case": "c5-agrona-202", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.10.5.jar", "sha256": "290c9930965ef5810ddb15baf3b3647ce952f40fa2f0af82d5f669e04ba87e5b"}], "asked": true, "jvms": 1}, "buildOn": "jdk-1.8.0_512", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-1.8.0_512": {"feature": 8, "implementor": "Eclipse Adoptium", "version": "1.8.0_512"}}, "notAtThisPin": ["org.agrona.collections.Object2ObjectHashMapTest"], "parentSide": {"mode": "tests", "ran": 96}, "profile": [{"applied": false, "id": "native-library-left-out", "why": "the tree has no agrona-native-lib"}], "runtime": {"agrona": {"entries": 0, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.agrona.collections.Int2IntHashMapTest", "org.agrona.collections.Int2ObjectHashMapTest", "org.agrona.collections.Object2IntHashMapTest"], "reports": 3, "revision": "45d86347910231d66e5f7270d3b03053a1f80b23", "skipped": 0, "step": "parent", "tests": 96}
+binding control on agrona-1.3.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/agrona/collections/Int2IntHashMap$AbstractIterator.class changed it is not bound
+1 jar(s) kept; changed classes found: 36

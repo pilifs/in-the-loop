@@ -1,0 +1,84 @@
+[
+  {
+    "schema": "itl-build-profile/v1",
+    "repository": "apache/avro",
+    "note": "Avro's root POM selects JDK toolchains 11, 17 and 21 and fails fast when one is missing (java-pr-project-depth setup).",
+    "tool": "maven",
+    "jdk": 21,
+    "toolchains": [
+      11,
+      17,
+      21
+    ],
+    "settings": [
+      {
+        "id": "skip-remote-resources-apache-29",
+        "set": {
+          "mavenFlags": [
+            "-Dremoteresources.skip=true"
+          ]
+        },
+        "when": {
+          "pomMatches": "<artifactId>apache</artifactId>\\s*<version>29</version>"
+        },
+        "reason": "Avro pins inheriting org.apache:apache:29 invoke maven-remote-resources-plugin on org.apache:apache-jar-resource-bundle:1.4 -> org.apache:apache-resource-bundles:2, whose 2007 .sha1 on Maven Central mismatches its POM (withholding readiness 18d1c9086a4a at fetch as digest-mismatch). Skipping remote-resources omits only ASF LICENSE/NOTICE boilerplate in META-INF without altering compiled bytecode, tests, or checksum verification.",
+        "judgment": "proof-01-arithmetic J4 (2026-12-24)",
+        "seenAt": [
+          "119c3fc99203cf6fb63dda7c3bb307c8841f179a",
+          "abe6d421e82fa1d7e2ff4ae19b8a73f2e75ca396"
+        ]
+      }
+    ]
+  },
+  {
+    "schema": "itl-build-profile/v1",
+    "repository": "fasterxml/jackson-core",
+    "note": "Jackson resolves SNAPSHOT parents and siblings from Sonatype's Central snapshots, which expires them: see VF-097 item 12.",
+    "tool": "maven",
+    "jdk": 21,
+    "repositories": [
+      "https://central.sonatype.com/repository/maven-snapshots/"
+    ],
+    "settings": [
+      {
+        "id": "package-version-template",
+        "set": {
+          "sourceTemplate": {
+            "suffix": ".java.in",
+            "tokens": {
+              "@package@": "{package}",
+              "@projectversion@": "{version}",
+              "@projectgroupid@": "{groupId}",
+              "@projectartifactid@": "{artifactId}"
+            }
+          }
+        },
+        "reason": "Jackson's build writes PackageVersion.java from PackageVersion.java.in with the project's coordinates (the replacer plugin its parent POM configures). An exact-sources build has no parent to read, so the step fills the same tokens from the module's own POM.",
+        "judgment": "java-pr-project-depth-sources J1 (the Proof Workflow's source-runtime task, 2026-12-01)",
+        "seenAt": [
+          "479765ba7abd52c283e81ed7a47aee0f09ba3032",
+          "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca"
+        ]
+      }
+    ],
+    "inputRepositories": [
+      {
+        "repository": "github.com/fasterxml/jackson-parent",
+        "provides": [
+          "com.fasterxml.jackson:jackson-parent"
+        ],
+        "evidence": "Jackson Core #1203 rebuilt-inputs, a4f60ee80d03 (proof-01-arithmetic J3)"
+      },
+      {
+        "repository": "github.com/fasterxml/jackson-bom",
+        "provides": [
+          "tools.jackson:jackson-bom",
+          "tools.jackson:jackson-base",
+          "com.fasterxml.jackson:jackson-bom",
+          "com.fasterxml.jackson:jackson-base"
+        ],
+        "evidence": "Jackson Core #1772 rebuilt-inputs, 204a5f43292d; Jackson Core #1203 rebuilt-inputs, 18ba3c93470b (proof-01-arithmetic J2)"
+      }
+    ]
+  }
+]

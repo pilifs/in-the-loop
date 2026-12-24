@@ -1,8 +1,15 @@
-"""The runner's own decisions about clocks, reservations and results, without starting a job."""
+"""The runner's own decisions about clocks, reservations and results, and how it lays a job's tree, without starting a job."""
+import subprocess
+import sys
+import tempfile
+import tracemalloc
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import pipeline
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 
 def attention(plan=None, **step):
@@ -29,6 +36,56 @@ class Clocks(unittest.TestCase):
         for second in range(6, 900, 30):
             self.assertIsNone(busy.stop(second, lambda: (float(second), 9)))
         self.assertEqual(busy.stop(901, self.fail), "ceiling")
+
+
+class TheTreeOfAJob(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.repo, self.work = Path(folder.name, "repo"), Path(folder.name, "work")
+        self.work.mkdir()
+        self.git("init", "-q", str(self.repo), cwd=folder.name)
+        patched = mock.patch.object(pipeline, "ROOT", self.repo)
+        patched.start()
+        self.addCleanup(patched.stop)
+
+    def git(self, *args, cwd=None):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", *args], cwd=cwd or self.repo,
+                              check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, size):
+        (self.repo / "run.sh").write_text("echo hello\n")
+        (self.repo / "run.sh").chmod(0o755)
+        with open(self.repo / "large.bin", "wb") as f:
+            f.truncate(size)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "A tree")
+        return self.git("rev-parse", "HEAD")
+
+    @cost("tool")
+    def test_it_is_laid_without_the_runner_ever_holding_it(self):
+        size = 32 << 20
+        source = self.commit(size)
+        tracemalloc.start()
+        self.addCleanup(tracemalloc.stop)
+        pipeline.unpack(source, self.work)
+        self.assertLess(tracemalloc.get_traced_memory()[1], size // 8)
+        self.assertEqual(sorted(p.name for p in self.work.iterdir()), ["large.bin", "run.sh"])
+        self.assertEqual((self.work / "large.bin").stat().st_size, size)
+        self.assertTrue((self.work / "run.sh").stat().st_mode & 0o100)
+
+    @cost("tool")
+    def test_a_revision_git_cannot_export_is_named_with_gits_own_words(self):
+        self.commit(1)
+        with self.assertRaisesRegex(RuntimeError, "git archive no-such-revision: .*not a (valid|tree) object"):
+            pipeline.unpack("no-such-revision", self.work)
+
+    @cost("tool")
+    def test_a_folder_that_cannot_take_the_tree_fails_as_tar(self):
+        source = self.commit(32 << 20)
+        with self.assertRaises(subprocess.CalledProcessError) as raised:
+            pipeline.unpack(source, self.work / "missing")
+        self.assertEqual(raised.exception.cmd[0], "tar")
 
 
 class Results(unittest.TestCase):

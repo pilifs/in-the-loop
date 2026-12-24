@@ -48,7 +48,7 @@ def valid(permit):
 def current():
     """Only the queue launching the setup supplies this environment record. A run started before 2026-12-22 has its
     brief's family in it as well."""
-    if "ITL_EARLY_SETUP" not in os.environ:
+    if not os.environ.get("ITL_EARLY_SETUP"):
         return None
     permit = json.loads(os.environ["ITL_EARLY_SETUP"])
     if isinstance(permit, dict):

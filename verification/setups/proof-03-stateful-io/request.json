@@ -1,0 +1,1178 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "proof-03-stateful-io",
+  "created": "2026-12-23T22:45:00+00:00",
+  "title": "Setup for proof-03-stateful-io: both pins of seven merged pull requests (Commons IO #860 and #931, Jimfs #435, Commons Compress #725 with rebuilt Commons IO 2.21.0-SNAPSHOT, Spring Boot #52593, Spring Framework #37531, and Avro #2282), built with runtime closures and landed tests run",
+  "askedBy": "the setup agent of briefs/accepted/proof-03-stateful-io.md, following the /run-setup skill",
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "sources": [
+    {
+      "name": "commons-io",
+      "url": "https://github.com/apache/commons-io.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-io.git"
+    },
+    {
+      "name": "jimfs",
+      "url": "https://github.com/google/jimfs.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jimfs.git"
+    },
+    {
+      "name": "commons-compress",
+      "url": "https://github.com/apache/commons-compress.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-compress.git"
+    },
+    {
+      "name": "spring-boot",
+      "url": "https://github.com/spring-projects/spring-boot.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-boot.git"
+    },
+    {
+      "name": "spring-framework",
+      "url": "https://github.com/spring-projects/spring-framework.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-framework.git"
+    },
+    {
+      "name": "avro",
+      "url": "https://github.com/apache/avro.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/avro.git"
+    }
+  ],
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then allowed public repositories), and each build-tool distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "PROOF03_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first",
+      "brief": "proof-03-stateful-io"
+    }
+  },
+  "cases": [
+    {
+      "case": "I1",
+      "source": "commons-io",
+      "pullRequest": "https://github.com/apache/commons-io/pull/860",
+      "revisions": {
+        "parent": "cfe19ad9dcc9d0c7308e2dc187b2f8b57de21af0",
+        "fix": "e806e6b5926993ec6348a78542b1e1377a765e88"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "I1: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I1.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I1.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "15m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "908cfc01429f166d30787259401d9f8c969dd230b7cb1d158d42cd36942996fe",
+            "spec": {
+              "path": "verification/setups/proof-03-stateful-io/cases/I1.json",
+              "sha256": "fe886bfd02be044d48237d2b23b3309b6f38536a934fce440ea7086199b64d2e"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/commons-io",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I1.json fix verification/setups/proof-03-stateful-io/out/I1/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-03-stateful-io/out/I1/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I1.json parent verification/setups/proof-03-stateful-io/out/I1/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I1.json transplant verification/setups/proof-03-stateful-io/out/I1/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-03-stateful-io/out/I1/landed-tests/tests-fix.json",
+              "verification/setups/proof-03-stateful-io/out/I1/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-03-stateful-io/out/I1/landed-tests/tests-parent.json",
+              "verification/setups/proof-03-stateful-io/out/I1/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-03-stateful-io/out/I1/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "I2",
+      "source": "commons-io",
+      "pullRequest": "https://github.com/apache/commons-io/pull/931",
+      "revisions": {
+        "parent": "31cc5e824df9726d08cf5ee8154c1721abc2668d",
+        "fix": "1af75d36371fb56603cccca8bfd8083f5c97d6f2"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "I2: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I2.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I2.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "15m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "908cfc01429f166d30787259401d9f8c969dd230b7cb1d158d42cd36942996fe",
+            "spec": {
+              "path": "verification/setups/proof-03-stateful-io/cases/I2.json",
+              "sha256": "e60d2be1979dbfc3ab75df275327754dbfad66805fb9dfa019195002567e9a5d"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/commons-io",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I2.json fix verification/setups/proof-03-stateful-io/out/I2/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-03-stateful-io/out/I2/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I2.json parent verification/setups/proof-03-stateful-io/out/I2/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I2.json transplant verification/setups/proof-03-stateful-io/out/I2/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-03-stateful-io/out/I2/landed-tests/tests-fix.json",
+              "verification/setups/proof-03-stateful-io/out/I2/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-03-stateful-io/out/I2/landed-tests/tests-parent.json",
+              "verification/setups/proof-03-stateful-io/out/I2/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-03-stateful-io/out/I2/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "I3",
+      "source": "jimfs",
+      "pullRequest": "https://github.com/google/jimfs/pull/435",
+      "revisions": {
+        "parent": "f0dcab50faa6626b9275d6604a89d7debfff3677",
+        "fix": "0e5725b4d44ec51d54fba15336aa23147c1bedc7"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true,
+        "jdk": 21
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "I3: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I3.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I3.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "15m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "908cfc01429f166d30787259401d9f8c969dd230b7cb1d158d42cd36942996fe",
+            "spec": {
+              "path": "verification/setups/proof-03-stateful-io/cases/I3.json",
+              "sha256": "590e4852895fc87a3ac45c5262be67ad570f240e376776881d8f5715b4d04a64"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "google/jimfs",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I3.json fix verification/setups/proof-03-stateful-io/out/I3/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-03-stateful-io/out/I3/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I3.json parent verification/setups/proof-03-stateful-io/out/I3/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I3.json transplant verification/setups/proof-03-stateful-io/out/I3/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-03-stateful-io/out/I3/landed-tests/tests-fix.json",
+              "verification/setups/proof-03-stateful-io/out/I3/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-03-stateful-io/out/I3/landed-tests/tests-parent.json",
+              "verification/setups/proof-03-stateful-io/out/I3/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-03-stateful-io/out/I3/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "I4",
+      "source": "commons-compress",
+      "pullRequest": "https://github.com/apache/commons-compress/pull/725",
+      "revisions": {
+        "parent": "a7a749f028a38a07c6b3765a4b2c3607b1ab6e71",
+        "fix": "befbfe070270f61c29e032b51363dfc8c8ef51f1"
+      },
+      "rebuild": [
+        {
+          "source": "commons-io",
+          "branch": "master",
+          "version": "2.21.0-SNAPSHOT",
+          "provides": [
+            "commons-io:commons-io"
+          ],
+          "why": "commons-compress pom.xml at both pins declares commons-io:commons-io:2.21.0-SNAPSHOT, an unreleased snapshot not served by public repositories; rebuild it from apache/commons-io master at or before the fix commit time so both sides share the same Commons IO snapshot."
+        }
+      ],
+      "template": {
+        "task": "landed-tests",
+        "runtime": true,
+        "jdk": 21
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "I4: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I4.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I4.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "15m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "908cfc01429f166d30787259401d9f8c969dd230b7cb1d158d42cd36942996fe",
+            "spec": {
+              "path": "verification/setups/proof-03-stateful-io/cases/I4.json",
+              "sha256": "3567590d098bc7360b9280dffad7b82187bf5c429e2476dda89a5235980d34fa"
+            },
+            "build": "maven on JDK 21",
+            "snapshots": [
+              {
+                "role": "dependency",
+                "version": "2.21.0-SNAPSHOT",
+                "coordinates": "commons-io:commons-io:2.21.0-SNAPSHOT"
+              }
+            ],
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/commons-compress",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I4.json fix verification/setups/proof-03-stateful-io/out/I4/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-03-stateful-io/out/I4/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I4.json parent verification/setups/proof-03-stateful-io/out/I4/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I4.json transplant verification/setups/proof-03-stateful-io/out/I4/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-03-stateful-io/out/I4/landed-tests/tests-fix.json",
+              "verification/setups/proof-03-stateful-io/out/I4/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-03-stateful-io/out/I4/landed-tests/tests-parent.json",
+              "verification/setups/proof-03-stateful-io/out/I4/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-03-stateful-io/out/I4/landed-tests/tests-transplant.json"
+            ]
+          }
+        },
+        {
+          "name": "rebuilt-inputs",
+          "level": "builds",
+          "timeout": 3600,
+          "tools": [
+            "jdk-21.0.13-9-LTS",
+            "maven-3.10.0"
+          ],
+          "title": "I4: rebuild its unreleased inputs (commons-io) from their own repositories",
+          "steps": [
+            {
+              "name": "rebuild",
+              "run": "python3 jobs/rebuild.py verification/setups/proof-03-stateful-io/cases/I4.rebuild.json \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "rebuilt.json"
+            },
+            {
+              "path": "rebuilt",
+              "tree": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "2G",
+            "duration": "5m"
+          },
+          "operation": {
+            "door": {
+              "tools": [
+                "maven"
+              ]
+            },
+            "repositories": [
+              "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+              "https://repo.maven.apache.org/maven2/",
+              "https://plugins.gradle.org/m2/",
+              "https://repo.spring.io/milestone/",
+              "https://repo.spring.io/snapshot/",
+              "https://central.sonatype.com/repository/maven-snapshots/"
+            ]
+          },
+          "describes": {
+            "template": "jobs/rebuild.py",
+            "templateSha256": "d0efb768f40c74518976a94c53f860d3ac7f53e254f2197df41a06e7837cbb7a",
+            "recipe": {
+              "schema": "itl-rebuild/v1",
+              "jdk": "jdk-21.0.13-9-LTS",
+              "jdks": [
+                {
+                  "id": "jdk-21.0.13-9-LTS",
+                  "feature": 21,
+                  "version": "21.0.13+9-LTS",
+                  "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+                }
+              ],
+              "maven": "~/.sdkman/candidates/maven/3.10.0",
+              "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+              "viewEnv": "PROOF03_VIEW",
+              "inputs": [
+                {
+                  "source": "commons-io",
+                  "mirror": "~/.cache/in-the-loop/git-mirrors/commons-io.git",
+                  "version": "2.21.0-SNAPSHOT",
+                  "branch": "master",
+                  "provides": [
+                    "commons-io:commons-io"
+                  ]
+                }
+              ]
+            },
+            "spec": {
+              "path": "verification/setups/proof-03-stateful-io/cases/I4.rebuild.json",
+              "sha256": "f73586e4d1722bda82e8a18725981f94930a3685bb4b67291a14175b3f3d199b"
+            },
+            "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+            "inputs": [
+              {
+                "source": "commons-io",
+                "branch": "master",
+                "version": "2.21.0-SNAPSHOT",
+                "provides": [
+                  "commons-io:commons-io"
+                ],
+                "why": "commons-compress pom.xml at both pins declares commons-io:commons-io:2.21.0-SNAPSHOT, an unreleased snapshot not served by public repositories; rebuild it from apache/commons-io master at or before the fix commit time so both sides share the same Commons IO snapshot."
+              }
+            ],
+            "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "verify-rebuilt",
+                "run": "python3 jobs/rebuild.py --verify verification/setups/proof-03-stateful-io/out/I4/rebuilt-inputs",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-03-stateful-io/out/I4/rebuilt-inputs/rebuilt.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "I5",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52593",
+      "revisions": {
+        "parent": "a938beab5f1d370f63d62ce78f3ab029f868bd03",
+        "fix": "979ccd4e9ff5d5a34f2552ff5973a2254dcebc4f"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.9.1"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/",
+          "https://central.sonatype.com/repository/maven-snapshots/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "I5: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I5.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I5.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+            "spec": {
+              "path": "verification/setups/proof-03-stateful-io/cases/I5.json",
+              "sha256": "d23ff482fa12d8929501163dad28cb90e3e8d97d69ad5a3c259e5ef4787af6b4"
+            },
+            "build": "gradle on JDK 25",
+            "snapshots": [
+              {
+                "role": "property",
+                "version": "7.0.11-SNAPSHOT",
+                "property": "springFrameworkVersion"
+              }
+            ],
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I5.json fix verification/setups/proof-03-stateful-io/out/I5/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-03-stateful-io/out/I5/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I5.json parent verification/setups/proof-03-stateful-io/out/I5/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I5.json transplant verification/setups/proof-03-stateful-io/out/I5/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-03-stateful-io/out/I5/landed-tests/tests-fix.json",
+              "verification/setups/proof-03-stateful-io/out/I5/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-03-stateful-io/out/I5/landed-tests/tests-parent.json",
+              "verification/setups/proof-03-stateful-io/out/I5/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-03-stateful-io/out/I5/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "I6",
+      "source": "spring-framework",
+      "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37531",
+      "revisions": {
+        "parent": "a38ebf4b7cffe5946e07d0fb8ef2d7dc0ec9bbe3",
+        "fix": "18860f5732ac4bccdd26bb4254f23ec57f4bd99c"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-17.0.21-9",
+        "jdk-21.0.13-9-LTS",
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.8.1"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/",
+          "https://central.sonatype.com/repository/maven-snapshots/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "I6: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I6.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I6.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+            "spec": {
+              "path": "verification/setups/proof-03-stateful-io/cases/I6.json",
+              "sha256": "ae44526b006d9c49ff7f5747709b75be6f3114dc4ff7c19284ff0443a430ca27"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-framework",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I6.json fix verification/setups/proof-03-stateful-io/out/I6/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-03-stateful-io/out/I6/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I6.json parent verification/setups/proof-03-stateful-io/out/I6/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I6.json transplant verification/setups/proof-03-stateful-io/out/I6/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-03-stateful-io/out/I6/landed-tests/tests-fix.json",
+              "verification/setups/proof-03-stateful-io/out/I6/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-03-stateful-io/out/I6/landed-tests/tests-parent.json",
+              "verification/setups/proof-03-stateful-io/out/I6/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-03-stateful-io/out/I6/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "I7",
+      "source": "avro",
+      "pullRequest": "https://github.com/apache/avro/pull/2282",
+      "revisions": {
+        "parent": "4ec81bd0cdc8615e833582f257684cb61c892578",
+        "fix": "3ea027ac26b41edc0f08fd8c042ee918c523bdac"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true,
+        "set": {
+          "mavenFlags": [
+            "-Dremoteresources.skip=true"
+          ]
+        },
+        "why": "Avro #2282 uses parent POM org.apache:apache:29, whose maven-remote-resources-plugin execution fetches org.apache:apache-jar-resource-bundle:1.4 and its parent org.apache:apache-resource-bundles:2, whose 2007 .pom.sha1 on Maven Central mismatches its .pom (digest-mismatch in receipt 0123a6c072d8). Skipping remote-resources omits only boilerplate LICENSE/NOTICE generation and leaves compilation, dependencies, and tests intact."
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-11.0.33-10",
+        "jdk-17.0.21-9",
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "I7: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I7.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I7.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "15m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "908cfc01429f166d30787259401d9f8c969dd230b7cb1d158d42cd36942996fe",
+            "spec": {
+              "path": "verification/setups/proof-03-stateful-io/cases/I7.json",
+              "sha256": "aa4af92e1e0f36cd09a3b84ac43c55dd143c8c45b7b21df367b9965e47bbc697"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/avro",
+              "settings": [
+                "this-case"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I7.json fix verification/setups/proof-03-stateful-io/out/I7/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-03-stateful-io/out/I7/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I7.json parent verification/setups/proof-03-stateful-io/out/I7/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I7.json transplant verification/setups/proof-03-stateful-io/out/I7/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-03-stateful-io/out/I7/landed-tests/tests-fix.json",
+              "verification/setups/proof-03-stateful-io/out/I7/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-03-stateful-io/out/I7/landed-tests/tests-parent.json",
+              "verification/setups/proof-03-stateful-io/out/I7/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-03-stateful-io/out/I7/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    },
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    },
+    {
+      "id": "gradle-9.9.1",
+      "kind": "gradle-distribution",
+      "version": "9.9.1",
+      "wrapperOf": {
+        "source": "spring-boot",
+        "revision": "a938beab5f1d370f63d62ce78f3ab029f868bd03"
+      },
+      "as": "downloads/gradle-9.9.1-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.9.1-bin.zip.sha256"
+    },
+    {
+      "id": "jdk-17.0.21-9",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+    },
+    {
+      "id": "gradle-9.8.1",
+      "kind": "gradle-distribution",
+      "version": "9.8.1",
+      "wrapperOf": {
+        "source": "spring-framework",
+        "revision": "a38ebf4b7cffe5946e07d0fb8ef2d7dc0ec9bbe3"
+      },
+      "as": "downloads/gradle-9.8.1-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.8.1-bin.zip.sha256"
+    },
+    {
+      "id": "jdk-11.0.33-10",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem"
+    }
+  ]
+}

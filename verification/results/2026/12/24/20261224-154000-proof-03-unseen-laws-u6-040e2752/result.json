@@ -1,0 +1,548 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261224-154000-proof-03-unseen-laws-u6-040e2752",
+  "title": "U6 · Commons IO sequence reader, unseen: registered questions on one side, unseen-laws",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 5.0s, peak 196.4 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/24/20261224-154000-proof-03-unseen-laws-u6-040e2752.json",
+    "sha256": "24e10bbd6e134a0ad12a15a2574f01c797ae20bd7c85aabff6375e3afa49ef53",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261224-154000-proof-03-unseen-laws-u6-040e2752",
+      "title": "U6 · Commons IO sequence reader, unseen: registered questions on one side, unseen-laws",
+      "description": "Ask a fresh JVM every registered point of each question on the landing, then ask the strict native checker for the same statement. A refutation counts only when the JVM repeats its input. A stopped claim keeps the first operation it stopped at. The job passes when every question was asked: a contradicted prediction is a result, not a failure.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "public:jvm"
+        ]
+      },
+      "case": "proof-03-stateful-io",
+      "batch": {
+        "id": "proof-03-unseen-laws",
+        "row": "U6",
+        "work": "040e27529fc8972117e522776358a597a57d51b465ad492bc2e0c053070838ce"
+      },
+      "submitted": {
+        "at": "2026-12-24T15:40:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "1b102f1c630598869d260fb41e27f2f57fc163bddd6b8099a552a3319b1422fc"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "3G",
+        "duration": "4m",
+        "timeout": "45m",
+        "disk": "2G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Every JVM point, then the strict claims and replays",
+          "phase": "proof",
+          "run": "python3 verification/experiments/proof-03-stateful-io/measure.py unseen-laws --case U6 --workers 4 --seconds 240"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-03-stateful-io/runs/unseen-laws/U6"
+      ]
+    }
+  },
+  "sourceCommit": "62aec1ca1177b5cc7bbb3da9e4f9e50ab2f4daeb",
+  "runnerRoles": {
+    "source": "62aec1ca1177b5cc7bbb3da9e4f9e50ab2f4daeb",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "1cd60455ae48d667d3f4811f11a4ad47c16e2bfe",
+        "digest": "e4c735d406c500ada00d34867fa8a44a0d69f633bac001a97cc6c2ffb493d3ed",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "1b102f1c630598869d260fb41e27f2f57fc163bddd6b8099a552a3319b1422fc",
+          "bundleDigest": "6550fb1524b9e03a01be7bedfd81da53d861379792ba07a2c242558ca01c6c33",
+          "resolvedBy": {
+            "job": "20261224-080613-resolve-1b102f1c6305-t1-build-the-jars-a",
+            "host": "claude-vm",
+            "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "1cd60455ae48d667d3f4811f11a4ad47c16e2bfe",
+        "digest": "e4c735d406c500ada00d34867fa8a44a0d69f633bac001a97cc6c2ffb493d3ed",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-24T15:37:42+00:00",
+  "finishedAt": "2026-12-24T15:38:07+00:00",
+  "wallSeconds": 25.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "aba943fa10a04836ba98f0e64260ea7b",
+      "sequence": 16,
+      "active": [
+        9,
+        10,
+        11,
+        12,
+        14,
+        15
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 9,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 10,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 11,
+          "cpus": 4.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 12,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 14,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 15,
+          "cpus": 4.0,
+          "memoryBytes": 4831838208
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 4.0,
+          "memoryBytes": 4831838208,
+          "availableBytes": 91857756160
+        }
+      ]
+    },
+    "code": {
+      "digest": "e4c735d406c500ada00d34867fa8a44a0d69f633bac001a97cc6c2ffb493d3ed",
+      "commit": "1cd60455ae48d667d3f4811f11a4ad47c16e2bfe",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 2700.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 205983744,
+    "wallSeconds": 5.0,
+    "cpuSeconds": 8.6,
+    "memoryOfEstimate": 0.06,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Every JVM point, then the strict claims and replays",
+      "run": "python3 verification/experiments/proof-03-stateful-io/measure.py unseen-laws --case U6 --workers 4 --seconds 240",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 4.8333126090001315,
+        "truncated": false
+      },
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 5.034,
+      "cpuSeconds": 8.642,
+      "cpuThrottledSeconds": 0.951,
+      "peakMemoryBytes": 205983744,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-every-jvm-point-then-the-stric.log",
+        "lines": 8,
+        "bytes": 1904,
+        "sha256": "f4ac6bd9e755c9f80293b9fe10aa3a40e81972d18215db365b686627660f05e0",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "U6.window-skips   fix    want establish  jvm holds  ok 0/4959 | strict open        0.046s the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.Ch",
+        "U6.window-empties fix    want establish  jvm holds  ok 0/698 | strict open        0.041s the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.Ch",
+        "U6.window-slices  fix    want establish  jvm holds  ok 0/17450 | strict open        0.063s the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.Ch",
+        "U6.window-resets  fix    want establish  jvm holds  ok 0/47175 | strict open        0.146s the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.Ch",
+        "U6.window-history fix    want establish  jvm holds  ok 0/94080 | strict open        0.04s the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.Ch",
+        "U6.control        fix    want establish  jvm holds  ok 0/1 | strict open        0.071s the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.Ch",
+        "U6.false          fix    want refute     jvm broken ok 1/1 | strict open        0.028s the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.Ch",
+        "2 s in all, /srv/in-the-loop/proof-data/work/20261224-154000-proof-03-unseen-laws-u6-040e2752/20261224-154000-proof-03-unseen-laws-u6-040e2752.001.28f57d/work/verification/experiments/proof-03-stateful-io/runs/unseen-laws"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-03-stateful-io/runs/unseen-laws/U6/raw.tar.gz",
+      "change": "added",
+      "bytes": 3900,
+      "sha256": "948867d81906ec2cb3dfab681f10e9bd5b37630a8ba91241f8711a916ff049e2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-03-stateful-io/runs/unseen-laws/U6/result.json",
+      "change": "added",
+      "bytes": 7031,
+      "sha256": "51cfc94caa21e6977db1d5122d78c535b735afc1cda7b16f8645c774b0f94058",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T15:46:20+00:00",
+    "applied": [
+      "verification/experiments/proof-03-stateful-io/runs/unseen-laws/U6/raw.tar.gz",
+      "verification/experiments/proof-03-stateful-io/runs/unseen-laws/U6/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-03-stateful-io/runs/unseen-laws/U6/raw.tar.gz": null,
+      "verification/experiments/proof-03-stateful-io/runs/unseen-laws/U6/result.json": null
+    },
+    "why": null,
+    "staged": "20ca0d411b92c02bb2a2fefd26181122b7306acaf4e99b392c6861b9b2e2df80",
+    "disk": {
+      "resultBytes": 40960,
+      "retainedBytes": 4132937728
+    }
+  },
+  "attempt": {
+    "id": "20261224-154000-proof-03-unseen-laws-u6-040e2752.001.28f57d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261224-154000-proof-03-unseen-laws-u6-040e2752/001-28f57d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "1b102f1c630598869d260fb41e27f2f57fc163bddd6b8099a552a3319b1422fc",
+      "view": "/srv/in-the-loop/proof-data/work/20261224-154000-proof-03-unseen-laws-u6-040e2752/20261224-154000-proof-03-unseen-laws-u6-040e2752.001.28f57d/readiness/1b102f1c63059886",
+      "env": "PROOF03_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261224-154000-proof-03-unseen-laws-u6-040e2752/20261224-154000-proof-03-unseen-laws-u6-040e2752.001.28f57d/readiness/1b102f1c63059886/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261224-154000-proof-03-unseen-laws-u6-040e2752/20261224-154000-proof-03-unseen-laws-u6-040e2752.001.28f57d/readiness/1b102f1c63059886/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261224-154000-proof-03-unseen-laws-u6-040e2752/20261224-154000-proof-03-unseen-laws-u6-040e2752.001.28f57d/readiness/1b102f1c63059886/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/7cf780248e2f49658cad846f5c86bdff3ff1d6cb8326a45a79bc046865a3de40",
+        "ITL_RETAINED_JARS_DIGEST": "7cf780248e2f49658cad846f5c86bdff3ff1d6cb8326a45a79bc046865a3de40"
+      },
+      "bundleDigest": "6550fb1524b9e03a01be7bedfd81da53d861379792ba07a2c242558ca01c6c33",
+      "receiptAt": "2026-12-24T08:12:08+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-io.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261224-080613-resolve-1b102f1c6305-t1-build-the-jars-a",
+        "host": "claude-vm",
+        "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "f55908f7e1e3765b516342081b7d058b25a876e2",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/f55908f7e1e3765b516342081b7d058b25a876e2/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 19.6,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-03-stateful-io/runs/unseen-laws/U6",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 2
+      },
+      "producer": "20261224-154000-proof-03-unseen-laws-u6-040e2752.001.28f57d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": null,
+      "state": "unknown"
+    },
+    "elapsed": {
+      "seconds": 25.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 5.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 8.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 5.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T15:28:04+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T15:29:32+00:00",
+      "admittedAt": "2026-12-24T15:37:42+00:00",
+      "startedAt": "2026-12-24T15:37:42+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 490.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 578.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared cpus capacity",
+          "at": "2026-12-24T15:29:36+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T153807Z-57154292e3ccacec",
+      "outputs": "20261224T153807Z-6960616a12b131f9",
+      "diff": "20261224T153807Z-782351717994f4a0"
+    }
+  },
+  "storage": {
+    "allocation": "20261224-154000-proof-03-unseen-laws-u6-040e2752.001.28f57d",
+    "generation": "03cd9810bb2be4c97f94720448fa8033",
+    "access": "ordinary",
+    "review": {
+      "members": 38,
+      "bytes": 185432,
+      "allocation": "bcabe032501af3bf1ef98f66c8f5708f",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 207469502464,
+    "peakBytes": 4132917248,
+    "endBytes": 4132917248,
+    "retainedBytes": 4132917248,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4132896768,
+        "bytes": 4132896768,
+        "inodes": 155936
+      }
+    }
+  }
+}

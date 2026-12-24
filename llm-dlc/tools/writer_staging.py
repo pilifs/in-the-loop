@@ -148,7 +148,7 @@ def stage(root, pair):
                 else:
                     bundle.rename(home)
         import finding_confirmation
-        return {**receipt, **finding_confirmation.handoff(review)}
+        return {**receipt, **finding_confirmation.handoff(review, case)}
 
 
 def requalify(authority, consumer, prior, *, work=None):

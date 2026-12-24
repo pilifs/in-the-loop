@@ -1,0 +1,16 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "harmless",
+   "title": "Updating an empty AtomicReference returns a new one",
+   "why": "If the reference holds nothing, the value is read anew and put into a new reference. The old one stays empty.",
+   "against": "It takes a deserializer that doesn't say whether it can update. The reader returns the new reference, and before the change it threw.",
+   "attack": "no: it only concerns an object of the application",
+   "seen": "31bf1cad6bd3"
+  }
+ ]
+}

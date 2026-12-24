@@ -746,6 +746,29 @@ class Intake(unittest.TestCase):
         self.assertFalse((stage / "briefs").exists())
         self.assertEqual(extra.read_text(), "Keep this file")
 
+    def test_a_wrong_comparison_index_is_refused_with_the_brief_or_its_new_text(self):
+        from factory.briefs import project_register
+
+        body = "# Example\n\n## Comparison index\n\n| table |\n\n## Stopping point\nDone.\n"
+        self.file.write_text(body)
+        kind = ("--set", "kind=pull-requests", "--set", "setup=none")
+        check = self.enterContext(patch.object(project_register, "index_check", return_value=(["P2: another decision"], [])))
+        with self.assertRaisesRegex(q.Problem, "no case could be registered. P2: another decision"):
+            self.preview(self.args(*kind))
+        # Another kind of brief registers nothing, so its table is not read.
+        self.assertFalse(any("index" in w for w in self.preview(self.args("--set", "kind=product"))["warnings"]))
+        check.return_value = ([], ["P3"])
+        self.assertTrue(any("can't be checked here yet for P3" in w for w in self.preview(self.args(*kind))["warnings"]))
+        self.approve(self.args(*kind))
+        # A brief that is already queued can still be moved or set up otherwise. Its owner is told each time.
+        check.return_value = (["P2: another decision"], [])
+        view = self.preview(self.args("--set", "review=none", "--reason", "other review", operation="update"))
+        self.assertTrue(any("P2: another decision" in w for w in view["warnings"]))
+        new = self.root / "new.md"
+        new.write_text(body + "\nMore.\n")
+        with self.assertRaisesRegex(q.Problem, "P2: another decision"):
+            self.preview(self.args("--body", str(new), "--reason", "new text", operation="update"))
+
     def test_authored_crlf_front_matter_utf8_warnings_and_review_auto_origins(self):
         self.file.write_bytes(b"--- \r\nqueue.kind : product\r\n\r\n---\r\n# Title\r\n\r\n## Stopping point\r\nDone.\r\n")
         view = self.preview(self.args("--set", "review=auto"))

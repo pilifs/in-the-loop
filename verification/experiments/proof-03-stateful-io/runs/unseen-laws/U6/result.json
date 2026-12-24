@@ -1,0 +1,181 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "unseen-laws",
+ "case": "U6",
+ "registrationSha256": "abc895998f5ae77bc990d097ec13682d607d3557a8a91a71ea104df378c030c6",
+ "checkerSha256": "c569ccf840b90cfc3a2c379edaa38ab3785cfcb422f190af216240fafaf11511",
+ "leastSeconds": 240,
+ "job": "20261224-154000-proof-03-unseen-laws-u6-040e2752",
+ "source": "62aec1ca1177b5cc7bbb3da9e4f9e50ab2f4daeb",
+ "deployments": {
+  "fix": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "8c6c58147a47262680a40c4b8946050d9982a1d707bafde938512006c057b751"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "U6.window-skips": {
+   "fix": {
+    "jvm": {
+     "points": 4959,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.046,
+     "output": "U6.window-skips.fix.json",
+     "sha256": "480ab0dd9fb1edc0e18d2588056e6ebc7aefca66b6e31d3c7f72b84abd8e6107",
+     "paths": 9,
+     "solver_calls": 12,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.CharSequence.length()I@jdk-21.0.13 (java.lang.CharSequence.length() at org.apache.commons.io.input.CharSequenceReader.end:165). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "U6.window-empties": {
+   "fix": {
+    "jvm": {
+     "points": 698,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.041,
+     "output": "U6.window-empties.fix.json",
+     "sha256": "7524a39df918033a65e725f34ddd22f085bc0e7b42152b1c7c2af190ac57ec91",
+     "paths": 9,
+     "solver_calls": 13,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.CharSequence.length()I@jdk-21.0.13 (java.lang.CharSequence.length() at org.apache.commons.io.input.CharSequenceReader.end:165). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "U6.window-slices": {
+   "fix": {
+    "jvm": {
+     "points": 17450,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.063,
+     "output": "U6.window-slices.fix.json",
+     "sha256": "3402bb86033dc44b475085cafa2687daaf60c81600310839406de016c591dc72",
+     "paths": 15,
+     "solver_calls": 22,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.CharSequence.length()I@jdk-21.0.13 (java.lang.CharSequence.length() at org.apache.commons.io.input.CharSequenceReader.end:165). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "U6.window-resets": {
+   "fix": {
+    "jvm": {
+     "points": 47175,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.146,
+     "output": "U6.window-resets.fix.json",
+     "sha256": "2a307a3f1d678e18e7379c62bb230fcb7185ad0971a37dda94450be5e55ec109",
+     "paths": 16,
+     "solver_calls": 21,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.CharSequence.length()I@jdk-21.0.13 (java.lang.CharSequence.length() at org.apache.commons.io.input.CharSequenceReader.end:165). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "U6.window-history": {
+   "fix": {
+    "jvm": {
+     "points": 94080,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.04,
+     "output": "U6.window-history.fix.json",
+     "sha256": "0bc0be3f1377d4e4b6cc1890b4f38e003d7f63f5647f02a546177f8afa57f860",
+     "paths": 27,
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "history",
+       "pc": 33,
+       "line": 212,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 32,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.CharSequence.length()I@jdk-21.0.13 (java.lang.CharSequence.length() at org.apache.commons.io.input.CharSequenceReader.end:165). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). Apart from that, the unwinding of 1 loop was exhausted at --unwind 1: Promise.history (line 212, pc 33), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape)"
+    }
+   }
+  },
+  "U6.control": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.071,
+     "output": "U6.control.fix.json",
+     "sha256": "acda0fd8a4d3311b4e3ecdb9fca0c64fa1a4a650139988ec8444e851426c7f90",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.CharSequence.length()I@jdk-21.0.13 (java.lang.CharSequence.length() at org.apache.commons.io.input.CharSequenceReader.end:165). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "U6.false": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "9 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.028,
+     "output": "U6.false.fix.json",
+     "sha256": "f73f095f0f04bf4a98850f1f1e72dabc4ff6922bbfe5bc91e71acd9298886c5d",
+     "paths": 2,
+     "solver_calls": 2,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.CharSequence.length()I@jdk-21.0.13 (java.lang.CharSequence.length() at org.apache.commons.io.input.CharSequenceReader.end:165). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  }
+ }
+}

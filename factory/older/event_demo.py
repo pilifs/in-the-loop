@@ -334,7 +334,7 @@ def release(group, writer, base, revision, folder):
                     action="hold", issues=[], fixes=[], public=True, lastTested=None, obligation="Round ties up",
                     prediction="Two", scope="One input", control="One rounds to one", reach="Fixture",
                     limits="Synthetic only", basis="Local example", rationale="Expected result",
-                    search="No upstream", revisit="Rule changes",
+                    search="No upstream", revisit="Rule changes", attack="no: the fixture rounds one fixed number offline",
                     checks=[dict(target="Fixture", result="source-only", detail="Tie rule", evidence="verification/fixture.txt")])
     _, decisions = finding_decisions.prepare(writer.root, [proposal], actor="local", rows={})
     (subject, decision), = decisions.items()

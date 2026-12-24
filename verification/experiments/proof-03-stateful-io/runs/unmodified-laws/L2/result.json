@@ -1,0 +1,241 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "unmodified-laws",
+ "case": "L2",
+ "registrationSha256": "335f3d1e0a101c7c1f67c4fea514302645a90ed3140bf62862ce3cf33789c854",
+ "checkerSha256": "013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8",
+ "leastSeconds": 240,
+ "job": "20261224-135000-proof-03-unmodified-l2-079487ba",
+ "source": "defefa71778807bef92cb9040145a9bff2025e5c",
+ "deployments": {
+  "fix": {
+   "archives": [
+    {
+     "file": "fastutil-8.5.19.jar",
+     "sha256": "7cc54ed66ebdf7f122bdccf42de453146ee588a12497fccf4c4a8b5e1e10d2f1"
+    }
+   ],
+   "subjectFrom": "fastutil-8.5.19.jar"
+  }
+ },
+ "answers": {
+  "L2.array-skips": {
+   "fix": {
+    "strict": {
+     "seconds": 0.125,
+     "output": "L2.array-skips.fix.json",
+     "sha256": "bfa3ccad9618e89c40db1a83b04ffd999f4c3f8e9ebfc3897ad3b9713c952838",
+     "paths": 50,
+     "solver_calls": 178,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L2.array-empties": {
+   "fix": {
+    "strict": {
+     "seconds": 0.331,
+     "output": "L2.array-empties.fix.json",
+     "sha256": "d42eb2a7129bf039186b7815ce6dc449649ee77c677ad32496b95c369ed25b49",
+     "paths": 23,
+     "solver_calls": 104,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L2.array-resets": {
+   "fix": {
+    "strict": {
+     "seconds": 0.166,
+     "output": "L2.array-resets.fix.json",
+     "sha256": "c095dcdc2c5f30c2f9b90811f8bd99c7a76fb94443a17255f62974fe3ac5ef3e",
+     "paths": 127,
+     "solver_calls": 401,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L2.array-unmarked": {
+   "fix": {
+    "strict": {
+     "seconds": 0.081,
+     "output": "L2.array-unmarked.fix.json",
+     "sha256": "266cf799bbf2672c2804e6c37b5f61a1bdd6433b71de686e8d216f0c9d058dd1",
+     "paths": 23,
+     "solver_calls": 74,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L2.array-history": {
+   "fix": {
+    "strict": {
+     "seconds": 1.09,
+     "output": "L2.array-history.fix.json",
+     "sha256": "e5735151cb86f450f6e217a2f9653a280b6e97baf0b2790c6ed2abc033cfd2d0",
+     "paths": 139,
+     "loops": [
+      "Law.history at pc 20"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Law",
+       "method": "history",
+       "pc": 20,
+       "line": 152,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 505,
+     "verdict": "open",
+     "blocker": "The tool's own checker's counterexample arrayHistory(text=[], steps=3, script=360, asked=0) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker covers by an invariant (Law.history at pc 20): the invariant says less of the loop than its iterations do, so a state past it may be one no run reaches, and nothing is proved or refuted. The first stop is that the unwinding of 1 loop was exhausted at --unwind 1: Law.history (line 152, pc 20), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). A larger --unwind follows more iterations exactly"
+    }
+   }
+  },
+  "L2.buffered-skips": {
+   "fix": {
+    "strict": {
+     "seconds": 0.06,
+     "output": "L2.buffered-skips.fix.json",
+     "sha256": "ba01a7e2bd07924a895b3a24ed70a5a9d2840144d3b2d4172499f03b38f8acf2",
+     "paths": 1,
+     "solver_calls": 9,
+     "verdict": "open",
+     "blocker": "outside the fragment: reads static field java.lang.System.in"
+    }
+   }
+  },
+  "L2.buffered-empties": {
+   "fix": {
+    "strict": {
+     "seconds": 0.072,
+     "output": "L2.buffered-empties.fix.json",
+     "sha256": "2953780d1c9a2a0faff5abcf4f29fcf5dafb191c325a93a9e587fb93888a9e61",
+     "paths": 23,
+     "solver_calls": 120,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L2.buffered-positions": {
+   "fix": {
+    "strict": {
+     "seconds": 0.061,
+     "output": "L2.buffered-positions.fix.json",
+     "sha256": "c43e83b3c56e17813cdd1d0760986f3da092863f5482dcfa460dcaa55b19ee5b",
+     "paths": 1,
+     "solver_calls": 11,
+     "verdict": "open",
+     "blocker": "outside the fragment: reads static field java.lang.System.in"
+    }
+   }
+  },
+  "L2.control": {
+   "fix": {
+    "strict": {
+     "seconds": 0.066,
+     "output": "L2.control.fix.json",
+     "sha256": "eb48d574f6fc98d57f1fadf2960ff2c04904d7772e63e867f31b7ea856bd18c0",
+     "paths": 2,
+     "solver_calls": 7,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L2.false": {
+   "fix": {
+    "strict": {
+     "seconds": 0.107,
+     "output": "L2.false.fix.json",
+     "sha256": "b3b287f53b3d6fedef634bd64c87afc331f28e30ef0c98f19353eba877ee4786",
+     "paths": 1,
+     "solver_calls": 6,
+     "verdict": "refuted",
+     "witness": "9",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "T1.18",
+   "outcome": "report",
+   "title": "GenericObjectPool.addObject loses a slot when passivation fails",
+   "why": "addObject registers the new object and then passivates it. If that throws, nobody destroys the object, so it counts as active for ever. returnObject destroys the object in the same situation.",
+   "against": "The exception reaches the caller, and only a factory whose passivation can fail is concerned.",
+   "promise": {
+    "says": "Gets the number of instances currently borrowed from this pool",
+    "url": "https://github.com/apache/commons-pool/blob/e2c3d1f7eefb972c554138867b69e7b43295ae97/src/main/java/org/apache/commons/pool2/ObjectPool.java",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever fills a pool in advance with addObject or addObjects",
+    "effect": "hang",
+    "input": "unusual"
+   },
+   "attack": "no: the failure comes from the application's own factory",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "addObject passivateObject exception; pool exhausted addObject",
+    "issues": [],
+    "fixes": []
+   },
+   "shows": "borrowObject failed",
+   "program": "report/LostSlot.java",
+   "cause": "https://github.com/apache/commons-pool/blob/739e2c0df4b0ecd0c198ac7f3824a520b50e07ae/src/main/java/org/apache/commons/pool3/impl/GenericObjectPool.java#L197"
+  },
+  {
+   "claim": "T1.7",
+   "outcome": "repaired",
+   "title": "addObject calls the factory while it holds the lock of the pool",
+   "why": "The change put all of addObject under the lock that borrowObject needs as well. The class promises that no factory method is called under a lock, because that can end in a deadlock. The maintainers took the change back for this reason.",
+   "attack": "no: the change was taken back before a release",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "addObject; addObject deadlock in Jira POOL",
+    "issues": [],
+    "fixes": [
+     "https://github.com/apache/commons-pool/commit/8f46cde7835d29eaeae3b2c77488d9ccf5101f3c"
+    ]
+   },
+   "seen": "7436d5cebe01"
+  },
+  {
+   "claim": "T1.13",
+   "outcome": "harmless",
+   "title": "Two calls of preparePool at the same time can leave one idle object too many",
+   "why": "Both calls read the number of idle objects before either has added one, and nothing locks these steps together.",
+   "against": "The object is healthy and stays idle until somebody borrows it or the evictor removes it.",
+   "attack": "no: one more idle object harms nobody",
+   "seen": "f3e4325a6aa3"
+  },
+  {
+   "claim": "T1.8",
+   "outcome": "harmless",
+   "title": "A passivation callback that returns another object can leave one idle object too many",
+   "why": "addObject checks the limit before it calls the factory. If the factory returns another object to the same pool meanwhile, both become idle.",
+   "against": "Hardly any factory uses its own pool, and the extra object only stays idle.",
+   "attack": "no: one more idle object harms nobody",
+   "seen": "dc0f2ef9a2c6"
+  },
+  {
+   "claim": "T1.9",
+   "outcome": "harmless",
+   "title": "Two objects returned at the same moment can exceed maxIdle by one",
+   "why": "Each return checks the number of idle objects before it adds its own.",
+   "against": "The object is healthy and stays idle until it is borrowed or evicted. A strict limit would need a lock on every return.",
+   "attack": "no: one more idle object harms nobody",
+   "seen": "e9ed3005d2e4"
+  },
+  {
+   "claim": "T1.15",
+   "outcome": "repaired",
+   "title": "A borrower waits while another thread's addObject is inside the factory",
+   "why": "The change put all of addObject under the lock that borrowObject needs as well. The maintainers took it back.",
+   "attack": "no: the change was taken back before a release",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "addObject; addObject deadlock in Jira POOL",
+    "issues": [],
+    "fixes": [
+     "https://github.com/apache/commons-pool/commit/8f46cde7835d29eaeae3b2c77488d9ccf5101f3c"
+    ]
+   },
+   "sameAs": "T1.7",
+   "seen": "80d48abb2711"
+  }
+ ]
+}

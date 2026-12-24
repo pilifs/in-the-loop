@@ -1,0 +1,277 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "unmodified",
+ "case": "T2",
+ "registrationSha256": "09d50e5f2358dd690ea53d91a8fe6e3e735390acea23d519e65d60883a73aef9",
+ "checkerSha256": "013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8",
+ "leastSeconds": 240,
+ "job": "20261224-083600-proof-03-unmodified-t2-c5ff6e6d",
+ "source": "fe30ad7a0c8dc75e13c1018285d492d9788da35d",
+ "deployments": {
+  "parent": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "5f1fad346ceabd2c670e2a40b844ec80b6c63ec8f2ce03ce3b5debb88850506a"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  },
+  "fix": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "T2.1-unmarked": {
+   "parent": {
+    "strict": {
+     "seconds": 0.795,
+     "output": "T2.1-unmarked.parent.json",
+     "sha256": "b4f7e79d2dcf5060a44ac41451d81d79cef1e5eef0e131a44e2fc85e445cc224",
+     "paths": 694,
+     "merges": 175,
+     "solver_calls": 1928,
+     "verdict": "refuted",
+     "witness": "-17.-69.-65.-17.59,6",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[239,187,191,239,59] 6 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.648,
+     "output": "T2.1-unmarked.fix.json",
+     "sha256": "1149b5fabee6bcf2a0d5030ac88ae024f0e15cab3ccd5bdd3bffc701e959ac37",
+     "paths": 700,
+     "merges": 183,
+     "solver_calls": 1467,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "data.length <= 5 && before >= 0 && before <= 6",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T2.2-marked": {
+   "parent": {
+    "strict": {
+     "seconds": 1.297,
+     "output": "T2.2-marked.parent.json",
+     "sha256": "de836b55fb8c8cafdb4fb4e5f01dfb0ba22ea06d5d4e1c8dc92ea3886213d1a3",
+     "paths": 758,
+     "merges": 241,
+     "solver_calls": 1025,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "data.length <= 5 && before >= 0 && before <= 5 && behind >= 0 && behind <= 5",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 1.19,
+     "output": "T2.2-marked.fix.json",
+     "sha256": "a389a1452e70767d6dafa68bc76aa936c71f5a1165482af2a8732b65a01b785b",
+     "paths": 758,
+     "merges": 241,
+     "solver_calls": 1026,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "data.length <= 5 && before >= 0 && before <= 5 && behind >= 0 && behind <= 5",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T2.3-history": {
+   "parent": {
+    "strict": {
+     "seconds": 0.052,
+     "output": "T2.3-history.parent.json",
+     "sha256": "aab285dc036bdcb333c4980902ce21249124970636c7de1147da4803149bbead",
+     "paths": 16,
+     "exhausted_unwinding": [
+      {
+       "class": "Study",
+       "method": "history",
+       "pc": 12,
+       "line": 57,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 36,
+     "verdict": "open",
+     "blocker": "a loop was not fully unwound with --unwind 1 (Study.history at pc 12; no invariant was found that covers its further iterations: an iteration changes the field firstBytes of a org.apache.commons.io.input.BOMInputStream, which holds a reference)"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.051,
+     "output": "T2.3-history.fix.json",
+     "sha256": "005a9a1caa9fac324fa5e953a754b6cc1d9ee35f08bd7f85349b42e86f900313",
+     "paths": 9,
+     "exhausted_unwinding": [
+      {
+       "class": "Study",
+       "method": "history",
+       "pc": 12,
+       "line": 57,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 26,
+     "verdict": "open",
+     "blocker": "a loop was not fully unwound with --unwind 1 (Study.history at pc 12; no invariant was found that covers its further iterations: an iteration changes the field firstBytes of a org.apache.commons.io.input.BOMInputStream, which holds a reference)"
+    }
+   }
+  },
+  "T2.4-control": {
+   "parent": {
+    "strict": {
+     "seconds": 0.186,
+     "output": "T2.4-control.parent.json",
+     "sha256": "d67d54327c9a2adf62a611058525e8dd1742b51d0a5102b88a21fa06739a3026",
+     "paths": 49,
+     "solver_calls": 156,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "before == 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.239,
+     "output": "T2.4-control.fix.json",
+     "sha256": "6fd7765d5a0eb50c9c91a84ea177dd9ffbff13f50e2ca2ff5b4ba7f88723a794",
+     "paths": 49,
+     "solver_calls": 156,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "before == 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T2.5-false": {
+   "parent": {
+    "strict": {
+     "seconds": 0.48,
+     "output": "T2.5-false.parent.json",
+     "sha256": "a95e87a9f344d720e8ace796462c850e6a08f8e9cd47330a00a7f6681b1b5f02",
+     "paths": 48,
+     "solver_calls": 253,
+     "verdict": "refuted",
+     "witness": "1",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "1 -> false"
+       ]
+      }
+     }
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.389,
+     "output": "T2.5-false.fix.json",
+     "sha256": "599e16c9c46a66d7be3b4aea520ff71da9697806ec6e67f7fc23919b87a0440a",
+     "paths": 48,
+     "solver_calls": 301,
+     "verdict": "refuted",
+     "witness": "1",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "1 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "proof-03-stateful-io-pin",
+  "title": "Pin the inputs of the setup proof-03-stateful-io",
+  "created": "2026-12-23T22:45:00+00:00",
+  "submitted": {
+    "by": "the setup agent of briefs/accepted/proof-03-stateful-io.md, following the /run-setup skill"
+  },
+  "template": {
+    "purpose": "resolve",
+    "labels": {
+      "setup": [
+        "proof-03-stateful-io"
+      ]
+    },
+    "requires": [
+      "git"
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "4G",
+      "duration": "30m"
+    }
+  },
+  "rows": [
+    {
+      "row": "pin",
+      "override": {
+        "title": "Pin the inputs of the setup proof-03-stateful-io",
+        "description": "The pin job of the setup request verification/setups/proof-03-stateful-io/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "pin",
+            "phase": "fetch",
+            "run": "python3 jobs/setup.py pin verification/setups/proof-03-stateful-io/request.json --run --out verification/setups/proof-03-stateful-io/pins.json --inputs 4f1385ae95558555de3ebf9b1881a75f1c6191dfdde03710c0faaa985c4d2b52"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-03-stateful-io/pins.json",
+          "verification/setups/proof-03-stateful-io/pin-snapshots/4f1385ae95558555de3ebf9b1881a75f1c6191dfdde03710c0faaa985c4d2b52"
+        ],
+        "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)"
+      }
+    }
+  ]
+}

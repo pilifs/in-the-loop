@@ -35,14 +35,14 @@ def line() -> dict:
     """The last landing, and the service that does what follows from one."""
     writer = load("factory.landing.commit_writer").Authority(ROOT)
     service = load("factory.landing.writer_maintenance").health(writer) if git("rev-parse", "--verify", "--quiet", LINE) else {}
-    return {"last": commit(LINE) or commit("HEAD"), "maintenance": {k: service.get(k) for k in ("state", "operation", "restart")}}
+    return {"last": commit(LINE) or commit("HEAD"), "maintenance": {k: service.get(k) for k in ("state", "operation", "restart", "verdict")}}
 
 
 def said_line(data: dict) -> list[str]:
     last, service = data["last"], data["maintenance"]
     lines = [f"last {last['commit'][:12]} at {when(last['made'])}: {cut(last['summary'], 90)}" if last else "no commit yet"]
     if service["state"]:
-        lines.append(f"maintenance is {service['state']}" + (f", needs a restart: {service['restart']}" if service.get("restart") else ""))
+        lines.append(f"maintenance is {service['verdict']['says']}")
     return lines
 
 

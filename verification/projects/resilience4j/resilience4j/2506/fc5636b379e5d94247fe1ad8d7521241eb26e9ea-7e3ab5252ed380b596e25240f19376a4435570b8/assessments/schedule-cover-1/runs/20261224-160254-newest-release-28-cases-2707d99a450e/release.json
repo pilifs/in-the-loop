@@ -1,0 +1,125 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/resilience4j/resilience4j/pull/2506",
+ "revisions": {
+  "parent": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
+  "fix": "7e3ab5252ed380b596e25240f19376a4435570b8"
+ },
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "20261208-181125-pr-resilience4j-2506-review-a206aacc",
+ "at": "2026-12-24",
+ "jdk": "21.0.13.0+9-tem",
+ "artifact": "io.github.resilience4j:resilience4j-bulkhead",
+ "release": "2.4.0",
+ "was": "0.1.0-SNAPSHOT",
+ "jars": {
+  "io.github.resilience4j:resilience4j-bulkhead:2.4.0": "d718b601cedd94946c7572caafac1d93f5c9695bad61e0e4b6518e3f5f7c6ccc",
+  "io.github.resilience4j:resilience4j-core:2.4.0": "a15d25c4709a4c12432cd0a4f620e37a00a82dbe112f5d1a7a68b31325ffc978"
+ },
+ "notes": [],
+ "observations": {
+  "X4.1": {
+   "problem": "the program does not compile on it: cannot find symbol"
+  },
+  "X4.2": {
+   "problem": "the program does not compile on it: cannot find symbol"
+  },
+  "X4.3": {
+   "problem": "the program does not compile on it: cannot find symbol"
+  },
+  "X4.4": {
+   "problem": "the program does not compile on it: cannot find symbol"
+  },
+  "X4.5": {
+   "problem": "the program does not compile on it: cannot find symbol"
+  },
+  "X4.7": {
+   "problem": "the program does not compile on it: cannot find symbol"
+  },
+  "X4.8": {
+   "problem": "the program does not compile on it: cannot find symbol"
+  },
+  "X4.9": {
+   "problem": "the program does not compile on it: cannot find symbol"
+  },
+  "X4.10": {
+   "problem": "the program does not compile on it: cannot find symbol"
+  },
+  "X4.11": {
+   "problem": "the program does not compile on it: cannot find symbol"
+  },
+  "X4.12": {
+   "problem": "the program does not compile on it: cannot find symbol"
+  },
+  "X4.13": {
+   "problem": "the program does not compile on it: cannot find symbol"
+  },
+  "X4.14": {
+   "problem": "the program does not compile on it: cannot find symbol"
+  },
+  "X4.15": {
+   "problem": "the program does not compile on it: cannot find symbol"
+  },
+  "X4.16": {
+   "problem": "the program does not compile on it: cannot find symbol"
+  },
+  "X4.17": {
+   "problem": "the program does not compile on it: cannot find symbol"
+  },
+  "X4.18": {
+   "problem": "the program does not compile on it: cannot find symbol"
+  }
+ },
+ "standing": {
+  "comparable": false,
+  "controls": [
+   "X4.3"
+  ],
+  "broken": [
+   "X4.3"
+  ],
+  "hasChange": null,
+  "claims": {
+   "X4.3": "not comparable",
+   "X4.17": "not comparable",
+   "X4.18": "not comparable",
+   "X4.1": "not comparable",
+   "X4.2": "not comparable",
+   "X4.4": "not comparable",
+   "X4.5": "not comparable",
+   "X4.7": "not comparable",
+   "X4.8": "not comparable",
+   "X4.9": "not comparable",
+   "X4.10": "not comparable",
+   "X4.11": "not comparable",
+   "X4.12": "not comparable",
+   "X4.13": "not comparable",
+   "X4.14": "not comparable",
+   "X4.15": "not comparable",
+   "X4.16": "not comparable"
+  },
+  "unavailableControl": {
+   "X4.17": "X4.3",
+   "X4.18": "X4.3",
+   "X4.1": "X4.3",
+   "X4.2": "X4.3",
+   "X4.4": "X4.3",
+   "X4.5": "X4.3",
+   "X4.8": "X4.3",
+   "X4.9": "X4.3",
+   "X4.10": "X4.11",
+   "X4.12": "X4.13",
+   "X4.14": "X4.11",
+   "X4.15": "X4.16"
+  }
+ },
+ "programs": {
+  "report/LostPermit.java": {
+   "sha256": "e8d03ad6df68da7d531b8356113fd321188a5fc188b30a23312c2d06d0f00871",
+   "release": {
+    "exit": 0,
+    "output": "call 1: java.lang.IllegalStateException: the consumer failed\ncall 2: io.github.resilience4j.bulkhead.BulkheadFullException: Bulkhead 'orders' is full and does not permit further calls\nfree: 0 of 1"
+   }
+  }
+ }
+}

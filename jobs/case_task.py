@@ -12,6 +12,9 @@ operation runs the step, and so does the job that consumes it.
   STEP  fix            build the case's jars at the fix and run the landed test classes there
         parent         the same at the parent, with the parent's own copies of the landed classes
         transplant     the parent with the fix's changed test files laid over it; evidence, never a gate
+        resolve-fix, resolve-parent
+                       ask for what the Gradle build of that side needs, and build nothing: for a resolution's fetch run
+        verify         read back what a resolution built and kept, against its own inventory, and build nothing
         source-fix, source-parent
                        the changed module compiled from its exact pinned sources, resources and version template with
                        javac alone, for a pin whose build can no longer be configured (a SNAPSHOT parent that has gone)
@@ -82,10 +85,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import archives  # noqa: E402
+import network_tests  # noqa: E402
 from jdk import matches_release, parse_jdk_release
 
 SPEC = "itl-case-task/v1"
-STEPS = ("fix", "parent", "transplant", "source-fix", "source-parent")
+STEPS = ("fix", "parent", "transplant", "resolve-fix", "resolve-parent", "verify", "source-fix", "source-parent")
+RECORDS = "records"      # beside the archives a resolution keeps: what each step wrote of them, for `verify`
 TEST_FILE = re.compile(r"^(?:(.*)/)?src/test/(?:java/)?(.+)\.java$")
 TEST_NAME = re.compile(r"^(Test\w*|\w*Tests?|\w*TestCase)$")           # what Surefire's default includes take
 MAIN_FILE = re.compile(r"^(?:(.*)/)?src/(?:main/)?java(?:[1-9][0-9]*)?/(.+)\.java$")
@@ -335,6 +340,33 @@ gradle.allprojects { project ->
                 into.mkdirs()
                 new File(into, (project.path == ':' ? '_' : project.path.replace(':', '_')) + '.txt').text = lines.join('\n') + (lines ? '\n' : '')
             }
+        }
+    }
+}
+"""
+
+
+# Every task of the build is there and none runs. Each project then asks for the files its own tasks would read, which
+# resolves the configurations behind them, from inside the project as Gradle wants it. A task whose inputs can't be
+# told before another has run says so, and the rounds that follow find what it lacks.
+GRADLE_RESOLVE = r"""
+def asked = java.util.Collections.synchronizedMap([:])
+gradle.allprojects { project ->
+    project.tasks.register('itlResolve') { task ->
+        def path = project.path
+        task.doLast {
+            asked.getOrDefault(path, []).each { other ->
+                try { other.inputs.files.files.size() }
+                catch (Throwable e) { println "resolve: ${other.path}: ${e.message?.readLines()?.find()}" }
+            }
+        }
+    }
+}
+if (gradle.parent == null) {
+    gradle.taskGraph.whenReady { graph ->
+        graph.allTasks.findAll { it.name != 'itlResolve' }.each { task ->
+            asked.computeIfAbsent(task.project.path) { [] } << task
+            task.enabled = false
         }
     }
 }
@@ -1104,6 +1136,23 @@ def counted(folder: Path) -> tuple[dict, list[str]]:
     return counts, sorted(failing)
 
 
+def without_network(step: str, out: Path, reports: Path, ran: int, sources) -> tuple[list[dict], list[dict], list[str]]:
+    """The failed tests of a step that lacked a network (jobs/network_tests.py): the ones set aside, the ones that are the
+    case's own evidence and so can't be, and why the two sides disagree. SOURCES gives a class's file at the parent and
+    at the fix. The fix proposes, and each other step only confirms what the fix set aside."""
+    lacking = network_tests.of_reports(sorted(reports.glob("**/TEST-*.xml")))
+    row = lambda test: {"test": test, "why": f"needs {lacking[test]['why']}"}      # noqa: E731
+    if step == "fix":
+        own = [row(test) for test, r in lacking.items() if network_tests.changed(r["name"], *sources(r["class"]))]
+        aside = [row(test) for test in lacking if test not in {r["test"] for r in own}]
+        return (aside, own, []) if ran > len(aside) or not aside else ([], own + aside, [])
+    try:
+        proposed = [r["test"] for r in json.loads((out / "tests-fix.json").read_text()).get("setAside") or []]
+    except (OSError, ValueError):
+        proposed = []
+    return [row(test) for test in proposed if test in lacking], [], [test for test in proposed if test not in lacking]
+
+
 def inventory(case: str, step: str, revision: str, keep: Path, prefixes: list[str], how: str) -> dict:
     """The archives a step kept, each at both levels (its bytes, its entries: jobs/archives.py) with every entry's
     digest, so that a later build of the same revision can be bound to it by what it holds, and the classes compiled
@@ -1202,10 +1251,52 @@ def main(argv=None) -> int:
         spec = {**spec, "notTheOperations": other}   # a job on a bundle that exists goes on, and its record says so
     use_layout(spec.get("layout"))
     try:
+        if argv[1] == "verify":
+            return verify_kept(Path(argv[2]), spec)
         return step_of(spec, argv[1], Path(argv[2]))
     except Stop as e:
         print(f"case_task: {e}")
         return 2
+
+
+def auxiliary_reports(spec: dict, sides=("fix", "parent")) -> list[str]:
+    """Optional reports promised by the template and handed on with the kept archives."""
+    return [f"{stem}-{side}.{ext}" for flag, stem, ext in (
+        ("effectivePom", "effective-pom", "xml"), ("activeProfiles", "active-profiles", "txt"),
+        ("consumerCheck", "consumer", "json"), ("pluginReports", "plugin-reports", "json"))
+        if spec.get(flag) for side in sides]
+
+
+def verify_kept(out: Path, spec: dict) -> int:
+    """Read back the archives that the resolution's offline run built and kept, and hand on what each step wrote of them.
+    The runner has held the whole tree to its digest in the receipt. This holds each archive to the inventory a caller
+    works from. A second build of the same pins, which this job made until 2026-12-23, passed in all of 169 jobs."""
+    if not os.environ.get("ITL_RETAINED_JARS"):
+        raise Stop("the resolution kept no archives on this machine: ask for it again (`pipeline.py resolve KEY --again`)")
+    root, read = Path(os.environ["ITL_RETAINED_JARS"]), {}
+    for side in ("fix", "parent"):
+        kept = json.loads((root / RECORDS / f"artifacts-{side}.json").read_text())
+        for jar in kept["jars"]:
+            found = archives.identity(root / side / jar["name"]) if (root / side / jar["name"]).is_file() else None
+            if found is None or found["sha256"] != jar["sha256"]:
+                raise Stop(f"the kept {side}/{jar['name']} is not the archive its inventory names")
+        for module, scope in (kept.get("runtime") or {}).items():
+            for row in scope["entries"]:
+                if row.get("kind") == "file" and row.get("sha256") and not (root / side / "runtime" / row["sha256"]).is_file():
+                    raise Stop(f"the kept runtime of {module} at the {side} lacks {row.get('file')}")
+        read[side] = len(kept["jars"])
+    records = [f"{kind}-{side}.json" for side in ("fix", "parent") for kind in ("tests", "artifacts")]
+    records += ["tests-transplant.json", *auxiliary_reports(spec)]
+    for name in records:
+        if not (root / RECORDS / name).is_file():
+            raise Stop(f"the resolution did not retain {name}")
+    out.mkdir(parents=True, exist_ok=True)
+    for name in records:
+        shutil.copyfile(root / RECORDS / name, out / name)
+    said = {"archives": read, "tree": os.environ.get("ITL_RETAINED_JARS_DIGEST"), "built": False}
+    (out / "kept.json").write_text(json.dumps(said, sort_keys=True) + "\n")
+    print(f"read back {read['fix']} archive(s) of the fix and {read['parent']} of the parent, as the resolution built them; nothing was built again")
+    return 0
 
 
 def another_spec(path: str, spec: dict) -> str | None:
@@ -1235,7 +1326,7 @@ def step_of(spec: dict, step: str, out: Path) -> int:
     out.mkdir(parents=True, exist_ok=True)
     out = out.resolve()
     mirror = os.path.expanduser(spec["mirror"])
-    side = "fix" if step in ("fix", "source-fix") else "parent"
+    side = "fix" if step in ("fix", "source-fix", "resolve-fix") else "parent"
     revision = spec["revisions"][side]
     view = Path(v) if (v := os.environ.get(spec.get("viewEnv") or "ITL_READINESS_VIEW") or os.environ.get("ITL_READINESS_VIEW")) else None
     # A resolution gives its steps a scratch folder that lasts from round to round: the unpacked distribution, the
@@ -1395,6 +1486,8 @@ def gradle_tests(project, chosen, tasks):
 
 def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     case, tool = spec["case"], spec["tool"]
+    if resolving := step.startswith("resolve-"):
+        step = side      # the same build of the same side, with every task turned off
     tree = work / "tree"
     checkout(mirror, revision, tree)
     base = (spec.get("base") or "").strip("/")
@@ -1517,7 +1610,8 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
                 shutil.rmtree(dist, ignore_errors=True)
                 os.replace(unpacking, dist)
         # The step's own home, kept from run to run: a resolution clears its failed lookups between rounds.
-        env["GRADLE_USER_HOME"] = str(scratch / f"gradle-home-{case}-{step}")
+        # The transplant builds the parent's tree with the fix's tests, on the parent's home.
+        env["GRADLE_USER_HOME"] = str(scratch / f"gradle-home-{case}-{side}")
         Path(env["GRADLE_USER_HOME"]).mkdir(parents=True, exist_ok=True)
         if values.get("gradleTmp") == "project":
             (root / ".gradle/tmp").mkdir(parents=True, exist_ok=True)
@@ -1526,7 +1620,7 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
             env[f"JDK{releases[i]['feature']}"] = env[f"JAVA{releases[i]['feature']}_HOME"] = str(home)
         inits = [os.environ["ITL_READINESS_GRADLE_INIT"]] if os.environ.get("ITL_READINESS_GRADLE_INIT") else []
         if env.get("ITL_READINESS_SCRATCH") and any((root / folder).is_dir() for folder in ("build-logic", "buildSrc")):
-            env["ITL_LOGIC_CACHE"] = str(scratch / f"itl-build-logic-{case}-{step}")
+            env["ITL_LOGIC_CACHE"] = str(scratch / f"itl-build-logic-{case}-{side}")
             logic = work / "build-logic.init.gradle"
             logic.write_text(GRADLE_LOGIC)
             inits.append(str(logic))
@@ -1555,6 +1649,10 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
             tasks += [project(m) + ":jar" for m in jar_modules]
         if step != "transplant":
             tasks += [project(m) + ":itlRuntimeClasspath" for m in jar_modules if runtime_of(m)]
+        if resolving:
+            (work / "resolve.init.gradle").write_text(GRADLE_RESOLVE)
+            inits.append(str(work / "resolve.init.gradle"))
+            tasks.append("itlResolve")
         cmd = [dist / f"gradle-{version}/bin/gradle", *([] if door else ["--offline"]), *(a for init in inits for a in ("-I", init)),
                "--no-daemon", "--console=plain", "--max-workers=4", "--no-build-cache", "-Dorg.gradle.caching=false", *gradle_cache_flags(version), "--no-scan",
                "-Pkotlin.compiler.execution.strategy=in-process", "-Porg.gradle.java.installations.auto-detect=false",
@@ -1565,8 +1663,20 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
         jar_dir = "build/libs"
     print("build: " + " ".join(str(c) for c in cmd)[:4000])
     sys.stdout.flush()
+    patterns = (["**/target/failsafe-reports/TEST-*.xml" if spec.get("failsafe") else "**/target/surefire-reports/TEST-*.xml"]
+                if tool == "maven" else [f"**/build/test-results/{t.split(':')[-1]}/TEST-*.xml" for t in spec.get("testTasks") or ["test"]])
     try:
         code = run(cmd, cwd=root, env=env).returncode
+        if resolving:
+            print(f"resolve-exit={code}: nothing was built, and what this left out the offline run says")
+            return 0
+        if tool == "maven" and code and not allow_failures:
+            # Maven packs no module whose tests failed. Where each failure is for want of a network, the jars are still owed.
+            made = [report for pattern in patterns for report in root.glob(pattern)]
+            if (failed := network_tests.failures(made)) and failed.keys() == network_tests.of_reports(made).keys():
+                print("every failed test lacked a network: built again, with failed tests reported and not stopping the build")
+                sys.stdout.flush()
+                code = run([*cmd, "-Dmaven.test.failure.ignore=true"], cwd=root, env=env).returncode
         if tool == "maven" and inspect and not code:
             maven_observations(spec, root, work, out, side, env, common, flags)
     finally:
@@ -1581,8 +1691,6 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     reports = out / "reports" / step
     shutil.rmtree(reports, ignore_errors=True)
     reports.mkdir(parents=True)
-    patterns = (["**/target/failsafe-reports/TEST-*.xml" if spec.get("failsafe") else "**/target/surefire-reports/TEST-*.xml"]
-                if tool == "maven" else [f"**/build/test-results/{t.split(':')[-1]}/TEST-*.xml" for t in spec.get("testTasks") or ["test"]])
     for pattern in patterns:
         for report in root.glob(pattern):
             into = reports / report.parent.relative_to(root).as_posix().replace("/", "_")
@@ -1590,6 +1698,17 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
             shutil.copy(report, into)
     counts, failing = counted(reports)
     ran = counts["tests"] - counts["skipped"]
+
+    def sources(name):
+        stem = name.split("$")[0].replace(".", "/")
+        path = next((f for f in changed if re.search(rf"(?:^|/){re.escape(stem)}\.(?:java|kt|groovy)$", f)), None)
+        at = lambda pin: git_bytes(mirror, "show", f"{pin}:{base + '/' if base else ''}{path}").decode(errors="replace")      # noqa: E731
+        return (at(spec["revisions"]["parent"]) if path not in added else None, at(spec["revisions"]["fix"])) if path else (None, None)
+    added = {g for f in git(mirror, "diff", "--no-renames", "--name-only", "--diff-filter=A", spec["revisions"]["parent"], spec["revisions"]["fix"]).splitlines()
+             if (g := inside(f))} if failing else set()
+    aside, own_evidence, unconfirmed = without_network(step, out, reports, ran, sources) if failing or step == "parent" else ([], [], [])
+    failing = [test for test in failing if test not in {r["test"] for r in aside}]
+    whole = code == 0 or (bool(aside) and ran > len(aside))     # (Gradle ends in failure for the tests set aside too)
     keep, runtime = None, {}
     if step != "transplant":
         keep = Path(os.environ.get("CASE_JARS_TO") or out / "artifacts") / step
@@ -1660,6 +1779,7 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
                         inventory_scope[module]["attached"] = attached
     parent = parent_side(step, files, chosen, ran)
     record = {"case": case, "step": step, "revision": revision, "buildExit": code, "landedClasses": [c for _, c in chosen], **counts, "failing": failing,
+              **({"setAside": aside} if aside else {}), **({"needsNetwork": own_evidence} if own_evidence else {}),
               "decisions": {"checkout": CHECKOUT, "jdks": releases, "buildOn": spec["jdk"], "profile": profile,
                             **({"aliases": spec["aliases"]} if spec.get("aliases") else {}),
                             **({"parentSide": parent} if parent else {}),
@@ -1677,8 +1797,18 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
                                             for m, scope in runtime.items()}} if wants_runtime else {}),
                             "agentPreload": {"asked": wanted, **preloads(preload_log)}}}
     if step == "transplant":
-        record["verdict"] = "fails" if failing else ("passes" if ran and code == 0 else "does-not-build")
-    (out / f"tests-{step}.json").write_text(json.dumps(record, sort_keys=True) + "\n")
+        record["verdict"] = "fails" if failing else ("passes" if ran and whole else "does-not-build")
+    def keep_record(name, text=None):
+        if text is not None:
+            (out / name).write_text(text)
+        if os.environ.get("ITL_READINESS_SCRATCH") and not os.environ.get("CASE_JARS_TO"):      # a resolution, which keeps `artifacts`
+            (out / "artifacts" / RECORDS).mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(out / name, out / "artifacts" / RECORDS / name)
+    if step != "transplant":
+        for name in auxiliary_reports(spec, (side,)):
+            if (out / name).is_file():
+                keep_record(name)
+    keep_record(f"tests-{step}.json", json.dumps(record, sort_keys=True) + "\n")
     print(json.dumps(record, sort_keys=True))
     kept = None
     if keep is not None:
@@ -1692,7 +1822,7 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
             kept["bindingControl"] = control
             print(f"binding control on {control['archive']}: packed again it is bound at the level of its {control['repacked']}; with {control['entry']} changed it is "
                   + ("not bound" if control["changed"] is None else f"STILL BOUND ({control['changed']})"))
-        (out / f"artifacts-{step}.json").write_text(json.dumps(kept, indent=1, sort_keys=True) + "\n")
+        keep_record(f"artifacts-{step}.json", json.dumps(kept, indent=1, sort_keys=True) + "\n")
         print(f"{len(kept['jars'])} jar(s) kept; changed classes found: {sum(len(j['changedClasses']) for j in kept['jars'])}")
         if control and not control["holds"]:
             return 1                                   # a comparison that cannot tell a changed class apart binds nothing
@@ -1700,8 +1830,22 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
         return 0                                       # evidence, not a gate: the verdict says what happened
     # (Gradle ends a build with a failed test in failure whatever else it built; where failures are allowed, the
     # tests that ran and the jars that are there decide.)
-    whole = code == 0 or (allow_failures and bool(failing) and bool(ran))
-    if not whole:
+    for row in aside:
+        print(f"set aside, because it {row['why']} at the fix and at the parent: {row['test']}" if step == "parent" else
+              f"to be set aside if the parent agrees, because it {row['why']}: {row['test']}")
+    if own_evidence:
+        print(f"case_task: needs-network {step} {len(own_evidence)} test(s) that the landing changed, or that are all there are: "
+              + "; ".join(f"{r['test']} {r['why']}" for r in own_evidence[:3]))
+        return 1
+    if unconfirmed:
+        print(f"case_task: network-at-the-fix-alone {step} did not fail for want of a network on test(s) that did at the fix: {', '.join(unconfirmed[:3])}")
+        return 1
+    if failing and not allow_failures:
+        said = network_tests.failures(sorted(reports.glob("**/TEST-*.xml")))
+        print(f"case_task: tests-failed {step} {len(failing)} of {ran} test(s): "
+              + "; ".join(f"{test}: {network_tests.root_cause(said[test]['text'])}" if test in said else test for test in failing[:3]))
+        return 1
+    if not (whole or bool(aside) or (allow_failures and bool(failing) and bool(ran))):
         return 1
     if chosen and not ran and not (parent and parent["mode"] == "build-only"):
         print(f"case_task: zero-tests {step} ran none of the {len(chosen)} selected tests")

@@ -1,0 +1,66 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q6",
+   "outcome": "ask",
+   "title": "OutputStreamAppender.stop leaves its stream open when the footer throws",
+   "why": "The footer is asked for before the stream is closed. An unchecked exception from it leaves stop at once, so the stream stays open and the appender counts as started.",
+   "against": "An encoder should not throw from its footer.",
+   "promise": "none: the project says nothing about a footer that fails",
+   "notice": {
+    "who": "Whoever uses an encoder whose footer can fail",
+    "effect": "hang",
+    "input": "unusual"
+   },
+   "attack": "no: the encoder is part of the application",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "OutputStreamAppender stop footer",
+    "issues": [
+     "https://github.com/qos-ch/logback/issues/1087"
+    ],
+    "fixes": []
+   },
+   "seen": "9edff6cf45a1"
+  },
+  {
+   "claim": "q7",
+   "outcome": "harmless",
+   "title": "A stream whose first close fails is not closed by a second stop",
+   "why": "The appender counts as stopped after the first attempt, so a second stop does nothing.",
+   "against": "The failure is reported. The documentation of Closeable asks a stream to let go of its resources before it throws.",
+   "attack": "no: at most one stream for each appender stays open",
+   "seen": "0b2ea30845b1"
+  },
+  {
+   "claim": "q5",
+   "outcome": "report",
+   "title": "After an IOException, stop() of an OutputStreamAppender leaves its stream open",
+   "why": "When writing an event fails, the appender marks itself as not started. stop() then returns at once, so the stream is never closed and the encoder never stopped. #1087 is about a footer that throws, which is another way.",
+   "against": "FileAppender's stream handles its own errors, so this concerns appenders with other streams.",
+   "promise": {
+    "says": "Stop this appender instance. The underlying stream or writer is also closed.",
+    "url": "https://github.com/qos-ch/logback/blob/564e55695d01fe9aea9c14f28997f53e79f2c610/logback-core/src/main/java/ch/qos/logback/core/OutputStreamAppender.java#L119",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever sends logs through an OutputStreamAppender to a connection or a pipe that can break",
+    "effect": "hang",
+    "input": "unusual"
+   },
+   "attack": "no: at most one stream for each appender stays open, and its connection is broken already",
+   "cause": "https://github.com/qos-ch/logback/blob/564e55695d01fe9aea9c14f28997f53e79f2c610/logback-core/src/main/java/ch/qos/logback/core/OutputStreamAppender.java#L130",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "OutputStreamAppender stop close IOException",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/StreamStaysOpen.java",
+   "shows": "stream closed: false"
+  }
+ ]
+}

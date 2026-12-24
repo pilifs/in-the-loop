@@ -1,0 +1,50 @@
+{
+ "schema": "judgments/v1",
+ "about": {
+  "jdk": "25.0.5.0+8-tem",
+  "jars": [
+   "org.springframework.boot:spring-boot",
+   "org.springframework.boot:spring-boot-autoconfigure",
+   "org.springframework:spring-core",
+   "org.springframework:spring-beans",
+   "org.springframework:spring-aop",
+   "org.springframework:spring-expression",
+   "org.springframework:spring-context",
+   "org.jspecify:jspecify",
+   "commons-logging:commons-logging:1.3.5",
+   "io.micrometer:micrometer-observation",
+   "io.micrometer:micrometer-commons"
+  ]
+ },
+ "noticed": [
+  {
+   "name": "keep-alive",
+   "url": "https://github.com/spring-projects/spring-boot/pull/50225",
+   "outcome": "report",
+   "origin": "pre-existing",
+   "title": "spring.task.execution.pool.keep-alive below one second makes the task executor fail",
+   "why": "The builder turns the duration into whole seconds, so 500ms becomes 0. Core threads may time out by default, and ThreadPoolExecutor refuses that without a keep-alive time. Creating the application's task executor then throws IllegalArgumentException, and the message doesn't name the property.",
+   "against": "A keep-alive below one second is rarely useful, and Spring Framework's executor takes whole seconds only.",
+   "promise": {
+    "says": "Time limit for which threads may remain idle before being terminated",
+    "url": "https://docs.spring.io/spring-boot/appendix/application-properties/index.html",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever sets a keep-alive below one second",
+    "effect": "exception",
+    "input": "unusual"
+   },
+   "attack": "no: only the application's own configuration can set it",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "keep-alive, ThreadPoolTaskExecutorBuilder, Core threads must have nonzero keep alive times",
+    "issues": [],
+    "fixes": []
+   },
+   "cause": "https://github.com/spring-projects/spring-boot/blob/4f153f065644f55e201867b43911c63b482cc8ea/core/spring-boot/src/main/java/org/springframework/boot/task/ThreadPoolTaskExecutorBuilder.java#L320",
+   "program": "report/KeepAlive.java",
+   "shows": "500ms: java.lang.IllegalArgumentException: Core threads must have nonzero keep alive times"
+  }
+ ]
+}

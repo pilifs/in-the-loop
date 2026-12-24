@@ -260,7 +260,7 @@ class OnMadeUpRepositories(test_setup.Fixture):
         self.assertEqual((spec["schema"], spec["lock"], spec["inputs"]), ("itl-rebuild/v1", f"{FOLDER}/input-lock.json", [
             {"source": "input", "mirror": str(self.input_mirror), "version": "3.4.0-SNAPSHOT", "branch": "3.x", "provides": ["g:base"]}]))
         # The profile's pins, a prepared file the build also asks a repository for, and its Ivy repository are the door's.
-        self.assertEqual(asked["cases"][0]["operation"]["door"], {"tools": ["maven"], "pins": [
+        self.assertEqual(asked["cases"][0]["operation"]["door"], {"tools": ["maven"], "names": [template.CENTRAL], "pins": [
             {"path": "com/x/r8/8.1/r8-8.1.pom", "sha256": "ab" * 32}, {"path": "g/app/1.0/app-1.0.jar", "sha256": hashlib.sha256(RELEASED).hexdigest()}], "ivy": ["https://dist.example.org/"]})
         lock = self.lock_of(asked)
         by_name = {t["name"]: t for t in asked["cases"][0]["tasks"]}
@@ -395,6 +395,46 @@ class OnMadeUpRepositories(test_setup.Fixture):
                 unittest.mock.patch.object(case_task, "run", side_effect=publish), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(rebuild.rebuilt(spec, out, view, work, work), 0)
         self.assertEqual((out/"rebuilt/g/base/3.4.0-SNAPSHOT/base-3.4.0-SNAPSHOT.jar").read_bytes(), b"sample")
+
+    @cost("tool")
+    def test_inputs_that_pin_different_maven_versions_are_built_each_with_its_own(self):
+        """Jackson Databind #6473 (proof-02-collections, 2026-12-24): the second version stopped the rebuild with a FileExistsError."""
+        import zipfile
+        asked, made = self.expanded(self.asked())
+        lock = self.lock_of(asked)
+        spec = made["specs"][f"{FOLDER}/cases/S48.rebuild.json"]
+        first, entry = spec["inputs"][0], rebuild.chosen(lock, spec["case"], "input")
+        view, work, out = self.dir/"view", self.dir/"wrk", self.dir/"output"
+        for p in (view,work,out):
+            p.mkdir()
+        wanted = {"base":"3.9.6", "app":"3.9.11", "core":"3.9.6"}
+        for version in set(wanted.values()):
+            home = "apache-maven-"+version
+            with zipfile.ZipFile(view/(home+"-bin.zip"),"w") as packed:
+                packed.writestr(home+"/bin/mvn", version)
+                packed.writestr(f"{home}/lib/maven-core-{version}.jar", "stand-in")
+            lock["entries"].append({"id":"tool:"+home, "as":home+"-bin.zip", "version":version})
+        lock["entries"] += [{**entry, "source":name, "buildTool":"apache-maven-"+version, "cases":[{"case":spec["case"], "as":"rebuild:"+name}]}
+                            for name, version in wanted.items()]
+        spec["inputs"] = [{**first, "source":name, "provides":["g:"+name]} for name in wanted]
+        spec["lock"] = str(self.dir/"lock.json")
+        Path(spec["lock"]).write_text(json.dumps(lock))
+        used = {}
+        def checkout(mirror, commit, tree):
+            tree.mkdir(parents=True)
+            (tree/"pom.xml").write_text(INPUT_POM.format(version=first["version"]))
+        def install(cmd, cwd, env):
+            used[cwd.name] = Path(cmd[0]).read_text()
+            local = next(Path(s.split("=",1)[1]) for s in map(str,cmd) if s.startswith("-Dmaven.repo.local="))
+            made = local/"g"/cwd.name/first["version"]
+            made.mkdir(parents=True)
+            (made/f"{cwd.name}-{first['version']}.pom").write_text("sample")
+            (made/"maven-metadata-local.xml").write_text("local")
+            return subprocess.CompletedProcess(cmd,0)
+        with unittest.mock.patch.object(case_task, "checkout", side_effect=checkout), \
+                unittest.mock.patch.object(case_task, "run", side_effect=install), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(rebuild.rebuilt(spec, out, view, work, work), 0)
+        self.assertEqual(used, wanted)
 
     @cost("tool")
     def test_what_a_preparation_changed_in_the_pins_own_files_is_told_from_what_it_only_created(self):

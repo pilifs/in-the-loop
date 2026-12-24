@@ -308,6 +308,9 @@ def problems(operation: dict) -> list[str]:
     if not isinstance(operation.get("task"), dict) or not operation["task"].get("steps"):
         found.append("no task steps: the task itself, as the consumer runs it offline")
     task = operation["task"] if isinstance(operation.get("task"),dict) else {}
+    fetching = task.get("fetchSteps")
+    if fetching is not None and not (isinstance(fetching, list) and fetching and all(isinstance(s, dict) and isinstance(s.get("run"), str) for s in fetching)):
+        found.append("`task.fetchSteps` lists the steps of the first fetch run, each {\"name\", \"run\"}, where they are not the task's own")
     promise = task.get("tests") if isinstance(task.get("tests"),dict) else {}
     if "byStep" in promise:
         names = [s.get("name") for s in task.get("steps", []) if isinstance(s,dict)]
@@ -358,13 +361,13 @@ def problems(operation: dict) -> list[str]:
     # A prepared tree beside the base (an input rebuilt for the case): one of the operation's `reads`, with its digest.
     beside = lambda h: {"layout", "read"} <= set(h) <= {"layout", "read", "owns"} and h["read"] in pinned_reads and h.get("owns", True) is True \
         and h["layout"] == "maven"                                                         # noqa: E731
-    if spec is not None and not (isinstance(spec, dict) and set(spec) <= {"tools", "held", "port", "pins", "ivy", "content"} and isinstance(spec.get("tools", []), list)
+    if spec is not None and not (isinstance(spec, dict) and set(spec) <= {"tools", "held", "port", "pins", "ivy", "content", "names"} and isinstance(spec.get("tools", []), list)
                                  and set(spec.get("tools", [])) <= set(DOOR_TOOLS) and type(spec.get("port", door.PORT)) is int
                                  and isinstance(held, list) and all(isinstance(h, dict) and h.get("layout") in door.LAYOUTS and (in_base(h) or beside(h)) for h in held)):
         found.append("`door` is {\"tools\": some of " + ", ".join(DOOR_TOOLS) + "; \"held\": what the base already holds for a repository's paths, each "
                      "{\"layout\": " + " | ".join(door.LAYOUTS) + ", \"path\": a folder of the base}, or a prepared tree beside it, {\"layout\": \"maven\", "
                      "\"read\": one of the operation's `reads` that has a digest, \"owns\": true}; \"port\": where it listens in the task's namespace; "
-                     "\"pins\", \"ivy\" and \"content\": see below}")
+                     "\"pins\", \"ivy\", \"content\" and \"names\": see below}")
         held = []
     if isinstance(spec, dict):
         digests = {"sha256": 64, "sha512": 128}
@@ -380,6 +383,9 @@ def problems(operation: dict) -> list[str]:
         ivy = spec.get("ivy") or []
         if not isinstance(ivy, list) or not all(isinstance(u, str) and re.match(r"https?://[^/?#]+(/[^?#]*)?$", u) for u in ivy):
             found.append("`door.ivy` lists the addresses of the Ivy repositories the build names and the door may ask (https://host/folder/)")
+        names = spec.get("names") or []
+        if not isinstance(names, list) or not all(isinstance(u, str) and re.fullmatch(r"https://[a-z0-9.-]+(/[\w.-]+)*/", u) for u in names):
+            found.append("`door.names` lists the repositories the door also answers for under their own names, each https://host/folder/")
         content = spec.get("content") or []
         for row in content if isinstance(content, list) else [None]:
             # What one of the operation's repositories holds, as the build's own content filter says it: the door asks
@@ -1941,7 +1947,12 @@ def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store
                     raise
                 expected = checksum(vouching[kind].read_text(errors="replace"), kind)
                 if digest(arrived, kind) != expected:
-                    raise Withheld("fetch", "digest-mismatch", f"{url} is not what the repository's own .{kind} says")
+                    # Seen at Maven Central (apache-resource-bundles 2): the publisher uploaded the checksum of nothing.
+                    broken = size and expected == hashlib.new(kind).hexdigest()
+                    raise Withheld("fetch", "digest-mismatch", f"{url} is not what the repository's own .{kind} says" + (
+                        f": that is the {kind} of an empty file, so the published checksum is broken and vouches for nothing. As it arrived the file "
+                        f"is {size} bytes with the sha256 {digest(arrived)}. Check it another way, such as its signature, before the operation "
+                        "pins that digest (`door.pins`, from its repository's profile)" if broken else ""))
                 by, beside = f"the repository's {kind}", kind
                 break
         not_one = None
@@ -2254,6 +2265,7 @@ def door_of(operation: dict) -> dict | None:
     port = int(spec.get("port") or door.PORT)
     return {"port": port, "url": f"http://127.0.0.1:{port}/", "tools": list(spec.get("tools") or []), "held": list(spec.get("held") or []),
             "pins": list(spec.get("pins") or []), "ivy": [str(u).rstrip("/") + "/" for u in spec.get("ivy") or []],
+            "names": [str(u).rstrip("/") + "/" for u in spec.get("names") or []],
             "content": {str(row["repository"]).rstrip("/") + "/": {"under": [g.partition(":")[0].replace(".", "/") + "/" + (g.partition(":")[2] + "/" if ":" in g else "") for g in row["groups"]],
                                                                 "absent": list(row.get("absent") or [])}
                         for row in spec.get("content") or []}}
@@ -2359,15 +2371,60 @@ def door_enter(port: int, *how: str) -> list[str]:
     return [sys.executable, str(HERE / "door.py"), "enter", "--port", str(port), *how, "--"]
 
 
-# What runs behind a door to see that it is the one thing that answers: the door itself, and a public address by number.
+def own_names(box: list[str], folder: Path, operations: list[dict]) -> tuple[list[str], list[str], list[str]]:
+    """The box of a run whose door also answers under repositories' own names (`door.names`), what `door_enter` is told
+    then, and what the probe is: each as it was where no operation names any. The certificate is made in `folder` for
+    this run, and every JDK the operations read is given a copy of its trusted ones that has it too, laid over its own
+    in this box alone. (A JDK that a step unpacks for itself is not: it trusts what it came with.)"""
+    bases = sorted({base for op in operations if (spec := door_of(op)) for base in spec["names"]})
+    if not bases:
+        return box, [], []
+    hosts = sorted({urlsplit(base).netloc for base in bases})
+    made = door.certify(folder, hosts)
+    (folder / "hosts").write_text(Path("/etc/hosts").read_text().rstrip("\n") + "\n127.0.0.1 " + " ".join(hosts) + "\n")
+    lay = [(folder, folder), (folder / "hosts", os.path.realpath("/etc/hosts"))]
+    for index, declared in enumerate(sorted({row["path"] for op in operations for row in reads_of(op)})):
+        home, seen_at = storage.host_path(declared), Path(declared).expanduser()
+        own = next((home / rel for rel in ("lib/security/cacerts", "jre/lib/security/cacerts") if (home / rel).is_file()), None)
+        if own is None or not (home / "bin/keytool").is_file():
+            continue
+        # This preparation runs on the host. Only use the runner's own tool here.
+        keytool = shutil.which("keytool")
+        if not keytool or not Path(keytool).is_absolute():
+            raise ValueError("the runner needs keytool on its own PATH to prepare repository certificates")
+        trusted = folder / f"cacerts-{index}"
+        shutil.copyfile(own, trusted)
+        done = subprocess.run([keytool, "-importcert", "-noprompt", "-alias", "itl-door", "-file", made["ca"], "-keystore", str(trusted),
+                               "-storepass", "changeit"], capture_output=True, text=True, timeout=120)
+        if done.returncode:
+            raise ValueError(f"the JDK at {declared} could not be given the door's certificate: {(done.stdout + done.stderr).strip()[-200:]}")
+        # (A JDK of the machine may keep its trusted certificates elsewhere, behind a link.)
+        lay.append((trusted, seen_at / own.relative_to(home) if own.resolve().is_relative_to(home.resolve()) else own.resolve()))
+    told = folder / "names.json"
+    told.write_text(json.dumps({"bases": bases, **made}) + "\n")
+    return sandbox.low_ports(box, lay), ["--names", str(told)], [str(told)]
+
+
+# What runs behind a door to see that it is the one thing that answers: the door itself, also under each name it was
+# given, and a public address by number.
 DOOR_PROBE = r"""
-import json, socket, sys, urllib.request
+import json, socket, ssl, sys, urllib.request
 seen = {"interfaces": sorted(name for _, name in socket.if_nameindex())}
 try:
     with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(sys.argv[1] + ".itl-door", timeout=20) as answer:
         seen["door"] = json.loads(answer.read())["door"]
 except Exception as e:
     seen["door"] = f"no answer: {type(e).__name__}: {e}"
+if len(sys.argv) > 3:
+    names = json.load(open(sys.argv[3]))
+    trusted = urllib.request.HTTPSHandler(context=ssl.create_default_context(cafile=names["ca"]))
+    seen["names"] = {}
+    for base in names["bases"]:
+        try:
+            with urllib.request.build_opener(urllib.request.ProxyHandler({}), trusted).open(base + ".itl-door", timeout=20) as answer:
+                seen["names"][base] = json.loads(answer.read())["door"]
+        except Exception as e:
+            seen["names"][base] = f"no answer: {type(e).__name__}: {e}"
 s = socket.socket()
 s.settimeout(3)
 try:
@@ -2381,31 +2438,31 @@ open(sys.argv[2], "w").write(json.dumps(seen))
 """
 
 
-def through(the_door: door.Door, box: list[str], port: int, cmd: list[str], timeout: float, **popen) -> int:
+def through(the_door: door.Door, box: list[str], port: int, cmd: list[str], timeout: float, names: list[str] = (), **popen) -> int:
     """A command behind an open door: it runs in the sandbox, where `door.py enter` listens and hands the socket out,
     and the door answers from here, outside the command's namespace, for as long as the command runs."""
     ours, theirs = socket.socketpair()
-    serving = None
+    serving = []
     with ours:
-        proc = subprocess.Popen([*box, *door_enter(port, "--fd", str(theirs.fileno())), *cmd], pass_fds=[theirs.fileno()], **popen)
+        proc = subprocess.Popen([*box, *door_enter(port, *names, "--fd", str(theirs.fileno())), *cmd], pass_fds=[theirs.fileno()], **popen)
         theirs.close()
         try:
             ours.settimeout(60)
             try:
-                _, fds, _, _ = socket.recv_fds(ours, 16, 1)
+                _, fds, _, _ = socket.recv_fds(ours, 16, 2)
             except OSError:
                 fds = []
-            if fds:
-                serving = the_door.serve(socket.socket(fileno=fds[0]))
+            for fd, stands_for in zip(fds, (None, json.loads(Path(names[1]).read_text()) if names else None)):
+                serving.append(the_door.serve(socket.socket(fileno=fd), stands_for))
             return proc.wait(timeout)
         except subprocess.TimeoutExpired:
             proc.kill()
             proc.wait()
             return 124
         finally:
-            if serving:
-                serving.shutdown()
-                serving.server_close()
+            for server in serving:
+                server.shutdown()
+                server.server_close()
             the_door.hang_up()      # the command is over: nobody it left behind goes on being answered
 
 
@@ -2433,24 +2490,25 @@ def equip(view: Path, operation: dict, files: dict | None = None) -> dict:
     return {"ITL_READINESS_M2": str(view / maven), "ITL_READINESS_FETCHED_M2": str(fetched), "ITL_READINESS_GRADLE_INIT": str(init), **at_the_door}
 
 
-def door_seen(run, url: str, tmp: Path, state: str) -> dict:
+def door_seen(run, url: str, tmp: Path, state: str, names: list[str] = ()) -> dict:
     """What a probe saw behind a door, and whether that shows the door to be the one thing that answers there, in
-    the state it is said to be in. `run(cmd)` starts a command behind the door, in the task's sandbox, whose /tmp
+    the state it is said to be in, also under the names it was given (`own_names`). `run(cmd)` starts a command behind the door, in the task's sandbox, whose /tmp
     is the folder `tmp`."""
     said = tmp / "itl-door-probe.json"
-    run([sys.executable, "-c", DOOR_PROBE, url, "/tmp/" + said.name])
+    run([sys.executable, "-c", DOOR_PROBE, url, "/tmp/" + said.name, *names])
     try:
         probe = json.loads(said.read_text())
     except (OSError, ValueError):
         probe = {"door": "the probe behind the door said nothing"}
     said.unlink(missing_ok=True)
     return {"state": state, "address": url, "probe": probe,
-            "enforced": probe.get("door") == state and probe.get("interfaces") in (["lo"], []) and probe.get("connect") != "connected"}
+            "enforced": probe.get("door") == state and probe.get("interfaces") in (["lo"], []) and probe.get("connect") != "connected"
+            and (not names or set((probe.get("names") or {"": None}).values()) == {state})}
 
 
 def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, base: Path, extra_ro=(), fetched=None,
                  the_door: door.Door | None = None, staged: Path | None = None, door_log: Path | None = None, scratch: Path | None = None,
-                 over: Path | None = None) -> tuple[bool, list[dict], dict]:
+                 over: Path | None = None, fetch_steps: list[dict] | None = None) -> tuple[bool, list[dict], dict]:
     """The operation's task with no network and the base read-only: whether every step exited 0, each
     step's record, and what a probe saw in the sandbox it ran in. A step that fails ends the run, unless the
     task says its steps are `independent` (one a pin): then each runs, and a round learns what every one lacks.
@@ -2494,6 +2552,9 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
     box, tmp = sandbox.alone(out.parent / "box" / out.name, writable, readable, discarded, hidden=hidden)
     if aliases := storage.mount_views(reads_of(operation)):
         box = box[:-1] + [part for _, src, dest in aliases for part in ("--ro-bind", src, dest)] + ["--"]
+    names, probed = [], []
+    if spec:
+        box, names, probed = own_names(box, out.parent / "box" / f"{out.name}-names", [operation])
     seen["alone"] = {"home": "empty, of this run", "tmp": "empty, of this run", "reads": [str(p) for p in (base, *extra_ro, *reads)],
                      "workTree": tree_is}
     env = {**sandbox.clean(os.environ, Path("/tmp")), **(operation["task"].get("env") or {}),
@@ -2507,20 +2568,21 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
         furnish(out.parent / "box" / out.name / "home", operation)
         if the_door is not None:
             env["ITL_READINESS_PHASE"] = "fetch"
-            behind = lambda cmd, **popen: through(the_door, box, spec["port"], cmd, timeout, **popen)      # noqa: E731
+            behind = lambda cmd, **popen: through(the_door, box, spec["port"], cmd, timeout, names, **popen)      # noqa: E731
         else:
-            enter = door_enter(spec["port"], "--closed", str(config))
+            enter = door_enter(spec["port"], *names, "--closed", str(config))
             behind = lambda cmd, **popen: subprocess.run([*box, *enter, *cmd], timeout=timeout, **popen).returncode      # noqa: E731
         # Shown, as the offline condition is: the door answers in the task's sandbox, and nothing else does.
         state = "open" if the_door is not None else "closed"
-        seen["door"] = door_seen(lambda cmd: behind(cmd, cwd=cwd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL), spec["url"], tmp, state)
+        seen["door"] = door_seen(lambda cmd: behind(cmd, cwd=cwd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL), spec["url"], tmp, state, probed)
         if not seen["door"]["enforced"]:
             sandbox.discard(out.parent / "box" / out.name)
             raise Withheld("consumer", "door-unenforceable", f"the task's door could not be shown to be the one thing that answers ({state}): "
                                                              f"{json.dumps(seen['door']['probe'])[:300]}")
     steps, ok = [], True
     with open(log, "a") as sink:
-        for step in operation["task"]["steps"]:
+        # The fetch may use only a subset. Keep the operation and its key intact for the spec check.
+        for step in (fetch_steps if the_door is not None and fetch_steps else operation["task"]["steps"]):
             started = time.monotonic()
             wall_start = time.time()
             sink.write(f"--- {step.get('name') or step['run'][:60]}\n")
@@ -2574,7 +2636,9 @@ def consumer_failure(step: dict, text: str, *, phase: str = "offline") -> Withhe
     # build's own [ERROR] and "What went wrong" lines, which a build that ran through also prints: a parent step whose
     # tests may fail (`parentFailures`), Maven reporting failed tests under -Dmaven.test.failure.ignore, or a plugin
     # that logs at error level and does not fail the build.
-    for outcome in ("zero-tests", "zero-changed-classes", "missing-jar", "missing-classpath", "missing-runtime-module", "missing-retained-bytes"):
+    # Failed tests are named by the step itself, each with the last exception of its trace: the build tool says only that
+    # there were some, and a person then had to open the log to learn which (VF-140).
+    for outcome in ("needs-network", "network-at-the-fix-alone", "tests-failed", "zero-tests", "zero-changed-classes", "missing-jar", "missing-classpath", "missing-runtime-module", "missing-retained-bytes"):
         if line := next((line for line in lines if line.startswith(f"case_task: {outcome} ")), None):
             return reason(outcome, line)
     errors = [e for line in lines if line.startswith(("[ERROR]", "[FATAL]"))
@@ -2587,10 +2651,17 @@ def consumer_failure(step: dict, text: str, *, phase: str = "offline") -> Withhe
     if errors:
         if cause := next((line for line in errors if "must be unique" in line and "duplicate declaration" in line), None):
             return reason("maven-model", cause)
+        newer = next(((line, m) for line in errors if (m := re.search(r"compiled by a more recent version of the Java Runtime \(class file version (\d+)", line))), None)
+        if newer:      # a plugin of the build: its class files' version is the Java's plus 44
+            return reason("unsupported-release", f"the build requires JDK {int(newer[1][1]) - 44}+ to run on: {newer[0]}")
         if cause := next((line for line in errors if "Maven extension:" in line), None):
             detail = next((line for line in errors if "NullInjectedIntoNonNullable" in line), "")
             return reason("maven-extension", " ".join(filter(None, [cause, detail])))
         if cause := next((line for line in errors if re.search(r"Rule \d+.*failed|(?i:enforcer).*failed", line)), None):
+            # Enforcer can put the actual version requirement on a separate error line.
+            detail = next((line for line in errors if "Detected JDK" in line and "not in the allowed range" in line), None)
+            if detail and detail != cause:
+                return reason("maven-enforcer", f"{detail} ({cause})")
             return reason("maven-enforcer", cause)
         picked = [e for e in errors if not e.startswith(("To see the full stack trace", "Re-run Maven using", "For more information about the errors", "[Help "))]
         return reason("maven-build", "; ".join((picked or errors)[:3]))
@@ -2623,6 +2694,18 @@ DEPENDENCY_ERROR = re.compile(
 def fetch_run_failure(record: dict) -> Withheld | None:
     """When a fetch run behind an open door fails with a deterministic build/environment error and no dependency
     misses or door refusals, fail fast instead of running an identical offline round."""
+    log_path = Path(record["log"]) if record.get("log") else None
+    if log_path is not None and log_path.is_file():
+        # A step that only asks for the build's inputs exits 0 whatever Gradle said, so that the other pin's is asked too
+        # (jobs/case_task.py, `resolve-exit`). What no file can mend, such as a JDK that isn't there, ends it here.
+        said = log_path.read_bytes()
+        for step in record.get("steps") or []:
+            text = said[step.get("logStart", 0):step.get("logEnd", 0)].decode(errors="replace")
+            code = re.search(r"^resolve-exit=(-?\d+)", text, re.M)
+            if code and int(code[1]):
+                failure = consumer_failure({**step, "exitCode": int(code[1])}, text, phase="in the fetch run")
+                if failure.outcome in DETERMINISTIC_CONSUMER:
+                    return failure
     if record.get("exitedZero"):
         return None
     door_said = record.get("door") or {}
@@ -2630,7 +2713,6 @@ def fetch_run_failure(record: dict) -> Withheld | None:
         return None
     stopped = next((s for s in record.get("steps") or [] if s["exitCode"] not in
                     (s["expectExit"] if isinstance(s.get("expectExit"), list) else [s.get("expectExit", 0)])), None)
-    log_path = Path(record["log"]) if record.get("log") else None
     if stopped is None or log_path is None or not log_path.is_file():
         return None
     text = log_path.read_text(errors="replace")
@@ -2642,7 +2724,7 @@ def fetch_run_failure(record: dict) -> Withheld | None:
     failure = consumer_failure(stopped, diagnostic, phase="in the fetch run")
     if failure.outcome in DETERMINISTIC_CONSUMER:
         return failure
-    if failure.outcome in ("maven-build", "gradle-build") and not DEPENDENCY_ERROR.search(text):
+    if failure.outcome in ("maven-build", "gradle-build", "tests-failed", "needs-network", "network-at-the-fix-alone") and not DEPENDENCY_ERROR.search(text):
         return failure
     return None
 
@@ -3082,10 +3164,10 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
         deeper = 0                  # failed rounds in a row whose misses brought something: a graph that shows a layer a start
         reopen = True               # whether opening the door again may help: not once it was opened again and brought nothing
 
-        def fetch_run(tag: str, pinned: list) -> dict:
+        def fetch_run(tag: str, pinned: list, only: list | None = None) -> dict:
             """The task's own steps once, behind an open door, and the record of that. What the task writes here is no
             result, and neither is its exit: the run brings files into staging and can grant nothing. `tag` names its
-            folders and logs (`fetch` for the one before the rounds)."""
+            folders and logs (`fetch` for the one before the rounds). `only`: the steps to run in place of the task's own."""
             nonlocal taken
             view, out, log = work / f"view-{tag}", work / f"out-{tag}", work / f"consumer-{tag}.log"
             laid = lay(view)
@@ -3102,7 +3184,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                 with (download_phase() if os.environ.get("ITL_DOWNLOAD_STATE") else fetch_slot(repositories)) as slot_ref:      # one of the machine's, when a repository of it is outside
                     try:
                         started = time.monotonic()
-                        ok, steps, seen = run_consumer(operation, view, out, cwd, log, base, extra_ro=[staging], fetched=laid, the_door=the_door,
+                        ok, steps, seen = run_consumer(operation, view, out, cwd, log, base, extra_ro=[staging], fetched=laid, the_door=the_door, fetch_steps=only,
                                                        scratch=work / f"scratch-{tag}", over=over)
                     finally:
                         # The fetch run is over: the door asks nobody from here on, whoever still held a connection to it.
@@ -3144,12 +3226,15 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             with download_phase():
                 staged += [{**fetch_pinned(pin, staging, allow, store), "phase": "pinned"} for _, pin in need]
             pinned, need = list(staged), []
-            receipt["fetchRun"] = fetch_run("fetch", pinned)
-            if not receipt["fetchRun"]["exitedZero"] and (early := fetch_run_failure(receipt["fetchRun"])):
+            first = operation["task"].get("fetchSteps")
+            receipt["fetchRun"] = fetch_run("fetch", pinned, first)
+            if early := fetch_run_failure(receipt["fetchRun"]):
                 raise early
             # A fetch run that did not exit 0 may have stopped before it had asked for everything (a request of its
             # tool's that timed out): the first round's misses are then likely one layer of several.
-            deeper = 0 if receipt["fetchRun"]["exitedZero"] else 1
+            # So are they when the fetch run only asked for the build's declared inputs, and ran none of the task's steps.
+            whole = not first or {s["run"] for s in first} & {s["run"] for s in operation["task"]["steps"]}
+            deeper = 0 if receipt["fetchRun"]["exitedZero"] and whole else 1
         for n in range(1, limit + 2):
             entry = {"n": n, "fetched": carried, "missing": [], "result": None, "offlineSeconds": None, "askedNew": 0}
             carried = []
@@ -3224,7 +3309,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                     promise = operation["task"].get("tests") or {}
                     shown = evidence.scoped_tests(promise, steps) if "byStep" in promise else evidence.tests(promise, out, log)
                     receipt["offline"]["evidence"] = {x: shown[x] for x in ("source", "reports", "runs", "executed", "failed", "errors", "skipped", "suites", "promised", "unmet", "why", "population", "steps",
-                                                                                           "failing", "erroring", "unreadable") if x in shown}
+                                                                                           "failing", "erroring", "unreadable", "setAside") if x in shown}
                     if shown["unmet"]:
                         raise Withheld("level", "tests-not-shown" if shown["executed"] < shown["promised"]["min"] else "tests-not-as-declared",
                                        "the task ran through, and at the level tests-run that is not enough: " + "; ".join(shown["unmet"]))
@@ -3261,7 +3346,9 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                         # (VF-097 item 3: seven rounds of 2 to 8 paths each for Spring Framework #37593, after a fetch
                         # run that had failed on a timeout).
                         phase[0] = f"the fetch run before round {n + 1}"
-                        again = fetch_run(f"fetch-{n + 1}", [])
+                        # A step that passed has what it needs.
+                        lacking = [s for s, ran in zip(operation["task"]["steps"], steps) if ran["exitCode"]] if len(steps) == len(operation["task"]["steps"]) else None
+                        again = fetch_run(f"fetch-{n + 1}", [], lacking)
                         reopen = bool(again["fetched"])      # a task that asks an open door for nothing it needs is not asked twice
                     continue
             deeper = 0

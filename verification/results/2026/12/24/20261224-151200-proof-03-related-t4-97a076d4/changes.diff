@@ -1,0 +1,209 @@
+Binary file verification/experiments/proof-03-stateful-io/runs/related/T4/raw.tar.gz changed
+--- /dev/null
++++ b/verification/experiments/proof-03-stateful-io/runs/related/T4/result.json
+@@ -0,0 +1,205 @@
++{
++ "schema": "stateful-io-run/v1",
++ "label": "related",
++ "case": "T4",
++ "registrationSha256": "335f3d1e0a101c7c1f67c4fea514302645a90ed3140bf62862ce3cf33789c854",
++ "checkerSha256": "c569ccf840b90cfc3a2c379edaa38ab3785cfcb422f190af216240fafaf11511",
++ "leastSeconds": 600,
++ "job": "20261224-151200-proof-03-related-t4-97a076d4",
++ "source": "0003c9b05431807ebd761192d160f81e2ae94980",
++ "deployments": {
++  "fix": {
++   "archives": [
++    {
++     "file": "commons-io-2.23.0-SNAPSHOT.jar",
++     "sha256": "c291a2cb101b0e27ccd313d697f9dd0e1f7f0694f90fa64c1a2c6814581b1f53"
++    }
++   ],
++   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
++  }
++ },
++ "answers": {
++  "T4.1-repeated": {
++   "fix": {
++    "jvm": {
++     "points": 1920,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.94,
++     "output": "T4.1-repeated.fix.json",
++     "sha256": "2fa17c2c29cd9ef51e8b9c7d0e248068e866b5957e54a939629a9bcb17775a8c",
++     "paths": 90,
++     "solver_calls": 1544,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "front.length <= 3 && size >= 0 && size <= 3 && count >= -2 && count <= 5",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "T4.2-counted": {
++   "fix": {
++    "jvm": {
++     "points": 24,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 49.714,
++     "output": "T4.2-counted.fix.json",
++     "sha256": "3c18ba9003590f053641114dff82ec77e13849d48e92505987244ccf3b405c33",
++     "paths": 422,
++     "merges": 1,
++     "loops": [
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2"
++     ],
++     "relations": [
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.currentBufferIndex <= 0 or ByteArrayOutputStream.count > ByteArrayOutputStream.currentBufferIndex",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.currentBufferIndex <= 0 or ByteArrayOutputStream.count >= ByteArrayOutputStream.reuseBuffers",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.currentBufferIndex <= the length of ByteArrayOutputStream.currentBuffer",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.currentBufferIndex <= writeRepeat's local 2",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.currentBufferIndex = writeRepeat's local 3",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.filledBufferSum <= the length of ByteArrayOutputStream.currentBuffer",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.filledBufferSum <= writeRepeat's local 2",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.filledBufferSum <= writeRepeat's local 3",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.filledBufferSum = writeRepeat's local 3 - 524287",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.filledBufferSum >= ByteArrayOutputStream.currentBufferIndex",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.filledBufferSum >= ByteArrayOutputStream.reuseBuffers",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count <= the length of ByteArrayOutputStream.currentBuffer",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count <= writeRepeat's local 2",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count >= ArrayList.modCount",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count >= ByteArrayOutputStream.currentBufferIndex",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count >= ByteArrayOutputStream.filledBufferSum",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count >= ByteArrayOutputStream.reuseBuffers",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count >= the length of ArrayList.elementData",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count >= the length of ByteArrayOutputStream.currentBuffer",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count >= writeRepeat's local 1",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 <= 0 or ByteArrayOutputStream.count > ByteArrayOutputStream.currentBufferIndex",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 <= 0 or ByteArrayOutputStream.count >= ByteArrayOutputStream.reuseBuffers",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 <= the length of ByteArrayOutputStream.currentBuffer",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 <= writeRepeat's local 2",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 = ByteArrayOutputStream.count",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 >= ArrayList.modCount",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 >= ByteArrayOutputStream.currentBufferIndex",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 >= ByteArrayOutputStream.filledBufferSum",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 >= ByteArrayOutputStream.reuseBuffers",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 >= the length of ArrayList.elementData",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 >= the length of ByteArrayOutputStream.currentBuffer",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 >= writeRepeat's local 1",
++      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 is what it was or ByteArrayOutputStream.count > the length of ByteArrayOutputStream.currentBuffer"
++     ],
++     "exhausted_unwinding": [
++      {
++       "class": "org.apache.commons.io.output.AbstractByteArrayOutputStream",
++       "method": "writeRepeat",
++       "pc": 2,
++       "line": 371,
++       "unwind": 1
++      }
++     ],
++     "solver_calls": 4078,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "size >= 0 && size <= 1024 && count >= 0 && count <= 1000000",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "the JVM has the memory for every array of up to 2147483645 elements that is asked for",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "T4.3-control": {
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.023,
++     "output": "T4.3-control.fix.json",
++     "sha256": "ee8b2d453f951896fcf81db1072d93a57c5e3852567037c796edbaada8308620",
++     "paths": 2,
++     "solver_calls": 6,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "count == 3",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "T4.4-false": {
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 1,
++     "threw": 0,
++     "first": [
++      "2 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.102,
++     "output": "T4.4-false.fix.json",
++     "sha256": "922147fdd32f755a98502773cfdd1b41909432005bbb20da582b8572191141f0",
++     "paths": 1,
++     "solver_calls": 8,
++     "verdict": "refuted",
++     "witness": "2",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "2 -> false"
++       ]
++      }
++     }
++    }
++   }
++  }
++ }
++}

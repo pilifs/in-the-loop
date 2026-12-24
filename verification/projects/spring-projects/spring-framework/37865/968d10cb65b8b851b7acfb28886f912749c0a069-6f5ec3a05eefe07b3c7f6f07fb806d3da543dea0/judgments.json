@@ -1,0 +1,23 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "C02.5",
+   "outcome": "repaired",
+   "title": "Removing a key set from itself throws in a case-insensitive map",
+   "why": "removeAll went through the live view while it removed from the map. The project now goes through a copy.",
+   "attack": "no: the program itself passes the view",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "LinkedCaseInsensitiveMap removeAll",
+    "issues": [],
+    "fixes": [
+     "https://github.com/spring-projects/spring-framework/commit/52781fca7394bd405c18e42cff5d485ffa08ddae"
+    ]
+   },
+   "seen": "ccc5e733b1bc"
+  }
+ ]
+}

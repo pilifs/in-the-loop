@@ -1,0 +1,911 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d",
+  "title": "c1-commons-collections-704: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 3m02s, peak 1.1 GiB (estimated 15m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.json",
+    "sha256": "5acc92fdebfb290e3e56d2a93c8c11d3ad8f0b7e0f1118d075e9681745c27490",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d",
+      "title": "c1-commons-collections-704: landed-tests on the prepared inputs",
+      "description": "A task of the setup proof-02-collections (request verification/setups/proof-02-collections/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/1bada7934817b87747ddaf69212fc9668c1aae7b3bfdd058c44a0514657a861f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "proof-02-collections"
+        ],
+        "proof-producer": [
+          "prep-proof-02-collections-72de22a80f52"
+        ],
+        "early-setup": [
+          "72de22a80f5245fabbdc54e54cef1821"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "c1-commons-collections-704",
+      "batch": {
+        "id": "proof-02-collections",
+        "row": "c1-commons-collections-704-landed-tests",
+        "work": "4cf4999de522afc5096cecf9883527baf30a1d1d8261b185046ee586916e24b4"
+      },
+      "submitted": {
+        "by": "the setup agent of briefs/accepted/proof-02-collections.md",
+        "run": "prep-proof-02-collections-72de22a80f52",
+        "phase": "setup",
+        "at": "2026-12-23T22:48:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "1bada7934817b87747ddaf69212fc9668c1aae7b3bfdd058c44a0514657a861f"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "15m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c1-commons-collections-704.json fix verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c1-commons-collections-704.json parent verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c1-commons-collections-704.json transplant verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/tests-fix.json",
+        "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/artifacts-fix.json",
+        "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/tests-parent.json",
+        "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/artifacts-parent.json",
+        "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/tests-transplant.json"
+      ],
+      "format": 9
+    }
+  },
+  "sourceCommit": "93509a3d40ce7adee2ef3f12b07d9e5f39c10464",
+  "runnerRoles": {
+    "source": "93509a3d40ce7adee2ef3f12b07d9e5f39c10464",
+    "requiredLevel": 9,
+    "capabilities": [
+      "labels.early-setup"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+        "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "1bada7934817b87747ddaf69212fc9668c1aae7b3bfdd058c44a0514657a861f",
+          "bundleDigest": "c4ee9095c4035a0d28bee9f98fe564a7ffa20dd2aa00c295e8dc59a1cc99c5ca",
+          "resolvedBy": {
+            "job": "20261224-013841-resolve-1bada7934817-c1-commons-collecti",
+            "host": "claude-vm",
+            "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+        "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-24T01:54:50+00:00",
+  "finishedAt": "2026-12-24T02:00:04+00:00",
+  "wallSeconds": 314.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d05bfe4faf004d48b510e25cffe66cc5",
+      "sequence": 23,
+      "active": [
+        14,
+        15,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "early": true
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 14,
+          "cpus": 4.0,
+          "memoryBytes": 12884901888
+        },
+        {
+          "sequence": 15,
+          "cpus": 2.0,
+          "memoryBytes": 3221225472
+        },
+        {
+          "sequence": 17,
+          "cpus": 2.0,
+          "memoryBytes": 3221225472
+        },
+        {
+          "sequence": 18,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 19,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 20,
+          "cpus": 4.0,
+          "memoryBytes": 12884901888
+        },
+        {
+          "sequence": 21,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 22,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 88004419584
+        },
+        {
+          "cpus": 3.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 88004468736
+        }
+      ]
+    },
+    "code": {
+      "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+      "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 900.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1140391936,
+    "wallSeconds": 182.8,
+    "cpuSeconds": 221.0,
+    "memoryOfEstimate": 0.27,
+    "durationOfEstimate": 0.2
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c1-commons-collections-704.json fix verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 64.8889021990035,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 65.089,
+      "cpuSeconds": 76.967,
+      "cpuThrottledSeconds": 3.332,
+      "peakMemoryBytes": 1094316032,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 127,
+        "bytes": 17330,
+        "sha256": "b145ef7b2edf18fa9ade692a8c9f5b76a0eca0de538a30c4c13090c434e4a7f2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-collections4 ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/work/verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/.build-c1-c",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-collections4 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-collections4 ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/work/verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/.build-c1-c",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-collections4 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-collections4 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-collections4 ---",
+        "[INFO] Running jdeps --generate-module-info /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/work/verification/setups/proof-02-collections/out/c1-commons-collections-704/l",
+        "writing to /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/work/verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/.build-c1-commons-col",
+        "[INFO] Created module descriptor at /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/work/verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-te",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ commons-collections4 ---",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/work/verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/.bu",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:00 min",
+        "[INFO] Finished at: 2026-12-24T01:57:51Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"c1-commons-collections-704\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-",
+        "binding control on commons-collections4-4.6.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/collections4/MapUtils$1.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 3"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.commons.collections4.MapUtilsTest"
+          ],
+          "executed": 66,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c1-commons-collections-704.json parent verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 59.617827850997855,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 59.818,
+      "cpuSeconds": 75.192,
+      "cpuThrottledSeconds": 4.745,
+      "peakMemoryBytes": 1124802560,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 127,
+        "bytes": 17454,
+        "sha256": "163b110ddb76a044dbec481552781e00d6291a90f1c9c9884bd7e679db9b382d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-collections4 ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/work/verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/.build-c1-c",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-collections4 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-collections4 ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/work/verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/.build-c1-c",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-collections4 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-collections4 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-collections4 ---",
+        "[INFO] Running jdeps --generate-module-info /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/work/verification/setups/proof-02-collections/out/c1-commons-collections-704/l",
+        "writing to /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/work/verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/.build-c1-commons-col",
+        "[INFO] Created module descriptor at /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/work/verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-te",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ commons-collections4 ---",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/work/verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/.bu",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  55.605 s",
+        "[INFO] Finished at: 2026-12-24T01:58:54Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"c1-commons-collections-704\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-",
+        "binding control on commons-collections4-4.6.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/collections4/MapUtils$1.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 3"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c1-commons-collections-704.json transplant verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 57.68404954700236,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 57.885,
+      "cpuSeconds": 68.808,
+      "cpuThrottledSeconds": 2.646,
+      "peakMemoryBytes": 1140391936,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 143,
+        "bytes": 18415,
+        "sha256": "f3b8347b508a32df8148908796ab25d93e5baf77a3457a5111b8cf3daf0d7a31",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[ERROR] Tests run: 66, Failures: 1, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[ERROR] There are test failures.",
+        "",
+        "See /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/work/verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/.build-c1-commons-collection",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-collections4 ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/work/verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/.build-c1-c",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-collections4 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-collections4 ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/work/verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/.build-c1-c",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-collections4 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-collections4 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-collections4 ---",
+        "[INFO] Running jdeps --generate-module-info /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/work/verification/setups/proof-02-collections/out/c1-commons-collections-704/l",
+        "writing to /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/work/verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/.build-c1-commons-col",
+        "[INFO] Created module descriptor at /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/work/verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-te",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  54.577 s",
+        "[INFO] Finished at: 2026-12-24T01:59:59Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"c1-commons-collections-704\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 685,
+      "sha256": "e3ed3b6b11ada43c67122e37a5c6ed65e91e381ad522b7c501b4ffc7c42ce182",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 93786,
+      "sha256": "3c4c27571778594824a2905e99b8e18d6623815399d50a19ef39c0671d7dcf28",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 732,
+      "sha256": "6104249e11d46e25b30f47eaf9042afb37c9c6af766ddc5d7dd9e952c3d47b6f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 93789,
+      "sha256": "3fe95e3a5d86a3ba221fab1634d6091d139ab917824351d312adb3be5943d2bd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 724,
+      "sha256": "421231d1f54128f3b2a7492a46471ffb366081e3d17fdf8f457298c714e506ad",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T02:12:42+00:00",
+    "applied": [
+      "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/tests-fix.json",
+      "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/artifacts-fix.json",
+      "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/tests-parent.json",
+      "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/artifacts-parent.json",
+      "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/tests-fix.json": null,
+      "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/artifacts-fix.json": null,
+      "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/tests-parent.json": null,
+      "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/artifacts-parent.json": null,
+      "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/tests-transplant.json": null
+    },
+    "why": null,
+    "staged": "62716b1e748eafc89d6d4a0babc37417fba271fd4186c43360a76d2198ad8d8f",
+    "disk": {
+      "resultBytes": 303104,
+      "retainedBytes": 4087885824
+    }
+  },
+  "attempt": {
+    "id": "20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/001-8d160d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "1bada7934817b87747ddaf69212fc9668c1aae7b3bfdd058c44a0514657a861f",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/readiness/1bada7934817b877",
+      "env": "P02_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/readiness/1bada7934817b877/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/readiness/1bada7934817b877/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d/20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d/readiness/1bada7934817b877/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/3e98f496c51c70ef6abd0f8704d4a95571f32ce2416c0e6bb92dc26420793b32",
+        "ITL_RETAINED_JARS_DIGEST": "3e98f496c51c70ef6abd0f8704d4a95571f32ce2416c0e6bb92dc26420793b32"
+      },
+      "bundleDigest": "c4ee9095c4035a0d28bee9f98fe564a7ffa20dd2aa00c295e8dc59a1cc99c5ca",
+      "receiptAt": "2026-12-24T01:43:09+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-collections.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261224-013841-resolve-1bada7934817-c1-commons-collecti",
+        "host": "claude-vm",
+        "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 115.7,
+  "declared": [
+    {
+      "path": "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c1-commons-collections-704/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 11210.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 314.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 115.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 182.8,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 221.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 182.8
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T01:37:21+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T01:39:03+00:00",
+      "admittedAt": "2026-12-24T01:54:50+00:00",
+      "startedAt": "2026-12-24T01:54:50+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 947.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1049.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 1bada7934817 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-24T01:39:03+00:00"
+        },
+        {
+          "state": "deferred",
+          "why": "early setup leaves foreground capacity: waiting for shared cpus capacity",
+          "at": "2026-12-24T01:49:43+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T020004Z-544352eb669e1f45",
+      "outputs": "20261224T020004Z-706372179f98704e",
+      "diff": "20261224T020004Z-831155a1d54cff7b"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.001.8d160d",
+    "generation": "ffecbac2c8880e4ecb0bac712976fba5",
+    "access": "ordinary",
+    "review": {
+      "members": 45,
+      "bytes": 296804,
+      "allocation": "3c08a9bef996c44719448345b56d3f4c",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 264418643968,
+    "peakBytes": 4167626752,
+    "endBytes": 4087844864,
+    "retainedBytes": 4087844864,
+    "samples": 12,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4167606272,
+        "bytes": 4087824384,
+        "inodes": 156312
+      }
+    }
+  }
+}

@@ -1,0 +1,882 @@
+Binary file verification/experiments/proof-03-stateful-io/runs/unmodified-laws/L1/raw.tar.gz changed
+--- /dev/null
++++ b/verification/experiments/proof-03-stateful-io/runs/unmodified-laws/L1/result.json
+@@ -0,0 +1,878 @@
++{
++ "schema": "stateful-io-run/v1",
++ "label": "unmodified-laws",
++ "case": "L1",
++ "registrationSha256": "335f3d1e0a101c7c1f67c4fea514302645a90ed3140bf62862ce3cf33789c854",
++ "checkerSha256": "013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8",
++ "leastSeconds": 240,
++ "job": "20261224-135000-proof-03-unmodified-l1-f8b56869",
++ "source": "defefa71778807bef92cb9040145a9bff2025e5c",
++ "deployments": {
++  "fix": {
++   "archives": [
++    {
++     "file": "commons-io-2.23.0-SNAPSHOT.jar",
++     "sha256": "8c6c58147a47262680a40c4b8946050d9982a1d707bafde938512006c057b751"
++    }
++   ],
++   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
++  }
++ },
++ "answers": {
++  "L1.jdk-skips": {
++   "fix": {
++    "strict": {
++     "seconds": 0.101,
++     "output": "L1.jdk-skips.fix.json",
++     "sha256": "cdafaeded4a37cbb4aae7df39c2d3a8f81ae1ae3bd0250db4192084c74f7c598",
++     "paths": 6,
++     "solver_calls": 5,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.BufferedInputStream.<init>(Ljava/io/InputStream;I)V@jdk-21.0.13 (java.io.BufferedInputStream.<init>(java.io.InputStream, int) at Streams.jdk:20). With --gaps assume it assumes instead that java.io.BufferedInputStream.<init>(java.io.InputStream, int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "L1.jdk-empties": {
++   "fix": {
++    "strict": {
++     "seconds": 0.034,
++     "output": "L1.jdk-empties.fix.json",
++     "sha256": "e24e7e2ddc3d54e99904d6b38c5582ba78589924a5b8c49b1a9c959d2bd2004a",
++     "paths": 5,
++     "solver_calls": 4,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.BufferedInputStream.<init>(Ljava/io/InputStream;I)V@jdk-21.0.13 (java.io.BufferedInputStream.<init>(java.io.InputStream, int) at Streams.jdk:20). With --gaps assume it assumes instead that java.io.BufferedInputStream.<init>(java.io.InputStream, int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "L1.jdk-resets": {
++   "fix": {
++    "strict": {
++     "seconds": 0.098,
++     "output": "L1.jdk-resets.fix.json",
++     "sha256": "49ae5c42fe166c85b0a2d8cbb49badc4d88eeb25a7635d28e5e1da431a58ec7f",
++     "paths": 9,
++     "solver_calls": 8,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.BufferedInputStream.<init>(Ljava/io/InputStream;I)V@jdk-21.0.13 (java.io.BufferedInputStream.<init>(java.io.InputStream, int) at Streams.jdk:20). With --gaps assume it assumes instead that java.io.BufferedInputStream.<init>(java.io.InputStream, int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "L1.jdk-unmarked": {
++   "fix": {
++    "strict": {
++     "seconds": 0.033,
++     "output": "L1.jdk-unmarked.fix.json",
++     "sha256": "9430941f38e29c34988cb64efb4ccf481bd4c49c5723b9e9b8eeaa9c63ef74e8",
++     "paths": 5,
++     "solver_calls": 4,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.BufferedInputStream.<init>(Ljava/io/InputStream;I)V@jdk-21.0.13 (java.io.BufferedInputStream.<init>(java.io.InputStream, int) at Streams.jdk:20). With --gaps assume it assumes instead that java.io.BufferedInputStream.<init>(java.io.InputStream, int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "L1.array-skips": {
++   "fix": {
++    "strict": {
++     "seconds": 0.145,
++     "output": "L1.array-skips.fix.json",
++     "sha256": "282cee9a1458ae4fa9de7184d986e3bea895194d48c797d594c7a43d6bd9374c",
++     "paths": 29,
++     "solver_calls": 98,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.array-empties": {
++   "fix": {
++    "strict": {
++     "seconds": 0.049,
++     "output": "L1.array-empties.fix.json",
++     "sha256": "64af31d6b82c1b2f8b2a41c2dc4dd028c936951401313d72af8d559ab071cb7d",
++     "paths": 23,
++     "solver_calls": 32,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.array-resets": {
++   "fix": {
++    "strict": {
++     "seconds": 0.065,
++     "output": "L1.array-resets.fix.json",
++     "sha256": "8e4cf65ebd493da01a24dbfc025f6adca501400fcd23b3a372cdc1f02985424d",
++     "paths": 107,
++     "solver_calls": 131,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.array-unmarked": {
++   "fix": {
++    "strict": {
++     "seconds": 0.056,
++     "output": "L1.array-unmarked.fix.json",
++     "sha256": "68ab82a06d6d5277194327680aaf7d95865ee4869f4662419b35efbf89e7cef1",
++     "paths": 23,
++     "solver_calls": 32,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.array-history": {
++   "fix": {
++    "strict": {
++     "seconds": 0.057,
++     "output": "L1.array-history.fix.json",
++     "sha256": "0525b7c2471505933354be55a62471326420402c57cd453c7db82acca4461f14",
++     "paths": 10,
++     "exhausted_unwinding": [
++      {
++       "class": "Law",
++       "method": "history",
++       "pc": 20,
++       "line": 152,
++       "unwind": 1
++      }
++     ],
++     "solver_calls": 23,
++     "verdict": "open",
++     "blocker": "a loop was not fully unwound with --unwind 1 (Law.history at pc 20; no invariant was found that covers its further iterations: an iteration initializes a class)"
++    }
++   }
++  },
++  "L1.buffered-skips": {
++   "fix": {
++    "strict": {
++     "seconds": 0.564,
++     "output": "L1.buffered-skips.fix.json",
++     "sha256": "2b153dccf592d172a5608e99bf821ee0fea8f1946908aec0e812ab9ea91408bd",
++     "paths": 86,
++     "solver_calls": 505,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.buffered-empties": {
++   "fix": {
++    "strict": {
++     "seconds": 0.134,
++     "output": "L1.buffered-empties.fix.json",
++     "sha256": "dc7b973cc06fa131d277593d65070656b15204c417f613fded480cb113cee8d7",
++     "paths": 43,
++     "solver_calls": 138,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.buffered-resets": {
++   "fix": {
++    "strict": {
++     "seconds": 17.967,
++     "output": "L1.buffered-resets.fix.json",
++     "sha256": "d13127b54df337a8c06778772e2480d1922f31a3f2af95795e4f9f2bce2211ed",
++     "paths": 802,
++     "merges": 278,
++     "solver_calls": 2954,
++     "verdict": "refuted",
++     "witness": "0,0,0,0,1",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[0] 0 0 0 1 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.buffered-unmarked": {
++   "fix": {
++    "strict": {
++     "seconds": 0.057,
++     "output": "L1.buffered-unmarked.fix.json",
++     "sha256": "b087f9a716de1723f9bb9f0952975a897f5a91f051514f6155c9bd51914b8bc7",
++     "paths": 43,
++     "solver_calls": 100,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.buffered-history": {
++   "fix": {
++    "strict": {
++     "seconds": 0.056,
++     "output": "L1.buffered-history.fix.json",
++     "sha256": "9e32ed6266d3fdd6c13eb0b8f18ebca22828e02ce441853a86f2f534156c49e1",
++     "paths": 12,
++     "exhausted_unwinding": [
++      {
++       "class": "Law",
++       "method": "history",
++       "pc": 20,
++       "line": 152,
++       "unwind": 1
++      }
++     ],
++     "solver_calls": 33,
++     "verdict": "open",
++     "blocker": "a loop was not fully unwound with --unwind 1 (Law.history at pc 20; no invariant was found that covers its further iterations: an iteration changes the field buffer of a org.apache.commons.io.input.UnsynchronizedBufferedInputStream, which holds a reference)"
++    }
++   }
++  },
++  "L1.lines-skips": {
++   "fix": {
++    "strict": {
++     "seconds": 0.033,
++     "output": "L1.lines-skips.fix.json",
++     "sha256": "bf25f9b8098f4a0995bffde71247177d4cfe23c2d9db5ca1aaddbbb92d6c310b",
++     "paths": 5,
++     "solver_calls": 4,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.CharArrayReader.<init>([C)V@jdk-21.0.13 (java.io.CharArrayReader.<init>(char[]) at Streams.lines:32). With --gaps assume it assumes instead that java.io.CharArrayReader.<init>(char[]) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "L1.lines-empties": {
++   "fix": {
++    "strict": {
++     "seconds": 0.032,
++     "output": "L1.lines-empties.fix.json",
++     "sha256": "b46e0b5359413063fdd77649ac7d26d335d5df5182e8ace136a28517595a68e5",
++     "paths": 4,
++     "solver_calls": 3,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.CharArrayReader.<init>([C)V@jdk-21.0.13 (java.io.CharArrayReader.<init>(char[]) at Streams.lines:32). With --gaps assume it assumes instead that java.io.CharArrayReader.<init>(char[]) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "L1.lines-resets": {
++   "fix": {
++    "strict": {
++     "seconds": 0.035,
++     "output": "L1.lines-resets.fix.json",
++     "sha256": "f360991fdaaf94efa0598544e766357617ab02cc76e373434026e518aa7a7bdf",
++     "paths": 8,
++     "solver_calls": 7,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.CharArrayReader.<init>([C)V@jdk-21.0.13 (java.io.CharArrayReader.<init>(char[]) at Streams.lines:32). With --gaps assume it assumes instead that java.io.CharArrayReader.<init>(char[]) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "L1.lines-unmarked": {
++   "fix": {
++    "strict": {
++     "seconds": 0.033,
++     "output": "L1.lines-unmarked.fix.json",
++     "sha256": "abf3d963e9553988e7daba93eda092e74236c4dc14d3d99e45f8fd72f9ad470f",
++     "paths": 4,
++     "solver_calls": 3,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.CharArrayReader.<init>([C)V@jdk-21.0.13 (java.io.CharArrayReader.<init>(char[]) at Streams.lines:32). With --gaps assume it assumes instead that java.io.CharArrayReader.<init>(char[]) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "L1.circular-skips": {
++   "fix": {
++    "strict": {
++     "seconds": 0.282,
++     "output": "L1.circular-skips.fix.json",
++     "sha256": "30719a18c779536c4820a9bcd2aa971e8ce0e823a7b3409b05a35686b23910ed",
++     "paths": 64,
++     "solver_calls": 454,
++     "verdict": "refuted",
++     "witness": "0.-128.0.-64,1,3",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[0,128,0,192] 1 3 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.circular-empties": {
++   "fix": {
++    "strict": {
++     "seconds": 0.068,
++     "output": "L1.circular-empties.fix.json",
++     "sha256": "bc866db032056fe8a41de7aa6551a3356b6b18a6bb8ae86ce80aac5e7e6b3990",
++     "paths": 43,
++     "solver_calls": 182,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.circular-resets": {
++   "fix": {
++    "strict": {
++     "seconds": 0.548,
++     "output": "L1.circular-resets.fix.json",
++     "sha256": "208d699760b350852f5949449f29c61dd877f8148dee469c61cbfa0ae80f1edf",
++     "paths": 297,
++     "solver_calls": 1657,
++     "verdict": "refuted",
++     "witness": "60,0,0,1,0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[60] 0 0 1 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.circular-unmarked": {
++   "fix": {
++    "strict": {
++     "seconds": 0.255,
++     "output": "L1.circular-unmarked.fix.json",
++     "sha256": "cfead18714cbdef52759e28d272e9785b28be20414424625f32949daced105e2",
++     "paths": 61,
++     "solver_calls": 378,
++     "verdict": "refuted",
++     "witness": "-128,1",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[128] 1 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.bounded-skips": {
++   "fix": {
++    "strict": {
++     "seconds": 1.153,
++     "output": "L1.bounded-skips.fix.json",
++     "sha256": "ff166b4965972a3f8ea17ccb34a8b2a0f6175bd8d37b37b95f5858653a1b1b9d",
++     "paths": 126,
++     "solver_calls": 1261,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.bounded-empties": {
++   "fix": {
++    "strict": {
++     "seconds": 0.118,
++     "output": "L1.bounded-empties.fix.json",
++     "sha256": "9cab074ab64cdfb12a273391c5c1af48355057945cae0b866bcbcc595abee8a8",
++     "paths": 41,
++     "solver_calls": 303,
++     "verdict": "refuted",
++     "witness": ",0,0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[] 0 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.bounded-resets": {
++   "fix": {
++    "strict": {
++     "seconds": 1.134,
++     "output": "L1.bounded-resets.fix.json",
++     "sha256": "93c6ddddafc9ddc3ac9aad2a54552ed028ceafe63cda386023b885aab3ad1b2e",
++     "paths": 587,
++     "merges": 73,
++     "solver_calls": 2626,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.bounded-unmarked": {
++   "fix": {
++    "strict": {
++     "seconds": 0.094,
++     "output": "L1.bounded-unmarked.fix.json",
++     "sha256": "01e8756bc334b035ae952ae0b0e0bb48ac41f508fec39a49c598177b14f84d17",
++     "paths": 105,
++     "solver_calls": 560,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.bounded-history": {
++   "fix": {
++    "strict": {
++     "seconds": 33.012,
++     "output": "L1.bounded-history.fix.json",
++     "sha256": "f4237a781ff0df1e3f12b0ea8330c3bc49f447526aaf5b441d8a9dac10da19c1",
++     "paths": 3529,
++     "merges": 3041,
++     "loops": [
++      "Law.history at pc 20",
++      "Law.of at pc 7"
++     ],
++     "exhausted_unwinding": [
++      {
++       "class": "Law",
++       "method": "history",
++       "pc": 20,
++       "line": 152,
++       "unwind": 1
++      },
++      {
++       "class": "Law",
++       "method": "of",
++       "pc": 7,
++       "line": 69,
++       "unwind": 1
++      }
++     ],
++     "solver_calls": 5832,
++     "verdict": "open",
++     "blocker": "a loop was not fully unwound with --unwind 1 (Law.history at pc 20; no invariant was found that covers its further iterations: an iteration changes local 0, which holds a reference (at the head one of Law 53, Law 53, Law 53, Law 3329, Law 3329, Law 3329 by a condition; back at it one of Law 53, Law 53, Law 53, Law 3329, Law 3329, Law 3329, Law 53, Law 3329 by a condition))"
++    }
++   }
++  },
++  "L1.zeros-skips": {
++   "fix": {
++    "strict": {
++     "seconds": 0.052,
++     "output": "L1.zeros-skips.fix.json",
++     "sha256": "2c48ae89c91d5cd143096c7b6ce2cbdd4630620300669858b0896dcead39ca86",
++     "paths": 1,
++     "solver_calls": 12,
++     "verdict": "refuted",
++     "witness": "0,0,0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "0 0 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.zeros-empties": {
++   "fix": {
++    "strict": {
++     "seconds": 0.077,
++     "output": "L1.zeros-empties.fix.json",
++     "sha256": "d885216122cf1e5cd3ecc0281e43ca73febbe55bbc5a295a868df0a40930a787",
++     "paths": 19,
++     "solver_calls": 54,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "size >= 0 && size <= 4 && p >= 0 && p <= size + 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.zeros-resets": {
++   "fix": {
++    "strict": {
++     "seconds": 1.717,
++     "output": "L1.zeros-resets.fix.json",
++     "sha256": "61b144e3c238a40407a1c5ac45f415772dc99266f7a65944bb0b6064eccd330e",
++     "paths": 168,
++     "solver_calls": 418,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "size >= 0 && size <= 4 && p >= 0 && p <= size && limit >= 0 && q >= 0 && q <= size - p + 0 && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.zeros-unmarked": {
++   "fix": {
++    "strict": {
++     "seconds": 0.046,
++     "output": "L1.zeros-unmarked.fix.json",
++     "sha256": "e6f3f9f2e0e540d46753142e70fc98f77546dbf1e353079a58fd79f8d2757855",
++     "paths": 19,
++     "solver_calls": 39,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "size >= 0 && size <= 4 && p >= 0 && p <= size + 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.nulls-skips": {
++   "fix": {
++    "strict": {
++     "seconds": 0.064,
++     "output": "L1.nulls-skips.fix.json",
++     "sha256": "68b27d1e0c59471f63d03b00d127f215e4b70688025594b16b87d8ca9e6677ae",
++     "paths": 1,
++     "solver_calls": 12,
++     "verdict": "refuted",
++     "witness": "0,0,0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "0 0 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.nulls-empties": {
++   "fix": {
++    "strict": {
++     "seconds": 0.05,
++     "output": "L1.nulls-empties.fix.json",
++     "sha256": "864b6c2d87324fddcd792c8a07c8fcceded1724ceebfbe231c94b1b00c47742e",
++     "paths": 19,
++     "solver_calls": 54,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "size >= 0 && size <= 4 && p >= 0 && p <= size + 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.encoded-skips": {
++   "fix": {
++    "strict": {
++     "seconds": 0.044,
++     "output": "L1.encoded-skips.fix.json",
++     "sha256": "c0c95cabd086023638d4bb2bcf482d36296c085fc4bbe3d589a03b7ca36d7373",
++     "paths": 9,
++     "solver_calls": 13,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.commons.io.Charsets.<clinit>()V (org.apache.commons.io.Charsets.<clinit>() at org.apache.commons.io.input.CharSequenceInputStream.newEncoder:162). With --gaps assume it assumes instead that org.apache.commons.io.Charsets.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "L1.encoded-empties": {
++   "fix": {
++    "strict": {
++     "seconds": 0.039,
++     "output": "L1.encoded-empties.fix.json",
++     "sha256": "59b82a345a8decfc612ba277e91e153fc2dc58ff8e413828ec4157f5ea5f12c5",
++     "paths": 8,
++     "solver_calls": 12,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.commons.io.Charsets.<clinit>()V (org.apache.commons.io.Charsets.<clinit>() at org.apache.commons.io.input.CharSequenceInputStream.newEncoder:162). With --gaps assume it assumes instead that org.apache.commons.io.Charsets.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "L1.encoded-resets": {
++   "fix": {
++    "strict": {
++     "seconds": 0.041,
++     "output": "L1.encoded-resets.fix.json",
++     "sha256": "467052584fc7cd6c652c45aa6bb4d4d4f4f6a5e53bc9bf4a64ddc628c54d8cd7",
++     "paths": 12,
++     "solver_calls": 16,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.commons.io.Charsets.<clinit>()V (org.apache.commons.io.Charsets.<clinit>() at org.apache.commons.io.input.CharSequenceInputStream.newEncoder:162). With --gaps assume it assumes instead that org.apache.commons.io.Charsets.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "L1.encoded-unmarked": {
++   "fix": {
++    "strict": {
++     "seconds": 0.052,
++     "output": "L1.encoded-unmarked.fix.json",
++     "sha256": "123fe28ef1f76718a00fdf28f7bf50b4067deb82738ca9999ab88f2c6ec3a347",
++     "paths": 8,
++     "solver_calls": 12,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.commons.io.Charsets.<clinit>()V (org.apache.commons.io.Charsets.<clinit>() at org.apache.commons.io.input.CharSequenceInputStream.newEncoder:162). With --gaps assume it assumes instead that org.apache.commons.io.Charsets.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "L1.joined-skips": {
++   "fix": {
++    "strict": {
++     "seconds": 0.038,
++     "output": "L1.joined-skips.fix.json",
++     "sha256": "6d38850342b588e4118e5994128ff760aed89e580ad952c8f13f756d6743bf60",
++     "paths": 7,
++     "solver_calls": 6,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.CharArrayReader.<init>([CII)V@jdk-21.0.13 (java.io.CharArrayReader.<init>(char[], int, int) at Streams.joined:61). With --gaps assume it assumes instead that java.io.CharArrayReader.<init>(char[], int, int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "L1.joined-empties": {
++   "fix": {
++    "strict": {
++     "seconds": 0.042,
++     "output": "L1.joined-empties.fix.json",
++     "sha256": "5f0a20d10db0a70813068e60761d25f058c457b113a9f21da98aa2336aa2b907",
++     "paths": 6,
++     "solver_calls": 5,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.CharArrayReader.<init>([CII)V@jdk-21.0.13 (java.io.CharArrayReader.<init>(char[], int, int) at Streams.joined:61). With --gaps assume it assumes instead that java.io.CharArrayReader.<init>(char[], int, int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "L1.control": {
++   "fix": {
++    "strict": {
++     "seconds": 0.042,
++     "output": "L1.control.fix.json",
++     "sha256": "f8ce904bff79a0a0c0f790f5bd181ba4ccc73286153788ce17c24d3288ac6130",
++     "paths": 2,
++     "solver_calls": 7,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "asked == 2",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.false": {
++   "fix": {
++    "strict": {
++     "seconds": 0.081,
++     "output": "L1.false.fix.json",
++     "sha256": "20fdc785ef521f448df89e0c7f234e5e9a106b84346cc8a5b9e684baa293d5e4",
++     "paths": 1,
++     "solver_calls": 5,
++     "verdict": "refuted",
++     "witness": "9",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "9 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.buffered-rereads": {
++   "fix": {
++    "strict": {
++     "seconds": 0.639,
++     "output": "L1.buffered-rereads.fix.json",
++     "sha256": "cce529ec7281c3111834d603affaaf1f3c9b3c1de73e6034fb174fce423acd5f",
++     "paths": 515,
++     "merges": 2,
++     "solver_calls": 2608,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n == 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  }
++ }
++}

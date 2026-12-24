@@ -1,0 +1,68 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/qos-ch/logback/pull/1072",
+ "revisions": {
+  "parent": "1c6f0bd528882cfb75e760116f3c5f5f0e277ae3",
+  "fix": "564e55695d01fe9aea9c14f28997f53e79f2c610"
+ },
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7",
+ "at": "2026-12-24",
+ "jdk": "21.0.13.0+9-tem",
+ "artifact": "ch.qos.logback:logback-core",
+ "release": "1.6.10",
+ "was": "1.7.0-rc0-SNAPSHOT",
+ "jars": {
+  "ch.qos.logback:logback-core:1.6.10": "9660e4e3d62e0f10624c1e0ed441870d3af656a95e2a69adf6a96ee011151957"
+ },
+ "notes": [],
+ "observations": {
+  "q1": {
+   "return": "HXF,false,false,[footer, close, stop:true]|HXF,false,false,[footer, close, stop:true, stop:false]"
+  },
+  "q2": {
+   "return": "HXF,false,false,[stop:true, footer, close]"
+  },
+  "q3": {
+   "return": "HX,true,true,[]"
+  },
+  "q4": {
+   "return": "HXF,false,false,[footer, close, stop:true]"
+  },
+  "q5": {
+   "return": "H,false,true,[]"
+  },
+  "q6": {
+   "return": "IllegalStateException|HX,true,true,[footer]"
+  },
+  "q7": {
+   "return": "HXF,false,false,[footer, close, stop:true]|true,true"
+  }
+ },
+ "standing": {
+  "comparable": true,
+  "controls": [
+   "q3"
+  ],
+  "broken": [],
+  "hasChange": true,
+  "claims": {
+   "q1": "same",
+   "q2": "same",
+   "q3": "same",
+   "q4": "same",
+   "q5": "same",
+   "q6": "same",
+   "q7": "same"
+  }
+ },
+ "programs": {
+  "report/StreamStaysOpen.java": {
+   "sha256": "06884c16d9ff32f544e59632b504b8d02c8066e97b44c8c757660c4c405adbd0",
+   "release": {
+    "exit": 0,
+    "output": "stream closed: false, encoder stopped: false"
+   }
+  }
+ }
+}

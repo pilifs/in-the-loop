@@ -830,6 +830,19 @@ def conflicted(source: str, root: Path | None = None) -> bool:
     return r.returncode == 0
 
 
+def unpack(source: str, into: Path) -> None:
+    """Lay the tree of commit SOURCE in a folder, straight from `git archive` into `tar`. The runner never holds the
+    archive: this repository's is 3.8 GB, and eight jobs that started together took 45 GB (2026-12-24)."""
+    with tempfile.TemporaryFile() as said:
+        with subprocess.Popen(["git", "archive", "--format=tar", source], cwd=ROOT, stdout=subprocess.PIPE, stderr=said) as archive:
+            tar = subprocess.run(["tar", "-x", "-C", str(into)], stdin=archive.stdout)
+        if tar.returncode and archive.returncode in (0, -signal.SIGPIPE):      # git was only cut off by the end of tar
+            tar.check_returncode()
+        if archive.returncode:
+            said.seek(0)
+            raise RuntimeError(f"git archive {source}: {said.read().decode(errors='replace').strip()}")
+
+
 def git(*args, check=True, binary=False):
     proc = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=not binary)
     if check and proc.returncode != 0:
@@ -2474,10 +2487,7 @@ class Runner:
             # Start with an empty output tree. No submitted code or links enter the host step.
             entry["rehearsal"] = workload_of(job).launch(self, job, source, work, entry["attempt"])
             return
-        archive = subprocess.run(["git", "archive", "--format=tar", source], cwd=ROOT, capture_output=True)
-        if archive.returncode != 0:
-            raise RuntimeError(f"git archive {source}: {archive.stderr.decode().strip()}")
-        subprocess.run(["tar", "-x", "-C", str(work)], input=archive.stdout, check=True)
+        unpack(source, work)
         if job.get("resultInputs"):
             import result_inputs
             entry["stage"] = "prepare collected result inputs"
@@ -2694,7 +2704,8 @@ class Runner:
                     # A closed door beside the step, in its own namespace, and in its home what points the tools at it.
                     for at in doors:
                         readiness.furnish(entry["alone"] / "box" / str(i) / "home", at["operation"])
-                    box = box + readiness.door_enter(doors[0]["port"], *(x for at in doors for x in ("--closed", at["config"])))
+                    box, names, probed = readiness.own_names(box, entry["alone"] / "box" / f"{i}-names", [at["operation"] for at in doors])
+                    box = box + readiness.door_enter(doors[0]["port"], *names, *(x for at in doors for x in ("--closed", at["config"])))
 
                     def behind(cmd, box=box, step_env=step_env):
                         try:
@@ -2704,7 +2715,7 @@ class Runner:
                     # Shown, as the offline condition is: a probe in the step's own sandbox asks the door what it is.
                     if offline is None:
                         raise RuntimeError("a consumer using a prepared repository door requires network isolation")
-                    offline["door"] = readiness.door_seen(behind, f"http://127.0.0.1:{doors[0]['port']}/", tmp, "closed")
+                    offline["door"] = readiness.door_seen(behind, f"http://127.0.0.1:{doors[0]['port']}/", tmp, "closed", probed)
                     if not offline["door"]["enforced"]:
                         raise RuntimeError(f"step {i} ({name}) is to run behind a closed door, and the door could not be shown to be the one "
                                            f"thing that answers there ({json.dumps(offline['door']['probe'])[:300]}): it was not run")
@@ -3652,9 +3663,11 @@ def cmd_resolve(args):
         if asking and not source:
             skipped.append({"key": key, "why": "the selected source does not contain this operation"})
             continue
+        # Several requesters can share a tree. Only the selected requester's --use-result pins belong to this task.
+        given = next((j.get("resultInputs") for j in consumers if j.get("source") == source), None)
         job = ordered({
             "schema": JOB_SCHEMA_V2, "id": new_id(f"resolve {key[:12]} {operation.get('title') or ''}", at), "title": title,
-            **({"source": {"revision": source}} if source else {}),
+            **({"source": {"revision": source}} if source else {}), **({"resultInputs": given} if given else {}),
             "description": f"Makes the operation in {readiness.FOLDER}/{key}.json ready on this runner (jobs/readiness.py): it runs the "
                            f"operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes "
                            f"a bundle and a receipt once the task has run through with no network. Asked for by: {', '.join(request['wantedBy'])}.",
@@ -4264,7 +4277,8 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False):
                "submitted": job.get("submitted") or {}, "supersedes": job.get("supersedes"),
                "supersededBy": sorted(known.superseders.get(job_id, [])), "source": source, "state": None, "why": None,
                "priority": scheduling.priority_of(job, priorities), "priorityReason": (priorities.get(job_id) or {}).get("reason"),
-               "needs": [], "plan": None, "claim": None, "attempts": [], "result": None}
+               "needs": [], "plan": None, "claim": None, "attempts": [], "result": None,
+               **({"resultInputs": job["resultInputs"]} if job.get("resultInputs") else {})}
         if job_id in timed:
             # Before its start: `submittedAt` is the job file's own word (a batch's manifest's `created`), these are
             # the moments as they happened. `waitingSeconds` only while it has not been admitted.

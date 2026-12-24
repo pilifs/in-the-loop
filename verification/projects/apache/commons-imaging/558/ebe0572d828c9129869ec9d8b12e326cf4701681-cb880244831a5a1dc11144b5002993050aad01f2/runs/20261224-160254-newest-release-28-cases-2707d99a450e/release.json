@@ -1,0 +1,68 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/apache/commons-imaging/pull/558",
+ "revisions": {
+  "parent": "ebe0572d828c9129869ec9d8b12e326cf4701681",
+  "fix": "cb880244831a5a1dc11144b5002993050aad01f2"
+ },
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "20261203-224538-pr-commons-imaging-5-review-7ef17716",
+ "at": "2026-12-24",
+ "jdk": "21.0.13.0+9-tem",
+ "artifact": "org.apache.commons:commons-imaging",
+ "release": "1.0.0-alpha6",
+ "was": "1.0.0-alpha7-SNAPSHOT",
+ "jars": {
+  "org.apache.commons:commons-imaging:1.0.0-alpha6": "19da061ae2d28d97dc0489a8735a48c2626168c462cd0c0a0bac87996921af5e"
+ },
+ "notes": [],
+ "observations": {
+  "558.1": {
+   "throws": "java.lang.IllegalStateException"
+  },
+  "558.3": {
+   "throws": "java.lang.IllegalStateException"
+  },
+  "558.4": {
+   "throws": "java.lang.IllegalStateException"
+  },
+  "558.5": {
+   "throws": "java.lang.IllegalStateException"
+  },
+  "558.2": {
+   "throws": "java.lang.IllegalStateException"
+  }
+ },
+ "standing": {
+  "comparable": false,
+  "controls": [
+   "558.3"
+  ],
+  "broken": [
+   "558.3"
+  ],
+  "hasChange": null,
+  "claims": {
+   "558.1": "not comparable",
+   "558.3": "different",
+   "558.4": "not comparable",
+   "558.5": "not comparable",
+   "558.2": "not comparable"
+  },
+  "unavailableControl": {
+   "558.1": "558.3",
+   "558.4": "558.3",
+   "558.5": "558.3",
+   "558.2": "558.3"
+  }
+ },
+ "programs": {
+  "report/ImageNames.java": {
+   "sha256": "95441d575c345293dc6eac93134422749e05a6ed8435ea2e2ecd93f040bf0826",
+   "release": {
+    "exit": 0,
+    "output": "photo.png: true\nphoto.txt: false\nmexico: true\ntopic: true\nnotes.epic: true"
+   }
+  }
+ }
+}

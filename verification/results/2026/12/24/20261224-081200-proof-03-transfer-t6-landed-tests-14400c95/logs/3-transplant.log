@@ -1,0 +1,153 @@
+transplanted src/test/java/org/apache/commons/csv/CSVParserTest.java
+transplanted src/test/java/org/apache/commons/csv/ExtendedBufferedReaderTest.java
+case=T6 step=transplant revision=d8e12423b47109c76196bbae454726a114cf7c07 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: org.apache.commons.csv.CSVParserTest org.apache.commons.csv.ExtendedBufferedReaderTest
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress --global-toolchains /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/toolchains.xml --toolchains /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/toolchains.xml -Dmaven.test.failure.ignore=true -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.apache.commons.csv.CSVParserTest,org.apache.commons.csv.CSVParserTest$*,org.apache.commons.csv.ExtendedBufferedReaderTest,org.apache.commons.csv.ExtendedBufferedReaderTest$* -Dsurefire.failIfNoSpecifiedTests=false package
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/itl-preload/itl-preload.jar=/srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< org.apache.commons:commons-csv >-------------------
+[INFO] Building Apache Commons CSV 1.15.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (enforce-maven-version) @ commons-csv ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (enforce-java-version) @ commons-csv ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- apache-rat:0.18:check (rat-check) @ commons-csv ---
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- artifact:3.6.1:check-buildplan (check-buildplan) @ commons-csv ---
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] No known issue in 20 plugins
+[INFO] 
+[INFO] --- build-helper:3.6.1:parse-version (parse-version) @ commons-csv ---
+[INFO] 
+[INFO] --- antrun:3.2.0:run (javadoc.resources) @ commons-csv ---
+[INFO] Executing tasks
+[INFO]      [copy] Copying 2 files to /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/tree/target/apidocs/META-INF
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ commons-csv ---
+[INFO] Skipping remote resources execution.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ commons-csv ---
+[INFO] skip non existing resourceDirectory /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/tree/src/main/resources
+[INFO] Copying 2 resources from . to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ commons-csv ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 12 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- bundle:6.0.2:manifest (bundle-manifest) @ commons-csv ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/tree/target/osgi/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ commons-csv ---
+[INFO] Copying 25 resources from src/test/resources to target/test-classes
+[INFO] Copying 2 resources from . to target/test-classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ commons-csv ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 42 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/tree/src/test/java/org/apache/commons/csv/CSVFileParserTest.java: Some input files use or override a deprecated API.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/tree/src/test/java/org/apache/commons/csv/CSVFileParserTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- jacoco:0.8.15:prepare-agent (prepare-agent) @ commons-csv ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ commons-csv ---
+[INFO] Surefire report directory: /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/itl-preload/itl-preload.jar=/srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/preload.log
+[INFO] Running org.apache.commons.csv.ExtendedBufferedReaderTest
+[ERROR] Tests run: 7, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.071 s <<< FAILURE! -- in org.apache.commons.csv.ExtendedBufferedReaderTest
+[ERROR] org.apache.commons.csv.ExtendedBufferedReaderTest.testReadingSupplementaryCharacterTracksBytes -- Time elapsed: 0.005 s <<< ERROR!
+java.nio.charset.CharacterCodingException
+	at org.apache.commons.csv.ExtendedBufferedReader.getEncodedCharLength(ExtendedBufferedReader.java:156)
+	at org.apache.commons.csv.ExtendedBufferedReader.getEncodedCharLength(ExtendedBufferedReader.java:113)
+	at org.apache.commons.csv.ExtendedBufferedReader.read(ExtendedBufferedReader.java:237)
+	at org.apache.commons.csv.ExtendedBufferedReaderTest.testReadingSupplementaryCharacterTracksBytes(ExtendedBufferedReaderTest.java:113)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running org.apache.commons.csv.CSVParserTest
+[ERROR] Tests run: 161, Failures: 0, Errors: 1, Skipped: 4, Time elapsed: 0.351 s <<< FAILURE! -- in org.apache.commons.csv.CSVParserTest
+[ERROR] org.apache.commons.csv.CSVParserTest.testGetBytePositionMultiCharacterDelimiterWithSupplementaryCharacter -- Time elapsed: 0.001 s <<< ERROR!
+java.nio.charset.CharacterCodingException
+	at org.apache.commons.csv.ExtendedBufferedReader.getEncodedCharLength(ExtendedBufferedReader.java:156)
+	at org.apache.commons.csv.ExtendedBufferedReader.getEncodedCharLength(ExtendedBufferedReader.java:113)
+	at org.apache.commons.csv.ExtendedBufferedReader.read(ExtendedBufferedReader.java:237)
+	at org.apache.commons.io.input.UnsynchronizedBufferedReader.peek(UnsynchronizedBufferedReader.java:236)
+	at org.apache.commons.csv.Lexer.isDelimiter(Lexer.java:157)
+	at org.apache.commons.csv.Lexer.parseSimpleToken(Lexer.java:425)
+	at org.apache.commons.csv.Lexer.nextToken(Lexer.java:306)
+	at org.apache.commons.csv.CSVParser.nextRecord(CSVParser.java:905)
+	at org.apache.commons.csv.CSVParserTest.testGetBytePositionMultiCharacterDelimiterWithSupplementaryCharacter(CSVParserTest.java:683)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   CSVParserTest.testGetBytePositionMultiCharacterDelimiterWithSupplementaryCharacter:683 » CharacterCoding
+[ERROR]   ExtendedBufferedReaderTest.testReadingSupplementaryCharacterTracksBytes:113 » CharacterCoding
+[INFO] 
+[ERROR] Tests run: 168, Failures: 0, Errors: 2, Skipped: 4
+[INFO] 
+[ERROR] 
+
+See /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/tree/target/surefire-reports for the individual test results.
+See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ commons-csv ---
+[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/tree/target/commons-csv-1.15.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- jar:3.5.0:test-jar (default) @ commons-csv ---
+[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/tree/target/commons-csv-1.15.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-csv ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-csv ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-csv ---
+[INFO] Skipping CycloneDX goal
+[INFO] 
+[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-csv ---
+[INFO] Skipping SPDX
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-csv ---
+[INFO] Running jdeps --generate-module-info /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/tree/target/moditect --add-modules org.apache.commons.codec,org.apache.commons.io --module-path /home/filip/.m2/repository/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar:/home/filip/.m2/repository/commons-io/commons-io/2.22.0/commons-io-2.22.0.jar --multi-release=9 /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/tree/target/commons-csv-1.15.0-SNAPSHOT.jar
+writing to /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/tree/target/moditect/org.apache.commons.csv/versions/9/module-info.java
+[INFO] Created module descriptor at /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95/20261224-081200-proof-03-transfer-t6-landed-tests-14400c95.001.7f61b4/work/verification/setups/proof-03-transfer/out/T6/landed-tests/.build-T6-transplant-lxol75ge/tree/target/moditect/generated-sources/org.apache.commons.csv/module-info.java
+[INFO] 
+[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-csv ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  40.681 s
+[INFO] Finished at: 2026-12-24T08:25:47Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "T6", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.12.19.jar", "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 2, "failing": ["org.apache.commons.csv.CSVParserTest.testGetBytePositionMultiCharacterDelimiterWithSupplementaryCharacter", "org.apache.commons.csv.ExtendedBufferedReaderTest.testReadingSupplementaryCharacterTracksBytes"], "failures": 0, "landedClasses": ["org.apache.commons.csv.CSVParserTest", "org.apache.commons.csv.ExtendedBufferedReaderTest"], "reports": 2, "revision": "d8e12423b47109c76196bbae454726a114cf7c07", "skipped": 4, "step": "transplant", "tests": 168, "verdict": "fails"}

@@ -1,0 +1,168 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "unmodified",
+ "case": "T6",
+ "registrationSha256": "09d50e5f2358dd690ea53d91a8fe6e3e735390acea23d519e65d60883a73aef9",
+ "checkerSha256": "013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8",
+ "leastSeconds": 240,
+ "job": "20261224-083600-proof-03-unmodified-t6-06b6742d",
+ "source": "fe30ad7a0c8dc75e13c1018285d492d9788da35d",
+ "deployments": {
+  "parent": {
+   "archives": [
+    {
+     "file": "commons-csv-1.15.0-SNAPSHOT.jar",
+     "sha256": "3c034886171f488376197877d35fb27840f622bf153c9c6812d68e515a72c65a"
+    },
+    {
+     "file": "commons-io-2.22.0.jar",
+     "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+    },
+    {
+     "file": "commons-codec-1.22.0.jar",
+     "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+    }
+   ],
+   "subjectFrom": "commons-csv-1.15.0-SNAPSHOT.jar"
+  },
+  "fix": {
+   "archives": [
+    {
+     "file": "commons-csv-1.15.0-SNAPSHOT.jar",
+     "sha256": "d7a2f6c9f7310fe301c78143d0a8f2f683ca4fa0e2a449074e232dd137fada10"
+    },
+    {
+     "file": "commons-io-2.22.0.jar",
+     "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+    },
+    {
+     "file": "commons-codec-1.22.0.jar",
+     "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+    }
+   ],
+   "subjectFrom": "commons-csv-1.15.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "T6.1-bulk": {
+   "parent": {
+    "strict": {
+     "seconds": 0.098,
+     "output": "T6.1-bulk.parent.json",
+     "sha256": "c4446ab541acd05c26de01769f362518f85f96768bf44986f562b6ffdc98c318",
+     "paths": 49,
+     "solver_calls": 89,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.072,
+     "output": "T6.1-bulk.fix.json",
+     "sha256": "c2708f640bda646996158e827ad53cc17ef4a7ba6da43ef89bf97d2d43999968",
+     "paths": 49,
+     "solver_calls": 89,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+    }
+   }
+  },
+  "T6.2-single": {
+   "parent": {
+    "strict": {
+     "seconds": 0.091,
+     "output": "T6.2-single.parent.json",
+     "sha256": "748bb1dd79708ccc71a359be3e942a27259b1b91d83bb71593776b5c48ceb28d",
+     "paths": 43,
+     "solver_calls": 83,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.049,
+     "output": "T6.2-single.fix.json",
+     "sha256": "3688ee2d17d16a4e2a1aa06733ed0a46cb372429612922aa20274c118d88719a",
+     "paths": 43,
+     "solver_calls": 83,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+    }
+   }
+  },
+  "T6.3-at-end": {
+   "parent": {
+    "strict": {
+     "seconds": 0.054,
+     "output": "T6.3-at-end.parent.json",
+     "sha256": "b531f32692da18e0885b23f919f3cf4c5636b2ebf5036f48ff9d5dee496570bc",
+     "paths": 43,
+     "solver_calls": 83,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.05,
+     "output": "T6.3-at-end.fix.json",
+     "sha256": "af4a640e1a1778ebbb68c0462fc6d3dc499297a1bacc041b6ea505c36e9969c1",
+     "paths": 43,
+     "solver_calls": 83,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+    }
+   }
+  },
+  "T6.4-control": {
+   "parent": {
+    "strict": {
+     "seconds": 0.049,
+     "output": "T6.4-control.parent.json",
+     "sha256": "7230228f3733ccb4783ad93fc0e3b38d6d59b8e8c67bc6a446d293efc2029c57",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.041,
+     "output": "T6.4-control.fix.json",
+     "sha256": "443507b024bac6c9eef995c459324bcef14e661ae93ff452513d4b696abd0cc8",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+    }
+   }
+  },
+  "T6.5-false": {
+   "parent": {
+    "strict": {
+     "seconds": 0.051,
+     "output": "T6.5-false.parent.json",
+     "sha256": "c338b6b6e7d9710183460064339626a9ab21d712bca4765d14be1a556b59b75a",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.035,
+     "output": "T6.5-false.fix.json",
+     "sha256": "d75e364758a4873b3a3590f482118a892b272e88005de2966d6917fc8a0e4688",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+    }
+   }
+  }
+ }
+}

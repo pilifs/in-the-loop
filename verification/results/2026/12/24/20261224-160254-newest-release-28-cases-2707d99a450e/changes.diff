@@ -1,0 +1,2211 @@
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,119 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/spring-projects/spring-boot/pull/52810",
++ "revisions": {
++  "parent": "fbf092964d437bb92ffa7b75c3c6c0f405c8b666",
++  "fix": "94454de261456c8f81d8f2b14904c3627250f813"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261223-074211-boot-v09-v10-liquiba-v09-739d853d",
++ "at": "2026-12-24",
++ "jdk": "25.0.5.0+8-tem",
++ "artifact": "org.springframework.boot:spring-boot-liquibase",
++ "release": "4.2.1",
++ "was": "4.0.11-SNAPSHOT",
++ "jars": {
++  "org.springframework.boot:spring-boot-liquibase:4.2.1": "70fb7236bbcea6f1fdcd030be407a6f9e3beb84676c36613f624ecc3df7b800c",
++  "org.springframework.boot:spring-boot-properties-migrator:4.2.1": "d45b6525d116defc8a50e9bca07806003788b053a531d118c25574b74c63eeb9",
++  "org.springframework.boot:spring-boot-jdbc:4.2.1": "0976b7dbe40b8173caa6700a79b7bb6d9886a5a4ef166179c50b590d0fd7dfc3",
++  "org.springframework.boot:spring-boot-testcontainers:4.2.1": "826c1e1cdd5275d337eb5255e0a573ad558d4f8a4e90636b999ae1a67f13f32b",
++  "org.springframework.boot:spring-boot-autoconfigure:4.2.1": "7d4ee86a4419b322bf9a54fc68543f02302c5c7a247c8b2cbd7778e084e5ffcb",
++  "org.springframework.boot:spring-boot-sql:4.2.1": "2b312ff03d726f5983ebc650dd6411f0fa06b21fea8c4b468238e366931f6f55",
++  "org.springframework.boot:spring-boot-transaction:4.2.1": "c6bcf50777381dfb21320f630af7417ad90ceba679986fb96e38ce298ebd0b5e",
++  "org.springframework.boot:spring-boot-test-autoconfigure:4.2.1": "4c42329e3659018afebf240c19a66ed35ad0ced53565c2ac573a1fa150ffa355",
++  "org.springframework.boot:spring-boot-test:4.2.1": "b49f517b37b33beba72d90e35a1f53f972e25fd57dda47469d908479553e4beb",
++  "org.springframework.boot:spring-boot-actuator:4.2.1": "db7c150a2e039234d2b016ede18dfd656686d99174e26fef0d0a17d68ebb6a0d",
++  "org.springframework.boot:spring-boot-persistence:4.2.1": "f3299bc9cc76763c422aeea0619a4a9dada0f5d515c3ec977f368a7738a41c6b",
++  "org.springframework.boot:spring-boot:4.2.1": "c1871a30b4b2ee99281e4beb1edddc429182e59991523774b3fad30f39850e7f",
++  "org.springframework.boot:spring-boot-configuration-metadata:4.2.1": "1689b9d19a5707a937c6a779c2292282b0b99fa47621ae1e359a8d6d12fb6e01",
++  "org.springframework.boot:spring-boot-activemq:4.2.1": "f0f1100532359c06a1514f26f1077c1b65ae6b34d36353a1b05fd598bf1de27c",
++  "org.springframework.boot:spring-boot-actuator-autoconfigure:4.2.1": "5be4ba22c26f26547da79e68c79e0153e96082cedb42e99a6af129caed89f9a9",
++  "org.springframework.boot:spring-boot-artemis:4.2.1": "d0dfb74cdce623a122c07bee1dc39f8b88b93471ba8f4af46e965452b4ed65da",
++  "org.springframework.boot:spring-boot-data-cassandra:4.2.1": "02675ff53938b9c9ba8e4321bb2f88aa0c3a58123a55bdb5749d634f0578d27d",
++  "org.springframework.boot:spring-boot-groovy-templates:4.2.1": "77ee50cdc817fb5cc6d1b272868233f271416dfbc476adb9f48aa0d0cef489a3",
++  "org.springframework.boot:spring-boot-reactor:4.2.1": "9ef2a775db7a1e782eb7e55287450218d477ddc2e0bc53c07b72edcbee9077a1",
++  "org.springframework.boot:spring-boot-web-server:4.2.1": "bf5d0e1b3bd2a76b3d5e94aa7b83dba2c3902f8fc94f16b41212961c4753f6cb",
++  "org.springframework.boot:spring-boot-jms:4.2.1": "9319b46fb1e23fa8b7d1df27c4644678fe9ecb9760ce4180bf27e74505c221e7",
++  "org.springframework.boot:spring-boot-cassandra:4.2.1": "c41c1de47c31e64a51ed0d0419e0b2c457029db40aa81eac0e5abb66d0694440",
++  "org.springframework.boot:spring-boot-data-commons:4.2.1": "376b687311861d142fc2d318044c9d2c4bfb7e9f746e642fe0f4b46e317c9641",
++  "org.springframework.boot:spring-boot-webmvc-test:4.2.1": "77b47ea53aee8081dc2bf4709fed5f34fb13a1a12231d0dcbe9d05a785dbe1cf",
++  "org.springframework.boot:spring-boot-webmvc:4.2.1": "84a9021d0aeecd3b1bdf6851f20aee6d9c0a3e81755f204974808109b216ad99",
++  "org.springframework.boot:spring-boot-servlet:4.2.1": "521d9f36c4feb1c7ef3cfdb672a78f413e7847b5d92ac0c2bb5aed647944e1c6",
++  "org.springframework.boot:spring-boot-http-converter:4.2.1": "52e88a70cfd06fffc129e1efc3280dfe1586dbdcffcb81a9755b2fb5f4c98e31"
++ },
++ "notes": [],
++ "observations": {
++  "V09.1": {
++   "return": "in the Liquibase JAR label-filter has java.util.List<java.lang.String>, labels has java.util.List<java.lang.String> and is replaced by spring.liquibase.label-filter; label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=a,b"
++  },
++  "V09.2": {
++   "return": "label-filter is b,a; the binder gives 2 items [b, a]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=b,a"
++  },
++  "V09.3": {
++   "return": "label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent"
++  },
++  "V09.4": {
++   "return": "label-filter is live; the binder gives 1 items [live]; sources [configurationProperties, commandLineArgs, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=a,b"
++  },
++  "V09.5": {
++   "return": "label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=a,b; defaultProperties holds spring.liquibase.label-filter=live; defaultProperties holds spring.liquibase.labels=a,b"
++  },
++  "V09.12": {
++   "return": "getLabelFilter() is [a, b]"
++  },
++  "V09.11": {
++   "return": "SPRING_LIQUIBASE_LABELS=a,b; label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, migrate-systemEnvironment, systemEnvironment, random, applicationInfo]; migrate-systemEnvironment holds spring.liquibase.label-filter=a,b"
++  },
++  "V09.9": {
++   "return": "label-filter is a,b; the migrator reports WARNING | Property source 'defaultProperties': | Key: spring.liquibase.labels | Replacement: spring.liquibase.label-filter"
++  },
++  "V09.10": {
++   "return": "the binder reads [a, b] under the old key; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; the migrator reports nothing"
++  },
++  "V09.6": {
++   "return": "30 keys, 30 of them packaged once in the 8 JARs, 30 with a type; the metadata reader agrees on 30: activemq spring.activemq.pool.maximum-active-session-per-connection : java.lang.Integer > spring.activemq.pool.max-sessions-per-connection; actuator-autoconfigure management.trace.http.enabled : java.lang.Boolean > management.httpexchanges.recording.enabled; actuator-autoconfigure management.trace.http.include : java.util.Set<org.springframework.boot.actuate.web.exchanges.Include> > management.httpexchanges.recording.include; actuator-autoconfigure management.trace.include : java.util.Set<org.springframework.boot.actuate.web.exchanges.Include> > management.httpexchanges.recording.include; artemis spring.artemis.pool.maximum-active-session-per-connection : java.lang.Integer > spring.artemis.pool.max-sessions-per-connection; data-cassandra spring.data.cassandra.compression : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$Compression > spring.cassandra.compression; data-cassandra spring.data.cassandra.connection.connect-timeout : java.time.Duration > spring.cassandra.connection.connect-timeout; data-cassandra spring.data.cassandra.connection.init-query-timeout : java.time.Duration > spring.cassandra.connection.init-query-timeout; data-cassandra spring.data.cassandra.contact-points : java.util.List<java.lang.String> > spring.cassandra.contact-points; data-cassandra spring.data.cassandra.controlconnection.timeout : java.time.Duration > spring.cassandra.controlconnection.timeout; data-cassandra spring.data.cassandra.pool.heartbeat-interval : java.time.Duration > spring.cassandra.pool.heartbeat-interval; data-cassandra spring.data.cassandra.pool.idle-timeout : java.time.Duration > spring.cassandra.pool.idle-timeout; data-cassandra spring.data.cassandra.request.page-size : java.lang.Integer > spring.cassandra.request.page-size; data-cassandra spring.data.cassandra.request.throttler.type : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$ThrottlerType > spring.cassandra.request.throttler.type; data-cassandra spring.data.cassandra.request.timeout : java.time.Duration > spring.cassandra.request.timeout; groovy-templates spring.groovy.template.configuration.auto-escape : java.lang.Boolean > spring.groovy.template.auto-escape; groovy-templates spring.groovy.template.configuration.auto-indent : java.lang.Boolean > spring.groovy.template.auto-indent; groovy-templates spring.groovy.template.configuration.auto-indent-string : java.lang.String > spring.groovy.template.auto-indent-string; groovy-templates spring.groovy.template.configuration.auto-new-line : java.lang.Boolean > spring.groovy.template.auto-new-line; groovy-templates spring.groovy.template.configuration.base-template-class : java.lang.Class<? extends groovy.text.markup.BaseTemplate> > spring.groovy.template.base-template-class; groovy-templates spring.groovy.template.configuration.cache-templates : java.lang.Boolean > spring.groovy.template.cache; groovy-templates spring.groovy.template.configuration.declaration-encoding : java.lang.String > spring.groovy.template.declaration-encoding; groovy-templates spring.groovy.template.configuration.expand-empty-elements : java.lang.Boolean > spring.groovy.template.expand-empty-elements; groovy-templates spring.groovy.template.configuration.locale : java.util.Locale > spring.groovy.template.locale; groovy-templates spring.groovy.template.configuration.new-line-string : java.lang.String > spring.groovy.template.new-line-string; groovy-templates spring.groovy.template.configuration.resource-loader-path : java.lang.String > spring.groovy.template.resource-loader-path; groovy-templates spring.groovy.template.configuration.use-double-quotes : java.lang.Boolean > spring.groovy.template.use-double-quotes; liquibase spring.liquibase.labels : java.util.List<java.lang.String> > spring.liquibase.label-filter; reactor spring.reactor.stacktrace-mode.enabled : java.lang.Boolean > spring.reactor.debug-agent.enabled; web-server server.max-http-header-size : org.springframework.util.unit.DataSize > server.max-http-request-header-size"
++  },
++  "V09.7": {
++   "return": "29 replacement keys, 29 of them packaged once on the class path: management.httpexchanges.recording.enabled : java.lang.Boolean in spring-boot-actuator-autoconfigure; management.httpexchanges.recording.include : java.util.Set<org.springframework.boot.actuate.web.exchanges.Include> in spring-boot-actuator-autoconfigure; server.max-http-request-header-size : org.springframework.util.unit.DataSize in spring-boot-web-server; spring.activemq.pool.max-sessions-per-connection : java.lang.Integer in spring-boot-activemq; spring.artemis.pool.max-sessions-per-connection : java.lang.Integer in spring-boot-artemis; spring.cassandra.compression : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$Compression in spring-boot-cassandra; spring.cassandra.connection.connect-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.connection.init-query-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.contact-points : java.util.List<java.lang.String> in spring-boot-cassandra; spring.cassandra.controlconnection.timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.pool.heartbeat-interval : java.time.Duration in spring-boot-cassandra; spring.cassandra.pool.idle-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.request.page-size : java.lang.Integer in spring-boot-cassandra; spring.cassandra.request.throttler.type : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$ThrottlerType in spring-boot-cassandra; spring.cassandra.request.timeout : java.time.Duration in spring-boot-cassandra; spring.groovy.template.auto-escape : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.auto-indent : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.auto-indent-string : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.auto-new-line : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.base-template-class : java.lang.Class<? extends groovy.text.markup.BaseTemplate> in spring-boot-groovy-templates; spring.groovy.template.cache : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.declaration-encoding : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.expand-empty-elements : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.locale : java.util.Locale in spring-boot-groovy-templates; spring.groovy.template.new-line-string : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.resource-loader-path : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.use-double-quotes : java.lang.Boolean in spring-boot-groovy-templates; spring.liquibase.label-filter : java.util.List<java.lang.String> in spring-boot-liquibase; spring.reactor.debug-agent.enabled : java.lang.Boolean in spring-boot"
++  },
++  "V09.8": {
++   "return": "30 old keys set; migrate-defaultProperties is present; 29 of 29 replacements resolve: {management.httpexchanges.recording.enabled=v01, management.httpexchanges.recording.include=v02, server.max-http-request-header-size=v03, spring.activemq.pool.max-sessions-per-connection=v04, spring.artemis.pool.max-sessions-per-connection=v05, spring.cassandra.compression=v06, spring.cassandra.connection.connect-timeout=v07, spring.cassandra.connection.init-query-timeout=v08, spring.cassandra.contact-points=v09, spring.cassandra.controlconnection.timeout=v10, spring.cassandra.pool.heartbeat-interval=v11, spring.cassandra.pool.idle-timeout=v12, spring.cassandra.request.page-size=v13, spring.cassandra.request.throttler.type=v14, spring.cassandra.request.timeout=v15, spring.groovy.template.auto-escape=v16, spring.groovy.template.auto-indent=v17, spring.groovy.template.auto-indent-string=v18, spring.groovy.template.auto-new-line=v19, spring.groovy.template.base-template-class=v20, spring.groovy.template.cache=v21, spring.groovy.template.declaration-encoding=v22, spring.groovy.template.expand-empty-elements=v23, spring.groovy.template.locale=v24, spring.groovy.template.new-line-string=v25, spring.groovy.template.resource-loader-path=v26, spring.groovy.template.use-double-quotes=v27, spring.liquibase.label-filter=v28, spring.reactor.debug-agent.enabled=v29}"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "V09.3",
++   "V09.7"
++  ],
++  "broken": [],
++  "hasChange": true,
++  "claims": {
++   "V09.1": "same",
++   "V09.2": "same",
++   "V09.3": "same",
++   "V09.4": "same",
++   "V09.5": "same",
++   "V09.12": "same",
++   "V09.11": "same",
++   "V09.9": "same",
++   "V09.10": "same",
++   "V09.6": "same",
++   "V09.7": "same",
++   "V09.8": "same"
++  }
++ },
++ "programs": {
++  "report/RenamedList.java": {
++   "sha256": "0be9186b11b85e6b9fd9e44b3335456bdf6342c4eb74db369d488e005af303a4",
++   "release": {
++    "exit": 0,
++    "output": "[2026-12-24 16:17:09.153] - 1986 WARNING [main] --- org.springframework.boot.context.properties.migrator.PropertiesMigrationListener: \nThe use of configuration keys that have been renamed was found in the environment:\n\nProperty source 'defaultProperties':\n\tKey: spring.liquibase.labels\n\t\tReplacement: spring.liquibase.label-filter\n\n\nEach configuration key has been temporarily mapped to its replacement for your convenience. To silence this warning, please update your configuration to use the new keys.\n\ncomma list: old key [a, b], new key [a, b]\nYAML list: old key [a, b], new key []"
++   },
++   "merge": {
++    "exit": 0,
++    "output": "[2026-12-24 16:17:14.977] - 2166 WARNING [main] --- org.springframework.boot.context.properties.migrator.PropertiesMigrationListener: \nThe use of configuration keys that have been renamed was found in the environment:\n\nProperty source 'defaultProperties':\n\tKey: spring.liquibase.labels\n\t\tReplacement: spring.liquibase.label-filter\n\n\nEach configuration key has been temporarily mapped to its replacement for your convenience. To silence this warning, please update your configuration to use the new keys.\n\ncomma list: old key [a, b], new key [a, b]\nYAML list: old key [a, b], new key []"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,86 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/spring-projects/spring-boot/pull/52826",
++ "revisions": {
++  "parent": "15845e127061aeb72719ea9dbbd6680a8718c809",
++  "fix": "5367599f12c19caa933e79ccaf1a6dd296219aa0"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261221-233646-boot-u16-u20-logging-u17-7c1b4447",
++ "at": "2026-12-24",
++ "jdk": "25.0.5.0+8-tem",
++ "artifact": "org.springframework.boot:spring-boot",
++ "release": "4.2.1",
++ "was": "4.0.11-SNAPSHOT",
++ "jars": {
++  "org.springframework.boot:spring-boot:4.2.1": "c1871a30b4b2ee99281e4beb1edddc429182e59991523774b3fad30f39850e7f",
++  "org.springframework:spring-context:7.0.12": "5697d1ce7fbe6b8477a634dc823152c585982e9e89ee5b42092781d4456437dd",
++  "org.springframework:spring-test:7.0.12": "76ce5c307d088537b7e7e3104a368a877d4d8f4840eb2fd3abcbf13f95a2fb3c",
++  "org.springframework:spring-web:7.0.12": "9515099502f25beae577ccb1dc59cb52e98ad728679d5a403c63b6f735a7085a",
++  "org.springframework:spring-aop:7.0.12": "1a0278668b6668ca949c942e840b981eb0db6516e7d6f6497ba2fc518be71d92",
++  "org.springframework:spring-beans:7.0.12": "41941fd5b9c496ebfb7592bd6e03a127584efe705e5f596e43c1291c1240bbba",
++  "org.springframework:spring-expression:7.0.12": "a267c8e919147b561d3fcfa9a8ba8cf2a155ac8e0516b9580788c5a57263c5ac",
++  "org.springframework:spring-core:7.0.12": "b3e8b293e671feac44cafc19453efc3ddc67d2f69ac98a2a4345f2c573d8e2ec",
++  "io.projectreactor:reactor-core:3.8.10": "91e6d978003faed4e0ecb7ffaf1bdb118fe3a5384a21164dc6d68d7fb5c78686",
++  "io.micrometer:micrometer-observation:1.16.10": "df34d7ef5112b237e30f540ada441b4d82b7a16ee0bc0e1fe6a5c1d7dba07662",
++  "io.micrometer:micrometer-commons:1.16.10": "8d661318e89b8bc5bcb096753e3c8af6caea4bf437c311a38b6d970c9cbff6ea"
++ },
++ "notes": [],
++ "observations": {
++  "U17.1": {
++   "return": "literalBefore=absent / boot=(ROOT, DEBUG, DEBUG) / nativeRoot=FINE"
++  },
++  "U17.2": {
++   "return": "literalBefore=absent / boot=(ROOT, WARN, WARN) / nativeRoot=WARNING"
++  },
++  "U17.3": {
++   "return": "boot=(ROOT, DEBUG, DEBUG) / nativeRoot=FINE"
++  },
++  "U17.4": {
++   "return": "before=absent / boot=null / after=absent"
++  },
++  "U17.5": {
++   "return": "boot=(ROOT, DEBUG, DEBUG) / literal=SEVERE / nativeRoot=FINE"
++  },
++  "U17.6": {
++   "return": "first=(ROOT, DEBUG, DEBUG) / namedROOT=1 / nativeRoot=FINE"
++  },
++  "U17.7": {
++   "return": "TRACE:(ROOT, TRACE, TRACE)|FINEST DEBUG:(ROOT, DEBUG, DEBUG)|FINE INFO:(ROOT, INFO, INFO)|INFO WARN:(ROOT, WARN, WARN)|WARNING ERROR:(ROOT, ERROR, ERROR)|SEVERE FATAL:(ROOT, ERROR, ERROR)|SEVERE OFF:(ROOT, OFF, OFF)|OFF"
++  },
++  "U17.8": {
++   "return": "reclaimed=true nameListed=true / list threw java.lang.NullPointerException cause=null / again returned entries:0"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "U17.3"
++  ],
++  "broken": [],
++  "hasChange": true,
++  "claims": {
++   "U17.1": "same",
++   "U17.2": "same",
++   "U17.3": "same",
++   "U17.4": "same",
++   "U17.5": "same",
++   "U17.6": "same",
++   "U17.7": "same",
++   "U17.8": "same"
++  }
++ },
++ "programs": {
++  "report/ListLoggers.java": {
++   "sha256": "5b532c71f4bd8dad0581043c87d7e22d235d43540fdaf7ff79f47626535ef457",
++   "release": {
++    "exit": 1,
++    "output": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"org.springframework.boot.logging.LoggerConfiguration.getName()\" because \"o1\" is null\n\tat org.springframework.boot.logging.LoggerConfigurationComparator.compare(LoggerConfigurationComparator.java:33)\n\tat org.springframework.boot.logging.LoggerConfigurationComparator.compare(LoggerConfigurationComparator.java:18)\n\tat java.base/java.util.TimSort.countRunAndMakeAscending(TimSort.java:360)\n\tat java.base/java.util.TimSort.sort(TimSort.java:220)\n\tat java.base/java.util.Arrays.sort(Arrays.java:1304)\n\tat java.base/java.util.ArrayList.sortRange(ArrayList.java:1817)\n\tat java.base/java.util.ArrayList.sort(ArrayList.java:1810)\n\tat org.springframework.boot.logging.java.JavaLoggingSystem.getLoggerConfigurations(JavaLoggingSystem.java:146)\n\tat ListLoggers.main(ListLoggers.java:13)"
++   },
++   "merge": {
++    "exit": 1,
++    "output": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"org.springframework.boot.logging.LoggerConfiguration.getName()\" because \"o1\" is null\n\tat org.springframework.boot.logging.LoggerConfigurationComparator.compare(LoggerConfigurationComparator.java:32)\n\tat org.springframework.boot.logging.LoggerConfigurationComparator.compare(LoggerConfigurationComparator.java:17)\n\tat java.base/java.util.TimSort.countRunAndMakeAscending(TimSort.java:360)\n\tat java.base/java.util.TimSort.sort(TimSort.java:220)\n\tat java.base/java.util.Arrays.sort(Arrays.java:1304)\n\tat java.base/java.util.ArrayList.sortRange(ArrayList.java:1817)\n\tat java.base/java.util.ArrayList.sort(ArrayList.java:1810)\n\tat org.springframework.boot.logging.java.JavaLoggingSystem.getLoggerConfigurations(JavaLoggingSystem.java:129)\n\tat ListLoggers.main(ListLoggers.java:13)"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/noticed/spring-projects/spring-boot/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,59 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/spring-projects/spring-boot",
++ "revisions": {},
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "-",
++ "about": {
++  "jdk": "25.0.5.0+8-tem",
++  "jars": [
++   "org.springframework.boot:spring-boot",
++   "org.springframework.boot:spring-boot-autoconfigure",
++   "org.springframework:spring-core",
++   "org.springframework:spring-beans",
++   "org.springframework:spring-aop",
++   "org.springframework:spring-expression",
++   "org.springframework:spring-context",
++   "org.jspecify:jspecify",
++   "commons-logging:commons-logging:1.3.5",
++   "io.micrometer:micrometer-observation",
++   "io.micrometer:micrometer-commons"
++  ]
++ },
++ "at": "2026-12-24",
++ "jdk": "25.0.5.0+8-tem",
++ "artifact": "org.springframework.boot:spring-boot",
++ "release": "4.2.1",
++ "was": "4.2.1",
++ "jars": {
++  "org.springframework.boot:spring-boot:4.2.1": "c1871a30b4b2ee99281e4beb1edddc429182e59991523774b3fad30f39850e7f",
++  "org.springframework.boot:spring-boot-autoconfigure:4.2.1": "7d4ee86a4419b322bf9a54fc68543f02302c5c7a247c8b2cbd7778e084e5ffcb",
++  "org.springframework:spring-core:7.1.1": "a3509bf54dddca757288445a9866f60eead836685884344bc3be8419a3764b62",
++  "org.springframework:spring-beans:7.1.1": "62abcf01b50bfbec2833e4a20feb81ba7a0115716b20f6e1b3e5bbbdafd3481b",
++  "org.springframework:spring-aop:7.1.1": "5df8b5560545306fa31afeab4439491772faee6774e22f815f823e1482161df4",
++  "org.springframework:spring-expression:7.1.1": "b52dd08738d00c169f8dafe74aab192f68815dce47c59b7a3e95e692e7fd97b9",
++  "org.springframework:spring-context:7.1.1": "94981c5460f843a749400816b367f2d6f8d73a3f46b84c594ac5b8fe280a8d41",
++  "org.jspecify:jspecify:1.0.1": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
++  "commons-logging:commons-logging:1.3.5": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4",
++  "io.micrometer:micrometer-observation:1.18.1": "cbb7900c87820e8d86908b88b2e9132cd3ab72c4d5fa64454c226912683563d5",
++  "io.micrometer:micrometer-commons:1.18.1": "d01cbe477254327d478c7b830240a25500d63a409893dd1c6b080c012b1160c5"
++ },
++ "notes": [],
++ "observations": {},
++ "standing": {
++  "comparable": false,
++  "controls": [],
++  "broken": [],
++  "hasChange": null,
++  "claims": {}
++ },
++ "programs": {
++  "report/KeepAlive.java": {
++   "sha256": "efd9a7b3dfbbfc33a1c073e31d93a72fbd7f70eed0c20386a2e6b711ffa192c6",
++   "release": {
++    "exit": 0,
++    "output": "1s: the executor is there\n[2026-12-24 16:16:19.021] - 365 WARNING [main] --- org.springframework.context.annotation.AnnotationConfigApplicationContext: Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'applicationTaskExecutor' defined in class path resource [org/springframework/boot/autoconfigure/task/TaskExecutorConfigurations$TaskExecutorConfiguration.class]: Core threads must have nonzero keep alive times\n[2026-12-24 16:16:19.056] - 365 INFO [main] --- org.springframework.boot.autoconfigure.logging.ConditionEvaluationReportLogger: \n\nError starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.\n[2026-12-24 16:16:19.096] - 365 SEVERE [main] --- org.springframework.boot.SpringApplication: Application run failed\norg.springframework.beans.factory.BeanCreationException: Error creating bean with name 'applicationTaskExecutor' defined in class path resource [org/springframework/boot/autoconfigure/task/TaskExecutorConfigurations$TaskExecutorConfiguration.class]: Core threads must have nonzero keep alive times\n\tat org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1817)\n\tat org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:590)\n\tat org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:512)\n\tat org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:335)\n\tat org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:360)\n\tat org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:333)\n\tat org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:192)\n\tat org.springframework.context.support.AbstractApplicationContext.finishBeanFactoryInitialization(AbstractApplicationContext.java:940)\n\tat org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:611)\n\tat org.springframework.boot.SpringApplication.refresh(SpringApplication.java:743)\n\tat org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:432)\n\tat org.springframework.boot.SpringApplication.run(SpringApplication.java:310)\n\tat org.springframework.boot.builder.SpringApplicationBuilder.run(SpringApplicationBuilder.java:143)\n\tat KeepAlive.main(KeepAlive.java:11)\nCaused by: java.lang.IllegalArgumentException: Core threads must have nonzero keep alive times\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.allowCoreThreadTimeOut(ThreadPoolExecutor.java:1611)\n\tat org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.initializeExecutor(ThreadPoolTaskExecutor.java:294)\n\tat org.springframework.scheduling.concurrent.ExecutorConfigurationSupport.initialize(ExecutorConfigurationSupport.java:296)\n\tat org.springframework.scheduling.concurrent.ExecutorConfigurationSupport.afterPropertiesSet(ExecutorConfigurationSupport.java:281)\n\tat org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.invokeInitMethods(AbstractAutowireCapableBeanFactory.java:1864)\n\tat org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1813)\n\t... 13 more\n\n500ms: java.lang.IllegalArgumentException: Core threads must have nonzero keep alive times"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/53001/9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2-d93dbb17cbffa7d5e76f27efcb7cd79a009250cd/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,81 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/spring-projects/spring-boot/pull/53001",
++ "revisions": {
++  "parent": "9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2",
++  "fix": "d93dbb17cbffa7d5e76f27efcb7cd79a009250cd"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261223-074150-boot-v03-v04-mongodb-v04-7987edbf",
++ "at": "2026-12-24",
++ "jdk": "25.0.5.0+8-tem",
++ "artifact": "org.springframework.boot:spring-boot-configuration-processor",
++ "release": "4.2.1",
++ "was": "4.0.11-SNAPSHOT",
++ "jars": {
++  "org.springframework.boot:spring-boot-configuration-processor:4.2.1": "16fa542d9020d76ac876554e71b96b335e72c45d2230e9af72d2dfbe6f1bae60",
++  "org.springframework.boot:spring-boot:4.2.1": "c1871a30b4b2ee99281e4beb1edddc429182e59991523774b3fad30f39850e7f"
++ },
++ "notes": [],
++ "observations": {
++  "V04.1": {
++   "return": "groups [data: probe.Options of probe.Options]; properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
++  },
++  "V04.2": {
++   "return": "groups [data: probe.Options of probe.Options]; properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
++  },
++  "V04.3": {
++   "return": "groups [data: probe.Options of probe.Options]; properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
++  },
++  "V04.4": {
++   "return": "Lombok's class: [getDefaults absent, getItems present, getName present]; Boot advertises [items, name]; advertised without an accessor []; accessor without an entry []"
++  },
++  "V04.5": {
++   "return": "data.items[0] bound, getItems() gives [7] | data.name bound, getName() gives 7"
++  },
++  "V04.6": {
++   "return": "groups [data: probe.Options of probe.Options]; properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
++  },
++  "V04.7": {
++   "return": "Boot first: properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options], [getDefaults absent, getItems present, getName present] | Lombok first: properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options], [getDefaults absent, getItems present, getName present]"
++  },
++  "V04.8": {
++   "return": "properties [data.attempts: java.lang.Integer of probe.Options, data.defaults: java.util.List<java.lang.String> of probe.Options]; data.attempts bound, getAttempts() gives 7 | data.defaults[0] bound, getDefaults() gives [7]"
++  },
++  "V04.9": {
++   "return": "Lombok's class: [getDefaults present and static, getItems present, getName present]; Boot advertises [items, name]; data.defaults[0] refused, left unbound [data.defaults[0]], and ignored without the strict handler"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "V04.3"
++  ],
++  "broken": [],
++  "hasChange": true,
++  "claims": {
++   "V04.1": "same",
++   "V04.2": "same",
++   "V04.3": "same",
++   "V04.4": "same",
++   "V04.5": "same",
++   "V04.6": "same",
++   "V04.7": "same",
++   "V04.8": "same",
++   "V04.9": "same"
++  }
++ },
++ "programs": {
++  "report/StaticField.java": {
++   "sha256": "749e63ee3b6595c4b44e72d579c09c23671cc69c197cfbb3a467b7b683e1f2ff",
++   "release": {
++    "exit": 0,
++    "output": "instance field: description true, default value true\nstatic field: description false, default value false"
++   },
++   "merge": {
++    "exit": 0,
++    "output": "instance field: description true, default value true\nstatic field: description false, default value false"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,121 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/spring-projects/spring-boot/pull/52871",
++ "revisions": {
++  "parent": "8fd61afa69e2559a86390f01aff2c17c45f21f52",
++  "fix": "a0d427d4b53e22dacc61b99efcdedc5243b19366"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261223-074211-boot-v09-v10-liquiba-v10-82b5b884",
++ "at": "2026-12-24",
++ "jdk": "25.0.5.0+8-tem",
++ "artifact": "org.springframework.boot:spring-boot-webmvc",
++ "release": "4.2.1",
++ "was": "4.2.1-SNAPSHOT",
++ "jars": {
++  "org.springframework.boot:spring-boot-webmvc:4.2.1": "84a9021d0aeecd3b1bdf6851f20aee6d9c0a3e81755f204974808109b216ad99",
++  "org.springframework.boot:spring-boot-actuator-autoconfigure:4.2.1": "5be4ba22c26f26547da79e68c79e0153e96082cedb42e99a6af129caed89f9a9",
++  "org.springframework.boot:spring-boot-servlet:4.2.1": "521d9f36c4feb1c7ef3cfdb672a78f413e7847b5d92ac0c2bb5aed647944e1c6",
++  "org.springframework.boot:spring-boot-restclient:4.2.1": "e923238d1e8475bd6cfde8cdaeff332a2954f7d2f7148fb258215baa445259d9",
++  "org.springframework.boot:spring-boot-resttestclient:4.2.1": "26627ba09c23764e90aa8976553916fab7ac2360d56c2b15278018c4ff41ddf0",
++  "org.springframework.boot:spring-boot-http-client:4.2.1": "ba1796e8f41159509de78639bbace3e754310bb472b0775fd407d852f8de9f78",
++  "org.springframework.boot:spring-boot-http-converter:4.2.1": "52e88a70cfd06fffc129e1efc3280dfe1586dbdcffcb81a9755b2fb5f4c98e31",
++  "org.springframework.boot:spring-boot-tomcat:4.2.1": "554efe0c0fc5d873785f15a4bc9cce5c4e7efd19bee5a9254deb5103b5645f7d",
++  "org.springframework.boot:spring-boot-actuator:4.2.1": "db7c150a2e039234d2b016ede18dfd656686d99174e26fef0d0a17d68ebb6a0d",
++  "org.springframework.boot:spring-boot-web-server:4.2.1": "bf5d0e1b3bd2a76b3d5e94aa7b83dba2c3902f8fc94f16b41212961c4753f6cb",
++  "org.springframework.boot:spring-boot-autoconfigure:4.2.1": "7d4ee86a4419b322bf9a54fc68543f02302c5c7a247c8b2cbd7778e084e5ffcb",
++  "org.springframework.boot:spring-boot-health:4.2.1": "1b560a00490f5a43b4d5178114fdf39296e8ab006dbb9e57c5f3bcb77ac2b817",
++  "org.springframework.boot:spring-boot-jackson:4.2.1": "514380571a85f316c83d810e1c77e6edc738dae2fc6a97099d0a474c948f704c",
++  "org.springframework.boot:spring-boot-micrometer-metrics:4.2.1": "50ce4612a45260c862231f3cdcebe2c98e60d9675ad925c430fb5de15b21906b",
++  "org.springframework.boot:spring-boot-micrometer-observation:4.2.1": "fab69de9246029d9d4ada4c3e717c345023dd0a3bbbdba59ba49311cf776bd31",
++  "org.springframework.boot:spring-boot-validation:4.2.1": "7d103f7b60bca44971c66fc3d969ff4ca29f134f565630594059f66705348ff6",
++  "org.springframework.boot:spring-boot-test:4.2.1": "b49f517b37b33beba72d90e35a1f53f972e25fd57dda47469d908479553e4beb",
++  "org.springframework.boot:spring-boot:4.2.1": "c1871a30b4b2ee99281e4beb1edddc429182e59991523774b3fad30f39850e7f"
++ },
++ "notes": [
++  "without spring-boot-actuator-4.2.1-SNAPSHOT-test-fixtures.jar: org.springframework.boot:spring-boot-actuator:4.2.1:test-fixtures is not published",
++  "without spring-boot-actuator-autoconfigure-4.2.1-SNAPSHOT-test-fixtures.jar: org.springframework.boot:spring-boot-actuator-autoconfigure:4.2.1:test-fixtures is not published",
++  "without spring-boot-test-support-4.2.1-SNAPSHOT.jar: org.springframework.boot:spring-boot-test-support:4.2.1 is not published",
++  "without spring-boot-web-server-4.2.1-SNAPSHOT-test-fixtures.jar: org.springframework.boot:spring-boot-web-server:4.2.1:test-fixtures is not published",
++  "without spring-boot-webmvc-4.2.1-SNAPSHOT-test-fixtures.jar: org.springframework.boot:spring-boot-webmvc:4.2.1:test-fixtures is not published"
++ ],
++ "observations": {
++  "V10.1": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "V10.2": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "V10.3": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "V10.4": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "V10.5": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "V10.6": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "V10.7": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "V10.8": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "V10.9": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "V10.10": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  }
++ },
++ "standing": {
++  "comparable": false,
++  "controls": [
++   "V10.3",
++   "V10.7"
++  ],
++  "broken": [
++   "V10.3",
++   "V10.7"
++  ],
++  "hasChange": null,
++  "claims": {
++   "V10.1": "not comparable",
++   "V10.2": "not comparable",
++   "V10.3": "not comparable",
++   "V10.4": "not comparable",
++   "V10.5": "not comparable",
++   "V10.6": "not comparable",
++   "V10.7": "not comparable",
++   "V10.8": "not comparable",
++   "V10.9": "not comparable",
++   "V10.10": "not comparable"
++  },
++  "unavailableControl": {
++   "V10.1": "V10.3",
++   "V10.2": "V10.3",
++   "V10.4": "V10.3",
++   "V10.5": "V10.3",
++   "V10.6": "V10.3",
++   "V10.8": "V10.7",
++   "V10.9": "V10.7",
++   "V10.10": "V10.3"
++  }
++ },
++ "programs": {
++  "report/LostResolver.java": {
++   "sha256": "34d8512f76a7f18e6a88bef035d86227628c40babfc214095891f6400576d430",
++   "release": {
++    "exit": 0,
++    "output": "16:16:28.750 [main] INFO org.hibernate.validator.internal.util.Version -- HV000001: Hibernate Validator 9.1.6.Final\nchain.enabled=false: [OwnResolver]\nchain.enabled=true: [CachingResourceResolver, PathResourceResolver]"
++   },
++   "merge": {
++    "exit": 0,
++    "output": "16:16:37.069 [main] INFO org.hibernate.validator.internal.util.Version -- HV000001: Hibernate Validator 9.1.6.Final\nchain.enabled=false: [OwnResolver]\nchain.enabled=true: [CachingResourceResolver, PathResourceResolver]"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,104 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/spring-projects/spring-boot/pull/52984",
++ "revisions": {
++  "parent": "05c8ed6977e1f6efe40897da09f94992bee503bf",
++  "fix": "f28642af3ed7ec3480af952a7eda2eb90e54b7e4"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea",
++ "at": "2026-12-24",
++ "jdk": "25.0.5.0+8-tem",
++ "artifact": "org.springframework.boot:spring-boot-grpc-client",
++ "release": "4.2.1",
++ "was": "4.1.4-SNAPSHOT",
++ "jars": {
++  "org.springframework.boot:spring-boot-grpc-client:4.2.1": "bdaaac4ac17507cc4241acf0d612ba823626a7f695edd200202944c5b0213911",
++  "org.springframework.boot:spring-boot-autoconfigure:4.2.1": "7d4ee86a4419b322bf9a54fc68543f02302c5c7a247c8b2cbd7778e084e5ffcb",
++  "org.springframework.boot:spring-boot-micrometer-observation:4.2.1": "fab69de9246029d9d4ada4c3e717c345023dd0a3bbbdba59ba49311cf776bd31",
++  "org.springframework.boot:spring-boot-test:4.2.1": "b49f517b37b33beba72d90e35a1f53f972e25fd57dda47469d908479553e4beb",
++  "org.springframework.boot:spring-boot:4.2.1": "c1871a30b4b2ee99281e4beb1edddc429182e59991523774b3fad30f39850e7f",
++  "io.micrometer:micrometer-core:1.17.4": "338775be98591ea3ef830260397eb5eedaecb3bbb577921456ce326b6b5885a3",
++  "org.springframework:spring-context:7.0.12": "5697d1ce7fbe6b8477a634dc823152c585982e9e89ee5b42092781d4456437dd",
++  "org.springframework:spring-core-test:7.0.12": "0130e926212622cefea3de5363ba2a3df5f5d92e37395c2f580d94c362376212",
++  "org.springframework:spring-test:7.0.12": "76ce5c307d088537b7e7e3104a368a877d4d8f4840eb2fd3abcbf13f95a2fb3c",
++  "org.springframework:spring-aop:7.0.12": "1a0278668b6668ca949c942e840b981eb0db6516e7d6f6497ba2fc518be71d92",
++  "org.springframework:spring-beans:7.0.12": "41941fd5b9c496ebfb7592bd6e03a127584efe705e5f596e43c1291c1240bbba",
++  "org.springframework:spring-expression:7.0.12": "a267c8e919147b561d3fcfa9a8ba8cf2a155ac8e0516b9580788c5a57263c5ac",
++  "org.springframework:spring-core:7.0.12": "b3e8b293e671feac44cafc19453efc3ddc67d2f69ac98a2a4345f2c573d8e2ec",
++  "io.micrometer:micrometer-observation:1.17.4": "fe8e64d39212ee41699d7878c1b5aababd97484891be6bbc4cb02c4da0d02851",
++  "io.micrometer:micrometer-commons:1.17.4": "1fc6d95259fce6c7a6add90aaf33a26761b8bc8f1207d5f3701b819ad32eb27b"
++ },
++ "notes": [
++  "without spring-boot-test-support-4.1.4-SNAPSHOT.jar: org.springframework.boot:spring-boot-test-support:4.2.1 is not published"
++ ],
++ "observations": {
++  "V01.1": {
++   "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; supports(local) = true; createChannel(local) returns an open channel; in-process callbacks [local]"
++  },
++  "V01.2": {
++   "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; on InProcessGrpcChannelFactory supports(local) = true; createChannel(local) returns an open channel; in-process callbacks [local]"
++  },
++  "V01.3": {
++   "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; supports(in-process:test) = true; createChannel(in-process:test) returns an open channel; in-process callbacks [in-process:test]"
++  },
++  "V01.4": {
++   "return": "in the customizer [supports(local) = true]; after refresh [supports(local) = false, supports(custom) = true]; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy, without a cause, raised in io.grpc.internal.ManagedChannelImplBuilder.defaultLoadBalancingPolicy; in-process callbacks []"
++  },
++  "V01.5": {
++   "return": "supports(local) = true; createChannel(local) returns an open channel, and a call on it is answered by the in-process server test after 1 byte(s); in-process callbacks [local]"
++  },
++  "V01.6": {
++   "return": "on InProcessGrpcChannelFactory supports(long-alias-other) = true; createChannel(long-alias-other) returns an open channel, and a call on it is answered by the in-process server test after 1 byte(s); in-process callbacks [long-alias-other]"
++  },
++  "V01.7": {
++   "return": "supports(in-process:test) = true; createChannel(in-process:test) returns an open channel, and a call on it is answered by the in-process server test after 1 byte(s); in-process callbacks [in-process:test]"
++  },
++  "V01.8": {
++   "return": "supports(remote) = true; on InProcessGrpcChannelFactory supports(remote) = false; createChannel(remote) returns an open channel; in-process callbacks []; Netty callbacks [remote]"
++  },
++  "V01.9": {
++   "return": "getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy, without a cause, raised in io.grpc.internal.ManagedChannelImplBuilder.defaultLoadBalancingPolicy; in-process callbacks []"
++  },
++  "V01.10": {
++   "return": "getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) returns an open channel; in-process callbacks [custom]"
++  },
++  "V01.11": {
++   "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; on InProcessGrpcChannelFactory supports(custom) = true; createChannel(custom) returns an open channel; in-process callbacks []; Netty callbacks [custom]"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "V01.3"
++  ],
++  "broken": [],
++  "hasChange": true,
++  "claims": {
++   "V01.1": "same",
++   "V01.2": "same",
++   "V01.3": "same",
++   "V01.4": "same",
++   "V01.5": "same",
++   "V01.6": "same",
++   "V01.7": "same",
++   "V01.8": "same",
++   "V01.9": "same",
++   "V01.10": "same",
++   "V01.11": "same"
++  }
++ },
++ "programs": {
++  "report/OwnMapping.java": {
++   "sha256": "ccc852eadb488a9564a6872437f55f6c55267d430f3c4f418c79fa4219d9a6bb",
++   "release": {
++    "exit": 0,
++    "output": "supports orders: true\njava.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy"
++   },
++   "merge": {
++    "exit": 0,
++    "output": "supports orders: true\njava.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,75 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/spring-projects/spring-boot/pull/50799",
++ "revisions": {
++  "parent": "d107f342f06ba4cc6b95cacc0e1bf91d646406d1",
++  "fix": "ace30667b88cb92237105522fc48e8d9fbe1ca5c"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261222-054808-boot-u31-u35-actuato-u35-96f6585d",
++ "at": "2026-12-24",
++ "jdk": "25.0.5.0+8-tem",
++ "artifact": "org.springframework.boot:spring-boot-grpc-server",
++ "release": "4.2.1",
++ "was": "4.1.1-SNAPSHOT",
++ "jars": {
++  "org.springframework.boot:spring-boot-grpc-server:4.2.1": "b9da315b181e1ebcb951acc83d30b7162e2023998ff4c8fc02d0617e874383f4",
++  "org.springframework.boot:spring-boot-autoconfigure:4.2.1": "7d4ee86a4419b322bf9a54fc68543f02302c5c7a247c8b2cbd7778e084e5ffcb",
++  "org.springframework.boot:spring-boot-health:4.2.1": "1b560a00490f5a43b4d5178114fdf39296e8ab006dbb9e57c5f3bcb77ac2b817",
++  "org.springframework.boot:spring-boot-micrometer-observation:4.2.1": "fab69de9246029d9d4ada4c3e717c345023dd0a3bbbdba59ba49311cf776bd31",
++  "org.springframework.boot:spring-boot-security-oauth2-resource-server:4.2.1": "41a3eceac40aee483952dbd56434b3bcbfcd982ea1740a885c6eddb9b06a3dd2",
++  "org.springframework.boot:spring-boot-security:4.2.1": "0b2484cd8e188379960b193513075b1ea5d0d11773c20c44fd41feca71a50de5",
++  "org.springframework.boot:spring-boot-test:4.2.1": "b49f517b37b33beba72d90e35a1f53f972e25fd57dda47469d908479553e4beb",
++  "org.springframework.boot:spring-boot:4.2.1": "c1871a30b4b2ee99281e4beb1edddc429182e59991523774b3fad30f39850e7f"
++ },
++ "notes": [
++  "without spring-boot-4.1.1-SNAPSHOT-test-fixtures.jar: org.springframework.boot:spring-boot:4.2.1:test-fixtures is not published",
++  "without spring-boot-autoconfigure-4.1.1-SNAPSHOT-test-fixtures.jar: org.springframework.boot:spring-boot-autoconfigure:4.2.1:test-fixtures is not published",
++  "without spring-boot-test-support-4.1.1-SNAPSHOT.jar: org.springframework.boot:spring-boot-test-support:4.2.1 is not published"
++ ],
++ "observations": {
++  "U35.1": {
++   "return": "getServer() null; service names []; indicator calls before the update: orders 0, mail 0; updates []; indicator calls during the update: orders 0, mail 0"
++  },
++  "U35.2": {
++   "return": "getServer() a component with isMember(orders) true and isMember(mail) true; service names []; indicator calls before the update: orders 0, mail 0; updates [(\"\", SERVING)]; indicator calls during the update: orders 1, mail 1"
++  },
++  "U35.3": {
++   "return": "getServer() a component with isMember(orders) true and isMember(mail) true; service names []; indicator calls before the update: orders 0, mail 0; updates [(\"\", SERVING)]; indicator calls during the update: orders 1, mail 1"
++  },
++  "U35.4": {
++   "return": "getServer() null; service names [checkout]; getService(\"checkout\") a component with isMember(orders) true and isMember(mail) false; indicator calls before the update: orders 0, mail 0; updates [(\"checkout\", SERVING)]; indicator calls during the update: orders 1, mail 0"
++  },
++  "U35.5": {
++   "return": "orders reports DOWN and mail UP; before any update: check(\"\") SERVING, check(\"checkout\") error NOT_FOUND (unknown service checkout); after one update: check(\"\") SERVING, check(\"checkout\") NOT_SERVING; indicator calls during the update: orders 1, mail 0"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "U35.3"
++  ],
++  "broken": [],
++  "hasChange": true,
++  "claims": {
++   "U35.1": "same",
++   "U35.2": "same",
++   "U35.3": "same",
++   "U35.4": "same",
++   "U35.5": "same"
++  }
++ },
++ "programs": {
++  "report/OverallHealth.java": {
++   "sha256": "bc6556acd4c017eac3f8ae0eb5f941c0adb7ab4cb523a20de889f7cae89c874e",
++   "release": {
++    "exit": 0,
++    "output": "include-overall-health=true: NOT_SERVING\ninclude-overall-health=false: SERVING"
++   },
++   "merge": {
++    "exit": 0,
++    "output": "include-overall-health=true: NOT_SERVING\ninclude-overall-health=false: SERVING"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/noticed/spring-projects/spring-framework/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,104 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/spring-projects/spring-framework",
++ "revisions": {},
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "-",
++ "about": {
++  "jdk": "21.0.13.0+9-tem",
++  "jars": [
++   "org.springframework:spring-core",
++   "org.springframework:spring-beans",
++   "org.springframework:spring-aop",
++   "org.springframework:spring-expression",
++   "org.springframework:spring-context",
++   "org.springframework:spring-tx",
++   "org.springframework:spring-web",
++   "org.springframework:spring-webflux",
++   "org.springframework:spring-jms",
++   "org.springframework:spring-test",
++   "org.jspecify:jspecify",
++   "commons-logging:commons-logging:1.3.5",
++   "io.micrometer:micrometer-observation",
++   "io.micrometer:micrometer-commons",
++   "io.projectreactor:reactor-core",
++   "org.reactivestreams:reactive-streams:1.0.4",
++   "jakarta.jms:jakarta.jms-api:3.1.0",
++   "com.google.protobuf:protobuf-java",
++   "com.google.protobuf:protobuf-java-util",
++   "com.google.code.gson:gson:2.11.0",
++   "com.google.guava:guava:33.5.0-jre",
++   "org.slf4j:slf4j-api:2.0.17",
++   "org.slf4j:slf4j-nop:2.0.17"
++  ]
++ },
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "org.springframework:spring-core",
++ "release": "7.1.1",
++ "was": "7.1.1",
++ "jars": {
++  "org.springframework:spring-core:7.1.1": "a3509bf54dddca757288445a9866f60eead836685884344bc3be8419a3764b62",
++  "org.springframework:spring-beans:7.1.1": "62abcf01b50bfbec2833e4a20feb81ba7a0115716b20f6e1b3e5bbbdafd3481b",
++  "org.springframework:spring-aop:7.1.1": "5df8b5560545306fa31afeab4439491772faee6774e22f815f823e1482161df4",
++  "org.springframework:spring-expression:7.1.1": "b52dd08738d00c169f8dafe74aab192f68815dce47c59b7a3e95e692e7fd97b9",
++  "org.springframework:spring-context:7.1.1": "94981c5460f843a749400816b367f2d6f8d73a3f46b84c594ac5b8fe280a8d41",
++  "org.springframework:spring-tx:7.1.1": "a921da9f3c51d6a75b6e5ef63bac2666346f366e0f6c7df9fbb37bd83156d246",
++  "org.springframework:spring-web:7.1.1": "9435f94c2060143380c8a83537fb65ca3e93212d8d60197d4c84cb56b1e0ce95",
++  "org.springframework:spring-webflux:7.1.1": "9a1a302c5f82dfb913cf0315496d4e784431f6f6274f9a6db2a2cef725f34e36",
++  "org.springframework:spring-jms:7.1.1": "6dbb964b52b4e2d80cad820527bbd99b5336254b9fd403d4cb7338402f9a9d1a",
++  "org.springframework:spring-test:7.1.1": "082d749d9707cc391851e9c05bda3e2a457a01980299928cb7cce86a4cb751e3",
++  "org.jspecify:jspecify:1.0.1": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
++  "commons-logging:commons-logging:1.3.5": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4",
++  "io.micrometer:micrometer-observation:1.18.1": "cbb7900c87820e8d86908b88b2e9132cd3ab72c4d5fa64454c226912683563d5",
++  "io.micrometer:micrometer-commons:1.18.1": "d01cbe477254327d478c7b830240a25500d63a409893dd1c6b080c012b1160c5",
++  "io.projectreactor:reactor-core:3.9.1": "0321679ee47c4929f755f37edf02643a6670c1e8057382a42e7b27957f1e19df",
++  "org.reactivestreams:reactive-streams:1.0.4": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28",
++  "jakarta.jms:jakarta.jms-api:3.1.0": "6605e08075ab389c359451c7854808cf4b1575e1ea6317e534e9d4df088096df",
++  "com.google.protobuf:protobuf-java:4.37.1": "fd095d0dfc1823c6278def082433c7d644def7518d81f033f13592b1e3c143b3",
++  "com.google.protobuf:protobuf-java-util:4.37.1": "f4eea8f1114a8742b8b6c45c3c1dbd0cf2aab22dd38738374a45bc13b8eb1ce8",
++  "com.google.code.gson:gson:2.11.0": "57928d6e5a6edeb2abd3770a8f95ba44dce45f3b23b7a9dc2b309c581552a78b",
++  "com.google.guava:guava:33.5.0-jre": "1e301f0c52ac248b0b14fdc3d12283c77252d4d6f48521d572e7d8c4c2cc4ac7",
++  "org.slf4j:slf4j-api:2.0.17": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
++  "org.slf4j:slf4j-nop:2.0.17": "3716f83649ec66161a2edefd4f49df34d1dd1c51cdcf941996c6987260f0a829"
++ },
++ "notes": [],
++ "observations": {},
++ "standing": {
++  "comparable": false,
++  "controls": [],
++  "broken": [],
++  "hasChange": null,
++  "claims": {}
++ },
++ "programs": {
++  "report/JsonLines.java": {
++   "sha256": "cf2b923474401e2a92ada4b44bf3e6551a4fa6f89a28ffdc465f5d810d42050a",
++   "release": {
++    "exit": 0,
++    "output": "{\n  \"name\": \"Ada\"\n}\n{\n  \"name\": \"Ada\"\n}\n2 messages, 6 lines"
++   }
++  },
++  "report/InheritedHierarchy.java": {
++   "sha256": "10119cfd0077986a6fd654bdea9bac0cc4ff60276b9c50df15f9657ff1cd5fa0",
++   "release": {
++    "exit": 0,
++    "output": "@ContextHierarchy on the test: 42\n@ContextHierarchy on its superclass: Test class Inherited declares @BeanOverride fields [answer], but no BeanOverrideHandler has been registered. If you are using @ContextHierarchy, ensure that context names for bean overrides match configured @ContextConfiguration names."
++   }
++  },
++  "report/DefaultHeaders.java": {
++   "sha256": "d8095c7f6e7739eaaacf207514175f2dcc2d1c0527b2ab7322345b17cb8961e8",
++   "release": {
++    "exit": 0,
++    "output": "WebClient: java.lang.UnsupportedOperationException\nRestClient: java.lang.UnsupportedOperationException"
++   }
++  },
++  "report/ClosedConnection.java": {
++   "sha256": "25cb2b1d23eaf7cd7b0d34323642af9e4b0b5a6d150eb8ac37a16a6afdc245f8",
++   "release": {
++    "exit": 0,
++    "output": "initConnection: the broker is away\nattempt 1 after the broker is back: connection 1 is closed\nattempt 2 after the broker is back: connection 1 is closed"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-framework/37394/055766eb50bb8aef0f92f8a274840134047ffb58-891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,64 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/spring-projects/spring-framework/pull/37394",
++ "revisions": {
++  "parent": "055766eb50bb8aef0f92f8a274840134047ffb58",
++  "fix": "891f9f94dbd6dd4edcc8c6a86fd5907f0262b206"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07",
++ "at": "2026-12-24",
++ "jdk": "25.0.5.0+8-tem",
++ "artifact": "org.springframework:spring-core",
++ "release": "7.1.1",
++ "was": "7.1.0-SNAPSHOT",
++ "jars": {
++  "org.springframework:spring-core:7.1.1": "a3509bf54dddca757288445a9866f60eead836685884344bc3be8419a3764b62"
++ },
++ "notes": [],
++ "observations": {
++  "q1": {
++   "return": "A|true|null|null|null"
++  },
++  "q2": {
++   "return": "B|true|null|null|null"
++  },
++  "q3": {
++   "return": "A|false|A|A|B"
++  },
++  "q4": {
++   "return": "A|true|false|null|null|null"
++  },
++  "q5": {
++   "return": "A|true|B|null|B"
++  },
++  "q6": {
++   "return": "A|false|A|A|null"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "q3"
++  ],
++  "broken": [],
++  "hasChange": true,
++  "claims": {
++   "q1": "same",
++   "q2": "same",
++   "q3": "same",
++   "q4": "same",
++   "q5": "same",
++   "q6": "same"
++  }
++ },
++ "programs": {
++  "report/HiddenValue.java": {
++   "sha256": "6105deb9a1a6546cea32625a4bda735d6f2616c808ffcfa7fe122af53f6cb3b0",
++   "release": {
++    "exit": 0,
++    "output": "removed: true\nkey is now: hidden"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/qos-ch/logback/1051/42d75d76bebc4789edcd06869e8ad6f5b74c8da4-ddc7459d0022d4c07b2800490f6e607258d1f567/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,75 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/qos-ch/logback/pull/1051",
++ "revisions": {
++  "parent": "42d75d76bebc4789edcd06869e8ad6f5b74c8da4",
++  "fix": "ddc7459d0022d4c07b2800490f6e607258d1f567"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261201-074000-java-pr-fast-follow-logback-1051-02718f61",
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "ch.qos.logback:logback-core",
++ "release": "1.6.10",
++ "was": "1.6.4-SNAPSHOT",
++ "jars": {
++  "ch.qos.logback:logback-core:1.6.10": "9660e4e3d62e0f10624c1e0ed441870d3af656a95e2a69adf6a96ee011151957"
++ },
++ "notes": [],
++ "observations": {
++  "q1": {
++   "return": "HALF_DAY,2026-01-02T12:00:00Z"
++  },
++  "q2": {
++   "return": "HALF_DAY,2026-01-03T00:00:00Z"
++  },
++  "q3": {
++   "return": "TOP_OF_DAY,2026-01-03T00:00:00Z"
++  },
++  "q4": {
++   "return": "3,[2026-01-02T12:00:00Z, 2026-01-03T00:00:00Z, 2026-01-03T12:00:00Z]"
++  },
++  "q5": {
++   "return": "2026-03-08T17:00:00Z"
++  },
++  "q6": {
++   "return": "same"
++  },
++  "q7": {
++   "return": "true,true"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "q3"
++  ],
++  "broken": [],
++  "hasChange": true,
++  "claims": {
++   "q1": "same",
++   "q2": "same",
++   "q3": "same",
++   "q4": "same",
++   "q5": "same",
++   "q6": "same",
++   "q7": "same"
++  }
++ },
++ "programs": {
++  "report/NoonRollover.java": {
++   "sha256": "8a0dfe3c1561ce1aaebaaf41f7395878e70a1b6b0bb570aab73d453d80896d5d",
++   "release": {
++    "exit": 0,
++    "output": "after 2026-03-07T00:00-05:00[America/New_York] comes 2026-03-07T12:00-05:00[America/New_York]\nafter 2026-03-08T00:00-05:00[America/New_York] comes 2026-03-08T13:00-04:00[America/New_York]\nafter 2026-11-01T00:00-04:00[America/New_York] comes 2026-11-01T11:00-05:00[America/New_York]"
++   }
++  },
++  "report/WeeklyNames.java": {
++   "sha256": "fbcfc18a5a276245ce8edb04f7af5ad11159eb025f095a6352b9cac2ec967d0f",
++   "release": {
++    "exit": 0,
++    "output": "%d{EEE}: refused\n%d{EEE-a}: accepted\n%d{dd}: refused\n%d{dd-a}: accepted"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/qos-ch/logback/1072/1c6f0bd528882cfb75e760116f3c5f5f0e277ae3-564e55695d01fe9aea9c14f28997f53e79f2c610/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,68 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/qos-ch/logback/pull/1072",
++ "revisions": {
++  "parent": "1c6f0bd528882cfb75e760116f3c5f5f0e277ae3",
++  "fix": "564e55695d01fe9aea9c14f28997f53e79f2c610"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7",
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "ch.qos.logback:logback-core",
++ "release": "1.6.10",
++ "was": "1.7.0-rc0-SNAPSHOT",
++ "jars": {
++  "ch.qos.logback:logback-core:1.6.10": "9660e4e3d62e0f10624c1e0ed441870d3af656a95e2a69adf6a96ee011151957"
++ },
++ "notes": [],
++ "observations": {
++  "q1": {
++   "return": "HXF,false,false,[footer, close, stop:true]|HXF,false,false,[footer, close, stop:true, stop:false]"
++  },
++  "q2": {
++   "return": "HXF,false,false,[stop:true, footer, close]"
++  },
++  "q3": {
++   "return": "HX,true,true,[]"
++  },
++  "q4": {
++   "return": "HXF,false,false,[footer, close, stop:true]"
++  },
++  "q5": {
++   "return": "H,false,true,[]"
++  },
++  "q6": {
++   "return": "IllegalStateException|HX,true,true,[footer]"
++  },
++  "q7": {
++   "return": "HXF,false,false,[footer, close, stop:true]|true,true"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "q3"
++  ],
++  "broken": [],
++  "hasChange": true,
++  "claims": {
++   "q1": "same",
++   "q2": "same",
++   "q3": "same",
++   "q4": "same",
++   "q5": "same",
++   "q6": "same",
++   "q7": "same"
++  }
++ },
++ "programs": {
++  "report/StreamStaysOpen.java": {
++   "sha256": "06884c16d9ff32f544e59632b504b8d02c8066e97b44c8c757660c4c405adbd0",
++   "release": {
++    "exit": 0,
++    "output": "stream closed: false, encoder stopped: false"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/noticed/apache/avro/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,56 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/apache/avro",
++ "revisions": {},
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "-",
++ "about": {
++  "jdk": "21.0.13.0+9-tem",
++  "jars": [
++   "org.apache.avro:avro",
++   "com.fasterxml.jackson.core:jackson-core:2.21.8",
++   "com.fasterxml.jackson.core:jackson-databind:2.21.8",
++   "com.fasterxml.jackson.core:jackson-annotations:2.21",
++   "org.slf4j:slf4j-api:2.0.17",
++   "org.slf4j:slf4j-nop:2.0.17"
++  ]
++ },
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "org.apache.avro:avro",
++ "release": "1.12.2",
++ "was": "1.12.2",
++ "jars": {
++  "org.apache.avro:avro:1.12.2": "6522e2a146b859ad158bb024dcc3b0bc826680794a2523b0881dafcbd59ce2df",
++  "com.fasterxml.jackson.core:jackson-core:2.21.8": "604ef7765013daf5cde192e40bc4c8412c4ca93f4aaf7bf8e9a62fad1e1026bb",
++  "com.fasterxml.jackson.core:jackson-databind:2.21.8": "ad77f2285717e2f34c319d988b7c85783a47d0b33f33a501d1fcbf196e61bbaa",
++  "com.fasterxml.jackson.core:jackson-annotations:2.21": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++  "org.slf4j:slf4j-api:2.0.17": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
++  "org.slf4j:slf4j-nop:2.0.17": "3716f83649ec66161a2edefd4f49df34d1dd1c51cdcf941996c6987260f0a829"
++ },
++ "notes": [],
++ "observations": {},
++ "standing": {
++  "comparable": false,
++  "controls": [],
++  "broken": [],
++  "hasChange": null,
++  "claims": {}
++ },
++ "programs": {
++  "report/UnionDefault.java": {
++   "sha256": "ac3feec8b5d68cbefd87df6e4e468b76374c9113ce92db271aa48d53c2c66e31",
++   "release": {
++    "exit": 0,
++    "output": "the default [1] of [{\"type\":\"array\",\"items\":\"int\"},\"int\"]: [1]\nthe default [1] of [\"int\",{\"type\":\"array\",\"items\":\"int\"}]: org.apache.avro.AvroRuntimeException: Not an array: \"int\""
++   }
++  },
++  "report/SlicedDecimal.java": {
++   "sha256": "a5011e03b53d38b99b54a07ece8d4dd37423ae4eb941210c5d5ccda4d3ee8002",
++   "release": {
++    "exit": 0,
++    "output": "12.30 by itself: 12.30\n12.30 behind a 7: 7\n12.30 read-only: java.nio.ReadOnlyBufferException"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,70 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/apache/commons-collections/pull/731",
++ "revisions": {
++  "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
++  "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261203-224012-pr-commons-collect-7-review-389b922a",
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "org.apache.commons:commons-collections4",
++ "release": "4.6.0",
++ "was": "4.6.1-SNAPSHOT",
++ "jars": {
++  "org.apache.commons:commons-collections4:4.6.0": "4e0d0896bac5356cead277bac0283f09813e14417e3e84e0c86b573b54d218a3",
++  "org.apache.commons:commons-collections4:4.6.0:tests": "fc627acafaa29b5fa317a919d3184d7b6a9cfc1eef1b8079887d54cbbd32ca66"
++ },
++ "notes": [],
++ "observations": {
++  "q1": {
++   "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
++  },
++  "q2": {
++   "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
++  },
++  "q3": {
++   "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
++  },
++  "q4": {
++   "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
++  },
++  "q5": {
++   "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
++  },
++  "q6": {
++   "return": "[absent,absent]"
++  },
++  "q7": {
++   "return": "test"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "q3",
++   "q7"
++  ],
++  "broken": [],
++  "hasChange": false,
++  "claims": {
++   "q1": "as before the change",
++   "q2": "as before the change",
++   "q3": "same",
++   "q4": "as before the change",
++   "q5": "as before the change",
++   "q6": "as before the change",
++   "q7": "same"
++  }
++ },
++ "programs": {
++  "report/StackedMaps.java": {
++   "sha256": "769a1fa94f2b0de0d7b9ca06065397a3cb1e26692df40295d653d1300744cc49",
++   "release": {
++    "exit": 0,
++    "output": "{k=[one, Two]}"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-collections/702/4db4327796f9679b9e57f6788d1d7bb2e8459360-751a9868cb995423355ffe2d76c90109df20a7bf/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,72 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/apache/commons-collections/pull/702",
++ "revisions": {
++  "parent": "4db4327796f9679b9e57f6788d1d7bb2e8459360",
++  "fix": "751a9868cb995423355ffe2d76c90109df20a7bf"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261201-074000-java-pr-fast-follow-commons-collections-592ba80c",
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "org.apache.commons:commons-collections4",
++ "release": "4.6.0",
++ "was": "4.6.0-SNAPSHOT",
++ "jars": {
++  "org.apache.commons:commons-collections4:4.6.0": "4e0d0896bac5356cead277bac0283f09813e14417e3e84e0c86b573b54d218a3"
++ },
++ "notes": [],
++ "observations": {
++  "q1": {
++   "return": "null,null,1,[b],[b, a]"
++  },
++  "q2": {
++   "return": "null,null,1,[b],[b, a]"
++  },
++  "q3": {
++   "return": "new,new,[a, b]"
++  },
++  "q4": {
++   "return": "null,null,1,[b],{b=B}"
++  },
++  "q5": {
++   "return": "null,null,1,[a, b]"
++  },
++  "q6": {
++   "return": "true,null,1,[b]"
++  },
++  "q7": {
++   "return": "A,[a=A, b=B]"
++  },
++  "q8": {
++   "return": "NullPointerException,null,[a, b, c]"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "q3"
++  ],
++  "broken": [],
++  "hasChange": true,
++  "claims": {
++   "q1": "same",
++   "q2": "same",
++   "q3": "same",
++   "q4": "same",
++   "q5": "same",
++   "q6": "different",
++   "q7": "same",
++   "q8": "same"
++  }
++ },
++ "programs": {
++  "report/RemovedKey.java": {
++   "sha256": "940d50ba1b66a623bd6f445df7603877dbcdfbc675a52ba7859e62a09b4e8f2a",
++   "release": {
++    "exit": 1,
++    "output": "has token: false\nkeys: [user, token]\nException in thread \"main\" java.lang.NullPointerException: Cannot invoke \"String.length()\" because \"theString\" is null\n\tat java.base/java.util.Properties.saveConvert(Properties.java:688)\n\tat java.base/java.util.Properties.store0(Properties.java:942)\n\tat java.base/java.util.Properties.store(Properties.java:861)\n\tat RemovedKey.main(RemovedKey.java:13)"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,68 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/apache/commons-imaging/pull/558",
++ "revisions": {
++  "parent": "ebe0572d828c9129869ec9d8b12e326cf4701681",
++  "fix": "cb880244831a5a1dc11144b5002993050aad01f2"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261203-224538-pr-commons-imaging-5-review-7ef17716",
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "org.apache.commons:commons-imaging",
++ "release": "1.0.0-alpha6",
++ "was": "1.0.0-alpha7-SNAPSHOT",
++ "jars": {
++  "org.apache.commons:commons-imaging:1.0.0-alpha6": "19da061ae2d28d97dc0489a8735a48c2626168c462cd0c0a0bac87996921af5e"
++ },
++ "notes": [],
++ "observations": {
++  "558.1": {
++   "throws": "java.lang.IllegalStateException"
++  },
++  "558.3": {
++   "throws": "java.lang.IllegalStateException"
++  },
++  "558.4": {
++   "throws": "java.lang.IllegalStateException"
++  },
++  "558.5": {
++   "throws": "java.lang.IllegalStateException"
++  },
++  "558.2": {
++   "throws": "java.lang.IllegalStateException"
++  }
++ },
++ "standing": {
++  "comparable": false,
++  "controls": [
++   "558.3"
++  ],
++  "broken": [
++   "558.3"
++  ],
++  "hasChange": null,
++  "claims": {
++   "558.1": "not comparable",
++   "558.3": "different",
++   "558.4": "not comparable",
++   "558.5": "not comparable",
++   "558.2": "not comparable"
++  },
++  "unavailableControl": {
++   "558.1": "558.3",
++   "558.4": "558.3",
++   "558.5": "558.3",
++   "558.2": "558.3"
++  }
++ },
++ "programs": {
++  "report/ImageNames.java": {
++   "sha256": "95441d575c345293dc6eac93134422749e05a6ed8435ea2e2ecd93f040bf0826",
++   "release": {
++    "exit": 0,
++    "output": "photo.png: true\nphoto.txt: false\nmexico: true\ntopic: true\nnotes.epic: true"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,83 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/apache/commons-imaging/pull/551",
++ "revisions": {
++  "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
++  "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261203-224444-pr-commons-imaging-5-review-35063f26",
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "org.apache.commons:commons-imaging",
++ "release": "1.0.0-alpha6",
++ "was": "1.0.0-alpha7-SNAPSHOT",
++ "jars": {
++  "org.apache.commons:commons-imaging:1.0.0-alpha6": "19da061ae2d28d97dc0489a8735a48c2626168c462cd0c0a0bac87996921af5e",
++  "org.apache.commons:commons-imaging:1.0.0-alpha6:tests": "e23e56885ce135c97bc58e1800e8e8476a4886ff5b69f016dc3370a555f313ff"
++ },
++ "notes": [],
++ "observations": {
++  "q1": {
++   "return": "E(32,1705032704,none) calls=[]"
++  },
++  "q2": {
++   "return": "return=same length=3 calls=[3]"
++  },
++  "q3": {
++   "return": "int[8] allZero=true / E(32,9,none)"
++  },
++  "q4": {
++   "return": "E(32,1705032704,none) calls=[] / E(32,6000000000,ArithmeticException)"
++  },
++  "q5": {
++   "return": "E(32,36,none)"
++  },
++  "q6": {
++   "return": "size=0 add=true get(0)=x size=1"
++  },
++  "q7": {
++   "return": "E(32,36,none) calls=[]"
++  },
++  "q8": {
++   "return": "byte[33]"
++  },
++  "q9": {
++   "return": "absent"
++  },
++  "q10": {
++   "return": "present"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "q3",
++   "q6",
++   "q10"
++  ],
++  "broken": [],
++  "hasChange": false,
++  "claims": {
++   "q1": "as before the change",
++   "q2": "same",
++   "q3": "same",
++   "q4": "as before the change",
++   "q5": "as before the change",
++   "q6": "same",
++   "q7": "as before the change",
++   "q8": "same",
++   "q9": "as before the change",
++   "q10": "same"
++  }
++ },
++ "programs": {
++  "report/DocumentedLimit.java": {
++   "sha256": "fe0935bf278e7e51805b8702b9ff9a1667c69b416273718fd480ff6c0d2374ed",
++   "release": {
++    "exit": 0,
++    "output": "limit 32, allocated 33"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,12 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/fasterxml/jackson-core/pull/1619",
++ "revisions": {
++  "parent": "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca",
++  "fix": "479765ba7abd52c283e81ed7a47aee0f09ba3032"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261201-142000-java-pr-project-dept-jackson-core-1619-4bd7d7c2",
++ "at": "2026-12-24",
++ "problem": "no JAR here says which published one it is"
++}
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,65 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/fasterxml/jackson-core/pull/1847",
++ "revisions": {
++  "parent": "e596bb432b9ad2b3527783030ab8720f0219a75f",
++  "fix": "270c08b82c722458aae5fc6d2a47085872044e42"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261210-104930-pr-jackson-core-1847-review-dbec09b5",
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "com.fasterxml.jackson.core:jackson-core",
++ "release": "2.23.1",
++ "was": "2.24.0-SNAPSHOT",
++ "jars": {
++  "com.fasterxml.jackson.core:jackson-core:2.23.1": "1c12e69c46a89eef0d503b7e34bf9c9571e7e1d1b01e700b64bfea6f09c9b0c2"
++ },
++ "notes": [],
++ "observations": {
++  "q1": {
++   "return": "START_OBJECT, VALUE_NUMBER_INT(2), END_OBJECT, EOF"
++  },
++  "q2": {
++   "return": "START_OBJECT, FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
++  },
++  "q3": {
++   "return": "START_OBJECT, FIELD_NAME(a), VALUE_NUMBER_INT(1), FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
++  },
++  "q4": {
++   "return": "copyCurrentEvent rejected VALUE_NUMBER_INT(2) in object expecting field name"
++  },
++  "q5": {
++   "return": "START_OBJECT, FIELD_NAME(b,text=b,written=2,count=1), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
++  },
++  "q6": {
++   "return": "START_OBJECT, FIELD_NAME(b,text=b,written=b,count=1), VALUE_NUMBER_INT(2), FIELD_NAME(a), VALUE_NUMBER_INT(1), END_OBJECT, EOF"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "q3",
++   "q6"
++  ],
++  "broken": [],
++  "hasChange": false,
++  "claims": {
++   "q1": "as before the change",
++   "q2": "same",
++   "q3": "same",
++   "q4": "as before the change",
++   "q5": "same",
++   "q6": "same"
++  }
++ },
++ "programs": {
++  "report/FilteredName.java": {
++   "sha256": "c819c44868c85f2c15f9da2104ab2a8620abd433fec59d7d0158774c78cbc0c3",
++   "release": {
++    "exit": 0,
++    "output": "getText() returns a, getText(Writer) writes b\ngetText() returns b, getText(Writer) writes b"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/noticed/apache/commons-compress/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,45 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/apache/commons-compress",
++ "revisions": {},
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "-",
++ "about": {
++  "jdk": "21.0.13.0+9-tem",
++  "jars": [
++   "org.apache.commons:commons-compress",
++   "commons-io:commons-io:2.20.0",
++   "org.apache.commons:commons-lang3:3.18.0",
++   "commons-codec:commons-codec:1.19.0"
++  ]
++ },
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "org.apache.commons:commons-compress",
++ "release": "1.28.0",
++ "was": "1.28.0",
++ "jars": {
++  "org.apache.commons:commons-compress:1.28.0": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
++  "commons-io:commons-io:2.20.0": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
++  "org.apache.commons:commons-lang3:3.18.0": "4eeeae8d20c078abb64b015ec158add383ac581571cddc45c68f0c9ae0230720",
++  "commons-codec:commons-codec:1.19.0": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
++ },
++ "notes": [],
++ "observations": {},
++ "standing": {
++  "comparable": false,
++  "controls": [],
++  "broken": [],
++  "hasChange": null,
++  "claims": {}
++ },
++ "programs": {
++  "report/LostPreamble.java": {
++   "sha256": "d7338dd2884d7ad79047b65b73c30773301f13e4d0bedc9d01ea6215e3dd5006",
++   "release": {
++    "exit": 0,
++    "output": "put in front of the file: the first entry is at 9, before it: #!/bin/sh\nwritten by writePreamble: the first entry is at 0, before it: null"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,109 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/apache/commons-pool/pull/452",
++ "revisions": {
++  "parent": "baa9891e9d05664481684c91ca087142c71bfa62",
++  "fix": "e2c3d1f7eefb972c554138867b69e7b43295ae97"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc",
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "org.apache.commons:commons-pool2",
++ "release": "2.13.1",
++ "was": "2.13.1-SNAPSHOT",
++ "jars": {
++  "org.apache.commons:commons-pool2:2.13.1": "f77a5060d6936a9144023584232f9de3f2248f1abfe156e9d31795f18770674f"
++ },
++ "notes": [],
++ "observations": {
++  "T1.1": {
++   "return": "created=2|idle=2|borrowed=[B,A]|gate=peer-returned"
++  },
++  "T1.2": {
++   "return": "created=2|idle=2|borrowed=[A,B]|gate=peer-returned"
++  },
++  "T1.3": {
++   "return": "created=1|idle=1|borrowed=[A]"
++  },
++  "T1.4": {
++   "return": "created=0|idle=0|borrowed=[]"
++  },
++  "T1.5": {
++   "return": "created=2|idle=2|borrowed=[A,B]"
++  },
++  "T1.6": {
++   "return": "created=2|idle=2|borrowed=[A,B]|gate=peer-returned"
++  },
++  "T1.7": {
++   "return": "created=1|idle=1|borrowed=[A]|sentinel=true|addMonitor=false"
++  },
++  "T1.8": {
++   "return": "created=2|idle=2|borrowed=[A,B]"
++  },
++  "T1.9": {
++   "return": "created=2|idle=2|borrowed=[A,B]|gate=both-admitted-at-idle-0"
++  },
++  "T1.10": {
++   "return": "created=2|idle=1|borrowed=[A]|destroyed=[B]"
++  },
++  "T1.11": {
++   "return": "created=1|idle=0|borrowed=[A]|active=1|sentinel=true|addMonitor=false"
++  },
++  "T1.13": {
++   "return": "created=2|idle=2|borrowed=[B,A]|gate=peer-returned"
++  },
++  "T1.14": {
++   "return": "created=1|idle=1|borrowed=[A]"
++  },
++  "T1.15": {
++   "return": "created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-returned"
++  },
++  "T1.18": {
++   "return": "add=marker|created=1|active=1|idle=0|destroyed=[]|borrow1=B|borrow2=NoSuchElementException"
++  },
++  "T1.19": {
++   "return": "return=normal|created=1|active=0|idle=0|destroyed=[A]|borrow1=B|borrow2=C"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "T1.3",
++   "T1.4",
++   "T1.10",
++   "T1.11",
++   "T1.14",
++   "T1.19"
++  ],
++  "broken": [],
++  "hasChange": false,
++  "claims": {
++   "T1.1": "as before the change",
++   "T1.2": "as before the change",
++   "T1.3": "same",
++   "T1.4": "same",
++   "T1.5": "same",
++   "T1.6": "as before the change",
++   "T1.7": "as before the change",
++   "T1.8": "same",
++   "T1.9": "same",
++   "T1.10": "same",
++   "T1.11": "same",
++   "T1.13": "same",
++   "T1.14": "same",
++   "T1.15": "as before the change",
++   "T1.18": "same",
++   "T1.19": "same"
++  }
++ },
++ "programs": {
++  "report/LostSlot.java": {
++   "sha256": "fc313e1bee03b72c916448e2c91797c06cf3b01ccc0fa79f11560debea9a25e8",
++   "release": {
++    "exit": 0,
++    "output": "addObject failed: connection reset\nactive=1 idle=0\nborrowObject failed: Pool exhausted"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,75 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/apache/commons-text/pull/770",
++ "revisions": {
++  "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
++  "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261212-002413-pr-commons-text-770-review-db71bb57",
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "org.apache.commons:commons-text",
++ "release": "1.15.0",
++ "was": "1.15.1-SNAPSHOT",
++ "jars": {
++  "org.apache.commons:commons-text:1.15.0": "58d2da30f058512a1e7f914e39241deca4dff5c27a085b4ed2faa9e7208067f6",
++  "org.apache.commons:commons-text:1.15.0:tests": "57305235945d11e6da4c6679594d51d53d8e2b0219d9607841c00103bd83a379"
++ },
++ "notes": [],
++ "observations": {
++  "q1": {
++   "return": "1"
++  },
++  "q2": {
++   "return": "1"
++  },
++  "q3": {
++   "return": "0"
++  },
++  "q4": {
++   "return": "1"
++  },
++  "q5": {
++   "return": "3"
++  },
++  "q8": {
++   "return": "1"
++  },
++  "q6": {
++   "return": "[]"
++  },
++  "q7": {
++   "return": "(\"\",test,10,4) / (\"\",test,4)"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "q3",
++   "q8",
++   "q7"
++  ],
++  "broken": [],
++  "hasChange": false,
++  "claims": {
++   "q1": "as before the change",
++   "q2": "same",
++   "q3": "same",
++   "q4": "as before the change",
++   "q5": "same",
++   "q8": "same",
++   "q6": "as before the change",
++   "q7": "same"
++  }
++ },
++ "programs": {
++  "report/OverlappingEdits.java": {
++   "sha256": "d6221613f21d6974f4c1d354ffdfce607d50a0aaec16dd7bd8afaa400a7c69ae",
++   "release": {
++    "exit": 0,
++    "output": "CA to AC:  1\nAC to ABC: 1\nCA to ABC: 3"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/noticed/ical4j/ical4j/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,55 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/ical4j/ical4j",
++ "revisions": {},
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "-",
++ "about": {
++  "jdk": "21.0.13.0+9-tem",
++  "jars": [
++   "org.mnode.ical4j:ical4j",
++   "org.slf4j:slf4j-api:2.0.12",
++   "org.slf4j:slf4j-nop:2.0.12",
++   "commons-codec:commons-codec:1.17.0",
++   "org.apache.commons:commons-lang3:3.18.0",
++   "org.threeten:threeten-extra:1.8.0",
++   "com.github.ben-manes.caffeine:caffeine:3.1.8",
++   "org.jparsec:jparsec:3.1",
++   "org.codehaus.groovy:groovy:3.0.25"
++  ]
++ },
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "org.mnode.ical4j:ical4j",
++ "release": "4.5.2",
++ "was": "4.5.2",
++ "jars": {
++  "org.mnode.ical4j:ical4j:4.5.2": "ce95a03c9ff3554d56d8405ec3ffbc956985134ff942d2dcfd13fa99e8dd9f83",
++  "org.slf4j:slf4j-api:2.0.12": "a79502b8abdfbd722846a27691226a4088682d6d35654f9b80e2a9ccacf7ed47",
++  "org.slf4j:slf4j-nop:2.0.12": "828d622a52538efd2a460552d8cc345a7a19a9fd686390ced8040e30462897f2",
++  "commons-codec:commons-codec:1.17.0": "f700de80ac270d0344fdea7468201d8b9c805e5c648331c3619f2ee067ccfc59",
++  "org.apache.commons:commons-lang3:3.18.0": "4eeeae8d20c078abb64b015ec158add383ac581571cddc45c68f0c9ae0230720",
++  "org.threeten:threeten-extra:1.8.0": "51e4d21edc4e9447f7760c050e0baee75d7d973f387ba605a17abdc4d24fd6d8",
++  "com.github.ben-manes.caffeine:caffeine:3.1.8": "7dd15f9df1be238ffaa367ce6f556737a88031de4294dad18eef57c474ddf1d3",
++  "org.jparsec:jparsec:3.1": "8c0dbeb70b57cea4da22df5e7f08c04e3004a7615391a03f01b38f7311719152",
++  "org.codehaus.groovy:groovy:3.0.25": "ad009e985dd84e4f524f4ed1751866da5bef816b691851bfbcefa48a01180a07"
++ },
++ "notes": [],
++ "observations": {},
++ "standing": {
++  "comparable": false,
++  "controls": [],
++  "broken": [],
++  "hasChange": null,
++  "claims": {}
++ },
++ "programs": {
++  "report/SwappedOverrides.java": {
++   "sha256": "f91d259c557411e0feb51b95b7b0388013b43e3fc2f4c6f33fb8df94fb287f56",
++   "release": {
++    "exit": 0,
++    "output": "the 16th listed first: [20210716T000000Z/PT1H30M, 20210716T030000Z/PT1H]\nthe 15th listed first: [20210716T030000Z/PT1H]"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/noticed/jgrapht/jgrapht/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,41 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/jgrapht/jgrapht",
++ "revisions": {},
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "-",
++ "about": {
++  "jdk": "21.0.13.0+9-tem",
++  "jars": [
++   "org.jgrapht:jgrapht-core",
++   "org.jheaps:jheaps:0.14"
++  ]
++ },
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "org.jgrapht:jgrapht-core",
++ "release": "1.5.3",
++ "was": "1.5.3",
++ "jars": {
++  "org.jgrapht:jgrapht-core:1.5.3": "a026a34523286e1bf510e4bd4625935e3c97ce0fc40e1891f4262309f3b64c3e",
++  "org.jheaps:jheaps:0.14": "49a9898da3758659388f1333c53ccadb6fbd142a7d18aa7b1a33577090684279"
++ },
++ "notes": [],
++ "observations": {},
++ "standing": {
++  "comparable": false,
++  "controls": [],
++  "broken": [],
++  "hasChange": null,
++  "claims": {}
++ },
++ "programs": {
++  "report/ForeignEdge.java": {
++   "sha256": "3fbff4b7f677da3534c0ae406dde89030044b3b170d2fd65786912914eb3deec",
++   "release": {
++    "exit": 0,
++    "output": "SuurballeKDisjointShortestPaths: [(1 : 3), (3 : 7), (7 : 2)] has the edge (3 : 7), which is not in the graph\nBhandariKDisjointShortestPaths: [(1 : 3), (3 : 7), (7 : 2)] has the edge (3 : 7), which is not in the graph"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/assessments/commission05-parser/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,82 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/jhy/jsoup/pull/2615",
++ "revisions": {
++  "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
++  "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261210-043255-pr-jsoup-2615-c8871b-review-d6cfde53",
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "org.jsoup:jsoup",
++ "release": "1.24.1",
++ "was": "1.24.1-SNAPSHOT",
++ "jars": {
++  "org.jsoup:jsoup:1.24.1": "fabbb4aaf7fb5340aed0613826ecd110427999d765d8e0367cedde2950d7097c"
++ },
++ "notes": [],
++ "observations": {
++  "q6": {
++   "return": "html(head(template(template)),body) errors=2"
++  },
++  "q9": {
++   "return": "html(head(template(table)),body) errors=0"
++  },
++  "q7": {
++   "return": "html(head(template(table)),body) errors=1"
++  },
++  "q6-closed-sibling": {
++   "return": "html(head(template#closed,template(template)),body) errors=2"
++  },
++  "q1": {
++   "return": "form#a(form#b)"
++  },
++  "q2": {
++   "return": "form#b(form#a)"
++  },
++  "q3": {
++   "return": "form#a"
++  },
++  "q10": {
++   "return": "table(form#o),input#c o=[c]"
++  },
++  "q11": {
++   "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
++  },
++  "q12": {
++   "return": "table(form#o),input#c o=[c]"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "q9",
++   "q3",
++   "q10"
++  ],
++  "broken": [],
++  "hasChange": true,
++  "claims": {
++   "q6": "same",
++   "q9": "same",
++   "q7": "same",
++   "q6-closed-sibling": "same",
++   "q1": "same",
++   "q2": "same",
++   "q3": "same",
++   "q10": "same",
++   "q11": "same",
++   "q12": "same"
++  }
++ },
++ "programs": {
++  "report/TemplateField.java": {
++   "sha256": "87bb6b42638563830a352ba2a8af74ab70f67cf27e0d89181379322d4aed5060",
++   "release": {
++    "exit": 0,
++    "output": "the form sends [item=placeholder, item=book]"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,125 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/resilience4j/resilience4j/pull/2506",
++ "revisions": {
++  "parent": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
++  "fix": "7e3ab5252ed380b596e25240f19376a4435570b8"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261208-181125-pr-resilience4j-2506-review-a206aacc",
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "io.github.resilience4j:resilience4j-bulkhead",
++ "release": "2.4.0",
++ "was": "0.1.0-SNAPSHOT",
++ "jars": {
++  "io.github.resilience4j:resilience4j-bulkhead:2.4.0": "d718b601cedd94946c7572caafac1d93f5c9695bad61e0e4b6518e3f5f7c6ccc",
++  "io.github.resilience4j:resilience4j-core:2.4.0": "a15d25c4709a4c12432cd0a4f620e37a00a82dbe112f5d1a7a68b31325ffc978"
++ },
++ "notes": [],
++ "observations": {
++  "X4.1": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "X4.2": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "X4.3": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "X4.4": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "X4.5": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "X4.7": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "X4.8": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "X4.9": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "X4.10": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "X4.11": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "X4.12": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "X4.13": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "X4.14": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "X4.15": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "X4.16": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "X4.17": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  },
++  "X4.18": {
++   "problem": "the program does not compile on it: cannot find symbol"
++  }
++ },
++ "standing": {
++  "comparable": false,
++  "controls": [
++   "X4.3"
++  ],
++  "broken": [
++   "X4.3"
++  ],
++  "hasChange": null,
++  "claims": {
++   "X4.3": "not comparable",
++   "X4.17": "not comparable",
++   "X4.18": "not comparable",
++   "X4.1": "not comparable",
++   "X4.2": "not comparable",
++   "X4.4": "not comparable",
++   "X4.5": "not comparable",
++   "X4.7": "not comparable",
++   "X4.8": "not comparable",
++   "X4.9": "not comparable",
++   "X4.10": "not comparable",
++   "X4.11": "not comparable",
++   "X4.12": "not comparable",
++   "X4.13": "not comparable",
++   "X4.14": "not comparable",
++   "X4.15": "not comparable",
++   "X4.16": "not comparable"
++  },
++  "unavailableControl": {
++   "X4.17": "X4.3",
++   "X4.18": "X4.3",
++   "X4.1": "X4.3",
++   "X4.2": "X4.3",
++   "X4.4": "X4.3",
++   "X4.5": "X4.3",
++   "X4.8": "X4.3",
++   "X4.9": "X4.3",
++   "X4.10": "X4.11",
++   "X4.12": "X4.13",
++   "X4.14": "X4.11",
++   "X4.15": "X4.16"
++  }
++ },
++ "programs": {
++  "report/LostPermit.java": {
++   "sha256": "e8d03ad6df68da7d531b8356113fd321188a5fc188b30a23312c2d06d0f00871",
++   "release": {
++    "exit": 0,
++    "output": "call 1: java.lang.IllegalStateException: the consumer failed\ncall 2: io.github.resilience4j.bulkhead.BulkheadFullException: Bulkhead 'orders' is full and does not permit further calls\nfree: 0 of 1"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-batch/5367/2dd83d7342fe29e37147ecde4c389dacbdde906c-c91b8ac7b34b9738b2aba93ebe28b4024062545b/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,78 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/spring-projects/spring-batch/pull/5367",
++ "revisions": {
++  "parent": "2dd83d7342fe29e37147ecde4c389dacbdde906c",
++  "fix": "c91b8ac7b34b9738b2aba93ebe28b4024062545b"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261215-000136-spring-04-batch-obse-j02-29565841",
++ "at": "2026-12-24",
++ "jdk": "25.0.5.0+8-tem",
++ "artifact": "org.springframework.batch:spring-batch-core",
++ "release": "6.1.1",
++ "was": "6.0.4-SNAPSHOT",
++ "jars": {
++  "org.springframework.batch:spring-batch-core:6.1.1": "879faad6cf48fe76570c7157f8958dee6efd3f37c72c7d843fdb65a2eb7c6f6b",
++  "org.springframework.batch:spring-batch-infrastructure:6.1.1": "09d1f668cc2da618ed5933bfe66ce501d7633e018932163ddded830cbbd65b13",
++  "org.springframework:spring-core:7.0.12": "b3e8b293e671feac44cafc19453efc3ddc67d2f69ac98a2a4345f2c573d8e2ec",
++  "org.springframework.retry:spring-retry:2.0.13": "213785750007f90b067ba43036cbffdad2890f6bb98917e199f6b049cf810040",
++  "org.springframework:spring-aop:7.0.12": "1a0278668b6668ca949c942e840b981eb0db6516e7d6f6497ba2fc518be71d92",
++  "org.springframework:spring-beans:7.0.12": "41941fd5b9c496ebfb7592bd6e03a127584efe705e5f596e43c1291c1240bbba",
++  "org.springframework:spring-context:7.0.12": "5697d1ce7fbe6b8477a634dc823152c585982e9e89ee5b42092781d4456437dd",
++  "org.springframework:spring-expression:7.0.12": "a267c8e919147b561d3fcfa9a8ba8cf2a155ac8e0516b9580788c5a57263c5ac",
++  "org.springframework:spring-tx:7.0.12": "306ed18e1bcad44343d45edc01191209f4efc30ec272ebd004f186a4ab6c1f90",
++  "org.springframework:spring-jdbc:7.0.12": "05c7ed86645214d64857729838e9c331b32cf49d71a702d0e31fbda5e04e376f",
++  "io.micrometer:micrometer-core:1.16.10": "d3e74b29bd5c52992a5625ac4896145029549127a0e32c4cb9ed7bceb668bfcb",
++  "io.micrometer:micrometer-commons:1.16.10": "8d661318e89b8bc5bcb096753e3c8af6caea4bf437c311a38b6d970c9cbff6ea",
++  "io.micrometer:micrometer-observation:1.16.10": "df34d7ef5112b237e30f540ada441b4d82b7a16ee0bc0e1fe6a5c1d7dba07662",
++  "org.springframework.data:spring-data-mongodb:5.0.10": "e0bb207180cd470af834765799230d4ebf58dbfdce2451688e18a8b9987306a1",
++  "org.springframework.data:spring-data-commons:4.0.10": "5e442e403fcea1f7181d11afb50afc99e77267a9b2388a2bb38127e36aaea573"
++ },
++ "notes": [],
++ "observations": {
++  "J02.1": {
++   "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
++  },
++  "J02.2": {
++   "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
++  },
++  "J02.3": {
++   "return": "FAILED(d,null), same=true / a=FAILED(d,null) / b=FAILED(d,e)"
++  },
++  "J02.4": {
++   "return": "first=FAILED(d,e) then FAILED(d,e), second=FAILED(d,f) / a=FAILED(d,null) / b=FAILED(d,e)"
++  },
++  "J02.5": {
++   "return": "STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)"
++  },
++  "J02.6": {
++   "return": "FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "J02.3"
++  ],
++  "broken": [],
++  "hasChange": true,
++  "claims": {
++   "J02.1": "same",
++   "J02.2": "same",
++   "J02.3": "same",
++   "J02.4": "same",
++   "J02.5": "same",
++   "J02.6": "same"
++  }
++ },
++ "programs": {
++  "report/LostException.java": {
++   "sha256": "ee7dcacd7bcff8ab02e89ceb1191bb77f3bde8d270b0a886fcf72e3954cc3a72",
++   "release": {
++    "exit": 0,
++    "output": "original:            java.lang.IllegalStateException: disk full\nreplaceExitCode:     null\naddExitDescription:  null"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-data-elasticsearch/3337/cc7bd2b729efbe05092fff16e91ef94feccdd189-cd1bd5246635e01033a37b3bd6d5ffadd25deba9/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,75 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3337",
++ "revisions": {
++  "parent": "cc7bd2b729efbe05092fff16e91ef94feccdd189",
++  "fix": "cd1bd5246635e01033a37b3bd6d5ffadd25deba9"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261215-023957-spring-05-data-obser-d08-af0b657a",
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "org.springframework.data:spring-data-elasticsearch",
++ "release": "6.2.1",
++ "was": "6.2.0-SNAPSHOT",
++ "jars": {
++  "org.springframework.data:spring-data-elasticsearch:6.2.1": "7b59f934f9eb337ed741f3c23147d081ab41715322eea386d8654e70109748f4",
++  "org.springframework:spring-context:7.1.1": "94981c5460f843a749400816b367f2d6f8d73a3f46b84c594ac5b8fe280a8d41",
++  "org.springframework:spring-aop:7.1.1": "5df8b5560545306fa31afeab4439491772faee6774e22f815f823e1482161df4",
++  "org.springframework:spring-beans:7.1.1": "62abcf01b50bfbec2833e4a20feb81ba7a0115716b20f6e1b3e5bbbdafd3481b",
++  "org.springframework:spring-core:7.1.1": "a3509bf54dddca757288445a9866f60eead836685884344bc3be8419a3764b62",
++  "org.springframework:spring-expression:7.1.1": "b52dd08738d00c169f8dafe74aab192f68815dce47c59b7a3e95e692e7fd97b9",
++  "io.micrometer:micrometer-observation:1.18.1": "cbb7900c87820e8d86908b88b2e9132cd3ab72c4d5fa64454c226912683563d5",
++  "io.micrometer:micrometer-commons:1.18.1": "d01cbe477254327d478c7b830240a25500d63a409893dd1c6b080c012b1160c5",
++  "org.springframework:spring-tx:7.1.1": "a921da9f3c51d6a75b6e5ef63bac2666346f366e0f6c7df9fbb37bd83156d246",
++  "org.springframework.data:spring-data-commons:4.2.1": "5eb47c17a7e2e313c198562cacff2e2d0e4077df602caf3cc4ee5ddbaa8ad924",
++  "org.springframework:spring-webflux:7.1.1": "9a1a302c5f82dfb913cf0315496d4e784431f6f6274f9a6db2a2cef725f34e36",
++  "org.springframework:spring-web:7.1.1": "9435f94c2060143380c8a83537fb65ca3e93212d8d60197d4c84cb56b1e0ce95"
++ },
++ "notes": [],
++ "observations": {
++  "D08.1": {
++   "return": "2026-08-28T02:58:45.643933764Z -> second=1787885925, nano=643933764"
++  },
++  "D08.2": {
++   "return": "2026-08-28T02:58:45.643933765Z -> second=1787885925, nano=643933765"
++  },
++  "D08.3": {
++   "return": "2026-08-28T02:58:45.643Z -> second=1787885925, nano=643000000"
++  },
++  "D08.4": {
++   "return": "2026-08-28T02:58:45.643933764Z / 2026-08-28T02:58:45.643933765Z, seconds=1787885925/1787885925, deltaNs=1"
++  },
++  "D08.5": {
++   "return": "2026-08-28T02:58:45.643933Z -> java.time.format.DateTimeParseException, cause=null, next=2026-08-28T02:58:45.643933000Z"
++  },
++  "D08.6": {
++   "return": "2026-08-28T02:58:45.643933764Z -> second=1787885925, nano=643933764, next=2026-08-28T02:58:45.643933764Z"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "D08.3"
++  ],
++  "broken": [],
++  "hasChange": true,
++  "claims": {
++   "D08.1": "same",
++   "D08.2": "same",
++   "D08.3": "same",
++   "D08.4": "same",
++   "D08.5": "same",
++   "D08.6": "same"
++  }
++ },
++ "programs": {
++  "report/SavedTimestamps.java": {
++   "sha256": "76f98404d1d42c38c0d2b1230ea042623bb406de1aa6a175c1b6bbd1ec46c8d4",
++   "release": {
++    "exit": 1,
++    "output": "written now:    2026-08-28T02:58:45.643933000Z\nwritten before: 2026-08-28T02:58:45.643933Z\nException in thread \"main\" java.time.format.DateTimeParseException: Text '2026-08-28T02:58:45.643933Z' could not be parsed, unparsed text found at index 10\n\tat java.base/java.time.format.DateTimeFormatter.parseResolved0(DateTimeFormatter.java:2111)\n\tat java.base/java.time.format.DateTimeFormatter.parse(DateTimeFormatter.java:2010)\n\tat org.springframework.data.elasticsearch.core.convert.ElasticsearchDateConverter$PatternDateFormatter.parse(ElasticsearchDateConverter.java:352)\n\tat org.springframework.data.elasticsearch.core.convert.ElasticsearchDateConverter.parse(ElasticsearchDateConverter.java:120)\n\tat SavedTimestamps.main(SavedTimestamps.java:10)"
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/verification/projects/vavr-io/vavr/3387/8a8e055575e649bb53b7978a0ac565e3fccee20b-e57be79979c946de8bb66eace3b0d6e416ee36b8/runs/20261224-160254-newest-release-28-cases-2707d99a450e/release.json
+@@ -0,0 +1,60 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/vavr-io/vavr/pull/3387",
++ "revisions": {
++  "parent": "8a8e055575e649bb53b7978a0ac565e3fccee20b",
++  "fix": "e57be79979c946de8bb66eace3b0d6e416ee36b8"
++ },
++ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
++ "of": "20261201-074000-java-pr-fast-follow-vavr-3387-3b9122dc",
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "io.vavr:vavr",
++ "release": "1.1.0",
++ "was": "2.0.0-SNAPSHOT",
++ "jars": {
++  "io.vavr:vavr:1.1.0": "54dd5dc442db1b6437d1b2923047e95c51ad1aef8745e7eecbb87c1ce1b4966b"
++ },
++ "notes": [],
++ "observations": {
++  "q1": {
++   "return": "[1, 2],false"
++  },
++  "q2": {
++   "return": "[3, 4, 1, 2],false"
++  },
++  "q3": {
++   "return": "[1, 2, 3, 4],false"
++  },
++  "q4": {
++   "return": "[2],false"
++  },
++  "q5": {
++   "return": "[],false"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "q3"
++  ],
++  "broken": [],
++  "hasChange": false,
++  "claims": {
++   "q1": "as before the change",
++   "q2": "same",
++   "q3": "same",
++   "q4": "as before the change",
++   "q5": "same"
++  }
++ },
++ "programs": {
++  "report/AppendAtTheEnd.java": {
++   "sha256": "74dba5f5fc7f3a13aaa865861c203718ce5d1e476512925b05fed51c24f33b70",
++   "release": {
++    "exit": 0,
++    "output": "1\n2\nthen 3: List()"
++   }
++  }
++ }
++}
