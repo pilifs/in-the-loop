@@ -298,3 +298,23 @@ fn two_numbers_that_move_together_are_related_through_any_number_of_iterations()
     let witness = o.counterexample.as_ref().expect("a witness");
     assert!(witness.input.contains("steps=0") && witness.input.contains("n=2"), "the least request that is not met: {}", witness.input);
 }
+
+/// A wrapper that goes on counting once its source has ended keeps its relation with what holds instead: the count is
+/// the position, or the position is the source's length. A flag that remembers the end is set only there.
+#[test]
+fn a_relation_that_ends_with_its_source_is_kept_with_what_holds_instead() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    for (method, assume, kept) in [
+        ("pastTheEnd", "limit >= 0 && length >= 0 && most >= 1 && steps >= 0", "loops.Cursors.pastTheEnd at pc 26: Source.at = Limited.count or Source.at >= pastTheEnd's local 1"),
+        ("latched", "length >= 0 && steps >= 0", "loops.Cursors.latched at pc 22: Latched.ended <= 0 or Source.at >= latched's local 0"),
+    ] {
+        let o = cursors(classes, method, assume);
+        assert_eq!(o.verdict, Verdict::Verified, "{method}: {}", o.output);
+        let native = o.search.as_ref().and_then(|s| s.native.as_ref()).expect("the own checker's search");
+        assert!(native.relations.iter().any(|r| r == kept), "{method}: {:?}", native.relations);
+    }
+    // A class with nothing to run when it is initialized may be met first in a late iteration.
+    let o = cursors(classes, "metLate", "true");
+    assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
+}

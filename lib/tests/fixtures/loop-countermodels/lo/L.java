@@ -141,6 +141,62 @@ public final class L {
         return behind > ahead ? 1 : 0;
     }
 
+    /** A count that goes on once the position beside it has met its end, and a position a late step sets back: (7, 3) returns 1. */
+    public static int excused(int n, int end) {
+        int count = 0;
+        int at = 0;
+        for (int i = 0; i < n; i++) {
+            count++;
+            if (at < end) {
+                at++;
+            }
+            if (i == 6) {
+                at = 0;
+            }
+        }
+        return count == at || at >= end ? 0 : 1;
+    }
+
+    /** A flag set where a position has met its end, and by a late step with no such reason: (7, 9) returns 1. */
+    public static int latched(int n, int end) {
+        int ended = 0;
+        int at = 0;
+        for (int i = 0; i < n; i++) {
+            if (at < end) {
+                at++;
+            } else {
+                ended = 1;
+            }
+            if (i == 6) {
+                ended = 1;
+            }
+        }
+        return ended == 0 || at >= end ? 0 : 1;
+    }
+
+    static int heard;
+
+    /** Its initializer writes what others read. */
+    static final class Loud {
+        static {
+            heard = 1;
+        }
+
+        static int same(int n) {
+            return n;
+        }
+    }
+
+    /** A class whose initializer runs in a late iteration: n = 7 returns 1, the first time. */
+    public static int initialized(int n) {
+        heard = 0;
+        int k = 0;
+        for (int i = 0; i < n; i++) {
+            k += i > 5 ? Loud.same(1) : 1;
+        }
+        return heard;
+    }
+
     /** Paths that reach the head with their counters different distances apart, and one more step apart later: (5, 0) returns 2. */
     public static int joined(int n, int k) {
         int a = 0;
@@ -171,6 +227,6 @@ public final class L {
 
     public static void main(String[] args) {
         System.out.println("late=" + late(6) + " callee=" + callee(7) + " aliased=" + aliased(5) + " twoCells=" + twoCells(4) + " boxed=" + boxed(6) + " nested=" + nested(5, 5) + " large=" + large(4)
-            + " apart=" + apart(6) + " wraps=" + wraps(4) + " overtakes=" + overtakes(6) + " joined=" + joined(5, 0) + " written=" + written(6, 0));
+            + " apart=" + apart(6) + " wraps=" + wraps(4) + " overtakes=" + overtakes(6) + " excused=" + excused(7, 3) + " latched=" + latched(7, 9) + " initialized=" + initialized(7) + " joined=" + joined(5, 0) + " written=" + written(6, 0));
     }
 }

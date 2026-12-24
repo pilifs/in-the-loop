@@ -83,6 +83,72 @@ public final class Cursors {
         return in.count == source.at;
     }
 
+    /** The same over a source that may end first: the wrapper goes on counting, so its count is the position or the source has ended. */
+    public static boolean pastTheEnd(int limit, int length, int most, int steps, int script) {
+        Source source = new Source(length, most);
+        Limited in = new Limited(source, limit);
+        for (int i = 0; i < steps; i++) {
+            script = script >>> 3 ^ script << 7;
+            int before = source.at;
+            if ((script & 1) == 0) {
+                if (in.read() != (before < Math.min(limit, length) ? before : -1)) {
+                    return false;
+                }
+            } else {
+                in.skip(script >>> 1);
+            }
+        }
+        return in.count == source.at || source.at == length;
+    }
+
+    /** Remembers that its source has ended, and then answers without asking it. */
+    static final class Latched {
+        final Source in;
+        boolean ended;
+
+        Latched(Source in) {
+            this.in = in;
+        }
+
+        int read() {
+            if (ended) {
+                return -1;
+            }
+            int unit = in.read();
+            ended = unit < 0;
+            return unit;
+        }
+    }
+
+    /** Any number of reads through a flag that says the source has ended: it is set only once that is so. */
+    public static boolean latched(int length, int steps) {
+        Source source = new Source(length, 1);
+        Latched in = new Latched(source);
+        for (int i = 0; i < steps; i++) {
+            int before = source.at;
+            if (in.read() != (before < length ? before : -1)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Has nothing to initialize. */
+    static final class Quiet {
+        static int one(int n) {
+            return n / n;
+        }
+    }
+
+    /** A class first met in a late iteration, whose initialization is nothing that iteration did. */
+    public static boolean metLate(int steps) {
+        int count = 0;
+        for (int i = 0; i < steps; i++) {
+            count += i > 5 ? Quiet.one(i) : 1;
+        }
+        return count == Math.max(steps, 0);
+    }
+
     /** The same with one skip that counts what was asked, after any number of reads. */
     public static boolean parted(int limit, int length, int most, int steps, int n) {
         Source source = new Source(length, most);

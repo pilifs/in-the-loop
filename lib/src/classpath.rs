@@ -1524,12 +1524,15 @@ impl ClassPath {
     }
 
     /// Fresh keys on one platform thread. Bind the key constructor, identity-based map, get/set/remove
-    /// and default initialValue to the selected implementation. Internal hash and table reads stay opaque.
+    /// and default initialValue to the selected implementation. Internal hash and table reads stay opaque. The map
+    /// and its entries are the same code in both images. The later one keeps the JDK's own terminating keys, which no
+    /// admitted class is, in a second map.
     pub(crate) fn thread_local_keys(&self) -> bool {
         *self.thread_local_keys.get_or_init(|| self.matches_jdk_classes(
             &["java/lang/ThreadLocal", "java/lang/InheritableThreadLocal", "java/lang/ThreadLocal$ThreadLocalMap",
               "java/lang/ThreadLocal$ThreadLocalMap$Entry", "java/lang/Thread", "java/util/concurrent/atomic/AtomicInteger"],
-            &["3c3c4c6a6b22ae5d97b167d5dae2c9a812bd66a6af51b2320c1d51218f490cc8"])) // Temurin 21.0.13
+            &["3c3c4c6a6b22ae5d97b167d5dae2c9a812bd66a6af51b2320c1d51218f490cc8", // Temurin 21.0.13
+              "759c89e72602597b0b5ed9f9698de95ea8c2000c2ccc6a25fdb6ca6362612657"])) // Temurin 25.0.5
     }
 
     /// Selected image for class-mirror identity, map folds and immutable-set construction.
@@ -2371,7 +2374,7 @@ impl ClassPath {
             let Loaded { class, origin: Origin::Jdk } = self.load(name).ok()?? else { return None };
             return Some(class);
         }
-        if !matches!(name, "java/math/MathContext" | "java/math/RoundingMode" | "java/time/Duration" | "java/time/Instant" | "java/nio/file/attribute/FileTime"
+        if !matches!(name, "java/math/MathContext" | "java/math/RoundingMode" | "java/util/concurrent/TimeUnit" | "java/time/Duration" | "java/time/Instant" | "java/nio/file/attribute/FileTime"
             | "jdk/internal/math/FloatToDecimal" | "jdk/internal/math/DoubleToDecimal" | "jdk/internal/math/MathUtils"
             | "java/io/Reader" | "java/io/StringReader" | "java/io/Reader$2" | "java/io/BufferedReader" | "java/io/ObjectStreamField"
             | "java/io/Writer" | "java/io/StringWriter" | "java/io/PrintWriter" | "java/lang/StringBuffer"

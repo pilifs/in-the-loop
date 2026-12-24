@@ -5,8 +5,8 @@
 //! value written only in a late iteration, by the loop and by a callee into statics, an array under two names, a
 //! relation between two cells, an object reached through an array's cell, a loop inside a loop, and a table written
 //! at a computed index. Since numbers are related to each other (2026-12-24) also two counters that part late, an
-//! int that wraps beside a long, a counter overtaken by another, and paths joined at the head of the loop whose
-//! numbers or written fields differ. The fixture is `tests/fixtures/loop-countermodels/lo/L.java`, and `lo.L.main` prints what
+//! int that wraps beside a long, a counter overtaken by another, a relation and a flag that lose their excuse late,
+//! and paths joined at the head of the loop whose numbers or written fields differ. The fixture is `tests/fixtures/loop-countermodels/lo/L.java`, and `lo.L.main` prints what
 //! a JVM says. None was proved: past the bound each is no verdict, and a bound that covers the late iteration
 //! refutes it. Its README says what guards each.
 
@@ -47,7 +47,7 @@ fn each_loop_is_what_a_jvm_says_it_is() {
     let Some(c) = classes() else { return };
     let out = Command::new("java").arg("-cp").arg(c).arg("lo.L").output().expect("java runs");
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
-    assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), "late=1 callee=1 aliased=9 twoCells=102 boxed=7 nested=1 large=4 apart=1 wraps=1 overtakes=1 joined=2 written=2");
+    assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), "late=1 callee=1 aliased=9 twoCells=102 boxed=7 nested=1 large=4 apart=1 wraps=1 overtakes=1 excused=1 latched=1 initialized=1 joined=2 written=2");
 }
 
 fn check(target: &str, assume: &str, assert: &str, unwind: u32) -> Outcome {
@@ -81,6 +81,8 @@ fn no_invariant_keeps_what_a_later_iteration_breaks() {
         ("large", "n >= 0", "result <= 3"),
         ("apart", "n >= 0", "result == 0"),
         ("overtakes", "n >= 0", "result == 0"),
+        ("excused", "n >= 0 && end >= 0", "result == 0"),
+        ("latched", "n >= 0 && end >= 0", "result == 0"),
         ("joined", "n >= 0 && k >= 0", "result <= 1"),
         ("written", "n >= 0 && k >= 0", "result <= 1"),
     ] {
@@ -93,6 +95,10 @@ fn no_invariant_keeps_what_a_later_iteration_breaks() {
     let o = check("wraps", "n >= 0", "result == 0", 2);
     assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);
     assert!(o.counterexample.as_ref().is_some_and(|w| w.input.contains("n=4")), "{}", o.output);
+    // An initializer that runs in a late iteration may write anything: the loop is left unwound, and says why.
+    let o = check("initialized", "n >= 0", "result == 0", 2);
+    assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
+    assert!(o.output.contains("an iteration initializes a class: lo.L$Loud"), "{}", o.output);
     // A bound that reaches the late iteration refutes it.
     let o = check("late", "n >= 0", "result == 0", 7);
     assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);

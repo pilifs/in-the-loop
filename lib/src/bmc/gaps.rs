@@ -675,9 +675,17 @@ fn initializers_of(cp: &ClassPath, class: &str, out: &mut Vec<String>, seen: &mu
 /// order of a recursive enumeration that lists an interface's superinterfaces before it; for an interface, nothing.
 /// Application classes only: a JDK class is taken to be initialized already, and so is a class of a JDK package
 /// that an entry of the class path holds (`javax.servlet`'s), unless the check has the observed state of its
-/// initializer ([`crate::observed`]).
+/// initializer ([`crate::observed`]). Of a JDK class whose state the checker holds ([`ClassPath::state_image_class`])
+/// it is the nearest superclass whose state it holds too.
 pub fn initialization_supers(cp: &ClassPath, class: &str) -> Vec<String> {
-    let Ok(Some(cf)) = cp.application(class) else { return Vec::new() };
+    let Ok(Some(cf)) = cp.application(class) else {
+        let mut above = cp.state_image_class(class).and_then(|cf| cf.super_class.clone());
+        while let Some(name) = above {
+            if cp.state_image_class(&name).is_some() { return vec![name]; }
+            above = cp.load(&name).ok().flatten().and_then(|loaded| loaded.class.super_class.clone());
+        }
+        return Vec::new();
+    };
     if cf.is_interface() {
         return Vec::new();
     }

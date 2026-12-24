@@ -46,6 +46,18 @@ public final class OneThread {
         return a.get() == Math.max(n, 0);
     }
 
+    /** A lock made before a loop and first taken in one of its later iterations: its classes were ready when it was made. */
+    public static boolean taken(int n) {
+        ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
+        int times = 0;
+        for (int i = 0; i < n; i++) {
+            if (i > 5) lock.writeLock().lock();
+            times++;
+            if (i > 5) lock.writeLock().unlock();
+        }
+        return times == Math.max(n, 0) && !lock.isWriteLocked();
+    }
+
     public static boolean guarded(boolean fair) {
         ReentrantReadWriteLock lock = fair ? new ReentrantReadWriteLock(true) : new ReentrantReadWriteLock();
         lock.readLock().lock();
@@ -92,6 +104,6 @@ public final class OneThread {
 
     public static void main(String[] args) {
         if (!ints(5, 3) || !ints(Integer.MAX_VALUE, -1) || !longs(1, 2) || !flags(true) || !flags(false) || !grows(1) || grows(Integer.MAX_VALUE)
-            || !counted(9) || !counted(-1) || !guarded(true) || !guarded(false) || !unbalanced(true) || !unbalanced(false) || !registered() || !clock()) throw new AssertionError();
+            || !counted(9) || !counted(-1) || !taken(9) || !guarded(true) || !guarded(false) || !unbalanced(true) || !unbalanced(false) || !registered() || !clock()) throw new AssertionError();
     }
 }

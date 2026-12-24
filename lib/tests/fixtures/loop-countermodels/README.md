@@ -27,10 +27,15 @@ reproduce, which is no verdict with the loop named, and at `--unwind 7` `late` i
 | `apart(6)` (1) | two counters that move together until one moves twice | `result == 0` | the distance between two numbers is a candidate like any other: an iteration from any state it allows is one where the first is 6 |
 | `wraps(4)` (1) | an int and the long that counts with it, once the int wraps | `result == 0` | the int is widened as the JVM widens it (`Engine::alike`), so the distance is kept only where an iteration can't wrap. Each number's distance to the loop's own counter is kept, so past the bound the least `n` that wraps is found and replayed: this one is refuted, not left open |
 | `overtakes(6)` (1) | a counter behind another and faster | `result == 0` | an order between two numbers is dropped by an iteration from a state in which they are level |
+| `excused(7, 3)` (1) | a count that is a position or the position has met its end, until a late step sets the position back | `result == 0` | a relation stated with what a sample has instead of it (`excuses`) is a candidate like any other: an iteration from any state it allows is one where the step that sets back is next |
+| `latched(7, 9)` (1) | a flag set where a position has met its end, and by a late step without that | `result == 0` | the same, of a flag: that it is set only with its reason is dropped by the iteration that sets it with none |
 | `joined(5, 0)` (2) | paths that reach the head with their counters none or one apart, joined to be summarized once | `result <= 1` | a distance is stated only where every input the joined path keeps has it, and shown of all of them (`shown`) |
 | `written(6, 0)` (2) | a field one of the joined paths has written and the others have not | `result <= 1` | the others hold Java's default, written out before the join only for an object whose every write is known (`written_whole`) |
 
-Read and not built, with why: a reference an iteration changes, a builder's content, a class newly initialized and
+Left unwound, with the class named: `initialized(7)` (1), whose late iteration runs an initializer that writes a static
+others read. Only a class with nothing to run is taken to have been met before the loop (`initialise_alike`).
+
+Read and not built, with why: a reference an iteration changes, a builder's content and
 a value left on the operand stack each leave the loop unwound (`differences`); an object the iteration makes is
 reached only through a reference it changes; a local dead at the head is forgotten before the iteration
 (`Frame::forget_dead`, whose liveness counts an exception handler as a way from its range); the frames below the

@@ -47,6 +47,13 @@ fn classes() -> Option<&'static Path> {
     .as_deref()
 }
 
+/// Whether the JDK at hand is one of the two images whose thread locals, and the locks that count in them, were read.
+fn thread_locals_are_known() -> bool {
+    let version = Command::new("java").arg("-version").output().unwrap();
+    let release = String::from_utf8_lossy(&version.stderr);
+    ["Temurin-21.0.13+9", "Temurin-25.0.5+8"].iter().any(|image| release.contains(image))
+}
+
 fn options(classes: &Path, target: &str, bound: u32, work: &str) -> property::Options {
     let mut o = property::Options::new(&[classes.to_path_buf()], target);
     o.engine = Engine::Native;
@@ -154,14 +161,15 @@ fn fresh_thread_local_and_declared_member_metadata_match_the_selected_jvm() {
     proved(classes, "claims.SpringStartup#locks", 16);
     let version = Command::new("java").arg("-version").output().unwrap();
     let pinned = String::from_utf8_lossy(&version.stderr).contains("Temurin-21.0.13+9");
-    if pinned {
+    let keys = thread_locals_are_known();
+    if keys {
         proved(classes, "claims.SpringStartup#writer", 32);
         proved(classes, "claims.SpringStartup#membership", 8);
     }
-    for (method, boundary) in [("metadata", "java.lang.Class.getMethod"), ("bindings", "java.lang.ThreadLocal.<init>"),
-                               ("overridingInitialValue", "java.lang.ThreadLocal.<init>"), ("supplied", "java.lang.ThreadLocal.<init>")] {
+    for (method, known, boundary) in [("metadata", pinned, "java.lang.Class.getMethod"), ("bindings", keys, "java.lang.ThreadLocal.<init>"),
+                                      ("overridingInitialValue", keys, "java.lang.ThreadLocal.<init>"), ("supplied", keys, "java.lang.ThreadLocal.<init>")] {
         let result = run(&options(classes, &format!("claims.SpringStartup#{method}"), 16, method));
-        if pinned {
+        if known {
             assert_eq!(result.verdict, Verdict::Verified, "{}", result.output);
         } else {
             assert_eq!(result.verdict, Verdict::Unverifiable, "{}", result.output);
@@ -1814,23 +1822,29 @@ fn atomics_locks_and_the_clock_are_what_one_thread_sees_of_them() {
     for name in ["ints", "longs", "flags", "clock"] {
         proved(classes, &format!("claims.OneThread#{name}"), 8);
     }
-    let mut o = options(classes, "claims.OneThread#counted", 8, "one-thread-counted");
-    o.unwind = 1;
-    let o = run(&o);
-    assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
-    assert!(o.stated.as_ref().is_some_and(|s| s.assumptions.iter().any(|a| a.text.contains("the one executing thread"))), "{:?}", o.stated);
+    // The lock counts its holds in a thread local, which is known of the images whose class was read. The two locks
+    // keep their state differently: in an int, and in a long through another synchronizer.
+    let locks = thread_locals_are_known();
+    for (name, known) in [("counted", true), ("taken", locks)] {
+        let mut o = options(classes, &format!("claims.OneThread#{name}"), 8, &format!("one-thread-{name}"));
+        o.unwind = 1;
+        let o = run(&o);
+        if known {
+            assert_eq!(o.verdict, Verdict::Verified, "{name}: {}", o.output);
+            assert!(o.stated.as_ref().is_some_and(|s| s.assumptions.iter().any(|a| a.text.contains("the one executing thread"))), "{:?}", o.stated);
+        } else {
+            assert_ne!(o.verdict, Verdict::Violation, "{name}: {}", o.output);
+        }
+    }
     let wraps = run(&options(classes, "claims.OneThread#grows", 8, "one-thread-grows"));
     assert_eq!(wraps.verdict, Verdict::Violation, "{}", wraps.output);
     assert!(wraps.counterexample.as_ref().is_some_and(|w| w.input.contains("2147483647")), "{}", wraps.output);
     // What only some readings of the clock break is no violation of the method, and no proof of it either.
     let stands = run(&options(classes, "claims.OneThread#stands", 8, "one-thread-stands"));
     assert_eq!(stands.verdict, Verdict::Unverifiable, "{}", stands.output);
-    // The lock counts its holds in a thread local, and the set's table is reached by raw accesses: both are known of
-    // the images whose classes were read.
-    let version = Command::new("java").arg("-version").output().unwrap();
     for name in ["guarded", "unbalanced", "registered"] {
         let o = run(&options(classes, &format!("claims.OneThread#{name}"), 8, name));
-        if String::from_utf8_lossy(&version.stderr).contains("Temurin-21.0.13+9") {
+        if locks {
             assert_eq!(o.verdict, Verdict::Verified, "{name}: {}", o.output);
         } else {
             assert_ne!(o.verdict, Verdict::Violation, "{name}: {}", o.output);
