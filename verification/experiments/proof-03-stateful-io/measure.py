@@ -45,6 +45,13 @@ def kept(document):
 def class_path(case, side, work):
     """The ordered class path of one side, laid and checked by the receipt's own tool."""
     path, document = receipt(case["readiness"])
+    if "reads" in case:
+        # The receipt names archives that an earlier campaign built, one a side, each held to its digest.
+        read, = [r for r in document["operation"]["reads"] if isinstance(r, dict) and case["reads"][side] in r["path"]]
+        archive = Path(read["path"]).expanduser()
+        if sha(archive) != read["sha256"]:
+            sys.exit(f"{archive} is not the archive its receipt names")
+        return str(archive)
     written = work / f"{side}.classpath.json"
     tool = [sys.executable, str(ROOT / "jobs/classpath.py")]
     subprocess.run([*tool, "write", str(path), "--module", case["module"], "--side", side, "--out", str(written)], cwd=ROOT, check=True, capture_output=True)

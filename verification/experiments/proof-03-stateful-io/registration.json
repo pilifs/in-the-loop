@@ -2655,6 +2655,1051 @@
     "cases/I7/Viewed.java": "484ed4a5504c153a376c5902ca797f2a8a8874fd84bde6a6aaeb339cbd888a8a",
     "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
    }
+  },
+  "T1": {
+   "module": ".",
+   "jdk": "21.0.13.0+9-tem",
+   "role": "transfer",
+   "pr": "https://github.com/apache/commons-io/pull/932",
+   "readiness": "1b102f1c6305",
+   "subject": "org.apache.commons.io.input.CharSequenceReader",
+   "shared": [],
+   "checks": [
+    {
+     "id": "T1.1-skipped",
+     "cls": "Study",
+     "method": "skipped",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "start"
+      ],
+      [
+       "int",
+       "end"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 6 && start >= 0 && end >= start && p >= 0 && p <= 6 && asked >= 0",
+     "role": "primary",
+     "what": "A skip gives what is left of any window after any reads, however much is asked, and the next read is the unit behind it.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "refute",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "points": 10125,
+     "pointsSha256": "7cc63220f9c691985ed8db35c3dd358c57c8e012270d431020e1c7ed56e7fcb8"
+    },
+    {
+     "id": "T1.2-history",
+     "cls": "Study",
+     "method": "history",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "start"
+      ],
+      [
+       "int",
+       "end"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "long",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 6 && start >= 0 && end >= start && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "Any number of reads, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "refute",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 2916,
+     "pointsSha256": "456cc82546a32849399614122f42e344c2ca5d06a139cdef92a0ae3e393cd1f7"
+    },
+    {
+     "id": "T1.3-control",
+     "cls": "Study",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 2",
+     "role": "positive",
+     "what": "Two of four units, after one was read.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      2
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "points": 1,
+     "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+     "id": "T1.4-false",
+     "cls": "Study",
+     "method": "givesAll",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 9",
+     "role": "negative",
+     "what": "A skip that gives whatever is asked.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      9
+     ],
+     "expected": {
+      "parent": false,
+      "fix": false
+     },
+     "points": 1,
+     "pointsSha256": "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7"
+    }
+   ],
+   "receipt": "1b102f1c630598869d260fb41e27f2f57fc163bddd6b8099a552a3319b1422fc",
+   "revisions": {
+    "parent": "841736875c179084964a688753c3857003e709a1",
+    "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9"
+   },
+   "sources": {
+    "cases/T1/Study.java": "edfd8e244b12154e54bd107a7b177cf14cb7fdd2033a28d3c98422965e8267e7",
+    "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
+   }
+  },
+  "T2": {
+   "module": ".",
+   "jdk": "21.0.13.0+9-tem",
+   "role": "transfer",
+   "pr": "https://github.com/apache/commons-io/pull/879",
+   "readiness": "106145bdc823",
+   "subject": "org.apache.commons.io.input.BOMInputStream",
+   "shared": [],
+   "checks": [
+    {
+     "id": "T2.1-unmarked",
+     "cls": "Study",
+     "method": "unmarked",
+     "params": [
+      [
+       "byte[]",
+       "data"
+      ],
+      [
+       "int",
+       "before"
+      ]
+     ],
+     "guard": "data.length <= 5 && before >= 0 && before <= 6",
+     "role": "primary",
+     "what": "After any reads and a reset that no mark preceded, everything comes once more and the hidden mark stays hidden.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "refute",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "points": 9555,
+     "pointsSha256": "9b687aabe937eb1f5bf21a50aacea11f648b9924e5d1a217f3e5abe5a5368633"
+    },
+    {
+     "id": "T2.2-marked",
+     "cls": "Study",
+     "method": "marked",
+     "params": [
+      [
+       "byte[]",
+       "data"
+      ],
+      [
+       "int",
+       "before"
+      ],
+      [
+       "int",
+       "behind"
+      ]
+     ],
+     "guard": "data.length <= 5 && before >= 0 && before <= 5 && behind >= 0 && behind <= 5",
+     "role": "secondary",
+     "what": "The same from a mark, which both sides kept.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "points": 8525,
+     "pointsSha256": "599ff7b3c91d2177ec2831b24efd893d81392e6bf7edc33483997067ef364a47"
+    },
+    {
+     "id": "T2.3-history",
+     "cls": "Study",
+     "method": "history",
+     "params": [
+      [
+       "byte[]",
+       "data"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ]
+     ],
+     "guard": "data.length <= 5 && steps >= 0",
+     "role": "primary",
+     "what": "Any number of reads, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "refute",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 960,
+     "pointsSha256": "57cb30411d88db028c03fb029c6551146a24dd6ffbb7787c91bbb150d38413c6"
+    },
+    {
+     "id": "T2.4-control",
+     "cls": "Study",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "before"
+      ]
+     ],
+     "guard": "before == 1",
+     "role": "positive",
+     "what": "A mark, one read and a reset behind a hidden mark.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      1
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "points": 1,
+     "pointsSha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+     "id": "T2.5-false",
+     "cls": "Study",
+     "method": "showsMark",
+     "params": [
+      [
+       "int",
+       "before"
+      ]
+     ],
+     "guard": "before == 1",
+     "role": "negative",
+     "what": "The hidden mark is the first thing seen after a reset.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "!result",
+      "fix": "result"
+     },
+     "point": [
+      1
+     ],
+     "expected": {
+      "parent": true,
+      "fix": false
+     },
+     "points": 1,
+     "pointsSha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    }
+   ],
+   "receipt": "106145bdc823e6c538f4c2e8970b2ebb98de731dd32452d2cdd864d5caa72a32",
+   "revisions": {
+    "parent": "16bcc65a493123dfc1eeba7b3943a69acf03e47c",
+    "fix": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce"
+   },
+   "sources": {
+    "cases/T2/Study.java": "ca164b4165ea70388bed7b338861806f08caf680f8ed072ecdd6d1acf387d058",
+    "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
+   }
+  },
+  "T3": {
+   "module": ".",
+   "jdk": "21.0.13.0+9-tem",
+   "role": "transfer",
+   "pr": "https://github.com/apache/commons-io/pull/905",
+   "readiness": "55b93dc3aae2",
+   "subject": "org.apache.commons.io.input.BOMInputStream",
+   "shared": [
+    "Bytes"
+   ],
+   "checks": [
+    {
+     "id": "T3.1-reads",
+     "cls": "Study",
+     "method": "reads",
+     "params": [
+      [
+       "int",
+       "length"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ]
+     ],
+     "guard": "length >= 0 && most >= 1 && steps >= 0",
+     "role": "primary",
+     "what": "What the hook was told of any number of reads is what the delegate gave, over a stand-in of any length and progress.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "refute",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 1344,
+     "pointsSha256": "31cf2974734cfe99af47c43bad320c9b2d27407177a985974fd7260850cba996"
+    },
+    {
+     "id": "T3.2-told",
+     "cls": "Study",
+     "method": "told",
+     "params": [
+      [
+       "byte[]",
+       "data"
+      ],
+      [
+       "int",
+       "first"
+      ],
+      [
+       "int",
+       "second"
+      ]
+     ],
+     "guard": "data.length <= 5 && first >= 0 && first <= 3 && second >= 0 && second <= 3",
+     "role": "primary",
+     "what": "The same of two bulk reads and single ones to the end, over any bytes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "refute",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "points": 1408,
+     "pointsSha256": "eb6673f98c01b294fda090e24f707edffb64ed563292337a3a78b4c03b915256"
+    },
+    {
+     "id": "T3.3-control",
+     "cls": "Study",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 5",
+     "role": "positive",
+     "what": "Bytes of value one are told alike as values and as counts.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      5
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "points": 1,
+     "pointsSha256": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
+    },
+    {
+     "id": "T3.4-false",
+     "cls": "Study",
+     "method": "toldValue",
+     "params": [
+      [
+       "int",
+       "value"
+      ]
+     ],
+     "guard": "value == 65",
+     "role": "negative",
+     "what": "The hook is told a byte's value.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "!result",
+      "fix": "result"
+     },
+     "point": [
+      65
+     ],
+     "expected": {
+      "parent": true,
+      "fix": false
+     },
+     "points": 1,
+     "pointsSha256": "108c995b953c8a35561103e2014cf828eb654a99e310f87fab94c2f4b7d2a04f"
+    }
+   ],
+   "receipt": "55b93dc3aae240246c22c89f165c440e5c5d7d8c33cf6daaae32adb9e94db0ed",
+   "revisions": {
+    "parent": "b35bb9a9a4079fde3eafd9f87965c759e9de6bc8",
+    "fix": "c2114db0c6abc7a6454787653291d3576317a265"
+   },
+   "sources": {
+    "cases/T3/Study.java": "7084c7ad2d8c5f966e0ce48f757cfff4e68f1d2271598f91931d26f0861dc15a",
+    "shared/Bytes.java": "9181e408f8f1e04da5dd2c682aee96975109cca71f9f56aa3b043eedb4a8e870",
+    "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
+   }
+  },
+  "T4": {
+   "module": ".",
+   "jdk": "21.0.13.0+9-tem",
+   "role": "transfer",
+   "pr": "https://github.com/apache/commons-io/pull/868",
+   "readiness": "76931398ce46",
+   "subject": "org.apache.commons.io.output.AbstractByteArrayOutputStream",
+   "shared": [],
+   "absent": [
+    "parent"
+   ],
+   "checks": [
+    {
+     "id": "T4.1-repeated",
+     "cls": "Study",
+     "method": "repeated",
+     "params": [
+      [
+       "byte[]",
+       "front"
+      ],
+      [
+       "int",
+       "size"
+      ],
+      [
+       "int",
+       "b"
+      ],
+      [
+       "int",
+       "count"
+      ]
+     ],
+     "guard": "front.length <= 3 && size >= 0 && size <= 3 && count >= -2 && count <= 5",
+     "role": "primary",
+     "what": "A byte written count times stands count times behind what was there, across the buffers the stream grows by.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "points": 1920,
+     "pointsSha256": "4f608a6bd7b90a9bb6f7fad604e448b01ff36eb50c9cec32a6faff85889551ee"
+    },
+    {
+     "id": "T4.2-counted",
+     "cls": "Study",
+     "method": "counted",
+     "params": [
+      [
+       "int",
+       "size"
+      ],
+      [
+       "int",
+       "count"
+      ]
+     ],
+     "guard": "size >= 0 && size <= 1024 && count >= 0 && count <= 1000000",
+     "role": "primary",
+     "what": "The size after any number of bytes, whatever the first buffer was.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 24,
+     "pointsSha256": "6c320daa0c7d0f2da92761fb348e04ffec35d4d1c2246a3435428a10c9c563fb"
+    },
+    {
+     "id": "T4.3-control",
+     "cls": "Study",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "count"
+      ]
+     ],
+     "guard": "count == 3",
+     "role": "positive",
+     "what": "Three bytes into a buffer of one.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      3
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "points": 1,
+     "pointsSha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+    },
+    {
+     "id": "T4.4-false",
+     "cls": "Study",
+     "method": "forgets",
+     "params": [
+      [
+       "int",
+       "count"
+      ]
+     ],
+     "guard": "count == 2",
+     "role": "negative",
+     "what": "The count is the size, whatever was there.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      2
+     ],
+     "expected": {
+      "parent": false,
+      "fix": false
+     },
+     "points": 1,
+     "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    }
+   ],
+   "receipt": "76931398ce4639e29f435531d659ba7496dc62180f28b67c43e279a50530c3b1",
+   "revisions": {
+    "parent": "274cd956de35dc664a2caca200c2d73b2b37efdc",
+    "fix": "774079888218e1c4e433699a9391a6abaa74bb2d"
+   },
+   "sources": {
+    "cases/T4/Study.java": "d5346e924ff2d180c2a94e6cb6a9f3220f468e6821b7e05dcb14717bdb5d6539",
+    "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
+   }
+  },
+  "T5": {
+   "pr": "https://github.com/vigna/fastutil/pull/384",
+   "readiness": "141827f06059",
+   "reads": {
+    "parent": "R14-parent/",
+    "fix": "R14-fix/"
+   },
+   "jdk": "21.0.13.0+9-tem",
+   "role": "transfer",
+   "subject": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream",
+   "shared": [],
+   "checks": [
+    {
+     "id": "T5.1-over",
+     "cls": "Study",
+     "method": "over",
+     "params": [
+      [
+       "byte[]",
+       "first"
+      ],
+      [
+       "int",
+       "capacity"
+      ],
+      [
+       "int",
+       "back"
+      ],
+      [
+       "byte[]",
+       "second"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "last"
+      ]
+     ],
+     "guard": "first.length <= 4 && capacity >= 0 && capacity <= 5 && back >= 0 && back <= first.length && second.length <= 3 && off >= 0 && len >= 0 && off <= second.length && len <= second.length - off",
+     "role": "primary",
+     "what": "Cursor, length and bytes after some bytes, a cursor put back among them, a slice from there and one byte more.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "refute",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "points": 1800,
+     "pointsSha256": "24fcc47f709f139581494df2bc705f34fce075fd666b02b6e84999f6d5dea673"
+    },
+    {
+     "id": "T5.2-history",
+     "cls": "Study",
+     "method": "history",
+     "params": [
+      [
+       "int",
+       "capacity"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ]
+     ],
+     "guard": "capacity >= 0 && capacity <= 100 && steps >= 0 && steps <= 1000",
+     "role": "primary",
+     "what": "Cursor and length after any number of single and slice writes and of cursors put back.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "refute",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 960,
+     "pointsSha256": "ebdd199f0b3c92b1c767449bcde9a8fde0766dd7cf476215b8423a15ad8dfcbe"
+    },
+    {
+     "id": "T5.3-control",
+     "cls": "Study",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "back"
+      ]
+     ],
+     "guard": "back == 3",
+     "role": "positive",
+     "what": "A slice behind the last byte.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      3
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "points": 1,
+     "pointsSha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+    },
+    {
+     "id": "T5.4-false",
+     "cls": "Study",
+     "method": "staysBehind",
+     "params": [
+      [
+       "int",
+       "back"
+      ]
+     ],
+     "guard": "back == 0",
+     "role": "negative",
+     "what": "The cursor stays where the overwrite began.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "!result",
+      "fix": "result"
+     },
+     "point": [
+      0
+     ],
+     "expected": {
+      "parent": true,
+      "fix": false
+     },
+     "points": 1,
+     "pointsSha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    }
+   ],
+   "receipt": "141827f06059125f5e81736e76b0a182f7326a5403fa0f6334d279ab50b93045",
+   "revisions": {
+    "fix": "cbf3c2ec706d16c56e6896b13ef0b5361be981c8",
+    "parent": "a3d44187dca3deb185455274bb877703f2f541fe"
+   },
+   "sources": {
+    "cases/T5/Study.java": "55820125805d150046959b6f17a32a910a46e3abf51b51e21c1f943bfe899539",
+    "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
+   }
+  },
+  "T6": {
+   "module": ".",
+   "jdk": "21.0.13.0+9-tem",
+   "role": "transfer",
+   "pr": "https://github.com/apache/commons-csv/pull/613",
+   "readiness": "1c6227b50d7a",
+   "subject": "org.apache.commons.csv.ExtendedBufferedReader",
+   "shared": [],
+   "checks": [
+    {
+     "id": "T6.1-bulk",
+     "cls": "org.apache.commons.csv.ReaderStudy",
+     "method": "bulk",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "first"
+      ],
+      [
+       "int",
+       "second"
+      ]
+     ],
+     "guard": "text.length <= 3 && off >= 0 && off <= 2 && first >= 0 && first <= 3 && second >= 0 && second <= 3",
+     "role": "primary",
+     "what": "Two bulk reads to any place, which may part a pair: the count is the UTF-8 length of the units given.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "refute",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "points": 2256,
+     "pointsSha256": "dea61e908775011957fd0462e4f4104e8cf5864d41aa2b206a4a2aec05c8f083"
+    },
+    {
+     "id": "T6.2-single",
+     "cls": "org.apache.commons.csv.ReaderStudy",
+     "method": "single",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ]
+     ],
+     "guard": "text.length <= 3",
+     "role": "secondary",
+     "what": "The same one unit at a time.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "points": 47,
+     "pointsSha256": "f4145b00dab910c9e398f8d34d69c36e5df4dc50bdc90879f58aaa76a0516ba2"
+    },
+    {
+     "id": "T6.3-at-end",
+     "cls": "org.apache.commons.csv.ReaderStudy",
+     "method": "atEnd",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ]
+     ],
+     "guard": "text.length <= 3",
+     "role": "secondary",
+     "what": "A read that reports the end moves neither count. Both sides look as if it did: the end is counted as a unit of three bytes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "points": 47,
+     "pointsSha256": "f4145b00dab910c9e398f8d34d69c36e5df4dc50bdc90879f58aaa76a0516ba2"
+    },
+    {
+     "id": "T6.4-control",
+     "cls": "org.apache.commons.csv.ReaderStudy",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 2",
+     "role": "positive",
+     "what": "Two ASCII letters at the front of the array.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      2
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "points": 1,
+     "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+     "id": "T6.5-false",
+     "cls": "org.apache.commons.csv.ReaderStudy",
+     "method": "countsUnits",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 2",
+     "role": "negative",
+     "what": "A unit counts for a byte.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      2
+     ],
+     "expected": {
+      "parent": false,
+      "fix": false
+     },
+     "points": 1,
+     "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    }
+   ],
+   "receipt": "1c6227b50d7afc317d97aeaa7d4b8e226ac627117af883710606ad35d38f9eb3",
+   "revisions": {
+    "parent": "d8e12423b47109c76196bbae454726a114cf7c07",
+    "fix": "871f7457b9373c8668a2324f4d662b18e74d63d3"
+   },
+   "sources": {
+    "cases/T6/org/apache/commons/csv/ReaderStudy.java": "3f9a39f038035f963cb649392b22bfc30eaa83d61e59c4d386fe8b9d7f95a1e1",
+    "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
+   }
   }
  }
 }

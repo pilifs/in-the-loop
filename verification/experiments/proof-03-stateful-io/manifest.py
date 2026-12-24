@@ -6,7 +6,9 @@ from registry import CASES, ROOT
 
 HERE = "verification/experiments/proof-03-stateful-io"
 NAMES = {"I1": "BoundedReader", "I2": "character filter", "I3": "Jimfs empty read", "I4": "CPIO checksum",
-         "I5": "InspectedContent size", "I6": "multipart readers", "I7": "Avro big-decimal view"}
+         "I5": "InspectedContent size", "I6": "multipart readers", "I7": "Avro big-decimal view",
+         "T1": "text reader skip", "T2": "hidden mark after a reset", "T3": "read counts told", "T4": "repeated byte", "T5": "overwriting output",
+         "T6": "CSV byte positions"}
 
 
 def key(prefix):

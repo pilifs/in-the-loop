@@ -66,6 +66,28 @@ DOMAINS.update({
     "I5.6-any-empties": lambda: ((b, o, n, k) for b in ((0, 1, 255), ()) for o, n in slices(len(b)) for k in (0, 1, 2, 1000)),
     "I3.6-any-reads": lambda: ((w, n, s) for w in words((0, 255), 4) for n in (0, 1, 5, 40) for s in range(40)),
 })
+# The transfer set. Its sweeps cover what a side's own tests do not: every cut of a pair, every place of the hidden mark.
+MARK = (0xEF, 0xBB, 0xBF)
+PAIRED = [w for w in words((0x41, 0xE9, 0x20AC, 0xD83D, 0xDE00), 3)
+          if not any((a == 0xD83D) != (b == 0xDE00) for a, b in zip((0, *w), (*w, 0)))]
+ASKED = (0, 1, 2, 3, 9, MAX, MAX + 1, LONG - 1, LONG)
+DOMAINS.update({
+    "T1.1-skipped": lambda: ((w, s, e, p, r) for w in words((97, 98), 3) for s in range(5) for e in range(s, 5) for p in range(5) for r in ASKED),
+    "T1.2-history": lambda: ((w, s, e, 40, n, r) for w in ((), (97,), (97, 98, 99, 100)) for s in range(3) for e in (s, 3, MAX) for n in range(12) for r in ASKED),
+    "T2.1-unmarked": lambda: ((w, j) for w in words((*MARK, 0x41), 5) for j in range(7)),
+    "T2.2-marked": lambda: ((w, j, k) for w in words((*MARK, 0x41), 4) for j in range(5) for k in range(5)),
+    "T2.3-history": lambda: ((w, 40, n) for w in (*words((*MARK, 0x41), 2), MARK, (*MARK, 0x41), (*MARK, *MARK)) for n in range(40)),
+    "T3.1-reads": lambda: product((0, 1, 2, 3, 4, 300, MAX), (1, 2, 3, MAX), (0, 1, 2, 40), range(12)),
+    "T3.2-told": lambda: ((w, a, b) for w in (*words((0, 1, 2, 255), 3), MARK, (*MARK, 1), (*MARK, *MARK)) for a in range(4) for b in range(4)),
+    "T4.1-repeated": lambda: ((w, z, b, n) for w in words((0, 255), 3) for z in range(4) for b in (-1, 0, 65, 263) for n in range(-2, 6)),
+    "T4.2-counted": lambda: product((0, 1, 7, 1024), (0, 1, 5, 1000, 1025, 100000)),
+    "T5.1-over": lambda: ((tuple(range(1, n + 1)), c, p, tuple(range(11, 11 + m)), o, k, 77)
+                          for n in range(5) for c in range(6) for p in range(n + 1) for m in range(4) for o, k in slices(m)),
+    "T5.2-history": lambda: product((0, 1, 16, 100), (0, 1, 2, 3, 40, 1000), range(40)),
+    "T6.1-bulk": lambda: ((w, o, a, b) for w in PAIRED for o in range(3) for a in range(4) for b in range(4)),
+    "T6.2-single": lambda: ((w,) for w in PAIRED),
+    "T6.3-at-end": lambda: ((w,) for w in PAIRED),
+})
 # A domain asked again: of the same method on another delegate, or by a successor.
 for again, first in {"I1.4-capped": "I1.4-full", "I1.10-any-history": "I1.8-any-history", "I6.5-bare": "I6.2-memory", "I7.3-sliced": "I7.2-positioned",
                      "I7.8-from-start": "I7.1-from-start", "I7.9-positioned": "I7.2-positioned", "I7.10-sliced": "I7.2-positioned",
@@ -275,6 +297,66 @@ CASES["I7"]["checks"] += [
             cls="Viewed"),
     dict(control("I7.16-control", "control", "unscaled", 123, "A byte of magnitude and a scale decode to a value, and an empty array to an exception.", cls="Viewed"), **AVRO),
     dict(control("I7.17-false", "alwaysDecodes", "unscaled", 123, "Every array taken to decode to a value.", cls="Viewed", parent=False, fix=False), **AVRO)]
+
+# The transfer set: changes to readers and output streams that no change of the checker was made for. It was chosen by subject from
+# the merged pull requests this repository already had inputs or mirrors of, and the predictions come from reading the two
+# revisions. The rows were committed before a JVM or a checker was asked any of them, on either side.
+IO = dict(module=".", jdk="21.0.13.0+9-tem", role="transfer")
+CASES.update({
+    "T1": dict(IO, pr="https://github.com/apache/commons-io/pull/932", readiness="1b102f1c6305", subject="org.apache.commons.io.input.CharSequenceReader", shared=[], checks=[
+        q("T1.1-skipped", "skipped", [["char[]", "text"], [I, "start"], [I, "end"], [I, "p"], [J, "asked"]],
+          "text.length <= 6 && start >= 0 && end >= start && p >= 0 && p <= 6 && asked >= 0", R, E,
+          "A skip gives what is left of any window after any reads, however much is asked, and the next read is the unit behind it."),
+        q("T1.2-history", "history", [["char[]", "text"], [I, "start"], [I, "end"], [I, "steps"], [J, "script"], [J, "asked"]],
+          "text.length <= 6 && start >= 0 && end >= start && steps >= 0 && asked >= 0", R, E, "Any number of reads, skips, marks and resets in any order.", **ONE),
+        control("T1.3-control", "control", "asked", 2, "Two of four units, after one was read."),
+        control("T1.4-false", "givesAll", "asked", 9, "A skip that gives whatever is asked.", parent=False, fix=False)]),
+    "T2": dict(IO, pr="https://github.com/apache/commons-io/pull/879", readiness="106145bdc823", subject="org.apache.commons.io.input.BOMInputStream", shared=[], checks=[
+        q("T2.1-unmarked", "unmarked", [["byte[]", "data"], [I, "before"]], "data.length <= 5 && before >= 0 && before <= 6", R, E,
+          "After any reads and a reset that no mark preceded, everything comes once more and the hidden mark stays hidden."),
+        q("T2.2-marked", "marked", [["byte[]", "data"], [I, "before"], [I, "behind"]],
+          "data.length <= 5 && before >= 0 && before <= 5 && behind >= 0 && behind <= 5", E, E,
+          "The same from a mark, which both sides kept.", role="secondary"),
+        q("T2.3-history", "history", [["byte[]", "data"], [I, "steps"], [I, "script"]], "data.length <= 5 && steps >= 0", R, E,
+          "Any number of reads, skips, marks and resets in any order.", **ONE),
+        control("T2.4-control", "control", "before", 1, "A mark, one read and a reset behind a hidden mark."),
+        control("T2.5-false", "showsMark", "before", 1, "The hidden mark is the first thing seen after a reset.", parent=True, fix=False)]),
+    "T3": dict(IO, pr="https://github.com/apache/commons-io/pull/905", readiness="55b93dc3aae2", subject="org.apache.commons.io.input.BOMInputStream", shared=["Bytes"], checks=[
+        q("T3.1-reads", "reads", [[I, "length"], [I, "most"], [I, "steps"], [I, "script"]], "length >= 0 && most >= 1 && steps >= 0", R, E,
+          "What the hook was told of any number of reads is what the delegate gave, over a stand-in of any length and progress.", **ONE),
+        q("T3.2-told", "told", [["byte[]", "data"], [I, "first"], [I, "second"]],
+          "data.length <= 5 && first >= 0 && first <= 3 && second >= 0 && second <= 3", R, E, "The same of two bulk reads and single ones to the end, over any bytes."),
+        control("T3.3-control", "control", "asked", 5, "Bytes of value one are told alike as values and as counts."),
+        control("T3.4-false", "toldValue", "value", 65, "The hook is told a byte's value.", parent=True, fix=False)]),
+    "T4": dict(IO, pr="https://github.com/apache/commons-io/pull/868", readiness="76931398ce46", subject="org.apache.commons.io.output.AbstractByteArrayOutputStream", shared=[],
+               absent=["parent"], checks=[
+        q("T4.1-repeated", "repeated", [["byte[]", "front"], [I, "size"], [I, "b"], [I, "count"]],
+          "front.length <= 3 && size >= 0 && size <= 3 && count >= -2 && count <= 5", U, E,
+          "A byte written count times stands count times behind what was there, across the buffers the stream grows by."),
+        q("T4.2-counted", "counted", [[I, "size"], [I, "count"]], "size >= 0 && size <= 1024 && count >= 0 && count <= 1000000", U, E,
+          "The size after any number of bytes, whatever the first buffer was.", **ONE),
+        control("T4.3-control", "control", "count", 3, "Three bytes into a buffer of one."),
+        control("T4.4-false", "forgets", "count", 2, "The count is the size, whatever was there.", parent=False, fix=False)]),
+    "T5": dict(pr="https://github.com/vigna/fastutil/pull/384", readiness="141827f06059", reads=dict(parent="R14-parent/", fix="R14-fix/"), jdk="21.0.13.0+9-tem", role="transfer",
+               subject="it.unimi.dsi.fastutil.io.FastByteArrayOutputStream", shared=[], checks=[
+        q("T5.1-over", "over", [["byte[]", "first"], [I, "capacity"], [I, "back"], ["byte[]", "second"], [I, "off"], [I, "len"], [I, "last"]],
+          "first.length <= 4 && capacity >= 0 && capacity <= 5 && back >= 0 && back <= first.length && second.length <= 3 && off >= 0 && len >= 0 && off <= second.length && len <= second.length - off",
+          R, E, "Cursor, length and bytes after some bytes, a cursor put back among them, a slice from there and one byte more."),
+        q("T5.2-history", "history", [[I, "capacity"], [I, "steps"], [I, "script"]], "capacity >= 0 && capacity <= 100 && steps >= 0 && steps <= 1000", R, E,
+          "Cursor and length after any number of single and slice writes and of cursors put back.", **ONE),
+        control("T5.3-control", "control", "back", 3, "A slice behind the last byte."),
+        control("T5.4-false", "staysBehind", "back", 0, "The cursor stays where the overwrite began.", parent=True, fix=False)]),
+    "T6": dict(IO, pr="https://github.com/apache/commons-csv/pull/613", readiness="1c6227b50d7a", subject="org.apache.commons.csv.ExtendedBufferedReader", shared=[], checks=[
+        q("T6.1-bulk", "bulk", [["char[]", "text"], [I, "off"], [I, "first"], [I, "second"]],
+          "text.length <= 3 && off >= 0 && off <= 2 && first >= 0 && first <= 3 && second >= 0 && second <= 3", R, E,
+          "Two bulk reads to any place, which may part a pair: the count is the UTF-8 length of the units given.", cls="org.apache.commons.csv.ReaderStudy"),
+        q("T6.2-single", "single", [["char[]", "text"]], "text.length <= 3", E, E, "The same one unit at a time.", cls="org.apache.commons.csv.ReaderStudy", role="secondary"),
+        q("T6.3-at-end", "atEnd", [["char[]", "text"]], "text.length <= 3", R, R,
+          "A read that reports the end moves neither count. Both sides look as if it did: the end is counted as a unit of three bytes.",
+          cls="org.apache.commons.csv.ReaderStudy", role="secondary"),
+        control("T6.4-control", "control", "asked", 2, "Two ASCII letters at the front of the array.", cls="org.apache.commons.csv.ReaderStudy"),
+        control("T6.5-false", "countsUnits", "asked", 2, "A unit counts for a byte.", cls="org.apache.commons.csv.ReaderStudy", parent=False, fix=False)]),
+})
 
 
 def sha(path):
