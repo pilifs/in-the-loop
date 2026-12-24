@@ -21,6 +21,10 @@ Use `python3 llm-dlc/tools/sync.py writer upcoming` for the integration service'
 `python3 factory change show REVISION` reads the same Git history as the writer. For a commit on the writer line,
 an unreadable or missing follow-up ledger returns 3. Only a successful lookup can report no follow-up work.
 
+## Interactive pairs
+
+Run `python3 factory pairs` to see interactive assignments. The [pairs skill and commands](pairs.md) coordinate reviews, deliver advice at a recipient’s stopping point and keep one jj workspace per agent across domains.
+
 ## What every command keeps to
 
 - **A short answer shows up to 15 lines** followed by any continuation notice and suggested command. `--full` prints all lines and `--json` gives the data. Guide sections, findings and answers passed through from older tools are shown in full.

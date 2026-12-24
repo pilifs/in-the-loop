@@ -1,0 +1,23 @@
+# Worker and reviewer
+
+Keep using `python3 factory` before each command below. The [workspace rules](../../../factory/pairs.md#reuse-the-same-workspace) apply on every assignment.
+
+## First slice
+
+After joining, run `pairs sync` on a clean workspace before starting a fresh domain. Record the starting SHA. On an interrupted slice inspect `jj status` first. Never reset, rebase a published candidate or move while another process uses your files. Use the repository's stale-workspace recovery instructions.
+
+Agree on one small outcome, the next review checkpoint, a stable report path and who runs the final series checks. Use `pairs status working PHASE --base SHA`. Use waiting, testing, blocked or incomplete when appropriate. Mark working again when the condition ends. Keep the current handoff above the dated history in your report.
+
+## Work concurrently
+
+**Worker.** Check released advice and the reviewer's reported revision before overlapping work, after a completed test batch and at each commit. Expose a prepared commit with `pairs status working PHASE --rev SHA`. Decide each proposal. Check the diff before continuing from a reviewer's direct child. If both sides have advanced, agree which partner combines them. Keep both inputs recoverable. Never assume that a preview accepts a reviewer's proposal.
+
+**Reviewer.** Review new changes since the last covered revision. Inspect a moving draft read-only. Try an independent example that could disprove the claim. Offer reproducible blockers early through the queue. For confident fixes within scope, use your existing workspace and `pairs sync --partner NAME --rev SHA` to follow an exact reported candidate. Prepare and test the smallest fix. For an uncommitted draft offer one patch with input digests, applicability check and clear supersession of previous variants. Leave uncertainties as notes.
+
+Use bounded checks during an assigned watch. Start with five minutes when caught up. Consult only the partner's revision, draft changes and reports. Never infer success from a timer. Finish on explicit handoff or two unchanged idle checks, marking uncovered work incomplete. Preserve the last revision, pending checks, exact patch and next owner after a crash. Report a filter stop without retrying it or switching clients.
+
+## Converge and return to trunk
+
+The worker judges the combined result. The reviewer verifies inclusion or the equivalent fix and names the covered range. Check the delta on any newer revision and re-evaluate a rewrite. Follow the [series checks](../../../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays) once for the finished series. Keep run IDs, exact revisions, skipped or pending tests, disagreements, assumptions and next actions.
+
+Record `pairs status reviewed PHASE --base SHA --rev SHA --report FILE` as reviewer and `pairs status handoff PHASE --base SHA --rev SHA --report FILE` as worker. Use matching phases and full Git IDs. Give the watcher the exact candidate and submission through the authorized handoff. Run a stop check when the task finishes. After integration, verify `change show SHA`, run `pairs sync`, settle remaining advice and `pairs close`. Keep the same workspace for the next domain.

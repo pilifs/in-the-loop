@@ -12,49 +12,49 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-24T17:55:38.451Z",
-  "duration_seconds": 2314,
+  "ended": "2026-12-24T18:59:19.186Z",
+  "duration_seconds": 6135,
   "stats": {
-    "turns": 3,
-    "api_calls": 92,
-    "tool_calls": 162,
-    "tool_errors": 3,
+    "turns": 4,
+    "api_calls": 284,
+    "tool_calls": 514,
+    "tool_errors": 8,
     "compactions": 0,
-    "peak_context_tokens": 223152,
+    "peak_context_tokens": 359447,
     "usage": {
-      "input_tokens": 214061,
-      "output_tokens": 46539,
-      "cache_read_input_tokens": 13390400,
+      "input_tokens": 350934,
+      "output_tokens": 106036,
+      "cache_read_input_tokens": 72124903,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 89,
-    "Bash": 73
+    "exec": 281,
+    "Bash": 233
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-24T17:17:04.365Z",
-      "ended": "2026-12-24T17:55:38.451Z",
-      "turns": 3,
-      "api_calls": 92,
+      "ended": "2026-12-24T18:59:19.186Z",
+      "turns": 4,
+      "api_calls": 284,
       "usage": {
-        "input_tokens": 214061,
-        "output_tokens": 46539,
-        "cache_read_input_tokens": 13390400,
+        "input_tokens": 350934,
+        "output_tokens": 106036,
+        "cache_read_input_tokens": 72124903,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 223152
+      "peak_context_tokens": 359447
     }
   ],
   "log": {
-    "sha256": "41f92bca073493aaa3f5db907655b1a6ca592d5e466e62bbc6b3382326b9bb3c",
-    "bytes": 1827267,
-    "lines": 696,
+    "sha256": "4adb1b0994157e5cc714c5b1246794230974b4ba6bb9496b6a96d6d5a1f08c93",
+    "bytes": 3164106,
+    "lines": 2192,
     "gzip_bytes": null,
-    "cutId": "0ccf018562e35e782114e4721e0e5ba33b57798d8d62a509cb559d2a104ea924",
+    "cutId": "85682159936538cc1094348f00cde09134343881428bf527dfeaf72a26250b1d",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -67,6 +67,14 @@
       "summary": "Job results · 2 collected",
       "body": "Collected by the shared verification keeper. Submitted again, because another commit had moved the line during the first attempt.",
       "log_sha256": "41f92bca073493aaa3f5db907655b1a6ca592d5e466e62bbc6b3382326b9bb3c"
+    },
+    {
+      "change_id": "rxqsvkpuznlxtpntlvuzoymwoxwkxpvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Coordinate interactive agent pairs through ITL work",
+      "body": "Give workers, reviewers, advisors, the logger and the watcher a shared skill. Direct reviews can reach a checkpoint while outside advice waits for the recipient to finish. The owner chooses how to handle each note. The work journal binds each editor to one workspace and records moves so the same folder can follow reviewed work and return to trunk.\n\nChecked with the real ITL and jj clients in isolated repositories, including advice retries, replacement, review, workspace reuse and recovery. All 177 affected targets passed, one scheduling test on verified retry. All 77 saved replays agreed. The historical judgment difference on RC-d45a747ada was corrected independently in 6d16a0e124. The final quick run passed 154 targets, with clean link and test inventory checks.",
+      "log_sha256": "4adb1b0994157e5cc714c5b1246794230974b4ba6bb9496b6a96d6d5a1f08c93"
     }
   ],
   "logs": {
@@ -76,6 +84,15 @@
       "lines": 696,
       "gzip_bytes": null,
       "cutId": "0ccf018562e35e782114e4721e0e5ba33b57798d8d62a509cb559d2a104ea924",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "4adb1b0994157e5cc714c5b1246794230974b4ba6bb9496b6a96d6d5a1f08c93": {
+      "url": null,
+      "bytes": 3164106,
+      "lines": 2192,
+      "gzip_bytes": null,
+      "cutId": "85682159936538cc1094348f00cde09134343881428bf527dfeaf72a26250b1d",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }
