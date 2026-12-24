@@ -23,13 +23,18 @@ There is one request for all seven cases ([`request.json`](../../verification/se
 
 - **Revisions:** both sides (`parent` and `fix`) of all seven pairs by full 40-character commit id, with the pull request named beside each case.
 - **One task per case from the task template (`landed-tests`) with `runtime: true`:** builds original artifacts on both sides, executes the landed test classes (`tests-run`), records class inventories (`artifacts-fix.json`, `artifacts-parent.json`), and captures ordered runtime classpaths so the domain agent can build callers with `python3 jobs/classpath.py write RECEIPT --module MODULE`.
-- **Toolchain:** Temurin JDK 21 (`jdk-21.0.13-9-LTS`) and Maven 3.10.0 (`maven-3.10.0`), plus Temurin JDK 11 and JDK 17 for Avro's root POM toolchains (`A4`).
+- **Toolchain:** Temurin JDK 21 (`jdk-21.0.13-9-LTS`) and Maven 3.10.0 (`maven-3.10.0`), Maven wrapper 3.9.3 (`maven-wrapper-3.9.3-e8ca76cf5a0cc087`) for `A2`, plus Temurin JDK 11 and JDK 17 for Avro's root POM toolchains (`A4`).
 - **Where to resolve from**, in order: the S batch's local mirror (`file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/`), Maven Central (`https://repo.maven.apache.org/maven2/`), and Sonatype Central snapshots (`https://central.sonatype.com/repository/maven-snapshots/`).
 - **Keys:** the key folder retained on this machine (`~/.cache/in-the-loop/spring-java-data/keys`), which includes GitHub's `web-flow.gpg`, `apache-commons-KEYS`, and `allowed_signers`.
 
 ## What was decided
 
-The judgment calls are recorded via `jobs/setup.py judge` and listed in `## Setup record` below.
+The four judgment calls (`J1`–`J4`) are recorded via `jobs/setup.py judge` and listed in `## Setup record` below. In short:
+
+- **Uniform `landed-tests` + `runtime: true` across `A1`–`A7` (`J1`):** prepared all seven cases fresh at `tests-run` with `jobs/case_task.py` runtime closures rather than reusing legacy Dec 1 `case_task.sh` receipts (`A1`, `A6`) or the `builds`-only `core-build` receipt (`A7`).
+- **Reconstructed 2.17 parent POMs for `A2` (`J2`, `J3`):** rebuilt expired snapshots `com.fasterxml.jackson:jackson-parent:2.17-rc1-SNAPSHOT` (`a4f60ee80d03`) and `com.fasterxml.jackson:jackson-bom`/`jackson-base:2.17.0-rc1-SNAPSHOT` (`18ba3c93470b`) via `rebuilt-inputs` (`d353a3d44d15`, tree `c4dd2b6a0065`); both sides of `A2` built against that reconstruction.
+- **Skip `maven-remote-resources-plugin` on `A4` (`J4`):** passed `-Dremoteresources.skip=true` for Avro #2520 (`org.apache:apache:29`) to avoid Maven Central's mismatched 2007 `.sha1` on `org.apache:apache-resource-bundles:2` without disabling checksum verification or altering bytecode or tests.
+- **Profile proposals:** proposed reusable updates for `apache/avro` and `fasterxml/jackson-core` in [`profile-proposal.json`](../../verification/setups/proof-01-arithmetic/profile-proposal.json), validated with `setup.py check`.
 
 ## Setup record
 
@@ -51,6 +56,7 @@ Written by `jobs/setup.py record` from `verification/setups/proof-01-arithmetic/
 ### What is ready, at which level, by which receipt
 
 - A1: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/9dfdd154e00871b6d379a404d6537e106ca6c3a68580a2a0bc4c0879c2a722a0.json` (1 fetch run and 1 offline run(s), 35 test(s) executed). Lock entries: `revision:commons-lang@1a7ffb62400e6d7a666943de7f0c81d218ea7d0c`, `revision:commons-lang@98dc24990bf93234cf63ed5c5dd43a4f07847baa`, `tool:jdk-21.0.13-9-LTS`, `tool:maven-3.10.0`. Job `20261223-224200-proof-01-arithmetic-a1-landed-tests-ee69d3a5`: passed.
+- A2: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed.json` (1 fetch run and 1 offline run(s), 2 test(s) executed). Lock entries: `revision:jackson-core@b2e382a73b4825644569b52f74ab8631f4782e21`, `revision:jackson-core@f46b4d5bedf50028bc97d1a9dbea0f2d2db9d366`, `tool:jdk-21.0.13-9-LTS`, `tool:maven-3.10.0`, `tool:maven-wrapper-3.9.3-e8ca76cf5a0cc087`. Job `20261223-224200-proof-01-arithmetic-a2-landed-tests-d781107e`: passed.
 - A2: rebuilt-inputs at `builds`, by receipt `verification/readiness/receipts/d353a3d44d15fa3373a39d04165d3b13d1b8e7f4bfd2ce23be299a8decb1c814.json` (1 fetch run and 1 offline run(s)). Lock entries: `revision:jackson-bom@18ba3c93470bb366d11272f814d0d569ac1dc078`, `revision:jackson-parent@a4f60ee80d038941e2bcdf108d615089b1440e61`, `tool:jdk-21.0.13-9-LTS`, `tool:maven-3.10.0`, `tool:rebuild-maven-45a2e25688e7f069`. Job `20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf`: passed.
 - A3: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a.json` (1 fetch run and 1 offline run(s), 97 test(s) executed). Lock entries: `revision:commons-lang@355f246760cad21ca597424b49bb1151c0a63a96`, `revision:commons-lang@ef7586831c7842c97ad4be8693ddef6f94bb8b64`, `tool:jdk-21.0.13-9-LTS`, `tool:maven-3.10.0`. Job `20261223-224200-proof-01-arithmetic-a3-landed-tests-b5e6665f`: passed.
 - A4: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e.json` (1 fetch run and 1 offline run(s), 89 test(s) executed). Lock entries: `revision:avro@119c3fc99203cf6fb63dda7c3bb307c8841f179a`, `revision:avro@abe6d421e82fa1d7e2ff4ae19b8a73f2e75ca396`, `tool:jdk-11.0.33-10`, `tool:jdk-17.0.21-9`, `tool:jdk-21.0.13-9-LTS`, `tool:maven-3.10.0`. Job `20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c`: passed.
@@ -61,6 +67,7 @@ Written by `jobs/setup.py record` from `verification/setups/proof-01-arithmetic/
 | Case | Task | Level | Tests | Transplant (landed on parent) | Upstream discrimination |
 |---|---|---|---|---|---|
 | `A1` | `landed-tests` | `tests-run` | 35 | `fails` (1 failing / 18) | yes |
+| `A2` | `landed-tests` | `tests-run` | 2 | `does-not-build` | no |
 | `A2` | `rebuilt-inputs` | `builds` | — | — | — |
 | `A3` | `landed-tests` | `tests-run` | 97 | `fails` (10 failing / 58) | yes |
 | `A4` | `landed-tests` | `tests-run` | 89 | `does-not-build` | no |
@@ -70,7 +77,7 @@ Written by `jobs/setup.py record` from `verification/setups/proof-01-arithmetic/
 
 ### What was withheld, and why
 
-- A2: landed-tests at `tests-run`: waiting: resolution job 20261224-021840-resolve-5f5fe17ab398-a2-build-the-jars-a for readiness 5f5fe17ab398 has not finished
+Nothing.
 
 ### The judgment calls, and by whom
 
@@ -90,6 +97,8 @@ Written by `jobs/setup.py record` from `verification/setups/proof-01-arithmetic/
 
 - A1 landed-tests: ready at `tests-run` by receipt `9dfdd154e008`: the task ran through with no network on the base and the bundle the receipt names, and 35 test(s) executed.
 - A1 landed-tests: landed tests transplanted onto the parent code failed (1 failing out of 18 test(s)): upstream test discrimination confirmed.
+- A2 landed-tests: ready at `tests-run` by receipt `5f5fe17ab398`: the task ran through with no network on the base and the bundle the receipt names, and 2 test(s) executed.
+- A2 landed-tests: it starts from the build profile of fasterxml/jackson-core (package-version-template); each side's record says which of its settings applied to that tree.
 - A2 rebuilt-inputs: ready at `builds` by receipt `d353a3d44d15`: the task ran through with no network on the base and the bundle the receipt names.
 - A2 rebuilt-inputs: its inputs were rebuilt (jackson-parent at a4f60ee80d03, committed 2024-02-10T03:38:05+00:00, jackson-bom at 18ba3c93470b, committed 2024-02-10T01:25:44+00:00) and kept as the tree c4dd2b6a0065 (3 file(s)), which the case's other tasks read at their door.
 - A3 landed-tests: ready at `tests-run` by receipt `7b4b79db3bee`: the task ran through with no network on the base and the bundle the receipt names, and 97 test(s) executed.
@@ -116,6 +125,7 @@ Written by `jobs/setup.py record` from `verification/setups/proof-01-arithmetic/
 | Case | Task | JDK (fix / parent) | Applied profile settings | Byte Buddy | Runtime closure | Binding (fix / parent) |
 |---|---|---|---|---|---|---|
 | `A1` | `landed-tests` | `21.0.13+9-LTS` / `21.0.13+9-LTS` | — | 1 / 1 JVMs | `.` (5) | 1B+0E / 1B+0E |
+| `A2` | `landed-tests` | `21.0.13+9-LTS` / `21.0.13+9-LTS` | `package-version-template` | — | `.` (1) | 1B+0E / 1B+0E |
 | `A3` | `landed-tests` | `21.0.13+9-LTS` / `21.0.13+9-LTS` | — | 1 / 1 JVMs | `.` (0) | 1B+0E / 1B+0E |
 | `A4` | `landed-tests` | `21.0.13+9-LTS` / `21.0.13+9-LTS` | `this-case` | — | `lang/java/avro` (8) | 1B+0E / 1B+0E |
 | `A5` | `landed-tests` | `21.0.13+9-LTS` / `21.0.13+9-LTS` | — | — | `.` (2) | 1B+0E / 1B+0E |
@@ -126,7 +136,9 @@ Written by `jobs/setup.py record` from `verification/setups/proof-01-arithmetic/
 
 **May not rely on:**
 
-- A2 landed-tests: no readiness yet (waiting).
+- A2 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.
+- A2 landed-tests: landed tests transplanted onto the parent code did not build (buildExit=1): upstream test discrimination is not established by transplant alone.
+- A2 landed-tests: an unreleased input is a reconstruction: jackson-parent at a4f60ee80d03 (2.17-rc1-SNAPSHOT), jackson-bom at 18ba3c93470b (2.17.0-rc1-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree c4dd2b6a0065. Both sides were built against that one tree. It is not what the project published under that version: a claim that depends on the exact bytes of those inputs rests on the reconstruction, and says so.
 - A4 landed-tests: landed tests transplanted onto the parent code did not build (buildExit=1): upstream test discrimination is not established by transplant alone.
 - revision `1a7ffb62400e6d7a666943de7f0c81d218ea7d0c` of commons-lang is pinned by its id alone: signed, key not held: not checked (key `530AA5F25C25011F`).
 - revision `ef7586831c7842c97ad4be8693ddef6f94bb8b64` of commons-lang is pinned by its id alone: signed, key not held: not checked (key `530AA5F25C25011F`).

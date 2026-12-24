@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-23T22:38:16Z",
-  "ended": "2026-12-24T02:22:11Z",
-  "duration_seconds": 13435,
+  "ended": "2026-12-24T02:32:27Z",
+  "duration_seconds": 14051,
   "stats": {
-    "turns": 5,
-    "api_calls": 135,
-    "tool_calls": 155,
+    "turns": 7,
+    "api_calls": 146,
+    "tool_calls": 165,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 398091,
+    "peak_context_tokens": 438929,
     "usage": {
-      "input_tokens": 840210,
-      "output_tokens": 67495,
-      "cache_read_input_tokens": 31862603,
+      "input_tokens": 890733,
+      "output_tokens": 74653,
+      "cache_read_input_tokens": 36400084,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 88,
-    "Read": 38,
+    "Bash": 94,
+    "Read": 41,
     "manage_task": 25,
     "Write": 3,
-    "Edit": 1
+    "Edit": 2
   },
   "files_touched": [
     "llm-dlc/loops/proof-01-arithmetic-setup.md",
@@ -44,24 +44,24 @@
     {
       "index": 0,
       "started": "2026-12-23T22:38:16Z",
-      "ended": "2026-12-24T02:22:11Z",
-      "turns": 5,
-      "api_calls": 135,
+      "ended": "2026-12-24T02:32:27Z",
+      "turns": 7,
+      "api_calls": 146,
       "usage": {
-        "input_tokens": 840210,
-        "output_tokens": 67495,
-        "cache_read_input_tokens": 31862603,
+        "input_tokens": 890733,
+        "output_tokens": 74653,
+        "cache_read_input_tokens": 36400084,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 398091
+      "peak_context_tokens": 438929
     }
   ],
   "log": {
-    "sha256": "e1f4d9a9b8d9b03e6e957d353b361346062c1e9cdbd5b260ee2e1c9f0a2b92c8",
-    "bytes": 1042417,
-    "lines": 325,
+    "sha256": "e9ee380ed3f47515e52f8517ed5fba5e40fd4af52c6f293f0d5bc0dd073f1137",
+    "bytes": 1152330,
+    "lines": 353,
     "gzip_bytes": null,
-    "cutId": "b31ee2652c45da83fdf7ef66a75d1f888b8594bf0bb38e001f66abc1894d2102",
+    "cutId": "242beea920ff57eac800c6f99a5e0838e83fcce929823402797578b2b20d0601",
     "generation": 1,
     "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6"
   },
@@ -122,6 +122,14 @@
       "summary": "Propose Avro and Jackson profile updates and update proof-01-arithmetic setup record",
       "body": "Add verification/setups/proof-01-arithmetic/profile-proposal.json proposing skip-remote-resources-apache-29 for apache/avro (J4) and jackson-parent/jackson-bom 2.x inputRepositories for fasterxml/jackson-core (J2, J3), validated with setup.py check. Regenerate setup-record.json, setup-record.md, and llm-dlc/loops/proof-01-arithmetic-setup.md showing 7 of 8 tasks ready (A1, A3-A7 at tests-run and A2-rebuilt-inputs at builds) while A2-landed-tests (d781107e, resolution 5f5fe17ab398) runs.",
       "log_sha256": "e1f4d9a9b8d9b03e6e957d353b361346062c1e9cdbd5b260ee2e1c9f0a2b92c8"
+    },
+    {
+      "change_id": "wxxxusmupytlnxkltmyoxvzxwvtkxrpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record completed proof-01-arithmetic setup (8 of 8 tasks ready)",
+      "body": "Regenerate verification/setups/proof-01-arithmetic/setup-record.json, setup-record.md, and llm-dlc/loops/proof-01-arithmetic-setup.md after A2-landed-tests (20261223-224200-proof-01-arithmetic-a2-landed-tests-d781107e, receipt 5f5fe17ab398) passed at tests-run. All 8 requested tasks (A1-A7 landed-tests at tests-run with runtime closures and A2-rebuilt-inputs at builds) are ready with 0 withheld, 4 judgments (J1-J4), and validated profile-proposal.json. Verified with setup.py record, setup.py check, and doc_links.py --changed (0 unresolved links).",
+      "log_sha256": "e9ee380ed3f47515e52f8517ed5fba5e40fd4af52c6f293f0d5bc0dd073f1137"
     }
   ],
   "logs": {
@@ -185,6 +193,15 @@
       "lines": 325,
       "gzip_bytes": null,
       "cutId": "b31ee2652c45da83fdf7ef66a75d1f888b8594bf0bb38e001f66abc1894d2102",
+      "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6",
+      "generation": 1
+    },
+    "e9ee380ed3f47515e52f8517ed5fba5e40fd4af52c6f293f0d5bc0dd073f1137": {
+      "url": null,
+      "bytes": 1152330,
+      "lines": 353,
+      "gzip_bytes": null,
+      "cutId": "242beea920ff57eac800c6f99a5e0838e83fcce929823402797578b2b20d0601",
       "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6",
       "generation": 1
     }

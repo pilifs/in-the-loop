@@ -267,6 +267,170 @@
     },
     {
       "case": "A2",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed",
+      "operation": "verification/readiness/5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed.json",
+      "job": {
+        "id": "20261223-224200-proof-01-arithmetic-a2-landed-tests-d781107e",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1149,
+        "bytes": 99413635,
+        "seconds": 13.162,
+        "reused": 1092,
+        "reusedBytes": 93908857,
+        "outside": {
+          "files": 57,
+          "bytes": 5504778
+        },
+        "doorAsked": {
+          "questions": 2172,
+          "outside": 57
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0.037
+      },
+      "testsExecuted": 2,
+      "lock": [
+        "revision:jackson-core@b2e382a73b4825644569b52f74ab8631f4782e21",
+        "revision:jackson-core@f46b4d5bedf50028bc97d1a9dbea0f2d2db9d366",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0",
+        "tool:maven-wrapper-3.9.3-e8ca76cf5a0cc087"
+      ],
+      "bundle": "f1212fa92eb1f9d64e45925cc17600cbde0e6aaf975abf5ed883a81ea223eef9",
+      "template": {
+        "profile": [
+          "package-version-template"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [
+            "package-version-template"
+          ],
+          "runtime": {
+            ".": {
+              "entries": 1,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "jackson-core-2.17.0-rc1-SNAPSHOT.jar",
+            "entry": "com/fasterxml/jackson/core/io/NumberOutput.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "build-only",
+            "said": "the parent holds none of the landed test classes",
+            "why": "absent"
+          },
+          "agentPreload": {
+            "agents": [],
+            "asked": false,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [
+            "package-version-template"
+          ],
+          "runtime": {
+            ".": {
+              "entries": 1,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "jackson-core-2.17.0-rc1-SNAPSHOT.jar",
+            "entry": "com/fasterxml/jackson/core/io/NumberOutput.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "does-not-build",
+          "tests": 0,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "upstreamTestDiscrimination": false
+        },
+        "upstreamTestDiscrimination": false
+      },
+      "transplant": {
+        "verdict": "does-not-build",
+        "tests": 0,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [],
+        "upstreamTestDiscrimination": false
+      },
+      "upstreamTestDiscrimination": false,
+      "conditions": [
+        {
+          "kind": "reconstructed-input",
+          "side": "both",
+          "by": [
+            "receipt d353a3d44d15"
+          ],
+          "what": "an unreleased input is a reconstruction: jackson-parent at a4f60ee80d03 (2.17-rc1-SNAPSHOT), jackson-bom at 18ba3c93470b (2.17.0-rc1-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree c4dd2b6a0065"
+        }
+      ],
+      "retainedArtifacts": {
+        "sha256": "89d44045bde66f13947a22fac53ffd9d4f91aa0bc213a54ec2f2fcf8a35b825c",
+        "files": 2,
+        "bytes": 1171936,
+        "kept": "~/.cache/in-the-loop/readiness/produced/89d44045bde66f13947a22fac53ffd9d4f91aa0bc213a54ec2f2fcf8a35b825c"
+      }
+    },
+    {
+      "case": "A2",
       "task": "rebuilt-inputs",
       "level": "builds",
       "key": "d353a3d44d15fa3373a39d04165d3b13d1b8e7f4bfd2ce23be299a8decb1c814",
@@ -1124,23 +1288,7 @@
       }
     }
   ],
-  "withheld": [
-    {
-      "case": "A2",
-      "task": "landed-tests",
-      "level": "tests-run",
-      "key": "5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed",
-      "operation": "verification/readiness/5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed.json",
-      "job": {
-        "id": "20261223-224200-proof-01-arithmetic-a2-landed-tests-d781107e",
-        "state": "waiting",
-        "status": null
-      },
-      "stage": null,
-      "outcome": null,
-      "why": "waiting: resolution job 20261224-021840-resolve-5f5fe17ab398-a2-build-the-jars-a for readiness 5f5fe17ab398 has not finished"
-    }
-  ],
+  "withheld": [],
   "judgments": [
     {
       "by": "the setup agent of briefs/accepted/proof-01-arithmetic.md",
@@ -1188,6 +1336,12 @@
       "A1 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.12.19.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
       "A1 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "A1 landed-tests: landed tests transplanted onto the parent code failed (1 failing out of 18 test(s)): upstream test discrimination confirmed.",
+      "A2 landed-tests: ready at `tests-run` by receipt `5f5fe17ab398`: the task ran through with no network on the base and the bundle the receipt names, and 2 test(s) executed.",
+      "A2 landed-tests: at the fix, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 5f5fe17ab398 --module MODULE`), not by hand.",
+      "A2 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "A2 landed-tests: at the parent, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 5f5fe17ab398 --module MODULE`), not by hand.",
+      "A2 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "A2 landed-tests: it starts from the build profile of fasterxml/jackson-core (package-version-template); each side's record says which of its settings applied to that tree.",
       "A2 rebuilt-inputs: ready at `builds` by receipt `d353a3d44d15`: the task ran through with no network on the base and the bundle the receipt names.",
       "A2 rebuilt-inputs: its inputs were rebuilt (jackson-parent at a4f60ee80d03, committed 2024-02-10T03:38:05+00:00, jackson-bom at 18ba3c93470b, committed 2024-02-10T01:25:44+00:00) and kept as the tree c4dd2b6a0065 (3 file(s)), which the case's other tasks read at their door.",
       "A3 landed-tests: ready at `tests-run` by receipt `7b4b79db3bee`: the task ran through with no network on the base and the bundle the receipt names, and 97 test(s) executed.",
@@ -1238,7 +1392,9 @@
       "A4: Pass -Dremoteresources.skip=true in A4's Maven build via template.set (retry 1 of 2) (the setup agent of briefs/accepted/proof-01-arithmetic.md: A4-landed-tests (readiness 18d1c9086a4a) was withheld at fetch (digest-mismatch) on org.apache:apache-resource-bundles:2 POM from Maven Central (a known mismatched 2007 .sha1 pulled only by maven-remote-resources-plugin in org.apache:apache:29 to package ASF LICENSE/NOTICE boilerplate). Skipping remote-resources keeps checksum verification intact and leaves all compiled Java classes and tests unchanged.)"
     ],
     "mayNot": [
-      "A2 landed-tests: no readiness yet (waiting).",
+      "A2 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
+      "A2 landed-tests: landed tests transplanted onto the parent code did not build (buildExit=1): upstream test discrimination is not established by transplant alone.",
+      "A2 landed-tests: an unreleased input is a reconstruction: jackson-parent at a4f60ee80d03 (2.17-rc1-SNAPSHOT), jackson-bom at 18ba3c93470b (2.17.0-rc1-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree c4dd2b6a0065. Both sides were built against that one tree. It is not what the project published under that version: a claim that depends on the exact bytes of those inputs rests on the reconstruction, and says so.",
       "A4 landed-tests: landed tests transplanted onto the parent code did not build (buildExit=1): upstream test discrimination is not established by transplant alone.",
       "revision `1a7ffb62400e6d7a666943de7f0c81d218ea7d0c` of commons-lang is pinned by its id alone: signed, key not held: not checked (key `530AA5F25C25011F`).",
       "revision `ef7586831c7842c97ad4be8693ddef6f94bb8b64` of commons-lang is pinned by its id alone: signed, key not held: not checked (key `530AA5F25C25011F`).",
