@@ -3,6 +3,40 @@
   "shard": "2026/12/24",
   "results": [
     {
+      "id": "20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1",
+      "title": "Measure a full-size proof export trim and restore",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 0.8s, peak 49.9 MiB (estimated 15m00s, 1.0 GiB); not fulfilled: 0 test(s) failed and 1 ended in an error (and 1 more)",
+      "attention": [
+        "declared output verification/storage/cleanup-trial.json was not produced",
+        "step 1 (Trim and restore a synthetic export) exited 1, expected 0",
+        "step 1 (Trim and restore a synthetic export) did not keep its promise: 0 test(s) failed and 1 ended in an error",
+        "required output verification/storage/cleanup-trial.json is not there (missing): the job is not fulfilled without it"
+      ],
+      "capabilities": [
+        "proof-storage:repository-cleanup"
+      ],
+      "purpose": "test",
+      "links": {
+        "paths": [
+          "jobs/repository_cleanup.py",
+          "verification/storage/cleanup_trial.py"
+        ]
+      },
+      "sourceCommit": "a28d1e8db6a11a5aa69486f19aa2c43292b57fd2",
+      "finishedAt": "2026-12-24T18:15:43+00:00",
+      "wallSeconds": 0.8,
+      "peakMemoryBytes": 52350976,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 1073741824,
+        "durationSeconds": 900.0,
+        "notes": "The job includes its normal 4 GB export plus a separate 4.1 GB synthetic export. Source files share fixture bytes. Trim walks and hashes all files in one process. Allow for directory metadata, inventory and a busy proof volume."
+      },
+      "host": "vm-1",
+      "result": "2026/12/24/20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1/result.json"
+    },
+    {
       "id": "20261224-170400-proof-01-fractions-a3-free-1922eb5f",
       "title": "A3 free · Every int numerator over small other terms, and over the least int",
       "status": "passed",

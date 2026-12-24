@@ -1,0 +1,24 @@
+E
+======================================================================
+ERROR: runTest (__main__.Rehearsal.runTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1/20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1.001.2de791/work/jobs/test_repository_cleanup.py", line 94, in setUp
+    self.router.initialize()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/srv/in-the-loop/proof-data/work/20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1/20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1.001.2de791/work/jobs/storage.py", line 236, in initialize
+    with self.lock(True):
+         ~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "/srv/in-the-loop/proof-data/work/20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1/20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1.001.2de791/work/jobs/storage.py", line 220, in lock
+    check_folder(self.root)
+    ~~~~~~~~~~~~^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1/20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1.001.2de791/work/jobs/storage.py", line 92, in check_folder
+    raise Held("storage needs a dedicated disk directory")
+storage.Held: storage needs a dedicated disk directory
+
+----------------------------------------------------------------------
+Ran 1 test in 0.023s
+
+FAILED (errors=1)
