@@ -1,0 +1,163 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "renewed",
+ "case": "T4",
+ "registrationSha256": "335f3d1e0a101c7c1f67c4fea514302645a90ed3140bf62862ce3cf33789c854",
+ "checkerSha256": "e1aba7baad63d03c87da958104e37c60bb9eaafa651330f59657757851933ee9",
+ "leastSeconds": 240,
+ "job": "20261224-135000-proof-03-renewed-t4-b32b3cfe",
+ "source": "defefa71778807bef92cb9040145a9bff2025e5c",
+ "deployments": {
+  "fix": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "c291a2cb101b0e27ccd313d697f9dd0e1f7f0694f90fa64c1a2c6814581b1f53"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "T4.1-repeated": {
+   "fix": {
+    "jvm": {
+     "points": 1920,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.713,
+     "output": "T4.1-repeated.fix.json",
+     "sha256": "749aa70b82a1c890601ed0d6c29444dd4a8d14558d8c5c61a61a4a4399625fa5",
+     "paths": 90,
+     "solver_calls": 1544,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "front.length <= 3 && size >= 0 && size <= 3 && count >= -2 && count <= 5",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T4.2-counted": {
+   "fix": {
+    "jvm": {
+     "points": 24,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 94.242,
+     "output": "T4.2-counted.fix.json",
+     "sha256": "09c5a3233192f1d213952e9a34f9caa1dc0e5b8eca37dc7dfa62ede28271cd82",
+     "paths": 1777,
+     "merges": 1130,
+     "loops": [
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2"
+     ],
+     "relations": [
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count <= the length of ByteArrayOutputStream.currentBuffer",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count <= writeRepeat's local 2",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count >= ByteArrayOutputStream.reuseBuffers",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 <= the length of ByteArrayOutputStream.currentBuffer",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 <= writeRepeat's local 2",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 = ByteArrayOutputStream.count",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 >= ByteArrayOutputStream.reuseBuffers"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "org.apache.commons.io.output.AbstractByteArrayOutputStream",
+       "method": "writeRepeat",
+       "pc": 2,
+       "line": 371,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 5197,
+     "verdict": "open",
+     "blocker": "a loop was not fully unwound with --unwind 1 (org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2; no invariant was found that covers its further iterations: an iteration changes the field currentBuffer of a org.apache.commons.io.output.ByteArrayOutputStream, which holds a reference)"
+    }
+   }
+  },
+  "T4.3-control": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.046,
+     "output": "T4.3-control.fix.json",
+     "sha256": "23d0aa0d6a8b35169dcf10320c5104631dd2cf956065145166ee21b081da97ad",
+     "paths": 2,
+     "solver_calls": 6,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "count == 3",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T4.4-false": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "2 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.097,
+     "output": "T4.4-false.fix.json",
+     "sha256": "7ddbe5f83892af456e32c199521be6b237a26547c67d2db6eb4b3daa4a569ad1",
+     "paths": 1,
+     "solver_calls": 8,
+     "verdict": "refuted",
+     "witness": "2",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "2 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}
