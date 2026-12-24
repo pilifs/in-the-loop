@@ -1,0 +1,444 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb",
+  "title": "Newest release: https://github.com/fasterxml/jackson-core/pull/1619",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3.6s, peak 121.3 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/24/20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb.json",
+    "sha256": "a13fc6a94af26f26c063dba1302648b68da4f756604ac7683d71b1cc60d32911",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb",
+      "title": "Newest release: https://github.com/fasterxml/jackson-core/pull/1619",
+      "description": "Run each case's own program, with its controls, on the newest published JARs, to say whether what the review found still happens there.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "One release.json for each case: which release, what the program said there, and whether the controls let the two be compared.",
+      "submitted": {
+        "at": "2026-12-24T16:33:02+00:00",
+        "session": "98159796-01e5-41dc-a107-1230d879f5ec"
+      },
+      "needs": [
+        {
+          "readiness": "14cae864d1c61f0664f785f1fe33b8038125f7a3a547db81fd570ae08e45ad7f"
+        }
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "2G",
+        "duration": "5m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Run the programs on the newest release",
+          "run": "python3 llm-dlc/tools/release_check.py run out/release-check verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032@20261201-142000-java-pr-project-dept-jackson-core-1619-4bd7d7c2",
+          "phase": "test"
+        }
+      ],
+      "outputs": [
+        "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032/runs"
+      ]
+    }
+  },
+  "sourceCommit": "d4baeb5ecf309be86291ae5e8cf75648d2ac48d2",
+  "runnerRoles": {
+    "source": "d4baeb5ecf309be86291ae5e8cf75648d2ac48d2",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "fabd0075a4867fc1e05811ba96cadf155690d9e1",
+        "digest": "ce2f092451639f25dc9012e3a93455973a759d0d412a058f703346a6b347bad4",
+        "formatLevel": 12
+      },
+      "inputs": [
+        {
+          "key": "14cae864d1c61f0664f785f1fe33b8038125f7a3a547db81fd570ae08e45ad7f",
+          "bundleDigest": "05aa57f961f7ae5ec666d67ff341956a2cd4ac4d3e74abaaeee1be7db0af7e7e",
+          "resolvedBy": {
+            "job": "20261224-163404-resolve-14cae864d1c6-newest-releases-for",
+            "host": "claude-vm",
+            "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "fabd0075a4867fc1e05811ba96cadf155690d9e1",
+        "digest": "ce2f092451639f25dc9012e3a93455973a759d0d412a058f703346a6b347bad4",
+        "formatLevel": 12
+      }
+    }
+  },
+  "startedAt": "2026-12-24T16:37:11+00:00",
+  "finishedAt": "2026-12-24T16:37:32+00:00",
+  "wallSeconds": 21.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "8e2315caadc24c5e94625087e813344d",
+      "sequence": 2,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 3221225472,
+          "availableBytes": 87372935168
+        }
+      ]
+    },
+    "code": {
+      "digest": "ce2f092451639f25dc9012e3a93455973a759d0d412a058f703346a6b347bad4",
+      "commit": "fabd0075a4867fc1e05811ba96cadf155690d9e1",
+      "formatLevel": 12
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 127229952,
+    "wallSeconds": 3.6,
+    "cpuSeconds": 5.1,
+    "memoryOfEstimate": 0.06,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run the programs on the newest release",
+      "run": "python3 llm-dlc/tools/release_check.py run out/release-check verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032@20261201-142000-java-pr-project-dept-jackson-core-1619-4bd7d7c2",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 3.409752161009237,
+        "truncated": false
+      },
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 3.61,
+      "cpuSeconds": 5.059,
+      "cpuThrottledSeconds": 0.252,
+      "peakMemoryBytes": 127229952,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-the-programs-on-the-newest.log",
+        "lines": 6,
+        "bytes": 944,
+        "sha256": "dcef5036ff148e4bbd17f07c239e69c5c58eabb4ad06578c20294fae0ea6e0b5",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032 3.3.1 and 3.1.10",
+        "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032 q1: still happens in 3.3.1",
+        "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032 q2: still happens in 3.3.1",
+        "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032 q3: still happens in 3.3.1",
+        "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032 q4: still happens in 3.3.1",
+        "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032 q5: still happens in 3.3.1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032/runs/20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb/release.json",
+      "change": "added",
+      "bytes": 1328,
+      "sha256": "037a9be430d9c7c5ce59a6d485ac386c41d1ddc3175a48bf7ffcb42f584e42c0",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T17:07:49+00:00",
+    "applied": [
+      "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032/runs/20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb/release.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032/runs/20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb/release.json": null
+    },
+    "why": null,
+    "staged": "b4c3e991390362c53f5910ed1f14423f2ef6a06af15439f2ff01cbbe876f8cd0",
+    "disk": {
+      "resultBytes": 32768,
+      "retainedBytes": 4153204736
+    }
+  },
+  "attempt": {
+    "id": "20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb.001.841bfd",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb/001-841bfd",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "14cae864d1c61f0664f785f1fe33b8038125f7a3a547db81fd570ae08e45ad7f",
+      "view": "/srv/in-the-loop/proof-data/work/20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb/20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb.001.841bfd/readiness/14cae864d1c61f06",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb/20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb.001.841bfd/readiness/14cae864d1c61f06/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb/20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb.001.841bfd/readiness/14cae864d1c61f06/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb/20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb.001.841bfd/readiness/14cae864d1c61f06/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "05aa57f961f7ae5ec666d67ff341956a2cd4ac4d3e74abaaeee1be7db0af7e7e",
+      "receiptAt": "2026-12-24T16:35:41+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/48dfc55d4f03bec2ce3392bea997f5a79e4094552ae641e8d52c46d76980b263",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261224-163404-resolve-14cae864d1c6-newest-releases-for",
+        "host": "claude-vm",
+        "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+      },
+      "downloadWaitSeconds": 0.176,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 17.3,
+  "declared": [
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1,
+        "unchanged": 11
+      },
+      "producer": "20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb.001.841bfd"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 249.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 21.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 3.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 5.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 3.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T16:33:04+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T16:33:34+00:00",
+      "admittedAt": "2026-12-24T16:37:11+00:00",
+      "startedAt": "2026-12-24T16:37:11+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 217.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 247.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 14cae864d1c6 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-24T16:33:35+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T163733Z-054088511c864ac6",
+      "outputs": "20261224T163733Z-1978505facf181a8",
+      "diff": "20261224T163733Z-32628224cd40ebb3"
+    }
+  },
+  "storage": {
+    "allocation": "20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb.001.841bfd",
+    "generation": "8b4c43ef30365bbe1d61a55dc09616b6",
+    "access": "ordinary",
+    "review": {
+      "members": 57,
+      "bytes": 1795105,
+      "allocation": "c7f4e691e6309292e369ca00a861bd59",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 201067487232,
+    "peakBytes": 4153188352,
+    "endBytes": 4153188352,
+    "retainedBytes": 4153188352,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4153167872,
+        "bytes": 4153167872,
+        "inodes": 151247
+      }
+    }
+  }
+}
