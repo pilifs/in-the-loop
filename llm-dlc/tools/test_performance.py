@@ -2066,6 +2066,39 @@ class Rendering(SyncFixture):
     """An ordinary commit's sync writes a session's manifest and leaves what is generated from it for the next
     rendering; `check` compares the generated files only when it is asked to."""
 
+    def test_a_log_closes_while_the_writer_is_measuring_the_session(self):
+        self.grow("child", 1)
+        self.grow("other", 2)
+        children = [("kid", self.src / "child.jsonl"), ("other", self.src / "other.jsonl")]
+        with mock.patch.object(sync.agy_transcript, "subagent_files", return_value=children), mock.patch.object(sync, "seal_logs"):
+            m = sync.process(self.src / "s1.jsonl", MadeUpRedactor(), "closed", live=False, current=False, render=False)
+        parent = m["log"]["sha256"]
+        child, other = (a["log"]["sha256"] for a in m["subagents"])
+        summary, metrics = sync.summary_path("s1"), sync.metrics_path("s1")
+        services = sync.services()
+        for closing in [(parent,), (child,), (child, other)]:
+            summary.write_text("previous summary")
+            metrics.write_text("previous metrics")
+            changes, closed = iter(closing), set()
+
+            def measure(*args):
+                text = sync.session_metrics(*args)
+                closed.add(next(changes, closing[-1]))
+                return text
+
+            traces = replace(services.traces, all_manifests=lambda: {"s1": m}, session_metrics=measure)
+            withheld = lambda sid, digest, logs: "closed" if digest in closed else None
+            with self.subTest(closing=closing), mock.patch.object(sync.TraceReader, "withheld", side_effect=withheld):
+                with self.assertRaisesRegex(sync.TraceInputError, "stale") if len(closing) == 2 else contextlib.nullcontext():
+                    sync.trace_publisher.render_sessions(replace(services, traces=traces), {"s1"})
+                if closing == (child,):
+                    self.assertNotIn(sync.log_url("s1", child), summary.read_text())
+                    self.assertIn(sync.log_url("s1", other), summary.read_text())
+                    self.assertEqual(json.loads(metrics.read_bytes())["source"]["withheld_subagents"], ["kid"])
+                else:
+                    self.assertEqual((summary.read_text(), metrics.read_text()), ("previous summary", "previous metrics"))
+                self.assertFalse(any(info.get("withdrawn") for info in m["logs"].values()))
+
     def test_a_commits_sync_writes_the_manifest_alone_and_the_next_rendering_catches_up(self):
         _, first = self.synced()  # the sessions' first sync: everything is made, so that links resolve
         self.assertTrue(all(Path(sid) / name in first for sid in ("s1", "s2") for name in ("manifest.json", "summary.md", "metrics.json")))

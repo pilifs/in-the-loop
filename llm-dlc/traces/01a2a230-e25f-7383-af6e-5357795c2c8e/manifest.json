@@ -836,6 +836,14 @@
       "log_sha256": "8447da6376980c2021477102e99d85cb03dd4ebf6e026ee3481bd9f80b9fe43a"
     },
     {
+      "change_id": "tonnyttkusnmlzvtxuzxvnvnxopkrrmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck log access before writing the two session pages",
+      "body": "A withdrawal while a session was being measured left a closed child linked from its summary or replaced the pages of a closed parent. Recheck access before writing either page. Keep the parent’s existing pair or measure once again without a newly closed contributor. Another change leaves the pair untouched and signals a stale render for retry. Release decoded entries before reading the next session.\n\nBoth closure cases failed before the change. The fixed cases and repeated closures passed with invented logs, along with 1,378 quick tests in 151 suites, the cost checks and 187 guides. One of 153 saved replays differs because eaddbb3e60 rewrote a provisional ID inside the finding-number fixture. That issue is independent of the renderer.",
+      "log_sha256": "f6f34775c393b676d0358e619f7efd2aef15e808cc1cde1936eb99a85d751a2c"
+    },
+    {
       "change_id": "tmrswotkrnvoxxrssllrquqsvxxruzsn",
       "commit_id": null,
       "immutable": false,
@@ -950,6 +958,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "a3faf17a0cbc7ba9009fd490b6c1558725d514ff60ab7933a23939211f109bd6",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "2d30137dc6192d4d6793b116e0e6174c959719430a3886cdaff4eee88aba0257": {
+      "bytes": 37108314,
+      "lines": 31970,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "82ae5e792448d20cc4e10bec8ff1c71486c1daf354d5205546cda3c5eeade0e8",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
@@ -1358,12 +1375,12 @@
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
-    "2d30137dc6192d4d6793b116e0e6174c959719430a3886cdaff4eee88aba0257": {
-      "url": null,
-      "bytes": 37108314,
-      "lines": 31970,
+    "f6f34775c393b676d0358e619f7efd2aef15e808cc1cde1936eb99a85d751a2c": {
+      "bytes": 35828912,
+      "lines": 30905,
       "gzip_bytes": null,
-      "cutId": "82ae5e792448d20cc4e10bec8ff1c71486c1daf354d5205546cda3c5eeade0e8",
+      "url": null,
+      "cutId": "59a2dd18f0bb7d2c0f911ad12ee53102b0e2526a49703c5394c2ea3c258440da",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
