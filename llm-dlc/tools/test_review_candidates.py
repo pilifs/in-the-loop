@@ -260,6 +260,8 @@ class ThePage(Checkout):
                      f"  [Review](projects/acme/widgets/7/{PAIR}/review.md#remaining-defect--q6) · [Evidence](projects/acme/widgets/7/{PAIR}/runs/20261205-made-up/observations.json)",
                      "Submitted revision `bbbbbbbbbbbb` returned `odd`, predicted to return `new`."):
             self.assertIn(line, page.split("## Questions that plans raised")[0])
+        fixture = "\n".join(register._item({**q6, "pullRequest": "fixture"}))
+        self.assertIn(f"[Review](projects/acme/widgets/7/{PAIR}/review.md)", fixture)
         judged = {"date": "2026-12-24", "summary": "The merge rounds it.", "scope": "One program.", "public": True, "review": "reviewed", "origin": "introduced",
                   "interpretation": "breach", "impact": "demonstrated", "upstream": "no-match", "surface": "public-api", "action": "draft-issue"}
         for changes, stale, heading in (({}, False, "### A caller can see it go wrong (1)"), ({"interpretation": "intended"}, False, "### Nothing to report (1)"),

@@ -313,8 +313,9 @@ def _item(row: dict) -> list[str]:
             elif row["shape"] != UNOBSERVED:
                 said.append(f"{names[side]} {review_findings.unseen(row, side)}.")
         lines.append("  " + (" ".join(said) or "Neither revision was observed."))
-        # A reassessment's page has a table of claims and no section for each to point at.
-        links = [f"[Review]({_here(folder + '/review.md')}{'' if row.get('reassessment') else review_findings.anchor(row)})"]
+        # Reassessments and fixtures list claims in a table, without a heading for each one.
+        table = row.get("reassessment") or row["pullRequest"] == "fixture"
+        links = [f"[Review]({_here(folder + '/review.md')}{'' if table else review_findings.anchor(row)})"]
         receipts = sorted(set(filter(None, confirmation.resolved_receipts(row).values())))
         links += [f"[Evidence]({_here(r)})" for r in receipts]
     if not row["current"]:
