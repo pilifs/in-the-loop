@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-24T09:35:14.685Z",
-  "duration_seconds": 25882,
+  "ended": "2026-12-24T09:40:41.495Z",
+  "duration_seconds": 26209,
   "stats": {
     "turns": 1,
-    "api_calls": 791,
-    "tool_calls": 1062,
-    "tool_errors": 16,
+    "api_calls": 816,
+    "tool_calls": 1095,
+    "tool_errors": 17,
     "compactions": 7,
     "peak_context_tokens": 566547,
     "usage": {
-      "input_tokens": 1586,
-      "output_tokens": 1265986,
-      "cache_read_input_tokens": 259127735,
-      "cache_creation_input_tokens": 3910390
+      "input_tokens": 1636,
+      "output_tokens": 1300387,
+      "cache_read_input_tokens": 262959155,
+      "cache_creation_input_tokens": 4032137
     }
   },
   "tools": {
-    "Bash": 1051,
+    "Bash": 1084,
     "Read": 5,
     "TaskStop": 3,
     "ToolSearch": 2,
@@ -138,24 +138,24 @@
     {
       "index": 7,
       "started": "2026-12-24T09:34:04.983Z",
-      "ended": "2026-12-24T09:35:14.685Z",
+      "ended": "2026-12-24T09:40:41.495Z",
       "turns": 0,
-      "api_calls": 9,
+      "api_calls": 34,
       "usage": {
-        "input_tokens": 18,
-        "output_tokens": 6537,
-        "cache_read_input_tokens": 713991,
-        "cache_creation_input_tokens": 85814
+        "input_tokens": 68,
+        "output_tokens": 40938,
+        "cache_read_input_tokens": 4545411,
+        "cache_creation_input_tokens": 207561
       },
-      "peak_context_tokens": 99931
+      "peak_context_tokens": 221678
     }
   ],
   "log": {
-    "sha256": "3f81de5bea2d860338a45873d77e123d56f3006214d8888a41297de29783470e",
-    "bytes": 9980682,
-    "lines": 6511,
+    "sha256": "54afc3a4c0aefd87b32bcdf7f06f64246fcfdd48e238b54aead88c73fad1fb27",
+    "bytes": 10347487,
+    "lines": 6714,
     "gzip_bytes": null,
-    "cutId": "902640664bbe78752ae60ea4b80668c4820d5bb08c01b213d9fe3d6b9a621c65",
+    "cutId": "a5845780d4277a4ea4b8f742f639b4a2a538747529f8cbf8b70c80dd67c92385",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -336,6 +336,14 @@
       "summary": "Give the held-back case T5 the JDK it is asked on (verification pending)",
       "body": "The first job of T5 ended after 0.6 s, before any checker or JVM started. The earlier setup of the case names JDK 17, its registered questions are compiled and run on JDK 21, and a job sees only what its operations name. The manifest writer now adds an operation that is already answered and names that JDK. T5's job for the unmodified checker had the same gap and had not started, so both are replaced. No question, no driver and no other row changed.\n\nJobs 20261224-083700-proof-03-held-back-t5-9ad99477 and 20261224-083600-proof-03-unmodified-t5-bbd615b9.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3f81de5bea2d860338a45873d77e123d56f3006214d8888a41297de29783470e"
+    },
+    {
+      "change_id": "pvslsovqvrnoypsswmorrzpkvtzwqxwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report what the stateful I/O brief has settled so far",
+      "body": "The results page leads with the strongest answer: after Commons IO #860 a BoundedReader and the reader behind it stay in step through any number of reads and skips. It tracks every question by id and side, the held-back set among them, with the first barrier of each open one. Its tables are written by report.py --page from the measured results, so no number is copied by hand.\n\nreport.py promised to notice a refutation that a JVM does not repeat, and only looked at proofs. It now checks both, and the opposite statement that some controls ask. Copies of real results spoiled in five ways are each reported. Over the four measured batches it finds no conflict: 85 refutations, each repeated at its input.\n\nTwo entries for the findings list: a merge under --gaps assume that could take a returned object for one of exactly its declared class, and replays that the tool's interpreter answered otherwise than a JVM. Three rows for the user's list of things to raise with maintainers, on Avro #2282, Commons IO #860 and Commons CSV #613.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "54afc3a4c0aefd87b32bcdf7f06f64246fcfdd48e238b54aead88c73fad1fb27"
     }
   ],
   "logs": {
@@ -534,6 +542,15 @@
       "lines": 6511,
       "gzip_bytes": null,
       "cutId": "902640664bbe78752ae60ea4b80668c4820d5bb08c01b213d9fe3d6b9a621c65",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "54afc3a4c0aefd87b32bcdf7f06f64246fcfdd48e238b54aead88c73fad1fb27": {
+      "url": null,
+      "bytes": 10347487,
+      "lines": 6714,
+      "gzip_bytes": null,
+      "cutId": "a5845780d4277a4ea4b8f742f639b4a2a538747529f8cbf8b70c80dd67c92385",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }

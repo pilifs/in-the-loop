@@ -1597,8 +1597,11 @@ It also holds what is not confirmed yet, and questions of intent. A confirmed bu
 | **U13.5** [#52829](https://github.com/spring-projects/spring-boot/pull/52829) `RC-1962e6ae62` | A second `configure` call with `common-messages` unset now keeps the earlier common messages. Before, it cleared them. | **Question:** is that intended? | [notes](projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/evidence-notes.md) |
 | **U30.5** [#50432](https://github.com/spring-projects/spring-boot/pull/50432) `RC-7573bff741` | With `leave-group-on-close` unset, Boot now assigns `false` and can override an application’s `true`. The pull request says nothing changes unless the property is set. | **Question.** Reaches only a configurer that runs before Boot’s. | [notes](projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/evidence-notes.md) |
 | **U25.6** [#52509](https://github.com/spring-projects/spring-boot/pull/52509) `RC-19e660450e` | A notified thread that waits to get its monitor back is printed as `waiting on`, without the owner. The JDK prints `waiting to re-lock in wait()`. | **Suggestion at most.** The run recommends no report. | [notes](projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/evidence-notes.md) |
+| **I7.9 and I7.11** [Avro #2282](https://github.com/apache/avro/pull/2282) | `BigDecimalConversion.fromBytes` ignores a heap buffer's position and limit as well, not only a slice's offset ([entry 26](#entries)). For arrays of up to four bytes the checker proves that a buffer decodes to what its whole array decodes to. | **Report,** in one with entry 26. First run the reproduction on a released version. | [results](../llm-dlc/loops/proof-03-stateful-io-results.md#i7--equal-remaining-bytes-at-different-backing-offsets) |
+| **I1.9** [Commons IO #860](https://github.com/apache/commons-io/pull/860) | A `BoundedReader` over a `StringReader` can step back with a negative `skip`. Since this change the step is not counted, so the window then ends that many characters early. | **Mention at most,** with entry 25. `Reader.skip` allows no negative request, only `StringReader` does. | [results](../llm-dlc/loops/proof-03-stateful-io-results.md#i1--how-far-did-the-underlying-reader-move) |
+| **T6.3** [Commons CSV #613](https://github.com/apache/commons-csv/pull/613) | A single read that reports the end adds three to the byte count of `ExtendedBufferedReader` and one to its position. The same before and after this change. | **Mention at most.** The class is internal, and no caller of the public API was seen to notice. | [results](../llm-dlc/loops/proof-03-stateful-io-results.md#the-held-back-set) |
 
-All of them concern Spring Boot and come from the briefs U06 to U50 and V01 to V10.
+The rows named U and V concern Spring Boot and come from the briefs U06 to U50 and V01 to V10. The last three come from the brief `proof-03-stateful-io`.
 Older candidates are not repeated here. They are in the [generated index](review-candidates.md) and under [Candidates to sort](#candidates-to-sort).
 
 #### Entries
@@ -1668,7 +1671,7 @@ All four Q-series cases reproduced on published Spring Framework 7.1.0. The reac
 
 **25. Apache Commons IO, PR #860. A bounded reader can skip past the read-ahead limit of a mark.** After mark(2), individual reads stopped after two characters. A skip on an identically marked reader consumed four, confirmed by reading its delegate. The PR describes the narrower guarantee. [Reproduction and global-bound control](merged-pr-links/r01-r50/upstream.md#commons-io-marks-and-skips)
 
-**26. Apache Avro, PR #2282. BigDecimalConversion reads a preceding value outside a heap buffer slice.** A standalone copy decoded to 12.30. A slice exposing the same bytes decoded to the preceding 7, changing both the integer and its scale. [Two independent decodes](merged-pr-links/r01-r50/upstream.md#avro-big-decimal-buffer-slices)
+**26. Apache Avro, PR #2282. BigDecimalConversion reads a preceding value outside a heap buffer slice.** A standalone copy decoded to 12.30. A slice exposing the same bytes decoded to the preceding 7, changing both the integer and its scale. [Two independent decodes](merged-pr-links/r01-r50/upstream.md#avro-big-decimal-buffer-slices) The position and the limit of a buffer are ignored too, each with a repeated counterexample ([I7](../llm-dlc/loops/proof-03-stateful-io-results.md#i7--equal-remaining-bytes-at-different-backing-offsets), 2026-12-24).
 
 **27. Resilience4j, PR #2067. An asynchronous result-based stop publishes a negative-delay retry event.** The stage returned its retryable value after one supplier call. A retry listener observed a −1 ms wait, with no second attempt. Both original revisions exhibited this behavior. [Supplier and listener counts](merged-pr-links/r01-r50/upstream.md#resilience4j-retry-notifications)
 
@@ -2875,6 +2878,27 @@ that did not execute can also cause refusal.
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-NEW-proof-03-assumed-objects: a proof under `--gaps assume` could take a returned object for one of exactly its declared class
+
+- **Status**: closed 2026-12-24 by `7ca240dcf7cb`. No recorded answer rests on it.
+- **Raised**: 2026-12-24 on `claude-vm` by the brief [`proof-03-stateful-io`](../llm-dlc/loops/proof-03-stateful-io-results.md), while looking for relatives of an error in its own new code.
+- **Found**: under `--gaps assume` the checker makes up what a JDK call without a model returns: an object of the declared class or of any class below it. Where such a path met one that had made an object of just that class, `Engine::alike` ([`mod.rs`](../lib/src/bmc/mod.rs)) compared class and fields and left out whether the class was only assumed. The two became one object of a known class. For a method declared to return `Object`, the checker then proved that the result is no `Comparable`, although a JVM returns a `String`. The error is in the checker from before the brief, `0dad3736c209`.
+- **When it could happen**: only under `--gaps assume`, and only if the checker joined the two objects. By default it does that after 1,024 paths. The strict mode refuses such a call, so no strict proof is affected.
+- **What rests on it**: nothing that is recorded. Of 6,964 tracked files that mention the option, nearly all quote the advice that a strict refusal prints. 21 results say "verified" beside an assumption, and each of those is a condition of the machine, not a returned object. The benchmark has 16 such runs of the checker. They were already listed as false successes, and none of them joined two paths.
+- **Fixed by**: two objects are joined only if both classes are known or both are assumed. [`tests/heap.rs`](../lib/tests/heap.rs) has the returned object in both orders, next to what a JVM says. [`random_programs.rs`](../lib/tests/random_programs.rs) now holds the checker to small generated programs whose answers a JVM gave.
+- **Not covered**: the random programs don't use `--gaps assume`.
+
+### VF-NEW-proof-03-replay-answers: the checker's own interpreter could confirm or reject a counterexample that a JVM treats otherwise
+
+- **Status**: closed 2026-12-24 by `143bf1214e08`.
+- **Raised**: 2026-12-24 on `claude-vm` by the brief [`proof-03-stateful-io`](../llm-dlc/loops/proof-03-stateful-io-results.md).
+- **Found**: a counterexample is replayed in the tool's interpreter, or on a JVM where the interpreter can't run it. Two of the interpreter's answers were not a JVM's.
+  - **Large arrays.** It threw `OutOfMemoryError` for every array over 2^24 elements. A program that allocates one was then said to throw, whatever memory its JVM has. HotSpot 21.0.13 and 25.0.5 refuse only the two lengths 2,147,483,646 and 2,147,483,647 always.
+  - **Characters.** `Character` and the case-insensitive comparisons of `String` were answered from Rust's Unicode tables. Over the 65,536 units they differ from JDK 25.0.5 on 365 for `isDigit`, 957 for `isLetter`, 2,153 for `toUpperCase` and 8 for `isWhitespace`. The last are partly ASCII controls, such as U+001C.
+- **What it could affect**: a replay, and a contract derived by running the interpreter over characters. A proof never uses the interpreter, and the checker has the JDK's own tables. So a wrong answer could confirm another tool's false counterexample or reject a true one of the checker's. All 70 recorded replays give the same answer after the fix.
+- **Fixed by**: the interpreter leaves both to a JVM where it can't know the answer: arrays over 2^24 elements, and characters from U+0100 on. Below that it gives the JDK's answers. If the statement assumes that there is enough memory, a JVM that runs out of it during a replay shows nothing. Tests in [`claims.rs`](../lib/tests/claims.rs) compare with a JVM.
+- **Not checked**: whether an older derived contract covers characters from U+0100 on. Deriving it again now says so by stopping there.
 
 ### VF-142: copying the commit ledger inside the maintenance service can destroy it
 
