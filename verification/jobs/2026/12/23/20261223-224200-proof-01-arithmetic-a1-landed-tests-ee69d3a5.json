@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-224200-proof-01-arithmetic-a1-landed-tests-ee69d3a5",
+  "title": "A1: landed-tests on the prepared inputs",
+  "description": "A task of the setup proof-01-arithmetic (request verification/setups/proof-01-arithmetic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9dfdd154e00871b6d379a404d6537e106ca6c3a68580a2a0bc4c0879c2a722a0.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "proof-01-arithmetic"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "A1",
+  "batch": {
+    "id": "proof-01-arithmetic",
+    "row": "A1-landed-tests",
+    "work": "ee69d3a5f1294f59b6cf96f08d1d49b28fb160bbc128027b5142532fa480834f"
+  },
+  "submitted": {
+    "by": "the setup agent of briefs/accepted/proof-01-arithmetic.md, following the /run-setup skill",
+    "at": "2026-12-23T22:42:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "9dfdd154e00871b6d379a404d6537e106ca6c3a68580a2a0bc4c0879c2a722a0"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "15m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A1.json fix verification/setups/proof-01-arithmetic/out/A1/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/proof-01-arithmetic/out/A1/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A1.json parent verification/setups/proof-01-arithmetic/out/A1/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A1.json transplant verification/setups/proof-01-arithmetic/out/A1/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/proof-01-arithmetic/out/A1/landed-tests/tests-fix.json",
+    "verification/setups/proof-01-arithmetic/out/A1/landed-tests/artifacts-fix.json",
+    "verification/setups/proof-01-arithmetic/out/A1/landed-tests/tests-parent.json",
+    "verification/setups/proof-01-arithmetic/out/A1/landed-tests/artifacts-parent.json",
+    "verification/setups/proof-01-arithmetic/out/A1/landed-tests/tests-transplant.json"
+  ]
+}
