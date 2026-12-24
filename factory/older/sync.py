@@ -194,6 +194,7 @@ import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
 import traceback
 import zlib
@@ -220,6 +221,7 @@ import served_logs
 from served_logs import CDN_BASE
 import git_objects
 import repo_context
+from factory.base import repository_lock
 from repo_context import (CHANGES, CHANGES_README, DECISIONS, INDEX, JJ, LEGACY_TRACES, LOOP_SUMMARIES, METRICS_ROLLUP,
                          OWN_REPO, OWN_TRACES, PRICING, REPO, SESSION_NOTES, STANDING, STATE, SUMMARY_TEMPLATE, TRACES,
                          TRACES_README, TRACES_README_TEMPLATE, UNDER_TEST, TestWroteTraces, atomic_write, kept_from_tests)
@@ -1845,7 +1847,8 @@ class Operation:
                                                               (".lock", ".owner", ".journal.json"))
         self.command, self.exclusive, self.wait = command, exclusive, wait
         self.steps: dict[str, dict] = {}
-        self.fd, self.outer, self.jj_op, self.serial, self.nested = None, None, None, 0, False
+        self.decisions: list[tuple[str, str, str]] = []  # written under this lock, committed once it is free (locked)
+        self.lock, self.jj_op, self.serial, self.nested = None, None, 0, False
         self.started = datetime.now().isoformat(timespec="seconds")
 
     def holder(self) -> str:
@@ -1856,44 +1859,41 @@ class Operation:
         except (OSError, ValueError, KeyError, TypeError):
             return "a `sync.py check` or `scan`"
 
-    def __enter__(self) -> "Operation":
+    def take(self, fd: int) -> None:
         import fcntl
-        global operation
-        if operation is not None:  # this process holds it already: a second flock would wait for itself
-            self.nested = True
-            return operation
-        self.lock_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        self.fd = os.open(self.lock_path, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
         mode = fcntl.LOCK_EX if self.exclusive else fcntl.LOCK_SH
+        try:
+            fcntl.flock(fd, mode | fcntl.LOCK_NB)
+        except BlockingIOError:
+            holder = self.holder()
+            print(f"waiting for {holder} to finish with this repository", file=sys.stderr, flush=True)
+            deadline = None if self.wait is None else time.monotonic() + self.wait
+            while True:
+                if deadline is None:
+                    fcntl.flock(fd, mode)
+                    break
+                try:
+                    fcntl.flock(fd, mode | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    if time.monotonic() > deadline:
+                        raise Busy(holder) from None
+                    time.sleep(0.05)
+
+    def __enter__(self) -> "Operation":
+        if outer := current_operation():  # a second flock on this thread would wait for itself
+            self.nested = True
+            return outer
+        self.nested = False
         started = time.perf_counter()
+        self.lock = repository_lock.held(self.lock_path, self.take)
+        self.lock.__enter__()
+        _active.operation = self
         try:
-            try:
-                fcntl.flock(self.fd, mode | fcntl.LOCK_NB)
-            except BlockingIOError:
-                holder = self.holder()
-                print(f"waiting for {holder} to finish with this repository", file=sys.stderr, flush=True)
-                deadline = None if self.wait is None else time.monotonic() + self.wait
-                while True:
-                    if deadline is None:
-                        fcntl.flock(self.fd, mode)
-                        break
-                    try:
-                        fcntl.flock(self.fd, mode | fcntl.LOCK_NB)
-                        break
-                    except BlockingIOError:
-                        if time.monotonic() > deadline:
-                            raise Busy(holder) from None
-                        time.sleep(0.05)
-        except BaseException:
-            os.close(self.fd)
-            self.fd = None
-            raise
-        perf.count("lock wait seconds", time.perf_counter() - started)
-        if self.exclusive:
-            atomic_write(self.owner_path, json.dumps({"command": self.command, "pid": os.getpid(),
-                                                      "started": self.started}), private=True)
-        self.outer, operation = operation, self
-        try:
+            perf.count("lock wait seconds", time.perf_counter() - started)
+            if self.exclusive:
+                atomic_write(self.owner_path, json.dumps({"command": self.command, "pid": os.getpid(),
+                                                          "started": self.started}), private=True)
             self.recover()
         except BaseException:
             self.__exit__(*sys.exc_info())
@@ -1901,37 +1901,14 @@ class Operation:
         return self
 
     def __exit__(self, *exc) -> None:
-        global operation
         if self.nested:
             return
-        operation = self.outer
+        _active.operation = None
         try:
-            if self.exclusive:
-                if not self.steps:
-                    self.journal_path.unlink(missing_ok=True)
+            if self.exclusive:  # the journal stays: what is in it now is unfinished, this command's or an earlier one's
                 self.owner_path.unlink(missing_ok=True)
         finally:
-            os.close(self.fd)  # and with it the lock
-            self.fd = None
-
-    @contextlib.contextmanager
-    def released(self):
-        """Give the lock back for a step that takes it by itself, and take it again after. The commit writer does
-        (landing.sync_lock), so inside this operation it would wait for its own process. Holding on to the lock and
-        letting the writer pass would not do either: a landing takes the writer's locks first and this one after."""
-        import fcntl
-        global operation
-        self.owner_path.unlink(missing_ok=True)
-        operation = None  # the step keeps no journal under a lock that this process doesn't hold
-        fcntl.flock(self.fd, fcntl.LOCK_UN)
-        try:
-            yield
-        finally:
-            fcntl.flock(self.fd, fcntl.LOCK_EX if self.exclusive else fcntl.LOCK_SH)
-            operation = self
-            if self.exclusive:
-                atomic_write(self.owner_path, json.dumps({"command": self.command, "pid": os.getpid(),
-                                                          "started": self.started}), private=True)
+            self.lock.__exit__(None, None, None)
 
     def save(self) -> None:
         if self.steps:
@@ -1977,22 +1954,28 @@ class Operation:
         self.save()
 
 
-operation: Operation | None = None  # the one this process holds, if any
+_active = threading.local()
+
+
+def current_operation() -> Operation | None:
+    """Nested calls share this thread's lock, journal and pending decisions. Other threads take their own lock."""
+    return getattr(_active, "operation", None)
 
 
 def journal(kind: str, **data) -> str | None:
     """Record in the journal a step an interruption would leave half done; outside an operation (a
     test, a library call) there is none."""
+    operation = current_operation()
     return operation.begin(kind, **data) if operation and operation.exclusive else None
 
 
 def journal_update(key: str | None, **data) -> None:
-    if key and operation:
+    if key and (operation := current_operation()):
         operation.update(key, **data)
 
 
 def done(key: str | None) -> None:
-    if key and operation:
+    if key and (operation := current_operation()):
         operation.end(key)
 
 
@@ -2718,7 +2701,7 @@ def rekey_reviewed(args: list[str]) -> int:
     if decisions_store.allowlist_ids(REVIEWED):
         print("the reviewed findings are already named under a key: nothing to do")
         if has_jj() and (name := str(REVIEWED.relative_to(REPO))) in uncommitted_work():
-            print(f"the file is not committed yet: python3 llm-dlc/tools/sync.py commit --only {name} -m \"Name the reviewed findings under a key\"")
+            print("the file is not committed yet: " + decisions_store.commit_line(name, "Name the reviewed findings under a key"))
         return 0
     print(f"{count} reviewed finding(s) to name under this machine's key; every decision stays as it is")
     if dry:
@@ -3145,12 +3128,13 @@ def commit_allowlist_file(summary: str, body: str) -> int:
 
 
 def commit_decision(summary: str, body: str, path: Path) -> int:
-    """The decision is written by now. `allow`, `review` and `delegate` hold this repository's lock, which the commit
-    writer takes itself, so they give it back for the commit. `sync.py commit` never holds it there (main)."""
-    from factory.landing.writer_workspace import configured
-    with operation.released() if operation and configured(REPO) else contextlib.nullcontext():
-        return decisions_store.commit_decision(summary, body, str(path.relative_to(REPO)),
-                                               jj_commits=jj_commits, cmd_commit=cmd_commit)
+    """Commit a decision that is written by now. `allow`, `review` and `delegate` write it under this repository's lock,
+    which the commit writer takes itself, so theirs is committed once they have given the lock back (locked)."""
+    decision = summary, body, str(path.relative_to(REPO))
+    if operation := current_operation():
+        operation.decisions.append(decision)
+        return 0
+    return decisions_store.commit_decision(*decision, jj_commits=jj_commits, cmd_commit=cmd_commit)
 
 
 def allowlist_problems(redact: Redactor) -> tuple[list[str], list[str]]:
@@ -4821,6 +4805,38 @@ def help_of(cmd: str) -> str:
     return "\n".join(said)
 
 
+def locked(cmd: str, args: list[str]) -> int:
+    """Run a command under the lock that LOCKING gives it, and commit the decisions it wrote once that lock is free. With the
+    writer on, a commit takes its locks itself, the writer's own first and this one after. A command that still held this
+    one would wait for itself. If the commit were let through instead, it and a landing could wait for each other."""
+    if cmd == "commit":
+        from factory.landing.writer_workspace import configured
+        if configured(REPO):
+            return run(cmd, args)
+    if cmd not in LOCKING:
+        return run(cmd, args)
+    held = Operation(cmd, exclusive=LOCKING[cmd] == "exclusive")
+    try:
+        with held:
+            status = run(cmd, args)
+        while held.decisions:
+            decision = held.decisions[0]
+            change = jj("diff", "--name-only", decision[2])
+            if change.returncode == 0 and not change.stdout.strip():  # decided before, or taken along by another commit
+                print(f"{decision[2]} is committed as it is")
+            elif failed := decisions_store.commit_decision(*decision, jj_commits=jj_commits, cmd_commit=partial(locked, "commit")):
+                return failed
+            held.decisions.pop(0)
+        return status
+    except KeyboardInterrupt:
+        if not held.decisions:
+            raise
+        return 130
+    finally:
+        for summary, _, path in held.decisions:
+            print(decisions_store.not_finished(path, summary), file=sys.stderr)
+
+
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else ""
     # `writer` and `push` explain themselves. The others would take the word for an argument, or not
@@ -4850,14 +4866,7 @@ def main(argv: list[str]) -> int:
         signal.signal(sig, _terminated)
     try:
         with perf.phase(cmd or "help"):
-            if cmd == "commit":
-                from factory.landing.writer_workspace import configured
-                if configured(REPO):
-                    return run(cmd, argv[1:])
-            if cmd not in LOCKING:
-                return run(cmd, argv[1:])
-            with Operation(cmd, exclusive=LOCKING[cmd] == "exclusive"):
-                return run(cmd, argv[1:])
+            return locked(cmd, argv[1:])
     except TraceInputError as exc:
         print(str(exc), file=sys.stderr)
         return 1
