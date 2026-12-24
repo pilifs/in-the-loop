@@ -1,6 +1,7 @@
 """What a proof found, on its way to the people who can repair it."""
 from datetime import date
 import json
+import shlex
 import tempfile
 from pathlib import Path
 
@@ -19,6 +20,28 @@ def hold(case, *, why):
     return Answer([f"{row['id']} waits for a person. Go on with the other cases.",
                    f"Take this one's files out of the workspace, or leave them uncommitted. A copy is kept.",
                    f"Commits, notes and messages say no more about it than {row['id']}."], {"id": row["id"], "at": row["at"]})
+
+
+@command("result answer", CHANGE)
+def answer(experiment, *claim: "CLAIM", why=""):
+    """Say why nobody can use an experiment's false claims to harm people, or list the open ones.
+
+    EXPERIMENT is its folder in verification/experiments, CLAIM a name as it is listed without one. No push goes out before
+    each claim that is false on a project's current code has its answer, one that is false on purpose too. WHY is
+    "no: REASON". If you can't rule it out, write nothing about it and use `result hold`. Exit code 1 while one is open.
+    """
+    held = load("held_results")
+    name, before = held.experiment_name(experiment), held.asked(ROOT, experiment)
+    if before is None and not claim:
+        raise Refused(f"there is no result of {name} here or in the main checkout", NO)
+    known = {*(before or ()), *held.answers(ROOT).get(name, ())}
+    row = held.answer(ROOT, name, claim, why) if claim else {}
+    # A push also asks about versions that somebody has replaced since, so an unknown name is taken all the same.
+    left, strange = [one for one in before or () if one not in claim], [one for one in claim if one not in known]
+    return Answer([*([f"answered for {len(row['claims'])}"] if row else []),
+                   *([f"no result here calls these false, so check their names: {' '.join(strange)}"] if strange else []),
+                   f"open: {shlex.join(left)}" if left else "nothing is open"],
+                  {"open": left, "unknown": strange, **{key: row[key] for key in ("experiment", "claims", "at") if row}}, code=NO if left else 0)
 
 
 def waiting():

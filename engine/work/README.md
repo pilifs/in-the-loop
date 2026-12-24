@@ -3,7 +3,9 @@
 `itl work` keeps events, work and commands in one journal that every checkout of a repository uses.
 What a session did still goes to its [worktree's own journal](../local/README.md). Put something here when another checkout has to act on it.
 
-Nothing uses it yet. The Python writer remains authoritative for the factory.
+[Interactive pairs](../../factory/pairs.md) use the shared journal for assignments, review handoffs and advice.
+The sender queues a note and the recipient chooses the break at which it can arrive.
+The Python writer remains authoritative for landing commits.
 
 ## Use it
 

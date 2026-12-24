@@ -534,6 +534,12 @@ class TurnClock:
     def split(self) -> dict:
         return split_of(list(self.calls.values()), self.began, self.clock(), "display")
 
+    def restart(self) -> None:
+        """Count from here. A client can give several results in one go, each a row of its own, and what the first row
+        has counted is not the second's. A call still running goes on: `split_of` cuts it off at the new start."""
+        self.began = self.clock()
+        self.calls = {name: call for name, call in self.calls.items() if call["end"] is None}
+
 
 def split_total(rows: list[dict]) -> dict | None:
     """What a run's turns add up to, of the ones that were measured: None when none was. `unmeasuredTurns` is how

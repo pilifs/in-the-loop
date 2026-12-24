@@ -1,0 +1,135 @@
+"""Deterministic local model and one shell effect, used only in the isolated harness trial."""
+import json
+import os
+import subprocess
+import sys
+import time
+from http.server import BaseHTTPRequestHandler
+from pathlib import Path
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from factory.clients.continuity import require
+from factory.clients.trial_transport import COMMAND, LAB, TREE, isolated
+from cache_files import sha256
+
+FIRST = "Submit the disposable job and commit its receipt."
+SECOND = "Explain the committed job."
+SUMMARY = "The shell committed one disposable job."
+COMPACTED = "A line count job was committed in the first turn."
+ANSWER = "The job counts the lines of the fixture."
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], text=True, cwd=TREE, stderr=subprocess.PIPE).strip()
+
+
+def commit(message, *files):
+    """Local Git plumbing, as in event_demo. No site writer, hook or remote."""
+    git("add", "--", *files)
+    parent = ["-p", "HEAD"] if message != "Start fixture" else []
+    revision = git("commit-tree", git("write-tree"), *parent, "-m", message)
+    git("update-ref", "HEAD", revision)
+    return revision
+
+
+def submit_and_commit():
+    isolated()
+    require(not any(k in os.environ for k in ("CODEX_THREAD_ID", "CLAUDE_CODE_SESSION_ID",
+            "OPENCODE_PASSWORD", "OPENCODE_SERVER_PASSWORD", "ANTIGRAVITY_CONVERSATION_ID")), "inherited identity")
+    # Count starts even when a duplicate would resolve to the same job.
+    with (LAB / "shells").open("a") as log:
+        print("start", file=log)
+    for _ in range(400):
+        if (LAB / "prefix").exists():
+            break
+        time.sleep(.025)
+    prefix = json.loads((LAB / "prefix").read_bytes())
+    native = prefix.pop("native")
+    if prefix["client"] == "pi":
+        require(os.environ.get("PI_SESSION_ID") == native["id"]
+                and os.environ.get("PI_SESSION_FILE") == native["file"], "wrong Pi producer")
+    else:
+        require(os.environ.get("OPENCODE_SESSION_ID") == native["id"], "wrong OpenCode producer")
+    require(prefix["promptSha256"] == sha256(FIRST.encode()) and prefix["inFlight"], "wrong prompt or boundary")
+    run = "single-fixture"
+    scope = LAB / "scope"
+    scope.write_text("0::/feature-loop-" + run + ".scope\n")
+    env = dict(os.environ, VERIFY_MACHINE_CONFIG="", VERIFY_REPO=str(TREE), VERIFY_CGROUP_FILE=str(scope),
+               ITL_JOB_TURN=sha256(run.encode() + b"\0" + bytes(TREE)) + ":1:1")
+    (TREE / "verification").mkdir()
+    (TREE / "verification/pipeline.toml").write_text('[runner]\nisolation="none"\nlink=[]\nafter_collect=[]\n'
+        f'handover="off"\nmemory_floor="0"\nreadiness_dir="{LAB}/readiness"\nworkers=1\ncpus=1\nmemory="1G"\n')
+    pipeline = Path(__file__).resolve().parents[1] / "jobs/pipeline.py"
+    subprocess.run([sys.executable, pipeline, "submit", "--session", prefix["trace"],
+                    "--title", "Count fixture lines", "--description", "Count the lines in the local fixture.",
+                    "--purpose", "build", "--capability", "fixture:lines", "--phase", "build",
+                    "--run", "wc -l < fixture.txt > count.txt", "--output", "count.txt",
+                    "--network", "none", "--cpus", "1", "--memory", "256M", "--duration", "1m"],
+                   check=True, env=env, stdout=subprocess.DEVNULL)
+    job, = (TREE / "verification/jobs").rglob("*.json")
+    doc = json.loads(job.read_bytes())
+    who = doc["submitted"]
+    require(who["session"] == prefix["trace"] and who["run"] == run and who["turn"] == {"leg": 1, "cycle": 1},
+            "job attribution failed")
+    prefix.update(job=doc["id"], jobPath=str(job.relative_to(TREE)), jobSha256=sha256(job.read_bytes()))
+    (TREE / "receipt.json").write_text(json.dumps(prefix))
+    commit("Submit one disposable job", prefix["jobPath"], "receipt.json")
+    print("Committed one job.")
+
+
+class Provider(BaseHTTPRequestHandler):
+    """Four ordered responses shared by the two harnesses. No forwarding or general command execution."""
+    def log_message(self, *args):
+        pass
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        stage = self.server.stage
+        if self.path != "/v1/chat/completions" or body.get("model") != "local" or stage not in ("first", "result", "compact", "resume"):
+            self.server.unexpected += 1
+            self.send_error(400)
+            return
+        self.server.stage = "result" if stage == "first" else "idle"
+        self.server.calls.append(stage)
+        if stage == "first":
+            require(FIRST in json.dumps(body["messages"]), "provider did not receive the first prompt")
+            names = {t["function"]["name"] for t in body["tools"]}
+            name = next(n for n in ("bash", "shell") if n in names)
+            args = dict(command=COMMAND)
+            call = dict(id="call_fixture", type="function", function=dict(name=name, arguments=json.dumps(args)))
+            message, finish = dict(tool_calls=[call]), "tool_calls"
+        else:
+            if stage == "result":
+                require("Committed one job." in json.dumps(body["messages"]), "shell did not confirm the commit")
+            if stage == "compact":
+                require(SUMMARY in json.dumps(body["messages"]), "compaction lost the first reply")
+            if stage == "resume":
+                context = json.dumps(body["messages"])
+                require(SECOND in context and COMPACTED in context, "resume lost the summary or second prompt")
+            message = dict(content={"result": SUMMARY, "compact": COMPACTED, "resume": ANSWER}[stage])
+            finish = "stop"
+        base = dict(id="chatcmpl-" + stage, created=1800000000, model="local")
+        usage = dict(prompt_tokens=2000, completion_tokens=100, total_tokens=2100)
+        self.send_response(200)
+        if body.get("stream"):
+            self.send_header("Content-Type", "text/event-stream")
+            self.end_headers()
+            if "tool_calls" in message:
+                message["tool_calls"][0]["index"] = 0
+            for delta, reason in [(dict(role="assistant", **message), None), ({}, finish)]:
+                chunk = dict(base, object="chat.completion.chunk", choices=[dict(index=0, delta=delta, finish_reason=reason)])
+                if reason:
+                    chunk["usage"] = usage
+                self.wfile.write(("data: " + json.dumps(chunk) + "\n\n").encode())
+            self.wfile.write(b"data: [DONE]\n\n")
+        else:
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            choice = dict(index=0, message=dict(role="assistant", **message), finish_reason=finish)
+            self.wfile.write(json.dumps(dict(base, object="chat.completion", choices=[choice], usage=usage)).encode())
+
+
+if __name__ == "__main__":
+    submit_and_commit()

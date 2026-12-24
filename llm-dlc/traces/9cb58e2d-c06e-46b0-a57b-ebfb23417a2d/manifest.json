@@ -1,0 +1,104 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "9cb58e2d-c06e-46b0-a57b-ebfb23417a2d",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Can you help me parse this instruction? Analyze and share what steps are. There is a big backlog of working waiting to be merged.\n\nCorrection: I told you to run only itl work kinds update. That isn't ",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-24T20:30:39Z",
+  "ended": "2026-12-24T20:37:56Z",
+  "duration_seconds": 437,
+  "stats": {
+    "turns": 1,
+    "api_calls": 14,
+    "tool_calls": 39,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 117946,
+    "usage": {
+      "input_tokens": 230567,
+      "output_tokens": 19270,
+      "cache_read_input_tokens": 849294,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 22,
+    "Read": 12,
+    "manage_task": 5
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-24T20:30:39Z",
+      "ended": "2026-12-24T20:37:56Z",
+      "turns": 1,
+      "api_calls": 14,
+      "usage": {
+        "input_tokens": 230567,
+        "output_tokens": 19270,
+        "cache_read_input_tokens": 849294,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 117946
+    }
+  ],
+  "log": {
+    "sha256": "731ef6dc2b47a5ba193033d727d73723fffe1f7ac42beaac5c00004233fc198a",
+    "bytes": 299189,
+    "lines": 60,
+    "gzip_bytes": null,
+    "cutId": "fce21f1d3ecc8a46a08051b0fdfb010273f83430fd463d64bf439bcad53a9e89",
+    "generation": 1,
+    "stream": "9cb58e2d-c06e-46b0-a57b-ebfb23417a2d"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "okywmnlopskumonpqxxvlutwmoornlvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief proof-02-collections",
+      "body": "Admit revision 3 of proof-02-collections with its frozen plan and queue decision.",
+      "log_sha256": "c0e2e3065aaed1fa198a284a1384ef3663098c17e40aaafeb7bf9e516c561ec2"
+    },
+    {
+      "change_id": "wnwwztlpsyoyroxqutvsornqvkkquurn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set proof-02-collections aside",
+      "body": "proof-02-collections leaves its turn on the brief queue with its runs and its place: The user holds the queue after proof-01 and proof-03 are done. The setup stays ready.. `brief_queue.py release proof-02-collections` returns it.",
+      "log_sha256": "731ef6dc2b47a5ba193033d727d73723fffe1f7ac42beaac5c00004233fc198a"
+    }
+  ],
+  "logs": {
+    "c0e2e3065aaed1fa198a284a1384ef3663098c17e40aaafeb7bf9e516c561ec2": {
+      "url": null,
+      "bytes": 299112,
+      "lines": 59,
+      "gzip_bytes": null,
+      "cutId": "9db3fdb23f2f50c41066545fb76462be750d8436c3753fbbc228cd8c026724c2",
+      "stream": "9cb58e2d-c06e-46b0-a57b-ebfb23417a2d",
+      "generation": 1
+    },
+    "731ef6dc2b47a5ba193033d727d73723fffe1f7ac42beaac5c00004233fc198a": {
+      "url": null,
+      "bytes": 299189,
+      "lines": 60,
+      "gzip_bytes": null,
+      "cutId": "fce21f1d3ecc8a46a08051b0fdfb010273f83430fd463d64bf439bcad53a9e89",
+      "stream": "9cb58e2d-c06e-46b0-a57b-ebfb23417a2d",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

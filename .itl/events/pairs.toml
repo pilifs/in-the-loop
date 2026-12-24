@@ -1,0 +1,62 @@
+# Only structured facts belong in the permanent work journal. Advice stays private.
+schema = "itl-events/v1"
+
+[PairAssigned]
+version = 1
+role = "input"
+says = "An interactive participant took a named assignment"
+facts = { seat = "name", team = "name", round = "name", role = ["worker", "reviewer", "advisor", "actions", "log", "watcher"] }
+optional = { workspace = "name", folder = "digest" }
+keys = { seat = "seat", team = "team" }
+
+[PairHandoff]
+version = 1
+role = "input"
+says = "A participant reported progress on one phase"
+facts = { member = "event", phase = "name", state = ["working", "waiting", "testing", "blocked", "incomplete", "reviewed", "handoff", "closed"] }
+optional = { revision = "git", base = "git", report = { elsewhere = "pair-report" }, digest = "digest" }
+keys = { member = "member", revision = "revision" }
+
+[PairAdvice]
+version = 1
+role = "input"
+says = "A participant left a suggestion for one assignment"
+facts = { recipient = "event", sender = "event", topic = "name", earliest = ["checkpoint", "handoff", "stop"], note = { elsewhere = "private-advice" }, digest = "digest" }
+optional = { revision = "git" }
+keys = { recipient = "recipient", sender = "sender", topic = "topic" }
+
+[PairBoundary]
+version = 1
+role = "input"
+says = "The recipient finished a unit of work"
+facts = { member = "event", point = ["checkpoint", "handoff", "stop", "start"] }
+keys = { member = "member" }
+
+[PairOffer]
+version = 1
+role = "outcome"
+says = "This boundary made advice visible to its recipient"
+facts = { advice = "event", boundary = "event", member = "event" }
+keys = { member = "member", advice = "advice" }
+
+[PairDecision]
+version = 1
+role = "decision"
+says = "The owner considered advice or the source retired it"
+facts = { advice = "event", recipient = "event", sender = "event", topic = "name", decision = ["adopt", "adapt", "already-handled", "stale", "duplicate", "decline", "defer", "withdrawn", "superseded"] }
+optional = { revision = "git", reason = { elsewhere = "private-advice" }, digest = "digest" }
+keys = { sender = "sender", recipient = "recipient", advice = "advice" }
+
+[PairMove]
+version = 1
+role = "input"
+says = "An owner selected an exact destination for their working change"
+facts = { member = "event", before = "git", parent = "git", target = "git", draft = "flag", change = "name" }
+keys = { member = "member" }
+
+[PairMoveChecked]
+version = 1
+role = "outcome"
+says = "The owner checked the workspace after an attempted move"
+facts = { member = "event", after = "git", result = ["moved", "unchanged"] }
+keys = { member = "member" }

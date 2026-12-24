@@ -1,0 +1,312 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "any-length-laws",
+ "case": "U5",
+ "registrationSha256": "3deb638e437a660ae5acfd8fda5bc981f1ff32bb3656c61414876de4a92a2ea1",
+ "checkerSha256": "b835e549aefbbdf8a73eab9b5e11d88074095ff5580da6617520383f204e4b6c",
+ "leastSeconds": 240,
+ "job": "20261224-184500-proof-03-any-length-u5-3e550e8f",
+ "source": "aa9f6399e4dde8219a5dc76f20b01fe11823523e",
+ "deployments": {
+  "fix": {
+   "archives": [
+    {
+     "file": "fastutil-8.5.19.jar",
+     "sha256": "7cc54ed66ebdf7f122bdccf42de453146ee588a12497fccf4c4a8b5e1e10d2f1"
+    }
+   ],
+   "subjectFrom": "fastutil-8.5.19.jar"
+  }
+ },
+ "answers": {
+  "U5.slab-skips": {
+   "fix": {
+    "jvm": {
+     "points": 1323,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.154,
+     "output": "U5.slab-skips.fix.json",
+     "sha256": "5a2ced24056967d074529502ad33d0ffe2a1c8b2fa493593336f22512f641583",
+     "paths": 21,
+     "solver_calls": 99,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U5.slab-empties": {
+   "fix": {
+    "jvm": {
+     "points": 188,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.099,
+     "output": "U5.slab-empties.fix.json",
+     "sha256": "c1dd00ce0854f7a5e7fe70a291164fecd1268017af7bf728c66775b38d670ca2",
+     "paths": 17,
+     "solver_calls": 83,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U5.slab-slices": {
+   "fix": {
+    "jvm": {
+     "points": 4700,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.391,
+     "output": "U5.slab-slices.fix.json",
+     "sha256": "35d8c2bcf72b18d10ad3d1477c312d6c7d529c90ca9de2248d954d66343aff82",
+     "paths": 51,
+     "solver_calls": 226,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U5.slab-history": {
+   "fix": {
+    "jvm": {
+     "points": 26240,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 240.18,
+     "output": "U5.slab-history.fix.json",
+     "sha256": "1df803c3cb02e2bddeff9cb8f134b96f4a81d7f2a3c03dcffc31959ae512d5f1",
+     "paths": 617,
+     "merges": 308,
+     "loops": [
+      "Promise.history at pc 33"
+     ],
+     "relations": [
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= 2 * history's local 8",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= OfBytes.length",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= history's local 1",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= history's local 3",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= history's local 5",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= history's local 8",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= the length of FastMultiByteArrayInputStream.array",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= the length of history's local 7",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position = OfBytes.at - 1",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position + OfBytes.at stays what it was",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position - OfBytes.at stays what it was",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position < history's local 1",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position < the length of FastMultiByteArrayInputStream.array",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position < the length of history's local 7",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position <= 2 * history's local 8",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position <= FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position <= OfBytes.length",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position <= history's local 1",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position <= the length of FastMultiByteArrayInputStream.array",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position <= the length of history's local 7",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position = OfBytes.at",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position >= FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position >= OfBytes.length",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position is what it was",
+      "Promise.history at pc 33: OfBytes.at < history's local 1",
+      "Promise.history at pc 33: OfBytes.at < the length of FastMultiByteArrayInputStream.array",
+      "Promise.history at pc 33: OfBytes.at < the length of history's local 7",
+      "Promise.history at pc 33: OfBytes.at <= 2 * history's local 8",
+      "Promise.history at pc 33: OfBytes.at <= FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: OfBytes.at <= OfBytes.length",
+      "Promise.history at pc 33: OfBytes.at <= history's local 1",
+      "Promise.history at pc 33: OfBytes.at <= the length of FastMultiByteArrayInputStream.array",
+      "Promise.history at pc 33: OfBytes.at <= the length of history's local 7",
+      "Promise.history at pc 33: OfBytes.at >= FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: OfBytes.at >= OfBytes.length",
+      "Promise.history at pc 33: OfBytes.at is what it was",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= 2 * history's local 8",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 1",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 3",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 5",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 8",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= the length of FastMultiByteArrayInputStream.array",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= the length of history's local 7",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at = FastMultiByteArrayInputStream.position - 1",
+      "Promise.history at pc 33: history's local 2 is what it was or FastMultiByteArrayInputStream.position >= FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: history's local 2 is what it was or FastMultiByteArrayInputStream.position >= OfBytes.length",
+      "Promise.history at pc 33: history's local 2 is what it was or OfBytes.at >= FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: history's local 2 is what it was or OfBytes.at >= OfBytes.length",
+      "Promise.history at pc 33: history's local 8 <= history's local 1",
+      "Promise.history at pc 33: history's local 8 > FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: history's local 8 > OfBytes.length",
+      "Promise.history at pc 33: history's local 8 >= FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: history's local 8 >= FastMultiByteArrayInputStream.position",
+      "Promise.history at pc 33: history's local 8 >= OfBytes.at",
+      "Promise.history at pc 33: history's local 8 >= OfBytes.length",
+      "Promise.history at pc 33: history's local 8 is what it was or FastMultiByteArrayInputStream.position >= FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: history's local 8 is what it was or FastMultiByteArrayInputStream.position >= OfBytes.length",
+      "Promise.history at pc 33: history's local 8 is what it was or OfBytes.at >= FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: history's local 8 is what it was or OfBytes.at >= OfBytes.length"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "history",
+       "pc": 33,
+       "line": 212,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 2639,
+     "verdict": "open",
+     "blocker": "the engine did not finish within the time limit"
+    }
+   }
+  },
+  "U5.slab-positions": {
+   "fix": {
+    "jvm": {
+     "points": 4959,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.31,
+     "output": "U5.slab-positions.fix.json",
+     "sha256": "9eb957e49cdfb01b96a5957bf129c8bd75b14db697e0cba6d8182716468b65f4",
+     "paths": 109,
+     "solver_calls": 885,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0 && to >= 0 && to <= text.length",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U5.control": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.128,
+     "output": "U5.control.fix.json",
+     "sha256": "7659147aa49b58d23c863b2a534d278f7a989b4b58b47eb0ad284ea3f8cc831d",
+     "paths": 2,
+     "solver_calls": 10,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U5.false": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "9 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.101,
+     "output": "U5.false.fix.json",
+     "sha256": "1dabe0102d1f42c77e37fd144a28d78fa529ffbb0ab49f29650980171098e9c4",
+     "paths": 1,
+     "solver_calls": 5,
+     "verdict": "refuted",
+     "witness": "9",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

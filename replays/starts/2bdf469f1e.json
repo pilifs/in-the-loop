@@ -1,0 +1,108 @@
+{
+ "id": "8e428554d3e92178722d6bb3d94ae5bbad7b5585e9afb1421309615d0c0fa9c3",
+ "input": {
+  "look": {
+   "ids": [],
+   "minPriority": null,
+   "rehearsal": null,
+   "permits": null,
+   "settings": {
+    "cpus": 4.0,
+    "memory": 2147483648,
+    "memory_floor": 8589934592,
+    "workers": 2
+   },
+   "level": 11,
+   "running": [],
+   "broken": [],
+   "stagedAway": {},
+   "heard": {
+    "results": {},
+    "running": []
+   },
+   "jobs": {
+    "20261203-090000-replays-withheld-275da9bc": {
+     "builds": [
+      [
+       "0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d",
+       "receipt",
+       "failed"
+      ]
+     ]
+    },
+    "20261224-025638-runs-and-is-not-collected-1cae54231f0a": {
+     "plan": {
+      "cpus": 1.0
+     },
+     "memory": 402653184,
+     "probes": [
+      {}
+     ],
+     "disk": {
+      "running": 0
+     }
+    }
+   }
+  },
+  "kept": {},
+  "statuses": {},
+  "files": {
+   "jobs": [
+    [
+     "20261203-090000-replays-withheld-275da9bc",
+     {
+      "id": "20261203-090000-replays-withheld-275da9bc",
+      "needs": [
+       {
+        "readiness": "0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d"
+       }
+      ]
+     },
+     "x"
+    ],
+    [
+     "20261224-025638-runs-and-is-not-collected-1cae54231f0a",
+     {
+      "id": "20261224-025638-runs-and-is-not-collected-1cae54231f0a"
+     },
+     "cad3841d6bfa185d3d6d3bfb9a4b612e0191dbcd"
+    ],
+    [
+     "20261224-025638-waits-for-the-blocked-one-9aaff35459e8",
+     {
+      "id": "20261224-025638-waits-for-the-blocked-one-9aaff35459e8",
+      "submitted": {
+       "session": "x"
+      },
+      "needs": [
+       {
+        "job": "20261203-090000-replays-withheld-275da9bc"
+       }
+      ]
+     },
+     "x"
+    ]
+   ],
+   "priorities": {},
+   "levels": {
+    "20261203-090000-replays-withheld-275da9bc": 1,
+    "20261224-025638-runs-and-is-not-collected-1cae54231f0a": 1,
+    "20261224-025638-waits-for-the-blocked-one-9aaff35459e8": 1
+   },
+   "problems": {}
+  }
+ },
+ "answer": {
+  "started": [
+   [
+    "20261224-025638-runs-and-is-not-collected-1cae54231f0a",
+    "cad3841d6bfa185d3d6d3bfb9a4b612e0191dbcd"
+   ]
+  ],
+  "jobs": {
+   "20261203-090000-replays-withheld-275da9bc": "blocked",
+   "20261224-025638-waits-for-the-blocked-one-9aaff35459e8": "waiting"
+  },
+  "order": "bc3a58e8c486637fd796d174535f88cb148be401b80ac53de5b911aad3a0d1cf"
+ }
+}

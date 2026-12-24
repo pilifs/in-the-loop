@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-231000-older-answers-beside-290-2-fd8f333f",
+  "title": "Decide the answers of 290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules beside the route again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the steps of job 20261119-163916-recheck-290-preservation-with-qualified once more with the current checker. Its answers count for 290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules and came from an older one.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ]
+  },
+  "expected": "every step exits 0: each verdict is the one the task expects",
+  "case": "290-2",
+  "batch": {
+    "id": "older-answers-beside-the-route",
+    "row": "290-2",
+    "work": "fd8f333fd86d12b18963848741bee2f41a8b4a5a1007eb3cb38fb69aa8de8976"
+  },
+  "submitted": {
+    "by": "the clean-up of the findings list",
+    "at": "2026-12-23T23:10:00+00:00"
+  },
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "python3",
+    "patch",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "4G",
+    "duration": "10m",
+    "timeout": "1h"
+  },
+  "steps": [
+    {
+      "name": "290 preservation at its frozen bounds",
+      "run": "python3 examples/290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules/proofs/prove.py preservation --timeout 1800 --work verification/.work-290/older-answers-beside-the-route",
+      "cwd": "."
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/.work-290/older-answers-beside-the-route/preservation/outcome.json",
+    "verification/.work-290/older-answers-beside-the-route/preservation/evidence.json",
+    "verification/.work-290/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java"
+  ]
+}

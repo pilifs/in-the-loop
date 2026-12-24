@@ -1,7 +1,4 @@
 {
- "schema": "judgments/v1",
- "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
- "on": "2026-12-24",
  "results": [
   {
    "claim": "X4.18",
@@ -28,7 +25,8 @@
     "fixes": []
    },
    "program": "report/LostPermit.java",
-   "shows": "free: 0 of 1"
+   "shows": "free: 0 of 1",
+   "seen": "e6788045da57"
   },
   {
    "claim": "X4.9",
@@ -54,7 +52,9 @@
     "issues": [],
     "fixes": []
    },
-   "sameAs": "X4.18"
+   "sameAs": "X4.18",
+   "release": "2.4.0 has no acquirePermissionAsync, so the program doesn't compile on it. The method came with this pull request and is on the main branch.",
+   "seen": "9ccba3cf0383"
   },
   {
    "claim": "X4.10",
@@ -164,7 +164,9 @@
    "sameAs": "X4.18",
    "outcome": "report",
    "title": "A permit goes to a request nobody holds any more when an event consumer throws",
-   "why": "acquirePermissionAsync() puts the request into the queue before the event for another one is published. If a consumer throws then, the caller gets the exception and no future, but the request stays. Later it gets a permit that nobody can give back."
+   "why": "acquirePermissionAsync() puts the request into the queue before the event for another one is published. If a consumer throws then, the caller gets the exception and no future, but the request stays. Later it gets a permit that nobody can give back.",
+   "release": "2.4.0 has no acquirePermissionAsync, so the program doesn't compile on it. The method came with this pull request and is on the main branch.",
+   "seen": "f74d020b5b32"
   },
   {
    "claim": "X4.8",
@@ -189,7 +191,12 @@
    "sameAs": "X4.18",
    "outcome": "report",
    "title": "A waiting request gets no permit when the consumer of the finished event throws",
-   "why": "onComplete() gives the permit back and publishes the event before it serves the queue. If a consumer throws, the queue isn't served, so a request waits next to a free permit until something else happens at the bulkhead."
+   "why": "onComplete() gives the permit back and publishes the event before it serves the queue. If a consumer throws, the queue isn't served, so a request waits next to a free permit until something else happens at the bulkhead.",
+   "release": "2.4.0 has no queue of waiting requests, so the program doesn't compile on it. The queue came with this pull request and is on the main branch.",
+   "seen": "7be09d8bcb21"
   }
- ]
+ ],
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24"
 }

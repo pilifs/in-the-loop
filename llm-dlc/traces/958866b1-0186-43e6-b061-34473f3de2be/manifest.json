@@ -12,48 +12,64 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T16:35:05.231Z",
-  "ended": "2026-12-24T17:14:49.220Z",
-  "duration_seconds": 2384,
+  "ended": "2026-12-24T20:29:50.915Z",
+  "duration_seconds": 14086,
   "stats": {
-    "turns": 5,
-    "api_calls": 33,
-    "tool_calls": 105,
-    "tool_errors": 2,
-    "compactions": 0,
-    "peak_context_tokens": 420681,
+    "turns": 21,
+    "api_calls": 112,
+    "tool_calls": 287,
+    "tool_errors": 5,
+    "compactions": 1,
+    "peak_context_tokens": 520327,
     "usage": {
-      "input_tokens": 70,
-      "output_tokens": 63637,
-      "cache_read_input_tokens": 8853448,
-      "cache_creation_input_tokens": 396985
+      "input_tokens": 258,
+      "output_tokens": 188484,
+      "cache_read_input_tokens": 36321982,
+      "cache_creation_input_tokens": 955253
     }
   },
   "tools": {
-    "Bash": 105
+    "Bash": 285,
+    "TaskStop": 1,
+    "ToolSearch": 1
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-24T16:35:05.231Z",
-      "ended": "2026-12-24T17:14:49.220Z",
-      "turns": 5,
-      "api_calls": 33,
+      "ended": "2026-12-24T18:49:24.204Z",
+      "turns": 10,
+      "api_calls": 55,
       "usage": {
-        "input_tokens": 70,
-        "output_tokens": 63637,
-        "cache_read_input_tokens": 8853448,
-        "cache_creation_input_tokens": 396985
+        "input_tokens": 126,
+        "output_tokens": 89600,
+        "cache_read_input_tokens": 19209812,
+        "cache_creation_input_tokens": 496631
       },
-      "peak_context_tokens": 420681
+      "peak_context_tokens": 520327
+    },
+    {
+      "index": 1,
+      "started": "2026-12-24T18:49:24.177Z",
+      "ended": "2026-12-24T20:29:50.915Z",
+      "turns": 11,
+      "api_calls": 57,
+      "usage": {
+        "input_tokens": 132,
+        "output_tokens": 98884,
+        "cache_read_input_tokens": 17112170,
+        "cache_creation_input_tokens": 458622
+      },
+      "peak_context_tokens": 480173
     }
   ],
   "log": {
-    "sha256": "c481949e24e16dccf0e3dd24c709d3b2374ed8c2337bd9c91675386a85e9f497",
-    "bytes": 1004214,
-    "lines": 615,
+    "sha256": "d2b171f6a5ad7c0123ed63ec567d9140a07c88b33c24a354bf3d7aca81c1cfe9",
+    "bytes": 2661963,
+    "lines": 1819,
     "gzip_bytes": null,
-    "cutId": "da6ec63c5520a0e7da96c26edb8c6e46f9fb1a9a51754a560efec11b69232da6",
+    "cutId": "d68cad25348699fca6bf1d20f82ab76f3a7d4a43e6a4dc033fe8f6511289651e",
     "generation": 1,
     "stream": "958866b1-0186-43e6-b061-34473f3de2be"
   },
@@ -74,24 +90,183 @@
       "summary": "Keep the Daybreak application open for the user in VF-153",
       "body": "The user will likely apply for OpenAI's Daybreak access in the days after 2026-12-24. VF-153 now lists that as their open item instead of an undecided question, says that no agent applies and nothing waits for it, and closes once they have applied or decided against it. Checked with the quick tests of the change (27 tests, 77 saved cases) and the guide link check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c481949e24e16dccf0e3dd24c709d3b2374ed8c2337bd9c91675386a85e9f497"
+    },
+    {
+      "change_id": "xxsplrmszxxyurwxoytytkxuosnzlvym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the build of V03 and V10 for LAB's trial (verification pending)",
+      "body": "Two landed-test jobs of the batch setup-three-builds-trial waited for a build that nobody had asked for. These two jobs make it. The user asked for them.\n\n20261224-194802-resolve-268fd9819b3a-v03-build-the-jars\n\n20261224-194802-resolve-ea1d5edd9a84-v10-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cc5b70ebe968987e86c93162c2f2d98044f79c4875b2303e48beffb8f8d308e5"
+    },
+    {
+      "change_id": "nonzomrqutrqnotzysyvqlvplnzyxxzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 7 collected",
+      "body": "Collected by the shared verification keeper. Submitted again, because another commit had moved the line during the first attempt.",
+      "log_sha256": "bece3bb0cb65b07a37f726f70d880c117e06ef30b5aaad9d0a7852fffe9bd355"
+    },
+    {
+      "change_id": "lpxurqookrornnxrvtqwrtlpmplulypx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare the opencode and pi archives (verification pending)",
+      "body": "The user allowed the two sources, github.com/anomalyco/opencode and github.com/earendil-works/pi, on 2026-12-24 at 19:45 UTC. These two jobs fetch the stock Linux archives of opencode 2.6.7 and pi 1.11.0 that the two harness continuity jobs wait for, and run each preparation once more without a network.\n\n20261224-201002-resolve-547716da2bff-prepare-the-opencod\n\n20261224-201002-resolve-5872499d895d-prepare-the-pi-1-11\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bece3bb0cb65b07a37f726f70d880c117e06ef30b5aaad9d0a7852fffe9bd355"
+    },
+    {
+      "change_id": "qsvlmlklotoxpqppxkspxsnxkwkvuylv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the user decide when the slower tests run",
+      "body": "Agents no longer run the slower tests on their own: not before a landing, not after a merge resolved by hand, not in a review and not through a subagent. The user decides when they run, on the integrated line. This replaces the rule that every finished series gets one such run. On 2026-12-24 runs of 17 to 55 minutes, four of them at once, overloaded the machine and held up the landings, and each new merge asked for another.\n\nQuick tests and replays before a commit stay as they are. An agent may still run one slower test by name, once, if it checks the very thing it changed. The handoff says that the slower tests haven't run, and the watcher lands the work without them. A default run for an investigation also needs the user's word now, because it includes the slower tests. The gate at a promotion is unchanged.\n\nThe rule is changed in CLAUDE.md, the operating notes, the watcher's skill, lib/README.md and the help of factory test run and test_costs.py. Only texts change. Checked with the guide links (none unresolved), the lint of the test list and the quick tests (162 of 162 targets). One replay (numbers/7390d201e7, VF-131) differs, and it differs in the same way on the base revision. The slower tests have not run on this change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5a7c8d32fd0cfc91759ef789a567aacb742ba677bf77e9a6da8664124f637e81"
+    },
+    {
+      "change_id": "kmuptxlmtxulqoymvlynqmntlnuspxwo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Drop the slower tests from the review and brief templates",
+      "body": "The template for the pre-landing reviewer still asked for one run with --slow, and the brief template said the same. Both now follow the user's decision of 2026-12-24: quick tests and saved replays over the whole series, and the user decides when the slower tests run after the landing. The reviewer says in the report that they haven't run.\n\nBriefs that are already queued keep the reviewer text they were accepted with. That text still asks for the slower run until somebody refreshes it with an intake update. Checked with the guide links (none unresolved) and the quick tests (6 of 6 targets). The slower tests have not run on this change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "32522b810231a6c343ea127acb46182bfbcc185c5ee251d7509a175931f95ba6"
+    },
+    {
+      "change_id": "ylkolpxrkrmoruuwwunktwpmrpmlmuzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 6 passed",
+      "body": "Outputs applied for 6 of the 6 job(s). 20261224-184500-proof-03-any-length-i7-6d80d2ab: passed: 1 passed step(s) in 22.7s, peak 403.3 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-l2-3ce0b617: passed: 1 passed step(s) in 49.1s, peak 624.6 MiB (estimated 8m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t2-f33ed466: passed: 1 passed step(s) in 4m20s, peak 509.5 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t5-374fe056: passed: 1 passed step(s) in 42.0s, peak 927.6 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-201002-resolve-547716da2bff-prepare-the-opencod: passed: 1 passed step(s) in 6.0s, peak 287.6 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). 20261224-201002-resolve-5872499d895d-prepare-the-pi-1-11: passed: 1 passed step(s) in 4.7s, peak 149.7 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "de8e3377c15859e006baebe760da21676112cf591bf24eaa2079640ba37e60bd"
+    },
+    {
+      "change_id": "owrzkwvuqvulxmrsvkuuuqqlmpnvknrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261224-184500-proof-03-any-length-u1-783a98a8: passed: 1 passed step(s) in 15m04s, peak 900.0 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-u6-c2f9b925: passed: 1 passed step(s) in 5m18s, peak 432.2 MiB (estimated 10m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-194802-resolve-268fd9819b3a-v03-build-the-jars: passed: 1 passed step(s) in 25m26s, peak 8.4 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "73683ef3931f5dc3edbd718a428c0d9406f74113a40320ab673ea44345ec3315"
+    },
+    {
+      "change_id": "vqtpwrmsqzrvuuxrkmmwmllkymmkmwqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-corrected random-ends · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-ends-bec84ed4: failed: 1 failed step(s) in 0.4s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-ends is not there (missing) Collected by the shared verification keeper.",
+      "log_sha256": "d2b171f6a5ad7c0123ed63ec567d9140a07c88b33c24a354bf3d7aca81c1cfe9"
+    },
+    {
+      "change_id": "ownvqlxzoyswupqklvrpsyuvummvntks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-corrected random-wide · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-wide-4ca09cec: failed: 1 failed step(s) in 0.4s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-wide is not there (missing) Collected by the shared verification keeper.",
+      "log_sha256": "d2b171f6a5ad7c0123ed63ec567d9140a07c88b33c24a354bf3d7aca81c1cfe9"
+    },
+    {
+      "change_id": "oxpstuoprsnxxtllqxzrkmmlupntvvwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return proof-02-collections to the brief queue",
+      "body": "`brief_queue.py release proof-02-collections` puts it back where it was.",
+      "log_sha256": "d2b171f6a5ad7c0123ed63ec567d9140a07c88b33c24a354bf3d7aca81c1cfe9"
+    },
+    {
+      "change_id": "okywmnlopskumonpqxxvlutwmoornlvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief proof-02-collections",
+      "body": "Admit revision 3 of proof-02-collections with its frozen plan and queue decision.",
+      "log_sha256": "d2b171f6a5ad7c0123ed63ec567d9140a07c88b33c24a354bf3d7aca81c1cfe9"
+    },
+    {
+      "change_id": "wnwwztlpsyoyroxqutvsornqvkkquurn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set proof-02-collections aside",
+      "body": "proof-02-collections leaves its turn on the brief queue with its runs and its place: The user holds the queue after proof-01 and proof-03 are done. The setup stays ready.. `brief_queue.py release proof-02-collections` returns it.",
+      "log_sha256": "d2b171f6a5ad7c0123ed63ec567d9140a07c88b33c24a354bf3d7aca81c1cfe9"
     }
   ],
   "logs": {
-    "ae027444fc079921d4e2322fec661987d16ca92b9f12e40d216c903d3b0e953c": {
+    "32522b810231a6c343ea127acb46182bfbcc185c5ee251d7509a175931f95ba6": {
+      "bytes": 2642874,
+      "lines": 1802,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "2914a6860ff9d4baaaaaeab9d40632e1377dca2a4f1ad5bfb69121ae47005bdc",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "5a7c8d32fd0cfc91759ef789a567aacb742ba677bf77e9a6da8664124f637e81": {
+      "bytes": 2514148,
+      "lines": 1700,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1c17521d19629b1f1bdfa7758c840d4bd9fa960a0f51019f8297fef8ef46b535",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "73683ef3931f5dc3edbd718a428c0d9406f74113a40320ab673ea44345ec3315": {
+      "bytes": 2550405,
+      "lines": 1737,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e0e02ad9ba5690fdc8a081b19492a0ea12d5bd97f5aa4acf05b2a3c5025f894a",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "ae027444fc079921d4e2322fec661987d16ca92b9f12e40d216c903d3b0e953c": {
       "bytes": 966838,
       "lines": 581,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "48f15791b6ac716f015e1a65ead156f13468bc95b6dd3bb6d558ab3f7cc8f06a",
       "stream": "958866b1-0186-43e6-b061-34473f3de2be",
       "generation": 1
     },
-    "c481949e24e16dccf0e3dd24c709d3b2374ed8c2337bd9c91675386a85e9f497": {
+    "bece3bb0cb65b07a37f726f70d880c117e06ef30b5aaad9d0a7852fffe9bd355": {
+      "bytes": 2278113,
+      "lines": 1527,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "b3d3ae74f63fcb0c2acef47e7401691756fdefd9e6c54e6b95ad5893f654f541",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "c481949e24e16dccf0e3dd24c709d3b2374ed8c2337bd9c91675386a85e9f497": {
       "bytes": 1004214,
       "lines": 615,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "da6ec63c5520a0e7da96c26edb8c6e46f9fb1a9a51754a560efec11b69232da6",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "cc5b70ebe968987e86c93162c2f2d98044f79c4875b2303e48beffb8f8d308e5": {
+      "bytes": 2130151,
+      "lines": 1428,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1a196fb59dad2d47d006ab8d4459af28df3ef8cd8e3ac3a18683902707ece4e1",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "d2b171f6a5ad7c0123ed63ec567d9140a07c88b33c24a354bf3d7aca81c1cfe9": {
+      "bytes": 2661963,
+      "lines": 1819,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d68cad25348699fca6bf1d20f82ab76f3a7d4a43e6a4dc033fe8f6511289651e",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "de8e3377c15859e006baebe760da21676112cf591bf24eaa2079640ba37e60bd": {
+      "bytes": 2440452,
+      "lines": 1634,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a6523a1a579c388011db656098aaaed3266932d24c9e68944e7684b751ac7396",
       "stream": "958866b1-0186-43e6-b061-34473f3de2be",
       "generation": 1
     }

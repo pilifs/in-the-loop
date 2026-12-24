@@ -1,0 +1,203 @@
+--- /dev/null
++++ b/verification/readiness/receipts/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7.json
+@@ -0,0 +1,200 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7",
++  "operation": {
++    "schema": "itl-readiness-operation/v1",
++    "title": "Prepare the opencode 2.6.7 stock Linux x64 archive",
++    "consumer": "opencode",
++    "describes": {
++      "project": "anomalyco/opencode",
++      "version": "2.6.7",
++      "platform": "linux-x64",
++      "task": "read release inventory"
++    },
++    "level": "readable",
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "Use a small system directory without any client installation or profile."
++    },
++    "view": {
++      "env": "HARNESS_VIEW"
++    },
++    "repositories": [],
++    "pinned": [
++      {
++        "path": "opencode-linux-x64.tar.gz",
++        "url": "https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-linux-x64.tar.gz",
++        "sha256": "528ca8f31e1260ac12e3a1898227637fec5254fd0286f0b56dbe740b8ba87217"
++      }
++    ],
++    "task": {
++      "steps": [
++        {
++          "name": "inventory",
++          "run": "tar -tzf \"$HARNESS_VIEW/opencode-linux-x64.tar.gz\" > \"$ITL_READINESS_OUT/archive.txt\""
++        }
++      ]
++    },
++    "outputs": [
++      "archive.txt"
++    ],
++    "resources": {
++      "cpus": 1,
++      "memory": "512M",
++      "duration": "3m"
++    }
++  },
++  "level": "readable",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7",
++    "digest": "88be8c3847134c6321814f82cf7326e7f620f6486a7ea0d03ae4992d1db4bead",
++    "files": [
++      {
++        "path": "opencode-linux-x64.tar.gz",
++        "sha256": "528ca8f31e1260ac12e3a1898227637fec5254fd0286f0b56dbe740b8ba87217",
++        "bytes": 129773307,
++        "source": "https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-linux-x64.tar.gz",
++        "verifiedBy": "the operation's sha256",
++        "phase": "pinned"
++      }
++    ]
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/547716da2bffbb74-71c01594"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      }
++    },
++    "steps": [
++      {
++        "name": "inventory",
++        "run": "tar -tzf \"$HARNESS_VIEW/opencode-linux-x64.tar.gz\" > \"$ITL_READINESS_OUT/archive.txt\"",
++        "exitCode": 0,
++        "seconds": 2.2,
++        "logStart": 14,
++        "logEnd": 14
++      }
++    ],
++    "round": 1,
++    "log": "/srv/in-the-loop/proof-data/work/20261224-201002-resolve-547716da2bff-prepare-the-opencod/20261224-201002-resolve-547716da2bff-prepare-the-opencod.001.b1aa94/resolution/547716da2bffbb74-73c7e9b0/consumer-1.log",
++    "outputs": [
++      {
++        "path": "archive.txt",
++        "sha256": "0d74cc0a7af2a416cc5b856425aaaab1618cda1fe909905f16858274c5330a39"
++      }
++    ]
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [
++        {
++          "path": "opencode-linux-x64.tar.gz",
++          "source": "https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-linux-x64.tar.gz",
++          "bytes": 129773307,
++          "verifiedBy": "the operation's sha256",
++          "seconds": 3.146,
++          "phase": "pinned"
++        }
++      ],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 2.2,
++      "askedNew": 0
++    }
++  ],
++  "fetch": {
++    "files": 1,
++    "bytes": 129773307,
++    "seconds": 3.146,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 1,
++      "bytes": 129773307
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [
++      {
++        "folder": "https://github.com/anomalyco/",
++        "first": "https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-linux-x64.tar.gz",
++        "requests": 1
++      }
++    ],
++    "redirects": [
++      {
++        "from": "https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-linux-x64.tar.gz",
++        "to": "https://release-assets.githubusercontent.com/github-production-release-asset/975734319/a2b30f2c-c8f1-405a-8c86-be317d953c0c?\u2026",
++        "code": 302
++      }
++    ],
++    "downloadWaitSeconds": 0.009
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "Use a small system directory without any client installation or profile."
++  },
++  "reads": [],
++  "startedAt": "2026-12-24T20:15:46+00:00",
++  "at": "2026-12-24T20:15:52+00:00",
++  "resolvedBy": {
++    "job": "20261224-201002-resolve-547716da2bff-prepare-the-opencod",
++    "host": "claude-vm",
++    "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
++  },
++  "attempts": [],
++  "starts": {
++    "fetchRun": 0,
++    "offline": 1
++  },
++  "resolution": {
++    "rounds": 1,
++    "fetchRuns": 0,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      0
++    ],
++    "stopped": "ran-through",
++    "why": "round 1 ran through with no network and asked for nothing new"
++  },
++  "warnings": [
++    "this resolution fetched from https://github.com/anomalyco/ (1 request(s), first https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-linux-x64.tar.gz): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
++  ],
++  "disk": {
++    "peakBytes": 45056,
++    "endBytes": 45056,
++    "samples": 2,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 129781760
++  }
++}

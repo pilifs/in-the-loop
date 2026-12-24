@@ -1,0 +1,58 @@
+{
+ "id": "made-up/a-callers-own-folder",
+ "why": "An older landing asked for a review of a caller's folder. A person has to look.",
+ "input": {
+  "event": {
+   "case": "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/public"
+  },
+  "revision": "a56177639276b4bbecb83bafed617da7119b2e00",
+  "read": {
+   "trees": {
+    "a56177639276b4bbecb83bafed617da7119b2e00": {
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/comparison.json": "100644 blob 21d21bd4a555b8880de57eaa0909f416176eedef",
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/public/comparison.json": "100644 blob e15437ed3f405a9f9c6cc3cd88077825f5a139cf",
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/public/plan.json": null
+    }
+   },
+   "blobs": {
+    "e15437ed3f405a9f9c6cc3cd88077825f5a139cf": {
+     "schema": "public-comparison/v1",
+     "source": "https://github.com/fixture/project/pull/1",
+     "revisions": {
+      "parent": "1111111111111111111111111111111111111111",
+      "fix": "2222222222222222222222222222222222222222"
+     }
+    },
+    "21d21bd4a555b8880de57eaa0909f416176eedef": {
+     "schema": "project-pr-comparison/v1",
+     "url": "https://github.com/fixture/project/pull/1",
+     "entry": "fixture-1",
+     "kind": "landed",
+     "before": "1111111111111111111111111111111111111111",
+     "after": "2222222222222222222222222222222222222222"
+    }
+   }
+  }
+ },
+ "answer": {
+  "waitsFor": "supporting caller needs disposition",
+  "member": "comparison.json",
+  "jobs": [],
+  "folders": [
+   {
+    "kind": "support",
+    "case": "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222",
+    "schema": "public-comparison/v1",
+    "path": "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/public/comparison.json",
+    "blob": "e15437ed3f405a9f9c6cc3cd88077825f5a139cf",
+    "parentBlob": "21d21bd4a555b8880de57eaa0909f416176eedef"
+   }
+  ],
+  "said": {
+   "state": "waiting",
+   "reason": "supporting caller needs disposition",
+   "member": "comparison.json",
+   "revision": "a56177639276b4bbecb83bafed617da7119b2e00"
+  }
+ }
+}

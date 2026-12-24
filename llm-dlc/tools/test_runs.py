@@ -186,6 +186,13 @@ class Runs(unittest.TestCase):
         self.assertTrue(any("no-session" in n for n in notes), notes)
         self.assertFalse(any("integration" in n for n in notes), notes)
 
+    def test_the_record_of_a_single_run_stays_private(self):
+        (self.summaries / NAME).write_text(record().replace("# Feature loop: made-up-loop", "# Feature loop: single-made-up"))
+        sync.cmd_sync([])
+        self.assertFalse(self.copy().exists())
+        self.assertNotIn("runs/", self.summary())
+        self.assertEqual(sync.run_notes(), [])
+
     def test_a_stream_workspace_publishes_no_record(self):
         (self.summaries / NAME).write_text(record())
         with mock.patch.object(sync, "publishes_runs", return_value=False):
@@ -214,64 +221,6 @@ class Runs(unittest.TestCase):
         sync.cmd_sync([])
         self.assertEqual(sync.run_notes(), [])
 
-
-
-class Collect(unittest.TestCase):
-    """run_records.collect: a workspace's records copied into the default workspace, which alone publishes
-    them."""
-
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        root = Path(self.tmp.name)
-        self.stream, self.default = root / "repo-stream", root / "repo"
-        self.src, self.dest = (d / "llm-dlc" / "loop-summaries" for d in (self.stream, self.default))
-        self.src.mkdir(parents=True)
-
-    def tearDown(self):
-        self.tmp.cleanup()
-
-    def collect(self):
-        from factory.briefs import run_records
-        with mock.patch("sys.stdout", io.StringIO()) as out:
-            copied = run_records.collect(self.stream, self.default)
-        return copied, out.getvalue()
-
-    def test_a_streams_records_are_copied_in_and_nothing_else(self):
-        (self.src / NAME).write_text(record(ended=False))
-        (self.src / "made-up-integration.md").write_text("# Integration check of a made-up brief\n")
-        copied, _ = self.collect()
-        self.assertEqual(copied, [NAME])
-        self.assertEqual((self.dest / NAME).read_text(), record(ended=False))
-        self.assertFalse((self.dest / "made-up-integration.md").exists())
-        self.assertEqual(self.collect()[0], [], "a copy that is current is left as it is")
-
-    def test_a_record_that_grew_replaces_its_copy(self):
-        (self.src / NAME).write_text(record(ended=False, cycles=1))
-        self.collect()
-        (self.src / NAME).write_text(record(ended=True, cycles=1))
-        self.assertEqual(self.collect()[0], [NAME])
-        self.assertEqual((self.dest / NAME).read_text(), record(ended=True, cycles=1))
-        self.assertEqual(sorted(p.name for p in self.dest.iterdir()), [NAME], "no temporary file is left")
-
-    def test_a_copy_that_is_not_a_start_of_the_record_is_left_and_reported(self):
-        (self.src / NAME).write_text(record(cycles=2))
-        self.dest.mkdir(parents=True)
-        (self.dest / NAME).write_text(record(cycles=1) + "edited here\n")
-        copied, out = self.collect()
-        self.assertEqual(copied, [])
-        self.assertEqual((self.dest / NAME).read_text(), record(cycles=1) + "edited here\n")
-        self.assertIn(f"{NAME}: not copied", out)
-
-    def test_the_default_workspace_collects_nothing_from_itself(self):
-        (self.src / NAME).write_text(record())
-        from factory.briefs import run_records
-        self.assertEqual(run_records.collect(self.stream, self.stream), [])
-
-    def test_the_copies_are_what_sync_publishes(self):
-        (self.src / NAME).write_text(record())
-        self.collect()
-        with mock.patch.object(sync, "LOOP_SUMMARIES", self.dest):
-            self.assertEqual(sync.run_records(), [(self.dest / NAME, SID)])
 
 if __name__ == "__main__":
     unittest.main()

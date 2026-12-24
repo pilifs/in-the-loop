@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-160254-newest-release-28-cases-2707d99a450e",
+  "title": "Newest release: 28 cases",
+  "description": "Run each case's own program, with its controls, on the newest published JARs, to say whether what the review found still happens there.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "One release.json for each case: which release, what the program said there, and whether the controls let the two be compared.",
+  "submitted": {
+    "at": "2026-12-24T16:02:54+00:00",
+    "session": "98159796-01e5-41dc-a107-1230d879f5ec"
+  },
+  "needs": [
+    {
+      "readiness": "d0d608bdadeb983db546f83c3abebceee6c3b21419623920fb4b7924cda96a5c"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "4G",
+    "duration": "15m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run the programs on the newest release",
+      "run": "python3 llm-dlc/tools/release_check.py run out/release-check verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813@20261223-074211-boot-v09-v10-liquiba-v09-739d853d verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0@20261221-233646-boot-u16-u20-logging-u17-7c1b4447 verification/noticed/spring-projects/spring-boot@- verification/projects/spring-projects/spring-boot/53001/9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2-d93dbb17cbffa7d5e76f27efcb7cd79a009250cd@20261223-074150-boot-v03-v04-mongodb-v04-7987edbf verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366@20261223-074211-boot-v09-v10-liquiba-v10-82b5b884 verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4@20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c@20261222-054808-boot-u31-u35-actuato-u35-96f6585d verification/noticed/spring-projects/spring-framework@- verification/projects/spring-projects/spring-framework/37394/055766eb50bb8aef0f92f8a274840134047ffb58-891f9f94dbd6dd4edcc8c6a86fd5907f0262b206@20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07 verification/projects/qos-ch/logback/1051/42d75d76bebc4789edcd06869e8ad6f5b74c8da4-ddc7459d0022d4c07b2800490f6e607258d1f567@20261201-074000-java-pr-fast-follow-logback-1051-02718f61 verification/projects/qos-ch/logback/1072/1c6f0bd528882cfb75e760116f3c5f5f0e277ae3-564e55695d01fe9aea9c14f28997f53e79f2c610@20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7 verification/noticed/apache/avro@- verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb@20261203-224012-pr-commons-collect-7-review-389b922a verification/projects/apache/commons-collections/702/4db4327796f9679b9e57f6788d1d7bb2e8459360-751a9868cb995423355ffe2d76c90109df20a7bf@20261201-074000-java-pr-fast-follow-commons-collections-592ba80c verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2@20261203-224538-pr-commons-imaging-5-review-7ef17716 verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665@20261203-224444-pr-commons-imaging-5-review-35063f26 verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032@20261201-142000-java-pr-project-dept-jackson-core-1619-4bd7d7c2 verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42@20261210-104930-pr-jackson-core-1847-review-dbec09b5 verification/noticed/apache/commons-compress@- verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1@20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification@20261212-002413-pr-commons-text-770-review-db71bb57 verification/noticed/ical4j/ical4j@- verification/noticed/jgrapht/jgrapht@- verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/assessments/commission05-parser@20261210-043255-pr-jsoup-2615-c8871b-review-d6cfde53 verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1@20261208-181125-pr-resilience4j-2506-review-a206aacc verification/projects/spring-projects/spring-batch/5367/2dd83d7342fe29e37147ecde4c389dacbdde906c-c91b8ac7b34b9738b2aba93ebe28b4024062545b@20261215-000136-spring-04-batch-obse-j02-29565841 verification/projects/spring-projects/spring-data-elasticsearch/3337/cc7bd2b729efbe05092fff16e91ef94feccdd189-cd1bd5246635e01033a37b3bd6d5ffadd25deba9@20261215-023957-spring-05-data-obser-d08-af0b657a verification/projects/vavr-io/vavr/3387/8a8e055575e649bb53b7978a0ac565e3fccee20b-e57be79979c946de8bb66eace3b0d6e416ee36b8@20261201-074000-java-pr-fast-follow-vavr-3387-3b9122dc",
+      "phase": "test"
+    }
+  ],
+  "outputs": [
+    "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs",
+    "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/runs",
+    "verification/noticed/spring-projects/spring-boot/runs",
+    "verification/projects/spring-projects/spring-boot/53001/9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2-d93dbb17cbffa7d5e76f27efcb7cd79a009250cd/runs",
+    "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs",
+    "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs",
+    "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/runs",
+    "verification/noticed/spring-projects/spring-framework/runs",
+    "verification/projects/spring-projects/spring-framework/37394/055766eb50bb8aef0f92f8a274840134047ffb58-891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/runs",
+    "verification/projects/qos-ch/logback/1051/42d75d76bebc4789edcd06869e8ad6f5b74c8da4-ddc7459d0022d4c07b2800490f6e607258d1f567/runs",
+    "verification/projects/qos-ch/logback/1072/1c6f0bd528882cfb75e760116f3c5f5f0e277ae3-564e55695d01fe9aea9c14f28997f53e79f2c610/runs",
+    "verification/noticed/apache/avro/runs",
+    "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/runs",
+    "verification/projects/apache/commons-collections/702/4db4327796f9679b9e57f6788d1d7bb2e8459360-751a9868cb995423355ffe2d76c90109df20a7bf/runs",
+    "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs",
+    "verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/runs",
+    "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032/runs",
+    "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/runs",
+    "verification/noticed/apache/commons-compress/runs",
+    "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs",
+    "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs",
+    "verification/noticed/ical4j/ical4j/runs",
+    "verification/noticed/jgrapht/jgrapht/runs",
+    "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/assessments/commission05-parser/runs",
+    "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs",
+    "verification/projects/spring-projects/spring-batch/5367/2dd83d7342fe29e37147ecde4c389dacbdde906c-c91b8ac7b34b9738b2aba93ebe28b4024062545b/runs",
+    "verification/projects/spring-projects/spring-data-elasticsearch/3337/cc7bd2b729efbe05092fff16e91ef94feccdd189-cd1bd5246635e01033a37b3bd6d5ffadd25deba9/runs",
+    "verification/projects/vavr-io/vavr/3387/8a8e055575e649bb53b7978a0ac565e3fccee20b-e57be79979c946de8bb66eace3b0d6e416ee36b8/runs"
+  ]
+}

@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-23T17:22:18.365Z",
-  "duration_seconds": 248536,
+  "ended": "2026-12-24T20:14:16.425Z",
+  "duration_seconds": 345254,
   "stats": {
-    "turns": 75,
-    "api_calls": 5171,
-    "tool_calls": 9538,
+    "turns": 76,
+    "api_calls": 5190,
+    "tool_calls": 9568,
     "tool_errors": 116,
     "compactions": 18,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 10190323,
-      "output_tokens": 1951343,
-      "cache_read_input_tokens": 1462037176,
+      "input_tokens": 10458255,
+      "output_tokens": 1957233,
+      "cache_read_input_tokens": 1466696224,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4702,
-    "Bash": 4561,
+    "exec": 4719,
+    "Bash": 4574,
     "followup_task": 65,
     "apply_patch": 51,
     "sleep": 46,
@@ -345,24 +345,24 @@
     {
       "index": 18,
       "started": "2026-12-23T15:24:52.494Z",
-      "ended": "2026-12-23T17:22:18.365Z",
-      "turns": 2,
-      "api_calls": 170,
+      "ended": "2026-12-24T20:14:16.425Z",
+      "turns": 3,
+      "api_calls": 189,
       "usage": {
-        "input_tokens": 244878,
-        "output_tokens": 73175,
-        "cache_read_input_tokens": 30154313,
+        "input_tokens": 512810,
+        "output_tokens": 79065,
+        "cache_read_input_tokens": 34813361,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 253576
+      "peak_context_tokens": 266102
     }
   ],
   "log": {
-    "sha256": "ba4f01f1c7e0cb1668d9c9078ed7a6a3d54f285147df4204ae76317d796617db",
-    "bytes": 70073023,
-    "lines": 41060,
+    "sha256": "dbe78da42f7b34c13b599df7614e1ef0308b7b41f2c1d04fdca0ee0be438a66c",
+    "bytes": 70175143,
+    "lines": 41227,
     "gzip_bytes": null,
-    "cutId": "b337247349ff40402cda69d5b1235fb88386eb2a15ab3fb4eb5d866c37594896",
+    "cutId": "8dd883e96cdd24e7ba712edac9d83002a74fc0f88acaea273884f4775a473e10",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1679,6 +1679,22 @@
       "summary": "Restore job files without stranded temporary links",
       "body": "An interrupted restore of a full Git export left a second link to a recovered file in the staging directory. Use an unnamed file in the destination directory on the Linux proof drive. A verified file acquires its only name at installation, and the kernel releases an unfinished file on exit.\n\nForced exits during a write and immediately after linking left zero entries and one complete single-link file respectively. A second full-size interruption left no staging directory. All 25 affected tests and 63 saved replays passed, with clean guide and inventory checks.",
       "log_sha256": "ba4f01f1c7e0cb1668d9c9078ed7a6a3d54f285147df4204ae76317d796617db"
+    },
+    {
+      "change_id": "ylkolpxrkrmoruuwwunktwpmrpmlmuzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 6 passed",
+      "body": "Outputs applied for 6 of the 6 job(s). 20261224-184500-proof-03-any-length-i7-6d80d2ab: passed: 1 passed step(s) in 22.7s, peak 403.3 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-l2-3ce0b617: passed: 1 passed step(s) in 49.1s, peak 624.6 MiB (estimated 8m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t2-f33ed466: passed: 1 passed step(s) in 4m20s, peak 509.5 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t5-374fe056: passed: 1 passed step(s) in 42.0s, peak 927.6 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-201002-resolve-547716da2bff-prepare-the-opencod: passed: 1 passed step(s) in 6.0s, peak 287.6 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). 20261224-201002-resolve-5872499d895d-prepare-the-pi-1-11: passed: 1 passed step(s) in 4.7s, peak 149.7 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "dbe78da42f7b34c13b599df7614e1ef0308b7b41f2c1d04fdca0ee0be438a66c"
+    },
+    {
+      "change_id": "qntvmxrmptoxyzorpsmtnrnutlxruqtt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-corrected random-calendar · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-calendar-db7ae825: failed: 1 failed step(s) in 0.2s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-calendar is not there (missing) Collected by the shared verification keeper.",
+      "log_sha256": "dbe78da42f7b34c13b599df7614e1ef0308b7b41f2c1d04fdca0ee0be438a66c"
     }
   ],
   "logs": {
@@ -3074,6 +3090,15 @@
       "lines": 41060,
       "gzip_bytes": null,
       "cutId": "b337247349ff40402cda69d5b1235fb88386eb2a15ab3fb4eb5d866c37594896",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "dbe78da42f7b34c13b599df7614e1ef0308b7b41f2c1d04fdca0ee0be438a66c": {
+      "url": null,
+      "bytes": 70175143,
+      "lines": 41227,
+      "gzip_bytes": null,
+      "cutId": "8dd883e96cdd24e7ba712edac9d83002a74fc0f88acaea273884f4775a473e10",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

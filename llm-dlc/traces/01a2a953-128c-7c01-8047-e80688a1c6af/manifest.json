@@ -1,0 +1,149 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2a953-128c-7c01-8047-e80688a1c6af",
+  "status": "open",
+  "title": null,
+  "first_prompt": "I'd like to implement major new capability here to add OpenCode and Pi harness support. See implementation plan: ~/code/scripts/analysis/itl-opencode-plan.md\n\nReview and start working through a founda",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-24T18:33:55.359Z",
+  "ended": "2026-12-24T20:22:29.425Z",
+  "duration_seconds": 6514,
+  "stats": {
+    "turns": 4,
+    "api_calls": 235,
+    "tool_calls": 399,
+    "tool_errors": 16,
+    "compactions": 0,
+    "peak_context_tokens": 278873,
+    "usage": {
+      "input_tokens": 532959,
+      "output_tokens": 75198,
+      "cache_read_input_tokens": 40963755,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 232,
+    "Bash": 154,
+    "apply_patch": 13
+  },
+  "files_touched": [
+    "~/code/in-the-loop-opencode-pi/factory/clients/README.md",
+    "~/code/in-the-loop-opencode-pi/factory/clients/continuity.py",
+    "~/code/in-the-loop-opencode-pi/factory/clients/harness_standin.py",
+    "~/code/in-the-loop-opencode-pi/factory/clients/opencode_client.py",
+    "~/code/in-the-loop-opencode-pi/factory/clients/pi_client.py",
+    "~/code/in-the-loop-opencode-pi/factory/clients/trial_transport.py",
+    "~/code/in-the-loop-opencode-pi/factory/harness_fixture.py",
+    "~/code/in-the-loop-opencode-pi/factory/harness_trial.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_client_continuity.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_harness_trial.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-24T18:33:55.359Z",
+      "ended": "2026-12-24T20:22:29.425Z",
+      "turns": 4,
+      "api_calls": 235,
+      "usage": {
+        "input_tokens": 532959,
+        "output_tokens": 75198,
+        "cache_read_input_tokens": 40963755,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 278873
+    }
+  ],
+  "log": {
+    "sha256": "72902d35bfda2921948b437870e797190686895256034ddf915cf32b452a3551",
+    "bytes": 2340832,
+    "lines": 1889,
+    "gzip_bytes": null,
+    "cutId": "154c1717eee0b7cda8d9ebfebb3aa2f730b3c8ea7f941fbaf176c12b9bbdab32",
+    "generation": 1,
+    "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qlzqlswzxmlrmzonpzskmxzyzorspswm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check private OpenCode and Pi session continuity offline",
+      "body": "Keep native bindings separate from production dispatch. Persist delivery intent before a client sees a prompt and refuse implicit creation or retry. Check one OpenCode inbox delivery against the session execution and verify Pi's selected lineage separately from its append cursor.\n\nFive synthetic replay tests passed. The changed run passed 32 tests and 77 saved cases. Test inventory lint and the guide link check passed. These checks do not qualify stock binaries or live provider routes.",
+      "log_sha256": "5291bdb45cddb8c466d017dce6d04d1461abbbf55b20dff0f78638397c634761"
+    },
+    {
+      "change_id": "mzoxwxxnzylsnnwvwtvkmssntsvoyouq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test OpenCode and Pi worker continuity (verification pending)",
+      "body": "Run isolated HTTP and RPC trials with one loopback model, two worktrees and a disposable pipeline. Check the native prefix during the committing shell, reconcile a pending delivery from saved evidence and verify the compacted context on restart. Keep live dispatch closed.\n\nNine replay tests and both scripted process trials passed, including the prepared runner isolation path. The full changed selection passed 98 suites and 77 saved cases. Historical judgment RC-d45a747ada has a pre-existing difference when its held proposal is shortened. These results cover synthetic data and a local Git writer. The two stock releases still need their own runs.\n\nOpenCode 2.6.7 job 20261224-185456-harness-continuity-opencode-214467a3 and Pi 1.11.0 job 20261224-185456-harness-continuity-pi-4a0728d5 require separate checksum-pinned Linux x64 archives.",
+      "log_sha256": "023c0d991894fd0d48a458b4f0e997786f7ae444d29a162ec7a98485247a9256"
+    },
+    {
+      "change_id": "ylkolpxrkrmoruuwwunktwpmrpmlmuzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 6 passed",
+      "body": "Outputs applied for 6 of the 6 job(s). 20261224-184500-proof-03-any-length-i7-6d80d2ab: passed: 1 passed step(s) in 22.7s, peak 403.3 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-l2-3ce0b617: passed: 1 passed step(s) in 49.1s, peak 624.6 MiB (estimated 8m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t2-f33ed466: passed: 1 passed step(s) in 4m20s, peak 509.5 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t5-374fe056: passed: 1 passed step(s) in 42.0s, peak 927.6 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-201002-resolve-547716da2bff-prepare-the-opencod: passed: 1 passed step(s) in 6.0s, peak 287.6 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). 20261224-201002-resolve-5872499d895d-prepare-the-pi-1-11: passed: 1 passed step(s) in 4.7s, peak 149.7 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "78056fb3fa473e3d852306a79c7ea12032c591f7749d2e0b6a117d1800180a6b"
+    },
+    {
+      "change_id": "qntvmxrmptoxyzorpsmtnrnutlxruqtt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-corrected random-calendar · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-calendar-db7ae825: failed: 1 failed step(s) in 0.2s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-calendar is not there (missing) Collected by the shared verification keeper.",
+      "log_sha256": "72902d35bfda2921948b437870e797190686895256034ddf915cf32b452a3551"
+    }
+  ],
+  "logs": {
+    "023c0d991894fd0d48a458b4f0e997786f7ae444d29a162ec7a98485247a9256": {
+      "bytes": 2169215,
+      "lines": 1782,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4681466580f24b6aca2ac6a2132572eb384c0c5ab48259378abc0f61cfddfa8a",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "5291bdb45cddb8c466d017dce6d04d1461abbbf55b20dff0f78638397c634761": {
+      "bytes": 1053446,
+      "lines": 574,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2390f8122d57f07a888598078d54eed9fa3503b364bc0f51baaf741c2356c7fa",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "72902d35bfda2921948b437870e797190686895256034ddf915cf32b452a3551": {
+      "bytes": 2340832,
+      "lines": 1889,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "154c1717eee0b7cda8d9ebfebb3aa2f730b3c8ea7f941fbaf176c12b9bbdab32",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "78056fb3fa473e3d852306a79c7ea12032c591f7749d2e0b6a117d1800180a6b": {
+      "bytes": 2205954,
+      "lines": 1831,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "af48cc7a0d05a272c3a1a9375fce2b4c0ad3e92e059b3b8e46475892d00516d7",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

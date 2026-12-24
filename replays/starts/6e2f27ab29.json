@@ -1,0 +1,115 @@
+{
+ "id": "1eca64ccd0341f8237edf59b344678578df0b1ce6d60442fe9afdb78964df1a0",
+ "input": {
+  "look": {
+   "ids": [],
+   "minPriority": null,
+   "rehearsal": null,
+   "permits": null,
+   "settings": {
+    "cpus": 4.0,
+    "memory": 2147483648,
+    "memory_floor": 8589934592,
+    "workers": 2
+   },
+   "level": 11,
+   "running": [],
+   "broken": [],
+   "stagedAway": {},
+   "heard": {
+    "results": {},
+    "running": []
+   },
+   "jobs": {
+    "20261224-025635-asks-for-more-than-the-runner-allows-a-j-1cae54231f0a": {
+     "plan": {
+      "cannotRun": [
+       "x"
+      ]
+     }
+    },
+    "20261224-025636-needs-nothing-1cae54231f0a": {
+     "plan": {
+      "cpus": 1.0
+     },
+     "memory": 402653184,
+     "probes": [
+      {}
+     ],
+     "disk": {
+      "running": 0
+     }
+    }
+   }
+  },
+  "kept": {},
+  "statuses": {},
+  "files": {
+   "jobs": [
+    [
+     "20261224-025635-asks-for-more-than-the-runner-allows-a-j-1cae54231f0a",
+     {
+      "id": "20261224-025635-asks-for-more-than-the-runner-allows-a-j-1cae54231f0a"
+     },
+     "x"
+    ],
+    [
+     "20261224-025636-needs-a-job-nobody-submitted-261899e52d01",
+     {
+      "id": "20261224-025636-needs-a-job-nobody-submitted-261899e52d01",
+      "needs": [
+       {
+        "job": "x"
+       }
+      ]
+     },
+     "x"
+    ],
+    [
+     "20261224-025636-needs-nothing-1cae54231f0a",
+     {
+      "id": "20261224-025636-needs-nothing-1cae54231f0a"
+     },
+     "14a6f1cb11d308d59a7be8a5b6bc4d54f02ab410"
+    ],
+    [
+     "20261224-025636-needs-the-big-one-a0c7e73a4cad",
+     {
+      "id": "20261224-025636-needs-the-big-one-a0c7e73a4cad",
+      "submitted": {
+       "session": "x"
+      },
+      "needs": [
+       {
+        "job": "20261224-025635-asks-for-more-than-the-runner-allows-a-j-1cae54231f0a"
+       }
+      ]
+     },
+     "x"
+    ]
+   ],
+   "priorities": {},
+   "levels": {
+    "20261224-025635-asks-for-more-than-the-runner-allows-a-j-1cae54231f0a": 1,
+    "20261224-025636-needs-a-job-nobody-submitted-261899e52d01": 1,
+    "20261224-025636-needs-nothing-1cae54231f0a": 1,
+    "20261224-025636-needs-the-big-one-a0c7e73a4cad": 1
+   },
+   "problems": {}
+  }
+ },
+ "answer": {
+  "started": [
+   [
+    "20261224-025636-needs-nothing-1cae54231f0a",
+    "14a6f1cb11d308d59a7be8a5b6bc4d54f02ab410"
+   ]
+  ],
+  "jobs": {
+   "20261224-025635-asks-for-more-than-the-runner-allows-a-j-1cae54231f0a": "unschedulable",
+   "20261224-025636-needs-a-job-nobody-submitted-261899e52d01": "blocked",
+   "20261224-025636-needs-the-big-one-a0c7e73a4cad": "waiting"
+  },
+  "order": "9c891276ff4a796528abe17ef4678232708d152fad4bb388c5ef826fb183f6ce"
+ }
+}

@@ -742,7 +742,7 @@ For two calls on one initialized receiver, the field-order route reads the origi
 
 The two-release project check keeps each original caller and bridge frame while the first actor reaching the typed callback pauses before its body. Its peer can continue to its original null return. The independent reader rederives the enabled actors, installation identity, target and argument, and the order and multiplicity of the endpoints. The repaired Jackson assessment covers two prepared release calls on one safely published recycler. [Compiled interval and limits](../verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/evidence-notes.md)
 
-From two public method entries the same repaired receiver supplies the array and index independently to each invocation. An actor may clear the slot before its peer loads any operands. The collector covers an empty slot and one installation of either of two pools, counting both the winner and the order of typed entry and silent return. Run `python3 verification/experiments/concurrency-proof-library/commission.py --read-round-7` to reproduce the two per-claim counts and their controls from the original job. [Public release qualification and boundaries](../verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-7/evidence-notes.md)
+From two public method entries the same repaired receiver supplies the array and index independently to each invocation. An actor may clear the slot before its peer loads any operands. The collector covers an empty slot and one installation of either of two pools, counting both the winner and the order of typed entry and silent return. Run `python3 verification/experiments/concurrency-proof-library/commission.py --read-round-7` to reproduce the two per-claim counts and their controls from the original job. It compares today’s tools with the ones that job ran, and refuses on any checkout after 2026-12-07 (`7865c0095e` changed one of them). [Public release qualification and boundaries](../verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-7/evidence-notes.md)
 
 For a recurring caller, `slot_refinement.check` verifies an initial empty slot and all reachable concrete successors against the checked two-actor permission relation. Supply the independently enabled actor choices, instruction effects, concrete-to-model projection and original model dump. Each private step preserves the projection. Each visible step names its actor and the corresponding model actions, even when a failed installation leaves the same state. Claiming arbitrary histories also requires the actual return-to-invocation edges and a choice to distinguish any successful installation, including a later one of the same Java identity. [Refinement checker](python/slot_refinement.py) · [Prepared mailbox intervals and controls](../examples/650-reference-array-atomics/controls/mailbox-history.json)
 
@@ -1486,8 +1486,8 @@ every warm verdict is the cold one. It is heavy, so it runs as a pipeline job.
 
 Before a commit, run `python3 lib/tools/test_costs.py run --changed`. It runs the quick tests that the change
 reaches and [replays recorded runs](#replays). Add `--from REV` to include a series or `--dry-run` to inspect
-[which tests the change selects](#how-changed-tests-are-selected). When the finished work is ready to land,
-[run the slower tests once](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
+[which tests the change selects](#how-changed-tests-are-selected). The slower tests run only
+[when the user says so](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
 Check that the tests you need actually ran. An empty selection can exit zero.
 [Register new tests](#writing-a-test) and [queue affected proofs](#which-tier-to-run).
 A [whole default run](../llm-dlc/operating-notes.md#the-default-test-run-belongs-to-a-promotion-not-to-a-landing) is due at promotion.
@@ -1511,6 +1511,9 @@ from that revision, including the Python helpers for client turns and verdicts. 
 - **You did:** `replay.py accept COMPONENT --why "..."` keeps the new answer beside the recorded one, with the reason.
 - **A real run went wrong:** `replay.py save COMPONENT ID --why "..." --answer FILE` keeps its record with the right
   answer. It differs until the code is fixed. Then save it once more without `--answer`, which trims it.
+- **No real run has taken a path yet.** Use `replay.py save COMPONENT NAME --made-up FILE --why "..."` to keep a made-up input.
+  Give the case a single file name. No record confirms the answer, so read it and say in `--why` what makes it right.
+  Use `--answer FILE` to supply the expected answer yourself.
 - **A decision has no replay yet:** see which function makes it. If it also reads files, starts processes or writes, split off
   the part that decides, and give that part plain data. Then add `replays/NAME/component.py`, some 30 lines that say
   where the records are and how to ask, and run `replay.py save NAME`. The tool chooses a few small records that take every
@@ -1531,7 +1534,8 @@ python3 lib/tools/replay.py break COMPONENT --tests OLD.py::Class.test --kept NE
 
 This changes the code on purpose, one place at a time. It lists the changes that only the tests after `--tests` notice, and
 neither the replays nor the tests after `--kept`. Both groups first have to pass on the unchanged code. A test that fails,
-hangs or no longer runs on a change has noticed it. If nothing is left, the old tests can go. If something is, a small
+hangs or no longer runs on a change has noticed it. Replays limit each process's data segment to 2 GiB while running changed code.
+Use a separate memory and time limit for a script of your own, especially when it starts several workers. If nothing is left, the old tests can go. If something is, a small
 unit test usually shows it. A test that starts a process also runs the code around the decision, so name those functions
 with `--also`. The comparison says nothing about code that it doesn't change. Keep tests of how a process ends, of a
 crash, of two writers at once, and proofs.
@@ -1640,7 +1644,7 @@ Every test, Rust and Python, has a cost tier, listed in [`tests/costs.json`](tes
 python3 lib/tools/test_costs.py run               # the default run: the unit and tool tiers and the retier-pending tests
 python3 lib/tools/test_costs.py run --tier unit   # the unit tier alone
 python3 lib/tools/test_costs.py run --changed      # the quick tests that what changed in @ reaches (for a merge, against any parent); --from REV for a line of commits
-python3 lib/tools/test_costs.py run --changed --from BASE --slow   # and the slower ones with the whole recorded history, once, before a landing
+python3 lib/tools/test_costs.py run --changed --from BASE --slow   # and the slower ones with the whole recorded history: only when the user says so
 ```
 
 ### How changed tests are selected
@@ -1745,11 +1749,11 @@ and test any shared code separately.
 
 - **The default run** includes `cargo test --manifest-path lib/Cargo.toml --profile test-fast`, `cargo test --manifest-path engine/Cargo.toml --workspace --locked` and every Python suite, with nothing skipped that ran before the tiers. `test-fast` ([`Cargo.toml`](Cargo.toml)) is the dev profile, its checks kept, at the first optimisation level: the tests that run the tool's own engine are several times faster in it, and a build after an edit takes about twice as long. Plain `cargo test` is still the dev profile, in its own folder of `target/`, so the two don't rebuild each other. The default run is much more expensive than the tests of one change, so it is not run for every commit:
   - **While iterating and before a commit**, run the quick tests that your change reaches: `run --changed`, or `cargo test --test NAME`, `python3 FILE`, and `examples/tools/validate_example.py` for an example's files.
-  - **When finished work is ready to land**, [add the slower tests once](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
+  - **The slower tests** run on the integrated line [when the user says so](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays), not before each landing.
   - **At promotion** the gate requires a passing run covering the selected tree. See
     [when a run is due](../llm-dlc/operating-notes.md#the-default-test-run-belongs-to-a-promotion-not-to-a-landing).
     A checkpoint, completed example or merge incurs no such requirement.
-  - **For an investigation** use `python3 lib/tools/default_run.py after-merge` for a capped run.
+  - **For an investigation that the user asked for** use `python3 lib/tools/default_run.py after-merge` for a capped run.
     It checks the last failure and the age of the latest pass. With `--final` it looks for coverage of `@-`.
 
   It always runs inline, never as a job. A whole default run that passes records the tree it tested (the working copy's, as jj snapshots it, and only when no file changed during the run) in `~/.cache/in-the-loop/default-runs.jsonl`; the record covers a commit of the same tree, or of one that differs from it only in files no test reads (the traces, the decisions, job files and results: `UNTESTED` in `default_run.py`), from any workspace of the machine. `default_run.py last` shows which record covers `@-`. Every `run` holds a lock in cargo's target directory (`test-run.lock`), so two in one workspace take turns rather than overwrite each other's work folders under `target/tmp`.

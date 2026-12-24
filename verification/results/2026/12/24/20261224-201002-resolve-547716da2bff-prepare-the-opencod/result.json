@@ -1,0 +1,467 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261224-201002-resolve-547716da2bff-prepare-the-opencod",
+  "title": "Resolve readiness 547716da2bff: Prepare the opencode 2.6.7 stock Linux x64 archive",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 6.0s, peak 287.6 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed",
+  "attention": [
+    "this resolution fetched from https://github.com/anomalyco/ (1 request(s), first https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-linux-x64.tar.gz): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/24/20261224-201002-resolve-547716da2bff-prepare-the-opencod.json",
+    "sha256": "b48e34001d8a3284f36e82a5e1382a2916984f3297b79b63f05f693881b791d4",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261224-201002-resolve-547716da2bff-prepare-the-opencod",
+      "title": "Resolve readiness 547716da2bff: Prepare the opencode 2.6.7 stock Linux x64 archive",
+      "description": "Makes the operation in verification/readiness/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261224-185456-harness-continuity-opencode-214467a3.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7"
+        ],
+        "download-admission": [
+          "on-miss"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261224-185456-harness-continuity-opencode-214467a3"
+        ],
+        "paths": [
+          "verification/readiness/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "opencode",
+      "submitted": {
+        "at": "2026-12-24T20:10:02+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the proof-01-arithmetic run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "99dc93c2330d838de944bc9a0a0a54bf86fb9f52"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 1,
+        "memory": "512M",
+        "duration": "3m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7.json --receipt verification/readiness/receipts/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "99dc93c2330d838de944bc9a0a0a54bf86fb9f52",
+  "runnerRoles": {
+    "source": "99dc93c2330d838de944bc9a0a0a54bf86fb9f52",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "0900dc46c2413ccbd3f73dd661599112ad86f8be",
+        "digest": "f148921c8c7ed600828cce34fdcc1e120c901b14df41d4916ca0666f7c7832c9",
+        "formatLevel": 12
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "0900dc46c2413ccbd3f73dd661599112ad86f8be",
+        "digest": "f148921c8c7ed600828cce34fdcc1e120c901b14df41d4916ca0666f7c7832c9",
+        "formatLevel": 12
+      }
+    }
+  },
+  "startedAt": "2026-12-24T20:15:24+00:00",
+  "finishedAt": "2026-12-24T20:15:52+00:00",
+  "wallSeconds": 28.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "80b9fb98f36f41adbe080f7892fe2b7b",
+      "sequence": 48,
+      "active": [
+        34,
+        40,
+        43,
+        47
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 34,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 40,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 43,
+          "cpus": 4.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 47,
+          "cpus": 4.0,
+          "memoryBytes": 4831838208
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 805306368,
+          "availableBytes": 79938592768
+        }
+      ]
+    },
+    "code": {
+      "digest": "f148921c8c7ed600828cce34fdcc1e120c901b14df41d4916ca0666f7c7832c9",
+      "commit": "0900dc46c2413ccbd3f73dd661599112ad86f8be",
+      "formatLevel": 12
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 805306368,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 536870912,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 301543424,
+    "wallSeconds": 6.0,
+    "cpuSeconds": 3.0,
+    "memoryOfEstimate": 0.56,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7.json --receipt verification/readiness/receipts/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 5.7569510039902525,
+        "truncated": false
+      },
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 5.957,
+      "cpuSeconds": 3.007,
+      "cpuThrottledSeconds": 0.001,
+      "peakMemoryBytes": 301543424,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 148,
+        "sha256": "7f2db55e9ce2ee32085c6455adeb10ee3a9f6df178a388ca874ccf414386fab6",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 547716da2bff: ready after 0 fetch run(s) and 1 round(s), 1 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7.json",
+      "change": "added",
+      "bytes": 6274,
+      "sha256": "7fce6d3f633a33db36c3681d441c933ecb7bb1036b2004d759a50b3d225b6fd0",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T20:18:32+00:00",
+    "applied": [
+      "verification/readiness/receipts/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/readiness/receipts/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7.json": null
+    },
+    "why": null,
+    "staged": "098e7dbf6accd3e8b30574c1225a6423525714cdb0dc2132b9b7062a5eff84dd",
+    "disk": {
+      "resultBytes": 36864,
+      "retainedBytes": 4153192448
+    }
+  },
+  "attempt": {
+    "id": "20261224-201002-resolve-547716da2bff-prepare-the-opencod.001.b1aa94",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261224-201002-resolve-547716da2bff-prepare-the-opencod/001-b1aa94",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 20.5,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-201002-resolve-547716da2bff-prepare-the-opencod.001.b1aa94"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 322.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 28.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 20.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 6.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 6.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T20:10:03+00:00",
+      "announcedAt": "2026-12-24T20:14:17+00:00",
+      "seenAt": "2026-12-24T20:14:26+00:00",
+      "admittedAt": "2026-12-24T20:15:24+00:00",
+      "startedAt": "2026-12-24T20:15:24+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": 254.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 9.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 58.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 321.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared cpus capacity",
+          "at": "2026-12-24T20:14:27+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [
+      "this resolution fetched from https://github.com/anomalyco/ (1 request(s), first https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-linux-x64.tar.gz): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+    ],
+    "readiness": [
+      {
+        "key": "547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "readable",
+        "rounds": 1,
+        "fetch": {
+          "files": 1,
+          "bytes": 129773307,
+          "seconds": 3.146,
+          "reused": 0,
+          "reusedBytes": 0,
+          "outside": {
+            "files": 1,
+            "bytes": 129773307
+          },
+          "doorAsked": {
+            "questions": 0,
+            "outside": 0
+          },
+          "unlistedMode": "warn",
+          "unlisted": [
+            {
+              "folder": "https://github.com/anomalyco/",
+              "first": "https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-linux-x64.tar.gz",
+              "requests": 1
+            }
+          ],
+          "redirects": [
+            {
+              "from": "https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-linux-x64.tar.gz",
+              "to": "https://release-assets.githubusercontent.com/github-production-release-asset/975734319/a2b30f2c-c8f1-405a-8c86-be317d953c0c?…",
+              "code": 302
+            }
+          ],
+          "downloadWaitSeconds": 0.009
+        },
+        "reused": false,
+        "bundleDigest": "88be8c3847134c6321814f82cf7326e7f620f6486a7ea0d03ae4992d1db4bead",
+        "downloadWaitSeconds": 0.009,
+        "warnings": [
+          "this resolution fetched from https://github.com/anomalyco/ (1 request(s), first https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-linux-x64.tar.gz): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+        ]
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T201552Z-406820f3d90c8d9e",
+      "outputs": "20261224T201552Z-618659e780a0901e",
+      "diff": "20261224T201552Z-827193cc1be2003d"
+    }
+  },
+  "storage": {
+    "allocation": "20261224-201002-resolve-547716da2bff-prepare-the-opencod.001.b1aa94",
+    "generation": "9a9285905c9580c26ce1c11009ef128b",
+    "access": "ordinary",
+    "review": {
+      "members": 34,
+      "bytes": 8003,
+      "allocation": "f0dd53b2047b4cb9f98a990ff6b9c77f",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 473483309056,
+    "peakBytes": 4153176064,
+    "endBytes": 4153176064,
+    "retainedBytes": 4153176064,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4153155584,
+        "bytes": 4153155584,
+        "inodes": 151361
+      }
+    }
+  }
+}

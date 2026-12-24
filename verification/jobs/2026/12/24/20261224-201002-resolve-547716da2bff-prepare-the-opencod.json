@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-201002-resolve-547716da2bff-prepare-the-opencod",
+  "title": "Resolve readiness 547716da2bff: Prepare the opencode 2.6.7 stock Linux x64 archive",
+  "description": "Makes the operation in verification/readiness/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261224-185456-harness-continuity-opencode-214467a3.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7"
+    ],
+    "download-admission": [
+      "on-miss"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261224-185456-harness-continuity-opencode-214467a3"
+    ],
+    "paths": [
+      "verification/readiness/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "opencode",
+  "submitted": {
+    "at": "2026-12-24T20:10:02+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-01-arithmetic run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "99dc93c2330d838de944bc9a0a0a54bf86fb9f52"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "512M",
+    "duration": "3m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7.json --receipt verification/readiness/receipts/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T16:07:42.189Z",
-  "ended": "2026-12-24T17:10:38.152Z",
-  "duration_seconds": 90176,
+  "ended": "2026-12-24T20:15:05.783Z",
+  "duration_seconds": 101244,
   "stats": {
-    "turns": 18,
-    "api_calls": 313,
-    "tool_calls": 546,
+    "turns": 19,
+    "api_calls": 330,
+    "tool_calls": 576,
     "tool_errors": 7,
     "compactions": 0,
-    "peak_context_tokens": 461490,
+    "peak_context_tokens": 493385,
     "usage": {
-      "input_tokens": 634124,
-      "output_tokens": 206630,
-      "cache_read_input_tokens": 80720184,
+      "input_tokens": 665989,
+      "output_tokens": 218381,
+      "cache_read_input_tokens": 88828650,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 292,
-    "Bash": 251,
+    "exec": 308,
+    "Bash": 265,
     "request_user_input_async": 3
   },
   "files_touched": [],
@@ -38,24 +38,24 @@
     {
       "index": 0,
       "started": "2026-12-23T16:07:42.189Z",
-      "ended": "2026-12-24T17:10:38.152Z",
-      "turns": 18,
-      "api_calls": 313,
+      "ended": "2026-12-24T20:15:05.783Z",
+      "turns": 19,
+      "api_calls": 330,
       "usage": {
-        "input_tokens": 634124,
-        "output_tokens": 206630,
-        "cache_read_input_tokens": 80720184,
+        "input_tokens": 665989,
+        "output_tokens": 218381,
+        "cache_read_input_tokens": 88828650,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 461490
+      "peak_context_tokens": 493385
     }
   ],
   "log": {
-    "sha256": "a6b7cee0062343fa9417e7307e884d05c76ce9be03c519400cf5608a77db23de",
-    "bytes": 3204154,
-    "lines": 2681,
+    "sha256": "890b363f644dcae69f65875db52f8f7d7a65b2486abb757f05bf8055af2e2071",
+    "bytes": 3490064,
+    "lines": 2826,
     "gzip_bytes": null,
-    "cutId": "b84202e10128838c81f0b24ee76323358cead7ef85098e31c92b55858a21ee8a",
+    "cutId": "c6b8cf47c870e0cf4642acff3a74acb7f5954a74568e8a0a7534ff985ff6313f",
     "generation": 1,
     "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc"
   },
@@ -180,6 +180,22 @@
       "summary": "Keep the Daybreak application open for the user in VF-153",
       "body": "The user will likely apply for OpenAI's Daybreak access in the days after 2026-12-24. VF-153 now lists that as their open item instead of an undecided question, says that no agent applies and nothing waits for it, and closes once they have applied or decided against it. Checked with the quick tests of the change (27 tests, 77 saved cases) and the guide link check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a6b7cee0062343fa9417e7307e884d05c76ce9be03c519400cf5608a77db23de"
+    },
+    {
+      "change_id": "ylkolpxrkrmoruuwwunktwpmrpmlmuzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 6 passed",
+      "body": "Outputs applied for 6 of the 6 job(s). 20261224-184500-proof-03-any-length-i7-6d80d2ab: passed: 1 passed step(s) in 22.7s, peak 403.3 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-l2-3ce0b617: passed: 1 passed step(s) in 49.1s, peak 624.6 MiB (estimated 8m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t2-f33ed466: passed: 1 passed step(s) in 4m20s, peak 509.5 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t5-374fe056: passed: 1 passed step(s) in 42.0s, peak 927.6 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-201002-resolve-547716da2bff-prepare-the-opencod: passed: 1 passed step(s) in 6.0s, peak 287.6 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). 20261224-201002-resolve-5872499d895d-prepare-the-pi-1-11: passed: 1 passed step(s) in 4.7s, peak 149.7 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "890b363f644dcae69f65875db52f8f7d7a65b2486abb757f05bf8055af2e2071"
+    },
+    {
+      "change_id": "qntvmxrmptoxyzorpsmtnrnutlxruqtt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-corrected random-calendar · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-calendar-db7ae825: failed: 1 failed step(s) in 0.2s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-calendar is not there (missing) Collected by the shared verification keeper.",
+      "log_sha256": "890b363f644dcae69f65875db52f8f7d7a65b2486abb757f05bf8055af2e2071"
     }
   ],
   "logs": {
@@ -297,6 +313,15 @@
       "lines": 2681,
       "gzip_bytes": null,
       "cutId": "b84202e10128838c81f0b24ee76323358cead7ef85098e31c92b55858a21ee8a",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "890b363f644dcae69f65875db52f8f7d7a65b2486abb757f05bf8055af2e2071": {
+      "url": null,
+      "bytes": 3490064,
+      "lines": 2826,
+      "gzip_bytes": null,
+      "cutId": "c6b8cf47c870e0cf4642acff3a74acb7f5954a74568e8a0a7534ff985ff6313f",
       "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
       "generation": 1
     }

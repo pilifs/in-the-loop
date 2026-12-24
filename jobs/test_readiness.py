@@ -8,6 +8,7 @@ Nothing leaves the machine: the repository is an HTTP server on 127.0.0.1, which
 namespace, cannot reach. That it cannot is part of what the consumer checks.
 """
 
+import contextlib
 import functools
 import hashlib
 import http.server
@@ -59,6 +60,19 @@ test -f "$ITL_READINESS_FETCHED_M2/g/nested-tool/2.0/nested-tool-2.0.pom" && tes
 cat "$view/m2/g/prepared/1.0/prepared-1.0.pom" "$view/m2/g/stage-one/1.0/stage-one-1.0.pom" "$view/m2/g/nested-tool/2.0/nested-tool-2.0.jar" > "$ITL_READINESS_OUT/built.txt"
 echo built
 '''
+
+
+class Clock:
+    """In place of `readiness.time`: only a wait moves it (each by LATE more than it asked for), never a busy machine."""
+
+    def __init__(self, late=0.0):
+        self.now, self.late = 1000.0, late
+
+    def time(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.now += seconds + self.late
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -823,18 +837,37 @@ class AnOperation(unittest.TestCase):
                 t.join(30)
         seen.sort()
         self.assertEqual(len(seen), 4)
-        other, = [row for row in seen if row[2] == "two.example"]
-        self.assertLess(other[0], seen[-1][0])
-        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict(os.environ, {"ITL_FETCH_QUEUE": str(Path(d)/"queue")}):
-            with readiness.turn("https://a.invalid/x"):
-                thread = threading.Thread(target=ask, args=("https://b.invalid/y",))
-                thread.start()
-                thread.join(.5)
-                self.assertFalse(thread.is_alive())
-        # And two requests to one host keep the rule's distance; one to another host does not wait for it.
         one = [row for row in seen if row[2] == "one.example"]
         self.assertTrue(all(later[0] - earlier[1] >= gap - 0.02 for earlier, later in zip(one, one[1:])), one)
-        self.assertLess(seen[-1][1] - seen[0][0], 4 * 0.05 + 3 * gap + 0.5)
+
+        # Hold one host's only slot. Ask the kernel which turns can start without waiting
+        # instead of giving a second thread half a second to finish and release its files.
+        flock = readiness.fcntl.flock
+        def try_lock(file, flags):
+            return flock(file, flags | readiness.fcntl.LOCK_NB)
+
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict(os.environ, {
+                "ITL_FETCH_QUEUE": str(Path(d) / "queue"), "ITL_FETCH_RULE": json.dumps({"perHost": 1, "gap": 0, "local": []})}):
+            with readiness.turn("https://a.invalid/x"), unittest.mock.patch.object(readiness.fcntl, "flock", try_lock):
+                with self.assertRaises(BlockingIOError), readiness.turn("https://a.invalid/again"):
+                    pass
+                with readiness.turn("https://b.invalid/y"):
+                    pass
+
+        # A busy machine can only make the distances above longer. That a turn waits no longer than its own host needs,
+        # and another host's not at all, is for a clock that only the waits themselves move.
+        clock, starts = Clock(), []
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.object(readiness, "time", clock), \
+                unittest.mock.patch.object(readiness.fcntl, "flock", try_lock), unittest.mock.patch.dict(os.environ, {
+                "ITL_FETCH_QUEUE": str(Path(d) / "queue.lock"), "ITL_FETCH_RULE": json.dumps({"gap": gap, "local": []})}):
+            for n in range(3):
+                with readiness.turn(f"http://one.example/{n}"):
+                    starts.append(clock.now)
+                    with readiness.turn(f"http://other-{n}.example/"):
+                        self.assertEqual(clock.now, starts[-1])
+                    clock.sleep(0.05)                # the request itself
+        for n, at in enumerate(starts):
+            self.assertAlmostEqual(at - starts[0], n * (0.05 + gap), places=6)
 
     def test_every_request_to_outside_takes_its_turn_whichever_file_it_is_for(self):
         """The control the review of 2026-11-28 found vacuous: a test saw that the queue's file was there, and no
@@ -1358,6 +1391,27 @@ class DynamicHostConcurrencyTest(unittest.TestCase):
                 self.assertLessEqual(peak[0], 2)
                 # Counted from the beginning: a thread that wakes up late on a busy machine is nearer to the next one.
                 self.assertTrue(all(at - began >= 0.08 * n - 0.01 for n, at in enumerate(starts)), (began, starts))
+
+    def test_a_request_that_wakes_up_late_still_keeps_its_distance_to_the_next_one(self):
+        """With two slots the next request's time was reserved from the plan of the one before, not from its start."""
+        gap = 0.08
+        for limit, late in ((2, 0.0), (2, 0.09), (2, 5.0), (3, 0.09)):
+            with self.subTest(limit=limit, late=late), tempfile.TemporaryDirectory() as d:
+                clock, starts = Clock(late), []
+                with unittest.mock.patch.object(readiness, "fetch_queue", return_value=Path(d) / "queue"), \
+                        unittest.mock.patch.object(readiness, "host_policy", return_value=(limit, gap)), \
+                        unittest.mock.patch.object(readiness, "time", clock):
+                    with readiness.turn("https://paced.example/a"):
+                        starts.append(clock.now)
+                    with contextlib.ExitStack() as held:
+                        for n in range(limit):
+                            held.enter_context(readiness.turn(f"https://paced.example/{n}"))
+                            starts.append(clock.now)
+                    self.assertTrue(all(b - a >= gap - 1e-6 for a, b in zip(starts, starts[1:])), starts)
+                    # A clock that was set back holds nobody up.
+                    clock.now, clock.late = 500.0, 0.0
+                    with readiness.turn("https://paced.example/b"):
+                        self.assertLess(clock.now, 600.0)
 
     def test_http_429_and_503_trigger_shared_dynamic_backoff_and_clean_recovery(self):
         calls = [0]

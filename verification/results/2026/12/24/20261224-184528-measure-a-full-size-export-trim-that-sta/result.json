@@ -1,0 +1,414 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261224-184528-measure-a-full-size-export-trim-that-sta",
+  "title": "Measure a full-size export trim that starts from the drive",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 5m23s, peak 4.0 GiB (estimated 15m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "peak memory 4.0 GiB is 2.0× the estimate",
+    "1 output(s) changed in the working copy since the job's commit and were not applied (kept under outputs/): rerun the job on the newer commit"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/24/20261224-184528-measure-a-full-size-export-trim-that-sta.json",
+    "sha256": "e9d3db443924acdf4e4d9fd648df6eb08647c497059a86732a312b80bdf5dc8c",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261224-184528-measure-a-full-size-export-trim-that-sta",
+      "title": "Measure a full-size export trim that starts from the drive",
+      "description": "Repeat the disposable rehearsal of the automatic cleanup with 107,000 synthetic files, about 4 GB, in about as many folders as the repository has. Before the timed steps the files are dropped from memory, because the trial has just written and read them all. Four readers compare every file with Git. Independent inventories before the trim and after the restore have to agree. Archive verification is a local stand-in. No existing job folder is touched. The previous run, 20261224-181829-measure-a-full-size-proof-export-trim-an, had one reader, fewer folders and its files still in memory.",
+      "purpose": "test",
+      "labels": {
+        "kind": [
+          "other"
+        ],
+        "capability": [
+          "proof-storage:repository-cleanup"
+        ]
+      },
+      "links": {
+        "paths": [
+          "jobs/repository_cleanup.py",
+          "verification/storage/cleanup_trial.py"
+        ]
+      },
+      "expected": "One passing test, equal inventories before the trim and after the restore, and a report with the seconds of trim and restore, the readers and the number of folders.",
+      "submitted": {
+        "at": "2026-12-24T18:45:28+00:00",
+        "session": "9885799a-bf32-45b8-a611-a1121b983774"
+      },
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "15m",
+        "memoryLimit": "4G",
+        "timeout": "1h",
+        "disk": "12G",
+        "notes": "The job's own export and a synthetic one of 4 GB each, on a busy drive. The previous full-size run reached its limit of 2 GiB, file cache included."
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Trim and restore a synthetic export from the drive",
+          "run": "python3 verification/storage/cleanup_trial.py --full --output verification/storage/cleanup-trial.json",
+          "cwd": ".",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1
+            }
+          }
+        }
+      ],
+      "outputs": [
+        "verification/storage/cleanup-trial.json"
+      ],
+      "supersedes": "20261224-182256-measure-a-full-size-export-trim-that-sta-5b5eb55d198a"
+    }
+  },
+  "sourceCommit": "30ef5eb706010a87a95d58b1627a901196d552c1",
+  "runnerRoles": {
+    "source": "30ef5eb706010a87a95d58b1627a901196d552c1",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "0900dc46c2413ccbd3f73dd661599112ad86f8be",
+        "digest": "f148921c8c7ed600828cce34fdcc1e120c901b14df41d4916ca0666f7c7832c9",
+        "formatLevel": 12
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "0900dc46c2413ccbd3f73dd661599112ad86f8be",
+        "digest": "f148921c8c7ed600828cce34fdcc1e120c901b14df41d4916ca0666f7c7832c9",
+        "formatLevel": 12
+      }
+    }
+  },
+  "startedAt": "2026-12-24T18:46:29+00:00",
+  "finishedAt": "2026-12-24T18:52:24+00:00",
+  "wallSeconds": 355.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "80b9fb98f36f41adbe080f7892fe2b7b",
+      "sequence": 2,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 4294967296,
+          "availableBytes": 75632427008
+        }
+      ]
+    },
+    "code": {
+      "digest": "f148921c8c7ed600828cce34fdcc1e120c901b14df41d4916ca0666f7c7832c9",
+      "commit": "0900dc46c2413ccbd3f73dd661599112ad86f8be",
+      "formatLevel": 12
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 3600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 900.0,
+    "notes": "The job's own export and a synthetic one of 4 GB each, on a busy drive. The previous full-size run reached its limit of 2 GiB, file cache included."
+  },
+  "usage": {
+    "peakMemoryBytes": 4294967296,
+    "wallSeconds": 323.5,
+    "cpuSeconds": 197.7,
+    "memoryOfEstimate": 2.0,
+    "durationOfEstimate": 0.36
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Trim and restore a synthetic export from the drive",
+      "run": "python3 verification/storage/cleanup_trial.py --full --output verification/storage/cleanup-trial.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 323.32788925599016,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 323.528,
+      "cpuSeconds": 197.745,
+      "cpuThrottledSeconds": 1.224,
+      "peakMemoryBytes": 4294967296,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 12020,
+      "log": {
+        "path": "logs/1-trim-and-restore-a-synthetic-e.log",
+        "lines": 7,
+        "bytes": 1136,
+        "sha256": "109cd7ad47ad26817b5b3592a28ef11def0535b5c65ba19779bafe6ca293975e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        ".",
+        "----------------------------------------------------------------------",
+        "Ran 1 test in 322.695s",
+        "",
+        "OK",
+        "/srv/in-the-loop/proof-data/work/20261224-184528-measure-a-full-size-export-trim-that-sta/20261224-184528-measure-a-full-size-export-trim-that-sta.001.3c6044/work/tmp1467e342/volume/work/trial/trial.001.7c2f46/work: restored the repository files. `trim` leaves it whole from now on",
+        "{\"schema\": \"repository-cleanup-trial/v2\", \"syntheticFiles\": 107000, \"folders\": 43874, \"readers\": 4, \"before\": {\"sha256\": \"a393957011f994870d622f4bc787cee67073d20f84851af1029fa360481f02fa\", \"files\": 107003, \"bytes\": 4066000013, \"blocksBytes\": 4562472960}, \"trimmed\": {\"sha256\": \"a667a2727d64c9faeb1be6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/cleanup-trial.json",
+      "change": "added",
+      "bytes": 842,
+      "sha256": "ff3f07aec20a53f97bc0210223b786ab5ec012a3d6e18c79df251135f9031ae9",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T19:58:42+00:00",
+    "applied": [],
+    "conflicts": [
+      "verification/storage/cleanup-trial.json"
+    ],
+    "kept": [],
+    "before": {
+      "verification/storage/cleanup-trial.json": "3c9c12724d429e67f854bb9ad0466ace83bacb9ee8e0c8fdbec6acd319a6a4f2"
+    },
+    "why": null,
+    "staged": "e8189631e767fb6d6c0e3cf5ca7f68068fc9d4b558db1841d46f7b4cfffd767c",
+    "disk": {
+      "resultBytes": 49152,
+      "retainedBytes": 4153913344
+    }
+  },
+  "attempt": {
+    "id": "20261224-184528-measure-a-full-size-export-trim-that-sta.001.3c6044",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261224-184528-measure-a-full-size-export-trim-that-sta/001-3c6044",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 21.7,
+  "declared": [
+    {
+      "path": "verification/storage/cleanup-trial.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-184528-measure-a-full-size-export-trim-that-sta.001.3c6044"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 61.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 355.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 21.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 323.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 197.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 323.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T18:45:29+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T18:46:28+00:00",
+      "admittedAt": "2026-12-24T18:46:29+00:00",
+      "startedAt": "2026-12-24T18:46:29+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 60.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T185224Z-1801877a5c543894",
+      "outputs": "20261224T185224Z-43615642088ad6cd",
+      "diff": "20261224T185224Z-8281724542fec2b6"
+    }
+  },
+  "storage": {
+    "allocation": "20261224-184528-measure-a-full-size-export-trim-that-sta.001.3c6044",
+    "generation": "eaf8c511d1121af5803623cd8540ca9e",
+    "access": "ordinary",
+    "review": {
+      "members": 79,
+      "bytes": 2021928,
+      "allocation": "fd7a78f8f62aa899ed944035976cccf8",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 12884901888,
+    "freeAtStartBytes": 338065260544,
+    "peakBytes": 9096069120,
+    "endBytes": 4153896960,
+    "retainedBytes": 4153896960,
+    "samples": 21,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 9096052736,
+        "bytes": 4153876480,
+        "inodes": 151251
+      }
+    }
+  }
+}

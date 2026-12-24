@@ -12,32 +12,40 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-23T12:42:24.384Z",
-  "duration_seconds": 17238,
+  "ended": "2026-12-24T20:21:59.215Z",
+  "duration_seconds": 131212,
   "stats": {
-    "turns": 14,
-    "api_calls": 168,
-    "tool_calls": 257,
-    "tool_errors": 2,
-    "compactions": 2,
+    "turns": 28,
+    "api_calls": 1078,
+    "tool_calls": 1499,
+    "tool_errors": 24,
+    "compactions": 13,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 374,
-      "output_tokens": 365852,
-      "cache_read_input_tokens": 50237664,
-      "cache_creation_input_tokens": 1054158
+      "input_tokens": 2226,
+      "output_tokens": 2329404,
+      "cache_read_input_tokens": 374071311,
+      "cache_creation_input_tokens": 6777785
     }
   },
   "tools": {
-    "Bash": 243,
-    "SendMessage": 8,
-    "ToolSearch": 3,
-    "Agent": 1,
-    "TaskStop": 1,
-    "Write": 1
+    "Bash": 1455,
+    "SendMessage": 11,
+    "Read": 9,
+    "ToolSearch": 9,
+    "Write": 7,
+    "TaskStop": 5,
+    "ListAgents": 2,
+    "Agent": 1
   },
   "files_touched": [
-    "llm-dlc/tools/landing_record.py"
+    "llm-dlc/tools/landing_record.py",
+    "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/anatomy.py",
+    "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/append.py",
+    "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/calls.c",
+    "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/crowd.py",
+    "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/disk.c",
+    "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/grow.py"
   ],
   "context_windows": [
     {
@@ -71,24 +79,178 @@
     {
       "index": 2,
       "started": "2026-12-23T12:04:59.661Z",
-      "ended": "2026-12-23T12:42:24.384Z",
-      "turns": 3,
-      "api_calls": 20,
+      "ended": "2026-12-23T13:24:26.960Z",
+      "turns": 5,
+      "api_calls": 33,
       "usage": {
-        "input_tokens": 42,
-        "output_tokens": 39625,
-        "cache_read_input_tokens": 2851275,
-        "cache_creation_input_tokens": 162308
+        "input_tokens": 72,
+        "output_tokens": 49638,
+        "cache_read_input_tokens": 5547194,
+        "cache_creation_input_tokens": 179145
       },
-      "peak_context_tokens": 199758
+      "peak_context_tokens": 216595
+    },
+    {
+      "index": 3,
+      "started": "2026-12-23T14:18:55.186Z",
+      "ended": "2026-12-23T16:46:41.994Z",
+      "turns": 5,
+      "api_calls": 53,
+      "usage": {
+        "input_tokens": 106,
+        "output_tokens": 102075,
+        "cache_read_input_tokens": 18278220,
+        "cache_creation_input_tokens": 540372
+      },
+      "peak_context_tokens": 565784
+    },
+    {
+      "index": 4,
+      "started": "2026-12-23T17:41:09.837Z",
+      "ended": "2026-12-23T22:20:57.054Z",
+      "turns": 3,
+      "api_calls": 43,
+      "usage": {
+        "input_tokens": 90,
+        "output_tokens": 133339,
+        "cache_read_input_tokens": 13316077,
+        "cache_creation_input_tokens": 539597
+      },
+      "peak_context_tokens": 561148
+    },
+    {
+      "index": 5,
+      "started": "2026-12-23T22:20:57.999Z",
+      "ended": "2026-12-23T23:02:45.158Z",
+      "turns": 0,
+      "api_calls": 61,
+      "usage": {
+        "input_tokens": 122,
+        "output_tokens": 235911,
+        "cache_read_input_tokens": 23583783,
+        "cache_creation_input_tokens": 541470
+      },
+      "peak_context_tokens": 563021
+    },
+    {
+      "index": 6,
+      "started": "2026-12-23T23:02:47.663Z",
+      "ended": "2026-12-24T00:04:49.946Z",
+      "turns": 0,
+      "api_calls": 77,
+      "usage": {
+        "input_tokens": 156,
+        "output_tokens": 229587,
+        "cache_read_input_tokens": 27989294,
+        "cache_creation_input_tokens": 539738
+      },
+      "peak_context_tokens": 561289
+    },
+    {
+      "index": 7,
+      "started": "2026-12-24T00:04:51.094Z",
+      "ended": "2026-12-24T00:58:24.922Z",
+      "turns": 0,
+      "api_calls": 79,
+      "usage": {
+        "input_tokens": 158,
+        "output_tokens": 199803,
+        "cache_read_input_tokens": 29734019,
+        "cache_creation_input_tokens": 535175
+      },
+      "peak_context_tokens": 556726
+    },
+    {
+      "index": 8,
+      "started": "2026-12-24T00:58:25.857Z",
+      "ended": "2026-12-24T01:48:19.445Z",
+      "turns": 0,
+      "api_calls": 71,
+      "usage": {
+        "input_tokens": 144,
+        "output_tokens": 203775,
+        "cache_read_input_tokens": 30217379,
+        "cache_creation_input_tokens": 542518
+      },
+      "peak_context_tokens": 564069
+    },
+    {
+      "index": 9,
+      "started": "2026-12-24T01:48:20.653Z",
+      "ended": "2026-12-24T02:43:38.447Z",
+      "turns": 0,
+      "api_calls": 108,
+      "usage": {
+        "input_tokens": 218,
+        "output_tokens": 188597,
+        "cache_read_input_tokens": 37233912,
+        "cache_creation_input_tokens": 544963
+      },
+      "peak_context_tokens": 566514
+    },
+    {
+      "index": 10,
+      "started": "2026-12-24T02:43:40.253Z",
+      "ended": "2026-12-24T04:12:37.118Z",
+      "turns": 0,
+      "api_calls": 95,
+      "usage": {
+        "input_tokens": 190,
+        "output_tokens": 200462,
+        "cache_read_input_tokens": 36138883,
+        "cache_creation_input_tokens": 542745
+      },
+      "peak_context_tokens": 564296
+    },
+    {
+      "index": 11,
+      "started": "2026-12-24T04:12:38.150Z",
+      "ended": "2026-12-24T06:32:06.666Z",
+      "turns": 0,
+      "api_calls": 151,
+      "usage": {
+        "input_tokens": 304,
+        "output_tokens": 181373,
+        "cache_read_input_tokens": 55102504,
+        "cache_creation_input_tokens": 530351
+      },
+      "peak_context_tokens": 551902
+    },
+    {
+      "index": 12,
+      "started": "2026-12-24T07:27:04.895Z",
+      "ended": "2026-12-24T18:15:09.563Z",
+      "turns": 1,
+      "api_calls": 75,
+      "usage": {
+        "input_tokens": 152,
+        "output_tokens": 183783,
+        "cache_read_input_tokens": 29726471,
+        "cache_creation_input_tokens": 545047
+      },
+      "peak_context_tokens": 566598
+    },
+    {
+      "index": 13,
+      "started": "2026-12-24T18:15:13.314Z",
+      "ended": "2026-12-24T20:21:59.215Z",
+      "turns": 3,
+      "api_calls": 84,
+      "usage": {
+        "input_tokens": 182,
+        "output_tokens": 94834,
+        "cache_read_input_tokens": 19817186,
+        "cache_creation_input_tokens": 304814
+      },
+      "peak_context_tokens": 326365
     }
   ],
   "log": {
-    "sha256": "56b69c97c204ed45e55b25906c8ab38d99d078219733c33d82ff026b0dd6493a",
-    "bytes": 2560047,
-    "lines": 1899,
+    "sha256": "8ac43ad35aea87363ed94095a9486d1e4806b5058d192fcd123e137660bdad19",
+    "bytes": 15197509,
+    "lines": 10381,
     "gzip_bytes": null,
-    "cutId": "fc0742a8768514fbaf00b082dc30ad00bdc26de7a060a1cca3ffb753d5ab8346",
+    "cutId": "9e576a1c7c06514eea505504addcd48366dd6126dba998ba2bb1721958dec103",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -117,7 +279,7 @@
         "bytes": 1005490,
         "lines": 466,
         "gzip_bytes": null,
-        "cutId": "b3bbfb33c93b9137374dd09f7a9f33e3880857bf42b70be80e03ce46895eb505",
+        "cutId": "1d4a863d3a21f2999293712c41453ed0d4d655a2f274f1f7674cd3014837b311",
         "generation": 1,
         "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-a03ec90d279b73948"
       }
@@ -171,6 +333,62 @@
       "summary": "Move the public line only with the writer lock",
       "body": "The publication guard changed refs/itl/writer/v1/public and checked the line in one Git step, without the writer lock. Only steps under that lock are saved first and repaired later. In a reproduction, a hard kill of Git at that point left the lock files of both refs behind, and every later landing failed, just like the problem that VF-144 describes. The review of the lock recovery had noticed the missing lock.\n\nBoth places take the lock now, for this one step only. The next holder of the lock repairs an interrupted step. The guard already holds its release lock at that point. In the 68 test files that touch the writer, nothing takes the two the other way round, so they can't block each other. The guard has only run in rehearsals so far, so nothing changes for landings today.\n\nThe new test kills Git in this step, then lands a commit and moves the public line again. The quick tests that the change reaches and all 63 saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "56b69c97c204ed45e55b25906c8ab38d99d078219733c33d82ff026b0dd6493a"
+    },
+    {
+      "change_id": "nonzomrqutrqnotzysyvqlvplnzyxxzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 7 collected",
+      "body": "Collected by the shared verification keeper. Submitted again, because another commit had moved the line during the first attempt.",
+      "log_sha256": "cd41a6018e07bda09e7c6f94d6b3d4d4f8da74d16e660e52c3159f9745022b3e"
+    },
+    {
+      "change_id": "lpxurqookrornnxrvtqwrtlpmplulypx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare the opencode and pi archives (verification pending)",
+      "body": "The user allowed the two sources, github.com/anomalyco/opencode and github.com/earendil-works/pi, on 2026-12-24 at 19:45 UTC. These two jobs fetch the stock Linux archives of opencode 2.6.7 and pi 1.11.0 that the two harness continuity jobs wait for, and run each preparation once more without a network.\n\n20261224-201002-resolve-547716da2bff-prepare-the-opencod\n\n20261224-201002-resolve-5872499d895d-prepare-the-pi-1-11\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cd41a6018e07bda09e7c6f94d6b3d4d4f8da74d16e660e52c3159f9745022b3e"
+    },
+    {
+      "change_id": "ylkolpxrkrmoruuwwunktwpmrpmlmuzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 6 passed",
+      "body": "Outputs applied for 6 of the 6 job(s). 20261224-184500-proof-03-any-length-i7-6d80d2ab: passed: 1 passed step(s) in 22.7s, peak 403.3 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-l2-3ce0b617: passed: 1 passed step(s) in 49.1s, peak 624.6 MiB (estimated 8m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t2-f33ed466: passed: 1 passed step(s) in 4m20s, peak 509.5 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t5-374fe056: passed: 1 passed step(s) in 42.0s, peak 927.6 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-201002-resolve-547716da2bff-prepare-the-opencod: passed: 1 passed step(s) in 6.0s, peak 287.6 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). 20261224-201002-resolve-5872499d895d-prepare-the-pi-1-11: passed: 1 passed step(s) in 4.7s, peak 149.7 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "2bc7c7977b082903895bc85af27f1a3903b60c7d4a8570f52292c9e3eeb3c443"
+    },
+    {
+      "change_id": "qntvmxrmptoxyzorpsmtnrnutlxruqtt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-corrected random-calendar · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-calendar-db7ae825: failed: 1 failed step(s) in 0.2s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-calendar is not there (missing) Collected by the shared verification keeper.",
+      "log_sha256": "8ac43ad35aea87363ed94095a9486d1e4806b5058d192fcd123e137660bdad19"
+    },
+    {
+      "change_id": "owrzkwvuqvulxmrsvkuuuqqlmpnvknrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261224-184500-proof-03-any-length-u1-783a98a8: passed: 1 passed step(s) in 15m04s, peak 900.0 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-u6-c2f9b925: passed: 1 passed step(s) in 5m18s, peak 432.2 MiB (estimated 10m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-194802-resolve-268fd9819b3a-v03-build-the-jars: passed: 1 passed step(s) in 25m26s, peak 8.4 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "8ac43ad35aea87363ed94095a9486d1e4806b5058d192fcd123e137660bdad19"
+    },
+    {
+      "change_id": "vqtpwrmsqzrvuuxrkmmwmllkymmkmwqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-corrected random-ends · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-ends-bec84ed4: failed: 1 failed step(s) in 0.4s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-ends is not there (missing) Collected by the shared verification keeper.",
+      "log_sha256": "8ac43ad35aea87363ed94095a9486d1e4806b5058d192fcd123e137660bdad19"
+    },
+    {
+      "change_id": "ownvqlxzoyswupqklvrpsyuvummvntks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-corrected random-wide · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-wide-4ca09cec: failed: 1 failed step(s) in 0.4s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-wide is not there (missing) Collected by the shared verification keeper.",
+      "log_sha256": "8ac43ad35aea87363ed94095a9486d1e4806b5058d192fcd123e137660bdad19"
     }
   ],
   "logs": {
@@ -243,6 +461,33 @@
       "lines": 1899,
       "gzip_bytes": null,
       "cutId": "fc0742a8768514fbaf00b082dc30ad00bdc26de7a060a1cca3ffb753d5ab8346",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "cd41a6018e07bda09e7c6f94d6b3d4d4f8da74d16e660e52c3159f9745022b3e": {
+      "url": null,
+      "bytes": 15104365,
+      "lines": 10265,
+      "gzip_bytes": null,
+      "cutId": "8ec6bfc3418dcf67ccb24ba4d5ef43a8de42b2f332ad3d84b92f9420e76c4299",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "2bc7c7977b082903895bc85af27f1a3903b60c7d4a8570f52292c9e3eeb3c443": {
+      "url": null,
+      "bytes": 15136905,
+      "lines": 10307,
+      "gzip_bytes": null,
+      "cutId": "90592b725ca3951de8004feababe325d3440af0747e46eb8b82da762ef681491",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "8ac43ad35aea87363ed94095a9486d1e4806b5058d192fcd123e137660bdad19": {
+      "url": null,
+      "bytes": 15197509,
+      "lines": 10381,
+      "gzip_bytes": null,
+      "cutId": "9e576a1c7c06514eea505504addcd48366dd6126dba998ba2bb1721958dec103",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
       "generation": 1
     }

@@ -61,7 +61,9 @@ KEPT = ("itl/changes/", "llm-dlc/traces/", "llm-dlc/index.json", "llm-dlc/decisi
         # A case's and a setup's records: a plan and its revisions are chained by their digests, a handoff and a
         # comparison are read against the ones a phase froze, and a case's brief is compared byte for byte with its
         # frozen copy. None of them is rewritten, whatever it cites.
-        "verification/projects/", "verification/setups/")
+        "verification/projects/", "verification/setups/",
+        # What a real run recorded, with the ids it had then. The replay asks today's code the same question again.
+        "replays/")
 # A brief as it was queued: the user's text, and for a Proof Workflow case the file its frozen copy is compared with.
 KEPT_NAMED = re.compile(r"llm-dlc/loops/[^/]+-brief\.md")
 
@@ -102,6 +104,21 @@ def entries(text: str) -> list[str]:
 def number_of(entry: str) -> int | None:
     found = re.fullmatch(r"VF-(\d+)[a-z]?", entry)
     return int(found.group(1)) if found else None
+
+
+def numbers_for(text: str, before: dict[str, str]) -> tuple[dict[str, str], dict[str, str]]:
+    """The number of each new entry on the page TEXT, and why one can't get a number. BEFORE has the numbers given so far."""
+    ids = entries(text)
+    waiting = [e for e in ids if e.startswith(PREFIX)]
+    clashes = {e: f"two entries of {PAGE} share it: give one of them a slug of its own, in its heading and where it is cited"
+               for e in waiting if waiting.count(e) > 1}
+    clashes.update({e: f"it was numbered before ({before[e]}, {MAP}) and heads a new entry of {PAGE}: give the new entry a "
+                       f"slug of its own" for e in waiting if e in before})
+    taken = [n for n in map(number_of, [*ids, *before.values()]) if n is not None]
+    following = max(taken, default=0) + 1
+    # The page is newest first: the provisional entry lowest on the page is the oldest, and gets the lowest number.
+    due = [e for e in reversed(waiting) if e not in clashes]
+    return {entry: f"VF-{following + i:03d}" for i, entry in enumerate(due)}, clashes
 
 
 def citing(root: Path, *, include_kept: bool = True) -> list[str]:
@@ -178,18 +195,10 @@ def number(root: Path, dry_run: bool = False, others: set[str] | None = None, or
         return {"numbered": {}, "files": [], "left": {}}
     others = others or set()
     text, before = page.read_text(), read_map(root)
-    ids = entries(text)
-    waiting = [e for e in ids if e.startswith(PREFIX)]
-    clashes = {e: f"two entries of {PAGE} share it: give one of them a slug of its own, in its heading and where it is cited"
-               for e in waiting if waiting.count(e) > 1}
-    clashes.update({e: f"it was numbered before ({before[e]}, {MAP}) and heads a new entry of {PAGE}: give the new entry a "
-                       f"slug of its own" for e in waiting if e in before})
-    deferred = [] if PAGE not in others else [e for e in dict.fromkeys(waiting) if e not in clashes]
-    taken = [n for n in map(number_of, [*ids, *before.values()]) if n is not None]
-    following = max(taken, default=0) + 1
-    # The page is newest first: the provisional entry lowest on the page is the oldest, and gets the lowest number.
-    due = [e for e in reversed(waiting) if e not in clashes and not deferred]
-    fresh = {entry: f"VF-{following + i:03d}" for i, entry in enumerate(due)}
+    fresh, clashes = numbers_for(text, before)
+    deferred = []
+    if PAGE in others:
+        deferred, fresh = [e for e in entries(text) if e in fresh], {}
     # An id that heads a new entry though it was numbered before is rewritten nowhere: its citations cannot be told apart.
     numbers = {**{k: v for k, v in before.items() if k not in clashes}, **fresh}
     files, left, skipped, written = [], {}, [], {}

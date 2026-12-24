@@ -12,31 +12,32 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T23:28:09.517Z",
-  "duration_seconds": 55944,
+  "ended": "2026-12-24T20:28:00.068Z",
+  "duration_seconds": 131535,
   "stats": {
-    "turns": 21,
-    "api_calls": 764,
-    "tool_calls": 1081,
+    "turns": 26,
+    "api_calls": 927,
+    "tool_calls": 1304,
     "tool_errors": 14,
-    "compactions": 7,
+    "compactions": 9,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 1584,
-      "output_tokens": 1512245,
-      "cache_read_input_tokens": 267331972,
-      "cache_creation_input_tokens": 4131394
+      "input_tokens": 1924,
+      "output_tokens": 1707216,
+      "cache_read_input_tokens": 327130422,
+      "cache_creation_input_tokens": 4968977
     }
   },
   "tools": {
-    "Bash": 1031,
+    "Bash": 1240,
     "Agent": 14,
-    "SendMessage": 11,
-    "Write": 11,
-    "ToolSearch": 6,
+    "SendMessage": 13,
+    "Write": 12,
+    "ToolSearch": 9,
     "AskUserQuestion": 4,
-    "ListAgents": 3,
-    "Read": 1
+    "ListAgents": 4,
+    "Read": 4,
+    "TaskStop": 4
   },
   "files_touched": [
     "engine/work/src/facts.rs",
@@ -45,6 +46,7 @@
     "~/.cache/in-the-loop/findings-cleanup/close.py",
     "~/.cache/in-the-loop/findings-cleanup/update.py",
     "~/.cache/in-the-loop/reports/findings-cleanup-plan-2026-12-23.md",
+    "~/.cache/in-the-loop/reports/findings-cleanup-result-2026-12-23.md",
     "~/.cache/in-the-loop/reports/itl-why-question-2026-12-23.md",
     "~/.cache/in-the-loop/reports/itl-work-format-2026-12-23.md",
     "~/.cache/in-the-loop/reports/plan-itl-step-6-2026-12-23.md",
@@ -152,24 +154,52 @@
     {
       "index": 7,
       "started": "2026-12-23T22:33:11.628Z",
-      "ended": "2026-12-23T23:28:09.517Z",
-      "turns": 1,
-      "api_calls": 101,
+      "ended": "2026-12-23T23:56:51.776Z",
+      "turns": 3,
+      "api_calls": 138,
       "usage": {
-        "input_tokens": 206,
-        "output_tokens": 105317,
-        "cache_read_input_tokens": 32176145,
-        "cache_creation_input_tokens": 459274
+        "input_tokens": 286,
+        "output_tokens": 138431,
+        "cache_read_input_tokens": 51596870,
+        "cache_creation_input_tokens": 542340
       },
-      "peak_context_tokens": 481127
+      "peak_context_tokens": 564586
+    },
+    {
+      "index": 8,
+      "started": "2026-12-24T00:51:31.660Z",
+      "ended": "2026-12-24T19:55:38.065Z",
+      "turns": 2,
+      "api_calls": 95,
+      "usage": {
+        "input_tokens": 196,
+        "output_tokens": 128512,
+        "cache_read_input_tokens": 34109202,
+        "cache_creation_input_tokens": 534864
+      },
+      "peak_context_tokens": 556415
+    },
+    {
+      "index": 9,
+      "started": "2026-12-24T19:55:39.817Z",
+      "ended": "2026-12-24T20:28:00.068Z",
+      "turns": 1,
+      "api_calls": 31,
+      "usage": {
+        "input_tokens": 64,
+        "output_tokens": 33345,
+        "cache_read_input_tokens": 6268523,
+        "cache_creation_input_tokens": 219653
+      },
+      "peak_context_tokens": 241204
     }
   ],
   "log": {
-    "sha256": "d5fbfe330f34bfef5c9f3f44ab296815c8a87d5958d0ea89d2236badcbc370c5",
-    "bytes": 9867388,
-    "lines": 7678,
+    "sha256": "f24df1280c8da82922f702258501ce5ab28af32b3117bb14ee744553958dc61a",
+    "bytes": 11923698,
+    "lines": 9233,
     "gzip_bytes": null,
-    "cutId": "6513d29c8d5ee5032109db215ff707c635407dd948d858ec7d3d1ea34663e441",
+    "cutId": "e5a124028c97a65e3982338bd8eaf5a8ff411fdb4fefa3a98cc3961b20e5ff98",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -813,9 +843,266 @@
       "summary": "Job results · 2 passed",
       "body": "Outputs applied for 2 of the 2 job(s). 20261223-225553-resolve-d9f27e6fa2ad-a5-build-the-jars-a: passed: 1 passed step(s) in 3m03s, peak 1.5 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261223-225553-resolve-fa88a8bdb288-a6-build-the-jars-a: passed: 1 passed step(s) in 3m35s, peak 1.9 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "d5fbfe330f34bfef5c9f3f44ab296815c8a87d5958d0ea89d2236badcbc370c5"
+    },
+    {
+      "change_id": "vnqzknnxysxtrrtltnxqrkkwsuuumxtp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "List the open findings by importance",
+      "body": "`python3 factory finding list` prints the open entries of verification/findings.md, the most important first. It reads the page itself, so there is no second list to keep. An entry that doesn't say how important it is comes first, because somebody has to look at it.\n\nChecked: one unit test on a made-up page, and all tests the change reaches pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "609ca65a8f15995ce235d2a62300f336f841c7442066170adf39c73e0276d6e6"
+    },
+    {
+      "change_id": "uknwrprmnokpsopxnumyvxkntsvlokxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close 59 settled findings and correct the open ones",
+      "body": "The open part of verification/findings.md held 94 entries, most of them history. Each was checked against today's code and records on 2026-12-23. 35 are closed because their closing condition is met or their subject is gone, and say by what. 24 more were the user's to decide, and the user agreed to close them that day. No entry lost its number, heading or text: the outcome stands in front of the old status.\n\nThe 35 that stay open now say how important they are. Those whose facts were out of date are corrected, among them VF-118 (another stop), VF-121 (three commands left), VF-127 (its guide described removed rounds), VF-131 (one step left) and VF-143 (the recording is on). VF-102, 133, 135, 140 and 070 are left to the work on brief setup.\n\nChecked: 149 entries before and after, all links resolve, and the numbers and the register of retired names agree. The proof for each entry was looked up in the code, the job results or by running the test it names.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "39077f0a1b517480cdf22feb949426f71fafa46750384e09998d0cc3596d66f4"
+    },
+    {
+      "change_id": "muoqvrttrnuzxuqxwkwpzrxtkuwlksxu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Redact a value after a line separator inside a log line",
+      "body": "A log is JSON, a line for each record, and JSON lets U+2028, U+2029 and U+0085 stand unescaped in a string. The redactor and the scan cut lines with str.splitlines, which cuts at those characters too. Neither part was JSON then, its escaped line breaks hid the start of the next word, and a key, address or home path after one stayed readable in the sealed log without any report (VF-115, item 9). Both now read a JSON line as one line. Any other text is cut exactly as before, compared on 300,000 random texts.\n\nIn the newest log of 997 sessions 62 lines in 20 logs had been cut. Put together again, none held a credential. So nothing has to be taken down.\n\nIn the same pass: half a character no longer stops the sealing, a marker after `-u` is not taken for a password, and the metrics count a record that holds such a separator. Two kinds of Claude Code entries, call-started and continued-in, keep their type and time and nothing else, so that a commit no longer warns about them (VF-146).\n\nThis is redaction policy 12. The rules are stamped after a full rescan with 0 errors. Every session's log is processed once from its start at its next commit. The new tests fail on the code before. 150 of 150 reached test files pass.\n\nThe message of the commit that closed 59 findings has two numbers wrong: 37 were settled and 22 were the user's decision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f50a29b0fc83f7e3a42ef64bdfa7d6457734aa9e8658e5f3bb6aeb90184d9e81"
+    },
+    {
+      "change_id": "yvkulwmllwyxmtlvytwmsoqsokqsnuvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Commit every recorded decision through the ordinary commit",
+      "body": "`allow approve` and `allow propose` committed the allow list with a `jj commit` of their own whenever another file in the checkout had a change. That went past the commit writer: in the default checkout the working copy then stood on a commit the line doesn't know, and later refreshes there refuse. They now use `sync.py commit --only`, as they already used `sync.py commit` in a clean checkout. `review accept` left its decision uncommitted and told the person to commit it. It commits it the same way now, naming findings by id and kind only (VF-121, cases 2 and its list of commands).\n\nThe path was found by reading. No allow-list commit has been made since the writer went live, so nothing was damaged. Tests with stand-ins hold that no `jj commit` is called and that only the decision's file is named.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e56160dada827a8b5e78f57bbb918fb9c37dc031d2976e020eb72a04c4761875"
+    },
+    {
+      "change_id": "uqnysrykmrwvsmpltqllvtzrsoqvuvyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let only a person promote, and say which logs a mask could not read",
+      "body": "A promotion on the writer's path refused an agent, and let any other process pass that had no terminal, such as a timer or a service, even with --skip-tests. It now needs a person at a terminal, or a rehearsal.\n\nMasking a value looks for it in the stored logs and skipped every log that is not in this checkout without a word. It now says how many there are, how many of them are public, and how to fetch them.\n\nBoth were found while the findings were checked. No entry covered them. Each has a test that fails on the code before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e56160dada827a8b5e78f57bbb918fb9c37dc031d2976e020eb72a04c4761875"
+    },
+    {
+      "change_id": "rsyxnpltpnkotnuzompnzpswwtnrskxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge INK-R's review of the findings list",
+      "body": "`factory finding show 92` opens VF-092 again: the command passes the bare number, and the register pads it. The other commit of the review, on the setup permit test, is left out, because the work on brief setup has the same fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7d33e34bc767497713b0d05278ddef28b9cb87d9240bfcd15d9d0837d69005ba"
+    },
+    {
+      "change_id": "lvywwsztonptzqzqkxlwkrsrruvwqzmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove what a test run's tests leave in the temporary folder",
+      "body": "The verifier keeps the work folder of a check that names none, and a killed test keeps its own. These folders filled a disk twice (VF-036). `test_costs.py run` now gives its tests a temporary folder inside the run's own, which is removed when the run ends. Rust tests get it too.\n\nTested with stand-ins for both languages, and with two real verifier test files, which left nothing behind. The entry stays open until a whole default run has confirmed it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b5cbdc794183503f157081546217e9de73bd5434552ddc375da828f7f93cd9a4"
+    },
+    {
+      "change_id": "suuqyytstzpxrlrvtrzzqontyqmqsyun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Decide 299 older example tasks again (verification pending)",
+      "body": "On 2026-11-23 two faults of the checker were fixed that could let it prove a false claim (VF-055). 299 decided tasks on 48 examples have only receipts of an older checker: 216 proved, 83 refuted. The benchmark and campaign claims were checked again then, these never were. No sign says that one of them is wrong.\n\nThis queues a job an example at priority -1, so that they run when nothing else waits. Each job runs the tasks with the current checker and their old time limits, and compares verdict, vacuity and every obligation with the stored receipt. It fails if anything differs. Only the comparison comes back, since the full receipts would add 107 MB. A changed verdict brings its whole receipt.\n\nOne old claim of example 325 was run through the script by hand within the limits of a probe, with the same verdict.\n\nBatch: older-proofs-again, 48 jobs in verification/batches/older-proofs-again.json\n\nThe same commit closes VF-146 and brings VF-077, VF-115 and VF-121 up to date with the work before it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "893843883b59b16b5dda3dded897c6b7fef1e515a92ebe120a503ecccdae8857"
+    },
+    {
+      "change_id": "twkmsnnulmnvrlxzmmznvpworpzvpotn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ignore quoted entries when listing the open findings",
+      "body": "`factory finding list` leaves out what stands in a code block, so a quoted heading neither hides an entry nor adds one. INK-R found and fixed this in 646e5fc8a578. That commit is taken over here without its fix of the setup permit test, because the work on brief setup has one already.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c006bee50ccb52c5687e7dc87c3161db720127ea22a402c83296a7ade0727669"
+    },
+    {
+      "change_id": "rqpmurylxolwownktxoptxlrvrrqwmww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mask the values a person decides on unless they ask to see them",
+      "body": "`allow approve` and `review accept` printed every real value. An agent that reads the terminal then has them in its own log, which is published. That happened on 2026-11-23, without harm. Both now print masked values, and the real ones with --show-values, as the user decided on 2026-11-27. The operating notes say that agents may read the user's usual tmux session and never the one for such commands.\n\n`review accept` refuses a value whose place in the logs a marker already holds, and points to `allow propose`. Accepting it had only let later logs keep the value.\n\n`review` names a Codex session by 13 characters instead of 8. These ids begin with the time, and the first 8 are the same for sessions started within a minute.\n\nThis closes VF-077 and settles item 11 of VF-115. Tests hold the masking, the flag, the refusal and the session names. 147 of 147 reached test files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "70ceab5b65fa320639fd2269312a2210b785d124eac9d4cc4c59dbd76e489712"
+    },
+    {
+      "change_id": "mluvnmlxpkylkzrrnqyptxtlxkkoqswu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Accept the question file as the project worker wrote it",
+      "body": "Seven finished project reviews were refused at publication since 15 December: \"finite JVM evidence does not match the caller in its job source\" (VF-134). Their evidence is good. The registered comparison.json spells a character as an escape. The worker loaded the file, wrote it again with the character itself, and recorded the digest of that copy, so the publisher found no file with that digest.\n\nThe worker now copies the registered bytes when no question is withheld. The three checks that compare the digest also accept the same document in the worker's earlier form. Any other difference is still refused.\n\nAll seven reviews were rendered in memory with the real records and reach the state reported, as does S11, which was published before. No job has to run again. The entry lists the seven commands with which the watcher publishes them after the landing. 145 of 145 reached test files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d9bd77f92fe5a94d52cc6ca033081c9dc86df271e527238372b5f42e3c9d0ea2"
+    },
+    {
+      "change_id": "vomlulplzxmquwsxtlqqmysxtoxvtusr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare claim and build too when old proofs run again (verification pending)",
+      "body": "INK-R's review of the rerun of 299 older example tasks (eb26c90a8add): a matching verdict could hide a failed build or another claim. The comparison now also requires the same claim, revisions, engine, expectation and every single obligation, and a build that ended well. Applied to the 147 tasks that were decided more than once before, it finds no difference, so it raises no false alarm.\n\nA job runs at the commit that added it, so the 48 jobs are submitted again beside the changed script, as batch older-example-proofs. The first 48 never left this workspace and are removed.\n\nBatch: older-example-proofs, 48 jobs in verification/batches/older-example-proofs.json\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d2f52f021fe325592996e3c6d00a4d9f1c40cff8e4493627bb6ea7f006f18520"
+    },
+    {
+      "change_id": "yvlpmrookqxnvpppyomqumsrmlonpukq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rerun 19 answers beside the route and settle five findings (verification pending)",
+      "body": "The rerun of older proofs covered receipts only. 19 answers of the Spring examples 286 to 290 and 307 are recorded beside the route instead, and also come from a checker older than the two fixes of 2026-11-23. Eleven jobs repeat exactly the steps they rest on, into a folder of their own. Each step fails when a verdict is not the expected one (VF-055).\n\nBatch: older-answers-beside-the-route, 11 jobs in verification/batches/older-answers-beside-the-route.json\n\nFive records of 287, 289, 290 and 307 now name the jobs that repeated them on 2026-11-19, and accept.py accepts all. Three stale verdict texts are corrected (VF-044, VF-041).\n\nThe run skill says that a watcher restarts a run itself after a server error of the client, as the user allowed on 2026-11-20 (VF-047). The queue guide names the way to hold after a brief that works for one from intake (VF-139). The specification points to `itl why` for the session behind a commit (VF-084).\n\nVF-061 shrinks from 33 KB to its policy, its precautions and the one open question. The log moves word for word to verification/vf-061/. The history folder of a batch that never left this workspace is removed.\n\nThe five examples pass validate_example.py, 8 of 8 reached test files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "aa320c6bc61e4e9fc328c5af4bed9c0a6c89afdd04039cd0454d9bdd818ebcbb"
+    },
+    {
+      "change_id": "yskmuxttokqxptxqyvutpywqottzyyqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge INK-R's review of the masked decision commands",
+      "body": "In `review accept` a `--show-values` that stands in the reason is text and no longer acts as the flag, and an option without an action gives the usage instead of a crash.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "863afbbb173a26c7055cc37480f37f36e9a580f8fd47d37e2706d262f9041eb9"
+    },
+    {
+      "change_id": "qzqrnvzqowkqswrqmoxrpkrkmplpurly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let examples 147 and 148 reach their proof (verification pending)",
+      "body": "Both failed before any proof since 6 November (VF-002). The last cause: build.py handed each runner the attempt's folder and looked there for the contracts, which are in the example's own. run() now copies them before the runner starts, and the test goes through run(). The contract for Integer.numberOfLeadingZeros is taken out, since the checker computes the call itself, and the other two name the JDK the proofs run on. A probe of each gave the expected verdict: a JVM refutes 147's contract, and 148 is proved on two tested contracts.\n\nJobs: 20261223-230904-example-147-advised-contracts-for-java-u-4385915c04ce and 20261223-230907-example-148-advised-contracts-for-java-u-a3c8e43d178b\n\nThe reader of the concurrency library's results works again for rounds 2 to 6 and 8. It imported a module that was removed on 2026-12-22. Round 7 stays refused, because a tool that its job ran has changed since, and the guide says so. A test keeps the reader working.\n\nThe acceptance test of example 289 names the checker of the job its record names since the last commit. That test runs only with the slower ones, so that commit missed it.\n\nVF-085 is open again. It was closed with \"nothing failed since\", which was wrong. The entry now holds the cause another session found, and closes when its fix lands. Three guide texts described things that are gone.\n\n166 of 166 reached test files pass, and both examples pass validate_example.py.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "63b20fd45ab7c3678cbd56c6e7eacd89086749df082302b9ad7b58501103e19e"
+    },
+    {
+      "change_id": "quymwnwoktwwwwqltyzpotzsrkyoxxwu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add what two newcomers had to guess on the way to a proof and a blocked job",
+      "body": "Two agents without any context started from the front page (VF-081). One looked for what is proved about a byte-order-mark bug in Commons IO, the other for the reason why a job cannot start. Both reached every record without leaving the path, so the entry closes.\n\nTen places needed a sentence. Example 338's page now names its claim and both verdicts. The Java proof guide explains the reset modes, the meaning of result == 1 and the counterexample, and links the observations. The jobs guide says which job to ask, where a withheld receipt is and which logs hold the build command and the number of tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b84d9e02ac2d18a9e13c97bb55af0ecdc3fd644ca5b06eb879eb2fe2f0e5d26a"
+    },
+    {
+      "change_id": "vunxzpnkqvtvumtuqurusnwkskvylyvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line into the clean-up of the findings list",
+      "body": "The line had taken in the four proof briefs' setups and the new entry VF-150, which gets an importance here so that the list can sort it. The findings page merged without a conflict, with 150 entries. The two scripts and two tests this series adds under verification/ are in the script inventory.\n\n202 of 203 reached test files passed on the merged state. The last one asked for the inventory and passes with it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "af33499da963c100a8f97e40593abdfb19b2ac002a8c9811cc67dde5f1cd24f7"
+    },
+    {
+      "change_id": "xonkzmuxpmorqqskuysmqvvxuzqrqxkq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Redact a curl password behind a user name that holds a marker",
+      "body": "The redaction change earlier in this series made the curl rule stop at the marker another rule had left. That went too far: where such a marker stands inside the user's name, the password behind it stayed visible, and no scan reported it. INK-R found it with invented values. It never reached the line.\n\nA marker now counts as one piece of the name. Its own colon separates nothing, and a password after a separate colon goes as before. On 400,000 random texts of switches, markers, colons and keys, no user and password pair is visible that the rule before this series hid, and a second pass changes nothing. The rules are stamped after a full rescan with 0 errors.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c803434277da99ad180ca96d83100af1d3a88c06d747b9ef1b60d876141f85cc"
+    },
+    {
+      "change_id": "yvzmvyowxxwwulpmmyslotwlpttztlnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the session that made a commit, and take in INK-R's other notes",
+      "body": "`sync.py trace REV` prints `made by`: the session whose command made the commit, from the record the writer keeps on the machine. The trace lines of a commit also name sessions that were only at work beside it. VF-084 had been closed with a claim about `itl why` that is not so, and its text and the specification are corrected (51e47b1518d6). A damaged row in the record leaves the maker unknown.\n\nA decision's commit always names its file with --only. Checking first whether other files had changes left a gap in which another session's edit could slip in (08635916b16c).\n\nThe jobs guide describes the way from a blocked job to the evidence as it works on the real job of VF-081 (ea29ce6cba62). Smaller corrections: which notes of examples 147 and 148 are history, when VF-055 can close if a verdict does change, what VF-127 once waited for, and the full job names in VF-051.\n\n151 of 151 reached test files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1eca7065deb0a7e949be6cbb3913dbb0ab1d0a7366b03a463ce743a1d3c327fb"
+    },
+    {
+      "change_id": "zssyrrkzxtllptyxtwvqlywtwywzusll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the dark run and the landing record into the clean-up of the findings list",
+      "body": "The line had taken in the saved decisions, the landing record and the dark run (5a3d10ec84b6). Both sides had added an import to factory/test_commands.py, and both are kept. The cost inventory is the line's, estimated again. The generated pages come from `sync.py regenerate`.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "306af5ccaf68130dbf529f9c0d0fd39efc4b5ca585b31bfc2b68bc8ada46a221"
+    },
+    {
+      "change_id": "ymvpzkwnrytzurszlmnznuypywvzqvqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take the redaction change out of the clean-up series again",
+      "body": "This series can then land without changing redaction_rules.py, redactor.py or trace_cut.py. Any change to one of them makes every session's log be processed once from its start, and the user wants that settled on its own first.\n\nThe two commits f42bfca8bb12 and 315539b8c617 stay in the history, because later commits and the queued jobs stand on them. All they changed is as on the line again: the rules, the readers of a log, the tests, the recorded baseline and the specification. VF-146 is open again, and VF-115 says that the fix for its item 9 waits.\n\n151 of 151 quick test files pass and the 70 saved cases agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a4a584f348134d670b3f1ed3d1ba9ad4f3aa4bf66fefcc02f6dbd35a90cd2ef7"
+    },
+    {
+      "change_id": "pxpvpoyuyzwnnmxmtszvullonkksqmpz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the landed setup and proof work into the clean-up of the findings list",
+      "body": "Takes in the line up to 39ea77300994. Only verification/findings.md had a real conflict. It keeps the line's change to every entry: VF-142 is closed, VF-150 and VF-065 have their new rows, and VF-151 to VF-153 are new. The three new ones get an importance, as every open entry has now: 2 for VF-152, 3 for the other two. The generated files were made again from both sides.\n\nNothing here changes redaction_rules.py, redactor.py or trace_cut.py against the line, nor any other file the results of the redaction are filed under.\n\nAll 202 quick test files that the merged series reaches pass, and 77 saved cases agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5e55e3488ddbd4f965d592cfc2c13adf5298c5cce6d2620cdc72b3d4ae0f0ff9"
+    },
+    {
+      "change_id": "yqxssvusutmywkwnxlnmslozmlnopqqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Settle six findings with the user's answers and keep run records private",
+      "body": "The user answered the open questions of the findings list on 2026-12-24.\n\nVF-061 is decided: the user chooses the client of each brief in advance, stopped cases stay set aside, and only the user makes exceptions. VF-118 is decided: the lz4 cold start stands under its six premises. VF-059 and VF-127 stay parked, at the user's word.\n\nVF-078 is closed: the records of single runs stay private. sync.py no longer publishes such a record even if a run works in the default workspace, and the unused command that copied records there for publication is gone.\n\nVF-130 is closed: a promotion counts an output that a failed job never wrote as not_produced, and no longer among the inputs that went missing. An existing test now checks both counts.\n\nVF-085 is closed too, since its fix has landed.\n\nThe quick tests that the change reaches pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cc4e2ef421f81676d208f3a9436ead6e7fe3db743cd8cfc63a82311ebc7dbeee"
+    },
+    {
+      "change_id": "nkmktswpkynuppxkzoqqlkyzswrvqtqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line into the clean-up of the findings list",
+      "body": "Takes in 6347ee50a364. VF-153 keeps the line's new text and its importance.\n\nThe series up to 460fc620a16f passed every test it reaches, the slow ones included: 227 of 227 files, without a retry. The line has only added a job's result and this text since, and the quick tests pass on the merged files.\n\nNothing here changes redaction_rules.py, redactor.py or trace_cut.py against the line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "58bc28c6d9dcf094de145256dd6ac918dfb0d363f9d73e5ee72cb56201481242"
+    },
+    {
+      "change_id": "wotovmwmyvuyrzqzstzszxnlrmywxtmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set proof-04-unicode-parsing aside",
+      "body": "The user holds the queue after proof-01 and proof-03 are done. The queue recorded this at 17:46 UTC, but its own commit of the log entry ran into a time limit of jj on a busy machine. `brief_queue.py release proof-04-unicode-parsing` returns the brief.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e1ebc83c10e0f3d9b6d628f9c102a03ebfce14fc7b4ab3e9c298fc33a5e0917d"
+    },
+    {
+      "change_id": "owrzkwvuqvulxmrsvkuuuqqlmpnvknrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261224-184500-proof-03-any-length-u1-783a98a8: passed: 1 passed step(s) in 15m04s, peak 900.0 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-u6-c2f9b925: passed: 1 passed step(s) in 5m18s, peak 432.2 MiB (estimated 10m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-194802-resolve-268fd9819b3a-v03-build-the-jars: passed: 1 passed step(s) in 25m26s, peak 8.4 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "92c469ca71349ba6ebae59add1a4fe3808b3f524da931a20ee498d6b7e32be76"
+    },
+    {
+      "change_id": "vqtpwrmsqzrvuuxrkmmwmllkymmkmwqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-corrected random-ends · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-ends-bec84ed4: failed: 1 failed step(s) in 0.4s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-ends is not there (missing) Collected by the shared verification keeper.",
+      "log_sha256": "f24df1280c8da82922f702258501ce5ab28af32b3117bb14ee744553958dc61a"
+    },
+    {
+      "change_id": "ownvqlxzoyswupqklvrpsyuvummvntks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-corrected random-wide · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-wide-4ca09cec: failed: 1 failed step(s) in 0.4s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-wide is not there (missing) Collected by the shared verification keeper.",
+      "log_sha256": "f24df1280c8da82922f702258501ce5ab28af32b3117bb14ee744553958dc61a"
+    },
+    {
+      "change_id": "oxpstuoprsnxxtllqxzrkmmlupntvvwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return proof-02-collections to the brief queue",
+      "body": "`brief_queue.py release proof-02-collections` puts it back where it was.",
+      "log_sha256": "f24df1280c8da82922f702258501ce5ab28af32b3117bb14ee744553958dc61a"
+    },
+    {
+      "change_id": "okywmnlopskumonpqxxvlutwmoornlvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief proof-02-collections",
+      "body": "Admit revision 3 of proof-02-collections with its frozen plan and queue decision.",
+      "log_sha256": "f24df1280c8da82922f702258501ce5ab28af32b3117bb14ee744553958dc61a"
+    },
+    {
+      "change_id": "wnwwztlpsyoyroxqutvsornqvkkquurn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set proof-02-collections aside",
+      "body": "proof-02-collections leaves its turn on the brief queue with its runs and its place: The user holds the queue after proof-01 and proof-03 are done. The setup stays ready.. `brief_queue.py release proof-02-collections` returns it.",
+      "log_sha256": "f24df1280c8da82922f702258501ce5ab28af32b3117bb14ee744553958dc61a"
     }
   ],
   "logs": {
+    "0592b5acca617baa5ba08478d24a31315f29a0158ece2eb30a7a6cffc2ec7923": {
+      "bytes": 739815,
+      "lines": 345,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3df79aa50384440316855e536be30e6eba605fbdb2606d2d3beea258ffb63ed8",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-afbce9e12cea92406",
+      "generation": 1
+    },
     "104b4ac284373e36c7614e85438f2df1f92984ed06f78025340f34427a8f5a3c": {
       "bytes": 3394932,
       "lines": 2243,
@@ -825,12 +1112,48 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "123858cdb6db4c3f30bcbd7dbed9733d3b235555b407f5b38941dc4794af0b86": {
+      "bytes": 953325,
+      "lines": 371,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f742022ea50ac87334a4b9a3b0d9bf874b58538393f96864709bd323217e0d8c",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a4f0c98dbe92293b4",
+      "generation": 1
+    },
     "12f259f58c111c3248a5d611dda28c726fdba021c421975c845ed4449ee095c5": {
       "bytes": 7177922,
       "lines": 5620,
       "gzip_bytes": null,
       "url": null,
       "cutId": "84509b1826a5ea40ca64e7ead6339edcfceca3d4529cf458956f84d7243e9a6d",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "1abe397875b1938a3c8bb8d9440151312c67a72f5e027e3baaa8d74c018304cc": {
+      "bytes": 9846481,
+      "lines": 7655,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8451c7414990be6321cfa306a67682c8e75ea51c163a1a3fa171384a7516ec4b",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "1b91236f7fa3df115c42f74d01200d19a20c728e3d3cbb6fcc5cc4d0a09d8f26": {
+      "bytes": 953327,
+      "lines": 372,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "bbbf468a4c5b74ec0e749387fed86f2559359c638e236cfd326cf9a6f56e3f86",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a4f0c98dbe92293b4",
+      "generation": 1
+    },
+    "1eca7065deb0a7e949be6cbb3913dbb0ab1d0a7366b03a463ce743a1d3c327fb": {
+      "bytes": 10160112,
+      "lines": 8717,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c01fb50d59fa6eb0757eeb4a454670409fec7498ce349db528a02ddfa3fac6a4",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -852,12 +1175,39 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "265010a5fbcf3bc836e39c1e1058a6b7c3c70d8603e263229a59e7173a6f2e9e": {
+      "bytes": 91586,
+      "lines": 46,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "202139ecb6fdb9564796474bd4d01933b8278bd9940cf4149c0cbf0d5ccfe3a6",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a9a44f2ba61dabea7",
+      "generation": 1
+    },
     "28f40c0848a116c8a8bd45274dc2f427be48afbafdd5bbdc4f35989ccc10b0ed": {
       "bytes": 5779085,
       "lines": 4257,
       "gzip_bytes": null,
       "url": null,
       "cutId": "024a5f7123db88ad0092d5de8ff7d409dbf4d1beace1bdd2662c42f3d6cb51cf",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "306af5ccaf68130dbf529f9c0d0fd39efc4b5ca585b31bfc2b68bc8ada46a221": {
+      "bytes": 10168114,
+      "lines": 8727,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5073b6a0276815f983d9dec9de4b49fb00168f87f40283b6fe27ae254a01ce3c",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "39077f0a1b517480cdf22feb949426f71fafa46750384e09998d0cc3596d66f4": {
+      "bytes": 8164427,
+      "lines": 6371,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "19ce7f13e35e345ab487a9ce28ddd3a5cf8316031e1de9c19a688f4dd607c4bd",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -879,6 +1229,24 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9",
       "generation": 1
     },
+    "48450e8b69916c2159e827fb6e83b41464fa3f96a28b03dac20b0e20b2a0b3a9": {
+      "bytes": 316131,
+      "lines": 168,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a8b6d30ab38c64660cab3cc90861d39f84ff3e44fcef355a9c802d7ef8dd281a",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a980306a2bee601b0",
+      "generation": 1
+    },
+    "49eeb9eb0697ba9c4cf8dfdcaf8b83fe7560a8d4072a3bb4ec3a059a62a7a261": {
+      "bytes": 1055598,
+      "lines": 573,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fc02cb7cd3625e655116bf2facd13ced9ad1ba09a609ec6f6f97ed2e9cb77198",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-abb791e08b9d9b812",
+      "generation": 1
+    },
     "4ad05ee22ca53a174266997168c2c2002321e47087064849e1d77c18ed33d6ae": {
       "bytes": 2236131,
       "lines": 1239,
@@ -897,12 +1265,57 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "58bc28c6d9dcf094de145256dd6ac918dfb0d363f9d73e5ee72cb56201481242": {
+      "bytes": 11117830,
+      "lines": 8565,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "68c872782067db9059b5d61e311d9ff15392e24ffc04b0e73dce22ac25820c48",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "5dc52dfb6a14ebb30c7178595bd45b7a58b0944ec99cdb30e1bba68186a329d7": {
       "bytes": 3099961,
       "lines": 2006,
       "gzip_bytes": null,
       "url": null,
       "cutId": "28354d98f2da716406184aabac089a4ec9b51389f91b653b387e5e836fa2545e",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "5e55e3488ddbd4f965d592cfc2c13adf5298c5cce6d2620cdc72b3d4ae0f0ff9": {
+      "bytes": 10537813,
+      "lines": 8219,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5a01a16d3da043616b64dc5c6fd34f14617163bc9fc59f3e6ad89294f2c0b569",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "609ca65a8f15995ce235d2a62300f336f841c7442066170adf39c73e0276d6e6": {
+      "bytes": 8159497,
+      "lines": 6366,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5aa26c759a493011227e99e16c52bc85b389f0fce7dc25ce098023113f36b5f5",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "63b20fd45ab7c3678cbd56c6e7eacd89086749df082302b9ad7b58501103e19e": {
+      "bytes": 9804001,
+      "lines": 8317,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "71ed84f89680c779217dda2b1fba4d3f290dd1008f459f091c6498274b32cf9e",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "68020866a928d6c2ca3b1a04b17efa441dca2e215f3b3315ee405862e4c892a9": {
+      "bytes": 7970624,
+      "lines": 6243,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3f977b87ae534e4e17d1ca5785697f88e2a0b2c9af2cb71af7543f938bad29ca",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -915,6 +1328,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "70ceab5b65fa320639fd2269312a2210b785d124eac9d4cc4c59dbd76e489712": {
+      "bytes": 9174228,
+      "lines": 7843,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1aec9ce81f563060c1ee2dcf61a9b7eacfff14388d9ba20bf1c075d670c9ac3e",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "78b723d149ae5df2d5c36d42568c80246c6a0919c72dbed52eed65ffa7af8296": {
       "bytes": 5399212,
       "lines": 3877,
@@ -924,6 +1346,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "7bad5a70d56638987f9e5d797422736431dffcfba809f4ea162e19ac6c3efe44": {
+      "bytes": 236569,
+      "lines": 125,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "992681a0109e76af509e716beae0b2c7ecee5a0a4576343f0007bdc4013ad1c4",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a980306a2bee601b0",
+      "generation": 1
+    },
     "7bcf7de8a019ecb6a55015749e20f6080d39b666e0e6979be8ff48fa09d15aa0": {
       "bytes": 843790,
       "lines": 333,
@@ -931,6 +1362,42 @@
       "url": null,
       "cutId": "d57799278f1dbd9b9a05729bcf5b5cb78d0028b8ffa0e5f874387fc5e68a0d5e",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9",
+      "generation": 1
+    },
+    "7d33e34bc767497713b0d05278ddef28b9cb87d9240bfcd15d9d0837d69005ba": {
+      "bytes": 8643725,
+      "lines": 7386,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0936f0deeb702ccd468ec69cb51e6cf0522f2059a1d41a2926fe3bd5d66c839c",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "863afbbb173a26c7055cc37480f37f36e9a580f8fd47d37e2706d262f9041eb9": {
+      "bytes": 9551455,
+      "lines": 8118,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a6e473681e647f65c9e6405895ba4ff82e2afff06e63351b7ea8cc889c9a15b0",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "893843883b59b16b5dda3dded897c6b7fef1e515a92ebe120a503ecccdae8857": {
+      "bytes": 9027632,
+      "lines": 7731,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "dc643bb74a501ac0b8cc902f0a9b838cbfc02a46d5977ef7e77cd287c23a1c68",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "920b5f84d54dcdb855eac651bd5665aa6e7f718ae39f9f2def6ad342e977c1b6": {
+      "bytes": 635761,
+      "lines": 331,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fa326bcc6b9857191c029fc30caa83a1ca5143630fb5349f705fb9bd6036c83e",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a570fcc409b0e1a44",
       "generation": 1
     },
     "93588ca0ac7a685f7c6b6681341b0d668bf446b7017f4f1e06ad4921b030738e": {
@@ -960,12 +1427,39 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "a3844b5aef631ea7f29a71558211452e381e0da949d2b108285cd685ff4ade49": {
+      "bytes": 9814097,
+      "lines": 7616,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "40246a8b5fe0dce0b85ffd178cd3efe1e017f90db0bcbcee02d790f90c77c0e1",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "a4a584f348134d670b3f1ed3d1ba9ad4f3aa4bf66fefcc02f6dbd35a90cd2ef7": {
+      "bytes": 10450131,
+      "lines": 8151,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b61a44bddc13f90328792a629a6eada712cf2419bfb40d709bdbb0a2113e5c8b",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "a5d8b5c22e5f39415c57d3d229db3678ff423b05a848cf6c432d3faee487bc41": {
       "bytes": 4726836,
       "lines": 3271,
       "gzip_bytes": null,
       "url": null,
       "cutId": "b3ec7387240e02af04cf8d695836804b780cb4143f2529c3e758fcfcee9f647f",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "aa320c6bc61e4e9fc328c5af4bed9c0a6c89afdd04039cd0454d9bdd818ebcbb": {
+      "bytes": 9535209,
+      "lines": 8102,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2970c32ccdbc17bb4f4110f396c5f6fa541c3645bf480a8cd6dd13120bdaa016",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -978,6 +1472,51 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9",
       "generation": 1
     },
+    "af33499da963c100a8f97e40593abdfb19b2ac002a8c9811cc67dde5f1cd24f7": {
+      "bytes": 9934950,
+      "lines": 8494,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9304af58cb281a2b86150e80216d2a8722b22fe46a48a33046f7f2334b15c5ab",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "b5cbdc794183503f157081546217e9de73bd5434552ddc375da828f7f93cd9a4": {
+      "bytes": 8821642,
+      "lines": 7562,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4145b0ea3b766b0f8a5271a3b1553eac660ca58b10b9b3263ec8bb1f85cb5314",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "b84d9e02ac2d18a9e13c97bb55af0ecdc3fd644ca5b06eb879eb2fe2f0e5d26a": {
+      "bytes": 9896504,
+      "lines": 8449,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "74ccd1b7641ff35a5540e23212a3cbe505675fc2b331b130417ecf645782fe13",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "be1d0abc1e1913598125cbdcfc35e24fb79e2bdef54df1908fe90fd072e69b19": {
+      "bytes": 779657,
+      "lines": 356,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2014e3363a7f6c08c3ce065014e04a9ede70f30e4bdfca0c3df820225051812b",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad473e64ceef6ceb0",
+      "generation": 1
+    },
+    "c006bee50ccb52c5687e7dc87c3161db720127ea22a402c83296a7ade0727669": {
+      "bytes": 9065798,
+      "lines": 7776,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e07bba24936be633cdbc75fcd32ee352a52b469eab2832f339dedeed9758be9f",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "c24681b511b8094f20d911de288d6700c2a999a5507a9d1a10921668eed75621": {
       "bytes": 5247079,
       "lines": 3735,
@@ -985,6 +1524,42 @@
       "url": null,
       "cutId": "168b03ca4a438cec12431b45149a3c43bbd08577073e1b76b9d7f1042da03109",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "c2b3d967ced933cd048c743fa696fa30cccf7ff009b41d3086a32cae3d55fb07": {
+      "bytes": 322076,
+      "lines": 174,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "41304c99e480dc6f54af91f78cf2df178185698e4a7b77c9ba5236b1c15e85ce",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a980306a2bee601b0",
+      "generation": 1
+    },
+    "c803434277da99ad180ca96d83100af1d3a88c06d747b9ef1b60d876141f85cc": {
+      "bytes": 10155480,
+      "lines": 8712,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "80d866de60bd3f3882da40e735c38655cc22df2d95470df143951b5ada781bbe",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "c8227ec839a7bfcc5ab3eae6782089abae3ffdfdc9e5a23ba58380a7d786002c": {
+      "bytes": 805908,
+      "lines": 370,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fc1e44080d7c68ac86d4544143e4b8ee16cb58ccb6f08ce2a7a9070f1042997f",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-aea3f548b97892526",
+      "generation": 1
+    },
+    "cabed36c922b686faf3239b15abe5a0ccda789def05d4f9bcba64e44a79ad9f0": {
+      "bytes": 175478,
+      "lines": 84,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e5b22947d944517ae8b2c3adb27944e49625c5ba5dbebcf773db7d345c392ef6",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a9a44f2ba61dabea7",
       "generation": 1
     },
     "cb1161ced682ef93773a2b50860f19320b50783640001f62a993aaa710605b09": {
@@ -996,12 +1571,30 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a2d55d08fb5452772",
       "generation": 1
     },
+    "cc4e2ef421f81676d208f3a9436ead6e7fe3db743cd8cfc63a82311ebc7dbeee": {
+      "bytes": 10697464,
+      "lines": 8299,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d8a9aeca1305789b23f16fa300590475702981042fb568136aba5c84feb692f1",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "d2a31cc10b3e3bad086e8df2dd535a1f08ed42d6289ccde29c459ec98680f2c8": {
       "bytes": 6340586,
       "lines": 4779,
       "gzip_bytes": null,
       "url": null,
       "cutId": "daa7654d3271f75f8a01e786476274980cccaed67520f2adbb7767e7d525fdd3",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "d2f52f021fe325592996e3c6d00a4d9f1c40cff8e4493627bb6ea7f006f18520": {
+      "bytes": 9324958,
+      "lines": 7961,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "937e1381cb0f40e6d04000816240842764c93bba1ddd744628e2bfef6807caa9",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -1014,6 +1607,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "d5fbfe330f34bfef5c9f3f44ab296815c8a87d5958d0ea89d2236badcbc370c5": {
+      "bytes": 9867388,
+      "lines": 7678,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6513d29c8d5ee5032109db215ff707c635407dd948d858ec7d3d1ea34663e441",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "d7e25e89500023b8e7d2d99a6e44edc71dd7ba31ac37f10a7f8931ee7f279c39": {
       "bytes": 1098352,
       "lines": 513,
@@ -1023,6 +1625,33 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a328c9ddc249243aa",
       "generation": 1
     },
+    "d9bd77f92fe5a94d52cc6ca033081c9dc86df271e527238372b5f42e3c9d0ea2": {
+      "bytes": 9244273,
+      "lines": 7898,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e149f610cc79595082075031ace562268d5b1881955ab2b9ee9a428e63656b4c",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "dd3e0832da8b5b4af1289e15c712b6cc0ef0ec95ca128964687d9f2fa75ad774": {
+      "bytes": 9836421,
+      "lines": 7643,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4af122b19ad4cdcc03db591c139012e03593885d110785bada4b0383021c20d0",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "e1ebc83c10e0f3d9b6d628f9c102a03ebfce14fc7b4ab3e9c298fc33a5e0917d": {
+      "bytes": 11344721,
+      "lines": 8744,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d93c12e2142c129c3fad60b1ba92c626d1de312da47503de85deeaad41c1ec2f",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "e2dcda62d6186371ffc01ad9f9638165f30fd8972894d38eaa2979f4fd5d994f": {
       "bytes": 5894693,
       "lines": 4390,
@@ -1030,6 +1659,24 @@
       "url": null,
       "cutId": "4b331c08873b3570f525355900551f076f067d08c77a4b3f9dffa62d3664b8e7",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "e56160dada827a8b5e78f57bbb918fb9c37dc031d2976e020eb72a04c4761875": {
+      "bytes": 8635656,
+      "lines": 7376,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0b0e1a1d81598b69095ce1a945f19910fe308e2347bd5a992dd967052d09fb60",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "e583b856a4c411ce7fc061220bd69f1f33f5b4c7f69427e540c07663215cf2a3": {
+      "bytes": 51727,
+      "lines": 44,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ef895a2559d9132ccf91508aaddc264dfd77df3499bd456a2efcf7579ea3b932",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a980306a2bee601b0",
       "generation": 1
     },
     "eaa61e7bc6cb906ffcb2e4e8ff27c1beeec17d4d16b8ead8490cbb92d57f581f": {
@@ -1059,6 +1706,33 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "f093dac82f61da303b87e01282dfcc8b698c823ebfa4fa318e76304b82ba688b": {
+      "bytes": 926475,
+      "lines": 421,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4c16aa2dfce1e04a99581243976c8e6fc617419fcb115e4459ddce93d6671221",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ab4b412bbfc3e83b2",
+      "generation": 1
+    },
+    "f50a29b0fc83f7e3a42ef64bdfa7d6457734aa9e8658e5f3bb6aeb90184d9e81": {
+      "bytes": 8611229,
+      "lines": 7345,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "29882eab954abfc6171bf40778630148f5cb644e5c227247305c9eff6dff5ba9",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "f6d0347e9e70afda5a329de298b21bbc83a9573ce3bd14952f89aa478d556302": {
+      "bytes": 613891,
+      "lines": 280,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b2527badb40e9651b0c4aab1ef1676eb2b7aecb2b85d061821ed2f8a9a217fb0",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a22cc84587a330763",
+      "generation": 1
+    },
     "f9c841ac6c6061abcf6d36db1b15ba21f0bfcacce2ab1fc827cfa4bf127596dd": {
       "bytes": 1808768,
       "lines": 1038,
@@ -1077,156 +1751,21 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
-    "68020866a928d6c2ca3b1a04b17efa441dca2e215f3b3315ee405862e4c892a9": {
+    "92c469ca71349ba6ebae59add1a4fe3808b3f524da931a20ee498d6b7e32be76": {
       "url": null,
-      "bytes": 7970624,
-      "lines": 6243,
+      "bytes": 11899996,
+      "lines": 9205,
       "gzip_bytes": null,
-      "cutId": "3f977b87ae534e4e17d1ca5785697f88e2a0b2c9af2cb71af7543f938bad29ca",
+      "cutId": "27f10d5ab48654b2dc3b20c16aa3411b8da5a9700411c41cea4db1999225c3d1",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
-    "f6d0347e9e70afda5a329de298b21bbc83a9573ce3bd14952f89aa478d556302": {
+    "f24df1280c8da82922f702258501ce5ab28af32b3117bb14ee744553958dc61a": {
       "url": null,
-      "bytes": 613891,
-      "lines": 280,
+      "bytes": 11923698,
+      "lines": 9233,
       "gzip_bytes": null,
-      "cutId": "b2527badb40e9651b0c4aab1ef1676eb2b7aecb2b85d061821ed2f8a9a217fb0",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a22cc84587a330763",
-      "generation": 1
-    },
-    "1b91236f7fa3df115c42f74d01200d19a20c728e3d3cbb6fcc5cc4d0a09d8f26": {
-      "url": null,
-      "bytes": 953327,
-      "lines": 372,
-      "gzip_bytes": null,
-      "cutId": "bbbf468a4c5b74ec0e749387fed86f2559359c638e236cfd326cf9a6f56e3f86",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a4f0c98dbe92293b4",
-      "generation": 1
-    },
-    "920b5f84d54dcdb855eac651bd5665aa6e7f718ae39f9f2def6ad342e977c1b6": {
-      "url": null,
-      "bytes": 635761,
-      "lines": 331,
-      "gzip_bytes": null,
-      "cutId": "fa326bcc6b9857191c029fc30caa83a1ca5143630fb5349f705fb9bd6036c83e",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a570fcc409b0e1a44",
-      "generation": 1
-    },
-    "f093dac82f61da303b87e01282dfcc8b698c823ebfa4fa318e76304b82ba688b": {
-      "url": null,
-      "bytes": 926475,
-      "lines": 421,
-      "gzip_bytes": null,
-      "cutId": "4c16aa2dfce1e04a99581243976c8e6fc617419fcb115e4459ddce93d6671221",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ab4b412bbfc3e83b2",
-      "generation": 1
-    },
-    "49eeb9eb0697ba9c4cf8dfdcaf8b83fe7560a8d4072a3bb4ec3a059a62a7a261": {
-      "url": null,
-      "bytes": 1055598,
-      "lines": 573,
-      "gzip_bytes": null,
-      "cutId": "fc02cb7cd3625e655116bf2facd13ced9ad1ba09a609ec6f6f97ed2e9cb77198",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-abb791e08b9d9b812",
-      "generation": 1
-    },
-    "be1d0abc1e1913598125cbdcfc35e24fb79e2bdef54df1908fe90fd072e69b19": {
-      "url": null,
-      "bytes": 779657,
-      "lines": 356,
-      "gzip_bytes": null,
-      "cutId": "2014e3363a7f6c08c3ce065014e04a9ede70f30e4bdfca0c3df820225051812b",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad473e64ceef6ceb0",
-      "generation": 1
-    },
-    "c8227ec839a7bfcc5ab3eae6782089abae3ffdfdc9e5a23ba58380a7d786002c": {
-      "url": null,
-      "bytes": 805908,
-      "lines": 370,
-      "gzip_bytes": null,
-      "cutId": "fc1e44080d7c68ac86d4544143e4b8ee16cb58ccb6f08ce2a7a9070f1042997f",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-aea3f548b97892526",
-      "generation": 1
-    },
-    "0592b5acca617baa5ba08478d24a31315f29a0158ece2eb30a7a6cffc2ec7923": {
-      "url": null,
-      "bytes": 739815,
-      "lines": 345,
-      "gzip_bytes": null,
-      "cutId": "3df79aa50384440316855e536be30e6eba605fbdb2606d2d3beea258ffb63ed8",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-afbce9e12cea92406",
-      "generation": 1
-    },
-    "a3844b5aef631ea7f29a71558211452e381e0da949d2b108285cd685ff4ade49": {
-      "url": null,
-      "bytes": 9814097,
-      "lines": 7616,
-      "gzip_bytes": null,
-      "cutId": "40246a8b5fe0dce0b85ffd178cd3efe1e017f90db0bcbcee02d790f90c77c0e1",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "7bad5a70d56638987f9e5d797422736431dffcfba809f4ea162e19ac6c3efe44": {
-      "url": null,
-      "bytes": 236569,
-      "lines": 125,
-      "gzip_bytes": null,
-      "cutId": "992681a0109e76af509e716beae0b2c7ecee5a0a4576343f0007bdc4013ad1c4",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a980306a2bee601b0",
-      "generation": 1
-    },
-    "cabed36c922b686faf3239b15abe5a0ccda789def05d4f9bcba64e44a79ad9f0": {
-      "url": null,
-      "bytes": 175478,
-      "lines": 84,
-      "gzip_bytes": null,
-      "cutId": "e5b22947d944517ae8b2c3adb27944e49625c5ba5dbebcf773db7d345c392ef6",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a9a44f2ba61dabea7",
-      "generation": 1
-    },
-    "48450e8b69916c2159e827fb6e83b41464fa3f96a28b03dac20b0e20b2a0b3a9": {
-      "url": null,
-      "bytes": 316131,
-      "lines": 168,
-      "gzip_bytes": null,
-      "cutId": "a8b6d30ab38c64660cab3cc90861d39f84ff3e44fcef355a9c802d7ef8dd281a",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a980306a2bee601b0",
-      "generation": 1
-    },
-    "dd3e0832da8b5b4af1289e15c712b6cc0ef0ec95ca128964687d9f2fa75ad774": {
-      "url": null,
-      "bytes": 9836421,
-      "lines": 7643,
-      "gzip_bytes": null,
-      "cutId": "4af122b19ad4cdcc03db591c139012e03593885d110785bada4b0383021c20d0",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "c2b3d967ced933cd048c743fa696fa30cccf7ff009b41d3086a32cae3d55fb07": {
-      "url": null,
-      "bytes": 322076,
-      "lines": 174,
-      "gzip_bytes": null,
-      "cutId": "41304c99e480dc6f54af91f78cf2df178185698e4a7b77c9ba5236b1c15e85ce",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a980306a2bee601b0",
-      "generation": 1
-    },
-    "1abe397875b1938a3c8bb8d9440151312c67a72f5e027e3baaa8d74c018304cc": {
-      "url": null,
-      "bytes": 9846481,
-      "lines": 7655,
-      "gzip_bytes": null,
-      "cutId": "8451c7414990be6321cfa306a67682c8e75ea51c163a1a3fa171384a7516ec4b",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "d5fbfe330f34bfef5c9f3f44ab296815c8a87d5958d0ea89d2236badcbc370c5": {
-      "url": null,
-      "bytes": 9867388,
-      "lines": 7678,
-      "gzip_bytes": null,
-      "cutId": "6513d29c8d5ee5032109db215ff707c635407dd948d858ec7d3d1ea34663e441",
+      "cutId": "e5a124028c97a65e3982338bd8eaf5a8ff411fdb4fefa3a98cc3961b20e5ff98",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

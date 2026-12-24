@@ -30,6 +30,10 @@ def run(services: Services, args: list[str]) -> int:
         authority = configured(services.repo.REPO)
         if authority:
             from factory.landing import writer_commit
+            if (authority.directory.parent / "itl/pairs").is_dir():
+                from factory.base.pairing import commit_guard
+                with commit_guard(authority):
+                    return writer_commit.commit(services, authority, only, message, explicit)
             return writer_commit.commit(services, authority, only, message, explicit)
         if explicit:
             raise WriterError("no canonical writer is configured for this submission")

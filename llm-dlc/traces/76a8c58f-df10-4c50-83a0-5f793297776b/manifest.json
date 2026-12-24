@@ -1,0 +1,185 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "76a8c58f-df10-4c50-83a0-5f793297776b",
+  "status": "open",
+  "title": "OCO main:29 OpenCode/Pi workers",
+  "first_prompt": "main:29 (OCO) is building support for OpenCode and Pi: starting their workers, delivering tasks to them, and checking what they really did. Its first commit is being saved now. Review it for any possi",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.358"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-24T18:46:08.169Z",
+  "ended": "2026-12-24T20:38:00.930Z",
+  "duration_seconds": 6713,
+  "stats": {
+    "turns": 4,
+    "api_calls": 104,
+    "tool_calls": 160,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 441730,
+    "usage": {
+      "input_tokens": 234,
+      "output_tokens": 113831,
+      "cache_read_input_tokens": 29304230,
+      "cache_creation_input_tokens": 420179
+    }
+  },
+  "tools": {
+    "Bash": 154,
+    "CronCreate": 2,
+    "CronDelete": 1,
+    "TaskStop": 1,
+    "ToolSearch": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "~/.cache/in-the-loop/reports/opencode-pi-review-2026-12-24.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-24T18:46:08.169Z",
+      "ended": "2026-12-24T20:38:00.930Z",
+      "turns": 4,
+      "api_calls": 104,
+      "usage": {
+        "input_tokens": 234,
+        "output_tokens": 113831,
+        "cache_read_input_tokens": 29304230,
+        "cache_creation_input_tokens": 420179
+      },
+      "peak_context_tokens": 441730
+    }
+  ],
+  "log": {
+    "sha256": "a604fe68fe53963cb18fe38b5d5fe9c9f34b296f935b405b1b09b20df736b25a",
+    "bytes": 1242182,
+    "lines": 1115,
+    "gzip_bytes": null,
+    "cutId": "fcad4517e3ecb344775b4f77b62761e438bcdec57b932b004edbed387496dc2b",
+    "generation": 1,
+    "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "umvltnzywznzzpzppovnopmruswnpuyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read OpenCode and Pi results as the pinned clients write them",
+      "body": "Pi saves its own system message ahead of the user's prompt, so the reader refused every real first turn as an ambiguous delivery. System messages are now left out before the prompt is matched. A shell started over RPC, an extension's message, or any message during a compaction is refused.\n\nOpenCode reports a tool success also for a shell that failed or went to the background, and it continues a reply that hit the output limit in another step. The first counted as finished, the second gave only the tail as the whole reply. The reader now checks the shell's status and exit code and each step's finish reason. It also refuses a shell, a skill or a changed selection made through the API during the attempt, and an execution that started before the message was queued.\n\nThe record shapes were read in the sources of OpenCode v2.6.7 and Pi v1.11.0. No stock binary was run. Two new tests fail on the previous readers and pass now. The check of the changed files passed with 34 tests and 77 saved cases, and the test register and guide links agree. The scripted clients of the coming offline trial have to send the finish reason and the shell's metadata.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "59ac3e0b1557915f59aa19cae3b9cfacbc10a0727e2c82303e55da51d73ad11c"
+    },
+    {
+      "change_id": "ylkolpxrkrmoruuwwunktwpmrpmlmuzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 6 passed",
+      "body": "Outputs applied for 6 of the 6 job(s). 20261224-184500-proof-03-any-length-i7-6d80d2ab: passed: 1 passed step(s) in 22.7s, peak 403.3 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-l2-3ce0b617: passed: 1 passed step(s) in 49.1s, peak 624.6 MiB (estimated 8m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t2-f33ed466: passed: 1 passed step(s) in 4m20s, peak 509.5 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t5-374fe056: passed: 1 passed step(s) in 42.0s, peak 927.6 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-201002-resolve-547716da2bff-prepare-the-opencod: passed: 1 passed step(s) in 6.0s, peak 287.6 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). 20261224-201002-resolve-5872499d895d-prepare-the-pi-1-11: passed: 1 passed step(s) in 4.7s, peak 149.7 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "c101666509909f16ae26de8041f2a149ece721ea0cf36cb000dc1e4af916b08b"
+    },
+    {
+      "change_id": "qntvmxrmptoxyzorpsmtnrnutlxruqtt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-corrected random-calendar · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-calendar-db7ae825: failed: 1 failed step(s) in 0.2s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-calendar is not there (missing) Collected by the shared verification keeper.",
+      "log_sha256": "85f8b1108db0b7319762dd9f8b5d8275b526a86d7e393f810f3d9c598f38af24"
+    },
+    {
+      "change_id": "owrzkwvuqvulxmrsvkuuuqqlmpnvknrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261224-184500-proof-03-any-length-u1-783a98a8: passed: 1 passed step(s) in 15m04s, peak 900.0 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-u6-c2f9b925: passed: 1 passed step(s) in 5m18s, peak 432.2 MiB (estimated 10m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-194802-resolve-268fd9819b3a-v03-build-the-jars: passed: 1 passed step(s) in 25m26s, peak 8.4 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "85f8b1108db0b7319762dd9f8b5d8275b526a86d7e393f810f3d9c598f38af24"
+    },
+    {
+      "change_id": "vqtpwrmsqzrvuuxrkmmwmllkymmkmwqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-corrected random-ends · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-ends-bec84ed4: failed: 1 failed step(s) in 0.4s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-ends is not there (missing) Collected by the shared verification keeper.",
+      "log_sha256": "334a0becac1dd0354a27623ef16c536c06f1558ce5bc4a2477f14e1b29a76a51"
+    },
+    {
+      "change_id": "ownvqlxzoyswupqklvrpsyuvummvntks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-corrected random-wide · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-wide-4ca09cec: failed: 1 failed step(s) in 0.4s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-wide is not there (missing) Collected by the shared verification keeper.",
+      "log_sha256": "6bd818adeb731d673408645e5b71f8a891fdc366d81fad73c10636026a6ca3b7"
+    },
+    {
+      "change_id": "wnwwztlpsyoyroxqutvsornqvkkquurn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set proof-02-collections aside",
+      "body": "proof-02-collections leaves its turn on the brief queue with its runs and its place: The user holds the queue after proof-01 and proof-03 are done. The setup stays ready.. `brief_queue.py release proof-02-collections` returns it.",
+      "log_sha256": "a604fe68fe53963cb18fe38b5d5fe9c9f34b296f935b405b1b09b20df736b25a"
+    }
+  ],
+  "logs": {
+    "334a0becac1dd0354a27623ef16c536c06f1558ce5bc4a2477f14e1b29a76a51": {
+      "bytes": 1001244,
+      "lines": 888,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "657270457b59b07141b6230ac59bfa0582bc8b690f078ad61e7ed158ef5861de",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "59ac3e0b1557915f59aa19cae3b9cfacbc10a0727e2c82303e55da51d73ad11c": {
+      "bytes": 618022,
+      "lines": 471,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "157f47e7ac82940298fe4df4b924c6252bb4d130952b0fdfdcee84ad43bf3dbe",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "6bd818adeb731d673408645e5b71f8a891fdc366d81fad73c10636026a6ca3b7": {
+      "bytes": 1043272,
+      "lines": 927,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2c7406520eac93c3cff531d1b9270c624bcd462e8110843c807ea4f36cfe933f",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "85f8b1108db0b7319762dd9f8b5d8275b526a86d7e393f810f3d9c598f38af24": {
+      "bytes": 898319,
+      "lines": 798,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e60d8246817628cb316a818d9b85a57d5e80a6b96642e98226b631e834d1a18d",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "a604fe68fe53963cb18fe38b5d5fe9c9f34b296f935b405b1b09b20df736b25a": {
+      "bytes": 1242182,
+      "lines": 1115,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fcad4517e3ecb344775b4f77b62761e438bcdec57b932b004edbed387496dc2b",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "c101666509909f16ae26de8041f2a149ece721ea0cf36cb000dc1e4af916b08b": {
+      "bytes": 879836,
+      "lines": 770,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c1b924d56f1cc3c090acccc4eee8bc919aa4edbd2369f2b293cd75353270807f",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

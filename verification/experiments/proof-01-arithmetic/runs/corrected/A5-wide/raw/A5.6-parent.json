@@ -1,0 +1,246 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "violation",
+    "target": "Study#anyDays(long, long, int, int)",
+    "domain": "a: long × b: long × from: int × to: int",
+    "assume": "a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780471L && from >= -64800 && from <= 64800 && to >= -64800 && to <= 64800",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": {
+      "input": "anyDays(a=240905379683, b=-833821, from=62464, to=-47995)",
+      "outcome": "false",
+      "values": [
+        "240905379683",
+        "-833821",
+        "62464",
+        "-47995"
+      ],
+      "shrink_runs": 0,
+      "inputs": [
+        {
+          "name": "a",
+          "type": "long",
+          "value": "240905379683"
+        },
+        {
+          "name": "b",
+          "type": "long",
+          "value": "-833821"
+        },
+        {
+          "name": "from",
+          "type": "int",
+          "value": 62464
+        },
+        {
+          "name": "to",
+          "type": "int",
+          "value": -47995
+        }
+      ],
+      "call": {
+        "class": "Study",
+        "class_file": "Study.class",
+        "classes": "after",
+        "method": "anyDays",
+        "descriptor": "(JJII)Z",
+        "static": true,
+        "arguments": [
+          {
+            "name": "a",
+            "type": "long",
+            "value": "240905379683",
+            "from": "a"
+          },
+          {
+            "name": "b",
+            "type": "long",
+            "value": "-833821",
+            "from": "b"
+          },
+          {
+            "name": "from",
+            "type": "int",
+            "value": 62464,
+            "from": "from"
+          },
+          {
+            "name": "to",
+            "type": "int",
+            "value": -47995,
+            "from": "to"
+          }
+        ]
+      }
+    },
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 27.0 s, run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain a: long × b: long × from: int × to: int",
+    "problem": null,
+    "statement": "/tmp/proof-01-6zk0gywi/parent/tmp/jvmcontract-property-176-1798141249829406835-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "property-violated",
+        "message": "Property of Study#anyDays(long, long, int, int) violated: `result` where a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780471L && from >= -64800 && from <= 64800 && to >= -64800 && to <= 64800:\n  anyDays(a=240905379683, b=-833821, from=62464, to=-47995)\n    outcome: false",
+        "uri": null,
+        "line": 46
+      }
+    ],
+    "output": "✗ Property of Study#anyDays(long, long, int, int) violated: `result` where a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780471L && from >= -64800 && from <= 64800 && to >= -64800 && to <= 64800:\n  anyDays(a=240905379683, b=-833821, from=62464, to=-47995)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 27.0 s, run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain a: long × b: long × from: int × to: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+    "work": "/tmp/proof-01-6zk0gywi/parent/tmp/jvmcontract-property-176-1798141249829406835-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 27.009511129,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 16,
+      "stage": null,
+      "native": {
+        "paths": 97,
+        "merges": 91,
+        "solver_calls": 126,
+        "conflicts": 104773,
+        "cycles": [
+          146097,
+          146097
+        ],
+        "solving_seconds": 13.898836184,
+        "gates_evaluated": 1373034,
+        "evaluating_seconds": 11.721263672,
+        "divisions": 48,
+        "divisions_built": 36,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "quotients": 83,
+        "variables": 64988,
+        "clauses": 226753,
+        "seconds": 26.653484448,
+        "loading_seconds": 0.00151634,
+        "decoding_seconds": 0.001490435,
+        "encoding_seconds": 0.302926358,
+        "witness_seconds": 0.006748134
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 120.0,
+          "seconds": 26.653,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.002,
+            "lowering": 0.001,
+            "symbolic": 12.442,
+            "encoding": 0.303,
+            "solving": 13.899,
+            "trace": 0.007,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 64988,
+            "clauses": 226753
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 27.241,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 26.653,
+        "replay": 0.012,
+        "jvm": 0.198,
+        "other": 0.378
+      }
+    },
+    "replay": {
+      "by": "jvm",
+      "reproduced": true
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "a",
+            "type": "long",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "b",
+            "type": "long",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "from",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "to",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "a: long × b: long × from: int × to: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780471L && from >= -64800 && from <= 64800 && to >= -64800 && to <= 64800",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+]

@@ -58,6 +58,8 @@ inodes instead and no command could start (ENOSPC: check `df -i /tmp`).
 - Set `TMPDIR` to a folder under `~/.cache/in-the-loop/` for tests, probes and scratch files, and redirect a
   command's output to a file there when the shell loses it. A Codex turn started by `agent_client.py` gets such
   a folder of its own.
+- `test_costs.py run` gives its tests a temporary folder of their own inside your `TMPDIR` and removes it at the end
+  (since 2026-12-23). A test started directly still leaves its files in `TMPDIR`.
 - Never put `TMPDIR` inside the checkout for a test run: `llm-dlc/tools/test_claude_setup.py` and
   `test_performance.py` then fail, because the repository's `CLAUDE.md` turns up above their fixtures.
 - Deleting what is already in `/tmp` is the user's decision: a run under way has live folders there.
@@ -97,8 +99,8 @@ biggest bottlenecks of a run with frequent merges, so after a merge it ran only 
 (`python3 lib/tools/default_run.py after-merge`). Since the process-plumbing brief of 2026-11-21 it is owed only
 at a promotion to `main`, which runs it itself when no passed run covers the commit: not
 when an example is done, not when a stream or a run lands, not after a merge. A checkpoint to `develop`
-(`sync.py checkpoint`) runs none and confers no test status. Any agent may still run it when it answers a
-development question, with `after-merge` (in a memory cap of its own) rather than the bare run. And: tests are
+(`sync.py checkpoint`) runs none and confers no test status. Since 2026-12-24 an agent runs it for a development
+question only when the user asks, with `after-merge` (in a memory cap of its own) rather than the bare run. And: tests are
 never run because `lib/tests/costs.json` changed. The inventory is an indicative file, left to evolve; no rule
 selects tests from it.
 
@@ -110,24 +112,28 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
 The user's decision, 2026-12-22, in place of the direct tests of the day before. Before a commit,
 `python3 lib/tools/test_costs.py run --changed` runs each test that [the change reaches](../lib/README.md#how-changed-tests-are-selected)
 and that takes at most 0.2 seconds on this machine. It also asks today's code what [real runs asked](../lib/README.md#replays).
-Run slower tests whenever they help. All of them, and the whole recorded history, run once on the finished series:
+For a merge resolved by hand, leave out `--from`. The run then compares the result with each parent.
+
+**The slower tests wait for the user** (the user's decision, 2026-12-24, in place of one run before each landing).
+The user says when they run on the integrated line, with the whole recorded history:
 
 ```sh
 python3 lib/tools/test_costs.py run --changed --from BASE --slow
 ```
 
-`BASE` is the commit the work started from. The agent that hands the work over runs this. In a reviewed run the
-pre-landing reviewer does. Say in the handoff that it ran and how it ended. A watcher asked to land work that
-doesn't say so runs it on that revision first. For a merge resolved by hand, leave out `--from`. The run then
-compares the result with each parent. Fix what fails before the landing. Earlier texts call `--slow` by its old name,
-`--indirect`, which still works.
+`BASE` is the last commit that such a run covered. No agent starts this on its own: not before a landing, not after a
+merge, not in a review and not through a subagent. One slower test may run by name, once, if it checks the very thing
+that changed, such as a test you have just written. The quick run prints how many tests it left out. Say in the handoff
+that they haven't run. A watcher lands the work without them. If the later run finds a problem, the user passes it
+on, and it is fixed on the line. Earlier texts call `--slow` by its old name, `--indirect`, which still works.
 
 A replay that differs fails nothing. The change may intend it. Whoever makes the change says why with
 `python3 lib/tools/replay.py accept`, and the reviewer reads the reasons.
 
 **Why:** on 69 recorded changes with a real failure, the tests that use a change directly showed 44 of the failures in
 four and a half minutes. The quick tests of everything it reaches show 54 in seconds. The price is that a break which
-only a slow test notices shows at the landing, not at the commit that caused it.
+only a slow test notices shows after the landing, when the user has them run. On 2026-12-24 slow runs of 17 to 55
+minutes, four of them at once, overloaded the machine and held up the landings, and each new merge asked for another.
 
 ## Checkpoints and the private archive
 
@@ -267,9 +273,13 @@ only a slow test notices shows at the landing, not at the commit that caused it.
   host or a customer's detail into a prompt or a command.
 - The key the markers' ids are made under, and the record of the values they stand for, are this machine's private
   state (`finding-ids.key` and `finding-values.json` in the tools' state folder). Don't read, print or copy
-  either: the tools read them, and `sync.py allow approve` shows a value to the person who decides. Tests make
+  either: the tools read them, and `sync.py allow approve --show-values` shows a value to the person who decides. Tests make
   their own key in their own state folder (`XDG_STATE_HOME`, which the test runner sets), and compute an id only
   after they have pointed the state folder there: an id made before is under another key.
+- What a terminal shows can end up in a published log, because an agent that reads a pane has it in its session
+  (VF-077). The user runs commands that print real values, such as those with `--show-values`, in a tmux session of
+  its own. Never read that one. Their usual session may be read (the user, 2026-11-27). A command that can print a
+  real value masks it unless a flag asks for it.
 - Redaction decisions are a person's unless `python3 llm-dlc/tools/sync.py delegate status` says a person
   delegated them to a run's watcher. A watcher that wants that asks (`sync.py delegate request --run NAME`) and
   tells the user the code; it never sets it up for itself, and a worker never decides. `sync.py delegate off`
@@ -578,7 +588,7 @@ and on the S batch 41 of 49 first jobs failed for setup reasons (VF-070, VF-072 
 Look in [`verification/findings.md`](../verification/findings.md) and the run's decisions
 (`python3 llm-dlc/tools/decisions.py list`) before building a fix for something the machine or the tooling did
 to you. On 2026-11-17 a per-run `TMPDIR` for the test runner was built and taken out again the same day: the
-user had already settled the matter (VF-036, "nothing to change now").
+user had already settled the matter (VF-036, "nothing to change now"). They took it up again on 2026-12-23, and it is built now.
 
 **Why:** the fix was work the user had decided against, in shared code other streams were using.
 
@@ -829,7 +839,7 @@ Leave the producer checkout and the integration working copy alone.
    Resolve the source conflicts there.
    If `pendingGenerated` lists paths, rerun `python3 llm-dlc/tools/merge_resolution.py resolve` there after the source parses.
    Stop if a generated file still cannot be reconciled. Never edit a manifest, cost inventory or generated page to get past a refusal.
-3. Check `jj status` and `jj diff --stat` in that folder, then run `python3 lib/tools/test_costs.py run --changed --slow`.
+3. Check `jj status` and `jj diff --stat` in that folder, then run `python3 lib/tools/test_costs.py run --changed`.
    Commit the entire merge with `python3 llm-dlc/tools/sync.py commit -m "Merge …" -m "…"`, recording both intents and the verification.
    Omit `--only` to keep the two parents.
 4. From integration, use `python3 llm-dlc/tools/sync.py writer land-candidate WATCHER_WORKSPACE --prepare-on-conflict` with the returned workspace name.
@@ -1084,7 +1094,7 @@ the tracked files that cite it, `verification/finding-ids.json` records which nu
 are committed as "Number the findings the landing brought". It reads and rewrites only files with no uncommitted
 change: while the page itself has one (another session's note in progress) nothing is numbered until a later
 landing, and a citing file with one keeps the provisional id, which the next numbering rewrites. A case's and a
-setup's records and a queued brief are never rewritten; the map resolves what they cite. An id two entries share
+setup's records, a queued brief and the saved cases of the replays (`replays/`) are never rewritten; the map resolves what they cite. An id two entries share
 is left with both and said (`clashes`), and holds up no other. The watcher, who writes on the line, writes provisional ids as well, and runs
 `python3 llm-dlc/tools/finding_numbers.py number` there when no landing is about to (it is refused in any other
 workspace, where `--dry-run` shows what the line would do). A commit message, a published log and a collected
@@ -1109,8 +1119,8 @@ path and at which revision.
 
 **Why:** the brief generated for the project-depth list wrote Commons IO #874 and #905 and Spring #37394 and #37401
 with separate fixtures, and pointed at none of example 403's Lucene index, the Proof Workflow's Commons IO control
-or the Log4j 2 class-path discovery results, all of them committed (VF-097 item 6). The generation texts now call
-the lookup; a brief or a setup written by hand has no text to do it.
+or the Log4j 2 class-path discovery results, all of them committed (VF-097 item 6). Nothing runs
+the lookup for you: the texts that called it went with brief generation on 2026-12-22.
 
 ## A run's results page says where the work stops
 

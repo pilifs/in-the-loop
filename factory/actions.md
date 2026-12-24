@@ -32,6 +32,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Upload a landing's logs to the private archive | `factory/landing/writer_effects.py` `transfer` | archive journal | in part |
 | Delay a page, or cover it by a later one | `llm-dlc/tools/writer_projections.py` `schedule` | ledger | in part |
 | Take, keep, retry and finish a piece of work | `factory/landing/writer_ledger.py` `claim` | ledger | in part |
+| Give follow-up work to `itl`, or take it back | `factory/services/effects.py` `hand_over` | writer's control file | missing |
 
 ## 2 Reviews
 

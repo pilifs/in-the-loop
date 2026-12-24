@@ -19,13 +19,16 @@ def history():
         if ident in rows and decision.get("assessments"):
             said = decision["assessments"][-1]["proposal"]
             row = {key: rows[ident].get(key) for key in ("kind", "shape", "claim", "pullRequest", "observed")}
-            yield ident, {"row": row, "judgment": shortened(said, row)}, {
-                **{key: said[key] for key in ("interpretation", "surface", "origin", *(["upstream"] if said["upstream"] != "unchecked" else []))},
-                "status": finding_confirmation.status(said)}
+            short = shortened(said, row)
+            recorded = {key: said[key] for key in ("interpretation", "surface", "origin", *(["upstream"] if said["upstream"] != "unchecked" else []))}
+            if short["outcome"] == "open":  # today's word for a result that somebody could read both ways and held back
+                recorded["interpretation"] = "unresolved"
+            yield ident, {"row": row, "judgment": short}, {**recorded, "status": finding_confirmation.status(said)}
 
 
 def shortened(said, row):
-    outcome = OUTCOMES.get(said["interpretation"]) or ("ask" if said["impact"] == "demonstrated" else "harmless")
+    harmless = said["impact"] == "not-demonstrated" and said["action"] == "archive"  # as finding_confirmation.status has it
+    outcome = OUTCOMES.get(said["interpretation"]) or ("ask" if said["impact"] == "demonstrated" else "harmless" if harmless else "open")
     if said["upstream"] in ("fix-merged", "verified-fixed"):
         outcome = "repaired"
     short = {"claim": row["claim"], "outcome": outcome}

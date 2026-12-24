@@ -257,10 +257,13 @@ When the run has ended:
   cycle made no commit and no verdict came, or the loop could not start; the record's last line says which, and
   that the session needs attention. Report that as what it is, with the line, and do not land or call the
   outcome reached on the strength of earlier cycles. `start NAME` continues the session once the cause is gone
-  (a quota that has come back, say), at the user's word. **Status 4 is a sign-in**: the client's login no
+  (a quota that has come back, say), at the user's word. One cause needs no word: a server error of the client (a 5xx,
+  or "at capacity"). First collect what is back. Then run `start NAME` every 5 to 10 minutes until it takes, and say
+  in a line that you did and why (the user, 2026-11-20). **Status 4 is a sign-in**: the client's login no
   longer works, the end's `needs` says so with the command, and only a person ends it (above).
 - Collect what is back (`single_run.py collect NAME`) and triage it as above.
-- Before a land, check that the finished series had its [one run of the slower tests](../../../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
+- Before a land, check that the finished series passed its quick tests. Don't run the slower ones or hold the landing for them:
+  [the user decides when they run](../../../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
 - Use `python3 llm-dlc/tools/single_run.py land NAME` for a run in a workspace and the queue's own step for a queued phase.
   Follow [A landing that conflicts](../../../llm-dlc/operating-notes.md#a-landing-that-conflicts) if it stops.
   Keep the run's landing receipt and ownership checks in that workflow. A line that changes what only a person decides (an

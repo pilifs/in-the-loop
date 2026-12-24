@@ -1,0 +1,576 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261224-170400-proof-01-fractions-a3-free-1922eb5f",
+  "title": "A3 free · Every int numerator over small other terms, and over the least int",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 4m25s, peak 258.0 MiB (estimated 6m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/24/20261224-170400-proof-01-fractions-a3-free-1922eb5f.json",
+    "sha256": "464d68791644b1cf8ee27848a80128112ddfbfbba5abc2e9ba78b85b060b2a69",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261224-170400-proof-01-fractions-a3-free-1922eb5f",
+      "title": "A3 free · Every int numerator over small other terms, and over the least int",
+      "description": "The registered obligations of case A3 again, on the same deployments, study, bounds and time limits as the batch proof-01-baseline, with the checker of this commit. A3.6 asks for every int numerator over 48 small choices of the other three terms and was open on every earlier checker. A3.6 on the parent and A3.7 are expected to stay open, which is a result here. One job tries a claim of registration.every.json on a JVM instead, for all 4,294,967,296 ints on each version. That is an exhaustive run and no proof. The step fails when a control gets an impossible verdict.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "jvmcontract:equivalence",
+          "public:jvm"
+        ]
+      },
+      "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open. The exhaustive job has a line for each claim and side with the ints tried and the ones that are wrong",
+      "case": "A3",
+      "batch": {
+        "id": "proof-01-fractions",
+        "row": "A3-free",
+        "work": "1922eb5fbda8caa6e36d6e8bfa128319932474d9dd2ecc8f3dd02dd02d4fdbb6"
+      },
+      "submitted": {
+        "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md",
+        "at": "2026-12-24T17:04:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "6m",
+        "timeout": "60m",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "measure",
+          "phase": "proof",
+          "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A3 fractions --part free --only A3.6,A3.7 --no-table"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-01-arithmetic/runs/fractions/A3-free"
+      ]
+    }
+  },
+  "sourceCommit": "c9587f8f8184832199546f6de0e710aee9a69502",
+  "runnerRoles": {
+    "source": "c9587f8f8184832199546f6de0e710aee9a69502",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "fabd0075a4867fc1e05811ba96cadf155690d9e1",
+        "digest": "ce2f092451639f25dc9012e3a93455973a759d0d412a058f703346a6b347bad4",
+        "formatLevel": 12
+      },
+      "inputs": [
+        {
+          "key": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a",
+          "bundleDigest": "8fc9e5977b490ca23b1bd0c7305cae1b8d6a3ceb7c473b6a5f73feba693f6fea",
+          "resolvedBy": {
+            "job": "20261223-225553-resolve-7b4b79db3bee-a3-build-the-jars-a",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "fabd0075a4867fc1e05811ba96cadf155690d9e1",
+        "digest": "ce2f092451639f25dc9012e3a93455973a759d0d412a058f703346a6b347bad4",
+        "formatLevel": 12
+      }
+    }
+  },
+  "startedAt": "2026-12-24T17:17:01+00:00",
+  "finishedAt": "2026-12-24T17:29:53+00:00",
+  "wallSeconds": 772.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "8e2315caadc24c5e94625087e813344d",
+      "sequence": 4,
+      "active": [
+        3
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 3,
+          "cpus": 8.0,
+          "memoryBytes": 8589934592
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 88616148992
+        }
+      ]
+    },
+    "code": {
+      "digest": "ce2f092451639f25dc9012e3a93455973a759d0d412a058f703346a6b347bad4",
+      "commit": "fabd0075a4867fc1e05811ba96cadf155690d9e1",
+      "formatLevel": 12
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 360.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 270581760,
+    "wallSeconds": 265.2,
+    "cpuSeconds": 232.1,
+    "memoryOfEstimate": 0.06,
+    "durationOfEstimate": 0.74
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 0,
+      "name": "build jvmcontract",
+      "run": "/home/filip/.local/bin/cargo build --release --manifest-path lib/Cargo.toml",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 482.34254166300525,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600,
+      "cancelled": false,
+      "wallSeconds": 482.543,
+      "cpuSeconds": 201.388,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 1639116800,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/0-build-jvmcontract.log",
+        "lines": 2,
+        "bytes": 254,
+        "sha256": "29461f464fcec08a794403e9458a7bf234f0f6bcf9747e9d172ae7526220e6e1",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261224-170400-proof-01-fractions-a3-free-1922eb5f/20261224-170400-proof-01-fractions-a3-free-1922eb5f.001.2c2f00/work/lib)",
+        "    Finished `release` profile [optimized] target(s) in 8m 02s"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "measure",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A3 fractions --part free --only A3.6,A3.7 --no-table",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 265.00934342399705,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 265.21,
+      "cpuSeconds": 232.118,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 270581760,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure.log",
+        "lines": 4,
+        "bytes": 397,
+        "sha256": "3ac0c842ae1170b0ae3121c896bd9890380db84eb9910de3a158f7a12204975d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "A3.6                   parent  undecided    NOT as predicted   120.295 s  the engine did not finish within the time limit",
+        "A3.6                   fix     established  as predicted        12.932 s  ",
+        "A3.7                   parent  refuted      as predicted         0.164 s  [0]",
+        "A3.7                   fix     undecided    NOT as predicted   120.061 s  the engine did not finish within the time limit"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/fractions/A3-free/raw/A3.6-fix.json",
+      "change": "added",
+      "bytes": 6237,
+      "sha256": "0e48f7af56df377c80ec0665a9fe48b3a02ba35a4d8e30f42c10bcb88684bf68",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/fractions/A3-free/raw/A3.6-parent.json",
+      "change": "added",
+      "bytes": 5247,
+      "sha256": "ae4abac9c92fb60e1f05cf1454bfddd904e08e7e39d0dbfb73c0fd227eb6ea38",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/fractions/A3-free/raw/A3.7-fix.json",
+      "change": "added",
+      "bytes": 4518,
+      "sha256": "48abb2d39456c588c95f05735bc70e37d46be7f6c2da56cc63e2046fea9fc7af",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/fractions/A3-free/raw/A3.7-parent.json",
+      "change": "added",
+      "bytes": 5719,
+      "sha256": "70f6c23ce7693f658abc05b9256caefb2c6cdb945dd0a55ea5e176185c462ec1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/fractions/A3-free/summary.json",
+      "change": "added",
+      "bytes": 7571,
+      "sha256": "f439b979b232efea455a936d07d1d89b3140da96ca4e4aa821116ea466c5f373",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T17:56:07+00:00",
+    "applied": [
+      "verification/experiments/proof-01-arithmetic/runs/fractions/A3-free/raw/A3.6-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/fractions/A3-free/raw/A3.6-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/fractions/A3-free/raw/A3.7-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/fractions/A3-free/raw/A3.7-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/fractions/A3-free/summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-01-arithmetic/runs/fractions/A3-free/raw/A3.6-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/fractions/A3-free/raw/A3.6-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/fractions/A3-free/raw/A3.7-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/fractions/A3-free/raw/A3.7-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/fractions/A3-free/summary.json": null
+    },
+    "why": null,
+    "staged": "d0f34dd4077f2fb0eee2135ea00627602a44ffb7c50db00eaf997c3d43005daa",
+    "disk": {
+      "resultBytes": 69632,
+      "retainedBytes": 4128894976
+    }
+  },
+  "attempt": {
+    "id": "20261224-170400-proof-01-fractions-a3-free-1922eb5f.001.2c2f00",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261224-170400-proof-01-fractions-a3-free-1922eb5f/001-2c2f00",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a",
+      "view": "/srv/in-the-loop/proof-data/work/20261224-170400-proof-01-fractions-a3-free-1922eb5f/20261224-170400-proof-01-fractions-a3-free-1922eb5f.001.2c2f00/readiness/7b4b79db3bee09fc",
+      "env": "PROOF01_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261224-170400-proof-01-fractions-a3-free-1922eb5f/20261224-170400-proof-01-fractions-a3-free-1922eb5f.001.2c2f00/readiness/7b4b79db3bee09fc/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261224-170400-proof-01-fractions-a3-free-1922eb5f/20261224-170400-proof-01-fractions-a3-free-1922eb5f.001.2c2f00/readiness/7b4b79db3bee09fc/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261224-170400-proof-01-fractions-a3-free-1922eb5f/20261224-170400-proof-01-fractions-a3-free-1922eb5f.001.2c2f00/readiness/7b4b79db3bee09fc/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/8749bd141c57b4bb75c6090666dcf83fa39e9fb96fadcad5a17b20a5f9fa95f7",
+        "ITL_RETAINED_JARS_DIGEST": "8749bd141c57b4bb75c6090666dcf83fa39e9fb96fadcad5a17b20a5f9fa95f7"
+      },
+      "bundleDigest": "8fc9e5977b490ca23b1bd0c7305cae1b8d6a3ceb7c473b6a5f73feba693f6fea",
+      "receiptAt": "2026-12-23T23:16:22+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261223-225553-resolve-7b4b79db3bee-a3-build-the-jars-a",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "9481d3900fa4e62e6487172addbfc9149f59640a",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/9481d3900fa4e62e6487172addbfc9149f59640a/jvmcontract",
+    "built": true
+  },
+  "preparationSeconds": 505.6,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/fractions/A3-free",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 5
+      },
+      "producer": "20261224-170400-proof-01-fractions-a3-free-1922eb5f.001.2c2f00"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 1,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 781.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 772.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 505.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 265.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 232.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 265.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T17:07:54+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T17:17:00+00:00",
+      "admittedAt": "2026-12-24T17:17:01+00:00",
+      "startedAt": "2026-12-24T17:17:01+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 547.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T172953Z-537322121bae1e88",
+      "outputs": "20261224T172953Z-791366a15ec53938",
+      "diff": "20261224T172953Z-949108c2ead69e2b"
+    }
+  },
+  "storage": {
+    "allocation": "20261224-170400-proof-01-fractions-a3-free-1922eb5f.001.2c2f00",
+    "generation": "c86616fc57442750e749d689ebc51e69",
+    "access": "ordinary",
+    "review": {
+      "members": 42,
+      "bytes": 159364,
+      "allocation": "6be77220b13ad0ead170c662fdb7605f",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 310123036672,
+    "peakBytes": 4130619392,
+    "endBytes": 4128874496,
+    "retainedBytes": 4128874496,
+    "samples": 45,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4130598912,
+        "bytes": 4128854016,
+        "inodes": 156019
+      }
+    }
+  }
+}

@@ -1,0 +1,262 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+  "status": "open",
+  "title": null,
+  "first_prompt": "There is an issue with timing tests on this machine, because we often run under heavy load. Two problems: they increase load a ton, and they fail under heavy load, so it snowballs into a major bottlen",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-24T18:43:07Z",
+  "ended": "2026-12-24T20:34:42Z",
+  "duration_seconds": 6695,
+  "stats": {
+    "turns": 8,
+    "api_calls": 130,
+    "tool_calls": 310,
+    "tool_errors": 7,
+    "compactions": 2,
+    "peak_context_tokens": 509475,
+    "usage": {
+      "input_tokens": 918687,
+      "output_tokens": 196300,
+      "cache_read_input_tokens": 26326679,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Read": 146,
+    "Bash": 89,
+    "Edit": 45,
+    "manage_task": 18,
+    "update_steps": 11,
+    "Write": 1
+  },
+  "files_touched": [
+    "lib/src/test_tier.rs",
+    "lib/tests/tiers.rs",
+    "lib/tools/cost_events.py",
+    "lib/tools/cost_inventory.py",
+    "lib/tools/cost_tier.py",
+    "~/.gemini/antigravity-cli/brain/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/slow-timing-tests-report.md",
+    "~/code/in-the-loop-timing-tier/engine/cli/tests/adoption.rs",
+    "~/code/in-the-loop-timing-tier/jobs/test_door.py",
+    "~/code/in-the-loop-timing-tier/jobs/test_readiness.py",
+    "~/code/in-the-loop-timing-tier/jobs/test_view.py",
+    "~/code/in-the-loop-timing-tier/lib/README.md",
+    "~/code/in-the-loop-timing-tier/lib/src/jbmc.rs",
+    "~/code/in-the-loop-timing-tier/lib/src/test_tier.rs",
+    "~/code/in-the-loop-timing-tier/lib/tests/conformance.rs",
+    "~/code/in-the-loop-timing-tier/lib/tests/summaries.rs",
+    "~/code/in-the-loop-timing-tier/lib/tests/tiers.rs",
+    "~/code/in-the-loop-timing-tier/lib/tools/cost_events.py",
+    "~/code/in-the-loop-timing-tier/lib/tools/cost_inventory.py",
+    "~/code/in-the-loop-timing-tier/lib/tools/cost_tier.py",
+    "~/code/in-the-loop-timing-tier/lib/tools/run_evidence.py",
+    "~/code/in-the-loop-timing-tier/lib/tools/rust_test_run.py",
+    "~/code/in-the-loop-timing-tier/lib/tools/test_costs.py",
+    "~/code/in-the-loop-timing-tier/lib/tools/test_feedback.py",
+    "~/code/in-the-loop-timing-tier/lib/tools/test_quick_tests.py",
+    "~/code/in-the-loop-timing-tier/lib/tools/test_test_costs.py",
+    "~/code/in-the-loop-timing-tier/lib/tools/test_tier_lint.py",
+    "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_artifacts.py",
+    "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_feature_loop.py",
+    "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_queue_order.py",
+    "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_single_run.py",
+    "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_turn_split.py",
+    "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_viewer_export_integration.py",
+    "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_writer_workflows.py",
+    "~/code/in-the-loop-timing-tier/verification/test_pipeline.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-24T18:43:07Z",
+      "ended": "2026-12-24T19:21:36Z",
+      "turns": 4,
+      "api_calls": 56,
+      "usage": {
+        "input_tokens": 526364,
+        "output_tokens": 141724,
+        "cache_read_input_tokens": 17688822,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 509475
+    },
+    {
+      "index": 1,
+      "started": "2026-12-24T19:21:36Z",
+      "ended": "2026-12-24T20:31:55Z",
+      "turns": 3,
+      "api_calls": 62,
+      "usage": {
+        "input_tokens": 259624,
+        "output_tokens": 38748,
+        "cache_read_input_tokens": 7890496,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 208341
+    },
+    {
+      "index": 2,
+      "started": "2026-12-24T20:31:56Z",
+      "ended": "2026-12-24T20:34:42Z",
+      "turns": 1,
+      "api_calls": 12,
+      "usage": {
+        "input_tokens": 132699,
+        "output_tokens": 15828,
+        "cache_read_input_tokens": 747361,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 130622
+    }
+  ],
+  "log": {
+    "sha256": "f8777d5255755cd0a534cfc0b0c78e0a31ac0ee1003ea2d5b6b54cddf5569595",
+    "bytes": 2333976,
+    "lines": 469,
+    "gzip_bytes": null,
+    "cutId": "525477b6503a555f5e36f5f98873720e025be2c592cb495f89fa8ab4bef700d3",
+    "generation": 1,
+    "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "xxsplrmszxxyurwxoytytkxuosnzlvym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the build of V03 and V10 for LAB's trial (verification pending)",
+      "body": "Two landed-test jobs of the batch setup-three-builds-trial waited for a build that nobody had asked for. These two jobs make it. The user asked for them.\n\n20261224-194802-resolve-268fd9819b3a-v03-build-the-jars\n\n20261224-194802-resolve-ea1d5edd9a84-v10-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d354a10d07c86c143f1ac907c5492b62351866c77018af4a311a70a074823d9b"
+    },
+    {
+      "change_id": "wzltxkvrqtnoloqomyszxxqropzpusuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 32 passed, 2 failed",
+      "body": "Outputs applied for 30 of the 33 job(s); 2 declared or produced none; 1 with outputs not applied because they changed since the job's commit. 20261223-233000-setup-three-builds-t-pin-844e9eba: passed: 1 passed step(s) in 2.9s, peak 496.9 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-181829-measure-a-full-size-proof-export-trim-an: passed: 1 passed step(s) in 4m22s, peak 2.0 GiB (estimated 15m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-182256-measure-a-full-size-export-trim-that-sta-5b5eb55d198a: failed: 1 failed step(s) in 0.6s, peak 46.2 MiB (estimated 15m00s, 1.0 GiB); not fulfilled: 0 test(s) failed and 1 ended in an error (and 1 more) 20261224-184500-proof-03-any-length-i1-1c0c3bb9: passed: 1 passed step(s) in 4m21s, peak 655.3 MiB (estimated 9m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-i2-ad7be500: passed: 1 passed step(s) in 2m24s, peak 281.1 MiB (estimated 6m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-i3-a094129d: passed: 1 passed step(s) in 31.9s, peak 363.5 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-i4-48bde5a1: passed: 1 passed step(s) in 4m45s, peak 1.5 GiB (estimated 10m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-l1-d506a813: passed: 1 passed step(s) in 7m34s, peak 800.1 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-l3-b1012eb0: passed: 1 passed step(s) in 6m06s, peak 672.9 MiB (estimated 15m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-l4-463b6ed1: passed: 1 passed step(s) in 29.1s, peak 468.4 MiB (estimated 8m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t3-88524c7c: passed: 1 passed step(s) in 1m58s, peak 508.1 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-u2-917310ae: passed: 1 passed step(s) in 9m58s, peak 1.8 GiB (estimated 30m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-u3-075c346b: passed: 1 passed step(s) in 1m48s, peak 394.9 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-u4-034e6aa1: passed: 1 passed step(s) in 6m02s, peak 1.2 GiB (estimated 10m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184528-measure-a-full-size-export-trim-that-sta: passed: 1 passed step(s) in 5m23s, peak 4.0 GiB (estimated 15m00s, 2.0 GiB); 1 output file(s) changed 1 output(s) not applied: changed since the job's commit. 20261224-185147-proof-01-corrected-a1-fields-a3afe3c5: passed: 1 passed step(s) in 19.6s, peak 125.0 MiB (estimated 1m00s, 4.0 GiB); 22 output file(s) changed Applied 22 output(s). 20261224-185147-proof-01-corrected-a2-bytes-76f72b76: passed: 1 passed step(s) in 22.1s, peak 115.9 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-185147-proof-01-corrected-a2-chars-d85ec5de: passed: 1 passed step(s) in 18.6s, peak 101.1 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-185147-proof-01-corrected-a2-formula-d45076e4: passed: 1 passed step(s) in 16.4s, peak 98.6 MiB (estimated 1m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). 20261224-185147-proof-01-corrected-a2-pairs-095aae4b: passed: 1 passed step(s) in 19.2s, peak 111.1 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261224-185147-proof-01-corrected-a2-product-5e07121c: passed: 1 passed step(s) in 2m12s, peak 98.3 MiB (estimated 3m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-185147-proof-01-corrected-a3-free-5d45e5f8: passed: 1 passed step(s) in 2m17s, peak 257.2 MiB (estimated 6m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-185147-proof-01-corrected-a3-grid-b273ce69: passed: 1 passed step(s) in 11.9s, peak 123.0 MiB (estimated 1m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). 20261224-185147-proof-01-corrected-a4-calendar-2c31596f: passed: 1 passed step(s) in 1m48s, peak 307.1 MiB (estimated 3m00s, 4.0 GiB); 19 output file(s) changed Applied 19 output(s). 20261224-185147-proof-01-corrected-a4-words-1589cc99: passed: 1 passed step(s) in 12.7s, peak 135.1 MiB (estimated 1m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261224-185147-proof-01-corrected-a5-any-03007226: passed: 1 passed step(s) in 3m15s, peak 128.1 MiB (estimated 4m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-185147-proof-01-corrected-a5-grid-f9ec4941: passed: 1 passed step(s) in 24.1s, peak 104.4 MiB (estimated 1m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261224-185147-proof-01-corrected-a5-wide-e349219a: passed: 1 passed step(s) in 1m19s, peak 120.4 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-185147-proof-01-corrected-a6-payload-41ad1a45: passed: 1 passed step(s) in 7.9s, peak 100.6 MiB (estimated 1m00s, 4.0 GiB); 7 output file(s) changed Applied 7 output(s). 20261224-185147-proof-01-corrected-a6-search-62410fdd: passed: 1 passed step(s) in 42.0s, peak 125.5 MiB (estimated 1m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261224-185147-proof-01-corrected-a7-pairs-831d2c41: passed: 1 passed step(s) in 3m14s, peak 661.6 MiB (estimated 3m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261224-185147-proof-01-corrected-a7-points-dc8797ae: passed: 1 passed step(s) in 11.2s, peak 126.4 MiB (estimated 1m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). 20261224-185147-proof-01-corrected-random-plain-5c9e3303: failed: 1 failed step(s) in 0.2s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-plain is not there (missing) 1 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261224-170400-proof-01-fractions-a3-every-46a3efa6. Collected by the shared verification keeper.",
+      "log_sha256": "7dc574808756bb9b8e37235711d8e4b65492c7e135cf9629d3674bb120fa923d"
+    },
+    {
+      "change_id": "nonzomrqutrqnotzysyvqlvplnzyxxzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 7 collected",
+      "body": "Collected by the shared verification keeper. Submitted again, because another commit had moved the line during the first attempt.",
+      "log_sha256": "7dc574808756bb9b8e37235711d8e4b65492c7e135cf9629d3674bb120fa923d"
+    },
+    {
+      "change_id": "lpxurqookrornnxrvtqwrtlpmplulypx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare the opencode and pi archives (verification pending)",
+      "body": "The user allowed the two sources, github.com/anomalyco/opencode and github.com/earendil-works/pi, on 2026-12-24 at 19:45 UTC. These two jobs fetch the stock Linux archives of opencode 2.6.7 and pi 1.11.0 that the two harness continuity jobs wait for, and run each preparation once more without a network.\n\n20261224-201002-resolve-547716da2bff-prepare-the-opencod\n\n20261224-201002-resolve-5872499d895d-prepare-the-pi-1-11\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7dc574808756bb9b8e37235711d8e4b65492c7e135cf9629d3674bb120fa923d"
+    },
+    {
+      "change_id": "ylkolpxrkrmoruuwwunktwpmrpmlmuzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 6 passed",
+      "body": "Outputs applied for 6 of the 6 job(s). 20261224-184500-proof-03-any-length-i7-6d80d2ab: passed: 1 passed step(s) in 22.7s, peak 403.3 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-l2-3ce0b617: passed: 1 passed step(s) in 49.1s, peak 624.6 MiB (estimated 8m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t2-f33ed466: passed: 1 passed step(s) in 4m20s, peak 509.5 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t5-374fe056: passed: 1 passed step(s) in 42.0s, peak 927.6 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-201002-resolve-547716da2bff-prepare-the-opencod: passed: 1 passed step(s) in 6.0s, peak 287.6 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). 20261224-201002-resolve-5872499d895d-prepare-the-pi-1-11: passed: 1 passed step(s) in 4.7s, peak 149.7 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "b6f61bff211cedaa98a14241496a9236087823c57345cb6f6f1c1256fca5bc8d"
+    },
+    {
+      "change_id": "qntvmxrmptoxyzorpsmtnrnutlxruqtt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-corrected random-calendar · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-calendar-db7ae825: failed: 1 failed step(s) in 0.2s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-calendar is not there (missing) Collected by the shared verification keeper.",
+      "log_sha256": "b6f61bff211cedaa98a14241496a9236087823c57345cb6f6f1c1256fca5bc8d"
+    },
+    {
+      "change_id": "owrzkwvuqvulxmrsvkuuuqqlmpnvknrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261224-184500-proof-03-any-length-u1-783a98a8: passed: 1 passed step(s) in 15m04s, peak 900.0 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-u6-c2f9b925: passed: 1 passed step(s) in 5m18s, peak 432.2 MiB (estimated 10m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-194802-resolve-268fd9819b3a-v03-build-the-jars: passed: 1 passed step(s) in 25m26s, peak 8.4 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "b6f61bff211cedaa98a14241496a9236087823c57345cb6f6f1c1256fca5bc8d"
+    },
+    {
+      "change_id": "oxpstuoprsnxxtllqxzrkmmlupntvvwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return proof-02-collections to the brief queue",
+      "body": "`brief_queue.py release proof-02-collections` puts it back where it was.",
+      "log_sha256": "d2608c659a4919beb592eb1d5fb5acb2ea192e8dd67008b4ce558041690a100c"
+    },
+    {
+      "change_id": "okywmnlopskumonpqxxvlutwmoornlvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief proof-02-collections",
+      "body": "Admit revision 3 of proof-02-collections with its frozen plan and queue decision.",
+      "log_sha256": "f8777d5255755cd0a534cfc0b0c78e0a31ac0ee1003ea2d5b6b54cddf5569595"
+    },
+    {
+      "change_id": "wnwwztlpsyoyroxqutvsornqvkkquurn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set proof-02-collections aside",
+      "body": "proof-02-collections leaves its turn on the brief queue with its runs and its place: The user holds the queue after proof-01 and proof-03 are done. The setup stays ready.. `brief_queue.py release proof-02-collections` returns it.",
+      "log_sha256": "f8777d5255755cd0a534cfc0b0c78e0a31ac0ee1003ea2d5b6b54cddf5569595"
+    }
+  ],
+  "logs": {
+    "d354a10d07c86c143f1ac907c5492b62351866c77018af4a311a70a074823d9b": {
+      "url": null,
+      "bytes": 1916243,
+      "lines": 376,
+      "gzip_bytes": null,
+      "cutId": "e42e42252769f64fb432e808ee6b13f6cf0bd00a4cc9c292a20df5f956058b7a",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
+    "7dc574808756bb9b8e37235711d8e4b65492c7e135cf9629d3674bb120fa923d": {
+      "url": null,
+      "bytes": 2002577,
+      "lines": 414,
+      "gzip_bytes": null,
+      "cutId": "cc7e6b7265b0e8896f2cc5d67d15131bc22ad409acb1a2bf84c2d770ec6dfe84",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
+    "b6f61bff211cedaa98a14241496a9236087823c57345cb6f6f1c1256fca5bc8d": {
+      "url": null,
+      "bytes": 2005062,
+      "lines": 416,
+      "gzip_bytes": null,
+      "cutId": "b96774c0bb84b5acaa8261e02cc0f057c13935610a14040787127abc77e13af7",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
+    "d2608c659a4919beb592eb1d5fb5acb2ea192e8dd67008b4ce558041690a100c": {
+      "url": null,
+      "bytes": 2325207,
+      "lines": 468,
+      "gzip_bytes": null,
+      "cutId": "1767f7ad954578991264c82382249b379004e470bdc969e880fd84e0d01185f3",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
+    "f8777d5255755cd0a534cfc0b0c78e0a31ac0ee1003ea2d5b6b54cddf5569595": {
+      "url": null,
+      "bytes": 2333976,
+      "lines": 469,
+      "gzip_bytes": null,
+      "cutId": "525477b6503a555f5e36f5f98873720e025be2c592cb495f89fa8ab4bef700d3",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

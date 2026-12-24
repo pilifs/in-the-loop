@@ -1593,7 +1593,11 @@ def run_tier(
     if not own:
         own = tempfile.mkdtemp(prefix="itl-tests-own-")
         atexit.register(shutil.rmtree, own, True)
-    runs = [(label, argv, {**env, **tests_own(own)}, cwd) for label, argv, env, cwd in runs]
+    # Their temporary files go there too. The verifier keeps the work folder of a check that names none, and a killed
+    # test keeps its own: tens of thousands filled a disk twice (VF-036; the user, 2026-12-23).
+    scratch = Path(own) / "tmp"
+    scratch.mkdir(exist_ok=True)
+    runs = [(label, argv, {**env, **tests_own(own), "TMPDIR": str(scratch)}, cwd) for label, argv, env, cwd in runs]
     cargo = [r for r in runs if r[0] in CARGO_RUNS]
     from concurrent.futures import ThreadPoolExecutor
     import default_run
@@ -1882,7 +1886,7 @@ def main(argv=None):
                    "what differs from any of its parents, not only the conflict resolution")
     r.add_argument("--from", dest="since", metavar="REV", help="with --changed: what changed since REV, not only in @")
     r.add_argument("--slow", "--indirect", action="store_true", help=f"with --changed: also the tests that take over "
-                   f"{quick_tests.LIMIT} s, and all recorded runs. Once before a landing, or when it helps (once called --indirect)")
+                   f"{quick_tests.LIMIT} s, and all recorded runs. Only when the user says so (once called --indirect)")
     r.add_argument("--path", default=str(INVENTORY))
     lt = sub.add_parser("lint", help="check that the tests' tier tags, their sources and the inventory agree")
     lt.add_argument("--only", choices=("rust", "python"), help="one language")
