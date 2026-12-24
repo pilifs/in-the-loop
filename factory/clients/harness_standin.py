@@ -14,17 +14,31 @@ from urllib.parse import parse_qs, urlsplit
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from factory.clients import offline_policy as policy
 from factory.clients.continuity import require
 from factory.clients.managed_worker import CHECK
 from cache_files import atomic_write
 from factory.clients.trial_transport import COMMAND, LAB, MODEL, TREE, isolated
 
 
+def loaded_skills():
+    if sys.argv[1] == "serve":
+        config = json.loads((Path(os.environ["OPENCODE_CONFIG_DIR"]) / "opencode.json").read_bytes())
+        paths = [p for root in config.get("skills", []) for p in Path(root).glob("*/SKILL.md")]
+    else:
+        paths = [Path(sys.argv[i + 1]) for i, arg in enumerate(sys.argv) if arg == "--skill"]
+    require(all(p == policy.skill_path(p.parent.name) for p in paths), "unexpected skill location")
+    return policy.inventory([p.parent.name for p in paths])
+
+
 def model(messages):
     conn = HTTPConnection("127.0.0.1", int(os.environ["FIXTURE_PORT"]), timeout=10)
     name = "shell" if sys.argv[1] == "serve" else "bash"
     if os.environ.get("ITL_FIXTURE_MODE") == "inspect":
-        messages = [dict(role="system", content=(TREE / "CLAUDE.md").read_text()), *messages]
+        intro = (TREE / "CLAUDE.md").read_text()
+        for skill, data in loaded_skills().items():
+            intro += "\n" + skill + ": " + data["description"]
+        messages = [dict(role="system", content=intro), *messages]
     body = dict(model="local", messages=messages, tools=[dict(function=dict(name=name))], stream=True)
     conn.request("POST", "/v1/chat/completions", json.dumps(body))
     response = conn.getresponse()
@@ -103,7 +117,10 @@ def pi():
     for line in sys.stdin.buffer:
         command = json.loads(line)
         kind = command["type"]
-        if kind == "get_state":
+        if kind == "get_commands":
+            data = dict(commands=[dict(name="skill:" + name, source="skill", sourceInfo=dict(path=item["path"]),
+                                       description=item["description"]) for name, item in loaded_skills().items()])
+        elif kind == "get_state":
             data = dict(sessionFile=str(file), sessionId=header["id"], isStreaming=False, isCompacting=False,
                         pendingMessageCount=0, model=dict(provider="fixture", id="local"), thinkingLevel="off")
         elif kind == "get_entries":
@@ -213,6 +230,13 @@ class Server(BaseHTTPRequestHandler):
             self.send_response(503 if Server.starting else 200)
             Server.starting = False
             return self.end_headers()
+        if self.path == "/api/skill":
+            data = [dict(id=name, name=name, path=item["path"], content=item["body"], description=item["description"])
+                    for name, item in loaded_skills().items()]
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(json.dumps(dict(data=data)).encode())
+            return
         if not STORE.exists():
             return self.send_error(404)
         self.send_response(200)

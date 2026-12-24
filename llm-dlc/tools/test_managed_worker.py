@@ -276,8 +276,16 @@ class Managed(unittest.TestCase):
             self.skipTest("requires bubblewrap")
         wrong = "pi" if client == "opencode" else "opencode"
         self.call("run", client, *self.plan, "--require-thread", "no new session", code=1)
-        self.call("run", client, *self.plan, "--sandbox", "workspace-write", "denied", code=1)
+        self.call("run", client, *self.plan, "--sandbox", "danger-full-access", "denied", code=1)
         self.assertFalse((self.state / "offline" / self.sid).exists())
+        # Exercise explicit registration through both native interfaces while keeping other skills absent.
+        source = Path(".claude/skills/brief/SKILL.md")
+        (self.cwd / source.parent).mkdir(parents=True)
+        shutil.copyfile(ROOT / source, self.cwd / source)
+        (self.cwd / ".agents/skills").mkdir(parents=True)
+        (self.cwd / ".agents/skills/brief").symlink_to("../../.claude/skills/brief")
+        selected = ["--skill", "brief"]
+        self.plan += selected
         text = "Inspect the document.\nSecond line – π\n"
         first = list(map(json.loads, self.call("run", client, *self.plan, "-", text=text).splitlines()))
         self.assertEqual([r["type"] for r in first], ["system", "assistant", "assistant", "result"])
@@ -300,14 +308,16 @@ class Managed(unittest.TestCase):
         self.assertEqual(given["prompt"]["sha256"], sha256(text.encode()))
         self.assertNotIn("Second line", str(given))
         self.call("run", wrong, *self.plan, "wrong", code=1)
+        self.call("run", client, *self.plan, "--sandbox", "workspace-write", "changed access", code=1)
+        self.call("run", client, *self.plan[:-2], "missing skill", code=1)
         self.call("compact", wrong, code=1)
         self.call("run", client, *self.plan, "stale", FEATURE_LOOP_REQUIRE_RESUME="different", code=1)
         self.assertEqual(public, json.loads(self.call("binding")))
-        compact = list(map(json.loads, self.call("compact", client).splitlines()))
+        compact = list(map(json.loads, self.call("compact", client, *selected).splitlines()))
         self.assertEqual([r["subtype"] for r in compact], ["init", "compact_boundary", "success"])
         # The stock clients can refuse a second compaction. It must not leave a pending attempt behind.
         bound = json.loads(self.call("binding"))
-        self.assertIn("already compacted", self.call("compact", client, code=1))
+        self.assertIn("already compacted", self.call("compact", client, *selected, code=1))
         self.assertEqual(json.loads(self.call("binding")), bound)
         final = list(map(json.loads, self.call("run", client, *self.plan, "--require-thread", "again").splitlines()))
         self.assertTrue(all(row["thread_id"] == handle for row in first + compact + final))

@@ -126,7 +126,7 @@ class Binding:
 
 
 @contextmanager
-def locked(folder: Path, trace: str, *, client, cwd, profile, build, fresh=False, recover=None):
+def locked(folder: Path, trace: str, *, client, cwd, profile, build, fresh=False, recover=None, policy=1):
     """Hold across preflight, transport and reconciliation. A pending intent survives a crash."""
     try:
         require(str(uuid.UUID(trace)) == trace, "expected a canonical loop UUID")
@@ -139,7 +139,7 @@ def locked(folder: Path, trace: str, *, client, cwd, profile, build, fresh=False
     selection = dict(schema="itl-continuity/v1", session=trace, trace=trace, client=client,
                      cwd=str(cwd.resolve(strict=True)), profile=str(profile.resolve(strict=True)),
                      build=build, provider="fixture", model="local", agent="default",
-                     billing="offline", policy=1)
+                     billing="offline", policy=policy)
     with path.with_suffix(".lock").open("a") as guard:
         try:
             fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)

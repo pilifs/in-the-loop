@@ -17,7 +17,7 @@ from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 
 from factory.base.problem import Problem
-from factory.clients import opencode_client as oc, opencode_messages, pi_client as pi
+from factory.clients import offline_policy, opencode_client as oc, opencode_messages, pi_client as pi
 from factory.clients.continuity import ClientFailure, digest, failed_request, locked, persist, require
 
 # Both the direct launcher and the isolated pipeline step give this process
@@ -240,7 +240,7 @@ class Pi:
 
 
 @contextmanager
-def pi_worker(command, binding, env):
+def pi_worker(command, binding, env, *, skills=None):
     record = binding.record
     require(record["state"] in ("creating", "ready") and not record.get("pending"),
             "cannot start Pi during reconciliation")
@@ -249,6 +249,8 @@ def pi_worker(command, binding, env):
     args = ["--mode", "rpc", "--agent-dir", str(profile), "--session-dir", str(sessions),
             "--provider", "fixture", "--model", "local", "--thinking", "off", "--tools", "bash",
             "--no-approve", "--no-extensions", "--no-mcp", "--no-skills", "--no-prompt-templates"]
+    for name in skills or ():
+        args.extend(["--skill", str(offline_policy.skill_path(name))])
     if record["state"] == "creating":
         sessions.mkdir(mode=0o700)
     else:
@@ -259,6 +261,8 @@ def pi_worker(command, binding, env):
     with process([*command, *args], record["cwd"], env) as child:
         client = Pi(child, binding)
         try:
+            if skills is not None:
+                offline_policy.verify_registered("pi", skills, client.request("get_commands")["commands"])
             yield client
         except BaseException:
             if binding.record.get("pending"):
@@ -415,7 +419,7 @@ class OpenCode:
 
 
 @contextmanager
-def opencode_worker(command, binding, env):
+def opencode_worker(command, binding, env, *, skills=None):
     # Server startup itself can continue an interrupted execution. Only
     # offline reconciliation may open an unresolved binding.
     record = binding.record
@@ -436,6 +440,8 @@ def opencode_worker(command, binding, env):
             require(child.poll() is None and time.monotonic() < deadline, "OpenCode server failed to start")
             time.sleep(.04)
         try:
+            if skills is not None:
+                offline_policy.verify_registered("opencode", skills, client.http("skill"))
             yield client
         except BaseException:
             if binding.record.get("pending"):

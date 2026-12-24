@@ -22,6 +22,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
 
 from factory.base.problem import Problem
+from factory.clients import offline_policy as policy
 from factory.clients.managed_worker import CHECK, PINS, box
 from factory.clients.continuity import digest, locked, persist, require
 from factory.clients.trial_transport import COMMAND, LAB, TREE, isolated, opencode_worker, pi_worker, reconcile
@@ -89,8 +90,8 @@ def executable(client, archive):
     return [binary], dict(kind="stock", version=version, archiveSha256=expected)
 
 
-def configure(client, port, *, resume=False, managed=False):
-    if resume:
+def configure(client, port, *, resume=False, managed=False, skills=()):
+    if resume or managed:
         require(PROFILE.is_dir() and not PROFILE.is_symlink(), "missing offline profile")
     else:
         PROFILE.mkdir(mode=0o700)
@@ -110,6 +111,8 @@ def configure(client, port, *, resume=False, managed=False):
             # Project discovery is disabled. Admit only the read-only file
             # selected by the adapter, even in a fresh untrusted worktree.
             config["instructions"] = [str(TREE / "CLAUDE.md")]
+            config["skills"] = [str(policy.ROOT)] if skills else []
+            config["permissions"] = policy.opencode_permissions(skills)
         (PROFILE / "opencode.json").write_text(json.dumps(config))
         env.update(OPENCODE_CONFIG_DIR=str(PROFILE), XDG_DATA_HOME=str(PROFILE / "data"),
                    XDG_STATE_HOME=str(PROFILE / "state"), FIXTURE_LOCAL="local-" + "fixture")
@@ -240,14 +243,17 @@ def trial(client, provider, archive):
 def managed(client, provider, archive, request):
     """The sandbox end of agent_client. Only verified progress crosses this pipe."""
     os.umask(0o077)
+    require(request["policy"] == 2 and request["skills"] == policy.selection(request["skills"]),
+            "unexpected offline policy")
+    provider.skills = policy.inventory(request["skills"])
+    policy.check_mounts(TREE, request["sandbox"], provider.skills)
     command, build = executable(client, archive)
     require(build == request["build"], "changed offline executable")
     trace, operation = request["session"], request["operation"]
-    settings = dict(client=client, cwd=TREE, profile=PROFILE,
-                    build=digest([build, request["thread"], request["instructionsSha256"]]))
+    settings = dict(client=client, cwd=TREE, profile=PROFILE, policy=request["policy"],
+                    build=digest([build, request["thread"], request["instructionsSha256"],
+                                  request["policy"], request["sandbox"], request["skills"]]))
     provider.client, provider.request_data = client, request
-    if request["fresh"]:
-        git("init", "-q", "--template=", "--initial-branch=offline")
     provider.stage = "compact" if operation == "compact" else "first"
     provider.document = sha256((TREE / "CLAUDE.md").read_bytes())
     require(provider.document == request["instructionsSha256"], "changed offline instructions")
@@ -255,7 +261,7 @@ def managed(client, provider, archive, request):
     provider.attempt = uuid.uuid4().hex
     gate = LAB / "inspect"
     gate.unlink(missing_ok=True)
-    env = configure(client, provider.server_port, resume=not request["fresh"], managed=True)
+    env = configure(client, provider.server_port, resume=not request["fresh"], managed=True, skills=provider.skills)
     env["ITL_FIXTURE_MODE"] = "inspect"
     worker = pi_worker if client == "pi" else opencode_worker
     with locked(LAB / "bindings", trace, fresh=request["fresh"], **settings) as binding:
@@ -286,9 +292,9 @@ def managed(client, provider, archive, request):
                     and not observation.finished, "unexpected offline tool")
             tool = digest([binding.record["pending"]["attempt"], observation.call])
             print(json.dumps(dict(kind="tool", id=tool)), flush=True)
-            gate.touch(exist_ok=False)
+            persist(gate, dict(mode=request["sandbox"], skills=request["skills"]))
 
-        with worker(command, binding, env) as session:
+        with worker(command, binding, env, skills=provider.skills) as session:
             result = session.run(operation, request["prompt"], submitted=submitted, on_tool=started,
                                  authorize=authorize, timeout=request["timeout"])
         expected = ["compact"] if operation == "compact" else ["first", "result"]

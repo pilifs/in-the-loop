@@ -72,7 +72,8 @@ def launch_policy(client, argv, requested, opted_in, journal):
     """Only settings actually passed by this adapter. Never inspect a prompt for flags."""
     import tomllib
     if "agent-client/" + client in OFFLINE:
-        mode, approval, granted = "read-only", "never", False
+        opted_in = False
+        mode, approval, granted = "workspace-write" if requested == "workspace-write" else "read-only", "never", False
     elif client == "agy":
         settings = json.loads(argv[argv.index("--settings", 3) + 1])
         mode = requested if settings["enableTerminalSandbox"] else "danger-full-access"
@@ -432,7 +433,7 @@ def _readable(row):
             return valid_claude_policy(row)
         if row["source"] in OFFLINE:
             policy = launch_policy(OBSERVED[row["source"]], [], data.get("requested"), False, None)
-            if data.get("requested") not in ("read-only", "auto") or data != dict(attempt=data["attempt"], **policy):
+            if data.get("requested") not in ("read-only", "auto", "workspace-write") or data != dict(attempt=data["attempt"], **policy):
                 return False
         return (row["source"] in (SOURCE, AGY, *OFFLINE) and len(row["inputs"]) == 1
                 and row["key"] == f'{data["attempt"]}/policy'

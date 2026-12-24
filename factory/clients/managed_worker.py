@@ -18,6 +18,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from factory.base.problem import Problem
+from factory.clients import offline_policy as policy
 from factory.clients.continuity import digest, persist, require, sync_directory
 from cache_files import sha256
 
@@ -28,15 +29,25 @@ PINS = {
 }
 
 
-def box(scratch, archive=None):
+def box(scratch, archive=None, *, managed=False):
     """Common process and filesystem isolation for both offline entry points."""
     args = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
             "--ro-bind", "/usr", "/usr", "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
-            "--symlink", "usr/lib64", "/lib64", "--dev", "/dev", "--proc", "/proc", "--bind", scratch, "/lab",
-            "--dir", "/lab/home", "--dir", "/lab/a", "--dir", "/lab/home/.cache/in-the-loop", "--chdir", "/lab/a",
+            "--symlink", "usr/lib64", "/lib64", "--dev", "/dev", "--proc", "/proc"]
+    sources = ("factory", "jobs", "llm-dlc/tools", "lib/tools", "verification/layout.py", "verification/schema")
+    if managed:
+        sources = policy.SOURCES
+        args.extend(["--tmpfs", "/lab", "--tmpfs", "/lab/a", "--tmpfs", "/src"])
+        for folder in ("profile", "bindings"):
+            location = Path(scratch) / folder
+            require(location.resolve() == location and location.is_dir(), "missing private offline store")
+            args.extend(["--bind", str(location), "/lab/" + folder])
+    else:
+        args.extend(["--bind", scratch, "/lab"])
+    args.extend(["--dir", "/lab/home", "--dir", "/lab/a", "--dir", "/lab/home/.cache/in-the-loop", "--chdir", "/lab/a",
             "--setenv", "HOME", "/lab/home", "--setenv", "TMPDIR", "/lab/home/.cache/in-the-loop",
-            "--setenv", "PATH", "/usr/bin:/bin", "--setenv", "LANG", "C.UTF-8"]
-    for folder in ("factory", "jobs", "llm-dlc/tools", "lib/tools", "verification/layout.py", "verification/schema"):
+            "--setenv", "PATH", "/usr/bin:/bin", "--setenv", "LANG", "C.UTF-8"])
+    for folder in sources:
         args.extend(["--ro-bind", str(ROOT / folder), "/src/" + folder])
     if archive:
         args.extend(["--ro-bind", str(archive.resolve(strict=True)), "/stock.tar.gz"])
@@ -46,7 +57,7 @@ def box(scratch, archive=None):
 MODEL = "fixture/local"
 SCHEMA = "itl-offline-worker/v1"
 VIA = {"opencode": "http", "pi": "rpc"}
-CHECK = "python3 -I /src/factory/harness_fixture.py --inspect"
+CHECK = policy.CHECK
 
 
 def resolve(client, model):
@@ -54,15 +65,17 @@ def resolve(client, model):
     return MODEL
 
 
-def plan(client, model, effort):
+def plan(client, model, effort, *, skills=(), sandbox="auto"):
     resolve(client, model)
     require(effort == "low", "the offline fixture supports only low effort")
+    require(sandbox in policy.MODES, "unsupported offline sandbox")
     return dict(client=client, model=model, effort=effort, provider="fixture", modelId="local",
-                agent="default", billingProfile="offline", sandbox="read-only", queueEligible=False,
+                agent="default", billingProfile="offline", sandbox=policy.MODES[sandbox], queueEligible=False,
+                skills=policy.selection(skills), policy=2,
                 **({"thinking": "off"} if client == "pi" else {"variant": "default"}))
 
 
-def instructions(client, cwd):
+def instructions(client, cwd, skills=()):
     problems, sources = [], []
     for name in ("AGENTS.md", "AGENTS.override.md"):
         if os.path.lexists(cwd / name):
@@ -77,8 +90,14 @@ def instructions(client, cwd):
         sources.append(dict(path=doc.name, sha256=sha256(raw), bytes=len(raw)))
     except (OSError, ValueError):
         problems.append("expected a nonempty, regular UTF-8 CLAUDE.md in the selected worktree")
-    return dict(client=client, profile="offline", sources=sources, problems=problems,
-                skills=[], verification="static", queueEligible=False)
+    selected = policy.selection(skills)
+    for name in selected:
+        try:
+            sources.append(policy.source(cwd, name))
+        except (Problem, OSError, RuntimeError):
+            problems.append(f"missing, changed or shadowed offline skill {name}")
+    return dict(client=client, profile="offline", sources=sources, problems=problems, approved=sorted(policy.APPROVED),
+                skills=selected, verification="static", queueEligible=False)
 
 
 def build_of(client, archive):
@@ -180,44 +199,76 @@ def exchange(argv, request, timeout):
     """Wait for permission from the host before either transport can begin delivery."""
     with subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                           env={"PATH": os.defpath}, cwd=ROOT) as child:
-        deadline, buffer = time.monotonic() + timeout, b""
-        try:
-            child.stdin.write(json.dumps(request).encode() + b"\n")
-            child.stdin.flush()
-            while True:
-                left = deadline - time.monotonic()
-                if left <= 0 or not select.select([child.stdout], [], [], left)[0]:
-                    raise TimeoutError
-                chunk = os.read(child.stdout.fileno(), 65536)
-                if not chunk:
-                    break
-                buffer += chunk
-                require(len(buffer) <= 1 << 20, "oversized offline response")
-                while b"\n" in buffer:
-                    line, buffer = buffer.split(b"\n", 1)
-                    row = json.loads(line)
-                    yield row
-                    if row["kind"] == "prepared":
-                        # Only reached if the host persisted its matching intent.
-                        child.stdin.write(b"deliver\n")
-                        child.stdin.flush()
-            require(not buffer and child.wait(timeout=max(.01, deadline-time.monotonic())) == 0,
-                    "offline process ended without confirmation")
-        finally:
-            if child.poll() is None:
-                # Closing the control pipe asks the sandbox to cancel the owned request.
-                with suppress(OSError):
-                    child.stdin.close()
-                try:
-                    child.wait(3)
-                except subprocess.TimeoutExpired:
-                    child.kill()
+        yield from exchange_stream(child, request, timeout)
 
 
-def command_for(store, cwd, client, archive):
-    args = box(str(store), archive)
-    args.extend(["--tmpfs", "/lab/home/.cache/in-the-loop", "--tmpfs", "/lab/bin",
-                 "--ro-bind", str(cwd / "CLAUDE.md"), "/lab/a/CLAUDE.md",
+def exchange_stream(child, request, timeout):
+    """Give a preflighted child permission to send only after the host has accepted its reservation."""
+    deadline, buffer = time.monotonic() + timeout, b""
+
+    def write(raw):
+        data = memoryview(raw)
+        while data:
+            left = deadline - time.monotonic()
+            if left <= 0 or not select.select([], [child.stdin], [], left)[1]:
+                raise TimeoutError
+            sent = os.write(child.stdin.fileno(), data)
+            data = data[sent:]
+
+    try:
+        os.set_blocking(child.stdin.fileno(), False)
+        write(json.dumps(request).encode() + b"\n")
+        while True:
+            left = deadline - time.monotonic()
+            if left <= 0 or not select.select([child.stdout], [], [], left)[0]:
+                raise TimeoutError
+            chunk = os.read(child.stdout.fileno(), 65536)
+            if not chunk:
+                break
+            buffer += chunk
+            require(len(buffer) <= 1 << 20, "oversized offline response")
+            while b"\n" in buffer:
+                line, buffer = buffer.split(b"\n", 1)
+                row = json.loads(line)
+                yield row
+                if row["kind"] == "prepared":
+                    # Only reached if the host persisted its matching intent.
+                    write(b"deliver\n")
+        require(not buffer and child.wait(timeout=max(.01, deadline-time.monotonic())) == 0,
+                "offline process ended without confirmation")
+    finally:
+        if child.poll() is None:
+            # Closing the control pipe asks the sandbox to cancel the owned request.
+            with suppress(OSError):
+                child.stdin.close()
+            try:
+                child.wait(3)
+            except subprocess.TimeoutExpired:
+                child.kill()
+
+
+def command_for(store, cwd, client, archive, selected, fresh):
+    git = store / "a/.git"
+    if fresh:
+        for folder in ("profile", "bindings"):
+            (store / folder).mkdir(mode=0o700)
+        # A read-only, empty Git root. Never mount the checkout's Git metadata.
+        (git / "objects").mkdir(parents=True)
+        (git / "refs").mkdir()
+        (git / "HEAD").write_text("ref: refs/heads/offline\n")
+    require(git.resolve() == git and git.is_dir(), "missing offline Git root")
+    args = box(str(store), archive, managed=True)
+    if selected["skills"]:
+        args.extend(["--tmpfs", "/skills"])
+    for name in selected["skills"]:
+        source = policy.source(cwd, name)
+        args.extend(["--ro-bind", str(cwd / source["path"]), str(policy.skill_path(name))])
+    if selected["skills"]:
+        args.extend(["--remount-ro", "/skills"])
+    work = "--tmpfs" if selected["sandbox"] == "workspace-write" else "--dir"
+    args.extend(["--remount-ro", "/src", "--tmpfs", "/lab/bin", "--ro-bind", str(git), "/lab/a/.git",
+                 "--ro-bind", str(cwd / "CLAUDE.md"), "/lab/a/CLAUDE.md", work, "/lab/a/work", "--remount-ro", "/lab/a",
+                 "--remount-ro", "/",
                  "python3", "-I", "/src/factory/harness_trial.py", client, "--inside", "--managed"])
     if archive:
         args.extend(["--archive", "/stock.tar.gz"])
@@ -248,16 +299,17 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
     output = "unconfirmed offline attempt"
     subtype = "error_no_result"
     try:
-        selected = plan(client, MODEL if compact else args.model, "low" if compact else args.effort)
+        selected = plan(client, MODEL if compact else args.model, "low" if compact else args.effort,
+                        skills=args.skill, sandbox=args.sandbox)
         if not compact:
             require(prompt.strip(), "a turn needs a text")
-            require(args.sandbox in ("auto", "read-only"), "offline workers support read-only access only")
+            require(not prompt.lstrip().startswith("/skill:"), "the fixture cannot invoke a skill command")
             require(args.compact_at is None, "automatic compaction is not available offline")
         stamp = sha256(prompt.encode())  # before anything is created for a text that cannot be delivered
         timeout = args.timeout if compact else 90
         require(0 < timeout <= 900, "invalid offline deadline")
         require(shutil.which("bwrap", path=os.defpath), "offline isolation requires bubblewrap")
-        check = instructions(client, cwd)
+        check = instructions(client, cwd, args.skill)
         require(not check["problems"], ", ".join(check["problems"]))
         doc = check["sources"][0]["sha256"]
         build = build_of(client, args.archive)
@@ -293,14 +345,15 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                           operation=operation, updated=now(), attemptId=str(uuid.uuid4()), promptSha256=stamp)
             request = dict(session=trace, thread=thread, fresh=before is None, prompt=prompt, operation=operation,
                            build=build, instructionsSha256=doc, reservation=digest(record),
-                           attemptId=record["attemptId"], timeout=timeout)
+                           attemptId=record["attemptId"], timeout=timeout, skills=selected["skills"],
+                           sandbox=selected["sandbox"], policy=selected["policy"])
             done = tool = None
             admitted = False
             # A fresh private store stays provisional through isolation, client startup and native preflight.
             # On a failed launch there is no prompt intent and no new binding to get stuck behind.
             stage = nullcontext(store) if before else tempfile.TemporaryDirectory(dir=folder, prefix=".launch-")
             with stage as scratch, interruptible():
-                argv = command_for(Path(scratch).resolve(), cwd, client, args.archive)
+                argv = command_for(Path(scratch).resolve(), cwd, client, args.archive, selected, not before)
                 with closing(exchange(argv, request, timeout)) as rows:
                     for row in rows:
                         kind = row["kind"]

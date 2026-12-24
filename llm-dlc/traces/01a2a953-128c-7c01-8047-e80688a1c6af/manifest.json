@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-24T23:12:14.403Z",
-  "duration_seconds": 16699,
+  "ended": "2026-12-24T23:22:19.851Z",
+  "duration_seconds": 17304,
   "stats": {
     "turns": 10,
-    "api_calls": 553,
-    "tool_calls": 1019,
-    "tool_errors": 25,
+    "api_calls": 600,
+    "tool_calls": 1107,
+    "tool_errors": 27,
     "compactions": 1,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 939675,
-      "output_tokens": 200613,
-      "cache_read_input_tokens": 150160049,
+      "input_tokens": 1005649,
+      "output_tokens": 224864,
+      "cache_read_input_tokens": 158128065,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 541,
-    "Bash": 433,
-    "apply_patch": 43,
+    "exec": 588,
+    "Bash": 467,
+    "apply_patch": 50,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
   },
@@ -44,6 +44,7 @@
     "~/code/in-the-loop-opencode-pi/factory/clients/continuity.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/harness_standin.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/managed_worker.py",
+    "~/code/in-the-loop-opencode-pi/factory/clients/offline_policy.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/opencode_client.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/opencode_messages.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/pi_client.py",
@@ -54,7 +55,8 @@
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/client_events.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_client_continuity.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_harness_trial.py",
-    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_managed_worker.py"
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_managed_worker.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_offline_policy.py"
   ],
   "context_windows": [
     {
@@ -74,24 +76,24 @@
     {
       "index": 1,
       "started": "2026-12-24T22:01:07.025Z",
-      "ended": "2026-12-24T23:12:14.403Z",
+      "ended": "2026-12-24T23:22:19.851Z",
       "turns": 1,
-      "api_calls": 61,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 133554,
-        "output_tokens": 24023,
-        "cache_read_input_tokens": 5274451,
+        "input_tokens": 199528,
+        "output_tokens": 48274,
+        "cache_read_input_tokens": 13242467,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 138483
+      "peak_context_tokens": 204004
     }
   ],
   "log": {
-    "sha256": "a5c1496399dfd5e401ec2b82531ccab670d74233d8a393939672cc18f742296e",
-    "bytes": 6416398,
-    "lines": 4555,
+    "sha256": "c6e11a7cf979dd3afe07cf9f1a802bf197015acf8d2f42b2b80921b1483db2d0",
+    "bytes": 7025724,
+    "lines": 4949,
     "gzip_bytes": null,
-    "cutId": "fd3a67f263efd785ccf535324d45bd691981f8d00a3cbc512f4adb8c2f105801",
+    "cutId": "c2da776ba04c1ee4661f48fcdb886b8471eb2ab8f4caf1b232c307e173237408",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -240,6 +242,14 @@
       "summary": "Recover verified offline worker attempts without a second delivery",
       "body": "Require host confirmation after client preflight. An isolation or startup failure leaves the prior conversation usable. Bind a durable completion to the exact request and private checkpoint so reconcile can close an interrupted handoff without launching a client. Uncertain deliveries remain blocked.\n\nAllow a bounded cancellation request before teardown, carry the compaction deadline to Pi and prefer a reported status to diagnostic wording. Align the scripted compaction refusals and the reported environment with the other adapters.\n\nThe changed run passed 1,482 quick tests and 163 replays. Documentation links and inventory lint passed. No slow or real-client runs were requested for this revision.",
       "log_sha256": "a5c1496399dfd5e401ec2b82531ccab670d74233d8a393939672cc18f742296e"
+    },
+    {
+      "change_id": "wlyqtpllyuvvxtqxvlynwnotorxvrwpk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Limit offline worker resources and verify selected skills",
+      "body": "Offer three pinned read-only skills by explicit name. Mount only their instruction files, check native registration before delivery and require the descriptions in model context. Bind the skill selection and permission policy to the session.\n\nKeep auto and read-only workspaces read-only. Give workspace-write a disposable work directory and expose only the source needed by the fixture. Check the mounts at startup and from the fixed shell command. Queue dispatch and live profiles remain disabled.\n\nThe changed run passed 1,487 quick tests and 163 replays, including separate permission checks with a pseudo-terminal. Inventory lint and guide links passed. The slow client lifecycles and stock releases have not run on this policy.",
+      "log_sha256": "c6e11a7cf979dd3afe07cf9f1a802bf197015acf8d2f42b2b80921b1483db2d0"
     }
   ],
   "logs": {
@@ -366,6 +376,15 @@
       "lines": 4555,
       "gzip_bytes": null,
       "cutId": "fd3a67f263efd785ccf535324d45bd691981f8d00a3cbc512f4adb8c2f105801",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "c6e11a7cf979dd3afe07cf9f1a802bf197015acf8d2f42b2b80921b1483db2d0": {
+      "url": null,
+      "bytes": 7025724,
+      "lines": 4949,
+      "gzip_bytes": null,
+      "cutId": "c2da776ba04c1ee4661f48fcdb886b8471eb2ab8f4caf1b232c307e173237408",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

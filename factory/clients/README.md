@@ -26,15 +26,54 @@ Each command uses the scripted client by default. To try an already available
 [pinned release](#qualification-status), pass the same `--archive FILE` on
 every `run` and `compact`. Each invocation checks the archive and version.
 Both paths accept only `fixture/local` at low effort. Pi uses thinking off
-and OpenCode uses its default variant. Both `--sandbox auto` and
-`--sandbox read-only` select the read-only fixture. Queue roles, workspace
-writes, automatic compaction and delegated work are unavailable.
+and OpenCode uses its default variant.
 
-The prompt goes to a local model with a fixed response. The only tool it
-requests checks the SHA-256 digest of the worktree's read-only `CLAUDE.md`.
-The worker has a private home, a disposable Git repository and loopback
-networking. It receives no project skills, account settings or journal access.
-`instructions` checks the source and rejects shadowing files. On the first
+The default sandbox and `--sandbox read-only` give the worker a read-only
+view of the fixture workspace. Only the selected instruction files are
+mounted from the target checkout. Its working files, Git metadata, accounts,
+person-only commands and journal are outside this view. The worker gets
+loopback networking, a temporary home, an empty Git root and a private
+profile and session store. Queued roles, delegation, automatic compaction
+and unrestricted access remain unavailable.
+
+### Select skills and permissions
+
+No skills load by default. Add `--skill NAME` for each read-only skill to
+`plan`, `instructions`, `run` and `compact`. These two commands inspect the
+resources and plan without starting a worker.
+
+```sh
+python3 "$adapter" instructions --client "$client" --skill brief --skill run-status
+python3 "$adapter" plan --client "$client" --model fixture/local --effort low --skill brief --sandbox workspace-write
+```
+
+The [offline policy](offline_policy.py) pins the reviewed `SKILL.md` bytes
+for `brief`, `briefs` and `run-status`. A changed source or a conflicting
+link requires review. The launcher mounts each selected file separately.
+Pi receives explicit paths with discovery disabled. OpenCode receives a
+directory containing only these files. Before sending, the adapter checks
+the exact skill list and paths through Pi's `get_commands` or OpenCode's
+`/api/skill`. On each prompt the fixture also checks that the descriptions
+reach the model outside user text. These checks cover skill availability.
+The fixture never carries out a skill's instructions.
+
+| Requested sandbox | Effective workspace access |
+|---|---|
+| `auto` or `read-only` | Read-only, including `work/` |
+| `workspace-write` | Only `work/` is writable in the fixture workspace. It starts empty and vanishes at the end of the attempt. |
+| `danger-full-access` | Refused before launch |
+
+Repeat the selected skills and mode on every turn and compaction. A changed
+selection or an older binding without the current policy cannot resume.
+Keep the original binding intact. Use a new UUID for a separate experiment.
+
+The local model always requests one fixed inspection command. The launcher
+checks the mounts before starting the client. The command checks access
+again from the client shell and returns only the `CLAUDE.md` digest.
+[Permission tests](../../llm-dlc/tools/test_offline_policy.py) exercise the
+same mounts with a pseudo-terminal and no client process.
+
+`instructions` checks the sources and rejects shadowing files. On the first
 prompt the fixture also checks that the instructions reached the model.
 After manual compaction it checks that the next prompt carries the summary.
 A second compaction with no turn in between is refused before it starts.
@@ -66,11 +105,14 @@ only on the call that repaired the binding. An earlier interruption, a
 conflicting receipt or an older pending attempt without a receipt stays
 blocked. Neither the command nor a retry can repeat an uncertain delivery.
 
+### Earlier worker checks
+
 During development both [OpenCode](../../verification/experiments/harness-continuity/opencode-worker.json)
 and [Pi](../../verification/experiments/harness-continuity/pi-worker.json)
 completed these three operations with the pinned releases on the full checkout's
-instructions. The summaries cover the successful path before final changes to
-error handling and progress logging. The scripted [adapter tests](../../llm-dlc/tools/test_managed_worker.py)
+instructions. Those checks predate the current recovery, skill and permission
+policy. The releases still need to be tested on this policy.
+The scripted [adapter tests](../../llm-dlc/tools/test_managed_worker.py)
 also check interrupted delivery, conflicting requests and changed instructions.
 
 ## What survives a restart

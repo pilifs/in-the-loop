@@ -1431,7 +1431,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--sandbox", default=os.environ.get("AGENT_CLIENT_SANDBOX") or "auto",
                    help="auto selects Codex workspace-write with auto_review, agy unconstrained with deny rules "
                         "and PreToolUse guard, or read-only for OpenCode and Pi. Explicit modes are read-only, "
-                        "workspace-write and danger-full-access. Offline clients accept only auto or read-only.")
+                        "workspace-write and danger-full-access. Offline workspace-write grants only a temporary work/ directory.")
     r.add_argument("--require-thread", action="store_true", help="refuse to start a new thread or conversation on this turn")
     r.add_argument("--no-subagents", action="store_true", help="disable Codex agent spawning (always off for offline clients)")
     r.add_argument("--compact-at", help="the tokens at which the thread compacts itself (600k), over the machine's own setting")
@@ -1448,7 +1448,8 @@ def main(argv: list[str] | None = None) -> int:
     common(sub.add_parser("exists"))
     common(sub.add_parser("binding"), client=False)
     common(sub.add_parser("thread"), client=False)
-    common(sub.add_parser("instructions"), session=False)
+    ins = sub.add_parser("instructions")
+    common(ins, session=False)
     v = sub.add_parser("resolve")
     v.add_argument("--client", choices=ADAPTERS, required=True)
     v.add_argument("model")
@@ -1456,10 +1457,21 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--client", choices=ADAPTERS, required=True)
     p.add_argument("--model", required=True)
     p.add_argument("--effort", required=True)
+    for command in (p, r, c, ins):
+        command.add_argument("--skill", action="append", default=[], metavar="NAME",
+                             help="offline only, opt in to brief, briefs or run-status. Repeat each name on every turn and compact")
+    for command in (p, c):
+        command.add_argument("--sandbox", choices=("auto", "read-only", "workspace-write"),
+                             help="offline only, repeat the run's mode. Workspace writes stay in a disposable work/ directory")
     g = sub.add_parser("sign-in", help="exit 0, with the client's words, when a turn's stream ended for want of a login")
     g.add_argument("stream", type=Path)
     a = ap.parse_args(argv)
     try:
+        if getattr(a, "client", None) not in OFFLINE_CLIENTS:
+            if getattr(a, "skill", None) or (a.command in ("compact", "plan") and a.sandbox is not None):
+                raise Problem("these resource settings are only for offline clients")
+        elif a.command in ("compact", "plan"):
+            a.sandbox = a.sandbox or "auto"
         if a.command == "sign-in":  # the loops ask after each turn, of either client: the stream is in one format
             said = turn_sign_in(a.stream)
             if said:
@@ -1469,13 +1481,18 @@ def main(argv: list[str] | None = None) -> int:
             print(resolve(a.client, a.model))
             return 0
         if a.command == "plan":
-            print(json.dumps(plan(a.client, a.model, a.effort)))
+            if a.client in OFFLINE_CLIENTS:
+                from factory.clients import managed_worker
+                answer = managed_worker.plan(a.client, a.model, a.effort, skills=a.skill, sandbox=a.sandbox)
+            else:
+                answer = plan(a.client, a.model, a.effort)
+            print(json.dumps(answer))
             return 0
         cwd = Path(a.cwd).resolve()
         if getattr(a, "client", None) in OFFLINE_CLIENTS:
             from factory.clients import managed_worker
             if a.command == "instructions":
-                out = managed_worker.instructions(a.client, cwd)
+                out = managed_worker.instructions(a.client, cwd, a.skill)
                 print(json.dumps(out, indent=1))
                 return 1 if out["problems"] else 0
             if not SESSION.fullmatch(a.session):

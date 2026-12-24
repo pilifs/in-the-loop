@@ -1,0 +1,195 @@
+"""Offline resource selection, native registration and effective host permissions."""
+from contextlib import closing, redirect_stderr, redirect_stdout
+from io import StringIO
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from factory.base.problem import Problem
+from factory.clients import agent_client as adapter, managed_worker as worker, offline_policy as policy
+from factory.clients import trial_transport as transport
+import client_events
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+
+def resources(cwd):
+    (cwd / "CLAUDE.md").write_text("Read only.\n")
+    links = cwd / ".agents/skills"
+    links.mkdir(parents=True)
+    for name in policy.APPROVED:
+        source = Path(".claude/skills") / name / "SKILL.md"
+        (cwd / source.parent).mkdir(parents=True)
+        shutil.copyfile(ROOT / source, cwd / source)
+        (links / name).symlink_to("../../" + str(source.parent))
+
+
+class Resources(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.cwd = Path(tmp.name).resolve()
+        resources(self.cwd)
+
+    def test_only_pinned_explicit_skills_are_mounted(self):
+        for client in ("pi", "opencode"):
+            check = worker.instructions(client, self.cwd, ["briefs", "brief"])
+            self.assertEqual(check["problems"], [])
+            self.assertEqual(list(check["skills"]), ["brief", "briefs"])
+            self.assertNotIn("Read only.", str(check))
+            for invalid in (["publish"], ["orchestrate-run"], ["review-findings"], ["brief", "brief"], ["../brief"]):
+                with self.assertRaises(Problem):
+                    worker.plan(client, worker.MODEL, "low", skills=invalid)
+            args = ["--client", client, "--skill", "brief"]
+            out = StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(adapter.main(["instructions", *args, "--cwd", str(self.cwd)]), 0)
+            self.assertEqual(json.loads(out.getvalue())["skills"], policy.selection(["brief"]))
+        with redirect_stderr(StringIO()):
+            self.assertEqual(adapter.main(["instructions", "--client", "codex", "--skill", "brief"]), 2)
+        name = "brief"
+        link = self.cwd / ".agents/skills" / name
+        link.unlink()
+        link.symlink_to("../../.claude/skills/briefs")
+        self.assertTrue(worker.instructions("pi", self.cwd, [name])["problems"])
+        self.assertFalse(worker.instructions("pi", self.cwd)["problems"])
+        file = self.cwd / ".claude/skills/briefs/SKILL.md"
+        file.write_text("changed")
+        self.assertTrue(worker.instructions("opencode", self.cwd, ["briefs"])["problems"])
+        file.unlink()
+        file.symlink_to(ROOT / ".claude/skills/briefs/SKILL.md")
+        self.assertTrue(worker.instructions("pi", self.cwd, ["briefs"])["problems"])
+
+    def test_native_lists_and_model_context_are_independent(self):
+        with patch.object(policy, "ROOT", self.cwd / ".claude/skills"):
+            inventory = policy.inventory(["brief"])
+        item = inventory["brief"]
+        for client in ("opencode", "pi"):
+            if client == "opencode":
+                good = dict(id="brief", name="brief", description=item["description"], path=item["path"], content=item["body"])
+                wrong = [dict(good, content="other"), dict(good, autoinvoke=False), dict(good, path="/other")]
+            else:
+                good = dict(name="skill:brief", description=item["description"], source="skill", sourceInfo=dict(path=item["path"]))
+                wrong = [dict(good, source="extension"), dict(good, sourceInfo=dict(path="/other"))]
+            policy.verify_registered(client, inventory, [good])
+            for rows in [[], [good, good], [dict(good, name="skill:other")], *([row] for row in wrong)]:
+                with self.assertRaises(Problem):
+                    policy.verify_registered(client, inventory, rows)
+        text = "brief " + item["description"]
+        policy.verify_context(inventory, dict(messages=[dict(role="system", content=text.replace("'", "&apos;"))]))
+        with self.assertRaises(Problem):
+            policy.verify_context(inventory, dict(messages=[dict(role="user", content=text)]))
+
+    def test_dispatch_requires_the_selected_pi_skill_and_no_extensions(self):
+        with patch.object(policy, "ROOT", self.cwd / ".claude/skills"):
+            skills = policy.inventory(["brief"])
+            binding = Mock(record=dict(state="creating", profile=str(self.cwd), cwd=str(self.cwd)))
+            with (patch.object(transport, "process") as spawn,
+                  patch.object(transport.Pi, "request", return_value={"commands": []}) as rpc):
+                with self.assertRaisesRegex(Problem, "resource count"):
+                    with transport.pi_worker(["pi"], binding, {}, skills=skills):
+                        self.fail("ran without the selected skill")
+                argv = spawn.call_args.args[0]
+                self.assertEqual(argv[-2:], ["--skill", skills["brief"]["path"]])
+                self.assertTrue({"--no-extensions", "--no-mcp", "--no-skills", "--no-approve"} <= set(argv))
+                rpc.assert_called_once_with("get_commands")
+
+    def test_permissions_only_authorize_the_fixture_operation_and_named_skills(self):
+        rules = policy.opencode_permissions(["brief"])
+        self.assertEqual(rules[0], dict(action="*", resource="*", effect="deny"))
+        self.assertEqual([(r["action"], r["resource"]) for r in rules if r["effect"] == "allow"],
+                         [("shell", worker.CHECK), ("skill", "brief")])
+        for client in ("pi", "opencode"):
+            for requested in policy.MODES:
+                profile = worker.plan(client, worker.MODEL, "low", sandbox=requested)
+                observed = client_events.launch_policy(client, [], requested, True, Path("/outside"))
+                self.assertEqual(profile["sandbox"], "workspace-write" if requested == "workspace-write" else "read-only")
+                self.assertEqual(observed["sandbox"], profile["sandbox"])
+                self.assertFalse(observed["journalGranted"] or observed["journalRequested"])
+                self.assertFalse(profile["queueEligible"])
+            with self.assertRaises(Problem):
+                worker.plan(client, worker.MODEL, "low", sandbox="danger-full-access")
+
+
+# Use the actual mount arguments and a short Python check. No server, RPC worker or model.
+INSPECT = """
+import json, os, sys
+sys.path.insert(0, '/src')
+from factory.clients import offline_policy as policy
+from factory.clients.trial_transport import TREE, isolated
+isolated()
+request = json.loads(sys.stdin.buffer.readline())
+print(json.dumps(dict(kind="prepared", reservation=request["reservation"])), flush=True)
+assert sys.stdin.buffer.readline() == b'deliver\\n'
+assert os.path.exists('/lab/bindings/authorized')
+master, slave = os.openpty()
+os.dup2(slave, 0)
+assert os.isatty(0)
+assert not os.access(TREE / 'CLAUDE.md', os.W_OK)
+assert not os.access(TREE / '.git', os.W_OK)
+assert not os.access('/src', os.W_OK)
+assert not os.path.exists('/skills/publish')
+assert not os.path.exists('/skills/run-status')
+assert not os.path.exists('/src/llm-dlc/tools/sync.py')
+assert not os.path.exists('/src/factory/commands')
+assert not os.path.exists('/src/jobs/pipeline.py')
+assert not os.path.exists(TREE / 'ignored')
+assert not os.path.exists(TREE / 'work' / 'previous')
+assert not os.path.exists(TREE / '.agents')
+assert not os.path.exists(TREE / '.claude')
+assert not any(k.startswith(('PI_SESSION_', 'OPENCODE', 'ANTIGRAVITY_')) for k in os.environ)
+policy.check_mounts(TREE, sys.argv[1], policy.inventory(['brief']))
+assert os.access(TREE / 'work', os.W_OK) == (sys.argv[1] == 'workspace-write')
+print(json.dumps(dict(kind="checked")), flush=True)
+"""
+
+
+class Isolation(unittest.TestCase):
+    def check_mode(self, mode):
+        if not shutil.which("bwrap"):
+            self.skipTest("requires bubblewrap")
+        with tempfile.TemporaryDirectory() as tmp:
+            cwd = Path(tmp).resolve()
+            store = cwd / "private"
+            store.mkdir()
+            resources(cwd)
+            (cwd / "ignored").touch()
+            (cwd / "work").mkdir()
+            (cwd / "work/previous").touch()
+            settings = worker.plan("opencode", worker.MODEL, "low", skills=["brief"], sandbox=mode)
+            argv = worker.command_for(store, cwd, "opencode", None, settings, True)
+            inspect = [*argv[:argv.index("python3")], "python3", "-I", "-c", INSPECT, settings["sandbox"]]
+            request = dict(reservation="fixture")
+            env = dict(PATH=os.defpath, ITL_EVENT_CLI="parent", OPENCODE="parent", PI_SESSION_ID="parent",
+                       AGENT_CLIENT_ITL_JOURNAL_WRITE="1", FEATURE_LOOP_REQUIRE_RESUME="parent")
+            with (subprocess.Popen(inspect, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child,
+                  closing(worker.exchange_stream(child, request, 3)) as stream):
+                self.assertEqual(next(stream), dict(kind="prepared", **request))
+                store.rename(cwd / "bound")
+                (cwd / "bound/bindings/authorized").touch()
+                self.assertEqual(list(stream), [dict(kind="checked")])
+            self.assertEqual(list((cwd / "work").iterdir()), [cwd / "work/previous"])
+
+    @cost("tool")
+    def test_auto_mounts(self):
+        self.check_mode("auto")
+
+    @cost("tool")
+    def test_read_only_mounts(self):
+        self.check_mode("read-only")
+
+    @cost("tool")
+    def test_disposable_work_mount(self):
+        self.check_mode("workspace-write")
+
+
+if __name__ == "__main__":
+    unittest.main()

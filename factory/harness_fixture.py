@@ -11,6 +11,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from factory.base.problem import Problem
+from factory.clients import offline_policy as policy
 from factory.clients.continuity import require
 from factory.clients.managed_worker import CHECK
 from factory.clients.trial_transport import COMMAND, LAB, TREE, isolated
@@ -152,7 +153,7 @@ class Provider(BaseHTTPRequestHandler):
 
 
 class WorkerProvider(Provider):
-    """One fixed read-only command per prompt. An instruction digest is the tool's whole output."""
+    """One fixed inspection per prompt. An instruction digest is the tool's whole output."""
     def do_POST(self):
         try:
             super().do_POST()
@@ -167,6 +168,7 @@ class WorkerProvider(Provider):
         context = json.dumps(body["messages"])
         if stage == "first":
             request = self.server.request_data
+            policy.verify_context(self.server.skills, body)
             require(json.dumps(request["prompt"])[1:-1] in context, "wrong fixture input")
             if request["fresh"]:
                 text = (TREE / "CLAUDE.md").read_text().strip()
@@ -189,6 +191,8 @@ def inspect_document():
     isolated()
     for _ in range(400):
         if (LAB / "inspect").is_file():
+            access = json.loads((LAB / "inspect").read_bytes())
+            policy.check_mounts(TREE, access["mode"], policy.inventory(access["skills"]))
             print(sha256((TREE / "CLAUDE.md").read_bytes()))
             return
         time.sleep(.025)
