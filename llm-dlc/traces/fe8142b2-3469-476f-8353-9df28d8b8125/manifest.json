@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T06:26:10.834Z",
-  "duration_seconds": 13827,
+  "ended": "2026-12-24T06:27:11.527Z",
+  "duration_seconds": 13887,
   "stats": {
     "turns": 1,
-    "api_calls": 336,
-    "tool_calls": 474,
+    "api_calls": 337,
+    "tool_calls": 475,
     "tool_errors": 3,
     "compactions": 3,
     "peak_context_tokens": 566631,
     "usage": {
-      "input_tokens": 676,
-      "output_tokens": 670082,
-      "cache_read_input_tokens": 103770958,
-      "cache_creation_input_tokens": 1879825
+      "input_tokens": 678,
+      "output_tokens": 670672,
+      "cache_read_input_tokens": 104018273,
+      "cache_creation_input_tokens": 1881608
     }
   },
   "tools": {
-    "Bash": 468,
+    "Bash": 469,
     "TaskStop": 2,
     "ToolSearch": 2,
     "Read": 1,
@@ -84,24 +84,24 @@
     {
       "index": 3,
       "started": "2026-12-24T06:09:45.015Z",
-      "ended": "2026-12-24T06:26:10.834Z",
+      "ended": "2026-12-24T06:27:11.527Z",
       "turns": 0,
-      "api_calls": 45,
+      "api_calls": 46,
       "usage": {
-        "input_tokens": 92,
-        "output_tokens": 75086,
-        "cache_read_input_tokens": 6826658,
-        "cache_creation_input_tokens": 233200
+        "input_tokens": 94,
+        "output_tokens": 75676,
+        "cache_read_input_tokens": 7073973,
+        "cache_creation_input_tokens": 234983
       },
-      "peak_context_tokens": 247317
+      "peak_context_tokens": 249100
     }
   ],
   "log": {
-    "sha256": "b8e6a355d4f9e7bcb5f6e99498803f534bf3ed2cfdb4672c465a24ff7858dca7",
-    "bytes": 4513729,
-    "lines": 3155,
+    "sha256": "1aaa86d0066019d9b9173f8c3c44dfd69ffbaed3197d7c09f77d78572087d113",
+    "bytes": 4518816,
+    "lines": 3162,
     "gzip_bytes": null,
-    "cutId": "f03b29a2a1aa8a9f5a31e5f437b5c24559441b8ff602aa1eb292e7c96deedd6f",
+    "cutId": "e11c9383a7e4f8a233a712cedaecbe04109753bdd8652a57fa7c1f2316b5badd",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -194,6 +194,14 @@
       "summary": "Read and write words of heap byte buffers in either order",
       "body": "The native checker now runs the word accessors of a heap ByteBuffer, order() and its views as shorts, chars, ints, longs, floats and doubles from the JDK image. Before, the first call of order() ended the run.\n\nThe accessors end in ScopedMemoryAccess, which gets the array and an address. The address starts at the VM's offset of the first byte, a value no claim may depend on. The checker subtracts that value and needs the rest to be a place inside the array. The word sums make the difference a constant when the position is one, so this is a second use of the reasoning behind Jackson's printed numbers. A place not known to be inside is refused. So are bulk copies of a view.\n\nThe size of an array header and the machine's byte order stay free. A claim that the native order is little-endian is therefore left open, and one that holds in both orders is proved.\n\nLocal probes on Avro 2520: all ten registered obligations come out as registered in 0.03 to 0.2 s, with three arbitrary words together and in both directions. Swapped fields and a signed read are refuted and replayed. The new test compares every accessor with bytes put together by hand on JDK 25.0.5 and 21.0.13. The changed-files suite passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "b8e6a355d4f9e7bcb5f6e99498803f534bf3ed2cfdb4672c465a24ff7858dca7"
+    },
+    {
+      "change_id": "muqpvplwqprtnvzouptnuzkuryoqopmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure Avro's duration words on the new checker (verification pending)",
+      "body": "The ten registered obligations of Avro 2520 run again with the inputs, bounds and limits of the baseline. The checker is the one of the previous commit. On the baseline only the physical record was decided.\n\nJob: 20261224-062615-proof-01-words-a4-words-385a73fc\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1aaa86d0066019d9b9173f8c3c44dfd69ffbaed3197d7c09f77d78572087d113"
     }
   ],
   "logs": {
@@ -293,6 +301,15 @@
       "lines": 3155,
       "gzip_bytes": null,
       "cutId": "f03b29a2a1aa8a9f5a31e5f437b5c24559441b8ff602aa1eb292e7c96deedd6f",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "1aaa86d0066019d9b9173f8c3c44dfd69ffbaed3197d7c09f77d78572087d113": {
+      "url": null,
+      "bytes": 4518816,
+      "lines": 3162,
+      "gzip_bytes": null,
+      "cutId": "e11c9383a7e4f8a233a712cedaecbe04109753bdd8652a57fa7c1f2316b5badd",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }
