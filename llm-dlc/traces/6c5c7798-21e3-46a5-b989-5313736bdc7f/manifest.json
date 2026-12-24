@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-24T16:46:08.896Z",
-  "duration_seconds": 3367122,
+  "ended": "2026-12-24T17:05:41.748Z",
+  "duration_seconds": 3368295,
   "stats": {
-    "turns": 4851,
-    "api_calls": 22906,
-    "tool_calls": 21005,
+    "turns": 4853,
+    "api_calls": 22923,
+    "tool_calls": 21024,
     "tool_errors": 220,
     "compactions": 66,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 56040,
-      "output_tokens": 10563876,
-      "cache_read_input_tokens": 7114093176,
-      "cache_creation_input_tokens": 41882608
+      "input_tokens": 56078,
+      "output_tokens": 10583293,
+      "cache_read_input_tokens": 7121549427,
+      "cache_creation_input_tokens": 41915434
     }
   },
   "tools": {
-    "Bash": 20215,
+    "Bash": 20234,
     "SendMessage": 321,
     "Edit": 119,
     "ToolSearch": 73,
@@ -1063,24 +1063,24 @@
     {
       "index": 66,
       "started": "2026-12-24T14:34:05.616Z",
-      "ended": "2026-12-24T16:46:08.896Z",
-      "turns": 13,
-      "api_calls": 79,
+      "ended": "2026-12-24T17:05:41.748Z",
+      "turns": 15,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 182,
-        "output_tokens": 98697,
-        "cache_read_input_tokens": 24050423,
-        "cache_creation_input_tokens": 399839
+        "input_tokens": 220,
+        "output_tokens": 118114,
+        "cache_read_input_tokens": 31506674,
+        "cache_creation_input_tokens": 432665
       },
-      "peak_context_tokens": 420074
+      "peak_context_tokens": 454047
     }
   ],
   "log": {
-    "sha256": "a5a2cfce1f2704bf481a473fe5347e1d175e5ab102a8892cf6516e97192c68b9",
-    "bytes": 96491119,
-    "lines": 121659,
+    "sha256": "8fd64a1c9f156875a626228e1ca98fe65823adb824d82eda42ee83e75cb7344e",
+    "bytes": 96615632,
+    "lines": 121809,
     "gzip_bytes": null,
-    "cutId": "f41a41eef8bdc40571fba8cd84b6d978c609294b49a162e5aa0f5185a7cc78cb",
+    "cutId": "1dc610847ad727bbd12ff36f25ba894c65e1a78400f22a94a2ecd7459bb5f6ac",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -59128,6 +59128,14 @@
       "summary": "Tell slow maintenance apart from stuck and from old code",
       "body": "The watcher's check raised one alarm for three things. Any pass longer than 90 seconds read as if the landed code had never run, and a real hang would have looked the same. On 2026-12-24 every pass took about three minutes, because the metrics page failed again and again.\n\nThe status now carries a verdict with its reason in words: ok, slow, stuck, new-code or unknown. Slow is no alarm and names what takes the time. The sign of life comes from a thread of its own and goes on while a delivery hangs, so the service now also writes down which delivery it is at and since when. More than 15 minutes at one step is stuck, and so is a service that begins no new pass or gives no sign of life. That limit is three times a delivery's lease. The longest step measured took 188 seconds. New-code says why the landed code doesn't run yet.\n\nThe list of changes on the line shows the same sentence.\n\nVerified with new tests on the numbers of that day and on a delivery that hangs, by breaking the rule and the service in nine ways, which the tests notice, and read-only against the running service. All 152 affected test targets pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a5a2cfce1f2704bf481a473fe5347e1d175e5ab102a8892cf6516e97192c68b9"
+    },
+    {
+      "change_id": "qymruslqsurrsyymzmkzorrlkrrqnslo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb: passed: 1 passed step(s) in 3.6s, peak 121.3 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "8fd64a1c9f156875a626228e1ca98fe65823adb824d82eda42ee83e75cb7344e"
     }
   ],
   "logs": {
@@ -83764,6 +83772,15 @@
       "lines": 121659,
       "gzip_bytes": null,
       "cutId": "f41a41eef8bdc40571fba8cd84b6d978c609294b49a162e5aa0f5185a7cc78cb",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "8fd64a1c9f156875a626228e1ca98fe65823adb824d82eda42ee83e75cb7344e": {
+      "url": null,
+      "bytes": 96615632,
+      "lines": 121809,
+      "gzip_bytes": null,
+      "cutId": "1dc610847ad727bbd12ff36f25ba894c65e1a78400f22a94a2ecd7459bb5f6ac",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
