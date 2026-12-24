@@ -13,6 +13,7 @@
 //! the product itself (`bits::products`). Two words that are one sum of the same words are one word (`sums`), the
 //! multiples of a constant in a sum are divided by it without a divider (`quotients`), and a word read back from the
 //! cells of a constant table is the table's index where every cell says so (`lookups`).
+//! Where the harness's guard leaves few inputs, every one of them is tried, and the solver is not asked (`bits::trials`).
 //! Loops are unwound up to a bound, as JBMC's are, and a path that needs more is no verdict. Once more paths have
 //! been explored than a small search has ([`Options::merge_after`]), paths are merged where they meet: one that
 //! reaches an instruction with more than one way in (after an `if`, a loop header, a handler) waits there, and the
@@ -390,6 +391,9 @@ pub struct Outcome {
     pub solves: u64,
     /// See [`Stats::conflicts`].
     pub conflicts: u64,
+    /// See [`Stats::inputs_tried`].
+    pub inputs_tried: u64,
+    pub calls_tried: u64,
     pub solving: f64,
     pub evaluated: u64,
     pub evaluating: f64,
@@ -501,6 +505,8 @@ impl Outcome {
             merges: self.merges,
             solver_calls: self.solves,
             conflicts: self.conflicts,
+            inputs_tried: self.inputs_tried,
+            calls_tried: self.calls_tried,
             solving_seconds: self.solving,
             gates_evaluated: self.evaluated,
             evaluating_seconds: self.evaluating,
@@ -573,6 +579,12 @@ pub struct Stats {
     /// load. Absent for a solver that does not count them.
     #[serde(skip_serializing_if = "is_zero")]
     pub conflicts: u64,
+    /// How many inputs the guard leaves, where they were few enough to try them all, and how many questions that answered
+    /// without a call of the solver. Absent where they were not.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub inputs_tried: u64,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub calls_tried: u64,
     pub solving_seconds: f64,
     pub gates_evaluated: u64,
     pub evaluating_seconds: f64,
@@ -1791,6 +1803,8 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         merges: engine.merges,
         solves: engine.b.solves,
         conflicts: engine.b.work(),
+        inputs_tried: engine.b.listed,
+        calls_tried: engine.b.tries,
         solving: engine.b.solving.as_secs_f64(),
         evaluated: engine.b.evaluated,
         evaluating: engine.b.evaluating.as_secs_f64(),
@@ -2701,6 +2715,9 @@ impl<'a> Engine<'a> {
     /// `None` when it did not answer by `until`, or within `conflicts` conflicts over all its calls here (a call
     /// goes some way past its limit, as far on every run, before the solver looks at it).
     fn solve_until(&mut self, assumptions: &[Lit], until: Instant, conflicts: Option<u64>) -> Result<Option<bool>, Stop> {
+        if let Some(answer) = self.b.tried(assumptions) {
+            return Ok(Some(answer));
+        }
         let started = self.b.work();
         loop {
             let now = Instant::now();
@@ -4276,7 +4293,15 @@ impl<'a> Engine<'a> {
                 }
                 let y = self.pop_long(path)?;
                 let x = self.pop_long(path)?;
-                if self.equal_without_wrapping(path, &x, &y)? {
+                let equal = self.equal_without_wrapping(path, &x, &y)?;
+                // The branch on what it leaves is one comparison of the longs.
+                let frame = path.frames.last().expect("a frame");
+                if let Some(&Insn::If(cond, target)) = frame.code.insns.get(frame.at + 1) {
+                    let c = if !equal { self.compare(cond, &x, &y) } else if matches!(cond, Cond::Eq | Cond::Le | Cond::Ge) { TRUE } else { FALSE };
+                    self.advance(path);
+                    return self.conditional(path, c, target);
+                }
+                if equal {
                     let equal = self.b.constant(0, 32);
                     self.push(path, Val::I(equal));
                     self.advance(path);
@@ -6556,6 +6581,16 @@ impl<'a> Engine<'a> {
         }
         if path.frames.len() >= 64 {
             return unsupported("calls nested deeper than 64 (unbounded recursion?)");
+        }
+        if path.frames.len() == 1 && name != "<clinit>" {
+            // The harness's guard is behind the path. The inputs it leaves are tried where they are few.
+            let words: Vec<Bits> = self.params.iter().filter(|(_, t, _)| !matches!(t, Type::Float | Type::Double)).map(|(_, _, word)| word.clone()).collect();
+            let inputs = self.b.list(&path.cond, &words).filter(|_| words.len() == self.params.len() && self.arrays.is_empty() && self.string_arrays.is_empty() && self.object_arrays.is_empty());
+            if let Some(inputs) = inputs {
+                self.b.defer();
+                // No two paths take one input, so there are not too many of them to be kept apart.
+                self.merge_after = self.merge_after.max(self.paths + 2 * inputs as u64);
+            }
         }
         let code = self.code(&cf, name, descriptor)?;
         let mut locals: Vec<Option<Val>> = Vec::with_capacity(code.max_locals);

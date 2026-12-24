@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T08:10:18.794Z",
-  "duration_seconds": 20075,
+  "ended": "2026-12-24T08:51:33.383Z",
+  "duration_seconds": 22549,
   "stats": {
     "turns": 1,
-    "api_calls": 449,
-    "tool_calls": 601,
+    "api_calls": 500,
+    "tool_calls": 657,
     "tool_errors": 5,
     "compactions": 4,
     "peak_context_tokens": 566631,
     "usage": {
-      "input_tokens": 902,
-      "output_tokens": 939462,
-      "cache_read_input_tokens": 138652605,
-      "cache_creation_input_tokens": 2421820
+      "input_tokens": 1004,
+      "output_tokens": 1061789,
+      "cache_read_input_tokens": 156549729,
+      "cache_creation_input_tokens": 2619960
     }
   },
   "tools": {
-    "Bash": 595,
+    "Bash": 651,
     "TaskStop": 2,
     "ToolSearch": 2,
     "Read": 1,
@@ -98,24 +98,24 @@
     {
       "index": 4,
       "started": "2026-12-24T07:45:09.421Z",
-      "ended": "2026-12-24T08:10:18.794Z",
+      "ended": "2026-12-24T08:51:33.383Z",
       "turns": 0,
-      "api_calls": 42,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 84,
-        "output_tokens": 74919,
-        "cache_read_input_tokens": 6716303,
-        "cache_creation_input_tokens": 223957
+        "input_tokens": 186,
+        "output_tokens": 197246,
+        "cache_read_input_tokens": 24613427,
+        "cache_creation_input_tokens": 422097
       },
-      "peak_context_tokens": 238074
+      "peak_context_tokens": 436214
     }
   ],
   "log": {
-    "sha256": "2eef2f29ffb97c349b7a6820f225fdb865b1fdb62f570994ee7b2df9422672fa",
-    "bytes": 5668965,
-    "lines": 4014,
+    "sha256": "bd56e6532d36939eee806fbe6c1c7b71321006d334d3370efef3e92a684e47d9",
+    "bytes": 6132869,
+    "lines": 4350,
     "gzip_bytes": null,
-    "cutId": "c0e647d7586cf4f09c3db77b419cb8952104b1436fb89bd1d82ecd26b4e95e58",
+    "cutId": "28f291bfd76ba7a37731f854266ae8cc96a067e41acc44a92a0b98064e4f1991",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -248,6 +248,14 @@
       "summary": "Divide a sum by a constant part by part",
       "body": "A clock, a calendar or a time unit puts a number together from parts and takes it apart again by constants. The checker built a divider for each of these divisions, and a 64-bit one is beyond the solver. It now uses that (d * u + s) / d is u and what is left of s, so (seconds * 1000 + millis) / 1000 is seconds without a search.\n\nThe identity is one of whole numbers. The path has to prove that the sum does not wrap, from the limits of its words where they suffice, and a negative sum is corrected because the JVM rounds toward zero. The rule is checked against the plain divider on every pair of bytes, wrapping sums included, and three broken versions of it fail that test. The Java claims hold up to the last value that fits and are refuted at the next one.\n\nA number divided in steps has the quotient of one division by the product, whichever comes first. Words are as wide as their values, and the statistics now count the solver's conflicts, which are the same under any load of the machine.\n\nIn local probes the date claims of ThreeTen-Extra #433 take 10 to 14 s, a third of what they took before. The quick tests passed (1,050 tests, 70 replays).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "2eef2f29ffb97c349b7a6820f225fdb865b1fdb62f570994ee7b2df9422672fa"
+    },
+    {
+      "change_id": "yympuwklywxzmrwsoolpztntwkpzuykv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Decide a claim about few inputs by trying them all",
+      "body": "A guard often leaves a few hundred or thousand inputs, and the checker still searched for a counterexample through circuits that a solver may not get through. It now lists the inputs where there are at most 4,096, evaluates every gate at all of them at once, 64 to a machine word, and answers each question about a path from these values. The time depends on the size of the circuits and no longer on how hard they are to search.\n\nWhat the JVM is free to choose stays open beside the inputs. A few bits that conditions tie to the inputs are tried in every combination, and conditions that have nothing to do with the inputs are asked of the solver on their own, once. Paths are kept apart, as no two take one input. A run that records a proof for a separate checker asks the solver throughout.\n\nThe barrier was found on Commons Lang #1865, whose 1,024 pairs of fractions were merged into large choices and stayed open at 120 s. They take 2 to 5 s in local probes. The same change was then tried on ThreeTen-Extra #433, whose 425 pairs of dates went from about 13 s to 0.5 s. All 108 registered rows that were decided before come out the same.\n\nEvery row is compared with real arithmetic at each input, 400 random calls with the solver's own answer, and broken versions of the module fail these tests. A comparison of two longs with the branch on it is now one comparison. The quick tests passed (1,055 tests, 70 replays).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bd56e6532d36939eee806fbe6c1c7b71321006d334d3370efef3e92a684e47d9"
     }
   ],
   "logs": {
@@ -392,6 +400,15 @@
       "lines": 4014,
       "gzip_bytes": null,
       "cutId": "c0e647d7586cf4f09c3db77b419cb8952104b1436fb89bd1d82ecd26b4e95e58",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "bd56e6532d36939eee806fbe6c1c7b71321006d334d3370efef3e92a684e47d9": {
+      "url": null,
+      "bytes": 6132869,
+      "lines": 4350,
+      "gzip_bytes": null,
+      "cutId": "28f291bfd76ba7a37731f854266ae8cc96a067e41acc44a92a0b98064e4f1991",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

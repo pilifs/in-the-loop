@@ -479,3 +479,28 @@ fn a_number_put_together_from_parts_divides_into_them() {
         }
     }
 }
+
+/// A claim about few inputs is decided by trying them, whatever its circuits compute: powers modulo a prime by two ways
+/// to multiply, over 1,024 pairs, with the one pair that is an exception. What the JVM is free to choose, as which boxes
+/// are one object, is still open beside the inputs. The last claim is about every two longs.
+#[test]
+fn few_inputs_are_tried_and_not_searched() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = fixture("Few") else { return };
+    run(Command::new("java").arg("-cp").arg(&classes).arg("Few"));
+    let pairs = "a >= 0 && a < 64 && n >= 0 && n < 16";
+    for (method, guard, inputs) in [
+        ("powers", pairs, 1024),
+        ("narrow", "true", 512),
+        ("boxes", "a >= -1000 && a <= 1000", 2001),
+        ("oneBox", "a >= -128 && a <= 127", 256),
+        ("relations", "true", 0),
+    ] {
+        let answer = asked(&classes, "Few", method, guard);
+        assert_eq!(answer.verdict, Verdict::Verified, "{method}: {}", answer.output);
+        assert_eq!(answer.search.unwrap().native.unwrap().inputs_tried, inputs, "{method}");
+    }
+    assert_eq!(refuted_at(&asked(&classes, "Few", "allButOne", pairs)), 37);
+    let boxes = asked(&classes, "Few", "oneBox", "a >= 0 && a <= 200");
+    assert!(boxes.verdict == Verdict::Unverifiable && boxes.problem.as_ref().unwrap().contains("Integer cache"), "{boxes:?}");
+}

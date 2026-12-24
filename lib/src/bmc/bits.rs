@@ -13,6 +13,7 @@ use std::collections::HashMap;
 use std::fmt;
 
 mod products;
+mod trials;
 
 use super::sat::{Gate, WordOp};
 use super::lookups::Lookups;
@@ -199,6 +200,8 @@ pub struct Model {
     /// What an input the model does not fix is when it is first asked for: false, or, where this is not zero, a
     /// bit drawn from it and the input's number ([`Model::salted`]).
     salt: u64,
+    /// The list and the number of the input in it, where the model is one that was tried ([`trials`]).
+    trial: Option<(u32, u32)>,
 }
 
 /// The words of a [`Model`]'s page: 4096 variables.
@@ -282,6 +285,15 @@ pub struct Blaster {
     sums: Sums,
     /// The words constant tables were read at ([`super::lookups`]).
     pub(super) lookups: Lookups,
+    /// The inputs of claims about few of them ([`trials`]), what comparisons with constants say of an input, answers about
+    /// conditions that are apart from the inputs, and the last model where it is one of those inputs.
+    trials: Vec<trials::Trials>,
+    said: HashMap<Lit, (Bits, (i128, i128))>,
+    apart: HashMap<Vec<Lit>, Option<Vec<(usize, bool)>>>,
+    point: Option<std::cell::RefCell<Model>>,
+    /// How many inputs were listed, and how many calls they answered without the solver.
+    pub listed: u64,
+    pub tries: u64,
     /// How many functional-consistency lemmas have been added ([`Blaster::inconsistent_pair`]).
     pub congruences: u64,
     /// How many clauses have been added, for reporting.
@@ -412,7 +424,7 @@ impl Blaster {
         let words = solver.terms().is_some();
         assert!(!(words && transcript.is_some()), "a transcript records clauses, and this solver is given terms");
         let call_boundary = transcript.as_ref().map(|_| String::new());
-        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), halves: HashMap::new(), sums: Sums::default(), lookups: Lookups::default(), congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
+        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), halves: HashMap::new(), sums: Sums::default(), lookups: Lookups::default(), trials: Vec::new(), said: HashMap::new(), apart: HashMap::new(), point: None, listed: 0, tries: 0, congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
         b.clause(&[TRUE]);
         b
     }
@@ -1147,7 +1159,9 @@ impl Blaster {
         let (mut fa, mut fb) = (a[..=last].to_vec(), b[..=last].to_vec());
         fa[last] = -fa[last];
         fb[last] = -fb[last];
-        self.encoding(|s| s.ult_built(&fa, &fb))
+        let less = self.encoding(|s| s.ult_built(&fa, &fb));
+        self.note_comparison(less, a, b, false);
+        less
     }
 
     pub fn sle(&mut self, a: &Bits, b: &Bits) -> Lit {
@@ -1166,7 +1180,11 @@ impl Blaster {
         }
         match self.known_equal(a, b) {
             Some(same) => if same { TRUE } else { FALSE },
-            None => self.encoding(|s| s.eq_built(a, b)),
+            None => {
+                let same = self.encoding(|s| s.eq_built(a, b));
+                self.note_comparison(same, a, b, true);
+                same
+            }
         }
     }
 
@@ -1839,6 +1857,7 @@ impl Blaster {
     /// timeout).
     pub fn solve_with(&mut self, assumptions: &[Lit]) -> Option<bool> {
         self.solves += 1;
+        self.point = None;
         let assumptions: Vec<Lit> = assumptions.iter().copied().filter(|&l| l != TRUE).collect();
         if assumptions.contains(&FALSE) {
             if let Some(boundary) = &mut self.call_boundary {
@@ -1871,6 +1890,9 @@ impl Blaster {
 
     /// The solver's last model, as the inputs' values.
     pub fn snapshot(&self) -> Model {
+        if let Some(point) = &self.point {
+            return point.borrow().clone();
+        }
         let mut model = Model::default();
         // An input the solver does not hold is free, and false when it is asked for ([`Blaster::holds`]).
         for &v in &self.inputs {
@@ -1885,7 +1907,7 @@ impl Blaster {
     /// The solver's last model with the inputs among `free` given other values, by `seed`, and the inputs it does
     /// not fix drawn by it too ([`Model::salted`]): a model of everything that does not depend on those inputs.
     pub fn snapshot_with(&self, free: &[Bits], seed: u64) -> Model {
-        let mut model = self.snapshot().salted(seed);
+        let mut model = Model { trial: None, ..self.snapshot().salted(seed) };
         let mut state = seed | 1;
         for &l in free.iter().flatten() {
             let v = l.unsigned_abs() as usize;
@@ -1915,10 +1937,17 @@ impl Blaster {
     /// Whether the literal holds in the model, evaluating the gates it depends on that the model has not been
     /// asked about yet (an input the model does not fix is false).
     pub fn holds(&mut self, model: &mut Model, lit: Lit) -> bool {
-        if let Some(b) = model.lit(lit) {
+        if let Some(b) = model.lit(lit).or_else(|| self.at_trial(model.trial?, lit)) {
             return b;
         }
         let started = std::time::Instant::now();
+        self.evaluated += self.evaluate(model, lit);
+        self.evaluating += started.elapsed();
+        model.lit(lit).expect("evaluated")
+    }
+
+    /// Evaluates a literal and what it depends on in a model: how many gates that were.
+    fn evaluate(&self, model: &mut Model, lit: Lit) -> u64 {
         let mut stack = vec![lit.unsigned_abs() as usize];
         let mut done = 0u64;
         while let Some(&v) = stack.last() {
@@ -2009,15 +2038,18 @@ impl Blaster {
                 }
             }
         }
-        self.evaluating += started.elapsed();
-        self.evaluated += done;
-        model.lit(lit).expect("evaluated")
+        done
     }
 
     /// A literal's value in the last model.
     pub fn value(&self, lit: Lit) -> bool {
         if is_const(lit) {
             return lit == TRUE;
+        }
+        if let Some(point) = &self.point {
+            let model = &mut point.borrow_mut();
+            self.evaluate(model, lit);
+            return model.lit(lit).expect("evaluated");
         }
         self.numbered(lit).and_then(|l| self.solver.value(l)).unwrap_or(false)
     }
@@ -2213,7 +2245,7 @@ mod tests {
     }
 
     /// What the engine's solve loop does: lemmas first, then circuits, until the model is real or there is none.
-    fn solve_refined(b: &mut Blaster, assumptions: &[Lit]) -> Option<bool> {
+    pub(super) fn solve_refined(b: &mut Blaster, assumptions: &[Lit]) -> Option<bool> {
         loop {
             match b.solve_with(assumptions) {
                 Some(true) => match (b.inconsistent_pair(&b.every_operation()), b.wrong_operation(&b.every_operation())) {
