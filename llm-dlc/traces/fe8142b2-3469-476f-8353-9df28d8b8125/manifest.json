@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T21:54:38.347Z",
-  "duration_seconds": 69534,
+  "ended": "2026-12-24T22:13:20.845Z",
+  "duration_seconds": 70657,
   "stats": {
     "turns": 1,
-    "api_calls": 1463,
-    "tool_calls": 1835,
+    "api_calls": 1494,
+    "tool_calls": 1878,
     "tool_errors": 19,
-    "compactions": 11,
+    "compactions": 12,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 2932,
-      "output_tokens": 2603421,
-      "cache_read_input_tokens": 473557983,
-      "cache_creation_input_tokens": 6551200
+      "input_tokens": 2994,
+      "output_tokens": 2653465,
+      "cache_read_input_tokens": 483812555,
+      "cache_creation_input_tokens": 6755291
     }
   },
   "tools": {
-    "Bash": 1825,
+    "Bash": 1868,
     "TaskStop": 3,
     "ToolSearch": 3,
     "Read": 2,
@@ -197,24 +197,38 @@
     {
       "index": 11,
       "started": "2026-12-24T20:55:34.818Z",
-      "ended": "2026-12-24T21:54:38.347Z",
+      "ended": "2026-12-24T22:05:26.899Z",
       "turns": 0,
-      "api_calls": 125,
+      "api_calls": 141,
       "usage": {
-        "input_tokens": 250,
-        "output_tokens": 167897,
-        "cache_read_input_tokens": 38071967,
-        "cache_creation_input_tokens": 497088
+        "input_tokens": 282,
+        "output_tokens": 202417,
+        "cache_read_input_tokens": 46663555,
+        "cache_creation_input_tokens": 551822
       },
-      "peak_context_tokens": 511205
+      "peak_context_tokens": 565939
+    },
+    {
+      "index": 12,
+      "started": "2026-12-24T22:07:39.323Z",
+      "ended": "2026-12-24T22:13:20.845Z",
+      "turns": 0,
+      "api_calls": 15,
+      "usage": {
+        "input_tokens": 30,
+        "output_tokens": 15524,
+        "cache_read_input_tokens": 1662984,
+        "cache_creation_input_tokens": 149357
+      },
+      "peak_context_tokens": 163474
     }
   ],
   "log": {
-    "sha256": "e58f900837ad77e7e90dab55f38e69f80111aa15047e712160aa1eb0c1974613",
-    "bytes": 15845983,
-    "lines": 11542,
+    "sha256": "4a9eed249cbec5d36a6d493fc67aadfcb221cb1c62af2644edb11c176bacdceb",
+    "bytes": 16275742,
+    "lines": 11819,
     "gzip_bytes": null,
-    "cutId": "2968583ae03818f9bf7cf16ea05d07011226fd0274775d977188cfcd1c1e1d80",
+    "cutId": "7e860523e60301bc27a187e38016f90d51a5d7b7a5a25901d40981d312adaea2",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -483,6 +497,14 @@
       "summary": "Run functions of floats and compare arrays",
       "body": "A static JDK function of integers runs from the selected image where nothing it reaches is a gap. One of floating-point numbers does so now too, unless HotSpot may put its own instructions in its place, which may round or encode a NaN in another way. That adds 59 public methods on JDK 25, among them Double.compare, Math.ulp and StrictMath.cbrt, and Math.round, whose integer Java specifies exactly. Arrays.equals and Arrays.hashCode of every primitive type are circuits.\n\nThe interpreter answered such calls with Rust's own functions, and its cbrt and pow differ from the JVM's in the last bit. It took two NaNs in arrays for different and the two zeros for one, and hashed a boolean[] as ints. It now runs the image's bytecode first and agrees with the JVM. One test holds every float function that runs to the JVM's bits on both sides, on JDK 21 and 25. Another proves the array circuits equal to the loops their Javadoc describes. Tests notice each of 19 deliberate faults.\n\nThe random comparison with a JVM has three more profiles: arrays, floats, and constants near an end of the range, which shows the mistake of the previous commits in 3 of 600 methods. It gives the checker the JDK that it compares with. In the last job the checker had none and refused half of the claims about JDK methods. The summary now counts why claims stay open. The checker of this commit has no wrong answer in 2,400 methods of the nine profiles.\n\nAn integration test expected an initializer with Math.toRadians to be refused. It uses Math.signum now.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e58f900837ad77e7e90dab55f38e69f80111aa15047e712160aa1eb0c1974613"
+    },
+    {
+      "change_id": "tzzlzrnwnpynvoqssrlokmkqvpmnxwlp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Convert and compare boxed numbers as the JVM does",
+      "body": "The checker runs the conversions, equals, hashCode and compareTo of all boxed numbers from the selected JDK image, by their own type or through Comparable. Before, only some of them were listed. Math.signum and Math.copySign are circuits and rint is evaluated like floor and ceil. HotSpot may put its own instructions in place of these three, but their Javadoc fixes the result to the bit, except for the sign that copySign takes from a NaN. A proof has to hold for both signs there.\n\nThe interpreter converted a boxed double through a long, so Double.valueOf(1e10).intValue() wrapped. It now does what d2i does.\n\nVerified by the quick tests (8 of 8 parts), three new tests beside a JVM, and 1,200 random methods of the profiles library, arrays, floats and edges without a wrong answer. Nine deliberate faults in the new rules were each caught by a test.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4a9eed249cbec5d36a6d493fc67aadfcb221cb1c62af2644edb11c176bacdceb"
     }
   ],
   "logs": {
@@ -780,6 +802,15 @@
       "lines": 11542,
       "gzip_bytes": null,
       "cutId": "2968583ae03818f9bf7cf16ea05d07011226fd0274775d977188cfcd1c1e1d80",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "4a9eed249cbec5d36a6d493fc67aadfcb221cb1c62af2644edb11c176bacdceb": {
+      "url": null,
+      "bytes": 16275742,
+      "lines": 11819,
+      "gzip_bytes": null,
+      "cutId": "7e860523e60301bc27a187e38016f90d51a5d7b7a5a25901d40981d312adaea2",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

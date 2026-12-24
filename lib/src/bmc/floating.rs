@@ -100,7 +100,9 @@ pub(super) fn models_static(owner: &str, name: &str, descriptor: &str) -> bool {
         | ("java/lang/Float", "intBitsToFloat", "(I)F")
         | ("java/lang/Math" | "java/lang/StrictMath", "min" | "max", "(DD)D" | "(FF)F")
         | ("java/lang/Math" | "java/lang/StrictMath", "abs", "(D)D" | "(F)F")
-        | ("java/lang/Math" | "java/lang/StrictMath", "sqrt" | "floor" | "ceil" | "sin" | "cos", "(D)D")
+        | ("java/lang/Math" | "java/lang/StrictMath", "signum", "(D)D" | "(F)F")
+        | ("java/lang/Math", "copySign", "(DD)D" | "(FF)F")
+        | ("java/lang/Math" | "java/lang/StrictMath", "sqrt" | "floor" | "ceil" | "rint" | "sin" | "cos", "(D)D")
         | ("java/lang/Math" | "java/lang/StrictMath", "atan2", "(DD)D"))
 }
 
@@ -129,6 +131,18 @@ impl Engine<'_> {
         path.unbound_platform_value = Some(NAN_ENCODING);
         let any = self.unspecified_nan(word.len());
         Ok(self.b.ite_bits(unspecified, &any, &word))
+    }
+
+    /// `word`, but for the inputs on which `unspecified` holds, where the platform may give `other` as well.
+    fn either_platform_word(&mut self, path: &mut Path, unspecified: Lit, word: Bits, other: Bits) -> Result<Bits, Stop> {
+        if unspecified == FALSE || word == other { return Ok(word); }
+        let mut assumptions = path.cond.clone();
+        assumptions.push(unspecified);
+        if unspecified != TRUE && !self.solve(&assumptions)? { return Ok(word); }
+        path.unbound_platform_value = Some(NAN_ENCODING);
+        let any = self.b.var();
+        let taken = self.b.and(unspecified, any);
+        Ok(self.b.ite_bits(taken, &other, &word))
     }
 
     pub(super) fn floating_cmp(&mut self, path: &mut Path, kind: Kind, unordered: i32) -> Result<Bits, Stop> {
@@ -179,14 +193,33 @@ impl Engine<'_> {
                 *bits.last_mut().expect("a sign bit") = FALSE;
                 self.or_unspecified_nan(path, x_nan, bits)?
             }
-            "sqrt" | "floor" | "ceil" => self.finite_operation(path, name, [x], 64, |b, [x]| {
+            // One with the sign, but for a zero and a NaN, which stay what they are.
+            "signum" => {
+                let zero = self.b.is_zero(&self.b.trunc(x, x.len() - 1));
+                let one = self.b.constant(if x.len() == 64 { 1f64.to_bits() as i64 } else { i64::from(1f32.to_bits()) }, x.len());
+                let mut word = self.b.ite_bits(zero, x, &one);
+                *word.last_mut().expect("a sign bit") = self.b.negative(x);
+                self.or_unspecified_nan(path, x_nan, word)?
+            }
+            "copySign" => {
+                let Some(Val::I(sign) | Val::J(sign)) = args.get(1) else { return unsupported("a sign copied from nothing") };
+                let mut word = x.clone();
+                *word.last_mut().expect("a sign bit") = self.b.negative(sign);
+                let word = self.or_unspecified_nan(path, x_nan, word)?;
+                // Of a NaN, the JVM may copy the sign or take it for positive.
+                let sign_nan = nan(&mut self.b, sign);
+                let mut other = word.clone();
+                *other.last_mut().expect("a sign bit") = FALSE;
+                self.either_platform_word(path, sign_nan, word, other)?
+            }
+            "sqrt" | "floor" | "ceil" | "rint" => self.finite_operation(path, name, [x], 64, |b, [x]| {
                 // The square root of a negative number is invalid, of the negative zero itself.
                 let zero = b.is_zero(&b.trunc(x, 63));
                 let below_zero = b.and(b.negative(x), -zero);
                 if name == "sqrt" { b.or(x_nan, below_zero) } else { x_nan }
             }, |[raw]| {
                 let value = f64::from_bits(raw as u64);
-                let result = match name { "floor" => value.floor(), "ceil" => value.ceil(), _ => value.sqrt() };
+                let result = match name { "floor" => value.floor(), "ceil" => value.ceil(), "rint" => value.round_ties_even(), _ => value.sqrt() };
                 result_bits(Value::Double(result))
             })?,
             "doubleToLongBits" | "floatToIntBits" => canonical(&mut self.b, x),

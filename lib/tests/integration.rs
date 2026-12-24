@@ -3583,7 +3583,7 @@ public class Identity {
         static int value(int n) { return n; }
     }
     static class Names {
-        static final double[] ALL = { 0.5, Math.signum(-90.0) };
+        static final double[] ALL = { 0.5, Math.exp(-90.0) };
         static int value(int n) { return n; }
     }
 

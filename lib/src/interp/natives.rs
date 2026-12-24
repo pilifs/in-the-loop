@@ -1614,14 +1614,17 @@ fn string_builder_method(m: &mut Machine, r: Ref, s: JStr, name: &str, descripto
 
 
 fn boxed_method(m: &mut Machine, _r: Ref, class: &str, value: Value, name: &str, descriptor: &str, args: &[Value]) -> Exec<Value> {
+    use crate::classfile::{Kind, Narrow};
     let t = boxed_type(class);
+    let to = |kind| super::convert(value, Narrow::To(kind));
     Ok(match name {
-        "intValue" => Value::Int(as_i64(value) as i32),
-        "longValue" => Value::Long(as_i64(value)),
-        "shortValue" => Value::Int(as_i64(value) as i16 as i32),
-        "byteValue" => Value::Int(as_i64(value) as i8 as i32),
-        "doubleValue" => Value::Double(as_f64(value)),
-        "floatValue" => super::convert(value, crate::classfile::Narrow::To(crate::classfile::Kind::Float)),
+        "intValue" => to(Kind::Int),
+        "longValue" => to(Kind::Long),
+        // By way of an int, as `d2i` and `i2s` do.
+        "shortValue" => super::convert(to(Kind::Int), Narrow::Short),
+        "byteValue" => super::convert(to(Kind::Int), Narrow::Byte),
+        "doubleValue" => to(Kind::Double),
+        "floatValue" => to(Kind::Float),
         "booleanValue" | "charValue" => value,
         "compareTo" | "compare" => {
             let other = unbox(m, args[0])?;
@@ -2409,6 +2412,8 @@ pub fn invoke_static_jdk(m: &mut Machine, owner: &str, name: &str, descriptor: &
         return unsupported("form conversion requires concrete ASCII and UTF-8");
     }
     let result: Value = match owner {
+        // This one takes the sign of a NaN for positive, and calls Math's.
+        "java/lang/StrictMath" if name == "copySign" => return unsupported("StrictMath.copySign"),
         "java/lang/Math" | "java/lang/StrictMath" => math(m, name, descriptor, a)?,
         "java/lang/Integer" | "java/lang/Long" | "java/lang/Short" | "java/lang/Byte" => integral(m, owner, name, descriptor, a)?,
         "java/lang/Boolean" => match (name, descriptor) {
@@ -2781,6 +2786,8 @@ fn math(m: &mut Machine, name: &str, descriptor: &str, a: &[Value]) -> Exec<Valu
         }
         ("signum", "(D)D") => Value::Double(if a[0].as_double() == 0.0 || a[0].as_double().is_nan() { a[0].as_double() } else { a[0].as_double().signum() }),
         ("signum", "(F)F") => Value::Float(if a[0].as_float() == 0.0 || a[0].as_float().is_nan() { a[0].as_float() } else { a[0].as_float().signum() }),
+        ("copySign", "(DD)D") => Value::Double(a[0].as_double().copysign(a[1].as_double())),
+        ("copySign", "(FF)F") => Value::Float(a[0].as_float().copysign(a[1].as_float())),
         ("hypot", _) => Value::Double(a[0].as_double().hypot(a[1].as_double())),
         ("sin", _) => Value::Double(a[0].as_double().sin()),
         ("cos", _) => Value::Double(a[0].as_double().cos()),

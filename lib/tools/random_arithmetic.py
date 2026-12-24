@@ -307,16 +307,17 @@ class Method:
             c = "1e-310"
         forms = [(8, of()), (6, f"({kind}) {self.word(r.choice(['int', 'long']))}"), (3, f"({kind}) {'Float.intBitsToFloat(' + self.word('int') if wide else 'Double.longBitsToDouble(' + self.word('long')})"),
                  (4, f"{of()} / 2"), (2, f"-{of()}"), (2, f"Math.abs({of()})"), (2, f"Math.max({of()}, {of()})"), (2, f"Math.min({of()}, {c})"),
-                 (5, f"{of()} {r.choice('+-*/%')} {c}"), (4, f"{of()} {r.choice('+-*/%')} {of()}")]
+                 (5, f"{of()} {r.choice('+-*/%')} {c}"), (4, f"{of()} {r.choice('+-*/%')} {of()}"),
+                 (2, f"Math.signum({of()})"), (2, f"Math.copySign({of()}, {of()})"), (1, f"Math.ulp({of()})"), (1, f"Math.next{r.choice(['Up', 'Down'])}({of()})")]
         if wide:
-            forms += [(1, f"Math.{name}({of()})") for name in ("sqrt", "floor", "ceil")]
+            forms += [(1, f"Math.{name}({of()})") for name in ("sqrt", "floor", "ceil", "rint")]
         return r.choices([text for _, text in forms], [weight for weight, _ in forms])[0]
 
     def floating(self, kind):
         r, wide = self.r, self.r.random() < .5
         x, y, box, bits = self.real(wide), self.real(wide), *(("Double", "doubleToLongBits") if wide else ("Float", "floatToIntBits"))
         words = [f"({kind}) ({x})", f"({kind}) ({x})", f"{box}.compare({x}, {y})", f"{x} {r.choice(['<', '<=', '>', '>=', '==', '!='])} {y} ? 1 : 0", f"{box}.isNaN({x}) ? 1 : 0",
-                 f"{box}.isInfinite({x}) ? 2 : 0"]
+                 f"{box}.isInfinite({x}) ? 2 : 0", f"Math.getExponent({x})", f"{box}.hashCode({x})"]
         if kind == "long" or not wide:
             words += [f"{box}.{bits}({x})", f"{box}.{bits}({x})", f"Math.round({x})"]
         return r.choice(words)

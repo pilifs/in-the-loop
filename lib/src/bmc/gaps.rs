@@ -1509,8 +1509,11 @@ mod tests {
         for call in ["Float.compare(FF)I", "Double.compare(DD)I", "Double.hashCode(D)I", "Math.getExponent(F)I", "Math.ulp(D)D", "StrictMath.cbrt(D)D", "Math.round(F)I", "Math.round(D)J"] {
             assert!(runs(call), "{call}");
         }
-        for call in ["Math.signum(D)D", "Math.copySign(FF)F", "Math.rint(D)D", "Math.fma(DDD)D", "Math.exp(D)D", "StrictMath.signum(D)D", "Float.floatToFloat16(F)S", "Math.sqrt(D)D"] {
+        for call in ["Math.exp(D)D", "Math.tan(D)D", "Math.fma(DDD)D", "StrictMath.fma(DDD)D", "Float.floatToFloat16(F)S"] {
             assert!(!runs(call), "{call}");
+            let (owner, method) = call.split_once('.').unwrap();
+            let (name, descriptor) = method.split_at(method.find('(').unwrap());
+            assert_eq!(jdk_static_call(&format!("java/lang/{owner}"), name, descriptor), JdkCall::Refused, "{call}");
         }
     }
 }

@@ -2151,24 +2151,30 @@ impl ClassPath {
         self.state_image_class(implementation).is_some_and(|c| c.method("charsToString", "()Ljava/lang/String;").is_some())
     }
 
+    /// A boxed number's value as each primitive type, its order, equality and hash, and the order of the other two boxes.
+    fn boxed_value(owner: &str, name: &str, descriptor: &str) -> bool {
+        let Some(class) = owner.strip_prefix("java/lang/") else { return false };
+        let number = matches!(class, "Byte" | "Short" | "Integer" | "Long" | "Float" | "Double");
+        // Through `Comparable` the call has the erased argument, which the bridge casts.
+        let ordered = name == "compareTo" && descriptor.strip_prefix("(Ljava/lang/").and_then(|d| d.strip_suffix(";)I")).is_some_and(|of| of == class || of == "Object");
+        ordered && (number || matches!(class, "Character" | "Boolean")) || number && matches!((name, descriptor),
+            ("byteValue", "()B") | ("shortValue", "()S") | ("intValue", "()I") | ("longValue", "()J") | ("floatValue", "()F") | ("doubleValue", "()D")
+            | ("equals", "(Ljava/lang/Object;)Z") | ("hashCode", "()I"))
+    }
+
     /// Numeric code executed from the selected JDK image: the methods listed, and any static function of numbers
     /// whose bytecode the engine reproduces ([`crate::bmc::gaps::runs_from_image`]). Factories follow their actual
     /// allocation and cache branches. The hypot implementation includes the FdLibm helpers
     /// the selected image calls. An additional helper can produce a named refusal.
     pub(crate) fn numeric_image_method(&self, owner: &str, name: &str, descriptor: &str) -> Option<(Rc<ClassFile>, Method)> {
-        let listed = Self::surrogate_arithmetic(owner, name, descriptor) || matches!((owner, name, descriptor),
+        let listed = Self::surrogate_arithmetic(owner, name, descriptor) || Self::boxed_value(owner, name, descriptor) || matches!((owner, name, descriptor),
             ("java/lang/Math" | "java/lang/StrictMath", "hypot", "(DD)D")
             | ("java/lang/String", "valueOf", "(J)Ljava/lang/String;")
-            | ("java/lang/Byte" | "java/lang/Short" | "java/lang/Integer" | "java/lang/Long" | "java/lang/Float" | "java/lang/Double",
-               "doubleValue", "()D")
-            | ("java/lang/Byte" | "java/lang/Short" | "java/lang/Integer" | "java/lang/Long" | "java/lang/Float" | "java/lang/Double",
-               "floatValue", "()F")
             | ("java/lang/FdLibm$Hypot", "compute", "(DD)D")
             | ("java/lang/FdLibm", "__HI" | "__LO", "(D)I" | "(DI)D")
             | ("java/lang/Math", "powerOfTwoD" | "primPowerOfTwoD", "(I)D")
             | ("java/lang/Integer", "bitCount" | "lowestOneBit", "(I)I")
-            | ("java/lang/Integer", "equals", "(Ljava/lang/Object;)Z")
-            | ("java/lang/Integer", "hashCode", "()I" | "(I)I")
+            | ("java/lang/Integer", "hashCode", "(I)I")
             | ("java/lang/Integer", "toString", "()Ljava/lang/String;")
             | ("java/lang/Short", "reverseBytes", "(S)S")
             | ("java/lang/Integer", "reverseBytes", "(I)I")
@@ -2205,7 +2211,7 @@ impl ClassPath {
             | ("java/lang/Character", "toString", "()Ljava/lang/String;" | "(C)Ljava/lang/String;")
             | ("java/lang/Character", "hashCode", "()I" | "(C)I")
             | ("java/lang/Boolean", "hashCode", "()I" | "(Z)I")
-            | ("java/lang/Long", "hashCode", "()I" | "(J)I")
+            | ("java/lang/Long", "hashCode", "(J)I")
             | ("java/lang/Character", "equals", "(Ljava/lang/Object;)Z")
             | ("java/lang/Long", "valueOf", "(J)Ljava/lang/Long;")
             | ("java/lang/Float", "valueOf", "(F)Ljava/lang/Float;")
@@ -2219,8 +2225,6 @@ impl ClassPath {
             | ("java/lang/Math", "multiplyHigh", "(JJ)J")
             | ("java/lang/Integer", "decode", "(Ljava/lang/String;)Ljava/lang/Integer;")
             | ("java/lang/Integer", "parseInt", "(Ljava/lang/CharSequence;III)I")
-            | ("java/lang/Long" | "java/lang/Integer", "intValue", "()I")
-            | ("java/lang/Long" | "java/lang/Integer", "longValue", "()J")
             | ("java/lang/Byte", "<init>", "(B)V") | ("java/lang/Short", "<init>", "(S)V")
             | ("java/lang/Long", "<init>", "(J)V") | ("java/lang/Float", "<init>", "(F)V")
             | ("java/lang/Double", "<init>", "(D)V") | ("java/lang/Number", "<init>", "()V"));

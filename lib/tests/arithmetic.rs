@@ -209,7 +209,10 @@ fn compile_answers(jvm: &Jvm, methods: &[&Compared], folder: &str) -> PathBuf {
         writeln!(java, "    static boolean m{i}() {{").unwrap();
         // The own checker models a few classifications for ASCII alone, and names a gap past it.
         let ascii = m.owner == "java/lang/Character" && jdk_static_call(m.owner, &m.name, &m.descriptor) == JdkCall::Exact;
-        let usable: Vec<_> = m.answers.iter().filter(|(o, _)| !ascii || (0..128).contains(&o[0])).collect();
+        // The sign copied from a NaN is the JVM's choice.
+        let chosen = |o: &[i64]| m.name == "copySign" && matches!(value(&m.types.params[1], o[1]), Value::Double(x) if x.is_nan())
+            || m.name == "copySign" && matches!(value(&m.types.params[1], o[1]), Value::Float(x) if x.is_nan());
+        let usable: Vec<_> = m.answers.iter().filter(|(o, _)| (!ascii || (0..128).contains(&o[0])) && !chosen(o)).collect();
         for (operands, answer) in usable.iter().step_by(usable.len().div_ceil(14)) {
             let args: Vec<String> = m.types.params.iter().zip(operands).map(|(t, bits)| literal(t, &bits.to_string())).collect();
             let call = format!("{}.{}({})", m.owner.rsplit('/').next().unwrap(), m.name, args.join(", "));
@@ -279,12 +282,13 @@ fn the_interpreter_and_the_checker_reproduce_the_jvms_integer_methods() {
         && (jdk_static_call(m.owner, &m.name, &m.descriptor) == JdkCall::Exact || runs_from_image(cp, m.owner, &m.name, &m.descriptor)));
 }
 
-/// Those with a floating-point number that run from the image. Where Java allows an error the two still give the JVM's
-/// very bits, since it runs the same bytecode.
+/// Those with a floating-point number, but for the ones that show how a NaN is encoded. Where Java allows an error the two
+/// still give the JVM's very bits if the method runs from the image, since the JVM runs the same bytecode.
 #[test]
 fn the_interpreter_and_the_checker_reproduce_the_jvms_methods_of_floating_point_numbers() {
     jvmcontract::tool_tier!();
-    both_reproduce("floats", 50, |cp, m| !m.over_integers() && runs_from_image(cp, m.owner, &m.name, &m.descriptor));
+    both_reproduce("floats", 80, |cp, m| !m.over_integers() && !m.name.contains("Raw") && (runs_from_image(cp, m.owner, &m.name, &m.descriptor)
+        || m.exact() && jdk_static_call(m.owner, &m.name, &m.descriptor) == JdkCall::Exact));
 }
 
 /// The method an image's method only passes its arguments on to, as each integer method of `StrictMath` does.
@@ -417,6 +421,85 @@ fn equal_arrays_and_their_hashes_are_the_loops_the_javadoc_describes() {
             }
             let answer = property::run(&o).unwrap();
             assert_eq!(answer.verdict, Verdict::Verified, "{method}: {}", answer.output);
+        });
+    });
+}
+
+/// Java leaves it to the JVM whether `Math.copySign` takes the sign of a NaN or a plus, so that no claim is decided by it. What
+/// holds for both signs is proved, and what a NaN becomes is a NaN.
+#[test]
+fn a_sign_copied_from_a_nan_is_the_jvms_choice() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = fixture("Signs") else { return };
+    for (method, verdict) in [("minus", Verdict::Unverifiable), ("plus", Verdict::Unverifiable), ("one", Verdict::Verified), ("strict", Verdict::Verified), ("kept", Verdict::Verified)] {
+        let answer = asked(&classes, "Signs", method, "true");
+        assert_eq!(answer.verdict, verdict, "{method}: {}", answer.output);
+    }
+}
+
+/// A boxed number, character or boolean is compared, hashed and converted as the value in it: proved by the own checker, and
+/// tried on the operands of this file by a JVM and by the interpreter. The proof is for every two values where a value has
+/// one box or none is kept. Each cached box of the others is a path of its own, so that few of them are taken there.
+#[test]
+fn boxes_are_compared_and_converted_as_the_values_in_them() {
+    jvmcontract::tool_tier!();
+    let Some(jvm) = jvm() else { return };
+    let types = [(Type::Byte, "Byte"), (Type::Short, "Short"), (Type::Int, "Integer"), (Type::Long, "Long"), (Type::Float, "Float"), (Type::Double, "Double"),
+        (Type::Char, "Character"), (Type::Boolean, "Boolean")];
+    let mut java = String::from("public final class Boxes {
+    static boolean same(double x, double y) { return Double.doubleToLongBits(x) == Double.doubleToLongBits(y); }\n");
+    for (ty, class) in &types {
+        let t = ty.java_name();
+        let few: Vec<String> = operands(ty).iter().map(|v| literal(ty, &v.to_string())).collect();
+        writeln!(java, "    static boolean {t}s({t} x, {t} y) {{
+        {class} a = x, b = y;
+        Comparable<{class}> c = a;
+        int order = {class}.compare(x, y);
+        return a.equals(b) == (order == 0) && a.compareTo(b) == order && c.compareTo(b) == order && a.hashCode() == {class}.hashCode(x) && !a.equals(null) && !a.equals(\"\");
+    }}
+    static boolean {t}Few() {{
+        for ({t} x : new {t}[] {{{few}}}) for ({t} y : new {t}[] {{{few}}}) if (!{t}s(x, y){}) return false;
+        return true;
+    }}", if matches!(ty, Type::Char | Type::Boolean) { "" } else { " || !of(x)" }, few = few.join(", ")).unwrap();
+        if !matches!(ty, Type::Char | Type::Boolean) {
+            writeln!(java, "    static boolean of({t} x) {{
+        {class} a = x;
+        return a.byteValue() == (byte) x && a.shortValue() == (short) x && a.intValue() == (int) x && a.longValue() == (long) x && same(a.floatValue(), (float) x) && same(a.doubleValue(), (double) x);
+    }}").unwrap();
+        }
+    }
+    let all: Vec<String> = types.iter().map(|(t, _)| format!("{}Few()", t.java_name())).collect();
+    writeln!(java, "    public static void main(String[] args) {{\n        System.out.print({});\n    }}\n}}", all.join(" && ")).unwrap();
+    let out = jvm.classes.join("boxes");
+    std::fs::create_dir_all(&out).unwrap();
+    std::fs::write(out.join("Boxes.java"), java).unwrap();
+    run(Command::new("javac").args(["-g", "-parameters", "-proc:none", "-d"]).arg(&out).arg(out.join("Boxes.java")));
+    assert_eq!(run(Command::new("java").arg("-cp").arg(&out).arg("Boxes")), "true");
+    let mut cp = ClassPath::new().with_default_jdk();
+    cp.add(&out).unwrap();
+    let mut machine = Machine::new(&cp);
+    for (t, _) in &types {
+        assert_eq!(machine.call_static("Boxes", &format!("{}Few", t.java_name()), "()Z", Vec::new()).ok(), Some(Some(Value::Int(1))), "the interpreter on {}", t.java_name());
+    }
+    std::thread::scope(|threads| for (ty, _) in &types {
+        let out = &out;
+        threads.spawn(move || {
+            const FEW: &str = "(x >= 0 && x <= 3)";
+            let t = ty.java_name();
+            let values: &[&str] = match ty {
+                Type::Byte => &[FEW],
+                Type::Char => &[FEW, "(x > 127)"],
+                Type::Short | Type::Long => &[FEW, "(x < -128 || x > 127)"],
+                _ => &["true"],
+            };
+            for x in values {
+                let mut asks = vec![(format!("{t}s({t},{t})"), format!("{x} && {}", x.replace('x', "y")))];
+                if !matches!(ty, Type::Char | Type::Boolean) { asks.push((format!("of({t})"), x.to_string())); }
+                for (method, guard) in asks {
+                    let answer = asked(out, "Boxes", &method, &guard);
+                    assert_eq!(answer.verdict, Verdict::Verified, "{method} where {guard}: {}", answer.output);
+                }
+            }
         });
     });
 }
