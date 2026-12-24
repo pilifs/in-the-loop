@@ -12,28 +12,28 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-24T20:21:59.215Z",
-  "duration_seconds": 131212,
+  "ended": "2026-12-24T22:11:01.741Z",
+  "duration_seconds": 137755,
   "stats": {
-    "turns": 28,
-    "api_calls": 1078,
-    "tool_calls": 1499,
-    "tool_errors": 24,
-    "compactions": 13,
+    "turns": 33,
+    "api_calls": 1156,
+    "tool_calls": 1639,
+    "tool_errors": 31,
+    "compactions": 14,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 2226,
-      "output_tokens": 2329404,
-      "cache_read_input_tokens": 374071311,
-      "cache_creation_input_tokens": 6777785
+      "input_tokens": 2390,
+      "output_tokens": 2507545,
+      "cache_read_input_tokens": 401430647,
+      "cache_creation_input_tokens": 7324334
     }
   },
   "tools": {
-    "Bash": 1455,
+    "Bash": 1594,
     "SendMessage": 11,
     "Read": 9,
     "ToolSearch": 9,
-    "Write": 7,
+    "Write": 8,
     "TaskStop": 5,
     "ListAgents": 2,
     "Agent": 1
@@ -45,7 +45,8 @@
     "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/calls.c",
     "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/crowd.py",
     "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/disk.c",
-    "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/grow.py"
+    "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/grow.py",
+    "~/.cache/in-the-loop/reports/itl-switch-2026-12-24/heads.py"
   ],
   "context_windows": [
     {
@@ -233,24 +234,38 @@
     {
       "index": 13,
       "started": "2026-12-24T18:15:13.314Z",
-      "ended": "2026-12-24T20:21:59.215Z",
-      "turns": 3,
-      "api_calls": 84,
+      "ended": "2026-12-24T21:43:45.666Z",
+      "turns": 5,
+      "api_calls": 126,
       "usage": {
-        "input_tokens": 182,
-        "output_tokens": 94834,
-        "cache_read_input_tokens": 19817186,
-        "cache_creation_input_tokens": 304814
+        "input_tokens": 274,
+        "output_tokens": 184845,
+        "cache_read_input_tokens": 37829332,
+        "cache_creation_input_tokens": 504544
       },
-      "peak_context_tokens": 326365
+      "peak_context_tokens": 526095
+    },
+    {
+      "index": 14,
+      "started": "2026-12-24T21:45:31.453Z",
+      "ended": "2026-12-24T22:11:01.741Z",
+      "turns": 3,
+      "api_calls": 36,
+      "usage": {
+        "input_tokens": 72,
+        "output_tokens": 88130,
+        "cache_read_input_tokens": 9347190,
+        "cache_creation_input_tokens": 346819
+      },
+      "peak_context_tokens": 368370
     }
   ],
   "log": {
-    "sha256": "8ac43ad35aea87363ed94095a9486d1e4806b5058d192fcd123e137660bdad19",
-    "bytes": 15197509,
-    "lines": 10381,
+    "sha256": "e48a816e386931d4742b154769c7a19bb942e19e099a0138ec5de3587c39119a",
+    "bytes": 16625338,
+    "lines": 12492,
     "gzip_bytes": null,
-    "cutId": "9e576a1c7c06514eea505504addcd48366dd6126dba998ba2bb1721958dec103",
+    "cutId": "8c179d3d42484373acfe946d98dbce13679f89f4ba6314f6b91d0c007d8ecf6a",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -279,7 +294,7 @@
         "bytes": 1005490,
         "lines": 466,
         "gzip_bytes": null,
-        "cutId": "1d4a863d3a21f2999293712c41453ed0d4d655a2f274f1f7674cd3014837b311",
+        "cutId": "0b419b676f0f24309e97e9d75a2ec7c97f81ff7a9641c77410e92452df8ef6fd",
         "generation": 1,
         "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-a03ec90d279b73948"
       }
@@ -485,6 +500,14 @@
       "summary": "proof-01-corrected random-wide · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-wide-4ca09cec: failed: 1 failed step(s) in 0.4s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-wide is not there (missing) Collected by the shared verification keeper.",
       "log_sha256": "8ac43ad35aea87363ed94095a9486d1e4806b5058d192fcd123e137660bdad19"
+    },
+    {
+      "change_id": "xusottpnsovlkqnzkstpqwyrnmwxklnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name a command that also recovers journals of checkouts that are gone",
+      "body": "The daily backup marks a copy with .problem if a journal may hold a confirmed write behind both of its end markers. The operating note said to run itl history in the affected checkout. But the message names the journal by the start of a digest, from which nobody can tell the checkout, and a checkout can be gone. Its journal would then have marked every daily copy.\n\nitl history --all in any checkout goes through all histories, also those without a checkout, and finishes such a write. In a throwaway state folder the backup reported the journal of a renamed checkout, that command ran from another one, and the next backup had nothing to report. The same held for half a group that nobody was told of. On a private copy of all 181 histories it takes 0.07 seconds. The note now also says how to make a good copy at once.\n\nGuide links are clean, and the quick tests pass. No slower tests have run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e48a816e386931d4742b154769c7a19bb942e19e099a0138ec5de3587c39119a"
     }
   ],
   "logs": {
@@ -694,9 +717,18 @@
       "cutId": "252ed5385ce422bacb811f55d877023cd36bfb345b18f6fbf6c70a8a1b92958d",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
       "generation": 1
+    },
+    "e48a816e386931d4742b154769c7a19bb942e19e099a0138ec5de3587c39119a": {
+      "url": null,
+      "bytes": 16625338,
+      "lines": 12492,
+      "gzip_bytes": null,
+      "cutId": "8c179d3d42484373acfe946d98dbce13679f89f4ba6314f6b91d0c007d8ecf6a",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
     }
   },
-  "redaction_policy": 11,
+  "redaction_policy": 12,
   "generator": "llm-dlc/tools/sync.py",
   "workspace": "~/code/in-the-loop-landing-record"
 }
