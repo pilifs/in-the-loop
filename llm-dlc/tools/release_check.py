@@ -2,8 +2,8 @@
 """Does it still happen in the newest release? A case's own program runs again, on the published JARs.
 
     python3 factory result check CASE ...                         one job, for cases whose own job has returned
-    python3 llm-dlc/tools/release_check.py fetch FOLDER CASE ...  its first step gets the JARs through the machine's fetch queue
-    python3 llm-dlc/tools/release_check.py run FOLDER CASE ...    its second step runs the programs, without a network
+    python3 llm-dlc/tools/release_check.py fetch FOLDER CASE ...  its readiness chooses the releases and gets their JARs
+    python3 llm-dlc/tools/release_check.py run FOLDER CASE ...    the job runs the programs on exactly those, without a network
 
 The published JARs take the place of what setup built. Every other JAR stays as it was tested, except a snapshot: nobody
 can depend on one, so the newest release of the same line takes its place. The case's controls then say whether the
@@ -14,8 +14,10 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
+import contextlib
 from datetime import datetime, timezone
 import hashlib
+import itertools
 import json
 import os
 from pathlib import Path
@@ -26,6 +28,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.parse
+import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
 for place in (ROOT, ROOT / "jobs", ROOT / "examples/tools", ROOT / "llm-dlc/tools"):
@@ -34,7 +38,11 @@ for place in (ROOT, ROOT / "jobs", ROOT / "examples/tools", ROOT / "llm-dlc/tool
 from factory.base.problem import Problem  # noqa: E402
 import held_results  # noqa: E402
 
-SCHEMA = "release-check/v1"
+SCHEMA, CHOSEN = "release-check/v1", "chosen.json"
+# Asked for last, and only when everything else was answered. A closed door that has it vouches for the rest: what it
+# lacks was never published. Without it, a download that failed would look the same.
+LAST = "junit/junit/4.13.2/junit-4.13.2.pom"
+TOOL = "python3 llm-dlc/tools/release_check.py"
 CARDS = "verification/upstream-projects.json"
 CENTRAL = "https://repo.maven.apache.org/maven2/"
 BUILT = re.compile(r"(?P<artifact>.+?)-(?P<version>\d[\w.]*?(?:-(?:alpha|beta|rc|m)[\w.]*)*(?:-SNAPSHOT|-\d{8}\.\d{6}-\d+)?)"
@@ -44,6 +52,8 @@ UNRELEASED = re.compile(r"-SNAPSHOT|-\d{8}\.\d{6}-\d+|[.-](M|RC|alpha|beta)[-.]?
 SNAPSHOT = re.compile(r"-SNAPSHOT|-\d{8}\.\d{6}-\d+$", re.I)
 DATED = re.compile(r"-\d{8}\.\d{6}-\d+(?=[-.])")    # how a repository names one snapshot. A build calls it SNAPSHOT
 CONTROLS = ("control", "preservation")
+HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)    # a job's step has an empty home, and what it may read lies below this one
+JDKS, BUNDLES = HOME / ".sdkman/candidates/java", HOME / ".cache/in-the-loop/readiness/bundles"
 PROGRAM = re.compile(r"report/[A-Z]\w*\.java")    # what a report shows: one file, run with the published JARs alone
 SAID = 4000                                      # characters of its output that a report quotes at most
 
@@ -179,6 +189,27 @@ def run_folder(root: Path, case: str, job: str) -> Path:
     return found
 
 
+def setup_of(root: Path, case: str) -> dict:
+    """The setup CASE was tested with. A later assessment uses the one of the comparison it belongs to."""
+    folder = root / case
+    return next((load(place / "handoff.json") for place in (folder, *folder.parents) if (place / "handoff.json").is_file()), {})
+
+
+def jdk_of(setup: dict, name: str) -> Path:
+    """Where the JDK called NAME lies: at the setup's own path, or with the others."""
+    path = str((setup.get("jdk") or {}).get("path") or "")
+    path = HOME / path[2:] if path.startswith("~/") else Path(path)
+    return path if path.is_absolute() and path.name == name else JDKS / name
+
+
+def held(root: Path, setup: dict) -> tuple[list[Path], list[Path]]:
+    """Where this machine keeps what SETUP fetched, and what it built."""
+    tasks = setup.get("tasks") or []
+    receipts = [load(root / task["receipt"]) for task in tasks if task.get("receipt") and (root / task["receipt"]).is_file()]
+    trees = [row.get("tree") or {} for receipt in receipts for row in (receipt.get("offline") or {}).get("outputs") or [] if row.get("path") == "artifacts"]
+    return [BUNDLES / task["receiptKey"] for task in tasks if task.get("receiptKey")], [Path(tree["kept"]) for tree in trees if tree.get("kept")]
+
+
 def tested(root: Path, case: str, job: str) -> dict:
     """What JOB ran for CASE: the plan, the program, the class path of the merged side and what every claim gave."""
     folder, run = root / case, run_folder(root, case, job)
@@ -187,8 +218,7 @@ def tested(root: Path, case: str, job: str) -> dict:
     for deployment in load(run / "observations.json")["deployments"].values():
         for row in deployment["observations"]:
             outcomes[row["id"]][row["side"]] = row["outcome"]
-    # A later assessment uses the setup of the comparison it belongs to.
-    setup = next((load(place / "handoff.json") for place in (folder, *folder.parents) if (place / "handoff.json").is_file()), {})
+    setup = setup_of(root, case)
     built, groups, coordinates = set(), {}, {}
     for output in (o for task in setup.get("tasks") or [] for o in task.get("outputs") or [] if isinstance(o.get("contents"), dict)):
         for jar in output["contents"].get("jars") or []:
@@ -211,36 +241,45 @@ def tested(root: Path, case: str, job: str) -> dict:
             rows.append({"file": file, "sha256": sha, "own": own, **({"coordinates": known} if known else {}),
                          **({"group": groups[jar, named["artifact"]]} if named and (jar, named["artifact"]) in groups else {})})
     return {"case": case, "job": job, "plan": plan, "asset": plan["route"]["asset"], "runtime": runtime, "entries": entries, "tested": dict(outcomes),
-            "bundles": [task["receiptKey"] for task in setup.get("tasks") or [] if task.get("receiptKey")]}
+            "held": held(root, setup), "jdk": jdk_of(setup, runtime["jdk"])}
 
 
-# -- The first step: the JARs.
+# -- The JARs.
 
 
 class Published:
-    """Files of Maven Central, through the machine's one fetch queue, its checks and its pool (jobs/readiness.py)."""
+    """Maven Central, through the door of the readiness this step runs behind (jobs/door.py). The door fetches, checks and
+    keeps what is asked for, and later answers from that alone."""
 
     def __init__(self, folder: Path):
-        import readiness
-        self.readiness, self.staging, self.known = readiness, folder / "staging", {}
-        self.staging.mkdir(parents=True, exist_ok=True)
-        # A job may have been given another home, and the store is this machine's.
-        home = Path(pwd.getpwuid(os.getuid()).pw_dir)
-        self.store = readiness.Store(Path(os.environ.get("ITL_READINESS_STORE") or home / ".cache/in-the-loop/readiness"))
+        self.door, self.known, self.failed = os.environ.get("ITL_READINESS_DOOR"), {}, False
+        if not self.door:
+            raise Problem("the published JARs come with a job's readiness: python3 factory result check CASE")
+        self.folder = Path(tempfile.mkdtemp(prefix="central-", dir=folder))    # this check's own, so that the next one asks again
 
-    def file(self, path: str, changing=False) -> Path | None:
-        try:
-            self.readiness.fetch_file(CENTRAL + path, self.staging, path, [CENTRAL], self.store, changing=changing)
-        except self.readiness.Withheld as error:
-            if error.outcome == "absent":
-                return None
-            raise Problem(f"Maven Central did not give {path}: {error}") from None
-        return self.staging / path
+    def file(self, path: str) -> Path | None:
+        place = self.folder / path
+        if not place.is_file():
+            try:
+                with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(self.door + urllib.parse.quote(path), timeout=1800) as answer:
+                    data = answer.read()
+            except OSError as error:
+                if getattr(error, "code", None) in (404, 410):
+                    return None
+                self.failed = True
+                raise Problem(f"Maven Central did not give {path}: {error}") from None
+            place.parent.mkdir(parents=True, exist_ok=True)
+            place.write_bytes(data)
+        return place
+
+    def whole(self) -> bool:
+        """Whether every request was answered, by a file or by there being none."""
+        return not self.failed and self.file(LAST) is not None
 
     def versions(self, group: str, artifact: str) -> list[str]:
         key = f"{group.replace('.', '/')}/{artifact}"
         if key not in self.known:
-            index = self.file(f"{key}/maven-metadata.xml", changing=True)
+            index = self.file(f"{key}/maven-metadata.xml")
             self.known[key] = re.findall(r"<version>([^<\s]+)</version>", index.read_text().partition("<versions>")[2]) if index else []
         return self.known[key]
 
@@ -248,33 +287,31 @@ class Published:
         name = f"{artifact}-{version}{'-' + classifier if classifier else ''}.jar"
         return self.file(f"{group.replace('.', '/')}/{artifact}/{version}/{name}")
 
-    def prepared(self, keys: list[str], built=False) -> dict[str, list[Path]]:
-        """Every JAR of these bundles by its name, and the ones the setup BUILT and kept. `kept` checks the bytes again."""
-        found, folders = defaultdict(list), [self.store.bundle(key) / "m2" for key in dict.fromkeys(keys)]
-        if built:
-            import storage
-            outputs = [row for key in dict.fromkeys(keys) for row in ((self.store.receipt(key) or {}).get("offline") or {}).get("outputs") or []]
-            folders += [storage.host_path(row["tree"]["kept"]) for row in outputs if row.get("path") == "artifacts" and (row.get("tree") or {}).get("kept")]
-        for folder in folders:
-            for place, _, names in os.walk(folder):
-                for name in names:
-                    if name.endswith(".jar"):
-                        found[DATED.sub("-SNAPSHOT", name)].append(Path(place) / name)
-        return found
+
+def prepared(source: dict, built=False) -> dict[str, list[Path]]:
+    """Every JAR that the case's setup fetched, by its name, and the ones it BUILT and kept. `kept` checks the bytes."""
+    fetched, made = source["held"]
+    found = defaultdict(list)
+    for folder in [*(bundle / "m2" for bundle in fetched), *(made if built else [])]:
+        for place, _, names in os.walk(folder):
+            for name in names:
+                if name.endswith(".jar"):
+                    found[DATED.sub("-SNAPSHOT", name)].append(Path(place) / name)
+    return found
 
 
-def kept(entry: dict, prepared: dict, published) -> Path | None:
-    """The bytes of a dependency as it was tested: from the case's own bundle, or by its coordinates."""
-    def here(path):
-        if path is not None:
-            with path.open("rb") as source:
-                return hashlib.file_digest(source, "sha256").hexdigest() == entry["sha256"]
-        return False
+def kept(entry: dict, here: dict, published) -> Path | None:
+    """The bytes of a dependency as it was tested: from HERE, the case's own setup, or by its coordinates."""
+    def same(path):
+        if path is None:
+            return False
+        with path.open("rb") as source:
+            return hashlib.file_digest(source, "sha256").hexdigest() == entry["sha256"]
 
     name = DATED.sub("-SNAPSHOT", Path(entry["file"]).name)
-    if found := next(filter(here, prepared.get(name, ())), None):
+    if found := next(filter(same, here.get(name, ())), None):
         return found
-    if len(parts := entry.get("coordinates", "").split(":")) == 3 and here(path := published.jar(*parts, "")):
+    if len(parts := entry.get("coordinates", "").split(":")) == 3 and same(path := published.jar(*parts, "")):
         return path
     return None
 
@@ -298,8 +335,8 @@ def laid(jar: Path, folder: Path) -> tuple[str, str]:
 def as_tested(source: dict, published, folder: Path) -> dict | None:
     """The class path of the merge itself, if this machine still has every JAR of it. A program needs it as long as no
     release has the change."""
-    prepared = published.prepared(source["bundles"], built=True)
-    found = {name: [kept(entry, prepared, published) for entry in entries] for name, entries in source["entries"].items()}
+    here = prepared(source, built=True)
+    found = {name: [kept(entry, here, published) for entry in entries] for name, entries in source["entries"].items()}
     return {name: [laid(jar, folder)[0] for jar in jars] for name, jars in found.items()} if all(map(all, found.values())) else None
 
 
@@ -313,14 +350,16 @@ def prepare(source: dict, card: dict, published, folder: Path, line: int = 0) ->
     group = entry.get("group") or group_of(card, Path(entry["file"]).name)
     if not group:
         raise Problem(f"write down the Maven group its project publishes {named['artifact']} under, in {CARDS}")
-    version = newest(published.versions(group, named["artifact"]), named["version"], line)
+    if not (versions := published.versions(group, named["artifact"])):
+        raise Problem(f"Maven Central lists no version of {group}:{named['artifact']}")
+    version = newest(versions, named["version"], line)
     if not version:
-        raise Problem(f"{group}:{named['artifact']} has no release")
-    prepared, notes, paths, used = published.prepared(source["bundles"]), [], {}, {}
+        raise Problem(f"{group}:{named['artifact']} has no release{' of this line' if line else ''}")
+    here, notes, paths, used = prepared(source), [], {}, {}
     for name, entries in source["entries"].items():
         paths[name] = []
         for row in swapped(entries, card, version, published.versions):
-            jar = published.jar(*row["use"]) if "use" in row else kept(row, prepared, published) if "keep" in row else None
+            jar = published.jar(*row["use"]) if "use" in row else kept(row, here, published) if "keep" in row else None
             if jar is None:
                 paths[name].append(None)
                 notes.append(f"without {Path(row['file']).name}: " + row.get("without", f"{':'.join(filter(None, row['use']))} is not published"
@@ -340,9 +379,9 @@ def observed(root: Path, source: dict, paths: dict, folder: Path, work: Path) ->
     """Every question of the case on the class path PATHS, by claim: its outcome, or the problem that stopped it."""
     from targets import public_comparison, upgrade_replay
     asset, runtime, said = root / source["asset"], source["runtime"], {}
-    jdk = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".sdkman/candidates/java" / runtime["jdk"]
-    if digest((jdk / "release").read_bytes()) != runtime["jdkReleaseSha256"]:
-        raise Problem(f"the JDK {runtime['jdk']} is not the one the case was tested on")
+    jdk = source["jdk"]
+    if not (jdk / "release").is_file() or digest((jdk / "release").read_bytes()) != runtime["jdkReleaseSha256"]:
+        raise Problem(f"the JDK {runtime['jdk']} the case was tested on is not on this machine")
     programs = [upgrade_replay.LAUNCHER, *sorted((asset / "caller").rglob("*.java")), *sorted((asset / "adapters/fix").rglob("*.java"))]
     for name, deployment in runtime["deployments"].items():
         questions = [q for q in load(asset / "comparison.json")["questions"] if q.get("deployment", name) == name and "fix" not in q.get("omit", {})]
@@ -395,7 +434,7 @@ def named_programs(root: Path, case: str) -> dict[str, str]:
 def shown(root: Path, source: dict, paths: dict, folder: Path, work: Path) -> dict:
     """What each of these programs prints on the class path PATHS, compiled and run by itself."""
     questions, out = {q["id"]: q for q in load(root / source["asset"] / "comparison.json")["questions"]}, {}
-    jdk = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".sdkman/candidates/java" / source["runtime"]["jdk"] / "bin"
+    jdk = source["jdk"] / "bin"
     for name, claim in named_programs(root, source["case"]).items():
         program, here = root / source["case"] / name, Path(tempfile.mkdtemp(prefix="program-", dir=work))
         jars = paths.get(questions.get(claim, {}).get("deployment")) or next(iter(paths.values()))
@@ -408,7 +447,7 @@ def shown(root: Path, source: dict, paths: dict, folder: Path, work: Path) -> di
             out[name] = {"problem": "it did not end within a minute. A program that shows a hang has to stop by itself"}
             continue
         said = ran.stdout
-        for place, word in ((here, "."), (program.parent, "."), (folder, "."), (Path.home(), "~")):
+        for place, word in ((here, "."), (program.parent, "."), (folder, "."), (HOME, "~")):
             said = said.replace(str(place), word)
         out[name] = {"problem": f"it does not compile: {said[:400]}"} if built.returncode else {"exit": ran.returncode, "output": said[:SAID].rstrip()}
     return out
@@ -433,65 +472,87 @@ def parsed(named: str) -> tuple[str, str]:
 
 
 def fetch(root: Path, folder: Path, cases: list[str]) -> int:
-    # Keep staged downloads and readiness scratch separate from any earlier use of this folder.
-    with tempfile.TemporaryDirectory(prefix="fetch-", dir=folder) as scratch:
-        return _fetch(root, folder, cases, Published(Path(scratch)))
-
-
-def _fetch(root: Path, folder: Path, cases: list[str], published) -> int:
-    for number, (case, job) in enumerate(map(parsed, cases)):
-        source = tested(root, case, job)
-        card = card_of(root, source["plan"]["url"])
+    """Choose the releases and lay their JARs in FOLDER. A case that can't be checked says why, and the others go on."""
+    chosen, published = {}, Published(folder)
+    for case, job in map(parsed, cases):
+        run_folder(root, case, job)    # without its records nothing could be prepared, and nobody would notice
+        chosen[case] = answer = {}
         try:
-            answer = {"attempts": [prepare(source, card, published, folder)]}
+            source = tested(root, case, job)
+            if named_programs(root, case):
+                answer["tested"] = as_tested(source, published, folder)
+            card = card_of(root, source["plan"]["url"])
+            answer["attempts"] = attempts = [prepare(source, card, published, folder)]
             # The newest release can be too far from what was tested. The newest one of its own line is then the next best.
-            first = answer["attempts"][0]
-            if numbers(first["release"])[:2] != numbers(first["was"])[:2]:
-                try:
-                    if (near := prepare(source, card, published, folder, line=2))["release"] != first["release"]:
-                        answer["attempts"].append(near)
-                except Problem:
-                    pass    # its own line has no release, and the first answer stands
-        except Problem as error:
-            answer = {"problem": str(error)}
-        if named_programs(root, case):
-            answer["tested"] = as_tested(source, published, folder)
-        (folder / f"{number}.json").write_text(json.dumps(answer))
+            if numbers(attempts[0]["release"])[:2] != numbers(attempts[0]["was"])[:2]:
+                with contextlib.suppress(Problem):    # its own line has no release, and the first answer stands
+                    if (near := prepare(source, card, published, folder, line=2))["release"] != attempts[0]["release"]:
+                        attempts.append(near)
+        except UNABLE as error:
+            answer["problem"] = why(error)
         print(case, answer.get("problem") or " and ".join(attempt["release"] for attempt in answer["attempts"]), flush=True)
+    (folder / CHOSEN).write_text(json.dumps(chosen, indent=1) + "\n")
+    if not published.whole():
+        raise Problem("Maven Central did not answer every request")
     return 0
 
 
-def run(root: Path, folder: Path, cases: list[str]) -> int:
-    def one(numbered):
-        number, (case, job) = numbered
-        source, answer, chosen = tested(root, case, job), load(folder / f"{number}.json"), None
-        if "problem" in answer:
-            result = {"schema": SCHEMA, "url": source["plan"]["url"], "revisions": source["plan"]["revisions"], "job": os.environ.get("VERIFY_JOB_ID"),
-                      "of": job, "at": datetime.now(timezone.utc).date().isoformat(), "problem": answer["problem"]}
-        else:
-            results = []
-            for attempt in answer["attempts"]:
-                with tempfile.TemporaryDirectory(prefix="release-") as work:
-                    results.append(record(source, attempt, observed(root, source, attempt["paths"], folder, Path(work))))
-                if results[-1]["standing"]["comparable"]:
-                    break
-            result = results[-1] if results[-1]["standing"]["comparable"] else results[0]
-            chosen = answer["attempts"][results.index(result)]["paths"]
-            if passed := [worded(r["standing"], "", r["release"]) for r in results if r is not result]:
-                result["notes"] += passed
-        # What a report shows: on the release, and on the merge while no release has the change.
+# One case that cannot be run says why, and the others of its job go on.
+UNABLE = (Problem, LookupError, TypeError, ValueError, OSError, subprocess.SubprocessError)
+
+
+def why(error: Exception) -> str:
+    return str(error) if isinstance(error, Problem) else f"{type(error).__name__}: {error}"
+
+
+def unable(root: Path, case: str, job: str, problem: str) -> dict:
+    plan = load(root / case / "plan.json")
+    return {"schema": SCHEMA, "url": plan["url"], "revisions": plan["revisions"], "job": os.environ.get("VERIFY_JOB_ID"), "of": job,
+            "at": datetime.now(timezone.utc).date().isoformat(), "problem": " ".join(problem.split())[:400]}
+
+
+def answered(root: Path, case: str, job: str, answer: dict, folder: Path) -> dict:
+    """What the newest release says about CASE, or the newest one of the tested line if the first can't be compared."""
+    if "problem" in answer:
+        result, source, chosen = unable(root, case, job, answer["problem"]), None, None
+    else:
+        source, results = tested(root, case, job), []
+        for attempt in answer["attempts"]:
+            with tempfile.TemporaryDirectory(prefix="release-") as work:
+                results.append(record(source, attempt, observed(root, source, attempt["paths"], folder, Path(work))))
+            if results[-1]["standing"]["comparable"]:
+                break
+        result = results[-1] if results[-1]["standing"]["comparable"] else results[0]
+        chosen = answer["attempts"][results.index(result)]["paths"]
+        result["notes"] += ["; ".join([worded(r["standing"], "", r["release"]), *r["notes"]]) for r in results if r is not result]
+    # What a report shows: on the release, and on the merge while no release has the change.
+    if (programs := named_programs(root, case)) and (chosen or answer.get("tested")):
+        source = source or tested(root, case, job)
         with tempfile.TemporaryDirectory(prefix="programs-") as work:
             ran = {where: shown(root, source, paths, folder, Path(work)) for where, paths in (("release", chosen), ("merge", answer.get("tested"))) if paths}
-        if programs := named_programs(root, case):
-            result["programs"] = {name: {"sha256": digest((root / case / name).read_bytes()), **{where: said[name] for where, said in ran.items()}}
-                                  for name in programs}
+        result["programs"] = {name: {"sha256": digest((root / case / name).read_bytes()), **{where: said[name] for where, said in ran.items()}}
+                              for name in programs}
+    return result
+
+
+def run(root: Path, folder: Path, cases: list[str]) -> int:
+    """Each case on its newest release. The door is closed by now and holds what the readiness fetched."""
+    fetch(root, folder, cases)
+    chosen = load(folder / CHOSEN)
+
+    def one(named):
+        case, job = parsed(named)
+        try:
+            result = answered(root, case, job, chosen[case], folder)
+        except UNABLE as error:
+            result = unable(root, case, job, why(error))
         out = root / case / "runs" / os.environ["VERIFY_JOB_ID"] / "release.json"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n")
         return [f"{case}: {result['problem']}"] if "problem" in result else [
             f"{case} {claim}: {worded(result['standing'], claim, result['release'])}" for claim in result["standing"]["claims"]]
     with ThreadPoolExecutor(4) as pool:
-        for lines in pool.map(one, enumerate(map(parsed, cases))):
+        for lines in pool.map(one, cases):
             print("\n".join(lines), flush=True)
     return 0
 
@@ -504,8 +565,28 @@ def runnable(plan: dict) -> bool:
     return (plan.get("route") or {}).get("kind") == "public-comparison"
 
 
-def job(root: Path, cases: list[str]) -> tuple[dict, list[str]]:
-    """The job that checks CASES, and the jobs whose results it needs."""
+def operation(root: Path, jobs: dict[str, str]) -> dict:
+    """What the check needs before it can start (jobs/README.md#what-the-operation-binds): the published JARs, which `fetch`
+    chooses behind an open door, and what this machine holds of each case. JOBS: the job that measured each case."""
+    reads, named = set(), [f"{case}@{job}" for case, job in jobs.items()]
+    for case, job in jobs.items():
+        setup, run = setup_of(root, case), root / case / "runs" / job / "runtime.json"
+        name = load(run)["jdk"] if run.is_file() else Path((setup.get("jdk") or {}).get("path") or "").name
+        if not name:
+            raise Problem(f"{case}: its setup does not say which JDK it runs on")
+        # What is gone by now is left out, so that its case alone says so and the others go on.
+        reads.update(place for place in (jdk_of(setup, name), *itertools.chain(*held(root, setup))) if place.is_dir())
+    spelled = lambda place: f"~/{place.relative_to(HOME)}" if place.is_relative_to(HOME) else str(place)
+    return {"schema": "itl-readiness-operation/v1", "title": f"Newest releases for {len(jobs)} cases", "level": "readable",
+            "describes": {"task": "newest release", "cases": named, "on": datetime.now(timezone.utc).date().isoformat(), "platform": "linux-x86_64"},
+            "base": {"path": "/usr/share/base-files", "why": "Nothing is prepared. Every published JAR comes through the door."},
+            "reads": sorted(map(spelled, reads)), "door": {"tools": []}, "repositories": [CENTRAL],
+            "task": {"steps": [{"name": "Choose the releases", "run": f'{TOOL} fetch "$ITL_READINESS_OUT" {shlex.join(named)}'}], "timeout": 3600},
+            "outputs": [{"path": CHOSEN}], "resources": {"cpus": 1, "memory": "2G", "duration": "15m" if len(jobs) > 1 else "5m"}}
+
+
+def job(root: Path, cases: list[str]) -> tuple[dict, dict, list[str]]:
+    """The job that checks CASES, the readiness it asks for, and the jobs whose results it needs."""
     try:
         cases = list(dict.fromkeys((root / case).resolve().relative_to(root.resolve()).as_posix() for case in cases))
     except (OSError, ValueError):
@@ -523,19 +604,18 @@ def job(root: Path, cases: list[str]) -> tuple[dict, list[str]]:
     jobs = {case: last_job(root, case, plan) for case, plan in plans.items()}
     named = shlex.join(f"{case}@{jobs[case]}" for case in cases)
     entries = [load(root / case / "comparison.json").get("entry") for case in cases]
-    tool, folder, many = "python3 llm-dlc/tools/release_check.py", "out/release-check", len(cases) > 1
+    many = len(cases) > 1
     return {
         "schema": "itl-job/v2",
         "title": f"Newest release: {len(cases)} cases" if many else f"Newest release: {plans[cases[0]]['url']}",
         "description": "Run each case's own program, with its controls, on the newest published JARs, to say whether what the review found still happens there.",
-        "purpose": "test", "workload": "generic", "labels": {"capability": ["public:jvm"]}, "requires": ["java", "javac"],
+        "purpose": "test", "workload": "generic", "labels": {"capability": ["public:jvm"]},
         **({"case": entries[0]} if not many and entries[0] else {}),
         "resources": {"cpus": 4 if many else 2, "memory": "4G" if many else "2G", "duration": "15m" if many else "5m"},
-        "steps": [{"name": "Get the published JARs", "run": f"{tool} fetch {folder} {named}", "phase": "prepare", "network": "host"},
-                  {"name": "Run the programs on them", "run": f"{tool} run {folder} {named}", "phase": "test", "network": "none"}],
+        "steps": [{"name": "Run the programs on the newest release", "run": f"{TOOL} run out/release-check {named}", "phase": "test"}],
         "outputs": [f"{case}/runs" for case in cases],
         "expected": "One release.json for each case: which release, what the program said there, and whether the controls let the two be compared.",
-    }, [jobs[case] for case in cases if not (root / case / "runs" / jobs[case] / "observations.json").is_file()]
+    }, operation(root, jobs), [jobs[case] for case in cases if not (root / case / "runs" / jobs[case] / "observations.json").is_file()]
 
 
 def latest(root: Path, case: str) -> dict | None:

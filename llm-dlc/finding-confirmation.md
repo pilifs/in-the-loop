@@ -68,7 +68,8 @@ python3 factory result check OWNER/NAME       # all cases of a project that wait
 ```
 
 Ask once the case's own job has returned. A held case stops the request before it creates a job. Repeated
-paths in one request run once. Commit the job like any other. It leaves `runs/JOB/release.json` in the case:
+paths in one request run once. Commit the job like any other. Its [readiness](../jobs/README.md#setup-a-running-case-asks-for)
+picks the releases and fetches their JARs before it starts. The job leaves `runs/JOB/release.json` in the case:
 which release, how its class path was put together, what the program said there and what that means for each claim.
 
 - **The controls decide whether it can be compared.** Stable controls have to behave as they did in the case.

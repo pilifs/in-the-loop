@@ -48,20 +48,21 @@ def judge(case):
 def check(case, *more: "CASE", dry_run=False):
     """Run a case's program on the newest release, to see whether what it found still happens there.
 
-    One job for all the cases named, after their own jobs have returned. It starts once you have committed it. It also runs
-    the programs that judgments.json names. Each case then has runs/JOB/release.json. OWNER/NAME stands for all cases of
-    that project that wait for it."""
+    One job for all the cases named, after their own jobs have returned. Commit it. Its readiness picks the releases and gets
+    their JARs before it starts. It also runs the programs that judgments.json names. Each case then has
+    runs/JOB/release.json. OWNER/NAME stands for all cases of that project that wait for it."""
     try:
         cases = load("upstream_results").cases_of(ROOT, [case, *more])
     except ValueError as error:
         raise Refused(str(error), NO, next="upstream") from None
-    spec, inputs = load("release_check").job(ROOT, cases)
+    spec, operation, inputs = load("release_check").job(ROOT, cases)
     with tempfile.TemporaryDirectory(dir=cache("factory")) as folder:
-        file = Path(folder) / "job.json"
+        file, needs = Path(folder) / "job.json", Path(folder) / "operation.json"
         file.write_text(json.dumps(spec))
+        needs.write_text(json.dumps(operation))
         uses = [word for job in inputs for word in ("--use-result", job)]
-        said = tool("jobs/pipeline.py", "submit", "--from-file", str(file), *uses, *(["--dry-run"] if dry_run else []))
+        said = tool("jobs/pipeline.py", "submit", "--from-file", str(file), "--needs-readiness", str(needs), *uses, *(["--dry-run"] if dry_run else []))
     if said.code:
         raise Refused("the job was not written. " + "\n".join(said.end()), NO)
-    return Answer(said.text.strip().splitlines(), {"job": spec, "useResults": inputs, "text": said.text},
+    return Answer(said.text.strip().splitlines(), {"job": spec, "readiness": operation, "useResults": inputs, "text": said.text},
                   next="" if dry_run else "change commit -m SUMMARY")

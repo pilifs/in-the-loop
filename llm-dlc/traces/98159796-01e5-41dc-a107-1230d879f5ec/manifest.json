@@ -12,33 +12,33 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-24T00:16:28.840Z",
-  "duration_seconds": 185805,
+  "ended": "2026-12-24T00:41:34.845Z",
+  "duration_seconds": 187311,
   "stats": {
     "turns": 79,
-    "api_calls": 1584,
-    "tool_calls": 2762,
-    "tool_errors": 45,
-    "compactions": 26,
+    "api_calls": 1658,
+    "tool_calls": 2859,
+    "tool_errors": 47,
+    "compactions": 27,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 3296,
-      "output_tokens": 4110305,
-      "cache_read_input_tokens": 513754546,
-      "cache_creation_input_tokens": 12321887
+      "input_tokens": 3448,
+      "output_tokens": 4235613,
+      "cache_read_input_tokens": 537788491,
+      "cache_creation_input_tokens": 12721247
     }
   },
   "tools": {
-    "Bash": 2665,
+    "Bash": 2757,
     "Write": 24,
     "Read": 22,
     "Agent": 19,
-    "ToolSearch": 12,
+    "ToolSearch": 14,
     "WebSearch": 9,
-    "TaskStop": 5,
-    "SendMessage": 3,
-    "mcp__easel__chart": 2,
-    "ListAgents": 1
+    "TaskStop": 6,
+    "SendMessage": 4,
+    "ListAgents": 2,
+    "mcp__easel__chart": 2
   },
   "files_touched": [
     "~/.cache/in-the-loop/itl-init/clean/follow.sh",
@@ -433,24 +433,38 @@
     {
       "index": 26,
       "started": "2026-12-23T23:48:58.901Z",
-      "ended": "2026-12-24T00:16:28.840Z",
+      "ended": "2026-12-24T00:27:38.345Z",
       "turns": 0,
-      "api_calls": 78,
+      "api_calls": 107,
       "usage": {
-        "input_tokens": 156,
-        "output_tokens": 131740,
-        "cache_read_input_tokens": 23222590,
-        "cache_creation_input_tokens": 425740
+        "input_tokens": 216,
+        "output_tokens": 187204,
+        "cache_read_input_tokens": 37647232,
+        "cache_creation_input_tokens": 543310
       },
-      "peak_context_tokens": 447291
+      "peak_context_tokens": 564861
+    },
+    {
+      "index": 27,
+      "started": "2026-12-24T00:27:39.730Z",
+      "ended": "2026-12-24T00:41:34.845Z",
+      "turns": 0,
+      "api_calls": 45,
+      "usage": {
+        "input_tokens": 92,
+        "output_tokens": 69844,
+        "cache_read_input_tokens": 9609303,
+        "cache_creation_input_tokens": 281790
+      },
+      "peak_context_tokens": 303341
     }
   ],
   "log": {
-    "sha256": "f4afa4da0981681b8d78718e91d6cbe3a8e85dcaeb4cffc59c5d9b6befd98b91",
-    "bytes": 26104247,
-    "lines": 19361,
+    "sha256": "8c5f68e2cd078cdad62e30c044e37815a3483d23e59908e0e1e6e9d38d3c656d",
+    "bytes": 26965484,
+    "lines": 20052,
     "gzip_bytes": null,
-    "cutId": "2038c577772c195ce559020fde1a86c8823614d9aaeeaef28c16e04a2a8d12d7",
+    "cutId": "f0f7371011bdf65d5da34b0288a63d264d6dec3313eacbcbbb6500c09d27afce",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1815,6 +1829,14 @@
       "summary": "Judge six results and write the programs for five reports",
       "body": "The five strongest results from five projects, each with a program of a few lines: Logback #1051 rolls over an hour late or early when the clocks change, Spring Batch #5367 drops the exception in two copy methods, Spring Boot #52826 throws while listing loggers, jsoup #2615 sends the fields of a template with the form, and Resilience4j #2506 loses a permit when an event consumer throws.\n\nSpring Framework #37394, planned as the first report, is known upstream as #37484 since October. Three results of Resilience4j #2506 are known as #2542 and #2549. These are settled.\n\nThe programs for Logback, Spring Batch and jsoup were run on their newest releases, the one for Spring Boot on the tested JARs. Resilience4j's has not run yet, because its JARs are not on this machine. All five wait for one release check, which can only run after the landing.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f4afa4da0981681b8d78718e91d6cbe3a8e85dcaeb4cffc59c5d9b6befd98b91"
+    },
+    {
+      "change_id": "wzynrzmsywqmtwtrunzzzrsvkuunpquz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run the release check behind a readiness",
+      "body": "Every step of a job runs with an empty home. The check took its JARs from the machine's readiness store and its JDK from the home folder, so its first real job would have failed.\n\nNow the job asks for a readiness. Its task picks the newest releases and fetches their JARs from Maven Central through the resolver's door, and its operation names the JDK, the dependencies and the JARs that the case's own setup kept. The job then runs the programs on exactly those files, without a network.\n\nBehind a closed door, a download that failed looks like a JAR that was never published. One dropped connection was enough for a false statement about a release. The task therefore asks for one last, well-known file only when every request before it was answered. A round without that file fails, and the resolver asks again for what was missing.\n\nA resolution is now also given the results its requester was given with --use-result, because in a run a case's results are on the line and not in the agent's checkout. Of 1,020 real jobs with a readiness, three had such inputs.\n\nIn a job with several cases, one that can't be checked says why and the others go on. A newer release that couldn't be compared keeps the reasons in its note.\n\nChecked with a test that goes the whole way: a stand-in for Maven Central that drops one download, the resolver, the runner and the job with an empty home. Without the rule of the last file it claims something false about the newest version. The operation is valid for all 70 cases of the backlog, and all 1,461 of their dependencies are on this machine or have coordinates. 157 quick tests and 77 saved cases passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8c5f68e2cd078cdad62e30c044e37815a3483d23e59908e0e1e6e9d38d3c656d"
     }
   ],
   "logs": {
@@ -2589,6 +2611,15 @@
       "lines": 19361,
       "gzip_bytes": null,
       "cutId": "2038c577772c195ce559020fde1a86c8823614d9aaeeaef28c16e04a2a8d12d7",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "8c5f68e2cd078cdad62e30c044e37815a3483d23e59908e0e1e6e9d38d3c656d": {
+      "url": null,
+      "bytes": 26965484,
+      "lines": 20052,
+      "gzip_bytes": null,
+      "cutId": "f0f7371011bdf65d5da34b0288a63d264d6dec3313eacbcbbb6500c09d27afce",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

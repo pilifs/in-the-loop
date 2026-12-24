@@ -4,20 +4,26 @@ import hashlib
 import io
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
 from unittest import mock
+import zipfile
 
 import release_check as rc
 import held_results
 from factory.base.problem import Problem
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
+import readiness  # noqa: E402
+import sandbox  # noqa: E402
+import test_delayed_setup  # noqa: E402
 
-CASE = "verification/projects/acme/tool/7/before-after"
+CASE, OTHER = "verification/projects/acme/tool/7/before-after", "verification/projects/acme/other/8/before-after"
 PLAN = [{"id": "q1", "role": "Intent"}, {"id": "q2", "role": "Control"}, {"id": "q3", "role": "Remaining defect"}]
 OLD, NEW, SAME = {"return": "old"}, {"return": "new"}, {"return": "1"}
 
@@ -114,19 +120,25 @@ class OnAMachine(unittest.TestCase):
         (self.root / path).write_text(value if isinstance(value, str) else json.dumps(value))
 
     def test_the_job_names_the_run_it_follows_and_asks_for_its_result_where_it_is_on_another_line(self):
+        self.write(CASE + "/handoff.json", {"jdk": {"path": "~/jdks/21"}})
         with self.assertRaisesRegex(Problem, "not measured anything yet"):
             rc.job(self.root, [CASE])
         self.write("verification/batches/b.json", {"rows": {"r": {"history": [{"job": "first"}, {"job": "second"}]}}})
-        spec, inputs = rc.job(self.root, [CASE + "/"])
-        self.assertEqual((inputs, spec["case"], spec["outputs"], [s["network"] for s in spec["steps"]]), (["second"], "pr-tool-7", [CASE + "/runs"], ["host", "none"]))
-        self.assertTrue(all(step["run"].endswith(f" {CASE}@second") for step in spec["steps"]))
+        spec, operation, inputs = rc.job(self.root, [CASE + "/"])
+        self.assertEqual((inputs, spec["case"], spec["outputs"], readiness.problems(operation)), (["second"], "pr-tool-7", [CASE + "/runs"], []))
+        self.assertTrue(all(step["run"].endswith(f" {CASE}@second") for step in spec["steps"] + operation["task"]["steps"]))
         self.write(CASE + "/runs/third/observations.json", {})
-        spec, inputs = rc.job(self.root, [CASE, "./" + CASE])
-        self.assertEqual((inputs, spec["outputs"]), ([], [CASE + "/runs"]))
+        for job, jdk in (("third", "17"), ("unrelated", "8")):
+            (self.root / jdk).mkdir()
+            self.write(CASE + f"/runs/{job}/runtime.json", {"jdk": jdk})
+        with mock.patch.object(rc, "JDKS", self.root):
+            spec, operation, inputs = rc.job(self.root, [CASE, "./" + CASE])
+        self.assertEqual((inputs, spec["outputs"], [Path(read).name for read in operation["reads"]]), ([], [CASE + "/runs"], ["17"]))
         other = CASE + "-another"
         self.write(other + "/plan.json", rc.load(self.root / CASE / "plan.json"))
         self.write(other + "/comparison.json", {"entry": "pr-tool-8"})
-        spec, inputs = rc.job(self.root, [CASE, other])
+        self.write(other + "/handoff.json", {"jdk": {"path": "~/jdks/21"}})
+        spec, _, inputs = rc.job(self.root, [CASE, other])
         self.assertEqual((inputs, spec["outputs"]), (["second"], [CASE + "/runs", other + "/runs"]))
         self.assertNotIn("case", spec)
         with mock.patch.dict(os.environ, XDG_STATE_HOME=str(self.root / "state")):
@@ -135,55 +147,95 @@ class OnAMachine(unittest.TestCase):
                 rc.job(self.root, ["./" + CASE])
             self.assertNotIn("acme", str(caught.exception))
 
+
+CODE = ("factory", "llm-dlc/tools/factory", "llm-dlc/tools/release_check.py", "llm-dlc/tools/held_results.py", "llm-dlc/tools/cache_files.py",
+        "examples/tools/targets")
+JDK = Path.home() / ".sdkman/candidates/java/21.0.13.0+9-tem"
+LIBRARY = """public class Tool { public static String name() { return "old"; } public static int one() { return 1; } }"""
+CALLER = """public class PublicCaller { public static String observe(String... a) { return a[0].equals("name") ? Tool.name() : "" + Tool.one(); } }"""
+
+
+@cost("tool")
+@unittest.skipUnless(sandbox.probe()["enforced"], "this host cannot take a step's network away (bubblewrap)")
+class AsAJob(unittest.TestCase):
+    """The whole way of a check: a stand-in for Maven Central, the readiness that asks it, and the job that runs on what came."""
+    setUp, publish, staged, stop = (getattr(test_delayed_setup.DelayedSetup, name) for name in ("setUp", "publish", "staged", "stop"))
+
+    def write(self, path, value):
+        place = self.repo.dir / path
+        place.parent.mkdir(parents=True, exist_ok=True)
+        place.write_text(value if isinstance(value, str) else json.dumps(value))
+
+    def jars(self):
+        """The library as it was merged, whose name() says "new", and as it was released, where it says "old"."""
+        (self.dir / "Tool.java").write_text(LIBRARY)
+        subprocess.run([JDK / "bin/javac", self.dir / "Tool.java"], check=True)
+        compiled, places = (self.dir / "Tool.class").read_bytes(), [self.dir / name / "tool-1.1-SNAPSHOT.jar" for name in ("new", "old")]
+        for place in places:
+            place.parent.mkdir()
+            with zipfile.ZipFile(place, "w") as jar:
+                jar.writestr("Tool.class", compiled.replace(b"old", place.parent.name.encode()))
+        return places
+
     @cost("tool")
-    def test_the_same_program_runs_on_the_published_jar(self):
-        jdk = Path.home() / ".sdkman/candidates/java/21.0.13.0+9-tem"
-        library = "public class Tool {{ public static String name() {{ return \"{}\"; }} public static int one() {{ return 1; }} }}"
-        jars = {}
-        for side, name in (("fix", "new"), ("release", "new")):
-            self.write(f"src/{side}/Tool.java", library.format(name))
-            subprocess.run([jdk / "bin/javac", "-d", self.root / f"src/{side}/classes", self.root / f"src/{side}/Tool.java"], check=True)
-            jars[side] = self.root / f"src/{side}.jar"
-            subprocess.run([jdk / "bin/jar", "--create", "--file", jars[side], "-C", self.root / f"src/{side}/classes", "."], check=True)
-        self.write(CASE + "/public/caller/PublicCaller.java", "public class PublicCaller { public static String observe(String... a) { return a[0].equals(\"name\") ? Tool.name() : \"\" + Tool.one(); } }")
-        self.write(CASE + "/public/comparison.json", {"questions": [{"id": q, "args": [a], "expected": {"fix": {}}} for q, a in (("q1", "name"), ("q2", "one"), ("q3", "one"))]})
+    def test_the_programs_run_on_what_the_readiness_fetched_and_on_what_the_setup_built(self):
+        for part in CODE:
+            source, place = rc.ROOT / part, self.repo.dir / part
+            place.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(source, place, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "test_*")) if source.is_dir() else shutil.copy(source, place)
+        merge, release = self.jars()
+        dropped, answers = [], test_delayed_setup.Quiet.do_GET
+
+        def drops_once(request):
+            if request.path.endswith("/tool-1.1.jar") and not dropped:
+                dropped.append(request.path)
+                request.close_connection = True    # the download fails, which is not the same as a file that isn't there
+            else:
+                answers(request)
+        self.enterContext(mock.patch.object(test_delayed_setup.Quiet, "do_GET", drops_once))
+        self.publish(rc.LAST, b"<project/>")
+        # 2.0 is listed and has no JAR, 1.1 has one, and nobody has said who publishes the other project.
+        versions = "".join(f"<version>{v}</version>" for v in ("1.0", "1.1", "2.0"))
+        self.publish("org/acme/tool/maven-metadata.xml", f"<metadata><versioning><versions>{versions}</versions></versioning></metadata>".encode())
+        self.publish("org/acme/tool/1.1/tool-1.1.jar", release.read_bytes())
+        self.write(rc.CARDS, {"projects": {"acme/tool": {"group": "org.acme"}}})
+        self.write("receipt.json", {"offline": {"outputs": [{"path": "artifacts", "tree": {"kept": str(merge.parent)}}]}})
         sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
-        self.write(CASE + "/runs/first/runtime.json", {"jdk": jdk.name, "jdkReleaseSha256": sha(jdk / "release"), "sha256": {"fix/tool-1.1-SNAPSHOT.jar": sha(jars["fix"])},
-                                                       "deployments": {"pins": {"classpath": {"fix": ["fix/tool-1.1-SNAPSHOT.jar"]}, "providers": {"Tool": 0}}}})
-        seen = {"q1": (OLD, NEW), "q2": (SAME, SAME), "q3": (SAME, SAME)}
-        self.write(CASE + "/runs/first/observations.json", {"deployments": {"pins": {"observations": [
-            {"id": q, "side": side, "outcome": outcome} for q, pair in seen.items() for side, outcome in zip(("parent", "fix"), pair)]}}})
-        # A judgment names two programs. One prints a name and fails, the other one is not Java.
+        for case, url in ((CASE, "https://github.com/acme/tool/pull/7"), (OTHER, "https://github.com/acme/other/pull/8")):
+            self.write(case + "/plan.json", {"url": url, "revisions": {}, "claims": PLAN, "route": {"kind": "public-comparison", "asset": case + "/public"}})
+            self.write(case + "/comparison.json", {"entry": case})
+            self.write(case + "/handoff.json", {"jdk": {"path": str(JDK)}, "tasks": [{"receipt": "receipt.json"}]})
+            self.write(case + "/public/caller/PublicCaller.java", CALLER)
+            self.write(case + "/public/comparison.json", {"questions": [{"id": q, "args": [a], "expected": {"fix": {}}} for q, a in (("q1", "name"), ("q2", "one"), ("q3", "one"))]})
+            self.write(case + "/runs/first/runtime.json", {"jdk": JDK.name, "jdkReleaseSha256": sha(JDK / "release"), "sha256": {"fix/tool-1.1-SNAPSHOT.jar": sha(merge)},
+                                                           "deployments": {"pins": {"classpath": {"fix": ["fix/tool-1.1-SNAPSHOT.jar"]}, "providers": {"Tool": 0}}}})
+            seen = {"q1": ({"return": "old"}, {"return": "new"}), "q2": (SAME, SAME), "q3": (SAME, SAME)}
+            self.write(case + "/runs/first/observations.json", {"deployments": {"pins": {"observations": [
+                {"id": q, "side": side, "outcome": outcome} for q, pair in seen.items() for side, outcome in zip(("parent", "fix"), pair)]}}})
+        # One program prints a name and fails. The others are not there and outside the case.
         self.write(CASE + "/report/Shown.java", "public class Shown { public static void main(String... a) { System.out.println(Tool.name()); System.exit(3); } }")
-        self.write(CASE + "/report/Broken.java", "nothing")
-        self.write(CASE + "/judgments.json", {"results": [{"claim": "q3", "program": "report/Shown.java"}, {"claim": "q2", "program": "report/Broken.java"},
-                                                          {"claim": "q1", "program": "../../elsewhere.java"}]})
-        built = {"tool-1.1-SNAPSHOT.jar": [jars["fix"]]}
-        published = mock.Mock(versions=lambda *_: ["1.0", "1.1", "2.0"], prepared=lambda _, **kept: built if kept else {}, jar=lambda g, a, version, c: {"1.1": jars["release"], "2.0": None}[version])
-        with (mock.patch.object(rc, "Published", return_value=published), mock.patch.dict(os.environ, {"VERIFY_JOB_ID": "check"}), contextlib.redirect_stdout(io.StringIO()) as out):
-            work = self.root / "out"
-            (work / "staging").mkdir(parents=True)
-            saved = work / "staging/other"
-            saved.write_text("independent")
-            rc.fetch(self.root, work, [CASE + "@first"])
-            self.assertEqual(saved.read_text(), "independent")
-            rc.run(self.root, work, [CASE + "@first"])
-            self.assertIn(f"{CASE} q3: still happens in 1.1", out.getvalue())
-            found = rc.latest(self.root, CASE)
-            self.assertEqual((found["release"], found["was"], found["of"], found["standing"]["comparable"], found["standing"]["hasChange"], found["jars"]),
-                             ("1.1", "1.1-SNAPSHOT", "first", True, True, {"org.acme:tool:1.1": sha(jars["release"])}))
-            self.assertEqual(found["notes"], ["can't be compared with 2.0: its controls q2 behave differently there"], "the newest one came first")
-            ran = {where: found["programs"]["report/Shown.java"][where] for where in ("release", "merge")}
-            self.assertEqual(ran, dict.fromkeys(("release", "merge"), {"exit": 3, "output": "new"}))
-            self.assertEqual(found["programs"]["report/Shown.java"]["sha256"], sha(self.root / CASE / "report/Shown.java"))
-            self.assertIn("does not compile", found["programs"]["report/Broken.java"]["release"]["problem"])
-            self.assertNotIn(str(self.root), json.dumps(found["programs"]))
-            # A project nobody has written down the group of is said as that, and the job goes on with the others.
-            self.write(rc.CARDS, {"projects": {}})
-            rc.fetch(self.root, work, [CASE + "@first"])
-            rc.run(self.root, work, [CASE + "@first"])
-            self.assertIn("write down the Maven group", rc.latest(self.root, CASE)["problem"])
-            self.assertEqual(set(rc.latest(self.root, CASE)["programs"]["report/Shown.java"]), {"sha256", "merge"}, "the merge does not need a release")
+        self.write(CASE + "/judgments.json", {"results": [{"claim": q, "program": name} for q, name in (
+            ("q3", "report/Shown.java"), ("q1", "report/Gone.java"), ("q4", "../elsewhere.java"))]})
+        spec, operation, inputs = rc.job(self.repo.dir, [CASE, OTHER])
+        self.assertEqual((inputs, {Path(read).expanduser() for read in operation["reads"]}), ([], {JDK, merge.parent}))
+        small = {"cpus": 1, "memory": "1G", "duration": "1m"}
+        self.write("job.json", {**spec, "resources": small})
+        self.write("operation.json", {**operation, "repositories": [self.url], "resources": small})
+        said = self.repo.pipeline("submit", "--from-file", "job.json", "--needs-readiness", "operation.json", env=self.env).stdout
+        check = said.split("verification/jobs/")[1].split(".json")[0].rsplit("/", 1)[-1]
+        self.repo.commit("ask for the newest release")
+        self.repo.pipeline("resolve", "--json", env=self.env)
+        self.repo.commit("admit its readiness")
+        self.assertIn(f"{check}: passed", self.repo.pipeline("run", "--rev", "HEAD", env=self.env).stdout)
+        self.assertEqual(len(dropped), 1)
+        outputs = self.repo.dir / "verification/.state/results" / check / "outputs"
+        first, second = (rc.load(outputs / case / "runs" / check / "release.json") for case in (CASE, OTHER))
+        self.assertEqual((first["release"], first["standing"]["hasChange"], first["observations"]["q1"]), ("1.1", False, {"return": "old"}))
+        self.assertEqual(first["notes"], ["can't be compared with 2.0: its controls q2 behave differently there; "
+                                          "without tool-1.1-SNAPSHOT.jar: org.acme:tool:2.0 is not published"])
+        shown = {name: (ran["release"], ran["merge"]) for name, ran in first["programs"].items()}
+        self.assertEqual(shown, {"report/Shown.java": ({"exit": 3, "output": "old"}, {"exit": 3, "output": "new"})})
+        self.assertIn("write down the Maven group", second["problem"])
 
 
 if __name__ == "__main__":

@@ -74,7 +74,8 @@ class Submissions(Batches):
         from types import SimpleNamespace
         task = dict(task=dict(name="offline"))
         key = pipeline.readiness.key(task)
-        view = dict(jobs=[dict(id="consumer", state="waiting")], snapshot=dict(queueHeads=[]),
+        given = [dict(job="earlier", canonicalCommit="a" * 40, receiptSha256="b" * 64)]
+        view = dict(jobs=[dict(id="consumer", state="waiting", resultInputs=given)], snapshot=dict(queueHeads=[]),
                     readiness=[dict(key=key, wantedBy=["consumer"], unanswered=True, state="waiting", resolvers=[])])
         args = SimpleNamespace(keys=[], dry_run=True, json=True)
         with (mock.patch.object(pipeline, "view_of", return_value=view),
@@ -88,6 +89,7 @@ class Submissions(Batches):
             self.assertEqual(pipeline.cmd_resolve(args), 0)
             name, = self.job_files()
             stored = json.loads((self.root / name).read_bytes())
+            self.assertEqual(stored["resultInputs"], given, "the task may read the results its requester was given")
             view["jobs"].append(dict(id=stored["id"], state="uncommitted", path=name))
             self.assertEqual(pipeline.cmd_resolve(args), 0)
         (start,), (request, result) = self.groups
