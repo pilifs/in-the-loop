@@ -12,32 +12,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-24T21:40:44.600Z",
-  "duration_seconds": 350442,
+  "ended": "2026-12-24T23:07:46.568Z",
+  "duration_seconds": 355664,
   "stats": {
-    "turns": 79,
-    "api_calls": 5296,
-    "tool_calls": 9768,
-    "tool_errors": 117,
+    "turns": 80,
+    "api_calls": 5508,
+    "tool_calls": 10178,
+    "tool_errors": 120,
     "compactions": 19,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 10646556,
-      "output_tokens": 1993492,
-      "cache_read_input_tokens": 1479895430,
+      "input_tokens": 10872073,
+      "output_tokens": 2069788,
+      "cache_read_input_tokens": 1547508698,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4822,
-    "Bash": 4668,
+    "exec": 5031,
+    "Bash": 4852,
+    "apply_patch": 69,
     "followup_task": 65,
-    "apply_patch": 53,
     "sleep": 46,
     "send_message": 42,
     "spawn_agent": 41,
     "request_user_input_async": 14,
-    "send_message_to_user_async": 10,
+    "send_message_to_user_async": 11,
     "list_agents": 6,
     "wait": 1
   },
@@ -50,6 +50,13 @@
     "llm-dlc/factory-events.md",
     "~/.cache/in-the-loop/sweep-review-2026-12-23/edits/raw_logs_until_itl.py",
     "~/.cache/in-the-loop/sweep-review-2026-12-23/edits/test_raw_logs_until_itl.py",
+    "~/.cache/in-the-loop/zip-followups-2026-12-24/collector-draft/fix/factory/briefs/keeper_receipts.py",
+    "~/.cache/in-the-loop/zip-followups-2026-12-24/collector-draft/fix/factory/briefs/queue_keeping.py",
+    "~/.cache/in-the-loop/zip-followups-2026-12-24/collector-draft/fix/factory/landing/writer_workspace.py",
+    "~/.cache/in-the-loop/zip-followups-2026-12-24/collector-draft/fix/jobs/held_back.py",
+    "~/.cache/in-the-loop/zip-followups-2026-12-24/collector-draft/fix/jobs/pipeline.py",
+    "~/.cache/in-the-loop/zip-followups-2026-12-24/collector-draft/fix/llm-dlc/tools/held_results.py",
+    "~/.cache/in-the-loop/zip-followups-2026-12-24/collector-draft/fix/llm-dlc/tools/test_held_back.py",
     "~/code/in-the-loop-landing-self-repair-review/llm-dlc/specification.md",
     "~/code/in-the-loop-landing-self-repair-review/llm-dlc/tools/commit_writer.py",
     "~/code/in-the-loop-landing-self-repair-review/llm-dlc/tools/sync_commands/writer.py",
@@ -89,6 +96,14 @@
     "~/code/in-the-loop-zip-disk-review/jobs/job_copies_until_itl.py",
     "~/code/in-the-loop-zip-disk-review/jobs/storage.md",
     "~/code/in-the-loop-zip-disk-review/jobs/test_job_copies_until_itl.py",
+    "~/code/in-the-loop-zip-held-review/factory/commands/results.py",
+    "~/code/in-the-loop-zip-held-review/jobs/README.md",
+    "~/code/in-the-loop-zip-held-review/jobs/held_back.py",
+    "~/code/in-the-loop-zip-held-review/jobs/pipeline.py",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/finding-confirmation.md",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/tools/held_results.py",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_back.py",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_results.py",
     "~/code/in-the-loop-zip-jbmc-review/lib/src/jbmc.rs"
   ],
   "context_windows": [
@@ -361,24 +376,24 @@
     {
       "index": 19,
       "started": "2026-12-24T21:11:20.530Z",
-      "ended": "2026-12-24T21:40:44.600Z",
-      "turns": 3,
-      "api_calls": 105,
+      "ended": "2026-12-24T23:07:46.568Z",
+      "turns": 4,
+      "api_calls": 317,
       "usage": {
-        "input_tokens": 188188,
-        "output_tokens": 33292,
-        "cache_read_input_tokens": 12932838,
+        "input_tokens": 413705,
+        "output_tokens": 109588,
+        "cache_read_input_tokens": 80546106,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 198121
+      "peak_context_tokens": 422488
     }
   ],
   "log": {
-    "sha256": "e6516032194b0943cfb4ea715da844832007eb2f8cffb00996dc366b05cc44f3",
-    "bytes": 71725019,
-    "lines": 42040,
+    "sha256": "fce2935499f334bcfd96f2323aacfc6dc320f81a92d1aed64837d4eb4032dab2",
+    "bytes": 73733252,
+    "lines": 43709,
     "gzip_bytes": null,
-    "cutId": "a67a04c2f85ce5e43c1afce09a2a594ea72079e6c1940e7a1a2814b7d63b2f10",
+    "cutId": "ff760fd1e6de35fc1d4e8ac9b975400df3c6889c0757625957cc9f2e5ac012c7",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1743,6 +1758,14 @@
       "summary": "Keep JBMC lookups on PATH for bare command names",
       "body": "A local file or directory named jbmc could change the diagnosis after a failed PATH search. Represent an unsuccessful lookup explicitly. Only inspect a matching file for solver evidence, while keeping the requested name for display. Keep direct paths and explain failed version probes in the result schema.\n\nThe new regression test, 101 changed-quick suites, 159 saved cases, cost lint and 25 isolated startup and solver checks passed. The slow selection and full historical replay remain for the integrated line.",
       "log_sha256": "e6516032194b0943cfb4ea715da844832007eb2f8cffb00996dc366b05cc44f3"
+    },
+    {
+      "change_id": "lynstuznyqmkrytvoxrqxqxnturqntvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261224-230748-resolve-001c8e621a84. Each resolves a waiting request. 001c8e621a84 for 20261224-230645-verify-the-redb-5-0-1-build-input-offlin-9ef5731644a0. Admitted by the watcher of the proof-01-arithmetic run.",
+      "log_sha256": "fce2935499f334bcfd96f2323aacfc6dc320f81a92d1aed64837d4eb4032dab2"
     }
   ],
   "logs": {
@@ -3183,6 +3206,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "69f1162c27f625ed9d3725e580a75d9727442c19c83d38d6abfc5bf5bf36e201",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "fce2935499f334bcfd96f2323aacfc6dc320f81a92d1aed64837d4eb4032dab2": {
+      "url": null,
+      "bytes": 73733252,
+      "lines": 43709,
+      "gzip_bytes": null,
+      "cutId": "ff760fd1e6de35fc1d4e8ac9b975400df3c6889c0757625957cc9f2e5ac012c7",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
