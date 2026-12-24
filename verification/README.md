@@ -94,6 +94,9 @@ also reads them from `@-` in every other jj workspace of the repository, so a jo
 workspace works on (a stream of a feature loop run in parallel) runs at its own commit without being merged first. Its
 result is collected here, in the runner's workspace, and reaches that branch when the branches are merged.
 
+For the checker produced by several briefs, [wait for their domain landings](../jobs/README.md#wait-for-the-checker-built-by-several-briefs).
+Priority alone controls scheduling. Delaying an ordinary job leaves it on its original source commit.
+
 ### Two layouts: flat, and by day
 
 Every job until 2026-11-22 is kept flat, `jobs/ID.json` and `results/ID/`: about a thousand entries in each folder by

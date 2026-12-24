@@ -106,6 +106,20 @@ loop runs its agent in, so that nobody has to infer it later from times (VF-077)
 and not who collects. A job of the first format records it too. `submitted.phase` is there when the submitter
 says it (`--run-phase`). A loop's agent cannot read its run's phase from where it runs.
 
+### Wait for the checker built by several briefs
+
+Use `submit --after-brief NAME` once per brief, or put their names in the job's `links.afterBriefs` list in a
+manifest template. Omit `--revision`. This schedule applies to both job formats. The job waits for a
+completed domain landing for every named brief in the same committed history. A setup, an open run, a failure
+or an uncommitted edit cannot release it. A completed result with caveats counts when its domain landing is
+recorded. The runner verifies that the landing commits belong to the selected history.
+
+`view ID` shows a waiting job with an empty source until the condition is met. The runner then uses the
+first commit on the queue head's first-parent history containing the job and all those completed results.
+Later edits to the checker leave that source unchanged. The verification workload builds or reuses
+`jvmcontract` from the selected commit's `lib` tree. Ordinary priorities and the runner's minimum still apply.
+Job format 13 keeps an earlier runner from admitting the job. A batch retry keeps the condition.
+
 ### Rehearsing a release
 
 Use `python3 jobs/pipeline.py run --release-rehearsal JOB` in the operator's terminal in the refreshed

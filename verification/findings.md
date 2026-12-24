@@ -870,6 +870,7 @@ Streams that remember a failure and rethrow the same instance make the first cas
 
 - **Importance**: 1
 - **Status**: fixed in the checker. The recheck of earlier verdicts is under way, approved by the user on 2026-12-23. Rerun before, with no verdict changed: 38 historical and 60 campaign statements and all 187 benchmark claims (`20261124-124601-recheck-the-exact-historical-187-after-t`). Queued since at low priority, everything in the examples that only an older checker had decided ([script](experiments/older-proofs-again/again.py)): 299 tasks of 48 examples with receipts (216 proved, 83 refuted) in batch `older-example-proofs`, and the 19 answers of six Spring examples beside the route (286 to 290 and 307) in batch `older-answers-beside-the-route`.
+- **2026-12-24** · Both batches and the two jobs in VF-002 [wait for the same checker](../jobs/README.md#wait-for-the-checker-built-by-several-briefs). It comes from the first common tree after the domain landings of `proof-01-arithmetic`, `proof-02-collections`, `proof-03-stateful-io` and `proof-04-unicode-parsing`. All 61 jobs keep priority −1.
 - **Raised**: 2026-11-23 by the watcher, from the first cycle of jbmc-java-semantics-gap (decision single-jbmc-java-semantics-gap-D001). The advisor session asked for it to be recorded.
 - **Found**:
   - **The bug.** When a class inherits a default method from more than one interface, Java selects the maximally specific one (JLS 9.4.1.3, JVMS 5.4.3.3). The native checker took the default declared first instead. In example 382 (refined default dispatch) both opening verdicts were wrong and contradicted the JVM:
@@ -936,6 +937,7 @@ Streams that remember a failure and rethrow the same instance make the first cas
 
 - **Importance**: 4
 - **Status**: open for two jobs. 149 has passed since 2026-11-07. On 2026-12-23 the last cause for 147 and 148 was fixed: `build.py` stages the contracts from the example's own folder in `run()`, with a test that goes through it. A second obstacle, contracts written for another JDK and for a call that is no gap any more, was removed from both files, and the texts say two contracts, as the user decided. A probe of each reached the expected verdict: 147 stops because a JVM refutes the contract, 148 is proved. Queued at low priority to record the results: `20261223-230904-example-147-advised-contracts-for-java-u-4385915c04ce` and `20261223-230907-example-148-advised-contracts-for-java-u-a3c8e43d178b`.
+- **2026-12-24** · These two jobs wait for the four domain landings named in VF-055. Both use the same checker as those batches.
 - **Raised**: 2026-11-06 on `vm-1`. Jobs `20261106-053555-example-147-b11-advised-contracts-a-cont`,
   `20261106-053555-example-148-b11-advised-contracts-full-j` (at `ef5d434c48db`) and
   `20261106-061323-example-149-b11-contract-library-full-ji` (at `8ea88f97e447`).

@@ -6,6 +6,7 @@
   "type": "object",
   "required": ["schema", "id", "title", "description", "purpose", "resources", "steps"],
   "additionalProperties": false,
+  "not": {"required": ["links", "source"], "properties": {"links": {"required": ["afterBriefs"]}}},
   "properties": {
     "$schema": {"type": "string"},
     "schema": {"const": "itl-job/v2"},
@@ -37,6 +38,13 @@
     "links": {
       "description": "What the job is about, by kind: examples (ids), paths (files), commits, jobs (related jobs), urls, claims.",
       "type": "object",
+      "properties": {
+        "afterBriefs": {
+          "description": "Wait for a committed tree containing this job and completed domain landings for all these durable briefs. The first such tree supplies the job source.",
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"}
+        }
+      },
       "additionalProperties": {"type": "array", "items": {"type": "string"}}
     },
     "expected": {"description": "What fulfilment looks like, in words. A reader compares the result with this.", "type": "string"},

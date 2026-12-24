@@ -15,6 +15,8 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from factory.base import brief_record
+from factory.base.brief_record import DELIVERY_SCHEMA, DEL_START, DEL_END
 from factory.clients import agent_client
 from factory.briefs import brief_artifacts
 from factory.briefs import queue_settings
@@ -22,7 +24,6 @@ from factory.briefs import run_record
 
 FORMAT = "durable-brief/v1"
 SUPPORTED_FORMATS = (FORMAT,)
-DELIVERY_SCHEMA = "durable-brief-delivery/v1"
 RECORD_KINDS = ("runnable", "shareable-result", "handoff-only")
 LINEAGE_KINDS = ("commissioned", "amendment", "generated-child", "handoff-only", "legacy-import")
 BINDING_STATES = (
@@ -59,8 +60,6 @@ CHANGELOG_KINDS = (
 
 DEF_START = "<!-- durable-brief:definition:start -->"
 DEF_END = "<!-- durable-brief:definition:end -->"
-DEL_START = "<!-- durable-brief:delivery:start -->"
-DEL_END = "<!-- durable-brief:delivery:end -->"
 
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 FRONTMATTER_RE = re.compile(r"\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.S)
@@ -193,28 +192,6 @@ def definition_digest(body: str, definition: dict) -> str:
         + b"\n"
     )
     return sha256_bytes(raw)
-
-
-def _extract_marked_json(text: str, start_marker: str, end_marker: str, label: str) -> tuple[dict | None, tuple[int, int] | None]:
-    start = text.find(start_marker)
-    end = text.find(end_marker)
-    if start == -1 and end == -1:
-        return None, None
-    if start == -1 or end == -1 or end < start:
-        raise Problem(f"{label}: mismatched markers ({start_marker} / {end_marker})")
-    if text.find(start_marker, start + len(start_marker)) != -1:
-        raise Problem(f"{label}: duplicate start marker ({start_marker})")
-    block = text[start + len(start_marker):end]
-    matches = list(re.finditer(r"```json[ \t]*\r?\n(.*?)\r?\n```", block, re.S))
-    if not matches:
-        raise Problem(f"{label}: missing fenced ```json payload inside markers")
-    try:
-        parsed = json.loads(matches[-1].group(1))
-    except ValueError as exc:
-        raise Problem(f"{label}: invalid JSON payload: {exc}") from None
-    if not isinstance(parsed, dict):
-        raise Problem(f"{label}: JSON payload must be an object")
-    return parsed, (start, end + len(end_marker))
 
 
 def _parse_frontmatter_scalars(raw_header: str) -> tuple[dict[str, str], bool]:
@@ -513,10 +490,10 @@ def parse(text: str, *, strict: bool = True, root: Path | None = None, check_pla
     if unknown_hdr:
         raise Problem(f"frontmatter: unknown durable brief header key(s) {', '.join(unknown_hdr)}")
 
-    definition, def_span = _extract_marked_json(rest, DEF_START, DEF_END, "durable-brief definition")
+    definition, def_span = brief_record.marked_json(rest, DEF_START, DEF_END, "durable-brief definition", Problem)
     if definition is None or def_span is None:
         raise Problem("durable-brief/v1 file is missing its definition block (`<!-- durable-brief:definition:start -->`)")
-    delivery, del_span = _extract_marked_json(rest, DEL_START, DEL_END, "durable-brief delivery")
+    delivery, del_span = brief_record.delivery(rest, Problem)
 
     if del_span is not None and del_span[0] < def_span[1]:
         raise Problem("durable-brief delivery block must follow the definition block")

@@ -26,6 +26,7 @@ ROOT = HERE.parents[2]
 FIXES = ("20db45cd35", "45faa5d32e")
 DECIDED = ("established", "refuted")
 BESIDE = "older-answers-beside-the-route"
+AFTER_BRIEFS = ["proof-01-arithmetic", "proof-02-collections", "proof-03-stateful-io", "proof-04-unicode-parsing"]
 REQUIRES = ["java", "javac", "git", "python3", "jvmcontract"]
 
 
@@ -132,7 +133,8 @@ def manifest(created: str) -> dict:
                 "title": "Decide {count} older tasks of example {row} again",
                 "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of {example} "
                                "that only an older checker has decided, with the current one, and compares each verdict and obligation with the stored receipt.",
-                "purpose": "verify", "workload": "verification", "priority": -1, "labels": {"capability": ["jvmcontract:prove"]}, "links": {"findings": ["VF-055"]},
+                "purpose": "verify", "workload": "verification",
+                "priority": -1, "labels": {"capability": ["jvmcontract:prove"]}, "links": {"findings": ["VF-055"], "afterBriefs": AFTER_BRIEFS},
                 "expected": "every verdict and every obligation is the same as in the stored receipt, and the script exits 0",
                 "requires": REQUIRES,
                 "steps": [{"name": "run and compare", "run": f"python3 {where}/again.py run {{row}} {{tasks}}{{limit}}"}],
@@ -168,8 +170,9 @@ def beside(created: str) -> dict:
                 "title": "Decide the answers of {example} beside the route again",
                 "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the steps of job {job} "
                                "once more with the current checker. Its answers count for {example} and came from an older one.",
-                "purpose": "verify", "workload": "verification", "priority": -1, "labels": {"capability": ["jvmcontract:prove"]},
-                "links": {"findings": ["VF-055"]}, "expected": "every step exits 0: each verdict is the one the task expects",
+                "purpose": "verify", "workload": "verification",
+                "priority": -1, "labels": {"capability": ["jvmcontract:prove"]},
+                "links": {"findings": ["VF-055"], "afterBriefs": AFTER_BRIEFS}, "expected": "every step exits 0: each verdict is the one the task expects",
                 "steps": [], "stopOnFailure": False},
             "rows": list(rows.values())}
 
