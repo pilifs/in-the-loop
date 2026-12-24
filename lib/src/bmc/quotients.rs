@@ -489,19 +489,25 @@ fn counted(on: &mut impl Known, sum: &Sum, width: usize) -> Result<Option<Vec<(u
         }
         found.push((id, limits));
     }
+    // The constant alone may leave no room, however small the words are.
+    let mut shared = room >= 0;
     for (id, word, k) in &large {
         let most = room / (large.len() as i128 * k.abs());
         let places = if most < 2 { 0 } else { most.ilog2() as usize };
         let within = on.b().within(word, places);
-        if places == 0 || !on.always(within)? {
-            let fits = on.b().sum_fits(sum, width);
-            return Ok(on.always(fits)?.then_some(found));
+        shared = shared && places > 0 && on.always(within)?;
+        if !shared {
+            break;
         }
         if let Some((_, (low, high))) = found.iter_mut().find(|f| f.0 == *id) {
             (*low, *high) = ((*low).max(-1 << places), (*high).min((1 << places) - 1));
         }
     }
-    Ok(Some(found))
+    if !shared {
+        let fits = on.b().sum_fits(sum, width);
+        shared = on.always(fits)?;
+    }
+    Ok(shared.then_some(found))
 }
 
 #[cfg(test)]
@@ -570,7 +576,8 @@ mod tests {
     #[test]
     fn a_divided_sum_is_what_the_divider_gives_on_every_input() {
         let (mut taken, mut down, mut refused, mut counted) = (0, 0, 0, 0);
-        for weights in [[10, 1, 0], [10, -3, 7], [-20, 1, 9], [4, 2, -5], [-12, 1, 3], [16, 5, -20], [1, -1, 0], [1, 0, 0], [4, 6, 1], [-12, 4, 3]] {
+        for weights in [[10, 1, 0], [10, -3, 7], [-20, 1, 9], [4, 2, -5], [-12, 1, 3], [16, 5, -20], [1, -1, 0], [1, 0, 0], [4, 6, 1], [-12, 4, 3],
+            [1, 0, 127], [1, 0, -128], [-1, 0, -127], [10, 0, 120], [1, 1, 124]] {
             for d in [2, 3, 4, 5, 8, 10, 16, -4, -10] {
                 for (places, by_circuit) in [(1, true), (1, false), (2, true), (7, true)] {
                     let (mut on, x) = weighed(weights, places, by_circuit);
