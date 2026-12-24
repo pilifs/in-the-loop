@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-24T03:23:13.797Z",
-  "duration_seconds": 197010,
+  "ended": "2026-12-24T03:35:33.349Z",
+  "duration_seconds": 197750,
   "stats": {
     "turns": 79,
-    "api_calls": 2041,
-    "tool_calls": 3383,
+    "api_calls": 2048,
+    "tool_calls": 3395,
     "tool_errors": 53,
     "compactions": 31,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 4218,
-      "output_tokens": 4930709,
-      "cache_read_input_tokens": 678965198,
-      "cache_creation_input_tokens": 14946214
+      "input_tokens": 4232,
+      "output_tokens": 4937589,
+      "cache_read_input_tokens": 681586641,
+      "cache_creation_input_tokens": 14962219
     }
   },
   "tools": {
-    "Bash": 3270,
+    "Bash": 3282,
     "Read": 28,
     "Write": 26,
     "Agent": 19,
@@ -505,24 +505,24 @@
     {
       "index": 31,
       "started": "2026-12-24T02:50:54.146Z",
-      "ended": "2026-12-24T03:23:13.797Z",
+      "ended": "2026-12-24T03:35:33.349Z",
       "turns": 0,
-      "api_calls": 80,
+      "api_calls": 87,
       "usage": {
-        "input_tokens": 160,
-        "output_tokens": 92958,
-        "cache_read_input_tokens": 19907070,
-        "cache_creation_input_tokens": 347394
+        "input_tokens": 174,
+        "output_tokens": 99838,
+        "cache_read_input_tokens": 22528513,
+        "cache_creation_input_tokens": 363399
       },
-      "peak_context_tokens": 368945
+      "peak_context_tokens": 384950
     }
   ],
   "log": {
-    "sha256": "82042bb5a40d3162a5e7a4aa785e4bb9a2255e2662c1459dc1cc26d887d59070",
-    "bytes": 32047599,
-    "lines": 23631,
+    "sha256": "ca1a6760463edc400bf8ef9875689c796bb30209bcd08fd85853a2af9ba71f19",
+    "bytes": 32108229,
+    "lines": 23708,
     "gzip_bytes": null,
-    "cutId": "a3629bfefad3b20c99461b98a3affc6a6947f893a775dcd1ec4e8b4edc63a9b6",
+    "cutId": "46205dccaa91cd8dcd4095a8c037b50909545afbfeaf5e918396ac2da6f85606",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2015,6 +2015,14 @@
       "summary": "Look at the main branch when a report is opened",
       "body": "Weeks can pass between a judgment and the moment the user files it, and projects repair things meanwhile. `factory upstream show` now compares the lines around the cause with the project's main branch at that moment. It says that the code is the same, or puts LOOK FIRST with a link on top, or says that the branch could not be read. It makes two plain requests to GitHub and sends nothing.\n\nTried on real links: the rule in Spring Boot is unchanged, the line in Caffeine that was repaired in July is reported as changed, and a file that no longer exists as not found.\n\n151 of 151 quick test targets and 77 replays passed. The slow tests passed on the commit before the review's last one: 171 of 171 targets, 2,559 tests, none skipped.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "82042bb5a40d3162a5e7a4aa785e4bb9a2255e2662c1459dc1cc26d887d59070"
+    },
+    {
+      "change_id": "lvumssyznvpmxylptrrvrxxmqyonvxry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say again what the command under a filed report is for",
+      "body": "The guide showed the command that notes a decision without the words that introduce it. Read alone, it looked as if the command sent the report.\n\nThe live comparison ran over all 35 prepared reports: every cited line is the same on its project's main branch on 24 December. The line in Caffeine that was repaired in July is reported as changed.\n\n168 of 168 test targets passed with the slow ones, 2,540 tests, none skipped.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ca1a6760463edc400bf8ef9875689c796bb30209bcd08fd85853a2af9ba71f19"
     }
   ],
   "logs": {
@@ -2915,6 +2923,15 @@
       "lines": 23631,
       "gzip_bytes": null,
       "cutId": "a3629bfefad3b20c99461b98a3affc6a6947f893a775dcd1ec4e8b4edc63a9b6",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "ca1a6760463edc400bf8ef9875689c796bb30209bcd08fd85853a2af9ba71f19": {
+      "url": null,
+      "bytes": 32108229,
+      "lines": 23708,
+      "gzip_bytes": null,
+      "cutId": "46205dccaa91cd8dcd4095a8c037b50909545afbfeaf5e918396ac2da6f85606",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
