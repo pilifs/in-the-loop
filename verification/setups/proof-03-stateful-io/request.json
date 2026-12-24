@@ -997,7 +997,13 @@
       },
       "template": {
         "task": "landed-tests",
-        "runtime": true
+        "runtime": true,
+        "set": {
+          "mavenFlags": [
+            "-Dremoteresources.skip=true"
+          ]
+        },
+        "why": "Avro #2282 uses parent POM org.apache:apache:29, whose maven-remote-resources-plugin execution fetches org.apache:apache-jar-resource-bundle:1.4 and its parent org.apache:apache-resource-bundles:2, whose 2007 .pom.sha1 on Maven Central mismatches its .pom (digest-mismatch in receipt 0123a6c072d8). Skipping remote-resources omits only boilerplate LICENSE/NOTICE generation and leaves compilation, dependencies, and tests intact."
       },
       "jdk": "jdk-21.0.13-9-LTS",
       "tools": [
@@ -1067,7 +1073,7 @@
             "templateSha256": "908cfc01429f166d30787259401d9f8c969dd230b7cb1d158d42cd36942996fe",
             "spec": {
               "path": "verification/setups/proof-03-stateful-io/cases/I7.json",
-              "sha256": "66722e6128ba88c8c8103d6ed969da0ba00fdee247dfacaa8270e8abf25d4b81"
+              "sha256": "aa4af92e1e0f36cd09a3b84ac43c55dd143c8c45b7b21df367b9965e47bbc697"
             },
             "build": "maven on JDK 21",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
@@ -1076,7 +1082,9 @@
             "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
             "profile": {
               "repository": "apache/avro",
-              "settings": []
+              "settings": [
+                "this-case"
+              ]
             }
           },
           "consumer": {

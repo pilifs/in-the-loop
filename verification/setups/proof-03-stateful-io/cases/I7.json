@@ -29,7 +29,17 @@
       "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
     }
   ],
-  "settings": [],
+  "settings": [
+    {
+      "id": "this-case",
+      "set": {
+        "mavenFlags": [
+          "-Dremoteresources.skip=true"
+        ]
+      },
+      "reason": "Avro #2282 uses parent POM org.apache:apache:29, whose maven-remote-resources-plugin execution fetches org.apache:apache-jar-resource-bundle:1.4 and its parent org.apache:apache-resource-bundles:2, whose 2007 .pom.sha1 on Maven Central mismatches its .pom (digest-mismatch in receipt 0123a6c072d8). Skipping remote-resources omits only boilerplate LICENSE/NOTICE generation and leaves compilation, dependencies, and tests intact."
+    }
+  ],
   "viewEnv": "PROOF03_VIEW",
   "runtime": true,
   "maven": "~/.sdkman/candidates/maven/3.10.0"
