@@ -101,7 +101,7 @@ def written(row: dict, answers: dict, release: dict | None, program: str | None,
     """The text of a report or a question, for the user to read, change and send. Without a PROGRAM the steps of the judgment
     show it."""
     number = "#" + row["url"].rsplit("/", 1)[1]
-    since = {"introduced": f"It came with {number}.", "pre-existing": f"It is older than {number}, where I noticed it.",
+    since = {"introduced": f"It came with {number}.", "pre-existing": f"It was the same before {number}, where I noticed it.",
              "proposal-only": f"It is in {number}, which is still open."}.get(answers.get("origin") or judged.origin(row), f"It concerns {number}.")
     build = f"a build of {number} (`{row['revisions']['fix'][:12]}`)"
     version = re.match(r"[0-9]+([.][0-9]+){0,2}", jdk or "")

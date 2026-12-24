@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-24T01:37:03.758Z",
-  "duration_seconds": 190640,
+  "ended": "2026-12-24T01:39:21.337Z",
+  "duration_seconds": 190778,
   "stats": {
     "turns": 79,
-    "api_calls": 1803,
-    "tool_calls": 3048,
+    "api_calls": 1809,
+    "tool_calls": 3054,
     "tool_errors": 49,
     "compactions": 28,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 3740,
-      "output_tokens": 4501408,
-      "cache_read_input_tokens": 597385876,
-      "cache_creation_input_tokens": 13490443
+      "input_tokens": 3752,
+      "output_tokens": 4508964,
+      "cache_read_input_tokens": 600622969,
+      "cache_creation_input_tokens": 13508781
     }
   },
   "tools": {
-    "Bash": 2945,
+    "Bash": 2951,
     "Write": 24,
     "Read": 23,
     "Agent": 19,
@@ -461,24 +461,24 @@
     {
       "index": 28,
       "started": "2026-12-24T01:06:50.598Z",
-      "ended": "2026-12-24T01:37:03.758Z",
+      "ended": "2026-12-24T01:39:21.337Z",
       "turns": 0,
-      "api_calls": 73,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 146,
-        "output_tokens": 156235,
-        "cache_read_input_tokens": 27851260,
-        "cache_creation_input_tokens": 509572
+        "input_tokens": 158,
+        "output_tokens": 163791,
+        "cache_read_input_tokens": 31088353,
+        "cache_creation_input_tokens": 527910
       },
-      "peak_context_tokens": 531123
+      "peak_context_tokens": 549461
     }
   ],
   "log": {
-    "sha256": "395ff49ccdfa5586c4533356b42d814f92336c460941e69b4cc95009dabdb459",
-    "bytes": 28835388,
-    "lines": 21336,
+    "sha256": "59eb2f6534ca91644d5e08397a74a10d32e23893aef7417a19264a4dd3d5caaf",
+    "bytes": 28895355,
+    "lines": 21381,
     "gzip_bytes": null,
-    "cutId": "d5e8b82d58ffa4a001fe50bf12d783c56cca5e408591bde448f4e2dfe44b6ea1",
+    "cutId": "66d4e7612d7d571144d2205ddca02a3281bf7c2f9a2908cdf502e701df643ad1",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1907,6 +1907,14 @@
       "summary": "Judge the 89 results that nobody had looked at",
       "body": "These results of earlier proofs waited for somebody to say what they are worth. Each one was compared with the source at the merged revision, with the discussion of its pull request and with what a search upstream found.\n\n55 harm nobody, and 6 are what the project wants. 5 are repaired upstream and 3 are known there. In 3 our own claim was wrong. 14 are worth a report or a question, and 3 more have the same cause as one of the reports.\n\n13 of the 14 have a small program. Ten of these showed their defect on real JARs in a rehearsal of the release check, and two more with the sources of the merged revision. The one for Caffeine's simulator makes the same calls as the measured claim and wasn't run by itself. The report about Maven has steps in words, because its case has no Java caller.\n\nEvery quoted sentence and every linked line was compared with the source. No report is offered before the release check has run on the line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "395ff49ccdfa5586c4533356b42d814f92336c460941e69b4cc95009dabdb459"
+    },
+    {
+      "change_id": "osvsquknrnptlnplvrronovuuyuzqskv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read the decisions once when judgments are recorded",
+      "body": "After the landing of a batch, its judgments are taken into the list of decisions. For every judged case that read the whole list again and checked the history of each decision. With 77 judged cases the projection took 8.3 seconds, and it would have grown with every batch.\n\nThe decisions are now read once and kept in memory until all cases are through. On the same input this takes 2.2 seconds, and both files and all messages are byte for byte the same as before.\n\nA report on something that existed before the pull request now says that it was the same before. \"Older than\" was wrong where the pull request had meant to repair it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "59eb2f6534ca91644d5e08397a74a10d32e23893aef7417a19264a4dd3d5caaf"
     }
   ],
   "logs": {
@@ -2735,6 +2743,15 @@
       "lines": 21336,
       "gzip_bytes": null,
       "cutId": "d5e8b82d58ffa4a001fe50bf12d783c56cca5e408591bde448f4e2dfe44b6ea1",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "59eb2f6534ca91644d5e08397a74a10d32e23893aef7417a19264a4dd3d5caaf": {
+      "url": null,
+      "bytes": 28895355,
+      "lines": 21381,
+      "gzip_bytes": null,
+      "cutId": "66d4e7612d7d571144d2205ddca02a3281bf7c2f9a2908cdf502e701df643ad1",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

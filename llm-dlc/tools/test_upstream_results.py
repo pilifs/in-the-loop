@@ -140,7 +140,9 @@ class ACheckout(sample.Published):
         self.assertEqual(len(self.judge()["records"]), 1)
         self.write("runs/check/release.json", release({"of": run}))
         self.assertEqual(upstream.left(self.root, self.judge()), [])
-        self.assertEqual(sample.judged.recorded(self.root), {})
+        with mock.patch.object(upstream.review_candidates, "document", wraps=upstream.review_candidates.document) as read:
+            self.assertEqual(sample.judged.recorded(self.root), {})
+        self.assertEqual(read.call_count, 3, "for the list of results, for all judgments together, and to write them")
         ready, = upstream.results(self.root)
         said = upstream.report(self.root, ready)
         self.assertEqual((ready["step"], ready["title"], said["against"], said["wants"]), ("file", "A widget goes missing", "Nobody has so many.", None))

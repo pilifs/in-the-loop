@@ -471,6 +471,8 @@ def recorded(root: Path) -> dict[str, list[str]]:
         # Questions for maintainers share the review but have no claim to judge.
         if "claim" in row:
             cases.setdefault(posixpath.dirname(row["review"]), []).append(row)
+    # Reading them checks the history of every decision, so it happens once and not for every case.
+    before = now = review_candidates.decisions(root)
     for file in files:
         case = file.parent.relative_to(root).as_posix()
         try:
@@ -484,18 +486,18 @@ def recorded(root: Path) -> dict[str, list[str]]:
             eligible = named - settled
             judged = {**judged, "results": [j for j in judged["results"] if j["claim"] in eligible]}
             records, needs = proposals(root, case, list(rows.values()), judged)
-            before = review_candidates.decisions(root)
-            new = {d["id"] for d in records if d != finding_decisions.latest(before.get(d["id"], {})).get("proposal")}
+            new = {d["id"] for d in records if d != finding_decisions.latest(now.get(d["id"], {})).get("proposal")}
             due = [d for d in records if d["id"] in new or new.intersection(d.get("members", ()))]
             if due:
-                _, after = finding_decisions.prepare(root, due, rows=rows, actor=judged["by"], timestamp=judged["on"] + "T00:00:00+00:00")
-                (root / review_candidates.DECISIONS).write_text(review_candidates.encoded(root, after))
+                _, now = finding_decisions.prepare(root, due, rows=rows, actor=judged["by"], timestamp=judged["on"] + "T00:00:00+00:00", decisions=now)
             lacking = [f"{claim}: {ask}" for claim, asks in needs.items() for ask in asks]
             lacking += [f"{claim}: not complete yet, python3 factory result judge {case}" for claim in unready]
         except (ValueError, KeyError, TypeError, AttributeError, OSError) as error:
             lacking = [str(error)]
         if lacking:
             out[case] = lacking
+    if now is not before:
+        (root / review_candidates.DECISIONS).write_text(review_candidates.encoded(root, now))
     return out
 
 
