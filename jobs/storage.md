@@ -110,3 +110,9 @@ After publication an operator can use `python3 jobs/repository_cleanup.py retire
 #### Check recovery on a disposable volume
 
 Run `python3 verification/storage/cleanup_trial.py` for a small synthetic export. Queue the [full-size drill](../verification/storage/cleanup_trial.py) with `--full` and an explicit output path. It generates its own Git history, storage journal and archive stand-ins. The inventory covers paths, file types, file modes, modification times, sizes and contents. Timing one synthetic export estimates the cost of a pass. Production throughput and the effect of background I/O on jobs require separate matched measurements.
+
+#### Time the work before and after a job finishes
+
+Run `python3 verification/storage/export_trial.py` for small passing and failing fixtures. Use `--status passed` or `--status failed` for just one. Save JSON with `--output NEW_FILE`. The [measurement](../verification/storage/export_trial.py) uses a disposable Git repository, a pinned result from a second commit, the runner's output collector, a local archive with no uploader, and a separate review journal. Queue `--full` as a measurement job with an explicit output. It creates 107,000 data files and needs space for about 4 GB per unpack, plus the fixture and working files.
+
+The runner sets `finishedAt` before sealing, fingerprinting, stopping disk sampling, recording scratch review and measuring retained bytes. The fixture times these phases separately. `stopSampler` includes `lastDiskScan`. Their difference estimates the wait for the background sampler. CPU and Linux I/O counters include overlapping activity in the process. The sampler starts on the prepared export in this fixture. The runner starts it before preparation. `visibleBlocksBytes` counts the work and run trees seen by a reader. Shared storage can consume fewer physical blocks. The local fixture excludes upload, admission and collection waits.
