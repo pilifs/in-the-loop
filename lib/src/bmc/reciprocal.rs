@@ -51,7 +51,7 @@ impl Engine<'_> {
     /// path proves the operand small enough for the reciprocal to be exact. `None` leaves the shift as it is written.
     pub(super) fn reciprocal_quotient(&mut self, path: &mut Path, product: &Bits, amount: &Bits, signed: bool) -> Result<Option<Bits>, Stop> {
         let width = product.len();
-        let Some((x, multiplier)) = self.b.scaled(product) else { return Ok(None) };
+        let Some((x, multiplier)) = self.b.product(product) else { return Ok(None) };
         let Some(amount) = self.b.constant_value(amount) else { return Ok(None) };
         let Some(multiplier) = u64::try_from(multiplier).ok() else { return Ok(None) };
         let Some(r) = of(multiplier, amount as u32 & (width as u32 - 1)) else { return Ok(None) };

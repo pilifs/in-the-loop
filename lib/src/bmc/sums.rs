@@ -1,0 +1,518 @@
+//! What a word is as a sum: a constant and multiples of other words. Two expressions with one normal form are one word,
+//! so a number taken apart by a division and weighed together again is the number it was, without a search.
+//!
+//! A sum holds modulo two to the word's width, as the JVM's arithmetic wraps. Where no value of the word can wrap, it
+//! holds over the integers too ([`Sums::exact`]), and only such a sum carries over to a long the word is widened to.
+
+use std::collections::HashMap;
+use std::rc::Rc;
+
+use super::bits::{Bits, Lit, FALSE, TRUE};
+
+/// A word of more terms than this is taken as it is, and so is one built by a longer chain of operations than
+/// [`CHAIN`], where its sum over the integers is asked for.
+const TERMS: usize = 8;
+const CHAIN: usize = 32;
+
+/// A constant plus multiples of words, which are numbered as they come up and in that order here.
+#[derive(Clone, PartialEq, Eq, Hash, Debug, Default)]
+pub(super) struct Sum {
+    constant: i128,
+    terms: Vec<(u32, i128)>,
+}
+
+impl Sum {
+    fn word(id: u32) -> Sum {
+        Sum { constant: 0, terms: vec![(id, 1)] }
+    }
+
+    /// `k * self + l * other`, each number taken through `reduce`. `None` past [`TERMS`] or an `i128`.
+    fn plus(&self, k: i128, other: &Sum, l: i128, reduce: impl Fn(i128) -> i128) -> Option<Sum> {
+        let of = |x: i128, y: i128| Some(reduce(x.checked_mul(k)?.checked_add(y.checked_mul(l)?)?));
+        let mut terms = Vec::with_capacity(self.terms.len() + other.terms.len());
+        let (mut a, mut b) = (self.terms.iter().peekable(), other.terms.iter().peekable());
+        while let Some(id) = [a.peek(), b.peek()].into_iter().flatten().map(|t| t.0).min() {
+            let x = a.next_if(|t| t.0 == id).map_or(0, |t| t.1);
+            let y = b.next_if(|t| t.0 == id).map_or(0, |t| t.1);
+            let coefficient = of(x, y)?;
+            if coefficient != 0 {
+                terms.push((id, coefficient));
+            }
+        }
+        (terms.len() <= TERMS).then_some(Sum { constant: of(self.constant, other.constant)?, terms })
+    }
+}
+
+/// How a word came about, as far as its value over the integers depends on it.
+#[derive(Clone)]
+enum Made {
+    /// `k * a + l * b`, wrapped.
+    Sum(Bits, i128, Bits, i128),
+    /// What truncating `a / d` leaves, for a constant `d` that is neither zero nor minus one, and the quotient.
+    Remainder(Bits, i64, Bits),
+    Quotient(Bits, i64),
+}
+
+/// A word's signed value as a sum of other words' signed values, over the integers, and its bounds.
+struct Exact {
+    sum: Sum,
+    low: i128,
+    high: i128,
+}
+
+/// The sums of the words built so far.
+#[derive(Default)]
+pub(super) struct Sums {
+    /// The words that are taken as they are, by number.
+    words: Vec<Bits>,
+    numbers: HashMap<Bits, u32>,
+    /// Each word's sum, modulo two to its width, and the first word that had a sum.
+    sums: HashMap<Bits, Sum>,
+    first: HashMap<(usize, Sum), Bits>,
+    made: HashMap<Bits, Made>,
+    exact: HashMap<Bits, Rc<Exact>>,
+    /// The words whose sums are being worked out. A word and its complement can each be known by the other.
+    open: Vec<Bits>,
+}
+
+fn constant(value: i128, width: usize) -> Bits {
+    (0..width).map(|i| if value >> i & 1 == 1 { TRUE } else { FALSE }).collect()
+}
+
+/// The signed value of a word whose bits are all constant.
+fn value(x: &Bits) -> Option<i128> {
+    let sign = *x.last()?;
+    let mut v = if sign == TRUE { -1i128 << x.len() } else { 0 };
+    for (i, &l) in x.iter().enumerate() {
+        match l {
+            TRUE => v |= 1 << i,
+            FALSE => {}
+            _ => return None,
+        }
+    }
+    Some(v)
+}
+
+/// `v` as the signed value of a word of the width.
+fn wrap(v: i128, width: usize) -> i128 {
+    let unused = 128 - width;
+    v << unused >> unused
+}
+
+/// An int as a long.
+fn widen(x: &[Lit]) -> Bits {
+    let mut wide = x.to_vec();
+    wide.resize(64, x[31]);
+    wide
+}
+
+/// What a word's signed value can be, as far as its constant bits and the repeated ones above its sign say.
+fn bounds(x: &Bits) -> (i128, i128) {
+    if let Some(v) = value(x) {
+        return (v, v);
+    }
+    let sign = x[x.len() - 1];
+    let own = x.iter().rposition(|&l| l != sign).map_or(0, |i| i + 1);
+    let size = 1i128 << own;
+    (if sign == FALSE { 0 } else { -size }, if sign == TRUE { -1 } else { size - 1 })
+}
+
+impl Sums {
+    fn number(&mut self, x: &Bits) -> u32 {
+        if let Some(&id) = self.numbers.get(x) {
+            return id;
+        }
+        let id = self.words.len() as u32;
+        self.words.push(x.clone());
+        self.numbers.insert(x.clone(), id);
+        id
+    }
+
+    /// The sum `x` is, modulo two to its width.
+    pub(super) fn of(&mut self, x: &Bits) -> Sum {
+        if let Some(v) = value(x) {
+            return Sum { constant: v, terms: Vec::new() };
+        }
+        if let Some(sum) = self.sums.get(x) {
+            return sum.clone();
+        }
+        if self.open.contains(x) {
+            return Sum::word(self.number(x));
+        }
+        self.open.push(x.clone());
+        let mut sum = self.widened(x);
+        if sum.is_none() && x.iter().find(|&&l| l != TRUE && l != FALSE).is_some_and(|&l| l < 0) {
+            // The complement of a word is minus one less the word.
+            let complement = self.of(&x.iter().map(|&l| -l).collect());
+            sum = Sum { constant: -1, terms: Vec::new() }.plus(1, &complement, -1, |v| wrap(v, x.len()));
+        }
+        self.open.pop();
+        let sum = match sum {
+            Some(sum) => sum,
+            None => Sum::word(self.number(x)),
+        };
+        self.keep(x, sum.clone());
+        sum
+    }
+
+    fn keep(&mut self, x: &Bits, sum: Sum) {
+        self.first.entry((x.len(), sum.clone())).or_insert_with(|| x.clone());
+        self.sums.insert(x.clone(), sum);
+    }
+
+    /// The sum of a long whose upper half only repeats the sign of an int, or is zero over one that is not negative.
+    fn widened(&mut self, x: &Bits) -> Option<Sum> {
+        if x.len() != 64 {
+            return None;
+        }
+        let (low, high) = x.split_at(32);
+        let low = low.to_vec();
+        let signed = high.iter().all(|&l| l == low[31]);
+        if !signed && high.iter().any(|&l| l != FALSE) {
+            return None;
+        }
+        let exact = self.exact(&low, 0);
+        if !signed && exact.low < 0 || matches!(exact.sum.terms[..], [(id, 1)] if self.words[id as usize] == low) {
+            return None;
+        }
+        let mut sum = Sum { constant: exact.sum.constant, terms: Vec::new() };
+        for &(id, k) in &exact.sum.terms {
+            let wide = widen(&self.words[id as usize]);
+            sum = sum.plus(1, &self.of(&wide), k, |v| wrap(v, 64))?;
+        }
+        Some(sum)
+    }
+
+    /// The signed value of `x` as a sum over the integers, and its bounds: `x` itself where the operation that made it
+    /// may wrap, as far as the bounds of its operands say.
+    fn exact(&mut self, x: &Bits, depth: usize) -> Rc<Exact> {
+        if let Some(exact) = self.exact.get(x) {
+            return exact.clone();
+        }
+        let (mut low, mut high) = bounds(x);
+        let made = if depth < CHAIN { self.made.get(x).cloned() } else { None };
+        let sum = match made {
+            Some(Made::Sum(a, k, b, l)) => {
+                let (a, b) = (self.exact(&a, depth + 1), self.exact(&b, depth + 1));
+                let ends = |e: &Exact, k: i128| (k * e.low).min(k * e.high)..=(k * e.low).max(k * e.high);
+                let (from_a, from_b) = (ends(&a, k), ends(&b, l));
+                let (least, most) = (from_a.start() + from_b.start(), from_a.end() + from_b.end());
+                let fits = least == wrap(least, x.len()) && most == wrap(most, x.len());
+                fits.then(|| {
+                    (low, high) = (low.max(least), high.min(most));
+                    a.sum.plus(k, &b.sum, l, |v| v)
+                }).flatten()
+            }
+            Some(Made::Remainder(a, d, q)) => {
+                let a = self.exact(&a, depth + 1);
+                let most = i128::from(d).abs() - 1;
+                (low, high) = (low.max(a.low.min(0).max(-most)), high.min(a.high.max(0).min(most)));
+                let q = Sum::word(self.number(&q));
+                a.sum.plus(1, &q, -i128::from(d), |v| v)
+            }
+            Some(Made::Quotient(a, d)) => {
+                let a = self.exact(&a, depth + 1);
+                let (one, other) = (a.low / i128::from(d), a.high / i128::from(d));
+                (low, high) = (low.max(one.min(other)), high.min(one.max(other)));
+                None
+            }
+            None => None,
+        };
+        let sum = sum.unwrap_or_else(|| Sum::word(self.number(x)));
+        let exact = Rc::new(Exact { sum, low, high });
+        self.exact.insert(x.clone(), exact.clone());
+        exact
+    }
+
+    /// The word that already is `k * a + l * b`, or else the sum to [`Sums::record`] the one to be built as. `None` for
+    /// the sum of a word that is taken as it is.
+    pub(super) fn find(&mut self, a: &Bits, k: i128, b: &Bits, l: i128) -> Result<Bits, Option<Sum>> {
+        let width = a.len();
+        let (x, y) = (self.of(a), self.of(b));
+        let Some(sum) = x.plus(k, &y, l, |v| wrap(v, width)) else { return Err(None) };
+        if sum.terms.is_empty() {
+            return Ok(constant(sum.constant, width));
+        }
+        match self.first.get(&(width, sum.clone())) {
+            Some(word) => Ok(word.clone()),
+            None => Err(Some(sum)),
+        }
+    }
+
+    /// `x` was built as `k * a + l * b`, whose sum is `sum` where it has one.
+    pub(super) fn record(&mut self, x: &Bits, sum: Option<Sum>, a: &Bits, k: i128, b: &Bits, l: i128) {
+        if value(x).is_some() || self.sums.contains_key(x) {
+            return;
+        }
+        self.made.insert(x.clone(), Made::Sum(a.clone(), k, b.clone(), l));
+        let sum = match sum {
+            Some(sum) => sum,
+            None => Sum::word(self.number(x)),
+        };
+        self.keep(x, sum);
+    }
+
+    /// `q` and `r` are the quotient and remainder of `a` by a constant that is neither zero, one nor minus one.
+    pub(super) fn record_division(&mut self, a: &Bits, d: i64, q: &Bits, r: &Bits) {
+        // What a word is made of has its own sum before the word has, so that following it down ends.
+        let dividend = self.of(a);
+        if !self.sums.contains_key(q) {
+            self.made.insert(q.clone(), Made::Quotient(a.clone(), d));
+        }
+        let quotient = self.of(q);
+        let width = a.len();
+        if value(r).is_some() || self.sums.contains_key(r) {
+            return;
+        }
+        self.made.insert(r.clone(), Made::Remainder(a.clone(), d, q.clone()));
+        let sum = dividend.plus(1, &quotient, -i128::from(d), |v| wrap(v, width));
+        let sum = sum.unwrap_or_else(|| Sum::word(self.number(r)));
+        self.keep(r, sum);
+    }
+
+    /// The low half of a long, as the int its sum makes it.
+    pub(super) fn narrowed(&mut self, x: &Bits) -> Bits {
+        let low = x[..32].to_vec();
+        if value(&low).is_some() || self.sums.contains_key(&low) {
+            return low;
+        }
+        let of = self.of(x);
+        let mut sum = Some(Sum { constant: wrap(of.constant, 32), terms: Vec::new() });
+        for (id, k) in of.terms {
+            let half = self.words[id as usize][..32].to_vec();
+            let half = if half == low { Sum::word(self.number(&half)) } else { self.of(&half) };
+            sum = sum.and_then(|sum| sum.plus(1, &half, k, |v| wrap(v, 32)));
+        }
+        let Some(sum) = sum else { return low };
+        if sum.terms.is_empty() {
+            return constant(sum.constant, 32);
+        }
+        match self.first.get(&(32, sum.clone())) {
+            Some(word) => word.clone(),
+            None => {
+                self.keep(&low, sum);
+                low
+            }
+        }
+    }
+
+    /// The word and the constant that `x` is the product of, where it is one.
+    pub(super) fn product(&mut self, x: &Bits) -> Option<(Bits, i64)> {
+        if let Some(Made::Sum(a, k, _, 0)) = self.made.get(x) {
+            return Some((a.clone(), *k as i64));
+        }
+        match self.of(x) {
+            Sum { constant: 0, terms } if terms.len() == 1 && terms[0].1 != 1 => Some((self.words[terms[0].0 as usize].clone(), terms[0].1 as i64)),
+            _ => None,
+        }
+    }
+
+    /// The int sums, each as `k * a + l * b`, that must not have wrapped for two longs to be equal, where the longs are
+    /// equal without that: what is widened from an int that may have wrapped counts as a word of its own in a sum.
+    pub(super) fn equal_unless_wrapped(&mut self, x: &Bits, y: &Bits) -> Option<Vec<(Bits, i128, Bits, i128)>> {
+        let mut difference = self.of(x).plus(1, &self.of(y), -1, |v| wrap(v, 64))?;
+        let mut ints = Vec::new();
+        while !difference.terms.is_empty() {
+            let (at, (a, k, b, l)) = difference.terms.iter().enumerate().find_map(|(at, &(id, _))| {
+                let (low, high) = self.words[id as usize].split_at(32);
+                if high.iter().any(|&l| l != low[31]) {
+                    return None;
+                }
+                match self.made.get(low) {
+                    Some(Made::Sum(a, k, b, l)) if k.abs() + l.abs() <= 1 << 31 => Some((at, (a.clone(), *k, b.clone(), *l))),
+                    _ => None,
+                }
+            })?;
+            if ints.len() == TERMS {
+                return None;
+            }
+            let (_, times) = difference.terms.remove(at);
+            for (part, k) in [(&a, k), (&b, l)] {
+                difference = difference.plus(1, &self.of(&widen(part)), times.checked_mul(k)?, |v| wrap(v, 64))?;
+            }
+            ints.push((a, k, b, l));
+        }
+        (difference.constant == 0).then_some(ints)
+    }
+
+    /// Whether the two have one sum, or sums that differ by a constant. `None` where that says nothing.
+    pub(super) fn equal(&mut self, a: &Bits, b: &Bits) -> Option<bool> {
+        let (x, y) = (self.of(a), self.of(b));
+        (x.terms == y.terms).then_some(x.constant == y.constant)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::bits::{Bits, Blaster, Model, FALSE, TRUE};
+
+    const SEEDS: u64 = 24;
+
+    struct Random(u64);
+
+    impl Random {
+        fn below(&mut self, n: usize) -> usize {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            (self.0 >> 20) as usize % n
+        }
+    }
+
+    fn signed(v: i64, width: usize) -> i64 {
+        if width == 32 { v as i32 as i64 } else { v }
+    }
+
+    fn read(b: &mut Blaster, model: &mut Model, x: &Bits) -> i64 {
+        let v = x.iter().enumerate().filter(|&(_, &l)| b.holds(model, l)).fold(0u64, |v, (i, _)| v | 1 << i);
+        signed(v as i64, x.len())
+    }
+
+    /// Models of an int and a long: the ends of their ranges, small numbers and random ones.
+    fn models(b: &mut Blaster, x: &Bits, y: &Bits) -> Vec<(Model, i64, i64)> {
+        let mut out = Vec::new();
+        for (m, n) in [(0, 0), (1, -1), (-1, 1), (i32::MAX, i64::MAX), (i32::MIN, i64::MIN), (i32::MIN, 1 << 31), (999, 1000), (-1_000_000_007, 1 << 32)] {
+            let at = [b.eq(x, &b.constant(m.into(), 32)), b.eq(y, &b.constant(n, 64))];
+            assert_eq!(b.solve_with(&at), Some(true));
+            out.push(b.snapshot());
+        }
+        for seed in 1..9 {
+            out.push(b.snapshot_with(&[x.clone(), y.clone()], seed));
+        }
+        out.into_iter().map(|mut m| (read(b, &mut m, x), read(b, &mut m, y), m)).map(|(x, y, m)| (m, x, y)).collect()
+    }
+
+    /// Every word a random run of operations builds has, on every model, the value the JVM computes. A word taken for
+    /// another by a wrong sum differs from it on one of them.
+    #[test]
+    fn words_that_are_shared_by_their_sums_keep_the_jvms_values() {
+        let mut shared = 0;
+        for seed in 1..=SEEDS {
+            let mut random = Random(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+            let mut b = Blaster::new();
+            let (x, y) = (b.fresh(32), b.fresh(64));
+            let mut models = models(&mut b, &x, &y);
+            let mut words: Vec<(Bits, Vec<i64>)> = vec![(x, models.iter().map(|m| m.1).collect()), (y, models.iter().map(|m| m.2).collect())];
+            for _ in 0..24 {
+                let (one, other) = (random.below(words.len()), random.below(words.len()));
+                let (p, of_p) = words[one].clone();
+                let width = p.len();
+                let (r, of_r) = words[other].clone();
+                let c = [2, 3, 7, 10, 1000, 60, -1, -3, 1 << 20, 86_400, 1_000_000_000][random.below(11)];
+                let k = b.constant(c, width);
+                let map = |f: &dyn Fn(i64, i64) -> i64| of_p.iter().zip(&of_r).map(|(&p, &r)| signed(f(p, r), width)).collect::<Vec<_>>();
+                let kind = random.below(10);
+                let (word, values) = match kind {
+                    0 | 1 if r.len() == width => (b.add(&p, &r), map(&|p, r| p.wrapping_add(r))),
+                    2 | 3 if r.len() == width => (b.sub(&p, &r), map(&|p, r| p.wrapping_sub(r))),
+                    0 | 2 => (b.mul_lazy(&p, &k), map(&|p, _| p.wrapping_mul(c))),
+                    1 | 3 => (b.shl(&p, &b.constant(c & 31, 32)), map(&|p, _| p.wrapping_shl(c as u32 & 31))),
+                    4 => (b.not_bits(&p), map(&|p, _| !p)),
+                    5 => (b.neg(&p), map(&|p, _| p.wrapping_neg())),
+                    6 => (b.sdivrem_lazy(&p, &k).0, map(&|p, _| p.wrapping_div(c))),
+                    7 => (b.sdivrem_lazy(&p, &k).1, map(&|p, _| p.wrapping_rem(c))),
+                    _ if width == 64 => (b.narrowed(&p), of_p.iter().map(|&p| signed(p, 32)).collect()),
+                    8 => (b.sext(&p, 64), of_p.clone()),
+                    _ => (b.zext(&p, 64), of_p.iter().map(|&p| p as u32 as i64).collect()),
+                };
+                for ((model, m, n), &value) in models.iter_mut().zip(&values) {
+                    assert_eq!(read(&mut b, model, &word), value, "seed {seed}, operation {kind} by {c} at ({m}, {n})");
+                }
+                for (q, of_q) in words.iter().filter(|w| w.0.len() == word.len()) {
+                    shared += usize::from(*q == word);
+                    let (equal, less) = (b.eq(&word, q), b.slt(&word, q));
+                    for ((model, m, n), (v, w)) in models.iter_mut().zip(values.iter().zip(of_q)) {
+                        assert_eq!((b.holds(model, equal), b.holds(model, less)), (v == w, v < w), "seed {seed} at ({m}, {n})");
+                    }
+                }
+                words.push((word, values));
+            }
+        }
+        assert!(shared > 40, "the runs shared {shared} words");
+    }
+
+    fn weigh(b: &mut Blaster, digits: &[Bits], base: i64) -> Bits {
+        let mut value = b.constant(0, 64);
+        for d in digits {
+            value = b.mul(&value, &b.constant(base, 64));
+            value = b.add(&value, &b.sext(d, 64));
+        }
+        value
+    }
+
+    /// An int taken apart by divisions and weighed as a long is the int, whatever the base, and needs no solver. With a
+    /// weight or a divisor that does not fit the others it is not.
+    #[test]
+    fn a_number_taken_apart_and_weighed_again_is_the_number() {
+        let mut b = Blaster::new();
+        let n = b.fresh(32);
+        for (base, weight, fits) in [(1000, 1000, true), (7, 7, true), (16, 16, true), (1000, 999, false), (1000, 1024, false)] {
+            let d = b.constant(base, 32);
+            let (upper, low) = b.sdivrem_lazy(&n, &d);
+            let (high, middle) = b.sdivrem_lazy(&upper, &d);
+            let again = weigh(&mut b, &[high, middle, low], weight);
+            let same = b.eq(&again, &b.sext(&n, 64));
+            assert_eq!(same == TRUE, fits, "{base} weighed by {weight}");
+        }
+        assert_eq!((b.solves, b.divisions().1), (0, 0));
+        // The digits of one number weighed with those of another are neither.
+        let m = b.fresh(32);
+        let d = b.constant(1000, 32);
+        let (high, _) = b.sdivrem_lazy(&n, &d);
+        let (_, low) = b.sdivrem_lazy(&m, &d);
+        let mixed = weigh(&mut b, &[high, low], 1000);
+        assert_ne!(mixed, b.sext(&n, 64));
+        // Factored, shifted, complemented: one word.
+        let (p, q) = (b.fresh(64), b.fresh(64));
+        let (sum, three) = (b.add(&p, &q), b.constant(3, 64));
+        let (p3, q3) = (b.mul(&p, &three), b.mul(&three, &q));
+        assert_eq!(b.mul(&sum, &three), b.add(&p3, &q3));
+        let (doubled, one) = (b.shl(&p, &b.constant(1, 32)), b.constant(1, 64));
+        assert_eq!(b.add(&doubled, &p), p3);
+        assert_eq!(b.add(&b.not_bits(&p), &one), b.neg(&p));
+        let less_one = b.sub(&p, &one);
+        assert_eq!(b.eq(&less_one, &p), FALSE);
+        // An int that may wrap and its complement, each made from the other, as longs.
+        let not_m = b.not_bits(&m);
+        let wraps = b.add(&n, &not_m);
+        let complement = b.sub(&b.constant(-1, 32), &wraps);
+        let (wide, other) = (b.sext(&wraps, 64), b.sext(&complement, 64));
+        assert_eq!(b.add(&wide, &other), b.constant(-1, 64));
+    }
+
+    /// An int that may have wrapped is a word of its own as a long, and two longs that are equal but for it are equal
+    /// exactly where it did not.
+    #[test]
+    fn a_sum_that_can_wrap_is_not_carried_over_to_a_long() {
+        let mut b = Blaster::new();
+        let n = b.fresh(32);
+        let billion = 1_000_000_000;
+        let less = b.sub(&n, &b.constant(billion, 32));
+        let again = b.add(&b.sext(&less, 64), &b.constant(billion, 64));
+        let wide = b.sext(&n, 64);
+        let same = b.eq(&again, &wide);
+        assert!(same != TRUE && same != FALSE);
+        let exact = b.equal_unless_wrapped(&again, &wide).expect("equal without wrapping");
+        assert_eq!(exact.len(), 1);
+        assert_eq!(b.solve_with(&[exact[0], -same]), Some(false), "equal where nothing wraps");
+        assert_eq!(b.solve_with(&[-exact[0], same]), Some(false), "and only there");
+        for (at, wraps) in [(i32::MIN, true), (-1_147_483_649, true), (-1_147_483_648, false), (i32::MAX, false)] {
+            let at = b.eq(&n, &b.constant(at.into(), 32));
+            assert_eq!(b.solve_with(&[at, -exact[0]]), Some(wraps));
+        }
+        let off = b.add(&again, &b.constant(1, 64));
+        assert_eq!(b.equal_unless_wrapped(&off, &wide), None);
+        // A digit cannot wrap, so three of them weighed as an int are carried over whole.
+        let digits: Vec<Bits> = (0..3).map(|_| {
+            let d = b.fresh(4);
+            b.zext(&d, 32)
+        }).collect();
+        let mut group = b.constant(0, 32);
+        for d in &digits {
+            group = b.mul(&group, &b.constant(10, 32));
+            group = b.add(&group, d);
+        }
+        let weighed = weigh(&mut b, &digits, 10);
+        assert_eq!(b.eq(&b.sext(&group, 64), &weighed), TRUE);
+    }
+}

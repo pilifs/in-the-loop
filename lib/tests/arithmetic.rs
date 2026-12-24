@@ -321,3 +321,43 @@ fn each_circuit_is_the_jdks_bytecode_on_every_operand() {
     });
     assert!(calls.len() > 50 && rows.len() > 25, "only {} circuits, {} of them compared", calls.len(), rows.len());
 }
+
+/// Claims a solver searches for by the hour and a sum or a table's own entries settle, over every int in their guard,
+/// each beside the input at which the same claim is false.
+#[test]
+fn digits_read_back_from_a_table_are_the_number_where_the_table_says_so() {
+    jvmcontract::tool_tier!();
+    let classes = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("arithmetic-digits");
+    let _ = std::fs::remove_dir_all(&classes);
+    std::fs::create_dir_all(&classes).unwrap();
+    if Command::new("javac").arg("-version").output().is_err() {
+        assert!(std::env::var("JVMCONTRACT_SKIP_MISSING_TOOLS").is_ok_and(|v| v == "1"), "javac not found");
+        return;
+    }
+    run(Command::new("javac").args(["-proc:none", "-parameters", "-g", "-d"]).arg(&classes).arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/arithmetic/Digits.java")));
+    for (method, guard, wrong) in [
+        ("printed", "n >= 0 && n < 100000000", None),
+        // The pair that is misprinted, at whichever place the search meets it.
+        ("misprinted", "n >= 0 && n < 100000000", Some(&(|n: i64| (0..4).any(|i| n / 100i64.pow(i) % 100 == 73)) as &dyn Fn(i64) -> bool)),
+        ("ones", "n >= 0 && n < 10", None),
+        ("ones", "n >= 0 && n < 100", Some(&|n| n >= 10)),
+        ("putBack", "n >= -1147483648", None),
+        ("putBack", "true", Some(&|n| n < -1_147_483_648)),
+        ("halves", "n >= 0", None),
+        ("halves", "true", Some(&|n| n < 0)),
+    ] {
+        let mut options = property::Options::new(std::slice::from_ref(&classes), &format!("Digits#{method}"));
+        (options.engine, options.timeout_seconds) = (Engine::Native, 20);
+        (options.assume, options.assert) = (Some(guard.into()), Some("result".into()));
+        let answer = property::run(&options).unwrap();
+        match wrong {
+            None => assert_eq!(answer.verdict, Verdict::Verified, "{method} where {guard}: {}", answer.output),
+            Some(wrong) => {
+                assert_eq!(answer.verdict, Verdict::Violation, "{method} where {guard}: {}", answer.output);
+                assert!(answer.replay.as_ref().unwrap().reproduced);
+                let n = answer.counterexample.unwrap().inputs[0].value.as_ref().unwrap().as_i64().unwrap();
+                assert!(wrong(n), "{method} where {guard} fails at {n}");
+            }
+        }
+    }
+}

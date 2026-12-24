@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T04:34:09.067Z",
-  "duration_seconds": 7105,
+  "ended": "2026-12-24T05:21:13.433Z",
+  "duration_seconds": 9929,
   "stats": {
     "turns": 1,
-    "api_calls": 192,
-    "tool_calls": 302,
-    "tool_errors": 2,
+    "api_calls": 247,
+    "tool_calls": 366,
+    "tool_errors": 3,
     "compactions": 2,
     "peak_context_tokens": 561845,
     "usage": {
-      "input_tokens": 386,
-      "output_tokens": 387716,
-      "cache_read_input_tokens": 60867864,
-      "cache_creation_input_tokens": 1228239
+      "input_tokens": 496,
+      "output_tokens": 506217,
+      "cache_read_input_tokens": 76159443,
+      "cache_creation_input_tokens": 1473988
     }
   },
   "tools": {
-    "Bash": 298,
+    "Bash": 362,
     "Read": 1,
     "TaskStop": 1,
     "ToolSearch": 1,
@@ -70,24 +70,24 @@
     {
       "index": 2,
       "started": "2026-12-24T04:26:28.467Z",
-      "ended": "2026-12-24T04:34:09.067Z",
+      "ended": "2026-12-24T05:21:13.433Z",
       "turns": 0,
-      "api_calls": 17,
+      "api_calls": 72,
       "usage": {
-        "input_tokens": 34,
-        "output_tokens": 25167,
-        "cache_read_input_tokens": 1847360,
-        "cache_creation_input_tokens": 134128
+        "input_tokens": 144,
+        "output_tokens": 143668,
+        "cache_read_input_tokens": 17138939,
+        "cache_creation_input_tokens": 379877
       },
-      "peak_context_tokens": 148245
+      "peak_context_tokens": 393994
     }
   ],
   "log": {
-    "sha256": "e3e9ba17cbaf78ec0c3d71c87c1204254ce2374a4f70e21720eff3a91cb19b3a",
-    "bytes": 3019278,
-    "lines": 2007,
+    "sha256": "770f5b8872b5d2821a3a1dd04ce636a01449c49ee26a4d1235cef89388c4c8a2",
+    "bytes": 3609177,
+    "lines": 2437,
     "gzip_bytes": null,
-    "cutId": "207498eb2a873faeed5ce28e984fe152fbee5e1447901556d61056c682cc5ce4",
+    "cutId": "bc084de1e9b52a571d4879a83dcbb3c0263fdec3978e29002a1664486e8838a1",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -140,6 +140,14 @@
       "summary": "Measure the NaN claims again on the new checker (verification pending)",
       "body": "Batch proof-01-encodings runs the registered obligations of Commons Lang #1718 (A6) on the checker that decides NaN results of any encoding, and compares the two released JARs of Commons Numbers #223 (A7) again.\n\nThe JAR comparison stopped in the baseline because the answer named no input. With an input it showed a defect of the measurement: the replay program ran the first overload that can hold the arguments, so a witness of pow(int, int) was confirmed on pow(long, int), where both versions agree. A linked successor registration names the parameter types. The questions, inputs and predictions are the same, and the first registration and its receipts stay as they are. A local probe now refutes the comparison at (-2, 31), as registered.\n\nJobs 20261224-043250-proof-01-encodings-a6-search-7c0803e3, 20261224-043250-proof-01-encodings-a6-payload-c7b98409, 20261224-043250-proof-01-encodings-a7-jar-6d63e89d.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e3e9ba17cbaf78ec0c3d71c87c1204254ce2374a4f70e21720eff3a91cb19b3a"
+    },
+    {
+      "change_id": "ukwnlurwzttrunvknopzrxskuowtnooy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prove printed numbers by word sums and table read-back",
+      "body": "The native checker stayed open at 120 s on the text that Jackson's NumberOutput.outputInt writes for every int (A2 of proof-01-arithmetic). The solver had to find two identities by search: that a number taken apart by divisions by 1,000 and weighed together again is the number, and that three digits read back from a table of 1,000 cells are the table's index.\n\nEach word is now also known as a sum, a constant and multiples of other words modulo two to its width (lib/src/bmc/sums.rs). An operation whose sum already is a word gives that word. The sum of an int carries over to the long it is widened to only where the int cannot have wrapped, by its bounds or, for a comparison, on the path. What a method computes from the cells of a constant table is worked out at every index of the table (lib/src/bmc/lookups.rs), and is taken for the index where the two agree at every index the path allows.\n\nIn local probes all 22 obligations of A2 come out as registered: the text of every int at offsets 0 to 5 in bytes and chars on both versions in under 6 s each, both comparisons of the versions in 3 s, and the split multiplier that the reciprocal rule alone could not decide in 0.04 s. All negative controls are still refuted. Products of two unknowns gain nothing from either rule.\n\nVerified by unit tests against the JVM's arithmetic on random runs of operations, by eight claims over a new fixture that each have a failing twin (one misprinted cell, an index past the range, an int that wraps), and by the change-based suite (7 of 7 targets).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "770f5b8872b5d2821a3a1dd04ce636a01449c49ee26a4d1235cef89388c4c8a2"
     }
   ],
   "logs": {
@@ -194,6 +202,15 @@
       "lines": 2007,
       "gzip_bytes": null,
       "cutId": "207498eb2a873faeed5ce28e984fe152fbee5e1447901556d61056c682cc5ce4",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "770f5b8872b5d2821a3a1dd04ce636a01449c49ee26a4d1235cef89388c4c8a2": {
+      "url": null,
+      "bytes": 3609177,
+      "lines": 2437,
+      "gzip_bytes": null,
+      "cutId": "bc084de1e9b52a571d4879a83dcbb3c0263fdec3978e29002a1664486e8838a1",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

@@ -9,7 +9,8 @@
 //! that is hard to refute. A division or multiplication is left to the solver
 //! under what holds of every one and built as a circuit only where a model got it wrong
 //! ([`bits::Blaster::sdivrem_lazy`], [`bits::Blaster::mul_lazy`]); a quotient times its divisor is the dividend
-//! less the remainder, with no product.
+//! less the remainder, with no product. Two words that are one sum of the same words are one word (`sums`), and a word
+//! read back from the cells of a constant table is the table's index where every cell says so (`lookups`).
 //! Loops are unwound up to a bound, as JBMC's are, and a path that needs more is no verdict. Once more paths have
 //! been explored than a small search has ([`Options::merge_after`]), paths are merged where they meet: one that
 //! reaches an instruction with more than one way in (after an `if`, a loop header, a handler) waits there, and the
@@ -143,6 +144,7 @@ mod byte_views;
 mod reference_handles;
 pub mod bytes;
 pub mod locale;
+mod lookups;
 mod loops;
 pub use loops::{covering_unwind, exhausted_text, Exhausted};
 mod observed;
@@ -156,6 +158,7 @@ mod ties;
 pub mod sat;
 mod string_buffer;
 pub mod strings;
+mod sums;
 pub(crate) mod throwables;
 pub mod transcript;
 pub mod lrat;
@@ -396,6 +399,10 @@ pub struct Outcome {
     /// limit, so that they were taken for the division ([`reciprocal`]).
     pub reciprocals: u64,
     pub reciprocals_proved: u64,
+    /// How many words computed from what a constant table holds were the table's index at the index's value in the
+    /// path's model, and how many of those the path proved to be it ([`lookups`]).
+    pub read_backs: u64,
+    pub read_backs_proved: u64,
     /// How many word-level operations the solver was given as terms, when it takes terms ([`sat::Terms`]); zero
     /// when it is given clauses.
     pub word_operations: u64,
@@ -492,6 +499,8 @@ impl Outcome {
             multiplications_built: self.refined_multiplications,
             reciprocals: self.reciprocals,
             reciprocals_proved: self.reciprocals_proved,
+            read_backs: self.read_backs,
+            read_backs_proved: self.read_backs_proved,
             word_operations: self.word_operations,
             finite_queries: self.finite_queries,
             variables: self.variables,
@@ -560,6 +569,11 @@ pub struct Stats {
     pub reciprocals: u64,
     #[serde(skip_serializing_if = "is_zero")]
     pub reciprocals_proved: u64,
+    /// Words read back through a constant table, and those taken for its index. Absent where there is none.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub read_backs: u64,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub read_backs_proved: u64,
     /// Absent for a solver given clauses.
     #[serde(skip_serializing_if = "is_zero")]
     pub word_operations: u64,
@@ -1540,6 +1554,9 @@ struct Engine<'a> {
     /// See [`Outcome::reciprocals`].
     reciprocals: u64,
     reciprocals_proved: u64,
+    /// See [`Outcome::read_backs`].
+    read_backs: u64,
+    read_backs_proved: u64,
     assumption_ids: BTreeMap<String, String>,
     /// The loops an invariant covered past the bound ([`loops`]), for the outcome.
     loops: std::collections::BTreeSet<String>,
@@ -1692,6 +1709,8 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         trig_brackets: HashMap::new(),
         reciprocals: 0,
         reciprocals_proved: 0,
+        read_backs: 0,
+        read_backs_proved: 0,
         assumption_ids: Default::default(),
         loops: Default::default(),
         exhausted: Default::default(),
@@ -1757,6 +1776,8 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         refined_multiplications: engine.b.multiplications().1,
         reciprocals: engine.reciprocals,
         reciprocals_proved: engine.reciprocals_proved,
+        read_backs: engine.read_backs,
+        read_backs_proved: engine.read_backs_proved,
         word_operations: engine.b.word_operations() as u64,
         finite_queries: engine.b.finite_queries(),
         seconds: started.elapsed().as_secs_f64(),
@@ -2350,6 +2371,17 @@ impl<'a> Engine<'a> {
         let mut assumptions = path.cond.clone();
         assumptions.push(-c);
         Ok(self.probe(&assumptions)? == Some(false))
+    }
+
+    /// Whether two longs are equal because none of the ints they were widened from wrapped on this path.
+    fn equal_without_wrapping(&mut self, path: &mut Path, x: &Bits, y: &Bits) -> Result<bool, Stop> {
+        let Some(exact) = self.b.equal_unless_wrapped(x, y) else { return Ok(false) };
+        for c in exact {
+            if !self.implied(path, c)? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
     }
 
     /// Splits the path on `c` when both sides are feasible: the twin returned takes the then side when
@@ -4185,7 +4217,7 @@ impl<'a> Engine<'a> {
                     }
                     (Kind::Long, Narrow::To(Kind::Int)) => {
                         let x = self.pop_long(path)?;
-                        Val::I(self.b.trunc(&x, 32))
+                        Val::I(self.b.narrowed(&x))
                     }
                     (Kind::Int, Narrow::Byte) => {
                         let x = self.pop_int(path)?;
@@ -4216,6 +4248,12 @@ impl<'a> Engine<'a> {
                 }
                 let y = self.pop_long(path)?;
                 let x = self.pop_long(path)?;
+                if self.equal_without_wrapping(path, &x, &y)? {
+                    let equal = self.b.constant(0, 32);
+                    self.push(path, Val::I(equal));
+                    self.advance(path);
+                    return Ok(None);
+                }
                 let lt = self.b.slt(&x, &y);
                 let eq = self.b.eq(&x, &y);
                 let minus_one = self.b.constant(-1, 32);
@@ -6812,6 +6850,7 @@ impl<'a> Engine<'a> {
             ArithOp::Xor => self.b.xor_bits(&x, &y),
             ArithOp::Neg => unreachable!(),
         };
+        let r = if matches!(op, ArithOp::Add | ArithOp::Sub | ArithOp::Or) { self.read_back(path, r)? } else { r };
         self.push(path, wrap(r));
         self.advance(path);
         Ok(None)
