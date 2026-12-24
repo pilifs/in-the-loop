@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 from factory import copies
-from factory.older.doc_links import (MODEL_HISTORY, broken, changed_paths, guides, links, prompt_errors, read_guide, read_result,
+from factory.older.doc_links import (MODEL_HISTORY, broken, broken_in_reports, changed_paths, guides, links, prompt_errors, read_guide, read_result,
                        root_manual, slug)
 from factory.briefs import queue_settings
 from factory.briefs import run_record
@@ -490,6 +490,29 @@ class TheCheck(unittest.TestCase):
             self.assertNotIn(page, changed)
             self.assertIn(self.root / "new.md", changed)
             self.assertEqual(len(broken(page, self.root, changed)), 2)
+
+    @cost("tool")
+    def test_a_changed_report_answers_for_the_links_it_gained(self):
+        def jj(*args):
+            return subprocess.check_output(["jj", *args], cwd=self.root, text=True, stderr=subprocess.PIPE).strip()
+
+        jj("git", "init", "--colocate")
+        self.put("docs/there.md", "# Title")
+        report = self.put("llm-dlc/loops/first-results.md", "[gone since](old.md)")
+        self.put("llm-dlc/loops/second-results.md", "[gone since](old.md)")
+        self.put("llm-dlc/loops/notes.md", "[no report](nowhere.md)")
+        jj("new")
+        found = lambda base=None: broken_in_reports(self.root, changed_paths(self.root, base), base)
+        self.assertEqual(found(), (0, []))
+        report.write_text("[gone since](old.md), [fine](../../docs/there.md#title) and\n[new](missing.md)")
+        self.put("llm-dlc/loops/third-results.md", "[never there](old.md)")
+        wrong = ["llm-dlc/loops/first-results.md:2: missing.md: no such local target", "llm-dlc/loops/third-results.md:1: old.md: no such local target"]
+        self.assertEqual((found(), found("@-")), ((2, wrong), (2, wrong)))
+        # Whoever merges doesn't answer for the reports of either side.
+        jj("new", "@-")
+        self.put("other.md", "text")
+        jj("new", "@", "children(@-) ~ @")
+        self.assertEqual(found(), (2, []))
 
     @cost("tool")
     def test_clean_merge_checks_links_across_the_parent_lines(self):

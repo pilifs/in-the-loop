@@ -15,8 +15,11 @@ def view(*ids) -> dict:
     return data
 
 
+DONE = ("collected", "superseded")
+
+
 def open_jobs(view: dict) -> list[dict]:
-    return [r for r in view["jobs"] if r["state"] not in ("collected", "superseded")]
+    return [r for r in view["jobs"] if r["state"] not in DONE]
 
 
 def kind(why) -> str:
@@ -92,6 +95,8 @@ def show(job, *more: "JOB"):
 @command("job list", replaces=["pipeline.py status", "pipeline.py view"])
 def listing(state=None):
     """The jobs that are not finished, grouped by state and reason."""
+    if state is not None and state not in (states := [s for s in load("pipeline").lifecycle.STATES if s not in DONE]):
+        raise Refused(f"{state} is no state of an open job. Choose {', '.join(states)}", WRONG)
     data = view()
     rows = [r for r in open_jobs(data) if state in (None, r["state"])]
     return Answer(said(data, state), rows, next="job show ID" if rows else "")

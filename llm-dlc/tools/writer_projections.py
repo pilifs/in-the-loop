@@ -124,6 +124,8 @@ def finding_outputs(authority, revision, folder):
 
 
 def _tree_entries(authority, revision):
+    """All paths of a commit, and those that are ordinary files. Only a listing that worked can show that one is absent. After a failed
+    read the page stays due."""
     tracked_entries, regular_paths = [], set()
     for row in filter(None, authority.call("ls-tree", "-r", "-z", revision).split(b"\0")):
         meta, raw = row.split(b"\t", 1)
@@ -138,14 +140,14 @@ def _tree_entries(authority, revision):
 def script_outputs(authority, revision, folder):
     from factory.landing import writer_outputs
 
-    if authority.command("cat-file", "-e", revision + ":jobs/script_inventory.py").returncode != 0:
+    tracked_entries, regular_paths = _tree_entries(authority, revision)
+    if "jobs/script_inventory.py" not in regular_paths:
         return None
     jobs_dir = str(Path(__file__).resolve().parents[2] / "jobs")
     if jobs_dir not in sys.path:
         sys.path.insert(0, jobs_dir)
     import script_inventory
 
-    tracked_entries, regular_paths = _tree_entries(authority, revision)
     names = script_inventory.scripts(tracked_entries)
     bases = sorted({Path(name).name for name in names})
     page_hits = {}
@@ -195,10 +197,9 @@ def script_outputs(authority, revision, folder):
 def test_costs_outputs(authority, revision, folder):
     from factory.landing import writer_outputs
 
-    for required in ("verification/test-costs/baseline.json.gz", "lib/tools/test_costs.py"):
-        if authority.command("cat-file", "-e", revision + ":" + required).returncode != 0:
-            return None
     _, regular_paths = _tree_entries(authority, revision)
+    if not {"verification/test-costs/baseline.json.gz", "lib/tools/test_costs.py"} <= regular_paths:
+        return None
     needed = []
     for path in regular_paths:
         if path in ("lib/Cargo.toml", "lib/tests/costs.json") or path.startswith("verification/test-costs/"):

@@ -27,6 +27,9 @@ MAX_ROWS = 50000
 IMPLEMENTATION = key([hashlib.sha256(source.read_bytes()).hexdigest() for source in
                       (Path(__file__), Path(__file__).with_name("upcoming_work.py"))])
 FILTERS = ("brief", "run", "job", "consumer")
+# The kinds of rows that a source can change. One that isn't here can change any row.
+CHANGES = {**dict.fromkeys(("line", "queue", "kinds"), ("brief", "dead", "job", "jobs", "readiness")), "jobs": ("job", "jobs", "readiness"),
+           "grant": ("job", "jobs", "readiness", "service"), "keeper": ("keeper",)}
 FALLBACK = [INTAKE + "list", JOBS, STATUS, "python3 llm-dlc/tools/sync.py writer verification status"]
 _REFRESH = threading.Lock()
 _last = None
@@ -89,7 +92,7 @@ def _limit(value):
 def configure(commands):
     parser = commands.add_parser("upcoming", help="inspect the private maintenance snapshot without taking work",
                                  description="Show observed work, blockers and conditional forecasts. "
-                                 "Missing or stale data exits 1. Verify with the inspection command on the row.")
+                                 "Missing, stale or incomplete data exits 1. Verify with the inspection command on the row.")
     parser.add_argument("--json", action="store_true", help=f"print {SCHEMA}, with per-source health")
     for field in FILTERS:
         parser.add_argument("--" + field, help="exact " + field + " identifier")
@@ -102,6 +105,14 @@ def _stat(path):
     try:
         st = path.stat()
         return [st.st_dev, st.st_ino, st.st_size, st.st_ctime_ns]
+    except FileNotFoundError:
+        return None
+
+
+def _content(path):
+    """Many files are written again with the same text."""
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
     except FileNotFoundError:
         return None
 
@@ -130,18 +141,28 @@ def _job_version(boundary):
             (boundary["ledger"][0] or [])[:2], boundary["ledger"][2]]
 
 
+def _owners(view):
+    """The runs whose jobs aren't archived yet. Such a run needs no entry in the queue, and still decides when its results are collected and
+    who acts for it."""
+    from factory.briefs import queue_keeping
+    from factory.briefs import run_record
+
+    left = {*(view.get("stagedForRelease") or ()), *(view.get("collectedNotCommitted") or ())}
+    owners = {queue_keeping._identity(job)[0] for job in view["jobs"] if job["state"] not in ("collected", "superseded") or job["id"] in left}
+    return {run for run in owners if name(run) and run_record.NAME.fullmatch(run)}    # name() keeps session IDs out
+
+
 def _runs_signal(root, runs):
     from factory.briefs import run_record
 
-    stats = []
+    found = {}
     for run in sorted(runs):
         record = run_record.Run(root, run)
-        stats.append(_stat(record.path))
+        found[run] = [_content(record.path)]
         data = record.read()
         if data.get("setup"):
-            marker = Path(data.get("folder") or root) / "verification/.state/setup-waits" / f"single-{run}.json"
-            stats.append(_stat(marker))
-    return key(stats)
+            found[run].append(_content(Path(data.get("folder") or root) / "verification/.state/setup-waits" / f"single-{run}.json"))
+    return found
 
 
 def _boundary(writer, root, runs):
@@ -155,7 +176,7 @@ def _boundary(writer, root, runs):
             "ledger": [_stat(ledger), _stat(directory / "events.sqlite-wal"), _stat(directory / "restore-intent")],
             "implementation": IMPLEMENTATION, "grant": _stat(directory / "verification-grant.json"),
             "queue": _stat(root / queue_state.QUEUE), "kinds": _stat(root / queue_settings.KINDS),
-            "keeper": _stat(root / "llm-dlc/loop-summaries/verification-keeper.json"),
+            "keeper": _content(root / "llm-dlc/loop-summaries/verification-keeper.json"),
             "jobs": jobs_signal(root), "runs": _runs_signal(root, runs)}
 
 
@@ -263,7 +284,7 @@ def _materialize(writer, root, clock, read_jobs, last=True):
             raise ValueError("missing queue")
         live = [entry for entry in data["entries"] if entry["state"] not in ("done", "removed")]
         names = sorted({run for e in live for run in [*(e.get("runs") or {}).values(),
-                        (e.get("preparation") or {}).get("run")] if name(run)})
+                        (e.get("preparation") or {}).get("run")] if name(run)} | (_owners(jobs) if jobs else set()))
         before["runs"] = _runs_signal(root, names)
         details["runNames"] = names
         details["queueSha256"] = hashlib.sha256((root / queue_state.QUEUE).read_bytes()).hexdigest()
@@ -344,11 +365,12 @@ def _materialize(writer, root, clock, read_jobs, last=True):
     if len(rows) > MAX_ROWS:
         raise ValueError("observer row budget exhausted")
     for source, health in sources.items():
-        if health not in ("ok", "not-installed"):
+        if health not in ("ok", "not-installed", "behind"):    # a ledger that is behind catches up by itself
             rows.append(item("source/" + source, "attention", "watcher", "unknown", f"{source} {health}",
                              {"queue": INTAKE + "list", "runs": INTAKE + "list", "jobs": JOBS}.get(source, STATUS)))
     # Timed eligibility changes without a ledger event or a file write.
-    next_due = min((r["dueAt"] for r in rows if r.get("dueAt", 0) > now), default=now + EXPIRE)
+    times = [r.get("dueAt", 0) + late for r in rows for late in (0, work.LATE if r["id"].startswith("writer/") else 0)]
+    next_due = min((at for at in times if at > now), default=now + EXPIRE)
     meta = {"schema": SCHEMA, "observedAt": now, "expiresAt": now + EXPIRE, "nextDeadline": next_due,
             "boundary": before, "sources": sources, **details}
     return meta, rows
@@ -508,6 +530,44 @@ def _query(db, args):
     return shown, {k: omitted.get(k, 0) for k in GROUPS}
 
 
+def _same_deliveries(writer, rows, now, mode):
+    """Whether the ledger says the same about these rows NOW. Time alone can change one: it falls due, and later it's late."""
+    from factory.briefs import upcoming_work as work
+    from factory.landing import writer_ledger
+
+    with writer_ledger.Ledger(writer.directory / "events.sqlite", readonly=True) as ledger:
+        ledger.db.execute("BEGIN")
+        fresh = {row["id"]: row for row in work.writer_rows(ledger, now, mode, events=[row["event"] for row in rows])[0]}
+    facts = lambda row: {k: v for k, v in row.items() if k not in ("key", "observedAt", "nextCheck", "ageSeconds")}
+    return all(row["id"] in fresh and facts(fresh[row["id"]]) == facts(row) for row in rows)
+
+
+def _outdated(writer, rows, meta, current, moved, now):
+    """Why one of these rows may have changed since the snapshot: the sources among those that MOVED, or a time that has passed. Without a
+    row there is nothing to go by, and any of them may bring one."""
+    boundary, found = meta["boundary"], []
+    runs = {run for run in {*current["runs"], *boundary["runs"]} if current["runs"].get(run) != boundary["runs"].get(run)}
+    deliveries = [row for row in rows if row["id"].startswith("writer/")]
+    same = not deliveries or _same_deliveries(writer, deliveries, now, meta["writer"]["mode"])
+    for source in moved:
+        if source in ("ledger", "journal") and current["ledger"][2] == boundary["ledger"][2]:    # else a restore is under way
+            changed = not same
+        elif source == "runs":    # jobs wait for each other's results and share requests, so a run can also change the open jobs of another
+            changed = any(row.get("run") in runs or row["id"].startswith(("job/", "jobs/", "readiness/")) and row.get("group") != "settled"
+                          for row in rows)
+        else:
+            changed = any((kind := row["id"].partition("/")[0]) in CHANGES.get(source, (kind,)) or source == "jobs" and row.get("batch")
+                          for row in rows)
+        if changed or not rows:
+            found.append(source)
+    passed = not same or any(meta["observedAt"] < row.get("dueAt", 0) <= now for row in rows) or not rows and now >= meta["nextDeadline"]
+    if now >= meta["expiresAt"]:
+        found.append("expired")
+    elif passed and not {"ledger", "journal"} & set(found):
+        found.append("deadline")
+    return found
+
+
 def read(writer, args, *, clock=time.time):
     """No refresh or acknowledgement. Opening a missing file cannot create it."""
     from factory.briefs import queue_state
@@ -538,18 +598,17 @@ def read(writer, args, *, clock=time.time):
                 return _unknown("required source missing")
             if not boundary["ledger"][0] or current["ledger"][0][:2] != boundary["ledger"][0][:2]:
                 return _unknown("ledger replaced")
-            stale = [key for key in current if current[key] != boundary.get(key)]
-            if now >= meta["expiresAt"]:
-                stale.append("expired")
-            elif now >= meta["nextDeadline"]:
-                stale.append("deadline")
-            if any(health not in ("ok", "not-installed") for health in meta["sources"].values()):
-                stale.append("partial")
             rows, omitted = _query(db, args)
+            moved = [key for key in current if current[key] != boundary.get(key)]
+            stale = _outdated(writer, rows, meta, current, moved, now)
         if args.item and not rows:
             return _unknown("item not found")
-        return {**meta, "state": "stale" if stale else "observed", "ageSeconds": int(now - observed),
-                "reasons": stale, "items": rows, "omitted": omitted, **({"fallback": FALLBACK} if stale else {})}
+        # After each landing the ledger is behind for a while. Then a new row can be missing, and those that are listed still hold.
+        fine = ("ok", "not-installed", *(["behind"] if rows else []))
+        partial = sorted(f"{source} {health}" for source, health in meta["sources"].items() if health not in fine)
+        return {**meta, "state": "stale" if stale else "partial" if partial else "observed", "ageSeconds": int(now - observed),
+                "reasons": stale or partial, "moved": moved, "items": rows, "omitted": omitted,
+                **({"fallback": FALLBACK} if stale or partial else {})}
     except Exception:
         # Corrupt or inaccessible metadata must not expose paths or command text.
         return _unknown("cannot verify snapshot")
@@ -563,7 +622,9 @@ def human(doc, *, inspect=False):
               f"Polling {writer.get('polling', 'unknown')}   Verification {service.get('verification', 'unknown')}")
     lines = [header]
     if doc["reasons"]:
-        lines.append("STALE · verify before acting · " + ", ".join(doc["reasons"]))
+        lines.append(("STALE" if doc["state"] == "stale" else "INCOMPLETE") + " · verify before acting · " + ", ".join(doc["reasons"]))
+    if doc["sources"].get("writer") == "behind" and doc["state"] == "observed":
+        lines.append("The newest landing isn't in the ledger yet, so its deliveries can be missing here.")
     if inspect:
         for row in doc["items"]:
             lines.append(json.dumps(row, indent=2, sort_keys=True))

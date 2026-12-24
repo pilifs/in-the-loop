@@ -133,8 +133,10 @@ def render_summary(services: Services, sid: str, m: dict, entries: list[dict], r
         if (md := _turn_md(services, n + 1, turn, repo_prefix)) is not None:
             n += md.startswith("### ")
             turns.append(md)
+    gone = lambda sha: (m.get("logs", {}).get(sha) or {}).get("withdrawn")
     subagents = "".join(f"\n- `{a['agent']}`: {a['stats']['turns']} turns, {a['stats']['tool_calls']} tool calls, "
-                        f"[log]({services.traces.log_url(sid, a['log']['sha256'])})" for a in m.get("subagents", []))
+                        + ("log withdrawn" if gone(a["log"]["sha256"]) else f"[log]({services.traces.log_url(sid, a['log']['sha256'])})")
+                        for a in m.get("subagents", []))
     note = notes_path(services, sid)
     withdrawn = [f"- `{sha[:12]}`: {_escape_html(info['withdrawn'])}"
                  for sha, info in sorted(m.get("logs", {}).items()) if info.get("withdrawn")]
@@ -298,30 +300,51 @@ def session_metrics(services: Services, sid: str, m: dict, entries: list[dict], 
 
 def whole_metrics(services: Services, sid: str, m: dict, entries: list[dict], redact: Redactor,
                   subagents: list[tuple[str, list[dict]]] | None = None) -> dict:
-    """Everything metrics.py makes of a session's logs, the per-call tables included."""
+    """Everything metrics.py makes of a session's logs, the per-call tables included. A subagent whose log nobody may read any more is
+    left out and named, and a commit with such a log shows no work (`readable`)."""
     reader = None
+    if m.get("subagents") or m.get("commits"):
+        reader = services.traces.trace_reader(bound=services)
+        m = readable(services, sid, m, reader)
+    left_out = [agent["agent"] for agent in m.get("subagents", []) if m["logs"].get(agent["log"]["sha256"], {}).get("withdrawn")]
     if subagents is None:
         subagents = []
         for agent in m.get("subagents", []):
-            reader = reader or services.traces.trace_reader(bound=services)
-            data, _ = reader.read(sid, agent["log"]["sha256"], m["logs"], "subagent metrics")
-            subagents.append((agent["agent"], services.traces.log_entries(data)))
+            if agent["agent"] not in left_out:
+                data, _ = reader.read(sid, agent["log"]["sha256"], m["logs"], "subagent metrics")
+                subagents.append((agent["agent"], services.traces.log_entries(data)))
+    subagents = [(agent, own) for agent, own in subagents if agent not in left_out]
     # A historical commit contributes its cut point and sizes. Older manifests can
     # lack these fields when the workspace that wrote them held only the newest log.
     logs = dict(m.get("logs") or {})
     for sha in {sha for c in m.get("commits", []) for sha in services.traces.commit_logs(c)}:
         info = logs.get(sha, {})
+        if info.get("withdrawn"):
+            continue
         if info.get("cutId") and info.get("gzip_bytes") is None and all(info.get(k) is not None for k in ("lines", "bytes")):
-            reader = reader or services.traces.trace_reader(bound=services)
             path = reader.resolve(sid, sha, logs, "commit metrics")
             logs[sha] = {**info, "gzip_bytes": path.stat().st_size}
         elif any(info.get(k) is None for k in ("lines", "bytes", "gzip_bytes")):
-            reader = reader or services.traces.trace_reader(bound=services)
             data, size = reader.read(sid, sha, logs, "commit metrics")
             measured = {"bytes": len(data), "lines": data.count(b"\n"), "gzip_bytes": size}
             logs[sha] = {**info, **{k: v for k, v in measured.items() if info.get(k) is None}}
     m = {**m, "logs": logs}
-    return metrics.session(m, entries, subagents, json.loads(services.traces.PRICING.read_text()), redact.string)
+    doc = metrics.session(m, entries, subagents, json.loads(services.traces.PRICING.read_text()), redact.string)
+    if left_out:
+        doc["source"]["withheld_subagents"] = left_out
+    return doc
+
+
+def readable(services, sid, manifest, reader):
+    """The manifest as a page may use it. A log that nobody may read any more is marked as withdrawn, also when only this machine knows of
+    it, and has no line count, so its work moves to the next commit. The manifest itself stays as it is."""
+    logs, gone = manifest.get("logs") or {}, {}
+    used = {(manifest.get("log") or {}).get("sha256"), *(a["log"]["sha256"] for a in manifest.get("subagents", [])),
+            *(sha for c in manifest.get("commits", []) for sha in services.traces.commit_logs(c))}
+    for sha in sorted(sha for sha in used if sha in logs):
+        if (reason := reader.withheld(sid, sha, logs)) is not None:
+            gone[sha] = {**logs[sha], "withdrawn": reason, "lines": None}
+    return {**manifest, "logs": {**logs, **gone}} if gone else manifest
 
 
 def measured_manifest(services, sid, manifest, reader=None):
@@ -354,10 +377,10 @@ def render_sessions(services: Services, sessions: set[str] | None) -> None:
             continue
         if m.get("schema") != services.traces.SCHEMA:
             continue
-        m = measured_manifest(services, sid, m, reader=reader)
+        m = readable(services, sid, measured_manifest(services, sid, m, reader=reader), reader)
         log = m["log"]
         sha = log["sha256"]
-        if (m.get("logs") or {}).get(sha, {}).get("withdrawn") or reader.blocked(sid, sha, m["logs"]) is True:
+        if current_withheld(m) or reader.blocked(sid, sha, m["logs"]) is True:
             continue
         data, size = reader.read(sid, sha, m["logs"], "metrics rendering")
         entries = services.traces.log_entries(data)
@@ -383,8 +406,10 @@ def refresh_metrics(services: Services, here: set[str], redact: Redactor, states
     for sid, m in services.traces.all_manifests().items():
         if sid in here or m.get("schema") != services.traces.SCHEMA or not (complete or metrics_path(services, sid).exists()):
             continue
-        m = measured_manifest(services, sid, m, reader=reader)
+        m = readable(services, sid, measured_manifest(services, sid, m, reader=reader), reader)
         logs = [m["log"]["sha256"]] + [s["log"]["sha256"] for s in m.get("subagents", [])]
+        if current_withheld(m):    # its page stays as it was, as in render_sessions
+            continue
         key = sha256(json.dumps(m, sort_keys=True).encode())
         if metrics_path(services, sid).exists() and complete_cut_points(m) and states.entries.get(f"metrics:{sid}") == [key, sha256(metrics_path(services, sid).read_bytes())]:
             continue
@@ -419,6 +444,30 @@ def complete_cut_points(m: dict) -> bool:
                for c in m.get("commits", []) if (sha := c.get("log_sha256")))
 
 
+def left_out_wrongly(sid, m, named, reader=None) -> str | None:
+    """What is wrong with the subagents that a page says it leaves out. They have to be those of withdrawn logs. M is `readable`, and READER
+    knows the open logs of this machine. Elsewhere, as in a fresh clone, a log that was closed later can't be told from an open one,
+    and the page's own word stands."""
+    agents = m.get("subagents", [])
+    if not isinstance(named, list) or named != [a["agent"] for a in agents if a["agent"] in named]:
+        return "metrics.json leaves out subagents that its manifest doesn't have"
+    if current_withheld(m):
+        # A frozen page says which children counted when it was rendered. Their availability can change afterwards.
+        return None
+    for a in agents:
+        sha, logs = a["log"]["sha256"], m.get("logs") or {}
+        gone = (logs.get(sha) or {}).get("withdrawn")
+        if gone and a["agent"] not in named:
+            return f"metrics.json counts the subagent {a['agent']}, whose log nobody may read any more"
+        if not gone and a["agent"] in named and reader and reader.gzip_size(sid, sha, logs) is not None:
+            return f"metrics.json leaves out the subagent {a['agent']}, whose log can be read"
+    return None
+
+
+def current_withheld(m):
+    return ((m.get("logs") or {}).get((m.get("log") or {}).get("sha256")) or {}).get("withdrawn")
+
+
 def metrics_problems(services: Services, sid: str, m: dict, data, redact: Redactor, checks: CheckCache | None = None,
                      logs: list[str | None] | None = None, rendered: bool = True, view=None, reader=None) -> tuple[list[str], list[str]]:
     """(errors, warnings) for a session's metrics.json. Without the log here, as in a fresh clone,
@@ -438,7 +487,10 @@ def metrics_problems(services: Services, sid: str, m: dict, data, redact: Redact
         errors.append(f"{sid}: metrics.json has unknown schema {doc.get('schema')}")
     if not rendered:  # between two renderings the file describes an earlier log of the session (RENDERING)
         data = None
-    if data is not None:
+    if rendered and (reader or data is not None):    # what the renderer sees, for the cache as well
+        reader = reader or services.traces.trace_reader(bound=services)
+        m = readable(services, sid, m, reader)
+    if data is not None and not current_withheld(m):
         m = measured_manifest(services, sid, m, reader=reader)
         key = same = None
         # A legacy manifest can take its cut points and encoded sizes from the
@@ -455,7 +507,17 @@ def metrics_problems(services: Services, sid: str, m: dict, data, redact: Redact
                 checks.put(key, {"same": same})
         if not same:
             errors.append(f"{sid}: metrics.json does not match the log and manifest (run sync)")
-    usages = [m["stats"]["usage"]] + [s["stats"]["usage"] for s in m.get("subagents", [])]
+    left_out = []
+    if rendered:
+        source = doc.get("source", {})
+        if not isinstance(source, dict):
+            errors.append(f"{sid}: metrics.json has an invalid source")
+        else:
+            left_out = source.get("withheld_subagents", [])
+            if wrong := left_out_wrongly(sid, m, left_out, reader):
+                errors.append(f"{sid}: {wrong} (run: python3 llm-dlc/tools/sync.py release render)")
+                left_out = []
+    usages = [m["stats"]["usage"]] + [s["stats"]["usage"] for s in m.get("subagents", []) if s["agent"] not in left_out]
     pairs = (("input_tokens", "input_tokens"), ("output_tokens", "output_tokens"),
              ("cache_read_tokens", "cache_read_input_tokens"), ("cache_write_tokens", "cache_creation_input_tokens"))
     for ours, theirs in pairs if rendered else ():
@@ -654,13 +716,13 @@ def render_elsewhere(services: Services, here: set[str], redact: Redactor, state
     do (RENDERING). refresh_metrics has done its metrics.json. Only a session whose manifest records its workspace
     is rendered, since the summary shortens paths by it: an older session's summary stays as its workspace left it.
     Once for each manifest and log, by the entry "summary:SID" in the sync cache. Returns how many files changed."""
-    changed, reader = 0, None
+    changed, reader = 0, services.traces.trace_reader(bound=services)
     for sid, m in services.traces.all_manifests().items():
         if sid in here or m.get("schema") != services.traces.SCHEMA or not m.get("workspace"):
             continue
-        if any(info.get("cutId") and info.get("gzip_bytes") is None for info in (m.get("logs") or {}).values()):
-            reader = reader or services.traces.trace_reader(bound=services)
-            m = measured_manifest(services, sid, m, reader=reader)
+        m = readable(services, sid, measured_manifest(services, sid, m, reader=reader), reader)
+        if current_withheld(m):    # as in refresh_metrics
+            continue
         key = sha256(json.dumps([m, [s["log"]["sha256"] for s in m.get("subagents", [])]], sort_keys=True, ensure_ascii=False).encode())
         if states.entries.get(f"summary:{sid}") == key and summary_path(services, sid).exists():
             continue
@@ -668,11 +730,9 @@ def render_elsewhere(services: Services, here: set[str], redact: Redactor, state
         if (data := services.traces.load_log(sid, m["log"]["sha256"])) is None:
             if not complete:
                 continue
-            reader = reader or services.traces.trace_reader(bound=services)
             data, size = reader.read(sid, m["log"]["sha256"], m["logs"], "summary generation")
         if m["log"].get("gzip_bytes") is None:
             if size is None:
-                reader = reader or services.traces.trace_reader(bound=services)
                 resolved = reader.resolve(sid, m["log"]["sha256"], m["logs"], "summary generation", required=complete)
                 size = resolved.stat().st_size if resolved is not None else None
             if size is not None:
@@ -807,7 +867,7 @@ def rendered_again(services: Services, inputs: list[str]) -> tuple[list[str], li
             reasons.append(f"  ({sid}: its manifest is not one this version renders from)")
             continue
         try:
-            m = measured_manifest(services, sid, m, reader=reader)
+            m = readable(services, sid, measured_manifest(services, sid, m, reader=reader), reader)
             data, _ = reader.read(sid, m["log"]["sha256"], m["logs"], "merge rendering")
             entries = services.traces.log_entries(data)
             text = services.traces.session_metrics(sid, m, entries, redact)
