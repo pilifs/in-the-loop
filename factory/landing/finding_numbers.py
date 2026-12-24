@@ -61,11 +61,10 @@ KEPT = ("itl/changes/", "llm-dlc/traces/", "llm-dlc/index.json", "llm-dlc/decisi
         # A case's and a setup's records: a plan and its revisions are chained by their digests, a handoff and a
         # comparison are read against the ones a phase froze, and a case's brief is compared byte for byte with its
         # frozen copy. None of them is rewritten, whatever it cites.
-        "verification/projects/", "verification/setups/",
-        # What a real run recorded, with the ids it had then. The replay asks today's code the same question again.
-        "replays/")
-# A brief as it was queued: the user's text, and for a Proof Workflow case the file its frozen copy is compared with.
-KEPT_NAMED = re.compile(r"llm-dlc/loops/[^/]+-brief\.md")
+        "verification/projects/", "verification/setups/")
+# Keep the brief as queued and replay data as recorded. A provisional id may itself
+# be the input under test or the key of the expected answer.
+KEPT_NAMED = re.compile(r"llm-dlc/loops/[^/]+-brief\.md|replays/[^/]+/[^/]+\.json")
 
 
 def kept(path: str) -> bool:

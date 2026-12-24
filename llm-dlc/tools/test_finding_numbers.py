@@ -134,19 +134,25 @@ class Citations(Fixture):
         self.write("llm-dlc/loops/made-up-brief-results.md", f"# Results\n\n{RUN} says why; {LATER} is another matter.\n")
         self.write("llm-dlc/tools/made_up.py", f"x = 1  # the slot is freed at once ({RUN})\n")
         self.write("verification/results/2026/made-up/result.json", json.dumps({"note": f"see {RUN}"}))
-        self.write("replays/numbers/made-up.json", json.dumps({"input": {"page": [f"### {RUN}: a title"]}}))
         self.write("verification/projects/o/r/1/a-b/runs/x/record.json", json.dumps({"finding": RUN}))
+        replay = "replays/numbers/7390d201e7.json"
+        saved = json.dumps({"input": {"page": [entry(RUN)]}, "answer": {"numbers": {RUN: "VF-116"}}})
+        self.write(replay, saved)
+        self.write("replays/numbers/component.py", f"# See {RUN}\n")
         self.tracked()
         seen = numbers.number(self.root, dry_run=True)
         self.assertEqual((seen["numbered"], seen["dryRun"], RUN in self.read(numbers.PAGE)), ({RUN: "VF-116"}, True, True), "a dry run writes nothing")
         out = numbers.number(self.root)
-        self.assertEqual(out["files"], ["llm-dlc/loops/made-up-brief-results.md", "llm-dlc/tools/made_up.py", numbers.PAGE])
+        self.assertEqual(out["files"], ["llm-dlc/loops/made-up-brief-results.md", "llm-dlc/tools/made_up.py",
+                                        "replays/numbers/component.py", numbers.PAGE])
+        self.assertEqual(self.read("replays/numbers/component.py"), "# See VF-116\n")
         self.assertEqual(self.read("llm-dlc/loops/made-up-brief-results.md"), f"# Results\n\nVF-116 says why; {LATER} is another matter.\n")
         self.assertIn("(VF-116)", self.read("llm-dlc/tools/made_up.py"))
-        # Collected results and a phase's published records are never rewritten: the map resolves what they say.
-        self.assertEqual(sorted(out["left"]), ["replays/numbers/made-up.json", "verification/projects/o/r/1/a-b/runs/x/record.json",
+        # A replay must keep the provisional input and the key of the answer it recorded.
+        self.assertEqual(sorted(out["left"]), [replay, "verification/projects/o/r/1/a-b/runs/x/record.json",
                                                "verification/results/2026/made-up/result.json"])
-        self.assertIn(RUN, self.read("replays/numbers/made-up.json"))
+        self.assertEqual(self.read(replay), saved)
+        self.assertNotIn(replay, numbers.survey(self.root)["stale"])
         self.assertIn(RUN, self.read("verification/results/2026/made-up/result.json"))
         self.assertEqual((self.tool("resolve", RUN)[1].strip(), self.tool("resolve", "VF-116")[1].strip()), ("VF-116", RUN))
         self.assertEqual(self.tool("resolve", "VF-115")[0], 1)
