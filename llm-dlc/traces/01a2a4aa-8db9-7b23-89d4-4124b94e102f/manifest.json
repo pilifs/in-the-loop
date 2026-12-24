@@ -12,34 +12,44 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-24T22:18:52.953Z",
-  "duration_seconds": 91676,
+  "ended": "2026-12-24T22:50:26.833Z",
+  "duration_seconds": 93570,
   "stats": {
-    "turns": 15,
-    "api_calls": 801,
-    "tool_calls": 1354,
-    "tool_errors": 23,
+    "turns": 19,
+    "api_calls": 894,
+    "tool_calls": 1497,
+    "tool_errors": 25,
     "compactions": 2,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 1399521,
-      "output_tokens": 217795,
-      "cache_read_input_tokens": 217179366,
+      "input_tokens": 1530005,
+      "output_tokens": 256405,
+      "cache_read_input_tokens": 239833264,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 676,
-    "Bash": 583,
-    "followup_task": 35,
-    "apply_patch": 33,
+    "exec": 747,
+    "Bash": 637,
+    "followup_task": 45,
+    "apply_patch": 38,
     "send_message": 18,
+    "interrupt_agent": 3,
     "spawn_agent": 3,
     "list_agents": 2,
     "request_user_input_async": 2,
     "send_message_to_user_async": 2
   },
   "files_touched": [
+    "~/code/in-the-loop-factory-views/.itl/README.md",
+    "~/code/in-the-loop-factory-views/.itl/factory-views.toml",
+    "~/code/in-the-loop-factory-views/factory/README.md",
+    "~/code/in-the-loop-factory-views/factory/actions.md",
+    "~/code/in-the-loop-factory-views/factory/commands/now.py",
+    "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
+    "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
+    "~/code/in-the-loop-factory-views/factory/test_run.py",
+    "~/code/in-the-loop-factory-views/jobs/job_times.py",
     "~/code/in-the-loop-inventory-next/factory/README.md",
     "~/code/in-the-loop-inventory-next/factory/commands/jobs.py",
     "~/code/in-the-loop-inventory-next/factory/commands/now.py",
@@ -107,24 +117,24 @@
     {
       "index": 2,
       "started": "2026-12-24T21:16:52.910Z",
-      "ended": "2026-12-24T22:18:52.953Z",
-      "turns": 2,
-      "api_calls": 134,
+      "ended": "2026-12-24T22:50:26.833Z",
+      "turns": 6,
+      "api_calls": 227,
       "usage": {
-        "input_tokens": 173951,
-        "output_tokens": 33300,
-        "cache_read_input_tokens": 14357411,
+        "input_tokens": 304435,
+        "output_tokens": 71910,
+        "cache_read_input_tokens": 37011309,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 174829
+      "peak_context_tokens": 295864
     }
   ],
   "log": {
-    "sha256": "efcb117bf4a16ba67a9b63e30d5e91ac5c07785b8b8a28600d9cef58ec1e8395",
-    "bytes": 8692085,
-    "lines": 6339,
+    "sha256": "ee56041ea70856b213cc7c436eafb418caefdb4b258454e9c853c632a59f76b0",
+    "bytes": 9778511,
+    "lines": 7093,
     "gzip_bytes": null,
-    "cutId": "f12027a2b691f6ef426ed0be7e397b5de4b409e2d2138ab0774fa851616c0dae",
+    "cutId": "ed335078568eac3933cd337970a7e6cd21c2a89572cad5ce3af0780cf2805ba8",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -265,6 +275,14 @@
       "summary": "Skip a repeated test inventory render at the same input commit",
       "body": "Keep a normal delivery for each request. Use the last publication to find its submission and require the writer’s satisfied receipt at this exact input before returning coverage. Every changed commit receives a fresh estimate. Allow one live test-cost lease so two workers cannot race to start identical renders. Other consumers keep their current leases.\n\nA read-only replay of 29 transitions matched all seven repeated inputs and skipped none of the 22 changes. Checked late requests, missing receipts, a changed output, publication failure, competing claims and lease recovery. All 168 quick targets and 163 replays passed, as did inventory lint and guide checks. Slower tests are reserved for the operator.",
       "log_sha256": "efcb117bf4a16ba67a9b63e30d5e91ac5c07785b8b8a28600d9cef58ec1e8395"
+    },
+    {
+      "change_id": "wwmnxlnutnzlmstotntzrommznlkwyos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-223019-resolve-ef4ed2115b09-u18-build-the-jars: failed: 1 failed step(s) in 18m41s, peak 6.8 GiB (estimated 20m00s, 6.0 GiB) Collected by the shared verification keeper.",
+      "log_sha256": "ee56041ea70856b213cc7c436eafb418caefdb4b258454e9c853c632a59f76b0"
     }
   ],
   "logs": {
@@ -391,6 +409,15 @@
       "lines": 6339,
       "gzip_bytes": null,
       "cutId": "f12027a2b691f6ef426ed0be7e397b5de4b409e2d2138ab0774fa851616c0dae",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "ee56041ea70856b213cc7c436eafb418caefdb4b258454e9c853c632a59f76b0": {
+      "url": null,
+      "bytes": 9778511,
+      "lines": 7093,
+      "gzip_bytes": null,
+      "cutId": "ed335078568eac3933cd337970a7e6cd21c2a89572cad5ce3af0780cf2805ba8",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
