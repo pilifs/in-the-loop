@@ -191,6 +191,11 @@ class Calls(unittest.TestCase):
         suite.write_text("""
             mod fixture;
             mod unrelated { pub fn act() { run_tlc(); } }
+            mod tools { pub fn launch() { run_tlc(); } }
+            use tools::launch;
+            struct Other;
+            impl Other { fn launch() {} }
+            #[test] fn imported() { launch(); }
             #[test] fn act() { fixture::act::<u8>(); }
             #[test] fn idle() { /* fixture::act(); */ let _ = "fixture::act()"; }
             mod nested {
@@ -206,6 +211,7 @@ class Calls(unittest.TestCase):
         rows = {t["name"]: t for t in ci.rust_tests(self.root) if t["file"].endswith("made_up.rs")}
         self.assertEqual(rows["act"]["calls"], ["process"])
         self.assertEqual(rows["act"]["helpers"], ["act", "start"])
+        self.assertEqual(rows["imported"]["calls"], ["tlc"])
         self.assertEqual(rows["nested::via_parent"]["calls"], ["process"])
         for name in ("idle", "nested::act"):
             self.assertEqual((rows[name]["calls"], rows[name]["helpers"]), ([], []))

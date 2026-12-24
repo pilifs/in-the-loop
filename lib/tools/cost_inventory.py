@@ -159,7 +159,10 @@ def rust_items(src: str, prefix: tuple[str, ...] = ()) -> list[dict]:
     Cached, so the list is shared: don't change it."""
     code = blank(src)
     items, i, stack = [], 0, []  # stack: (module name, index of its closing brace)
+    depth, counted = 0, 0
     while m := ITEM.search(code, i):
+        depth += code.count("{", counted, m.start()) - code.count("}", counted, m.start())
+        counted = m.start()
         while stack and m.start() > stack[-1][1]:
             stack.pop()
         path = prefix + tuple(s[0] for s in stack)
@@ -182,6 +185,7 @@ def rust_items(src: str, prefix: tuple[str, ...] = ()) -> list[dict]:
         end = _match(code, j, "{", "}")
         attrs = _attributes(src, code, m.start())
         items.append({"name": "::".join(path + (m[3],)), "fn": m[3], "attrs": attrs, "start": m.start(),
+                      "module_level": depth == len(stack),
                       "body": (j, end + 1), "line": src.count("\n", 0, m.start()) + 1,
                       "test": any(re.fullmatch(r"#\[\s*test\s*\]", a) for a in attrs),
                       "ignore": next((_ignore_reason(a) for a in attrs if re.match(r"#\[\s*ignore\b", a)), None)})
@@ -295,7 +299,10 @@ def rust_tests(root: Path = ROOT, *, targets=None, read=Path.read_text) -> list[
                     name = module + tuple(it["name"].split("::"))
                     definitions[key] = name, nc[it["start"]:it["body"][1]], code[slice(*it["body"])]
                     by_name.setdefault(it["fn"], []).append(key)
-                    by_path.setdefault(name, []).append(key)
+                    # An impl method is not a module-level definition. It cannot
+                    # resolve a free call and hide an imported helper of that name.
+                    if it["module_level"]:
+                        by_path.setdefault(name, []).append(key)
         for it in sources[0][1]:
             if not it.get("test"):
                 continue

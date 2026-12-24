@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-24T21:01:01.145Z",
-  "duration_seconds": 87005,
+  "ended": "2026-12-24T21:03:01.063Z",
+  "duration_seconds": 87124,
   "stats": {
     "turns": 11,
-    "api_calls": 586,
-    "tool_calls": 1005,
+    "api_calls": 597,
+    "tool_calls": 1025,
     "tool_errors": 19,
     "compactions": 1,
-    "peak_context_tokens": 475350,
+    "peak_context_tokens": 486204,
     "usage": {
-      "input_tokens": 1145334,
-      "output_tokens": 157646,
-      "cache_read_input_tokens": 160923173,
+      "input_tokens": 1156870,
+      "output_tokens": 161650,
+      "cache_read_input_tokens": 166205149,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 493,
-    "Bash": 446,
+    "exec": 503,
+    "Bash": 455,
     "followup_task": 25,
-    "apply_patch": 18,
+    "apply_patch": 19,
     "send_message": 17,
     "spawn_agent": 3,
     "list_agents": 1,
@@ -76,24 +76,24 @@
     {
       "index": 1,
       "started": "2026-12-24T17:08:35.418Z",
-      "ended": "2026-12-24T21:01:01.145Z",
+      "ended": "2026-12-24T21:03:01.063Z",
       "turns": 8,
-      "api_calls": 394,
+      "api_calls": 405,
       "usage": {
-        "input_tokens": 501625,
-        "output_tokens": 103772,
-        "cache_read_input_tokens": 121888696,
+        "input_tokens": 513161,
+        "output_tokens": 107776,
+        "cache_read_input_tokens": 127170672,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 475350
+      "peak_context_tokens": 486204
     }
   ],
   "log": {
-    "sha256": "e4ab67b537abb8e24b9fb242f20db44493cf6098fdb2ae795717ae3c164d3204",
-    "bytes": 6685342,
-    "lines": 4630,
+    "sha256": "2a21dfceb7160aebd55994717fa02e0ead473fdb5b638e6fc5d228e31fbd3fe9",
+    "bytes": 6770343,
+    "lines": 4729,
     "gzip_bytes": null,
-    "cutId": "f97df407ab592e7c926dc6341227bd78b05ad34e1f372db4fabb360c2831a493",
+    "cutId": "089c80b7813dc21548635f1731b0233542d4280394af04c9d4ad198613484d3a",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -186,6 +186,14 @@
       "summary": "Follow same-named Rust helpers in the test cost inventory",
       "body": "Follow paths in function bodies and mark each definition by source and offset. A helper in another module can share the test name while genuinely recursive references still terminate. Keep the conservative short-name fallback where module paths cannot be resolved.\n\nReproduced the missing process in a fixture before the change. Tested recursive calls, colliding modules and changes to a helper in the reusable view. All 1,352 existing Rust call sets were unchanged. Tier lint, guide links, 1,615 quick tests and 159 saved replays passed. No slow tests were run.",
       "log_sha256": "e4ab67b537abb8e24b9fb242f20db44493cf6098fdb2ae795717ae3c164d3204"
+    },
+    {
+      "change_id": "znxyrpwwnrwoutvpmwxtoosumprqvlpy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep imported Rust helpers visible beside impl methods",
+      "body": "An associated method may have the same name as an imported free function. Count module nesting separately from other braces so that method cannot hide the helper and its proof tools. Keep the short-name fallback when import resolution is uncertain.\n\nReproduced an overlooked TLC call with a same-named method in an impl block. The regression passes with the fix. The inventory and tags remained unchanged. Tier lint, 1,576 quick tests and 159 saved replays passed. Slow tests were not run.",
+      "log_sha256": "2a21dfceb7160aebd55994717fa02e0ead473fdb5b638e6fc5d228e31fbd3fe9"
     }
   ],
   "logs": {
@@ -267,6 +275,15 @@
       "lines": 4630,
       "gzip_bytes": null,
       "cutId": "f97df407ab592e7c926dc6341227bd78b05ad34e1f372db4fabb360c2831a493",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "2a21dfceb7160aebd55994717fa02e0ead473fdb5b638e6fc5d228e31fbd3fe9": {
+      "url": null,
+      "bytes": 6770343,
+      "lines": 4729,
+      "gzip_bytes": null,
+      "cutId": "089c80b7813dc21548635f1731b0233542d4280394af04c9d4ad198613484d3a",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
