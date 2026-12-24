@@ -1,0 +1,190 @@
+case=T5 step=parent revision=a322c502cfac7d97495fc3f41c6b74a06924267f tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: javaparser-core; landed test classes at this pin: com/github/javaparser/ast/expr/LiteralStringValueExprTest com/github/javaparser/printer/lexicalpreservation/LiteralValueSettersTest
+build: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/maven-wrapper-3.10.0-64655df18a4e3ead/apache-maven-3.10.0/bin/mvn -B -e --no-transfer-progress --global-toolchains /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/toolchains.xml --toolchains /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/toolchains.xml -pl javaparser-core,javaparser-core-testing -am -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=com/github/javaparser/ast/expr/LiteralStringValueExprTest,com/github/javaparser/ast/expr/LiteralStringValueExprTest$*,com/github/javaparser/printer/lexicalpreservation/LiteralValueSettersTest,com/github/javaparser/printer/lexicalpreservation/LiteralValueSettersTest$* -Dsurefire.failIfNoSpecifiedTests=false package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/itl-preload/itl-preload.jar=/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] Inspecting build with total of 3 modules
+[INFO] Installing Central Publishing features
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] javaparser-parent                                                  [pom]
+[INFO] com.github.javaparser:javaparser-core                              [jar]
+[INFO] com.github.javaparser:javaparser-core-testing                      [jar]
+[INFO] 
+[INFO] --------------< com.github.javaparser:javaparser-parent >---------------
+[INFO] Building javaparser-parent 3.29.0-SNAPSHOT                         [1/3]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ javaparser-parent ---
+[INFO] No dependencies found.
+[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] ---------------< com.github.javaparser:javaparser-core >----------------
+[INFO] Building com.github.javaparser:javaparser-core 3.29.0-SNAPSHOT     [2/3]
+[INFO]   from javaparser-core/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- ph-javacc:4.1.5:javacc (javacc) @ javaparser-core ---
+ParserGeneratorCC Version 1.1.4 (ParserGeneratorCC)
+(type "pgcc" with no arguments for help)
+Reading from file /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core/src/main/javacc/java.jj ...
+Warning: Line 47, Column 5: Bad option name "STATIC".  Option setting will be ignored.
+Warning: Choice conflict involving two expansions at
+         line 1207, column 21 and line 1215, column 21 respectively.
+         A common prefix is: "record" "module"
+         Consider using a lookahead of 3 or more for earlier expansion.
+Warning: Choice conflict involving two expansions at
+         line 1209, column 21 and line 1215, column 21 respectively.
+         A common prefix is: "enum" "module"
+         Consider using a lookahead of 3 or more for earlier expansion.
+Warning: Choice conflict involving two expansions at
+         line 1211, column 21 and line 1215, column 21 respectively.
+         A common prefix is: "@"
+         Consider using a lookahead of 2 for earlier expansion.
+Warning: Choice conflict involving two expansions at
+         line 1213, column 21 and line 1215, column 21 respectively.
+         A common prefix is: "open" "module"
+         Consider using a lookahead of 3 or more for earlier expansion.
+Warning: Choice conflict in [...] construct at line 3120, column 5.
+         Expansion nested within construct and expansion following construct
+         have common prefixes, one of which is: "="
+         Consider using a lookahead of 2 or more for nested expansion.
+Warning: Line 155, Column 3: Non-ASCII characters used in regular expression.
+Please make sure you use the correct Reader when you create the parser, one that can handle your character set.
+File "Provider.java" does not exist.  Will create one.
+File "StringProvider.java" does not exist.  Will create one.
+File "StreamProvider.java" does not exist.  Will create one.
+File "TokenMgrException.java" does not exist.  Will create one.
+File "ParseException.java" does not exist.  Will create one.
+File "Token.java" does not exist.  Will create one.
+File "CharStream.java" does not exist.  Will create one.
+File "AbstractCharStream.java" does not exist.  Will create one.
+File "SimpleCharStream.java" does not exist.  Will create one.
+Parser generated with 0 errors and 7 warnings.
+[INFO] Processed 1 grammar
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-source (add-source) @ javaparser-core ---
+[INFO] Source directory: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core/src/main/javacc-support added.
+[INFO] 
+[INFO] --- templating:3.1.1:filter-sources (filter-src) @ javaparser-core ---
+[INFO] Copying files with filtering to temporary directory.
+[INFO] Copying 1 resource from src/main/java-templates to target/templates-tmp3658505281
+[INFO] Copied 1 files to output directory: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core/target/generated-sources/java-templates
+[INFO] Source directory: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core/target/generated-sources/java-templates added.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ javaparser-core ---
+[INFO] skip non existing resourceDirectory /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ javaparser-core ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 589 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core/src/main/java/com/github/javaparser/printer/configuration/PrettyPrinterConfiguration.java: Some input files use or override a deprecated API.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core/src/main/java/com/github/javaparser/printer/configuration/PrettyPrinterConfiguration.java: Recompile with -Xlint:deprecation for details.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core/src/main/java/com/github/javaparser/ast/Node.java: Some input files use unchecked or unsafe operations.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core/src/main/java/com/github/javaparser/ast/Node.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- bnd:6.4.0:bnd-process (default) @ javaparser-core ---
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ javaparser-core ---
+[INFO] skip non existing resourceDirectory /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ javaparser-core ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.6.0:test (default-test) @ javaparser-core ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ javaparser-core ---
+[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core/target/javaparser-core-3.29.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ javaparser-core ---
+[INFO] No dependencies found.
+[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] -----------< com.github.javaparser:javaparser-core-testing >------------
+[INFO] Building com.github.javaparser:javaparser-core-testing 3.29.0-SNAPSHOT [3/3]
+[INFO]   from javaparser-core-testing/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.15:prepare-agent (jacoco-initialize) @ javaparser-core-testing ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ javaparser-core-testing ---
+[INFO] skip non existing resourceDirectory /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core-testing/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ javaparser-core-testing ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ javaparser-core-testing ---
+[INFO] Copying 96 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ javaparser-core-testing ---
+[WARNING] I/O error reading dependency state: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core-testing/target/classes: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core-testing/target/classes
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 258 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core-testing/src/test/java/com/github/javaparser/LineSeparatorProcessorTest.java: Some input files use or override a deprecated API.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core-testing/src/test/java/com/github/javaparser/LineSeparatorProcessorTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core-testing/src/test/java/com/github/javaparser/LineSeparatorProcessorTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core-testing/src/test/java/com/github/javaparser/LineSeparatorProcessorTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.6.0:test (default-test) @ javaparser-core-testing ---
+[INFO] Surefire report directory: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core-testing/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/itl-preload/itl-preload.jar=/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/preload.log
+[INFO] Running com.github.javaparser.ast.expr.LiteralStringValueExprTest
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.573 s -- in com.github.javaparser.ast.expr.LiteralStringValueExprTest
+[INFO] com.github.javaparser.ast.expr.LiteralStringValueExprTest.negativeLiteralValues -- Time elapsed: 0.088 s
+[INFO] com.github.javaparser.ast.expr.LiteralStringValueExprTest.specialCharactersInStringsAreEscaped -- Time elapsed: 0.004 s
+[INFO] com.github.javaparser.ast.expr.LiteralStringValueExprTest.trivialLiteralsAreConverted -- Time elapsed: 0.003 s
+[INFO] com.github.javaparser.ast.expr.LiteralStringValueExprTest.lowerAndUpperBoundDoublesAreConverted -- Time elapsed: 0.004 s
+[INFO] com.github.javaparser.ast.expr.LiteralStringValueExprTest.lowerAndUpperBoundLongsAreConverted -- Time elapsed: 0.002 s
+[INFO] com.github.javaparser.ast.expr.LiteralStringValueExprTest.charLiteralsAreConverted -- Time elapsed: 0.003 s
+[INFO] com.github.javaparser.ast.expr.LiteralStringValueExprTest.issue4791Test -- Time elapsed: 0.386 s
+[INFO] com.github.javaparser.ast.expr.LiteralStringValueExprTest.lowerAndUpperBoundIntegersAreConverted -- Time elapsed: 0.004 s
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.15:report-aggregate (jacoco-report) @ javaparser-core-testing ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ javaparser-core-testing ---
+[WARNING] JAR will be empty - no content was marked for inclusion!
+[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core-testing/target/javaparser-core-testing-3.29.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ javaparser-core-testing ---
+[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser-core-testing/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for javaparser-parent 3.29.0-SNAPSHOT:
+[INFO] 
+[INFO] javaparser-parent .................................. SUCCESS [  4.016 s]
+[INFO] com.github.javaparser:javaparser-core .............. SUCCESS [ 23.224 s]
+[INFO] com.github.javaparser:javaparser-core-testing ...... SUCCESS [  5.741 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  35.320 s
+[INFO] Finished at: 2026-12-24T15:11:19Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "T5", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.18.16-jdk5.jar", "sha256": "fca4030333ecb628aa66d7b645e2ef00f62113dfd47ac3b6f3da1eeb292913f1"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "parentSide": {"mode": "tests", "ran": 8}, "profile": [], "runtime": {"javaparser-core": {"entries": 0, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["com/github/javaparser/ast/expr/LiteralStringValueExprTest", "com/github/javaparser/printer/lexicalpreservation/LiteralValueSettersTest"], "reports": 1, "revision": "a322c502cfac7d97495fc3f41c6b74a06924267f", "skipped": 0, "step": "parent", "tests": 8}
+binding control on javaparser-core-3.29.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/github/javaparser/ast/expr/CharLiteralExpr.class changed it is not bound
+1 jar(s) kept; changed classes found: 5

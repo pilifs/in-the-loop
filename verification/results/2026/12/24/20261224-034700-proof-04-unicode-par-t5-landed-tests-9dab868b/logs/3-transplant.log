@@ -1,0 +1,305 @@
+transplanted javaparser-core-testing/src/test/java/com/github/javaparser/ast/expr/LiteralStringValueExprTest.java
+transplanted javaparser-core-testing/src/test/java/com/github/javaparser/printer/lexicalpreservation/LiteralValueSettersTest.java
+case=T5 step=transplant revision=a322c502cfac7d97495fc3f41c6b74a06924267f tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: javaparser-core; landed test classes at this pin: com/github/javaparser/ast/expr/LiteralStringValueExprTest com/github/javaparser/printer/lexicalpreservation/LiteralValueSettersTest
+build: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/maven-wrapper-3.10.0-64655df18a4e3ead/apache-maven-3.10.0/bin/mvn -B -e --no-transfer-progress --global-toolchains /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/toolchains.xml --toolchains /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/toolchains.xml -Dmaven.test.failure.ignore=true -pl javaparser-core,javaparser-core-testing -am -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=com/github/javaparser/ast/expr/LiteralStringValueExprTest,com/github/javaparser/ast/expr/LiteralStringValueExprTest$*,com/github/javaparser/printer/lexicalpreservation/LiteralValueSettersTest,com/github/javaparser/printer/lexicalpreservation/LiteralValueSettersTest$* -Dsurefire.failIfNoSpecifiedTests=false package
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/itl-preload/itl-preload.jar=/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] Inspecting build with total of 3 modules
+[INFO] Installing Central Publishing features
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] javaparser-parent                                                  [pom]
+[INFO] com.github.javaparser:javaparser-core                              [jar]
+[INFO] com.github.javaparser:javaparser-core-testing                      [jar]
+[INFO] 
+[INFO] --------------< com.github.javaparser:javaparser-parent >---------------
+[INFO] Building javaparser-parent 3.29.0-SNAPSHOT                         [1/3]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ---------------< com.github.javaparser:javaparser-core >----------------
+[INFO] Building com.github.javaparser:javaparser-core 3.29.0-SNAPSHOT     [2/3]
+[INFO]   from javaparser-core/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- ph-javacc:4.1.5:javacc (javacc) @ javaparser-core ---
+ParserGeneratorCC Version 1.1.4 (ParserGeneratorCC)
+(type "pgcc" with no arguments for help)
+Reading from file /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core/src/main/javacc/java.jj ...
+Warning: Line 47, Column 5: Bad option name "STATIC".  Option setting will be ignored.
+Warning: Choice conflict involving two expansions at
+         line 1207, column 21 and line 1215, column 21 respectively.
+         A common prefix is: "record" "module"
+         Consider using a lookahead of 3 or more for earlier expansion.
+Warning: Choice conflict involving two expansions at
+         line 1209, column 21 and line 1215, column 21 respectively.
+         A common prefix is: "enum" "module"
+         Consider using a lookahead of 3 or more for earlier expansion.
+Warning: Choice conflict involving two expansions at
+         line 1211, column 21 and line 1215, column 21 respectively.
+         A common prefix is: "@"
+         Consider using a lookahead of 2 for earlier expansion.
+Warning: Choice conflict involving two expansions at
+         line 1213, column 21 and line 1215, column 21 respectively.
+         A common prefix is: "open" "module"
+         Consider using a lookahead of 3 or more for earlier expansion.
+Warning: Choice conflict in [...] construct at line 3120, column 5.
+         Expansion nested within construct and expansion following construct
+         have common prefixes, one of which is: "="
+         Consider using a lookahead of 2 or more for nested expansion.
+Warning: Line 155, Column 3: Non-ASCII characters used in regular expression.
+Please make sure you use the correct Reader when you create the parser, one that can handle your character set.
+File "Provider.java" does not exist.  Will create one.
+File "StringProvider.java" does not exist.  Will create one.
+File "StreamProvider.java" does not exist.  Will create one.
+File "TokenMgrException.java" does not exist.  Will create one.
+File "ParseException.java" does not exist.  Will create one.
+File "Token.java" does not exist.  Will create one.
+File "CharStream.java" does not exist.  Will create one.
+File "AbstractCharStream.java" does not exist.  Will create one.
+File "SimpleCharStream.java" does not exist.  Will create one.
+Parser generated with 0 errors and 7 warnings.
+[INFO] Processed 1 grammar
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-source (add-source) @ javaparser-core ---
+[INFO] Source directory: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core/src/main/javacc-support added.
+[INFO] 
+[INFO] --- templating:3.1.1:filter-sources (filter-src) @ javaparser-core ---
+[INFO] Copying files with filtering to temporary directory.
+[INFO] Copying 1 resource from src/main/java-templates to target/templates-tmp1438694193
+[INFO] Copied 1 files to output directory: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core/target/generated-sources/java-templates
+[INFO] Source directory: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core/target/generated-sources/java-templates added.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ javaparser-core ---
+[INFO] skip non existing resourceDirectory /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ javaparser-core ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 589 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core/src/main/java/com/github/javaparser/printer/configuration/PrettyPrinterConfiguration.java: Some input files use or override a deprecated API.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core/src/main/java/com/github/javaparser/printer/configuration/PrettyPrinterConfiguration.java: Recompile with -Xlint:deprecation for details.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core/src/main/java/com/github/javaparser/ast/Node.java: Some input files use unchecked or unsafe operations.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core/src/main/java/com/github/javaparser/ast/Node.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- bnd:6.4.0:bnd-process (default) @ javaparser-core ---
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ javaparser-core ---
+[INFO] skip non existing resourceDirectory /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ javaparser-core ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.6.0:test (default-test) @ javaparser-core ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ javaparser-core ---
+[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core/target/javaparser-core-3.29.0-SNAPSHOT.jar
+[INFO] 
+[INFO] -----------< com.github.javaparser:javaparser-core-testing >------------
+[INFO] Building com.github.javaparser:javaparser-core-testing 3.29.0-SNAPSHOT [3/3]
+[INFO]   from javaparser-core-testing/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.15:prepare-agent (jacoco-initialize) @ javaparser-core-testing ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ javaparser-core-testing ---
+[INFO] skip non existing resourceDirectory /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core-testing/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ javaparser-core-testing ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ javaparser-core-testing ---
+[INFO] Copying 96 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ javaparser-core-testing ---
+[WARNING] I/O error reading dependency state: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core-testing/target/classes: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core-testing/target/classes
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 259 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core-testing/src/test/java/com/github/javaparser/LineSeparatorProcessorTest.java: Some input files use or override a deprecated API.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core-testing/src/test/java/com/github/javaparser/LineSeparatorProcessorTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core-testing/src/test/java/com/github/javaparser/LineSeparatorProcessorTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core-testing/src/test/java/com/github/javaparser/LineSeparatorProcessorTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.6.0:test (default-test) @ javaparser-core-testing ---
+[INFO] Surefire report directory: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core-testing/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/itl-preload/itl-preload.jar=/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/preload.log
+[INFO] Running com.github.javaparser.ast.expr.LiteralStringValueExprTest
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[ERROR] Tests run: 10, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.626 s <<< FAILURE! -- in com.github.javaparser.ast.expr.LiteralStringValueExprTest
+[ERROR] com.github.javaparser.ast.expr.LiteralStringValueExprTest.typedSettersDoNotNotifyForTheSameValue -- Time elapsed: 0.455 s
+[ERROR] com.github.javaparser.ast.expr.LiteralStringValueExprTest.negativeLiteralValues -- Time elapsed: 0.077 s
+[ERROR] com.github.javaparser.ast.expr.LiteralStringValueExprTest.specialCharactersInStringsAreEscaped -- Time elapsed: 0.002 s
+[ERROR] com.github.javaparser.ast.expr.LiteralStringValueExprTest.trivialLiteralsAreConverted -- Time elapsed: 0.003 s
+[ERROR] com.github.javaparser.ast.expr.LiteralStringValueExprTest.typedSettersNotifyObservers -- Time elapsed: 0.019 s <<< FAILURE!
+Wanted but not invoked:
+astObserver.propertyChange(
+    "b\n",
+    VALUE,
+    "a",
+    "b\n"
+);
+-> at com.github.javaparser.ast.expr.LiteralStringValueExprTest.typedSettersNotifyObservers(LiteralStringValueExprTest.java:219)
+Actually, there were zero interactions with this mock.
+
+	at com.github.javaparser.ast.expr.LiteralStringValueExprTest.typedSettersNotifyObservers(LiteralStringValueExprTest.java:219)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.github.javaparser.ast.expr.LiteralStringValueExprTest.lowerAndUpperBoundDoublesAreConverted -- Time elapsed: 0.005 s
+[ERROR] com.github.javaparser.ast.expr.LiteralStringValueExprTest.lowerAndUpperBoundLongsAreConverted -- Time elapsed: 0.003 s
+[ERROR] com.github.javaparser.ast.expr.LiteralStringValueExprTest.charLiteralsAreConverted -- Time elapsed: 0.004 s
+[ERROR] com.github.javaparser.ast.expr.LiteralStringValueExprTest.issue4791Test -- Time elapsed: 0.001 s
+[ERROR] com.github.javaparser.ast.expr.LiteralStringValueExprTest.lowerAndUpperBoundIntegersAreConverted -- Time elapsed: 0.002 s
+[INFO] Running com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest
+[ERROR] Tests run: 6, Failures: 6, Errors: 0, Skipped: 0, Time elapsed: 0.088 s <<< FAILURE! -- in com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest
+[ERROR] com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setInt -- Time elapsed: 0.070 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <class A { int i = 2; }> but was: <class A { int i = 1; }>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.github.javaparser.utils.TestUtils.assertEqualsStringIgnoringEol(TestUtils.java:294)
+	at com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setInt(LiteralValueSettersTest.java:72)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setDouble -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <class A { double d = 2.5; }> but was: <class A { double d = 1.0; }>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.github.javaparser.utils.TestUtils.assertEqualsStringIgnoringEol(TestUtils.java:294)
+	at com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setDouble(LiteralValueSettersTest.java:64)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setString -- Time elapsed: 0.005 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <class A { String s = "b\n"; }> but was: <class A { String s = "a"; }>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.github.javaparser.utils.TestUtils.assertEqualsStringIgnoringEol(TestUtils.java:294)
+	at com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setString(LiteralValueSettersTest.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setEscapedValue -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <class A { String s = "b"; }> but was: <class A { String s = "a"; }>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.github.javaparser.utils.TestUtils.assertEqualsStringIgnoringEol(TestUtils.java:294)
+	at com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setEscapedValue(LiteralValueSettersTest.java:50)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setChar -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <class A { char c = 'b'; }> but was: <class A { char c = 'a'; }>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.github.javaparser.utils.TestUtils.assertEqualsStringIgnoringEol(TestUtils.java:294)
+	at com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setChar(LiteralValueSettersTest.java:57)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setLong -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <class A { long l = 2; }> but was: <class A { long l = 1L; }>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.github.javaparser.utils.TestUtils.assertEqualsStringIgnoringEol(TestUtils.java:294)
+	at com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setLong(LiteralValueSettersTest.java:82)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   LiteralStringValueExprTest.typedSettersNotifyObservers:219 
+Wanted but not invoked:
+astObserver.propertyChange(
+    "b\n",
+    VALUE,
+    "a",
+    "b\n"
+);
+-> at com.github.javaparser.ast.expr.LiteralStringValueExprTest.typedSettersNotifyObservers(LiteralStringValueExprTest.java:219)
+Actually, there were zero interactions with this mock.
+
+[ERROR]   LiteralValueSettersTest.setChar:57 expected: <class A { char c = 'b'; }> but was: <class A { char c = 'a'; }>
+[ERROR]   LiteralValueSettersTest.setDouble:64 expected: <class A { double d = 2.5; }> but was: <class A { double d = 1.0; }>
+[ERROR]   LiteralValueSettersTest.setEscapedValue:50 expected: <class A { String s = "b"; }> but was: <class A { String s = "a"; }>
+[ERROR]   LiteralValueSettersTest.setInt:72 expected: <class A { int i = 2; }> but was: <class A { int i = 1; }>
+[ERROR]   LiteralValueSettersTest.setLong:82 expected: <class A { long l = 2; }> but was: <class A { long l = 1L; }>
+[ERROR]   LiteralValueSettersTest.setString:43 expected: <class A { String s = "b\n"; }> but was: <class A { String s = "a"; }>
+[INFO] 
+[ERROR] Tests run: 16, Failures: 7, Errors: 0, Skipped: 0
+[INFO] 
+[ERROR] There are test failures.
+
+See /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core-testing/target/surefire-reports for the individual test results.
+See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[INFO] 
+[INFO] --- jacoco:0.8.15:report-aggregate (jacoco-report) @ javaparser-core-testing ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ javaparser-core-testing ---
+[WARNING] JAR will be empty - no content was marked for inclusion!
+[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core-testing/target/javaparser-core-testing-3.29.0-SNAPSHOT.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for javaparser-parent 3.29.0-SNAPSHOT:
+[INFO] 
+[INFO] javaparser-parent .................................. SUCCESS [  0.001 s]
+[INFO] com.github.javaparser:javaparser-core .............. SUCCESS [ 21.559 s]
+[INFO] com.github.javaparser:javaparser-core-testing ...... SUCCESS [  5.706 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  28.985 s
+[INFO] Finished at: 2026-12-24T15:11:52Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "T5", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.18.16-jdk5.jar", "sha256": "fca4030333ecb628aa66d7b645e2ef00f62113dfd47ac3b6f3da1eeb292913f1"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 0, "failing": ["com.github.javaparser.ast.expr.LiteralStringValueExprTest.typedSettersNotifyObservers", "com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setChar", "com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setDouble", "com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setEscapedValue", "com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setInt", "com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setLong", "com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setString"], "failures": 7, "landedClasses": ["com/github/javaparser/ast/expr/LiteralStringValueExprTest", "com/github/javaparser/printer/lexicalpreservation/LiteralValueSettersTest"], "reports": 2, "revision": "a322c502cfac7d97495fc3f41c6b74a06924267f", "skipped": 0, "step": "transplant", "tests": 16, "verdict": "fails"}
