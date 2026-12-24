@@ -120,11 +120,12 @@ For registered scratch, input references and reversible release use [proof stora
 - Before committing, run `python3 lib/tools/test_costs.py run --changed`. It takes seconds: the quick tests that your change
   reaches, and [replays](lib/README.md#replays) of what real runs recorded. Add `--from REV` for a series.
   A replay that differs is a warning. Find the cause, or keep the new answer with its reason.
-  Run slower tests where they help, and all of them once
-  [when the finished work is ready to land](llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays), with `--from BASE --slow`.
+  Never add `--slow` on your own, not even before a landing, after a merge or in a review.
+  [The user decides when the slower tests run](llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays), on the integrated line.
+  Say in the handoff that they haven't run. One slower test may run by name, once, if it checks the very thing you changed.
   For an example’s own files use `python3 examples/tools/validate_example.py NNN`
   and add `--replay` when replay inputs changed. Test shared code separately.
-- A whole default run is owed only at promotion. It runs inline even when needed to investigate shared changes or failures.
+- A whole default run is owed only at promotion. It runs inline. Outside a promotion only the user asks for one.
   A failed default run takes priority. First read [when to run it](llm-dlc/operating-notes.md#the-default-test-run-belongs-to-a-promotion-not-to-a-landing).
   Never use `--skip-tests` as an agent.
 - When a real run shows a defect, save its record as a replay. Small unit tests document new behavior.

@@ -1857,7 +1857,7 @@ def main(argv=None):
                    "what differs from any of its parents, not only the conflict resolution")
     r.add_argument("--from", dest="since", metavar="REV", help="with --changed: what changed since REV, not only in @")
     r.add_argument("--slow", "--indirect", action="store_true", help=f"with --changed: also the tests that take over "
-                   f"{quick_tests.LIMIT} s, and all recorded runs. Once before a landing, or when it helps (once called --indirect)")
+                   f"{quick_tests.LIMIT} s, and all recorded runs. Only when the user says so (once called --indirect)")
     r.add_argument("--path", default=str(INVENTORY))
     lt = sub.add_parser("lint", help="check that the tests' tier tags, their sources and the inventory agree")
     lt.add_argument("--only", choices=("rust", "python"), help="one language")

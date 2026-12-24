@@ -99,8 +99,8 @@ biggest bottlenecks of a run with frequent merges, so after a merge it ran only 
 (`python3 lib/tools/default_run.py after-merge`). Since the process-plumbing brief of 2026-11-21 it is owed only
 at a promotion to `main`, which runs it itself when no passed run covers the commit: not
 when an example is done, not when a stream or a run lands, not after a merge. A checkpoint to `develop`
-(`sync.py checkpoint`) runs none and confers no test status. Any agent may still run it when it answers a
-development question, with `after-merge` (in a memory cap of its own) rather than the bare run. And: tests are
+(`sync.py checkpoint`) runs none and confers no test status. Since 2026-12-24 an agent runs it for a development
+question only when the user asks, with `after-merge` (in a memory cap of its own) rather than the bare run. And: tests are
 never run because `lib/tests/costs.json` changed. The inventory is an indicative file, left to evolve; no rule
 selects tests from it.
 
@@ -112,24 +112,28 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
 The user's decision, 2026-12-22, in place of the direct tests of the day before. Before a commit,
 `python3 lib/tools/test_costs.py run --changed` runs each test that [the change reaches](../lib/README.md#how-changed-tests-are-selected)
 and that takes at most 0.2 seconds on this machine. It also asks today's code what [real runs asked](../lib/README.md#replays).
-Run slower tests whenever they help. All of them, and the whole recorded history, run once on the finished series:
+For a merge resolved by hand, leave out `--from`. The run then compares the result with each parent.
+
+**The slower tests wait for the user** (the user's decision, 2026-12-24, in place of one run before each landing).
+The user says when they run on the integrated line, with the whole recorded history:
 
 ```sh
 python3 lib/tools/test_costs.py run --changed --from BASE --slow
 ```
 
-`BASE` is the commit the work started from. The agent that hands the work over runs this. In a reviewed run the
-pre-landing reviewer does. Say in the handoff that it ran and how it ended. A watcher asked to land work that
-doesn't say so runs it on that revision first. For a merge resolved by hand, leave out `--from`. The run then
-compares the result with each parent. Fix what fails before the landing. Earlier texts call `--slow` by its old name,
-`--indirect`, which still works.
+`BASE` is the last commit that such a run covered. No agent starts this on its own: not before a landing, not after a
+merge, not in a review and not through a subagent. One slower test may run by name, once, if it checks the very thing
+that changed, such as a test you have just written. The quick run prints how many tests it left out. Say in the handoff
+that they haven't run. A watcher lands the work without them. If the later run finds a problem, the user passes it
+on, and it is fixed on the line. Earlier texts call `--slow` by its old name, `--indirect`, which still works.
 
 A replay that differs fails nothing. The change may intend it. Whoever makes the change says why with
 `python3 lib/tools/replay.py accept`, and the reviewer reads the reasons.
 
 **Why:** on 69 recorded changes with a real failure, the tests that use a change directly showed 44 of the failures in
 four and a half minutes. The quick tests of everything it reaches show 54 in seconds. The price is that a break which
-only a slow test notices shows at the landing, not at the commit that caused it.
+only a slow test notices shows after the landing, when the user has them run. On 2026-12-24 slow runs of 17 to 55
+minutes, four of them at once, overloaded the machine and held up the landings, and each new merge asked for another.
 
 ## Checkpoints and the private archive
 
@@ -835,7 +839,7 @@ Leave the producer checkout and the integration working copy alone.
    Resolve the source conflicts there.
    If `pendingGenerated` lists paths, rerun `python3 llm-dlc/tools/merge_resolution.py resolve` there after the source parses.
    Stop if a generated file still cannot be reconciled. Never edit a manifest, cost inventory or generated page to get past a refusal.
-3. Check `jj status` and `jj diff --stat` in that folder, then run `python3 lib/tools/test_costs.py run --changed --slow`.
+3. Check `jj status` and `jj diff --stat` in that folder, then run `python3 lib/tools/test_costs.py run --changed`.
    Commit the entire merge with `python3 llm-dlc/tools/sync.py commit -m "Merge …" -m "…"`, recording both intents and the verification.
    Omit `--only` to keep the two parents.
 4. From integration, use `python3 llm-dlc/tools/sync.py writer land-candidate WATCHER_WORKSPACE --prepare-on-conflict` with the returned workspace name.

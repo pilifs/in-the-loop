@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T16:35:05.231Z",
-  "ended": "2026-12-24T20:11:19.560Z",
-  "duration_seconds": 12974,
+  "ended": "2026-12-24T20:22:49.522Z",
+  "duration_seconds": 13664,
   "stats": {
-    "turns": 19,
-    "api_calls": 92,
-    "tool_calls": 244,
-    "tool_errors": 4,
+    "turns": 20,
+    "api_calls": 102,
+    "tool_calls": 271,
+    "tool_errors": 5,
     "compactions": 1,
     "peak_context_tokens": 520327,
     "usage": {
-      "input_tokens": 212,
-      "output_tokens": 153482,
-      "cache_read_input_tokens": 27701107,
-      "cache_creation_input_tokens": 848962
+      "input_tokens": 238,
+      "output_tokens": 172090,
+      "cache_read_input_tokens": 31752254,
+      "cache_creation_input_tokens": 914097
     }
   },
   "tools": {
-    "Bash": 242,
+    "Bash": 269,
     "TaskStop": 1,
     "ToolSearch": 1
   },
@@ -52,24 +52,24 @@
     {
       "index": 1,
       "started": "2026-12-24T18:49:24.177Z",
-      "ended": "2026-12-24T20:11:19.560Z",
-      "turns": 9,
-      "api_calls": 37,
+      "ended": "2026-12-24T20:22:49.522Z",
+      "turns": 10,
+      "api_calls": 47,
       "usage": {
-        "input_tokens": 86,
-        "output_tokens": 63882,
-        "cache_read_input_tokens": 8491295,
-        "cache_creation_input_tokens": 352331
+        "input_tokens": 112,
+        "output_tokens": 82490,
+        "cache_read_input_tokens": 12542442,
+        "cache_creation_input_tokens": 417466
       },
-      "peak_context_tokens": 373882
+      "peak_context_tokens": 439017
     }
   ],
   "log": {
-    "sha256": "bece3bb0cb65b07a37f726f70d880c117e06ef30b5aaad9d0a7852fffe9bd355",
-    "bytes": 2278113,
-    "lines": 1527,
+    "sha256": "5a7c8d32fd0cfc91759ef789a567aacb742ba677bf77e9a6da8664124f637e81",
+    "bytes": 2514148,
+    "lines": 1700,
     "gzip_bytes": null,
-    "cutId": "b3d3ae74f63fcb0c2acef47e7401691756fdefd9e6c54e6b95ad5893f654f541",
+    "cutId": "1c17521d19629b1f1bdfa7758c840d4bd9fa960a0f51019f8297fef8ef46b535",
     "generation": 1,
     "stream": "958866b1-0186-43e6-b061-34473f3de2be"
   },
@@ -114,6 +114,14 @@
       "summary": "Prepare the opencode and pi archives (verification pending)",
       "body": "The user allowed the two sources, github.com/anomalyco/opencode and github.com/earendil-works/pi, on 2026-12-24 at 19:45 UTC. These two jobs fetch the stock Linux archives of opencode 2.6.7 and pi 1.11.0 that the two harness continuity jobs wait for, and run each preparation once more without a network.\n\n20261224-201002-resolve-547716da2bff-prepare-the-opencod\n\n20261224-201002-resolve-5872499d895d-prepare-the-pi-1-11\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "bece3bb0cb65b07a37f726f70d880c117e06ef30b5aaad9d0a7852fffe9bd355"
+    },
+    {
+      "change_id": "qsvlmlklotoxpqppxkspxsnxkwkvuylv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the user decide when the slower tests run",
+      "body": "Agents no longer run the slower tests on their own: not before a landing, not after a merge resolved by hand, not in a review and not through a subagent. The user decides when they run, on the integrated line. This replaces the rule that every finished series gets one such run. On 2026-12-24 runs of 17 to 55 minutes, four of them at once, overloaded the machine and held up the landings, and each new merge asked for another.\n\nQuick tests and replays before a commit stay as they are. An agent may still run one slower test by name, once, if it checks the very thing it changed. The handoff says that the slower tests haven't run, and the watcher lands the work without them. A default run for an investigation also needs the user's word now, because it includes the slower tests. The gate at a promotion is unchanged.\n\nThe rule is changed in CLAUDE.md, the operating notes, the watcher's skill, lib/README.md and the help of factory test run and test_costs.py. Only texts change. Checked with the guide links (none unresolved), the lint of the test list and the quick tests (162 of 162 targets). One replay (numbers/7390d201e7, VF-131) differs, and it differs in the same way on the base revision. The slower tests have not run on this change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5a7c8d32fd0cfc91759ef789a567aacb742ba677bf77e9a6da8664124f637e81"
     }
   ],
   "logs": {
@@ -150,6 +158,15 @@
       "lines": 1527,
       "gzip_bytes": null,
       "cutId": "b3d3ae74f63fcb0c2acef47e7401691756fdefd9e6c54e6b95ad5893f654f541",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "5a7c8d32fd0cfc91759ef789a567aacb742ba677bf77e9a6da8664124f637e81": {
+      "url": null,
+      "bytes": 2514148,
+      "lines": 1700,
+      "gzip_bytes": null,
+      "cutId": "1c17521d19629b1f1bdfa7758c840d4bd9fa960a0f51019f8297fef8ef46b535",
       "stream": "958866b1-0186-43e6-b061-34473f3de2be",
       "generation": 1
     }

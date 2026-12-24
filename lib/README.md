@@ -1486,8 +1486,8 @@ every warm verdict is the cold one. It is heavy, so it runs as a pipeline job.
 
 Before a commit, run `python3 lib/tools/test_costs.py run --changed`. It runs the quick tests that the change
 reaches and [replays recorded runs](#replays). Add `--from REV` to include a series or `--dry-run` to inspect
-[which tests the change selects](#how-changed-tests-are-selected). When the finished work is ready to land,
-[run the slower tests once](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
+[which tests the change selects](#how-changed-tests-are-selected). The slower tests run only
+[when the user says so](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
 Check that the tests you need actually ran. An empty selection can exit zero.
 [Register new tests](#writing-a-test) and [queue affected proofs](#which-tier-to-run).
 A [whole default run](../llm-dlc/operating-notes.md#the-default-test-run-belongs-to-a-promotion-not-to-a-landing) is due at promotion.
@@ -1586,7 +1586,7 @@ Every test, Rust and Python, has a cost tier, listed in [`tests/costs.json`](tes
 python3 lib/tools/test_costs.py run               # the default run: the unit and tool tiers and the retier-pending tests
 python3 lib/tools/test_costs.py run --tier unit   # the unit tier alone
 python3 lib/tools/test_costs.py run --changed      # the quick tests that what changed in @ reaches (for a merge, against any parent); --from REV for a line of commits
-python3 lib/tools/test_costs.py run --changed --from BASE --slow   # and the slower ones with the whole recorded history, once, before a landing
+python3 lib/tools/test_costs.py run --changed --from BASE --slow   # and the slower ones with the whole recorded history: only when the user says so
 ```
 
 ### How changed tests are selected
@@ -1691,11 +1691,11 @@ and test any shared code separately.
 
 - **The default run** includes `cargo test --manifest-path lib/Cargo.toml --profile test-fast`, `cargo test --manifest-path engine/Cargo.toml --workspace --locked` and every Python suite, with nothing skipped that ran before the tiers. `test-fast` ([`Cargo.toml`](Cargo.toml)) is the dev profile, its checks kept, at the first optimisation level: the tests that run the tool's own engine are several times faster in it, and a build after an edit takes about twice as long. Plain `cargo test` is still the dev profile, in its own folder of `target/`, so the two don't rebuild each other. The default run is much more expensive than the tests of one change, so it is not run for every commit:
   - **While iterating and before a commit**, run the quick tests that your change reaches: `run --changed`, or `cargo test --test NAME`, `python3 FILE`, and `examples/tools/validate_example.py` for an example's files.
-  - **When finished work is ready to land**, [add the slower tests once](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
+  - **The slower tests** run on the integrated line [when the user says so](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays), not before each landing.
   - **At promotion** the gate requires a passing run covering the selected tree. See
     [when a run is due](../llm-dlc/operating-notes.md#the-default-test-run-belongs-to-a-promotion-not-to-a-landing).
     A checkpoint, completed example or merge incurs no such requirement.
-  - **For an investigation** use `python3 lib/tools/default_run.py after-merge` for a capped run.
+  - **For an investigation that the user asked for** use `python3 lib/tools/default_run.py after-merge` for a capped run.
     It checks the last failure and the age of the latest pass. With `--final` it looks for coverage of `@-`.
 
   It always runs inline, never as a job. A whole default run that passes records the tree it tested (the working copy's, as jj snapshots it, and only when no file changed during the run) in `~/.cache/in-the-loop/default-runs.jsonl`; the record covers a commit of the same tree, or of one that differs from it only in files no test reads (the traces, the decisions, job files and results: `UNTESTED` in `default_run.py`), from any workspace of the machine. `default_run.py last` shows which record covers `@-`. Every `run` holds a lock in cargo's target directory (`test-run.lock`), so two in one workspace take turns rather than overwrite each other's work folders under `target/tmp`.

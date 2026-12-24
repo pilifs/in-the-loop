@@ -37,7 +37,7 @@ def run_tests(*, from_: "REV" = None, slow=False):
     """The quick tests that a change reaches.
 
     The change is what isn't committed yet, or with --from REV everything since REV. --slow adds the tests that take
-    longer and the whole recorded history. Run it once with --from BASE --slow when finished work is ready to land."""
+    longer and the whole recorded history. Only the user decides when those run."""
     began = time.monotonic()
     done = tool(RUNNER, "run", "--changed", *(["--from", from_] if from_ else []), *(["--slow"] if slow else []), slow=True)
     return Answer(said(done, time.monotonic() - began), {"exit": done.code, "log": str(done.log), **account(done.text)}, code=NO if done.code else 0)
