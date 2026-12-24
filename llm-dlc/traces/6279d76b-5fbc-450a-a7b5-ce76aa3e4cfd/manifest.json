@@ -12,39 +12,40 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-24T01:32:24.145Z",
-  "duration_seconds": 90603,
+  "ended": "2026-12-24T01:40:38.090Z",
+  "duration_seconds": 91097,
   "stats": {
     "turns": 46,
-    "api_calls": 1851,
-    "tool_calls": 3047,
-    "tool_errors": 43,
+    "api_calls": 1875,
+    "tool_calls": 3079,
+    "tool_errors": 44,
     "compactions": 23,
     "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 3810,
-      "output_tokens": 3333340,
-      "cache_read_input_tokens": 630469948,
-      "cache_creation_input_tokens": 11999630
+      "input_tokens": 3858,
+      "output_tokens": 3367568,
+      "cache_read_input_tokens": 639521542,
+      "cache_creation_input_tokens": 12075593
     }
   },
   "tools": {
-    "Bash": 2941,
+    "Bash": 2970,
     "Read": 22,
-    "Write": 19,
+    "Write": 20,
     "ToolSearch": 16,
     "Agent": 12,
+    "TaskStop": 11,
     "SendMessage": 10,
-    "TaskStop": 10,
     "ListAgents": 6,
     "AskUserQuestion": 4,
-    "Monitor": 3,
+    "Monitor": 4,
     "mcp__easel__chart": 3,
     "Edit": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/phase0-2026-12-23/landing-note-draft.md",
     "~/.cache/in-the-loop/reports/itl-parity-2026-12-23/next-work.md",
+    "~/.cache/in-the-loop/reports/itl-parity-jobs-design-2026-12-24.md",
     "~/.cache/in-the-loop/reports/itl-parity-plan-2026-12-23.md",
     "~/.cache/in-the-loop/reports/itl-parity-second-landing-2026-12-24.md",
     "~/.cache/in-the-loop/reports/phase-0-agent-interface-plan-2026-12-23.md",
@@ -383,24 +384,24 @@
     {
       "index": 23,
       "started": "2026-12-24T01:13:23.630Z",
-      "ended": "2026-12-24T01:32:24.145Z",
+      "ended": "2026-12-24T01:40:38.090Z",
       "turns": 0,
-      "api_calls": 43,
+      "api_calls": 67,
       "usage": {
-        "input_tokens": 88,
-        "output_tokens": 74071,
-        "cache_read_input_tokens": 9745744,
-        "cache_creation_input_tokens": 323790
+        "input_tokens": 136,
+        "output_tokens": 108299,
+        "cache_read_input_tokens": 18797338,
+        "cache_creation_input_tokens": 399753
       },
-      "peak_context_tokens": 345341
+      "peak_context_tokens": 421304
     }
   ],
   "log": {
-    "sha256": "911b9a9b9659675e5e29255b96df5941f935886d14780349946503bd1bf50125",
-    "bytes": 28160364,
-    "lines": 20607,
+    "sha256": "ecff168e90c2792653feff96a10e8bfd0a4ef65d7e2f3f56d23bdb9d5827bd15",
+    "bytes": 28396577,
+    "lines": 20851,
     "gzip_bytes": null,
-    "cutId": "04268aa9a17657229d035e86d98e5a6ac9b790dba2b9abb47475678ae252fefd",
+    "cutId": "626f76fc9c14c15e2619655c36b466c94516b226b05ee857c6509e660ac21ee2",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1418,6 +1419,14 @@
       "summary": "Ask for a person where itl has work but no dark run",
       "body": "The writer's control file says which follow-up work itl does, and the writer's backup carries it along. After a restore on a machine without a dark run, or before somebody sets one up, nobody would do that work: the older side only looks and waits. `python3 factory now` now says so and names the command that gives everything back. The older side still never takes work back by itself, because that is a person's decision.\n\nThe guide says to take the work back before switching the dark run off. AXE-R found the gap with a real backup and restore into another folder.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "911b9a9b9659675e5e29255b96df5941f935886d14780349946503bd1bf50125"
+    },
+    {
+      "change_id": "tlmzvpokowmrtzqptzvpvrtonnmvnplq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the review of the hand-over: folder owner and recovery",
+      "body": "Brings in three commits by AXE-R. The dark run's folder now names the checkout that owns it in a file of its own, so a damaged status can't let another checkout replace the journal. `python3 factory now` still answers when the writer's control file can't be read. And the specification says what to do with work that itl has when a writer is restored on another machine.\n\nThe only conflict was a generated list of session logs, which the merge tool wrote again. The 52 tests of the touched files, the inventory and all guide links pass on the merged result.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ecff168e90c2792653feff96a10e8bfd0a4ef65d7e2f3f56d23bdb9d5827bd15"
     }
   ],
   "logs": {
@@ -2345,6 +2354,15 @@
       "lines": 20607,
       "gzip_bytes": null,
       "cutId": "04268aa9a17657229d035e86d98e5a6ac9b790dba2b9abb47475678ae252fefd",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "ecff168e90c2792653feff96a10e8bfd0a4ef65d7e2f3f56d23bdb9d5827bd15": {
+      "url": null,
+      "bytes": 28396577,
+      "lines": 20851,
+      "gzip_bytes": null,
+      "cutId": "626f76fc9c14c15e2619655c36b466c94516b226b05ee857c6509e660ac21ee2",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

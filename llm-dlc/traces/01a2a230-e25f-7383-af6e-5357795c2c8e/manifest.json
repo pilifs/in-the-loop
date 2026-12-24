@@ -708,6 +708,14 @@
       "log_sha256": "7e663f2fcb9319cf2d133ba3feb3a79d5cf5ab3cc273e50b972c6f9d3d05c0d5"
     },
     {
+      "change_id": "mytplrzsukyzllrktwmmvtqoxtlqyvmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain how to resume a writer restored without a dark run",
+      "body": "The control ref carries delegated work to a restored writer. A new host can lack the timer that used to do the work, leaving the older worker waiting. Show the operator where to see assignments and how to return them before activation while the writer remains paused.\n\nA stand-in backup restored both assignments on a new host. The older worker waited on resume. Returning both tasks while paused restored the older worker's ownership. All 27 affected tests, 114 saved cases and the guide link check passed.",
+      "log_sha256": "1c8652090b5dcf2eaa6dbcc282a667666458cbdbc78344de40d28a81065fa475"
+    },
+    {
       "change_id": "xqmsppoytqlvnxtromumkmtlskwzpqzx",
       "commit_id": null,
       "immutable": false,
@@ -788,12 +796,39 @@
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
+    "1b899185531404026fa26f71afa2a82f66a4766a5f39ff5f6d4466a93f627e43": {
+      "bytes": 24704795,
+      "lines": 18835,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4db994d3bcab78e39b73e48e5a783308c0b991a0a52113248aeaad6be0cc26a7",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "1c8652090b5dcf2eaa6dbcc282a667666458cbdbc78344de40d28a81065fa475": {
+      "bytes": 24455713,
+      "lines": 18556,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c323aa5ffe4a75bf9ff44c0ba87a32764627e2adc571f3b3e0d0196d90589ab9",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
     "1cab7b3a8c9a284d7ec308d5a7b1b23057cfe2e4fdb3a8a1635c85b13f45a2b1": {
       "bytes": 13274784,
       "lines": 9321,
       "gzip_bytes": null,
       "url": null,
       "cutId": "afb18cf4592bfc1aee9f2500e33aefe62589277996cf23c982f05cd69ea1b4a2",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "254785865fc00efa8a3608b392a6aa3d82beaebc1a1028793367f6b3f5f55d9f": {
+      "bytes": 24596258,
+      "lines": 18743,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "95be455b24acd2db3c7fb2203a6fc000862e1fdf31c3cd4ae62cfe6e441e9319",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
@@ -1154,24 +1189,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "8c1bf3db7901b3b97f7deaa336bd44cba37b9f12fe1502ce82c5410d0326cdb7",
-      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
-      "generation": 1
-    },
-    "254785865fc00efa8a3608b392a6aa3d82beaebc1a1028793367f6b3f5f55d9f": {
-      "url": null,
-      "bytes": 24596258,
-      "lines": 18743,
-      "gzip_bytes": null,
-      "cutId": "95be455b24acd2db3c7fb2203a6fc000862e1fdf31c3cd4ae62cfe6e441e9319",
-      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
-      "generation": 1
-    },
-    "1b899185531404026fa26f71afa2a82f66a4766a5f39ff5f6d4466a93f627e43": {
-      "url": null,
-      "bytes": 24704795,
-      "lines": 18835,
-      "gzip_bytes": null,
-      "cutId": "4db994d3bcab78e39b73e48e5a783308c0b991a0a52113248aeaad6be0cc26a7",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
