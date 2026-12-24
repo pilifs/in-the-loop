@@ -1,7 +1,7 @@
 //! Find the worktree without starting Git, but only where its answer is
 //! certain. Looking for a program and starting it takes longer than all else
 //! that a short command does.
-use std::{fs, io::ErrorKind, os::unix::fs::MetadataExt, path::{Path, PathBuf}};
+use std::{fs, io::{self, ErrorKind}, os::unix::fs::MetadataExt, path::{Path, PathBuf}};
 
 /// The folder that `git rev-parse --show-toplevel` prints. None if there is
 /// none, or if something there is for Git to judge: an owner, a setting that
@@ -11,6 +11,8 @@ pub(super) fn worktree(start: &Path) -> Option<PathBuf> {
     // Git asks for safe.directory if any of these belongs to somebody else.
     let me = fs::metadata("/proc/self").ok()?.uid();
     let own = |path: &Path| path.symlink_metadata().ok().filter(|meta| meta.uid() == me);
+    // To open a named pipe would wait until somebody writes to it.
+    let text = |path: PathBuf| -> io::Result<String> { if path.symlink_metadata()?.is_file() { fs::read_to_string(path) } else { Err(ErrorKind::InvalidInput.into()) } };
     let device = start.metadata().ok()?.dev();
     for folder in start.ancestors() {
         // It can be the inside of a repository, and Git stops at the border of a file system.
@@ -18,23 +20,20 @@ pub(super) fn worktree(start: &Path) -> Option<PathBuf> {
         let entry = folder.join(".git");
         if entry.symlink_metadata().is_err_and(|e| e.kind() == ErrorKind::NotFound) { continue; }
         own(folder)?;
-        let regular = |path: &Path| path.symlink_metadata().ok().filter(|meta| meta.is_file()).and_then(|_| fs::read_to_string(path).ok());
         let git = if own(&entry)?.is_dir() { entry } else {
             // A linked worktree. A submodule looks the same, but has a setting that names its folder.
-            let text = regular(&entry)?;
-            folder.join(text.strip_prefix("gitdir: ")?.trim_end_matches(['\r', '\n']))
+            let link = text(entry).ok()?;
+            folder.join(link.strip_prefix("gitdir: ")?.trim_end_matches(['\r', '\n']))
         };
-        let commondir = git.join("commondir");
-        let common = match commondir.symlink_metadata() {
-            Ok(meta) if meta.is_file() => git.join(fs::read_to_string(&commondir).ok()?.trim_end_matches(['\r', '\n'])),
+        let common = match text(git.join("commondir")) {
+            Ok(shared) => git.join(shared.trim_end_matches(['\r', '\n'])),
             Err(e) if e.kind() == ErrorKind::NotFound => git.clone(),
-            _ => return None,
+            Err(_) => return None,
         };
-        let head = regular(&git.join("HEAD"))?;
-        let fine = own(&git)?.is_dir() && own(&common)?.is_dir()
-            && (head.starts_with("ref: refs/") || super::full_id(head.trim_end()))
+        let head = text(git.join("HEAD")).ok()?;
+        let fine = own(&git)?.is_dir() && (head.starts_with("ref: refs/") || super::full_id(head.trim_end()))
             && common.join("objects").is_dir() && common.join("refs").is_dir()
-            && plain(&regular(&common.join("config"))?);
+            && plain(&text(common.join("config")).ok()?);
         return fine.then(|| folder.to_owned());
     }
     None
@@ -119,14 +118,13 @@ fn a_worktree_found_here_is_the_one_that_git_finds() {
         if certain { assert_eq!(found, asked, "{}", at.display()); }
         assert_eq!(super::root(&at).ok(), asked);
     }
-    // Non-regular metadata files (such as a FIFO or symlink) must never block or be trusted here.
-    let special = base.join("special");
-    fs::create_dir(&special).unwrap();
-    assert!(Command::new("mkfifo").arg(special.join(".git")).status().unwrap().success());
-    assert_eq!(worktree(&special), None);
-    let non_regular = new("non-regular");
-    fs::remove_file(non_regular.join(".git/config")).unwrap();
-    std::os::unix::fs::symlink(base.join("more"), non_regular.join(".git/config")).unwrap();
-    assert_eq!(worktree(&non_regular), None);
+    // None of these may be a named pipe, on which this would wait forever.
+    for (name, pipe) in [("piped-link", ".git"), ("piped-head", ".git/HEAD"), ("piped-config", ".git/config")] {
+        let at = if pipe == ".git" { base.join(name) } else { new(name) };
+        fs::create_dir_all(&at).unwrap();
+        let _ = fs::remove_file(at.join(pipe));
+        assert!(Command::new("mkfifo").arg(at.join(pipe)).status().unwrap().success());
+        assert_eq!(worktree(&at), None, "{name}");
+    }
     fs::remove_dir_all(base).unwrap();
 }

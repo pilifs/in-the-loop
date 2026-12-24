@@ -232,7 +232,7 @@ cargo test --manifest-path engine/Cargo.toml --locked -p itl --test work
 ```
 
 The first compares random requests with the [writer's ledger](ledger_oracle.py) and stops the store at every write. The one wanted difference is work whose lease ran out, which the ledger leaves to its last worker.
-Set `LEDGER_CASES` for more of them. The second also [cuts the power](../tools/power_cut.py) at every moment of two writes. Six longer checks run on their own with a release build.
+Set `LEDGER_CASES` for more of them. The second also [cuts the power](../tools/power_cut.py) at every moment of two writes. Seven longer checks run on their own with a release build.
 
 ```sh
 cargo build --release --locked --manifest-path engine/Cargo.toml -p itl
@@ -242,11 +242,13 @@ python3 engine/tools/work_probe.py decide engine/target/release/itl
 python3 engine/tools/work_probe.py time engine/target/release/itl engine/target/release/examples/work_load
 python3 engine/tools/crowd.py engine/target/release/itl 8 32 --format shared --kill 30 --pack
 python3 engine/tools/power_cut.py engine/target/release/itl --kills --fails
+python3 engine/tools/power_cut.py engine/target/release/itl --kills --fails --leave --tries 1
 python3 engine/work/ledger_load.py engine/target/release/itl .git/itl-writer-v1/events.sqlite
 ```
 
 The sixth takes ten to fifteen minutes, and without the two options some seconds. Run it after a change to what is written or synced.
-`--fails` lets each sync of a file fail in turn, but none of a folder.
+`--fails` lets each sync of a file fail in turn, but none of a folder. After that the command runs again, and with `--leave`
+the next one comes at once instead. Whoever writes next is often another program, so run both.
 Run the last in the main checkout. It loads a copy of the real ledger and compares the events, commands, deliveries, selections and consumer progress.
 Landings go in with the kinds of [their area](../../.itl/events/landings.toml), and the ledger's own records are made from them again.
 For lookups by run, commit or command it checks the first 60 distinct values and the 60 most frequent, counting each value once. It reports counts without printing event content.
@@ -256,7 +258,8 @@ For lookups by run, commit or command it checks the first 60 distinct values and
 - No entry is ever deleted.
 - One machine and one user. The folder must support file locks, atomic renames and syncs.
 - Killed processes are tested. A power cut is only simulated, with a command killed after each of its changes, or each regular file sync failing once, and any part of what was not synced gone.
-  The last full run killed commands 498 times and let 139 syncs fail. No confirmed entry was missing on any of the 344,959 disks. This relies on the disk keeping what it has synced.
+  The last full run, in both ways, killed commands 1,004 times and let 246 syncs fail. No confirmed entry was missing on any of the 263,256 disks. On 60 of them an interrupted `init`, `upgrade` or `restore` had to run again first, as the error said.
+  This relies on the disk keeping what it has synced.
   After a cut, the last write can be cut short or have zeros in place of what was not saved, on ext4 too. `itl` removes such a write, and its request can be sent again. Anything else that does not fit counts as damage, and a backup has to be restored.
 - A request holds at most 8 MiB and 4,096 changes, and makes at most 15 MiB to record.
 - Moving the canonical line and recording that move are still two steps.

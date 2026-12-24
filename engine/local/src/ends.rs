@@ -174,10 +174,11 @@ impl Ends {
     /// Fill the slot of this turn. The other one has to be on the disk, so sync the file first.
     fn put(&self, ends: &File) -> Result<()> { Ok(ends.write_all_at(&self.slot()?, SLOT as u64 * (self.turn % 2))?) }
 
-    /// Write this slot again before syncing it, unless the other one is torn. If an earlier sync of
-    /// this slot failed, Linux reports that only once and would otherwise take it for saved.
+    /// Fill the slot of this turn once more, for the next sync. If an earlier one failed, Linux has told only whoever
+    /// waited for it, and takes the slot for saved. Beside a damaged one it came from the disk, and is the only one there.
     fn keep(&self, ends: &File) -> Result<()> { if self.torn { Ok(()) } else { self.put(ends) } }
 
+    /// Let this count from now on, instead of the ends `before`.
     fn save(&self, before: &Self, dir: &Path) -> Result<()> {
         let ends = open(dir, "ends")?;
         before.keep(&ends)?;
@@ -206,7 +207,6 @@ impl Ends {
             let last = last.map_or(Ok(()), File::sync_data);
             others.into_iter().map(|other| other.join().expect("a sync does not panic")).fold(last, io::Result::and)
         })?;
-        if self.turn == 0 { File::open(dir)?.sync_all()?; }
         reached("written")?;
         next.put(&ends)?;
         reached("confirmed")?;
@@ -242,7 +242,11 @@ impl Ends {
 
     /// The same for a writer, who first settles what one that has stopped left behind the ends. A damaged slot gets
     /// replaced too, and then the rows have to agree that nothing is missing.
-    pub fn settled<S: Subject>(self, dir: &Path) -> Result<Self> { if self.torn || self.unsettled(dir)? { self.settle::<S>(dir) } else { Ok(self) } }
+    pub fn settled<S: Subject>(self, dir: &Path) -> Result<Self> {
+        // If the old tip came back after a power cut, what this one writes would look like damage. So save the new name first.
+        if self.turn == 0 { File::open(dir)?.sync_all()?; }
+        if self.torn || self.unsettled(dir)? { self.settle::<S>(dir) } else { Ok(self) }
+    }
 
     fn settle<S: Subject>(self, dir: &Path) -> Result<Self> {
         let files = self.parts().iter().map(|part| Ok((*part, self.all(dir, *part)?))).collect::<Result<Vec<_>>>()?;
@@ -281,14 +285,8 @@ impl Ends {
             file.write_all_at(&bytes, from - begin)?;
             file.sync_all()?;
         }
-        if self.turn == 0 { File::open(dir)?.sync_all()?; }
         reached("written")?;
-        if kept.events == self.events && !self.torn {
-            let ends = open(dir, "ends")?;
-            self.keep(&ends)?;
-            ends.sync_data()?;
-            return Ok(self);
-        }
+        if kept.events == self.events && !self.torn { return Ok(self); }
         kept.save(&self, dir)?;
         reached("confirmed")?;
         Ok(kept)

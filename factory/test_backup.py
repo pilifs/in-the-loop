@@ -161,14 +161,11 @@ class Copies(unittest.TestCase):
             file.seek(4096 * (backup.confirmed(journal)["turn"] % 2) + 100)
             file.write(b"torn")
         self.assertEqual(backup.events(journal), len("first.second."))
-        # A slot whose digest only appears inside its body, or with trailing bytes, is rejected.
-        body = json.dumps({"turn": 99, "head": head("first."), "events": 6}).encode()
-        digest = hashlib.sha256(body).hexdigest().encode()
-        for bogus in (
-            f'{{"sha256":"{"0" * 64}","tip":{{"pad":"{digest.decode()}","turn":99}}}}'.encode(),
-            b'{"sha256":"' + digest + b'","tip":' + body + b"}junk",
-        ):
-            self.assertEqual(backup.ends(b"", bogus.ljust(8192, b"\0")), {})
+        # The right digest in another place does not count, since itl would refuse that slot.
+        tip = json.dumps({"turn": 9, "head": head("first."), "events": 6})
+        digest = hashlib.sha256(tip.encode()).hexdigest()
+        for slot, found in (f'{{"sha256":"{digest}","tip":{tip}}}', json.loads(tip)), (f'{{"sha256":"{"0" * 64}","was":"{digest}","tip":{tip}}}', {}):
+            self.assertEqual(backup.ends(b"", slot.encode().ljust(8192, b"\0")), found)
         record(journal, "first.second.third.")
         self.assertEqual((backup.confirmed(journal), self.save(2)), ({}, []))
 

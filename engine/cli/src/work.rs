@@ -1,6 +1,6 @@
 //! Work that every checkout of a repository shares. The commands print JSON,
 //! and none goes on as if a change was recorded when it was not.
-use super::{events::{check_integers, hooks::{asker, left_out, switched_off, Asker}}, lines::lines, Result};
+use super::{events::{check_integers, hooks::{asker, left_out, switched_off, Asker}}, lines::{lines, LONGEST}, Result};
 use itl_local::{fresh, work::{verify, Applied, Shared, Start, Trouble}};
 use itl_work::{Actor, Basis, Call, Failed, Fault, Filter, Names, Question, Request, Told, Who};
 use serde_json::{json, Map, Value};
@@ -339,7 +339,7 @@ fn apply(request: Request) -> Result<()> {
 
 /// A request as somebody wrote it.
 fn asked(bytes: &[u8]) -> std::result::Result<Request, Failure> {
-    if bytes.len() > crate::lines::LONGEST { return Err(Failure { code: 3, text: LARGE.into() }); }
+    if bytes.len() > LONGEST { return Err(Failure { code: 3, text: LARGE.into() }); }
     let mut request: Request = serde_json::from_slice(bytes).map_err(|e| unreadable(&e))?;
     check_integers(bytes).map_err(|e| Failure { code: 3, text: e.to_string() })?;
     // The files are reviewed like code, so there is no way around them.
@@ -478,10 +478,9 @@ struct Answers {
 const LARGE: &str = "a request holds at most 8 MiB";
 
 fn stdin() -> Result<Vec<u8>> {
-    const MAX: u64 = 8 * 1024 * 1024;
     let mut bytes = Vec::new();
-    io::stdin().take(MAX + 1).read_to_end(&mut bytes)?;
-    if bytes.len() as u64 > MAX { return fail(3, LARGE); }
+    io::stdin().take(LONGEST as u64 + 1).read_to_end(&mut bytes)?;
+    if bytes.len() > LONGEST { return fail(3, LARGE); }
     Ok(bytes)
 }
 

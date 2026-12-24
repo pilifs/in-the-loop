@@ -3327,6 +3327,7 @@ itl history check
 - New events are never compressed right away, so a write takes as long as before. Run the command again now and then.
 - `check` reads the whole history, or a snapshot if you name its folder, and fails if anything is missing or changed.
 - With `--all`, each of these goes through the histories of all your worktrees, also of those that are gone.
+  `itl history --json --all` prints an object on each line, and `history` in it is the name of the folder.
 
 ### What stays on disk
 

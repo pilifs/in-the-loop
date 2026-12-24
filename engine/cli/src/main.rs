@@ -342,6 +342,8 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             let parts = params.get(1).map(|s| s.parse()).transpose()?.unwrap_or(itl_swarm::DEFAULT_PARTITIONS.min(agents));
             writeln!(inference::stdout(), "local simulation  {}", itl_swarm::demo(agents, parts)?)?;
         }
+        // A copy can lie anywhere.
+        ["history", "check", copy] if !copy.starts_with("--") => writeln!(inference::stdout(), "{}", checked(&upkeep::check_copy(PathBuf::from(copy))?))?,
         ["replay" | "compare" | "path" | "snapshot" | "history", ..] => {
             let cwd = env::current_dir()?;
             let root = cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?;
@@ -474,7 +476,6 @@ fn history(root: &Path, words: &[&str]) -> Result<i32> {
                 head
             }
             ["check"] => return Ok(checked(&upkeep::check(dir)?)),
-            ["check", copy] if !all => return Ok(checked(&upkeep::check_copy(PathBuf::from(copy))?)),
             ["--json"] => return Ok(serde_json::to_string(&upkeep::state(dir)?)?),
             [] => return Ok(state(&upkeep::state(dir)?)),
             _ => return Err("expected history [--json | upgrade | downgrade | pack [--free] | check [DIRECTORY]] [--all]".into()),
@@ -490,10 +491,17 @@ fn history(root: &Path, words: &[&str]) -> Result<i32> {
     }
     let mut bad = 0;
     for dir in itl_local::histories(root)? {
-        let name = dir.file_name().map_or(String::new(), |name| name.to_string_lossy()[..8].to_owned());
+        let folder = dir.file_name().map_or(String::new(), |name| name.to_string_lossy().into_owned());
+        let name = &folder[..8];
         // Only the second format has packs.
         if words.first() == Some(&"pack") && upkeep::state(&dir).is_ok_and(|state| state.format == Some(1)) { continue; }
         match one(&dir) {
+            // A program gets an object on each line, which says whose it is.
+            Ok(said) if words == ["--json"] => {
+                let mut state: serde_json::Value = serde_json::from_str(&said)?;
+                state["history"] = folder.into();
+                writeln!(inference::stdout(), "{state}")?;
+            }
             Ok(said) => writeln!(inference::stdout(), "{name} · {}", said.lines().next().unwrap_or_default())?,
             Err(error) => {
                 bad += 1;

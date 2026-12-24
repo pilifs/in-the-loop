@@ -130,7 +130,8 @@ by itself. `events` stays as it is, with the same bytes and heads. What changes 
 | waits for the disk per write | five | one, for all three files at the same time |
 
 A write puts its content behind the ends and syncs all three files. Then it fills one of the two slots and doesn't wait
-for that. The next write syncs the slot together with its own content, before it fills the other one.
+for that. The next write syncs the slot together with its own content, before it fills the other one. It writes the slot
+again before that. If an earlier sync failed, Linux has told only the command that waited for it, and takes the slot for saved.
 
 - **A slot never counts anything that is not on the disk,** since its content was synced before.
 - **One of the two is always on the disk.** A power cut can take the newest slot or tear it. The one before it leads to the
@@ -145,8 +146,8 @@ What can follow the ends is therefore either confirmed or was never told to anyb
 - In a private copy nobody can finish anything. If a slot is torn and something follows the ends, the copy is refused.
 - If something is missing that the slots or the rows have seen as confirmed, no command writes or cuts anything.
 - The tip only says that a newer `itl` is needed, in a way that all older versions refuse. It gets its name after
-  everything else is ready. The first write in the new format syncs that name once more, since whoever switched can have
-  been stopped before that.
+  everything else is ready. Until the first write in the new format, each writer syncs that name before anything else,
+  since whoever switched can have been stopped before that.
 - Payload files from before stay where they are until they get [packed](#compressed-parts).
 
 ### Compressed parts
@@ -180,7 +181,7 @@ programs wait for about as many syncs as two of them would alone, and everybody 
   up to 256 requests of at most 256 KB each. A refusal concerns only the request that it is about.
 - **The answer** is there before the write, with the head that it builds on, and a mark follows after the write. If the
   helper is killed in between, the owner looks whether that head was confirmed. So `added` is right in every case.
-- A request whose helper was killed twice before it had an answer is left to its owner, since it can be the reason.
+- If two helpers stop before an answer counts, the request is left to its owner, since it can be the reason.
 - `itl events append` waits up to 30 seconds for its turn in this format, and two in the first one, where nobody can help.
   If a helper takes a request and then doesn't finish in time, the error says that it may be recorded or not.
 

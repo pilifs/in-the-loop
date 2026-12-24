@@ -232,7 +232,8 @@ class _Writer:
     """One `itl events append --stream`, which answers each line that it gets with one line."""
 
     def __init__(self, history):
-        self.history, self.process, self.pending, self.errors, self.older = history, None, bytearray(), bytearray(), False
+        self.history, self.process, self.older = history, None, False
+        self.pending, self.said = bytearray(), bytearray()  # what follows the last answer, and what stands on the other pipe
 
     def __call__(self, rows):
         batch, _ = _group(rows)
@@ -243,11 +244,10 @@ class _Writer:
             args.insert(1, "--stream")
             self.process = subprocess.Popen([cli, command, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                             stderr=subprocess.PIPE, **options)
-            self.errors = bytearray()
             first = True
         else:
-            self.errors.clear()
             first = False
+        self.said.clear()
         try:
             with suppress(BrokenPipeError):  # it says why on the other pipe
                 self.process.stdin.write(_pack(batch) + b"\n")
@@ -267,37 +267,27 @@ class _Writer:
             raise _refusal(answer["status"], f"itl: {answer['error']}", True)
         return answer["added"]
 
-    def _keep_error(self, chunk):
-        self.errors.extend(chunk)
-        if len(self.errors) > 65536:
-            del self.errors[:-65536]
-            cut = self.errors.find(b"\n")
-            if cut != -1:
-                del self.errors[:cut + 1]
-
     def _answer(self):
         """The next line, or None if the program ended."""
         end = None if self.history.timeout is None else time.monotonic() + self.history.timeout
         with selectors.DefaultSelector() as pipes:
-            pipes.register(self.process.stdout, selectors.EVENT_READ)
-            pipes.register(self.process.stderr, selectors.EVENT_READ)
+            pipes.register(self.process.stdout, selectors.EVENT_READ, self.pending)
+            # ITL would stop at a full pipe. A long session can bring that many warnings.
+            pipes.register(self.process.stderr, selectors.EVENT_READ, self.said)
             while b"\n" not in self.pending:
-                ready = pipes.select(None if end is None else max(end - time.monotonic(), 0))
-                if not ready:
+                left = None if end is None else end - time.monotonic()
+                if left is not None and left <= 0:
                     raise TimeoutError("ITL command timed out, outcome unknown")
-                for key, _ in ready:
-                    chunk = os.read(key.fd, 65536)
-                    if key.fileobj is self.process.stderr:
-                        if chunk:
-                            self._keep_error(chunk)
-                        else:
-                            pipes.unregister(key.fd)
-                    elif not chunk:
+                for key, _ in pipes.select(left):
+                    if chunk := os.read(key.fd, 65536):
+                        key.data.extend(chunk)
+                    elif key.data is self.pending:
                         return None
                     else:
-                        self.pending.extend(chunk)
-                if b"\n" not in self.pending and end is not None and time.monotonic() >= end:
-                    raise TimeoutError("ITL command timed out, outcome unknown")
+                        pipes.unregister(key.fileobj)
+                if len(self.said) > 65536:
+                    del self.said[:-65536]
+                    del self.said[:self.said.find(b"\n") + 1]  # only whole lines
         line, _, self.pending = self.pending.partition(b"\n")
         answer = json.loads(line)
         if not isinstance(answer, dict):
@@ -306,7 +296,6 @@ class _Writer:
 
     def _stop(self):
         process, self.process, self.pending = self.process, None, bytearray()
-        errors, self.errors = bytes(self.errors), bytearray()
         if process is None:
             return 0, ""
         with process:
@@ -315,7 +304,7 @@ class _Writer:
             except subprocess.TimeoutExpired:
                 process.kill()
                 _, rest = process.communicate()
-            return process.returncode, (errors + (rest or b"")).decode(errors="replace").strip()
+        return process.returncode, (self.said + rest).decode(errors="replace").strip()
 
 
 def _stream_pages(process, at, timeout):

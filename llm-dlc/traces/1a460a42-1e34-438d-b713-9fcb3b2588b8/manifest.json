@@ -12,28 +12,28 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-24T06:15:45.545Z",
-  "duration_seconds": 80439,
+  "ended": "2026-12-24T18:14:13.745Z",
+  "duration_seconds": 123547,
   "stats": {
-    "turns": 24,
-    "api_calls": 914,
-    "tool_calls": 1267,
-    "tool_errors": 19,
-    "compactions": 11,
+    "turns": 25,
+    "api_calls": 992,
+    "tool_calls": 1388,
+    "tool_errors": 22,
+    "compactions": 12,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 1882,
-      "output_tokens": 2043726,
-      "cache_read_input_tokens": 321801701,
-      "cache_creation_input_tokens": 5917284
+      "input_tokens": 2040,
+      "output_tokens": 2231332,
+      "cache_read_input_tokens": 353130129,
+      "cache_creation_input_tokens": 6467644
     }
   },
   "tools": {
-    "Bash": 1231,
+    "Bash": 1349,
+    "Read": 9,
     "SendMessage": 8,
     "ToolSearch": 8,
     "Write": 7,
-    "Read": 6,
     "TaskStop": 5,
     "Agent": 1,
     "ListAgents": 1
@@ -205,24 +205,38 @@
     {
       "index": 11,
       "started": "2026-12-24T04:12:38.150Z",
-      "ended": "2026-12-24T06:15:45.545Z",
+      "ended": "2026-12-24T06:32:06.666Z",
       "turns": 0,
-      "api_calls": 146,
+      "api_calls": 151,
       "usage": {
-        "input_tokens": 294,
-        "output_tokens": 174312,
-        "cache_read_input_tokens": 52376551,
-        "cache_creation_input_tokens": 519711
+        "input_tokens": 304,
+        "output_tokens": 181373,
+        "cache_read_input_tokens": 55102504,
+        "cache_creation_input_tokens": 530351
       },
-      "peak_context_tokens": 541262
+      "peak_context_tokens": 551902
+    },
+    {
+      "index": 12,
+      "started": "2026-12-24T07:27:04.895Z",
+      "ended": "2026-12-24T18:14:13.745Z",
+      "turns": 1,
+      "api_calls": 73,
+      "usage": {
+        "input_tokens": 148,
+        "output_tokens": 180545,
+        "cache_read_input_tokens": 28602475,
+        "cache_creation_input_tokens": 539720
+      },
+      "peak_context_tokens": 561271
     }
   ],
   "log": {
-    "sha256": "ce7e69b20442b0f47a88d6d1bd8d7fe62b30652fb63f8b7c55d222f13902908e",
-    "bytes": 13217570,
-    "lines": 8714,
+    "sha256": "ed38ef2d8dfdc49fb8dfba8d568fd2e78d1f481044f067d2f978bb9f87c78821",
+    "bytes": 14499432,
+    "lines": 9583,
     "gzip_bytes": null,
-    "cutId": "d83870ac5439a8a35e64c63a77ce50314bf5f70ec36be271dd579d5af420e142",
+    "cutId": "0e2390b53a2f03638d5a528e8ae34785307f4f1617930f087c1b9c87b6a6dafc",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -377,6 +391,14 @@
       "summary": "Let itl history and snapshots wait longer in a crowd",
       "body": "Commands that look after a history gave up when others kept it busy for two seconds: `itl history`, its checks and snapshots. In a crowd of 32 programs that wrote without a pause on the slow disk, `itl history pack` had compressed everything and then reported a failure, because it could not read the new state in time. Whoever runs such a command wants it to finish, so it now waits up to 30 seconds, like the writing steps before. Views for agents and people still wait two.\n\nWith 128 programs writing, 10 of 48 calls of `itl history` failed before and none does now. The longest one took 2.9 seconds. Sixteen crowds gave 312,828 answers with 85,839 programs killed in between, and none was wrong.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ce7e69b20442b0f47a88d6d1bd8d7fe62b30652fb63f8b7c55d222f13902908e"
+    },
+    {
+      "change_id": "wyytnmmxlxvkmxpkvmqpvllpnmktptwt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Save a format's name before writing, and test what follows a failure",
+      "body": "The review in the commit before this one is right: if the last sync of `itl history pack` failed and an ordinary write came next, a power cut could take that write although it was confirmed. The simulator had missed it, because it always ran the interrupted command again. With the new option `--leave`, `power_cut.py` goes on with the next command instead. That finds this error in `pack` and `packed/again` without a scenario made for it.\n\nIt also found a second one. If `itl history upgrade` was killed right after the tip got its new name, the next write came before that name was on the disk. A power cut could bring the old tip back, and itl then refused the history as damaged, although nothing confirmed was lost. Until the first write in the new format, each writer now syncs that name before anything else.\n\nThe review's other fixes stay, most of them shorter. Two parts are gone: another sync after a torn end was cut, because every write does that itself, and a look at who owns a shared Git folder, because Git does not check that either and both have to give the same answer. Its test of the backup's slots also passed with the old code, so there is another one. `itl history check DIRECTORY` works outside a worktree, and `itl history --json --all` prints an object on each line.\n\n`power_cut.py` cleans up when it is stopped. Its disks are in memory. After a SIGTERM they stayed there, and its helpers went on alone. Now SIGTERM, SIGHUP and Ctrl-C stop the helpers first and then remove everything. `--folder` puts the disks somewhere else.\n\nVerified with this version: all 21 scenarios in both ways, with 391,207 simulated disks, 2,225 kills and 528 failed syncs, where nothing confirmed was lost and nothing refused. 120 stops of the simulator at random moments. 48,000 answers from crowds with 16,000 killed programs. 4,656 comparisons with the installed itl on copies of 103 journals, in each of the three forms. All tests of the engine, and each new test fails without its fix. One append takes as long as before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ed38ef2d8dfdc49fb8dfba8d568fd2e78d1f481044f067d2f978bb9f87c78821"
     }
   ],
   "logs": {
@@ -530,6 +552,15 @@
       "lines": 8714,
       "gzip_bytes": null,
       "cutId": "d83870ac5439a8a35e64c63a77ce50314bf5f70ec36be271dd579d5af420e142",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "ed38ef2d8dfdc49fb8dfba8d568fd2e78d1f481044f067d2f978bb9f87c78821": {
+      "url": null,
+      "bytes": 14499432,
+      "lines": 9583,
+      "gzip_bytes": null,
+      "cutId": "0e2390b53a2f03638d5a528e8ae34785307f4f1617930f087c1b9c87b6a6dafc",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
       "generation": 1
     }

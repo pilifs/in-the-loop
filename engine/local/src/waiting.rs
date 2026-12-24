@@ -206,7 +206,7 @@ impl<S: Subject> Together<S> {
             if let Some((answer, _, marked)) = own.as_ref().map(|own: &Own| own.0.answer()).transpose()?.flatten() {
                 if marked || open.confirmed(&answer.head, answer.end)? { return given(answer.reply); }
             }
-            // Remove our own waiting request while we hold the exclusive lock, so help() never re-judges it.
+            // From here on this process does its own request. So neither this helper nor the next one may find it.
             own = None;
             let replies = asked.iter().map(|asked| judge(&mut open, Asked::Own(asked)).ok_or("this request cannot be read")).collect::<std::result::Result<_, _>>()?;
             let helped = if help { open.help(&mut judge) } else { Ok(vec![]) };
@@ -288,7 +288,7 @@ impl<S: Subject> Open<S> {
                 return Ok(None);
             }
         }
-        // Whoever took this has stopped without confirming it. If that happens twice, the request can be the reason.
+        // Whoever took this has stopped, or could not write what it asks for. If that happens twice, the request can be the reason.
         let once = request.path.extension().is_some_and(|name| name == "taken");
         if once { fs::rename(&request.path, request.named("again"))?; }
         Ok(once.then_some(request))

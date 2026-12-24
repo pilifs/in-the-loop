@@ -346,7 +346,7 @@ fn a_history_with_one_file_for_all_payloads_answers_the_same_and_can_go_back() {
     fs::remove_dir_all(&copy).unwrap();
     let copy = PathBuf::from(read(&repo, &["snapshot", safe.to_str().unwrap()]).trim());
     same(&copy);
-    assert!(read(&repo, &["history", "check", copy.to_str().unwrap()]).contains("1 compressed part"));
+    assert!(read(&safe, &["history", "check", copy.to_str().unwrap()]).contains("1 compressed part"));
     let pack = fs::read_dir(&copy).unwrap().map(|file| file.unwrap().path()).find(|path| path.file_name().unwrap().to_string_lossy().starts_with("pack-")).unwrap();
     let mut bytes = fs::read(&pack).unwrap();
     let middle = bytes.len() / 2;
@@ -356,6 +356,8 @@ fn a_history_with_one_file_for_all_payloads_answers_the_same_and_can_go_back() {
     assert!(!damaged.status.success() && String::from_utf8_lossy(&damaged.stderr).contains(pack.file_name().unwrap().to_str().unwrap()));
     // All histories of this person: only this one here.
     assert_eq!(read(&repo, &["history", "check", "--all"]).lines().count(), 1);
+    let all: serde_json::Value = serde_json::from_str(&read(&repo, &["history", "--json", "--all"])).unwrap();
+    assert_eq!((all["history"].as_str(), &all["packs"]), (dir.file_name().unwrap().to_str(), &1.into()));
     read(&repo, &["history", "downgrade"]);
     assert_eq!((changes(), read(&repo, &["replay"]), read(&repo, &["show"])), shown);
     append("c");

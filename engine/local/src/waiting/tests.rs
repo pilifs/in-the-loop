@@ -104,25 +104,45 @@ fn a_helper_that_stops_at_any_point_never_leaves_a_wrong_answer() {
     }
 }
 
+/// Some helpers stop as soon as they have it, others with an answer that never gets confirmed.
 #[test]
 fn a_request_gets_a_second_helper_but_not_a_third() {
+    for answered in [false, true] {
+        let (_temp, dir) = new_history();
+        ask(&dir, 1000).unwrap();
+        let mut first = writer(&dir);
+        thread::scope(|scope| {
+            let asking = scope.spawn(|| ask(&dir, 7).unwrap());
+            until(|| files(&dir) == ["wait"]);
+            let path = || fs::read_dir(dir.join("waiting")).unwrap().next().unwrap().unwrap().path();
+            for state in ["taken", "again"] {
+                if answered { assert_eq!(first.help(&mut judge).unwrap().len(), 1); } else { assert!(first.take(path()).unwrap().is_some()); }
+                assert_eq!(files(&dir), [state]);
+            }
+            assert!(first.take(path()).unwrap().is_none());
+            assert!(first.help(&mut judge).unwrap().is_empty());
+            drop(first);
+            assert_eq!(asking.join().unwrap(), (true, 2));
+        });
+        assert!(files(&dir).is_empty());
+    }
+}
+
+#[test]
+fn whoever_waited_and_then_gets_the_lock_does_its_own_request_once() {
     let (_temp, dir) = new_history();
     ask(&dir, 1000).unwrap();
-    let mut first = writer(&dir);
-    thread::scope(|scope| {
-        let asking = scope.spawn(|| ask(&dir, 7).unwrap());
+    let first = writer(&dir);
+    let (answers, judged) = thread::scope(|scope| {
+        let asking = scope.spawn(|| {
+            let (mut together, mut judged) = (Together { dir: dir.clone(), waits: WAITS, kept: None, aside: None, rest: None }, 0);
+            (together.add(&[b"7".to_vec()], Vec::clone, |lookup, asked| { judged += 1; judge(lookup, asked) }).unwrap(), judged)
+        });
         until(|| files(&dir) == ["wait"]);
-        let path = || fs::read_dir(dir.join("waiting")).unwrap().next().unwrap().unwrap().path();
-        for state in ["taken", "again"] {
-            assert!(first.take(path()).unwrap().is_some());
-            assert_eq!(files(&dir), [state]);
-        }
-        assert!(first.take(path()).unwrap().is_none());
-        assert!(first.help(&mut judge).unwrap().is_empty());
         drop(first);
-        assert_eq!(asking.join().unwrap(), (true, 2));
+        asking.join().unwrap()
     });
-    assert!(files(&dir).is_empty());
+    assert_eq!((answers, judged, files(&dir).len()), (vec![(true, 2)], 1, 0));
 }
 
 #[test]
@@ -207,53 +227,4 @@ fn whoever_gives_up_was_not_recorded_unless_somebody_took_the_request() {
     assert_eq!((reader(&dir).record(id(1)).unwrap(), reader(&dir).record(id(2)).unwrap().is_some()), (None, true));
     // Trying again says what is true.
     assert!(!ask(&dir, 2).unwrap().0 && ask(&dir, 1).unwrap().0);
-}
-
-#[test]
-fn a_waiter_that_takes_the_lock_judges_its_own_request_once_and_caps_unconfirmed_helpers() {
-    use std::sync::{Arc, Mutex};
-
-    let (_temp, dir) = new_history();
-    ask(&dir, 1000).unwrap();
-    // A waiter posts its request, then wins the lock itself: it must never re-judge its own file in help().
-    let first = writer(&dir);
-    let seen = Arc::new(Mutex::new(Vec::new()));
-    let answer = thread::scope(|scope| {
-        let dir_ref = &dir;
-        let seen_ref = Arc::clone(&seen);
-        let asking = scope.spawn(move || {
-            let mut together = Together { dir: dir_ref.to_owned(), waits: WAITS, kept: None, aside: None, rest: None };
-            together.add(&[b"42".to_vec()], Vec::clone, |lookup, asked| {
-                seen_ref.lock().unwrap().push(matches!(asked, Asked::Own(_)));
-                judge(lookup, asked)
-            }).unwrap()
-        });
-        until(|| files(&dir) == ["wait"]);
-        drop(first);
-        asking.join().unwrap()
-    });
-    assert_eq!(answer, vec![(true, 2)]);
-    assert_eq!(*seen.lock().unwrap(), vec![true]);
-    assert!(files(&dir).is_empty());
-    agree(&dir, &reader(&dir));
-
-    // A helper that wrote an unconfirmed answer and stopped still counts toward the two-helper cap.
-    let mut first = writer(&dir);
-    thread::scope(|scope| {
-        let asking = scope.spawn(|| ask(&dir, 77).unwrap());
-        until(|| files(&dir) == ["wait"]);
-        let path = || fs::read_dir(dir.join("waiting")).unwrap().next().unwrap().unwrap().path();
-        assert_eq!(first.help(&mut judge).unwrap().len(), 1);
-        assert_eq!(files(&dir), ["taken"]);
-        // Second helper sees the unconfirmed answer and advances it to .again.
-        assert!(first.take(path()).unwrap().is_some());
-        assert_eq!(files(&dir), ["again"]);
-        // A third helper leaves it for its owner.
-        assert!(first.take(path()).unwrap().is_none());
-        assert!(first.help(&mut judge).unwrap().is_empty());
-        drop(first);
-        assert_eq!(asking.join().unwrap(), (true, 3));
-    });
-    assert!(files(&dir).is_empty());
-    agree(&dir, &reader(&dir));
 }

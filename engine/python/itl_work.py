@@ -183,7 +183,8 @@ class _Stream:
     """Takes the place of `_run` and sends all requests to one `itl work apply --stream`."""
 
     def __init__(self, run):
-        self.run, self.process, self.pending, self.errors, self.older = run, None, bytearray(), bytearray(), False
+        self.run, self.process, self.older = run, None, False
+        self.pending, self.said = bytearray(), bytearray()  # what follows the last answer, and what stands on the other pipe
 
     def __call__(self, args, text, directory, timeout):
         if args[-1] != "apply" or self.older:
@@ -191,9 +192,7 @@ class _Stream:
         first = self.process is None
         if first:
             self.process = subprocess.Popen([*args, "--stream"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=directory)
-            self.errors = bytearray()
-        else:
-            self.errors.clear()
+        self.said.clear()
         try:
             with suppress(BrokenPipeError):  # it says why on the other pipe
                 self.process.stdin.write(text + b"\n")
@@ -209,53 +208,39 @@ class _Stream:
                 self.older = True  # it has not read anything
                 return self.run(args, text, directory, timeout)
             return code or -1, b"", message
-        try:
+        with suppress(ValueError, RecursionError):
             answer = json.loads(line)
-        except (ValueError, RecursionError):
-            self.stop(0)
-            return 0, line, ""
-        if not isinstance(answer, dict):
-            self.stop(0)
-            return 0, line, ""
-        return (answer["status"], b"", f"itl: {answer['error']}") if "error" in answer else (0, line, "")
-
-    def _keep_error(self, chunk):
-        self.errors.extend(chunk)
-        if len(self.errors) > 65536:
-            del self.errors[:-65536]
-            cut = self.errors.find(b"\n")
-            if cut != -1:
-                del self.errors[:cut + 1]
+            if isinstance(answer, dict):
+                return (answer["status"], b"", f"itl: {answer['error']}") if "error" in answer else (0, line, "")
+        self.stop(0)  # nobody can say what the next line would answer
+        return 0, line, ""
 
     def _line(self, args, timeout):
         """The next line, or None if the program ended."""
         end = None if timeout is None else time.monotonic() + timeout
         with selectors.DefaultSelector() as pipes:
-            pipes.register(self.process.stdout, selectors.EVENT_READ)
-            pipes.register(self.process.stderr, selectors.EVENT_READ)
+            pipes.register(self.process.stdout, selectors.EVENT_READ, self.pending)
+            # itl would stop at a full pipe. A long session can bring that many warnings.
+            pipes.register(self.process.stderr, selectors.EVENT_READ, self.said)
             while b"\n" not in self.pending:
-                ready = pipes.select(None if end is None else max(end - time.monotonic(), 0))
-                if not ready:
+                left = None if end is None else end - time.monotonic()
+                if left is not None and left <= 0:
                     raise subprocess.TimeoutExpired(args, timeout)
-                for key, _ in ready:
-                    chunk = os.read(key.fd, 65536)
-                    if key.fileobj is self.process.stderr:
-                        if chunk:
-                            self._keep_error(chunk)
-                        else:
-                            pipes.unregister(key.fd)
-                    elif not chunk:
+                for key, _ in pipes.select(left):
+                    if chunk := os.read(key.fd, 65536):
+                        key.data.extend(chunk)
+                    elif key.data is self.pending:
                         return None
                     else:
-                        self.pending.extend(chunk)
-                if b"\n" not in self.pending and end is not None and time.monotonic() >= end:
-                    raise subprocess.TimeoutExpired(args, timeout)
+                        pipes.unregister(key.fileobj)
+                if len(self.said) > 65536:
+                    del self.said[:-65536]
+                    del self.said[:self.said.find(b"\n") + 1]  # only whole lines
         line, _, self.pending = self.pending.partition(b"\n")
         return bytes(line)
 
     def stop(self, timeout):
         process, self.process, self.pending = self.process, None, bytearray()
-        errors, self.errors = bytes(self.errors), bytearray()
         if process is None:
             return 0, ""
         with process:
@@ -264,7 +249,7 @@ class _Stream:
             except subprocess.TimeoutExpired:
                 process.kill()
                 _, rest = process.communicate()
-            return process.returncode, (errors + (rest or b"")).decode(errors="replace")
+        return process.returncode, (self.said + rest).decode(errors="replace")
 
 
 def _matches(request, answer):

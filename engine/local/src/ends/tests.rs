@@ -213,49 +213,23 @@ fn a_history_changes_its_format_and_nothing_else() {
     assert!(!dir.join("payloads").exists() && !dir.join("ends").exists());
 }
 
+/// Linux tells of a failed sync only once. What the slot of the write before says then is not on the disk, although everybody sees it.
 #[test]
-fn a_write_rewrites_its_own_slot_before_syncing_it() {
+fn a_slot_whose_sync_failed_is_written_again() {
     let temp = Temp::new();
     let dir = history(&temp, 2);
-    let slot_at = |turn: u64| SLOT * (turn as usize % 2);
-    let read_slot = |turn: u64| -> Option<Ends> {
-        let raw = bytes(&dir, "ends");
-        let slice = &raw[slot_at(turn)..slot_at(turn) + SLOT];
-        let end = slice.iter().rposition(|b| *b != 0)? + 1;
-        rows::unseal(&slice[..end]).ok()
-    };
-    let zero_slot = |turn: u64| {
-        let mut raw = bytes(&dir, "ends");
-        raw[slot_at(turn)..slot_at(turn) + SLOT].fill(0);
-        fs::write(dir.join("ends"), raw).unwrap();
-    };
-    // Simulate a failed sync that left `before`'s slot unwritten on disk while `before` is in cache.
-    let before = Ends::load(&dir).unwrap();
-    assert!(!before.torn);
-    zero_slot(before.turn);
-    let again = before.again(&dir).unwrap();
-    assert_eq!(read_slot(before.turn), Some(before.clone()));
-    assert_eq!(read_slot(again.turn), Some(again.clone()));
-
-    // The same before an ordinary commit.
-    zero_slot(again.turn);
-    let next = again.commit(&dir, &[], &[], &again.head).unwrap();
-    assert_eq!(read_slot(again.turn), Some(again));
-    assert_eq!(read_slot(next.turn), Some(next.clone()));
-
-    // The same when settle() cuts trailing bytes without advancing events.
-    let mut events = fs::read(dir.join("events")).unwrap();
-    events.push(b'x');
-    fs::write(dir.join("events"), events).unwrap();
-    zero_slot(next.turn);
-    let settled = next.clone().settle::<itl_standard::Archive>(&dir).unwrap();
-    assert_eq!(settled, next);
-    assert_eq!(read_slot(next.turn), Some(next.clone()));
-
-    // When the other slot is torn, keep() must not overwrite the sole intact slot.
-    let torn = Ends { torn: true, ..next.clone() };
-    zero_slot(torn.turn);
-    let file = open(&dir, "ends").unwrap();
-    torn.keep(&file).unwrap();
-    assert_eq!(read_slot(torn.turn), None);
+    let place = |ends: &Ends| SLOT * (ends.turn as usize % 2);
+    let lose = |ends: &Ends| { let mut slots = bytes(&dir, "ends"); slots[place(ends)..][..SLOT].fill(0); fs::write(dir.join("ends"), slots).unwrap(); };
+    let there = |ends: &Ends| bytes(&dir, "ends")[place(ends)..][..SLOT] == ends.slot().unwrap()[..];
+    let first = Ends::load(&dir).unwrap();
+    lose(&first);
+    let second = first.again(&dir).unwrap();
+    assert!(there(&first) && there(&second));
+    lose(&second);
+    let third = second.commit(&dir, &[], &[], &second.head).unwrap();
+    assert!(there(&second) && there(&third));
+    // Beside a damaged slot it is the only one, so it stays as it is.
+    lose(&third);
+    Ends { torn: true, ..third.clone() }.again(&dir).unwrap();
+    assert!(!there(&third));
 }

@@ -37,6 +37,7 @@ STAGING = ".itl-backup-"
 ID = re.compile("[0-9a-f]{64}")
 DAYS = 14                     # the newest days that keep their copy, besides the first copy of every month
 LATE = timedelta(days=2)
+SLOT = re.compile(rb'\{"sha256":"([0-9a-f]{64})","tip":(.*)\}\0*', re.DOTALL)    # one of the two in the file `ends`
 BLOCK = {"events": 64 << 10, "payloads": 4 << 20}    # how much itl compresses at once
 
 
@@ -114,11 +115,9 @@ def ends(tip: bytes, slots: bytes) -> dict:
     found = []
     with contextlib.suppress(ValueError, AttributeError):
         if not tip or json.loads(tip).get("this history needs a newer itl") == 2:
-            for slot in (slots[:4096].rstrip(b"\0"), slots[4096:].rstrip(b"\0")):
-                if slot.startswith(b'{"sha256":"') and slot.endswith(b"}"):
-                    text = slot.partition(b'"tip":')[2][:-1]
-                    if slot[11:75] == hashlib.sha256(text).hexdigest().encode():
-                        found.append(json.loads(text))
+            for slot in map(SLOT.fullmatch, (slots[:4096], slots[4096:])):
+                if slot and hashlib.sha256(slot[2]).hexdigest().encode() == slot[1]:
+                    found.append(json.loads(slot[2]))
     return max(found, key=lambda tip: tip["turn"], default={})
 
 
@@ -170,7 +169,7 @@ def pack(tar: tarfile.TarFile, itl: Path) -> None:
         for part, file in zip(parts, files):
             with file:
                 tar.addfile(part, file)
-        # The rows for lookups and transient waiting requests are left out.
+        # Left out are the rows for lookups, since itl makes them again where they are missing, and requests that wait for a writer.
         add(*(path for path in sorted(folder.iterdir()) if path.name not in ("queue", "waiting", "ends", *own) and not path.name.startswith("rows-")))
 
     add(itl)
