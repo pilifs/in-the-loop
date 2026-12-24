@@ -81,8 +81,10 @@ Today `link_commits` needs a record that the session made an earlier mutable anc
 
 [`itl why REV`](../engine/cli/README.md#let-a-commit-name-its-session) shows the recorded sessions named in the
 commit message and, for a merge, in the messages it brings in. There can be several or none. Those names alone
-cannot tell you whose command made the commit. `sync.py trace REV` can (`made by`), on the machine that made it: the
-writer keeps a local record of it, and no commit carries it.
+cannot tell you whose command made the commit. On the machine that made it, `sync.py trace REV` lists the
+sessions the writer recorded for that change (`made by`). The writer attributes the change to a single session
+only when all its records agree. A damaged session on that change or an unreadable change identifier leaves the
+maker unknown. A damaged session on an identifiable different change has no effect. These records stay local.
 
 **The session that makes a commit is one of them, wherever it was started.** `sync.py commit` syncs the session
 that runs it (`ANTIGRAVITY_CONVERSATION_ID`, Codex's `CODEX_THREAD_ID`, or `CLAUDE_CODE_SESSION_ID`) even when its client keeps the transcript in

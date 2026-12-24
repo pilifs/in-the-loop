@@ -35,13 +35,38 @@ from cost_tier import cost  # noqa: E402
 
 
 class WhoMadeACommit(unittest.TestCase):
+    def test_an_unreadable_maker_record_cannot_leave_a_sole_producer(self):
+        from factory.landing.writer_trace import makers
+        from factory.older.sync_commands.writer import attributed
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "commits-made.jsonl"
+            services = mock.Mock()
+            services.state.STATE = root
+            services.repo.jj.return_value = SimpleNamespace(returncode=0, stdout="one")
+            first = json.dumps({"change": "one", "session": "first"}) + "\n"
+            path.write_text(first * 2)
+            self.assertEqual(attributed(services, "candidate"), "first")
+            path.write_text(first + json.dumps({"change": "one", "session": "other"}))
+            self.assertEqual(makers(root, "one"), ["first", "other"])
+            self.assertIsNone(attributed(services, "candidate"))
+            damaged = [json.dumps({"change": "one", "session": s}) for s in (None, 7, [], "", " ", "bad id")]
+            for tail in ["{", "null", "[]", "{}", json.dumps({"change": "one"}), *damaged]:
+                with self.subTest(tail=tail):
+                    for text in (first + tail, tail + "\n" + first):
+                        path.write_text(text)
+                        self.assertEqual(makers(root, "one"), [])
+                        self.assertIsNone(attributed(services, "candidate"))
+
     def test_the_session_that_ran_the_command_is_named_apart_from_one_that_was_at_work_beside_it(self):
         from factory.landing import writer_trace
 
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / ".jj").mkdir()
-            (root / "commits-made.jsonl").write_text("".join(json.dumps({"change": c, "session": s}) + "\n" for c, s in (("one", "maker"), ("two", "beside"), ("one", 7))) + "null\n[]\n")
+            rows = (("one", "maker"), ("two", "beside"), ("two", 7))
+            (root / "commits-made.jsonl").write_text("".join(json.dumps({"change": c, "session": s}) + "\n" for c, s in rows))
             services = mock.Mock()
             services.repo.REPO, services.state.STATE = root, root
             services.repo.session_trailers.return_value = [("maker", ""), ("beside", "")]

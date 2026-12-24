@@ -12,14 +12,30 @@ from factory.landing.writer_workspace import configured
 
 
 def makers(state, change):
-    """The sessions whose own command made this change, as the machine that made it recorded (sync.note_commit_made).
-    The trace lines of a commit also name sessions that were only at work beside it."""
+    """Return the recorded makers only if the records for this change can be read in full.
+
+    The writer attributes a change to a sole maker. Losing a damaged second entry could make one
+    session look unique. An unreadable change ID leaves us unable to exclude the entry either.
+    """
+    if not change:
+        return []
+    sessions = set()
     try:
-        rows = [json.loads(line) for line in (state / "commits-made.jsonl").read_text().splitlines() if line.strip()]
+        for line in (state / "commits-made.jsonl").read_text().splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if not isinstance(row, dict) or not isinstance(row.get("change"), str) or not row["change"].strip():
+                return []
+            if row["change"] != change:
+                continue
+            session = row.get("session")
+            if not isinstance(session, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", session):
+                return []
+            sessions.add(session)
     except (OSError, ValueError):
         return []
-    made = [row.get("session") for row in rows if isinstance(row, dict) and change and row.get("change") == change]
-    return sorted({session for session in made if isinstance(session, str) and session})
+    return sorted(sessions)
 
 
 def lookup(s, revision):
@@ -129,7 +145,7 @@ def run(s, args, machine):
         print(json.dumps(doc, sort_keys=True))
     else:
         print(f"{doc['revision']}  {doc['state']}  (as of {doc['asOf']})")
-        print(f"  made by {', '.join(doc['madeBy']) or 'a session this machine has no record of'}")
+        print(f"  made by {', '.join(doc['madeBy'])}" if doc["madeBy"] else "  maker unknown")
         for row in doc["bindings"]:
             print(
                 f"  {row['session']}  {row['binding'] or 'legacy'}  {row['state']}  {row.get('publicUrl') or row.get('reason') or ''}"
