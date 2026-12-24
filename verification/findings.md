@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-agy-setup-leaves-no-wait-marker: a setup agent on Codex or Antigravity leaves no mark of the jobs it waits for
+### VF-151: a setup agent on Codex or Antigravity leaves no mark of the jobs it waits for
 
 - **Status**: open. The watcher works around it, so nothing is blocked. For whoever next changes [`jobs/setup.py`](../jobs/setup.py) or [`agent_client.py`](../factory/clients/agent_client.py). Not while a setup is running.
 - **Raised**: 2026-12-24 on `claude-vm` by the queue's watcher (session `6c5c7798…`), from the setups of `proof-01-arithmetic`, `proof-02-collections` and `proof-03-stateful-io`, the first ones on Antigravity.
