@@ -19,8 +19,8 @@ The [procedure](../README.md#procedure-for-agents) says how traces are made, and
 | Subagents | 218 |
 | Tokens written | 159,948,584 |
 | Tokens read | 55,351,570,691 (98.8% from cache) |
-| Commits with a trace | 9,998 |
-| Log snapshots | 13,156 (136409.2 MB gzipped, 10,401 uploaded) |
+| Commits with a trace | 9,999 |
+| Log snapshots | 13,157 (136647.0 MB gzipped, 10,401 uploaded) |
 | Rendered when `main` was | `c35673ddba71`, promotion `20261219T214416Z-c35673ddba71` |
 
 ## Sessions
@@ -736,7 +736,7 @@ Oldest first. *Elapsed* is the time from first to last message, so it includes p
 | 2026-12-24 17:28 UTC | [MAT-V strategic work oversight](162a5bb2-d3f8-4ec1-9831-ccbab6716ce9/summary.md) | open | 2 h 45 min | `claude-opus-5-6` | 10 | 59 | 104 | 1 | 0 | 278,953 | 2 |
 | 2026-12-24 17:31 UTC | [01a2a91b-323c-78b1-ae03-8e94c63bdd04](01a2a91b-323c-78b1-ae03-8e94c63bdd04/summary.md) | open | 2 h 42 min | `gpt-6.3-astra` | 5 | 326 | 564 | 10 | 1 | 286,693 | 3 |
 | 2026-12-24 17:32 UTC | [SET-T proof job disk usage](9885799a-bf32-45b8-a611-a1121b983774/summary.md) | open | 2 h 41 min | `claude-opus-5-6` | 10 | 77 | 139 | 5 | 1 | 379,651 | 4 |
-| 2026-12-24 18:33 UTC | [01a2a953-128c-7c01-8047-e80688a1c6af](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) | open | 2 h 12 min | `gpt-6.3-astra` | 4 | 372 | 668 | 18 | 0 | 399,025 | 7 |
+| 2026-12-24 18:33 UTC | [01a2a953-128c-7c01-8047-e80688a1c6af](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) | open | 2 h 12 min | `gpt-6.3-astra` | 4 | 372 | 668 | 18 | 0 | 399,025 | 8 |
 | 2026-12-24 18:43 UTC | [e3dfa478-9fee-4256-a6ed-3edc9f11baf3](e3dfa478-9fee-4256-a6ed-3edc9f11baf3/summary.md) | open | 1 h 51 min | `gemini-4-neon` | 8 | 130 | 310 | 7 | 2 | 509,475 | 11 |
 | 2026-12-24 18:46 UTC | [OCO main:29 OpenCode/Pi workers](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) | open | 2 h 1 min | `claude-opus-5-6` | 4 | 119 | 179 | 0 | 0 | 495,607 | 10 |
 | 2026-12-24 18:57 UTC | [Slow timing tests report](564572ed-bc31-4967-9e96-f5789b319ca4/summary.md) | open | 1 h 23 min | `claude-opus-5-6` | 19 | 90 | 139 | 3 | 0 | 471,408 | 8 |
@@ -11519,8 +11519,9 @@ Every commit with a trace, oldest first, with the sessions it carries a trace fo
 | 9994 | change `ptwlqstz` | Group pair commands in factory help and keep the overview short | [`01a2a90c`](01a2a90c-8470-7a90-bf95-8dc5b2a3afe2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a90c-8470-7a90-bf95-8dc5b2a3afe2/fbdbd69faf1e9febc6799a7fb20b9bcf4a001b5519d4670849b1028862868e17.jsonl.gz)) |
 | 9995 | change `qlzqlswz` | Check private OpenCode and Pi session continuity offline | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/5291bdb45cddb8c466d017dce6d04d1461abbbf55b20dff0f78638397c634761.jsonl.gz)) |
 | 9996 | change `mzoxwxxn` | Test OpenCode and Pi worker continuity (verification pending) | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/023c0d991894fd0d48a458b4f0e997786f7ae444d29a162ec7a98485247a9256.jsonl.gz)) |
-| 9997 | change `qqusomyz` | Add timing cost tier, case-level Python retries, and timing fixes | [`e3dfa478`](e3dfa478-9fee-4256-a6ed-3edc9f11baf3/summary.md) ([log](https://terminalvalue.net/raw-traces/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/131a2e56303649c598779d6044f900d59c76616a11379ea88af4aff57876f9a5.jsonl.gz)) |
-| 9998 | change `umvltnzy` | Read OpenCode and Pi results as the pinned clients write them | [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) ([log](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/59ac3e0b1557915f59aa19cae3b9cfacbc10a0727e2c82303e55da51d73ad11c.jsonl.gz)) |
+| 9997 | change `xqmmozou` | Verify OpenCode message history across an in-flight shell call | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/a55f890f7dc06e90b25ac1fc5fd263064204d3ab6c156989875fd9d17f0099da.jsonl.gz)) |
+| 9998 | change `qqusomyz` | Add timing cost tier, case-level Python retries, and timing fixes | [`e3dfa478`](e3dfa478-9fee-4256-a6ed-3edc9f11baf3/summary.md) ([log](https://terminalvalue.net/raw-traces/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/131a2e56303649c598779d6044f900d59c76616a11379ea88af4aff57876f9a5.jsonl.gz)) |
+| 9999 | change `umvltnzy` | Read OpenCode and Pi results as the pinned clients write them | [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) ([log](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/59ac3e0b1557915f59aa19cae3b9cfacbc10a0727e2c82303e55da51d73ad11c.jsonl.gz)) |
 
 ## Logs
 
@@ -11639,7 +11640,7 @@ Logs are immutable snapshots: each commit points at the log as it stood when the
 | [`72d38e75`](72d38e75-aae0-402e-9b8a-881beec53824/summary.md) | 19 | 19 | 30.8 MB | [`899d4403f2b2`](https://terminalvalue.net/raw-traces/72d38e75-aae0-402e-9b8a-881beec53824/899d4403f2b2a0909e5a6b90d70b75b6fdd06876f953c84931aeba6ed741b941.jsonl.gz) |
 | [`0c1ceb11`](0c1ceb11-1913-4783-af0d-e3fa5724273b/summary.md) | 6 | 6 | 2.5 MB | [`c1c42ffaf7db`](https://terminalvalue.net/raw-traces/0c1ceb11-1913-4783-af0d-e3fa5724273b/c1c42ffaf7db4e4760ae1c502150d8043c016b95e69700ecace0c390f02645af.jsonl.gz) |
 | [`a4ac2b6c`](a4ac2b6c-a5b9-4507-a21e-1b56ae8b2c31/summary.md) | 37 | 37 | 175.9 MB | [`4742b15c6bca`](https://terminalvalue.net/raw-traces/a4ac2b6c-a5b9-4507-a21e-1b56ae8b2c31/4742b15c6bca1452a2ada08f549dd989d1da9947643134e5a5daf9359a05a89a.jsonl.gz) |
-| [`6c5c7798`](6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3776 | 3041 | 73386.8 MB | `5994aa593fe7`, not uploaded |
+| [`6c5c7798`](6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3776 | 3041 | 73456.3 MB | `5994aa593fe7`, not uploaded |
 | [`48807e20`](48807e20-0bdb-4031-8ced-d21d16fc3816/summary.md) | 4 | 4 | 0.4 MB | [`1d7e417218bd`](https://terminalvalue.net/raw-traces/48807e20-0bdb-4031-8ced-d21d16fc3816/1d7e417218bd36687631cd85bea645246892db4a9d43376d150c17a490bf6a3c.jsonl.gz) |
 | [`3e8cabab`](3e8cabab-4a28-4a79-8207-69568d9e8162/summary.md) | 59 | 59 | 212.8 MB | [`33dc67c399d5`](https://terminalvalue.net/raw-traces/3e8cabab-4a28-4a79-8207-69568d9e8162/33dc67c399d55e3f8f6d01dc255d71fc103b69f2b8ac4a3f397849b72df6df7b.jsonl.gz) |
 | [`5399f71b`](5399f71b-f38b-4670-8fbe-9aa44d5cd46d/summary.md) | 3 | 3 | 0.3 MB | [`fdebcf4957a5`](https://terminalvalue.net/raw-traces/5399f71b-f38b-4670-8fbe-9aa44d5cd46d/fdebcf4957a593489f34ce5d5d240d8c0bc494c33a6c1c3efda1eb0013f0e7ad.jsonl.gz) |
@@ -11662,7 +11663,7 @@ Logs are immutable snapshots: each commit points at the log as it stood when the
 | [`b74acbd8`](b74acbd8-95de-40d7-8793-79948e8c27ae/summary.md) | 7 | 7 | 1.9 MB | [`728f5d1c9588`](https://terminalvalue.net/raw-traces/b74acbd8-95de-40d7-8793-79948e8c27ae/728f5d1c9588b8ae8e3cffe6394cbaec4aea15cedce3a404b1811d7e89c710cb.jsonl.gz) |
 | [`6da9b537`](6da9b537-ecce-46cf-99fa-7cae16e7ce99/summary.md) | 2 | 2 | 0.2 MB | [`d5b3ff93d2f4`](https://terminalvalue.net/raw-traces/6da9b537-ecce-46cf-99fa-7cae16e7ce99/d5b3ff93d2f464f79d4c2c3b63c435663917ad81d37a274a6519c9da315b7f3d.jsonl.gz) |
 | [`a13e8c12`](a13e8c12-3309-4127-8c89-e4cfdae07ce6/summary.md) | 1 | 1 | 0.3 MB | [`965570933c02`](https://terminalvalue.net/raw-traces/a13e8c12-3309-4127-8c89-e4cfdae07ce6/965570933c0206c64a18c5652f4f74be1de3807449c6f9f9a26e20a3211055fc.jsonl.gz) |
-| [`e61d882b`](e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 1912 | 1430 | 23918.0 MB | `e5eaf22fb7f6`, not uploaded |
+| [`e61d882b`](e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 1912 | 1430 | 23965.4 MB | `e5eaf22fb7f6`, not uploaded |
 | [`7ece8184`](7ece8184-b148-4351-92d8-d634606b823e/summary.md) | 20 | 20 | 36.3 MB | [`b38cb00ee8e3`](https://terminalvalue.net/raw-traces/7ece8184-b148-4351-92d8-d634606b823e/b38cb00ee8e399df658a029f6c5f27883260d8a5bdaeb066de451cd7b1f2e2ba.jsonl.gz) |
 | [`f8bc7b54`](f8bc7b54-f877-4ee9-8e3a-b5ffbba621bc/summary.md) | 31 | 31 | 119.0 MB | [`48d54253e884`](https://terminalvalue.net/raw-traces/f8bc7b54-f877-4ee9-8e3a-b5ffbba621bc/48d54253e8843aecedd54821ca07cb9abf899068117a636ea6bbe0bb7d6b2391.jsonl.gz) |
 | [`9896d870`](9896d870-fb47-4f3c-ba4d-5b1d3e64719c/summary.md) | 27 | 27 | 82.8 MB | [`2a57c9145b73`](https://terminalvalue.net/raw-traces/9896d870-fb47-4f3c-ba4d-5b1d3e64719c/2a57c9145b731f5630b7d63c9e4dd9e494aa5d928201a4ec0c936f217b394fc0.jsonl.gz) |
@@ -12011,7 +12012,7 @@ Logs are immutable snapshots: each commit points at the log as it stood when the
 | [`01a25cc5`](01a25cc5-b4f3-7fc2-9420-375ae5e668bd/summary.md) | 2 | 2 | 0.8 MB | [`d566294ee09f`](https://terminalvalue.net/raw-traces/01a25cc5-b4f3-7fc2-9420-375ae5e668bd/d566294ee09f6aa61cdbc9185f3ac25e8d2f971ec4eccffd962f21e299d37130.jsonl.gz) |
 | [`01a25cc5`](01a25cc5-b510-7482-8842-10b48e2ddff0/summary.md) | 2 | 2 | 0.2 MB | [`bed3638dda64`](https://terminalvalue.net/raw-traces/01a25cc5-b510-7482-8842-10b48e2ddff0/bed3638dda649244cfbf3c50cf560d6191e5245749ffe113a208da02d524571c.jsonl.gz) |
 | [`01a25ce7`](01a25ce7-50a4-7d00-b024-676398e95aa2/summary.md) | 4 | 4 | 0.9 MB | [`9923039a9441`](https://terminalvalue.net/raw-traces/01a25ce7-50a4-7d00-b024-676398e95aa2/9923039a9441db873dd235a09d0dbe58f84040b740bac9f94029651b4d84e8c5.jsonl.gz) |
-| [`4e845798`](4e845798-efd9-4e2e-98ee-f174cf5c2176/summary.md) | 272 | 120 | 2072.6 MB | `c36e2d2b2114`, not uploaded |
+| [`4e845798`](4e845798-efd9-4e2e-98ee-f174cf5c2176/summary.md) | 272 | 120 | 2088.3 MB | `c36e2d2b2114`, not uploaded |
 | [`01a25d26`](01a25d26-fa91-7612-b918-cf086cbac7a5/summary.md) | 2 | 2 | 0.7 MB | [`a3f1547d560f`](https://terminalvalue.net/raw-traces/01a25d26-fa91-7612-b918-cf086cbac7a5/a3f1547d560f6c0e387a0bae0dca536084f68ee19e5bc876e55be53c20a62bc5.jsonl.gz) |
 | [`997d8351`](997d8351-edfa-4298-b831-83c72d40114c/summary.md) | 2 | 2 | 0.6 MB | [`80e31867fc4e`](https://terminalvalue.net/raw-traces/997d8351-edfa-4298-b831-83c72d40114c/80e31867fc4e11a98d2faf364db6a8683f62ce47f134892d556fc667872df04b.jsonl.gz) |
 | [`01a25d3e`](01a25d3e-90b8-7a51-84d0-ef1e38a8399e/summary.md) | 2 | 2 | 0.7 MB | [`1e7800083a2e`](https://terminalvalue.net/raw-traces/01a25d3e-90b8-7a51-84d0-ef1e38a8399e/1e7800083a2e0c7974213543435e3509f9d7cb734471e9ef596816975b3e4da4.jsonl.gz) |
@@ -12193,7 +12194,7 @@ Logs are immutable snapshots: each commit points at the log as it stood when the
 | [`2774e682`](2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) | 16 | 0 | 30.9 MB | `d9cd42511af8`, not uploaded |
 | [`01a2995d`](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) | 6 | 0 | 2.5 MB | `1d5e2b370bc7`, not uploaded |
 | [`01a299d0`](01a299d0-80c4-7242-85d3-e73c0f342578/summary.md) | 32 | 0 | 47.8 MB | `ae8deddebb2d`, not uploaded |
-| [`98159796`](98159796-01e5-41dc-a107-1230d879f5ec/summary.md) | 130 | 0 | 449.0 MB | `8a700b03fd33`, not uploaded |
+| [`98159796`](98159796-01e5-41dc-a107-1230d879f5ec/summary.md) | 130 | 0 | 483.5 MB | `8a700b03fd33`, not uploaded |
 | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) | 58 | 0 | 220.5 MB | `f08bf7c78aaa`, not uploaded |
 | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) | 59 | 0 | 164.3 MB | `32f8d2588669`, not uploaded |
 | [`48fe74fc`](48fe74fc-51da-4bb8-ad49-791394cfdd40/summary.md) | 3 | 0 | 0.4 MB | `e6fe870c4e07`, not uploaded |
@@ -12203,17 +12204,17 @@ Logs are immutable snapshots: each commit points at the log as it stood when the
 | [`f49ebafa`](f49ebafa-c624-4575-96db-67352407e8d5/summary.md) | 4 | 0 | 0.6 MB | `d767c0c6e318`, not uploaded |
 | [`3bb364d1`](3bb364d1-3782-487e-b6d7-813681bb702a/summary.md) | 4 | 0 | 0.4 MB | `8c0ce40654bb`, not uploaded |
 | [`f01ec6b4`](f01ec6b4-7234-48c4-ab43-fce58e47e5a4/summary.md) | 4 | 0 | 1.1 MB | `6665b9ebc7b8`, not uploaded |
-| [`6279d76b`](6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/summary.md) | 141 | 0 | 599.2 MB | `f1ceb981bd9b`, not uploaded |
+| [`6279d76b`](6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/summary.md) | 141 | 0 | 615.1 MB | `f1ceb981bd9b`, not uploaded |
 | [`e589c618`](e589c618-1e7e-4b6d-9896-5ced6fa2c60e/summary.md) | 3 | 0 | 0.6 MB | `ef8324e1d310`, not uploaded |
 | [`40969433`](40969433-9db9-4bd2-8687-1762e4da6ac9/summary.md) | 2 | 0 | 0.4 MB | `1cfe829e855f`, not uploaded |
 | [`8e455ee3`](8e455ee3-8534-4daf-bc02-a211ba141a74/summary.md) | 3 | 0 | 0.5 MB | `664137f07f2d`, not uploaded |
 | [`bbcd9cee`](bbcd9cee-13c1-46ea-a4e0-a8247fa00844/summary.md) | 3 | 0 | 0.4 MB | `07a0139e7fcf`, not uploaded |
 | [`687ba446`](687ba446-4104-4482-a49f-c54f24079417/summary.md) | 5 | 0 | 1.3 MB | `781113291d3d`, not uploaded |
-| [`1a460a42`](1a460a42-1e34-438d-b713-9fcb3b2588b8/summary.md) | 23 | 0 | 14.2 MB | `8ac43ad35aea`, not uploaded |
-| [`d47ff0bb`](d47ff0bb-01df-4e9c-96e3-cf4b6b030420/summary.md) | 77 | 0 | 99.8 MB | `f24df1280c8d`, not uploaded |
+| [`1a460a42`](1a460a42-1e34-438d-b713-9fcb3b2588b8/summary.md) | 23 | 0 | 46.4 MB | `8ac43ad35aea`, not uploaded |
+| [`d47ff0bb`](d47ff0bb-01df-4e9c-96e3-cf4b6b030420/summary.md) | 77 | 0 | 105.3 MB | `f24df1280c8d`, not uploaded |
 | [`0fef4f6c`](0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/summary.md) | 50 | 0 | 72.2 MB | `05ff99e93c97`, not uploaded |
 | [`01a2a1e8`](01a2a1e8-47dc-7211-b25b-7d055f08d9e1/summary.md) | 2 | 0 | 1.1 MB | `2d79c8f9f08c`, not uploaded |
-| [`01a2a1e9`](01a2a1e9-2219-72b3-bac5-c8af066fdaa4/summary.md) | 23 | 0 | 20.1 MB | `b4b90905ce69`, not uploaded |
+| [`01a2a1e9`](01a2a1e9-2219-72b3-bac5-c8af066fdaa4/summary.md) | 23 | 0 | 24.9 MB | `b4b90905ce69`, not uploaded |
 | [`01a2a1e9`](01a2a1e9-51bd-7f41-b169-af494bb8e68c/summary.md) | 30 | 0 | 37.0 MB | `d27960cd6cdb`, not uploaded |
 | [`2d66867a`](2d66867a-6c7a-4645-ad7a-97659a522656/summary.md) | 1 | 0 | 0.1 MB | `bb8d158d99d3`, not uploaded |
 | [`2d0357c2`](2d0357c2-1c63-43cf-ad93-763b4745324e/summary.md) | 1 | 0 | 0.1 MB | `ffa8143a994c`, not uploaded |
@@ -12222,24 +12223,24 @@ Logs are immutable snapshots: each commit points at the log as it stood when the
 | [`33b75d25`](33b75d25-68d0-47ff-97f5-7c7ed7b874c5/summary.md) | 1 | 0 | 0.1 MB | `74ba6c437ca8`, not uploaded |
 | [`01a2a230`](01a2a230-e25f-7383-af6e-5357795c2c8e/summary.md) | 57 | 0 | 122.3 MB | `8447da637698`, not uploaded |
 | [`cf34bd7a`](cf34bd7a-ed05-44d3-8f33-7266b830ff5a/summary.md) | 2 | 0 | 0.8 MB | `0eb9a0bdf502`, not uploaded |
-| [`01a2a3a4`](01a2a3a4-414e-7e22-b294-d147eee5bffc/summary.md) | 15 | 0 | 4.8 MB | `54f6a69c35ca`, not uploaded |
-| [`01a2a4aa`](01a2a4aa-8db9-7b23-89d4-4124b94e102f/summary.md) | 8 | 0 | 2.4 MB | `cf0074b79a97`, not uploaded |
+| [`01a2a3a4`](01a2a3a4-414e-7e22-b294-d147eee5bffc/summary.md) | 15 | 0 | 5.5 MB | `54f6a69c35ca`, not uploaded |
+| [`01a2a4aa`](01a2a4aa-8db9-7b23-89d4-4124b94e102f/summary.md) | 8 | 0 | 6.7 MB | `cf0074b79a97`, not uploaded |
 | [`43623657`](43623657-b1b2-4fc7-bf60-e45fda7222c6/summary.md) | 8 | 0 | 1.5 MB | `e9ee380ed3f4`, not uploaded |
 | [`3e004806`](3e004806-19ae-4be4-98c9-02223aad07f4/summary.md) | 6 | 0 | 0.9 MB | `0a425c8d7511`, not uploaded |
-| [`9acd693a`](9acd693a-4977-45f7-b65d-61badec30dd7/summary.md) | 6 | 0 | 2.1 MB | `894741cf3a53`, not uploaded |
+| [`9acd693a`](9acd693a-4977-45f7-b65d-61badec30dd7/summary.md) | 6 | 0 | 2.6 MB | `894741cf3a53`, not uploaded |
 | [`fca947ce`](fca947ce-5608-4213-b42e-347221e7895e/summary.md) | 1 | 0 | 0.1 MB | `84ccd9a2f034`, not uploaded |
-| [`958866b1`](958866b1-0186-43e6-b061-34473f3de2be/summary.md) | 10 | 0 | 3.8 MB | `907362af1513`, not uploaded |
+| [`958866b1`](958866b1-0186-43e6-b061-34473f3de2be/summary.md) | 10 | 0 | 5.9 MB | `907362af1513`, not uploaded |
 | [`9da3a22c`](9da3a22c-e03d-40da-ab54-4879f67ce57e/summary.md) | 1 | 0 | 0.0 MB | `41f410fc0eca`, not uploaded |
-| [`1167654a`](1167654a-07b1-4880-bd64-40bfa24aea1f/summary.md) | 12 | 0 | 1.7 MB | `7a713431126a`, not uploaded |
+| [`1167654a`](1167654a-07b1-4880-bd64-40bfa24aea1f/summary.md) | 12 | 0 | 3.0 MB | `7a713431126a`, not uploaded |
 | [`01a2a90c`](01a2a90c-8470-7a90-bf95-8dc5b2a3afe2/summary.md) | 4 | 0 | 2.1 MB | `b8d39c38f53a`, not uploaded |
 | [`162a5bb2`](162a5bb2-d3f8-4ec1-9831-ccbab6716ce9/summary.md) | 1 | 0 | 0.2 MB | `4f4736a4b7ca`, not uploaded |
 | [`01a2a91b`](01a2a91b-323c-78b1-ae03-8e94c63bdd04/summary.md) | 2 | 0 | 0.6 MB | `68b8a79648bf`, not uploaded |
 | [`9885799a`](9885799a-bf32-45b8-a611-a1121b983774/summary.md) | 3 | 0 | 0.6 MB | `8724e930f253`, not uploaded |
-| [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) | 5 | 0 | 0.8 MB | `d1414f1bdd2e`, not uploaded |
-| [`e3dfa478`](e3dfa478-9fee-4256-a6ed-3edc9f11baf3/summary.md) | 6 | 0 | 2.7 MB | `f8777d525575`, not uploaded |
-| [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) | 7 | 0 | 0.8 MB | `67b0dfb8f23d`, not uploaded |
+| [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) | 6 | 0 | 2.8 MB | `d1414f1bdd2e`, not uploaded |
+| [`e3dfa478`](e3dfa478-9fee-4256-a6ed-3edc9f11baf3/summary.md) | 6 | 0 | 3.2 MB | `f8777d525575`, not uploaded |
+| [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) | 7 | 0 | 1.5 MB | `67b0dfb8f23d`, not uploaded |
 | [`564572ed`](564572ed-bc31-4967-9e96-f5789b319ca4/summary.md) | 6 | 0 | 1.7 MB | `5006f328fdc6`, not uploaded |
-| [`9cb58e2d`](9cb58e2d-c06e-46b0-a57b-ebfb23417a2d/summary.md) | 2 | 0 | 0.1 MB | `731ef6dc2b47`, not uploaded |
+| [`9cb58e2d`](9cb58e2d-c06e-46b0-a57b-ebfb23417a2d/summary.md) | 2 | 0 | 0.2 MB | `731ef6dc2b47`, not uploaded |
 
 ## Session notes
 
