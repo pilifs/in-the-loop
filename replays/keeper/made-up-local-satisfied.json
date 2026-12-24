@@ -1,0 +1,92 @@
+{
+ "id": "made-up/local-satisfied",
+ "why": "A local probe verified the build while the maker was still claimed. The keeper can collect the result and ask for a runner for the reader.",
+ "input": {
+  "look": {
+   "automatic": true,
+   "began": "2026-12-24T02:00:05+00:00",
+   "finished": {
+    "maker": [
+     "passed",
+     "2026-12-24T01:50:00+00:00",
+     false
+    ]
+   },
+   "jobs": {
+    "reader": {
+     "builds": [
+      [
+       "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "local",
+       "satisfied"
+      ]
+     ]
+    }
+   },
+   "asked": null,
+   "cannotRun": {},
+   "drain": null,
+   "level": 1,
+   "meanwhile": [],
+   "permits": null,
+   "refused": [],
+   "running": [],
+   "storage": null,
+   "toRelease": {},
+   "uncommitted": {},
+   "ids": null,
+   "minPriority": null,
+   "rehearsal": null,
+   "stagedAway": {},
+   "broken": [],
+   "heard": null,
+   "stopped": false
+  },
+  "statuses": {
+   "maker": "passed"
+  },
+  "files": {
+   "jobs": [
+    [
+     "maker",
+     {
+      "id": "maker",
+      "purpose": "resolve",
+      "labels": {
+       "readiness": [
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+       ]
+      }
+     },
+     "rev"
+    ],
+    [
+     "reader",
+     {
+      "id": "reader",
+      "needs": [
+       {
+        "readiness": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+       }
+      ]
+     },
+     "rev"
+    ]
+   ],
+   "levels": {
+    "maker": 1,
+    "reader": 1
+   },
+   "priorities": {},
+   "problems": {}
+  }
+ },
+ "answer": {
+  "collect": [
+   "maker"
+  ],
+  "runner": [
+   "reader"
+  ]
+ }
+}

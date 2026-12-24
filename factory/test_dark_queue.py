@@ -299,6 +299,23 @@ class ARunnersQueue(unittest.TestCase):
 
 
 class JobsAtWork(unittest.TestCase):
+    def test_unread_is_visible_for_one_keeper_look_without_asking_for_work(self):
+        dark_box.client()
+        events, before = [], {}
+        for cause, said in (("first", {"collect": ["job"], "unread": ["other"]}),
+                            ("second", {"unread": ["other"]}), ("third", {})):
+            events.append({"kind": "QueueSeen", "id": cause, "item": "keeper", "occurred": None, "data": {}})
+            changes = [change["record"] for change in dark_queue.to_do(cause, said, before)]
+            self.assertEqual(changes[-1]["data"]["due"], int("collect" in said))
+            self.assertFalse(any(e["item"] == "keeper/unread" for e in changes))
+            events.extend(changes)
+            before = said
+        work = mock.Mock()
+        work.events.return_value = [{"event": event, "recorded": {"at": 1}} for event in events]
+        passes, _ = dark_queue.answers(work)
+        self.assertEqual([row["answer"] for row in passes.values()],
+                         [{"collect": ["job"], "unread": ["other"]}, {"unread": ["other"]}, {}])
+
     def test_the_runners_list_counts_once_it_was_compared_or_at_once_if_itl_cannot_know(self):
         dark_box.client()
         look = {"began": "2026-12-24T02:00:05.500+00:00", "since": "2026-12-24T02:00:00.100+00:00", "running": [["found", 1, 1]], "jobs": {}}

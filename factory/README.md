@@ -198,6 +198,10 @@ somebody has to collect, for which jobs a runner is needed, and which builds nob
   shared as well, in `pipeline.py`, and doesn't start it again, since that file changes for many other reasons.
 - **`unread`** means that nobody looked at something that decides. For example, `itl` has a job in its queue that the runner never asked about.
   That's a difference, and never an agreement.
+- **A local readiness check** can overlap the resolver finishing. The keeper may still see its claim when it asks the store, even
+  though the queue lists the result as finished. A local check that returned nothing waits for that resolver. A storage error that
+  returned `waiting` without naming a resolver leaves a request to resolve. A missing or mismatched observation stays visible as
+  `unread` on that look alone. It asks for no work.
 - **A look whose commits are gone** can't be decided any more. It's counted as explained, and the next one goes on.
 - **Looks are decided together,** at the latest ten minutes after the first of them, because reading the queue takes seconds. Until then
   they're shown as waiting.

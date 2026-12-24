@@ -137,7 +137,7 @@ def listed(holder, name: str) -> list:
     return found if isinstance(found, list) else []
 
 
-def queue(look: dict, statuses: dict, kept: dict, files: dict) -> tuple[dict, dict]:
+def queue(look: dict, statuses: dict, kept: dict, files: dict, *, keeper=False) -> tuple[dict, dict]:
     """What the pass had to decide about, in the form that `admission_look.answers` takes, and the jobs that the runner was told to leave.
     LOOK is what the runner saw, STATUSES how every job had ended by then, KEPT what earlier passes read of jobs that this one didn't, and
     FILES what the commits say."""
@@ -154,6 +154,7 @@ def queue(look: dict, statuses: dict, kept: dict, files: dict) -> tuple[dict, di
                                       pipeline.rehearsal_hold, ids, look["minPriority"], specs.get(look["rehearsal"]))
     taken = sorted((row for row in taken if ids or not replaced.closed_by(row[0]["id"])), key=scheduling.queue_order(files["priorities"]))
     taken, early, urgent = setup_permits.order(look["permits"], taken, pipeline.storage_service_step)
+    ask = keeper_build if keeper else build
     jobs = {}
     for job, _, _ in taken:
         read = jobs[job["id"]] = {**kept.get(job["id"], {}), **look["jobs"].get(job["id"], {}), "level": files["levels"][job["id"]]}
@@ -162,7 +163,7 @@ def queue(look: dict, statuses: dict, kept: dict, files: dict) -> tuple[dict, di
         read["problems"] = files["problems"].get(job["id"], [])
         if job.get("needs") and not read["problems"]:
             builds = iter(read.get("builds", ()))
-            read["needs"] = scheduling.prerequisites(job, known, lambda key: build(key, known, next(builds, None)))
+            read["needs"] = scheduling.prerequisites(job, known, lambda key: ask(key, known, next(builds, None)))
         if job["id"] not in urgent and setup_permits.held(look["permits"], job):
             read["unpermitted"] = True
     return {**look, "order": [row[0]["id"] for row in taken], "early": sorted(early), "urgent": sorted(urgent), "jobs": jobs}, left
@@ -179,6 +180,25 @@ def build(key: str, known, heard: list | None) -> dict:
     def store(question):
         return {"state": "unread", "why": ""} if (of, asked) != (key, question) else said and {"state": said, "why": ""}
     return scheduling.build(key, known, lambda: store("local"), lambda: store("receipt"))
+
+
+def keeper_build(key: str, known, heard: list | None) -> dict:
+    """A finished result can hide the claim that made the keeper ask the local question."""
+    unread = {"state": "unread", "why": ""}
+    if not isinstance(heard, (list, tuple)) or len(heard) != 3 or heard[0] != key:
+        return unread
+    _, question, said = heard
+    if not (question == "local" and said in (None, "satisfied", "waiting")
+            or question == "receipt" and said in ("satisfied", "waiting", "failed")
+            or question == "drive" and said == "waiting"):
+        return unread
+    answer = build(key, known, heard)
+    if question == "local" and answer["state"] == "unread" and answer.get("resolvers"):
+        # The result now suggests a receipt check. Only the local probe was made.
+        # Its null return waits for the resolver. A storage error returned waiting
+        # directly, without naming a resolver, so the keeper asks to resolve the key.
+        return {**answer, "state": "waiting"} if said is None else {"state": said, "why": ""}
+    return answer
 
 
 def answer(look: dict, statuses: dict, kept: dict, files: dict) -> dict:
@@ -217,7 +237,7 @@ def due(look: dict, statuses: dict, files: dict) -> dict:
     import scheduling
     import setup_permits
     # The keeper looks at each job anew. No runner may have seen it yet, or that one had other limits.
-    asked, left = queue(look, statuses, {job: {"plan": {"cannotRun": why}} for job, why in look["cannotRun"].items()}, files)
+    asked, left = queue(look, statuses, {job: {"plan": {"cannotRun": why}} for job, why in look["cannotRun"].items()}, files, keeper=True)
     specs = {job.get("id") or id_: job for id_, job, _ in files["jobs"]}
     sources = {job.get("id") or id_: source for id_, job, source in files["jobs"]}
     replaced = {str(job.get("supersedes")) for job in specs.values()}
@@ -235,7 +255,8 @@ def due(look: dict, statuses: dict, files: dict) -> dict:
         for need in read.get("needs", ()):
             if "readiness" in need and unanswered.setdefault(need["readiness"], need["state"] == "waiting" and not need.get("resolvers")):
                 wanted[need["readiness"]].append(rows[-1])
-    asking = {row["id"] for some in wanted.values() for row in some} | set(look["meanwhile"])
+    unread = {row["id"] for row in rows if any(need.get("state") == "unread" for need in row["needs"])}
+    asking = {row["id"] for some in wanted.values() for row in some} | set(look["meanwhile"]) | unread
     ready = [row["id"] for row in rows if row["state"] == "queued" and row["permitted"] and not row["supersededBy"] and row["id"] not in asking]
     for job, (status, at, asks) in look["finished"].items():
         rows.append({"id": job, "state": "finished", "result": {"status": status, "finishedAt": at, "attention": asks},
@@ -244,14 +265,15 @@ def due(look: dict, statuses: dict, files: dict) -> dict:
     collect = look["uncommitted"] or look["toRelease"] or look["finished"] and (not look["automatic"] or not settles or look["stopped"])
     builds = [key for key, some in wanted.items() if any(row["permitted"] and not row["supersededBy"] for row in some)]
     found = {"collect": {*look["finished"], *look["uncommitted"], *look["toRelease"]} if collect else (), "runner": () if look["drain"] or look["storage"] else ready,
-             "resolve": () if look["drain"] else builds}
+             "resolve": () if look["drain"] else builds, "unread": unread}
     return {action: sorted(names) for action, names in found.items() if names}
 
 
 def keeper_saw(basis: dict) -> dict:
     """What a pass of the keeper saw, in the form of a pass of the runner that asks for nothing special."""
     look = basis["look"]
-    return {**look, "began": look["at"], "running": [[job] for job in look["running"]], "jobs": {job: {"builds": heard} for job, heard in look["builds"].items()},
+    return {**look, "began": look["at"], "running": [[job] for job in look["running"]],
+            "jobs": {job: {"builds": heard} for job, heard in (look.get("builds") or {}).items() if heard},
             "ids": None, "minPriority": None, "rehearsal": None, "stagedAway": look["away"], "broken": [], "heard": None}
 
 

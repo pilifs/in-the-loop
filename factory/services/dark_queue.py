@@ -37,7 +37,7 @@ from factory.services import dark_box, dark_jobs
 from factory.services.dark_box import identity, open_journal, told
 
 KINDS = (Path(__file__).with_name("dark-jobs.toml"),)
-FORM = 3    # raise it if passes that were already decided have to be decided again, as in dark_box.py
+FORM = 4    # Replay keeper looks that saw a local probe and a finished resolver together.
 FEED = "feed/passes"
 PARTS = {"jobs/start": "starts", "keeper/act": "keeper"}    # the replay that has the reasons for differences
 LOST = "A commit that was read for it is gone, so nobody can decide this look again."
@@ -158,7 +158,10 @@ def answers(work) -> tuple[dict, float | None]:
         elif kind == "WorkDue":
             due[job] = data["names"]
         elif kind == "KeeperDecided":
-            passes[event["inputs"][0]]["answer"] = {action: names for action, names in due.items() if names}
+            answer = {action: names for action, names in due.items() if names}
+            if data.get("unread"):
+                answer["unread"] = data["unread"]
+            passes[event["inputs"][0]]["answer"] = answer
     return passes, began
 
 
@@ -315,8 +318,13 @@ def to_do(cause: str, said: dict, before: dict) -> list:
     """What the journal has to hold about a look of the keeper: the lists that aren't as BEFORE, and that all of them were looked at."""
     from itl_work import record, service
     event = lambda name, kind, item, data: record(identity(name, cause, item), kind, 1, item, data, actor=service("dark-run"), inputs=[cause])
-    return [*(event("due", "WorkDue", "keeper/" + action, {"names": said.get(action, [])}) for action in sorted(said.keys() | before.keys())
-              if said.get(action, []) != before.get(action, [])), event("decided", "KeeperDecided", "keeper", {"due": len(said)})]
+    # Missing evidence belongs to this look only. It never asks the keeper to do work.
+    actions = (said.keys() | before.keys()) - {"unread"}
+    data = {"due": len(said.keys() - {"unread"})}
+    if said.get("unread"):
+        data["unread"] = said["unread"]
+    return [*(event("due", "WorkDue", "keeper/" + action, {"names": said.get(action, [])}) for action in sorted(actions)
+              if said.get(action, []) != before.get(action, [])), event("decided", "KeeperDecided", "keeper", data)]
 
 
 def follows(look: dict, cause: str, said: dict, over: dict, jobs: dict, working: dict, blind: bool) -> tuple[list, dict, dict]:
