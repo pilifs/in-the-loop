@@ -1,0 +1,461 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "laws",
+ "case": "L3",
+ "registrationSha256": "335f3d1e0a101c7c1f67c4fea514302645a90ed3140bf62862ce3cf33789c854",
+ "checkerSha256": "e1aba7baad63d03c87da958104e37c60bb9eaafa651330f59657757851933ee9",
+ "leastSeconds": 240,
+ "job": "20261224-135000-proof-03-laws-l3-a6b4f612",
+ "source": "defefa71778807bef92cb9040145a9bff2025e5c",
+ "deployments": {
+  "fix": {
+   "archives": [
+    {
+     "file": "avro-1.12.0-SNAPSHOT.jar",
+     "sha256": "429cb5bd9d15a544ee1d212c6d7bc077ee16b79f06f22f48bc448f2309eb3d64"
+    },
+    {
+     "file": "jackson-core-2.15.2.jar",
+     "sha256": "303c99e82b1faa91a0bae5d8fbeb56f7e2adf9b526a900dd723bf140d62bd4b4"
+    },
+    {
+     "file": "jackson-databind-2.15.2.jar",
+     "sha256": "0eb2fdad6e40ab8832a78c9b22f58196dd970594e8d3d5a26ead87847c4f3a96"
+    },
+    {
+     "file": "jackson-annotations-2.15.2.jar",
+     "sha256": "04e21f94dcfee4b078fa5a5f53047b785aaba69d19de392f616e7a7fe5d3882f"
+    },
+    {
+     "file": "commons-compress-1.22.jar",
+     "sha256": "53d04a0efc7223baecaa303bd5d298eb0600e6b82b4076f9cecd558b97ba760b"
+    },
+    {
+     "file": "snappy-java-1.1.10.4.jar",
+     "sha256": "55b30c94e5c4cc2d4b6976916098d0678a8a6cc7427fa8c875621bd94e731ac8"
+    },
+    {
+     "file": "xz-1.9.jar",
+     "sha256": "211b306cfc44f8f96df3a0a3ddaf75ba8c5289eed77d60d72f889bb855f535e5"
+    },
+    {
+     "file": "zstd-jni-1.5.5-5.jar",
+     "sha256": "c78d4e139894f555d956d12fbfcf3d45af751d4b2f183880ed5f99b69b284416"
+    },
+    {
+     "file": "slf4j-api-1.7.36.jar",
+     "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0"
+    }
+   ],
+   "subjectFrom": "avro-1.12.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "L3.reusable-skips": {
+   "fix": {
+    "jvm": {
+     "points": 1323,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.057,
+     "output": "L3.reusable-skips.fix.json",
+     "sha256": "74329da8d8408e9edc9c1162f4d206282cf39949fcda923fed258abfeeb71b2b",
+     "paths": 50,
+     "solver_calls": 196,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.reusable-empties": {
+   "fix": {
+    "jvm": {
+     "points": 188,
+     "false": 82,
+     "threw": 0,
+     "first": [
+      "[] 0 -> false",
+      "[] 1 -> false",
+      "[0] 1 -> false",
+      "[0] 2 -> false",
+      "[97] 1 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.289,
+     "output": "L3.reusable-empties.fix.json",
+     "sha256": "eb1eb77001cb0719cee2739c8a8643abc8a1402899bc5948ab37b7bbc52bddf3",
+     "paths": 1,
+     "solver_calls": 10,
+     "verdict": "refuted",
+     "witness": ",0",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[] 0 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "L3.reusable-resets": {
+   "fix": {
+    "jvm": {
+     "points": 12400,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.139,
+     "output": "L3.reusable-resets.fix.json",
+     "sha256": "aaa16355c7187ee6991ff0ceb45bf6e8e235d731df4e365e5702e9d01035aca5",
+     "paths": 127,
+     "solver_calls": 394,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.reusable-unmarked": {
+   "fix": {
+    "jvm": {
+     "points": 188,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.073,
+     "output": "L3.reusable-unmarked.fix.json",
+     "sha256": "4a98df4e69554601366ea2a840358ebafec2bc3965561cba6aab4b434ce2ed68",
+     "paths": 23,
+     "solver_calls": 33,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.reusable-history": {
+   "fix": {
+    "jvm": {
+     "points": 26240,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 9.462,
+     "output": "L3.reusable-history.fix.json",
+     "sha256": "cfe4abd692d01cf3618c8d25f86475af6affb2638586b6cd252a27b79ad712d3",
+     "paths": 411,
+     "merges": 100,
+     "loops": [
+      "Law.history at pc 20",
+      "Law.of at pc 7"
+     ],
+     "relations": [
+      "Law.history at pc 20: HeapByteBuffer.position <= 0 or Law.at > history's local 5",
+      "Law.history at pc 20: HeapByteBuffer.position <= 4 * history's local 7",
+      "Law.history at pc 20: HeapByteBuffer.position <= history's local 1",
+      "Law.history at pc 20: HeapByteBuffer.position <= the length of Law.text",
+      "Law.history at pc 20: HeapByteBuffer.position = Law.at",
+      "Law.history at pc 20: Law.at <= 0 or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: Law.at <= 4 * history's local 7",
+      "Law.history at pc 20: Law.at <= history's local 1",
+      "Law.history at pc 20: Law.at <= history's local 3",
+      "Law.history at pc 20: Law.at <= the length of Law.text",
+      "Law.history at pc 20: Law.at >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 2 * history's local 7",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= HeapByteBuffer.position",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= Law.at",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= history's local 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or Law.at > history's local 5",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or Law.at >= 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < Law.at",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or history's local 6 < HeapByteBuffer.position",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or Law.at > history's local 5",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or Law.at >= 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or ReusableByteBufferInputStream.mark < HeapByteBuffer.position",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or ReusableByteBufferInputStream.mark < the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or history's local 6 < Law.at",
+      "Law.history at pc 20: history's local 6 + Law.at stays what it was",
+      "Law.history at pc 20: history's local 6 <= 2 * history's local 7",
+      "Law.history at pc 20: history's local 6 <= HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 6 <= Law.at",
+      "Law.history at pc 20: history's local 6 <= history's local 1",
+      "Law.history at pc 20: history's local 6 <= history's local 3",
+      "Law.history at pc 20: history's local 6 <= history's local 7",
+      "Law.history at pc 20: history's local 6 <= the length of Law.text",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or Law.at > history's local 5",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or Law.at >= 1",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or history's local 6 < Law.at",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or history's local 6 < the length of Law.text",
+      "Law.history at pc 20: history's local 6 = Law.at",
+      "Law.history at pc 20: history's local 6 = Law.at or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: history's local 6 = Law.at or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: history's local 6 = Law.at or Law.at > history's local 5",
+      "Law.history at pc 20: history's local 6 = Law.at or Law.at >= 1",
+      "Law.history at pc 20: history's local 6 = Law.at or ReusableByteBufferInputStream.mark < Law.at",
+      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < the length of Law.text",
+      "Law.history at pc 20: history's local 6 = ReusableByteBufferInputStream.mark",
+      "Law.history at pc 20: history's local 6 >= the length of Law.text",
+      "Law.history at pc 20: history's local 7 <= history's local 1",
+      "Law.history at pc 20: history's local 7 >= HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 7 >= Law.at",
+      "Law.history at pc 20: history's local 7 >= ReusableByteBufferInputStream.mark",
+      "Law.history at pc 20: history's local 7 >= the length of Law.text",
+      "Law.of at pc 7: of's local 4 <= of's local 2",
+      "Law.of at pc 7: of's local 4 >= HeapByteBuffer.bigEndian",
+      "Law.of at pc 7: of's local 4 >= HeapByteBuffer.nativeByteOrder"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Law",
+       "method": "history",
+       "pc": 20,
+       "line": 152,
+       "unwind": 1
+      },
+      {
+       "class": "Law",
+       "method": "of",
+       "pc": 7,
+       "line": 69,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 1667,
+     "verdict": "open",
+     "blocker": "the unwinding of 2 loops was exhausted at --unwind 1, and that is the first stop: Law.history (line 152, pc 20), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); Law.of (line 69, pc 7), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path a candidate counterexample on a path with the VM's primitive-array layout requires an independent JVM observation. A larger --unwind follows more iterations exactly, and what"
+    }
+   }
+  },
+  "L3.pieces-skips": {
+   "fix": {
+    "jvm": {
+     "points": 4959,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 4.546,
+     "output": "L3.pieces-skips.fix.json",
+     "sha256": "12103dad0d838cbc1683310ed9d45689b3b694173f1d474284dd7ad1b911ecff",
+     "paths": 163,
+     "solver_calls": 2133,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.pieces-empties": {
+   "fix": {
+    "jvm": {
+     "points": 698,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.091,
+     "output": "L3.pieces-empties.fix.json",
+     "sha256": "bba60ea31b648847617d303238eb2472f49506f5b506ffb82bb24591005e27ac",
+     "paths": 65,
+     "solver_calls": 249,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.seekable-positions": {
+   "fix": {
+    "jvm": {
+     "points": 1102,
+     "false": 298,
+     "threw": 0,
+     "first": [
+      "[0] 1 1 0 -> false",
+      "[97] 1 1 0 -> false",
+      "[255] 1 1 0 -> false",
+      "[0,0] 1 1 0 -> false",
+      "[0,0] 1 1 1 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.059,
+     "output": "L3.seekable-positions.fix.json",
+     "sha256": "d463f547c79d1aa3ce549d0653d4fbbf298c3e16d7a02e8d498795d85cf1bdb3",
+     "paths": 10,
+     "solver_calls": 38,
+     "verdict": "refuted",
+     "witness": "0,1,1,0",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[0] 1 1 0 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "L3.control": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.047,
+     "output": "L3.control.fix.json",
+     "sha256": "c598c46b00449cd40a9f3cf703c2cf123be9e8a346a18122bdc564f256fe3c37",
+     "paths": 2,
+     "solver_calls": 9,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.false": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "9 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.227,
+     "output": "L3.false.fix.json",
+     "sha256": "b465139ca8cbd74797544a53fa2c4082c7bd79501fab0a3549bc38e1ca5eff03",
+     "paths": 1,
+     "solver_calls": 7,
+     "verdict": "refuted",
+     "witness": "9",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

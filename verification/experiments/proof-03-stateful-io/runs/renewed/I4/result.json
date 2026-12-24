@@ -1,0 +1,752 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "renewed",
+ "case": "I4",
+ "registrationSha256": "335f3d1e0a101c7c1f67c4fea514302645a90ed3140bf62862ce3cf33789c854",
+ "checkerSha256": "e1aba7baad63d03c87da958104e37c60bb9eaafa651330f59657757851933ee9",
+ "leastSeconds": 240,
+ "job": "20261224-135000-proof-03-renewed-i4-7844140b",
+ "source": "defefa71778807bef92cb9040145a9bff2025e5c",
+ "deployments": {
+  "parent": {
+   "archives": [
+    {
+     "file": "commons-compress-1.29.0-SNAPSHOT.jar",
+     "sha256": "c4046b4cbfd83fc9274e723fa1ca5859632da31504d1834a595ae8df366cd7e4"
+    },
+    {
+     "file": "zstd-jni-1.5.7-4.jar",
+     "sha256": "e7f064bf1eab83fa785cf587f657f09649e3b0af6f27caa5382416953b5a35f8"
+    },
+    {
+     "file": "dec-0.1.2.jar",
+     "sha256": "615c0c3efef990d77831104475fba6a1f7971388691d4bad1471ad84101f6d52"
+    },
+    {
+     "file": "xz-1.10.jar",
+     "sha256": "95c63c1a55b22dd6453890a419cc1a640f790bbf7d8ae82db1e30aefefb08888"
+    },
+    {
+     "file": "commons-codec-1.19.0.jar",
+     "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
+    },
+    {
+     "file": "asm-9.9.jar",
+     "sha256": "03d99a74ad1ee5c71334ef67437f4ef4fe3488caa7c96d8645abc73c8e2017d4"
+    },
+    {
+     "file": "commons-io-2.21.0-SNAPSHOT.jar",
+     "sha256": "87f527f7df8e399a1f1969341aebddfe189770ac68f60a8a89a79597f58bac93"
+    },
+    {
+     "file": "commons-lang3-3.19.0.jar",
+     "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
+    }
+   ],
+   "subjectFrom": "commons-compress-1.29.0-SNAPSHOT.jar"
+  },
+  "fix": {
+   "archives": [
+    {
+     "file": "commons-compress-1.29.0-SNAPSHOT.jar",
+     "sha256": "d02e66f20e1c365b02e9da57825fe8aca38787dab649779566e82ebcc07a8a3b"
+    },
+    {
+     "file": "zstd-jni-1.5.7-4.jar",
+     "sha256": "e7f064bf1eab83fa785cf587f657f09649e3b0af6f27caa5382416953b5a35f8"
+    },
+    {
+     "file": "dec-0.1.2.jar",
+     "sha256": "615c0c3efef990d77831104475fba6a1f7971388691d4bad1471ad84101f6d52"
+    },
+    {
+     "file": "xz-1.10.jar",
+     "sha256": "95c63c1a55b22dd6453890a419cc1a640f790bbf7d8ae82db1e30aefefb08888"
+    },
+    {
+     "file": "commons-codec-1.19.0.jar",
+     "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
+    },
+    {
+     "file": "asm-9.9.jar",
+     "sha256": "03d99a74ad1ee5c71334ef67437f4ef4fe3488caa7c96d8645abc73c8e2017d4"
+    },
+    {
+     "file": "commons-io-2.21.0-SNAPSHOT.jar",
+     "sha256": "87f527f7df8e399a1f1969341aebddfe189770ac68f60a8a89a79597f58bac93"
+    },
+    {
+     "file": "commons-lang3-3.19.0.jar",
+     "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
+    }
+   ],
+   "subjectFrom": "commons-compress-1.29.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "I4.1-slice": {
+   "parent": {
+    "jvm": {
+     "points": 65280,
+     "false": 47208,
+     "threw": 0,
+     "first": [
+      "[0] 1 1 1 9 -> false",
+      "[0] 1 1 1 255 -> false",
+      "[0] 1 1 2 9 -> false",
+      "[0] 1 1 2 255 -> false",
+      "[0] 1 1 3 9 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.322,
+     "output": "I4.1-slice.parent.json",
+     "sha256": "83eabc137fe0cbefe53ad529f87cd307839bd7be73723731764f5cb07f4b63c1",
+     "paths": 26,
+     "solver_calls": 62,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.commons.io.Charsets.<clinit>()V (org.apache.commons.io.Charsets.<clinit>() at org.apache.commons.io.build.AbstractStreamBuilder.setCharset:359). With --gaps assume it assumes instead that org.apache.commons.io.Charsets.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 65280,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.248,
+     "output": "I4.1-slice.fix.json",
+     "sha256": "bed05acf8e2d1bf2853882ce92285b4ff132c8a3c5354dfa28a0c59fd45fda30",
+     "paths": 26,
+     "solver_calls": 62,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.commons.io.Charsets.<clinit>()V (org.apache.commons.io.Charsets.<clinit>() at org.apache.commons.io.build.AbstractStreamBuilder.setCharset:359). With --gaps assume it assumes instead that org.apache.commons.io.Charsets.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+    }
+   }
+  },
+  "I4.2-corrupt": {
+   "parent": {
+    "jvm": {
+     "points": 6800,
+     "false": 233,
+     "threw": 0,
+     "first": [
+      "[0] 1 1 -> false",
+      "[0] 2 1 -> false",
+      "[0] 3 1 -> false",
+      "[1] 1 2 -> false",
+      "[1] 2 2 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.275,
+     "output": "I4.2-corrupt.parent.json",
+     "sha256": "7e15f27743a6242efb9bcaad92a1bb9291a711e8b131813d86312675b6b87215",
+     "paths": 22,
+     "solver_calls": 59,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.commons.io.Charsets.<clinit>()V (org.apache.commons.io.Charsets.<clinit>() at org.apache.commons.io.build.AbstractStreamBuilder.setCharset:359). With --gaps assume it assumes instead that org.apache.commons.io.Charsets.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 6800,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.589,
+     "output": "I4.2-corrupt.fix.json",
+     "sha256": "0b692bbd364a8a7043c6b992841a5f8e0f45c517cab9c99ac8accc07e1b16d9d",
+     "paths": 22,
+     "solver_calls": 59,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.commons.io.Charsets.<clinit>()V (org.apache.commons.io.Charsets.<clinit>() at org.apache.commons.io.build.AbstractStreamBuilder.setCharset:359). With --gaps assume it assumes instead that org.apache.commons.io.Charsets.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+    }
+   }
+  },
+  "I4.3-caller-bytes": {
+   "parent": {
+    "jvm": {
+     "points": 6800,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.12,
+     "output": "I4.3-caller-bytes.parent.json",
+     "sha256": "b8935c973a102b5dff7b9af5ba7b8361bb443e8fe8eae7a57c0bdb97c81f71a1",
+     "paths": 22,
+     "solver_calls": 58,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.commons.io.Charsets.<clinit>()V (org.apache.commons.io.Charsets.<clinit>() at org.apache.commons.io.build.AbstractStreamBuilder.setCharset:359). With --gaps assume it assumes instead that org.apache.commons.io.Charsets.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 6800,
+     "false": 4758,
+     "threw": 0,
+     "first": [
+      "[0] 1 1 -> false",
+      "[0] 1 2 -> false",
+      "[0] 1 9 -> false",
+      "[0] 1 255 -> false",
+      "[0] 2 1 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.109,
+     "output": "I4.3-caller-bytes.fix.json",
+     "sha256": "6556331fff754e65fb48669caec51aa567b210089b8c7b3f4afc24b126ce3ced",
+     "paths": 22,
+     "solver_calls": 58,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.commons.io.Charsets.<clinit>()V (org.apache.commons.io.Charsets.<clinit>() at org.apache.commons.io.build.AbstractStreamBuilder.setCharset:359). With --gaps assume it assumes instead that org.apache.commons.io.Charsets.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+    }
+   }
+  },
+  "I4.4-control": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.068,
+     "output": "I4.4-control.parent.json",
+     "sha256": "73849e6ef693a58f9169b3d09cc535b6b67388a35cefa285d342666f1fa6b4b3",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.commons.io.Charsets.<clinit>()V (org.apache.commons.io.Charsets.<clinit>() at org.apache.commons.io.build.AbstractStreamBuilder.setCharset:359). With --gaps assume it assumes instead that org.apache.commons.io.Charsets.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.059,
+     "output": "I4.4-control.fix.json",
+     "sha256": "3c2316716f8c1df1fe1264e4b3ce82c1dd0b2f51872f27095285feb6c9ec4e9b",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.commons.io.Charsets.<clinit>()V (org.apache.commons.io.Charsets.<clinit>() at org.apache.commons.io.build.AbstractStreamBuilder.setCharset:359). With --gaps assume it assumes instead that org.apache.commons.io.Charsets.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+    }
+   }
+  },
+  "I4.5-false": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "0 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.025,
+     "output": "I4.5-false.parent.json",
+     "sha256": "df2a3356431753e0d8adc72abc24861b560400e96fc9e48100370088723461e5",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.commons.io.Charsets.<clinit>()V (org.apache.commons.io.Charsets.<clinit>() at org.apache.commons.io.build.AbstractStreamBuilder.setCharset:359). With --gaps assume it assumes instead that org.apache.commons.io.Charsets.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "0 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.026,
+     "output": "I4.5-false.fix.json",
+     "sha256": "d7cc92216f01bba6fddec4d36e2875fa57af963e6490869960edc136e3de4858",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.commons.io.Charsets.<clinit>()V (org.apache.commons.io.Charsets.<clinit>() at org.apache.commons.io.build.AbstractStreamBuilder.setCharset:359). With --gaps assume it assumes instead that org.apache.commons.io.Charsets.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+    }
+   }
+  },
+  "I4.6-slice": {
+   "parent": {
+    "jvm": {
+     "points": 65280,
+     "false": 47208,
+     "threw": 0,
+     "first": [
+      "[0] 1 1 1 9 -> false",
+      "[0] 1 1 1 255 -> false",
+      "[0] 1 1 2 9 -> false",
+      "[0] 1 1 2 255 -> false",
+      "[0] 1 1 3 9 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 3.255,
+     "output": "I4.6-slice.parent.json",
+     "sha256": "b7735e8551b3806689ae2539a253cc60cc82db21b70c60b27ae9d483833e3ce1",
+     "paths": 9,
+     "solver_calls": 509,
+     "verdict": "refuted",
+     "witness": "-69,3,1,1,59",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[187] 3 1 1 59 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 65280,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 109.507,
+     "output": "I4.6-slice.fix.json",
+     "sha256": "09dd8033c0af55436c36116cb6b2b9ac097917fd81c83f55a622c0666aaaab13",
+     "paths": 639,
+     "merges": 119,
+     "solver_calls": 49838,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "given.length >= 1 && given.length <= 4 && off >= 0 && off <= 3 && first >= 1 && first <= 4 && second >= 1 && second <= 4 && sentinel >= 0 && sentinel <= 255",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "fresh ThreadLocal keys are used on the one executing platform thread of the check",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "the JVM's heap is as HotSpot starts it: at least 1 MiB in total and at most no less than 2 MiB",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "the class initializer of org.apache.commons.io.Charsets was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 8853c614f3c4), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+       "basis": "engine",
+       "id": "observed-initializer:org.apache.commons.io.Charsets:8853c614f3c42a6f32f2a613f9f8718abb4fc96cf7611d2b4c9088b0802b9e15:6fdf9d4e2351aa3cae273f2b237eb8823bc09c8d27b53d323ceb0372927cd0ae"
+      }
+     ]
+    }
+   }
+  },
+  "I4.7-corrupt": {
+   "parent": {
+    "jvm": {
+     "points": 6800,
+     "false": 233,
+     "threw": 0,
+     "first": [
+      "[0] 1 1 -> false",
+      "[0] 2 1 -> false",
+      "[0] 3 1 -> false",
+      "[1] 1 2 -> false",
+      "[1] 2 2 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 2.926,
+     "output": "I4.7-corrupt.parent.json",
+     "sha256": "249c1108635f542b2a70b85d43beb698549ae6cb22d84dce22fc3d47a5239ddf",
+     "paths": 17,
+     "solver_calls": 388,
+     "verdict": "refuted",
+     "witness": "-66,3,191",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[190] 3 191 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 6800,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 2.534,
+     "output": "I4.7-corrupt.fix.json",
+     "sha256": "a683bb48feb9030d44ef9846ba8d0642cc741bb41e9a9cd603cf59cea7c726f0",
+     "paths": 22,
+     "solver_calls": 733,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "given.length >= 1 && given.length <= 4 && off >= 0 && off <= 3 && sentinel >= 0 && sentinel <= 255",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "fresh ThreadLocal keys are used on the one executing platform thread of the check",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "the JVM's heap is as HotSpot starts it: at least 1 MiB in total and at most no less than 2 MiB",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "the class initializer of org.apache.commons.io.Charsets was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 8853c614f3c4), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+       "basis": "engine",
+       "id": "observed-initializer:org.apache.commons.io.Charsets:8853c614f3c42a6f32f2a613f9f8718abb4fc96cf7611d2b4c9088b0802b9e15:6fdf9d4e2351aa3cae273f2b237eb8823bc09c8d27b53d323ceb0372927cd0ae"
+      }
+     ]
+    }
+   }
+  },
+  "I4.8-caller-bytes": {
+   "parent": {
+    "jvm": {
+     "points": 6800,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 2.661,
+     "output": "I4.8-caller-bytes.parent.json",
+     "sha256": "6f057de84255537eae5df79b6d2e18e10c68e1a31b9e42839a9595de5a8ee4fa",
+     "paths": 38,
+     "solver_calls": 664,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "given.length >= 1 && given.length <= 4 && off >= 0 && off <= 3 && sentinel >= 0 && sentinel <= 255",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "fresh ThreadLocal keys are used on the one executing platform thread of the check",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "the JVM's heap is as HotSpot starts it: at least 1 MiB in total and at most no less than 2 MiB",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "the class initializer of org.apache.commons.io.Charsets was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 8853c614f3c4), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+       "basis": "engine",
+       "id": "observed-initializer:org.apache.commons.io.Charsets:8853c614f3c42a6f32f2a613f9f8718abb4fc96cf7611d2b4c9088b0802b9e15:6fdf9d4e2351aa3cae273f2b237eb8823bc09c8d27b53d323ceb0372927cd0ae"
+      }
+     ]
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 6800,
+     "false": 4758,
+     "threw": 0,
+     "first": [
+      "[0] 1 1 -> false",
+      "[0] 1 2 -> false",
+      "[0] 1 9 -> false",
+      "[0] 1 255 -> false",
+      "[0] 2 1 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 2.507,
+     "output": "I4.8-caller-bytes.fix.json",
+     "sha256": "79151d14ac3981c92faadec6c5f18f6e3b2ed619adb5c5aee52fe9b9e0ba159c",
+     "paths": 13,
+     "solver_calls": 327,
+     "verdict": "refuted",
+     "witness": "-82,3,81",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[174] 3 81 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "I4.9-control": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 2.298,
+     "output": "I4.9-control.parent.json",
+     "sha256": "3be17af15dc026bfb0b53a33090eca489d3f0440f29a8bbdeb139b0437fb05f8",
+     "paths": 2,
+     "solver_calls": 125,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "off == 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "fresh ThreadLocal keys are used on the one executing platform thread of the check",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "the JVM's heap is as HotSpot starts it: at least 1 MiB in total and at most no less than 2 MiB",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "the class initializer of org.apache.commons.io.Charsets was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 8853c614f3c4), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+       "basis": "engine",
+       "id": "observed-initializer:org.apache.commons.io.Charsets:8853c614f3c42a6f32f2a613f9f8718abb4fc96cf7611d2b4c9088b0802b9e15:6fdf9d4e2351aa3cae273f2b237eb8823bc09c8d27b53d323ceb0372927cd0ae"
+      }
+     ]
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 2.42,
+     "output": "I4.9-control.fix.json",
+     "sha256": "f4e6dcd004999b904b7b888a83f41cc11acba2e670d2b95da56763a955b2521e",
+     "paths": 2,
+     "solver_calls": 128,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "off == 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "fresh ThreadLocal keys are used on the one executing platform thread of the check",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "the JVM's heap is as HotSpot starts it: at least 1 MiB in total and at most no less than 2 MiB",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "the class initializer of org.apache.commons.io.Charsets was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 8853c614f3c4), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+       "basis": "engine",
+       "id": "observed-initializer:org.apache.commons.io.Charsets:8853c614f3c42a6f32f2a613f9f8718abb4fc96cf7611d2b4c9088b0802b9e15:6fdf9d4e2351aa3cae273f2b237eb8823bc09c8d27b53d323ceb0372927cd0ae"
+      }
+     ]
+    }
+   }
+  },
+  "I4.10-false": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "0 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 3.153,
+     "output": "I4.10-false.parent.json",
+     "sha256": "71c5ddd859f386b14e23a68e4d1d05e6c33a5c60f60cf824c070f7d817389384",
+     "paths": 1,
+     "solver_calls": 49,
+     "verdict": "refuted",
+     "witness": "0",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "0 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "0 -> false"
+       ]
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "0 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 3.214,
+     "output": "I4.10-false.fix.json",
+     "sha256": "def812f9e022ee860fcf02984ca678932f72e439aa09b880432212892052ef4a",
+     "paths": 1,
+     "solver_calls": 49,
+     "verdict": "refuted",
+     "witness": "0",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "0 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "0 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

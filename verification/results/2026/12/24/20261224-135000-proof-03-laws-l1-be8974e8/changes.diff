@@ -1,0 +1,1643 @@
+Binary file verification/experiments/proof-03-stateful-io/runs/laws/L1/raw.tar.gz changed
+--- /dev/null
++++ b/verification/experiments/proof-03-stateful-io/runs/laws/L1/result.json
+@@ -0,0 +1,1639 @@
++{
++ "schema": "stateful-io-run/v1",
++ "label": "laws",
++ "case": "L1",
++ "registrationSha256": "335f3d1e0a101c7c1f67c4fea514302645a90ed3140bf62862ce3cf33789c854",
++ "checkerSha256": "e1aba7baad63d03c87da958104e37c60bb9eaafa651330f59657757851933ee9",
++ "leastSeconds": 240,
++ "job": "20261224-135000-proof-03-laws-l1-be8974e8",
++ "source": "defefa71778807bef92cb9040145a9bff2025e5c",
++ "deployments": {
++  "fix": {
++   "archives": [
++    {
++     "file": "commons-io-2.23.0-SNAPSHOT.jar",
++     "sha256": "8c6c58147a47262680a40c4b8946050d9982a1d707bafde938512006c057b751"
++    }
++   ],
++   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
++  }
++ },
++ "answers": {
++  "L1.jdk-skips": {
++   "fix": {
++    "jvm": {
++     "points": 1323,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.223,
++     "output": "L1.jdk-skips.fix.json",
++     "sha256": "f89d4217dff35deec4873975e979bb255fc7b30177ae3d63cca035b8f4ac09bc",
++     "paths": 164,
++     "solver_calls": 719,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.jdk-empties": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.057,
++     "output": "L1.jdk-empties.fix.json",
++     "sha256": "61cabdb45421fdc294d09be36ea04039d9c285df61df3b417042978e5abd4553",
++     "paths": 83,
++     "solver_calls": 258,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.jdk-resets": {
++   "fix": {
++    "jvm": {
++     "points": 12400,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 9.383,
++     "output": "L1.jdk-resets.fix.json",
++     "sha256": "be70aaff80dd1687f7a9661c0b95c37dd008e4a433d11f2bb58acfb87fd2ad5f",
++     "paths": 702,
++     "merges": 182,
++     "solver_calls": 2889,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.jdk-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.085,
++     "output": "L1.jdk-unmarked.fix.json",
++     "sha256": "89320680ef7bff1e497b8f601381a4c46f8f01ffea34a2738636e4876aabf325",
++     "paths": 83,
++     "solver_calls": 190,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.array-skips": {
++   "fix": {
++    "jvm": {
++     "points": 1323,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.078,
++     "output": "L1.array-skips.fix.json",
++     "sha256": "f247f12bd9b5c29d192b8bc1870e485ad182c9968e34a8aed779e9f0f7a4de0d",
++     "paths": 29,
++     "solver_calls": 92,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.array-empties": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.032,
++     "output": "L1.array-empties.fix.json",
++     "sha256": "6c63f618ca4fec98e96279c681fb8f42322241878724c7330114f833b2cb1c1c",
++     "paths": 23,
++     "solver_calls": 32,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.array-resets": {
++   "fix": {
++    "jvm": {
++     "points": 12400,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.051,
++     "output": "L1.array-resets.fix.json",
++     "sha256": "303b1f9c5b1e0b82772effe28444a962e776b4f68215844da1768fd2e8b10f53",
++     "paths": 107,
++     "solver_calls": 131,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.array-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.041,
++     "output": "L1.array-unmarked.fix.json",
++     "sha256": "2591c4090afb1f355e0e78d363e5deb6bc328361fb61c03ecfcff41f22d26d59",
++     "paths": 23,
++     "solver_calls": 32,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.array-history": {
++   "fix": {
++    "jvm": {
++     "points": 26240,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 8.86,
++     "output": "L1.array-history.fix.json",
++     "sha256": "930e2fadef1c7c60c8cb0cf3884615a00f2f1bad93802c5d88a09a1f23eb9e0d",
++     "paths": 279,
++     "loops": [
++      "Law.history at pc 20",
++      "Law.of at pc 7"
++     ],
++     "relations": [
++      "Law.history at pc 20: Law.at <= 0 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: Law.at <= 4 * history's local 7",
++      "Law.history at pc 20: Law.at <= history's local 1",
++      "Law.history at pc 20: Law.at <= history's local 3",
++      "Law.history at pc 20: Law.at <= history's local 5",
++      "Law.history at pc 20: Law.at <= the length of Law.text",
++      "Law.history at pc 20: Law.at >= the length of Law.text",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= 0 or Law.at >= history's local 5",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= 0 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= 0 or history's local 6 >= history's local 5",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= 2 * history's local 7",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= Law.at",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= UnsynchronizedByteArrayInputStream.offset",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset <= the length of Law.text",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = Law.at or Law.at >= 1",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = Law.at or Law.at >= history's local 5",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = Law.at or UnsynchronizedByteArrayInputStream.markedOffset < UnsynchronizedByteArrayInputStream.offset",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = Law.at or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = Law.at or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = Law.at or history's local 6 < Law.at",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = UnsynchronizedByteArrayInputStream.offset or Law.at >= 1",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = UnsynchronizedByteArrayInputStream.offset or Law.at >= history's local 5",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.markedOffset < Law.at",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.markedOffset = UnsynchronizedByteArrayInputStream.offset or history's local 6 < UnsynchronizedByteArrayInputStream.offset",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.offset <= 0 or Law.at >= history's local 5",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.offset <= 4 * history's local 7",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.offset <= the length of Law.text",
++      "Law.history at pc 20: UnsynchronizedByteArrayInputStream.offset = Law.at",
++      "Law.history at pc 20: history's local 6 + Law.at stays what it was",
++      "Law.history at pc 20: history's local 6 <= 0 or Law.at >= history's local 5",
++      "Law.history at pc 20: history's local 6 <= 0 or UnsynchronizedByteArrayInputStream.markedOffset >= history's local 5",
++      "Law.history at pc 20: history's local 6 <= 0 or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: history's local 6 <= 2 * history's local 7",
++      "Law.history at pc 20: history's local 6 <= Law.at",
++      "Law.history at pc 20: history's local 6 <= UnsynchronizedByteArrayInputStream.offset",
++      "Law.history at pc 20: history's local 6 <= history's local 1",
++      "Law.history at pc 20: history's local 6 <= history's local 3",
++      "Law.history at pc 20: history's local 6 <= history's local 5",
++      "Law.history at pc 20: history's local 6 <= history's local 7",
++      "Law.history at pc 20: history's local 6 <= the length of Law.text",
++      "Law.history at pc 20: history's local 6 = Law.at",
++      "Law.history at pc 20: history's local 6 = Law.at or Law.at >= 1",
++      "Law.history at pc 20: history's local 6 = Law.at or Law.at >= history's local 5",
++      "Law.history at pc 20: history's local 6 = Law.at or UnsynchronizedByteArrayInputStream.markedOffset < Law.at",
++      "Law.history at pc 20: history's local 6 = Law.at or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: history's local 6 = Law.at or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < UnsynchronizedByteArrayInputStream.offset",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.markedOffset",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.offset or Law.at >= 1",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.offset or Law.at >= history's local 5",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.markedOffset < UnsynchronizedByteArrayInputStream.offset",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.offset >= 1",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.offset or UnsynchronizedByteArrayInputStream.offset >= history's local 5",
++      "Law.history at pc 20: history's local 6 = UnsynchronizedByteArrayInputStream.offset or history's local 6 < Law.at",
++      "Law.history at pc 20: history's local 6 >= the length of Law.text",
++      "Law.history at pc 20: history's local 7 <= history's local 1",
++      "Law.history at pc 20: history's local 7 >= Law.at",
++      "Law.history at pc 20: history's local 7 >= history's local 5",
++      "Law.history at pc 20: history's local 7 >= the length of Law.text",
++      "Law.of at pc 7: of's local 4 <= of's local 2"
++     ],
++     "exhausted_unwinding": [
++      {
++       "class": "Law",
++       "method": "history",
++       "pc": 20,
++       "line": 152,
++       "unwind": 1
++      },
++      {
++       "class": "Law",
++       "method": "of",
++       "pc": 7,
++       "line": 69,
++       "unwind": 1
++      }
++     ],
++     "solver_calls": 673,
++     "verdict": "open",
++     "blocker": "The tool's own checker's counterexample arrayHistory(text=[20, 20], steps=1, script=0, asked=0) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker covers by an invariant (Law.history at pc 20, Law.of at pc 7): the invariant says less of the loop than its iterations do, so a state past it may be one no run reaches, and nothing is proved or refuted. The first stop is that the unwinding of 2 loops was exhausted at --unwind 1: Law.history (line 152, pc 20), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); Law.of (line 69, pc 7), for which no bound is offered: how often it goes round is no constant the checker reads off its code ("
++    }
++   }
++  },
++  "L1.buffered-skips": {
++   "fix": {
++    "jvm": {
++     "points": 1323,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.16,
++     "output": "L1.buffered-skips.fix.json",
++     "sha256": "5f8587bb92808bf5378ed7ec86449e42d103be5bf886b3600e486b00fbd647d9",
++     "paths": 45,
++     "solver_calls": 225,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.buffered-empties": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.066,
++     "output": "L1.buffered-empties.fix.json",
++     "sha256": "f88cde048a151d484a5629bbd7493d661643717572943b2d378dd73744bf819b",
++     "paths": 23,
++     "solver_calls": 70,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.buffered-resets": {
++   "fix": {
++    "jvm": {
++     "points": 12400,
++     "false": 1620,
++     "threw": 0,
++     "first": [
++      "[0] 0 0 0 1 -> false",
++      "[0] 0 0 0 2 -> false",
++      "[0] 0 0 0 9 -> false",
++      "[0] 0 0 0 2147483648 -> false",
++      "[0] 0 1 0 2 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.13,
++     "output": "L1.buffered-resets.fix.json",
++     "sha256": "9e3e8be39a27f6fcbe5f762a094ac4850d0052af720554d4c0512127832ccc8f",
++     "paths": 104,
++     "solver_calls": 447,
++     "verdict": "refuted",
++     "witness": "0,0,0,0,1",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[0] 0 0 0 1 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.buffered-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.046,
++     "output": "L1.buffered-unmarked.fix.json",
++     "sha256": "263b8ac0725c90029ca25e69bcc6433f7d5431a8b816535104302b68797f85ae",
++     "paths": 23,
++     "solver_calls": 51,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.buffered-history": {
++   "fix": {
++    "jvm": {
++     "points": 26240,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": false
++    },
++    "strict": {
++     "seconds": 57.273,
++     "output": "L1.buffered-history.fix.json",
++     "sha256": "95abe7b8dd9bf64810a9c23f382647089f68bba8278392ecb7e404b8da31ac0d",
++     "paths": 689,
++     "merges": 143,
++     "exhausted_unwinding": [
++      {
++       "class": "Law",
++       "method": "history",
++       "pc": 20,
++       "line": 152,
++       "unwind": 2
++      },
++      {
++       "class": "Law",
++       "method": "of",
++       "pc": 7,
++       "line": 69,
++       "unwind": 2
++      }
++     ],
++     "solver_calls": 1262,
++     "verdict": "refuted",
++     "witness": "-128,1073741839,-448778668,4611686020574871552",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[128] 1073741839 -448778668 4611686020574871552 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.lines-skips": {
++   "fix": {
++    "jvm": {
++     "points": 1323,
++     "false": 848,
++     "threw": 0,
++     "first": [
++      "\"\u0000\" 1 1 -> false",
++      "\"\u0000\" 1 2 -> false",
++      "\"\u0000\" 1 3 -> false",
++      "\"\u0000\" 1 9 -> false",
++      "\"\u0000\" 1 2147483647 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.062,
++     "output": "L1.lines-skips.fix.json",
++     "sha256": "a6e27e124f1c6bf17e129d0dc437497037e1554111e14645ba71ebfcca4f98ae",
++     "paths": 6,
++     "solver_calls": 38,
++     "verdict": "refuted",
++     "witness": "0,1,1",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "\"\u0000\" 1 1 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.lines-empties": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.049,
++     "output": "L1.lines-empties.fix.json",
++     "sha256": "599d400904d7621ad95a908047d83f2a4fefb6baa8ac881bae696c10af869c2a",
++     "paths": 23,
++     "solver_calls": 70,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.lines-resets": {
++   "fix": {
++    "jvm": {
++     "points": 12400,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 8.05,
++     "output": "L1.lines-resets.fix.json",
++     "sha256": "9c7b16bf207298d2cba5f5c46874173583daaf9bb3d27ff7cdb2661f8e8c5af0",
++     "paths": 656,
++     "merges": 135,
++     "solver_calls": 3318,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.lines-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.034,
++     "output": "L1.lines-unmarked.fix.json",
++     "sha256": "59a7c3747be4f160adcd10df86f9d2b5aabe8ab48dc0d902516679697deb982d",
++     "paths": 23,
++     "solver_calls": 51,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.circular-skips": {
++   "fix": {
++    "jvm": {
++     "points": 1323,
++     "false": 152,
++     "threw": 0,
++     "first": [
++      "[0,0,97] 1 1 -> false",
++      "[0,0,97] 1 2 -> false",
++      "[0,0,97] 1 3 -> false",
++      "[0,0,97] 1 9 -> false",
++      "[0,0,97] 1 2147483647 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.163,
++     "output": "L1.circular-skips.fix.json",
++     "sha256": "2ea8e69c3fae4973f03aa12d127e43988bc61b90f6cd2b9ac9297404ed37efd6",
++     "paths": 34,
++     "solver_calls": 217,
++     "verdict": "refuted",
++     "witness": "0.127.0.-1,1,3",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[0,127,0,255] 1 3 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.circular-empties": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.048,
++     "output": "L1.circular-empties.fix.json",
++     "sha256": "3b53f816e67a05402408898bc7e53cf9ab2a14a9a248671959744480bec0c310",
++     "paths": 23,
++     "solver_calls": 92,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.circular-resets": {
++   "fix": {
++    "jvm": {
++     "points": 12400,
++     "false": 6725,
++     "threw": 0,
++     "first": [
++      "[0] 0 0 1 0 -> false",
++      "[0] 0 0 1 1 -> false",
++      "[0] 0 0 1 2 -> false",
++      "[0] 0 0 1 9 -> false",
++      "[0] 0 0 1 2147483648 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.139,
++     "output": "L1.circular-resets.fix.json",
++     "sha256": "d9af76ee376c640d28d3acd8f925eecc6ddfdc72b7805e29867749f372fd0604",
++     "paths": 7,
++     "solver_calls": 54,
++     "verdict": "refuted",
++     "witness": "0,0,0,1,0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[0] 0 0 1 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.circular-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 108,
++     "threw": 0,
++     "first": [
++      "[0] 1 -> false",
++      "[0] 2 -> false",
++      "[97] 1 -> false",
++      "[97] 2 -> false",
++      "[255] 1 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.121,
++     "output": "L1.circular-unmarked.fix.json",
++     "sha256": "627f29a50d71ba653fb8cd1c35dee6ce27d43b197459494de30ebe4c37625ed8",
++     "paths": 4,
++     "solver_calls": 32,
++     "verdict": "refuted",
++     "witness": "0,1",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[0] 1 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.bounded-skips": {
++   "fix": {
++    "jvm": {
++     "points": 6615,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.266,
++     "output": "L1.bounded-skips.fix.json",
++     "sha256": "b39d587ca1218b84bc4a9f7b3da1c833f2d3f0c1f5c6e8072e6524249e43301d",
++     "paths": 66,
++     "solver_calls": 629,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.bounded-empties": {
++   "fix": {
++    "jvm": {
++     "points": 940,
++     "false": 612,
++     "threw": 0,
++     "first": [
++      "[] 0 0 -> false",
++      "[] 0 1 -> false",
++      "[] 1 0 -> false",
++      "[] 1 1 -> false",
++      "[] 2 0 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.063,
++     "output": "L1.bounded-empties.fix.json",
++     "sha256": "98f44925bf75f98dfdc64aa412850c4388f7e65c6cd3a9fdcc7401a1a71b1c14",
++     "paths": 1,
++     "solver_calls": 16,
++     "verdict": "refuted",
++     "witness": ",0,0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[] 0 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.bounded-resets": {
++   "fix": {
++    "jvm": {
++     "points": 62000,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.425,
++     "output": "L1.bounded-resets.fix.json",
++     "sha256": "95536e92e25776d185630077b627c5ee10edce32521af3b76fe7fe8462842fa1",
++     "paths": 355,
++     "solver_calls": 1729,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.bounded-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 940,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.084,
++     "output": "L1.bounded-unmarked.fix.json",
++     "sha256": "99542d74c8a507560ae5d7a8178527bb371019e727dc734a4a95bc277914876a",
++     "paths": 55,
++     "solver_calls": 282,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.bounded-history": {
++   "fix": {
++    "jvm": {
++     "points": 131200,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 19.388,
++     "output": "L1.bounded-history.fix.json",
++     "sha256": "8acb62b9ca4258a993c096a4845cb5138ad0357b9338251fd31570a5cfbf11ac",
++     "paths": 573,
++     "merges": 190,
++     "loops": [
++      "Law.history at pc 20",
++      "Law.of at pc 7"
++     ],
++     "relations": [
++      "Law.history at pc 20: BoundedInputStream.count + BoundedInputStream.mark stays what it was",
++      "Law.history at pc 20: BoundedInputStream.count + Law.at stays what it was",
++      "Law.history at pc 20: BoundedInputStream.count <= 4 * history's local 7",
++      "Law.history at pc 20: BoundedInputStream.count <= history's local 1",
++      "Law.history at pc 20: BoundedInputStream.count <= history's local 3",
++      "Law.history at pc 20: BoundedInputStream.count <= the length of Law.text",
++      "Law.history at pc 20: BoundedInputStream.count = BoundedInputStream.mark",
++      "Law.history at pc 20: BoundedInputStream.count = BoundedInputStream.mark or ByteArrayInputStream.mark < BoundedInputStream.count",
++      "Law.history at pc 20: BoundedInputStream.count = BoundedInputStream.mark or ByteArrayInputStream.pos > BoundedInputStream.mark",
++      "Law.history at pc 20: BoundedInputStream.count = BoundedInputStream.mark or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: BoundedInputStream.count = BoundedInputStream.mark or Law.at >= 1",
++      "Law.history at pc 20: BoundedInputStream.count = BoundedInputStream.mark or history's local 6 < BoundedInputStream.count",
++      "Law.history at pc 20: BoundedInputStream.count = Law.at",
++      "Law.history at pc 20: BoundedInputStream.count >= BoundedInputStream.mark",
++      "Law.history at pc 20: BoundedInputStream.count >= the length of Law.text",
++      "Law.history at pc 20: BoundedInputStream.mark + Law.at stays what it was",
++      "Law.history at pc 20: BoundedInputStream.mark <= 2 * history's local 7",
++      "Law.history at pc 20: BoundedInputStream.mark <= Law.at",
++      "Law.history at pc 20: BoundedInputStream.mark <= history's local 1",
++      "Law.history at pc 20: BoundedInputStream.mark <= history's local 3",
++      "Law.history at pc 20: BoundedInputStream.mark <= the length of Law.text",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at or ByteArrayInputStream.mark < Law.at",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at or Law.at >= 1",
++      "Law.history at pc 20: BoundedInputStream.mark = Law.at or history's local 6 < Law.at",
++      "Law.history at pc 20: BoundedInputStream.mark >= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.mark + BoundedInputStream.count stays what it was",
++      "Law.history at pc 20: ByteArrayInputStream.mark + BoundedInputStream.mark stays what it was",
++      "Law.history at pc 20: ByteArrayInputStream.mark + ByteArrayInputStream.pos stays what it was",
++      "Law.history at pc 20: ByteArrayInputStream.mark + Law.at stays what it was",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= 2 * history's local 7",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= BoundedInputStream.count",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= ByteArrayInputStream.pos",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= Law.at",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= history's local 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= history's local 3",
++      "Law.history at pc 20: ByteArrayInputStream.mark <= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count or ByteArrayInputStream.mark < ByteArrayInputStream.pos",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count or Law.at >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.count or history's local 6 < BoundedInputStream.count",
++      "Law.history at pc 20: ByteArrayInputStream.mark = BoundedInputStream.mark",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos or ByteArrayInputStream.mark < BoundedInputStream.count",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos or Law.at >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = ByteArrayInputStream.pos or history's local 6 < ByteArrayInputStream.pos",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at or ByteArrayInputStream.mark < ByteArrayInputStream.pos",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at or Law.at >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.mark = Law.at or history's local 6 < Law.at",
++      "Law.history at pc 20: ByteArrayInputStream.mark >= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.pos + BoundedInputStream.count stays what it was",
++      "Law.history at pc 20: ByteArrayInputStream.pos + BoundedInputStream.mark stays what it was",
++      "Law.history at pc 20: ByteArrayInputStream.pos + Law.at stays what it was",
++      "Law.history at pc 20: ByteArrayInputStream.pos <= 4 * history's local 7",
++      "Law.history at pc 20: ByteArrayInputStream.pos <= history's local 1",
++      "Law.history at pc 20: ByteArrayInputStream.pos <= history's local 3",
++      "Law.history at pc 20: ByteArrayInputStream.pos <= the length of Law.text",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.count",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.mark",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.mark or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.mark or ByteArrayInputStream.mark < ByteArrayInputStream.pos",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.mark or ByteArrayInputStream.pos > history's local 5",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.mark or Law.at >= 1",
++      "Law.history at pc 20: ByteArrayInputStream.pos = BoundedInputStream.mark or history's local 6 < ByteArrayInputStream.pos",
++      "Law.history at pc 20: ByteArrayInputStream.pos = Law.at",
++      "Law.history at pc 20: ByteArrayInputStream.pos >= BoundedInputStream.mark",
++      "Law.history at pc 20: ByteArrayInputStream.pos >= the length of Law.text",
++      "Law.history at pc 20: Law.at <= 4 * history's local 7",
++      "Law.history at pc 20: Law.at <= history's local 1",
++      "Law.history at pc 20: Law.at <= history's local 3",
++      "Law.history at pc 20: Law.at <= the length of Law.text",
++      "Law.history at pc 20: Law.at >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 + BoundedInputStream.count stays what it was",
++      "Law.history at pc 20: history's local 6 + BoundedInputStream.mark stays what it was",
++      "Law.history at pc 20: history's local 6 + ByteArrayInputStream.mark stays what it was",
++      "Law.history at pc 20: history's local 6 + ByteArrayInputStream.pos stays what it was",
++      "Law.history at pc 20: history's local 6 + Law.at stays what it was",
++      "Law.history at pc 20: history's local 6 <= 2 * history's local 7",
++      "Law.history at pc 20: history's local 6 <= BoundedInputStream.count",
++      "Law.history at pc 20: history's local 6 <= ByteArrayInputStream.pos",
++      "Law.history at pc 20: history's local 6 <= Law.at",
++      "Law.history at pc 20: history's local 6 <= history's local 1",
++      "Law.history at pc 20: history's local 6 <= history's local 3",
++      "Law.history at pc 20: history's local 6 <= history's local 7",
++      "Law.history at pc 20: history's local 6 <= the length of Law.text",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count or Law.at >= 1",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count or history's local 6 < ByteArrayInputStream.pos",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.count or history's local 6 < Law.at",
++      "Law.history at pc 20: history's local 6 = BoundedInputStream.mark",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.mark",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos or Law.at >= 1",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos or history's local 6 < BoundedInputStream.count",
++      "Law.history at pc 20: history's local 6 = ByteArrayInputStream.pos or history's local 6 < Law.at",
++      "Law.history at pc 20: history's local 6 = Law.at",
++      "Law.history at pc 20: history's local 6 = Law.at or BoundedInputStream.count >= 1",
++      "Law.history at pc 20: history's local 6 = Law.at or ByteArrayInputStream.pos >= 1",
++      "Law.history at pc 20: history's local 6 = Law.at or Law.at >= 1",
++      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < BoundedInputStream.count",
++      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < ByteArrayInputStream.pos",
++      "Law.history at pc 20: history's local 6 >= the length of Law.text",
++      "Law.history at pc 20: history's local 7 <= history's local 1",
++      "Law.history at pc 20: history's local 7 >= BoundedInputStream.count",
++      "Law.history at pc 20: history's local 7 >= BoundedInputStream.mark",
++      "Law.history at pc 20: history's local 7 >= ByteArrayInputStream.mark",
++      "Law.history at pc 20: history's local 7 >= ByteArrayInputStream.pos",
++      "Law.history at pc 20: history's local 7 >= Law.at",
++      "Law.history at pc 20: history's local 7 >= the length of Law.text",
++      "Law.of at pc 7: of's local 4 <= BoundedInputStream.maxCount",
++      "Law.of at pc 7: of's local 4 <= of's local 2",
++      "Law.of at pc 7: of's local 4 <= the length of of's local 1",
++      "Law.of at pc 7: of's local 4 >= BoundedInputStream.propagateClose"
++     ],
++     "exhausted_unwinding": [
++      {
++       "class": "Law",
++       "method": "history",
++       "pc": 20,
++       "line": 152,
++       "unwind": 1
++      },
++      {
++       "class": "Law",
++       "method": "of",
++       "pc": 7,
++       "line": 69,
++       "unwind": 1
++      }
++     ],
++     "solver_calls": 2970,
++     "verdict": "open",
++     "blocker": "the search for a smaller witness spent its work. The candidate was boundedHistory(text=[20, 20], most=2, steps=1, script=0, asked=0), and on a JVM (JDK 21.0.13) the property holds on it"
++    }
++   }
++  },
++  "L1.zeros-skips": {
++   "fix": {
++    "jvm": {
++     "points": 135,
++     "false": 54,
++     "threw": 0,
++     "first": [
++      "0 0 0 -> false",
++      "0 0 1 -> false",
++      "0 0 2 -> false",
++      "0 0 3 -> false",
++      "0 0 9 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.067,
++     "output": "L1.zeros-skips.fix.json",
++     "sha256": "500d57af8b4ad1822a7ec43535b6ec20a45753c474c0e3ea5a5638089d3888b4",
++     "paths": 1,
++     "solver_calls": 12,
++     "verdict": "refuted",
++     "witness": "0,0,0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "0 0 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.zeros-empties": {
++   "fix": {
++    "jvm": {
++     "points": 15,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.037,
++     "output": "L1.zeros-empties.fix.json",
++     "sha256": "2dc205345ec7cfb93d98008f3f3de071a7fbc80e62a5fa23ccf7be987b65d6c4",
++     "paths": 19,
++     "solver_calls": 46,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "size >= 0 && size <= 4 && p >= 0 && p <= size + 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.zeros-resets": {
++   "fix": {
++    "jvm": {
++     "points": 875,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.818,
++     "output": "L1.zeros-resets.fix.json",
++     "sha256": "16f3495aef8ce4f791adf649b14e9ea4642f0872e1a72633759c6c0a81395ee8",
++     "paths": 168,
++     "solver_calls": 396,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "size >= 0 && size <= 4 && p >= 0 && p <= size && limit >= 0 && q >= 0 && q <= size - p + 0 && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.zeros-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 15,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.032,
++     "output": "L1.zeros-unmarked.fix.json",
++     "sha256": "9be13b24afbb8122be123b344c2abc8b41fb7aaf975117b78e1d812179487b27",
++     "paths": 19,
++     "solver_calls": 35,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "size >= 0 && size <= 4 && p >= 0 && p <= size + 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.nulls-skips": {
++   "fix": {
++    "jvm": {
++     "points": 135,
++     "false": 54,
++     "threw": 0,
++     "first": [
++      "0 0 0 -> false",
++      "0 0 1 -> false",
++      "0 0 2 -> false",
++      "0 0 3 -> false",
++      "0 0 9 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.038,
++     "output": "L1.nulls-skips.fix.json",
++     "sha256": "437f9ed578c652a46b1c2ec5b842a7ea0e8af2b086089757fdd87ddff7e2d7ca",
++     "paths": 1,
++     "solver_calls": 12,
++     "verdict": "refuted",
++     "witness": "0,0,0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "0 0 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.nulls-empties": {
++   "fix": {
++    "jvm": {
++     "points": 15,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.042,
++     "output": "L1.nulls-empties.fix.json",
++     "sha256": "8bf98cadc6a6bc56164ef6e17191f6f3fa31c70d50c00ff0506fb1520b05cd6c",
++     "paths": 19,
++     "solver_calls": 46,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "size >= 0 && size <= 4 && p >= 0 && p <= size + 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.encoded-skips": {
++   "fix": {
++    "jvm": {
++     "points": 1323,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.041,
++     "output": "L1.encoded-skips.fix.json",
++     "sha256": "eeb265b037e5f1632e67d1dad9e70e87f5b3d6f72ab351067325dd67a898c37a",
++     "paths": 9,
++     "solver_calls": 13,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.commons.io.Charsets.<clinit>()V (org.apache.commons.io.Charsets.<clinit>() at org.apache.commons.io.input.CharSequenceInputStream.newEncoder:162). With --gaps assume it assumes instead that org.apache.commons.io.Charsets.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "L1.encoded-empties": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.035,
++     "output": "L1.encoded-empties.fix.json",
++     "sha256": "9e9c3c12f4289ccfc1bbc30f7c3f19b93a58ab29f6a65214f817e366e05ea056",
++     "paths": 8,
++     "solver_calls": 12,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.commons.io.Charsets.<clinit>()V (org.apache.commons.io.Charsets.<clinit>() at org.apache.commons.io.input.CharSequenceInputStream.newEncoder:162). With --gaps assume it assumes instead that org.apache.commons.io.Charsets.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "L1.encoded-resets": {
++   "fix": {
++    "jvm": {
++     "points": 12400,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.021,
++     "output": "L1.encoded-resets.fix.json",
++     "sha256": "206adb7bcbe71b3212d10c73a34a1a495c7c8976dcc78fbcf22cd6cc0bda0b0f",
++     "paths": 12,
++     "solver_calls": 16,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.commons.io.Charsets.<clinit>()V (org.apache.commons.io.Charsets.<clinit>() at org.apache.commons.io.input.CharSequenceInputStream.newEncoder:162). With --gaps assume it assumes instead that org.apache.commons.io.Charsets.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "L1.encoded-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 146,
++     "threw": 0,
++     "first": [
++      "\"\u0000\" 1 -> false",
++      "\"\u0000\" 2 -> false",
++      "\"a\" 1 -> false",
++      "\"a\" 2 -> false",
++      "\"\u007f\" 1 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.062,
++     "output": "L1.encoded-unmarked.fix.json",
++     "sha256": "20fef0e95ab1dc0df08f03785308dc4fb709796c1bec8f17abc0b9a0b748a945",
++     "paths": 8,
++     "solver_calls": 12,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.commons.io.Charsets.<clinit>()V (org.apache.commons.io.Charsets.<clinit>() at org.apache.commons.io.input.CharSequenceInputStream.newEncoder:162). With --gaps assume it assumes instead that org.apache.commons.io.Charsets.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "L1.joined-skips": {
++   "fix": {
++    "jvm": {
++     "points": 4959,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 7.179,
++     "output": "L1.joined-skips.fix.json",
++     "sha256": "39a41979e398817a843dd2ca763993f702747630450fa6aba08b3d1fe825962d",
++     "paths": 163,
++     "solver_calls": 2205,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.joined-empties": {
++   "fix": {
++    "jvm": {
++     "points": 698,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.083,
++     "output": "L1.joined-empties.fix.json",
++     "sha256": "cb32eb3da0a542c45c6e7ee12a2b6c4e6bb9c98fca1bd3368120949dcb1cacdc",
++     "paths": 65,
++     "solver_calls": 246,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.control": {
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.033,
++     "output": "L1.control.fix.json",
++     "sha256": "f325936ff0e0155fbba762359d917b092d27a30e7a4a8b5b52bef83b93ae9b2d",
++     "paths": 2,
++     "solver_calls": 7,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "asked == 2",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L1.false": {
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 1,
++     "threw": 0,
++     "first": [
++      "9 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.027,
++     "output": "L1.false.fix.json",
++     "sha256": "eb4a5b25a4f4aa24245bba3ae103a386a270e32e9efd6dd71a509addda98e04d",
++     "paths": 1,
++     "solver_calls": 5,
++     "verdict": "refuted",
++     "witness": "9",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "9 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L1.buffered-rereads": {
++   "fix": {
++    "jvm": {
++     "points": 2480,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.19,
++     "output": "L1.buffered-rereads.fix.json",
++     "sha256": "757071c4c308fdea432dc02c2a570713261dc68839e49c0ae2a57862732fd57f",
++     "paths": 261,
++     "solver_calls": 1307,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n == 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  }
++ }
++}
