@@ -1,0 +1,112 @@
+transplanted core/spring-boot/src/test/java/org/springframework/boot/json/JsonWriterTests.java
+case=T7 step=transplant revision=0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: core/spring-boot; landed test classes at this pin: org.springframework.boot.json.JsonWriterTests
+profile setting skip-buildsrc-tests: applied
+build: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t7-landed-tests-f79856f6/20261224-034700-proof-04-unicode-par-t7-landed-tests-f79856f6.001.d54cce/work/verification/setups/proof-04-unicode-parsing/out/T7/landed-tests/.build-T7-transplant-ko8dfn5j/gradle-dist-9.8.1-bin/gradle-9.8.1/bin/gradle -I /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t7-landed-tests-f79856f6/20261224-034700-proof-04-unicode-par-t7-landed-tests-f79856f6.001.d54cce/readiness/06428b0c10d47f5c/itl-readiness.init.gradle -I /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t7-landed-tests-f79856f6/20261224-034700-proof-04-unicode-par-t7-landed-tests-f79856f6.001.d54cce/work/verification/setups/proof-04-unicode-parsing/out/T7/landed-tests/.build-T7-transplant-ko8dfn5j/preload.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t7-landed-tests-f79856f6/20261224-034700-proof-04-unicode-par-t7-landed-tests-f79856f6.001.d54cce/work/verification/setups/proof-04-unicode-parsing/out/T7/landed-tests/.build-T7-transplant-ko8dfn5j/mavenlocal-empty -x :buildSrc:test --continue :core:spring-boot:test --tests org.springframework.boot.json.JsonWriterTests
+
+Welcome to Gradle 9.8.1!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+> Task :buildSrc:checkFormatMain
+> Task :buildSrc:checkFormatTest
+> Task :buildSrc:checkFormat
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+
+> Task :buildSrc:compileTestJava
+Note: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t7-landed-tests-f79856f6/20261224-034700-proof-04-unicode-par-t7-landed-tests-f79856f6.001.d54cce/work/verification/setups/proof-04-unicode-parsing/out/T7/landed-tests/.build-T7-transplant-ko8dfn5j/tree/buildSrc/src/test/java/org/springframework/boot/build/architecture/resources/noloads/ResourceUtilsWithoutLoading.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot:syncJavaTemplates
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:extractLegalResources
+> Task :core:spring-boot:processTestFixturesResources NO-SOURCE
+> Task :core:spring-boot:processTestResources
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 10 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 12 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot:jar
+> Task :core:spring-boot:compileTestFixturesKotlin NO-SOURCE
+> Task :core:spring-boot:compileTestFixturesJava
+> Task :core:spring-boot:testFixturesClasses
+> Task :core:spring-boot:testFixturesJar
+> Task :core:spring-boot:compileTestKotlin
+> Task :core:spring-boot:compileTestJava
+> Task :core:spring-boot:testClasses
+
+> Task :core:spring-boot:test
+
+JsonWriterTests > MembersTest > usingPairsWithName() FAILED
+    org.opentest4j.AssertionFailedError at JsonWriterTests.java:390
+
+87 tests completed, 1 failed
+
+> Task :core:spring-boot:test FAILED
+
+Found test failures in 1 test task:
+
+:core:spring-boot:test
+    org.springframework.boot.json.JsonWriterTests$MembersTest > usingPairsWithName()
+
+[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t7-landed-tests-f79856f6/20261224-034700-proof-04-unicode-par-t7-landed-tests-f79856f6.001.d54cce/work/verification/setups/proof-04-unicode-parsing/out/T7/landed-tests/.build-T7-transplant-ko8dfn5j/tree/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':core:spring-boot:test'.
+> There were failing tests. See the report at: file:///srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t7-landed-tests-f79856f6/20261224-034700-proof-04-unicode-par-t7-landed-tests-f79856f6.001.d54cce/work/verification/setups/proof-04-unicode-parsing/out/T7/landed-tests/.build-T7-transplant-ko8dfn5j/tree/core/spring-boot/build/reports/tests/test/index.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 3m 19s
+34 actionable tasks: 34 executed
+build-exit=1
+{"buildExit": 1, "case": "T7", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.8.jar", "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [{"applied": true, "id": "skip-buildsrc-tests"}]}, "errors": 0, "failing": ["org.springframework.boot.json.JsonWriterTests$MembersTest.usingPairsWithName()"], "failures": 1, "landedClasses": ["org.springframework.boot.json.JsonWriterTests"], "reports": 7, "revision": "0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7", "skipped": 0, "step": "transplant", "tests": 87, "verdict": "fails"}
