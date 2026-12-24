@@ -23,6 +23,50 @@ from cost_tier import cost  # noqa: E402
 
 
 class JobCopies(unittest.TestCase):
+    def test_storage_excludes_other_users_of_an_export_until_the_editor_exits(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(attempts.os, "fsync", lambda fd: None):
+            base = Path(tmp).resolve()
+            router = storage.Router(base / "volume", base / "journal")
+            self.enterContext(mock.patch.object(router, "backup"))
+            router.initialize()
+            work = router.allocate("work", "one", "test")
+            review = router.allocate("scratch", "one", "test")
+            other = router.allocate("work", "two", "test")
+            with router.writer() as db:
+                db.execute("INSERT INTO settings VALUES(?,?)", ("review/" + work["id"], review["id"]))
+            for row in (work, review):
+                router.record_review(row["id"], "reviewed")
+            def edit():
+                return router.edit_export(work["id"], work["generation"], review["id"])
+
+            with self.assertRaisesRegex(storage.Held, "generation|changed"):
+                with router.edit_export(work["id"], "older"):
+                    self.fail("accepted a different generation")
+            lease = router.lease(review["id"], "busy")
+            with self.assertRaisesRegex(storage.Held, "in use"), edit():
+                self.fail("ignored the review lease")
+            router.finish(lease)
+            with self.assertRaises(KeyboardInterrupt), edit():
+                for row in work, review:
+                    with self.assertRaisesRegex(storage.Held, "trim or restore"):
+                        router.lease(row["id"], "new")
+                    with self.assertRaisesRegex(storage.Held, "trim or restore"):
+                        router.release(row["id"], row["generation"], lambda _: None)
+                with self.assertRaisesRegex(storage.Held, "trim or restore"):
+                    router.queued({"id": "job", "steps": [work["path"]]})
+                with self.assertRaisesRegex(storage.Held, "trim or restore"), edit():
+                    self.fail("concurrent editor")
+                with self.assertRaisesRegex(storage.Held, "trim or restore"):
+                    storage.Router(base / "copy", router.control).bind_copy(router.root)
+                router.finish(router.lease(other["id"], "unrelated"))
+                raise KeyboardInterrupt
+            router.finish(router.lease(work["id"], "after"))
+            router.release(review["id"], review["generation"], lambda _: None)
+            with self.assertRaisesRegex(storage.Held, "unavailable"), edit():
+                self.fail("trim lacks its inventory")
+            with router.edit_export(work["id"], work["generation"]):
+                pass  # restore needs only its note
+
     @cost("tool")
     def test_only_what_git_holds_goes_and_it_all_comes_back(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):

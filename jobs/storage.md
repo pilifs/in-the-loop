@@ -51,7 +51,7 @@ The installer runs the disposable exercise, then proves each replacement before 
 
 ### Repository copies in finished job folders
 
-Every job unpacks the whole repository, about 3.8 GB in 105,000 files, and its folder stays in `work` until somebody reviews and releases it. On 23 December 2026 these copies were 91% of 739 job folders. Only 8.8 GB in them was not in Git byte for byte. Until itl changes how jobs get their files, use this temporary tool on idle job folders after a queue ends.
+Every job unpacks the whole repository, about 3.8 GB in 105,000 files, and its folder stays in `work` until somebody reviews and releases it. On 23 December 2026 these copies were 91% of 739 job folders. Only 8.8 GB in them was not in Git byte for byte. Use this temporary tool on idle exports until itl changes how jobs get their files.
 
 ```sh
 python3 jobs/job_copies_until_itl.py               # what can go, from the records alone
@@ -59,10 +59,33 @@ python3 jobs/job_copies_until_itl.py trim 3        # the three oldest folders, w
 python3 jobs/job_copies_until_itl.py restore JOB   # recover the files trimmed from this job
 ```
 
-The estimate samples Git trees. Trimming checks the allocation, the attempt’s review list and the archive receipts, then skips edited files, links, prepared inputs and paths named in tracked records. It checks the local `origin/develop` history and never fetches. Logs and captured originals stay in place. Leave the selected folders idle until the command exits. The tool checks leases every 256 removals, so a batch in progress can finish after a new lease arrives.
+The estimate samples Git trees. Trimming checks the allocation, the attempt’s review list and the archive receipts, then skips edited files, links, prepared inputs and paths named in tracked records. It checks the local `origin/develop` history and never fetches. Logs and captured originals stay in place. Trim and restore lock the work and live review allocations under the storage writer lock. They release the writer lock before walking files. A new lease, release, competing editor or volume switch waits for a later attempt. A stopped editor drops its locks. Keep programs outside the journal out of the selected folders.
 
 Keep `repository-copy.json` beside `work`. It names the source commit and records which regular files to leave alone. After an interruption repeat the same command. Restore checks the Git bytes before installing each missing file. If a different file occupies the path, restore leaves it intact and reports the conflict. Resolve it before retrying. A successful restore protects the folder from later trims. Restore before copying the volume to another drive, since the note identifies the original directory by device and inode.
 
 The Linux proof drive supports unnamed temporary files. Restore writes each blob to one and links it at its final path only after checking the bytes. If the drive lacks that support the command stops and leaves the note available for retry. The note says `restored` only once the drive holds the files. If the machine goes down during a restore, the newest files can be empty and the next restore stops at them. Remove those empty files and repeat it.
 
 The journal still lists a trimmed folder as live. Restore a failed job’s repository before requesting `storage release`, which compares the folder with the sealed record. [Tool and its rules](job_copies_until_itl.py)
+
+#### Automatic cleanup
+
+The default is off. The operator sets `repository_copies` in the machine's existing `[runner]` section. The watching runner rereads that setting on its polls. A tracked setting cannot enable it. One-shot runners, machines without a bound volume and runners with `keep_workdirs = "always"` do no automatic cleanup.
+
+| Setting | Action |
+|---|---|
+| `off` | Stop the worker. Keep all notes for retry or restore. |
+| `report` | Count eligible and held attempts without touching exports. |
+| `published` | Trim only sources reachable from local `origin/develop`. |
+
+The [worker](repository_cleanup.py) looks for completed collections on startup and about once a minute. It runs separately at low priority. Each pass selects up to three eligible attempts, shares one search for paths named in tracked records and hashes every file considered for removal. A failed attempt waits five minutes before retry. An absent, unreadable or unknown mode means off. Disabling cleanup or changing runner code stops the old worker. A stopped pass can leave an interrupted note, readable by the existing restore command.
+
+Along with the manual checks, the automatic path requires the matching committed result on the writer line (or committed parent without a writer). The receipt has to identify this attempt, generation and the digest of its staged result. A later rerun cannot release an earlier attempt. A pending archive transfer or a private source leaves the folder for another pass. Failed work also needs a verified work-directory original. Declared outputs and prepared result inputs stay. Review, quarantine and purge rules still apply.
+
+```sh
+python3 jobs/repository_cleanup.py report
+python3 jobs/repository_cleanup.py report ATTEMPT
+python3 jobs/repository_cleanup.py trim ATTEMPT GENERATION
+python3 jobs/job_copies_until_itl.py restore ATTEMPT
+```
+
+Use the attempt ID from the job result. The targeted report gives its current generation if eligible. A targeted trim requires an enabled trimming mode and repeats the eligibility checks. A report inspects the records only. A reference search, file check or changed lease can still stop removal. The storage journal directory holds the latest watch pass in `repository-cleanup.json` and passes with trims or errors in `repository-cleanup.jsonl`. Byte counts estimate the file blocks removed by that pass. Check the filesystem for actual free space. The original job receipt keeps its measurements from execution.

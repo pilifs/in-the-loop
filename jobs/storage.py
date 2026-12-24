@@ -56,6 +56,16 @@ def identity(path):
     return [st.st_dev, st.st_ino]
 
 
+@contextlib.contextmanager
+def directory_lock(path, how=fcntl.LOCK_EX):
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        fcntl.flock(fd, how | fcntl.LOCK_NB)
+        yield
+    finally:
+        os.close(fd)
+
+
 def sync_dir(folder):
     fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY)
     try:
@@ -332,7 +342,7 @@ class Router:
             old.verify(journal=False)
             if old.root == self.root or self.root.is_relative_to(old.root) or old.root.is_relative_to(self.root):
                 raise Held("a verified copy must be independent of its source")
-            with storage_copy.stopped_writers(old), contextlib.closing(sqlite3.connect(self.dbfile.as_uri() + "?mode=rw", uri=True)) as db:
+            with old.idle(old.root), storage_copy.stopped_writers(old), contextlib.closing(sqlite3.connect(self.dbfile.as_uri() + "?mode=rw", uri=True)) as db:
                 db.row_factory = sqlite3.Row
                 if db.execute("SELECT 1 FROM leases LIMIT 1").fetchone() or db.execute(
                         "SELECT 1 FROM allocations WHERE state NOT IN ('live','quarantined','purged')").fetchone():
@@ -563,12 +573,61 @@ class Router:
                     db.execute("UPDATE allocations SET state='purged' WHERE id=?", (row["id"],))
                     self.event(db, "retired empty stage", row["id"])
 
+    @staticmethod
+    @contextlib.contextmanager
+    def idle(path):
+        try:
+            with directory_lock(path):
+                yield
+        except BlockingIOError as exc:
+            raise Held("repository trim or restore in progress") from exc
+
+    @contextlib.contextmanager
+    def edit_export(self, attempt, generation, review=None):
+        """Fence the allocation and its inventory, including against a volume switch.
+
+        Acquire under the same journal lock as lease and release. The locks on the
+        directories survive the short transaction and die with this process.
+        """
+        with contextlib.ExitStack() as locks:
+            with self.lock(), self.reader() as db:
+                if db.execute("SELECT 1 FROM settings WHERE key='unreconciled'").fetchone():
+                    raise Held("storage inventory needs reconciliation")
+                locks.enter_context(directory_lock(self.root, fcntl.LOCK_SH))
+                row = db.execute("SELECT * FROM allocations WHERE id=? AND access='ordinary'", (attempt,)).fetchone()
+                if not row or row["kind"] != "work" or row["generation"] != generation:
+                    raise Held("work allocation changed")
+                item = db.execute("SELECT value FROM settings WHERE key=?", ("review/" + attempt,)).fetchone()
+                if review and (not item or item[0] != review):
+                    raise Held("review allocation changed")
+                rows = [row]
+                if item:
+                    scratch = self.get(db, item[0])
+                    if scratch["kind"] != "scratch" or scratch["owner"] != row["owner"]:
+                        raise Held("scratch allocation changed")
+                    if review or scratch["state"] == "live":
+                        rows.append(scratch)
+                for entry in rows:
+                    if entry["state"] != "live" or db.execute("SELECT 1 FROM leases WHERE allocation=?", (entry["id"],)).fetchone():
+                        raise Held("allocation unavailable or in use")
+                    path = self.live(entry)
+                    self.check_inode(entry, path)
+                    locks.enter_context(self.idle(path))
+            yield self.live(row)
+
+    def check_idle(self, row):
+        # The caller holds the journal writer lock through its lease or move.
+        if row["kind"] in ("work", "scratch"):
+            with self.idle(self.live(row)):
+                pass
+
     def lease(self, allocation, holder, attempt=None, access="ordinary"):
         with self.writer() as db:
             row = self.get(db, allocation, access)
             if row["state"] != "live":
                 raise Held("generation is unavailable")
             self.check_inode(row, self.live(row))
+            self.check_idle(row)
             if row["archive"]:
                 checked_archive(allocation, row["archive"])
             token = secrets.token_hex(24)
@@ -657,6 +716,7 @@ class Router:
                 raise Held("generation changed or a reference holds it")
             path = self.live(row)
             self.check_inode(row, path)
+            self.check_idle(row)
             digest = measure(path, contents=True)["digest"]
             if row["kind"] == "inputs" and digest != row["digest"]:
                 raise Held("live input differs from the generation in archive custody")
@@ -938,6 +998,7 @@ class Router:
                 path = str(self.live(row))
                 if row["id"] not in keys and path not in text and path.replace(str(Path.home()), "~", 1) not in text:
                     continue
+                self.check_idle(row)
                 token = immutable.digest(immutable.encoded([holder, row["generation"]]))
                 db.execute("INSERT OR IGNORE INTO leases VALUES(?,?,?,?,NULL)", (token, row["id"], row["generation"], holder))
                 self.event(db, "queue reference", row["id"], holder)

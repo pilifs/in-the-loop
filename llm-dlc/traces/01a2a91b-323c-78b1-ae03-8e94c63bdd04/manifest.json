@@ -12,50 +12,60 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-24T17:39:59.464Z",
-  "duration_seconds": 504,
+  "ended": "2026-12-24T18:08:37.286Z",
+  "duration_seconds": 2221,
   "stats": {
-    "turns": 2,
-    "api_calls": 44,
-    "tool_calls": 67,
-    "tool_errors": 2,
+    "turns": 3,
+    "api_calls": 150,
+    "tool_calls": 261,
+    "tool_errors": 9,
     "compactions": 0,
-    "peak_context_tokens": 94152,
+    "peak_context_tokens": 193285,
     "usage": {
-      "input_tokens": 84975,
-      "output_tokens": 12292,
-      "cache_read_input_tokens": 2433985,
+      "input_tokens": 184485,
+      "output_tokens": 47839,
+      "cache_read_input_tokens": 18799725,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 41,
-    "Bash": 25,
+    "exec": 142,
+    "Bash": 103,
+    "apply_patch": 10,
+    "wait": 5,
     "request_user_input_async": 1
   },
-  "files_touched": [],
+  "files_touched": [
+    "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/job_copies_until_itl.py",
+    "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/pipeline.py",
+    "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/repository_cleanup.py",
+    "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/repository_source.py",
+    "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/storage.py",
+    "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_job_copies_until_itl.py",
+    "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_repository_cleanup.py"
+  ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-24T17:31:35.909Z",
-      "ended": "2026-12-24T17:39:59.464Z",
-      "turns": 2,
-      "api_calls": 44,
+      "ended": "2026-12-24T18:08:37.286Z",
+      "turns": 3,
+      "api_calls": 150,
       "usage": {
-        "input_tokens": 84975,
-        "output_tokens": 12292,
-        "cache_read_input_tokens": 2433985,
+        "input_tokens": 184485,
+        "output_tokens": 47839,
+        "cache_read_input_tokens": 18799725,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 94152
+      "peak_context_tokens": 193285
     }
   ],
   "log": {
-    "sha256": "6728773819e03a959a3a6037034318398ac2bc3a04cbe5359f648977ac4cde9c",
-    "bytes": 761631,
-    "lines": 327,
+    "sha256": "98e7f7eb6ab454a7bbb5f11187fe1555fab67195dcaefccd6010a30608bae8ed",
+    "bytes": 1662556,
+    "lines": 1185,
     "gzip_bytes": null,
-    "cutId": "733cf1db6c4571f4484c61626cc4bdf95a398682ad5a61c9d8dc223cd24d342f",
+    "cutId": "366dbaa91a3e046255d931c17f0867975bbc1fbe6d342fa5af0754fdd025c18a",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -68,6 +78,14 @@
       "summary": "Set proof-02-collections aside",
       "body": "proof-02-collections leaves its turn on the brief queue with its runs and its place: The user holds the queue after proof-01 and proof-03 are done. The setup stays ready.. `brief_queue.py release proof-02-collections` returns it.",
       "log_sha256": "6728773819e03a959a3a6037034318398ac2bc3a04cbe5359f648977ac4cde9c"
+    },
+    {
+      "change_id": "rnsxwrryuzrnkvvqxlywmprpywrktmyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trim collected Git exports under exclusive storage locks",
+      "body": "A watching runner can report or reclaim published repository copies using a bounded low-priority worker. Each attempt needs a matching admitted receipt, archived originals and fresh allocation checks. Trim and restore exclude concurrent leases, release and volume changes. The machine setting defaults to off.\n\nDisposable tests covered delayed custody, stale staged bytes, a change of mode, release conflicts and a complete failed-job restore. The read-only pilot agreed with the manual estimate. All 133 selected quick targets and 77 replays passed, as did the storage and cleanup tests, inventory lint and guide link checks.",
+      "log_sha256": "98e7f7eb6ab454a7bbb5f11187fe1555fab67195dcaefccd6010a30608bae8ed"
     }
   ],
   "logs": {
@@ -77,6 +95,15 @@
       "lines": 327,
       "gzip_bytes": null,
       "cutId": "733cf1db6c4571f4484c61626cc4bdf95a398682ad5a61c9d8dc223cd24d342f",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "98e7f7eb6ab454a7bbb5f11187fe1555fab67195dcaefccd6010a30608bae8ed": {
+      "url": null,
+      "bytes": 1662556,
+      "lines": 1185,
+      "gzip_bytes": null,
+      "cutId": "366dbaa91a3e046255d931c17f0867975bbc1fbe6d342fa5af0754fdd025c18a",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
