@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T23:50:29.121Z",
-  "duration_seconds": 57223,
+  "ended": "2026-12-24T16:55:04.490Z",
+  "duration_seconds": 118698,
   "stats": {
-    "turns": 26,
-    "api_calls": 893,
-    "tool_calls": 1197,
+    "turns": 28,
+    "api_calls": 913,
+    "tool_calls": 1229,
     "tool_errors": 24,
-    "compactions": 7,
+    "compactions": 8,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 1832,
-      "output_tokens": 1482602,
-      "cache_read_input_tokens": 308253806,
-      "cache_creation_input_tokens": 4075137
+      "input_tokens": 1872,
+      "output_tokens": 1508881,
+      "cache_read_input_tokens": 312440716,
+      "cache_creation_input_tokens": 4201354
     }
   },
   "tools": {
-    "Bash": 1178,
+    "Bash": 1210,
     "TaskStop": 6,
     "ToolSearch": 4,
     "Write": 3,
@@ -145,24 +145,38 @@
     {
       "index": 7,
       "started": "2026-12-23T22:54:05.445Z",
-      "ended": "2026-12-23T23:50:29.121Z",
-      "turns": 3,
-      "api_calls": 92,
+      "ended": "2026-12-24T00:05:58.279Z",
+      "turns": 4,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 192,
-        "output_tokens": 75884,
-        "cache_read_input_tokens": 24279660,
-        "cache_creation_input_tokens": 345206
+        "input_tokens": 208,
+        "output_tokens": 82871,
+        "cache_read_input_tokens": 27261206,
+        "cache_creation_input_tokens": 357574
       },
-      "peak_context_tokens": 367563
+      "peak_context_tokens": 380113
+    },
+    {
+      "index": 8,
+      "started": "2026-12-24T01:00:36.578Z",
+      "ended": "2026-12-24T16:55:04.490Z",
+      "turns": 1,
+      "api_calls": 12,
+      "usage": {
+        "input_tokens": 24,
+        "output_tokens": 19292,
+        "cache_read_input_tokens": 1205364,
+        "cache_creation_input_tokens": 113849
+      },
+      "peak_context_tokens": 135400
     }
   ],
   "log": {
-    "sha256": "65258ccbe6cc54b1f05380f9bcc020f30b4dc7fc7846bca927cd46c45de0840d",
-    "bytes": 9982261,
-    "lines": 8324,
+    "sha256": "e9c398838df42d24a2268fd60336649f3c568bce854057f76006a0dcd644f20a",
+    "bytes": 10265566,
+    "lines": 8590,
     "gzip_bytes": null,
-    "cutId": "900ed3f34f704ee2b3cf9c641239b23435873e82acae278d0694383b0af5b0d1",
+    "cutId": "76c365d65c90359cd060ce0a25e7ff520689ea6b9c8207f90a8e232c15a217db",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -519,6 +533,14 @@
       "summary": "Let nine tests pass in any order and in any client",
       "body": "All 324 Python test files that run by default, but for three very long ones, ran once with their tests in a shuffled order. Two files depended on it.\n\n`build.py` remembered the tags of the first examples folder it was asked about and used them for every other one. A test with a made-up folder then broke seven tests after it. The tags are now remembered by the file they come from.\n\nA test of the setup's download rules emptied the notes that the program keeps of its requests, and didn't put them back. The next test that followed a redirect then failed.\n\nOne more failed in every order when a Claude session ran it. Withdrawing archive records is a person's command, and the test takes the marks of an agent's session away to play that person. Its list lacked a mark that the check knows. It now uses the check's own list.\n\nVerified by running the three files in two to three shuffled orders, and by the quick tests (183 targets).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "65258ccbe6cc54b1f05380f9bcc020f30b4dc7fc7846bca927cd46c45de0840d"
+    },
+    {
+      "change_id": "pltkrtlyqnnzlnnyzvrrroqvrkxyvmkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the gap between downloads when one of them wakes up late",
+      "body": "With two or more slots for a host, each request reserved its time from the plan of the one before. If that one woke up late, the next started right after it: a gap of 80 ms became 0. After its wait, a request now also checks the last actual start, under the lock of the shared clock, and waits out what is left of the gap. The actual start has a name of its own in the clock file, so older runners read the file as before.\n\nVerified with a clock under the test's control for two and three slots. The new test fails on the previous code in all three late cases. The reproducer gives 0.17 s instead of 0. The 63 recorded setup operations keep their keys.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e9c398838df42d24a2268fd60336649f3c568bce854057f76006a0dcd644f20a"
     }
   ],
   "logs": {
@@ -897,6 +919,15 @@
       "lines": 8324,
       "gzip_bytes": null,
       "cutId": "900ed3f34f704ee2b3cf9c641239b23435873e82acae278d0694383b0af5b0d1",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "e9c398838df42d24a2268fd60336649f3c568bce854057f76006a0dcd644f20a": {
+      "url": null,
+      "bytes": 10265566,
+      "lines": 8590,
+      "gzip_bytes": null,
+      "cutId": "76c365d65c90359cd060ce0a25e7ff520689ea6b9c8207f90a8e232c15a217db",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
