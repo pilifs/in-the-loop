@@ -42,6 +42,8 @@ class Command:
     replaces: tuple = ()   # the older commands it answers for
     person: str = ""       # for a person's command: the line to type
 
+    group: bool = False    # list child commands under this entry's help
+
     @property
     def text(self) -> str:
         return inspect.getdoc(self.call) or ""
@@ -77,11 +79,11 @@ class Refused(Problem):
         self.code, self.next = code, next
 
 
-def command(name: str, kind: str = ASK, *, replaces=(), person: str = ""):
+def command(name: str, kind: str = ASK, *, replaces=(), person: str = "", group=False):
     def add(call):
         if name in TABLE:
             raise ValueError(f"two commands are called {name!r}")
-        TABLE[name] = Command(name, kind, call, tuple(replaces), person)
+        TABLE[name] = Command(name, kind, call, tuple(replaces), person, group)
         return call
     return add
 
@@ -141,17 +143,25 @@ def find(words: list[str]) -> tuple[Command | None, list[str]]:
     return None, words
 
 
-def overview() -> list[str]:
-    out = [f"factory: ask and act in this repository. `{CALL} COMMAND --help` explains one."]
+def listing(entries) -> list[str]:
+    out = []
     for kind, title in KINDS.items():
-        rows = [e for e in TABLE.values() if e.kind == kind]
+        rows = [e for e in entries if e.kind == kind]
         if rows:
             out += ["", title, *(f"  {e.short:30} {e.summary}" for e in rows)]
     return out
 
 
+def overview(full=False) -> list[str]:
+    groups = tuple(e.name + " " for e in TABLE.values() if e.group)
+    entries = [e for e in TABLE.values() if full or not e.name.startswith(groups)]
+    return [f"factory: ask and act in this repository. `{CALL} COMMAND --help` explains one.", *listing(entries)]
+
+
 def explain(entry: Command) -> list[str]:
     out = [f"{CALL} {entry.use}", "", *entry.text.splitlines()]
+    if entry.group:
+        out.extend(listing([e for e in TABLE.values() if e.name.startswith(entry.name + " ")]))
     if entry.person:
         out += ["", f"A person types: {entry.person}"]
     if entry.replaces:
@@ -170,7 +180,7 @@ def run(argv: list[str], *, record=lambda call: None, out=print, err=lambda line
     full, as_json = "--full" in argv, "--json" in argv
     words = [w for w in argv if w not in ("--full", "--json")]
     if not words or words[0] in ("help", "--help", "-h"):
-        out("\n".join(overview()))
+        out("\n".join(overview(full=full)))
         return DONE
     entry, rest = find(words)
     if entry is None:

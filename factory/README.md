@@ -3,7 +3,8 @@
 The one command for agents in this repository. It answers questions about briefs, runs, jobs and commits, and does the everyday work.
 
 ```sh
-python3 factory                    # every command, by what it does
+python3 factory                    # commands and groups by what they do
+python3 factory --full             # include every command in each group
 python3 factory now                # what is running, what waits, and what needs somebody
 python3 factory job show ID        # one job
 python3 factory finding show 92    # opens VF-092, including after it closes
@@ -21,6 +22,10 @@ Use `python3 llm-dlc/tools/sync.py writer upcoming` for the integration service'
 
 `python3 factory change show REVISION` reads the same Git history as the writer. For a commit on the writer line,
 an unreadable or missing follow-up ledger returns 3. Only a successful lookup can report no follow-up work.
+
+## Interactive pairs
+
+Run `python3 factory pairs` to see interactive assignments and `python3 factory pairs --help` to list the group’s commands. The [pairs skill and commands](pairs.md) coordinate reviews, deliver advice at a recipient’s stopping point and keep one jj workspace per agent across domains.
 
 ## What every command keeps to
 

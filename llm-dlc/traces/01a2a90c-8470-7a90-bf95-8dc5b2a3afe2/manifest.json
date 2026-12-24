@@ -69,6 +69,22 @@
       "log_sha256": "41f92bca073493aaa3f5db907655b1a6ca592d5e466e62bbc6b3382326b9bb3c"
     },
     {
+      "change_id": "rxqsvkpuznlxtpntlvuzoymwoxwkxpvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Coordinate interactive agent pairs through ITL work",
+      "body": "Give workers, reviewers, advisors, the logger and the watcher a shared skill. Direct reviews can reach a checkpoint while outside advice waits for the recipient to finish. The owner chooses how to handle each note. The work journal binds each editor to one workspace and records moves so the same folder can follow reviewed work and return to trunk.\n\nChecked with the real ITL and jj clients in isolated repositories, including advice retries, replacement, review, workspace reuse and recovery. All 177 affected targets passed, one scheduling test on verified retry. All 77 saved replays agreed. The historical judgment difference on RC-d45a747ada was corrected independently in 6d16a0e124. The final quick run passed 154 targets, with clean link and test inventory checks.",
+      "log_sha256": "4adb1b0994157e5cc714c5b1246794230974b4ba6bb9496b6a96d6d5a1f08c93"
+    },
+    {
+      "change_id": "ptwlqstzwkutososyotvkmwuqqxuqzpm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Group pair commands in factory help and keep the overview short",
+      "body": "The pairs list and the new result command changed the same test declaration. Keep the pair names together so both sets survive integration. The combined table exceeded the help screen limit, so the overview now has one entry for pairs. Its own help and the full command listing expose every operation.\n\nRehearsed the merged command table against c8da729c835a. All 2,617 tests in 174 affected targets passed without skips or retries, followed by 1,359 quick tests. All 77 saved replays agreed. The older judgment difference remains on this base and is corrected on the integration line by 6d16a0e124.",
+      "log_sha256": "fbdbd69faf1e9febc6799a7fb20b9bcf4a001b5519d4670849b1028862868e17"
+    },
+    {
       "change_id": "ylkolpxrkrmoruuwwunktwpmrpmlmuzt",
       "commit_id": null,
       "immutable": false,
@@ -87,20 +103,38 @@
   ],
   "logs": {
     "41f92bca073493aaa3f5db907655b1a6ca592d5e466e62bbc6b3382326b9bb3c": {
-      "url": null,
       "bytes": 1827267,
       "lines": 696,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "0ccf018562e35e782114e4721e0e5ba33b57798d8d62a509cb559d2a104ea924",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     },
-    "b8d39c38f53a91acc636e823a69c8fde7d216aec52faf1507ad2a5fb1b5b854e": {
+    "4adb1b0994157e5cc714c5b1246794230974b4ba6bb9496b6a96d6d5a1f08c93": {
+      "bytes": 3164106,
+      "lines": 2192,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "85682159936538cc1094348f00cde09134343881428bf527dfeaf72a26250b1d",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "b8d39c38f53a91acc636e823a69c8fde7d216aec52faf1507ad2a5fb1b5b854e": {
       "bytes": 3438835,
       "lines": 2624,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "a12d669a82d5abf103d162ceb294683f6ab96b062ae3bb4f5b83139c3ed241b0",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "fbdbd69faf1e9febc6799a7fb20b9bcf4a001b5519d4670849b1028862868e17": {
+      "bytes": 3404670,
+      "lines": 2556,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "90c12ba41cb696caa815f0aba172bc00895a2da6e29d8003f701aa1504c95e3c",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }
