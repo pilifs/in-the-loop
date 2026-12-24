@@ -25,6 +25,17 @@ reads or writes what it shouldn't, mixes up users, or makes the program hang or 
 python3 factory result hold "$case" --why "what somebody could do, and how"
 ```
 
+Then look up what the project's own security policy says, usually `SECURITY.md`, at the version you tested. Run the same
+command again with what you found. It adds your text to the reason, with your session and the time:
+
+- **Is this in scope?** Give the sentence that puts it in or out of scope, and its link.
+- **How does the project want reports?** Say so if it refuses reports written by AI. Some projects ban the sender, and that
+  would be the user.
+- **Or write** `no policy found`.
+
+The policy helps the user decide. It is never a reason not to hold: if in doubt, hold first. Open only the policy file, in a
+local copy of the source if there is one. Never search the web for the finding itself.
+
 While a case waits it can't land, nothing its jobs measured is pushed, and no session log is uploaded. The command
 answers with a number such as `H1`. Say no more than that in commits, notes and messages. The reason stays on this
 machine. Only the user reads it and decides, at their own terminal, with [`held_results.py`](tools/held_results.py).

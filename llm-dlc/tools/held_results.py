@@ -438,8 +438,9 @@ def _write(folder: Path, row) -> dict:
     return row
 
 
-def _update(previous, sessions, decision=None):
-    """Serialize decisions and new reporting sessions so neither can overwrite the other."""
+def _update(previous, sessions, decision=None, more="", by=None):
+    """Serialize decisions, new reporting sessions and what they add to the reason, so that none overwrites another. MORE goes into
+    the reason itself: a workspace on older code takes a hold with a new field for damaged, and then stops everything."""
     folder = home() / previous["id"]
     try:
         with (folder / ".lock").open("a") as lock:
@@ -449,8 +450,12 @@ def _update(previous, sessions, decision=None):
                 raise ValueError("changed hold")
             if decision:
                 current.update(decision)
-            elif current["state"] == CLEARED or set(sessions).issubset(current["sessions"]):
-                return current
+            else:
+                more = more if more not in current["why"] else ""
+                if current["state"] == CLEARED or not more and set(sessions).issubset(current["sessions"]):
+                    return current
+                if more:
+                    current["why"] += f"\n\nAdded {now()} by {by}:\n{more}"
             current["sessions"] = sorted({*current["sessions"], *sessions})
             return _write(folder, current)
     except (OSError, ValueError, TypeError):
@@ -458,7 +463,8 @@ def _update(previous, sessions, decision=None):
 
 
 def add(root, case, why, *, by=None, sessions=None) -> dict:
-    """Stop CASE, a file or folder of this checkout. Its content is copied, so that it can leave the workspace."""
+    """Stop CASE, a file or folder of this checkout. Its content is copied, so that it can leave the workspace. For a case that is held
+    already, WHY is added to the reason, and `added` in the answer says whether it was new."""
     root = Path(root).resolve()
     source = (root / case).resolve()
     name = source.relative_to(root).as_posix() if source.is_relative_to(root) else ""
@@ -473,9 +479,9 @@ def add(root, case, why, *, by=None, sessions=None) -> dict:
     sessions = sorted(set(filter(None, sessions if sessions is not None else [own])))
     for old in holds(root):
         if old["case"] == name and old["state"] != CLEARED:
-            updated = _update(old, sessions)
+            updated = _update(old, sessions, more=why.strip(), by=by or person.session())
             if updated["state"] != CLEARED:
-                return updated
+                return {**updated, "added": why.strip() not in old["why"]}
     row = {"schema": SCHEMA, "repository": repository(root), "case": name, "why": why.strip(), "by": by or person.session(),
            "at": now(), "sessions": sessions, "state": WAITS, "decided": None}
     try:

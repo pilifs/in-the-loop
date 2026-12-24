@@ -14,10 +14,11 @@ def hold(case, *, why):
     """Stop a case that might be a security problem until a person has looked at it.
 
     CASE is its folder, WHY is for that person alone. Until they decide, the case can't land, what its jobs measured
-    isn't pushed, and no session log is uploaded.
+    isn't pushed, and no session log is uploaded. For a case that is held already, WHY is added to the reason.
     """
     row = load("held_results").add(ROOT, case, why)
-    return Answer([f"{row['id']} waits for a person. Go on with the other cases.",
+    joined = {True: ["Your reason was added to the one that is there."], False: ["The reason says this already."]}.get(row.get("added"), [])
+    return Answer([f"{row['id']} waits for a person. Go on with the other cases.", *joined,
                    f"Take this one's files out of the workspace, or leave them uncommitted. A copy is kept.",
                    f"Commits, notes and messages say no more about it than {row['id']}."], {"id": row["id"], "at": row["at"]})
 

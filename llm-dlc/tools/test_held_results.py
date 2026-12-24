@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import subprocess
 import sys
@@ -131,6 +132,33 @@ class Holds(Store):
         self.assertEqual([(row["id"], row["case"]) for row in held.waiting(self.root)], [("H1", other), ("H2", CASE)])
         with mock.patch.object(held, "home", return_value=Path("/proc/nowhere")), self.assertRaisesRegex(Problem, "tell the watcher only"):
             held.add(self.root, CASE, "a header skips the check")
+
+    def test_what_a_session_finds_out_later_is_added_to_the_reason_and_no_answer_repeats_it(self):
+        case, first, later = self.root / CASE, "a header skips the check", "the policy counts headers as in scope"
+        with mock.patch.object(results, "ROOT", self.root):
+            said = [results.hold(str(case.relative_to(self.root)), why=why) for why in (first, later, f" {later} ", first)]
+        row, = held.waiting(self.root)
+        self.assertEqual(set(row), held.FIELDS, "older code takes a new field for a damaged hold")
+        self.assertRegex(row["why"], rf"(?s)^{first}\n\nAdded 20\S+ by .*s1.*:\n{later}$")
+        self.assertEqual(["was added" in " ".join(one.lines) for one in said], [False, True, False, False])
+        self.assertEqual(["says this already" in " ".join(one.lines) for one in said], [False, False, True, True])
+        for one in said:
+            self.assertFalse(re.search("header|policy", json.dumps([one.lines, one.data])))
+
+    def test_sessions_that_add_at_the_same_time_all_keep_their_text(self):
+        held.add(self.root, CASE, "a header skips the check")
+        texts, start = [f"observation number {n}." for n in range(12)], threading.Barrier(12)
+
+        def add(text):
+            start.wait()
+            held.add(self.root, CASE, text, sessions=[text])
+        threads = [threading.Thread(target=add, args=(text,)) for text in texts]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        row, = held.waiting(self.root)
+        self.assertEqual([text for text in texts if row["why"].count(text) != 1 or text not in row["sessions"]], [])
 
     def test_an_upload_asks_before_each_log(self):
         uploader = SimpleNamespace(stopped=threading.Event(), services=SimpleNamespace(repo=SimpleNamespace(REPO=self.root)))

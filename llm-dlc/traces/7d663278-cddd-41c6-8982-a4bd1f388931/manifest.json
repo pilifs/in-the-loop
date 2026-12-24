@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-24T21:22:25.890Z",
-  "duration_seconds": 257516,
+  "ended": "2026-12-24T21:40:44.605Z",
+  "duration_seconds": 258615,
   "stats": {
-    "turns": 68,
-    "api_calls": 1745,
-    "tool_calls": 2878,
+    "turns": 69,
+    "api_calls": 1763,
+    "tool_calls": 2924,
     "tool_errors": 38,
     "compactions": 29,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 3606,
-      "output_tokens": 3296948,
-      "cache_read_input_tokens": 516907444,
-      "cache_creation_input_tokens": 13750492
+      "input_tokens": 3644,
+      "output_tokens": 3358410,
+      "cache_read_input_tokens": 522024707,
+      "cache_creation_input_tokens": 14009576
     }
   },
   "tools": {
-    "Bash": 2798,
+    "Bash": 2844,
     "Read": 26,
     "Write": 15,
     "TaskStop": 10,
@@ -468,24 +468,24 @@
     {
       "index": 29,
       "started": "2026-12-24T21:11:33.362Z",
-      "ended": "2026-12-24T21:22:25.890Z",
-      "turns": 3,
-      "api_calls": 14,
+      "ended": "2026-12-24T21:40:44.605Z",
+      "turns": 4,
+      "api_calls": 32,
       "usage": {
-        "input_tokens": 28,
-        "output_tokens": 16788,
-        "cache_read_input_tokens": 1804769,
-        "cache_creation_input_tokens": 147536
+        "input_tokens": 66,
+        "output_tokens": 78250,
+        "cache_read_input_tokens": 6922032,
+        "cache_creation_input_tokens": 406620
       },
-      "peak_context_tokens": 169087
+      "peak_context_tokens": 428171
     }
   ],
   "log": {
-    "sha256": "bba67b27e6bae6a261d1a9be3519c77272b9f6729a1a98238b39e1dd2f79e78b",
-    "bytes": 30049722,
-    "lines": 22118,
+    "sha256": "5026d29ec8027faecd3fec84300f8bcf626a82a65ad201b3d9cc1f046f9fda71",
+    "bytes": 30726684,
+    "lines": 22395,
     "gzip_bytes": null,
-    "cutId": "fea66766231885f1e6a4a101deba49986f39e1303c87821eac08312d3d686914",
+    "cutId": "c739a0828e80028e3e21b56cc613d2786937f7c88e0ab7f579c9cc34bb39b38e",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1292,6 +1292,14 @@
       "summary": "Name the reviewed findings under a key",
       "body": "",
       "log_sha256": "bba67b27e6bae6a261d1a9be3519c77272b9f6729a1a98238b39e1dd2f79e78b"
+    },
+    {
+      "change_id": "rutomrvvktxrppowqnxzmvprprluwmst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add what a session finds out later to a held result's reason",
+      "body": "A second session that held the same case joined the hold, and its reason was dropped without a word. So nobody could add what they found out later, such as what the project's own security policy says.\n\n`factory result hold` on a held case now adds the text to the reason, with the session and the time, under the lock that decisions use. A text that is there already is skipped. The answer says which of the two happened and never repeats the text. It goes into the existing `why`, because a workspace on older code takes a new field for a damaged hold and stops every landing and upload.\n\nThe guide asks for a look at the project's security policy after the hold: in or out of scope with the sentence and its link, how reports are wanted, or \"no policy found\". It is never a reason not to hold.\n\nVerified with two new tests: a second text is kept, a repeated one changes nothing and no answer holds any of it, and twelve sessions at once lose nothing (without the lock it fails). test_costs.py run --changed passes, 168 of 168 targets. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5026d29ec8027faecd3fec84300f8bcf626a82a65ad201b3d9cc1f046f9fda71"
     }
   ],
   "logs": {
@@ -1823,6 +1831,15 @@
       "lines": 22118,
       "gzip_bytes": null,
       "cutId": "fea66766231885f1e6a4a101deba49986f39e1303c87821eac08312d3d686914",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "5026d29ec8027faecd3fec84300f8bcf626a82a65ad201b3d9cc1f046f9fda71": {
+      "url": null,
+      "bytes": 30726684,
+      "lines": 22395,
+      "gzip_bytes": null,
+      "cutId": "c739a0828e80028e3e21b56cc613d2786937f7c88e0ab7f579c9cc34bb39b38e",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }
