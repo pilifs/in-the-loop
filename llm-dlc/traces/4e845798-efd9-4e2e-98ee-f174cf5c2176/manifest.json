@@ -3870,6 +3870,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "d1950cbee9ccb96276e394b6ac536a4a46d6130d4846f4b058538bef186f600a"
+    },
+    {
+      "change_id": "zqrvqszlkwnlryqvvunmkluzvwrmpwok",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Unpack each rebuilt input's Maven in its own folder",
+      "body": "The step that rebuilds a case's unreleased inputs gave every input the same folder to unpack its pinned Maven in. Two inputs with different Maven versions stopped it with a FileExistsError. Found by the setup of proof-02-collections: Jackson Databind #6473 needs four Jackson projects, which pin Maven 3.9.6 and 3.9.11, and its rebuild was withheld as undiagnosed (readiness 6b71693a5804).\n\nThe new test fails on the old code with the same error. All 11 tests of the file pass. Only jobs/rebuild.py changes and not case_task.py, so the keys of all other setup tasks stay as they are. Receipts of earlier rebuilds stay valid for the operations they name, but a rebuild asked for again gets a new key.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d1950cbee9ccb96276e394b6ac536a4a46d6130d4846f4b058538bef186f600a"
     }
   ],
   "logs": {

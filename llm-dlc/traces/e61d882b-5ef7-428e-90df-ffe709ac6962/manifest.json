@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-24T02:28:24.660Z",
-  "duration_seconds": 3160241,
+  "ended": "2026-12-24T02:36:18.555Z",
+  "duration_seconds": 3160715,
   "stats": {
     "turns": 1135,
-    "api_calls": 13462,
-    "tool_calls": 12148,
+    "api_calls": 13465,
+    "tool_calls": 12150,
     "tool_errors": 120,
     "compactions": 59,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 131977,
-      "output_tokens": 10000152,
-      "cache_read_input_tokens": 4191516667,
-      "cache_creation_input_tokens": 29674211
+      "input_tokens": 131985,
+      "output_tokens": 10001018,
+      "cache_read_input_tokens": 4192536415,
+      "cache_creation_input_tokens": 29677487
     }
   },
   "tools": {
-    "Bash": 11120,
+    "Bash": 11122,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 127,
@@ -1043,24 +1043,24 @@
     {
       "index": 59,
       "started": "2026-12-23T22:28:11.427Z",
-      "ended": "2026-12-24T02:28:24.660Z",
+      "ended": "2026-12-24T02:36:18.555Z",
       "turns": 0,
-      "api_calls": 113,
+      "api_calls": 116,
       "usage": {
-        "input_tokens": 282,
-        "output_tokens": 62480,
-        "cache_read_input_tokens": 28732670,
-        "cache_creation_input_tokens": 310545
+        "input_tokens": 290,
+        "output_tokens": 63346,
+        "cache_read_input_tokens": 29752418,
+        "cache_creation_input_tokens": 313821
       },
-      "peak_context_tokens": 338797
+      "peak_context_tokens": 342073
     }
   ],
   "log": {
-    "sha256": "08aaddbb6e564787a0f6585c633b4b41ca2cf34ecd41445355e77067e9b31e8d",
-    "bytes": 71649576,
-    "lines": 69134,
+    "sha256": "6996b3661592a750ae547c03c9c8e2d7445733e4c62d30b756793826ac745d45",
+    "bytes": 71661752,
+    "lines": 69152,
     "gzip_bytes": null,
-    "cutId": "128b30fabfced9afd050a365ab2f2545dc3fa666ca1d32b1ddc62826be18385c",
+    "cutId": "eb8e9321b2a8843c8da8b65e6658d26042b82056d6ebeab28f2cff848d9f8cdd",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -46850,6 +46850,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "08aaddbb6e564787a0f6585c633b4b41ca2cf34ecd41445355e77067e9b31e8d"
+    },
+    {
+      "change_id": "zqrvqszlkwnlryqvvunmkluzvwrmpwok",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Unpack each rebuilt input's Maven in its own folder",
+      "body": "The step that rebuilds a case's unreleased inputs gave every input the same folder to unpack its pinned Maven in. Two inputs with different Maven versions stopped it with a FileExistsError. Found by the setup of proof-02-collections: Jackson Databind #6473 needs four Jackson projects, which pin Maven 3.9.6 and 3.9.11, and its rebuild was withheld as undiagnosed (readiness 6b71693a5804).\n\nThe new test fails on the old code with the same error. All 11 tests of the file pass. Only jobs/rebuild.py changes and not case_task.py, so the keys of all other setup tasks stay as they are. Receipts of earlier rebuilds stay valid for the operations they name, but a rebuild asked for again gets a new key.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6996b3661592a750ae547c03c9c8e2d7445733e4c62d30b756793826ac745d45"
     }
   ],
   "logs": {
@@ -59051,6 +59059,15 @@
       "lines": 69134,
       "gzip_bytes": null,
       "cutId": "128b30fabfced9afd050a365ab2f2545dc3fa666ca1d32b1ddc62826be18385c",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "6996b3661592a750ae547c03c9c8e2d7445733e4c62d30b756793826ac745d45": {
+      "url": null,
+      "bytes": 71661752,
+      "lines": 69152,
+      "gzip_bytes": null,
+      "cutId": "eb8e9321b2a8843c8da8b65e6658d26042b82056d6ebeab28f2cff848d9f8cdd",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-24T02:33:58.300Z",
-  "duration_seconds": 3315992,
+  "ended": "2026-12-24T02:36:25.147Z",
+  "duration_seconds": 3316138,
   "stats": {
-    "turns": 4827,
-    "api_calls": 22730,
-    "tool_calls": 20745,
+    "turns": 4828,
+    "api_calls": 22732,
+    "tool_calls": 20748,
     "tool_errors": 213,
     "compactions": 65,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 55644,
-      "output_tokens": 10370611,
-      "cache_read_input_tokens": 7050869606,
-      "cache_creation_input_tokens": 40792519
+      "input_tokens": 55650,
+      "output_tokens": 10372540,
+      "cache_read_input_tokens": 7051481930,
+      "cache_creation_input_tokens": 40794754
     }
   },
   "tools": {
-    "Bash": 19962,
+    "Bash": 19965,
     "SendMessage": 321,
     "Edit": 119,
     "ToolSearch": 71,
@@ -1049,24 +1049,24 @@
     {
       "index": 65,
       "started": "2026-12-24T00:41:36.273Z",
-      "ended": "2026-12-24T02:33:58.300Z",
-      "turns": 9,
-      "api_calls": 66,
+      "ended": "2026-12-24T02:36:25.147Z",
+      "turns": 10,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 150,
-        "output_tokens": 50347,
-        "cache_read_input_tokens": 14165803,
-        "cache_creation_input_tokens": 290328
+        "input_tokens": 156,
+        "output_tokens": 52276,
+        "cache_read_input_tokens": 14778127,
+        "cache_creation_input_tokens": 292563
       },
-      "peak_context_tokens": 305894
+      "peak_context_tokens": 308129
     }
   ],
   "log": {
-    "sha256": "010da37ee6a4c3216d771346ebf9b73cde2e4897e0568110dbb537581e7577f9",
-    "bytes": 94787254,
-    "lines": 119834,
+    "sha256": "32dd1da8cbba97e638ccb471fcb167cbc468491d1dc2526c80c74e1435a399af",
+    "bytes": 94799949,
+    "lines": 119851,
     "gzip_bytes": null,
-    "cutId": "6601ecdad0321dc7a0a6e26e715ebfcb535f164ecc45f0b09363ca5347db8c6c",
+    "cutId": "f669b49c1a3eaf7617e19da90999162da31383a0f198d61debd287e9e6229e35",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -58234,6 +58234,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "010da37ee6a4c3216d771346ebf9b73cde2e4897e0568110dbb537581e7577f9"
+    },
+    {
+      "change_id": "zqrvqszlkwnlryqvvunmkluzvwrmpwok",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Unpack each rebuilt input's Maven in its own folder",
+      "body": "The step that rebuilds a case's unreleased inputs gave every input the same folder to unpack its pinned Maven in. Two inputs with different Maven versions stopped it with a FileExistsError. Found by the setup of proof-02-collections: Jackson Databind #6473 needs four Jackson projects, which pin Maven 3.9.6 and 3.9.11, and its rebuild was withheld as undiagnosed (readiness 6b71693a5804).\n\nThe new test fails on the old code with the same error. All 11 tests of the file pass. Only jobs/rebuild.py changes and not case_task.py, so the keys of all other setup tasks stay as they are. Receipts of earlier rebuilds stay valid for the operations they name, but a rebuild asked for again gets a new key.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "32dd1da8cbba97e638ccb471fcb167cbc468491d1dc2526c80c74e1435a399af"
     }
   ],
   "logs": {
@@ -82411,6 +82419,15 @@
       "lines": 119834,
       "gzip_bytes": null,
       "cutId": "6601ecdad0321dc7a0a6e26e715ebfcb535f164ecc45f0b09363ca5347db8c6c",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "32dd1da8cbba97e638ccb471fcb167cbc468491d1dc2526c80c74e1435a399af": {
+      "url": null,
+      "bytes": 94799949,
+      "lines": 119851,
+      "gzip_bytes": null,
+      "cutId": "f669b49c1a3eaf7617e19da90999162da31383a0f198d61debd287e9e6229e35",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
