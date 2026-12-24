@@ -135,6 +135,8 @@ match the copy that produced the output.
 - **It needs the published JARs and nothing else.** Start from the case's caller and leave out what the defect doesn't need.
 - **A case without a Java caller has no such program,** for example one about a build tool. Then `"steps"` tells in Markdown
   what to do and what happens, and `"release"` what is known about the newest one.
+  Use `"steps"` alone in place of `"program"`. The recorded judgment identifies the complete instructions even when
+  its summary omits markup or shortens them.
 - **It prints what happens.** What should happen stands in the promise.
 - **A program that shows a hang stops by itself.** After a minute it counts as failed.
 

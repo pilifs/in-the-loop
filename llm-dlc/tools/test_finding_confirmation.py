@@ -69,6 +69,11 @@ class Investigation(sample.Checkout):
         d = proposal(self.a)
         saved = self.save(d)
         self.assertEqual(fc.assessment(self.one("q6"))["status"], "internal")
+        archived = dict(d, action="archive")
+        self.assertEqual(fc.status(archived), "internal")
+        with self.assertRaisesRegex(ValueError, "positive assessment"):
+            fc.inputs_for(self.root, dict(self.one("q6"), observed={}), archived)
+        self.assertEqual(fc.status(dict(archived, interpretation="ambiguous", impact="demonstrated")), "question")
         self.assertNotIn("Private note", json.dumps(fc.assessment(self.one("q6"))))
         self.assertIn("Private note", reports.assessment(d))
         with self.assertRaisesRegex(ValueError, "exclusion"):

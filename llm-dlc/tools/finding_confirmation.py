@@ -194,7 +194,9 @@ def status(d, *, stale=False):
         return "withdrawn"
     if stale or d["review"] != "reviewed":
         return "unresolved"
-    if d["interpretation"] in ("intended", "claim-error", "artefact", "out-of-domain") or d["action"] == "archive":
+    # A harmless difference is explained. Archiving a breach must not waive its evidence checks in inputs_for.
+    harmless = d["interpretation"] == "ambiguous" and d["impact"] == "not-demonstrated" and d["action"] == "archive"
+    if d["interpretation"] in ("intended", "claim-error", "artefact", "out-of-domain") or harmless:
         return "explained"
     if d["origin"] == "proposal-only":
         return "proposal"
