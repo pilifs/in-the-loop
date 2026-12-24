@@ -6,6 +6,7 @@ mod catalog;
 mod impact;
 mod inference;
 mod init;
+mod lines;
 mod named;
 mod pick;
 mod report;
@@ -16,7 +17,7 @@ mod work;
 use itl_adapters::{git, Commit};
 use itl_standard::{Fact, Id, Oid, Record, Source};
 use std::{env, ffi::OsString, io::Write, path::{Path, PathBuf}};
-use itl_local::{fresh, Store};
+use itl_local::{fresh, upkeep::{self, Checked, State}, Known, Store};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -78,6 +79,7 @@ const HELP: &str = "itl  ·  local agent history
   itl events append [--launch INVOCATION HEAD]
                                    Record a JSON array from stdin, optionally checking its launch
                                    Use [] to reconcile an interrupted write without adding work
+      [--stream]                   Take one array per line and answer each with one line, so a program can keep it open
   itl python --events DIRECTORY    Export the application events client
   itl python --work DIRECTORY      Export the client for shared work
   itl work --help                  Hand out work and keep decisions shared by all checkouts of a repository
@@ -157,6 +159,13 @@ const HELP: &str = "itl  ·  local agent history
   itl replay [DIRECTORY]            Verify and rebuild history without running commands
   itl snapshot DIRECTORY [--at HEAD]  Copy the full current history for private replay
   itl path                          Locate this worktree's private history
+  itl history [--json]              Show the format of this worktree's history and what it takes on the disk
+  itl history upgrade               Check it and keep all payloads in one file, so that a write needs fewer syncs
+                                    An older itl refuses the history after this
+  itl history downgrade             Check it and give each payload its own file again, for an older itl
+  itl history pack [--free]         Compress all but the newest part, and with --free remove the files that it replaces
+  itl history check [DIRECTORY]     Read all of it, or of a copy, and see that nothing is missing or changed
+      [--all]                       Do any of these with the histories of all your worktrees, also of those that are gone
 ";
 const JJ: &str = if cfg!(feature = "jj") {
     "  Use jj:@- or jj:ID for a saved revision in a colocated checkout.\n"
@@ -185,10 +194,10 @@ fn help(command: &[&str]) -> String {
     entries
 }
 
-fn observed(store: &Store, rows: &mut Vec<Record>, value: Commit, source: Source) -> Result<Oid> {
+fn observed(store: &impl Known, rows: &mut Vec<Record>, value: Commit, source: Source) -> Result<Oid> {
     let commit = Oid::try_from(value.id)?;
     let parents = value.parents.into_iter().map(Oid::try_from).collect::<std::result::Result<Vec<_>, _>>()?;
-    match store.view().parents(&commit) {
+    match store.parents(&commit)? {
         Some(previous) if previous != parents => return Err("conflicting commit ancestry".into()),
         None => rows.push(Record::new(fresh()?, source, Fact::Observed { commit: commit.clone(), parents })),
         _ => {}
@@ -333,7 +342,9 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             let parts = params.get(1).map(|s| s.parse()).transpose()?.unwrap_or(itl_swarm::DEFAULT_PARTITIONS.min(agents));
             writeln!(inference::stdout(), "local simulation  {}", itl_swarm::demo(agents, parts)?)?;
         }
-        ["replay" | "compare" | "path" | "snapshot", ..] => {
+        // A copy can lie anywhere.
+        ["history", "check", copy] if !copy.starts_with("--") => writeln!(inference::stdout(), "{}", checked(&upkeep::check_copy(PathBuf::from(copy))?))?,
+        ["replay" | "compare" | "path" | "snapshot" | "history", ..] => {
             let cwd = env::current_dir()?;
             let root = cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?;
             match words.as_slice() {
@@ -351,6 +362,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                     eprintln!("Full private history · keep this head separately · {}", head.sha256);
                     println!("{}", path.display());
                 }
+                ["history", rest @ ..] => return history(root, rest),
                 _ => return Err("unexpected argument".into()),
             }
         }
@@ -451,6 +463,75 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
     Ok(0)
 }
 
+/// Look at how a history is kept, or change that.
+fn history(root: &Path, words: &[&str]) -> Result<i32> {
+    let (all, words) = match words { [words @ .., "--all"] => (true, words), _ => (false, words) };
+    let one = |dir: &Path| -> Result<String> {
+        let head = match words {
+            ["upgrade"] => upkeep::upgrade(dir)?,
+            ["downgrade"] => upkeep::downgrade(dir)?,
+            ["pack"] | ["pack", "--free"] => {
+                let head = upkeep::pack(dir)?;
+                if words.len() > 1 { upkeep::free(dir)?; }
+                head
+            }
+            ["check"] => return Ok(checked(&upkeep::check(dir)?)),
+            ["--json"] => return Ok(serde_json::to_string(&upkeep::state(dir)?)?),
+            [] => return Ok(state(&upkeep::state(dir)?)),
+            _ => return Err("expected history [--json | upgrade | downgrade | pack [--free] | check [DIRECTORY]] [--all]".into()),
+        };
+        Ok(format!("{}\nThe head is still {}", state(&upkeep::state(dir)?), head.sha256))
+    };
+    if !all {
+        let changes = matches!(words, ["upgrade" | "downgrade" | "pack", ..]);
+        if changes { Store::may_write(root)?; }
+        let dir = if words == ["upgrade"] { Store::create_location(root)? } else { Store::location(root)? };
+        writeln!(inference::stdout(), "{}", one(&dir)?)?;
+        return Ok(0);
+    }
+    let mut bad = 0;
+    for dir in itl_local::histories(root)? {
+        let folder = dir.file_name().map_or(String::new(), |name| name.to_string_lossy().into_owned());
+        let name = &folder[..8];
+        // Only the second format has packs.
+        if words.first() == Some(&"pack") && upkeep::state(&dir).is_ok_and(|state| state.format == Some(1)) { continue; }
+        match one(&dir) {
+            // A program gets an object on each line, which says whose it is.
+            Ok(said) if words == ["--json"] => {
+                let mut state: serde_json::Value = serde_json::from_str(&said)?;
+                state["history"] = folder.into();
+                writeln!(inference::stdout(), "{state}")?;
+            }
+            Ok(said) => writeln!(inference::stdout(), "{name} · {}", said.lines().next().unwrap_or_default())?,
+            Err(error) => {
+                bad += 1;
+                eprintln!("{name} · {error}");
+            }
+        }
+    }
+    Ok(i32::from(bad > 0))
+}
+
+fn size(bytes: u64) -> String {
+    if bytes < 1_000_000 { format!("{} KB", bytes.div_ceil(1000)) } else { format!("{:.1} MB", bytes as f64 / 1e6) }
+}
+
+fn state(state: &State) -> String {
+    let Some(format) = state.format else { return "Nothing is recorded in this worktree yet".into() };
+    let packs = if state.packs > 0 { format!(" · {} compressed", counted(state.packs, "part")) } else { String::new() };
+    let spare = if state.spare > 0 { format!("\n{} of that is there twice, itl history pack --free removes it", size(state.spare)) } else { String::new() };
+    format!("Format {format} · {} records · {} files · {}{packs} · {} more for faster lookups{spare}",
+            state.records, state.files, size(state.bytes), size(state.rows))
+}
+
+fn counted(n: usize, what: &str) -> String { format!("{n} {what}{}", if n == 1 { "" } else { "s" }) }
+
+fn checked(found: &Checked) -> String {
+    let rows = if found.rows { "" } else { "\nThe files for faster lookups were wrong. The next command makes them again" };
+    format!("Everything is there and unchanged: {} records in {}, {}, {}{rows}", found.records,
+            counted(found.groups, "group"), counted(found.payloads, "payload"), counted(found.packs, "compressed part"))
+}
+
 fn main() {
     let args = env::args_os().skip(1).collect::<Vec<_>>();
     match dispatch(&args) {
@@ -464,10 +545,8 @@ fn main() {
         Err(error) => {
             eprintln!("itl: {error}");
             std::process::exit(if let Some(failure) = error.downcast_ref::<work::Failure>() { failure.code }
-                else if error.is::<events::InvalidPayload>() { 3 }
-                else if error.is::<events::LaunchUnavailable>() { 4 }
-                else if error.is::<events::OccurrenceConflict>() && args.get(1).is_some_and(|a| a == "append") { 5 }
-                else { 2 });
+                else if error.is::<events::OccurrenceConflict>() && args.get(1).is_none_or(|a| a != "append") { 2 }
+                else { events::status(error.as_ref()) });
         }
     }
 }

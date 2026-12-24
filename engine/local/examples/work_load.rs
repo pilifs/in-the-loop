@@ -4,6 +4,7 @@
 //! A journal that exists is not filled again, only timed.
 //! `cargo run --release --example work_load -- FOLDER/ID EVENTS`
 use itl_local::work::Shared;
+use itl_work::Request;
 use serde_json::json;
 use std::{error::Error, path::PathBuf, time::Instant};
 
@@ -20,22 +21,22 @@ fn main() -> Result<(), Box<dyn Error>> {
     let audit = start.elapsed();
     let start = Instant::now();
     shared.rebuild()?;
-    println!("{}", json!({"events": events, "entries": audited.entries, "segments": audited.segments, "rows": audited.rows,
+    println!("{}", json!({"events": events, "entries": audited.entries, "packs": audited.packs, "rows": audited.rows,
         "buildSeconds": built.as_secs_f64(), "slowestRequestMs": slowest, "auditSeconds": audit.as_secs_f64(), "rebuildSeconds": start.elapsed().as_secs_f64()}));
     Ok(())
 }
 
 /// Returns the milliseconds that the slowest request took.
 fn fill(shared: &Shared, events: u64) -> Result<u128, Box<dyn Error>> {
-    let mut session = shared.session()?;
+    let mut writer = shared.writer();
     let mut slowest = 0;
     let service = json!({"kind": "service", "id": "load", "known": "process"});
     let mut apply = |id: String, changes: serde_json::Value| {
         let at = Instant::now();
-        let request = serde_json::from_value(json!({"id": id, "by": service, "code": "0123456789ab", "changes": changes})).unwrap();
-        let done = session.apply(&request, 1).map_err(|e| format!("{e:?}"))?;
+        let request: Request = serde_json::from_value(json!({"id": id, "by": service, "code": "0123456789ab", "changes": changes})).unwrap();
+        let done = writer.apply(&[request], || 1).map_err(|e| e.to_string())?.remove(0).map_err(|e| format!("{e:?}"))?;
         slowest = slowest.max(at.elapsed().as_millis());
-        done.warning.map_or(Ok(()), Err)
+        done.warning.or(writer.upkeep()).map_or(Ok(()), Err)
     };
     let name = |i: u64| itl_engine::journal::sha256_hex(&i.to_le_bytes());
     // Kinds with all sorts of facts, an outcome among them for each second one.

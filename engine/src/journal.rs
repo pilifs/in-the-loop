@@ -23,6 +23,7 @@ pub mod segments;
 pub mod sequence;
 pub mod simulation;
 mod snapshot;
+pub mod tail;
 pub use snapshot::{history_from_snapshot, history_from_tail, recover_from_snapshot, Replica, SnapshotPin};
 
 use super::digest;
@@ -561,7 +562,7 @@ impl<R: JournalRule, S> Journal<R, S> {
             owner: Owner::new(rule, id.slots as usize),
             header_sha256: sha256.clone(),
             end: frame.0.len() as u64,
-            batch: Batch { frame, slots: Vec::new() },
+            batch: Batch { frame, ..Batch::default() },
             head: Head { next: 0, sha256 },
             store,
         })
@@ -629,6 +630,18 @@ impl<R: Rule> Owner<R> {
 struct Batch {
     frame: Frame,
     slots: Vec<u32>,
+    /// The caller does the check of the inputs later, see [tail::check].
+    later: bool,
+}
+
+// A lossy serializer could create a journal its own writer cannot read.
+// So decode the first row of a frame, with its inputs, and compare.
+fn round_trip<I: Serialize + DeserializeOwned + PartialEq>(row: &[u8], parent: &str, first: u64, events: &[Event<I>]) -> io::Result<()> {
+    let (_, _, decoded): (&str, u64, Vec<Event<I>>) = serde_json::from_slice(row)?;
+    if decoded != events {
+        return Err(invalid("input does not round trip"));
+    }
+    check_encoding(row, &(parent, first, &decoded))
 }
 
 impl Batch {
@@ -639,16 +652,7 @@ impl Batch {
         start: u64, first: u64, events: &[Event<R::Input>],
     ) -> io::Result<(Committed<R>, u64)> {
         self.inputs(parent, first, events)?;
-        // A lossy serializer could create a journal its own writer cannot
-        // read. Release the decoded copy before replay.
-        {
-            let line = self.frame.body();
-            let (_, _, decoded): (&str, u64, Vec<Event<R::Input>>) = serde_json::from_slice(line)?;
-            if decoded != events {
-                return Err(invalid("input does not round trip"));
-            }
-            check_encoding(line, &(parent, first, &decoded))?;
-        }
+        if !self.later { round_trip(self.frame.body(), parent, first, events)?; }
         let receipts = self.outcomes(owner, first, events, true)?;
         let head = Head { next: *owner.next, sha256: self.frame.seal() };
         let end = start.checked_add(self.frame.0.len() as u64).ok_or_else(|| invalid("journal length overflow"))?;

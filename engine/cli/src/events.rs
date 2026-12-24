@@ -9,15 +9,15 @@ pub(crate) mod stream;
 mod turns;
 pub use turns::{tools, ToolDetails, Turns};
 
-use crate::Result;
+use crate::{lines::{at_once, lines, LONGEST}, Result};
 use itl_adapters::git;
-use itl_engine::{journal::History, sha256};
-use itl_local::{Store, APPLICATION, PAYLOAD_LIMIT};
+use itl_engine::{journal::{Head, History}, sha256};
+use itl_local::{Asked, Known, Lookup, Store, Together, APPLICATION, PAYLOAD_LIMIT};
 use itl_standard::{workflow::{Pick, Workflow}, Archive, Fact, Id, Oid, Record, Source};
 use serde::{Deserialize, Serialize};
 use serde::de::{self, Deserializer, MapAccess, SeqAccess, Visitor};
-use serde_json::{json, Map, Value};
-use std::{collections::{HashMap, HashSet}, env, io::{Read, Write}, path::Path, time::{SystemTime, UNIX_EPOCH}};
+use serde_json::{json, value::RawValue, Map, Value};
+use std::{collections::{HashMap, HashSet, VecDeque}, env, io::{Read, Write}, ops::Range, path::Path, time::{SystemTime, UNIX_EPOCH}};
 
 #[derive(Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -116,7 +116,7 @@ impl std::fmt::Display for OccurrenceConflict {
 impl std::error::Error for OccurrenceConflict {}
 
 #[derive(Serialize, Deserialize)]
-struct Entry {
+struct Entry<E = Event> {
     recorded_ms: u64,
     /// The agent session whose command recorded this, and the start of the tool call that ran the command.
     /// itl notes it by itself. The event holds only what its producer declared.
@@ -124,7 +124,7 @@ struct Entry {
     session: Option<Id>,
     #[serde(skip_serializing_if = "Option::is_none")]
     call: Option<Id>,
-    event: Event,
+    event: E,
 }
 
 fn valid_label(s: &str) -> bool {
@@ -144,6 +144,33 @@ impl Event {
     }
 }
 
+/// Events as they go into the history: their text in the one form that it keeps, and what the history has to know.
+struct Events { text: String, each: Vec<One> }
+
+struct One { id: Id, inputs: Vec<Id>, at: Range<usize> }
+
+impl Events {
+    fn of(events: Vec<Event>) -> Result<Self> {
+        let (mut text, mut each) = (vec![b'['], Vec::with_capacity(events.len()));
+        for event in events {
+            if !each.is_empty() { text.push(b','); }
+            let (id, from) = (event.id()?, text.len());
+            serde_json::to_writer(&mut text, &event)?;
+            each.push(One { id, inputs: event.inputs, at: from..text.len() });
+        }
+        text.push(b']');
+        Ok(Self { text: String::from_utf8(text)?, each })
+    }
+
+    fn text(&self, one: &One) -> &str { &self.text[one.at.clone()] }
+
+    /// Whether two are the same event. A number can have two forms, as with -0.0 and 0.0.
+    fn same(&self, a: &One, b: &One) -> Result<bool> {
+        let (a, b) = (self.text(a), self.text(b));
+        Ok(a == b || serde_json::from_str::<Event>(a)? == serde_json::from_str::<Event>(b)?)
+    }
+}
+
 fn identity(source: &str, key: &str) -> Id {
     let hash = sha256(format!("itl-event/v1\0{source}\0{key}").as_bytes());
     Id(u128::from_be_bytes(hash[..16].try_into().unwrap()))
@@ -151,9 +178,9 @@ fn identity(source: &str, key: &str) -> Id {
 
 // V1 requires a standard cause. General append and declared imports share
 // this anchor. The foreground relay can bind directly to its own start.
-fn anchor(store: &Store, root: &Path, rows: &mut Vec<Record>) -> Result<Id> {
+fn anchor(store: &impl Known, root: &Path, rows: &mut Vec<Record>) -> Result<Id> {
     let id = Id(u128::from_be_bytes(*b"itl-app-scope-v1"));
-    match store.view().record(id).map(|r| &r.fact) {
+    match store.record(id)?.map(|r| r.fact) {
         Some(Fact::Observed { .. }) => (),
         Some(_) => return Err("application anchor ID in use".into()),
         None => {
@@ -168,7 +195,7 @@ fn anchor(store: &Store, root: &Path, rows: &mut Vec<Record>) -> Result<Id> {
 
 // A pack is a JSON array of entries. Single objects written before packing
 // remain valid. Index once per file, including on out-of-order retries.
-fn unpack(store: &Store, pin: [u8; 32]) -> Result<HashMap<Id, Entry>> {
+fn unpack(store: &impl Known, pin: [u8; 32]) -> Result<HashMap<Id, Entry>> {
     let data = store.payload(pin)?;
     // Decode each entry at its own root. The pack adds a container beyond
     // the append protocol's depth limit. Older packs can already reach it.
@@ -187,11 +214,10 @@ fn unpack(store: &Store, pin: [u8; 32]) -> Result<HashMap<Id, Entry>> {
     Ok(index)
 }
 
-fn pack(store: &Store, scope: Id, rows: &mut Vec<Record>, ids: &[Id], bytes: &mut Vec<u8>) -> Result<()> {
+fn pack(store: &impl Known, scope: Id, rows: &mut Vec<Record>, ids: &[Id], bytes: &mut Vec<u8>) -> Result<()> {
     bytes.push(b']');
-    let record = store.stage_attachment(APPLICATION, bytes)?;
+    let record = store.stage_attachment(APPLICATION, std::mem::take(bytes))?;
     rows.extend(ids.iter().map(|&id| record(id, scope)));
-    bytes.clear();
     Ok(())
 }
 
@@ -230,80 +256,163 @@ pub(super) fn check_integers(json: &[u8]) -> Result<()> {
 }
 
 fn append(root: &Path, launch: Option<(Id, &str)>) -> Result<()> {
-    const MAX: u64 = 8 * 1024 * 1024;
     let mut bytes = Vec::new();
-    std::io::stdin().take(MAX + 1).read_to_end(&mut bytes)?;
-    if bytes.len() as u64 > MAX { return Err(InvalidPayload("event batch exceeds 8 MiB".into()).into()); }
-    let events: Vec<Event> = serde_json::from_slice(&bytes).map_err(|e| InvalidPayload(e.to_string()))?;
-    check_integers(&bytes).map_err(|e| InvalidPayload(e.to_string()))?;
+    std::io::stdin().take(LONGEST as u64 + 1).read_to_end(&mut bytes)?;
+    let batch = Batch::read(&bytes, launch, hooks::caller(root).ok())?;
     drop(bytes);
-    if events.len() >= itl_local::MAX_RECORDS {
-        return Err("at most 4095 application events per group".into());
-    }
-    let store = match launch {
-        None => Store::writer(root)?,
-        Some((id, at)) => launch_writer(root, id, at)?,
-    };
-    let caller = hooks::caller(root).ok();
-    let added = commit(root, store, events, None, caller.as_ref())?;
+    let mut together = Together::at(root)?;
+    let added = together.add(&[&batch], |batch| batch.posted(), |store, asked| answer(root, store, asked))?.remove(0).added()?;
     writeln!(std::io::stdout().lock(), "{}", json!({"added":added}))?;
+    together.upkeep();
     Ok(())
 }
 
-fn launch_writer(root: &Path, id: Id, at: &str) -> Result<Store> {
-    // An ID supplied with --once can occur in several worktrees.
-    // Check its particular start under the same lock as the append.
-    let (store, history) = Store::writer_with_history(root)?;
-    if !history.is_some_and(|h| h.groups().any(|(rows, group)|
-        group.head().sha256 == at && rows.iter().any(|r|
-            r.input.id == id && matches!(r.input.fact, Fact::Started { .. })
-        )
-    )) {
-        return Err(LaunchUnavailable.into());
-    }
-    Ok(store)
+/// Answer one batch per line until the input ends. Lines that are there at the same time are written together.
+fn append_stream(root: &Path, launch: Option<(Id, &str)>) -> Result<()> {
+    let mut output = std::io::stdout().lock();
+    let (mut together, caller) = (Together::at(root)?, hooks::caller(root).ok());
+    lines(|| InvalidPayload("event batch exceeds 8 MiB".into()).into(), |lines| {
+        let mut asked: VecDeque<_> = at_once(&lines, |line| Batch::read(line, launch, caller).map_err(Reply::from)).into();
+        while !asked.is_empty() {
+            // The answers keep the order of the lines, so what cannot be read is refused in its turn.
+            let ready: Vec<_> = asked.iter().map_while(|line| line.as_ref().ok()).collect();
+            let replies = if ready.is_empty() {
+                asked.pop_front().and_then(std::result::Result::err).into_iter().collect()
+            } else {
+                let replies = together.add(&ready, |batch| batch.posted(), |store, asked| answer(root, store, asked))?;
+                asked.drain(..replies.len());
+                replies
+            };
+            let mut said = Vec::new();
+            for reply in replies {
+                match reply.added() {
+                    Ok(added) => serde_json::to_writer(&mut said, &HashMap::from([("added", added)]))?,
+                    Err(error) => serde_json::to_writer(&mut said, &json!({"error": error.to_string(), "status": status(error.as_ref())}))?,
+                }
+                said.push(b'\n');
+            }
+            output.write_all(&said)?;
+            output.flush()?;
+            together.upkeep_aside();
+        }
+        Ok(())
+    })?;
+    together.upkeep();
+    Ok(())
 }
 
-fn commit(root: &Path, store: Store, mut events: Vec<Event>, import: Option<(Id, &str)>,
-          caller: Option<&hooks::Caller>) -> Result<Vec<Id>> {
-    if let Some((id, source)) = import {
-        stream::check(&store, id, source)?;
-        // An identical later declaration can verify an observed stream,
-        // never extend it or change its basis.
-        if matches!(store.view().record(events[0].id()?).map(|r| &r.fact),
-                    Some(Fact::Extension { topic: APPLICATION, cause, .. }) if *cause == id) {
-            events[0].kind = "TurnObserved".into();
-            events[0].data.insert("basis".into(), "stdout".into());
-            let added = stage(&store, id, caller, events, &mut Vec::new())?;
-            if !added.is_empty() { return Err("stdout recording differs from import".into()); }
-            return Ok(added);
+/// The exit status of a refusal by `itl events append`.
+pub fn status(error: &(dyn std::error::Error + 'static)) -> i32 {
+    if error.is::<InvalidPayload>() { 3 } else if error.is::<LaunchUnavailable>() { 4 } else if error.is::<OccurrenceConflict>() { 5 } else { 2 }
+}
+
+fn answer(root: &Path, store: &mut Lookup, asked: Asked<&Batch>) -> Option<Reply> {
+    let reply = match asked {
+        Asked::Own(Batch { launch, caller, events, .. }) => record(root, store, *launch, caller.as_ref(), events),
+        Asked::Other(text) => {
+            // Another version of itl can ask in a way that this one does not know.
+            let posted: Posted = serde_json::from_slice(text).ok().filter(|posted: &Posted| posted.version == 1)?;
+            let launch = posted.launch.as_ref().map(|(id, at)| (*id, at.as_str()));
+            serde_json::from_str(posted.events.get()).map_err(Into::into).and_then(Events::of)
+                .and_then(|events| record(root, store, launch, posted.caller.as_ref(), &events))
+        }
+    };
+    Some(reply.unwrap_or_else(Reply::from))
+}
+
+/// Events to record, and what only the `itl` that got them can know.
+struct Batch<'a> { launch: Option<(Id, &'a str)>, caller: Option<hooks::Caller>, events: Events }
+
+/// The same for another `itl`.
+#[derive(Serialize, Deserialize)]
+struct Posted { version: u32, launch: Option<(Id, String)>, caller: Option<hooks::Caller>, events: Box<RawValue> }
+
+impl<'a> Batch<'a> {
+    /// Refuse what can be refused without the history.
+    fn read(text: &[u8], launch: Option<(Id, &'a str)>, caller: Option<hooks::Caller>) -> Result<Self> {
+        if text.len() > LONGEST { return Err(InvalidPayload("event batch exceeds 8 MiB".into()).into()); }
+        let events: Vec<Event> = serde_json::from_slice(text).map_err(|e| InvalidPayload(e.to_string()))?;
+        check_integers(text).map_err(|e| InvalidPayload(e.to_string()))?;
+        if events.len() >= itl_local::MAX_RECORDS {
+            return Err("at most 4095 application events per group".into());
+        }
+        Ok(Self { launch, caller, events: Events::of(events)? })
+    }
+
+    fn posted(&self) -> Vec<u8> {
+        let launch = self.launch.map(|(id, at)| (id, at.to_owned()));
+        let events = RawValue::from_string(self.events.text.clone()).expect("events are JSON");
+        serde_json::to_vec(&Posted { version: 1, launch, caller: self.caller, events }).expect("a request always encodes")
+    }
+}
+
+/// Each refusal keeps its exit status.
+#[derive(Serialize, Deserialize)]
+enum Reply { Added(Vec<Id>), Payload(String), Launch, Conflict(Id), Other(String) }
+
+impl Reply {
+    fn added(self) -> Result<Vec<Id>> {
+        Err(match self {
+            Self::Added(ids) => return Ok(ids),
+            Self::Payload(why) => InvalidPayload(why).into(),
+            Self::Launch => LaunchUnavailable.into(),
+            Self::Conflict(id) => OccurrenceConflict(id).into(),
+            Self::Other(why) => why.into(),
+        })
+    }
+}
+
+impl From<Box<dyn std::error::Error>> for Reply {
+    fn from(error: Box<dyn std::error::Error>) -> Self {
+        if error.is::<LaunchUnavailable>() { return Self::Launch; }
+        if let Some(OccurrenceConflict(id)) = error.downcast_ref() { return Self::Conflict(*id); }
+        match error.downcast::<InvalidPayload>() {
+            Ok(payload) => Self::Payload(payload.0),
+            Err(error) => Self::Other(error.to_string()),
         }
     }
+}
+
+fn record(root: &Path, store: &mut Lookup, launch: Option<(Id, &str)>, caller: Option<&hooks::Caller>, events: &Events) -> Result<Reply> {
+    if let Some((id, at)) = launch {
+        // An ID supplied with --once can occur in several worktrees.
+        // Check its particular start under the same lock as the append.
+        if store.position(id)?.is_none_or(|(_, head)| head.sha256 != at)
+            || !store.record(id)?.is_some_and(|row| matches!(row.fact, Fact::Started { .. })) {
+            return Err(LaunchUnavailable.into());
+        }
+    }
+    let (added, rows) = records(root, store, caller, events)?;
+    if !rows.is_empty() { store.prepare(rows)?; }
+    Ok(Reply::Added(added))
+}
+
+/// The new ones among these events, and all records that bring them.
+fn records(root: &Path, store: &impl Known, caller: Option<&hooks::Caller>, events: &Events) -> Result<(Vec<Id>, Vec<Record>)> {
     // Opening the writer reconciles an interrupted group. An empty
     // request has nothing new to anchor to the current Git HEAD.
-    if events.is_empty() { return Ok(Vec::new()); }
+    if events.each.is_empty() { return Ok((vec![], vec![])); }
     let mut rows = Vec::new();
-    let scope = anchor(&store, root, &mut rows)?;
-    let added = stage(&store, scope, caller, events, &mut rows)?;
-    if added.is_empty() { return Ok(added); }
+    let scope = anchor(store, root, &mut rows)?;
+    let added = stage(store, scope, caller, events, &mut rows)?;
+    if added.is_empty() { return Ok((added, vec![])); }
     // The hooks write to the worktree that the agent started in, so this one may not know the session yet.
     // After a batch that leaves no room, the next one can bring it.
     let room = rows.len() < itl_local::MAX_RECORDS;
-    rows.extend(caller.filter(|_| room).and_then(|caller| caller.introduced(store.view())));
-    store.append(rows)?;
-    Ok(added)
+    if let Some(caller) = caller.filter(|_| room) { rows.extend(caller.introduced(store)?); }
+    Ok((added, rows))
 }
 
 // Stage complete packs under the caller's lock. A foreground observation
 // joins the same atomic group as the process outcome and optional output.
-fn stage(store: &Store, scope: Id, caller: Option<&hooks::Caller>, events: Vec<Event>, rows: &mut Vec<Record>) -> Result<Vec<Id>> {
+fn stage(store: &impl Known, scope: Id, caller: Option<&hooks::Caller>, events: &Events, rows: &mut Vec<Record>) -> Result<Vec<Id>> {
     let recorded_ms = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis().try_into()?;
-    let mut pending = HashMap::new();
-    let mut added = vec![];
+    let mut pending = HashMap::<Id, &One>::new();
+    let mut new = vec![];
     let mut retries = HashMap::new();
-    for event in events {
-        let id = event.id()?;
-        if let Some(record) = store.view().record(id) {
+    for event in &events.each {
+        let id = event.id;
+        if let Some(record) = store.record(id)? {
             if let Fact::Extension { topic: APPLICATION, sha256, cause } = record.fact {
                 if cause == scope {
                     retries.entry(sha256).or_insert_with(Vec::new).push((id, event));
@@ -313,50 +422,51 @@ fn stage(store: &Store, scope: Id, caller: Option<&hooks::Caller>, events: Vec<E
             return Err(OccurrenceConflict(id).into());
         }
         if let Some(first) = pending.get(&id) {
-            if first != &event { return Err(OccurrenceConflict(id).into()); }
+            if !events.same(first, event)? { return Err(OccurrenceConflict(id).into()); }
             continue;
         }
         for input in &event.inputs {
-            if !pending.contains_key(input) && store.view().record(*input).is_none()
-                && !rows.iter().any(|row| row.id == *input) {
+            if !pending.contains_key(input) && !rows.iter().any(|row| row.id == *input) && !store.knows(*input)? {
                 return Err(format!("unknown earlier input {input}").into());
             }
         }
         pending.insert(id, event);
-        added.push(id);
+        new.push(event);
     }
     for (pin, attempts) in retries {
         let prior = unpack(store, pin)?;
         for (id, event) in attempts {
             let previous = prior.get(&id).ok_or("application identity differs from journal")?;
-            if previous.event != event {
+            if previous.event != serde_json::from_str(events.text(event))? {
                 return Err(OccurrenceConflict(id).into());
             }
         }
     }
+    let added: Vec<_> = new.iter().map(|event| event.id).collect();
+    // An entry is the same for all of them up to the event.
+    let front = |session, call| -> Result<Vec<u8>> {
+        let mut entry = serde_json::to_vec(&Entry { recorded_ms, session, call, event: () })?;
+        entry.truncate(entry.len() - "null}".len());
+        Ok(entry)
+    };
+    let (noted, plain) = (front(caller.map(|c| c.session), caller.and_then(|c| c.call))?, front(None, None)?);
     let mut start = 0;
-    let mut bytes = Vec::new();
-    for (i, id) in added.iter().enumerate() {
-        let mut entry = Entry {
-            recorded_ms, session: caller.map(|c| c.session), call: caller.and_then(|c| c.call),
-            event: pending.remove(id).unwrap(),
-        };
-        let mut encoded = serde_json::to_vec(&entry)?;
-        if encoded.len() + 2 > PAYLOAD_LIMIT && caller.is_some() {
-            // An event that only just fits counts more than the note beside it.
-            (entry.session, entry.call) = (None, None);
-            encoded = serde_json::to_vec(&entry)?;
-        }
+    let mut bytes = Vec::with_capacity(PAYLOAD_LIMIT.min(events.text.len() + (noted.len() + 2) * new.len()));
+    for (i, event) in new.into_iter().enumerate() {
+        let event = events.text(event).as_bytes();
+        let size = |front: &[u8]| front.len() + event.len() + 1;
+        // An event that only just fits counts more than the note beside it.
+        let front = if size(&noted) + 2 > PAYLOAD_LIMIT { &plain } else { &noted };
         // Reserve one byte for the separator or opening bracket and one for the close.
-        if encoded.len() + 2 > PAYLOAD_LIMIT {
+        if size(front) + 2 > PAYLOAD_LIMIT {
             return Err(InvalidPayload("event and framing exceed 1 MiB".into()).into());
         }
-        if bytes.len() + encoded.len() + 2 > PAYLOAD_LIMIT {
+        if bytes.len() + size(front) + 2 > PAYLOAD_LIMIT {
             pack(store, scope, rows, &added[start..i], &mut bytes)?;
             start = i;
         }
         bytes.push(if bytes.is_empty() { b'[' } else { b',' });
-        bytes.extend_from_slice(&encoded);
+        for part in [front, event, b"}"] { bytes.extend_from_slice(part); }
     }
     if !added.is_empty() {
         pack(store, scope, rows, &added[start..], &mut bytes)?;
@@ -407,7 +517,7 @@ impl Export {
 }
 
 // Keep at most one decoded pack, so ask for the events of a pack one after the other. Check each identity.
-fn entries(store: &Store) -> impl FnMut(Id, [u8; 32]) -> Result<Entry> + '_ {
+fn entries(store: &impl Known) -> impl FnMut(Id, [u8; 32]) -> Result<Entry> + '_ {
     let mut previous = None;
     let mut index = HashMap::new();
     move |id, pin| {
@@ -419,12 +529,18 @@ fn entries(store: &Store) -> impl FnMut(Id, [u8; 32]) -> Result<Entry> + '_ {
     }
 }
 
-fn visit(store: &Store, attachments: impl Iterator<Item = (u64, Id, Id, [u8; 32])>,
+fn visit(store: &impl Known, attachments: impl Iterator<Item = (u64, Id, Id, [u8; 32])>,
          mut accept: impl FnMut(Export) -> Result<()>) -> Result<()> {
     let mut read = entries(store);
+    // Most events have the cause of the one before.
+    let mut last = None;
     for (offset, id, cause, pin) in attachments {
         let entry = read(id, pin)?;
-        let stdout = store.view().invocation(cause).map(|step| step.id);
+        let stdout = match last {
+            Some((known, stdout)) if known == cause => stdout,
+            _ => store.invocation(cause)?.map(|step| step.id),
+        };
+        last = Some((cause, stdout));
         let Entry { recorded_ms, session, call, event } = entry;
         accept(Export { stdout, offset, id, recorded_ms, session, call, event })?;
     }
@@ -810,27 +926,50 @@ fn lookup(args: &[&str]) -> Result<()> {
     let ids: Vec<Id> = serde_json::from_slice(&bytes)?;
     if ids.len() > itl_local::MAX_RECORDS { return Err("expected at most 4096 event IDs".into()); }
     let wanted: HashSet<_> = ids.into_iter().collect();
+    let observation = |id: Id| format!("expected an application event ID, found observation {id}");
+    if !selection.historical() {
+        // Only what the current history says about these IDs has to be read.
+        let mut output = Vec::new();
+        match Lookup::reader(&crate::report::live(true)?)? {
+            None => output.extend_from_slice(b"[]\n"),
+            Some(store) => {
+                let mut selected = Vec::new();
+                for &id in &wanted {
+                    match store.record(id)?.map(|row| row.fact) {
+                        None => continue,
+                        Some(Fact::Extension { topic: APPLICATION, .. }) => {}
+                        Some(_) => return Err(observation(id).into()),
+                    }
+                    selected.extend(store.attachment(id)?.map(|row| (row.offset, row.id, row.cause, row.sha256)));
+                }
+                selected.sort_unstable();
+                found(&store, selected.into_iter(), &mut output)?;
+            }
+        }
+        return Ok(crate::inference::stdout().write_all(&output)?);
+    }
     selection.print(|store, _, _, output| {
         for &id in &wanted {
             if let Some(record) = store.view().record(id) {
-                if !matches!(record.fact, Fact::Extension { topic: APPLICATION, .. }) {
-                    return Err(format!("expected an application event ID, found observation {id}").into());
-                }
+                if !matches!(record.fact, Fact::Extension { topic: APPLICATION, .. }) { return Err(observation(id).into()); }
             }
         }
-        let selected = store.attachments(APPLICATION).filter(|(_, id, ..)| wanted.contains(id));
-        output.push(b'[');
-        visit(store, selected, |row| {
-            if output.len() > 1 { output.push(b','); }
-            serde_json::to_writer(&mut *output, &row)?;
-            if output.len() + 2 > 16 * 1024 * 1024 {
-                return Err("lookup result exceeds 16 MiB, request fewer IDs".into());
-            }
-            Ok(())
-        })?;
-        output.extend_from_slice(b"]\n");
-        Ok(())
+        found(store, store.attachments(APPLICATION).filter(|(_, id, ..)| wanted.contains(id)), output)
     })
+}
+
+fn found(store: &impl Known, selected: impl Iterator<Item = (u64, Id, Id, [u8; 32])>, output: &mut Vec<u8>) -> Result<()> {
+    output.push(b'[');
+    visit(store, selected, |row| {
+        if output.len() > 1 { output.push(b','); }
+        serde_json::to_writer(&mut *output, &row)?;
+        if output.len() + 2 > 16 * 1024 * 1024 {
+            return Err("lookup result exceeds 16 MiB, request fewer IDs".into());
+        }
+        Ok(())
+    })?;
+    output.extend_from_slice(b"]\n");
+    Ok(())
 }
 
 // Resume only from a verified group boundary. An event ID can occur
@@ -853,47 +992,40 @@ fn changes(mut args: &[&str]) -> Result<()> {
             _ => return Err("expected events changes [--stream] [--source NAME] [--source-prefix TEXT] [--kind NAME] [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]".into()),
         };
     }
-    let (store, history) = match offline {
-        Some(path) => Store::offline_with_history(path.into())?,
-        None => Store::read_with_history(&crate::report::live(at.is_none())?)?,
+    let store = match offline {
+        Some(path) => Some(Lookup::offline(path.into())?),
+        None => Lookup::reader(&crate::report::live(at.is_none())?)?,
     };
-    let Some(history) = history else {
+    let Some((store, last)) = store.and_then(|store| { let last = store.head()?.clone(); Some((store, last)) }) else {
         if after.is_some() || at.is_some() { return Err("unknown revision in empty history".into()); }
-        drop(store);
         writeln!(std::io::stdout().lock(), "{}", json!({"events": [], "through": null, "head": null}))?;
         return Ok(());
     };
-    let boundary = |pin: &str| history.groups().map(|(_, group)| group.head())
-        .find(|head| head.sha256 == pin).ok_or("unknown journal revision");
-    let start = after.map(boundary).transpose()?.map_or(0, |head| head.next);
-    let target = at.map(boundary).transpose()?.unwrap_or_else(|| history.head());
-    if start > target.next { return Err("cursor is later than the selected revision".into()); }
-    // The archive and index already agree on a complete, verified history.
-    // Close the journal file before streaming pages from that index.
-    let store = store.detach()?;
-    // Keep just the page boundaries and index while loading payloads.
-    let mut pages = Vec::new();
-    {
-        let mut heads = history.groups().map(|(_, group)| group.head())
-            .skip_while(|h| h.next <= start).take_while(|h| h.next <= target.next);
-        loop {
-            // Count standard-only groups too. Even an exhausted cursor gets
-            // one page, whose through and head are equal.
-            let through = heads.by_ref().take(groups.unwrap_or(32)).last().unwrap_or(target);
-            pages.push(through.clone());
-            if !stream || through.next == target.next { break; }
-        }
+    let boundary = |pin: &str| -> Result<Head> { Ok(store.revision(pin)?.ok_or("unknown journal revision")?) };
+    let start: Option<Head> = after.map(boundary).transpose()?;
+    let target = at.map(boundary).transpose()?.unwrap_or(last);
+    if start.as_ref().is_some_and(|start| start.next > target.next) {
+        return Err("cursor is later than the selected revision".into());
     }
     let head = json!(target.sha256);
-    drop(history);
-    let mut offset = start;
+    let mut added = store.groups(start.as_ref())?;
+    let mut through = start.unwrap_or(Head { next: 0, sha256: String::new() });
     let mut output = Vec::new();
     let mut stdout = std::io::stdout().lock();
-    for through in pages {
+    loop {
+        // Count standard-only groups too. Even an exhausted cursor gets
+        // one page, whose through and head are equal.
+        let mut page = Vec::new();
+        for _ in 0..groups.unwrap_or(32) {
+            if through.next >= target.next { break; }
+            let group = added.next().ok_or("the history ends before the selected revision")??;
+            through = group.head;
+            page.extend(group.attachments.into_iter().filter(|row| row.topic == APPLICATION));
+        }
         output.clear();
         write!(output, "{{\"head\":{head},\"through\":{},\"events\":[", json!(through.sha256))?;
         let base = output.len();
-        visit(&store, store.attachments_in(APPLICATION, offset..through.next), |row| {
+        visit(&store, page.into_iter().map(|row| (row.offset, row.id, row.cause, row.sha256)), |row| {
             // Selection affects output only. A skipped event still has to
             // match its committed pack before this cursor can advance.
             if filters.matches(&row.event) {
@@ -906,9 +1038,8 @@ fn changes(mut args: &[&str]) -> Result<()> {
         // cursor usable and no bytes of the failed page on stdout.
         output.extend_from_slice(b"]}\n");
         stdout.write_all(&output)?;
-        offset = through.next;
+        if !stream || through.next == target.next { return Ok(()); }
     }
-    Ok(())
 }
 
 pub fn run(mut args: &[&str]) -> Result<()> {
@@ -933,13 +1064,15 @@ pub fn run(mut args: &[&str]) -> Result<()> {
         return stream::Format::Agy.import(id.parse()?);
     }
     if let ["append", options @ ..] = args {
+        let (stream, options) = match options { ["--stream", options @ ..] => (true, options), _ => (false, options) };
         let launch = match options {
             [] => None,
             ["--launch", id, head] if head.len() == 64 && head.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
                 => Some((id.parse()?, *head)),
-            _ => return Err("expected events append [--launch INVOCATION HEAD]".into()),
+            _ => return Err("expected events append [--stream] [--launch INVOCATION HEAD]".into()),
         };
-        return append(&git::root(&env::current_dir()?)?, launch);
+        let root = git::root(&env::current_dir()?)?;
+        return if stream { append_stream(&root, launch) } else { append(&root, launch) };
     }
     let reactions = args.first() == Some(&"reactions");
     let mut target = None;

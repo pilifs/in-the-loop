@@ -1,7 +1,8 @@
-//! One derived index per repository. No clocks or I/O during replay.
+//! One derived index per repository. No clocks or I/O during replay. The rule does not know where the
+//! present is kept, so a store that only looks up single records decides exactly like a full replay.
 use crate::{Agent, Fact, Id, Oid, Outcome, Record, Source};
 use itl_engine::{At, Rule};
-use std::collections::{hash_map::Entry, BTreeMap, HashMap};
+use std::{borrow::Cow, collections::{hash_map::Entry, BTreeMap, HashMap}, convert::Infallible};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Invocation {
@@ -80,77 +81,143 @@ impl View {
     }
     pub fn issues(&self) -> &[(u64, Id, Decision)] { &self.issues }
     pub fn record(&self, id: Id) -> Option<&Record> { self.seen.position(id).map(|i| &self.seen.rows[i]) }
+}
 
-    fn apply(&mut self, row: &Record) -> Decision {
-        use Decision::*;
-        let id = row.id;
-        // One probe both finds an earlier delivery and keeps this one.
-        let position = self.seen.rows.len();
-        match self.seen.at.entry(id) {
-            Entry::Occupied(first) => return if self.seen.rows[*first.get()] == *row { Duplicate } else { Conflict },
-            Entry::Vacant(slot) => { slot.insert(position); }
+/// The part of the present that a new record is judged by. [View] keeps all of it in memory. A store
+/// can keep it in rows and read only what the record names.
+pub trait Present {
+    type Error;
+    /// Keep the first delivery of a record. If there was one before, return that instead.
+    fn deliver(&mut self, row: &Record) -> Result<Option<Record>, Self::Error>;
+    /// Whether this record was applied. Only then can it cause an extension.
+    fn applied(&self, id: Id) -> Result<bool, Self::Error>;
+    fn parents(&self, commit: &Oid) -> Result<Option<Cow<'_, [Oid]>>, Self::Error>;
+    fn agent(&self, id: Id) -> Result<Option<Agent>, Self::Error>;
+    /// Whether this record opened a session.
+    fn session(&self, id: Id) -> Result<bool, Self::Error>;
+    /// How an applied start ended, if it did.
+    fn outcome(&self, invocation: Id) -> Result<Option<Option<Outcome>>, Self::Error>;
+    /// Who linked a session to a commit, and whether that was withdrawn.
+    fn claim(&self, assertion: Id) -> Result<Option<(Source, bool)>, Self::Error>;
+    /// The record that was just delivered is now part of the present.
+    fn accept(&mut self, row: &Record) -> Result<(), Self::Error>;
+}
+
+/// Judge the next record of a history, and keep what follows from it.
+pub fn apply<P: Present>(present: &mut P, row: &Record) -> Result<Decision, P::Error> {
+    use Decision::*;
+    if let Some(first) = present.deliver(row)? { return Ok(if first == *row { Duplicate } else { Conflict }); }
+    if !row.valid() { return Ok(Invalid); }
+    let decision = match &row.fact {
+        Fact::Observed { commit, parents } => match present.parents(commit)? {
+            Some(previous) if *previous != **parents => Conflict,
+            _ => Applied,
+        },
+        Fact::Session { agent } => match present.agent(agent.id)? {
+            Some(known) if known != *agent => Conflict,
+            _ => Applied,
+        },
+        Fact::Started { session, base, .. } => {
+            let known = present.session(*session)? && match base {
+                Some(oid) => present.parents(oid)?.is_some(),
+                None => true,
+            };
+            if known { Applied } else { MissingCause }
         }
-        self.seen.rows.push(row.clone());
-        self.seen.applied.push(false);
-        if !row.valid() { return Invalid; }
+        Fact::Finished { invocation, outcome } => match present.outcome(*invocation)? {
+            None => MissingCause,
+            Some(None) => Applied,
+            Some(Some(first)) => if first == *outcome { Duplicate } else { Conflict },
+        },
+        Fact::Gap { invocation } => if present.outcome(*invocation)?.is_some() { Applied } else { MissingCause },
+        Fact::Linked { commit, session } => {
+            if present.parents(commit)?.is_some() && present.session(*session)? { Applied } else { MissingCause }
+        }
+        Fact::Withdrawn { assertion } => match present.claim(*assertion)? {
+            None => MissingCause,
+            Some((source, _)) if source != row.source => Invalid,
+            Some((_, true)) => Duplicate,
+            Some((_, false)) => Applied,
+        },
+        Fact::Extension { cause, .. } => if present.applied(*cause)? { Opaque } else { MissingCause },
+    };
+    if decision == Applied { present.accept(row)?; }
+    Ok(decision)
+}
+
+// Only the index can deliver or accept a record in a View. Exposing those
+// methods on View itself would let a caller skip the rule and its issues.
+struct Updating<'a>(&'a mut View);
+
+impl Present for Updating<'_> {
+    type Error = Infallible;
+
+    // One probe both finds an earlier delivery and keeps this one.
+    fn deliver(&mut self, row: &Record) -> Result<Option<Record>, Infallible> {
+        match self.0.seen.at.entry(row.id) {
+            Entry::Occupied(first) => return Ok(Some(self.0.seen.rows[*first.get()].clone())),
+            Entry::Vacant(slot) => { slot.insert(self.0.seen.rows.len()); }
+        }
+        self.0.seen.rows.push(row.clone());
+        self.0.seen.applied.push(false);
+        Ok(None)
+    }
+
+    fn applied(&self, id: Id) -> Result<bool, Infallible> {
+        Ok(self.0.seen.position(id).is_some_and(|i| self.0.seen.applied[i]))
+    }
+
+    fn parents(&self, commit: &Oid) -> Result<Option<Cow<'_, [Oid]>>, Infallible> {
+        Ok(View::parents(self.0, commit).map(Cow::Borrowed))
+    }
+
+    fn agent(&self, id: Id) -> Result<Option<Agent>, Infallible> { Ok(self.0.agents.get(&id).copied()) }
+
+    fn session(&self, id: Id) -> Result<bool, Infallible> { Ok(self.0.sessions.contains_key(&id)) }
+
+    fn outcome(&self, invocation: Id) -> Result<Option<Option<Outcome>>, Infallible> {
+        Ok(self.0.invocations.get(&invocation).map(|start| start.outcome))
+    }
+
+    fn claim(&self, assertion: Id) -> Result<Option<(Source, bool)>, Infallible> {
+        Ok(self.0.claims.get(&assertion).map(|claim| (claim.source, claim.withdrawn_by.is_some())))
+    }
+
+    fn accept(&mut self, row: &Record) -> Result<(), Infallible> {
+        let id = row.id;
         match &row.fact {
-            Fact::Observed { commit, parents } => {
-                if let Some(previous) = self.commits.get(commit) {
-                    if parents != previous { return Conflict; }
-                }
-                self.commits.insert(commit.clone(), parents.clone());
-            }
+            Fact::Observed { commit, parents } => { self.0.commits.insert(commit.clone(), parents.clone()); }
             Fact::Session { agent } => {
-                if self.agents.get(&agent.id).is_some_and(|known| known != agent) {
-                    return Conflict;
-                }
-                self.agents.insert(agent.id, *agent);
-                self.sessions.insert(id, *agent);
+                self.0.agents.insert(agent.id, *agent);
+                self.0.sessions.insert(id, *agent);
             }
             Fact::Started { session, at_ms, base, instructions } => {
-                if !self.sessions.contains_key(session)
-                    || base.as_ref().is_some_and(|oid| !self.commits.contains_key(oid))
-                {
-                    return MissingCause;
-                }
-                self.starts.push(id);
-                self.invocations.insert(id, Invocation {
+                self.0.starts.push(id);
+                self.0.invocations.insert(id, Invocation {
                     id, session: *session, at_ms: *at_ms, base: base.clone(),
                     instructions: *instructions, outcome: None, gap: false,
                 });
             }
             Fact::Finished { invocation, outcome } => {
-                let Some(start) = self.invocations.get_mut(invocation) else { return MissingCause };
-                if let Some(first) = start.outcome {
-                    return if first == *outcome { Duplicate } else { Conflict };
-                }
-                start.outcome = Some(*outcome);
+                if let Some(start) = self.0.invocations.get_mut(invocation) { start.outcome = Some(*outcome); }
             }
             Fact::Gap { invocation } => {
-                let Some(start) = self.invocations.get_mut(invocation) else { return MissingCause };
-                start.gap = true;
+                if let Some(start) = self.0.invocations.get_mut(invocation) { start.gap = true; }
             }
             Fact::Linked { commit, session } => {
-                if !self.commits.contains_key(commit) || !self.sessions.contains_key(session) {
-                    return MissingCause;
-                }
-                self.claims.insert(id, Claim {
+                self.0.claims.insert(id, Claim {
                     id, session: *session, commit: commit.clone(), source: row.source,
                     withdrawn_by: None,
                 });
             }
             Fact::Withdrawn { assertion } => {
-                let Some(claim) = self.claims.get_mut(assertion) else { return MissingCause };
-                if claim.source != row.source { return Invalid; }
-                if claim.withdrawn_by.is_some() { return Duplicate; }
-                claim.withdrawn_by = Some(id);
+                if let Some(claim) = self.0.claims.get_mut(assertion) { claim.withdrawn_by = Some(id); }
             }
-            Fact::Extension { cause, .. } => {
-                return if self.seen.position(*cause).is_some_and(|i| self.seen.applied[i]) { Opaque } else { MissingCause };
-            }
+            // It stays opaque, so it is never accepted.
+            Fact::Extension { .. } => {}
         }
-        self.seen.applied[position] = true;
-        Applied
+        if let Some(last) = self.0.seen.applied.last_mut() { *last = true; }
+        Ok(())
     }
 }
 
@@ -164,7 +231,7 @@ impl Rule for Index {
     type Effect = ();
 
     fn transition(&self, view: &mut View, at: At, input: &Record, _: &mut Vec<()>) -> Decision {
-        let decision = view.apply(input);
+        let Ok(decision) = apply(&mut Updating(view), input);
         if !matches!(decision, Decision::Duplicate | Decision::Applied) {
             view.issues.push((at.offset, input.id, decision));
         }

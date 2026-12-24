@@ -1,6 +1,6 @@
 //! Take a private copy while cooperating writers continue to append.
 //! Only a complete, verified copy gets the stream name.
-use super::{fresh, location, payload, private, Access, Captured, Result, Store, Tip};
+use super::{fresh, location, payload::{self, Payloads}, private, Access, Captured, Ends, Result, Store, Tip};
 use itl_engine::journal::{self, Head};
 use itl_standard::{project, Archive, Index};
 use std::{
@@ -9,44 +9,84 @@ use std::{
     path::{Path, PathBuf},
 };
 
+/// The files of a journal in the second format, as of one moment. Others can
+/// go on, and put packs together as soon as the lock is free.
+pub(super) struct Taken { pub ends: Ends, parts: Vec<(String, Captured)>, packs: Vec<(String, File)> }
+
+impl Taken {
+    /// Call this while nobody can write.
+    pub fn new(dir: &Path, ends: Ends) -> Result<Self> {
+        let parts = ends.parts().iter().map(|part| Ok((ends.file(*part), Captured { older: None, ..ends.part(dir, *part)? }))).collect::<Result<_>>()?;
+        let packs = ends.packs.iter().map(|pack| Ok((pack.name(), Captured::open(&dir.join(pack.name()), ends.head.clone())?.file))).collect::<Result<_>>()?;
+        Ok(Self { ends, parts, packs })
+    }
+
+    /// Copy them to a folder that has none of them.
+    pub fn copy(&self, to: &Path) -> Result<()> {
+        let new = |name: &str, from: &mut dyn io::Read| -> io::Result<()> {
+            let mut file = File::options().write(true).create_new(true).mode(0o600).open(to.join(name))?;
+            io::copy(from, &mut file)?;
+            file.sync_all()
+        };
+        for (name, file) in &self.packs { new(name, &mut &*file)?; }
+        for ((name, file), part) in self.parts.iter().zip(self.ends.parts()) {
+            let begin = self.ends.begin_of(*part);
+            new(name, &mut Captured { length: file.length - begin, head: file.head.clone(), file: file.file.try_clone()?, older: None }.reader())?;
+        }
+        self.ends.copy(to)
+    }
+}
+
 // The journal only grows and writers never replace committed payloads.
 // Capture the physical end under the same lock as the clean tip. A tail
 // already present at capture must fail verification, even if a subsequent
 // append would have made that tail valid.
 struct SnapshotSource {
-    dir: PathBuf,
     stream: String,
     journal: Captured,
+    payloads: Payloads,
+    /// All files of the second format.
+    taken: Option<Taken>,
 }
 
 impl SnapshotSource {
     fn capture(dir: PathBuf, expected: Option<&str>) -> Result<Self> {
-        let source = Store::lock(dir, false)?;
+        let source = Store::live(dir, super::PATIENT)?;
         let Access::Reader(journal) = source.access else { return Err("no recorded history".into()); };
         if expected.is_some_and(|pin| pin != journal.head.sha256) {
             return Err("snapshot requires the current head, see itl impact --head".into());
         }
-        Ok(Self { dir: source.dir, stream: source.stream, journal })
+        let taken = if source.payloads.file.is_none() { None } else { Some(Taken::new(&source.dir, Ends::load(&source.dir)?)?) };
+        Ok(Self { stream: source.stream, journal, payloads: source.payloads, taken })
     }
 
+    /// Copy the history to an empty folder with the name of its stream, and check the copy.
     fn stage(self, dir: &Path) -> Result<Head> {
-        let path = dir.join("events");
-        let mut events = File::options().write(true).create_new(true).mode(0o600).open(&path)?;
-        io::copy(&mut self.journal.reader(), &mut events)?;
-        events.sync_all()?;
-        let archive = journal::history(BufReader::new(File::open(path)?),
-            Archive::identity(&self.stream), Archive, &self.journal.head)?;
+        let new = |name: &str| File::options().write(true).create_new(true).mode(0o600).open(dir.join(name));
+        if let Some(taken) = &self.taken {
+            taken.copy(dir)?;
+            let mut tip = new("tip")?;
+            tip.write_all(&serde_json::to_vec(&super::Fence { head: taken.ends.head.clone(), pending: vec![], format: 2 })?)?;
+            tip.sync_all()?;
+        } else {
+            let mut events = new("events")?;
+            io::copy(&mut self.journal.reader(), &mut events)?;
+            events.sync_all()?;
+        }
+        let archive = journal::history(BufReader::new(self.journal.reader()), Archive::identity(&self.stream), Archive, &self.journal.head)?;
         let index = project(&archive, Index)?;
         drop(archive);
         let mut copied = HashSet::new();
         for topic in [payload::DETAIL, payload::APPLICATION] {
             for (_, _, _, digest) in payload::attachments_in(index.state(0).unwrap(), topic, 0..self.journal.head.next) {
-                if copied.insert(digest) {
-                    payload::save(dir, &payload::load(&self.dir, digest)?)?;
+                if copied.insert(digest) && self.payloads.place(digest)?.is_none() {
+                    payload::save(dir, &self.payloads.load(digest)?)?;
                 }
             }
         }
-        finish_copy(dir, &self.journal.head)?;
+        if self.taken.is_none() { finish_copy(dir, &self.journal.head)?; }
+        File::open(dir)?.sync_all()?;
+        super::upkeep::check_copy(dir.to_owned())?;
         Ok(self.journal.head)
     }
 }
@@ -111,13 +151,15 @@ impl Store {
         let staging = path.join(format!(".itl-snapshot-{}", fresh()?));
         DirBuilder::new().mode(0o700).create(&staging)?;
         let publish = || -> Result<Head> {
-            let head = source.stage(&staging)?;
-            rename_new(&staging, &target)?;
+            let copy = staging.join(target.file_name().ok_or("missing stream ID")?);
+            DirBuilder::new().mode(0o700).create(&copy)?;
+            let head = source.stage(&copy)?;
+            rename_new(&copy, &target)?;
             Ok(head)
         };
-        let head = publish().inspect_err(|_| {
-            let _ = fs::remove_dir_all(&staging);
-        })?;
+        let head = publish();
+        let _ = fs::remove_dir_all(&staging);
+        let head = head?;
         parent.sync_all()?;
         Ok((target, head))
     }

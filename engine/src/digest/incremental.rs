@@ -25,15 +25,13 @@ impl Sha256 {
             if self.used < 64 {
                 return;
             }
-            compress(&mut self.state, &self.buffer);
+            compress(&mut self.state, std::slice::from_ref(&self.buffer));
             self.processed = self.processed.wrapping_add(64);
             bytes = &bytes[n..];
         }
         let (blocks, tail) = bytes.as_chunks::<64>();
-        for block in blocks {
-            compress(&mut self.state, block);
-            self.processed = self.processed.wrapping_add(64);
-        }
+        compress(&mut self.state, blocks);
+        self.processed = self.processed.wrapping_add(64 * blocks.len() as u64);
         self.buffer[..tail.len()].copy_from_slice(tail);
         self.used = tail.len();
     }

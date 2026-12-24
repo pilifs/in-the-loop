@@ -2,11 +2,13 @@
 import json
 import os
 import subprocess
+import sys
+import tempfile
 import unittest
 from contextlib import nullcontext
 from unittest.mock import Mock, patch
 
-from itl_events import Events, OccurrenceConflict, event, identity
+from itl_events import Events, LaunchUnavailable, OccurrenceConflict, event, identity
 
 
 class Deadlines(unittest.TestCase):
@@ -176,6 +178,63 @@ class Batches(unittest.TestCase):
             with patch("subprocess.run", return_value=refusal), self.assertRaises(ValueError) as e:
                 history.append([row])
             self.assertNotIsInstance(e.exception, OccurrenceConflict)
+
+    def test_one_open_writer_raises_what_append_raises_and_an_older_itl_gets_single_appends(self):
+        ref = identity("docs", "one")
+        current = f"""
+import json, sys
+assert sys.argv[1:] == ["events", "append", "--stream", "--launch", "step", "head"]
+for line in sys.stdin:
+    key = json.loads(line)[0]["key"]
+    if key == "warn":
+        for i in range(2000): print(f"itl: warning: slow disk {{i:04d}} " + "x" * 40, file=sys.stderr)
+        sys.stderr.flush()
+    if key == "bad": print("123", flush=True); continue
+    if key == "end": sys.exit("itl: other commands kept the history busy")
+    if key == "hang": sys.stdin.read()
+    print(json.dumps({{"conflict": {{"error": "conflicting occurrence {ref}", "status": 5}},
+                       "launch": {{"error": "launch unavailable in this journal", "status": 4}}}}.get(key, {{"added": [key]}})), flush=True)
+"""
+        older = """
+import json, sys
+if "--stream" in sys.argv: print("itl: expected events append [--launch INVOCATION HEAD]", file=sys.stderr); sys.exit(2)
+print(json.dumps({"added": ["single", *(row["key"] for row in json.load(sys.stdin))]}))
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            def client(text, **options):
+                path = os.path.join(folder, "itl")
+                with open(path, "w") as file:
+                    file.write(f"#!{sys.executable}\n{text}")
+                os.chmod(path, 0o700)
+                history = Events(folder, path, **options)
+                history._launch = "step", "head"
+                return history
+            row = lambda key: [event("docs", key, "Edited", {})]  # noqa: E731
+            with client(current, timeout=5).writer() as append:
+                self.assertEqual([append(row(key)) for key in ("a", "b", "warn")], [["a"], ["b"], ["warn"]])
+                process = append.process
+                with self.assertRaises(OccurrenceConflict) as conflict:
+                    append(row("conflict"))
+                self.assertEqual(conflict.exception.ident, ref)
+                self.assertRaises(LaunchUnavailable, append, row("launch"))
+                self.assertIs(append.process, process)
+                with self.assertRaisesRegex(ValueError, "kept the history busy") as ended:
+                    append(row("end"))
+                self.assertNotIn("slow disk", str(ended.exception))
+                self.assertEqual(append(row("c")), ["c"])
+                with self.assertRaisesRegex(ValueError, "unreadable answer"):
+                    append(row("bad"))
+                self.assertIsNone(append.process)
+                self.assertEqual(append(row("e")), ["e"])
+                process = append.process
+            self.assertEqual(process.returncode, 0)
+            with client(current, timeout=0.3).writer() as append:
+                self.assertRaisesRegex(TimeoutError, "outcome unknown", append, row("hang"))
+                append.history.timeout = 5  # a busy computer needs longer to start the next one
+                self.assertEqual(append(row("d")), ["d"])
+            # The first batch does not fit into the pipe, so the older one has ended before all of it was written.
+            with client(older).writer() as append:
+                self.assertEqual([append(row(key)) for key in ("a" * 100_000, "b")], [["single", "a" * 100_000], ["single", "b"]])
 
     def test_closing_records_stay_together_after_a_full_group(self):
         rows = (event("docs", str(i), "Page", {}) for i in range(4094))

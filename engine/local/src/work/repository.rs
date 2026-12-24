@@ -3,7 +3,7 @@
 //! repository keeps it. The journal remembers that Git folder, so a copy of
 //! the repository cannot quietly write to the original's history.
 use super::{Result, Shared, Trouble};
-use crate::{folder, fresh, payload, private, state};
+use crate::{busy_lock, folder, fresh, payload, private, state, PATIENT};
 use serde::{Deserialize, Serialize};
 use std::{
     fs::{self, DirBuilder, File}, io::{self, Read, Write}, os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt}, path::{Path, PathBuf},
@@ -131,10 +131,13 @@ impl Site {
         Ok(Some(id.to_owned()))
     }
 
-    fn open(&self, id: &str) -> Result<Shared> {
+    fn open(&self, id: &str) -> Result<Shared> { Shared::open(self.own(id)?) }
+
+    /// The folder of the journal with this ID, once it is sure that it is this repository's.
+    pub fn own(&self, id: &str) -> Result<PathBuf> {
         let dir = self.here(id)?;
         Home::check(&self.git, &dir)?;
-        Shared::open(dir)
+        Ok(dir)
     }
 
     /// The folder of the journal with this ID. If it is missing, somebody who
@@ -231,10 +234,9 @@ impl Shared {
         let site = Site::new(start)?;
         let take = |id: &str| -> Result<(Self, bool)> {
             let dir = site.here(id)?;
-            // Wait for whoever writes to it. A writer also clears away
+            // Wait for whoever writes to it. The upkeep also clears away
             // unfinished files, such as the one this is about to make.
-            let shared = Shared::open(dir.clone())?;
-            let _lock = shared.lock(true)?;
+            let _lock = busy_lock(&dir, true, PATIENT)?;
             Home::of(&site.git)?.save(&dir)?;
             Ok((site.open(id)?, false))
         };

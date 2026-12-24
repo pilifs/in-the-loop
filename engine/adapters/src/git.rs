@@ -3,6 +3,7 @@
 
 mod changed;
 pub use changed::{changed_files, ChangedFile};
+mod nearest;
 
 use crate::Commit;
 use std::env;
@@ -56,8 +57,11 @@ fn git(cwd: &Path) -> Command {
     cmd
 }
 
-/// Discover a non-bare Git worktree. Preserve non-UTF-8 paths and embedded newlines.
-pub fn root(cwd: &Path) -> io::Result<PathBuf> {
+/// Discover a non-bare Git worktree. This starts Git only where its answer is not certain.
+pub fn root(cwd: &Path) -> io::Result<PathBuf> { nearest::worktree(cwd).map_or_else(|| ask(cwd), Ok) }
+
+// Preserve non-UTF-8 paths and embedded newlines.
+fn ask(cwd: &Path) -> io::Result<PathBuf> {
     let mut result = git(cwd).args(["rev-parse", "--show-toplevel"]).output()?;
     if !result.status.success() || result.stdout.pop() != Some(b'\n') {
         return Err(Error::new(ErrorKind::NotFound, "no readable Git worktree"));

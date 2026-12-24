@@ -265,9 +265,30 @@ def run(program, base):
     raises(Refused, lambda: one.apply(PAUSE, expect="0" * 64), "headMoved")
     assert one.show("missing") is None and one.status()["head"] == head and one.value("cursor") == ("a/b", 1)
 
+    # One program for many requests answers each like a command of its own, and others can write in between.
+    with one.writer() as writer:
+        assert writer.apply(put("many", 1, 0), id="m1")["replies"] == [{"changed": True, "name": "many", "generation": 1}]
+        two.apply(put("many", 2, 1))
+        raises(Refused, lambda: writer.apply(put("many", 3, 1)), "generationMoved")
+        raises(Conflict, lambda: writer.apply(PAUSE, id="m1"))
+        raises(Invalid, lambda: writer.apply({"claim": {"consumer": "c", "seconds": 1, "extra": 1}}), "extra")
+        assert writer.apply(put("many", 1, 0), id="m1")["repeated"] and writer.value("many") == (2, 2)
+        assert writer.apply(*(put(f"many/{n}", n, 0) for n in range(300)))["head"] == two.status()["head"]
+    lines = [json.dumps({"id": f"l{n}", "by": me, "changes": [put(f"line/{n % 40}", n, 0)]}) for n in range(50)]
+    large = json.dumps({"id": "large", "by": me, "changes": [put("large", "?", 0)]})
+    large = large.replace("?", "x" * (8 * 1024 * 1024 + 2 - len(large)))  # one byte more than a request can have
+    done = subprocess.run([program, "work", "apply", "--stream"], cwd=main / "one", input="\n".join([*lines[:30], "{", large, *lines[30:]]),
+                          capture_output=True, text=True)
+    answers = [json.loads(line) for line in done.stdout.splitlines()]
+    assert (done.returncode, done.stderr, len(answers), answers[30]["status"]) == (0, "", 52, 3), done.stderr
+    assert answers.pop(31) == {"request": "large", "status": 3, "error": "a request holds at most 8 MiB"}
+    assert [answer["request"] for answer in answers if answer["request"]] == [f"l{n}" for n in range(50)]
+    assert [answer.get("status") for answer in answers if answer["request"]] == [None] * 40 + [6] * 10
+    head = one.status()["head"]
+
     # Whatever stops the program from recording stops the caller.
     path = Path(made[0][1].split('"path":"')[1].split('"')[0])
-    journal = path / "journal"
+    journal = path / "events"
     # It may finish before it is stopped, so send something that is already so.
     raises(Unrecorded, lambda: Work(main / "one", program=program, timeout=0.0001, attempts=1).apply(ACTIVATE))
     journal.rename(path / "gone")
@@ -373,7 +394,7 @@ def run(program, base):
     # A restored backup starts paused, and work claimed before cannot finish in it.
     (base / "backups").mkdir(mode=0o700)
     one.apply(claim("c", 3600), id="k3")
-    shutil.rmtree(path / "rows-2")  # As if another version of itl had written everything.
+    shutil.rmtree(path / "rows-3")  # As if another version of itl had written everything.
     code, text, message = itl(main / "one", "backup", str(base / "backups"))
     assert "made the rows again" in message
     backup = text.split('"path":"')[1].split('"')[0]
@@ -394,13 +415,18 @@ def run(program, base):
     raises(Refused, lambda: one.apply(settle("c", "e", "k3", "done")), "paused")
     one.apply(settle("c", "e", "k3", "retry"))
     assert one.one(claim("c", 1))["work"] and itl(main / "one", "audit")[0] == 0
+    # The older part can be compressed at any time, and says what it said before.
+    before, events = json.loads(itl(main / "one", "audit")[1]), ids()
+    assert json.loads(itl(main / "one", "pack", "--free")[1])["packs"] == json.loads(itl(main / "one", "audit")[1])["packs"]
+    assert {**json.loads(itl(main / "one", "audit")[1]), "packs": 0} == before and ids() == events
+    assert itl(main / "one", "pack", "--fre")[0] == 2 and '"new":false' in itl(main / "one", "upgrade")[1]
     # The label's ID becomes part of a path, so it must be one.
     label = Path(backup) / "backup.json"
     text = label.read_text()
     label.write_text(text.replace('"id":"', '"id":"../'))
     assert "invalid repository ID" in itl(main / "one", "restore", backup, "--by", "person")[2]
     label.write_text(text)
-    damaged = Path(backup) / "journal/0000000000000000/events"
+    damaged = Path(backup) / json.loads(text)["id"] / "events"
     damaged.write_bytes(damaged.read_bytes()[:-1])
     assert itl(main, "verify", backup)[0] == 2
 

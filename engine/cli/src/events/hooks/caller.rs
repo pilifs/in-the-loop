@@ -1,11 +1,13 @@
 //! The recorded conversation that a command belongs to. Nobody has to pass it on, because each client names
 //! the conversation in the variables of the commands that it starts.
 use super::{claude, identity, left_out, session, within, Client, CLIENTS};
-use itl_local::agents::{checkout, Switch};
-use itl_standard::{Agent, Fact, Id, Record, Source, View};
+use itl_local::{agents::{checkout, Switch}, Known};
+use itl_standard::{Agent, Fact, Id, Record, Source};
+use serde::{Deserialize, Serialize};
 use std::{env, ffi::OsStr, fs, iter, path::Path};
 
 /// The agent that runs this command.
+#[derive(Clone, Copy, Serialize, Deserialize)]
 pub(crate) struct Caller {
     pub agent: Agent,
     pub session: Id,
@@ -15,9 +17,9 @@ pub(crate) struct Caller {
 
 impl Caller {
     /// The record of its session, unless this history has one.
-    pub fn introduced(&self, view: &View) -> Option<Record> {
-        view.session(self.session).is_none()
-            .then(|| Record::new(self.session, Source::Harness, Fact::Session { agent: self.agent }))
+    pub fn introduced(&self, store: &impl Known) -> crate::Result<Option<Record>> {
+        Ok(store.session(self.session)?.is_none()
+            .then(|| Record::new(self.session, Source::Harness, Fact::Session { agent: self.agent })))
     }
 }
 

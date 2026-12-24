@@ -1,7 +1,9 @@
 """The client alone, with recorded answers in place of the program."""
 from datetime import datetime, timedelta, timezone
 import json
+from pathlib import Path
 import subprocess
+import tempfile
 import unittest
 
 import itl_work
@@ -99,6 +101,52 @@ class Client(unittest.TestCase):
         for value in ({1: 2}, float("nan"), {"a": [{None: 1}]}, object(), cycle):
             with self.assertRaises(Invalid):
                 self.work().apply(itl_work.put("n", value, 0))
+
+    def test_an_older_program_gets_each_request_in_a_command_of_its_own(self):
+        def answer(id):
+            return 0, json.dumps({"request": id, "head": "h", "repeated": False, "replies": [{"changed": True}]}).encode(), ""
+
+        with tempfile.TemporaryDirectory() as folder:
+            program = Path(folder) / "itl"
+            program.write_text("#!/bin/sh\necho 'itl: apply reads its request from stdin. See itl work --help' >&2\nexit 2\n")
+            program.chmod(0o755)
+            with self.work(answer("a"), answer("b"), program=str(program)).writer() as writer:
+                # The first request does not fit into the pipe, so the program has ended before all of it was written.
+                writer.apply(itl_work.put("name", "x" * 100_000, 0), id="a")
+                writer.apply(itl_work.PAUSE, id="b")
+        self.assertEqual([words for words, _ in self.calls], [["work", "apply"]] * 2)
+
+    def test_a_streaming_writer_drains_warnings_allows_no_timeout_and_recovers_from_bad_output(self):
+        import sys
+        script = """
+import json, pathlib, sys
+marker = pathlib.Path(sys.argv[0]).with_name("bad-once")
+for line in sys.stdin:
+    req = json.loads(line)
+    rid = req["id"]
+    if rid == "warn":
+        for i in range(2000):
+            print(f"itl: warning: slow disk {i:04d} " + "x" * 40, file=sys.stderr)
+        sys.stderr.flush()
+    if rid == "bad" and not marker.exists():
+        marker.touch()
+        print("not-json", flush=True)
+        continue
+    if rid == "crash":
+        print("itl: damaged journal", file=sys.stderr)
+        sys.exit(2)
+    print(json.dumps({"request": rid, "head": "h", "repeated": False, "replies": [{"changed": True}]}), flush=True)
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            program = Path(folder) / "itl"
+            program.write_text(f"#!{sys.executable}\n{script}")
+            program.chmod(0o755)
+            with Work(folder, program=str(program), timeout=None, attempts=2, wait=0).writer() as writer:
+                self.assertEqual(writer.apply(itl_work.PAUSE, id="warn")["request"], "warn")
+                self.assertEqual(writer.apply(itl_work.PAUSE, id="bad")["request"], "bad")
+                with self.assertRaises(Unavailable) as caught:
+                    writer.apply(itl_work.PAUSE, id="crash")
+                self.assertEqual(str(caught.exception), "damaged journal")
 
     def test_pages_are_joined_and_a_missing_event_is_none(self):
         pages = [(0, json.dumps({"events": [1, 2], "after": 2}).encode(), ""), (0, b'{"events":[3],"after":null}', "")]

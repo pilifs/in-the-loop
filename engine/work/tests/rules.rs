@@ -23,7 +23,10 @@ impl Journal {
 
     /// Send one request, and report every reply.
     fn all(&mut self, id: &str, now: u64, changes: Value) -> Answer {
-        let request = serde_json::from_value(json!({"id": id, "by": SOMEBODY(), "changes": changes})).unwrap();
+        let request: Request = serde_json::from_value(json!({"id": id, "by": SOMEBODY(), "changes": changes})).unwrap();
+        // Another program that gets the text decides about the same thing.
+        let other: Request = serde_json::from_str(&request.text()).unwrap();
+        assert_eq!((format!("{other:?}"), other.digest()), (format!("{request:?}"), request.digest()));
         let decision = self.0.decide(&request, "head", now).map_err(|Failed { fault, .. }| fault)?;
         if let Some(entry) = decision.entry {
             self.0.enter(self.1, &entry).unwrap();

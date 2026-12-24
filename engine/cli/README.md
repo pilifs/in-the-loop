@@ -125,8 +125,8 @@ A session that leaves out your user settings, for example with `claude --setting
 any session of this worktree. `itl sessions` shows which one it was. [What leaves such a mark](../local/README.md#the-queue-for-agents).
 
 **It never stops an agent.** The hook prints nothing and always succeeds, also with a missing, broken or older `itl`.
-A tool call waits about 1.5 ms for it. The end of a turn, and every 200th event within one, waits
-[longer as the history grows](../local/README.md#the-queue-for-agents).
+A tool call waits about 1.5 ms for it. The end of a turn, and every 200th event within one, also waits
+[until its events are in the history](../local/README.md#the-queue-for-agents).
 
 For a program, `itl events --source hook/claude --json` has the same facts as events, and so have `hook/codex` and `hook/agy`.
 `turn` and `agent` are hashes that tell the turns and subagents of a session apart. `build` is the `itl` that took the call.
@@ -702,7 +702,8 @@ To see a result such as a word count, copy its event ID from `itl events --from 
 and run `itl events inspect EVENT_ID`. It shows the data, the source's time when supplied,
 the recording time and links to direct inputs. Add `--json` to return exactly one event
 object. With `--offline DIRECTORY` the links stay in that snapshot. Inspection checks
-the journal and the pack containing this event. Use `itl replay` to check every payload.
+the journal and the pack containing this event. `itl events lookup` and `itl events changes`
+check [only what they read](../local/README.md#what-a-write-checks). Use `itl replay` to check every payload.
 
 `itl events append` exits 5 for a [conflicting occurrence](../python/events.md#check-a-conflicting-import).
 It writes no events from that group and ends its diagnostic on stderr with
@@ -776,7 +777,7 @@ To [resume a projection](../python/events.md#resume-a-projection), start with
 `itl events changes`. Save the returned `through` revision with your view.
 Use `itl events changes --after REVISION` to read the next complete groups.
 Add `--stream` to read all remaining pages, one JSON object per line.
-The command checks the journal once and pins the same `head` on every page.
+The command pins the same `head` on every page.
 Use `--groups 1` for one append at a time, including groups with no application events.
 Check for a successful exit and a final `through` equal to `head`.
 
@@ -3288,6 +3289,45 @@ Use `itl replay "$copy"` to identify the first missing file. If the original
 history still exists, take a new snapshot and open it at the original
 head with `--at`. Replay, new snapshots and JSON reports require the files
 they read. A digest mismatch still stops the reader.
+
+### Wait less for the disk
+
+At first each payload of an event has a file of its own, and a write waits for the disk five times. After
+`itl history upgrade`, all new payloads of this worktree go into one file, and a write waits only once. On a slow disk it
+takes a quarter of the time.
+
+```sh
+itl history
+itl history upgrade
+```
+
+- Programs that add events at the same time [write together](../local/README.md#many-programs-that-write-at-once). Until
+  then each waits for all others.
+- **Update every program that uses this worktree first**, also the one in the hooks. An older `itl` refuses the history
+  from then on, and its error says `this history needs a newer itl`.
+- IDs, heads and answers stay the same, and `itl` checks the whole history before it changes anything.
+- `itl history downgrade` goes back. It gives each payload its own file again. Until then a snapshot needs the newer `itl` too.
+
+[What is in the files](../local/README.md#the-second-format), and what a power cut can do to them.
+
+### Compress what is old
+
+After the upgrade, `itl history pack` compresses all but the newest part of the history. Our longest one went from 131 MB on
+the disk to 14, and every answer stayed the same.
+
+```sh
+itl history pack
+itl history pack --free
+itl history check
+```
+
+- The first command reads back what it has compressed and compares it. The files that it replaces stay until `--free`,
+  which checks the compressed parts once more before it removes anything.
+- Other programs can go on meanwhile. They wait only for the moment in which new files begin.
+- New events are never compressed right away, so a write takes as long as before. Run the command again now and then.
+- `check` reads the whole history, or a snapshot if you name its folder, and fails if anything is missing or changed.
+- With `--all`, each of these goes through the histories of all your worktrees, also of those that are gone.
+  `itl history --json --all` prints an object on each line, and `history` in it is the name of the folder.
 
 ### What stays on disk
 

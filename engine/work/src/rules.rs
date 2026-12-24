@@ -8,7 +8,7 @@ use crate::{
     view::Filter,
     Json,
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use std::{collections::BTreeSet, rc::Rc};
 
@@ -23,7 +23,7 @@ const STEP: u64 = 5 * 60 * 1000;
 fn settled(last: u64, now: u64) -> u64 { if now < last && last - now <= STEP { last } else { now } }
 
 /// Why a well-formed request was not carried out. Read again before retrying.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Reason {
     /// Something was recorded after the head the caller read.
@@ -44,14 +44,18 @@ pub enum Reason {
     Undeclared,
 }
 
-#[derive(Debug)]
+/// Only the first three are about the request, so only those can be passed on.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(bound = "")]
 pub enum Fault<E> {
     Invalid(String),
     /// An ID already names something else. Never retry it.
     Conflict(String),
     Refused(Reason, String),
     /// The history contradicts itself.
+    #[serde(skip)]
     Damaged(String),
+    #[serde(skip)]
     Storage(E),
 }
 
@@ -60,7 +64,8 @@ impl<E> From<E> for Fault<E> {
 }
 
 /// A fault, and which of the request's changes it stopped at.
-#[derive(Debug)]
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(bound = "")]
 pub struct Failed<E> { pub change: Option<usize>, pub fault: Fault<E> }
 
 impl<E> From<Fault<E>> for Failed<E> {

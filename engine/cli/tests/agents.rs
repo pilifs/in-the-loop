@@ -1005,7 +1005,7 @@ fn a_commit_and_a_session_show_what_the_shared_journal_has_of_them() {
     assert!(at(&["why", &made]).ends_with("\nThe shared journal is left out, because it has no state that goes with --at or --offline\n"));
     assert!(!at(&["why", &made, "--json"]).contains("shared"));
     // If it is damaged, all the rest stays.
-    machine.shell("find \"$1\" -type f | while read -r file; do echo damaged > \"$file\"; done", &[shared.join("journal").to_str().unwrap()]);
+    machine.shell("find \"$1\" -type f | while read -r file; do echo damaged > \"$file\"; done", &[shared.join("events").to_str().unwrap()]);
     for (now, before) in [(why(&one, &made), &plain), (machine.read(&one, &["show", &claude]), &open)] {
         let problem = now.lines().find(|line| line.starts_with("itl cannot read the shared journal (")).unwrap_or_else(|| panic!("{now}"));
         assert_eq!(now.replace(&format!("{problem}\n"), ""), *before);

@@ -99,6 +99,14 @@
   "subagents": [],
   "commits": [
     {
+      "change_id": "sxvllrqxtzlwmwxrsumxpunwywsvstwm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden storage ends sync, waiting helpers, and streaming clients",
+      "body": "Address defects found while reviewing the write-foundation stack (fb0e068cfab1..d8067176704f):\n\n1. Rewrite the current slot in Ends::keep() before ends.sync_data() in commit(), save() (used by lay_out/again/settle), and settle()'s early return whenever !self.torn. On Linux, a failed fdatasync clears the writeback error after reporting once, so a later ordinary write after a failed pack ends sync previously left both slots pointing to the old events file and lost confirmed writes on power cut. Added unit coverage in ends/tests.rs plus pack-write / packed/write scenarios in power_cut.py (with pack-write --fails in engine/cli/tests/work.rs).\n2. Drop own waiting file immediately after checking own.0.answer() under the exclusive lock in Together::add() so help() never re-judges its own request, and apply the .taken -> .again two-helper cap to unconfirmed answers in Open::take(). Added regression tests in waiting/tests.rs.\n3. Enforce the 8 MiB request size limit in engine/cli/src/work.rs::asked() so itl work apply --stream matches single apply. Tested in check_work.py.\n4. Drain stderr concurrently with stdout (capped at 64 KiB on newline boundaries) and use communicate() on shutdown in both engine/python/itl_events.py (_Writer) and engine/python/itl_work.py (_Stream) to prevent pipe deadlocks; handle timeout=None and unreadable/non-dict JSON replies in _Stream and _Writer. Tested in test_events.py and test_work.py.\n5. Check common .git directory ownership and regular-file metadata on .git/commondir/HEAD/config in engine/adapters/src/git/nearest.rs; harden pack opens in engine/local/src/snapshot.rs::Taken::new with O_NOFOLLOW | O_NONBLOCK and check_private(); exclude waiting/ and tighten slot SHA-256 framing in factory/services/backup.py.\n\nVerified with cargo test across the engine workspace (itl-local 54/54, itl-adapters 1/1, cli work/adoption/queries/streams/agents all passed), test_events.py (17/17), test_work.py (8/8), test_backup.py (16/16), test_costs.py lint & run --changed (all 22 Rust binaries, 64/64 replays, 156/157 Python suites; sole failure is the sandbox bwrap restriction in verification/test_workflow_replay.py), doc_links.py --changed, crowd.py (format 2 and shared with --kill 30 --pack), and power_cut.py --kills/--fails across write, pack, pack-write, packed/write, one-file/append, and packed/turn (0 lost, 0 refused).",
+      "log_sha256": "1bcad0f9981f907457a8c87f7b987460da3ff5f075c0aab1e36f9e81a1c2aada"
+    },
+    {
       "change_id": "srnuvkyzpnrppyuzounrxrmwrststotr",
       "commit_id": null,
       "immutable": false,
@@ -140,48 +148,57 @@
     }
   ],
   "logs": {
-    "a5b2ca5e40b485aaf6c2bf799755981caac993f8f9a1cb3fd021e70deb899453": {
-      "url": null,
-      "bytes": 755227,
-      "lines": 68,
+    "1bcad0f9981f907457a8c87f7b987460da3ff5f075c0aab1e36f9e81a1c2aada": {
+      "bytes": 1809555,
+      "lines": 279,
       "gzip_bytes": null,
-      "cutId": "48da0ee517137257af1ad249c62306a75124746e7c242800413e8469ba5551c0",
-      "stream": "9acd693a-4977-45f7-b65d-61badec30dd7",
-      "generation": 1
-    },
-    "4ccedbe009639b8b151eef6a54ccc3b79bc8b841a9c22c6fee415a103f77c566": {
       "url": null,
-      "bytes": 1274090,
-      "lines": 128,
-      "gzip_bytes": null,
-      "cutId": "06548ffb95e18519d6e9d19c2e403ef9353d3d9aa3fff458f4f7cf8ee262c4a4",
-      "stream": "9acd693a-4977-45f7-b65d-61badec30dd7",
-      "generation": 1
-    },
-    "f2304d90d33d7f22572d9d9624d4f2f0a5256041f50116582dbe4f1096cd1d32": {
-      "url": null,
-      "bytes": 1746186,
-      "lines": 251,
-      "gzip_bytes": null,
-      "cutId": "2728c5ee8eec4dd959712ee90ac08f85a3938dcbc2ae277594ea7455dc76c9fa",
+      "cutId": "ce17656a6b7ea56b6f53dcfa1e8b6b2e4d8ce9174bf9281eb8276e047e7ac816",
       "stream": "9acd693a-4977-45f7-b65d-61badec30dd7",
       "generation": 1
     },
     "35241c6fd9fc6e8f1868076cfe2f67e9928a065069d565bc08913f54ed014d72": {
-      "url": null,
       "bytes": 1756741,
       "lines": 265,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "ed045fb9934285c3606ead25cef29ff63d6568fab4a2e45b9bb0a233692feca9",
       "stream": "9acd693a-4977-45f7-b65d-61badec30dd7",
       "generation": 1
     },
-    "894741cf3a5338845fbe4a13c0f23b6626359f6dfe8401e2852957a6e4fc754d": {
+    "4ccedbe009639b8b151eef6a54ccc3b79bc8b841a9c22c6fee415a103f77c566": {
+      "bytes": 1274090,
+      "lines": 128,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "06548ffb95e18519d6e9d19c2e403ef9353d3d9aa3fff458f4f7cf8ee262c4a4",
+      "stream": "9acd693a-4977-45f7-b65d-61badec30dd7",
+      "generation": 1
+    },
+    "894741cf3a5338845fbe4a13c0f23b6626359f6dfe8401e2852957a6e4fc754d": {
       "bytes": 1809633,
       "lines": 279,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "797c81995d15a8778c857ec90f1fffd7db39ae2607c434b7e99655a5103a189a",
+      "stream": "9acd693a-4977-45f7-b65d-61badec30dd7",
+      "generation": 1
+    },
+    "a5b2ca5e40b485aaf6c2bf799755981caac993f8f9a1cb3fd021e70deb899453": {
+      "bytes": 755227,
+      "lines": 68,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "48da0ee517137257af1ad249c62306a75124746e7c242800413e8469ba5551c0",
+      "stream": "9acd693a-4977-45f7-b65d-61badec30dd7",
+      "generation": 1
+    },
+    "f2304d90d33d7f22572d9d9624d4f2f0a5256041f50116582dbe4f1096cd1d32": {
+      "bytes": 1746186,
+      "lines": 251,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2728c5ee8eec4dd959712ee90ac08f85a3938dcbc2ae277594ea7455dc76c9fa",
       "stream": "9acd693a-4977-45f7-b65d-61badec30dd7",
       "generation": 1
     }

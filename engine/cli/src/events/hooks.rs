@@ -1,8 +1,7 @@
 //! Agent sessions as the client's own hooks report them. A hook puts one event into a queue and is done.
 //! The queue goes into the history when a session starts, after each turn, and when it gets long.
 //!
-//! This keeps tool calls fast while the history is small enough to read again for each write. Before any
-//! serious release that write has to get much cheaper, see "The queue for agents" in
+//! So a tool call never waits for the disk or for another writer, see "The queue for agents" in
 //! engine/local/README.md.
 mod agy;
 #[cfg(all(feature = "inbox-lab", target_os = "linux"))]
@@ -12,11 +11,11 @@ mod claude;
 mod codex;
 pub(crate) use caller::{asker, caller, Asker, Caller};
 
-use super::{identity, stage, unpack, visit, Event};
-use crate::{observed, report::History, Result};
+use super::{identity, stage, unpack, visit, Event, Events};
+use crate::{observed, Result};
 use itl_adapters::{git, Commit};
 use itl_engine::{journal, sha256};
-use itl_local::{agents::{checkout, Place, Queue, Switch}, fresh, Store, APPLICATION};
+use itl_local::{agents::{checkout, Place, Queue, Switch}, fresh, hook_launches, Known, Lookup, Store, APPLICATION};
 use itl_standard::{Agent, Archive, Fact, Id, Invocation, Record, Source, View};
 use serde::{de::{DeserializeOwned, MapAccess, Visitor}, Deserialize, Deserializer, Serialize};
 use serde_json::{value::RawValue, Map, Value};
@@ -319,13 +318,13 @@ pub(crate) fn catch_up(root: &Path) { let _ = write(root); }
 /// Move the queue into the history.
 pub(crate) fn write(root: &Path) -> Result<()> {
     let queue = Queue::of(root)?;
-    // One readable event is enough to open the history, which is the expensive part.
+    // One readable event is enough to open the history.
     while ready(queue.files()?).next().is_some() {
-        let (store, history) = Store::writer_with_history(root)?;
+        let store = Lookup::writer(root)?;
         // Look again. Another process may have written them while this one waited for its turn.
         let (files, queued): (Vec<_>, Vec<_>) = ready(queue.files()?).take(4 * FULL).unzip();
-        let rows = records(&store, history, queued)?;
-        if !rows.is_empty() { store.append(rows)?; }
+        let rows = records(&store, queued)?;
+        if !rows.is_empty() { store.append_with_head(rows)?; }
         for file in files {
             match fs::remove_file(file) {
                 Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e.into()),
@@ -364,33 +363,21 @@ pub(crate) fn unwritten(root: &Path) -> Result<Option<String>> {
     })
 }
 
-/// Only hook launches arrive in the same group as events of their session.
-/// A single queue flush can contain several launches of the same session.
+/// The hook launches of each session, in order. A single queue flush can contain several of one session.
 fn launches(history: &journal::History<Archive>, through: u64) -> impl Iterator<Item = (Id, Id)> + '_ {
-    history.groups().take_while(move |(_, group)| group.head().next <= through).flat_map(|(group, _)| {
-        let mut sessions = HashSet::new();
-        let mut starts = Vec::new();
-        for row in group {
-            match row.input.fact {
-                Fact::Started { session, .. } => starts.push((session, row.input.id)),
-                Fact::Extension { topic: APPLICATION, cause, .. } if !starts.is_empty() => { sessions.insert(cause); }
-                _ => {}
-            }
-        }
-        starts.into_iter().filter(move |(session, _)| sessions.contains(session))
-    })
+    history.groups().take_while(move |(_, group)| group.head().next <= through).flat_map(|(group, _)| hook_launches(group))
 }
 
 /// A tool result can arrive after its conversation was resumed. It belongs to the launch that started
 /// the call. Returns that launch for each earlier start that one of these results names.
-fn owners(store: &Store, queued: &[Queued]) -> HashMap<Id, Id> {
+fn owners(store: &Lookup, queued: &[Queued]) -> Result<HashMap<Id, Id>> {
     // The results of one batch can reach hundreds of packs. Go through them one at a time.
     let mut packs = HashMap::<_, Vec<_>>::new();
     for Queued { session, event, .. } in queued {
         let Some(call) = event.key.strip_suffix("/finish") else { continue };
         let start = identity(&event.source, &format!("{call}/start"));
-        if let Some(Fact::Extension { cause, sha256, .. }) = store.view().record(start).map(|row| &row.fact) {
-            if cause == session { packs.entry(*sha256).or_default().push(start); }
+        if let Some(Fact::Extension { cause, sha256, .. }) = store.record(start)?.map(|row| row.fact) {
+            if cause == *session { packs.entry(sha256).or_default().push(start); }
         }
     }
     let mut owners = HashMap::new();
@@ -399,31 +386,31 @@ fn owners(store: &Store, queued: &[Queued]) -> HashMap<Id, Id> {
         let Ok(pack) = unpack(store, sha256) else { continue };
         owners.extend(starts.into_iter().filter_map(|start| Some((start, *pack.get(&start)?.event.inputs.first()?))));
     }
-    owners
+    Ok(owners)
 }
 
 /// The records for some queued events. They depend only on the history so far and on these events, so
 /// events that were written before, but not yet taken off the queue, add nothing.
-fn records(store: &Store, history: History, queued: Vec<Queued>) -> Result<Vec<Record>> {
-    let view = store.view();
+fn records(store: &Lookup, queued: Vec<Queued>) -> Result<Vec<Record>> {
     let mut rows = Vec::new();
     let mut seen = HashSet::new();
-    let mut launches: HashMap<_, _> = history.iter().flat_map(|h| launches(h, h.head().next)).collect();
-    let mut gaps: HashSet<_> = view.invocations().filter(|row| row.gap).map(|row| row.id).collect();
-    let mut owners = owners(store, &queued);
+    // Those of this batch. The history knows the others.
+    let mut launches = HashMap::new();
+    let mut gaps = HashSet::new();
+    let mut owners = owners(store, &queued)?;
     let mut sessions = HashMap::<Id, (usize, Vec<Event>)>::new();
     for (position, Queued { session, at_ms, head, mut event, .. }) in queued.into_iter().enumerate() {
         let id = event.id()?;
-        if view.record(id).is_some() || !seen.insert(id) { continue; }
+        if store.knows(id)? || !seen.insert(id) { continue; }
         let starts = event.kind == "SessionStarted";
-        let latest = launches.get(&session).copied();
+        let latest = match launches.get(&session) { Some(&launch) => Some(launch), None => store.launch(session)? };
         // Someone closed a session that was never recorded. Its end alone is not worth a session.
         if latest.is_none() && event.kind == "SessionEnded" { continue; }
         // Each start of the client is a launch of its own within the same session.
         let launch = match latest.filter(|_| !starts) {
             Some(launch) => launch,
             None => {
-                if latest.is_none() && view.session(session).is_none() {
+                if latest.is_none() && store.session(session)?.is_none() {
                     let agent = client(&event.source).ok_or("unknown client")?.agent(session);
                     rows.push(Record::new(session, Source::Harness, Fact::Session { agent }));
                 }
@@ -435,7 +422,8 @@ fn records(store: &Store, history: History, queued: Vec<Queued>) -> Result<Vec<R
             }
         };
         // Recording was switched on during the session, or its start never arrived, or this event did not.
-        if (latest.is_none() && !starts || event.kind == LOST) && gaps.insert(launch) {
+        if (latest.is_none() && !starts || event.kind == LOST) && gaps.insert(launch)
+            && !store.invocation(launch)?.is_some_and(|step| step.gap) {
             rows.push(Record::new(fresh()?, Source::Harness, Fact::Gap { invocation: launch }));
         }
         launches.insert(session, launch);
@@ -454,7 +442,7 @@ fn records(store: &Store, history: History, queued: Vec<Queued>) -> Result<Vec<R
     // Status takes the client's time from the last pack, even for an interleaving like A, B, A.
     let mut sessions: Vec<_> = sessions.into_iter().collect();
     sessions.sort_unstable_by_key(|(_, (last, _))| *last);
-    for (session, (_, events)) in sessions { stage(store, session, None, events, &mut rows)?; }
+    for (session, (_, events)) in sessions { stage(store, session, None, &Events::of(events)?, &mut rows)?; }
     Ok(rows)
 }
 

@@ -316,6 +316,18 @@ pub struct Group<I> {
     pub end: u64,
 }
 
+impl<I: DeserializeOwned> Group<I> {
+    /// Read a frame that begins at `at` and has the right digest.
+    pub(super) fn decode(payload: &[u8], sha256: String, at: u64) -> io::Result<Self> {
+        let line = payload.split(|b| *b == b'\n').next().unwrap();
+        let (parent, first, events): (String, u64, Vec<Event<I>>) = serde_json::from_slice(line)?;
+        let next = first.checked_add(events.len() as u64).ok_or_else(|| invalid("offset overflow"))?;
+        let end = at.checked_add((4 + payload.len() + HASH_BYTES) as u64)
+            .ok_or_else(|| invalid("journal length overflow"))?;
+        Ok(Self { parent, first, events, head: Head { next, sha256 }, end })
+    }
+}
+
 /// A segment opened to read one group at a time. Digests inside the file
 /// expose damage. Only an audit proves that a group belongs to the history.
 pub struct Part {
@@ -448,10 +460,7 @@ impl Part {
         let Some(sha256) = read else {
             return if self.unfinished(at, size, left)? { Ok(None) } else { Err(invalid("corrupt journal frame")) };
         };
-        let line = payload.split(|b| *b == b'\n').next().unwrap();
-        let (parent, first, events): (String, u64, Vec<Event<I>>) = serde_json::from_slice(line)?;
-        let next = first.checked_add(events.len() as u64).ok_or_else(|| invalid("offset overflow"))?;
-        Ok(Some(Group { parent, first, events, head: Head { next, sha256 }, end: at + size }))
+        Group::decode(&payload, sha256, at).map(Some)
     }
 }
 

@@ -39,6 +39,17 @@ for item in held["work"]:
 
 How long to wait before a retry, which errors are temporary and who may activate work are decisions for the caller.
 
+**With many requests** start one program for all of them. Each still gets an answer of its own, and others can write in between:
+
+```python
+with work.writer() as writer:
+    for row in rows:
+        writer.apply(record(row["id"], "Row", 1, "import", row["facts"], actor=me, inputs=[]))
+```
+
+This keeps `itl work apply --stream` open, which reads a request from each line. Programs that write at the same moment share their waits for the disk,
+so 32 of them take about as long as two would.
+
 ## Ask about one moment
 
 Two commands can see two different moments. `itl work ask` answers several questions about one:
@@ -173,18 +184,37 @@ The journal is in `$XDG_STATE_HOME/itl/repositories/ID`, or the same path under 
 
 | Path | Content |
 |---|---|
-| `journal/` | The only truth. One synced write per request, in [segments](../README.md#bound-writable-restart-by-rotating-segments) that are sealed and never removed |
-| `rows-2/` | Tables, a log and a list of both, for fast lookups. Made again from the journal if they are damaged or missing. Another version of `itl` can have rows with another number |
+| `events` | The only truth: an entry for each request, one after the other |
+| `ends` | How far `events` counts, in two slots that take turns |
+| `pack-*` | The older part of `events`, once somebody has [compressed](#compress-the-older-part) it. The rest then goes on in a file like `events-65536` |
+| `rows-3/` | Tables, a log and a list of both, for fast lookups. Made again from the journal if they are damaged or missing. Another version of `itl` can have rows with another number |
+| `waiting/` | The requests of programs that wait. Whoever gets the lock writes for all of them |
 | `home` | The Git folder this journal belongs to, by its path, its inode and when it was made. It lets a moved repository in and keeps a copied one out |
+| `writer.lock`, `upkeep.lock` | Who is next, and who is compressing. Never delete them |
 
-Nobody is told of an entry before it is synced. If a writer was killed before its sync, or the sync failed, whoever comes next writes the entry again and syncs it. Linux reports a failed sync only once, and then takes the data for saved.
+This is the [second format of a checkout's history](../local/README.md#the-second-format), without payloads. The [same code](../local/src/past.rs) keeps both.
+Each write waits for the disk once. All programs that wait at that moment [share this](../local/README.md#many-programs-that-write-at-once).
+
+Nobody is told of an entry before it is confirmed. If a writer was killed or a sync failed, whoever comes next writes the entry again and syncs it. Linux reports a failed sync only once, and then takes the data for saved.
 Folders that a killed `init` or `restore` left are synced in the same way.
-So while the last entries may not be saved, somebody who may only read gets an error. It is gone once anybody with write access has asked something. All else can be read without write access.
-Damage to `journal/` is never repaired, and `itl` stops instead of leaving out what it cannot read. Restore a backup, which starts paused.
+So while the last entries may not be saved, somebody who may only read can get an error. It is gone once anybody with write access has asked something. All else can be read without write access.
+A command checks the last entry, what follows its rows and everything that it reads. `itl work audit` and `backup` check all of it.
+Damage to the journal is never repaired, and `itl` stops instead of leaving out what it cannot read. Restore a backup, which starts paused.
 `itl work init` finds the journal again if the ID gets lost. If a new repository took the place of the one that had it, a person or an agent has to say whether it goes on with the same journal.
 It also asks after a move if the file system did not say when the Git folder was made. `init --separate` changes nothing if it cannot tell whose the present journal is, or if several belong to this repository.
 With another state folder, as in a sandbox, `itl` says which one it looked in. Never start an empty journal there, since every checkout would then lose the real one.
 The ID is not secret. Events can be, so keep the journal and its backups private.
+
+### Compress the older part
+
+`itl work pack` compresses the entries, and others can go on meanwhile. It adds [packs](../local/README.md#compressed-parts) beside `events` and changes no answer.
+`itl work pack --free` then also deletes the files whose content is in a pack. It reads and compares them once more before that. Nothing is compressed by itself.
+
+### From an older `itl`
+
+An older `itl` kept the journal in the folder `journal`. The present one refuses to use that and says so, and `itl work upgrade` moves it.
+The entries, their heads and all answers stay the same. **No older `itl` can use the journal after that**, and there is no command for the way back. So first update every program that uses it.
+The old files stay in `journal-1`, and nothing reads them any more. Backups of the older format can still be checked and restored.
 
 ## Change it
 
@@ -193,7 +223,8 @@ The ID is not secret. Events can be, so keep the journal and its backups private
 Checkouts can have different versions of `itl`, so two numbers say what they share:
 
 - **Rows** are made from the journal in whatever way is fast. Raise `ROWS` in the store when that changes. Each version then has a folder of its own, and an older one goes on beside it.
-  If both write, each makes its rows again after the other has begun a new segment, which takes some seconds with 100,000 events. Folders that no installed version uses can be deleted.
+  If both write, each goes on from where its own rows end. Folders that no installed version uses can be deleted.
+  Only the same version decides a request for another program that waits. All others do that themselves once they have the lock.
 - **Entries** in [the model](src/model.rs) are there for good. An older `itl` skips a field that it does not know, and refuses only to record events whose types it cannot check. So types and fields that only inform can be added at any time.
   It stops at a new kind of change. For anything else that it must not miss, raise `FORMAT` in the model and set `needs` in each entry that has it. Older versions stop at the first of these and say so.
 
@@ -203,7 +234,7 @@ cargo test --manifest-path engine/Cargo.toml --locked -p itl --test work
 ```
 
 The first compares random requests with the [writer's ledger](ledger_oracle.py) and stops the store at every write. The one wanted difference is work whose lease ran out, which the ledger leaves to its last worker.
-Set `LEDGER_CASES` for more of them. The second also [cuts the power](../tools/power_cut.py) at every moment of two writes. Five longer checks run on their own with a release build.
+Set `LEDGER_CASES` for more of them. The second also [cuts the power](../tools/power_cut.py) at every moment of two writes. Seven longer checks run on their own with a release build.
 
 ```sh
 cargo build --release --locked --manifest-path engine/Cargo.toml -p itl
@@ -211,22 +242,26 @@ cargo build --release --locked --manifest-path engine/Cargo.toml -p itl-local --
 python3 engine/tools/work_probe.py race engine/target/release/itl
 python3 engine/tools/work_probe.py decide engine/target/release/itl
 python3 engine/tools/work_probe.py time engine/target/release/itl engine/target/release/examples/work_load
+python3 engine/tools/crowd.py engine/target/release/itl 8 32 --format shared --kill 30 --pack
 python3 engine/tools/power_cut.py engine/target/release/itl --kills --fails
+python3 engine/tools/power_cut.py engine/target/release/itl --kills --fails --leave --tries 1
 python3 engine/work/ledger_load.py engine/target/release/itl .git/itl-writer-v1/events.sqlite
 ```
 
-The fifth takes ten to fifteen minutes, and without the two options some seconds. Run it after a change to what is written or synced.
-`--fails` lets each sync of a file fail in turn, but none of a folder.
+The sixth takes ten to fifteen minutes, and without the two options some seconds. Run it after a change to what is written or synced.
+`--fails` lets each sync of a file fail in turn, but none of a folder. After that the command runs again, and with `--leave`
+the next one comes at once instead. Whoever writes next is often another program, so run both.
 Run the last in the main checkout. It loads a copy of the real ledger and compares the events, commands, deliveries, selections and consumer progress.
 Landings go in with the kinds of [their area](../../.itl/events/landings.toml), and the ledger's own records are made from them again.
 For lookups by run, commit or command it checks the first 60 distinct values and the 60 most frequent, counting each value once. It reports counts without printing event content.
 
 ## Not covered
 
-- Nothing is ever deleted.
+- No entry is ever deleted.
 - One machine and one user. The folder must support file locks, atomic renames and syncs.
 - Killed processes are tested. A power cut is only simulated, with a command killed after each of its changes, or each regular file sync failing once, and any part of what was not synced gone.
-  The last full run killed commands 370 times and let 69 syncs fail. No confirmed entry was missing on any of the 70,984 disks. This relies on the disk keeping what it has synced.
+  The last full run, in both ways, killed commands 1,004 times and let 246 syncs fail. No confirmed entry was missing on any of the 263,256 disks. On 60 of them an interrupted `init`, `upgrade` or `restore` had to run again first, as the error said.
+  This relies on the disk keeping what it has synced.
   After a cut, the last write can be cut short or have zeros in place of what was not saved, on ext4 too. `itl` removes such a write, and its request can be sent again. Anything else that does not fit counts as damage, and a backup has to be restored.
 - A request holds at most 8 MiB and 4,096 changes, and makes at most 15 MiB to record.
 - Moving the canonical line and recording that move are still two steps.

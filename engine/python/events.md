@@ -324,6 +324,38 @@ Retry the same stream with unchanged keys and content to finish it. Other
 writers can append between batches. Use `append` when the whole operation
 must commit together.
 
+## Add many events one at a time
+
+An append starts a program, and that takes longer than the append itself. A program that reports what happens as it
+happens can keep one `itl` open:
+
+```python
+from itl_events import Events, event
+
+with Events().writer() as append:
+    for number in range(1000):
+        append([event("manual/watch-3", str(number), "Seen", {"number": number})])
+```
+
+`append` takes and returns the same as `history.append`, and raises the same exceptions. Each group is committed when the
+call returns, and other programs can write in between. Use one writer per thread. With an older `itl` each call starts a
+program as before. Other languages can run `itl events append --stream`: it reads one JSON array per line and answers each
+with one line, `{"added": [...]}` or `{"error": "...", "status": 5}` with the exit status that a single append would have.
+It writes lines together that arrive together.
+
+### Add many events in one go
+
+For an import, write the batches to a file, one JSON array per line, and give all of it to one `itl`:
+
+```sh
+itl events append --stream < batches.jsonl > answers.jsonl
+```
+
+Each line is a group of its own. If this stops halfway, send everything again: `added` is empty for what was there already.
+In the [second format](../local/README.md#the-second-format), 100,000 events of 1.4 KB took about one second with 100 or
+more per line, and about four with one per line. That was on a machine with 30 processors and a fast disk. Histories of
+several worktrees can take one import each at the same time, until the disk is the limit.
+
 ## Resume a projection
 
 A dashboard can keep its own state and resume after the last group it processed.
@@ -557,13 +589,13 @@ ran, its external effect may be complete even when the outcome is missing.
 Check the destination before taking further action. Reading history and
 reimporting the same observations leave handlers idle.
 
-If a read reports **unfinished append**, call `history.append([])` in the
-original worktree, or run `echo '[]' | itl events append` there. This takes
-the writer lock and completes the exact pending group if needed, even on
+The next command finishes an append that was interrupted, whether it reads or writes. Where it
+may not write, a read reports **unfinished append**. Then call `history.append([])` in the
+original worktree, or run `echo '[]' | itl events append` there. This works even on
 a branch with no commit. The empty result counts only new submissions.
 Read the occurrence again to see what committed. Recovery runs no handlers.
-An empty `append_batches` skips the writer entirely. A torn or conflicting
-journal still needs [inspection](../local/README.md#storage-contract).
+An empty `append_batches` skips the writer entirely. A journal with an unexplained
+end still needs [inspection](../local/README.md#an-interrupted-append).
 
 ## Contract
 

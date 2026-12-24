@@ -19,12 +19,13 @@ analysis = ["journal", "graph"]
 factory = ["analysis"]
 
 [dependencies]
+itl-sha = { path = "sha" }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", features = ["float_roundtrip"], optional = true }
 
 [workspace]
-members = ["standard", "local", "adapters", "cli", "swarm", "bridge", "work"]
-default-members = [".", "cli", "bridge", "standard", "local", "adapters", "swarm", "work"]
+members = ["standard", "local", "adapters", "cli", "swarm", "bridge", "work", "sha"]
+default-members = [".", "cli", "bridge", "standard", "local", "adapters", "swarm", "work", "sha"]
 resolver = "2"
 
 [[test]]

@@ -15,6 +15,7 @@ from __future__ import annotations
 import contextlib
 from datetime import datetime, timedelta, timezone
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -37,6 +38,8 @@ STAGING = ".itl-backup-"
 ID = re.compile("[0-9a-f]{64}")
 DAYS = 14                     # the newest days that keep their copy, besides the first copy of every month
 LATE = timedelta(days=2)
+SLOT = re.compile(rb'\{"sha256":"([0-9a-f]{64})","tip":(.*)\}\0*', re.DOTALL)    # one of the two in the file `ends`
+BLOCK = {"events": 64 << 10, "payloads": 4 << 20}    # how much itl compresses at once
 
 
 def state() -> Path:
@@ -107,6 +110,40 @@ def held(folder: Path, how=fcntl.LOCK_SH):
         os.close(fd)
 
 
+def ends(tip: bytes, slots: bytes) -> dict:
+    """How far the growing files of a journal count, if it is in itl's second format. Its file `ends` has two slots, and a
+    power cut can have torn one of them. See engine/local/src/ends.rs. A shared journal is always in it, and has no tip."""
+    found = []
+    with contextlib.suppress(ValueError, AttributeError):
+        if not tip or json.loads(tip).get("this history needs a newer itl") == 2:
+            for slot in map(SLOT.fullmatch, (slots[:4096], slots[4096:])):
+                if slot and hashlib.sha256(slot[2]).hexdigest().encode() == slot[1]:
+                    found.append(json.loads(slot[2]))
+    return max(found, key=lambda tip: tip["turn"], default={})
+
+
+def confirmed(folder: Path) -> dict:
+    """The confirmed ends of a journal's folder."""
+    with contextlib.suppress(FileNotFoundError):
+        return ends(b"" if (folder / "home").exists() else (folder / "tip").read_bytes(), (folder / "ends").read_bytes())
+    return {}
+
+
+def growing(ends: dict) -> dict[str, int]:
+    """The files that go on where the packs end, and how many bytes of each count. See engine/local/src/pack.rs."""
+    sizes, packs = {}, ends.get("packs")
+    for part, block in BLOCK.items():
+        if part in ends:    # a shared journal has no payloads
+            begin = packs[-1][part] * block if packs else 0
+            sizes[f"{part}-{begin}" if begin else part] = ends[part] - begin
+    return sizes
+
+
+def events(folder: Path) -> int:
+    """How many events a journal says it has."""
+    return (confirmed(folder) or json.loads((folder / "tip").read_bytes()))["head"]["next"]
+
+
 def pack(tar: tarfile.TarFile, itl: Path) -> None:
     """Everything in itl's folder, each journal as it was at one moment."""
     name = lambda path: str(path.relative_to(itl.parent))
@@ -116,25 +153,41 @@ def pack(tar: tarfile.TarFile, itl: Path) -> None:
             with contextlib.suppress(FileNotFoundError):    # a waiting event leaves the queue once it is in the journal
                 tar.add(path, name(path), recursive=False)
 
+    def journal(folder):
+        """What itl needs of it. Writers give up after two seconds. But the journal only grows, so it is enough to see where
+        it ends. A new one has neither file yet."""
+        with held(folder):
+            counts = confirmed(folder)
+            sizes = growing(counts) if counts else {}
+            # Packs never change, but itl can put several together into a new one as soon as the lock is free.
+            own = ["tip", *(sizes or ["events"]), *(f"pack-{pack['sha256']}" for pack in counts.get("packs", ()))]
+            files = [path.open("rb") for path in map(folder.joinpath, own) if path.exists()]
+            parts = [tar.gettarinfo(arcname=name(Path(file.name)), fileobj=file) for file in files]
+            # What follows the confirmed end can still be cut. And the file that says where it is changes in place.
+            for part in parts:
+                part.size = min(part.size, sizes.get(Path(part.name).name, part.size))
+            add(folder / "ends")
+        for part, file in zip(parts, files):
+            with file:
+                tar.addfile(part, file)
+        # Left out are the rows for lookups, since itl makes them again where they are missing, and requests that wait for a writer.
+        add(*(path for path in sorted(folder.iterdir()) if path.name not in ("queue", "waiting", "ends", *own) and not path.name.startswith("rows-")))
+
     add(itl)
     for folder in sorted(itl.iterdir()):
-        if folder.name == "repositories":    # the shared journals. Their files can be replaced, and their writers wait long enough
+        if folder.name == "repositories":    # the shared journals
             add(folder)
-            for journal in sorted(folder.iterdir()):
-                with held(journal):
-                    add(journal, *sorted(journal.rglob("*")))
+            for shared in sorted(folder.iterdir()):
+                add(shared)
+                if (shared / "journal").exists():    # an older itl keeps it there, and can replace its files
+                    with held(shared):
+                        add(*sorted(shared.rglob("*")))
+                else:
+                    journal(shared)
         elif ID.fullmatch(folder.name):    # the journal of one checkout
             # First what waits, so that no event is missing in both places. One that is in both is recorded only once.
             add(folder, *sorted(folder.glob("queue")), *sorted(folder.glob("queue/*")))
-            # Writers give up after two seconds. But the journal only grows, so it is enough to see where it ends. A new
-            # one has neither file yet.
-            with held(folder):
-                files = [path.open("rb") for path in (folder / "tip", folder / "events") if path.exists()]
-                ends = [tar.gettarinfo(arcname=name(Path(file.name)), fileobj=file) for file in files]
-            for end, file in zip(ends, files):
-                with file:
-                    tar.addfile(end, file)
-            add(*(path for path in sorted(folder.iterdir()) if path.name not in ("queue", "tip", "events")))
+            journal(folder)
         else:
             add(folder, *sorted(folder.rglob("*")))
 
@@ -189,20 +242,26 @@ def unreadable(root: Path, copy: Path) -> list[str]:
 
 
 def shrunk(last: Path, copy: Path) -> list[str]:
-    """Journals only grow. So each one in the last good copy has to be here too, and to begin with the same bytes."""
-    lost = []
+    """Journals only grow. So each one in the last good copy has to be here too, and to go on from where that one ended.
+    Its head there is a digest of all that came before."""
+    then, lost, gone = {}, [], f"gone since the last good copy, {last.name}"
     with tarfile.open(last) as tar:
         for part in tar:
-            now, what = copy / part.name, Path(part.name).parent.name[:8]
-            grows = Path(part.name).match("itl/*/events") and ID.fullmatch(now.parent.name)
-            if not grows and not Path(part.name).match("itl/repositories/*/home"):
-                continue
-            if not now.exists():
-                lost.append(f"{what}: gone since the last good copy, {last.name}")
-            elif grows:
-                with tar.extractfile(part) as old, now.open("rb") as file:
-                    if any(file.read(len(block)) != block for block in iter(lambda: old.read(1 << 20), b"")):
-                        lost.append(f"{what}: no longer begins as in the last good copy, {last.name}")
+            path = Path(part.name)
+            if path.match("itl/*/*") and path.name in ("tip", "ends") and ID.fullmatch(path.parent.name):
+                then.setdefault(path.parent, {})[path.name] = tar.extractfile(part).read()
+            if path.match("itl/repositories/*/home") and not (copy / path).exists():
+                lost.append(f"{path.parent.name[:8]}: {gone}")
+            if path.match("itl/repositories/*/ends") and (now := confirmed((copy / path).parent)):
+                if now["head"]["next"] < ends(b"", tar.extractfile(part).read())["head"]["next"]:
+                    lost.append(f"{path.parent.name[:8]}: no longer goes on from the last good copy, {last.name}")
+    for journal, files in sorted(then.items()):
+        head = (ends(files["tip"], files.get("ends", b"")) or json.loads(files["tip"]))["head"]
+        now, what = copy / journal, journal.name[:8]
+        if not (now / "tip").exists():
+            lost.append(f"{what}: {gone}")
+        elif head["next"] and asked(["itl", "events", "changes", "--after", head["sha256"], "--groups", "1", "--offline", str(now)], copy, copy):
+            lost.append(f"{what}: no longer goes on from the last good copy, {last.name}")
     return lost
 
 
@@ -246,8 +305,8 @@ def save(root: Path, itl: Path, places: list[Path], now: datetime) -> tuple[str,
             problems += unreadable(root, copy)
             if last := previous(places):
                 problems += shrunk(last, copy)
-            tips = [json.loads((folder / "tip").read_bytes())["head"]["next"] for folder in journals(copy) if (folder / "tip").exists()]
-            said = f"{len(tips)} journals with {sum(tips):,} events"
+            counts = [events(folder) for folder in journals(copy) if (folder / "tip").exists()]
+            said = f"{len(counts)} journals with {sum(counts):,} events"
         except Exception as no:
             problems.append(f"the copy could not be tried: {no!r}")
         # The first place comes last. Install the verified file itself there, without reading it all into memory.
