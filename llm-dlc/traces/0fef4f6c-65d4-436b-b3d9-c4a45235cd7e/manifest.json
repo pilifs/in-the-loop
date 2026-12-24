@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-24T20:34:19.425Z",
-  "duration_seconds": 131853,
+  "ended": "2026-12-24T22:30:21.456Z",
+  "duration_seconds": 138815,
   "stats": {
-    "turns": 38,
-    "api_calls": 982,
-    "tool_calls": 1312,
+    "turns": 39,
+    "api_calls": 986,
+    "tool_calls": 1317,
     "tool_errors": 25,
     "compactions": 8,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2036,
-      "output_tokens": 1563812,
-      "cache_read_input_tokens": 327832256,
-      "cache_creation_input_tokens": 4491407
+      "input_tokens": 2046,
+      "output_tokens": 1567983,
+      "cache_read_input_tokens": 328749629,
+      "cache_creation_input_tokens": 4773563
     }
   },
   "tools": {
-    "Bash": 1289,
-    "TaskStop": 8,
+    "Bash": 1293,
+    "TaskStop": 9,
     "ToolSearch": 5,
     "Write": 3,
     "ListAgents": 2,
@@ -160,24 +160,24 @@
     {
       "index": 8,
       "started": "2026-12-24T01:00:36.578Z",
-      "ended": "2026-12-24T20:34:19.425Z",
-      "turns": 11,
-      "api_calls": 81,
+      "ended": "2026-12-24T22:30:21.456Z",
+      "turns": 12,
+      "api_calls": 85,
       "usage": {
-        "input_tokens": 188,
-        "output_tokens": 74223,
-        "cache_read_input_tokens": 16596904,
-        "cache_creation_input_tokens": 403902
+        "input_tokens": 198,
+        "output_tokens": 78394,
+        "cache_read_input_tokens": 17514277,
+        "cache_creation_input_tokens": 686058
       },
-      "peak_context_tokens": 296591
+      "peak_context_tokens": 303707
     }
   ],
   "log": {
-    "sha256": "05ff99e93c97b1f20904d1d30485c87c510d312b5fe6e961d041cbc280ec2d75",
-    "bytes": 10805909,
-    "lines": 9213,
+    "sha256": "e25a87211ae56ff58e7e39d24502d2e30f362f2309af3160de53dd99f652f3e8",
+    "bytes": 10905615,
+    "lines": 10382,
     "gzip_bytes": null,
-    "cutId": "a6a03e8db0bc814a86eec6566fe034d3bb621859f04efb690ed4aee1b1f95ed0",
+    "cutId": "0abb17a73733a442b4f5443f89f757a72fa2c9a0261a2728a8a3c6ad160dd0c7",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -622,6 +622,14 @@
       "summary": "Set proof-02-collections aside",
       "body": "proof-02-collections leaves its turn on the brief queue with its runs and its place: The user holds the queue after proof-01 and proof-03 are done. The setup stays ready.. `brief_queue.py release proof-02-collections` returns it.",
       "log_sha256": "05ff99e93c97b1f20904d1d30485c87c510d312b5fe6e961d041cbc280ec2d75"
+    },
+    {
+      "change_id": "kqpqvnxvslkkonxmotrqrxmqpvlsttrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261224-223019-resolve-d23e379a2975-u16-build-the-jars, 20261224-223019-resolve-ef4ed2115b09-u18-build-the-jars. Each resolves a waiting request. d23e379a2975 for 20261223-233000-setup-three-builds-t-u16-landed-tests-7ac68282; ef4ed2115b09 for 20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47. Admitted by the watcher of the proof-01-arithmetic run.",
+      "log_sha256": "e25a87211ae56ff58e7e39d24502d2e30f362f2309af3160de53dd99f652f3e8"
     }
   ],
   "logs": {
@@ -1074,9 +1082,18 @@
       "cutId": "a6a03e8db0bc814a86eec6566fe034d3bb621859f04efb690ed4aee1b1f95ed0",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
+    },
+    "e25a87211ae56ff58e7e39d24502d2e30f362f2309af3160de53dd99f652f3e8": {
+      "url": null,
+      "bytes": 10905615,
+      "lines": 10382,
+      "gzip_bytes": null,
+      "cutId": "0abb17a73733a442b4f5443f89f757a72fa2c9a0261a2728a8a3c6ad160dd0c7",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
     }
   },
-  "redaction_policy": 11,
+  "redaction_policy": 12,
   "generator": "llm-dlc/tools/sync.py",
   "workspace": "~/code/in-the-loop-faster-tests"
 }
