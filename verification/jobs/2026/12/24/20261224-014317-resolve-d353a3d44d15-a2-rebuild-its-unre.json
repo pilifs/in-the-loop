@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-014317-resolve-d353a3d44d15-a2-rebuild-its-unre",
+  "title": "Resolve readiness d353a3d44d15: A2: rebuild its unreleased inputs (jackson-parent, jackson-bom) from their own repositories",
+  "description": "Makes the operation in verification/readiness/d353a3d44d15fa3373a39d04165d3b13d1b8e7f4bfd2ce23be299a8decb1c814.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "d353a3d44d15fa3373a39d04165d3b13d1b8e7f4bfd2ce23be299a8decb1c814"
+    ],
+    "download-admission": [
+      "on-miss"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf"
+    ],
+    "paths": [
+      "verification/readiness/d353a3d44d15fa3373a39d04165d3b13d1b8e7f4bfd2ce23be299a8decb1c814.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "A2",
+  "submitted": {
+    "at": "2026-12-24T01:43:17+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-01-arithmetic-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "f40add226bd7c1640a969ce66469d6c7d9a01215"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/d353a3d44d15fa3373a39d04165d3b13d1b8e7f4bfd2ce23be299a8decb1c814.json --receipt verification/readiness/receipts/d353a3d44d15fa3373a39d04165d3b13d1b8e7f4bfd2ce23be299a8decb1c814.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/d353a3d44d15fa3373a39d04165d3b13d1b8e7f4bfd2ce23be299a8decb1c814.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

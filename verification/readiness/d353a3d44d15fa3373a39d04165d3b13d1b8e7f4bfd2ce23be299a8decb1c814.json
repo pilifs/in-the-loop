@@ -1,0 +1,193 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from its bare mirror by commit id, every Maven artifact through the repository door (this machine's S-batch mirror first, then Maven Central and Sonatype Central snapshots), and each JDK and Maven distribution is pinned by tree digest."
+  },
+  "view": {
+    "env": "PROOF01_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "A2: rebuild its unreleased inputs (jackson-parent, jackson-bom) from their own repositories",
+  "consumer": "A2",
+  "describes": {
+    "batch": "proof-01-arithmetic",
+    "case": "A2",
+    "project": "https://github.com/FasterXML/jackson-core.git",
+    "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1203",
+    "revisions": {
+      "parent": "f46b4d5bedf50028bc97d1a9dbea0f2d2db9d366",
+      "fix": "b2e382a73b4825644569b52f74ab8631f4782e21"
+    },
+    "task": "rebuilt-inputs",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/rebuild.py",
+    "templateSha256": "d0efb768f40c74518976a94c53f860d3ac7f53e254f2197df41a06e7837cbb7a",
+    "recipe": {
+      "schema": "itl-rebuild/v1",
+      "jdk": "jdk-21.0.13-9-LTS",
+      "jdks": [
+        {
+          "id": "jdk-21.0.13-9-LTS",
+          "feature": 21,
+          "version": "21.0.13+9-LTS",
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+        }
+      ],
+      "maven": "~/.sdkman/candidates/maven/3.10.0",
+      "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+      "viewEnv": "PROOF01_VIEW",
+      "inputs": [
+        {
+          "source": "jackson-parent",
+          "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-parent.git",
+          "version": "2.17-rc1-SNAPSHOT",
+          "branch": "2.x",
+          "provides": [
+            "com.fasterxml.jackson:jackson-parent"
+          ]
+        },
+        {
+          "source": "jackson-bom",
+          "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
+          "version": "2.17.0-rc1-SNAPSHOT",
+          "branch": "2.17",
+          "provides": [
+            "com.fasterxml.jackson:jackson-bom",
+            "com.fasterxml.jackson:jackson-base"
+          ]
+        }
+      ]
+    },
+    "spec": {
+      "path": "verification/setups/proof-01-arithmetic/cases/A2.rebuild.json",
+      "sha256": "e49d609294463babac750f76e601430e88c114598fe7e6b829651d3b7f41249c"
+    },
+    "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+    "inputs": [
+      {
+        "source": "jackson-parent",
+        "branch": "2.x",
+        "version": "2.17-rc1-SNAPSHOT",
+        "provides": [
+          "com.fasterxml.jackson:jackson-parent"
+        ],
+        "why": "A2's jackson-bom rebuild (commit 18ba3c93470b, 2.17.0-rc1-SNAPSHOT) declares parent com.fasterxml.jackson:jackson-parent:2.17-rc1-SNAPSHOT, which was absent (HTTP 404) in readiness 0bd3e7ddd419; jackson-parent 2.17-rc1-SNAPSHOT inherits released com.fasterxml:oss-parent:56."
+      },
+      {
+        "source": "jackson-bom",
+        "branch": "2.17",
+        "version": "2.17.0-rc1-SNAPSHOT",
+        "provides": [
+          "com.fasterxml.jackson:jackson-bom",
+          "com.fasterxml.jackson:jackson-base"
+        ],
+        "why": "Both A2 pins (f46b4d5bedf5 and b2e382a73b48, merged 2024-02-14 on branch 2.17) declare parent com.fasterxml.jackson:jackson-base:2.17.0-rc1-SNAPSHOT, an expired 2024 snapshot from FasterXML/jackson-bom."
+      }
+    ],
+    "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published",
+    "chosen": [
+      {
+        "source": "jackson-parent",
+        "commit": "a4f60ee80d038941e2bcdf108d615089b1440e61",
+        "branch": "2.x",
+        "at": "2024-02-15T01:26:21+00:00",
+        "atCommit": "b2e382a73b4825644569b52f74ab8631f4782e21",
+        "commitTime": "2024-02-10T03:38:05+00:00",
+        "walked": 0
+      },
+      {
+        "source": "jackson-bom",
+        "commit": "18ba3c93470bb366d11272f814d0d569ac1dc078",
+        "branch": "2.17",
+        "at": "2024-02-15T01:26:21+00:00",
+        "atCommit": "b2e382a73b4825644569b52f74ab8631f4782e21",
+        "commitTime": "2024-02-10T01:25:44+00:00",
+        "walked": 0
+      }
+    ],
+    "revisionInputs": [
+      {
+        "repo": "https://github.com/FasterXML/jackson-parent.git",
+        "commit": "a4f60ee80d038941e2bcdf108d615089b1440e61",
+        "version": "2.17-rc1-SNAPSHOT",
+        "coordinates": [
+          "com.fasterxml.jackson:jackson-parent"
+        ]
+      },
+      {
+        "repo": "https://github.com/FasterXML/jackson-bom.git",
+        "commit": "18ba3c93470bb366d11272f814d0d569ac1dc078",
+        "version": "2.17.0-rc1-SNAPSHOT",
+        "coordinates": [
+          "com.fasterxml.jackson:jackson-base",
+          "com.fasterxml.jackson:jackson-bom"
+        ]
+      }
+    ]
+  },
+  "level": "builds",
+  "reads": [
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    },
+    "~/.cache/in-the-loop/git-mirrors/jackson-parent.git",
+    "~/.cache/in-the-loop/git-mirrors/jackson-bom.git"
+  ],
+  "pinned": [
+    {
+      "path": "downloads/apache-maven-3.9.3-bin.zip",
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.3/apache-maven-3.9.3-bin.zip",
+      "sha512": "fba80f4bb0429052d558959b1bfbc99984f8cb8ff59a53baae0a0874b71a2601e2805c5e557b7b59d81716a0b4b35d1b2eeccb566c40b23cc575331a4984ef6c"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/proof-01-arithmetic/input-lock.json",
+    "entries": [
+      "revision:jackson-bom@18ba3c93470bb366d11272f814d0d569ac1dc078",
+      "revision:jackson-parent@a4f60ee80d038941e2bcdf108d615089b1440e61",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0",
+      "tool:rebuild-maven-45a2e25688e7f069"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "rebuild",
+        "run": "python3 jobs/rebuild.py verification/setups/proof-01-arithmetic/cases/A2.rebuild.json \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600
+  },
+  "outputs": [
+    {
+      "path": "rebuilt.json"
+    },
+    {
+      "path": "rebuilt",
+      "tree": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "5m"
+  }
+}
