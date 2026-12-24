@@ -5656,6 +5656,7 @@ def collect_locked(args, config, receipts, apart=frozenset()):
         print(json.dumps(report, indent=2)) if args.json else print("nothing to collect")
         return 0
     applied_any, lines, fresh = False, [], []
+    matched_local = set()
     outcomes = {}
     tally = {"applied": 0, "none": 0, "kept": 0, "conflicts": 0}
     for job_id in ids:
@@ -5714,6 +5715,9 @@ def collect_locked(args, config, receipts, apart=frozenset()):
             if not apply:
                 kept.append(rel)
             elif current == new:
+                # If the checkout receipt disappears, matching bytes alone cannot tell us who put them there.
+                if current != source:
+                    matched_local.add(job_id)
                 applied.append(rel)
             elif current == source:
                 current_path.parent.mkdir(parents=True, exist_ok=True)
@@ -5812,6 +5816,7 @@ def collect_locked(args, config, receipts, apart=frozenset()):
         ids = [row["id"] for row in report["collected"]]
         write_json(destination, {"at": report["at"], "collected": ids, "hooks": report["hooks"],
                                  "generated": held_back.generated(sys.modules[__name__], report, prior, owed),
+                                 "matchedLocal": sorted(matched_local | set(prior.get("matchedLocal", ())).intersection(owed)),
                                  "hookIncidents": job_attention.hooks(prior, ids, report["hooks"], report["at"])})
     try:  # earlier failures' kept work directories whose originals have since been read back from the store
         # Not where the runner is told to keep every one (keep_workdirs = "always"): that is said for a reason, and

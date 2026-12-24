@@ -193,7 +193,8 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
         raise ValueError(f"{f'a held result ({numbers(root)})' if here else 'a result'} can't be taken out of the checkout: {why}. Nothing was changed. "
                          "Nothing is collected until a person has looked at it")
     last = spool / "last-collect.json"
-    known = json.loads(last.read_bytes()).get("generated", {}) if last.exists() else {}
+    previous = json.loads(last.read_bytes()) if last.exists() else {}
+    known, matched = previous.get("generated", {}), set(previous.get("matchedLocal", ()))
     out = [job for job in [*noted, *sorted(here.difference(noted))] if _complete(results / job, folders[job], job, root, known)]
     if (leaving | staged.intersection(noted)).difference(out):
         stop("its staged copy isn't complete")
@@ -206,6 +207,11 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
     for job in out:
         result = json.loads((results / job / "result.json").read_bytes())
         new, done = _outputs(result), content(folders[job] / "result.json")
+        if not done and new and result["status"] == "passed":
+            finished = (results / job / p.COLLECTED_MARK).is_file()
+            tracked = (folders[job] / "result.json").relative_to(root).as_posix() in known and "matchedLocal" in previous
+            if job in matched or (finished and not tracked):
+                stop("its missing receipt is needed to distinguish pre-existing outputs")
         collected = json.loads(done)["collected"] if done else {}
         # Without its record a collect was cut off, or somebody deleted it. What had been applied by then has the output's bytes.
         applied = collected["applied"] if done else [name for name in new if result["status"] == "passed" and sha256(content(root / name)) == new[name]]

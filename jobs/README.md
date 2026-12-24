@@ -1682,7 +1682,8 @@ is in the checkout, so a hold can come at any time up to the commit:
   them. Every other result that no commit has yet comes out too and is collected anew, because it can rest on what the held one
   wrote. The collector compares the checkout with the staged copy and checks the digests it saved in `last-collect.json`
   for receipts, result indexes and files its hooks generated. If it finds an edit or cannot establish the previous contents
-  of an output, collection stops before removal. Preserve the local edits before asking the keeper to try again.
+  of an output, collection stops before removal. The same applies if the receipt has disappeared and the job had
+  matched an existing local edit. Preserve the local edits before asking the keeper to try again.
 - **The keeper has its files together.** It asks the writer's question once more before the commit, and starts over without the job.
 - **The writer has refused.** If each attempt of a submission was refused for a held result, nothing of it has landed, and the
   keeper starts over as well. The writer's own refusal stays the last barrier.

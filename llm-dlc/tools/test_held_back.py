@@ -417,6 +417,11 @@ class TakenOut(Checkout):
         before = self.files()
         self.assertIn("(H1)", self.collect())
         self.assertEqual(self.files(), before)
+        # The local edit is still somebody else's if a person has removed the receipt by hand.
+        pipeline.shutil.rmtree(self.root / DAY / HELD)
+        before = self.files()
+        self.assertIn("(H1)", self.collect())
+        self.assertEqual(self.files(), before)
 
     @cost("tool")
     def test_a_failed_refresh_alone_cannot_remove_pending_results(self):
