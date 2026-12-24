@@ -1534,11 +1534,25 @@ python3 lib/tools/replay.py break COMPONENT --tests OLD.py::Class.test --kept NE
 
 This changes the code on purpose, one place at a time. It lists the changes that only the tests after `--tests` notice, and
 neither the replays nor the tests after `--kept`. Both groups first have to pass on the unchanged code. A test that fails,
-hangs or no longer runs on a change has noticed it. Replays limit each process's data segment to 2 GiB while running changed code.
-Use a separate memory and time limit for a script of your own, especially when it starts several workers. If nothing is left, the old tests can go. If something is, a small
+hangs or no longer runs on a change has noticed it. If nothing is left, the old tests can go. If something is, a small
 unit test usually shows it. A test that starts a process also runs the code around the decision, so name those functions
 with `--also`. The comparison says nothing about code that it doesn't change. Keep tests of how a process ends, of a
 crash, of two writers at once, and proofs.
+
+**Limit the whole experiment.** Both `break` and `save COMPONENT` without an ID run deliberately changed code. They
+start a temporary systemd user scope on this host. All workers together get one minute, 1 GiB and no swap.
+An out-of-memory kill stops the group. An incomplete comparison cannot justify removing tests. Each saved case
+is replaced atomically, so a stop during a write leaves a whole file. Ordinary replays and saving one ID need no scope.
+
+For a short script of your own, start it under the same limits with [experiment.py](tools/experiment.py).
+
+```sh
+python3 lib/tools/experiment.py -- python3 SCRIPT.py
+```
+
+A script that imports replay must be under the limits before it swaps code or starts trial workers. The 2 GiB
+data limit on each process alone would let several workers exhaust the machine. If the scope cannot be verified,
+the experiment stops. [Queue larger experiments](../jobs/README.md) so the job controls the budget and deadline.
 
 ### Recover from a failed check
 

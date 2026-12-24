@@ -1955,6 +1955,7 @@ class Runner:
     def pending(self, revs, wanted=None, min_priority=None):
         """The jobs to run from these commits (queue_revs), in priority order; the priorities are the first commit's."""
         done, claimed = self.done_ids(), {p.name for p in (self.state / "claims").iterdir()}
+        self.scan_claims = claimed    # Already read for this scan. A finishing worker can release one before the pass is recorded.
         priorities = load_priorities(revs[0])
         settled = lambda job_id: job_id in done or job_id in claimed or job_id in self.running or job_id in self.broken
         found = queued_jobs(revs, lambda job_id: not settled(job_id))

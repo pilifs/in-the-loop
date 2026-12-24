@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-24T22:30:26.531Z",
-  "duration_seconds": 133926,
+  "ended": "2026-12-24T22:50:32.579Z",
+  "duration_seconds": 135132,
   "stats": {
     "turns": 15,
-    "api_calls": 4026,
-    "tool_calls": 8735,
-    "tool_errors": 109,
+    "api_calls": 4140,
+    "tool_calls": 8942,
+    "tool_errors": 112,
     "compactions": 8,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 4265469,
-      "output_tokens": 1229034,
-      "cache_read_input_tokens": 1140234225,
+      "input_tokens": 4408542,
+      "output_tokens": 1271459,
+      "cache_read_input_tokens": 1162307153,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4458,
-    "exec": 3814,
+    "Bash": 4551,
+    "exec": 3927,
     "apply_patch": 271,
     "sleep": 184,
-    "send_message_to_user_async": 7,
+    "send_message_to_user_async": 8,
     "request_user_input_async": 1
   },
   "files_touched": [
@@ -370,24 +370,24 @@
     {
       "index": 8,
       "started": "2026-12-24T22:23:40.097Z",
-      "ended": "2026-12-24T22:30:26.531Z",
+      "ended": "2026-12-24T22:50:32.579Z",
       "turns": 1,
-      "api_calls": 33,
+      "api_calls": 147,
       "usage": {
-        "input_tokens": 112400,
-        "output_tokens": 15418,
-        "cache_read_input_tokens": 2686182,
+        "input_tokens": 255473,
+        "output_tokens": 57843,
+        "cache_read_input_tokens": 24759110,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 121702
+      "peak_context_tokens": 266765
     }
   ],
   "log": {
-    "sha256": "88e03ae7013246ea7bb76d9bbe974630bb85cac9a1dc5ff030fd824eae1ad9d2",
-    "bytes": 38927330,
-    "lines": 33041,
+    "sha256": "3d54400f4ec556492d7dd0bd3c0781b4bd2869f5f7541ef65b4afa3f43c6f811",
+    "bytes": 40137293,
+    "lines": 33973,
     "gzip_bytes": null,
-    "cutId": "307a483e2329f03dcab3e99158b2026e8f9924abb9dc2d33ca62277ac6285071",
+    "cutId": "a2d92c80a4862ef7a26ec8aff973bdd7f2c6392d7b78174e317da77ecbf50585",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -888,6 +888,30 @@
       "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
       "body": "Jobs: 20261224-223019-resolve-d23e379a2975-u16-build-the-jars, 20261224-223019-resolve-ef4ed2115b09-u18-build-the-jars. Each resolves a waiting request. d23e379a2975 for 20261223-233000-setup-three-builds-t-u16-landed-tests-7ac68282; ef4ed2115b09 for 20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47. Admitted by the watcher of the proof-01-arithmetic run.",
       "log_sha256": "88e03ae7013246ea7bb76d9bbe974630bb85cac9a1dc5ff030fd824eae1ad9d2"
+    },
+    {
+      "change_id": "kzsqnvzrsnywmsxuvozpkqwlmzoksmyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bound replay experiments across all worker processes",
+      "body": "A per-process data limit still let workers multiply the memory needed by a deliberate change. Start bulk save and break in a temporary scope sharing 1 GiB, a minute and no swap. Provide the same launcher for scripts and require it or a capped verification job before swapping code or launching trials. Leave ordinary replays and individual saves outside the launcher.\n\nReplace replay files atomically in case the deadline interrupts a write. Verified the scope and a detached child that ignored termination, a failed launch, limits on a queued job and an interrupted write. The quick check passed 1,536 tests and 163 saved replays. Test inventory and guide checks passed. Slower suites and coverage campaigns were left out.",
+      "log_sha256": "d5248835e0a9dee497707528af8ce68e9b320c9bd8930a09814f12d9fa6da5c6"
+    },
+    {
+      "change_id": "vqtqzmlzlxwuzqumvsnqpzrrxvmlmnxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check runner observations on both sides of admission limits",
+      "body": "Run one isolated pass at a fixed time. Change available memory, free disk space, the disk policy or a drain, with an independent expectation for each start and deferral. Stop before claiming work and compare the saved readings and the shadow answer with what the runner proposed.\n\nRepeat starts and deferrals with an unwritable decision path and require a visible gap without a changed action. Three focused tests and the cost lint passed. The quick selection passed 193 tests and 163 saved replays, with slower tests left out.",
+      "log_sha256": "f0536df75196421ec911e4bd6fbafb02be62d28c262c2390487b8e7a205733c7"
+    },
+    {
+      "change_id": "povsnxpuxmsnspuoqrqyloqtyrorrzql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record claims at the queue scan for the runner comparison",
+      "body": "A worker can leave running after a cancellation while its claim still excludes it from the queue. When the first job could not fit, the two sides of the release produced identical shadow inputs but a different list of deferred jobs. Remember the claims the runner already read, only for queue membership. Keep prerequisites, running jobs and the real admission path unchanged. Old rows lack the field and keep their previous interpretation.\n\nReproduced with a fixed clock, a real pass and intercepted starts. The paired test also releases the claim before saving and checks failed writes. The synthetic replay detects the extra deferral and changed order on the parent. All 164 saved cases and 1,544 quick tests passed across the series. Slower suites remain deferred. The shared rules change restarts both live job counts without rebuilding the journal.",
+      "log_sha256": "3d54400f4ec556492d7dd0bd3c0781b4bd2869f5f7541ef65b4afa3f43c6f811"
     }
   ],
   "logs": {
@@ -981,6 +1005,15 @@
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
+    "2058382946c8db238c79c38a2fbecc4198dd618da796ba8c520b65558d46afe8": {
+      "bytes": 38075624,
+      "lines": 32729,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "653028ee26a5b658a1dbbf85b25f459ae301fd146a821b5afde5f3d3ee679fef",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
     "254785865fc00efa8a3608b392a6aa3d82beaebc1a1028793367f6b3f5f55d9f": {
       "bytes": 24596258,
       "lines": 18743,
@@ -1023,6 +1056,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "5bdf5ed401a58fda5a66a8da0da0d352af5a239dc06a2b37d39000837f75c07f",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "3d54400f4ec556492d7dd0bd3c0781b4bd2869f5f7541ef65b4afa3f43c6f811": {
+      "bytes": 40137293,
+      "lines": 33973,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a2d92c80a4862ef7a26ec8aff973bdd7f2c6392d7b78174e317da77ecbf50585",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
@@ -1206,6 +1248,15 @@
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
+    "88e03ae7013246ea7bb76d9bbe974630bb85cac9a1dc5ff030fd824eae1ad9d2": {
+      "bytes": 38927330,
+      "lines": 33041,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "307a483e2329f03dcab3e99158b2026e8f9924abb9dc2d33ca62277ac6285071",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
     "8a6ead0eba6ad8eb32750b137fbe73060e7959dfdbc4a1ef23198143b995117f": {
       "bytes": 25256828,
       "lines": 19343,
@@ -1350,6 +1401,15 @@
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
+    "d5248835e0a9dee497707528af8ce68e9b320c9bd8930a09814f12d9fa6da5c6": {
+      "bytes": 39356724,
+      "lines": 33332,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6994d029f85a10effe3f506f57d7d14dc9c5589da6cd691eb94d2337e553f60e",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
     "db9c139e50510d0f5cfb557da19269945a69db820487f23a776e7684e1221424": {
       "bytes": 12244045,
       "lines": 8770,
@@ -1404,6 +1464,15 @@
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
+    "f0536df75196421ec911e4bd6fbafb02be62d28c262c2390487b8e7a205733c7": {
+      "bytes": 39581919,
+      "lines": 33557,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "272df19eec7a1079f709c5c4423c690257576804c760abb934044d919983872d",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
     "f5e02367018aa1137b99a53d22c970f2453db33fe442d59053e4cf015c67c7c2": {
       "bytes": 7699090,
       "lines": 5068,
@@ -1428,24 +1497,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d0e54c5af530f0fdc0e05aeaa0dd75a2bfe797d085a180489954e60b82c52058",
-      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
-      "generation": 1
-    },
-    "2058382946c8db238c79c38a2fbecc4198dd618da796ba8c520b65558d46afe8": {
-      "url": null,
-      "bytes": 38075624,
-      "lines": 32729,
-      "gzip_bytes": null,
-      "cutId": "653028ee26a5b658a1dbbf85b25f459ae301fd146a821b5afde5f3d3ee679fef",
-      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
-      "generation": 1
-    },
-    "88e03ae7013246ea7bb76d9bbe974630bb85cac9a1dc5ff030fd824eae1ad9d2": {
-      "url": null,
-      "bytes": 38927330,
-      "lines": 33041,
-      "gzip_bytes": null,
-      "cutId": "307a483e2329f03dcab3e99158b2026e8f9924abb9dc2d33ca62277ac6285071",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
