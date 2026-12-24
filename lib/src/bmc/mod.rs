@@ -139,6 +139,7 @@ mod trig;
 pub mod gaps;
 mod byte_views;
 mod reference_handles;
+mod field_handles;
 pub mod bytes;
 pub mod locale;
 mod loops;
@@ -700,6 +701,8 @@ enum Val {
 enum ArrayHandle {
     ByteView(byte_views::ByteView),
     ObjectElements,
+    /// An instance field of a class of the image, by its place in [`Engine::field_handles`].
+    Field(usize),
 }
 
 impl Val {
@@ -1112,6 +1115,9 @@ enum Literal {
     SmallInteger(i32),
     SmallMagnitude(u32),
     SmallIntegers(bool),
+    /// The `Unsafe` and the lookup of the class named that an admitted class of the image asks for ([`field_handles`]).
+    Unsafe,
+    LookupOf(String),
 }
 
 /// Where a path waits at a join point: for each frame, outermost first, where it is in the method, then the class
@@ -1556,6 +1562,8 @@ struct Engine<'a> {
     indexed: Option<Vec<(u64, Bits)>>,
     /// The same loops by class, method and head, for [`Engine::summarize_at_entry`].
     known_loops: HashMap<(String, String, u32), loops::Known>,
+    /// The instance fields a class of the image has asked for a handle of ([`field_handles`]).
+    field_handles: Vec<field_handles::FieldHandle>,
     /// The values a pair of versions' two runs share where they run the same code from the same state ([`ties`]).
     ties: ties::Ties,
     /// Each `String[]` parameter's own array, by slot: its length, and for each cell whether it is null, and the
@@ -1697,6 +1705,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         met_exactly: Default::default(),
         ended_past: false,
         known_loops: Default::default(),
+        field_handles: Vec::new(),
         ties: Default::default(),
         indexed: None,
         choices: Vec::new(),
@@ -2761,6 +2770,8 @@ impl<'a> Engine<'a> {
                         Literal::SmallInteger(_) => runtime::BIG_INTEGER,
                         Literal::SmallMagnitude(_) => "[I",
                         Literal::SmallIntegers(_) => "[Ljava/math/BigInteger;",
+                        Literal::Unsafe => "jdk/internal/misc/Unsafe",
+                        Literal::LookupOf(_) => "java/lang/invoke/MethodHandles$Lookup",
                     };
                     self.literal(path, literal.clone(), class);
                 }
@@ -5418,7 +5429,7 @@ impl<'a> Engine<'a> {
                 path.objects[o].fields.insert("value".into(), Val::I(self.b.constant(i64::from(*truth), 32)));
                 o
             }
-            Literal::CollectionsEmptyList | Literal::CollectionsEmptySet | Literal::HashSetPresent | Literal::JavaLangAccess(_) | Literal::BasicBase64Decoder | Literal::BasicBase64Encoder => self.alloc(path, class),
+            Literal::CollectionsEmptyList | Literal::CollectionsEmptySet | Literal::HashSetPresent | Literal::JavaLangAccess(_) | Literal::BasicBase64Decoder | Literal::BasicBase64Encoder | Literal::Unsafe | Literal::LookupOf(_) => self.alloc(path, class),
             Literal::LineSeparator => {
                 let o = self.alloc(path, STRING);
                 path.objects[o].limit = Some(runtime::LINE_SEPARATOR.into());
@@ -5591,6 +5602,8 @@ impl<'a> Engine<'a> {
     /// lambda's call of the method it stands for comes here too ([`Engine::lambda_call`]).
     fn invoke_static(&mut self, path: &mut Path, caller: &str, member: &crate::classfile::MemberRef) -> Step {
         if let Some(step) = self.boundary(path, caller, member, None) { return step; }
+        if let Some(step) = self.field_handle_factory(path, caller, member) { return step; }
+        if let Some(step) = self.clock_instant(path, member) { return step; }
         if caller == crate::harness::expr::CLAIM_CLASS && member.owner == crate::gap_contracts::INTRINSICS
             && matches!(member.name.as_str(), "anyInt" | "anyLong" | "anyBoolean") {
             self.record_integral_summary(path);
@@ -5613,12 +5626,11 @@ impl<'a> Engine<'a> {
             && !self.cp.runs_model(caller) && self.cp.known_concurrent_table() {
             let stack = &path.frames.last().expect("a frame").stack;
             if let [.., Val::R(Some(o)), Val::I(index), Val::R(update)] = stack.as_slice() {
-                let target = &path.objects[*o];
+                let (o, index) = (*o, index.clone());
                 let node = "java/util/concurrent/ConcurrentHashMap$Node";
-                if target.class == "[Ljava/util/concurrent/ConcurrentHashMap$Node;"
+                if path.objects[o].class == "[Ljava/util/concurrent/ConcurrentHashMap$Node;"
                     && update.is_none_or(|r| self.cp.is_subtype(&path.objects[r].class, node))
-                    && target.as_array().is_some_and(|a| matches!(
-                        (self.b.constant_value(index), self.b.constant_value(&a.length)), (Some(i), Some(n)) if i >= 0 && i < n)) {
+                    && self.table_index(path, o, &index)? {
                     return self.array_insn(path, &Insn::ArrayStore(ArrayKind::Ref));
                 }
             }
@@ -5627,15 +5639,12 @@ impl<'a> Engine<'a> {
         if self.cp.concurrent_table_read(&member.owner, &member.name, &member.descriptor) {
             let stack = &path.frames.last().expect("a frame").stack;
             if let [.., Val::R(Some(o)), Val::I(index)] = stack.as_slice() {
-                if path.objects[*o].class == "[Ljava/util/concurrent/ConcurrentHashMap$Node;" {
-                    if let Some(a) = path.objects[*o].as_array() {
-                        if matches!((self.b.constant_value(index), self.b.constant_value(&a.length)), (Some(i), Some(n)) if i >= 0 && i < n) {
-                            return self.array_insn(path, &Insn::ArrayLoad(ArrayKind::Ref));
-                        }
-                    }
+                let (o, index) = (*o, index.clone());
+                if path.objects[o].class == "[Ljava/util/concurrent/ConcurrentHashMap$Node;" && self.table_index(path, o, &index)? {
+                    return self.array_insn(path, &Insn::ArrayLoad(ArrayKind::Ref));
                 }
             }
-            return unsupported("ConcurrentHashMap.tabAt requires a known in-bounds index on a Node array");
+            return unsupported("ConcurrentHashMap.tabAt requires an in-bounds index on a Node array");
         }
         let descriptor = MethodDescriptor::parse(&member.descriptor).map_err(|e| Stop::Unsupported(e.to_string()))?;
         if caller == "jdk/internal/util/Preconditions" && member.owner == caller && member.name == "outOfBoundsCheckIndex"
@@ -6061,6 +6070,7 @@ impl<'a> Engine<'a> {
             return match handle {
                 ArrayHandle::ByteView(view) => self.byte_view_access(path, view, member, receiver_at, special),
                 ArrayHandle::ObjectElements => self.reference_array_access(path, member, &descriptor, receiver_at, special),
+                ArrayHandle::Field(handle) => self.field_handle_access(path, handle, member, &descriptor, receiver_at),
             };
         }
         // A lambda's object, called by its interface's method: the method it stands for runs ([`Lambda`]).
@@ -6165,6 +6175,7 @@ impl<'a> Engine<'a> {
             }
             if let Some(step) = self.object_hash(path, o, special, member) { return step; }
             if let Some(step) = self.fresh_thread_local(path, o, special, member, &args) { return step; }
+            if let Some(step) = self.field_handle_call(path, caller, o, member, &args) { return step; }
             // A hash collision between two Spring entry references reaches their
             // inherited Object.equals. An override still dispatches to its own body.
             if member.name == "equals" && member.descriptor == "(Ljava/lang/Object;)Z"

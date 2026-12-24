@@ -1803,3 +1803,37 @@ fn array_list_subclasses_canonical_names_and_duration_execute_their_selected_jdk
     let wrong_duration = run(&options(classes, "claims.QuickWins#wrongDuration", 4, "wrong-duration"));
     assert_eq!(wrong_duration.verdict, Verdict::Violation, "{}", wrong_duration.output);
 }
+
+/// The atomic numbers, the read-write lock and a concurrent set run as the JDK's own bytecode, whose raw operations on
+/// a field have one meaning where one thread executes; and the wall clock is any instant, a new one at each reading.
+#[test]
+fn atomics_locks_and_the_clock_are_what_one_thread_sees_of_them() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(classes).arg("claims.OneThread").status().unwrap().success());
+    for name in ["ints", "longs", "flags", "clock"] {
+        proved(classes, &format!("claims.OneThread#{name}"), 8);
+    }
+    let mut o = options(classes, "claims.OneThread#counted", 8, "one-thread-counted");
+    o.unwind = 1;
+    let o = run(&o);
+    assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
+    assert!(o.stated.as_ref().is_some_and(|s| s.assumptions.iter().any(|a| a.text.contains("the one executing thread"))), "{:?}", o.stated);
+    let wraps = run(&options(classes, "claims.OneThread#grows", 8, "one-thread-grows"));
+    assert_eq!(wraps.verdict, Verdict::Violation, "{}", wraps.output);
+    assert!(wraps.counterexample.as_ref().is_some_and(|w| w.input.contains("2147483647")), "{}", wraps.output);
+    // What only some readings of the clock break is no violation of the method, and no proof of it either.
+    let stands = run(&options(classes, "claims.OneThread#stands", 8, "one-thread-stands"));
+    assert_eq!(stands.verdict, Verdict::Unverifiable, "{}", stands.output);
+    // The lock counts its holds in a thread local, and the set's table is reached by raw accesses: both are known of
+    // the images whose classes were read.
+    let version = Command::new("java").arg("-version").output().unwrap();
+    for name in ["guarded", "unbalanced", "registered"] {
+        let o = run(&options(classes, &format!("claims.OneThread#{name}"), 8, name));
+        if String::from_utf8_lossy(&version.stderr).contains("Temurin-21.0.13+9") {
+            assert_eq!(o.verdict, Verdict::Verified, "{name}: {}", o.output);
+        } else {
+            assert_ne!(o.verdict, Verdict::Violation, "{name}: {}", o.output);
+        }
+    }
+}

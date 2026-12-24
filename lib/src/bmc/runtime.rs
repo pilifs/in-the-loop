@@ -370,6 +370,31 @@ impl Engine<'_> {
         Ok(())
     }
 
+    /// `Instant.now()`: any instant there is, a new one at each call, since the wall clock may stand anywhere and jump
+    /// either way. Its two fields are what `ofEpochSecond` would leave of it.
+    pub(super) fn clock_instant(&mut self, path: &mut Path, member: &crate::classfile::MemberRef) -> Option<Step> {
+        const INSTANT: &str = "java/time/Instant";
+        if (member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()) != (INSTANT, "now", "()Ljava/time/Instant;")
+            || !self.contracts.is_empty() || self.cp.state_image_class(INSTANT).is_none() { return None; }
+        if let Some(step) = self.initialise(path, INSTANT) { return Some(step); }
+        if let Err(stop) = self.reads(path, || "reads the wall clock".into()) { return Some(Err(stop)); }
+        path.unbound_platform_value = Some("a JVM wall-clock reading");
+        // Any value between the two bounds, by construction and not by a condition: one outside them stands for zero.
+        let mut within = |least: i64, most: i64, width: usize| {
+            let (any, least, most, zero) = (self.b.fresh(width), self.b.constant(least, width), self.b.constant(most, width), self.b.constant(0, width));
+            let inside = [self.b.sle(&least, &any), self.b.sle(&any, &most)];
+            let inside = self.b.all(&inside);
+            self.b.ite_bits(inside, &any, &zero)
+        };
+        let (seconds, nanos) = (within(-31_557_014_167_219_200, 31_556_889_864_403_199, 64), within(0, 999_999_999, 32));
+        let o = self.alloc(path, INSTANT);
+        path.objects[o].bytecode_new = true;
+        path.objects[o].fields.extend([("seconds".to_string(), Val::J(seconds)), ("nanos".to_string(), Val::I(nanos))]);
+        self.push(path, Val::R(Some(o)));
+        self.advance(path);
+        Some(Ok(None))
+    }
+
     pub(super) fn identity_hash(&mut self, path: &mut Path, object: usize) -> Val {
         // An alias observes the same word. Different objects may collide, including at zero.
         path.unbound_platform_value = Some("a JVM-chosen identity hash");

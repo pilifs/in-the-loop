@@ -1384,6 +1384,7 @@ impl ClassPath {
             | ("java/util/Arrays", "binarySearch", "([II)I")
             | ("java/util/Arrays", "binarySearch0", "([IIII)I")
             | ("java/lang/ThreadLocal", "withInitial", "(Ljava/util/function/Supplier;)Ljava/lang/ThreadLocal;")
+            | ("java/util/concurrent/ConcurrentHashMap", "newKeySet", "()Ljava/util/concurrent/ConcurrentHashMap$KeySetView;")
             | ("java/lang/Boolean", "toString", "(Z)Ljava/lang/String;")
             | ("java/util/Objects", "checkIndex", "(II)I" | "(JJ)J")
             | ("java/lang/StringUTF16", "newBytesFor", "(I)[B")
@@ -2157,6 +2158,7 @@ impl ClassPath {
             | ("java/lang/Integer", "equals", "(Ljava/lang/Object;)Z")
             | ("java/lang/Integer", "hashCode", "()I" | "(I)I")
             | ("java/lang/Integer", "toString", "()Ljava/lang/String;")
+            | ("java/lang/Byte" | "java/lang/Short", "toUnsignedInt", "(B)I" | "(S)I") | ("java/lang/Byte" | "java/lang/Short", "toUnsignedLong", "(B)J" | "(S)J")
             | ("java/lang/Short", "reverseBytes", "(S)S")
             | ("java/lang/Integer", "reverseBytes", "(I)I")
             | ("java/lang/Long", "reverseBytes", "(J)J")
@@ -2328,6 +2330,17 @@ impl ClassPath {
         self.state_image_class(above).is_some().then_some(class)
     }
 
+    /// The atomic numbers and the read-write lock of the image, with what the lock is built of. Their bytecode is plain but
+    /// for the raw operations on one of their own fields, which have one meaning where one thread executes.
+    pub(crate) fn one_thread_class(&self, name: &str) -> bool {
+        matches!(name.strip_prefix("java/util/concurrent/"), Some("atomic/AtomicBoolean" | "atomic/AtomicInteger" | "atomic/AtomicLong"
+            | "locks/AbstractOwnableSynchronizer" | "locks/AbstractQueuedSynchronizer" | "locks/AbstractQueuedLongSynchronizer" | "locks/ReentrantReadWriteLock"
+            | "locks/ReentrantReadWriteLock$ReadLock" | "locks/ReentrantReadWriteLock$WriteLock" | "locks/ReentrantReadWriteLock$Sync"
+            | "locks/ReentrantReadWriteLock$NonfairSync" | "locks/ReentrantReadWriteLock$FairSync"
+            | "locks/ReentrantReadWriteLock$Sync$HoldCounter" | "locks/ReentrantReadWriteLock$Sync$ThreadLocalHoldCounter"))
+            && !self.runs_model(name) && self.exists("jdk/internal/misc/Unsafe")
+    }
+
     /// Ordinary single-threaded JDK objects whose instance and static fields both engines
     /// execute from the image. Reader$2 is the CharSequence reader used by newer runtimes.
     pub(crate) fn state_image_class(&self, name: &str) -> Option<Rc<ClassFile>> {
@@ -2349,12 +2362,16 @@ impl ClassPath {
             return class.method("<clinit>", "()V").is_none().then_some(class);
         }
         if let Some(class) = self.ordinary_stream(name) { return Some(class); }
+        if self.one_thread_class(name) {
+            let Loaded { class, origin: Origin::Jdk } = self.load(name).ok()?? else { return None };
+            return Some(class);
+        }
         if name == "java/util/EventObject" {
             if self.runs_model(name) { return None; }
             let Loaded { class, origin: Origin::Jdk } = self.load(name).ok()?? else { return None };
             return Some(class);
         }
-        if !matches!(name, "java/math/MathContext" | "java/math/RoundingMode" | "java/time/Duration"
+        if !matches!(name, "java/math/MathContext" | "java/math/RoundingMode" | "java/time/Duration" | "java/time/Instant" | "java/nio/file/attribute/FileTime"
             | "jdk/internal/math/FloatToDecimal" | "jdk/internal/math/DoubleToDecimal" | "jdk/internal/math/MathUtils"
             | "java/io/Reader" | "java/io/StringReader" | "java/io/Reader$2" | "java/io/BufferedReader" | "java/io/ObjectStreamField"
             | "java/io/Writer" | "java/io/StringWriter" | "java/io/PrintWriter" | "java/lang/StringBuffer"

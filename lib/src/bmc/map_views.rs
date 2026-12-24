@@ -34,6 +34,18 @@ impl Engine<'_> {
     }
 
     /// The selected image's array-base and shift designate the supplied Node[] slot.
+    /// Whether `index` is one of the slots of the node array `table` of every input that takes the path. The raw
+    /// accesses to a concurrent map's table check no bounds, so one that may be outside is refused.
+    pub(super) fn table_index(&mut self, path: &Path, table: usize, index: &Bits) -> Result<bool, Stop> {
+        let Some(array) = path.objects[table].as_array().filter(|a| self.b.constant_value(&a.length) == Some(a.refs.len() as i64)) else { return Ok(false) };
+        let length = array.length.clone();
+        let inside = self.b.ult(index, &length);
+        if inside == TRUE { return Ok(true); }
+        let mut outside = path.cond.clone();
+        outside.push(-inside);
+        Ok(!self.solve(&outside)?)
+    }
+
     pub(super) fn concurrent_slot_cas(&mut self, path: &mut Path) -> Step {
         let args = self.pop_args(path, 4)?;
         let [Val::R(Some(table)), Val::I(index), expected, Val::R(update)] = args.as_slice() else {
@@ -44,17 +56,24 @@ impl Engine<'_> {
             || update.is_some_and(|o| !self.cp.is_subtype(&path.objects[o].class, node)) {
             return unsupported("a concurrent map CAS with an incompatible node");
         }
-        let array = path.objects[*table].as_array().ok_or_else(|| Stop::Unsupported("unbound concurrent map node array".into()))?;
-        let Some(slot) = self.b.constant_value(index).and_then(|n| usize::try_from(n).ok())
-            .filter(|n| self.b.constant_value(&array.length).is_some_and(|length| (*n as i64) < length)) else {
-            return unsupported("a concurrent map CAS needs a known in-bounds index");
-        };
-        let old = array.refs.get(slot).cloned().ok_or_else(|| Stop::Unsupported("unbound concurrent map slot".into()))?;
+        if !self.table_index(path, *table, index)? {
+            return unsupported("a concurrent map CAS needs an in-bounds index");
+        }
+        let slots = path.objects[*table].as_array().ok_or_else(|| Stop::Unsupported("unbound concurrent map node array".into()))?.refs.clone();
         if self.there_before(path, *table) { self.reads(path, || "reads an existing map slot".into())?; }
         self.keeps(path, Some(*table), "updates a concurrent map slot")?;
-        let matched = self.same_lit(path, &old, expected)?;
-        let value = choose(&mut self.b, matched, &Val::R(*update), &old).expect("node references");
-        path.objects[*table].array.as_mut().expect("node array").refs[slot] = value;
+        // A key hashed by its identity is in a slot the JVM chose: each slot is updated where the index names it.
+        let mut updated = Vec::new();
+        for (slot, old) in slots.iter().enumerate() {
+            let here = self.b.eq(index, &self.b.constant(slot as i64, 32));
+            if here == FALSE { continue; }
+            let same = self.same_lit(path, old, expected)?;
+            let matched = self.b.and(here, same);
+            let value = choose(&mut self.b, matched, &Val::R(*update), old).expect("node references");
+            path.objects[*table].array.as_mut().expect("node array").refs[slot] = value;
+            updated.push(matched);
+        }
+        let matched = self.any(&updated);
         self.push(path, Val::I(self.b.zext(&vec![matched], 32)));
         self.advance(path);
         Ok(None)

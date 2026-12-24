@@ -107,6 +107,9 @@ pub enum GapKind {
     Monitor,
 }
 
+/// What the scan calls the raw operations on their own fields that the image's atomic classes and locks make.
+const RAW_FIELD: &str = "a raw operation of java.util.concurrent on its own field (one executing thread)";
+
 impl GapKind {
     pub fn name(self) -> &'static str {
         match self {
@@ -1280,6 +1283,10 @@ impl<'a> Walker<'a> {
                     let member = cf.pool.member(index).map_err(|e| Error::new(e.to_string()))?;
                     if super::runtime::enum_identity_read(&cf.name, name, &member) {
                         *self.scan.exact.entry("Enum.hashCode (all stable JVM identity hashes)".into()).or_default() += 1;
+                    } else if self.cp.one_thread_class(&cf.name) && super::field_handles::answered(&member) {
+                        *self.scan.exact.entry(RAW_FIELD.into()).or_default() += 1;
+                    } else if (member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()) == ("java/time/Instant", "now", "()Ljava/time/Instant;") && self.cp.state_image_class(&member.owner).is_some() {
+                        *self.scan.exact.entry("Instant.now (any instant, counterexamples require reachability)".into()).or_default() += 1;
                     } else if member.owner == "java/lang/Enum" && member.name == "valueOf"
                         && member.descriptor == "(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;"
                         && self.cp.enum_values_field(&cf.name).is_some() && self.cp.enum_lookup_image() {
@@ -1324,6 +1331,10 @@ impl<'a> Walker<'a> {
                 Insn::InvokeSpecial(index) | Insn::InvokeVirtual(index) | Insn::InvokeInterface(index) => {
                     let member = cf.pool.member(index).map_err(|e| Error::new(e.to_string()))?;
                     let special = matches!(insn, Insn::InvokeSpecial(_));
+                    if self.cp.one_thread_class(&cf.name) && super::field_handles::answered(&member) {
+                        *self.scan.exact.entry(RAW_FIELD.into()).or_default() += 1;
+                        continue;
+                    }
                     if special && member.name == "<init>"
                         && self.cp.numeric_image_method(&member.owner, &member.name, &member.descriptor).is_some() {
                         self.enqueue(&member.owner, &member.name, &member.descriptor);
