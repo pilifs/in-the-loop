@@ -72,6 +72,15 @@ class OlderTools(unittest.TestCase):
                 with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(Understood):
                     only_read(path, words.split())
 
+    def test_test_add_reuses_the_estimate_then_tags_only_the_named_files(self):
+        files = ["jobs/test_view.py", "lib/src/module.rs", "engine/cli/src/module.rs"]
+        code, asked = self.ask("test add " + " ".join(files))
+        self.assertEqual(code, run.DONE)
+        self.assertEqual(asked, [(TESTS, ["estimate", "--reuse"]), (TESTS, ["tag", *files])])
+        for path, words in asked:
+            with self.subTest(words), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(Understood):
+                only_read(path, words)
+
     def test_what_is_asked_wrongly_reaches_no_tool(self):
         for line in ("queue hold", "run answer a stop", "job wait", "job wait j --batch b", "test add", "test add jobs/pipeline.py", "change commit"):
             self.assertEqual(self.ask(line), (run.WRONG, []), line)

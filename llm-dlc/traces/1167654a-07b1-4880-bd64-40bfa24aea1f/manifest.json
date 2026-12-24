@@ -75,6 +75,14 @@
       "log_sha256": "ef6ae48e05f2c1c7aaf42980ae6a703ed72b46f9dabcbcd5e07ac83ee5271c16"
     },
     {
+      "change_id": "omtmxnqopqpvwxsoopzlkmxvxutozrps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Start a new workspace from saved test analysis",
+      "body": "Reusing the analysis of test sources helped only from the second estimate in a workspace on, and agents often start in a new one. A workspace that has nothing saved now starts from what another workspace saved last. Every entry is still checked against the files of the workspace that uses it, so a wrong or old one is read again.\n\nOn this repository the first estimate in a new workspace takes 1.6 s in place of 9.3 s, with the same bytes. The new test fails without the change and also covers a damaged file of another workspace and an edit that keeps the size and time. 1,148 random estimates match the original readers, 531 of them started from another workspace.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c3716aec22c1ec7a04837d9fd84efe41cdf782178e920a149d2d75832dcbd658"
+    },
+    {
       "change_id": "uxnkvkqvlxlqvlusyowmspwonxvqsmqr",
       "commit_id": null,
       "immutable": false,
@@ -171,6 +179,14 @@
       "log_sha256": "7a9317dcb89d35e1599e94c2dcc53fb84c09f0ce06e0f25f45891fc48ed68c14"
     },
     {
+      "change_id": "lurvzlowqnvxmoswyrryxrqtyzrnlpqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line into the faster test registration",
+      "body": "The second part of the reusable test inventory: test add reuses the analysis of unchanged test files, also in a new workspace, and private comparisons keep their Git inputs. The line brings the first part and the work landed since, among it the rule that only the user decides when slow tests run.\n\nOnly generated files conflicted, the inventory and two session records, and merge_resolution.py made them again. All twelve files that people and agents wrote hold the changes of both sides in full. The inventory equals a fresh estimate byte for byte, with and without reuse, and the lint agrees.\n\nNo slow tests ran on this merge, by the user's decision. They passed on the parts: 181 of 181 on b83bf31c147a, and 55 of 55 for what 8ab8f2b31e29 changes on top.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5dccf036a7e6f3f3456a01800e700e29dc2a469a8145c0992e9a8d2cdbfe55bf"
+    },
+    {
       "change_id": "zunzstnxtpvssmtotllqyyzumsowqosk",
       "commit_id": null,
       "immutable": false,
@@ -196,6 +212,15 @@
     }
   ],
   "logs": {
+    "19194519171dc9935b30da8773469bae93c450deeb48c378a1ae836396052623": {
+      "bytes": 1442896,
+      "lines": 1553,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "bb3108c2777fdaf893b7d0bbfb8d6369f81de05cf85609a07759ad0a1273cf6c",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
     "2aa0519d1ede4131bf78807bd54876d1920e70b385d23114da1147574dc8a2f2": {
       "bytes": 1235943,
       "lines": 1279,
@@ -211,6 +236,24 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "0ece25d3fe132ff12ae90d1d333cc9543e5158ae301c9d3428ec7fc7f72b647d",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "5dccf036a7e6f3f3456a01800e700e29dc2a469a8145c0992e9a8d2cdbfe55bf": {
+      "bytes": 1370801,
+      "lines": 1465,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a219762a0b54c8ea6afb31eec1af13d6e3812218e8d14754ad9fc962c2da5b4a",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "7a713431126af9ab6602f654e44dca3421ab88cab4e6bf5e0d4ab3dedd03fa91": {
+      "bytes": 1445805,
+      "lines": 1562,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ed273e329604aaad617842f05504d86001685f96189af56dea96bd399ec9789c",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
@@ -241,6 +284,15 @@
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
+    "c3716aec22c1ec7a04837d9fd84efe41cdf782178e920a149d2d75832dcbd658": {
+      "bytes": 1114304,
+      "lines": 1114,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "420a395e0715024f33f51510d4b72ec4267c00cd68b5b37fb3de2a50cd9d3866",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
     "c91a725c0b4d6a2c181a507a5b249f83452db33fdde74b705a644bd0818b9b65": {
       "bytes": 588919,
       "lines": 536,
@@ -265,24 +317,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "73af139339fbedc67f63ac9feae63595f3a71ec45141903911252783115781a4",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "19194519171dc9935b30da8773469bae93c450deeb48c378a1ae836396052623": {
-      "url": null,
-      "bytes": 1442896,
-      "lines": 1553,
-      "gzip_bytes": null,
-      "cutId": "bb3108c2777fdaf893b7d0bbfb8d6369f81de05cf85609a07759ad0a1273cf6c",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "7a713431126af9ab6602f654e44dca3421ab88cab4e6bf5e0d4ab3dedd03fa91": {
-      "url": null,
-      "bytes": 1445805,
-      "lines": 1562,
-      "gzip_bytes": null,
-      "cutId": "ed273e329604aaad617842f05504d86001685f96189af56dea96bd399ec9789c",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }

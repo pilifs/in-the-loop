@@ -1574,6 +1574,26 @@ timings with their original attempt and tested tree. The estimator runs no tests
 Programs can use `test_costs.write_estimate(root, dest)` for the same recorded write.
 Calling `estimate(root)` alone computes the document without recording a request.
 
+### Reuse test analysis in a working checkout
+
+`python3 factory test add FILE ...` runs `python3 lib/tools/test_costs.py estimate --reuse` before tagging
+the named files. You can run the estimate alone to see the number of Python files and Rust targets reused
+and parsed. Each workspace has a private SQLite file under `$XDG_CACHE_HOME/in-the-loop/test-cost-view/working-*/`
+(by default under `~/.cache`). The cache holds static test facts and their dependencies. A workspace without
+one starts from what another workspace saved last, with the same check of every entry against its own files.
+Deleting them all costs one cold estimate. Plain `estimate`, `lint` and the landing writer always make their own fresh analysis.
+
+Discovery sees uncommitted files. Only an unchanged set of source inputs for a test file can reuse its
+prior analysis. The reader checks the actual text it parsed, including inherited methods and helpers, and
+checks target membership and contents again before returning. Changes during discovery, redirected paths
+and unavailable caches fall back to ordinary discovery. These checks cannot freeze the working tree.
+Finish editing before registration and review the diff afterwards.
+
+Timing observations and exception decisions are read afresh. The usual estimate writer owns the inventory
+replacement and any ITL recording, even on a cache hit. Cache failures cannot acknowledge a measurement
+or suppress an estimate request. Fetches, alternate exclusions and person-only exception changes use the
+ordinary path. A failed evidence check still stops registration.
+
 ### Compare a private test inventory with a fresh estimate
 
 Use [the shadow reader](tools/cost_view.py) on a **Git render input**. For a writer receipt this is
@@ -1585,7 +1605,7 @@ python3 lib/tools/test_costs.py shadow HEAD --json
 python3 lib/tools/test_costs.py shadow 26192a5caad8 --expect e98abac91b1d37c468a214cb3b5c061b83494ae205552c8aa4d117733875511c
 ```
 
-[The Git reader](tools/cost_view_tree.py) stages the same regular files as the writer in private scratch.
+[The Git reader](tools/cost_view_tree.py) stages the same regular files as the writer in one private input tree.
 It uses local objects and ignores uncommitted changes. This checkout supplies all executable code. A
 historical receipt can therefore reveal a change of rules. The baseline must exist. No tests, recording,
 network fetches, tagging or publication run. The inventory in Git is only a comparison point.
@@ -1594,16 +1614,23 @@ Each pass rediscovers targets, checks file contents and reuses matching source a
 missing Python base imports, Rust modules and manifests. Timing observations and tier decisions are replayed
 every time. The reader compares the exact serialized bytes with a fresh estimate of the same sources.
 `--expect SHA256` additionally checks an independent receipt. Any disagreement exits nonzero and leaves the
-prior cache in place. In JSON, `match` compares the two calculations, `receiptMatches` checks the optional digest
+prior analysis in place. In JSON, `match` compares the two calculations, `receiptMatches` checks the optional digest
 and `trackedSha256` describes the file before rendering. Preparation, reuse, fresh analysis and cache replacement
 are timed separately. The command pays for both calculations. The peak is the Python process's high-water mark.
 
 The private cache defaults to `~/.cache/in-the-loop/test-cost-view/` (honoring `XDG_CACHE_HOME`).
 Use `--cache DIR` for an isolated, owner-only directory outside the checkout. One SQLite generation holds
-ordered per-file facts and a checksum covering the rows and input identity. Missing or damaged data is rebuilt.
-`--rebuild` ignores the prior generation. Concurrent comparisons can replace each other's cache after checking
-their own pins. Neither the writer nor the test runner consults it. No cache entry establishes that a timing
-was recorded. The pinned tree, baseline, immutable observations and decisions suffice to start again.
+ordered per-file facts and a checksum covering the rows and input identity. Missing or damaged SQLite data
+is rebuilt. On a comparison mismatch, repeat with `--rebuild` to ignore saved analysis. No cache entry
+establishes that a timing was recorded. The pinned tree, baseline, observations and decisions suffice to start again.
+
+The separate `inputs-v1/` tree retains a copy of the last selected sources. Each comparison checks their
+contents against the pinned Git blob IDs, restores missing or changed files and drops previously registered
+paths that left the selection. The JSON `inputs` counts distinguish copied bytes from bytes checked on disk.
+An interrupted pass can leave a partial tree. The next comparison repairs it from Git. A lock held through
+both calculations prevents another comparison from changing the files. Retry later or use a separate
+`--cache DIR` if busy. An unknown file, unsafe link or damaged ownership record stops that cache's use.
+Inspect it before any cleanup or choose a new private directory. Earlier temporary folders are left alone.
 
 ### Test isolation
 

@@ -91,12 +91,20 @@ class Shadow(unittest.TestCase):
               patch.object(costs, "write_estimate", side_effect=AssertionError),
               redirect_stdout(out)):
             self.assertEqual(costs.main(["shadow", "HEAD", "--cache", str(self.cache), "--json"]), 0)
-        pinned.assert_called_once_with(costs.ROOT, "HEAD")
+        pinned.assert_called_once_with(costs.ROOT, "HEAD", cache=self.cache.resolve(), stats={})
         report = json.loads(out.getvalue())
         self.assertEqual(report["commit"], pin[1])
         self.assertTrue(report["match"])
         self.assertNotEqual(report["sha256"], report["trackedSha256"])
         self.assertEqual(tracked.read_bytes(), b"stale")
+
+        wrong = costs.estimate(self.root)
+        wrong["python"][0]["tier"] = "tool"
+        out = io.StringIO()
+        with (patch.object(cost_view_tree, "pinned", return_value=nullcontext(pin)),
+              patch.object(costs, "estimate", return_value=wrong), redirect_stdout(out)):
+            self.assertEqual(costs.main(["shadow", "HEAD", "--cache", str(self.cache), "--json"]), 1)
+        self.assertIn("--rebuild", json.loads(out.getvalue())["hint"])
 
 
 if __name__ == "__main__":

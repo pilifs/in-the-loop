@@ -137,6 +137,14 @@
       "log_sha256": "8a0e909c0446b76c2504042ddef2aed07ca3d38854c5341e44dd70f73fd35604"
     },
     {
+      "change_id": "ozrkxvmmpywvouknyyxnnpkkpkpouwlk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse test analysis in factory registration and pinned comparisons",
+      "body": "Factory test add now reuses analysis tied to the exact source text, import probes, Rust modules and manifests for this working tree. Check membership and contents again and fall back on drift. Replay evidence and human decisions through the usual estimator. Lint stays independent. The shadow reader verifies and repairs a single private input tree using Git blob IDs, and suggests a rebuild after a disagreement.\n\nAll 5,579 test entries matched between cold, warm and fresh estimates. Warm registration took 2.77 seconds. Both historical comparisons matched recorded digests. Switching pins reused 2,296 of 2,462 files. The quick run passed 1,456 tests across 161 targets and all 77 saved replays. Checked tier lint, links and the retired register.",
+      "log_sha256": "406fc095fab8c54f3fa20ecb806d7bf9b522969efe879132147f5fca8355f23d"
+    },
+    {
       "change_id": "ylkolpxrkrmoruuwwunktwpmrpmlmuzt",
       "commit_id": null,
       "immutable": false,
@@ -188,6 +196,15 @@
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
+    "406fc095fab8c54f3fa20ecb806d7bf9b522969efe879132147f5fca8355f23d": {
+      "bytes": 6134604,
+      "lines": 4082,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fadab86a35e5ba339c00ae689f13c200f223b385e63ed3be145b3fbb6b72df83",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
     "5cc08b1cf580a172d80c21644496a22b67cca065554971e73c7ceb7268d55724": {
       "bytes": 2144327,
       "lines": 1022,
@@ -225,10 +242,10 @@
       "generation": 1
     },
     "cf0074b79a974db4f3f4c70ffa165a808b6fc3b3513f85b176da412e7189ef5e": {
-      "url": null,
       "bytes": 6408591,
       "lines": 4395,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "8863104efbb564a74a43c030f7d292c2c598546cd36ca4ca6b44bd7881c292a3",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
