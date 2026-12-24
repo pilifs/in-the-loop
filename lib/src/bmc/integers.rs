@@ -122,15 +122,14 @@ impl Method {
                 let (q, r) = b.sdivrem_lazy(&a[0], &y);
                 let inexact = -b.is_zero(&r);
                 let differ = b.xor(b.negative(&a[0]), b.negative(&y));
-                let adjust = b.and(inexact, differ);
-                let one = b.constant(1, width);
-                let q_less = b.sub(&q, &one);
-                let fq = b.ite_bits(adjust, &q_less, &q);
+                let less = b.and(inexact, differ);
+                // As sums, so that what is computed from either is one too.
+                let one = b.zext(&vec![less], width);
                 let value = if self == FloorDiv {
-                    fq
+                    b.sub(&q, &one)
                 } else {
-                    let r_plus = b.add(&r, &y);
-                    let fm = b.ite_bits(adjust, &r_plus, &r);
+                    let back = if b.constant_value(&y).is_some() { b.mul(&one, &y) } else { b.ite_bits(less, &y, &b.constant(0, width)) };
+                    let fm = b.add(&r, &back);
                     if narrow { b.trunc(&fm, 32) } else { fm }
                 };
                 (value, zero)

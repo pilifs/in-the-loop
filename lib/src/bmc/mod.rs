@@ -14,6 +14,7 @@
 //! multiples of a constant in a sum are divided by it without a divider (`quotients`), and a word read back from the
 //! cells of a constant table is the table's index where every cell says so (`lookups`).
 //! Where the harness's guard leaves few inputs, every one of them is tried, and the solver is not asked (`bits::trials`).
+//! A day that a calendar takes apart is written as cycles and a position in one, which has few values again (`cycles`).
 //! Loops are unwound up to a bound, as JBMC's are, and a path that needs more is no verdict. Once more paths have
 //! been explored than a small search has ([`Options::merge_after`]), paths are merged where they meet: one that
 //! reaches an instruction with more than one way in (after an `if`, a loop header, a handler) waits there, and the
@@ -149,6 +150,7 @@ mod byte_views;
 mod reference_handles;
 pub mod bytes;
 pub mod locale;
+mod cycles;
 mod lookups;
 mod loops;
 pub use loops::{covering_unwind, exhausted_text, Exhausted};
@@ -263,6 +265,9 @@ pub struct Options {
     /// In a pair of versions, whether a call of a static method both versions share may be taken as one function
     /// of both ([`ties`]). A check it leaves undecided runs again without ([`check`]).
     pub calls_as_one_function: bool,
+    /// The longs among the parameters that are written as cycles and a position in one ([`cycles`]). [`check`] adds them as
+    /// it finds that a check needs them.
+    pub cycles: Vec<cycles::Input>,
 }
 
 /// A static method whose calls run a method of the claim's class ([`crate::harness::expr::CLAIM_CLASS`]) of the same
@@ -326,7 +331,7 @@ pub struct EffectWrite {
 
 impl Default for Options {
     fn default() -> Self {
-        Options { scope: Default::default(), unwind: 16, timeout: Duration::from_secs(600), max_paths: 200_000, max_array_length: 8, merge_after: 512, merge_heaps_after: 1024, invariants: true, gaps: GapMode::Strict, contracts: Default::default(), transcript: None, solver: sat::configured, parameters: Parameters::default(), summaries: Default::default(), pure: None, own_induction: false, frame: None, closed_frame: false, effects: Default::default(), stand_ins: Default::default(), observed: Default::default(), models: Default::default(), previous: None, calls_as_one_function: true }
+        Options { scope: Default::default(), unwind: 16, timeout: Duration::from_secs(600), max_paths: 200_000, max_array_length: 8, merge_after: 512, merge_heaps_after: 1024, invariants: true, gaps: GapMode::Strict, contracts: Default::default(), transcript: None, solver: sat::configured, parameters: Parameters::default(), summaries: Default::default(), pure: None, own_induction: false, frame: None, closed_frame: false, effects: Default::default(), stand_ins: Default::default(), observed: Default::default(), models: Default::default(), previous: None, calls_as_one_function: true, cycles: Vec::new() }
     }
 }
 
@@ -394,6 +399,8 @@ pub struct Outcome {
     /// See [`Stats::inputs_tried`].
     pub inputs_tried: u64,
     pub calls_tried: u64,
+    /// See [`Stats::cycles`].
+    pub cycles: Vec<i64>,
     pub solving: f64,
     pub evaluated: u64,
     pub evaluating: f64,
@@ -461,6 +468,8 @@ pub struct Outcome {
     /// The decisions at the call boundary for this particular run. S/U/? are solver answers;
     /// F is a false assumption folded before the call. The empty string records zero attempts.
     pub call_boundary: Option<String>,
+    /// The input that has to be written as cycles for the check to go on ([`cycles`]).
+    pub(crate) wanted: Option<cycles::Input>,
 }
 
 impl Outcome {
@@ -507,6 +516,7 @@ impl Outcome {
             conflicts: self.conflicts,
             inputs_tried: self.inputs_tried,
             calls_tried: self.calls_tried,
+            cycles: self.cycles.clone(),
             solving_seconds: self.solving,
             gates_evaluated: self.evaluated,
             evaluating_seconds: self.evaluating,
@@ -585,6 +595,9 @@ pub struct Stats {
     pub inputs_tried: u64,
     #[serde(skip_serializing_if = "is_zero")]
     pub calls_tried: u64,
+    /// The size of the cycles that each input written as cycles and a position in one has. Absent where none is.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub cycles: Vec<i64>,
     pub solving_seconds: f64,
     pub gates_evaluated: u64,
     pub evaluating_seconds: f64,
@@ -970,6 +983,8 @@ struct Decoded {
     /// Per instruction, whether control can reach it from more than one place (the instruction after an `if`'s
     /// scope, a loop header, a handler): where the paths that reach it are merged ([`Engine::merge`]).
     joins: Vec<bool>,
+    /// Whether it returns in more than one place.
+    returns: bool,
     /// Whether an instruction is where a loop is left: a join once paths are merged eagerly ([`Engine::eager`]).
     exits: Vec<bool>,
     /// By instruction, the locals that are live before it: read on some way from there before they are written
@@ -1103,6 +1118,11 @@ struct Path {
     /// call of the same code takes their outcomes where its inputs are theirs. Facts about the code, so a version's
     /// fresh start keeps them; two paths that join keep the ones both made.
     calls: Rc<Vec<ties::Call>>,
+    /// The conditions that followed from those before them, in a check that merges for a position's sake ([`cycles`]): they
+    /// have no part in what sets the path apart from another it is merged with.
+    decided: Vec<Lit>,
+    /// Whether the path has just come back from a method with more than one return, where such a check merges too.
+    returned: bool,
 }
 
 /// Where a class is in its initialization (JVMS §5.5).
@@ -1188,6 +1208,7 @@ fn choose(b: &mut Blaster, g: Lit, x: &Val, y: &Val) -> Option<Val> {
     if matches!((x, y), (Val::Unobserved(a), Val::Unobserved(c)) if a == c) { return Some(x.clone()); }
     match (x, y) {
         (Val::Handle(a), Val::Handle(c)) if a == c => Some(x.clone()),
+        (Val::I(p), Val::I(q)) if p != q && b.has_positions() && b.same_where(&[g], p, q).is_some() => Some(y.clone()),
         (Val::I(p), Val::I(q)) => Some(Val::I(if p == q { p.clone() } else { b.ite_bits(g, p, q) })),
         (Val::J(p), Val::J(q)) => Some(Val::J(if p == q { p.clone() } else { b.ite_bits(g, p, q) })),
         (Val::R(p), Val::R(q)) if p == q => Some(x.clone()),
@@ -1502,6 +1523,8 @@ enum End {
 enum Stop {
     Unsupported(String),
     Budget(String),
+    /// The check is to start again with an input written as cycles.
+    Again(cycles::Input),
 }
 
 type Step = Result<Option<End>, Stop>;
@@ -1640,6 +1663,8 @@ struct Engine<'a> {
     previous: Option<std::sync::Arc<crate::relocate::Previous>>,
     /// [`Options::calls_as_one_function`].
     calls_as_one_function: bool,
+    /// [`Options::cycles`].
+    cycles: Vec<cycles::Input>,
     /// The time spent decoding methods, and reading witnesses out of models (their solving and encoding apart).
     decoding: Duration,
     witness: Duration,
@@ -1678,11 +1703,21 @@ fn check_kind(kind: ArrayKind, element: &Type) -> Result<(), Stop> {
 /// left, the first run's is.
 pub fn check(cp: &ClassPath, class: &str, method: &str, options: &Options) -> Result<Outcome, Error> {
     let started = Instant::now();
-    let first = check_once(cp, class, method, options)?;
+    let (given, mut options) = (options.timeout, options.clone());
+    let mut first = check_once(cp, class, method, &options)?;
+    // An input that the code takes apart by a cycle is written as cycles and a position from the start.
+    while let Some(input) = first.wanted {
+        options.cycles.push(input);
+        // What depends on a position is a word again where paths meet ([`bits::Blaster::choice`]).
+        (options.merge_after, options.merge_heaps_after) = (0, 0);
+        options.timeout = given.saturating_sub(started.elapsed());
+        first = check_once(cp, class, method, &options)?;
+    }
+    let options = &options;
     if first.verdict != Verdict::Unverifiable || first.calls_as_one_function == 0 {
         return Ok(first);
     }
-    let left = options.timeout.saturating_sub(started.elapsed());
+    let left = given.saturating_sub(started.elapsed());
     // With no time left the second run would end at once, and its account would hide the first's.
     if left < Duration::from_secs(1) {
         return Ok(first);
@@ -1776,6 +1811,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         observed: options.observed.clone(),
         previous: options.previous.clone(),
         calls_as_one_function: options.calls_as_one_function,
+        cycles: options.cycles.clone(),
         decoding: Duration::ZERO,
         witness: Duration::ZERO,
     };
@@ -1805,6 +1841,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         conflicts: engine.b.work(),
         inputs_tried: engine.b.listed,
         calls_tried: engine.b.tries,
+        cycles: engine.cycles.iter().map(|input| input.size).collect(),
         solving: engine.b.solving.as_secs_f64(),
         evaluated: engine.b.evaluated,
         evaluating: engine.b.evaluating.as_secs_f64(),
@@ -1840,6 +1877,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         calls_as_written: false,
         call_boundary: engine.b.call_boundary.clone(),
         transcript: engine.b.transcript_path().map(std::path::Path::to_path_buf),
+        wanted: None,
     };
 
     let result = 'search: {
@@ -1957,7 +1995,15 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                 }
                 Type::Int => engine.b.int_input(options_in.int_intervals.get(&slot).copied()),
                 Type::Float => engine.b.fresh(32),
-                Type::Long | Type::Double => engine.b.fresh(64),
+                Type::Long => match options.cycles.iter().find(|input| input.slot == slot) {
+                    Some(input) => {
+                        let (word, conditions) = engine.b.cycled(64, input.size, input.offset);
+                        cond.extend(conditions.into_iter().filter(|&c| c != TRUE));
+                        word
+                    }
+                    None => engine.b.fresh(64),
+                },
+                Type::Double => engine.b.fresh(64),
                 _ => unreachable!(),
             };
             engine.params.push((slot, t.clone(), bits.clone()));
@@ -1969,7 +2015,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         }
         let code = engine.code(&harness, &m.name, &m.descriptor).map_err(|e| Error::new(stop_text(&e)))?;
         locals.resize(code.max_locals.max(locals.len()), None);
-        let mut first = Path { frames: vec![Frame::new(harness.clone(), m.name.clone(), code, locals)], cond, models: vec![Model::default()], undecided: false, resumed: false, objects, literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default() };
+        let mut first = Path { frames: vec![Frame::new(harness.clone(), m.name.clone(), code, locals)], cond, models: vec![Model::default()], undecided: false, resumed: false, objects, literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default(), decided: Vec::new(), returned: false };
         let snapshots = engine.observed.clone();
         for (root, _) in snapshots.iter().filter(|(_, o)| o.joint_fields.is_some()) {
             if let Err(stop) = engine.take_observed(&mut first, root) {
@@ -2053,6 +2099,9 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                     break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("outside the fragment: {what}"))) })
                 }
                 Err(Stop::Budget(what)) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(what)) }),
+                Err(stop @ Stop::Again(input)) => {
+                    break 'search Ok(if best.is_some() { violation(&engine, best) } else { Outcome { wanted: Some(input), ..outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop))) } })
+                }
             }
         }
         if best.is_some() {
@@ -2169,6 +2218,7 @@ fn site(frame: &Frame) -> Site {
 fn stop_text(stop: &Stop) -> String {
     match stop {
         Stop::Unsupported(s) | Stop::Budget(s) => s.clone(),
+        Stop::Again(input) => format!("parameter {} is to be written as cycles of {}", input.slot, input.size),
     }
 }
 
@@ -2230,6 +2280,7 @@ impl<'a> Engine<'a> {
             }
         }
         let joins: Vec<bool> = ways_in.iter().map(|&n| n >= 2).collect();
+        let returns = insns.iter().filter(|insn| matches!(insn, Insn::Return(_))).count() > 1;
         let mut loops: BTreeMap<u32, u32> = BTreeMap::new();
         for (i, insn) in insns.iter().enumerate() {
             for target in insn.targets().into_iter().filter(|t| *t <= pcs[i]) {
@@ -2303,7 +2354,7 @@ impl<'a> Engine<'a> {
             }
         }
         let lines = pcs.iter().map(|&pc| code.line_at(pc)).collect();
-        Ok(Rc::new(Decoded { insns, pcs, index, handlers: code.exception_table.clone(), max_locals: code.max_locals as usize, lines, joins, exits, live, loops, descriptor: descriptor.to_string() }))
+        Ok(Rc::new(Decoded { insns, pcs, index, handlers: code.exception_table.clone(), max_locals: code.max_locals as usize, lines, joins, returns, exits, live, loops, descriptor: descriptor.to_string() }))
     }
 
     /// Whether the paths are many enough to be merged eagerly ([`Options::merge_heaps_after`]): heaps of two shapes
@@ -2325,7 +2376,7 @@ impl<'a> Engine<'a> {
             if !path.resumed && self.paths > self.merge_after {
                 let frame = path.frames.last().expect("a frame");
                 let eager = self.eager();
-                if frame.code.joins[frame.at] || (eager && frame.code.exits[frame.at]) {
+                if frame.code.joins[frame.at] || (eager && frame.code.exits[frame.at]) || path.returned {
                     if eager {
                         path.frames.iter_mut().for_each(Frame::forget_dead);
                     }
@@ -2333,7 +2384,7 @@ impl<'a> Engine<'a> {
                     return Ok(End::Parked);
                 }
             }
-            path.resumed = false;
+            (path.resumed, path.returned) = (false, false);
             if self.summarize_at_entry(&mut path)? {
                 continue;
             }
@@ -2368,6 +2419,10 @@ impl<'a> Engine<'a> {
         if c == FALSE || path.cond.contains(&-c) {
             return Ok(Sides::Else);
         }
+        if let Some(holds) = self.b.known_by_size(&path.cond, c) {
+            self.decide(path, if holds { c } else { -c });
+            return Ok(if holds { Sides::Then } else { Sides::Else });
+        }
         let (mut then_models, mut else_models): (Vec<Model>, Vec<Model>) = (Vec::new(), Vec::new());
         for mut model in path.models.drain(..) {
             if self.b.holds(&mut model, c) {
@@ -2380,6 +2435,21 @@ impl<'a> Engine<'a> {
             return Ok(Sides::Both { then_models, else_models });
         }
         let model_takes_then = !then_models.is_empty();
+        path.models = if model_takes_then { std::mem::take(&mut then_models) } else { std::mem::take(&mut else_models) };
+        let other = self.at_a_position(path, if model_takes_then { -c } else { c });
+        *(if model_takes_then { &mut then_models } else { &mut else_models }) = std::mem::take(&mut path.models);
+        match other {
+            None => {}
+            Some(None) => {
+                path.models = if model_takes_then { then_models } else { else_models };
+                self.decide(path, if model_takes_then { c } else { -c });
+                return Ok(if model_takes_then { Sides::Then } else { Sides::Else });
+            }
+            Some(Some(model)) => {
+                (if model_takes_then { &mut else_models } else { &mut then_models }).push(model);
+                return Ok(Sides::Both { then_models, else_models });
+            }
+        }
         let mut assumptions = path.cond.clone();
         assumptions.push(if model_takes_then { -c } else { c });
         let answer = self.probe(&assumptions);
@@ -2393,10 +2463,17 @@ impl<'a> Engine<'a> {
         }
         // The path keeps its models, which all take one side.
         path.models = if model_takes_then { then_models } else { else_models };
-        match answer? {
-            None => Ok(Sides::Undecided { model_takes_then }),
-            Some(false) if model_takes_then => Ok(Sides::Then),
-            _ => Ok(Sides::Else),
+        if answer?.is_none() {
+            return Ok(Sides::Undecided { model_takes_then });
+        }
+        self.decide(path, if model_takes_then { c } else { -c });
+        Ok(if model_takes_then { Sides::Then } else { Sides::Else })
+    }
+
+    /// Notes that a literal follows from the path's conditions ([`Path::decided`]).
+    fn decide(&self, path: &mut Path, l: Lit) {
+        if !self.cycles.is_empty() {
+            path.decided.push(l);
         }
     }
 
@@ -2409,9 +2486,16 @@ impl<'a> Engine<'a> {
         if c == FALSE || path.cond.contains(&-c) || path.models.iter_mut().any(|model| !self.b.holds(model, c)) {
             return Ok(false);
         }
-        let mut assumptions = path.cond.clone();
-        assumptions.push(-c);
-        Ok(self.probe(&assumptions)? == Some(false))
+        let mut holds = self.b.known_by_size(&path.cond, c) == Some(true) || matches!(self.at_a_position(path, -c), Some(None));
+        if !holds {
+            let mut assumptions = path.cond.clone();
+            assumptions.push(-c);
+            holds = self.probe(&assumptions)? == Some(false);
+        }
+        if holds {
+            self.decide(path, c);
+        }
+        Ok(holds)
     }
 
     /// Whether two longs are equal because none of the ints they were widened from wrapped on this path.
@@ -2916,18 +3000,24 @@ impl<'a> Engine<'a> {
         if into.summarized != other.summarized {
             into.summarized = Rc::new(into.summarized.intersection(&other.summarized).cloned().collect());
         }
+        let conditions = into.cond.clone();
         let prefix = into.cond.iter().zip(&other.cond).take_while(|(x, y)| x == y).count();
         let common: Vec<Lit> = into.cond[prefix..].iter().copied().filter(|l| other.cond[prefix..].contains(l)).collect();
-        let rest_into: Vec<Lit> = into.cond[prefix..].iter().copied().filter(|l| !common.contains(l)).collect();
-        let rest_other: Vec<Lit> = other.cond[prefix..].iter().copied().filter(|l| !common.contains(l)).collect();
+        let rest = |path: &Path| -> Vec<Lit> { path.cond[prefix..].iter().copied().filter(|l| !common.contains(l) && !path.decided.contains(l)).collect() };
+        let (rest_into, rest_other) = (rest(into), rest(other));
         let takes_into = b.all(&rest_into);
         let takes_other = b.all(&rest_other);
         let either = b.or(takes_into, takes_other);
         into.cond.truncate(prefix);
         into.cond.extend(common);
-        if either != TRUE {
+        into.decided.retain(|l| other.decided.contains(l));
+        // What is decided may follow from this one alone, and says nothing for leaving it out.
+        let given: Vec<Lit> = into.cond.iter().copied().filter(|l| !into.decided.contains(l)).collect();
+        if either != TRUE && !b.at_all(&given, either) {
             into.cond.push(either);
         }
+        // The path that joins has the simpler condition of the two, which more is an equal word by.
+        let takes_into = if b.has_positions() { -takes_other } else { takes_into };
         // The calls both paths made ([`ties::Call`]), made before they parted, so alike but for a String result's
         // number: each path numbers its objects as its state reaches them, and where the two name different
         // objects the merged record takes this path's where it is taken and the other's elsewhere.
@@ -2945,8 +3035,23 @@ impl<'a> Engine<'a> {
             }
             into.calls = Rc::new(calls);
         }
-        let choose = |b: &mut Blaster, x: &mut Val, y: &Val| {
-            if let Some(v) = choose(b, takes_into, x, y) {
+        let mut ranges: Vec<(Bits, (i128, i128))> = Vec::new();
+        let mut choose = |b: &mut Blaster, x: &mut Val, y: &Val| {
+            let sum = match (&*x, y) {
+                (Val::I(p), Val::I(q)) | (Val::J(p), Val::J(q)) if p != q => b.choice(takes_into, (p, &conditions), (q, &other.cond)),
+                _ => None,
+            };
+            let value = match sum {
+                Some((word, range)) => {
+                    ranges.extend(range.map(|range| (word.clone(), range)));
+                    Some(if matches!(x, Val::I(_)) { Val::I(word) } else { Val::J(word) })
+                }
+                None => choose(b, takes_into, x, y),
+            };
+            if let (Some(Val::I(v)), Val::I(p), Val::I(q)) | (Some(Val::J(v)), Val::J(p), Val::J(q)) = (&value, &*x, y) {
+                b.chosen_from(v, p, q);
+            }
+            if let Some(v) = value {
                 *x = v;
             }
         };
@@ -3013,6 +3118,13 @@ impl<'a> Engine<'a> {
                 for (c, d) in x.refs.iter_mut().zip(&y.refs) {
                     choose(b, c, d);
                 }
+            }
+        }
+        // What both paths leave a chosen word, the merged one does.
+        for (word, range) in ranges {
+            for l in b.ranged(&into.cond, &word, range) {
+                into.cond.push(l);
+                into.decided.push(l);
             }
         }
         // The paths may be at different iterations of a loop (one left an earlier loop sooner); the merged path
@@ -4012,7 +4124,7 @@ impl<'a> Engine<'a> {
     /// Only input-derived literals appear here. Class assertion settings and other
     /// platform choices stay free in the query for a non-failing execution.
     fn qualify_platform_failure(&mut self, cond: &mut Vec<Lit>, covered: &mut Lit) -> Result<bool, Stop> {
-        let mut fixed = Vec::new();
+        let mut fixed = self.b.cycled_literals();
         for (_, _, word) in &self.params { fixed.extend_from_slice(word); }
         for (_, _, length, cells) in &self.arrays {
             fixed.extend_from_slice(length);
@@ -4258,7 +4370,7 @@ impl<'a> Engine<'a> {
                 let v = match (from, to) {
                     (Kind::Int, Narrow::To(Kind::Long)) => {
                         let x = self.pop_int(path)?;
-                        Val::J(self.b.sext(&x, 64))
+                        Val::J(self.widened(path, &x))
                     }
                     (Kind::Long, Narrow::To(Kind::Int)) => {
                         let x = self.pop_long(path)?;
@@ -4297,7 +4409,7 @@ impl<'a> Engine<'a> {
                 // The branch on what it leaves is one comparison of the longs.
                 let frame = path.frames.last().expect("a frame");
                 if let Some(&Insn::If(cond, target)) = frame.code.insns.get(frame.at + 1) {
-                    let c = if !equal { self.compare(cond, &x, &y) } else if matches!(cond, Cond::Eq | Cond::Le | Cond::Ge) { TRUE } else { FALSE };
+                    let c = if !equal { self.compare_longs(path, cond, &x, &y) } else if matches!(cond, Cond::Eq | Cond::Le | Cond::Ge) { TRUE } else { FALSE };
                     self.advance(path);
                     return self.conditional(path, c, target);
                 }
@@ -4368,6 +4480,7 @@ impl<'a> Engine<'a> {
                 if path.frames.is_empty() {
                     return Ok(Some(End::Returned));
                 }
+                path.returned = returned.code.returns && !self.cycles.is_empty();
                 // A `<clinit>` returned: its class is initialized, and the instruction that ran it runs again.
                 if let Some(c) = returned.initializes {
                     // In a lemma's proof, what it made a caller may change before anything else reads it (an
@@ -6587,7 +6700,6 @@ impl<'a> Engine<'a> {
             let words: Vec<Bits> = self.params.iter().filter(|(_, t, _)| !matches!(t, Type::Float | Type::Double)).map(|(_, _, word)| word.clone()).collect();
             let inputs = self.b.list(&path.cond, &words).filter(|_| words.len() == self.params.len() && self.arrays.is_empty() && self.string_arrays.is_empty() && self.object_arrays.is_empty());
             if let Some(inputs) = inputs {
-                self.b.defer();
                 // No two paths take one input, so there are not too many of them to be kept apart.
                 self.merge_after = self.merge_after.max(self.paths + 2 * inputs as u64);
             }
@@ -6792,6 +6904,19 @@ impl<'a> Engine<'a> {
         Ok(())
     }
 
+    /// A comparison of two longs on the path.
+    fn compare_longs(&mut self, path: &Path, cond: Cond, x: &Bits, y: &Bits) -> Lit {
+        let less = match cond {
+            Cond::Lt | Cond::Ge => self.b.less_by(&path.cond, x, y),
+            Cond::Gt | Cond::Le => self.b.less_by(&path.cond, y, x),
+            Cond::Eq | Cond::Ne => None,
+        };
+        match less {
+            Some(less) => if matches!(cond, Cond::Lt | Cond::Gt) { less } else { -less },
+            None => self.compare(cond, x, y),
+        }
+    }
+
     fn compare(&mut self, cond: Cond, x: &Bits, y: &Bits) -> Lit {
         match cond {
             Cond::Eq => self.b.eq(x, y),
@@ -6931,7 +7056,9 @@ impl<'a> Engine<'a> {
                     None => None,
                 };
                 let (q, r) = known.unwrap_or_else(|| self.b.sdivrem_lazy(&x, &y));
-                let value = wrap(if op == ArithOp::Div { q } else { r });
+                let result = if op == ArithOp::Div { q } else { r };
+                self.b.note_few(&path.cond, &result);
+                let value = wrap(result);
                 return self.branch_throw(path, zero, "java/lang/ArithmeticException", value);
             }
             ArithOp::Shl => self.b.shl(&x, &y),
@@ -6946,6 +7073,7 @@ impl<'a> Engine<'a> {
             ArithOp::Neg => unreachable!(),
         };
         let r = if matches!(op, ArithOp::Add | ArithOp::Sub | ArithOp::Or) { self.read_back(path, r)? } else { r };
+        let r = if matches!(op, ArithOp::Add | ArithOp::Sub) { self.b.at_every_position(&path.cond, &r).unwrap_or(r) } else { r };
         self.push(path, wrap(r));
         self.advance(path);
         Ok(None)
@@ -7040,6 +7168,7 @@ impl<'a> Engine<'a> {
         if let (integers::Method::FloorDiv | integers::Method::FloorMod, Some(d)) = (method, a.get(1).and_then(|d| self.b.constant_value(d)).filter(|&d| d > 1)) {
             if let Some((quotient, left)) = self.floor_of_sum(path, &a[0], d)? {
                 let value = if method == integers::Method::FloorDiv { quotient } else { left };
+                self.b.note_few(&path.cond, &value);
                 let value = if parsed.ret == Type::Long { value } else { self.b.trunc(&value, 32) };
                 self.push(path, wrap(value));
                 self.advance(path);
@@ -7108,6 +7237,11 @@ mod tests {
     use crate::classfile::flags;
     use crate::classfile::writer::{ClassWriter, CodeBuilder, MethodWriter};
 
+    /// A path under these conditions, with nothing on it.
+    fn path_on(cond: Vec<Lit>) -> Path {
+        Path { frames: Vec::new(), cond, models: Vec::new(), undecided: false, resumed: false, objects: Vec::new(), literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default(), decided: Vec::new(), returned: false }
+    }
+
     /// A call's record names its result by the object's number ([`ties::Call`]), and a later call of the same code
     /// on equal inputs takes that object's cells or the object itself. When a merge drops the objects the state
     /// no longer reaches and numbers the rest again ([`collect`]), the record follows: a result still reached is
@@ -7115,7 +7249,8 @@ mod tests {
     /// object's now. Before, the records kept the old numbers: the first named the array that moved into its place.
     #[test]
     fn a_calls_record_names_its_result_by_the_number_a_merge_gives_it() {
-        let mut path = Path { frames: Vec::new(), cond: Vec::new(), models: Vec::new(), undecided: false, resumed: false, objects: vec![Obj::new("[B"), Obj::new("[I"), Obj::new("[B")], literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default() };
+        let mut path = path_on(Vec::new());
+        path.objects = vec![Obj::new("[B"), Obj::new("[I"), Obj::new("[B")];
         // The state reaches the third object alone; the first was a call's result and nothing holds it now.
         path.statics.insert(("app/A".into(), "kept".into()), Val::R(Some(2)));
         path.calls = Rc::new(vec![ties::Call::returning(1, Val::R(Some(0))), ties::Call::returning(2, Val::R(Some(2)))]);
@@ -7133,9 +7268,7 @@ mod tests {
             let mut string = Obj::new(STRING);
             string.limit = Some(ties::ONE_FUNCTION_RESULT.into());
             let mut path = Path {
-                frames: Vec::new(), cond: vec![condition], models: Vec::new(), undecided: false,
-                resumed: false, objects: vec![string.clone(), string], literals: BTreeMap::new(),
-                classes: BTreeMap::new(), unheld_statics: Default::default(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(),
+                objects: vec![string.clone(), string],
                 statics: BTreeMap::from([
                     (("app/Caller".into(), "a".into()), Val::R(Some(first))),
                     (("app/Caller".into(), "b".into()), Val::R(Some(second))),
@@ -7144,6 +7277,7 @@ mod tests {
                     ties::Call::returning(1, Val::R(Some(0))), ties::Call::returning(2, Val::R(Some(1))),
                     ties::Call::returning(branch_call, Val::R(Some(0))),
                 ]),
+                ..path_on(vec![condition])
             };
             collect(&mut path);
             path
@@ -7158,6 +7292,29 @@ mod tests {
         let choices = |i: usize| left.calls[i].result.as_ref().unwrap().options().unwrap();
         assert_eq!(choices(0), vec![(guard, Some(0)), (-guard, Some(1))]);
         assert_eq!(choices(1), vec![(-guard, Some(0)), (guard, Some(1))]);
+    }
+
+    /// Two paths both decide that a position is below ten, one as it is below five and the other as three times it is below
+    /// thirty. What they join under says the same. It stays on the merged path, which is told apart from the next one by it.
+    #[test]
+    fn a_joined_condition_is_not_left_out_for_one_that_follows_from_it() {
+        let mut b = Blaster::new();
+        b.defer();
+        let (day, guard) = b.cycled(64, 1461, 0);
+        let day = b.cycled_literals()[day.len()..].to_vec();
+        let [three, five, ten, fifteen, twenty, thirty] = [3, 5, 10, 15, 20, 30].map(|n| b.constant(n, 64));
+        let [below_five, below_ten, below_twenty] = [five, ten, twenty].map(|n| b.slt(&day, &n));
+        let thrice = b.mul(&day, &three);
+        let below_thirty = b.slt(&thrice, &thirty);
+        assert_ne!(below_thirty, below_ten);
+        let path = |conditions: &[Lit], decided: &[Lit]| Path { decided: decided.to_vec(), ..path_on([&guard, conditions].concat()) };
+        let mut merged = path(&[below_five, below_ten], &[below_ten]);
+        Engine::absorb(&mut b, &mut merged, &path(&[-below_five, below_thirty, below_ten], &[below_ten]));
+        assert_eq!(merged.decided, vec![below_ten]);
+        Engine::absorb(&mut b, &mut merged, &path(&[-below_ten, -below_twenty], &[]));
+        let between = b.eq(&day, &fifteen);
+        assert!(b.at_all(&merged.cond, -between), "neither path is at the fifteenth day");
+        assert!(!b.at_all(&merged.cond, below_ten) && !b.at_all(&merged.cond, -below_twenty));
     }
 
     /// The module's table says what the engine does with every instruction the decoder gives (each opcode decoded

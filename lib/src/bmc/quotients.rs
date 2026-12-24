@@ -15,6 +15,10 @@ trait Known {
     fn b(&mut self) -> &mut Blaster;
     /// Whether every one of those inputs makes `c` true. No answer at little cost is no.
     fn always(&mut self, c: Lit) -> Result<bool, Stop>;
+    /// The least and the greatest value of each word among those inputs, as far as is known without a search.
+    fn limits(&mut self, words: &[Bits]) -> Vec<(i128, i128)>;
+    /// Why to start again with an input as `size * cycles + position + offset`, where `word` is one that can be.
+    fn as_cycles(&self, word: &Bits, size: i64, offset: i64) -> Option<Stop>;
 }
 
 /// The inputs of a path. What it proves is noted on it, so that the next sum of the same words needs no solver.
@@ -35,6 +39,15 @@ impl Known for OnPath<'_, '_> {
         }
         Ok(holds)
     }
+
+    fn limits(&mut self, words: &[Bits]) -> Vec<(i128, i128)> {
+        let bounds = self.engine.b.bounds(&self.path.cond);
+        words.iter().map(|word| self.engine.b.limits_under(&bounds, word)).collect()
+    }
+
+    fn as_cycles(&self, word: &Bits, size: i64, offset: i64) -> Option<Stop> {
+        self.engine.again_with_cycles(word, size, offset)
+    }
 }
 
 impl Engine<'_> {
@@ -47,7 +60,7 @@ impl Engine<'_> {
 
     /// The same for `Math.floorDiv` and `Math.floorMod`.
     pub(super) fn floor_of_sum(&mut self, path: &mut Path, x: &Bits, d: i64) -> Result<Option<(Bits, Bits)>, Stop> {
-        let known = divided_down(&mut OnPath { engine: self, path }, x, d)?;
+        let known = divided_down(&mut OnPath { engine: self, path }, x, d, false)?;
         self.quotients += u64::from(known.is_some());
         Ok(known)
     }
@@ -56,27 +69,34 @@ impl Engine<'_> {
 /// Quotient and remainder of `x` by `d`, rounded toward zero.
 fn divided(on: &mut impl Known, x: &Bits, d: i64) -> Result<Option<(Bits, Bits)>, Stop> {
     let Some(by) = d.checked_abs() else { return Ok(None) };
-    let Some((down, left)) = divided_down(on, x, by)? else { return Ok(None) };
+    let Some((down, left)) = divided_down(on, x, by, true)? else { return Ok(None) };
     let width = x.len();
-    let negative = on.b().negative(x);
-    let (quotient, remainder) = if on.always(-negative)? {
+    // The sum has the sign of its quotient rounded down. The size of either may settle it, or that nothing is left.
+    let sizes = on.limits(&[x.clone(), down.clone()]);
+    let exact = on.b().is_zero(&left);
+    let (above, below) = (sizes[0].0 >= 0 || sizes[1].0 >= 0, sizes[0].1 <= 0 || sizes[1].1 < 0);
+    let zero = on.b().constant(0, width);
+    let negative = on.b().slt(&down, &zero);
+    let (quotient, remainder) = if above || on.always(exact)? || !below && on.always(-negative)? {
         (down, left)
     } else {
-        // One more than rounded down where a negative dividend leaves something.
-        let always = on.always(negative)?;
+        // One more than rounded down where a dividend that is not positive leaves something.
+        let always = below || on.always(negative)?;
         let b = on.b();
-        let some = -b.is_zero(&left);
-        let up = if always { some } else { b.and(negative, some) };
+        let up = if always { -exact } else { b.and(negative, -exact) };
         let one = b.zext(&vec![up], width);
         let by = b.constant(by, width);
         let back = b.mul(&one, &by);
-        (b.add(&down, &one), b.sub(&left, &back))
+        let remainder = b.sub(&left, &back);
+        b.zero_where(&remainder, &left);
+        (b.add(&down, &one), remainder)
     };
     Ok(Some((if d < 0 { on.b().neg(&quotient) } else { quotient }, remainder)))
 }
 
-/// `floor(x / d)` and what is left, from zero to `d` less one, for `d` above one.
-fn divided_down(on: &mut impl Known, x: &Bits, d: i64) -> Result<Option<(Bits, Bits)>, Stop> {
+/// `floor(x / d)` and what is left, from zero to `d` less one, for `d` above one. Only for a sum with multiples of `d`, if
+/// `parts`: truncating is simpler where there are none.
+fn divided_down(on: &mut impl Known, x: &Bits, d: i64, parts: bool) -> Result<Option<(Bits, Bits)>, Stop> {
     let width = x.len();
     let (by, end) = (i128::from(d), 1i128 << (width - 1));
     if by <= 1 || by >= end || on.b().takes_terms() {
@@ -84,7 +104,10 @@ fn divided_down(on: &mut impl Known, x: &Bits, d: i64) -> Result<Option<(Bits, B
     }
     let sum = on.b().sum_of(x);
     let (whole, rest) = sum.split(by);
-    if whole.terms().is_empty() {
+    if let Some(again) = cycles_in(on, x, &rest, by) {
+        return Err(again);
+    }
+    if parts && whole.terms().is_empty() {
         return Ok(None);
     }
     let mut proved = Vec::new();
@@ -126,16 +149,47 @@ fn divided_down(on: &mut impl Known, x: &Bits, d: i64) -> Result<Option<(Bits, B
     Ok(Some((b.sub(&quotient, &up), left)))
 }
 
+/// Why to start again: a wide input counts more than once in what is left of the sum, `400 * day + 591` by 146,097 for one, so
+/// that its own quotient by the divisor says nothing of the sum's.
+fn cycles_in(on: &mut impl Known, x: &Bits, rest: &Sum, by: i128) -> Option<Stop> {
+    rest.terms().iter().find_map(|&(id, k)| {
+        let word = on.b().word_of(id);
+        let (low, high) = on.b().limits(&word);
+        if k.abs() == 1 || high - low < 1 << 32 {
+            return None;
+        }
+        // The position counts from where the program has its zero, if it adds that to the input before it multiplies.
+        let zero = match on.b().multiplied(x) {
+            Some((_, of)) if of.terms().iter().any(|&(other, times)| other == id && times == 1) => of.constant(),
+            _ => rest.constant().div_euclid(k),
+        };
+        let common = gcd(k.abs(), by);
+        let (input, before) = on.b().input_in(&word)?;
+        on.as_cycles(&input, i64::try_from(by / common).ok()?, i64::try_from(-zero - before).ok()?)
+    })
+}
+
+fn gcd(a: i128, b: i128) -> i128 {
+    if b == 0 { a } else { gcd(b, a % b) }
+}
+
 /// What each word of a sum can be, where the sum's own word has its value over the integers, and so has each part of
 /// it. A word that may be too large by its own limits has a share of what the others leave, and is asked for that first.
 /// Where the shares are too small, the sum is asked for as a whole.
 fn counted(on: &mut impl Known, sum: &Sum, width: usize) -> Result<Option<Vec<(u32, (i128, i128))>>, Stop> {
     let end = 1i128 << (width - 1);
+    let words: Vec<Bits> = sum.terms().iter().map(|&(id, _)| on.b().word_of(id)).collect();
+    let every = on.limits(&words);
+    let all = sum.terms().iter().zip(&every).try_fold((sum.constant(), sum.constant()), |all, (&(_, k), &(low, high))| {
+        let (one, other) = (k.checked_mul(low)?, k.checked_mul(high)?);
+        Some((all.0.checked_add(one.min(other))?, all.1.checked_add(one.max(other))?))
+    });
+    if all.is_some_and(|(low, high)| low >= -end && high < end) {
+        return Ok(Some(sum.terms().iter().map(|t| t.0).zip(every).collect()));
+    }
     let mut room = end - 1 - sum.constant().abs();
     let (mut found, mut large) = (Vec::new(), Vec::new());
-    for &(id, k) in sum.terms() {
-        let word = on.b().word_of(id);
-        let limits = on.b().limits(&word);
+    for (&(id, k), (word, limits)) in sum.terms().iter().zip(words.into_iter().zip(every)) {
         let most = k.abs() * limits.0.abs().max(limits.1.abs());
         if most > end / 64 {
             large.push((id, word, k));
@@ -174,6 +228,14 @@ mod tests {
             &mut self.b
         }
 
+        fn limits(&mut self, words: &[Bits]) -> Vec<(i128, i128)> {
+            words.iter().map(|word| self.b.limits(word)).collect()
+        }
+
+        fn as_cycles(&self, _: &Bits, _: i64, _: i64) -> Option<Stop> {
+            None
+        }
+
         fn always(&mut self, c: Lit) -> Result<bool, Stop> {
             let mut assumptions = self.guard.clone();
             assumptions.push(-c);
@@ -204,17 +266,28 @@ mod tests {
     }
 
     /// On every pair of bytes the rule gives what the divider gives, for weights and divisors of either sign, rounded
-    /// either way. Where the sum can wrap it gives nothing, as there it would be wrong.
+    /// either way. Where the sum can wrap it gives nothing, as there it would be wrong. Rounded down it is also taken where
+    /// nothing in the sum is a multiple of the divisor.
     #[test]
     fn a_divided_sum_is_what_the_divider_gives_on_every_input() {
-        let (mut taken, mut refused) = (0, 0);
-        for weights in [[10, 1, 0], [10, -3, 7], [-20, 1, 9], [4, 2, -5], [-12, 1, 3], [16, 5, -20]] {
+        let (mut taken, mut down, mut refused) = (0, 0, 0);
+        for weights in [[10, 1, 0], [10, -3, 7], [-20, 1, 9], [4, 2, -5], [-12, 1, 3], [16, 5, -20], [1, -1, 0]] {
             for d in [2, 3, 4, 5, 10, 16, -4, -10] {
                 for (places, by_circuit) in [(1, true), (1, false), (2, true), (7, true)] {
                     let (mut on, x) = weighed(weights, places, by_circuit);
                     let at = format!("{weights:?} by {d}, {places} places, {by_circuit}");
                     let by = on.b.constant(d, 8);
                     let (real, real_left) = on.b.sdivrem(&x, &by);
+                    if let Some((quotient, left)) = divided_down(&mut on, &x, d, false).unwrap() {
+                        down += 1;
+                        // Rounded down is one less than toward zero where the remainder is negative.
+                        let below = on.b.negative(&real_left);
+                        let (one, more) = (on.b.zext(&vec![below], 8), on.b.constant(d, 8));
+                        let (floor, up) = (on.b.sub(&real, &one), on.b.add(&real_left, &more));
+                        let least = on.b.ite_bits(below, &up, &real_left);
+                        let same = [on.b.eq(&quotient, &floor), on.b.eq(&left, &least)];
+                        assert!(same.into_iter().all(|c| on.always(c).unwrap()), "{at}, rounded down");
+                    }
                     let Some((quotient, left)) = divided(&mut on, &x, d).unwrap() else {
                         refused += 1;
                         continue;
@@ -222,20 +295,13 @@ mod tests {
                     taken += 1;
                     let same = [on.b.eq(&quotient, &real), on.b.eq(&left, &real_left)];
                     assert!(same.into_iter().all(|c| on.always(c).unwrap()), "{at}");
-                    if d > 0 {
-                        // Rounded down is one less than toward zero where the remainder is negative.
-                        let below = on.b.negative(&real_left);
-                        let (one, more) = (on.b.zext(&vec![below], 8), on.b.constant(d, 8));
-                        let (down, up) = (on.b.sub(&real, &one), on.b.add(&real_left, &more));
-                        let least = on.b.ite_bits(below, &up, &real_left);
-                        let (quotient, left) = divided_down(&mut on, &x, d).unwrap().expect("as before");
-                        let same = [on.b.eq(&quotient, &down), on.b.eq(&left, &least)];
-                        assert!(same.into_iter().all(|c| on.always(c).unwrap()), "{at}, rounded down");
-                    }
+                    let (none, real_none) = (on.b.is_zero(&left), on.b.is_zero(&real_left));
+                    let differ = on.b.xor(none, real_none);
+                    assert!(on.always(-differ).unwrap(), "{at}, nothing left");
                 }
             }
         }
-        assert!(taken > 40 && refused > 40, "{taken} taken, {refused} refused");
+        assert!(taken > 40 && refused > 40 && down > taken, "{taken} taken, {down} rounded down, {refused} refused");
     }
 
     /// 10 * 13 is -126 as a byte, a tenth of which is not 13.

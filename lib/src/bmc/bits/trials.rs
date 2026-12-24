@@ -11,7 +11,7 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use super::{is_const, own, real_operation, Bits, Blaster, Def, Lit, Model, FALSE, TRUE};
+use super::{is_const, real_operation, Bits, Blaster, Def, Lit, Model, FALSE, TRUE};
 
 /// The most inputs that are tried.
 const INPUTS: usize = 4096;
@@ -64,7 +64,7 @@ fn turn(m: &mut [u64; 64]) {
 
 impl Trials {
     /// `count` inputs, each word's value in each of them.
-    fn of(words: &[(Bits, Vec<i64>)], count: usize, room: usize) -> Trials {
+    pub(super) fn of(words: &[(Bits, Vec<i64>)], count: usize, room: usize) -> Trials {
         let mut trials = Trials { count, words: words.len(), room, ..Trials::default() };
         trials.keep(TRUE as usize, vec![u64::MAX; count.div_ceil(64)]);
         for (word, values) in words {
@@ -109,7 +109,7 @@ impl Trials {
     }
 
     /// The gate's row, evaluated with those of the gates it depends on, or `None` where that is more than the inputs.
-    fn row(&mut self, b: &Blaster, l: Lit) -> Option<(usize, u64)> {
+    pub(super) fn row(&mut self, b: &Blaster, l: Lit) -> Option<(usize, u64)> {
         let mut stack = vec![l.unsigned_abs() as usize];
         while let Some(&v) = stack.last() {
             if self.at(v) != UNKNOWN {
@@ -166,7 +166,7 @@ impl Trials {
     }
 
     /// A word's values at 64 inputs, sign-extended.
-    fn values(&self, word: &Bits, lane: usize) -> [u64; 64] {
+    pub(super) fn values(&self, word: &Bits, lane: usize) -> [u64; 64] {
         let mut values = [0; 64];
         for (k, value) in values.iter_mut().enumerate() {
             let (at, not) = self.start(word[k.min(word.len() - 1)]);
@@ -205,7 +205,7 @@ impl Trials {
 
     /// The inputs that make every condition true, as far as those with a row say, one bit each, and the conditions that
     /// have none.
-    fn left(&mut self, b: &Blaster, conditions: &[Lit]) -> (Vec<u64>, Vec<Lit>) {
+    pub(super) fn left(&mut self, b: &Blaster, conditions: &[Lit]) -> (Vec<u64>, Vec<Lit>) {
         let lanes = self.lanes();
         // The last word may have room for more inputs. What it holds there is the input of zeros, which the conditions
         // judge as they do any other.
@@ -349,9 +349,10 @@ impl Blaster {
         let bounds = self.bounds(conditions);
         let mut few: Vec<(Bits, Vec<i64>)> = Vec::new();
         for word in words {
-            let (low, high) = self.sums.limits(word);
-            let said = bounds.get(&word[..own(word)]).copied().unwrap_or((low, high));
-            let (low, high) = (low.max(said.0), high.min(said.1));
+            if !self.is_input(word) {
+                continue;
+            }
+            let (low, high) = self.limits_under(&bounds, word);
             if high - low < CHOICES {
                 few.push((word.clone(), (low as i64..=high as i64).filter(|&v| can_be(word, v)).collect()));
             }
@@ -435,57 +436,53 @@ impl Blaster {
         self.trials = trials;
         row
     }
-
-    /// Notes what the comparison `l` of an input with a constant says of it either way.
-    pub(super) fn note_comparison(&mut self, l: Lit, a: &Bits, b: &Bits, equal: bool) {
-        if is_const(l) || self.words {
-            return;
-        }
-        let (x, c, less) = match (self.constant_value(a), self.constant_value(b)) {
-            (None, Some(c)) => (a, i128::from(c), true),
-            (Some(c), None) => (b, i128::from(c), false),
-            _ => return,
-        };
-        let x = &x[..own(x)];
-        if !x.iter().all(|&l| is_const(l) || matches!(self.defs[l.unsigned_abs() as usize], Def::Input)) {
-            return;
-        }
-        let every = (i128::from(i64::MIN), i128::from(i64::MAX));
-        let (yes, no) = if equal { ((c, c), every) } else if less { ((every.0, c - 1), (c, every.1)) } else { ((c + 1, every.1), (every.0, c)) };
-        for (l, said) in [(l, yes), (-l, no)] {
-            if said != every {
-                self.said.entry(l).or_insert_with(|| (x.to_vec(), said));
-            }
-        }
-    }
-
-    /// The values that the conditions leave each word they compare with a constant, by its own bits.
-    fn bounds(&self, conditions: &[Lit]) -> HashMap<Bits, (i128, i128)> {
-        let mut bounds: HashMap<Bits, (i128, i128)> = HashMap::new();
-        let mut hold = conditions.to_vec();
-        while let Some(l) = hold.pop() {
-            if let Some((x, (low, high))) = self.said.get(&l) {
-                let left = bounds.entry(x.clone()).or_insert((*low, *high));
-                *left = (left.0.max(*low), left.1.min(*high));
-            }
-            if let Def::And(x, y) = self.defs[l.unsigned_abs() as usize] {
-                if l > 0 {
-                    hold.extend([x, y]);
-                }
-            }
-        }
-        bounds
-    }
 }
 
 /// Whether the word can have the value at all: its constant bits, and the ones that are one variable.
-fn can_be(word: &Bits, value: i64) -> bool {
+pub(super) fn can_be(word: &Bits, value: i64) -> bool {
     let bit = |k: usize| value >> k & 1 == 1;
     word.iter().enumerate().all(|(k, &l)| match l {
         TRUE => bit(k),
         FALSE => !bit(k),
         l => word[..k].iter().position(|m| m.abs() == l.abs()).is_none_or(|j| (bit(j) == bit(k)) == (word[j] == l)),
     })
+}
+
+/// Words at every choice of values for some inputs, for a test that compares them with numbers.
+#[cfg(test)]
+pub(super) struct AtAll {
+    trials: Trials,
+    pub(super) count: usize,
+}
+
+#[cfg(test)]
+impl AtAll {
+    /// Every choice of one value for each input, the first input's changing slowest, and the values it has in each.
+    pub(super) fn of(inputs: &[(&Bits, Vec<i64>)]) -> (AtAll, Vec<Vec<i64>>) {
+        let count: usize = inputs.iter().map(|(_, values)| values.len()).product();
+        let mut each = count;
+        let columns: Vec<Vec<i64>> = inputs.iter().map(|(_, values)| {
+            each /= values.len();
+            (0..count).map(|k| values[k / each % values.len()]).collect()
+        }).collect();
+        let words: Vec<(Bits, Vec<i64>)> = inputs.iter().zip(&columns).map(|((word, _), column)| ((*word).clone(), column.clone())).collect();
+        (AtAll { trials: Trials::of(&words, count, usize::MAX), count }, columns)
+    }
+
+    /// The word's signed value in each choice.
+    pub(super) fn values(&mut self, b: &Blaster, word: &Bits) -> Vec<i64> {
+        for &l in word {
+            self.trials.row(b, l).expect("a word of the inputs");
+        }
+        (0..self.count).step_by(64).flat_map(|from| self.trials.values(word, from / 64)).take(self.count).map(|v| v as i64).collect()
+    }
+
+    /// Whether every one of the literals holds in each choice.
+    pub(super) fn hold(&mut self, b: &Blaster, all: &[Lit]) -> Vec<bool> {
+        let (left, others) = self.trials.left(b, all);
+        assert!(others.is_empty(), "{others:?} depend on more");
+        (0..self.count).map(|k| left[k / 64] >> (k % 64) & 1 == 1).collect()
+    }
 }
 
 #[cfg(test)]

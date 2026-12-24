@@ -26,13 +26,35 @@ impl Sum {
         Sum { constant: 0, terms: vec![(id, 1)] }
     }
 
+    pub(super) fn of_constant(constant: i128) -> Sum {
+        Sum { constant, terms: Vec::new() }
+    }
+
+    /// The constant and the terms, in any order, modulo two to the width.
+    pub(super) fn new(constant: i128, terms: impl IntoIterator<Item = (u32, i128)>, width: usize) -> Option<Sum> {
+        terms.into_iter().try_fold(Sum::of_constant(wrap(constant, width)), |sum, (id, k)| sum.with(k, &Sum::word(id), width))
+    }
+
     pub(super) fn constant(&self) -> i128 {
         self.constant
+    }
+
+    /// The sum and `k` times another, modulo two to the width.
+    pub(super) fn with(&self, k: i128, other: &Sum, width: usize) -> Option<Sum> {
+        self.plus(1, other, k, |v| wrap(v, width))
     }
 
     /// The words and how often each counts.
     pub(super) fn terms(&self) -> &[(u32, i128)] {
         &self.terms
+    }
+
+    /// The sum as `k * other + constant`: `k` and the constant.
+    pub(super) fn multiple_of(&self, other: &Sum) -> Option<(i128, i128)> {
+        let (&(_, first), &(_, of)) = (self.terms.first()?, other.terms.first()?);
+        let k = first / of;
+        let same = self.terms.len() == other.terms.len() && self.terms.iter().zip(&other.terms).all(|(x, y)| x.0 == y.0 && x.1 == k * y.1);
+        same.then(|| (k, self.constant - k * other.constant))
     }
 
     /// `self` as `d * whole + rest`: the terms that are multiples of `d`, and the others with what the constant leaves,
@@ -41,6 +63,13 @@ impl Sum {
         let (whole, rest): (Vec<_>, Vec<_>) = self.terms.iter().partition(|(_, k)| k % d == 0);
         (Sum { constant: self.constant.div_euclid(d), terms: whole.into_iter().map(|(id, k)| (id, k / d)).collect() },
          Sum { constant: self.constant.rem_euclid(d), terms: rest })
+    }
+
+    /// The sum with other words and a constant in place of the terms that are `out`, modulo two to the width.
+    pub(super) fn instead(&self, out: impl Fn(u32) -> bool, with: Vec<(u32, i128)>, constant: i128, width: usize) -> Sum {
+        let left = Sum { constant: self.constant + constant, terms: self.terms.iter().filter(|(id, _)| !out(*id)).copied().collect() };
+        let reduce = |v| wrap(v, width);
+        with.into_iter().fold(left, |sum, (id, times)| sum.plus(1, &Sum::word(id), times, reduce).expect("few terms"))
     }
 
     /// `k * self + l * other`, each number taken through `reduce`. `None` past [`TERMS`] or an `i128`.
@@ -68,6 +97,8 @@ enum Made {
     /// What truncating `a / d` leaves, for a constant `d` that is neither zero nor minus one, and the quotient.
     Remainder(Bits, i64, Bits),
     Quotient(Bits, i64),
+    /// One of two words.
+    Choice(Bits, Bits),
 }
 
 /// A word's signed value as a sum of other words' signed values, over the integers, and its bounds.
@@ -235,6 +266,11 @@ impl Sums {
                 (low, high) = (low.max(one.min(other)), high.min(one.max(other)));
                 None
             }
+            Some(Made::Choice(a, b)) => {
+                let (a, b) = (self.exact(&a, depth + 1), self.exact(&b, depth + 1));
+                (low, high) = (low.max(a.low.min(b.low)), high.min(a.high.max(b.high)));
+                None
+            }
             None => None,
         };
         let sum = sum.unwrap_or_else(|| Sum::word(self.number(x)));
@@ -271,6 +307,32 @@ impl Sums {
         let ((low, high), (l_low, l_high)) = (ends(a_low, a_high, k), ends(b_low, b_high, l));
         let (low, high) = (low + l_low, high + l_high);
         (low == wrap(low, a.len()) && high == wrap(high, a.len())).then_some((low, high))
+    }
+
+    /// The number of a word in the sums.
+    pub(super) fn id_of(&mut self, x: &Bits) -> u32 {
+        self.number(x)
+    }
+
+    /// The word that already is the sum, or the constant it is.
+    pub(super) fn known(&self, width: usize, sum: &Sum) -> Option<Bits> {
+        if sum.terms.is_empty() {
+            return Some(constant(sum.constant, width));
+        }
+        self.first.get(&(width, sum.clone())).cloned()
+    }
+
+    /// What `x` was computed from by a multiplication with a constant and the addition of one.
+    pub(super) fn multiplied(&self, x: &Bits) -> Option<Bits> {
+        let mut x = x;
+        loop {
+            match self.made.get(x)? {
+                Made::Sum(a, k, _, 0) if *k != 1 => return Some(a.clone()),
+                Made::Sum(a, 1, b, 1) if value(b).is_some() => x = a,
+                Made::Sum(b, 1, a, 1) if value(b).is_some() => x = a,
+                _ => return None,
+            }
+        }
     }
 
     /// The word a sum's term counts.
@@ -348,6 +410,29 @@ impl Sums {
         self.keep(r, sum);
     }
 
+    /// The word and the constant that `x` is the quotient of, where it is one.
+    pub(super) fn quotient(&self, x: &Bits) -> Option<(Bits, i64)> {
+        match self.made.get(x) {
+            Some(Made::Quotient(a, d)) => Some((a.clone(), *d)),
+            _ => None,
+        }
+    }
+
+    /// `x` is one of two words, whichever it is.
+    pub(super) fn record_choice(&mut self, x: &Bits, a: &Bits, b: &Bits) {
+        if value(x).is_none() && !self.sums.contains_key(x) && x != a && x != b {
+            self.made.insert(x.clone(), Made::Choice(a.clone(), b.clone()));
+        }
+    }
+
+    /// The two words that `x` is one of, where it was built so.
+    pub(super) fn chosen(&self, x: &Bits) -> Option<(Bits, Bits)> {
+        match self.made.get(x) {
+            Some(Made::Choice(a, b)) => Some((a.clone(), b.clone())),
+            _ => None,
+        }
+    }
+
     /// The low half of a long, as the int its sum makes it.
     pub(super) fn narrowed(&mut self, x: &Bits) -> Bits {
         let low = x[..32].to_vec();
@@ -411,6 +496,21 @@ impl Sums {
             ints.push((a, k, b, l));
         }
         (difference.constant == 0).then_some(ints)
+    }
+
+    /// Where two sums have a word in common, what is left of their difference when each word is on the side where it counts
+    /// positive.
+    pub(super) fn without_common(&mut self, a: &Bits, b: &Bits) -> Option<(Sum, Sum)> {
+        let (x, y) = (self.of(a), self.of(b));
+        if !x.terms.iter().any(|t| y.terms.iter().any(|other| other.0 == t.0)) {
+            return None;
+        }
+        let difference = x.plus(1, &y, -1, |v| wrap(v, a.len()))?;
+        let side = |sign: i128| {
+            let terms = difference.terms.iter().filter(|t| t.1 * sign > 0).map(|&(id, k)| (id, k * sign)).collect();
+            Sum { constant: (difference.constant * sign).max(0), terms }
+        };
+        Some((side(1), side(-1)))
     }
 
     /// Whether the two have one sum, or sums that differ by a constant. `None` where that says nothing.

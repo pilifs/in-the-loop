@@ -12,12 +12,16 @@
 use std::collections::HashMap;
 use std::fmt;
 
+mod bounds;
+mod choices;
+mod cycles;
 mod products;
 mod trials;
 
 use super::sat::{Gate, WordOp};
 use super::lookups::Lookups;
 use super::sums::{Sum, Sums};
+pub(super) use bounds::Bounds;
 
 /// A propositional literal: a positive or negative variable number, as a SAT solver numbers them.
 pub type Lit = i32;
@@ -288,7 +292,23 @@ pub struct Blaster {
     /// The inputs of claims about few of them ([`trials`]), what comparisons with constants say of an input, answers about
     /// conditions that are apart from the inputs, and the last model where it is one of those inputs.
     trials: Vec<trials::Trials>,
-    said: HashMap<Lit, (Bits, (i128, i128))>,
+    /// The inputs that are written as cycles and a position, and the longs with one of them by the int each was narrowed to.
+    /// Then the words of few values that are tried along with a position, what the bits of both and any other gate depend
+    /// on, and what sums were found to be at every position ([`cycles`]).
+    positions: Vec<cycles::Cycle>,
+    halved: HashMap<Bits, Bits>,
+    few: Vec<Bits>,
+    leaves: HashMap<usize, cycles::Of>,
+    of: Vec<cycles::Of>,
+    #[allow(clippy::type_complexity)]
+    found: HashMap<(usize, Vec<(u32, i128)>, Vec<Vec<i64>>, Vec<Lit>), Option<Vec<(Bits, i64)>>>,
+    #[allow(clippy::type_complexity)]
+    lines: HashMap<(usize, Vec<(u32, i128)>, Vec<Vec<i64>>, Vec<Lit>), Option<(i128, Vec<(Bits, i128)>)>>,
+    said: HashMap<Lit, bounds::Said>,
+    /// Words that are zero exactly where another one is.
+    zeros: HashMap<Bits, Bits>,
+    /// What some conditions leave the words they speak of ([`bounds`]).
+    bounded: (Vec<Lit>, std::rc::Rc<Bounds>),
     apart: HashMap<Vec<Lit>, Option<Vec<(usize, bool)>>>,
     point: Option<std::cell::RefCell<Model>>,
     /// How many inputs were listed, and how many calls they answered without the solver.
@@ -424,7 +444,7 @@ impl Blaster {
         let words = solver.terms().is_some();
         assert!(!(words && transcript.is_some()), "a transcript records clauses, and this solver is given terms");
         let call_boundary = transcript.as_ref().map(|_| String::new());
-        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), halves: HashMap::new(), sums: Sums::default(), lookups: Lookups::default(), trials: Vec::new(), said: HashMap::new(), apart: HashMap::new(), point: None, listed: 0, tries: 0, congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
+        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), halves: HashMap::new(), sums: Sums::default(), lookups: Lookups::default(), trials: Vec::new(), positions: Vec::new(), halved: HashMap::new(), few: Vec::new(), leaves: HashMap::new(), of: Vec::new(), found: HashMap::new(), lines: HashMap::new(), said: HashMap::new(), zeros: HashMap::new(), bounded: Default::default(), apart: HashMap::new(), point: None, listed: 0, tries: 0, congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
         b.clause(&[TRUE]);
         b
     }
@@ -808,6 +828,11 @@ impl Blaster {
         if b == TRUE {
             return a;
         }
+        if !self.positions.is_empty() {
+            if let Some(o) = self.and_within(a, b) {
+                return o;
+            }
+        }
         let key = (0, a.min(b), a.max(b), 0);
         if let Some(&o) = self.gates.get(&key) {
             return o;
@@ -820,6 +845,20 @@ impl Blaster {
         }
         self.gates.insert(key, o);
         o
+    }
+
+    /// The conjunction of two literals of which one is a conjunction that has the other in it, or is not one: conditions that
+    /// paths split on and join by are then the simple ones they are.
+    fn and_within(&mut self, a: Lit, b: Lit) -> Option<Lit> {
+        [(a, b), (b, a)].into_iter().find_map(|(x, y)| {
+            let Def::And(p, q) = self.defs[y.unsigned_abs() as usize] else { return None };
+            match (x == p || x == q, x == -p || x == -q) {
+                (true, _) if y > 0 => Some(y),
+                (_, true) => Some(if y > 0 { FALSE } else { x }),
+                (true, _) => Some(self.and(x, if x == p { -q } else { -p })),
+                _ => None,
+            }
+        })
     }
 
     pub fn or(&mut self, a: Lit, b: Lit) -> Lit {
@@ -985,7 +1024,8 @@ impl Blaster {
         self.encoding(|s| match s.sums.find(a, k, b, l) {
             Ok(word) => word,
             Err(sum) => {
-                let mut out = build(s);
+                let small = sum.as_ref().filter(|sum| s.cancels(a, b, sum)).cloned();
+                let mut out = if let Some(small) = small { s.weigh(&small, a.len()) } else { build(s) };
                 if let Some((low, high)) = s.sums.reach(a, k, b, l) {
                     fit(&mut out, low, high);
                 }
@@ -1031,6 +1071,13 @@ impl Blaster {
     /// The least and the greatest value `x` can have, as far as is known without its circuit.
     pub(super) fn limits(&mut self, x: &Bits) -> (i128, i128) {
         self.sums.limits(x)
+    }
+
+    /// The word that `x` is a multiple of, plus a constant, as it was computed, and what that word is as a sum.
+    pub(super) fn multiplied(&mut self, x: &Bits) -> Option<(Bits, Sum)> {
+        let of = self.sums.multiplied(x)?;
+        let sum = self.sums.of(&of);
+        Some((of, sum))
     }
 
     /// Whether `x` is `sum` over the integers whatever its words are, and `parts` of it all fit the width.
@@ -1084,7 +1131,19 @@ impl Blaster {
 
     /// A long as an int, `l2i`: its low half.
     pub fn narrowed(&mut self, x: &Bits) -> Bits {
-        if self.words { self.trunc(x, 32) } else { self.sums.narrowed(x) }
+        if self.words {
+            return self.trunc(x, 32);
+        }
+        let low = self.sums.narrowed(x);
+        if !self.positions.is_empty() {
+            // The int and each word of its sum, as [`Blaster::widened`] looks them up.
+            let words = self.sums.of(x).terms().iter().map(|&(id, _)| self.sums.word_of(id)).collect::<Vec<_>>();
+            for word in words.iter().chain([x]) {
+                self.halved.entry(word[..32].to_vec()).or_insert_with(|| word.clone());
+            }
+            self.halved.insert(low.clone(), x.clone());
+        }
+        low
     }
 
     /// A product for a solver that takes terms: a factor of zero or one folds, any other is one word-level operation.
@@ -1155,6 +1214,12 @@ impl Blaster {
         if self.known_equal(a, b) == Some(true) {
             return FALSE;
         }
+        if is_zero_const(b) && self.has_cycles(a) {
+            let sum = self.sums.of(a);
+            if let Some(less) = self.sign(&sum, a.len()) {
+                return less;
+            }
+        }
         let last = own(a).max(own(b)) - 1;
         let (mut fa, mut fb) = (a[..=last].to_vec(), b[..=last].to_vec());
         fa[last] = -fa[last];
@@ -1181,8 +1246,13 @@ impl Blaster {
         match self.known_equal(a, b) {
             Some(same) => if same { TRUE } else { FALSE },
             None => {
-                let same = self.encoding(|s| s.eq_built(a, b));
-                self.note_comparison(same, a, b, true);
+                // A remainder is zero where the one of the division rounded down is, whatever the sign.
+                let a = if is_zero_const(b) { self.zeros.get(a).cloned().unwrap_or_else(|| a.clone()) } else { a.clone() };
+                let a = &a;
+                let sides = self.without_common(a, b);
+                let (x, y) = sides.as_ref().map_or((a, b), |(x, y)| (x, y));
+                let same = self.encoding(|s| s.eq_built(x, y));
+                self.note_comparison(same, x, y, true);
                 same
             }
         }
@@ -1216,6 +1286,22 @@ impl Blaster {
             return None;
         }
         self.encoding(|s| s.sums.equal(a, b))
+    }
+
+    /// Notes that a word is zero exactly where another one is, which is simpler to ask.
+    pub(super) fn zero_where(&mut self, x: &Bits, other: &Bits) {
+        if x != other && self.constant_value(x).is_none() {
+            self.zeros.insert(x.clone(), other.clone());
+        }
+    }
+
+    /// The two sides of an equation of sums without the terms that both have, as words that are equal where the sums are.
+    fn without_common(&mut self, a: &Bits, b: &Bits) -> Option<(Bits, Bits)> {
+        if a.len() > 64 || self.words {
+            return None;
+        }
+        let (x, y) = self.encoding(|s| s.sums.without_common(a, b))?;
+        Some((self.weigh(&x, a.len()), self.weigh(&y, a.len())))
     }
 
     fn eq_built(&mut self, a: &Bits, b: &Bits) -> Lit {
@@ -1922,6 +2008,37 @@ impl Blaster {
         model
     }
 
+    /// The model with inputs among the bits of words set to values. What it knew of other gates is worked out anew.
+    pub(super) fn moved(&mut self, model: &Model, to: &[(Bits, i64)]) -> Model {
+        let mut inputs: Vec<(usize, bool)> = Vec::new();
+        for (page, values) in model.pages.iter().enumerate().filter_map(|(k, page)| Some((k, page.as_ref()?))) {
+            for word in 0..PAGE_WORDS {
+                let mut known = values[word];
+                while known != 0 {
+                    let bit = known.trailing_zeros() as usize;
+                    known &= known - 1;
+                    let v = (page * PAGE_WORDS + word) * 64 + bit;
+                    if v > 1 && matches!(self.defs[v], Def::Input) {
+                        inputs.push((v, values[PAGE_WORDS + word] >> bit & 1 == 1));
+                    }
+                }
+            }
+        }
+        for (word, value) in to {
+            for (k, &l) in word.iter().enumerate().filter(|(_, &l)| !is_const(l)) {
+                let v = l.unsigned_abs() as usize;
+                if matches!(self.defs[v], Def::Input) {
+                    inputs.push((v, (value >> k.min(63) & 1 == 1) == (l > 0)));
+                }
+            }
+        }
+        let mut moved = Model { salt: model.salt, ..Model::default() };
+        for (v, value) in inputs {
+            moved.set(v, value);
+        }
+        moved
+    }
+
     /// Gives the inputs among `to`, in `model`, the values `from` has there, bit by bit: a state's new, free
     /// values set to the ones they replace.
     pub fn carry(&mut self, model: &mut Model, from: &Bits, to: &Bits) {
@@ -2051,7 +2168,16 @@ impl Blaster {
             self.evaluate(model, lit);
             return model.lit(lit).expect("evaluated");
         }
-        self.numbered(lit).and_then(|l| self.solver.value(l)).unwrap_or(false)
+        match self.numbered(lit) {
+            Some(l) => self.solver.value(l).unwrap_or(false),
+            None if matches!(self.defs[lit.unsigned_abs() as usize], Def::Input) => false,
+            // The solver was not asked about the gate. It is what its inputs make it.
+            None => {
+                let mut model = self.snapshot();
+                self.evaluate(&mut model, lit);
+                model.lit(lit).expect("evaluated")
+            }
+        }
     }
 
     /// A value's bits in the last model, sign-extended.

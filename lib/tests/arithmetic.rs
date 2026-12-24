@@ -504,3 +504,37 @@ fn few_inputs_are_tried_and_not_searched() {
     let boxes = asked(&classes, "Few", "oneBox", "a >= 0 && a <= 200");
     assert!(boxes.verdict == Verdict::Unverifiable && boxes.problem.as_ref().unwrap().contains("Integer cache"), "{boxes:?}");
 }
+
+/// Calendars repeat, so a day is written as cycles and a day of one, and what is left of a claim is tried at each day of the
+/// cycle. The claims hold for every day up to the last one that fits, and fail at the next. A formula that is wrong on one day
+/// of a cycle, or on one day of all, is refuted there. With two inputs, or some hours beside a day, it is the same.
+#[test]
+fn a_calendar_is_right_on_every_day_it_can_count() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = fixture("Cycles") else { return };
+    run(Command::new("java").arg("-cp").arg(&classes).arg("Cycles"));
+    let days = "day >= -4611686018427387904L && day <= 2305843009213693951L";
+    let dates = "day >= -365243219162L && day <= 365241780471L";
+    for (method, guard, cycles, wrong) in [
+        ("inItsYear", days, vec![1461], None),
+        ("roundedLess", days, vec![1461], Some(&(|day: i64| day.rem_euclid(1461) == 1095) as &dyn Fn(i64) -> bool)),
+        ("roundedLessOn", "day >= 0 && day <= 2305843009213693951L && inCycle >= 0 && inCycle < 1095 && day % 1461 == inCycle", vec![1461], None),
+        ("roundedLessOn", "day >= 0 && day <= 2305843009213693951L && inCycle >= 0 && inCycle < 1096 && day % 1461 == inCycle", vec![1461], Some(&|day| day % 1461 == 1095)),
+        ("allButOne", days, vec![1461], Some(&|day| day == 123_456_789_012_345)),
+        ("allButZero", days, vec![1461], Some(&|day| day == 0)),
+        ("yearFitsAnInt", "day >= -784368402432L && day <= 784368402431L", vec![1461], None),
+        ("yearFitsAnInt", "day >= -784368402432L && day <= 784368402432L", vec![1461], Some(&|day| day == 784_368_402_432)),
+        ("hoursOn", "day >= -100000000000000000L && day <= 90000000000000000L && hours >= -48 && hours <= 48", vec![1461], None),
+        ("between", "a >= -1000000000000000000L && a <= 1000000000000000000L && b >= -1000000000000000000L && b <= 1000000000000000000L", vec![1461, 1461], None),
+        ("boxed", days, vec![1461], Some(&|day| day.rem_euclid(1461) == 99)),
+        ("dateAndBack", dates, vec![146_097], None),
+        ("dayAfter", dates, vec![146_097], Some(&|day| day == 365_241_780_471)),
+    ] {
+        let answer = asked(&classes, "Cycles", method, guard);
+        match wrong {
+            None => assert_eq!(answer.verdict, Verdict::Verified, "{method} where {guard}: {}", answer.output),
+            Some(wrong) => assert!(wrong(refuted_at(&answer)), "{method} where {guard}: {}", refuted_at(&answer)),
+        }
+        assert_eq!(answer.search.unwrap().native.unwrap().cycles, cycles, "{method} where {guard}");
+    }
+}
