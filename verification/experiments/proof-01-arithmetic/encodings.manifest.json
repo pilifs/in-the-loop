@@ -1,0 +1,119 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "proof-01-encodings",
+ "created": "2026-12-24T04:32:50+00:00",
+ "title": "proof-01-arithmetic · the NaN claims with results of any encoding, and the two JARs with a witness",
+ "submitted": {
+  "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md"
+ },
+ "template": {
+  "purpose": "verify",
+  "workload": "verification",
+  "description": "The registered obligations of A6 again, on the same deployments, studies, bounds and time limits as the batch proof-01-baseline, and the comparison of the two A7 JARs whose measurement stopped there without an answer. The checker is the one of this commit. It takes the bits of a NaN result as a value the platform chooses, and a difference between two versions names its input. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "labels": {
+   "capability": [
+    "jvmcontract:prove",
+    "jvmcontract:equivalence",
+    "public:jvm"
+   ]
+  },
+  "requires": [
+   "java",
+   "javac",
+   "jvmcontract"
+  ],
+  "environment": {
+   "network": "none"
+  }
+ },
+ "rows": [
+  {
+   "row": "A6-search",
+   "override": {
+    "title": "A6 search · A NaN search without committing to a payload",
+    "case": "A6",
+    "needs": [
+     {
+      "readiness": "fa88a8bdb2887fd3e4466b8dd0396bc6cb4aedb9ab13c52fc4e65caf0177b4d0"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A6 encodings --part search --only A6.1,A6.exact,A6.floats,A6.control,A6.n-first --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/encodings/A6-search"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "4m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A6-payload",
+   "override": {
+    "title": "A6 payload · A NaN search without committing to a payload",
+    "case": "A6",
+    "needs": [
+     {
+      "readiness": "fa88a8bdb2887fd3e4466b8dd0396bc6cb4aedb9ab13c52fc4e65caf0177b4d0"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A6 encodings --part payload --only A6.unordered,A6.addition,A6.classified,A6.n-finite,A6.open-kept,A6.open-canonical --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/encodings/A6-payload"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "4m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A7-jar",
+   "override": {
+    "title": "A7 jar · The two released versions as they are",
+    "case": "A7",
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A7 encodings --part jar --only A7.jar --no-table --registration verification/experiments/proof-01-arithmetic/registration.overloads.json"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/encodings/A7-jar"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "4m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  }
+ ]
+}

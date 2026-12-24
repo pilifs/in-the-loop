@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T04:30:46.661Z",
-  "duration_seconds": 6903,
+  "ended": "2026-12-24T04:34:09.067Z",
+  "duration_seconds": 7105,
   "stats": {
     "turns": 1,
-    "api_calls": 182,
-    "tool_calls": 291,
+    "api_calls": 192,
+    "tool_calls": 302,
     "tool_errors": 2,
     "compactions": 2,
     "peak_context_tokens": 561845,
     "usage": {
-      "input_tokens": 366,
-      "output_tokens": 377794,
-      "cache_read_input_tokens": 59559673,
-      "cache_creation_input_tokens": 1196928
+      "input_tokens": 386,
+      "output_tokens": 387716,
+      "cache_read_input_tokens": 60867864,
+      "cache_creation_input_tokens": 1228239
     }
   },
   "tools": {
-    "Bash": 287,
+    "Bash": 298,
     "Read": 1,
     "TaskStop": 1,
     "ToolSearch": 1,
@@ -70,24 +70,24 @@
     {
       "index": 2,
       "started": "2026-12-24T04:26:28.467Z",
-      "ended": "2026-12-24T04:30:46.661Z",
+      "ended": "2026-12-24T04:34:09.067Z",
       "turns": 0,
-      "api_calls": 7,
+      "api_calls": 17,
       "usage": {
-        "input_tokens": 14,
-        "output_tokens": 15245,
-        "cache_read_input_tokens": 539169,
-        "cache_creation_input_tokens": 102817
+        "input_tokens": 34,
+        "output_tokens": 25167,
+        "cache_read_input_tokens": 1847360,
+        "cache_creation_input_tokens": 134128
       },
-      "peak_context_tokens": 116934
+      "peak_context_tokens": 148245
     }
   ],
   "log": {
-    "sha256": "9246f7826b25e512c512f14df3bc7380f52a11ec39eb06904c876760f1e41141",
-    "bytes": 2921497,
-    "lines": 1939,
+    "sha256": "e3e9ba17cbaf78ec0c3d71c87c1204254ce2374a4f70e21720eff3a91cb19b3a",
+    "bytes": 3019278,
+    "lines": 2007,
     "gzip_bytes": null,
-    "cutId": "7ef212d0bbf4abf3993b278cc5a2ee6aca7198ceca78d5e9f338000a1dc9cf62",
+    "cutId": "207498eb2a873faeed5ce28e984fe152fbee5e1447901556d61056c682cc5ce4",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -132,6 +132,14 @@
       "summary": "Decide NaN results of any encoding and name pair witnesses",
       "body": "The strict native checker stopped at every floating-point operation that can give a NaN, because the JVM leaves the sign and payload of such a result to the platform. It now takes the result's bits as a value the platform chooses: a proof holds for every encoding, a counterexample must fail for each of them, and a claim that only one encoding decides stays open. The NaN search of Commons Lang #1718 (A6) is decided on both sides this way, and the two claims that depend on an encoding stay open as registered.\n\nA regression check over integers with an assumption or an allowed change reported a difference in its text and left the machine-readable counterexample empty. Both original versions now run once on a JVM on the confirmed input, and the answer carries the input and what each version returned or threw. If the JVM shows no difference, no violation is reported. The baseline of Commons Numbers #223 (A7) found this.\n\nVerified by the unit, floating-point and pairing tests, by the change-based suite (8 of 8 targets, 1036 tests) and by local probes of A6 (16 of 16 obligations as registered).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9246f7826b25e512c512f14df3bc7380f52a11ec39eb06904c876760f1e41141"
+    },
+    {
+      "change_id": "qwyozssruyqkttqwvzupvmvywlpwspsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure the NaN claims again on the new checker (verification pending)",
+      "body": "Batch proof-01-encodings runs the registered obligations of Commons Lang #1718 (A6) on the checker that decides NaN results of any encoding, and compares the two released JARs of Commons Numbers #223 (A7) again.\n\nThe JAR comparison stopped in the baseline because the answer named no input. With an input it showed a defect of the measurement: the replay program ran the first overload that can hold the arguments, so a witness of pow(int, int) was confirmed on pow(long, int), where both versions agree. A linked successor registration names the parameter types. The questions, inputs and predictions are the same, and the first registration and its receipts stay as they are. A local probe now refutes the comparison at (-2, 31), as registered.\n\nJobs 20261224-043250-proof-01-encodings-a6-search-7c0803e3, 20261224-043250-proof-01-encodings-a6-payload-c7b98409, 20261224-043250-proof-01-encodings-a7-jar-6d63e89d.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e3e9ba17cbaf78ec0c3d71c87c1204254ce2374a4f70e21720eff3a91cb19b3a"
     }
   ],
   "logs": {
@@ -177,6 +185,15 @@
       "lines": 1939,
       "gzip_bytes": null,
       "cutId": "7ef212d0bbf4abf3993b278cc5a2ee6aca7198ceca78d5e9f338000a1dc9cf62",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "e3e9ba17cbaf78ec0c3d71c87c1204254ce2374a4f70e21720eff3a91cb19b3a": {
+      "url": null,
+      "bytes": 3019278,
+      "lines": 2007,
+      "gzip_bytes": null,
+      "cutId": "207498eb2a873faeed5ce28e984fe152fbee5e1447901556d61056c682cc5ce4",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

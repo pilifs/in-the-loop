@@ -88,8 +88,9 @@ def jvm(env, main, lines=None):
 
 
 def replay(env, entry, values):
-    method = entry.split("(")[0].replace("#", " ")
-    answer, = jvm(env, "Replay", [" ".join([method, *map(str, values)])])
+    method, _, types = entry.partition("(")
+    words = [method.replace("#", " "), *([types.rstrip(")").replace(" ", "")] if env["typed"] else []), *map(str, values)]
+    answer, = jvm(env, "TypedReplay" if env["typed"] else "Replay", [" ".join(words)])
     return answer
 
 
@@ -143,8 +144,9 @@ def statistics(row):
 
 
 def integers(row):
+    """The witness, or None where the answer names no input or one that is not an integer."""
     values = []
-    for item in wire.at(row, "counterexample", "inputs") or []:
+    for item in wire.at(row, "counterexample", "inputs") or [{}]:
         value = item.get("value")
         if isinstance(value, str) and value.lstrip("-").isdigit():
             value = int(value)
@@ -168,7 +170,7 @@ def judge(check, side, status, row, pair, base):
     if facts["verdict"] == "violation":
         values = integers(row)
         if values is None:
-            return dict(base, outcome="undecided", blocker="the witness is not made of integers")
+            return dict(base, outcome="undecided", blocker="the answer names no input made of integers")
         base["witness"] = values
         if check["kind"] == "equivalence":
             got = {s: replay(pair[s], check["entry"], values) for s in SIDES}
@@ -210,7 +212,9 @@ def run(name, label, only, seconds, registration, part=None, tables=True, runs=H
     try:
         for file, digest in case["files"].items():
             require(sha(HERE / "cases" / name / file) == digest, f"{file} differs from the registered study")
-        require(sha(HERE / "Replay.java") == reg["replay"], "Replay.java differs from the registration")
+        replays = {"Replay.java": reg["replay"], **({"TypedReplay.java": reg["typedReplay"]} if "typedReplay" in reg else {})}
+        for file, digest in replays.items():
+            require(sha(HERE / file) == digest, f"{file} differs from the registration")
         jdk = Path(reg["jdk"]["path"]).expanduser()
         with tempfile.TemporaryDirectory(prefix="proof-01-") as scratch:
             work = Path(scratch)
@@ -225,9 +229,9 @@ def run(name, label, only, seconds, registration, part=None, tables=True, runs=H
                 sources = [HERE / "cases" / name / f for f in (case.get("sources") or {}).get(side) or case["files"]]
                 javac = [jdk / "bin/javac", "-proc:none", "-parameters", "-g", "-encoding", "UTF-8", "-nowarn"]
                 subprocess.run([*javac, "-cp", path, "-d", classes, *sources], check=True, timeout=120, capture_output=True)
-                subprocess.run([*javac, "-d", tools, HERE / "Replay.java"], check=True, timeout=120, capture_output=True)
+                subprocess.run([*javac, "-d", tools, *(HERE / file for file in replays)], check=True, timeout=120, capture_output=True)
                 pair[side] = env = {"java": jdk / "bin/java", "jdk": jdk, "cwd": home, "home": home / "home", "tmp": home / "tmp",
-                                    "classes": classes, "classPath": path,
+                                    "classes": classes, "classPath": path, "typed": "typedReplay" in reg,
                                     "launch": os.pathsep.join([str(tools), str(classes), path])}
                 subjects = case["subject"] + (case.get("subjectFix") or [] if side == "fix" else [])
                 origins = jvm(env, "Replay", [f"origin {c}" for c in subjects])
