@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-24T08:37:10.301Z",
-  "duration_seconds": 22398,
+  "ended": "2026-12-24T08:47:33.146Z",
+  "duration_seconds": 23021,
   "stats": {
     "turns": 1,
-    "api_calls": 685,
-    "tool_calls": 904,
-    "tool_errors": 12,
-    "compactions": 5,
+    "api_calls": 721,
+    "tool_calls": 965,
+    "tool_errors": 13,
+    "compactions": 6,
     "peak_context_tokens": 566547,
     "usage": {
-      "input_tokens": 1374,
-      "output_tokens": 1096514,
-      "cache_read_input_tokens": 227524956,
-      "cache_creation_input_tokens": 3267773
+      "input_tokens": 1446,
+      "output_tokens": 1136627,
+      "cache_read_input_tokens": 234175656,
+      "cache_creation_input_tokens": 3490797
     }
   },
   "tools": {
-    "Bash": 893,
+    "Bash": 954,
     "Read": 5,
     "TaskStop": 3,
     "ToolSearch": 2,
@@ -110,24 +110,38 @@
     {
       "index": 5,
       "started": "2026-12-24T07:36:38.214Z",
-      "ended": "2026-12-24T08:37:10.301Z",
+      "ended": "2026-12-24T08:37:34.617Z",
       "turns": 0,
-      "api_calls": 120,
+      "api_calls": 123,
       "usage": {
-        "input_tokens": 242,
-        "output_tokens": 167557,
-        "cache_read_input_tokens": 38886330,
-        "cache_creation_input_tokens": 536339
+        "input_tokens": 248,
+        "output_tokens": 168771,
+        "cache_read_input_tokens": 40548160,
+        "cache_creation_input_tokens": 545165
       },
-      "peak_context_tokens": 550456
+      "peak_context_tokens": 559282
+    },
+    {
+      "index": 6,
+      "started": "2026-12-24T08:40:00.880Z",
+      "ended": "2026-12-24T08:47:33.146Z",
+      "turns": 0,
+      "api_calls": 33,
+      "usage": {
+        "input_tokens": 66,
+        "output_tokens": 38899,
+        "cache_read_input_tokens": 4988870,
+        "cache_creation_input_tokens": 214198
+      },
+      "peak_context_tokens": 228315
     }
   ],
   "log": {
-    "sha256": "3356328de5f2b6b83117e2800a569f1206c6b7ca748229544dd2584ecde9641e",
-    "bytes": 8474481,
-    "lines": 5564,
+    "sha256": "515c981ff26db1540ab8733b94c4219980e52f32f0929c2b16640288918e262e",
+    "bytes": 9005519,
+    "lines": 5932,
     "gzip_bytes": null,
-    "cutId": "bf65abff4a6400dfcd9942355eaf706c489a670aeef3e7b482a36760fd30d226",
+    "cutId": "a5bf1d448fb467847cd309ff77521cb756ee38e444d5a8749f1bad460eef3f5f",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -292,6 +306,14 @@
       "summary": "Ask the held-back changes, and the unmodified checker (verification pending)",
       "body": "The 26 frozen transfer questions on both sides, on the checker as the settled batch had it: nothing in lib/ has changed since. Beside them all 93 questions on the checker as it was before this brief, so that each successor has a before on the same input too. That checker is read by the digest which the baseline batch recorded.\n\nJobs: 20261224-083700-proof-03-held-back-t1-ae21fc1e, 20261224-083700-proof-03-held-back-t2-e5b9267e, 20261224-083700-proof-03-held-back-t3-740a61a5, 20261224-083700-proof-03-held-back-t4-a8ad6be0, 20261224-083700-proof-03-held-back-t5-aa146bd2, 20261224-083700-proof-03-held-back-t6-a5dceb74. The other batch is proof-03-unmodified, 13 jobs created 2026-12-24 08:36.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3356328de5f2b6b83117e2800a569f1206c6b7ca748229544dd2584ecde9641e"
+    },
+    {
+      "change_id": "nlmpmkwnssllpvqktnsnzloplvmqlwns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hand the unmodified checker to its jobs as a named input (verification pending)",
+      "body": "The batch that asks the checker from before this brief failed in its first three jobs after half a second: a job's own view has no scratch folder, and the binary was read from one. That was the manifest's mistake, not an answer.\n\nThe old checker is now an input like any other. A small readiness operation names the runner's own build of lib/ at 0dad3736c209 by path and SHA-256 (013c08c9b14c, the digest the baseline batch recorded), and every job of the batch asks for it. The 13 new jobs supersede the ones that could not run. They no longer build the current checker, which they don't use.\n\nThe memory estimate is corrected as well. The measured jobs of this experiment peak at 0.2 to 1.7 GiB and asked for 10, so they waited for room they didn't need. New batches ask for 3.\n\nVerified: the manifest passes the batch checks, the manifest of the held-back batch comes out byte for byte as committed, and the binary at the named path has the named digest.\n\nJobs: 20261224-083600-proof-03-unmodified-i1-d4a94337 20261224-083600-proof-03-unmodified-i2-164691b0 20261224-083600-proof-03-unmodified-i3-db1f4f8a 20261224-083600-proof-03-unmodified-i4-e31c7da8 20261224-083600-proof-03-unmodified-i5-05e5dbb8 20261224-083600-proof-03-unmodified-i6-ce96385d 20261224-083600-proof-03-unmodified-i7-2267e5c6 20261224-083600-proof-03-unmodified-t1-7f322a62 20261224-083600-proof-03-unmodified-t2-c5ff6e6d 20261224-083600-proof-03-unmodified-t3-b03efa0b 20261224-083600-proof-03-unmodified-t4-9293ea05 20261224-083600-proof-03-unmodified-t5-5ebc2d72 20261224-083600-proof-03-unmodified-t6-06b6742d\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "515c981ff26db1540ab8733b94c4219980e52f32f0929c2b16640288918e262e"
     }
   ],
   "logs": {
@@ -472,6 +494,15 @@
       "lines": 5564,
       "gzip_bytes": null,
       "cutId": "bf65abff4a6400dfcd9942355eaf706c489a670aeef3e7b482a36760fd30d226",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "515c981ff26db1540ab8733b94c4219980e52f32f0929c2b16640288918e262e": {
+      "url": null,
+      "bytes": 9005519,
+      "lines": 5932,
+      "gzip_bytes": null,
+      "cutId": "a5bf1d448fb467847cd309ff77521cb756ee38e444d5a8749f1bad460eef3f5f",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }

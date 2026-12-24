@@ -23,16 +23,24 @@ def key(prefix):
 # so that a busy machine decides none of them.
 SECONDS = 240
 LONGER = {"I1": "9m", "I2": "6m", "I4": "10m"}
+# The measured peaks are 0.2 to 1.7 GiB. The settled and held-back batches still asked for 10 and waited for the room.
+MEMORY = "10G" if sys.argv[1] in ("settled", "held-back") else "3G"
 
 # The build of lib/ at 0dad3736c209 that the baseline batch used, by the digest its results name. The runner builds a checker from
-# the job's own commit, so this one is read from where a build of that revision left it.
-UNMODIFIED = (" --checker ~/.cache/in-the-loop/agent-tmp/proof-03/bin/jvmcontract-baseline-0dad3736c209"
-              " --held 013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8 --no-jvm")
+# the job's own commit, so this one is an input: the operation names the runner's build of that tree of lib/ and its digest.
+UNMODIFIED = "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+
+
+def unmodified():
+    build, = json.loads((ROOT / f"verification/readiness/{UNMODIFIED}.json").read_text())["reads"]
+    return f" --checker {build['path']} --held {build['sha256']} --no-jvm"
+
 
 label, created, *cases = sys.argv[1:]
+old = label == "unmodified"
 rows = [dict(row=name, vars=dict(what=NAMES[name]),
-             override=dict(needs=[key(CASES[name][k]) for k in ("readiness", "held") if k in CASES[name]],
-                           resources=dict(cpus=4, memory="10G", duration=LONGER.get(name, "4m"), timeout="45m", disk="2G")))
+             override=dict(needs=[key(CASES[name][k]) for k in ("readiness", "held") if k in CASES[name]] + [{"readiness": UNMODIFIED}] * old,
+                           resources=dict(cpus=4, memory=MEMORY, duration="2m" if old else LONGER.get(name, "4m"), timeout="45m", disk="2G")))
         for name in (cases or CASES)]
 print(json.dumps(dict(
     schema="itl-job-batch/v1", batch=f"proof-03-{label}", created=created, title=f"Stateful I/O questions, {label}",
@@ -42,9 +50,9 @@ print(json.dumps(dict(
                     "same statement. A refutation counts only when the JVM repeats its input. A stopped claim keeps the first operation it stopped at. "
                     "The job passes when every question was asked: a contradicted prediction is a result, not a failure.",
         purpose="verify", workload="verification", case="proof-03-stateful-io",
-        labels=dict(capability=["jvmcontract:prove", "public:jvm"]), requires=["java", "javac", "jvmcontract"],
+        labels=dict(capability=["jvmcontract:prove", "public:jvm"]), requires=["java", "javac"] + ["jvmcontract"] * (not old),
         resources=dict(cpus=4, memory="6G", duration="4m", timeout="25m", disk="2G"), environment=dict(network="none"),
         steps=[dict(name="Every JVM point, then the strict claims and replays", phase="proof",
-                    run=f"python3 {HERE}/measure.py {label} --case {{row}} --workers 4 --seconds {SECONDS}{UNMODIFIED if label == 'unmodified' else ''}")],
+                    run=f"python3 {HERE}/measure.py {label} --case {{row}} --workers 4 --seconds {SECONDS}{unmodified() if old else ''}")],
         outputs=[f"{HERE}/runs/{label}/{{row}}"]),
     rows=rows), indent=1))

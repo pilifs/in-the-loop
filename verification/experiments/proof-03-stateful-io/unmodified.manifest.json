@@ -17,8 +17,7 @@
   },
   "requires": [
    "java",
-   "javac",
-   "jvmcontract"
+   "javac"
   ],
   "resources": {
    "cpus": 4,
@@ -34,7 +33,7 @@
    {
     "name": "Every JVM point, then the strict claims and replays",
     "phase": "proof",
-    "run": "python3 verification/experiments/proof-03-stateful-io/measure.py unmodified --case {row} --workers 4 --seconds 240 --checker ~/.cache/in-the-loop/agent-tmp/proof-03/bin/jvmcontract-baseline-0dad3736c209 --held 013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8 --no-jvm"
+    "run": "python3 verification/experiments/proof-03-stateful-io/measure.py unmodified --case {row} --workers 4 --seconds 240 --checker ~/code/in-the-loop/verification/.state/tools/jvmcontract/78fdb2b27942d02d392ad46089860f0f530a357d/jvmcontract --held 013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8 --no-jvm"
    }
   ],
   "outputs": [
@@ -51,12 +50,15 @@
     "needs": [
      {
       "readiness": "52cff5ff93e426ea57a3c642fd781807655ad01be4a062b4b92d9941deeb3bdb"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
      }
     ],
     "resources": {
      "cpus": 4,
-     "memory": "10G",
-     "duration": "9m",
+     "memory": "3G",
+     "duration": "2m",
      "timeout": "45m",
      "disk": "2G"
     }
@@ -71,12 +73,15 @@
     "needs": [
      {
       "readiness": "58095a19813963af3316ba90f2d12d0828cfb7b1aa2f7488aaa665c937ff69de"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
      }
     ],
     "resources": {
      "cpus": 4,
-     "memory": "10G",
-     "duration": "6m",
+     "memory": "3G",
+     "duration": "2m",
      "timeout": "45m",
      "disk": "2G"
     }
@@ -91,12 +96,15 @@
     "needs": [
      {
       "readiness": "8f003236ff2411113813180fa6a6b0b2be07ba4fc836b26f227905a1b32773ee"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
      }
     ],
     "resources": {
      "cpus": 4,
-     "memory": "10G",
-     "duration": "4m",
+     "memory": "3G",
+     "duration": "2m",
      "timeout": "45m",
      "disk": "2G"
     }
@@ -114,12 +122,15 @@
      },
      {
       "readiness": "47a515cc9182e7d4a17896e970a343bbc50b3896fdcabf65ad74c2cbfac5f949"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
      }
     ],
     "resources": {
      "cpus": 4,
-     "memory": "10G",
-     "duration": "10m",
+     "memory": "3G",
+     "duration": "2m",
      "timeout": "45m",
      "disk": "2G"
     }
@@ -134,12 +145,15 @@
     "needs": [
      {
       "readiness": "45c35ca1e42dba7597e56f2ecbe06b842f2e2c7e6834a89ad9aaef070aeeeb27"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
      }
     ],
     "resources": {
      "cpus": 4,
-     "memory": "10G",
-     "duration": "4m",
+     "memory": "3G",
+     "duration": "2m",
      "timeout": "45m",
      "disk": "2G"
     }
@@ -154,12 +168,15 @@
     "needs": [
      {
       "readiness": "cba08a608b53e2cde72da84bba1cfc1d5cde8a5eb19dc5d83f29078edcbd96a2"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
      }
     ],
     "resources": {
      "cpus": 4,
-     "memory": "10G",
-     "duration": "4m",
+     "memory": "3G",
+     "duration": "2m",
      "timeout": "45m",
      "disk": "2G"
     }
@@ -174,12 +191,15 @@
     "needs": [
      {
       "readiness": "a3ba1b155c3fb06db751474dfb596f73184994628caad50320ef12b29e45af83"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
      }
     ],
     "resources": {
      "cpus": 4,
-     "memory": "10G",
-     "duration": "4m",
+     "memory": "3G",
+     "duration": "2m",
      "timeout": "45m",
      "disk": "2G"
     }
@@ -194,12 +214,15 @@
     "needs": [
      {
       "readiness": "1b102f1c630598869d260fb41e27f2f57fc163bddd6b8099a552a3319b1422fc"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
      }
     ],
     "resources": {
      "cpus": 4,
-     "memory": "10G",
-     "duration": "4m",
+     "memory": "3G",
+     "duration": "2m",
      "timeout": "45m",
      "disk": "2G"
     }
@@ -214,12 +237,15 @@
     "needs": [
      {
       "readiness": "106145bdc823e6c538f4c2e8970b2ebb98de731dd32452d2cdd864d5caa72a32"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
      }
     ],
     "resources": {
      "cpus": 4,
-     "memory": "10G",
-     "duration": "4m",
+     "memory": "3G",
+     "duration": "2m",
      "timeout": "45m",
      "disk": "2G"
     }
@@ -234,12 +260,15 @@
     "needs": [
      {
       "readiness": "55b93dc3aae240246c22c89f165c440e5c5d7d8c33cf6daaae32adb9e94db0ed"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
      }
     ],
     "resources": {
      "cpus": 4,
-     "memory": "10G",
-     "duration": "4m",
+     "memory": "3G",
+     "duration": "2m",
      "timeout": "45m",
      "disk": "2G"
     }
@@ -254,12 +283,15 @@
     "needs": [
      {
       "readiness": "76931398ce4639e29f435531d659ba7496dc62180f28b67c43e279a50530c3b1"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
      }
     ],
     "resources": {
      "cpus": 4,
-     "memory": "10G",
-     "duration": "4m",
+     "memory": "3G",
+     "duration": "2m",
      "timeout": "45m",
      "disk": "2G"
     }
@@ -274,12 +306,15 @@
     "needs": [
      {
       "readiness": "141827f06059125f5e81736e76b0a182f7326a5403fa0f6334d279ab50b93045"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
      }
     ],
     "resources": {
      "cpus": 4,
-     "memory": "10G",
-     "duration": "4m",
+     "memory": "3G",
+     "duration": "2m",
      "timeout": "45m",
      "disk": "2G"
     }
@@ -294,12 +329,15 @@
     "needs": [
      {
       "readiness": "1c6227b50d7afc317d97aeaa7d4b8e226ac627117af883710606ad35d38f9eb3"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
      }
     ],
     "resources": {
      "cpus": 4,
-     "memory": "10G",
-     "duration": "4m",
+     "memory": "3G",
+     "duration": "2m",
      "timeout": "45m",
      "disk": "2G"
     }
