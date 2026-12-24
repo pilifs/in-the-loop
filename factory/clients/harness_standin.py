@@ -2,6 +2,7 @@
 import base64
 import json
 import os
+import secrets
 import subprocess
 import sys
 import threading
@@ -34,7 +35,6 @@ def model(messages):
 def shell(args, **identity):
     require(args["command"] == COMMAND, "invalid fixture command")
     env = dict(os.environ, **identity)
-    env.pop("OPENCODE_SERVER_PASSWORD", None)
     result = subprocess.check_output(["/bin/sh", "-c", COMMAND], text=True, env=env, timeout=18)
     return dict(role="tool", content=result)
 
@@ -130,11 +130,14 @@ def execute(request, compact):
     info["time"]["busy"] = started
     session["inbox"] = []
     if compact:
-        context = [dict(role="user", content=history.copy())]
+        context = [dict(role="user", content=history.copy()),
+                   dict(role="user", content="Summarize the conversation using this format.\n## Work State")]
         row = dict(id=mid, type="compaction", reason="manual", time=dict(created=started), status="running", summary="")
         history.append(row)
         save(session)
-        row.update(status="completed", summary=model(context)["content"], model=info["model"])
+        summary = model(context)["content"]
+        require("## Work State" in summary.splitlines(), "invalid fixture summary format")
+        row.update(status="completed", summary=summary, model=info["model"])
     else:
         messages = [dict(role="system", content=e["summary"]) for e in history if e["type"] == "compaction"]
         messages.append(dict(role="user", content=request["text"]))
@@ -171,8 +174,7 @@ class Server(BaseHTTPRequestHandler):
     def parse_request(self):
         if not super().parse_request():
             return False
-        expected = base64.b64encode(("opencode:" + os.environ["OPENCODE_SERVER_PASSWORD"]).encode()).decode()
-        if self.headers.get("Authorization") != "Basic " + expected:
+        if self.headers.get("Authorization") != self.server.expected:
             self.send_error(401)
             return False
         return True
@@ -247,6 +249,12 @@ class Server(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     isolated()
     if sys.argv[1] == "serve":
-        ThreadingHTTPServer(("127.0.0.1", int(sys.argv[sys.argv.index("--port")+1])), Server).serve_forever()
+        port = int(sys.argv[sys.argv.index("--port")+1])
+        with ThreadingHTTPServer(("127.0.0.1", port), Server) as server:
+            value = secrets.token_urlsafe(32)
+            server.expected = "Basic " + base64.b64encode(("opencode:" + value).encode()).decode()
+            print(f"server listening on http://127.0.0.1:{port}")
+            print(f"server password {value}", flush=True)
+            server.serve_forever()
     else:
         pi()

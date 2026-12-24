@@ -7,13 +7,23 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from factory import harness_trial
+from factory import harness_fixture, harness_trial
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 # Stock builds are only selected by the explicit job command. Neither PATH
 # nor an environment variable can change which binary default tests run.
 ARCHIVE = None
+
+
+class Compaction(unittest.TestCase):
+    def test_summary_follows_the_requested_template(self):
+        request = "Summarize what happened.\n## Work State\n"
+        for content in (request, [dict(type="text", text=request)]):
+            reply = harness_fixture.compaction_reply([dict(role="user", content=content)])
+            self.assertEqual(reply.splitlines(), ["## Work State", "", harness_fixture.COMPACTED])
+        plain = [dict(role="user", content="Summarize the conversation.")]
+        self.assertEqual(harness_fixture.compaction_reply(plain), harness_fixture.COMPACTED)
 
 
 class Trial(unittest.TestCase):

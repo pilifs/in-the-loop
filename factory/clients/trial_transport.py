@@ -4,7 +4,7 @@ from __future__ import annotations
 import base64
 import json
 import os
-import secrets
+import re
 import select
 import shlex
 import signal
@@ -77,8 +77,7 @@ def process(argv, cwd, env):
     isolated()
     # Never expose server output (including startup credentials) to a worker or report.
     stderr = None if argv[1] == "-I" else subprocess.DEVNULL
-    stdout = subprocess.PIPE if "rpc" in argv else subprocess.DEVNULL
-    with subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=stdout,
+    with subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=stderr, start_new_session=True) as child:
         try:
             yield child
@@ -221,6 +220,30 @@ class OpenCode:
         self.auth = "Basic " + base64.b64encode(("opencode:"+password).encode()).decode()
         self.binding = binding
 
+    @classmethod
+    def from_startup(cls, stream, port, binding, deadline):
+        """Read the owned foreground server's announcement within the startup deadline."""
+        fd = stream.fileno()
+        expected = f"server listening on http://127.0.0.1:{port}".encode()
+        listening = False
+        buffer = b""
+        while True:
+            left = deadline - time.monotonic()
+            require(left > 0 and select.select([fd], [], [], left)[0], "OpenCode startup timeout")
+            chunk = os.read(fd, 4096)
+            require(chunk and len(buffer) + len(chunk) <= 16384, "invalid OpenCode startup")
+            buffer += chunk
+            while b"\n" in buffer:
+                line, buffer = buffer.split(b"\n", 1)
+                line = line.rstrip(b"\r")
+                if line.startswith(b"server listening on "):
+                    require(not listening and line.removesuffix(b"/") == expected, "unexpected OpenCode address")
+                    listening = True
+                elif line.startswith(b"server password "):
+                    match = re.fullmatch(rb"server password ([a-zA-Z0-9_-]{43})", line)
+                    require(listening and match, "invalid OpenCode startup")
+                    return cls(port, match[1].decode("ascii"), binding)
+
     def http(self, path, body=None, *, discard=False, method=None, page=False):
         conn = HTTPConnection("127.0.0.1", self.port, timeout=10)
         try:
@@ -338,13 +361,14 @@ def opencode_worker(command, binding, env):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    password = secrets.token_urlsafe(24)
     args = ["serve", "--hostname", "127.0.0.1", "--port", str(port)]
-    env = dict(env, OPENCODE_SERVER_PASSWORD=password, OPENCODE_DISABLE_MODELS_FETCH="1",
+    env = dict(env, OPENCODE_DISABLE_MODELS_FETCH="1",
                OPENCODE_DISABLE_PROJECT_CONFIG="1", OPENCODE_DISABLE_FILEWATCHER="1")
+    for key in ("OPENCODE_PASSWORD", "OPENCODE_SERVER_PASSWORD"):
+        env.pop(key, None)
     with process([*command, *args], binding.record["cwd"], env) as child:
-        client = OpenCode(port, password, binding)
         deadline = time.monotonic() + 20
+        client = OpenCode.from_startup(child.stdout, port, binding, deadline)
         while not client.ready():
             require(child.poll() is None and time.monotonic() < deadline, "OpenCode server failed to start")
             time.sleep(.04)
