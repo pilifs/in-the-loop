@@ -137,7 +137,13 @@ class OnAMachine(unittest.TestCase):
         seen = {"q1": (OLD, NEW), "q2": (SAME, SAME), "q3": (SAME, SAME)}
         self.write(CASE + "/runs/first/observations.json", {"deployments": {"pins": {"observations": [
             {"id": q, "side": side, "outcome": outcome} for q, pair in seen.items() for side, outcome in zip(("parent", "fix"), pair)]}}})
-        published = mock.Mock(versions=lambda *_: ["1.0", "1.1", "2.0"], prepared=lambda _: {}, jar=lambda g, a, version, c: {"1.1": jars["release"], "2.0": None}[version])
+        # A judgment names two programs. One prints a name and fails, the other one is not Java.
+        self.write(CASE + "/report/Shown.java", "public class Shown { public static void main(String... a) { System.out.println(Tool.name()); System.exit(3); } }")
+        self.write(CASE + "/report/Broken.java", "nothing")
+        self.write(CASE + "/judgments.json", {"results": [{"claim": "q3", "program": "report/Shown.java"}, {"claim": "q2", "program": "report/Broken.java"},
+                                                          {"claim": "q1", "program": "../../elsewhere.java"}]})
+        built = {"tool-1.1-SNAPSHOT.jar": [jars["fix"]]}
+        published = mock.Mock(versions=lambda *_: ["1.0", "1.1", "2.0"], prepared=lambda _, **kept: built if kept else {}, jar=lambda g, a, version, c: {"1.1": jars["release"], "2.0": None}[version])
         with (mock.patch.object(rc, "Published", return_value=published), mock.patch.dict(os.environ, {"VERIFY_JOB_ID": "check"}), contextlib.redirect_stdout(io.StringIO()) as out):
             work = self.root / "out"
             (work / "staging").mkdir(parents=True)
@@ -151,11 +157,17 @@ class OnAMachine(unittest.TestCase):
             self.assertEqual((found["release"], found["was"], found["of"], found["standing"]["comparable"], found["standing"]["hasChange"], found["jars"]),
                              ("1.1", "1.1-SNAPSHOT", "first", True, True, {"org.acme:tool:1.1": sha(jars["release"])}))
             self.assertEqual(found["notes"], ["can't be compared with 2.0: its controls q2 behave differently there"], "the newest one came first")
+            ran = {where: found["programs"]["report/Shown.java"][where] for where in ("release", "merge")}
+            self.assertEqual(ran, dict.fromkeys(("release", "merge"), {"exit": 3, "output": "new"}))
+            self.assertEqual(found["programs"]["report/Shown.java"]["sha256"], sha(self.root / CASE / "report/Shown.java"))
+            self.assertIn("does not compile", found["programs"]["report/Broken.java"]["release"]["problem"])
+            self.assertNotIn(str(self.root), json.dumps(found["programs"]))
             # A project nobody has written down the group of is said as that, and the job goes on with the others.
             self.write(rc.CARDS, {"projects": {}})
             rc.fetch(self.root, work, [CASE + "@first"])
             rc.run(self.root, work, [CASE + "@first"])
             self.assertIn("write down the Maven group", rc.latest(self.root, CASE)["problem"])
+            self.assertEqual(set(rc.latest(self.root, CASE)["programs"]["report/Shown.java"]), {"sha256", "merge"}, "the merge does not need a release")
 
 
 if __name__ == "__main__":

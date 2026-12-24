@@ -1,0 +1,97 @@
+"""How far a result is on its way to another project follows from its case. The text of a report comes from there too."""
+import hashlib
+import json
+import unittest
+
+import test_judged_results as sample
+import upstream_results as upstream
+
+PROGRAM = b"public class Lost { }"
+SHOWN = {"exit": 0, "output": "9007199254740992"}
+RECORD = {"action": "draft-issue", "review": "reviewed", "interpretation": "breach", "revisit": "Ask again after the next release."}
+ROW = {**sample.ROW, "confirmation": RECORD, "needsReview": False}
+SHORT = {**sample.judgment("report", **sample.FULL), "program": "report/Lost.java"}
+EARLY = dict(standing={**sample.release("same")["standing"], "hasChange": False, "claims": {"q6": "as before the change"}})
+
+
+def release(changes=(), **ran):
+    return {**sample.release("same"), "jars": {"org.acme:widgets:7.1.0": "ab"}, "programs": {
+        "report/Lost.java": {"sha256": hashlib.sha256(PROGRAM).hexdigest(), "release": SHOWN, "merge": SHOWN, **ran}}, **dict(changes)}
+
+
+class Steps(unittest.TestCase):
+    def step(self, row=(), judgment=SHORT, found=None, program=PROGRAM):
+        return upstream.step({**ROW, **dict(row)}, judgment, found or release(), program)
+
+    def test_a_result_goes_from_the_newest_release_over_a_judgment_and_a_program_to_the_user(self):
+        nobody = {"confirmation": None, "needsReview": True}
+        for wanted, given in (("check", dict(row=nobody, judgment=None, found={"of": "another job"})), ("judge", dict(row=nobody, judgment=None)),
+                              ("judge", dict(row={"needsReview": True})), ("program", dict(program=None)), ("program", dict(program=b"changed since")), ("file", {}),
+                              ("told", dict(row={"choice": "reported", "decision": {"choices": [{"issue": "https://example.org/1"}]}})), ("done", dict(row={"choice": "declined"})),
+                              ("done", dict(row={"confirmation": {**RECORD, "action": "archive"}})),
+                              ("open", dict(row={"confirmation": {**RECORD, "action": "hold"}}))):
+            self.assertEqual(self.step(**given)[0], wanted, given)
+        self.assertEqual(self.step(found={"of": "another job"}, judgment={**SHORT, "release": "It was never published."})[0], "program", "why no release can say it")
+
+    def test_a_program_has_to_show_it_where_it_happens(self):
+        early = release(EARLY)
+        self.assertEqual(self.step(found=early)[0], "file")
+        early["programs"]["report/Lost.java"].pop("merge")
+        self.assertEqual(self.step(found=early), ("program", upstream.GONE), "the release alone shows nothing before it has the change")
+        self.assertIn("does not compile", self.step(found=release(release={"problem": "it does not compile: ';' expected"}))[1])
+
+
+class Reports(unittest.TestCase):
+    def written(self, found, **answers):
+        return upstream.written(ROW, {**SHORT, **answers}, found, PROGRAM.decode(), "21.0.13.0+9-tem")
+
+    def test_the_text_says_what_happens_where_and_who_promised_otherwise(self):
+        text = self.written(release())
+        for part in ("Seen with `org.acme:widgets:7.1.0` on JDK 21.0.13. It came with #7.", "```java\npublic class Lost { }\n```", "prints:\n\n```\n9007199254740992\n```",
+                     "Expected: Counts every widget ([documentation](https://example.org/docs))."):
+            self.assertIn(part, text)
+        self.assertNotIn("Nobody has so many.", text, "what speaks against a report is for the user")
+        early = self.written(release(EARLY, release={"exit": 0, "output": "9007199254740993"}), outcome="ask", promise="none: nobody says so")
+        for part in ("Seen with a build of #7 (`bbbbbbbbbbbb`)", "does not have the change yet. With `org.acme:widgets:7.1.0` it prints:\n\n```\n9007199254740993", "Is this intended? Nobody has so many."):
+            self.assertIn(part, early)
+        self.assertNotIn("Expected:", early)
+        self.assertIn("````\n```\n````", "\n".join(upstream.fenced("```")))
+
+    def test_a_form_is_filled_in_where_the_project_has_one(self):
+        cards = {"owners": {"acme": {"security": "https://acme.org/security"}}, "projects": {"acme/gears": {"reports": "https://jira.acme.org/GEARS"}}}
+        widgets, gears = (upstream.card(cards, f"https://github.com/{name}/pull/7") for name in ("Acme/Widgets", "acme/gears"))
+        self.assertEqual((gears["reports"], widgets["security"]), ("https://jira.acme.org/GEARS", "https://acme.org/security"))
+        self.assertEqual(upstream.address(gears["reports"], "A title", "A text"), "https://jira.acme.org/GEARS")
+        self.assertEqual(upstream.address(widgets["reports"], "A title", "A & B"), "https://github.com/Acme/Widgets/issues/new?title=A+title&body=A+%26+B")
+        self.assertNotIn("body", upstream.address(widgets["reports"], "A title", "x" * upstream.LINK))
+
+
+class ACheckout(sample.Published):
+    """The made-up case of the judgments, judged with a program and checked on a release."""
+
+    def test_the_strongest_result_comes_with_its_text_and_its_address(self):
+        run = json.loads((self.root / sample.CASE / "review.json").read_text())["findings"][0]["evidence"]["fix"].split("/")[1]
+        (self.root / upstream.release_check.CARDS).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / upstream.release_check.CARDS).write_text('{"projects": {}}')
+        (self.root / sample.CASE / "report").mkdir()
+        (self.root / sample.CASE / "report/Lost.java").write_bytes(PROGRAM)
+        self.write(f"runs/{run}/runtime.json", {"jdk": "17.0.16-tem"})
+        self.write("judgments.json", {"schema": sample.judged.SCHEMA, "by": "a session", "on": "2026-12-23", "results": [SHORT]})
+        first, = upstream.results(self.root)
+        self.assertEqual((first["step"], first["outcome"], first["alike"]), ("check", "report", 0))
+        answer = self.judge()
+        self.assertEqual((answer["records"], upstream.left(self.root, answer)), ([], []), "nothing is worth telling before a release has run")
+        self.write("runs/check/release.json", release({"of": run}, sha256="another program"))
+        self.assertEqual(upstream.left(self.root, self.judge()), [f"  q6 is to show with a program. python3 factory result check {sample.CASE}"])
+        self.write("runs/check/release.json", release({"of": run}))
+        self.assertEqual(upstream.left(self.root, self.judge()), [])
+        self.assertEqual(sample.judged.recorded(self.root), {})
+        ready, = upstream.results(self.root)
+        said = upstream.report(self.root, ready)
+        self.assertEqual((ready["step"], ready["title"], said["against"], said["wants"]), ("file", "A widget goes missing", "Nobody has so many.", None))
+        self.assertTrue(said["to"].startswith("https://github.com/acme/widgets/issues/new?title=A+widget+goes+missing&body="))
+        self.assertEqual(upstream.by_project([first, ready]), [("acme/widgets", {"check": 1})])
+
+
+if __name__ == "__main__":
+    unittest.main()

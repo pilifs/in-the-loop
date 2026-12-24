@@ -57,6 +57,9 @@ class Judgments(unittest.TestCase):
         self.assertEqual((asked(judgment("ask", **nobody)), asked(judgment("report", **nobody))), ([], ["nobody promised otherwise, so the outcome is \"ask\", or give the promise"]))
         self.assertEqual(asked(judgment("repaired", attack=NO, upstream=FOUND)), ["upstream"])
         self.assertEqual(asked(judgment("intended", attack=NO, promise="none: a guess")), ["promise"])
+        javadoc = {**PROMISE, "url": "https://example.org/Collection.html#remove(java.lang.Object)"}
+        self.assertEqual(asked(judgment("report", **{**FULL, "promise": javadoc}, cause="https://example.org/Count.java#L3")), [])
+        self.assertEqual(asked(judgment("report", **{**FULL, "promise": {**PROMISE, "url": "http://example.org"}}, cause="Count.java")), ["promise", "cause"])
         self.assertEqual(asked(judgment("report", **FULL, seen="cd" * 6)), ["the program has said something else since this was judged. Look again, then take out \"seen\""])
 
     def test_the_plans_answers_count_for_the_behaviour_it_predicted_and_for_no_other(self):
@@ -121,7 +124,7 @@ class Records(unittest.TestCase):
         self.assertEqual(set(judged.without_first(full, cycle)), {"q6", "q7"})
 
 
-class ACase(sample.Checkout):
+class Published(sample.Checkout):
     """A published case of a made-up project, judged in its own folder."""
 
     def setUp(self):
@@ -141,6 +144,8 @@ class ACase(sample.Checkout):
     def judge(self):
         return judged.judge(self.root, CASE, by="a session", on="2026-12-23")
 
+
+class ACase(Published):
     def test_a_judgment_is_marked_with_what_the_program_had_said(self):
         first = self.judge()
         self.assertEqual((list(first["needs"]), first["records"]), (["q6"], []))

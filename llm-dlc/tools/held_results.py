@@ -339,7 +339,7 @@ def decide(root, ident, state, why, sessions=(), may_go=()) -> dict:
     parts = [os.path.normpath(part.removeprefix(row["case"] + "/")) for part in may_go]
     if any(part.startswith(("/", "..")) or part == "." for part in parts):
         raise Problem("name files or folders inside the case, such as runs")
-    return _update(row, sessions, {"state": state, "decided": {"at": now(), "why": why.strip(), **({"mayGo": sorted(set(parts))} if parts else {})}})
+    return _update(row, sessions, {"state": state, "decided": {"at": now(), "by": person.actor(), "why": why.strip(), **({"mayGo": sorted(set(parts))} if parts else {})}})
 
 
 def described(row) -> list[str]:

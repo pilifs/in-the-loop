@@ -1,0 +1,167 @@
+"""What could be told to other projects: what is ready for the user, and what an agent still has to do for the rest.
+
+A result needs the newest release, a judgment (judged_results.py) and, if it is worth a report or a question, a small
+program that shows it by itself. Then the user files it or decides against it. This says how far each result is, and
+writes the text from what the case holds. `python3 factory upstream` shows it.
+"""
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+import hashlib
+import json
+from pathlib import Path
+import posixpath
+import re
+from urllib.parse import urlencode
+
+import judged_results as judged
+import release_check
+import review_candidates
+
+FILE, CHECK, JUDGE, PROGRAM, OPEN, TOLD, DONE = "file", "check", "judge", "program", "open", "told", "done"
+FOR_AN_AGENT = {CHECK: "to run on the newest release", JUDGE: "to judge", PROGRAM: "to show with a program"}
+ASK = {CHECK: "python3 factory result check CASE", JUDGE: "python3 factory result judge CASE"}
+WRITE = 'Write report/NAME.java in the case, one file without a package that shows it, and name it as "program" in judgments.json. Then: ' + ASK[CHECK]
+GONE = "Its program ran on the release alone, because the JARs of the merge are no longer on this machine. Run the case's setup again (/run-setup). Then: " + ASK[CHECK]
+LINK = 7500    # GitHub refuses a longer address, and then the text is copied by hand
+
+
+def seen(row: dict, judgment: dict, release: dict | None) -> tuple[dict, dict | None]:
+    """What the judgment's program printed everywhere, and the run that shows the result: on the newest release where it still
+    happens, and otherwise on the merge."""
+    ran = (release or {}).get("programs", {}).get(judgment.get("program"), {})
+    return ran, ran.get("release" if judged.newest(row, release)[0] == "reproduced" else "merge")
+
+
+def step(row: dict, judgment: dict | None, release: dict | None, program: bytes | None) -> tuple[str, str]:
+    """How far one result is, and what it needs next. PROGRAM is the file its judgment names, as it is now."""
+    judgment, record, choice = judgment or {}, row.get("confirmation"), row.get("choice", "pending")
+    if choice != "pending":
+        return (TOLD, row["decision"]["choices"][-1]["issue"]) if choice == "reported" else (DONE, choice)
+    if record and not row["needsReview"] and record["action"] not in judged.reports.DRAFTS:
+        return (OPEN, record["revisit"]) if record["action"] == "hold" else (DONE, record["interpretation"])
+    if row["pullRequest"] == "landed" and not judged.matches(row, release) and not judgment.get("release"):
+        return CHECK, ASK[CHECK]
+    if not record or row["needsReview"] or not judgment:
+        return JUDGE, ASK[JUDGE]
+    if program is None:
+        return PROGRAM, WRITE
+    ran, shows = seen(row, judgment, release)
+    if ran.get("sha256") != hashlib.sha256(program).hexdigest():
+        return PROGRAM, ASK[CHECK]
+    if not shows:
+        return PROGRAM, GONE
+    return (PROGRAM, f"Its program shows nothing: {shows['problem']}") if "problem" in shows else (FILE, "")
+
+
+def strength(row: dict, answers: dict) -> tuple:
+    """The strongest first: a report before a question, then by how ordinary the input is, what happens, who promised
+    otherwise, and whether the change brought it in."""
+    promise, notice = answers.get("promise"), answers.get("notice") or {}
+    place = lambda known, value: list(known).index(value) if value in known else len(known)
+    return (answers.get("outcome") != "report", place(judged.INPUTS, notice.get("input")), place(judged.EFFECTS, notice.get("effect")),
+            place(judged.SOURCES, promise.get("from") if isinstance(promise, dict) else None), judged.origin(row) != "introduced", row["id"])
+
+
+def card(cards: dict, url: str) -> dict:
+    """What we know about the project behind URL: where it takes reports and security problems, and what it asks for."""
+    owner, name = url.split("/")[3:5]
+    usual = {"reports": f"https://github.com/{owner}/{name}/issues/new", "security": f"https://github.com/{owner}/{name}/security"}
+    return {**usual, **cards.get("owners", {}).get(owner.lower(), {}), **cards.get("projects", {}).get(f"{owner}/{name}".lower(), {})}
+
+
+def fenced(text: str, language: str = "") -> list[str]:
+    marks = "`" * max(3, 1 + max(map(len, re.findall("`+", text)), default=0))
+    return ["", marks + language, text.strip("\n"), marks, ""]
+
+
+def written(row: dict, answers: dict, release: dict, program: str, jdk: str) -> str:
+    """The text of a report or a question, for the user to read, change and send."""
+    ran, shows = seen(row, answers, release)
+    number, name = "#" + row["url"].rsplit("/", 1)[1], Path(answers["program"]).name
+    since = {"introduced": f"It came with {number}.", "pre-existing": f"It is older than {number}, where I noticed it.",
+             "proposal-only": f"It is in {number}, which is still open."}.get(answers.get("origin") or judged.origin(row), f"It concerns {number}.")
+    jars, build = " and ".join(f"`{jar}`" for jar in sorted(release.get("jars", {}))), f"a build of {number} (`{row['revisions']['fix'][:12]}`)"
+    published = shows is ran.get("release")
+    lines = [answers["why"], "", f"Seen with {jars if published else build} on JDK {re.match(r'[0-9]+([.][0-9]+){0,2}', jdk)[0]}. {since}", "",
+             f"This program, run with `java -cp JARS {name}`,", *fenced(program, "java"), "prints:", *fenced(shows["output"] or "(nothing)")]
+    if not published and "output" in (older := ran.get("release") or {}):
+        lines += [f"The newest release does not have the change yet. With {jars} it prints:", *fenced(older["output"] or "(nothing)")]
+    if isinstance(promise := answers["promise"], dict):
+        lines += [f"Expected: {promise['says'].rstrip('.')} ([{promise['from']}]({promise['url']})).", ""]
+    if answers["outcome"] == "ask":
+        lines += [f"Is this intended? {answers['against']}", ""]
+    if answers.get("cause"):
+        lines += [f"The line behind it: {answers['cause']}", ""]
+    return "\n".join(lines)
+
+
+def address(place: str, title: str, text: str) -> str:
+    """The project's own form with title and text filled in, where it has one that takes them."""
+    if not re.fullmatch(r"https://github\.com/[^/]+/[^/]+/issues/new", place):
+        return place
+    full = f"{place}?{urlencode({'title': title, 'body': text})}"
+    return full if len(full) <= LINK else f"{place}?{urlencode({'title': title})}"
+
+
+# -- Every result of this checkout.
+
+
+def load(path: Path):
+    return json.loads(path.read_bytes())
+
+
+def of_case(root: Path, case: str) -> tuple:
+    """The judgments and claims of CASE by claim, and its newest release check."""
+    file = root / case / judged.FILE
+    said, plan = load(file).get("results", []) if file.is_file() else [], load(root / case / "plan.json")
+    return {j.get("claim"): j for j in said}, {claim["id"]: claim for claim in plan.get("claims", [])}, release_check.latest(root, case)
+
+
+def result(root: Path, case: str, row: dict, about: tuple) -> dict:
+    """How far one result is, with everything its report needs."""
+    judgments, claims, release = about
+    judgment, record = judgments.get(row["claim"]), row.get("confirmation") or {}
+    answers = judged.own_answers(row, claims.get(row["claim"], {}), judgment or {})
+    program = root / case / str(answers.get("program"))
+    now, needs = step(row, judgment, release, program.read_bytes() if program.is_file() else None)
+    return {"id": row["id"], "case": case, "claim": row["claim"], "url": row["url"], "of": record.get("primary", row["id"]),
+            "title": record.get("title") or row["statement"], "step": now, "needs": needs.replace("CASE", case), "outcome": answers.get("outcome"),
+            "newest": judged.newest(row, release)[1], "strength": strength(row, answers), "parts": (row, answers, release, program)}
+
+
+def results(root: Path) -> list[dict]:
+    """How far every result is, the strongest first. The first one of several with the same cause stands for them all."""
+    cards, out, cases = load(root / release_check.CARDS), [], {}
+    for row in review_candidates.joined(root)["candidates"]:
+        if row["triggered"] and row["pullRequest"] != "fixture":
+            case = posixpath.dirname(row["review"])
+            cases[case] = cases.get(case) or of_case(root, case)
+            out.append({**result(root, case, row, cases[case]), "card": card(cards, row["url"])})
+    alike = Counter(row["of"] for row in out)
+    return sorted(({**row, "alike": alike[row["id"]] - 1} for row in out if row["of"] == row["id"]), key=lambda row: row["strength"])
+
+
+def left(root: Path, answer: dict) -> list[str]:
+    """What the results still need that `judged_results.judge` just called worth telling. ANSWER is what it said."""
+    rows, about = {row["id"]: row for row in answer["rows"]}, of_case(root, answer["case"])
+    now = [result(root, answer["case"], {**rows[d["id"]], "confirmation": d, "needsReview": False}, about) for d in answer["records"]]
+    return [f"  {row['claim']} is {FOR_AN_AGENT[row['step']]}. {row['needs']}" for row in now if row["step"] in FOR_AN_AGENT and row["of"] == row["id"]]
+
+
+def report(root: Path, ready: dict) -> dict:
+    """The text of a result that is READY, and where it goes. Only the user sends it."""
+    row, answers, release, program = ready["parts"]
+    runtime = load(root / posixpath.dirname(judged.confirmation.resolved_receipts(row)["fix"]) / "runtime.json")
+    text = written(row, answers, release, program.read_text(), runtime["jdk"])
+    return {"text": text, "to": address(ready["card"]["reports"], ready["title"], text), "wants": ready["card"].get("wants"), "against": answers["against"],
+            "notice": answers["notice"]}
+
+
+def by_project(rows: list[dict]) -> list[tuple[str, Counter]]:
+    """How many results wait for an agent at which step, the project with the most first."""
+    out = defaultdict(Counter)
+    for row in rows:
+        if row["step"] in FOR_AN_AGENT:
+            out["/".join(row["url"].split("/")[3:5])][row["step"]] += 1
+    return sorted(out.items(), key=lambda item: (-item[1].total(), item[0]))

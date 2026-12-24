@@ -6,8 +6,10 @@ question or nothing. Do it in the session that ran the proof, before it ends, be
 1. [Could it be a security problem?](#first-ask-whether-it-could-be-a-security-problem) If you can't rule it out, stop the case.
 2. [Does it still happen in the newest release?](#then-ask-the-newest-release) `python3 factory result check "$case"`
 3. [What is it?](#then-judge-it) `python3 factory result judge "$case"`
+4. [Can a small program show it?](#show-it-with-a-program) Only for a report or a question.
 
-The landing records the judgment. Only the user files a report.
+The landing records the judgment. Only the user files a report. `python3 factory upstream` lists what is ready for them and
+what still needs an agent.
 
 ## First ask whether it could be a security problem
 
@@ -113,9 +115,28 @@ new answers added later. If a mark is stale, inspect the new observations, updat
 The landing fills in the rest from the case and adds each checked judgment to [the list](../verification/review-candidates.md).
 If a later job or release says something else, `result judge` asks again.
 
+## Show it with a program
+
+A maintainer wants to see it happen. Write one Java file without a package, `report/NAME.java` in the case, and name it in
+the judgment: `"program": "report/NAME.java"`. Ten lines are often enough.
+
+- **It needs the published JARs and nothing else.** Start from the case's caller and leave out what the defect doesn't need.
+- **It prints what happens.** What should happen stands in the promise.
+- **A program that shows a hang stops by itself.** After a minute it counts as failed.
+
+`result check` runs it on the newest release, and on the JARs of the merge, because the release may not have the change
+yet. If you know early that a result is worth telling, write the program first. Then one job does both.
+
 ## Filing stays the user's
 
-No command files anything. The user reports a result or decides against it, and notes that at their own terminal:
+```sh
+python3 factory upstream                # what is ready for the user, the strongest first, and what waits for an agent
+python3 factory upstream PROJECT        # its results one by one, each with its next step
+python3 factory upstream show ID        # the text, and the project's form with the text filled in
+```
+
+The text comes from the judgment, the program and what it printed, so there is nothing else to write. No command files
+anything. The user reports a result or decides against it, and notes that at their own terminal:
 
 ```sh
 python3 llm-dlc/tools/review_candidates.py choice ID reported --issue URL --why TEXT    # or declined, handled, pending

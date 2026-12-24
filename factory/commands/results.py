@@ -30,13 +30,6 @@ def said(rows):
     return [f"needs a person: {row['id']} might be a security problem: {load('held_results').TOOL} show {row['id']}" for row in rows]
 
 
-@command("result held")
-def held():
-    """The cases that wait for a person because they might be a security problem."""
-    rows = waiting()
-    return Answer(said(rows) or ["none"], rows)
-
-
 @command("result judge", CHANGE, replaces=["review_candidates.py worklist --case CASE --prepare", "review_candidates.py preview FILE --prepare CASE"])
 def judge(case):
     """What a case's results still need, and whether the judgments in its judgments.json are complete.
@@ -48,15 +41,15 @@ def judge(case):
         answer = judged.judge(ROOT, case, by=load("factory.base.person").session(), on=date.today().isoformat())
     except (ValueError, OSError) as error:
         raise Refused(str(error), NO) from None
-    return Answer(judged.told(answer), {key: answer[key] for key in ("case", "file", "records", "needs")}, code=NO if answer["needs"] else 0)
+    return Answer(judged.told(answer) + load("upstream_results").left(ROOT, answer), {key: answer[key] for key in ("case", "file", "records", "needs")}, code=NO if answer["needs"] else 0)
 
 
 @command("result check", START)
 def check(case, *more: "CASE", dry_run=False):
     """Run a case's program on the newest release, to see whether what it found still happens there.
 
-    One job for all the cases named, after their own jobs have returned. It starts once you have committed it.
-    Each case then has runs/JOB/release.json."""
+    One job for all the cases named, after their own jobs have returned. It starts once you have committed it. It also runs
+    the programs that judgments.json names. Each case then has runs/JOB/release.json."""
     release = load("release_check")
     spec, inputs = release.job(ROOT, [case, *more])
     with tempfile.TemporaryDirectory(dir=cache("factory")) as folder:

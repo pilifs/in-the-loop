@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T23:49:44.782Z",
-  "duration_seconds": 184201,
+  "ended": "2026-12-24T00:02:55.789Z",
+  "duration_seconds": 184992,
   "stats": {
     "turns": 79,
-    "api_calls": 1509,
-    "tool_calls": 2662,
-    "tool_errors": 42,
+    "api_calls": 1547,
+    "tool_calls": 2711,
+    "tool_errors": 44,
     "compactions": 26,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 3146,
-      "output_tokens": 3983086,
-      "cache_read_input_tokens": 490837642,
-      "cache_creation_input_tokens": 12030541
+      "input_tokens": 3222,
+      "output_tokens": 4048120,
+      "cache_read_input_tokens": 499882973,
+      "cache_creation_input_tokens": 12178709
     }
   },
   "tools": {
-    "Bash": 2566,
+    "Bash": 2615,
     "Write": 24,
     "Read": 22,
     "Agent": 19,
@@ -433,24 +433,24 @@
     {
       "index": 26,
       "started": "2026-12-23T23:48:58.901Z",
-      "ended": "2026-12-23T23:49:44.782Z",
+      "ended": "2026-12-24T00:02:55.789Z",
       "turns": 0,
-      "api_calls": 3,
+      "api_calls": 41,
       "usage": {
-        "input_tokens": 6,
-        "output_tokens": 4521,
-        "cache_read_input_tokens": 305686,
-        "cache_creation_input_tokens": 134394
+        "input_tokens": 82,
+        "output_tokens": 69555,
+        "cache_read_input_tokens": 9351017,
+        "cache_creation_input_tokens": 282562
       },
-      "peak_context_tokens": 155945
+      "peak_context_tokens": 304113
     }
   ],
   "log": {
-    "sha256": "52872e0feb75ba173939c465b5caff7d8da8c5f3ae78e2f4a991a5285a6c06a2",
-    "bytes": 25244840,
-    "lines": 18711,
+    "sha256": "04a87e1881a167b6cc4374b4b3d81ebbdd834d754ed285bccb49a85043eacb98",
+    "bytes": 25695986,
+    "lines": 19026,
     "gzip_bytes": null,
-    "cutId": "5d9e9019184293171f15706555492520064537205121baacf33f36036f7a0f21",
+    "cutId": "ef3aff486f87333683e3e8755f18a7c82cf62d7fe4d4e7f34765ee6d8f476cf3",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1783,6 +1783,14 @@
       "summary": "Take in the check that a safety answer fits its observation",
       "body": "From the review: an answer in judgments.json counts for a push only when result judge marked it for what the program said in this very run. An old, doubled or unmarked answer no longer lets a new finding out, and a page without judgments is no longer scanned twice.\n\nVerified by the tests of the hold, the judgments and the release check, and by the one through the real writer.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "52872e0feb75ba173939c465b5caff7d8da8c5f3ae78e2f4a991a5285a6c06a2"
+    },
+    {
+      "change_id": "oknzyyxqqnrypwlunyvqyytnqyysvpum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "List what could be told to other projects, with the text ready",
+      "body": "139 results lay in one long page without an order, and each report had to be written by hand. python3 factory upstream now says what is ready for the user, the strongest first, and what waits for an agent: a run on the newest release, a judgment or a program. factory now shows it in one line.\n\nA report or question needs one small Java file in its case. The release check runs it on the newest release and on the JARs of the merge, because in 15 of 25 comparable trial cases no release had the change yet. The text comes from the judgment, the program and what it printed, and the project's form opens with it filled in. Nothing is sent. The user files a report or decides against it.\n\nEach project has a card with where it takes reports and security problems. A judgment accepts Javadoc links with brackets. result held is gone, because upstream and now show held cases.\n\nVerified by five new tests, 158 quick tests and 77 replays, and on two real cases in a private copy without network. Spring Boot #52826 throws on its tested JARs, and Spring Framework #37394 still loses the entry in 7.1.0. No release check has run as a real job yet.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "04a87e1881a167b6cc4374b4b3d81ebbdd834d754ed285bccb49a85043eacb98"
     }
   ],
   "logs": {
@@ -2530,6 +2538,15 @@
       "lines": 18711,
       "gzip_bytes": null,
       "cutId": "5d9e9019184293171f15706555492520064537205121baacf33f36036f7a0f21",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "04a87e1881a167b6cc4374b4b3d81ebbdd834d754ed285bccb49a85043eacb98": {
+      "url": null,
+      "bytes": 25695986,
+      "lines": 19026,
+      "gzip_bytes": null,
+      "cutId": "ef3aff486f87333683e3e8755f18a7c82cf62d7fe4d4e7f34765ee6d8f476cf3",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

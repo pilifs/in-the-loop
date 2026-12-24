@@ -1,0 +1,74 @@
+"""What could be told to other projects."""
+from collections import Counter
+
+from ..areas import ROOT, load
+from ..run import NO, Answer, Refused, command
+from ..words import cut
+from . import results as cases
+
+KIND = {"report": "report", "ask": "question"}
+
+
+def view() -> list[dict]:
+    return load("upstream_results").results(ROOT)
+
+
+def plain(rows: list[dict]) -> list[dict]:
+    """Without what only the text of a report needs."""
+    return [{key: value for key, value in row.items() if key not in ("parts", "strength")} for row in rows]
+
+
+def line(row: dict) -> str:
+    owner, name, _, number = row["url"].split("/")[3:7]
+    more = f" (and {row['alike']} more of the same cause)" if row["alike"] else ""
+    return f"{row['id']}  {KIND.get(row['outcome'], 'result'):8} {owner}/{name} #{number}: {cut(row['title'], 110)}{more}"
+
+
+def short(rows: list[dict]) -> str:
+    """One line for `factory now`."""
+    steps = Counter(row["step"] for row in rows)
+    return f"{steps['file'] or 'nothing'} ready for you, {sum(steps[step] for step in load('upstream_results').FOR_AN_AGENT)} for an agent: python3 factory upstream"
+
+
+@command("upstream")
+def upstream(project=""):
+    """What could be told to other projects: what is ready for you, and what still needs an agent.
+
+    PROJECT, such as spring-boot, shows its results one by one, each with what it needs next.
+    """
+    waiting = load("upstream_results").FOR_AN_AGENT
+    rows = [row for row in view() if project.lower() in "/".join(row["url"].split("/")[3:5]).lower()]
+    if not rows:
+        raise Refused(f"no result of a project called {project}", next="upstream")
+    ready, steps = [row for row in rows if row["step"] == "file"], Counter(row["step"] for row in rows)
+    lines = [*cases.said(cases.waiting()), f"{len(ready) or 'nothing'} ready for you" + (", the strongest first" if len(ready) > 1 else ""),
+             *(f"  {line(row)}" for row in ready), f"{sum(steps[step] for step in waiting)} for an agent" + ("" if project else ". One project at a time: python3 factory upstream PROJECT")]
+    if project:
+        for row in rows:
+            lines += [f"  {line(row)}", f"    {waiting[row['step']]}. {row['needs']}"] if row["step"] in waiting else []
+    else:
+        lines += [f"  {name:42} " + ", ".join(f"{many[step]} {words}" for step, words in waiting.items() if many[step])
+                  for name, many in load("upstream_results").by_project(rows)]
+    lines.append(f"{steps['told']} reported, {steps['done']} settled, {steps['open']} open until something else is known")
+    return Answer(lines, plain(rows), next=f"upstream show {ready[0]['id']}" if ready else "")
+
+
+@command("upstream show")
+def show(id):
+    """The text of a report or question, where it goes, and how to note that you sent it.
+
+    Nothing is sent from here.
+    """
+    row = next((row for row in view() if row["id"].lower() == id.lower()), None)
+    if not row:
+        raise Refused(f"no result {id}. Another one with the same cause can stand for it", next="upstream")
+    tool = load("upstream_results")
+    if row["step"] != "file":
+        said = {**tool.FOR_AN_AGENT, "open": "open until something else is known", "told": "reported", "done": "settled"}[row["step"]]
+        return Answer([line(row), row["newest"], f"{said[0].upper()}{said[1:]}. {row['needs']}"], plain([row])[0], code=NO)
+    text = tool.report(ROOT, row)
+    choice = f"python3 llm-dlc/tools/review_candidates.py choice {row['id']}"
+    return Answer([line(row), row["newest"], f"Who notices: {text['notice']['who']} ({text['notice']['effect']}, {text['notice']['input']} input)",
+                   f"Against it: {text['against']}", *([f"They ask for: {text['wants']}"] if text["wants"] else []), "", f"# {row['title']}", "", text["text"],
+                   f"Send it here: {text['to']}", f"Sent: {choice} reported --issue URL --why TEXT", f"Not worth their time: {choice} declined --why TEXT"],
+                  {**plain([row])[0], **text}, whole=True)

@@ -6,8 +6,9 @@ from pathlib import Path
 import finding_confirmation
 import judged_results
 import review_candidates
+import upstream_results
 
-WATCH = [judged_results]
+WATCH = [judged_results, upstream_results]
 ROOT = Path(__file__).parents[2]
 OUTCOMES = {"breach": "report", "intended": "intended", "claim-error": "wrong-prediction", "artefact": "own-setup", "unresolved": "open"}
 
@@ -44,4 +45,5 @@ def public(given):
 
 def answer(given):
     fields = judged_results.decided(given["row"], given["judgment"])
-    return {**fields, "status": finding_confirmation.status(fields)}
+    recorded = {**given["row"], "confirmation": {**fields, "revisit": ""}, "needsReview": False, "evidence": {}}
+    return {**fields, "status": finding_confirmation.status(fields), "step": upstream_results.step(recorded, given["judgment"], None, None)[0]}

@@ -29,7 +29,7 @@ FILE, SCHEMA = "judgments.json", held_results.JUDGMENT_SCHEMA
 SOURCES = ("specification", "documentation", "test", "change")
 EFFECTS = {"data": "Data is lost or wrong", "hang": "It hangs or leaks", "exception": "An exception nobody expects", "message": "A wrong message"}
 INPUTS = ("ordinary", "unusual", "contrived")
-PROMISE = ('"promise": who said that it should be otherwise? {"says": THE SENTENCE, "url": LINK, "from": ' + ", ".join(SOURCES) +
+PROMISE = ('"promise": who said that it should be otherwise? {"says": THE SENTENCE, "url": AN HTTPS LINK WITHOUT "?", "from": ' + ", ".join(SOURCES) +
            '}. If nobody did, "none: REASON", and it is a question')
 NOTICE = ('"notice": who would notice, and what? {"who": ONE SENTENCE, "effect": ' + ", ".join(EFFECTS) + ', "input": ' + ", ".join(INPUTS) + "}")
 
@@ -61,8 +61,9 @@ OUTCOMES = {
 }
 CHOOSE = '"outcome": ' + "; ".join(f"{name} ({outcome.means})" for name, outcome in OUTCOMES.items())
 ASKED = ("promise", "notice", "attack")
-KEYS = {"claim", "outcome", "title", "why", "against", "cause", "sameAs", "upstream", "release", "next", "origin", "surface", "seen", *ASKED}
+KEYS = {"claim", "outcome", "title", "why", "against", "cause", "sameAs", "upstream", "release", "program", "next", "origin", "surface", "seen", *ASKED}
 OURS = held_results.OURS
+PROGRAM = release_check.PROGRAM
 
 
 NOT_PUBLIC = re.compile(r"file:|/home/|/tmp/|~/|/srv/|://|<[^>]*>")
@@ -124,7 +125,14 @@ def own_answers(row: dict, claim: dict, judgment: dict) -> dict:
     foreseen = row["kind"] == review_findings.REMAINING and row["shape"] != review_findings.CONTRADICTED
     said = {key: claim[key] for key in ASKED if foreseen and key in claim}
     outcome = judgment.get("outcome")
-    return {**said, **({"attack": OURS[outcome]} if outcome in OURS else {}), **judgment}
+    return linked({**said, **({"attack": OURS[outcome]} if outcome in OURS else {}), **judgment})
+
+
+def linked(value):
+    """VALUE with the brackets in its links written so that every page can show them. Javadoc has them in its anchors."""
+    if isinstance(value, (dict, list)):
+        return {key: linked(part) for key, part in value.items()} if isinstance(value, dict) else [linked(part) for part in value]
+    return value.replace("(", "%28").replace(")", "%29") if isinstance(value, str) and re.fullmatch(r"https://\S+", value) else value
 
 
 # -- The newest release.
@@ -179,13 +187,15 @@ def missing(case: str, row: dict, claim: dict, judgment: dict, release: dict | N
     said = [ask for key in questions if key in COMPLETE for good, ask in [COMPLETE[key]] if not good(answers.get(key))]
     if "sameAs" in judgment and (not words(judgment["sameAs"]) or judgment["sameAs"] in (row["claim"], row["id"])):
         said.append('"sameAs": name a different claim or candidate')
+    if "program" in judgment and not PROGRAM.fullmatch(str(judgment["program"])):
+        said.append('"program": report/NAME.java in the case, without a package')
     if "release" in judgment and not words(judgment["release"]):
         said.append('"release": say what is known about the release')
     for key, choices in (("origin", reports.CHOICES["origin"]), ("surface", reports.CHOICES["surface"])):
         if key in judgment and judgment[key] not in choices.split():
             said.append(f'"{key}": one of {choices}')
-    if "cause" in judgment and not a_link(judgment["cause"]):
-        said.append('"cause": a link to the line that causes it')
+    if "cause" in judgment and not a_link(answers["cause"]):
+        said.append('"cause": an https link without "?" to the line that causes it')
     if said:
         return said
     if judgment["outcome"] == "repaired" and not answers["upstream"].get("fixes"):
@@ -367,6 +377,8 @@ def proposals(root: Path, case: str, rows: list[dict], judged: dict, *, newest_s
         name, needs[row["claim"]] = row["claim"], []
         claim, judgment = claims.get(name, {}), judgments.get(name, {})
         release, facts = facts_of(root, case, row, plan, judged)
+        if program := judgment.get("program"):
+            facts["files"] = sorted({*facts["files"], f"{case}/{program}"})
         if newest_says is not None and row["pullRequest"] == "landed":
             newest_says[name] = newest(row, release)
         if not (lacking := missing(case, row, claim, judgment, release)):
@@ -389,7 +401,7 @@ def material(root: Path, case: str, listing: list[str]) -> set[str]:
     import review_candidates
     asset = (load(root / case / "plan.json").get("route") or {}).get("asset") or case + "/public"
     receipts = {path for row in review_candidates.candidates(root, folder=case) for path in confirmation.resolved_receipts(row).values() if path}
-    ran = re.compile(re.escape(case) + r"/(runs/[^/]+/(observations|runtime|release)\.json|[^/]+)")
+    ran = re.compile(re.escape(case) + r"/(runs/[^/]+/(observations|runtime|release)\.json|report/[^/]+|[^/]+)")
     return {path for path in listing if path in receipts or path.startswith(asset + "/") or ran.fullmatch(path)}
 
 
@@ -497,5 +509,6 @@ def told(answer: dict) -> list[str]:
         lines += ["", f'Write {answer["file"]} and ask again: {{"schema": "{SCHEMA}", "results": [{{"claim": ..., "outcome": ..., ...}}]}}', f"  {CHOOSE}",
                   *(f"  {COMPLETE[key][1]}" for key in ("title", "why", "against", "upstream")),
                   '  For what the plan has not answered yet: ' + ", ".join(ASKED),
+                  '  For a report or a question: "program", a file report/NAME.java in the case that shows it by itself with the published JARs',
                   '  If it helps: "cause" (a link to the line), "sameAs" (another claim or RC with the same cause)']
     return lines or ["nothing to judge here"]

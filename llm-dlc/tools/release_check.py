@@ -42,7 +42,10 @@ BUILT = re.compile(r"(?P<artifact>.+?)-(?P<version>\d[\w.]*?(?:-(?:alpha|beta|rc
 STABLE = re.compile(r"\d+(\.\d+)*([.-](Final|RELEASE|GA|jre))?", re.I)
 UNRELEASED = re.compile(r"-SNAPSHOT|-\d{8}\.\d{6}-\d+|[.-](M|RC|alpha|beta)[-.]?\d*$", re.I)
 SNAPSHOT = re.compile(r"-SNAPSHOT|-\d{8}\.\d{6}-\d+$", re.I)
+DATED = re.compile(r"-\d{8}\.\d{6}-\d+(?=[-.])")    # how a repository names one snapshot. A build calls it SNAPSHOT
 CONTROLS = ("control", "preservation")
+PROGRAM = re.compile(r"report/[A-Z]\w*\.java")    # what a report shows: one file, run with the published JARs alone
+SAID = 4000                                      # characters of its output that a report quotes at most
 
 
 # -- What decides: plain functions on plain data.
@@ -245,14 +248,18 @@ class Published:
         name = f"{artifact}-{version}{'-' + classifier if classifier else ''}.jar"
         return self.file(f"{group.replace('.', '/')}/{artifact}/{version}/{name}")
 
-    def prepared(self, keys: list[str]) -> dict[str, list[Path]]:
-        """Every JAR of these bundles by its name. The setup proved the bytes, and `kept` asks for them again."""
-        found = defaultdict(list)
-        for key in dict.fromkeys(keys):
-            for place, _, names in os.walk(self.store.bundle(key) / "m2"):
+    def prepared(self, keys: list[str], built=False) -> dict[str, list[Path]]:
+        """Every JAR of these bundles by its name, and the ones the setup BUILT and kept. `kept` checks the bytes again."""
+        found, folders = defaultdict(list), [self.store.bundle(key) / "m2" for key in dict.fromkeys(keys)]
+        if built:
+            import storage
+            outputs = [row for key in dict.fromkeys(keys) for row in ((self.store.receipt(key) or {}).get("offline") or {}).get("outputs") or []]
+            folders += [storage.host_path(row["tree"]["kept"]) for row in outputs if row.get("path") == "artifacts" and (row.get("tree") or {}).get("kept")]
+        for folder in folders:
+            for place, _, names in os.walk(folder):
                 for name in names:
                     if name.endswith(".jar"):
-                        found[name].append(Path(place) / name)
+                        found[DATED.sub("-SNAPSHOT", name)].append(Path(place) / name)
         return found
 
 
@@ -264,6 +271,24 @@ def kept(entry: dict, prepared: dict, published) -> Path | None:
     if len(parts := entry.get("coordinates", "").split(":")) == 3 and here(path := published.jar(*parts, "")):
         return path
     return None
+
+
+def laid(jar: Path, folder: Path) -> str:
+    """JAR's place in FOLDER: once, whichever cases use it, and under its own name."""
+    data = jar.read_bytes()
+    place = folder / "jars" / digest(data)[:16] / jar.name
+    place.parent.mkdir(parents=True, exist_ok=True)
+    if not place.exists():
+        place.write_bytes(data)
+    return place.relative_to(folder).as_posix()
+
+
+def as_tested(source: dict, published, folder: Path) -> dict | None:
+    """The class path of the merge itself, if this machine still has every JAR of it. A program needs it as long as no
+    release has the change."""
+    prepared = published.prepared(source["bundles"], built=True)
+    found = {name: [kept(entry, prepared, published) for entry in entries] for name, entries in source["entries"].items()}
+    return {name: [laid(jar, folder) for jar in jars] for name, jars in found.items()} if all(map(all, found.values())) else None
 
 
 def prepare(source: dict, card: dict, published, folder: Path, line: int = 0) -> dict:
@@ -289,14 +314,9 @@ def prepare(source: dict, card: dict, published, folder: Path, line: int = 0) ->
                 notes.append(f"without {Path(row['file']).name}: " + row.get("without", f"{':'.join(filter(None, row['use']))} is not published"
                                                                              if "use" in row else "its bytes are not on this machine"))
                 continue
-            data = jar.read_bytes()
-            place = folder / "jars" / digest(data)[:16] / jar.name    # once, whichever cases use it, and under its own name
-            place.parent.mkdir(parents=True, exist_ok=True)
-            if not place.exists():
-                place.write_bytes(data)
-            paths[name].append(place.relative_to(folder).as_posix())
+            paths[name].append(laid(jar, folder))
             if "use" in row:
-                used[":".join(filter(None, row["use"]))] = digest(data)
+                used[":".join(filter(None, row["use"]))] = digest(jar.read_bytes())
     return {"release": version, "was": named["version"], "artifact": f"{group}:{named['artifact']}", "jars": used, "paths": paths, "notes": sorted(set(notes))}
 
 
@@ -342,6 +362,35 @@ def observed(root: Path, source: dict, paths: dict, folder: Path, work: Path) ->
     return said
 
 
+def named_programs(root: Path, case: str) -> dict[str, str]:
+    """The programs that CASE's judgments name, each with the claim it shows."""
+    file = root / case / "judgments.json"
+    said = load(file).get("results", []) if file.is_file() else []
+    return {name: judgment["claim"] for judgment in said if PROGRAM.fullmatch(name := str(judgment.get("program"))) and (root / case / name).is_file()}
+
+
+def shown(root: Path, source: dict, paths: dict, folder: Path, work: Path) -> dict:
+    """What each of these programs prints on the class path PATHS, compiled and run by itself."""
+    questions, out = {q["id"]: q for q in load(root / source["asset"] / "comparison.json")["questions"]}, {}
+    jdk = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".sdkman/candidates/java" / source["runtime"]["jdk"] / "bin"
+    for name, claim in named_programs(root, source["case"]).items():
+        program, here = root / source["case"] / name, Path(tempfile.mkdtemp(prefix="program-", dir=work))
+        jars = paths.get(questions.get(claim, {}).get("deployment")) or next(iter(paths.values()))
+        classpath = os.pathsep.join([str(here), *(str(folder / jar) for jar in jars if jar)])
+        call = lambda *command: subprocess.run(command, cwd=here, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", timeout=60)
+        try:
+            built = call(jdk / "javac", "-J-Xmx192m", "-proc:none", "-encoding", "UTF-8", "-cp", classpath, "-d", here, program)
+            ran = built if built.returncode else call(jdk / "java", "-Xmx512m", "-cp", classpath, program.stem)
+        except subprocess.TimeoutExpired:
+            out[name] = {"problem": "it did not end within a minute. A program that shows a hang has to stop by itself"}
+            continue
+        said = ran.stdout
+        for place, word in ((here, "."), (program.parent, "."), (folder, "."), (Path.home(), "~")):
+            said = said.replace(str(place), word)
+        out[name] = {"problem": f"it does not compile: {said[:400]}"} if built.returncode else {"exit": ran.returncode, "output": said[:SAID].rstrip()}
+    return out
+
+
 def record(source: dict, prepared: dict, said: dict) -> dict:
     """What the case keeps: which release, how it was put together, what the program said there and what follows."""
     plan = source["plan"]
@@ -382,6 +431,8 @@ def _fetch(root: Path, folder: Path, cases: list[str], published) -> int:
                     pass    # its own line has no release, and the first answer stands
         except Problem as error:
             answer = {"problem": str(error)}
+        if named_programs(root, case):
+            answer["tested"] = as_tested(source, published, folder)
         (folder / f"{number}.json").write_text(json.dumps(answer))
         print(case, answer.get("problem") or " and ".join(attempt["release"] for attempt in answer["attempts"]), flush=True)
     return 0
@@ -390,7 +441,7 @@ def _fetch(root: Path, folder: Path, cases: list[str], published) -> int:
 def run(root: Path, folder: Path, cases: list[str]) -> int:
     def one(numbered):
         number, (case, job) = numbered
-        source, answer = tested(root, case, job), load(folder / f"{number}.json")
+        source, answer, chosen = tested(root, case, job), load(folder / f"{number}.json"), None
         if "problem" in answer:
             result = {"schema": SCHEMA, "url": source["plan"]["url"], "revisions": source["plan"]["revisions"], "job": os.environ.get("VERIFY_JOB_ID"),
                       "of": job, "at": datetime.now(timezone.utc).date().isoformat(), "problem": answer["problem"]}
@@ -402,8 +453,15 @@ def run(root: Path, folder: Path, cases: list[str]) -> int:
                 if results[-1]["standing"]["comparable"]:
                     break
             result = results[-1] if results[-1]["standing"]["comparable"] else results[0]
+            chosen = answer["attempts"][results.index(result)]["paths"]
             if passed := [worded(r["standing"], "", r["release"]) for r in results if r is not result]:
                 result["notes"] += passed
+        # What a report shows: on the release, and on the merge while no release has the change.
+        with tempfile.TemporaryDirectory(prefix="programs-") as work:
+            ran = {where: shown(root, source, paths, folder, Path(work)) for where, paths in (("release", chosen), ("merge", answer.get("tested"))) if paths}
+        if programs := named_programs(root, case):
+            result["programs"] = {name: {"sha256": digest((root / case / name).read_bytes()), **{where: said[name] for where, said in ran.items()}}
+                                  for name in programs}
         out = root / case / "runs" / os.environ["VERIFY_JOB_ID"] / "release.json"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n")
