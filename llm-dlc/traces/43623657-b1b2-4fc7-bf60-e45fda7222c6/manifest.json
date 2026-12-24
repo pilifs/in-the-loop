@@ -12,55 +12,56 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-23T22:38:16Z",
-  "ended": "2026-12-24T02:16:32Z",
-  "duration_seconds": 13096,
+  "ended": "2026-12-24T02:22:11Z",
+  "duration_seconds": 13435,
   "stats": {
     "turns": 5,
-    "api_calls": 128,
-    "tool_calls": 147,
+    "api_calls": 135,
+    "tool_calls": 155,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 380215,
+    "peak_context_tokens": 398091,
     "usage": {
-      "input_tokens": 815064,
-      "output_tokens": 63807,
-      "cache_read_input_tokens": 29167908,
+      "input_tokens": 840210,
+      "output_tokens": 67495,
+      "cache_read_input_tokens": 31862603,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 84,
-    "Read": 35,
+    "Bash": 88,
+    "Read": 38,
     "manage_task": 25,
-    "Write": 2,
+    "Write": 3,
     "Edit": 1
   },
   "files_touched": [
     "llm-dlc/loops/proof-01-arithmetic-setup.md",
+    "verification/setups/proof-01-arithmetic/profile-proposal.json",
     "verification/setups/proof-01-arithmetic/request.json"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-23T22:38:16Z",
-      "ended": "2026-12-24T02:16:32Z",
+      "ended": "2026-12-24T02:22:11Z",
       "turns": 5,
-      "api_calls": 128,
+      "api_calls": 135,
       "usage": {
-        "input_tokens": 815064,
-        "output_tokens": 63807,
-        "cache_read_input_tokens": 29167908,
+        "input_tokens": 840210,
+        "output_tokens": 67495,
+        "cache_read_input_tokens": 31862603,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 380215
+      "peak_context_tokens": 398091
     }
   ],
   "log": {
-    "sha256": "852d11a10e6d0d295993052fa831cfc531c867d249cae1f5245ddd2805e3abfd",
-    "bytes": 997275,
-    "lines": 308,
+    "sha256": "e1f4d9a9b8d9b03e6e957d353b361346062c1e9cdbd5b260ee2e1c9f0a2b92c8",
+    "bytes": 1042417,
+    "lines": 325,
     "gzip_bytes": null,
-    "cutId": "c8fedb6a5b26caf6c1c5d91d3ae7b54d5eacc897e8926f6cae994a0158126a85",
+    "cutId": "b31ee2652c45da83fdf7ef66a75d1f888b8594bf0bb38e001f66abc1894d2102",
     "generation": 1,
     "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6"
   },
@@ -113,6 +114,14 @@
       "summary": "Submit A2-landed-tests against rebuilt jackson-parent and jackson-bom (verification pending)",
       "body": "After A2-rebuilt-inputs (76dc1aaf, readiness d353a3d44d15) and A4-landed-tests (b119a25c, readiness 3baeeda700f6) passed, run setup.py tasks and submit A2-landed-tests (20261223-224200-proof-01-arithmetic-a2-landed-tests-d781107e, readiness 5f5fe17ab398) in batch proof-01-arithmetic. All 6 other cases (A1, A3-A7) are ready at tests-run.",
       "log_sha256": "852d11a10e6d0d295993052fa831cfc531c867d249cae1f5245ddd2805e3abfd"
+    },
+    {
+      "change_id": "ltyuutzsyxqrsnzrrpqmlkrnontpmtyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Propose Avro and Jackson profile updates and update proof-01-arithmetic setup record",
+      "body": "Add verification/setups/proof-01-arithmetic/profile-proposal.json proposing skip-remote-resources-apache-29 for apache/avro (J4) and jackson-parent/jackson-bom 2.x inputRepositories for fasterxml/jackson-core (J2, J3), validated with setup.py check. Regenerate setup-record.json, setup-record.md, and llm-dlc/loops/proof-01-arithmetic-setup.md showing 7 of 8 tasks ready (A1, A3-A7 at tests-run and A2-rebuilt-inputs at builds) while A2-landed-tests (d781107e, resolution 5f5fe17ab398) runs.",
+      "log_sha256": "e1f4d9a9b8d9b03e6e957d353b361346062c1e9cdbd5b260ee2e1c9f0a2b92c8"
     }
   ],
   "logs": {
@@ -167,6 +176,15 @@
       "lines": 308,
       "gzip_bytes": null,
       "cutId": "c8fedb6a5b26caf6c1c5d91d3ae7b54d5eacc897e8926f6cae994a0158126a85",
+      "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6",
+      "generation": 1
+    },
+    "e1f4d9a9b8d9b03e6e957d353b361346062c1e9cdbd5b260ee2e1c9f0a2b92c8": {
+      "url": null,
+      "bytes": 1042417,
+      "lines": 325,
+      "gzip_bytes": null,
+      "cutId": "b31ee2652c45da83fdf7ef66a75d1f888b8594bf0bb38e001f66abc1894d2102",
       "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6",
       "generation": 1
     }
