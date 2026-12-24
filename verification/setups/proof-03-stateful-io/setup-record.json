@@ -610,6 +610,176 @@
     },
     {
       "case": "I4",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "255da4bf33d480e9e991c6adb1136aa0941865971b1b4174f76c9fcb96d69606",
+      "operation": "verification/readiness/255da4bf33d480e9e991c6adb1136aa0941865971b1b4174f76c9fcb96d69606.json",
+      "job": {
+        "id": "20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/255da4bf33d480e9e991c6adb1136aa0941865971b1b4174f76c9fcb96d69606.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1529,
+        "bytes": 205229562,
+        "seconds": 12.831,
+        "reused": 1463,
+        "reusedBytes": 197645750,
+        "outside": {
+          "files": 66,
+          "bytes": 7583812
+        },
+        "doorAsked": {
+          "questions": 2792,
+          "outside": 66
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0.004
+      },
+      "testsExecuted": 19,
+      "lock": [
+        "revision:commons-compress@a7a749f028a38a07c6b3765a4b2c3607b1ab6e71",
+        "revision:commons-compress@befbfe070270f61c29e032b51363dfc8c8ef51f1",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "c13ea0d3d10dca80ae10448abdda06a3b184b795afbcc07f52492b6a69d7b7e3",
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.12.19.jar",
+                "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 7,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-compress-1.29.0-SNAPSHOT.jar",
+            "entry": "org/apache/commons/compress/archivers/cpio/CpioArchiveInputStream$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 9
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.12.19.jar",
+                "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 7,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-compress-1.29.0-SNAPSHOT.jar",
+            "entry": "org/apache/commons/compress/archivers/cpio/CpioArchiveInputStream$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 10,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [
+            "org.apache.commons.compress.archivers.cpio.CpioArchiveInputStreamTest.testCrcVerification"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 10,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [
+          "org.apache.commons.compress.archivers.cpio.CpioArchiveInputStreamTest.testCrcVerification"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "conditions": [
+        {
+          "kind": "reconstructed-input",
+          "side": "both",
+          "by": [
+            "receipt 47a515cc9182"
+          ],
+          "what": "an unreleased input is a reconstruction: commons-io at e19519ad1a61 (2.21.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 622d33228fbf"
+        }
+      ],
+      "retainedArtifacts": {
+        "sha256": "07c9acd6f95ab58e2539bf7b1c346a757d7829702fd40cf6e522565eb70511ab",
+        "files": 2,
+        "bytes": 2283870,
+        "kept": "~/.cache/in-the-loop/readiness/produced/07c9acd6f95ab58e2539bf7b1c346a757d7829702fd40cf6e522565eb70511ab"
+      }
+    },
+    {
+      "case": "I4",
       "task": "rebuilt-inputs",
       "level": "builds",
       "key": "47a515cc9182e7d4a17896e970a343bbc50b3896fdcabf65ad74c2cbfac5f949",
@@ -1247,35 +1417,167 @@
         ],
         "maxDriftDays": 26.4
       }
-    }
-  ],
-  "withheld": [
-    {
-      "case": "I4",
-      "task": "landed-tests",
-      "level": "tests-run",
-      "key": "255da4bf33d480e9e991c6adb1136aa0941865971b1b4174f76c9fcb96d69606",
-      "operation": "verification/readiness/255da4bf33d480e9e991c6adb1136aa0941865971b1b4174f76c9fcb96d69606.json",
-      "stage": null,
-      "outcome": null,
-      "why": "not asked for yet: its job is not submitted"
     },
     {
       "case": "I7",
       "task": "landed-tests",
       "level": "tests-run",
-      "key": "0123a6c072d8e057980ae9d5e74b9a710cd92c220f3159b5a839f22b12c6d617",
-      "operation": "verification/readiness/0123a6c072d8e057980ae9d5e74b9a710cd92c220f3159b5a839f22b12c6d617.json",
+      "key": "a3ba1b155c3fb06db751474dfb596f73184994628caad50320ef12b29e45af83",
+      "operation": "verification/readiness/a3ba1b155c3fb06db751474dfb596f73184994628caad50320ef12b29e45af83.json",
       "job": {
-        "id": "20261223-224500-proof-03-stateful-io-i7-landed-tests-ca21714e",
-        "state": "blocked",
-        "status": null
+        "id": "20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca",
+        "state": "collected",
+        "status": "passed"
       },
-      "stage": "fetch",
-      "outcome": "digest-mismatch",
-      "why": "https://repo.maven.apache.org/maven2/org/apache/apache-resource-bundles/2/apache-resource-bundles-2.pom is not what the repository's own .sha1 says"
+      "receipt": "verification/readiness/receipts/a3ba1b155c3fb06db751474dfb596f73184994628caad50320ef12b29e45af83.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1084,
+        "bytes": 142431419,
+        "seconds": 18.666,
+        "reused": 975,
+        "reusedBytes": 123276836,
+        "outside": {
+          "files": 109,
+          "bytes": 19154583
+        },
+        "doorAsked": {
+          "questions": 2005,
+          "outside": 109
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0.027
+      },
+      "testsExecuted": 108,
+      "lock": [
+        "revision:avro@3ea027ac26b41edc0f08fd8c042ee918c523bdac",
+        "revision:avro@4ec81bd0cdc8615e833582f257684cb61c892578",
+        "tool:jdk-11.0.33-10",
+        "tool:jdk-17.0.21-9",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "ca2d7aa3d8e381254e9419fc4e69114d33d7ec36197c8ddc36f78da8c3f9c6ab",
+      "template": {
+        "profile": [
+          "this-case"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-11.0.33-10": "11.0.33+10",
+            "jdk-17.0.21-9": "17.0.21+9",
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [
+            "this-case"
+          ],
+          "runtime": {
+            "lang/java/avro": {
+              "entries": 8,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "avro-1.12.0-SNAPSHOT.jar",
+            "entry": "org/apache/avro/Conversions$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 4
+          },
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-11.0.33-10": "11.0.33+10",
+            "jdk-17.0.21-9": "17.0.21+9",
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [
+            "this-case"
+          ],
+          "runtime": {
+            "lang/java/avro": {
+              "entries": 8,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "avro-1.12.0-SNAPSHOT.jar",
+            "entry": "org/apache/avro/Conversions$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "does-not-build",
+          "tests": 0,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "upstreamTestDiscrimination": false
+        },
+        "upstreamTestDiscrimination": false
+      },
+      "transplant": {
+        "verdict": "does-not-build",
+        "tests": 0,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [],
+        "upstreamTestDiscrimination": false
+      },
+      "upstreamTestDiscrimination": false,
+      "retainedArtifacts": {
+        "sha256": "8cc73671148d172f7a6a754591c171e35ba94546e39091488eb6e87bf4a646cd",
+        "files": 2,
+        "bytes": 1362692,
+        "kept": "~/.cache/in-the-loop/readiness/produced/8cc73671148d172f7a6a754591c171e35ba94546e39091488eb6e87bf4a646cd"
+      }
     }
   ],
+  "withheld": [],
   "judgments": [
     {
       "by": "setup agent (proof-03-stateful-io)",
@@ -1310,6 +1612,15 @@
       "rely": "may",
       "at": "2026-12-23T22:50:07+00:00",
       "n": 4
+    },
+    {
+      "by": "setup agent (proof-03-stateful-io)",
+      "what": "Retry I7 (Avro #2282) with -Dremoteresources.skip=true in template.set.mavenFlags (retry 1 of 2).",
+      "why": "Initial resolution 0123a6c072d8 was withheld at fetch (digest-mismatch) on Maven Central's org.apache:apache-resource-bundles:2 POM (a known 2007 Maven Central .pom.sha1 mismatch pulled in only by maven-remote-resources-plugin under org.apache:apache:29). Skipping remote-resources omits only Apache boilerplate LICENSE/NOTICE generation while keeping all compilation, dependency verification, and tests intact.",
+      "case": "I7",
+      "rely": "may",
+      "at": "2026-12-24T01:38:02+00:00",
+      "n": 5
     }
   ],
   "rely": {
@@ -1335,6 +1646,14 @@
       "I3 landed-tests: at the parent, the runtime closure was kept: jimfs: 9 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 8f003236ff24 --module MODULE`), not by hand.",
       "I3 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "I3 landed-tests: landed tests transplanted onto the parent code failed (1 failing out of 116 test(s)): upstream test discrimination confirmed.",
+      "I4 landed-tests: ready at `tests-run` by receipt `255da4bf33d4`: the task ran through with no network on the base and the bundle the receipt names, and 19 test(s) executed.",
+      "I4 landed-tests: at the fix, the runtime closure was kept: .: 7 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 255da4bf33d4 --module MODULE`), not by hand.",
+      "I4 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.12.19.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "I4 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "I4 landed-tests: at the parent, the runtime closure was kept: .: 7 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 255da4bf33d4 --module MODULE`), not by hand.",
+      "I4 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.12.19.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "I4 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "I4 landed-tests: landed tests transplanted onto the parent code failed (1 failing out of 10 test(s)): upstream test discrimination confirmed.",
       "I4 rebuilt-inputs: ready at `builds` by receipt `47a515cc9182`: the task ran through with no network on the base and the bundle the receipt names.",
       "I4 rebuilt-inputs: its inputs were rebuilt (commons-io at e19519ad1a61, committed 2025-10-10T10:58:55+00:00) and kept as the tree 622d33228fbf (3 file(s)), which the case's other tasks read at their door.",
       "I5 landed-tests: ready at `tests-run` by receipt `45c35ca1e42d`: the task ran through with no network on the base and the bundle the receipt names, and 18 test(s) executed.",
@@ -1356,6 +1675,14 @@
       "I6 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
       "I6 landed-tests: the job's build of the parent is bound to the build its resolution proved: 7 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "I6 landed-tests: landed tests transplanted onto the parent code failed (1 failing out of 27 test(s)): upstream test discrimination confirmed.",
+      "I7 landed-tests: ready at `tests-run` by receipt `a3ba1b155c3f`: the task ran through with no network on the base and the bundle the receipt names, and 108 test(s) executed.",
+      "I7 landed-tests: at the fix, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 11.0.33+10, 17.0.21+9, 21.0.13+9-LTS. None was offered as another version.",
+      "I7 landed-tests: at the fix, the runtime closure was kept: lang/java/avro: 8 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write a3ba1b155c3f --module MODULE`), not by hand.",
+      "I7 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "I7 landed-tests: at the parent, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 11.0.33+10, 17.0.21+9, 21.0.13+9-LTS. None was offered as another version.",
+      "I7 landed-tests: at the parent, the runtime closure was kept: lang/java/avro: 8 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write a3ba1b155c3f --module MODULE`), not by hand.",
+      "I7 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "I7 landed-tests: it is given a setting of its own by the request (`this-case`), beside what the repository's profile holds.",
       "revision `e806e6b5926993ec6348a78542b1e1377a765e88` of commons-io: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "revision `1af75d36371fb56603cccca8bfd8083f5c97d6f2` of commons-io: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "revision `befbfe070270f61c29e032b51363dfc8c8ef51f1` of commons-compress: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
@@ -1363,14 +1690,15 @@
       "I3: Run Google Jimfs #435 Maven build on JDK 21 (template jdk=21) while preserving the POM's 1.8 source/target. (setup agent (proof-03-stateful-io): google/jimfs has no repository profile yet and its POM sets java.version=1.8, causing auto-detection to pick JDK 8, whereas pom.xml declares error_prone_core 2.41.0 and maven-bundle-plugin 6.0.0 (jdk17-plus profile) and CI runs on JDK 21 (as did Example 550).)",
       "I4: Run Apache Commons Compress #725 and its rebuilt Commons IO 2.21.0-SNAPSHOT input on JDK 21, reconstructing commons-io:commons-io:2.21.0-SNAPSHOT from apache/commons-io master via case.rebuild. (setup agent (proof-03-stateful-io): Both Commons Compress pins declare commons-io:commons-io:2.21.0-SNAPSHOT, which is not served by public repositories or local mirrors; rebuilding via REBUILD_RULE at or before the fix commit preserves a common Commons IO dependency across both sides (as the brief requires), and JDK 21 matches all existing Apache Commons profiles including commons-io.)",
       "Configure all seven cases (I1-I7) with the landed-tests template at level tests-run and runtime=true. (setup agent (proof-03-stateful-io): The brief requires both original artifacts, JDK, ordered runtime classpaths, and working callers for all seven PRs; landed-tests with runtime=true verifies the landed regression tests and captures each changed module's sibling JARs and resolved runtime closure.)",
-      "Resubmitted the pin job (20261223-224959-pin-the-inputs-of-the-setup-proof-03-sta) after the first pin unshallowed three bare mirrors. (setup agent (proof-03-stateful-io): Pin job 20261223-224500-proof-03-stateful-io-pin-ec36943f legitimately unshallowed three shallow mirrors and emitted how='unshallowed' (jobs/setup.py:634), which jobs/schema/input-lock.schema.json rejects because its enum only lists held/cloned/fetched. Now that all six mirrors are full (shallow=false), re-running the pin job produces a valid lock without modifying jobs/.)"
+      "Resubmitted the pin job (20261223-224959-pin-the-inputs-of-the-setup-proof-03-sta) after the first pin unshallowed three bare mirrors. (setup agent (proof-03-stateful-io): Pin job 20261223-224500-proof-03-stateful-io-pin-ec36943f legitimately unshallowed three shallow mirrors and emitted how='unshallowed' (jobs/setup.py:634), which jobs/schema/input-lock.schema.json rejects because its enum only lists held/cloned/fetched. Now that all six mirrors are full (shallow=false), re-running the pin job produces a valid lock without modifying jobs/.)",
+      "I7: Retry I7 (Avro #2282) with -Dremoteresources.skip=true in template.set.mavenFlags (retry 1 of 2). (setup agent (proof-03-stateful-io): Initial resolution 0123a6c072d8 was withheld at fetch (digest-mismatch) on Maven Central's org.apache:apache-resource-bundles:2 POM (a known 2007 Maven Central .pom.sha1 mismatch pulled in only by maven-remote-resources-plugin under org.apache:apache:29). Skipping remote-resources omits only Apache boilerplate LICENSE/NOTICE generation while keeping all compilation, dependency verification, and tests intact.)"
     ],
     "mayNot": [
       "I2 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
-      "I4 landed-tests: no readiness yet (not asked for yet: its job is not submitted).",
+      "I4 landed-tests: an unreleased input is a reconstruction: commons-io at e19519ad1a61 (2.21.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 622d33228fbf. Both sides were built against that one tree. It is not what the project published under that version: a claim that depends on the exact bytes of those inputs rests on the reconstruction, and says so.",
       "I5 landed-tests: resolved 29 timestamped -SNAPSHOT module(s) with up to +7.4 day(s) drift from the fix commit (latest 2026-11-20T08:04:57+00:00).",
       "I6 landed-tests: resolved 9 timestamped -SNAPSHOT module(s) with up to +26.4 day(s) drift from the fix commit (latest 2026-11-16T15:58:16+00:00).",
-      "I7 landed-tests: no readiness at `tests-run` (withheld at the fetch stage, digest-mismatch).",
+      "I7 landed-tests: landed tests transplanted onto the parent code did not build (buildExit=1): upstream test discrimination is not established by transplant alone.",
       "revision `cfe19ad9dcc9d0c7308e2dc187b2f8b57de21af0` of commons-io is pinned by its id alone: signed, key not held: not checked (key `530AA5F25C25011F`).",
       "revision `31cc5e824df9726d08cf5ee8154c1721abc2668d` of commons-io is pinned by its id alone: signed, key not held: not checked (key `530AA5F25C25011F`).",
       "revision `f0dcab50faa6626b9275d6604a89d7debfff3677` of jimfs is pinned by its id alone: unsigned (no signature).",
@@ -1410,6 +1738,20 @@
       "revisions": [
         "a7a749f028a38a07c6b3765a4b2c3607b1ab6e71",
         "befbfe070270f61c29e032b51363dfc8c8ef51f1"
+      ]
+    },
+    {
+      "case": "I7",
+      "repository": "apache/avro",
+      "profile": "jobs/profiles/apache/avro.json",
+      "kind": "setting",
+      "lacking": [
+        "mavenFlags: -Dremoteresources.skip=true"
+      ],
+      "why": "Avro #2282 uses parent POM org.apache:apache:29, whose maven-remote-resources-plugin execution fetches org.apache:apache-jar-resource-bundle:1.4 and its parent org.apache:apache-resource-bundles:2, whose 2007 .pom.sha1 on Maven Central mismatches its .pom (digest-mismatch in receipt 0123a6c072d8). Skipping remote-resources omits only boilerplate LICENSE/NOTICE generation and leaves compilation, dependencies, and tests intact.",
+      "revisions": [
+        "3ea027ac26b41edc0f08fd8c042ee918c523bdac",
+        "4ec81bd0cdc8615e833582f257684cb61c892578"
       ]
     }
   ]
