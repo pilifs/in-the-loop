@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-24T01:38:30.143Z",
-  "duration_seconds": 58810,
+  "ended": "2026-12-24T01:53:18.508Z",
+  "duration_seconds": 59698,
   "stats": {
     "turns": 8,
-    "api_calls": 2267,
-    "tool_calls": 4817,
-    "tool_errors": 61,
+    "api_calls": 2331,
+    "tool_calls": 4957,
+    "tool_errors": 62,
     "compactions": 5,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 2801469,
-      "output_tokens": 744383,
-      "cache_read_input_tokens": 637674030,
+      "input_tokens": 2858544,
+      "output_tokens": 763197,
+      "cache_read_input_tokens": 655902937,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2353,
-    "exec": 2231,
-    "apply_patch": 209,
+    "Bash": 2427,
+    "exec": 2295,
+    "apply_patch": 211,
     "sleep": 20,
     "send_message_to_user_async": 4
   },
@@ -300,24 +300,24 @@
     {
       "index": 5,
       "started": "2026-12-24T00:47:54.638Z",
-      "ended": "2026-12-24T01:38:30.143Z",
+      "ended": "2026-12-24T01:53:18.508Z",
       "turns": 0,
-      "api_calls": 253,
+      "api_calls": 317,
       "usage": {
-        "input_tokens": 251287,
-        "output_tokens": 70134,
-        "cache_read_input_tokens": 38153288,
+        "input_tokens": 308362,
+        "output_tokens": 88948,
+        "cache_read_input_tokens": 56382195,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 254642
+      "peak_context_tokens": 311351
     }
   ],
   "log": {
-    "sha256": "1b899185531404026fa26f71afa2a82f66a4766a5f39ff5f6d4466a93f627e43",
-    "bytes": 24704795,
-    "lines": 18835,
+    "sha256": "8a6ead0eba6ad8eb32750b137fbe73060e7959dfdbc4a1ef23198143b995117f",
+    "bytes": 25256828,
+    "lines": 19343,
     "gzip_bytes": null,
-    "cutId": "4db994d3bcab78e39b73e48e5a783308c0b991a0a52113248aeaad6be0cc26a7",
+    "cutId": "ed44be46621f37eb48cecc3da2d542b66af6742c4ef0c4468cd5dcb74fbb521e",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -730,6 +730,14 @@
       "summary": "Keep factory now available when assignment lookup fails",
       "body": "If a machine has no dark run status, the new warning looks for delegated work in Git. On a failed lookup it discarded the queue, jobs and runs the command had already read. Report the unavailable assignment check and preserve the rest of the summary.\n\nInjected a denied read in the summary test and checked the result outside a repository. The five focused checks, 1,582 quick tests across 151 suites and 114 saved cases passed.",
       "log_sha256": "1b899185531404026fa26f71afa2a82f66a4766a5f39ff5f6d4466a93f627e43"
+    },
+    {
+      "change_id": "uoxsymlsmksowqtvktrzpxyyquouwqqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep job completion and the runner snapshot consistent",
+      "body": "A finishing worker could move the same attempt from running to finished or broken between two reads for one admission pass. Copy the timestamp and mutable worker state inside the existing lock. Leave formatting, saving and failure reporting outside the lock.\n\nA forced completion used to put one job in the record twice. The regression and a two-thread rehearsal now see one state. Injecting a failed timestamp or write did not hold the lock during gap reporting. The five wakeup tests, 1,550 quick tests, 114 saved cases and test inventory lint passed.",
+      "log_sha256": "8a6ead0eba6ad8eb32750b137fbe73060e7959dfdbc4a1ef23198143b995117f"
     }
   ],
   "logs": {
@@ -1189,6 +1197,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "8c1bf3db7901b3b97f7deaa336bd44cba37b9f12fe1502ce82c5410d0326cdb7",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "8a6ead0eba6ad8eb32750b137fbe73060e7959dfdbc4a1ef23198143b995117f": {
+      "url": null,
+      "bytes": 25256828,
+      "lines": 19343,
+      "gzip_bytes": null,
+      "cutId": "ed44be46621f37eb48cecc3da2d542b66af6742c4ef0c4468cd5dcb74fbb521e",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

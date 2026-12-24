@@ -170,6 +170,27 @@ class RunnerWakeupTest(unittest.TestCase):
         row, = decided.rows(runner.state)
         self.assertEqual(admission_look.answers(row["basis"]), {"started": [], "jobs": {"waiting": "waiting"}})
 
+    def test_a_completion_cannot_split_the_saved_runner_snapshot(self):
+        runner = self.runner
+        runner.code = {"formatLevel": 1}
+        runner.running["one"] = {"cpus": 1, "memory": 100}
+
+        def at_boundary(zone):
+            # A finishing worker can move its job from running to finished only under this lock.
+            if runner.lock.acquire(blocking=False):
+                try:
+                    runner.running.pop("one")
+                    runner.finished.append("one")
+                finally:
+                    runner.lock.release()
+            return datetime.now(zone)
+
+        with mock.patch.object(admission_look, "datetime") as clock:
+            clock.now.side_effect = at_boundary
+            basis = admission_look.Pass(runner, runner.state, [], [], []).basis
+        self.assertEqual([job for job, *_ in basis["running"]] + basis["finished"], ["one"])
+        self.assertFalse(runner.lock.locked())
+
     def test_early_completions_neither_repeat_nor_postpone_the_memory_check(self):
         runner = self.runner
         older, newer = (mock.Mock(cancelled=False) for _ in range(2))

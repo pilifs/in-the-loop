@@ -17,7 +17,7 @@ import worker_slots
 DECISION = "jobs/start"
 SETTINGS = ("workers", "cpus", "memory", "memory_floor", "job_memory_max", "fetch_slots", "disk_mode", "disk_floor", "disk_recover")
 SAID = ("state", "why", "earlyReason", "resourceWait")
-ENDED = 50    # more jobs than can end between two passes
+ENDED = 50    # most recent completions to keep with the pass
 FIGURE = re.compile(r"\d[\d.,:]*")
 
 
@@ -26,10 +26,15 @@ class Pass:
         self.runner, self.folder, self.jobs, self.started = runner, folder, {}, []
         self.basis = None
         with decided.recording(folder, DECISION, "queue"):
+            # A worker moves a job out of running into finished or broken under this same lock.
+            # Copy only the fields it changes here. Saving and reporting a gap happen after release.
+            with runner.lock:
+                began = datetime.now(timezone.utc)
+                running, finished, broken = self._running(), runner.finished[-ENDED:], runner.broken.copy()
             self.basis = {"order": [job["id"] for job, _, _ in queue], "early": sorted(early), "urgent": sorted(urgent), **read,
-                          "running": self._running(), "settings": {k: runner.runner.get(k) for k in SETTINGS}, "level": runner.code["formatLevel"],
+                          "running": running, "settings": {k: runner.runner.get(k) for k in SETTINGS}, "level": runner.code["formatLevel"],
                           # Why a job in one of the commits isn't in the order. The attempts know only the second in which a job ended.
-                          "began": datetime.now(timezone.utc).isoformat(timespec="milliseconds"), "finished": runner.finished[-ENDED:], "broken": sorted(runner.broken),
+                          "began": began.isoformat(timespec="milliseconds"), "finished": finished, "broken": sorted(broken),
                           "stagedAway": {job: row.get("status") for job, row in getattr(runner, "staged_away", {}).items()}}
 
     def _running(self):
