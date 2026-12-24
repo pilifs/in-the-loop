@@ -1,0 +1,59 @@
+[
+  {
+    "schema": "itl-build-profile/v1",
+    "repository": "google/jimfs",
+    "note": "Jimfs sets java.version=1.8 in pom.xml, which causes auto-detection to select JDK 8, whereas pom.xml declares error_prone_core 2.41.0 and maven-bundle-plugin 6.0.0 (under profile jdk17-plus) and GitHub CI tests on JDK 21. Proposed by proof-03-stateful-io setup (J1, receipt 8f003236ff24, 230 tests executed, transplant discrimination confirmed).",
+    "tool": "maven",
+    "jdk": 21,
+    "settings": []
+  },
+  {
+    "schema": "itl-build-profile/v1",
+    "repository": "apache/commons-compress",
+    "note": "Use the Commons Maven reactor on JDK 21, matching all existing Apache Commons profiles (commons-io, commons-lang, etc.). Older pins declare unreleased commons-io -SNAPSHOT versions no longer served by public repositories, which can be reconstructed from apache/commons-io master via case.rebuild. Proposed by proof-03-stateful-io setup (J2, receipts 47a515cc9182 and 255da4bf33d4).",
+    "tool": "maven",
+    "jdk": 21,
+    "inputRepositories": [
+      {
+        "repository": "github.com/apache/commons-io",
+        "branch": "master",
+        "provides": [
+          "commons-io:commons-io"
+        ],
+        "evidence": "proof-03-stateful-io I4 (commons-compress #725, commits a7a749f028a38a07c6b3765a4b2c3607b1ab6e71 and befbfe070270f61c29e032b51363dfc8c8ef51f1) declared commons-io:commons-io:2.21.0-SNAPSHOT; rebuilding from apache/commons-io master at e19519ad1a61ec6852601d28ffe94a8967e4e3e0 readied I4 (J2, receipts 47a515cc9182 and 255da4bf33d4)."
+      }
+    ],
+    "settings": []
+  },
+  {
+    "schema": "itl-build-profile/v1",
+    "repository": "apache/avro",
+    "note": "Avro's root POM selects JDK toolchains 11, 17 and 21 and fails fast when one is missing (java-pr-project-depth setup). Proposed addition from proof-03-stateful-io setup (J5, receipt a3ba1b155c3f): skip maven-remote-resources-plugin on pins inheriting from org.apache:apache parent POM <= 29, which pulls in org.apache:apache-resource-bundles:2.pom whose 2007 .sha1 on Maven Central mismatches its bytes.",
+    "tool": "maven",
+    "jdk": 21,
+    "toolchains": [
+      11,
+      17,
+      21
+    ],
+    "settings": [
+      {
+        "id": "skip-remote-resources-old-apache-parent",
+        "set": {
+          "mavenFlags": [
+            "-Dremoteresources.skip=true"
+          ]
+        },
+        "when": {
+          "pomMatches": "<artifactId>apache</artifactId>\\s*<version>(?:[1-9]|1[0-9]|2[0-9])</version>"
+        },
+        "reason": "Pins inheriting from org.apache:apache parent POM <= 29 bind maven-remote-resources-plugin to org.apache:apache-jar-resource-bundle:1.4, whose parent org.apache:apache-resource-bundles:2 has a 2007 .pom.sha1 mismatch on Maven Central (withheld at fetch with digest-mismatch in receipt 0123a6c072d8). Skipping remote-resources omits only Apache boilerplate LICENSE/NOTICE generation and leaves compilation, dependency verification, and tests intact.",
+        "seenAt": [
+          "4ec81bd0cdc8615e833582f257684cb61c892578",
+          "3ea027ac26b41edc0f08fd8c042ee918c523bdac"
+        ],
+        "judgment": "proof-03-stateful-io J5 (receipt a3ba1b155c3f)"
+      }
+    ]
+  }
+]
