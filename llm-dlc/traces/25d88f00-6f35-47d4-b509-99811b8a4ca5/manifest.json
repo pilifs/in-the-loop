@@ -12,49 +12,64 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-24T02:40:25.095Z",
-  "duration_seconds": 993,
+  "ended": "2026-12-24T03:54:30.594Z",
+  "duration_seconds": 5438,
   "stats": {
     "turns": 1,
-    "api_calls": 32,
-    "tool_calls": 74,
-    "tool_errors": 1,
-    "compactions": 0,
-    "peak_context_tokens": 436532,
+    "api_calls": 165,
+    "tool_calls": 246,
+    "tool_errors": 3,
+    "compactions": 1,
+    "peak_context_tokens": 555866,
     "usage": {
-      "input_tokens": 64,
-      "output_tokens": 88962,
-      "cache_read_input_tokens": 7630252,
-      "cache_creation_input_tokens": 424746
+      "input_tokens": 330,
+      "output_tokens": 323649,
+      "cache_read_input_tokens": 51712603,
+      "cache_creation_input_tokens": 1053212
     }
   },
   "tools": {
-    "Bash": 69,
-    "Read": 5
+    "Bash": 240,
+    "Read": 5,
+    "ToolSearch": 1
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-24T02:23:52.287Z",
-      "ended": "2026-12-24T02:40:25.095Z",
+      "ended": "2026-12-24T02:57:30.818Z",
       "turns": 1,
-      "api_calls": 32,
+      "api_calls": 52,
       "usage": {
-        "input_tokens": 64,
-        "output_tokens": 88962,
-        "cache_read_input_tokens": 7630252,
-        "cache_creation_input_tokens": 424746
+        "input_tokens": 104,
+        "output_tokens": 138118,
+        "cache_read_input_tokens": 17640964,
+        "cache_creation_input_tokens": 544080
       },
-      "peak_context_tokens": 436532
+      "peak_context_tokens": 555866
+    },
+    {
+      "index": 1,
+      "started": "2026-12-24T02:58:03.683Z",
+      "ended": "2026-12-24T03:54:30.594Z",
+      "turns": 0,
+      "api_calls": 113,
+      "usage": {
+        "input_tokens": 226,
+        "output_tokens": 185531,
+        "cache_read_input_tokens": 34071639,
+        "cache_creation_input_tokens": 509132
+      },
+      "peak_context_tokens": 523249
     }
   ],
   "log": {
-    "sha256": "126420525e9e5a2891b64427fc9e64c92cfab0dfb326ab64578b9b4b88139b18",
-    "bytes": 1096239,
-    "lines": 444,
+    "sha256": "6e18d3e8103f42aec114a98e8bea381133cf697a05b1620ad83b588855e6ab25",
+    "bytes": 2698722,
+    "lines": 1545,
     "gzip_bytes": null,
-    "cutId": "a85e75fa08823c08b85a9fb9ed3d72eec4cd53130d24744f81a46059a2cc7910",
+    "cutId": "7c6df9376035e6ec5e9c9eebf4136a6d5fd1270a0dfe5505e561f01ffd53e15a",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -75,6 +90,14 @@
       "summary": "Queue the stateful I/O baseline (verification pending)",
       "body": "Seven jobs, one for each case, ask the 42 registered questions on both sides with the unmodified checker. The commit that registered them said 41 in its summary. The registry holds 42.\n\nOne control was tried by hand first, to see that the measuring script works: it stops at the constructor of java.io.FilterReader, as the earlier campaign recorded.\n\nJobs:",
       "log_sha256": "126420525e9e5a2891b64427fc9e64c92cfab0dfb326ab64578b9b4b88139b18"
+    },
+    {
+      "change_id": "vryotouxmoospqxnozvontslwylqyqul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Relate counters that move together past the loop bound",
+      "body": "Past --unwind the checker kept bounds on one number at a time. A reader's wrapper count, its source's position and a claim's own account then came apart at the first loop, and nothing could be proved of any number of reads. The invariant search now also states relations between two numbers: a constant distance, or an order. An iteration that breaks one drops it, as with every other candidate, so a wrong guess costs time and never soundness. The relations a proof kept are in --json as search.native.relations.\n\nPaths that reach a loop already searched wait at its head, are joined and searched once. The inductive question is asked per returning state. The registered history claim of Commons IO's BoundedReader (any number of reads and skips, any window, length and progress per call) went from no verdict to proved: 163 s with the relations alone, 11 s with this change, as inline probes on a loaded machine. The measurement by job follows.\n\nThe same work met smaller gaps that other projects meet too. java.io readers, writers and streams run as their own bytecode when they have no initializer and no native method. ThreadLocal.withInitial runs under the fresh-key rule. BigInteger hands out the object it keeps for -16 to 16 on the image whose initializer was read. A long comparison and its test are one comparison, made at the width of the ints it widens. A copy into a long buffer from a known place costs what is copied.\n\nFive new countermodels hold the relations to what a JVM says: counters that part late, an int that wraps beside a long, one overtaken, and paths joined with different numbers or written fields. None is proved. The quick tier passes, 154 of 154, and all 70 replays agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6e18d3e8103f42aec114a98e8bea381133cf697a05b1620ad83b588855e6ab25"
     }
   ],
   "logs": {
@@ -93,6 +116,15 @@
       "lines": 444,
       "gzip_bytes": null,
       "cutId": "a85e75fa08823c08b85a9fb9ed3d72eec4cd53130d24744f81a46059a2cc7910",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "6e18d3e8103f42aec114a98e8bea381133cf697a05b1620ad83b588855e6ab25": {
+      "url": null,
+      "bytes": 2698722,
+      "lines": 1545,
+      "gzip_bytes": null,
+      "cutId": "7c6df9376035e6ec5e9c9eebf4136a6d5fd1270a0dfe5505e561f01ffd53e15a",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }

@@ -304,6 +304,27 @@ pub fn capacity_constructor(owner: &str, descriptor: &str) -> bool {
     matches!((owner, descriptor), (CONCURRENT_MAP, "(I)V"))
 }
 
+pub(super) const BIG_INTEGER: &str = "java/math/BigInteger";
+
+/// The largest value, either way from zero, that `BigInteger` keeps one object for.
+pub(super) const SMALL_INTEGERS: i32 = 16;
+
+/// The object a static field of `BigInteger` holds of the ones it keeps for small values, with its class: `valueOf` gives
+/// the same object for the value, so `ONE` is the first of the positive table.
+pub(super) fn integer_constant(owner: &str, name: &str, descriptor: &str) -> Option<(Literal, &'static str)> {
+    if owner != BIG_INTEGER { return None; }
+    match (name, descriptor) {
+        ("ZERO", "Ljava/math/BigInteger;") => Some((Literal::SmallInteger(0), BIG_INTEGER)),
+        ("ONE", "Ljava/math/BigInteger;") => Some((Literal::SmallInteger(1), BIG_INTEGER)),
+        ("TWO", "Ljava/math/BigInteger;") => Some((Literal::SmallInteger(2), BIG_INTEGER)),
+        ("TEN", "Ljava/math/BigInteger;") => Some((Literal::SmallInteger(10), BIG_INTEGER)),
+        ("NEGATIVE_ONE", "Ljava/math/BigInteger;") => Some((Literal::SmallInteger(-1), BIG_INTEGER)),
+        ("posConst", "[Ljava/math/BigInteger;") => Some((Literal::SmallIntegers(true), "[Ljava/math/BigInteger;")),
+        ("negConst", "[Ljava/math/BigInteger;") => Some((Literal::SmallIntegers(false), "[Ljava/math/BigInteger;")),
+        _ => None,
+    }
+}
+
 impl Engine<'_> {
     /// Content comparisons partition a single immutable startup value. Keep an open
     /// remainder for every untested string, including an empty or custom separator.

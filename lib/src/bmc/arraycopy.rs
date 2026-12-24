@@ -278,8 +278,10 @@ impl Engine<'_> {
             segment.resize(dest.cells.len(), pad.clone());
             let aligned = self.b.shift_cells(&segment, into, false, &pad);
             let end = self.b.add(into, n);
+            // From a known position the copy reaches as many cells as the source has, however long the target is.
+            let reach = self.b.constant_value(into).and_then(|at| usize::try_from(at).ok()).map_or(0..usize::MAX, |at| at..at.saturating_add(source.cells.len()));
             let cells = &mut path.objects[dst].array.as_mut().unwrap().cells;
-            for (i, (cell, value)) in cells.iter_mut().zip(aligned).enumerate() {
+            for (i, (cell, value)) in cells.iter_mut().zip(aligned).enumerate().take(reach.end).skip(reach.start) {
                 let index = self.b.constant(i as i64, 32);
                 let before = self.b.ult(&index, into);
                 let inside = self.b.ult(&index, &end);

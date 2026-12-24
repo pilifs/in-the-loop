@@ -414,6 +414,9 @@ pub struct Outcome {
     /// The loops that go round more often than the bound and that an invariant covers ([`loops`]), each as
     /// `p.C.m at pc N`: a proof holds of all their iterations, and a witness past one is run before it is believed.
     pub loops: Vec<String>,
+    /// What those invariants say of two numbers together, each as `p.C.m at pc N: Bounded.count = Source.at`: two
+    /// cursors that every further iteration moves alike, or a counter and what it runs up to.
+    pub relations: Vec<String>,
     /// The loops whose unwinding ran out at the bound, covered by an invariant or not ([`loops::Exhausted`]): each
     /// with how often it goes round and the bound that covers it, where its code says so.
     pub exhausted: Vec<Exhausted>,
@@ -495,6 +498,7 @@ impl Outcome {
             assumed: self.assumed.clone(),
             assumption_ids: self.assumption_ids.clone(),
             loops: self.loops.clone(),
+            relations: self.relations.clone(),
             exhausted_unwinding: self.exhausted.clone(),
             tied: self.tied,
             summaries_reused: self.summaries_reused,
@@ -569,6 +573,9 @@ pub struct Stats {
     /// The loops beyond the bound that an invariant covers ([`Outcome::loops`]); absent when there is none.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub loops: Vec<String>,
+    /// What those invariants say of two numbers together ([`Outcome::relations`]); absent when they say nothing.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub relations: Vec<String>,
     /// The loops whose unwinding ran out at the bound ([`Outcome::exhausted`]), each with its class, method, line,
     /// trip count and the `--unwind` that covers it where the checker reads one; absent when there is none.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -1030,6 +1037,9 @@ struct Path {
     statics: BTreeMap<(String, String), Val>,
     /// The loop an iteration of which the path runs to find the loop's invariant ([`loops`]).
     probing: Option<loops::Probe>,
+    /// The loop past its bound whose invariant the path is to be given next, at its head, once the other paths
+    /// that get there have joined it ([`loops::Due`]).
+    due: Option<Box<loops::Due>>,
     /// Whether the path is past a loop an invariant covers: its state then stands for more than the states a run
     /// reaches, and a computed index into a large array is not followed ([`loops`]).
     loose: bool,
@@ -1097,6 +1107,11 @@ enum Literal {
     Truth(bool),
     /// A wrapper's mandated cache entry, distinct for each class and small value.
     CachedIntegral(&'static str, i32),
+    /// The `BigInteger` its class keeps for a small value, the one magnitude array the two of a sign apart share, and
+    /// its table of the positive or of the negative ones ([`ClassPath::small_integers`]).
+    SmallInteger(i32),
+    SmallMagnitude(u32),
+    SmallIntegers(bool),
 }
 
 /// Where a path waits at a join point: for each frame, outermost first, where it is in the method, then the class
@@ -1526,6 +1541,8 @@ struct Engine<'a> {
     assumption_ids: BTreeMap<String, String>,
     /// The loops an invariant covered past the bound ([`loops`]), for the outcome.
     loops: std::collections::BTreeSet<String>,
+    /// What the invariants of those loops say of two numbers together, each with its loop ([`Engine::related`]).
+    relations: std::collections::BTreeSet<String>,
     /// The loops whose unwinding ran out at the bound, by class, method and head ([`loops::Exhausted`]).
     exhausted: BTreeMap<(String, String, u32), Exhausted>,
     /// The gaps met on a path that is past no loop's invariant: a gap that is not among them was met only where
@@ -1675,6 +1692,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         trig_brackets: HashMap::new(),
         assumption_ids: Default::default(),
         loops: Default::default(),
+        relations: Default::default(),
         exhausted: Default::default(),
         met_exactly: Default::default(),
         ended_past: false,
@@ -1749,6 +1767,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         assumed: engine.assumed.iter().map(|a| a.to_string()).collect(),
         assumption_ids: engine.assumption_ids.clone(),
         loops: engine.loops.iter().cloned().collect(),
+        relations: engine.relations.iter().cloned().collect(),
         exhausted: engine.exhausted.values().cloned().collect(),
         tied: engine.ties.shared,
         summaries_reused: engine.ties.reused,
@@ -1886,7 +1905,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         }
         let code = engine.code(&harness, &m.name, &m.descriptor).map_err(|e| Error::new(stop_text(&e)))?;
         locals.resize(code.max_locals.max(locals.len()), None);
-        let mut first = Path { frames: vec![Frame::new(harness.clone(), m.name.clone(), code, locals)], cond, models: vec![Model::default()], undecided: false, resumed: false, objects, literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default() };
+        let mut first = Path { frames: vec![Frame::new(harness.clone(), m.name.clone(), code, locals)], cond, models: vec![Model::default()], undecided: false, resumed: false, objects, literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, due: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default() };
         let snapshots = engine.observed.clone();
         for (root, _) in snapshots.iter().filter(|(_, o)| o.joint_fields.is_some()) {
             if let Err(stop) = engine.take_observed(&mut first, root) {
@@ -2239,7 +2258,7 @@ impl<'a> Engine<'a> {
             if path.probing.as_ref().is_some_and(|probe| probe.left(&path)) {
                 return Ok(End::Left);
             }
-            if !path.resumed && self.paths > self.merge_after {
+            if !path.resumed && path.due.is_none() && self.paths > self.merge_after {
                 let frame = path.frames.last().expect("a frame");
                 let eager = self.eager();
                 if frame.code.joins[frame.at] || (eager && frame.code.exits[frame.at]) {
@@ -2249,6 +2268,23 @@ impl<'a> Engine<'a> {
                     self.waiting.entry(join_key(&path, eager)).or_default().push(path);
                     return Ok(End::Parked);
                 }
+            }
+            if let Some(due) = path.due.take() {
+                if !path.resumed {
+                    path.frames.iter_mut().for_each(Frame::forget_dead);
+                    let mut key = join_key(&path, self.eager());
+                    // After the paths that wait at the same instruction and have not gone round as often.
+                    key.last_mut().expect("a frame").0.last_mut().expect("its instruction").1 = u32::MAX;
+                    path.due = Some(due);
+                    self.waiting.entry(key).or_default().push(path);
+                    return Ok(End::Parked);
+                }
+                path.resumed = false;
+                if let Some(end) = self.cover(&mut path, &due)? {
+                    self.ended_past = path.loose;
+                    return Ok(end);
+                }
+                continue;
             }
             path.resumed = false;
             if self.summarize_at_entry(&mut path)? {
@@ -2693,8 +2729,9 @@ impl<'a> Engine<'a> {
         // Paths that differ only in what they left behind are of one shape once that is gone: each loads the
         // literals any of them loaded (a literal's object is the same whenever it is first loaded), and keeps only
         // the objects its state still reaches, numbered in the order the state reaches them ([`collect`]).
-        // Heaps of two shapes are merged only once the paths are many ([`Engine::eager`]).
-        let heaps = self.eager();
+        // Heaps of two shapes are merged only once the paths are many ([`Engine::eager`]), or before a loop's
+        // invariant is looked for, where each path left alone is a whole search of its own.
+        let heaps = self.eager() || group.iter().any(|p| p.due.is_some());
         if group.len() > 1 {
             let literals: std::collections::BTreeSet<Literal> = group.iter().flat_map(|p| p.literals.keys().cloned()).collect();
             for path in &mut group {
@@ -2721,6 +2758,9 @@ impl<'a> Engine<'a> {
                         Literal::LineSeparator => STRING,
                         Literal::Truth(_) => runtime::BOOLEAN,
                         Literal::CachedIntegral(class, _) => class,
+                        Literal::SmallInteger(_) => runtime::BIG_INTEGER,
+                        Literal::SmallMagnitude(_) => "[I",
+                        Literal::SmallIntegers(_) => "[Ljava/math/BigInteger;",
                     };
                     self.literal(path, literal.clone(), class);
                 }
@@ -2728,6 +2768,7 @@ impl<'a> Engine<'a> {
                     collect(path);
                 }
             }
+            self.write_defaults(&mut group);
             self.initialise_alike(&mut group);
         }
         let mut merged: Vec<Path> = Vec::new();
@@ -2758,6 +2799,53 @@ impl<'a> Engine<'a> {
             self.merges += 1;
         }
         merged
+    }
+
+    /// Whether every write to `object` since it was made is among its fields, so that a field it does not have holds
+    /// Java's default: one this run made with `new`, of a class whose methods it runs. Of an input, an object the JDK
+    /// returned or one that was there before, a missing field is a value not known.
+    fn written_whole(&self, object: &Obj) -> bool {
+        object.bytecode_new && !object.given && !object.before && !object.assumed && !object.unknown
+            && (self.cp.is_application(&object.class) || self.cp.state_image_class(&object.class).is_some())
+    }
+
+    /// Writes out, on each path of a join point, the default that a field holds there where another path wrote the
+    /// same object's field and this one has not yet: the object is then of one shape on both, and stays one object.
+    /// A counter no constructor sets is written first on the paths that count.
+    fn write_defaults(&self, group: &mut [Path]) {
+        let mut first: HashMap<u64, (usize, usize)> = HashMap::new();
+        let mut uneven: BTreeMap<u64, BTreeMap<String, Val>> = BTreeMap::new();
+        for (p, path) in group.iter().enumerate() {
+            for (o, object) in path.objects.iter().enumerate() {
+                let &mut (q, n) = first.entry(object.made).or_insert((p, o));
+                if !object.fields.keys().eq(group[q].objects[n].fields.keys()) && self.written_whole(object) {
+                    uneven.entry(object.made).or_default();
+                }
+            }
+        }
+        if uneven.is_empty() {
+            return;
+        }
+        for object in group.iter().flat_map(|path| &path.objects) {
+            let Some(defaults) = uneven.get_mut(&object.made) else { continue };
+            for (key, value) in &object.fields {
+                let default = match value {
+                    Val::I(bits) => Val::I(self.b.constant(0, bits.len())),
+                    Val::J(bits) => Val::J(self.b.constant(0, bits.len())),
+                    Val::R(_) | Val::C(_) => Val::R(None),
+                    Val::Unobserved(_) | Val::Handle(_) => continue,
+                };
+                defaults.entry(key.clone()).or_insert(default);
+            }
+        }
+        for object in group.iter_mut().flat_map(|path| &mut path.objects) {
+            if !self.written_whole(object) {
+                continue;
+            }
+            for (key, default) in uneven.get(&object.made).into_iter().flatten() {
+                object.fields.entry(key.clone()).or_insert_with(|| default.clone());
+            }
+        }
     }
 
     /// Makes the paths of a join point alike in the classes whose initialization does nothing: a class with no
@@ -4181,6 +4269,14 @@ impl<'a> Engine<'a> {
                 }
                 let y = self.pop_long(path)?;
                 let x = self.pop_long(path)?;
+                // A comparison javac makes of two longs is `lcmp` and a test of its result against zero: the two
+                // are one comparison of the longs, and not a number made of two and compared again.
+                let frame = path.frames.last_mut().expect("a frame");
+                if let Some(&Insn::If(cond, target)) = frame.code.insns.get(frame.at + 1) {
+                    frame.at += 1;
+                    let c = self.compare(cond, &x, &y);
+                    return self.conditional(path, c, target);
+                }
                 let lt = self.b.slt(&x, &y);
                 let eq = self.b.eq(&x, &y);
                 let minus_one = self.b.constant(-1, 32);
@@ -4317,6 +4413,12 @@ impl<'a> Engine<'a> {
                         self.advance(path);
                         return Ok(None);
                     }
+                }
+                if let Some((constant, ty)) = runtime::integer_constant(&declaring, &member.name, &member.descriptor).filter(|_| !self.is_observed(&declaring) && self.cp.small_integers()) {
+                    let object = self.literal(path, constant, ty);
+                    self.push(path, Val::R(Some(object)));
+                    self.advance(path);
+                    return Ok(None);
                 }
                 if (declaring.as_str(), member.name.as_str(), member.descriptor.as_str()) == ("java/lang/ref/SoftReference", "clock", "J")
                     && class.name == declaring && path.frames.last().is_some_and(|f| matches!(f.method.as_str(), "<init>" | "get")) {
@@ -5333,6 +5435,28 @@ impl<'a> Engine<'a> {
                 let value = i64::from(*n);
                 let word = if class == "java/lang/Long" { Val::J(self.b.constant(value, 64)) } else { Val::I(self.b.constant(value, 32)) };
                 path.objects[o].fields.insert("value".into(), word);
+                o
+            }
+            Literal::SmallMagnitude(n) => {
+                let o = self.alloc(path, class);
+                let cells: Vec<Bits> = if *n == 0 { Vec::new() } else { vec![self.b.constant(i64::from(*n), 32)] };
+                path.objects[o].array = Some(Array { element: Type::Int, length: self.b.constant(cells.len() as i64, 32), cells, refs: Vec::new() });
+                o
+            }
+            Literal::SmallInteger(n) => {
+                let magnitude = self.literal(path, Literal::SmallMagnitude(n.unsigned_abs()), "[I");
+                let o = self.alloc(path, class);
+                let number = |n: i32| Val::I(self.b.constant(i64::from(n), 32));
+                // The four it computes when first asked are not computed yet, or are what computing them gives.
+                let fields = [("signum", number(n.signum())), ("mag", Val::R(Some(magnitude))), ("bitCountPlusOne", number(0)), ("bitLengthPlusOne", number(0)), ("lowestSetBitPlusTwo", number(0)), ("firstNonzeroIntNumPlusTwo", number(0))];
+                path.objects[o].fields.extend(fields.map(|(name, value)| (name.to_string(), value)));
+                o
+            }
+            Literal::SmallIntegers(positive) => {
+                let sign = if *positive { 1 } else { -1 };
+                let refs = std::iter::once(Val::R(None)).chain((1..=runtime::SMALL_INTEGERS).map(|n| Val::R(Some(self.literal(path, Literal::SmallInteger(sign * n), runtime::BIG_INTEGER))))).collect();
+                let o = self.alloc(path, class);
+                path.objects[o].array = Some(Array { element: Type::object(runtime::BIG_INTEGER), length: self.b.constant(i64::from(runtime::SMALL_INTEGERS) + 1, 32), cells: Vec::new(), refs });
                 o
             }
             Literal::AsciiBoxes => {
@@ -7079,7 +7203,7 @@ mod tests {
     /// object's now. Before, the records kept the old numbers: the first named the array that moved into its place.
     #[test]
     fn a_calls_record_names_its_result_by_the_number_a_merge_gives_it() {
-        let mut path = Path { frames: Vec::new(), cond: Vec::new(), models: Vec::new(), undecided: false, resumed: false, objects: vec![Obj::new("[B"), Obj::new("[I"), Obj::new("[B")], literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default() };
+        let mut path = Path { frames: Vec::new(), cond: Vec::new(), models: Vec::new(), undecided: false, resumed: false, objects: vec![Obj::new("[B"), Obj::new("[I"), Obj::new("[B")], literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, due: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default() };
         // The state reaches the third object alone; the first was a call's result and nothing holds it now.
         path.statics.insert(("app/A".into(), "kept".into()), Val::R(Some(2)));
         path.calls = Rc::new(vec![ties::Call::returning(1, Val::R(Some(0))), ties::Call::returning(2, Val::R(Some(2)))]);
@@ -7099,7 +7223,7 @@ mod tests {
             let mut path = Path {
                 frames: Vec::new(), cond: vec![condition], models: Vec::new(), undecided: false,
                 resumed: false, objects: vec![string.clone(), string], literals: BTreeMap::new(),
-                classes: BTreeMap::new(), unheld_statics: Default::default(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(),
+                classes: BTreeMap::new(), unheld_statics: Default::default(), probing: None, due: None, unbound_platform_value: None, loose: false, summarized: Default::default(),
                 statics: BTreeMap::from([
                     (("app/Caller".into(), "a".into()), Val::R(Some(first))),
                     (("app/Caller".into(), "b".into()), Val::R(Some(second))),

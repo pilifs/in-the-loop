@@ -1383,6 +1383,7 @@ impl ClassPath {
                 | "([Ljava/lang/Object;Ljava/lang/Object;)V" | "([Ljava/lang/Object;IILjava/lang/Object;)V")
             | ("java/util/Arrays", "binarySearch", "([II)I")
             | ("java/util/Arrays", "binarySearch0", "([IIII)I")
+            | ("java/lang/ThreadLocal", "withInitial", "(Ljava/util/function/Supplier;)Ljava/lang/ThreadLocal;")
             | ("java/lang/Boolean", "toString", "(Z)Ljava/lang/String;")
             | ("java/util/Objects", "checkIndex", "(II)I" | "(JJ)J")
             | ("java/lang/StringUTF16", "newBytesFor", "(I)[B")
@@ -1475,6 +1476,16 @@ impl ClassPath {
         digests.contains(&crate::digest::sha256_hex(&bytes).as_str())
     }
 
+    /// The images whose `BigInteger` keeps one object for each value from -16 to 16, zero apart from the two tables,
+    /// and hands it out from `valueOf` and as `ZERO`, `ONE`, `TWO`, `TEN` and `NEGATIVE_ONE`.
+    pub(crate) fn small_integers(&self) -> bool {
+        *self.decimal_tables_image.get_or_init(|| self.decimal_tables())
+    }
+
+    fn decimal_tables(&self) -> bool {
+        self.matches_jdk_classes(&["java/math/BigInteger", "java/math/BigDecimal"], &["174944a78445d7e38620917a7b3e4567b5b080f32dc10518d7550cd8ac5b4658"])
+    }
+
     /// The five arithmetic tables are read-only after initialization on this image. Decode
     /// their literal array initializers from the selected class, including every cell.
     pub(crate) fn decimal_table(&self, owner: &str, field: &str) -> Option<(crate::classfile::Type, Vec<i64>)> {
@@ -1485,8 +1496,7 @@ impl ClassPath {
                 (ArrayKind::Long, Type::Long, "[J"),
             _ => return None,
         };
-        if !*self.decimal_tables_image.get_or_init(|| self.matches_jdk_classes(&["java/math/BigInteger", "java/math/BigDecimal"],
-                    &["174944a78445d7e38620917a7b3e4567b5b080f32dc10518d7550cd8ac5b4658"])) { return None; }
+        if !*self.decimal_tables_image.get_or_init(|| self.decimal_tables()) { return None; }
         let Loaded { class, origin: Origin::Jdk } = self.load(owner).ok()?? else { return None };
         let code = class.method("<clinit>", "()V")?.code.as_ref()?.instructions().ok()?;
         let end = code.iter().position(|(_, op)| matches!(op, Insn::PutStatic(i) if class.pool.member(*i).is_ok_and(|m|
@@ -2162,7 +2172,7 @@ impl ClassPath {
             | ("java/math/BigInteger", "toMagArray", "(J)[I")
             | ("java/math/BigInteger", "makePositive" | "stripLeadingZeroBytes", "(I[BII)[I" | "([BII)[I")
             | ("java/math/BigInteger", "bitLengthForInt" | "getInt", "(I)I")
-            | ("java/math/BigInteger", "bitLength" | "magBitLength" | "intValue" | "intValueExact" | "signInt" | "firstNonzeroIntNum" | "numberOfTrailingZeroInts", "()I")
+            | ("java/math/BigInteger", "signum" | "bitLength" | "magBitLength" | "intValue" | "intValueExact" | "signInt" | "firstNonzeroIntNum" | "numberOfTrailingZeroInts", "()I")
             | ("java/math/BigDecimal", "<init>", "(Ljava/math/BigInteger;I)V")
             | ("java/math/BigDecimal", "<init>", "(Ljava/lang/String;)V" | "([CII)V" | "([CIILjava/math/MathContext;)V")
             | ("java/math/BigDecimal", "valueOf", "(D)Ljava/math/BigDecimal;")
@@ -2170,6 +2180,7 @@ impl ClassPath {
             | ("java/math/BigDecimal", "precision" | "signum", "()I")
             | ("java/math/BigDecimal", "longMultiplyPowerTen", "(JI)J")
             | ("java/math/BigDecimal", "longCompareMagnitude", "(JJ)I")
+            | ("java/math/BigDecimal", "longDigitLength", "(J)I")
             | ("java/math/BigDecimal", "compactValFor", "(Ljava/math/BigInteger;)J")
             | ("java/math/BigDecimal", "toStrictBigInteger", "(Ljava/math/BigInteger;)Ljava/math/BigInteger;")
             | ("java/math/BigDecimal", "scale", "()I")
@@ -2218,7 +2229,7 @@ impl ClassPath {
     /// The compiler-generated assertion switch read by these image methods. Both possible values
     /// can be checked without relying on the JVM launcher having enabled or disabled assertions.
     pub(crate) fn numeric_assertion_flag(&self, owner: &str, name: &str, descriptor: &str) -> bool {
-        if name != "$assertionsDisabled" || descriptor != "Z" || !(Self::heap_buffer_owner(owner) || matches!(owner, "java/lang/Math" | "java/lang/FdLibm$Hypot")) {
+        if name != "$assertionsDisabled" || descriptor != "Z" || !(Self::heap_buffer_owner(owner) || matches!(owner, "java/lang/Math" | "java/lang/FdLibm$Hypot" | "java/math/BigDecimal")) {
             return false;
         }
         let Ok(Some(Loaded { class, origin: Origin::Jdk })) = self.load(owner) else { return false };
@@ -2302,6 +2313,21 @@ impl ClassPath {
             && copy.owner == array && copy.name == "clone" && copy.descriptor == "()Ljava/lang/Object;" && cf.pool.class_name(*c).ok()? == array).then_some(f.name)
     }
 
+    /// A `java.io` reader, writer or stream that is plain bytecode over the class it extends: it has no static
+    /// initializer whose state would have to be known and no native method, and what it extends is run already. The
+    /// checker follows its fields as it follows an application class's, and a call it makes that the checker does not
+    /// implement is that call's own gap. The four roots and the classes with an initializer are named below.
+    fn ordinary_stream(&self, name: &str) -> Option<Rc<ClassFile>> {
+        if !name.starts_with("java/io/") || self.runs_model(name) { return None; }
+        let Loaded { class, origin: Origin::Jdk } = self.load(name).ok()?? else { return None };
+        let above = class.super_class.as_deref().filter(|above| above.starts_with("java/io/"))?;
+        if class.is_interface() || class.methods.iter().any(|m| m.name == "<clinit>" || m.access & crate::classfile::flags::NATIVE != 0) { return None; }
+        let mut root = above.to_string();
+        while let Some(next) = self.superclass(&root).filter(|next| next.starts_with("java/io/")) { root = next; }
+        if !matches!(root.as_str(), "java/io/Reader" | "java/io/Writer" | "java/io/InputStream" | "java/io/OutputStream") { return None; }
+        self.state_image_class(above).is_some().then_some(class)
+    }
+
     /// Ordinary single-threaded JDK objects whose instance and static fields both engines
     /// execute from the image. Reader$2 is the CharSequence reader used by newer runtimes.
     pub(crate) fn state_image_class(&self, name: &str) -> Option<Rc<ClassFile>> {
@@ -2317,11 +2343,12 @@ impl ClassPath {
             | "java/util/Collections$SetFromMap" | "java/util/concurrent/ConcurrentHashMap$Node" | "java/util/concurrent/ConcurrentHashMap$KeySetView"
             | "java/util/concurrent/ConcurrentHashMap$CollectionView" | "java/util/concurrent/ConcurrentHashMap$EntrySetView"
             | "java/util/concurrent/ConcurrentHashMap$EntryIterator" | "java/util/concurrent/ConcurrentHashMap$BaseIterator"
-            | "java/util/concurrent/ConcurrentHashMap$Traverser" | "java/util/Properties$EntrySet"
+            | "java/util/concurrent/ConcurrentHashMap$Traverser" | "java/util/Properties$EntrySet" | "java/lang/ThreadLocal$SuppliedThreadLocal"
             | "java/util/Collections$SynchronizedMap" | "java/util/Collections$SynchronizedSet" | "java/util/Collections$SynchronizedCollection") {
             let Loaded { class, origin: Origin::Jdk } = self.load(name).ok()?? else { return None };
             return class.method("<clinit>", "()V").is_none().then_some(class);
         }
+        if let Some(class) = self.ordinary_stream(name) { return Some(class); }
         if name == "java/util/EventObject" {
             if self.runs_model(name) { return None; }
             let Loaded { class, origin: Origin::Jdk } = self.load(name).ok()?? else { return None };
@@ -2826,6 +2853,23 @@ mod jdk_tests {
             assert!(cp.charset_name_literal("UTF_16_missing").is_none());
         }
         assert!(ClassPath::new().charset_name_literal("UTF_16").is_none());
+    }
+
+    /// The readers, writers and streams run as bytecode are the ones whose state is all in their fields: none with a
+    /// native method or an initializer, and none that only shares a package with them.
+    #[test]
+    fn plain_streams_of_the_image_run_as_bytecode_and_no_others() {
+        let cp = ClassPath::new().with_default_jdk();
+        if !cp.has_jdk() {
+            eprintln!("no JDK image; skipping");
+            return;
+        }
+        for name in ["java/io/FilterReader", "java/io/PushbackReader", "java/io/LineNumberReader", "java/io/BufferedWriter", "java/io/FilterWriter", "java/io/SequenceInputStream"] {
+            assert!(cp.ordinary_stream(name).is_some() && cp.state_image_class(name).is_some(), "{name}");
+        }
+        for name in ["java/io/FileInputStream", "java/io/FileOutputStream", "java/io/ObjectInputStream", "java/io/RandomAccessFile", "java/io/File", "java/io/Reader", "java/io/Closeable", "java/util/zip/InflaterInputStream"] {
+            assert!(cp.ordinary_stream(name).is_none(), "{name}");
+        }
     }
 
     #[test]

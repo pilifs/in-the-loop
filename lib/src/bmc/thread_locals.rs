@@ -6,6 +6,9 @@ use crate::classfile::MemberRef;
 
 const LOCAL: &str = "java/lang/ThreadLocal";
 const INHERITABLE: &str = "java/lang/InheritableThreadLocal";
+/// What `ThreadLocal.withInitial` makes: its constructor keeps the supplier and its `initialValue` asks it, both run
+/// from the selected image as an application subclass's are.
+const SUPPLIED: &str = "java/lang/ThreadLocal$SuppliedThreadLocal";
 pub(super) const FRESH: &str = "<JVM.ThreadLocal.fresh>";
 pub(super) const BINDING: &str = "<JVM.ThreadLocal.binding>";
 
@@ -17,7 +20,7 @@ impl Engine<'_> {
         if constructor {
             if path.objects[o].assumed || path.objects[o].given || path.objects[o].unknown { return None; }
             let mut class = path.objects[o].class.clone();
-            while self.cp.is_application(&class) { class = self.cp.superclass(&class)?; }
+            while self.cp.is_application(&class) || class == SUPPLIED { class = self.cp.superclass(&class)?; }
             if !matches!(class.as_str(), LOCAL | INHERITABLE) || !self.cp.thread_local_keys() { return None; }
             if m.owner == INHERITABLE {
                 let (cf, method) = self.cp.find_method(INHERITABLE, "<init>", "()V")?;
@@ -40,7 +43,7 @@ impl Engine<'_> {
                     if !path.objects[o].fields.contains_key(BINDING) {
                         let (class, method) = self.cp.find_method(&path.objects[o].class, "initialValue", "()Ljava/lang/Object;")?;
                         if class.name != LOCAL {
-                            if !self.cp.is_application(&class.name) || method.code.is_none() {
+                            if !self.cp.is_application(&class.name) && class.name != SUPPLIED || method.code.is_none() {
                                 return Some(unsupported("ThreadLocal.get with an unqualified initialValue implementation"));
                             }
                             let old_depth = path.frames.len();

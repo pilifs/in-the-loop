@@ -707,7 +707,10 @@ impl Engine<'_> {
                         let (start, n, at) = (start as usize, n as usize, at as usize);
                         dest.cells[at..at + n].clone_from_slice(&s.cells[start..start + n]);
                     } else {
-                        for (i, cell) in dest.cells.iter_mut().enumerate() {
+                        // From a known offset the text reaches as many cells as it has units, however long the array is
+                        // (a reader's buffer of thousands of chars that a short text is read into).
+                        let reach = self.b.constant_value(offset).and_then(|at| usize::try_from(at).ok()).map_or(0..usize::MAX, |at| at..at.saturating_add(s.cells.len()));
+                        for (i, cell) in dest.cells.iter_mut().enumerate().take(reach.end).skip(reach.start) {
                             let relative = self.b.sub(&self.b.constant(i as i64, 32), offset);
                             let inside = self.b.ult(&relative, &count);
                             let index = self.b.add(begin, &relative);

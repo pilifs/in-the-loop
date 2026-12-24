@@ -916,7 +916,7 @@ pub const OPERATIONS: &[OperationEvidence] = &[
         operation: "java.lang.String.getChars(II[CI)V", family: Family::String, source: STRINGS_SOURCE,
         admits: "proven source and destination ranges, copying raw UTF-16 units and preserving every other destination cell",
         throws: &[NPE], leaves_out: &["a range whose validity depends on the input or is false"], level: EvidenceLevel::Tested,
-        sampled_by: &["copiedUnits"], calls: &["getChars(II[CI)V"],
+        sampled_by: &["copiedUnits", "unitsInLongBuffer"], calls: &["getChars(II[CI)V"],
     },
     OperationEvidence {
         operation: "java.lang.String.toCharArray()[C", family: Family::String, source: STRINGS_SOURCE,

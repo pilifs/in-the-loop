@@ -159,7 +159,7 @@ fn fresh_thread_local_and_declared_member_metadata_match_the_selected_jvm() {
         proved(classes, "claims.SpringStartup#membership", 8);
     }
     for (method, boundary) in [("metadata", "java.lang.Class.getMethod"), ("bindings", "java.lang.ThreadLocal.<init>"),
-                               ("overridingInitialValue", "java.lang.ThreadLocal.<init>")] {
+                               ("overridingInitialValue", "java.lang.ThreadLocal.<init>"), ("supplied", "java.lang.ThreadLocal.<init>")] {
         let result = run(&options(classes, &format!("claims.SpringStartup#{method}"), 16, method));
         if pinned {
             assert_eq!(result.verdict, Verdict::Verified, "{}", result.output);
@@ -1653,7 +1653,7 @@ fn jdk_readers_and_listener_lists_execute_their_shared_state() {
     assert!(Command::new("java").arg("-cp").arg(classes).arg("claims.ReaderAndListeners").status().unwrap().success());
     let cp = jvmcontract::witness::classpath([classes]).unwrap();
     let mut machine = Machine::new(&cp);
-    for name in ["chars", "listeners", "outputSlices"] {
+    for name in ["chars", "listeners", "outputSlices", "pushedBack"] {
         proved(classes, &format!("claims.ReaderAndListeners#{name}"), 4);
         for flag in [0, 1] {
             assert_eq!(machine.call_static("claims/ReaderAndListeners", name, "(Z)Z", vec![Value::Int(flag)]).unwrap(), Some(Value::Int(1)));
@@ -1753,6 +1753,18 @@ fn byte_decimals_keep_the_signed_magnitude_and_scale_of_the_selected_window() {
     assert!(java.status.success(), "{}", String::from_utf8_lossy(&java.stderr));
     for name in ["exact", "empty"] {
         proved(classes, &format!("claims.DecimalBytes#{name}"), 4);
+    }
+    let version = Command::new("java").arg("-version").output().unwrap();
+    for name in ["small", "digits"] {
+        let mut o = options(classes, &format!("claims.DecimalBytes#{name}"), 4, name);
+        o.assume = Some("n >= -128 && n < 128".into());
+        let o = run(&o);
+        // The objects a class keeps for small values are known of the images whose initializer was read.
+        if String::from_utf8_lossy(&version.stderr).contains("Temurin-21.0.13+9") {
+            assert_eq!(o.verdict, Verdict::Verified, "{name}: {}", o.output);
+        } else {
+            assert_ne!(o.verdict, Verdict::Violation, "{name}: {}", o.output);
+        }
     }
     let wrong = run(&options(classes, "claims.DecimalBytes#wrongSign", 4, "signed-decimal"));
     assert_eq!(wrong.verdict, Verdict::Violation, "{}", wrong.output);

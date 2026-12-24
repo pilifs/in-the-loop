@@ -350,6 +350,17 @@ fn is_const(l: Lit) -> bool {
     l == TRUE || l == FALSE
 }
 
+/// The fewest low bits, at least one, that hold the signed value of both `a` and `b`: a top bit that is the literal
+/// below it is a sign bit said again. Two ints widened to long (what `lcmp` compares where one side of a claim counts
+/// in longs) are then compared by the very circuit that compares them as ints.
+fn narrow(a: &[Lit], b: &[Lit]) -> usize {
+    let mut width = a.len();
+    while width > 1 && a[width - 1] == a[width - 2] && b[width - 1] == b[width - 2] {
+        width -= 1;
+    }
+    width
+}
+
 /// Whether the bits are the constant zero.
 fn is_zero_const(bits: &Bits) -> bool {
     bits.iter().all(|&l| l == FALSE)
@@ -978,9 +989,9 @@ impl Blaster {
         if self.words {
             return if a == b { FALSE } else { self.encoding(|s| s.word_bit(WordOp::Slt, a, b)) };
         }
-        let mut fa = a.clone();
-        let mut fb = b.clone();
-        let last = a.len() - 1;
+        let last = narrow(a, b) - 1;
+        let mut fa = a[..=last].to_vec();
+        let mut fb = b[..=last].to_vec();
         fa[last] = -fa[last];
         fb[last] = -fb[last];
         self.ult(&fa, &fb)
@@ -1000,10 +1011,11 @@ impl Blaster {
             }
             return self.encoding(|s| s.word_bit(WordOp::Eq, a, b));
         }
-        self.encoding(|s| s.eq_built(a, b))
+        let width = narrow(a, b);
+        self.encoding(|s| s.eq_built(&a[..width], &b[..width]))
     }
 
-    fn eq_built(&mut self, a: &Bits, b: &Bits) -> Lit {
+    fn eq_built(&mut self, a: &[Lit], b: &[Lit]) -> Lit {
         let mut acc = TRUE;
         for (&x, &y) in a.iter().zip(b) {
             let d = self.xor(x, y);
@@ -1810,6 +1822,35 @@ mod tests {
 
     const INTS: &[i32] = &[0, 1, -1, 2, 3, 7, -7, 10, 100, 1000, 65535, 65536, -65536, 1 << 30, i32::MAX, i32::MIN, i32::MIN + 1, 0x5555_5555, -0x1234_5678];
     const LONGS: &[i64] = &[0, 1, -1, 3, -3, 1000, i32::MAX as i64, i32::MIN as i64, 1 << 40, -(1 << 40), i64::MAX, i64::MIN, i64::MIN + 1, 0x0123_4567_89AB_CDEF];
+
+    /// Two ints widened to long are compared by the circuit that compares the ints, and two numbers whose sign bits say
+    /// it twice by the bits that hold them: the answer is the signed comparison of every pair of values.
+    #[test]
+    fn a_widened_number_is_compared_as_the_number_it_widens() {
+        let mut b = Blaster::new();
+        let (x, y) = (b.fresh(32), b.fresh(32));
+        let (wide_x, wide_y) = (b.sext(&x, 64), b.sext(&y, 64));
+        assert_eq!(b.slt(&wide_x, &wide_y), b.slt(&x, &y));
+        assert_eq!(b.sle(&wide_x, &wide_y), b.sle(&x, &y));
+        assert_eq!(b.eq(&wide_x, &wide_y), b.eq(&x, &y));
+        // Beside a long that is no int's, the whole long counts.
+        let z = b.fresh(64);
+        assert_eq!(narrow(&wide_x, &z), 64);
+        for (p, q) in (-4i64..4).flat_map(|p| (-4i64..4).map(move |q| (p, q))) {
+            for (width, wider) in [(3, 3), (3, 7), (4, 7)] {
+                let (p3, q3) = (b.constant(p, width), b.constant(q, width));
+                let (pw, qw) = (b.sext(&p3, wider), b.sext(&q3, wider));
+                assert_eq!(b.slt(&pw, &qw) == TRUE, p < q, "{p} < {q} at {width} in {wider}");
+                assert_eq!(b.eq(&pw, &qw) == TRUE, p == q, "{p} == {q} at {width} in {wider}");
+            }
+            let (m, n) = (b.fresh(3), b.fresh(3));
+            let (wm, wn) = (b.sext(&m, 9), b.sext(&n, 9));
+            let less = b.slt(&wm, &wn);
+            let (kp, kq) = (b.constant(p, 3), b.constant(q, 3));
+            let at = [b.eq(&m, &kp), b.eq(&n, &kq)];
+            assert_eq!(b.solve_with(&[at[0], at[1], less]), Some(p < q), "{p} < {q}");
+        }
+    }
 
     #[test]
     fn int_arithmetic_is_the_jvms() {

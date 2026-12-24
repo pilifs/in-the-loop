@@ -38,7 +38,7 @@ fn classes() -> Option<&'static Path> {
         let out = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("loops-classes");
         let _ = std::fs::remove_dir_all(&out);
         std::fs::create_dir_all(&out).unwrap();
-        let status = Command::new("javac").args(["-g", "-proc:none", "-d"]).arg(&out).arg(fixtures.join("Rounds.java")).arg(fixtures.join("Table.java")).status().expect("javac runs");
+        let status = Command::new("javac").args(["-g", "-proc:none", "-d"]).arg(&out).arg(fixtures.join("Rounds.java")).arg(fixtures.join("Table.java")).arg(fixtures.join("Cursors.java")).status().expect("javac runs");
         assert!(status.success(), "the loops fixture compiles");
         Some(out)
     })
@@ -265,4 +265,36 @@ fn total_integer_diagnostics_only_establish_the_exception_class() {
         let out = table(classes, method, "true", post, 3);
         assert_eq!(out.verdict, Verdict::Unverifiable, "{method}: {}", out.output);
     }
+}
+
+/// `loops.Cursors#METHOD` at `--unwind 1`: every operation but the first is one an invariant covers.
+fn cursors(classes: &Path, method: &str, assume: &str) -> Outcome {
+    let mut o = property::Options::new(&[classes.to_path_buf()], &format!("loops.Cursors#{method}"));
+    o.engine = Engine::Native;
+    o.jbmc = NO_JBMC.into();
+    o.unwind = 1;
+    o.assume = Some(assume.into());
+    o.assert = Some("result".into());
+    o.work = Some(PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("loops").join(format!("cursors-{method}")));
+    run(&o)
+}
+
+/// A wrapper's count and its source's position are kept equal through any number of operations, of any limit, length
+/// and progress per call, although no constructor sets the count; the record names the relation the proof rests on.
+/// The paths of the first operation that get to the loop's head are joined there, so that one search covers them.
+#[test]
+fn two_numbers_that_move_together_are_related_through_any_number_of_iterations() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let o = cursors(classes, "together", "limit >= 0 && length >= limit && most >= 1 && steps >= 0");
+    assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
+    let native = o.search.as_ref().and_then(|s| s.native.as_ref()).expect("the own checker's search");
+    assert!(native.relations.iter().any(|r| r == "loops.Cursors.together at pc 26: Source.at = Limited.count"), "{:?}", native.relations);
+    assert!(native.merges > 0, "{} paths", native.paths);
+
+    // The count that takes a request for what was given parts from the source when the source gives less.
+    let o = cursors(classes, "parted", "limit >= 0 && length >= limit && most >= 1 && steps >= 0 && n >= 0");
+    assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);
+    let witness = o.counterexample.as_ref().expect("a witness");
+    assert!(witness.input.contains("steps=0") && witness.input.contains("n=2"), "the least request that is not met: {}", witness.input);
 }

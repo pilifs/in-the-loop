@@ -108,7 +108,69 @@ public final class L {
         return t[0] + t[7] + t[14] + t[21];
     }
 
+    /** Two counters that move together until one of them moves twice: n = 6 returns 1. */
+    public static int apart(int n) {
+        int a = 0;
+        int b = 0;
+        for (int i = 0; i < n; i++) {
+            a++;
+            b += a == 6 ? 2 : 1;
+        }
+        return b - a;
+    }
+
+    /** An int and the long that counts with it, which part when the int wraps: n = 4 returns 1. */
+    public static int wraps(int n) {
+        int a = Integer.MAX_VALUE - 3;
+        long b = a;
+        for (int i = 0; i < n; i++) {
+            a++;
+            b++;
+        }
+        return a == b ? 0 : 1;
+    }
+
+    /** A counter that is behind another and faster: n = 6 returns 1. */
+    public static int overtakes(int n) {
+        int behind = 0;
+        int ahead = 5;
+        for (int i = 0; i < n; i++) {
+            behind += 2;
+            ahead++;
+        }
+        return behind > ahead ? 1 : 0;
+    }
+
+    /** Paths that reach the head with their counters different distances apart, and one more step apart later: (5, 0) returns 2. */
+    public static int joined(int n, int k) {
+        int a = 0;
+        int b = 0;
+        for (int i = 0; i < n; i++) {
+            if (i == k || i == 4) {
+                b++;
+            }
+            a++;
+            b++;
+        }
+        return b - a;
+    }
+
+    /** A field that one of the paths that reach the head has written and the others have not: (6, 0) returns 2. */
+    public static int written(int n, int k) {
+        Box box = new Box();
+        for (int i = 0; i < n; i++) {
+            if (i == k) {
+                box.v = 1;
+            }
+            if (i == 5) {
+                box.w = box.v + 1;
+            }
+        }
+        return box.w;
+    }
+
     public static void main(String[] args) {
-        System.out.println("late=" + late(6) + " callee=" + callee(7) + " aliased=" + aliased(5) + " twoCells=" + twoCells(4) + " boxed=" + boxed(6) + " nested=" + nested(5, 5) + " large=" + large(4));
+        System.out.println("late=" + late(6) + " callee=" + callee(7) + " aliased=" + aliased(5) + " twoCells=" + twoCells(4) + " boxed=" + boxed(6) + " nested=" + nested(5, 5) + " large=" + large(4)
+            + " apart=" + apart(6) + " wraps=" + wraps(4) + " overtakes=" + overtakes(6) + " joined=" + joined(5, 0) + " written=" + written(6, 0));
     }
 }
