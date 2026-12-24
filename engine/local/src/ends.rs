@@ -220,8 +220,10 @@ impl Ends {
             }
             if bytes.len() > LARGE { file.write_all_at(bytes, at)?; at += bytes.len() as u64; } else { some.extend_from_slice(bytes); }
         }
-        some.resize(some.len() + ahead as usize, 0);
-        file.write_all_at(&some, at)?;
+        let content = some.len();
+        some.resize(content + ahead as usize, 0);
+        // On a full disk there can be room for the content and not for the zeros.
+        file.write_all_at(&some, at).or_else(|error| if ahead > 0 { file.write_all_at(&some[..content], at) } else { Err(error) })?;
         Ok(file)
     }
 

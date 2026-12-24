@@ -136,7 +136,7 @@ for that. The next write syncs the slot together with its own content, before it
 - **One of the two is always on the disk.** A power cut can take the newest slot or tear it. The one before it leads to the
   same content, which is still there. So the next command finds it and fills a slot again.
 - **Zeros are written ahead** behind small writes. Then the next ones change no file size, and the file system has nothing
-  else to save. A group begins with its length, so zeros never pass for one.
+  else to save. A group begins with its length, so zeros never pass for one. A disk that is nearly full gets none.
 
 What can follow the ends is therefore either confirmed or was never told to anybody:
 

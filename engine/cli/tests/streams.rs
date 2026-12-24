@@ -117,3 +117,27 @@ fn a_stream_keeps_the_order_of_many_lines_and_ends_at_one_that_is_too_long() {
         assert_eq!((&answer["added"], event["key"].as_str().unwrap()), (&json!([event["id"]]), n.to_string().as_str()));
     }
 }
+
+/// As if no file could get larger than 16 KB. Whoever writes more gets an error then, like on a full disk.
+const SMALL_DISK: &str = "trap '' XFSZ; ulimit -f 32; exec \"$@\"";
+
+#[test]
+fn a_disk_that_is_nearly_full_takes_every_event_that_fits() {
+    let place = Place::new(true);
+    let add = |n: usize, disk: &str| {
+        let event = json!([{"source": "manual/disk", "key": n.to_string(), "kind": "Seen", "version": 1, "occurred": null, "inputs": [], "data": {}}]);
+        let mut program = place.run("sh", &["-c", disk, "sh", env!("CARGO_BIN_EXE_itl"), "events", "append"])
+            .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        program.stdin.take().unwrap().write_all(event.to_string().as_bytes()).unwrap();
+        let out = program.wait_with_output().unwrap();
+        out.status.success().then(|| serde_json::from_slice::<Value>(&out.stdout).unwrap()["added"].as_array().unwrap().len())
+    };
+    // From the first one on, the zeros that itl writes ahead would need more room than there is.
+    let fit = (0..60).take_while(|n| add(*n, SMALL_DISK) == Some(1)).count();
+    assert!((20..60).contains(&fit), "{fit}");
+    assert_eq!(add(0, SMALL_DISK), Some(0), "what is there already needs no room");
+    // With more room it goes on where it was.
+    assert!(add(fit, "exec \"$@\"").is_some() && add(fit + 1, "exec \"$@\"") == Some(1));
+    let check = place.itl(&["history", "check"]).output().unwrap();
+    assert!(check.status.success() && String::from_utf8(check.stdout).unwrap().contains(&format!(" {} payloads", fit + 2)), "{fit}");
+}
