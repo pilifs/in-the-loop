@@ -139,6 +139,15 @@ def maintenance(services, authority):
     return receipts
 
 
+# Follow-up work that a person can give to itl, by the name that it has there. This side then only looks whether it has happened.
+WORKS = {"private-transfer": "uploads", "finding-numbers": "numbers"}
+
+
+def acts(authority, consumer):
+    """Whether this side carries out such work. Ask under the effects lock, because giving it away needs that lock alone."""
+    return WORKS.get(consumer) not in authority.mode().get("itl", ())
+
+
 def consume(s, authority, name, limit):
     import finding_disclosure
     from publication_guard import projection
@@ -154,8 +163,9 @@ def consume(s, authority, name, limit):
             cmd = ledger.command(event["command"])
         return writer_runs.drive(s, authority, cmd)
 
+    mine = lambda: acts(authority, name)  # noqa: E731  asked again for each event
     handlers = {
-        "private-transfer": transfer,
+        "private-transfer": lambda e: transfer(e, mine),
         "public-transfer": lambda e: writer_publication.publish(s, authority, e),
         "promotion-finalize": lambda e: writer_publication.finalize(s, authority, e),
         "checkpoint": lambda e: writer_publication.checkpoint_effect(s, authority, e),
@@ -171,7 +181,7 @@ def consume(s, authority, name, limit):
         "wake-queue": lambda e: writer_polls.from_end(authority, e),
         "launch": launch,
     }
-    handler = handlers.get(name, lambda e: writer_projections.render(s, authority, e))
+    handler = handlers.get(name, lambda e: writer_projections.render(s, authority, e, mine))
     return work(
         authority,
         name,
@@ -183,10 +193,46 @@ def consume(s, authority, name, limit):
     )
 
 
-def transfer(event):
+def log_id(cut):
+    """How the archive knows this log: by the ID of an exact copy, or by its session and digest, whatever name it has there."""
+    return cut.get("occurrence") or (cut["session"], cut["sha256"])
+
+
+def held(names, *also):
+    """Occurrence ID and state by pinned ID or (session, digest). The same bytes can have different archive paths.
+    ALSO names states that count for an observer, such as a withdrawal. This only reads."""
+    archive = artifacts.home() / "journal.sqlite"
+    if not names or not archive.is_file():
+        return {}
+    found = {}
+    with contextlib.closing(sqlite3.connect(f"file:{archive}?mode=ro", uri=True)) as db:
+        db.execute("BEGIN")
+        for name in set(names):
+            if isinstance(name, str):
+                row = db.execute("SELECT id, state FROM occurrences WHERE id=?", (name,)).fetchone()
+            else:
+                # Use the same indexed lookup and choice of occurrence as Archive._seal_log.
+                session, digest = name
+                row = db.execute("""SELECT o.id, o.state FROM needs n JOIN occurrences o ON o.id=n.occurrence
+                    WHERE n.digest=? AND n.encoding='gzip' AND o.kind='trace-log' AND o.access='ordinary' AND o.session=?
+                    ORDER BY o.id LIMIT 1""", (digest, session)).fetchone()
+            if row and row[1] in ("remote_verified", *also):
+                found[name] = row
+    return found
+
+
+def transfer(event, acts=lambda: True):
     cuts = event.get("evidence", {}).get("bindings", [])
     if not cuts:
         return {"occurrences": [], "verified": 0}
+    if not acts():
+        names = [log_id(cut) for cut in cuts]
+        there = held(names, "withdrawn")
+        if not there.keys() >= set(names):
+            raise WriterError("awaiting itl, which transfers these logs")
+        # Counts and IDs must describe the same archive snapshot.
+        gone = sum(there[name][1] == "withdrawn" for name in names)
+        return {"occurrences": [there[name][0] for name in names], "verified": len(names) - gone, **({"withdrawn": gone} if gone else {})}
     with contextlib.closing(artifacts.Archive()) as archive:
         occurrences = []
         for cut in cuts:
@@ -310,8 +356,7 @@ def work(authority, consumer, handler, *, limit=1, lease_seconds=600, event=None
             try:
                 # Only a proven empty list has no external work. Retain its
                 # generation and token checks, without creating a renewal thread.
-                empty = (handler is transfer and consumer == "private-transfer"
-                         and leases[0]["event"].get("evidence", {}).get("bindings") == [])
+                empty = consumer == "private-transfer" and leases[0]["event"].get("evidence", {}).get("bindings") == []
                 with contextlib.nullcontext() if empty else _renew_while_active(authority, leases, lease_seconds):
                     deliver = handler
                     if group_reviews:

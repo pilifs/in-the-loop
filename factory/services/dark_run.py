@@ -28,17 +28,20 @@ import traceback
 from factory import ROOT
 from factory.base.problem import Problem
 from factory.base.refs import PREFIX
-from factory.services import dark_box
+from factory.landing.commit_writer import Authority
+from factory.services import dark_box, effects
 from factory.services.dark_box import SENTENCES, git, open_journal, program, told
 from factory.words import when
 
 LATE, LIVE = timedelta(minutes=10), timedelta(hours=1)
+LANDINGS, BRIEFS = 200, 2    # that an area needs before it may switch, live and since its rules last changed
 COMPARED = ("landings", "reviews", "requests", "uploads", "numbers")    # the replays that both sides have an answer for
 NO_ANSWER = {"landings": "A person settled it in the ledger, so there is no answer to compare.",
              "uploads": "A person settled it in the ledger, so there is no list of logs to compare.",
              "numbers": "A person settled it in the ledger, so there are no numbers to compare.",
              "requests": "Somebody asked the older side for this review directly, and nobody recorded that.",
              "reviews": "The older side gave up while requesting the review, or a review had the evidence already. So it has no answer."}
+BACK = "python3 llm-dlc/tools/sync.py writer hand-over --to older"
 NOT_OURS = "Only the older side has this evidence. That is part of the difference about its landing."
 
 
@@ -53,7 +56,8 @@ def known() -> dict | None:
         if not isinstance(status, dict) or not datetime.fromisoformat(status["at"]).tzinfo:
             raise ValueError("invalid timestamp")
         if status.get("form") != dark_box.FORM:
-            return {"at": status["at"], "problem": status.get("problem") or "its rules say more than those of the last pass. The next one starts a new journal"}
+            return {**{key: status[key] for key in ("at", "repository") if key in status},
+                    "problem": status.get("problem") or "its rules say more than those of the last pass. The next one starts a new journal"}
         if not isinstance(status.get("code", ""), str):
             raise ValueError("invalid code revision")
         compared = status.get("compared", {})
@@ -61,6 +65,10 @@ def known() -> dict | None:
             raise ValueError("missing comparisons")
         if any(type(status.get(key, 0)) is not int for key in ("live", "briefs", "broughtIn")):
             raise ValueError("invalid live counts")
+        work = status.get("effects", {})
+        if not isinstance(work, dict) or any(type(one["itl"]) is not bool or type(one["open"]) is not int
+                                             or not isinstance(one["failed"], str | None) for one in work.values()):
+            raise ValueError("invalid effects")
         for result in compared.values():
             explained, unexplained = result["explained"], result["unexplained"]
             if (any(type(result[key]) is not int for key in ("all", "same", "waiting"))
@@ -83,8 +91,33 @@ def trouble(status: dict, now: datetime) -> str:
         return f"the dark run stopped: {status['problem']}"
     if rows := [row for found in status.get("compared", {}).values() for row in found["unexplained"]]:
         return f"the dark run gives {len(rows)} answer(s) that differ from the older side, and nobody has explained it"
+    for name, one in status.get("effects", {}).items():
+        if one["itl"] and one["failed"]:
+            return f"itl can't do the {name}: {one['failed']}. `{BACK}` gives everything back to the older side"
     if now - datetime.fromisoformat(status["at"]) > LATE:
         return f"no dark run since {when(status['at'], now)}. `systemctl --user status itl-dark-run` says why"
+    return ""
+
+
+def not_ready(status: dict | None, works, root: Path, now: datetime) -> str:
+    """What keeps itl from doing these WORKS for the landings in the repository ROOT, or nothing. A person still has to approve it."""
+    if status is None:
+        return "nobody has set up the dark run on this machine"
+    if why := trouble(status, now):
+        return why
+    if status.get("repository") != str(root):
+        return f"the dark run follows {status.get('repository')}"
+    if not status.get("code") or status["code"].endswith("-changed"):
+        return "the last pass ran code that isn't landed"
+    if (not set(works) <= status.get("effects", {}).keys() or datetime.fromisoformat(status["at"]) > now or status.get("refs") != places()
+            or not status.get("journal") or status["journal"] != head(folder() / "journal")):
+        return "the last pass was about another moment. Wait for the next one, which comes within a minute"
+    if not status["compared"]["landings"]["all"] or any(found["waiting"] for found in status["compared"].values()):
+        return "the older side hasn't finished everything that itl decided"
+    if (live := status.get("live", 0)) < LANDINGS or status.get("briefs", 0) < BRIEFS:
+        return f"it decided only {live} of {LANDINGS} landings and {status.get('briefs', 0)} of {BRIEFS} briefs live since the rules last changed"
+    if open_ := [f"{one['open']} {name}" for name, one in status.get("effects", {}).items() if one["open"] and not one["itl"]]:
+        return f"it hasn't seen everything happen yet: {', '.join(open_)}"
     return ""
 
 
@@ -240,14 +273,27 @@ def live(rows, rules, began: float | None) -> list[dict]:
             and 0 <= row["at"] - occurred < LIVE.total_seconds()]
 
 
+def places() -> list[str]:
+    """Where Git is: the main line, both records of landings, and who does what."""
+    return git("for-each-ref", "--format=%(objectname)", *(PREFIX + name for name in ("line", "journal", "record", "control"))).split()
+
+
+def head(at: Path) -> str | None:
+    """Where the journal is now. A restored or half-made one is not where the last pass left it."""
+    try:
+        return open_journal(at, "dark-run").status()["head"]
+    except Exception:
+        return None
+
+
 def one_pass(here: Path, before: dict) -> dict:
     """Look whether anything is new or still open. If so, let the box catch up, and compare."""
     at = here / "journal"
-    refs = git("for-each-ref", "--format=%(objectname)", *(PREFIX + name for name in ("line", "journal", "record"))).split()
+    refs = places()
     status = {**before, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "refs": refs}
-    open_ = before.get("problem") or any(found["waiting"] or found["unexplained"] for found in before.get("compared", {}).values())
-    # A rebuild can stop just after recreating the directory, before the new status is saved.
-    if at.is_dir() and before.get("journalModified") == at.stat().st_mtime_ns and (before.get("refs"), before.get("form")) == (refs, dark_box.FORM) and not open_:
+    open_ = (before.get("problem") or any(found["waiting"] or found["unexplained"] for found in before.get("compared", {}).values())
+             or any(one["open"] for one in before.get("effects", {}).values()))
+    if (before.get("refs"), before.get("form")) == (refs, dark_box.FORM) and not open_ and before.get("journal") and before["journal"] == head(at):
         return status
     status.pop("problem", None)
     try:
@@ -261,8 +307,10 @@ def one_pass(here: Path, before: dict) -> dict:
                               capture_output=True, text=True, stdin=subprocess.DEVNULL)
         if done.returncode:
             raise Problem((done.stderr.strip().splitlines() or [f"the box ended with {done.returncode}"])[-1][:400])
-        status |= {"code": json.loads(done.stdout)["code"], **compare(open_journal(at, "dark-run-comparison"), older)}
-        status["journalModified"] = at.stat().st_mtime_ns
+        code = json.loads(done.stdout)["code"]
+        work = open_journal(at, "dark-run", code)
+        status |= {"code": code, "effects": effects.work_off(Authority(dark_box.REPO), work, before.get("effects", {})), **compare(work, older)}
+        status["journal"] = head(at)
     except Problem as no:
         status["problem"] = str(no)
     except Exception as no:
@@ -280,7 +328,9 @@ def main() -> None:
         except BlockingIOError:
             raise Problem("another pass of the dark run is at work") from None
         before = known() or {}
-        status = one_pass(here, before)
+        if (owner := before.get("repository", str(dark_box.REPO))) != str(dark_box.REPO):
+            raise Problem(f"{here} belongs to the dark run of {owner}")    # a test without a folder of its own once replaced it
+        status = one_pass(here, before) | {"repository": str(dark_box.REPO)}
         (here / "status.new").write_text(json.dumps(status, indent=1) + "\n")
         (here / "status.new").replace(here / "status.json")
     now = datetime.now(timezone.utc)

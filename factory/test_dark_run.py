@@ -22,7 +22,7 @@ from factory.commands import dark  # noqa: E402
 from factory.landing import commit_writer  # noqa: E402
 from factory.rules import findings  # noqa: E402
 from factory.rules.files import Files  # noqa: E402
-from factory.services import dark_box, dark_run  # noqa: E402
+from factory.services import dark_box, dark_run, effects  # noqa: E402
 sys.path.append(str(ROOT / "engine/python"))
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -246,9 +246,12 @@ class Passes(unittest.TestCase):
 
     def upload(self, session: str, sha256: str, verified="2026-12-23T12:00:00Z") -> str:
         """What the private archive writes down about a log."""
-        with sqlite3.connect(self.tmp / "journal.sqlite") as db:
-            db.execute("CREATE TABLE IF NOT EXISTS occurrences (id PRIMARY KEY, session, logical, verified_at)")
-            db.execute("INSERT OR REPLACE INTO occurrences VALUES (?, ?, ?, ?)", (session + sha256[:4], session, f"traces/{session}/{sha256}.jsonl", verified))
+        with contextlib.closing(sqlite3.connect(self.tmp / "journal.sqlite")) as db, db:
+            db.execute("CREATE TABLE IF NOT EXISTS occurrences (id PRIMARY KEY, session, logical, verified_at, state, kind, access)")
+            db.execute("CREATE TABLE IF NOT EXISTS needs (occurrence PRIMARY KEY, digest, encoding)")
+            db.execute("INSERT OR REPLACE INTO occurrences VALUES (?, ?, ?, ?, ?, 'trace-log', 'ordinary')", (
+                session + sha256[:4], session, f"llm-dlc/traces/{session}/logs/{sha256}.jsonl.gz", verified, "remote_verified" if verified else "locally_sealed"))
+            db.execute("INSERT OR REPLACE INTO needs VALUES (?, ?, 'gzip')", (session + sha256[:4], sha256))
         return session + sha256[:4]
 
     def settle(self, event: str, worker: str, answer: dict) -> None:
@@ -270,6 +273,10 @@ class Passes(unittest.TestCase):
         self.assertEqual((self.counts(status), status.get("problem")), ([(4, 4, 0, 0, 0), (1, 1, 0, 0, 0)], None))
         with mock.patch.object(dark_run, "box", side_effect=OSError("nothing is new, so nobody needs it")):
             self.assertEqual({**self.run_pass(), "at": status["at"]}, status)
+        # Handing work over is new, although nothing lands.
+        for works in (["uploads"], []):
+            self.writer.hand_over(works)
+            self.assertEqual([name for name, one in self.run_pass()["effects"].items() if one["itl"]], works)
         shutil.rmtree(self.at)
         self.at.mkdir()  # interrupted just after creating the directory
         self.assertEqual(self.counts(self.run_pass()), self.counts(status))
@@ -428,6 +435,48 @@ class Passes(unittest.TestCase):
         self.repo.land({"notes.md": "f"})
         found = self.run_pass()["compared"]["uploads"]
         self.assertEqual(["not confirmed" in str(row["what"]) for row in found["unexplained"]], [True])
+
+    @cost("tool")
+    def test_what_itl_cannot_do_holds_nothing_up_and_a_person_hears_of_it(self):
+        """Also if everything takes long, since each pass has to end."""
+        from itl_work import claim, settle
+        for session in ("bad", "one", "two"):
+            self.repo.land({"notes.md": session}, logs=[(session, "a" * 64)])
+        self.writer.hand_over(["uploads"])
+        did, there, clock, takes = [], set(), [0], [0]
+
+        def act(_authority, _work, event):
+            did.append(event["data"]["logs"][0]["session"])
+            clock[0] += takes[0]
+            if did[-1] == "bad":
+                raise ValueError("no")
+            there.add(event["id"])
+        seen = lambda _authority, events: [event for event in events if event["id"] in there]  # noqa: E731
+        self.enterContext(mock.patch.dict(effects.WORKS, uploads=(seen, act)))
+        self.enterContext(mock.patch.object(effects, "time", mock.Mock(monotonic=lambda: clock[0])))
+        for tried, open_, failed in (("bad", 3, None), ("one two bad", 1, None), ("bad", 1, "ValueError: no"),
+                                     ("three", 2, "ValueError: no"), ("four", 1, "ValueError: no"), ("bad", 1, "ValueError: no")):
+            if tried == "three":
+                takes[0] = effects.SPEND
+                for session in ("three", "four"):
+                    self.repo.land({"notes.md": session}, logs=[(session, "a" * 64)])
+            with self.subTest(tried):
+                did.clear()
+                status = self.run_pass()
+                self.assertEqual((" ".join(did), status["effects"]["uploads"]), (tried, {"itl": True, "open": open_, "failed": failed}))
+                self.assertEqual("gives everything back" in dark.line(status, datetime.now(timezone.utc))[0], bool(failed))
+        self.writer.hand_over([])
+        self.assertFalse(self.run_pass()["effects"]["uploads"]["itl"])
+        self.assertNotIn("itl can't", dark.line(dark_run.known(), datetime.now(timezone.utc))[0])
+        rows = dark_box.open_journal(self.at, "test").events(consumer="uploads", data=False)
+        self.assertEqual([one["try"] for row in rows for one in row["consumers"] if one["consumer"] == "uploads"], [4, 1, 1, 1, 1])
+        # It does nothing that it can't claim.
+        work = dark_box.open_journal(self.at, "test")
+        held = work.one(claim("uploads", 60))
+        work.apply(settle("uploads", held["work"][0]["event"]["id"], held["claim"], "retry", after=3600))
+        self.writer.hand_over(["uploads"])
+        did.clear()
+        self.assertEqual((self.run_pass().get("problem"), did), (None, []))
 
     def instead_of_itl(self, does: str) -> None:
         """Put a program in front of the real itl in the box. It counts its calls in $n, and `real` is what it was asked to do."""
@@ -619,6 +668,7 @@ class Words(unittest.TestCase):
             broken = [self.STATUS["compared"] | {"reviews": self.STATUS["compared"]["reviews"] | bad} for bad in (
                 {"ahead": 1}, {"ahead": [{"id": "open"}]}, {"unexplained": [{**self.DIFFERS, "pin": None}]})]
             for data in ("{", "[]", "{}", '{"at":"2026-12-23","landings":1}', json.dumps(self.STATUS | {"code": None}),
+                         *(json.dumps(self.STATUS | {"effects": bad}) for bad in (None, [], "invalid", {"uploads": {}})),
                          *(json.dumps({**self.STATUS, "compared": compared}) for compared in ({"reviews": {}, "landings": {}}, *broken))):
                 (Path(folder) / "status.json").write_text(data)
                 status = dark_run.known()

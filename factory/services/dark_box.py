@@ -24,7 +24,7 @@ from factory.base.problem import Problem
 from factory.base.refs import PREFIX
 
 KINDS = ROOT / ".itl/events/landings.toml", Path(__file__).with_name("dark-run.toml")    # the second has what only this journal has
-FORM = 3
+FORM = 4
 WORKER, FEED = "follow-up", "feed/landings"
 BATCH = 60    # entries of the feed in one request
 OLDER, NEWER = "itl-commit-writer/v1", "itl-landing-record/v1"    # the formats that the feed can read
@@ -211,8 +211,10 @@ def follows(files, landing: dict, event: dict):
 
 def tell(cause: str, kind: str, item: str, data: dict, *also: str):
     """The event that says what was decided because of another one, and what it is ALSO based on. The same decision always has the same ID."""
+    from factory.services.effects import ASKS
     from itl_work import record, service
-    return record(identity(kind, cause, item, data), kind, 1, item, data, actor=service("dark-run"), inputs=[cause, *also])
+    return record(identity(kind, cause, item, data), kind, 1, item, data, actor=service("dark-run"), inputs=[cause, *also],
+                  consumers=[ASKS[kind]] if kind in ASKS else [])
 
 
 class Reviews:
@@ -348,6 +350,7 @@ def decide(work, files) -> int:
 def in_the_box(at: Path) -> dict:
     # The version speaks for the code that is loaded, so whatever a rule can need is loaded before.
     from factory.rules import files, findings, landings, review_inputs  # noqa: F401
+    from factory.services import effects  # noqa: F401
     for name in ("certificate_details", "job_attention", "project_first_evidence", "project_formal_predicate", "project_lean", "project_plan",
                  "promotion_records", "records"):
         importlib.import_module(name)

@@ -135,7 +135,8 @@ Each area answers for one part of the work. **It may use the areas above it in t
 
 `itl` is meant to take over what the older side does after a landing. In the dark run it already decides which pages to make again,
 which reviews to request and from which inputs, which request a landed review answers, which job results somebody has to look at, which
-session logs the private archive has to have, and which number a new finding gets. **It records that and acts on nothing.**
+session logs the private archive has to have, and which number a new finding gets. **It records that and acts on nothing,** until a person
+[hands work over](#handing-work-over).
 
 `python3 factory dark show` says how often both sides agree, where they differ and what is still missing before `itl` may take over.
 `python3 factory now` mentions the dark run only where it is set up, and asks for a person only if it stopped or if nobody has explained a difference.
@@ -156,8 +157,8 @@ session logs the private archive has to have, and which number a new finding get
 - **A live landing** happened after this journal started and got its decision within an hour, from landed code that includes
   the latest change to the rules. To count briefs, the comparison looks up the run and leg in the completed controller
   commands. Setup and domain work for one brief count once. A leg without a unique match adds no brief.
-- **Its journal can go at any time.** Delete `~/.local/state/in-the-loop/dark-run/journal`, and the next pass fills a new one from Git in
-  under a minute. The live landings of condition 2 then count from zero again. The next pass does that by
+- **Its journal can go at any time.** Delete `~/.local/state/in-the-loop/dark-run/journal`, and the next passes fill a new one from Git in
+  about a minute. The live landings of condition 2 then count from zero again. The next pass does that by
   itself once `FORM` in `dark_box.py` was raised. That's needed if a rule says something new about landings that were already decided,
   or if a kind in `.itl/events` changed without a new version. Without it, the comparison shows the old answers as differences.
 - **Switch it on** from the default checkout, and off with `systemctl --user disable --now itl-dark-run.timer`.
@@ -166,3 +167,26 @@ session logs the private archive has to have, and which number a new finding get
   cp factory/services/itl-dark-run.* ~/.config/systemd/user/ && systemctl --user daemon-reload
   systemctl --user enable --now itl-dark-run.timer
   ```
+
+### Handing work over
+
+Both sides decide what has to happen after a landing, and both look whether it has. Only one of them does it. A person can give two kinds of
+work to `itl`: `uploads` of session logs to the private archive, and `numbers` for new findings.
+
+```sh
+python3 llm-dlc/tools/sync.py writer hand-over uploads --to itl
+python3 llm-dlc/tools/sync.py writer hand-over --to older
+```
+
+- **`itl` gets work only while its dark run is ready:** no difference without an explanation, nothing still open, and enough live landings and
+  briefs. The command says what is missing. That alone doesn't decide it: the user approves each area first.
+- **The older side can always have it back,** also if `itl` or its journal is broken. The second line above does that for everything.
+- **Whoever takes over looks first** ([`effects.py`](services/effects.py)). So nothing is lost or done twice, and what a person has withdrawn
+  isn't sent again.
+- **The writer's control file in Git says who acts,** beside whether the writer is paused. While it is paused, nobody does. The change waits
+  until nobody is in the middle of such work. A checkout from before 24 December 2026 drops the note when it pauses the writer. Then
+  the older side does everything again.
+- **What keeps failing holds nothing else up.** After the third try `python3 factory now` asks for a person.
+- **Its journal says who did it.** A piece that `itl` never tried was already done when it looked.
+- **It was practised** by [`test_hand_over.py`](test_hand_over.py) with the real writer on a stand-in repository: over, stopped right after an
+  upload, back with work still open, and with a restored and a lost journal.

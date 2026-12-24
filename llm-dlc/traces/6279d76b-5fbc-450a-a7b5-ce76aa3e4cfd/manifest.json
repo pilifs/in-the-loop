@@ -12,34 +12,35 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-24T00:34:13.673Z",
-  "duration_seconds": 87113,
+  "ended": "2026-12-24T01:24:34.217Z",
+  "duration_seconds": 90133,
   "stats": {
     "turns": 46,
-    "api_calls": 1740,
-    "tool_calls": 2894,
+    "api_calls": 1823,
+    "tool_calls": 3003,
     "tool_errors": 43,
-    "compactions": 22,
+    "compactions": 23,
     "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 3582,
-      "output_tokens": 3117946,
-      "cache_read_input_tokens": 590113233,
-      "cache_creation_input_tokens": 11405388
+      "input_tokens": 3752,
+      "output_tokens": 3290296,
+      "cache_read_input_tokens": 623045439,
+      "cache_creation_input_tokens": 11841165
     }
   },
   "tools": {
-    "Bash": 2795,
-    "Read": 21,
+    "Bash": 2900,
+    "Read": 22,
     "Write": 18,
-    "ToolSearch": 14,
+    "ToolSearch": 15,
     "Agent": 12,
-    "SendMessage": 9,
+    "SendMessage": 10,
     "TaskStop": 9,
     "ListAgents": 6,
     "AskUserQuestion": 4,
     "Monitor": 3,
-    "mcp__easel__chart": 3
+    "mcp__easel__chart": 3,
+    "Edit": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/phase0-2026-12-23/landing-note-draft.md",
@@ -367,24 +368,38 @@
     {
       "index": 22,
       "started": "2026-12-24T00:15:19.754Z",
-      "ended": "2026-12-24T00:34:13.673Z",
+      "ended": "2026-12-24T01:13:22.768Z",
       "turns": 0,
-      "api_calls": 44,
+      "api_calls": 112,
       "usage": {
-        "input_tokens": 88,
-        "output_tokens": 76491,
-        "cache_read_input_tokens": 9774617,
-        "cache_creation_input_tokens": 273615
+        "input_tokens": 228,
+        "output_tokens": 217814,
+        "cache_read_input_tokens": 40385588,
+        "cache_creation_input_tokens": 544067
       },
-      "peak_context_tokens": 295166
+      "peak_context_tokens": 565618
+    },
+    {
+      "index": 23,
+      "started": "2026-12-24T01:13:23.630Z",
+      "ended": "2026-12-24T01:24:34.217Z",
+      "turns": 0,
+      "api_calls": 15,
+      "usage": {
+        "input_tokens": 30,
+        "output_tokens": 31027,
+        "cache_read_input_tokens": 2321235,
+        "cache_creation_input_tokens": 165325
+      },
+      "peak_context_tokens": 186876
     }
   ],
   "log": {
-    "sha256": "63be41eb21dae812824c6466264906fad8df033ac9f087ac498cfcc98d5bd412",
-    "bytes": 26802626,
-    "lines": 19620,
+    "sha256": "929be6c15fd2a82e2e2c6d331f502bdb66d25a7c30042c05b9136218b7cfb670",
+    "bytes": 27716418,
+    "lines": 20333,
     "gzip_bytes": null,
-    "cutId": "a2009fe2cf7efdd61fb452e467562634d52e94f1ca1ee26aff8c9b1578ddfcfb",
+    "cutId": "8a722f51126932cac905d9f0dc9d583090d693a5a028d2d6ea80fba8cc9349bc",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1386,6 +1401,14 @@
       "summary": "Request reviews in the dark run, and settle them when they land",
       "body": "The dark run said until now that a review could be requested with new evidence. Now it also makes the request, with the rule that the older side uses (moved to factory/rules/review_inputs.py, word for word), so both give a request the same name. When a review lands, it says which request that answers and whether the case was still the one that was asked about. Several reviews can land in one batch, and an older name stands for the latest request only if exactly one name and one case are left.\n\nWhat the inputs don't allow is now an answer with a reason (Refused), on both sides with the same text as before. It is recorded and compared. A failed read or a mistake in a rule still stops the pass, now before anything is recorded for that landing, so the next pass decides it again. A new journal is only counted as started once the old one is gone.\n\nA person explains a difference with `python3 factory dark explain`. Only what the other side really lacks can be explained as missing. The reviewer found and patched the late check, the batch names, the pairs and counts in the comparison, and the failed start of a new journal.\n\nVerified on the whole history: 1,550 landings, 367 pieces of evidence and 156 requests agree or are explained. 157 quick test files, 113 replays and all 150 tests that use the review code pass. Every line of the rule that can be reached has run, over 287 past requests or in a made-up case.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "63be41eb21dae812824c6466264906fad8df033ac9f087ac498cfcc98d5bd412"
+    },
+    {
+      "change_id": "pzvqrxxnotyspmkppysoyoqosorvqoqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a person hand follow-up work over to itl, and take it back",
+      "body": "Both sides now look whether the uploads and the finding numbers after a landing have happened, and the writer's control file in Git says which of them does such work. Until now itl only decided and recorded. `sync.py writer hand-over uploads --to itl` gives it one kind of work, and `--to older` takes it back. Only a person at a terminal can do either. Nothing has been handed over.\n\nitl gets work only while its dark run agrees with the older side, has nothing open and has seen 200 live landings and two briefs. The older side can always take it back, also without itl's journal. Whoever takes over looks first, so nothing is done twice, and a withdrawn log isn't sent again. A piece that keeps failing holds nothing else up, and a person hears of it after the third try.\n\nThe rule for landings now leaves out logs that are withheld from publication, because their private copy is confirmed before they land. This changes no answer about the 1,550 landings so far. As with every rule change, the count of live landings starts again. A failed read of the findings page no longer looks like a missing page, which would have settled a request for numbers too early.\n\nPractised with the real writer on a stand-in repository: over, stopped right after an upload, back with work still open, and with a restored and a lost journal (factory/test_hand_over.py). The whole history was compared once more without an unexplained difference, and the real programs handed numbers over and back in a throwaway repository.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "929be6c15fd2a82e2e2c6d331f502bdb66d25a7c30042c05b9136218b7cfb670"
     }
   ],
   "logs": {
@@ -2295,6 +2318,15 @@
       "lines": 19620,
       "gzip_bytes": null,
       "cutId": "a2009fe2cf7efdd61fb452e467562634d52e94f1ca1ee26aff8c9b1578ddfcfb",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "929be6c15fd2a82e2e2c6d331f502bdb66d25a7c30042c05b9136218b7cfb670": {
+      "url": null,
+      "bytes": 27716418,
+      "lines": 20333,
+      "gzip_bytes": null,
+      "cutId": "8a722f51126932cac905d9f0dc9d583090d693a5a028d2d6ea80fba8cc9349bc",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

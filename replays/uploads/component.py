@@ -21,14 +21,15 @@ def recorded(root):
     held = {}
     if (archive := artifacts.home() / "journal.sqlite").is_file():
         with sqlite3.connect(f"file:{archive}?mode=ro", uri=True) as db:
-            held = {id_: (session, Path(logical).stem, bool(verified))
-                    for id_, session, logical, verified in db.execute("SELECT id, session, logical, verified_at FROM occurrences")}
+            held = {id_: (session, Path(logical.removesuffix(".gz")).stem, bool(verified), kind)
+                    for id_, session, logical, verified, kind in db.execute("SELECT id, session, logical, verified_at, kind FROM occurrences")}
     for event, found in ((json.loads(a), json.loads(b or "{}")) for a, b in rows):
         if "occurrences" not in found:    # a person settled it
             yield event, None
             continue
-        logs = [held.get(name, (name, "", False)) for name in found["occurrences"]]
-        yield event, {"logs": sorted([session, log, *([] if confirmed else ["not confirmed"])] for session, log, confirmed in logs)}
+        logs = [held.get(name, (name, "", False, "")) for name in found["occurrences"]]
+        yield event, {"logs": sorted([session, log, *([] if confirmed else ["not confirmed"])] for session, log, confirmed, kind in logs
+                                     if kind != "withheld-log")}    # a withheld one was there before the landing
 
 
 def history():

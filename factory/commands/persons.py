@@ -35,6 +35,11 @@ def log_withdraw(session, sha256):
     """Take a published log down."""
 
 
+@command("dark hand-over", PERSON, person=f"{SYNC} writer hand-over [uploads|numbers ...] --to itl|older")
+def dark_hand_over(work):
+    """Let itl carry out follow-up work after landings, or give it back to the older side."""
+
+
 @command("release promote", PERSON, person=f"{SYNC} release --rev REVISION --queue")
 def release_promote(revision):
     """Move main forward to a revision of develop."""

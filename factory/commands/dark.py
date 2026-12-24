@@ -5,8 +5,6 @@ from ..areas import load
 from ..run import CHANGE, LATER, WRONG, Answer, Refused, command
 from ..words import cut, when
 
-LANDINGS, BRIEFS = 200, 2    # that an area needs before it may switch, live and since its rules last changed
-
 
 def line(status: dict | None, now: datetime) -> list[str]:
     """One line for `now`, or none where nobody has set this up."""
@@ -18,7 +16,8 @@ def line(status: dict | None, now: datetime) -> list[str]:
 
 
 def said(status: dict, now: datetime) -> list[str]:
-    compared, trouble = status.get("compared", {}), load("factory.services.dark_run").trouble(status, now)
+    run = load("factory.services.dark_run")
+    compared, trouble = status.get("compared", {}), run.trouble(status, now)
     lines = [f"needs a person: {trouble}"] if trouble else []
     for name, called in (("landings", "landings"), ("uploads", "landings with the logs that they need in the private archive"),
                          ("numbers", "landings that changed the findings, with the numbers of new ones"), ("reviews", "pieces of evidence for reviews"),
@@ -29,6 +28,9 @@ def said(status: dict, now: datetime) -> list[str]:
             lines += [f"  {row['id'][:12]} at {row['line'][:12]}: {cut('; '.join(row['what']), 120)}" for row in found["unexplained"][:3]]
             if found["unexplained"]:
                 lines.append(f"  `python3 factory dark explain {name} ID --why TEXT` says why one is right. `--json` has them all")
+    effects = status.get("effects", {})
+    if ours := [name for name, one in effects.items() if one["itl"]]:
+        lines.append(f"itl carries out {' and '.join(ours)}. `{run.BACK}` gives them back")
     if status.get("last"):
         lines.append(f"the last landing is from {when(status['last'], now)}")
     complete = (compared.get("landings", {}).get("all") and not trouble
@@ -37,12 +39,12 @@ def said(status: dict, now: datetime) -> list[str]:
     changed = ". The last pass ran changed code, which doesn't count" if status.get("code", "").endswith("-changed") else ""
     lines += ["before itl may take this over",
               "  1 history: " + ("agrees or is explained" if complete else "not yet"),
-              f"  2 live: {status.get('live', 0)} of {LANDINGS} landings and {status.get('briefs', 0)} of {BRIEFS} briefs since the rules last changed{changed}",
+              f"  2 live: {status.get('live', 0)} of {run.LANDINGS} landings and {status.get('briefs', 0)} of {run.BRIEFS} briefs since the rules last changed{changed}",
               "  3 every path seen: yes, in real and made-up cases. factory/README.md says what no case notices, and why that's fine",
               "  4 made-up trouble: kills, two feeds at once, a full disk, lost replies and a wrong clock, all tried by factory/test_dark_run.py",
               "  5 effects: " + ("uploads and the numbers of findings agree too. Generated pages stay out until it's decided whether they stay in Git"
-                                 if complete else "not yet"),
-              "  6 switching over, back and restoring: not practised yet",
+                                 if complete and not any(one["open"] for one in effects.values()) else "not yet"),
+              "  6 switching over, back and restoring: practised with uploads and numbers on a stand-in repository by factory/test_hand_over.py",
               "  7 the user's approval of the explained differences: at the end"]
     lines += [f"explained, {'once' if n == 1 else f'{n:,} times'}: {why}" for found in compared.values() for why, n in found["explained"].items()]
     if closed := status.get("broughtIn"):
