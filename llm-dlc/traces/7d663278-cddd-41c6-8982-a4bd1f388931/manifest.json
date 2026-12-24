@@ -12,30 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-24T22:01:40.971Z",
-  "duration_seconds": 259872,
+  "ended": "2026-12-24T22:38:59.022Z",
+  "duration_seconds": 262110,
   "stats": {
-    "turns": 69,
-    "api_calls": 1799,
-    "tool_calls": 2973,
+    "turns": 70,
+    "api_calls": 1819,
+    "tool_calls": 3003,
     "tool_errors": 38,
     "compactions": 30,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 3722,
-      "output_tokens": 3475662,
-      "cache_read_input_tokens": 535629147,
-      "cache_creation_input_tokens": 14339328
+      "input_tokens": 3764,
+      "output_tokens": 3516223,
+      "cache_read_input_tokens": 540813128,
+      "cache_creation_input_tokens": 14432760
     }
   },
   "tools": {
-    "Bash": 2889,
+    "Bash": 2916,
     "Read": 26,
-    "Write": 16,
-    "TaskStop": 10,
+    "Write": 17,
+    "TaskStop": 11,
     "ToolSearch": 10,
+    "SendMessage": 7,
     "ListAgents": 6,
-    "SendMessage": 6,
     "Agent": 5,
     "Skill": 2,
     "AskUserQuestion": 1,
@@ -51,6 +51,7 @@
     "~/.cache/in-the-loop/reports/replay-first-foundation-plan-2026-12-22.md",
     "~/.cache/in-the-loop/reports/replay-first-north-star-notes-2026-12-23.md",
     "~/.cache/in-the-loop/reports/replay-foundation-landing-2026-12-23.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/held-results-keeper.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/multi-brief-orchestration.md",
     "~/.claude/settings.json",
     "~/code/in-the-loop-held-results/llm-dlc/tools/test_held_back.py",
@@ -483,24 +484,24 @@
     {
       "index": 30,
       "started": "2026-12-24T21:55:41.346Z",
-      "ended": "2026-12-24T22:01:40.971Z",
-      "turns": 0,
-      "api_calls": 13,
+      "ended": "2026-12-24T22:38:59.022Z",
+      "turns": 1,
+      "api_calls": 33,
       "usage": {
-        "input_tokens": 28,
-        "output_tokens": 30341,
-        "cache_read_input_tokens": 2211769,
-        "cache_creation_input_tokens": 194827
+        "input_tokens": 70,
+        "output_tokens": 70902,
+        "cache_read_input_tokens": 7395750,
+        "cache_creation_input_tokens": 288259
       },
-      "peak_context_tokens": 216378
+      "peak_context_tokens": 309810
     }
   ],
   "log": {
-    "sha256": "3ff26546d29d05aabae10be72e6836f3ff2012a26b64be34e37c4b501c79441a",
-    "bytes": 31276684,
-    "lines": 22818,
+    "sha256": "695635c5e56c314587ec678c099b5bc9f1279e0f9bc10ab920dd8eb7015af1b1",
+    "bytes": 31541557,
+    "lines": 23055,
     "gzip_bytes": null,
-    "cutId": "d05ee70816c393bca835b13216e5ee38f696376832e1c6dc58510d07bbdee2af",
+    "cutId": "b79e494c5eebc8262d7b5993de6fa8438767756ed60eeef1828a23b9e712e675",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1331,6 +1332,14 @@
       "summary": "Let other jobs' results land while one is held",
       "body": "While a person looks at a held result, the writer refuses every commit with a file of it. The keeper collected all finished jobs into one commit, so one held result stopped the results of all others, and its refused request then stayed uncertain until somebody repaired it by hand.\n\nA collect now leaves out each job that would bring a held file (jobs/held_back.py). If such a result is in the checkout already, it comes out again with its outputs, its row in the day's index and what was generated from them. Every other result that no commit has yet comes out too and is collected anew, because it can rest on what the held one wrote. The staged copy is first compared byte for byte, is never released while the job is held, and nothing is changed if something can't be put back exactly. The keeper asks the writer's question before it hands anything over, and starts over when the writer refused only for a held result. The writer's own check is unchanged. After clear the result is collected like any other. After keep it rests, and neither the keeper nor a run waits for it. hold.json has no new field.\n\nA commit that went stale is asked for again as well. That is why a resolution was stuck on 24 December from 20:09 to about 21:30 UTC: somebody else landed while the keeper's commit was made. The keeper asks up to three times in one look, on the new tip. If the line changed one of the same files, the results are taken out and collected anew, so that nothing of the other commit is undone. If another commit has brought exactly these files, the request is settled. A resolution that was edited since, any other refusal and a lost answer stay uncertain, as before.\n\nVerified with 19 new tests on made-up jobs, with the real collector, keeper and writer's journal in a small repository, and with 28 faults built in on purpose, each of which a test notices. The quick tests pass (173 targets, 163 replays agree). 1,292 slower tests have not run. Of these only test_collector_reopens_only_the_pinned_readiness_output_after_unlock ran by name, because its stand-in needed the collector's new argument.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3ff26546d29d05aabae10be72e6836f3ff2012a26b64be34e37c4b501c79441a"
+    },
+    {
+      "change_id": "yupzwyysuywsnwlvsnqyntywvwpwwqrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop a collection only for edits that would be lost",
+      "body": "A result that comes out of the checkout is first compared with what the collector wrote, so that nobody's edits are lost. Some of these checks also stopped when nobody had edited anything, and then no result is collected until a person has looked. This happened after a collect that was cut off, because the saved checksums were older than the files, and when another session had made the examples table again.\n\nAn index now counts as unchanged if it matches its checksum or what the receipts give. The summary of a large diff is made again from the staged diff and compared, and needs no checksum. What the hooks generate is no longer checked, because every collect makes it again from the checkout anyway. The checksums of results that came out are dropped, so that they can't be compared with the next receipts. The checks of outputs, receipts and links stay as they are.\n\nA keeper's request whose answer was lost is settled once the line has exactly its files, for example because somebody committed them by hand. Until now it stayed uncertain for good if the writer had no attempt of it.\n\nVerified with two new tests and a longer one. All three failed before. All 49 tests of the two hold files pass, and a test notices each of 45 faults built in on purpose. The quick tests pass (164 targets, 163 replays agree). 1,386 slower tests have not run. On a busy machine more tests count as slow.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "695635c5e56c314587ec678c099b5bc9f1279e0f9bc10ab920dd8eb7015af1b1"
     }
   ],
   "logs": {
@@ -1889,6 +1898,15 @@
       "lines": 22818,
       "gzip_bytes": null,
       "cutId": "d05ee70816c393bca835b13216e5ee38f696376832e1c6dc58510d07bbdee2af",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "695635c5e56c314587ec678c099b5bc9f1279e0f9bc10ab920dd8eb7015af1b1": {
+      "url": null,
+      "bytes": 31541557,
+      "lines": 23055,
+      "gzip_bytes": null,
+      "cutId": "b79e494c5eebc8262d7b5993de6fa8438767756ed60eeef1828a23b9e712e675",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

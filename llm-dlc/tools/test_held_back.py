@@ -191,7 +191,7 @@ class Checkout(unittest.TestCase):
 
     def decide(self, state, **more):
         with mock.patch.object(held_results.person, "at_terminal", return_value=True):
-            held_results.decide(self.root, "H1", state, "looked at it", **more)
+            held_results.decide(self.root, held_results.holds(self.root)[-1]["id"], state, "looked at it", **more)
 
     def keep(self, action="collect"):
         """One look of the keeper, and how many commands it gave the pipeline."""
@@ -387,7 +387,7 @@ class TakenOut(Checkout):
         self.collect()
         self.hold()
         for name in (f"{DAY}/index.json", "verification/results/2026/12/23/index.json",
-                     f"{DAY}/{HELD}/result.json", f"{DAY}/{HELD}/changes.stat", "examples/index.json"):
+                     f"{DAY}/{HELD}/result.json", f"{DAY}/{HELD}/changes.stat"):
             with self.subTest(name=name):
                 path = self.root / name
                 old = path.read_bytes() if path.exists() else None
@@ -407,6 +407,43 @@ class TakenOut(Checkout):
                     path.write_bytes(old)
         self.assertIsInstance(self.collect(), dict)
         self.assertEqual((self.root / SHARED).read_text(), "as it was")
+
+    @cost("tool")
+    def test_what_was_made_again_since_is_no_edit(self):
+        self.finished(HELD, **{"made/new.txt": "SECRET output"})
+        self.collect()
+        self.hold()
+        # Another session adds its own file and makes the table again, as each collect does.
+        self.write("made/local.txt", "theirs")
+        subprocess.run([sys.executable, "examples/tools/build.py"], cwd=self.root, check=True)
+        self.assertIsInstance(self.collect(), dict)
+        self.assertEqual(json.loads((self.root / "examples/index.json").read_text()), {"local.txt": "theirs", "shared.txt": "as it was"})
+        self.assertEqual(sorted(self.changed()), ["examples/index.json", "made/local.txt"])
+
+    @cost("tool")
+    def test_checksums_of_an_earlier_collect_do_not_stop_the_way_out(self):
+        self.finished(SECOND, **{"made/second.txt": "plain output"})
+        self.keep()
+        self.finished(HELD, **{"made/new.txt": "SECRET output"})
+        for diff_limit in (pipeline.DIFF_MAX_BYTES, 5):    # with 5 its diff is kept as a summary
+            with mock.patch.object(pipeline, "DIFF_MAX_BYTES", diff_limit):
+                # Everything is written, and only the note of the checksums is missing.
+                with mock.patch.object(held_back, "generated", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+                    self.collect()
+                self.assertEqual((self.root / DAY / HELD / "changes.stat").exists(), diff_limit == 5)
+                self.hold()
+                self.assertIsInstance(self.collect(), dict)
+                self.on_the_line(SECOND)
+                self.decide(held_results.CLEARED)
+        # A whole collect, the way out, and a second collect that is cut off: its receipt is a new one.
+        self.collect()
+        self.collect("--take-out")
+        with (mock.patch.object(pipeline, "iso", return_value="2026-12-24T09:00:00+00:00"),
+              mock.patch.object(held_back, "generated", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt)):
+            self.collect()
+        self.hold()
+        self.assertIsInstance(self.collect(), dict)
+        self.on_the_line(SECOND)
 
     @cost("tool")
     def test_a_job_that_matched_a_local_edit_did_not_write_it(self):
@@ -502,7 +539,11 @@ class LineMovedOn(Checkout):
             self.assertEqual(ask.call_count, 1)
         report, commands = self.keep()
         self.assertEqual((report["outcomes"][0]["state"], commands), ("uncertain", 0))
-
+        # Then somebody commits the same files by hand. There is nothing left to ask for.
+        self.somebody_lands(*self.changed())
+        self.keep()
+        self.assertEqual((self.keep(), keeper_receipts.read(self.root)["pending"]), (({"outcomes": []}, 0), {}))
+        self.on_the_line(SECOND)
 
     @cost("tool")
     def test_the_same_results_are_asked_for_again_at_once(self):

@@ -942,9 +942,9 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
                 refresh = False
             plan = plans.get(action)
             pending = state["pending"].get(action)
-            if keeper_receipts.over(root, pending) and (action == "collect" or keeper_receipts.on_the_line(root, pending)):
-                # Nothing of it has landed, so its jobs are chosen anew. A resolution stays, because the pipeline writes no second one
-                # beside it: _reconcile asks for the same files again, unless another commit has brought them.
+            if keeper_receipts.on_the_line(root, pending) or action == "collect" and keeper_receipts.over(root, pending):
+                # Another commit has brought its files, or nothing of it has landed and its jobs are chosen anew. A resolution that
+                # hasn't landed stays, because the pipeline writes no second one beside it: _reconcile asks for the same files again.
                 del state["pending"][action]
                 pending = None
                 keeper_receipts.save(root, state)

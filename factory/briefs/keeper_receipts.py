@@ -135,12 +135,17 @@ def left_here(root, pending):
 
 
 def on_the_line(root, pending):
-    """Whether the line's tip has exactly these files, though the submission never landed: another commit brought them."""
-    authority = writer_workspace.configured(root)
+    """Whether the line's tip has exactly these files, though the submission has no receipt: another commit brought them. Then nothing
+    is left to ask for, whatever became of its attempts."""
+    if not pending or not pending.get("submission") or not pending.get("canonical"):
+        return False
     try:
+        authority = writer_workspace.configured(root)
+        if not authority or authority.receipt(pending["submission"]):
+            return False
         verify_tree(authority, authority.ref(LINE), pending["paths"], pending["submission"].split("/")[-1])
         return True
-    except WriterError:
+    except (WriterError, OSError):
         return False
 
 

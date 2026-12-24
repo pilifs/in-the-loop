@@ -16,6 +16,7 @@ import json
 from pathlib import Path
 import shutil
 import sys
+import tempfile
 import zlib
 
 from factory.base.problem import Problem
@@ -100,7 +101,7 @@ def mark(root: Path, view: dict) -> dict:
 
 def generated(p, report, prior, owed):
     """Remember the checkout bytes a staged copy alone cannot verify. The next collect may have to undo these writes."""
-    names = set(p.hook_outputs({hook["command"] for hook in report["hooks"] if hook["exitCode"] == 0}))
+    names = set()
     # A partial collect can leave earlier jobs pending. Never take a fresh fingerprint of an earlier receipt.
     known = {}
     if owed:
@@ -112,14 +113,14 @@ def generated(p, report, prior, owed):
     for row in report["collected"]:
         folder = layout.new_result(p.ROOT, row["id"]).relative_to(p.ROOT)
         names.update((f"{layout.RESULTS}/index.json", f"{folder.parent}/index.json"))
-        names.update((f"{folder}/result.json", f"{folder}/changes.stat"))
+        names.add(f"{folder}/result.json")
     for name in names:
         if (p.ROOT / name).is_file():
             known[name] = sha256((p.ROOT / name).read_bytes())
     return known
 
 
-def _complete(staged: Path, folder: Path, job: str, root: Path, known: dict) -> bool:
+def _complete(p, staged: Path, folder: Path, job: str, known: dict) -> bool:
     """Whether the staged copy has all that the checkout has of this result, so that nothing is lost with the checkout's."""
     def same(path: Path) -> bool:
         name, data = path.relative_to(folder).as_posix(), path.read_bytes()
@@ -127,7 +128,7 @@ def _complete(staged: Path, folder: Path, job: str, root: Path, known: dict) -> 
             receipt = json.loads(data)
             if (receipt.get("collected") or {}).get("staged") != sha256(raw):
                 return False
-            saved = known.get(path.relative_to(root).as_posix())
+            saved = known.get(path.relative_to(p.ROOT).as_posix())
             if saved and sha256(data) != saved:
                 return False
             # A collect interrupted before its last step has no fingerprint yet.
@@ -135,7 +136,9 @@ def _complete(staged: Path, folder: Path, job: str, root: Path, known: dict) -> 
         if name == "pipeline-error.json":
             return json.loads(data) == result.get("pipelineError")
         if name == "changes.stat":
-            return (staged / "changes.diff").is_file() and sha256(data) == known.get(path.relative_to(root).as_posix())
+            with tempfile.TemporaryDirectory() as again:
+                p.keep_diff(staged / "changes.diff", Path(again), {})
+                return content(Path(again) / name) == data
         if name == "changes.diff.gz":
             return gzip.decompress(data) == (staged / "changes.diff").read_bytes()
         return (staged / name).read_bytes() == data
@@ -195,7 +198,7 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
     last = spool / "last-collect.json"
     previous = json.loads(last.read_bytes()) if last.exists() else {}
     known, matched = previous.get("generated", {}), set(previous.get("matchedLocal", ()))
-    out = [job for job in [*noted, *sorted(here.difference(noted))] if _complete(results / job, folders[job], job, root, known)]
+    out = [job for job in [*noted, *sorted(here.difference(noted))] if _complete(p, results / job, folders[job], job, known)]
     if (leaving | staged.intersection(noted)).difference(out):
         stop("its staged copy isn't complete")
     if here.intersection(earlier):
@@ -233,22 +236,19 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
                 stop("one of its outputs has changed since")
             back[name] = old
     again = sorted({*wrote, *(json.loads(unfinished.read_bytes()) if unfinished.exists() else ())})
-    # Check generated files before touching outputs or receipt folders. A deleted receipt can still have an index row.
+    # Check the indexes before touching outputs or receipt folders. A deleted receipt can still have a row there, so the checksum
+    # counts. It can also be older than the index, after a collect that was cut off, so what the receipts give counts as well. What the
+    # hooks made is not checked: they make it again from the checkout, with everybody's changes, as after each collect.
     indexes = set(p.uncommitted_indexes())
-    # Collections from older workspaces have no fingerprints. Their indexes can be verified from the receipts.
-    expected = p.result_indexes() if indexes.difference(known) else {}
-    hooks = set(p.hook_outputs(p.collect_hooks(config, again))) if again else set()
-    for name in indexes | hooks:
+    expected = p.result_indexes() if any(sha256(content(root / name)) != known.get(name) for name in indexes) else {}
+    for name in indexes:
         path = root / name
         if not _direct(root, path):
-            stop("a generated file is indirect")
+            stop("an index is no longer a regular file of its own")
         data = content(path)
-        if name in known and sha256(data) == known[name]:
-            continue
-        if name not in known and name in expected and data == (json.dumps(expected[name], indent=2, ensure_ascii=False) + "\n").encode():
-            continue
-        if data != p.show(parent, name):
-            stop("a generated file has changed since collection")
+        written = name in expected and data == (json.dumps(expected[name], indent=2, ensure_ascii=False) + "\n").encode()
+        if not written and sha256(data) != known.get(name) and data != p.show(parent, name):
+            stop("an index has changed since collection")
     p.write_json(unfinished, again)    # if this is cut off, the next collect goes on from here
     for name in indexes:
         _put(root / name, p.show(parent, name))
@@ -265,5 +265,8 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
         p.write_index()
     if again and any(row["exitCode"] for row in p.regenerate(config, again)):
         raise ValueError("what was made from the outputs of a result that came out of the checkout can't be made again. Nothing is collected until it can")
+    if known:    # the next collect writes other receipts
+        p.write_json(last, {**previous, "matchedLocal": sorted(matched.difference(out)), "generated": {
+            name: digest for name, digest in known.items() if (layout.result_id_of(name) or [None])[0] not in out}})
     unfinished.unlink()
     return held
