@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2a953-128c-7c01-8047-e80688a1c6af",
+  "status": "open",
+  "title": null,
+  "first_prompt": "I'd like to implement major new capability here to add OpenCode and Pi harness support. See implementation plan: ~/code/scripts/analysis/itl-opencode-plan.md\n\nReview and start working through a founda",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-24T18:33:55.359Z",
+  "ended": "2026-12-24T18:48:32.971Z",
+  "duration_seconds": 878,
+  "stats": {
+    "turns": 1,
+    "api_calls": 74,
+    "tool_calls": 120,
+    "tool_errors": 6,
+    "compactions": 0,
+    "peak_context_tokens": 141644,
+    "usage": {
+      "input_tokens": 132841,
+      "output_tokens": 25567,
+      "cache_read_input_tokens": 6698975,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 74,
+    "Bash": 46
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-24T18:33:55.359Z",
+      "ended": "2026-12-24T18:48:32.971Z",
+      "turns": 1,
+      "api_calls": 74,
+      "usage": {
+        "input_tokens": 132841,
+        "output_tokens": 25567,
+        "cache_read_input_tokens": 6698975,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 141644
+    }
+  ],
+  "log": {
+    "sha256": "5291bdb45cddb8c466d017dce6d04d1461abbbf55b20dff0f78638397c634761",
+    "bytes": 1053446,
+    "lines": 574,
+    "gzip_bytes": null,
+    "cutId": "2390f8122d57f07a888598078d54eed9fa3503b364bc0f51baaf741c2356c7fa",
+    "generation": 1,
+    "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qlzqlswzxmlrmzonpzskmxzyzorspswm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check private OpenCode and Pi session continuity offline",
+      "body": "Keep native bindings separate from production dispatch. Persist delivery intent before a client sees a prompt and refuse implicit creation or retry. Check one OpenCode inbox delivery against the session execution and verify Pi's selected lineage separately from its append cursor.\n\nFive synthetic replay tests passed. The changed run passed 32 tests and 77 saved cases. Test inventory lint and the guide link check passed. These checks do not qualify stock binaries or live provider routes.",
+      "log_sha256": "5291bdb45cddb8c466d017dce6d04d1461abbbf55b20dff0f78638397c634761"
+    }
+  ],
+  "logs": {
+    "5291bdb45cddb8c466d017dce6d04d1461abbbf55b20dff0f78638397c634761": {
+      "url": null,
+      "bytes": 1053446,
+      "lines": 574,
+      "gzip_bytes": null,
+      "cutId": "2390f8122d57f07a888598078d54eed9fa3503b364bc0f51baaf741c2356c7fa",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-opencode-pi"
+}

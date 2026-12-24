@@ -1,0 +1,105 @@
+"""Private, fail-closed bindings for the offline OpenCode and Pi trials.
+
+A fresh launch is explicit. Losing a file or a reply can never be a reason to
+create a conversation. Keep these records outside the legacy thread lookup
+until the clients have qualified for dispatch.
+"""
+from __future__ import annotations
+
+import fcntl
+import json
+import uuid
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+
+from factory.base.problem import Problem
+from cache_files import atomic_write, sha256
+
+
+def require(condition, reason):
+    if not condition:
+        raise Problem(reason)
+
+
+def digest(value):
+    return sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode())
+
+
+@dataclass(frozen=True)
+class Observation:
+    """Only facts about one attempt. Never move a checkpoint on a partial observation."""
+    call: str | None = None
+    finished: bool = False
+    reply: str | None = None
+    compacted: bool = False
+
+
+class Binding:
+    def __init__(self, path, record):
+        self.path = path
+        self.record = record
+
+    def save(self, **changes):
+        updated = dict(self.record, **changes)
+        atomic_write(self.path, json.dumps(updated) + "\n", private=True)
+        self.record = updated
+
+    def identify(self, native, checkpoint):
+        require(self.record["state"] == "creating" and native, "unexpected session creation")
+        self.save(state="ready", native=native, checkpoint=checkpoint)
+
+    def begin(self, operation, text=""):
+        require(self.record["state"] == "ready", "unresolved delivery")
+        require(operation in ("prompt", "compact"), "unknown operation")
+        pending = dict(operation=operation, attempt=str(uuid.uuid4()), promptSha256=sha256(text.encode()))
+        if self.record["client"] == "opencode":
+            pending["message"] = "msg_" + uuid.uuid4().hex
+        self.save(state="pending", pending=pending)
+        return pending
+
+    def finish(self, checkpoint, result):
+        require(self.record["state"] == "pending", "no pending delivery")
+        pending = self.record["pending"]
+        require(checkpoint and checkpoint != self.record["checkpoint"], "no new history")
+        require(not result.call or result.finished, "unfinished tool")
+        if pending["operation"] == "compact":
+            require(result.compacted, "no confirmed compaction")
+        else:
+            require(result.reply and result.reply.strip(), "no confirmed reply")
+        self.save(state="ready", checkpoint=checkpoint, last=pending, pending=None)
+
+
+@contextmanager
+def locked(folder: Path, trace: str, *, client, cwd, profile, build, fresh=False):
+    """Hold across preflight, transport and reconciliation. A pending intent survives a crash."""
+    try:
+        require(str(uuid.UUID(trace)) == trace, "expected a canonical loop UUID")
+    except ValueError:
+        raise Problem("invalid loop UUID") from None
+    require(client in ("pi", "opencode"), "unknown fixture client")
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path = folder / (trace + ".json")
+    selection = dict(schema="itl-continuity/v1", session=trace, trace=trace, client=client,
+                     cwd=str(cwd.resolve(strict=True)), profile=str(profile.resolve(strict=True)),
+                     build=build, provider="fixture", model="local", agent="default",
+                     billing="offline", policy=1)
+    with path.with_suffix(".lock").open("a") as guard:
+        try:
+            fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Problem("binding already in use") from None
+        if fresh:
+            require(not path.exists(), "binding already exists")
+            binding = Binding(path, selection)
+            binding.save(state="creating")
+        else:
+            try:
+                record = json.loads(path.read_bytes())
+            except (OSError, ValueError):
+                raise Problem("missing or invalid binding") from None
+            require(isinstance(record, dict) and selection.items() <= record.items(), "changed session selection")
+            require(record.get("state") == "ready" and record.get("native") and record.get("checkpoint")
+                    and not record.get("pending"), "session needs reconciliation")
+            binding = Binding(path, record)
+        yield binding
