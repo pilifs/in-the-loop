@@ -484,21 +484,12 @@ fn boxes_are_compared_and_converted_as_the_values_in_them() {
     std::thread::scope(|threads| for (ty, _) in &types {
         let out = &out;
         threads.spawn(move || {
-            const FEW: &str = "(x >= 0 && x <= 3)";
             let t = ty.java_name();
-            let values: &[&str] = match ty {
-                Type::Byte => &[FEW],
-                Type::Char => &[FEW, "(x > 127)"],
-                Type::Short | Type::Long => &[FEW, "(x < -128 || x > 127)"],
-                _ => &["true"],
-            };
-            for x in values {
-                let mut asks = vec![(format!("{t}s({t},{t})"), format!("{x} && {}", x.replace('x', "y")))];
-                if !matches!(ty, Type::Char | Type::Boolean) { asks.push((format!("of({t})"), x.to_string())); }
-                for (method, guard) in asks {
-                    let answer = asked(out, "Boxes", &method, &guard);
-                    assert_eq!(answer.verdict, Verdict::Verified, "{method} where {guard}: {}", answer.output);
-                }
+            let mut methods = vec![format!("{t}s({t},{t})")];
+            if !matches!(ty, Type::Char | Type::Boolean) { methods.push(format!("of({t})")); }
+            for method in methods {
+                let answer = asked(out, "Boxes", &method, "true");
+                assert_eq!(answer.verdict, Verdict::Verified, "{method}: {}", answer.output);
             }
         });
     });
@@ -524,6 +515,26 @@ fn asked(classes: &PathBuf, class: &str, method: &str, guard: &str) -> property:
     (options.engine, options.timeout_seconds) = (Engine::Native, 20);
     (options.assume, options.assert) = (Some(guard.into()), Some("result".into()));
     property::run(&options).unwrap()
+}
+
+/// `valueOf` keeps one box for each small number and makes a new one for any other, which only `==` can tell, or an `equals`
+/// that compares references. The box of any number is one object to the checker, which splits no path for the 256 kept ones.
+#[test]
+fn a_small_number_has_one_box_and_a_large_one_a_new_box_every_time() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = fixture("Boxed") else { return };
+    run(Command::new("java").arg("-cp").arg(&classes).arg("Boxed"));
+    for method in ["longs", "shorts", "bytes", "chars", "before", "paths", "held", "heldAlone", "either", "mixed", "keys"] {
+        let answer = asked(&classes, "Boxed", method, "true");
+        assert_eq!(answer.verdict, Verdict::Verified, "{method}: {}", answer.output);
+    }
+    // A JVM may be told to keep more boxes of ints.
+    assert_eq!(asked(&classes, "Boxed", "ints", "x != y || x <= 127").verdict, Verdict::Verified);
+    let open = asked(&classes, "Boxed", "ints", "true");
+    assert!(open.verdict == Verdict::Unverifiable && open.problem.as_ref().unwrap().contains("Integer cache"), "{open:?}");
+    for (method, at) in [("longsTo128", 128), ("shortsFrom129", -129), ("charsTo128", 128)] {
+        assert_eq!(refuted_at(&asked(&classes, "Boxed", method, "true")), at, "{method}");
+    }
 }
 
 /// The first number of a counterexample that a run of the original bytecode confirmed.

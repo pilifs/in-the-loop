@@ -445,6 +445,7 @@ pub struct ClassPath {
     basic_base64: std::cell::OnceCell<bool>,
     heap_buffer_copy: std::cell::OnceCell<bool>,
     zone_offset_cache: std::cell::OnceCell<bool>,
+    box_caches: std::cell::OnceCell<bool>,
     concurrent_table_layout: std::cell::OnceCell<bool>,
     decimal_tables_image: std::cell::OnceCell<bool>,
     /// The classes whose initializer a check has the observed state of ([`crate::observed`]), set by the check: the
@@ -470,7 +471,7 @@ impl ClassPath {
     /// An empty class path with no JDK. Add entries with [`add`](Self::add) and a JDK with
     /// [`with_default_jdk`](Self::with_default_jdk).
     pub fn new() -> ClassPath {
-        ClassPath { entries: Vec::new(), previous: None, jar_release: configured_jar_release(), observations: configured_observations(), jdk: None, legacy_boot: None, hierarchy: Default::default(), methods: Default::default(), fields: Default::default(), models: true, cache: RefCell::new(HashMap::new()), classes: RefCell::new(None), initializer_runs: Default::default(), image_runs: Default::default(), plain_buffer_formatter: Default::default(), string_unit_replacement: Default::default(), legacy_text: Default::default(), reflection_copies: Default::default(), thread_local_keys: Default::default(), class_table_image: Default::default(), jar_resource_image: Default::default(), properties_reader_image: Default::default(), system_properties_image: Default::default(), linked_map_image: Default::default(), soft_queue_image: Default::default(), generic_interface_image: Default::default(), byte_array_view_image: Default::default(), reference_array_handle_image: Default::default(), wildcard_type_image: Default::default(), method_return_image: Default::default(), explicit_utc: Default::default(), string_buffer_layout: Default::default(), basic_base64: Default::default(), heap_buffer_copy: Default::default(), zone_offset_cache: Default::default(), concurrent_table_layout: Default::default(), decimal_tables_image: Default::default(), observed_initializers: Default::default(), requested_models: Default::default(), loading: Default::default(), refusals: Default::default(), jdk_packages: Default::default() }
+        ClassPath { entries: Vec::new(), previous: None, jar_release: configured_jar_release(), observations: configured_observations(), jdk: None, legacy_boot: None, hierarchy: Default::default(), methods: Default::default(), fields: Default::default(), models: true, cache: RefCell::new(HashMap::new()), classes: RefCell::new(None), initializer_runs: Default::default(), image_runs: Default::default(), plain_buffer_formatter: Default::default(), string_unit_replacement: Default::default(), legacy_text: Default::default(), reflection_copies: Default::default(), thread_local_keys: Default::default(), class_table_image: Default::default(), jar_resource_image: Default::default(), properties_reader_image: Default::default(), system_properties_image: Default::default(), linked_map_image: Default::default(), soft_queue_image: Default::default(), generic_interface_image: Default::default(), byte_array_view_image: Default::default(), reference_array_handle_image: Default::default(), wildcard_type_image: Default::default(), method_return_image: Default::default(), explicit_utc: Default::default(), string_buffer_layout: Default::default(), basic_base64: Default::default(), heap_buffer_copy: Default::default(), zone_offset_cache: Default::default(), box_caches: Default::default(), concurrent_table_layout: Default::default(), decimal_tables_image: Default::default(), observed_initializers: Default::default(), requested_models: Default::default(), loading: Default::default(), refusals: Default::default(), jdk_packages: Default::default() }
     }
 
     pub(crate) fn with_previous(mut self, previous: Option<std::sync::Arc<crate::relocate::Previous>>) -> Self {
@@ -641,6 +642,7 @@ impl ClassPath {
         self.basic_base64.take();
         self.heap_buffer_copy.take();
         self.zone_offset_cache.take();
+        self.box_caches.take();
         self.concurrent_table_layout.take();
         self.cache.borrow_mut().clear();
         self.hierarchy.get_mut().clear();
@@ -1677,6 +1679,16 @@ impl ClassPath {
             "72bfbbe1f2885dbd5565cf63195e776a2ca3fc3807a8d8292f50bc8a06a927aa",
             "b9dd4690cd66026e282baa47deb2d5f60e9cffd843b34027cda4898da3d1141b",
         ])
+    }
+
+    /// `valueOf` of a `Byte`, a `Short` and a `Long` returns the kept object for -128 to 127 and makes a new one for any
+    /// other value. That of a `Character` keeps 0 to 127.
+    pub(crate) fn known_box_caches(&self) -> bool {
+        *self.box_caches.get_or_init(|| self.matches_jdk_classes(
+            &["java/lang/Byte", "java/lang/Byte$ByteCache", "java/lang/Short", "java/lang/Short$ShortCache", "java/lang/Long", "java/lang/Long$LongCache",
+              "java/lang/Character", "java/lang/Character$CharacterCache"],
+            &["dec4e099110afd117d920c0ab298dd9c1b3a45a584deaf4fc365d3543b5df788", // Temurin 21.0.13
+              "59c6681591580d25d1b20514114896ba8b330b0be0f4f79eb756eff89510fe66"])) // Temurin 25.0.5
     }
 
     pub(crate) fn integer_text_image(&self) -> bool {

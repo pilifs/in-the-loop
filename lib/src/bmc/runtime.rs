@@ -107,6 +107,17 @@ pub const LOGGING_ASSUMPTION: &str = "java.util.logging is configured as the JDK
 pub const PUBLISHING_ASSUMPTION: &str = "a record given to a logger goes to the handler the JDK's default logging configuration gives the root logger and nowhere else: no logger has a filter, a handler of its own or a resource bundle, and the root's one handler is a ConsoleHandler, which writes the record to System.err (no check observes it) and reports to its ErrorManager, without throwing, an exception its formatting throws";
 
 pub(super) const BOOLEAN: &str = "java/lang/Boolean";
+const INTEGER: &str = "java/lang/Integer";
+
+/// The type of the number or character that an object of this class holds.
+fn number_in(class: &str) -> Option<Type> {
+    Type::for_wrapper(class).filter(|ty| *ty != Type::Boolean)
+}
+
+/// Where a path keeps that it has boxed a number of this class that can be any.
+fn any_value(class: &str) -> (String, String) {
+    (class.to_string(), "<any value boxed>".to_string())
+}
 
 /// Whether the static field is `Boolean.TRUE` or `Boolean.FALSE`, and which: one object each for a run, as each is
 /// one on a JVM, distinct from each other and from any other object. `valueOf` returns one of these objects
@@ -554,9 +565,7 @@ impl Engine<'_> {
     /// Outside the mandatory cache the selected JDK's factory decides what it constructs.
     pub(super) fn cached_integral(&mut self, path: &mut Path, class: &'static str, word: &Bits) -> Option<Step> {
         let minimum = if class == "java/lang/Character" { 0 } else { i8::MIN };
-        if class == "java/lang/Integer" && path.statics.contains_key(&("java/lang/Integer$IntegerCache".into(), "<symbolic>".into())) {
-            return self.symbolic_integer(path, word);
-        }
+        if path.statics.contains_key(&any_value(class)) { return self.box_of_any(path, class, word); }
         let boxed = if let Some(n) = self.b.constant_value(word) {
             if class == "java/lang/Integer" && i8::try_from(n).is_err() {
                 return self.wide_integer(path, word, i32::try_from(n).ok()?);
@@ -564,8 +573,10 @@ impl Engine<'_> {
             let n = i8::try_from(n).ok().filter(|n| *n >= minimum)?;
             Val::R(Some(self.literal(path, Literal::CachedIntegral(class, i32::from(n)), class)))
         } else {
+            // One box of any value is better than a choice of 256.
+            let any = self.boxes_any(class);
             let mut range = None;
-            for (lo, hi) in [(0, 3), ((-1).max(minimum), 15), (minimum, i8::MAX)] {
+            for (lo, hi) in [(0, 3), ((-1).max(minimum), 15), (minimum, i8::MAX)].into_iter().take(if any { 2 } else { 3 }) {
                 let below = self.b.slt(word, &self.b.constant(i64::from(lo), word.len()));
                 let above = self.b.slt(&self.b.constant(i64::from(hi), word.len()), word);
                 let mut outside = path.cond.clone();
@@ -576,7 +587,7 @@ impl Engine<'_> {
                     Err(stop) => return Some(Err(stop)),
                 }
             }
-            if range.is_none() && class == "java/lang/Integer" { return self.symbolic_integer(path, word); }
+            if range.is_none() && any { return self.box_of_any(path, class, word); }
             let mut choices = Vec::new();
             for n in range? {
                 let guard = self.b.eq(word, &self.b.constant(i64::from(n), word.len()));
@@ -623,40 +634,44 @@ impl Engine<'_> {
         Some(step)
     }
 
+    /// Whether a number of any value can be boxed without a path for each: on the JDK images whose `valueOf` is known, and where
+    /// nothing else has to hold for the reference.
+    fn boxes_any(&self, class: &str) -> bool {
+        let known = if class == INTEGER { self.cp.known_integer_cache() } else { self.cp.known_box_caches() };
+        known && self.previous.is_none() && self.pure.is_none() && self.frame.is_none()
+    }
+
     /// Materialize the cache entries a path asks for, even when the key is an arbitrary
-    /// int. For each concrete assignment the oldest candidate with equal value is the
+    /// number. For each concrete assignment the oldest candidate with equal value is the
     /// cached object. Outside the single VM-wide cache interval every call allocates.
     /// An entry that merged paths bring along is one object on each of them, and a
     /// candidate only there.
-    fn symbolic_integer(&mut self, path: &mut Path, word: &Bits) -> Option<Step> {
-        const INTEGER: &str = "java/lang/Integer";
-        const CACHE: &str = "java/lang/Integer$IntegerCache";
-        const ENTRIES: &str = "<Integer.valueOf entries>";
-        if word.len() != 32 || self.previous.is_some() || self.pure.is_some() || self.frame.is_some() { return None; }
-        let marker = (CACHE.into(), "<symbolic>".into());
-        if !path.statics.contains_key(&marker) {
-            if !self.cp.known_integer_cache() { return None; }
-            for (index, &object) in path.literals.iter().filter_map(|(key, o)|
-                matches!(key, Literal::CachedIntegral(INTEGER, _)).then_some(o)).enumerate() {
-                path.statics.insert((ENTRIES.into(), format!("{index:08}")), Val::R(Some(object)));
+    fn box_of_any(&mut self, path: &mut Path, class: &'static str, word: &Bits) -> Option<Step> {
+        let long = class == "java/lang/Long";
+        if word.len() != if long { 64 } else { 32 } || !self.boxes_any(class) { return None; }
+        let wrap = |word: &Bits| if long { Val::J(word.clone()) } else { Val::I(word.clone()) };
+        let owner = format!("<{class}.valueOf entries>");
+        if path.statics.insert(any_value(class), Val::I(self.b.constant(1, 32))).is_none() {
+            let made: Vec<usize> = path.literals.iter().filter_map(|(key, &o)| matches!(key, Literal::CachedIntegral(of, _) if *of == class).then_some(o)).collect();
+            for (index, object) in made.into_iter().enumerate() {
+                path.statics.insert((owner.clone(), format!("{index:08}")), Val::R(Some(object)));
             }
-            path.statics.insert(marker, Val::I(self.b.constant(1, 32)));
         }
         let (mut entries, mut count) = (Vec::new(), 0);
-        let candidates = path.statics.range((ENTRIES.to_string(), String::new())..);
-        for (_, value) in candidates.take_while(|((owner, _), _)| owner == ENTRIES) {
+        let candidates = path.statics.range((owner.clone(), String::new())..);
+        for (_, value) in candidates.take_while(|((of, _), _)| *of == owner) {
             count += 1;
             for (guard, object) in value.options().unwrap_or_else(|| vec![(TRUE, None)]) {
                 let bits = object.and_then(|object| Some((object, path.objects[object].fields.get("value")?)));
-                let Some((object, Val::I(bits))) = bits else { return Some(unsupported("unbound Integer cache entry")); };
+                let Some((object, Val::I(bits) | Val::J(bits))) = bits else { return Some(unsupported(format!("unbound {class} cache entry"))); };
                 entries.push((guard, object, bits.clone()));
             }
         }
-        let fresh = self.alloc(path, INTEGER);
-        path.objects[fresh].fields.insert("value".into(), Val::I(word.clone()));
+        let fresh = self.alloc(path, class);
+        path.objects[fresh].fields.insert("value".into(), wrap(word));
         if !entries.iter().any(|(guard, _, bits)| *guard == TRUE && bits == word) {
-            if count >= 512 { return Some(unsupported("more than 512 distinct Integer cache candidates on one path")); }
-            path.statics.insert((ENTRIES.into(), format!("{count:08}")), Val::R(Some(fresh)));
+            if count >= 512 { return Some(unsupported(format!("more than 512 distinct {class} cache candidates on one path"))); }
+            path.statics.insert((owner, format!("{count:08}")), Val::R(Some(fresh)));
         }
         let mut cached = Val::R(Some(fresh));
         for (guard, object, bits) in entries.iter().rev() {
@@ -664,33 +679,53 @@ impl Engine<'_> {
             let held = self.b.and(*guard, equal);
             if held != FALSE { cached = choose(&mut self.b, held, &Val::R(Some(*object)), &cached)?; }
         }
-        let high = path.statics.entry((CACHE.into(), "<qualified-high>".into())).or_insert_with(|| Val::I(self.b.fresh(32)));
-        let Val::I(high) = high else { return Some(unsupported("unbound Integer cache cutoff")); };
-        let below = self.b.slt(word, &self.b.constant(-128, 32));
-        let above_mandatory = self.b.slt(&self.b.constant(127, 32), word);
-        let above_vm = self.b.slt(high, word);
-        let above = self.b.and(above_mandatory, above_vm);
+        // A char has no sign, and the other caches begin at -128.
+        let below = if class == "java/lang/Character" { FALSE } else { self.b.slt(word, &self.b.constant(-128, word.len())) };
+        let mut above = self.b.slt(&self.b.constant(127, word.len()), word);
+        if class == INTEGER {
+            let high = path.statics.entry(("java/lang/Integer$IntegerCache".into(), "<qualified-high>".into())).or_insert_with(|| Val::I(self.b.fresh(32)));
+            let Val::I(high) = high else { return Some(unsupported("unbound Integer cache cutoff")); };
+            let above_vm = self.b.slt(high, word);
+            above = self.b.and(above, above_vm);
+            path.unbound_platform_value = Some("the JVM's Integer cache limit");
+        }
         let outside = self.b.or(below, above);
         let value = choose(&mut self.b, outside, &Val::R(Some(fresh)), &cached)?;
-        path.unbound_platform_value = Some("the JVM's Integer cache limit");
         self.push(path, value);
         self.advance(path);
         Some(Ok(None))
     }
 
-    /// The value of an Integer that is one of several, such as the cached one or another. Which it is makes no
-    /// difference to `intValue()` and `hashCode()`, so the path is not split for it.
-    pub(super) fn value_of_any_box(&mut self, path: &mut Path, m: &crate::classfile::MemberRef) -> Option<Step> {
-        let hash = m.owner == "java/util/Objects" && (m.name.as_str(), m.descriptor.as_str()) == ("hashCode", "(Ljava/lang/Object;)I");
-        let own = matches!((m.name.as_str(), m.descriptor.as_str()), ("intValue" | "hashCode", "()I"));
-        if !hash && !own || self.scope.active() || !self.contracts.is_empty() { return None; }
-        let Val::C(choice) = path.frames.last()?.stack.last()? else { return None };
-        let boxes = choice.0.iter().map(|&(guard, at)| {
-            let object = &path.objects[at?];
-            let known = object.class == "java/lang/Integer" && !object.assumed && !object.unknown && !object.given
-                && self.reads_field(path, at?, "java/lang/Integer", "value", "I").is_ok();
+    /// Before a call of a method of a boxed number, or of `Objects.equals` or `Objects.hashCode` of boxes: where the receiver
+    /// or the argument is one of several boxes of a class, such as the cached one or another, a box of its own with the value
+    /// that they hold takes its place. Which box it is makes no difference to any of these methods, so the path is not split
+    /// for it. An `equals` of another class can tell one box from another.
+    pub(super) fn one_box_for_several(&mut self, path: &mut Path, m: &crate::classfile::MemberRef, is_static: bool) {
+        let takes = match (m.name.as_str(), m.descriptor.as_str()) {
+            ("equals", "(Ljava/lang/Object;)Z") | ("compareTo", _) if !is_static => 2,
+            ("equals", "(Ljava/lang/Object;Ljava/lang/Object;)Z") if is_static && m.owner == "java/util/Objects" => 2,
+            ("hashCode", "(Ljava/lang/Object;)I") if is_static && m.owner == "java/util/Objects" => 1,
+            ("hashCode" | "intValue" | "longValue" | "shortValue" | "byteValue" | "charValue" | "floatValue" | "doubleValue", d) if !is_static && d.starts_with("()") => 1,
+            _ => return,
+        };
+        if self.scope.active() || !self.contracts.is_empty() { return; }
+        let Some(from) = path.frames.last().and_then(|f| f.stack.len().checked_sub(takes)) else { return };
+        let boxes = |at: usize| path.frames.last().and_then(|f| f.stack[at].options()).is_some_and(|options| options.iter().all(|(_, o)| o.is_none_or(|o| number_in(&path.objects[o].class).is_some())));
+        if !boxes(from) || is_static && !boxes(from + takes - 1) { return; }
+        for at in from..from + takes {
+            if let Some(one) = self.one_box(path, at) { path.frames.last_mut().expect("a frame").stack[at] = Val::R(Some(one)); }
+        }
+    }
+
+    fn one_box(&mut self, path: &mut Path, at: usize) -> Option<usize> {
+        let Val::C(choice) = &path.frames.last()?.stack[at] else { return None };
+        let class = path.objects[choice.0.first()?.1?].class.clone();
+        let ty = number_in(&class)?;
+        let boxes = choice.0.iter().map(|&(guard, o)| {
+            let object = &path.objects[o?];
+            let known = object.class == class && !object.assumed && !object.unknown && !object.given && self.reads_field(path, o?, &class, "value", &ty.descriptor()).is_ok();
             match object.fields.get("value")? {
-                Val::I(value) if known => Some((guard, value.clone())),
+                Val::I(value) | Val::J(value) if known => Some((guard, value.clone())),
                 _ => None,
             }
         });
@@ -700,10 +735,9 @@ impl Engine<'_> {
             // A cached box is taken where its value is the one asked for.
             if other != value && !self.b.said_equal(&[guard], &other, &value) { value = self.b.ite_bits(guard, &other, &value); }
         }
-        self.pop(path).ok()?;
-        self.push(path, Val::I(value));
-        self.advance(path);
-        Some(Ok(None))
+        let one = self.alloc(path, &class);
+        path.objects[one].fields.insert("value".into(), if value.len() == 64 { Val::J(value) } else { Val::I(value) });
+        Some(one)
     }
 
     /// The selected JDKs allow their Integer cache to extend above 127. Keep one VM-wide cutoff

@@ -5760,7 +5760,7 @@ impl<'a> Engine<'a> {
     /// lambda's call of the method it stands for comes here too ([`Engine::lambda_call`]).
     fn invoke_static(&mut self, path: &mut Path, caller: &str, member: &crate::classfile::MemberRef) -> Step {
         if let Some(step) = self.boundary(path, caller, member, None) { return step; }
-        if let Some(step) = self.value_of_any_box(path, member) { return step; }
+        self.one_box_for_several(path, member, true);
         if caller == crate::harness::expr::CLAIM_CLASS && member.owner == crate::gap_contracts::INTRINSICS
             && matches!(member.name.as_str(), "anyInt" | "anyLong" | "anyBoolean") {
             self.record_integral_summary(path);
@@ -6220,9 +6220,7 @@ impl<'a> Engine<'a> {
     /// and the arguments on the stack.
     fn invoke_instance(&mut self, path: &mut Path, caller: &str, special: bool, member: &crate::classfile::MemberRef) -> Step {
         let descriptor = MethodDescriptor::parse(&member.descriptor).map_err(|e| Stop::Unsupported(e.to_string()))?;
-        if !special {
-            if let Some(step) = self.value_of_any_box(path, member) { return step; }
-        }
+        if !special { self.one_box_for_several(path, member, false); }
         // The receiver is dispatched on, so it is known first; so are the arguments of a call that is not
         // into the application, whose models and contracts take known references.
         if let Some(step) = self.concrete_ref(path, descriptor.params.len()) {

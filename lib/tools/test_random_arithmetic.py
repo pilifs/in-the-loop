@@ -31,6 +31,15 @@ class Methods(unittest.TestCase):
                 for kind, (low, high) in zip(method.kinds, method.ranges):
                     self.assertTrue(-arithmetic.END[kind] <= low <= high < arithmetic.END[kind], (profile, kind, low, high))
 
+    def test_the_guard_of_an_array_admits_as_many_as_the_jvm_tries(self):
+        for method in arithmetic.methods("inputs", 1, 50):
+            of, low, width, longest = method.given
+            size = "v.length()" if of == "String" else "v.length"
+            self.assertTrue(method.guard().startswith(f"{size} <= {longest} && "), method.guard())
+            self.assertEqual(method.guard().count(f"({size} <= "), 0 if of == "boolean" else longest)
+            self.assertEqual(method.ranges[0], (0, sum(width ** n for n in range(longest + 1)) - 1))
+            self.assertIn(f"f{method.number}({'String v' if of == 'String' else of + '[] v'}, ", method.source())
+
     def test_a_constant_too_large_for_its_type_wraps(self):
         self.assertEqual([arithmetic.literal(n, "int") for n in (7, -7, 2**31)], ["7", "(-7)", "(-2147483648)"])
         self.assertEqual(arithmetic.literal(2**31, "long"), "2147483648L")
@@ -49,6 +58,12 @@ class Claims(unittest.TestCase):
     def test_a_method_of_one_value_or_with_no_room_for_another_has_fewer(self):
         self.assertEqual(self.claims("4 60 5 4 4", "long"), [("result != 4L", False), ("result >= 4L && result <= 4L", True), ("result != 5L", True)])
         self.assertEqual(self.claims("2147483647 1 2147483648 0 2147483647")[2:], [("result < 2147483647", False)])
+
+    def test_a_loop_is_asked_for_each_end_and_the_last_bits_as_well(self):
+        method = arithmetic.methods("loops", 1, 1)[0]
+        method.kind = "int"
+        asked = [(claim, true) for _, claim, true in arithmetic.claims(method, "5 1 7 -3 9 0 3 0 1 0 2 0 0")]
+        self.assertEqual(asked[4:], [("result >= (-3)", True), ("result <= 9", True), ("(result & 7) != 3", False), ("(result & 7) != 0", True)])
 
     def test_only_a_decided_answer_can_be_wrong(self):
         for verdict, true, wrong in [("verified", True, False), ("verified", False, True), ("violation", True, True), ("violation", False, False),

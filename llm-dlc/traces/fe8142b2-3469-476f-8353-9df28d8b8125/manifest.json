@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T22:13:20.845Z",
-  "duration_seconds": 70657,
+  "ended": "2026-12-24T22:59:05.152Z",
+  "duration_seconds": 73401,
   "stats": {
     "turns": 1,
-    "api_calls": 1494,
-    "tool_calls": 1878,
+    "api_calls": 1556,
+    "tool_calls": 1966,
     "tool_errors": 19,
     "compactions": 12,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 2994,
-      "output_tokens": 2653465,
-      "cache_read_input_tokens": 483812555,
-      "cache_creation_input_tokens": 6755291
+      "input_tokens": 3120,
+      "output_tokens": 2793854,
+      "cache_read_input_tokens": 503483770,
+      "cache_creation_input_tokens": 7064337
     }
   },
   "tools": {
-    "Bash": 1868,
-    "TaskStop": 3,
-    "ToolSearch": 3,
+    "Bash": 1953,
+    "TaskStop": 5,
+    "ToolSearch": 4,
     "Read": 2,
     "Write": 2
   },
@@ -211,24 +211,24 @@
     {
       "index": 12,
       "started": "2026-12-24T22:07:39.323Z",
-      "ended": "2026-12-24T22:13:20.845Z",
+      "ended": "2026-12-24T22:59:05.152Z",
       "turns": 0,
-      "api_calls": 15,
+      "api_calls": 77,
       "usage": {
-        "input_tokens": 30,
-        "output_tokens": 15524,
-        "cache_read_input_tokens": 1662984,
-        "cache_creation_input_tokens": 149357
+        "input_tokens": 156,
+        "output_tokens": 155913,
+        "cache_read_input_tokens": 21334199,
+        "cache_creation_input_tokens": 458403
       },
-      "peak_context_tokens": 163474
+      "peak_context_tokens": 472520
     }
   ],
   "log": {
-    "sha256": "4a9eed249cbec5d36a6d493fc67aadfcb221cb1c62af2644edb11c176bacdceb",
-    "bytes": 16275742,
-    "lines": 11819,
+    "sha256": "54c412d2d2beca175797aa7de886593fb62b433618c75f9c811d9fd960209abe",
+    "bytes": 17058122,
+    "lines": 12311,
     "gzip_bytes": null,
-    "cutId": "7e860523e60301bc27a187e38016f90d51a5d7b7a5a25901d40981d312adaea2",
+    "cutId": "a4e1f719b2406c5cdab5a77ea64f25f6fc2c9f49ef58e34ede33950fa92666d3",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -505,6 +505,14 @@
       "summary": "Convert and compare boxed numbers as the JVM does",
       "body": "The checker runs the conversions, equals, hashCode and compareTo of all boxed numbers from the selected JDK image, by their own type or through Comparable. Before, only some of them were listed. Math.signum and Math.copySign are circuits and rint is evaluated like floor and ceil. HotSpot may put its own instructions in place of these three, but their Javadoc fixes the result to the bit, except for the sign that copySign takes from a NaN. A proof has to hold for both signs there.\n\nThe interpreter converted a boxed double through a long, so Double.valueOf(1e10).intValue() wrapped. It now does what d2i does.\n\nVerified by the quick tests (8 of 8 parts), three new tests beside a JVM, and 1,200 random methods of the profiles library, arrays, floats and edges without a wrong answer. Nine deliberate faults in the new rules were each caught by a test.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4a9eed249cbec5d36a6d493fc67aadfcb221cb1c62af2644edb11c176bacdceb"
+    },
+    {
+      "change_id": "nsxusyyzksxwpynzuxqsuvysysmwlvmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Box any long, short, byte or char as one object",
+      "body": "The rule that boxes any int without a path for each cached Integer now serves Long, Short, Byte and Character. Their caches are those of the two known JDK images. Before a method of a box runs, or Objects.equals or Objects.hashCode of boxes, one box with the value takes the place of several candidates. Only == and an equals of another class that compares references can tell boxes apart. The latter is why Objects.equals is left alone when one side is no box.\n\nAny two boxed longs, shorts or chars are now compared in a tenth of a second, and a map with two arbitrary Long keys is proved in 0.4 s. The checker of the last commit left these open after 20 s, or refused them.\n\nThe random comparison has five new profiles: objects with exceptions and lambdas, text, collections, methods that are given an array or a String, and loops that only an invariant closes. On 26,000 such methods the checker gave no wrong answer.\n\nVerified by the quick tests, a test beside a JVM for each kind of box, 1,200 random methods on this build, and twelve deliberate faults. Two of the faults were caught only after the test had two more cases.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "54c412d2d2beca175797aa7de886593fb62b433618c75f9c811d9fd960209abe"
     }
   ],
   "logs": {
@@ -811,6 +819,15 @@
       "lines": 11819,
       "gzip_bytes": null,
       "cutId": "7e860523e60301bc27a187e38016f90d51a5d7b7a5a25901d40981d312adaea2",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "54c412d2d2beca175797aa7de886593fb62b433618c75f9c811d9fd960209abe": {
+      "url": null,
+      "bytes": 17058122,
+      "lines": 12311,
+      "gzip_bytes": null,
+      "cutId": "a4e1f719b2406c5cdab5a77ea64f25f6fc2c9f49ef58e34ede33950fa92666d3",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

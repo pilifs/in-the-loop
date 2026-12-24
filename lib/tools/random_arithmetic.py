@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Compare the tool's own checker with a JVM on random arithmetic.
+"""Compare the tool's own checker with a JVM on random methods.
 
     python3 lib/tools/random_arithmetic.py --checker lib/target/release/jvmcontract --profile ends --seeds 1-4
 
-A random method takes two integers through divisions, remainders, sums, choices and loops of remainders. A JVM tries
-every pair of values that its guard allows, so all that it can return is known. The checker is then asked up to four
-claims. Two are true: no pair gives a certain value next to one that some pair gives, and every result lies between the
-least and the greatest. Two are false: the method never returns its rarest value, and it stays below its greatest.
-A wrong answer is a defect in the checker, and the command exits with one. An open answer is counted and is no defect.
+A random method takes two integers through divisions, remainders, sums, choices and loops of remainders, or through
+objects, text, collections and long loops. A JVM tries every pair of values that its guard allows, so all that it can
+return is known. The checker is then asked true and false claims. Two are true: no pair gives a certain value next to one
+that some pair gives, and every result lies between the least and the greatest. Two are false: the method never returns
+its rarest value, and it stays below its greatest. A method with loops is asked for more. A wrong answer is a defect in
+the checker, and the command exits with one. An open answer is counted and is no defect.
 
 The profiles choose what the methods look like:
 
@@ -20,6 +21,11 @@ The profiles choose what the methods look like:
     library     half of it the JDK's integer methods, overflow checks, tables, bytes read as words, boxes and digits
     arrays      small arrays of integers and booleans, written, copied, filled, swapped and shared at computed places
     floats      half of it conversions, comparisons and arithmetic of floats and doubles, near the values where they change
+    objects     objects that point to each other, overridden methods, casts, exceptions with finally, switches and lambdas
+    strings     text made of the numbers, compared, cut, searched and read again
+    collections maps, sets and lists of boxed numbers, enums, nested arrays and recursion
+    inputs      an array or a String as the first input, of every length up to three and with every content from a few values
+    loops       loops that go round more often than they are unwound, which the checker closes with an invariant
 
 A seed gives the same methods every time. summary.json in --out has the counts, the reasons that claims stay open for,
 the checker's digest and the source of every method that was answered wrongly.
@@ -39,20 +45,22 @@ import sys
 import tempfile
 import time
 
-PROFILES = ("plain", "wide", "calendar", "ends", "edges", "identities", "library", "arrays", "floats")
+PROFILES = ("plain", "wide", "calendar", "ends", "edges", "identities", "library", "arrays", "floats", "objects", "strings", "collections", "inputs", "loops")
 SMALL = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 16, 20, 24, 25, 30, 31, 32, 60, 64, 100, 127, 128]
 LARGE = [255, 256, 365, 366, 400, 719, 1000, 1024, 1440, 1461, 3600, 4096, 7200, 10000, 36524, 36525, 65535, 65536,
          86400, 100000, 146097, 604800, 1000000]
 HUGE = [2**30, 2**31 - 1, 10**9, 86400000, 715827883, 1431655765, 306783379]
 CALENDAR = [1461, 36524, 36525, 146097, 86400, 604800, 400, 100, 365, 366, 1440, 1000, 153, 5000, 7, 12, 30, 60, 24, 4]
-RULES = ("quotients", "common_divisors", "cycles", "reciprocals_proved", "read_backs_proved", "inputs_tried", "calls_drawn")
+RULES = ("quotients", "common_divisors", "cycles", "reciprocals_proved", "read_backs_proved", "inputs_tried", "calls_drawn", "loops")
 END = {"int": 2**31, "long": 2**63}
 # Encodings about which floats and doubles change: zero, the least normal one, one, where the last bit counts one, two to
 # the 31 and 63, infinity and a NaN. Each has a negative twin.
 FLOATS = {"int": [0, 0x00800000, 0x3f800000, 0x4b000000, 0x4f000000, 0x5f000000, 0x7f800000, 0x7fc00000],
           "long": [0, 1 << 52, 0x3ff << 52, 0x433 << 52, 0x41e << 52, 0x43e << 52, 0x7ff << 52, 0x7ff8 << 48]}
 CELLS = ("int", "long", "byte", "short", "char", "boolean")
+PROGRAMS = ("objects", "strings", "collections", "inputs", "loops")
 LEFT_OUT = "throws"
+UNWIND = {"loops": 6}
 DECIDED = ("verified", "violation")
 
 HELPERS = """public class Arithmetic {
@@ -102,7 +110,7 @@ LIBRARY = """    static int times(int x, int y) {
     static int buffer(int x) { return ByteBuffer.wrap(new byte[4]).order(ByteOrder.LITTLE_ENDIAN).putInt(0, x).order(ByteOrder.BIG_ENDIAN).getInt(0); }
     static long buffer(long x) { return ByteBuffer.wrap(new byte[8]).putLong(0, x).getInt(4); }
     static int boxes(int x, int y) { Integer p = x % 100, q = y % 100; return p == q ? 1 : p.equals(y) ? 2 : p.hashCode() - q; }
-    static long boxes(long x, long y) { Long p = x % 100, q = y % 100; return p == q ? 1 : p.equals(y) ? 2 : p.hashCode() - q; }
+    static long boxes(long x, long y) { Long p = x, q = y; return p == q ? 1 : p.equals(y) ? 2 : p.hashCode() - q; }
 
 """
 ARRAYS = """    static long sum(int[] v) { long s = 0; for (int x : v) s = 3 * s + x; return s; }
@@ -111,6 +119,70 @@ ARRAYS = """    static long sum(int[] v) { long s = 0; for (int x : v) s = 3 * s
     static long sum(short[] v) { long s = 0; for (short x : v) s = 3 * s + x; return s; }
     static long sum(char[] v) { long s = 0; for (char x : v) s = 3 * s + x; return s; }
     static long sum(boolean[] v) { long s = 0; for (boolean x : v) s = 3 * s + (x ? 1 : 0); return s; }
+
+"""
+OBJECTS = """    static class Node {
+        int n;
+        long w;
+        Node next;
+        Node(int n, Node next) { this.n = n; this.next = next; }
+        int size() { return n; }
+        int total() { int sum = 0, i = 0; for (Node at = this; at != null && i < 4; at = at.next, i++) sum = 31 * sum + at.size(); return sum; }
+        @Override public boolean equals(Object o) { return o instanceof Node && ((Node) o).size() == size(); }
+        @Override public int hashCode() { return 7 * n + 1; }
+    }
+    static class Far extends Node {
+        int n;
+        Far(int n, Node next) { super(n / 2, next); this.n = n; }
+        @Override int size() { return n - super.n; }
+        int both() { return super.size() + size(); }
+    }
+    static class Halt extends RuntimeException {
+        final int code;
+        Halt(int code) { super(null, null, false, false); this.code = code; }
+    }
+    interface Step {
+        int go(int x);
+        default int twice(int x) { return go(go(x)); }
+    }
+    static int what(Object o) { return o == null ? 0 : o.getClass() == Node.class ? 1 : o instanceof Far ? 2 : o instanceof Integer ? (Integer) o : 4; }
+    static int down(int x) { if (x % 5 == 0) throw new Halt(x); return x / (x % 3); }
+
+"""
+TEXT = """    static String cut(int x, int y) {
+        StringBuilder all = new StringBuilder(8);
+        all.append(x).append((char) ('a' + (y & 7))).append(y);
+        if (all.length() > 5) all.delete(1, 3);
+        all.setCharAt(0, 'q');
+        return all.toString();
+    }
+    static int read(String s) {
+        try { return Integer.parseInt(s); } catch (NumberFormatException e) { return -s.length(); }
+    }
+    static int named(String s) {
+        switch (s) { case "n1": case "10": return 4; case "0": return 5; case "same": return 6; case "short": return 7; default: return s.isEmpty() ? 8 : 9; }
+    }
+
+"""
+COLLECTIONS = """    enum Color {
+        RED(2), GREEN(3), BLUE(5), GRAY(-1);
+        final int weight;
+        Color(int weight) { this.weight = weight; }
+        Color next() { return values()[(ordinal() + 1) % 4]; }
+    }
+    static int total(Iterable<Integer> all) { int sum = 7; for (int x : all) sum = 31 * sum + x; return sum; }
+    static int total(Map<Integer, Integer> all) { int sum = 5; for (Map.Entry<Integer, Integer> e : all.entrySet()) sum = 31 * sum + 7 * e.getKey() + e.getValue(); return sum; }
+    static int or(Integer x, int other) { return x == null ? other : x; }
+    static int part(Color c) { switch (c) { case RED: return 10; case BLUE: return c.weight; default: return -c.ordinal(); } }
+    static int calls(int n) { return n < 2 ? n : calls(n - 1) + calls(n - 2); }
+    static int sum(int... all) { int sum = 0; for (int x : all) sum = 3 * sum + x; return sum; }
+
+"""
+INPUTS = """    static int largest(int[] v) { int most = Integer.MIN_VALUE; for (int x : v) if (x > most) most = x; return most; }
+    static int largest(char[] v) { int most = 0; for (char x : v) most = Math.max(most, x); return most; }
+    static int found(int[] v, int x) { for (int i = 0; i < v.length; i++) if (v[i] == x) return i; return -1; }
+    static int found(char[] v, int x) { int at = v.length; while (--at >= 0 && v[at] != x) { } return at; }
+    static int runs(String v) { int runs = 1; for (int i = 1; i < v.length(); i++) if (v.charAt(i) != v.charAt(i - 1)) runs++; return runs; }
 
 """
 TABLES = """class Tables {
@@ -126,6 +198,22 @@ public class Tried {
     interface Method { long at(long a, long b); }
     static final String[] SAID = new String[%d];
 
+    /** The array with this number, of those that hold `width` values from `low` on, the shorter ones first. */
+    static long[] cells(long number, long low, int width) {
+        int n = 0;
+        for (long many = 1; number >= many; many *= width) { number -= many; n++; }
+        long[] v = new long[n];
+        for (int i = 0; i < n; i++, number /= width) v[i] = low + number %% width;
+        return v;
+    }
+    static int[] intOf(long[] v) { int[] w = new int[v.length]; for (int i = 0; i < w.length; i++) w[i] = (int) v[i]; return w; }
+    static long[] longOf(long[] v) { return v; }
+    static byte[] byteOf(long[] v) { byte[] w = new byte[v.length]; for (int i = 0; i < w.length; i++) w[i] = (byte) v[i]; return w; }
+    static short[] shortOf(long[] v) { short[] w = new short[v.length]; for (int i = 0; i < w.length; i++) w[i] = (short) v[i]; return w; }
+    static char[] charOf(long[] v) { char[] w = new char[v.length]; for (int i = 0; i < w.length; i++) w[i] = (char) v[i]; return w; }
+    static boolean[] booleanOf(long[] v) { boolean[] w = new boolean[v.length]; for (int i = 0; i < w.length; i++) w[i] = v[i] == 1; return w; }
+    static String StringOf(long[] v) { return new String(charOf(v)); }
+
     static void tried(int i, long a0, long a1, long b0, long b1, Method method) {
         long[] all = new long[Math.toIntExact((a1 - a0 + 1) * (b1 - b0 + 1))];
         int n = 0;
@@ -137,7 +225,7 @@ public class Tried {
                 }
                 if (b == b1) break;
             }
-        } catch (ArithmeticException e) {
+        } catch (RuntimeException e) {
             SAID[i] = "throws";
             return;
         }
@@ -153,6 +241,9 @@ public class Tried {
         }
         while (at + 1 < n && all[at + 1] - all[at] <= 1 && all[at + 1] >= all[at]) at++;
         SAID[i] = rare + " " + times + " " + (all[at] + 1) + " " + all[0] + " " + all[n - 1];
+        int[] ends = new int[8];
+        for (long one : all) ends[(int) one & 7]++;
+        for (int times8 : ends) SAID[i] += " " + times8;
     }
 
     public static void main(String[] args) throws Exception {
@@ -177,20 +268,22 @@ class Method:
     """One random method of `a` and `b`, with the range of each."""
 
     def __init__(self, number, profile, r):
-        self.number, self.profile, self.r = number, profile, r
+        self.number, self.profile, self.r, self.given = number, profile, r, None
         self.kinds = [r.choice(["int", "int", "long"]) for _ in "ab"]
         self.ranges = [self.range(n, kind) for n, kind in zip(self.sizes(), self.kinds)]
-        self.names = list(zip("ab", self.kinds))
+        if profile == "inputs":
+            self.give()
+        self.names = list(zip("ab", self.kinds))[bool(self.given):]
         self.lines = []
         if profile == "calendar":
             self.take_apart()
-        if profile == "arrays":
-            self.over_arrays()
-        few = {"calendar": (1, 3), "identities": (0, 2), "ends": (1, 4), "arrays": (0, 2), "floats": (1, 4)}.get(profile, (2, 7))
+        if profile in ("arrays",) + PROGRAMS:
+            getattr(self, "over_" + profile)()
+        few = {"calendar": (1, 3), "identities": (0, 2), "ends": (1, 4), "arrays": (0, 2), "floats": (1, 4), "objects": (0, 2), "strings": (0, 1), "collections": (0, 1), "inputs": (0, 1), "loops": (0, 1)}.get(profile, (2, 7))
         for i in range(r.randint(*few)):
             self.assign(f"v{i}")
         self.kind = r.choice(["int", "long"])
-        self.result = self.identity() if profile == "identities" else self.last()
+        self.result = self.identity() if profile == "identities" else self.all() if profile in PROGRAMS else self.last()
 
     # The inputs
 
@@ -199,6 +292,8 @@ class Method:
         if self.profile in ("wide", "calendar"):
             return r.choice([300_000, 700_000, 1_500_000, 3_000_000]), r.choice([1, 2, 3])
         few = r.choice([1, 2, 7, 13, 16, 40])
+        if self.profile in PROGRAMS:
+            return r.choice([(40, 8), (300, 4), (1000, 1), (5000, 2), (20_000, 1)])
         if self.profile == "floats":
             # Most arithmetic is decided for up to 64 pairs of operands.
             return r.choice([(16, 4), (64, 1), (30, 2), (1000, 1), (2000, 2), (6000, 1)])
@@ -294,6 +389,194 @@ class Method:
             lines.append(f"{kind} s{k} = {value};")
             self.names.append((f"s{k}", kind))
 
+    # Objects, exceptions and methods chosen by what an object is
+
+    def over_objects(self):
+        r, lines, nodes, arrays, steps = self.r, self.lines, [], [], []
+        some = lambda: r.choice(nodes)  # noqa: E731
+        number = lambda: self.word("int") if r.random() < .8 else self.c("int", small=True)  # noqa: E731
+        made = lambda: f"new {r.choice(['Node', 'Node', 'Far'])}({number()}, {r.choice(nodes + ['null', 'null'])})"  # noqa: E731
+        index = lambda n: f"Math.floorMod({self.word('int')}, {n})"  # noqa: E731
+        for name in "pqs"[:r.randint(2, 3)]:
+            lines.append(f"Node {name} = {f'{self.condition()} ? {some()} : ' if nodes and r.random() < .4 else ''}{made()};")
+            nodes.append(name)
+        for k in range(r.randint(2, 5)):
+            p, q, x, y = some(), some(), number(), number()
+            forms = [f"{p}.n = {x};", f"{p}.n += {q}.size();", f"{p}.next = {q};", f"{p}.w = {self.word('long')};", f"if ({self.condition()}) {p} = {q};", f"{p} = {made()};",
+                     f"if ({self.condition()}) {p} = {q}.next == null ? {q} : {q}.next;", f"if ({p} instanceof Far) ((Far) {p}).n = {x};", f"if ({p}.next != null) {p}.next.n ^= {x};",
+                     f"try {{ {p}.next.n++; }} catch (NullPointerException e) {{ {q}.n--; }}", f"try {{ ((Far) {p}).n -= {x}; }} catch (ClassCastException e) {{ {p}.n = {y}; }}",
+                     f"try {{ {p}.n = down({x}); }} catch (Halt e) {{ {q}.n = e.code; }} catch (ArithmeticException e) {{ {p}.n = -9; }} finally {{ {q}.w++; }}",
+                     f"try {{ if ({self.condition()}) throw new Halt({x}); {p}.n += {y}; }} catch (RuntimeException e) {{ {q}.n ^= e instanceof Halt ? ((Halt) e).code : 1; }}",
+                     f"synchronized ({p}) {{ {p}.n++; }}", f"for (Node at = {p}; at != {q} && at != null; at = at.next) {{ at.n += 3; if (at.next == {p}) break; if (at.next == at) break; }}",
+                     f"switch ({x} % 4) {{ case 0: {p}.n = {y}; case 1: {p}.n++; break; case 3: {q}.n -= 2; break; default: {q}.w = 5; }}",
+                     f"switch ({x}) {{ case 0: case 7: case -100: {p}.n = 1; break; case 1000: {p}.n = 2; }}"]
+            lines.append(r.choice(forms))
+            if r.random() < .25:
+                lines.append(f"Node[] all{k} = {{{p}, {q}, null}};")
+                lines.append(r.choice([f"all{k}[{index(3)}] = {some()};", f"try {{ all{k}[{index(3)}].n = {x}; }} catch (NullPointerException e) {{ {p}.n = 0; }}", f"{p}.next = all{k}[{index(3)}];",
+                                       f"try {{ ((Node[]) new Far[2])[{index(3)}] = {q}; }} catch (ArrayStoreException e) {{ {p}.n = 3; }} catch (ArrayIndexOutOfBoundsException e) {{ {p}.n = 4; }}"]))
+                arrays.append(f"all{k}")
+            if r.random() < .25:
+                lines += [f"int c{k} = {x};", f"Step g{k} = {r.choice(['z -> z * ' + self.c('int') + f' + c{k}', f'z -> z - c{k}', 'Arithmetic::what', 'Math::abs'])};"]
+                steps.append(f"g{k}")
+            if r.random() < .3:
+                lines.append(f"int r{k} = {self.of_nodes(nodes, arrays, steps, number)};")
+                self.names.append((f"r{k}", "int"))
+        for k in range(r.randint(1, 2)):
+            lines.append(f"int o{k} = {self.of_nodes(nodes, arrays, steps, number)};")
+            self.names.append((f"o{k}", "int"))
+
+    def of_nodes(self, nodes, arrays, steps, number):
+        r = self.r
+        p, q, x = r.choice(nodes), r.choice(nodes), number()
+        forms = [f"{p}.n", f"{p}.size()", f"{p}.total()", f"{p}.total()", f"{p} == {q} ? 1 : 0", f"{p}.equals({q}) ? 1 : 0", f"{p}.hashCode()", f"(int) {p}.w", f"{p} instanceof Far ? ((Far) {p}).both() : 2",
+                 f"{p}.next == {q} ? 3 : 4", f"what({p}.next)", f"what({self.condition()} ? {p} : (Object) Integer.valueOf({x}))", f"{p}.next == null ? {x} : {p}.next.n"]
+        if arrays:
+            v = r.choice(arrays)
+            forms += [f"{v}[Math.floorMod({x}, 3)] == {p} ? 5 : 6", f"what({v}[Math.floorMod({x}, 3)])"] * 2
+        if steps:
+            forms += [f"{r.choice(steps)}.go({x})", f"{r.choice(steps)}.twice({x})"] * 2
+        return r.choice(forms)
+
+    # Text
+
+    def over_strings(self):
+        r, lines, texts = self.r, self.lines, []
+        some = lambda: r.choice(texts)  # noqa: E731
+        whole = lambda: self.word("int")  # noqa: E731
+        index = lambda t, more=0: f"Math.floorMod({whole()}, {t}.length(){f' + {more}' if more else ''})"  # noqa: E731
+        char = lambda: r.choice(["'1'", "'0'", "'-'", "'x'", f"(char) ('0' + Math.floorMod({whole()}, 10))"])  # noqa: E731
+        short = lambda: r.choice(['"1"', '"23"', '":"', '"0"', '"-"', '""', '"n1"'])  # noqa: E731
+        for name in "tuv"[:r.randint(1, 3)]:
+            x, y = whole(), whole()
+            forms = [f'"n" + {x}', f'{x} + ":" + {y}', f"String.valueOf({x})", f"Long.toString({self.word('long')})", f'({self.condition()} ? "" : "10") + {x}', f'" " + {char()} + {x} + " "',
+                     f"new StringBuilder().append({x}).append('-').append({self.word('long')}).toString()", f'"a" + ({self.condition()} ? "true" : null) + {x}', f"cut({x}, {y})"]
+            if texts:
+                forms += [f"{some()} + {some()}", f"{some()}.concat({some()})", f"{self.condition()} ? {some()} : {some()}"]
+            lines.append(f"String {name} = {r.choice(forms)};")
+            texts.append(name)
+        for k in range(r.randint(0, 3)):
+            t, u = some(), some()
+            lines.append(r.choice([
+                f"{t} = {u}.substring({index(u, 1)});", f"{t} = {u}.substring(0, {index(u, 1)});", f"{t} = {u} + {char()};", f"{t} += {whole()};", f"{t} = {u}.replace({short()[:-1].rstrip('n')[:2]}\", {short()});",
+                f"if ({t}.length() > 3) {t} = {t}.substring(1, 3);", f"if ({t}.equals({u})) {t} = \"same\";", f"{t} = {u}.trim();", f"{t} = {u}.toLowerCase();",
+                f"try {{ {t} = {u}.substring({whole()} % 6, 4); }} catch (StringIndexOutOfBoundsException e) {{ {t} = \"short\"; }}"]))
+        for k in range(r.randint(1, 3)):
+            t, u = some(), some()
+            lines.append(f"int o{k} = " + r.choice([
+                f"{t}.length()", f"{t}.hashCode()", f"{t}.equals({u}) ? 1 : 0", f"{t}.indexOf({char()})", f"{t}.indexOf({short()})", f"{t}.lastIndexOf({char()})", f"{t}.compareTo({u})", f"{t}.startsWith({short()}) ? 1 : 0",
+                f"{t}.endsWith({u}) ? 1 : 0", f"{t}.contains({short()}) ? 1 : 0", f"{t}.isEmpty() ? 1 : 0", f"{t}.isEmpty() ? -1 : {t}.charAt({index(t)})", f"{t}.isEmpty() ? -1 : {t}.toCharArray()[{index(t)}]",
+                f"read({t})", f"read({t})", f"named({t})", f"{t} == {u} ? 1 : 0"]) + ";")
+            self.names.append((f"o{k}", "int"))
+
+    # Collections, enums, nested arrays and recursion
+
+    def over_collections(self):
+        r, lines = self.r, self.lines
+        whole = lambda: self.word("int")  # noqa: E731
+        key = lambda: r.choice([f"{whole()} % {r.choice([2, 3, 5, 17, 40])}", f"{whole()} % 5", str(r.choice([0, 1, 2, 3, 16, 17, 33]))])  # noqa: E731
+        value = lambda: r.choice([whole(), f"{whole()} % 7", str(r.choice([0, 1, 5, 127, 128, 1000]))])  # noqa: E731
+        maps, lists, sets, grids, colors = ["m"], ["l"], [], [], []
+        lines += [f"Map<Integer, Integer> m = new {r.choice(['HashMap', 'HashMap', 'LinkedHashMap'])}<>();", "List<Integer> l = new ArrayList<>();"]
+        if r.random() < .5:
+            lines.append(f"Map<Integer, Integer> n = {r.choice(['new HashMap<>()', 'new LinkedHashMap<>()', 'm'])};")
+            maps.append("n")
+        if r.random() < .4:
+            lines.append("Set<Integer> s = new HashSet<>();")
+            sets.append("s")
+        if r.random() < .3:
+            lines.append(r.choice([f"int[][] g = new int[{r.randint(2, 3)}][3];", f"int[][] g = {{{{1, 2, {whole()}}}, {{{whole()}, 4, 5}}}};"]))
+            grids.append("g")
+        if r.random() < .3:
+            lines.append(r.choice([f"Color c = Color.values()[Math.floorMod({whole()}, 4)];", f"Color c = {self.condition()} ? Color.RED : Color.BLUE;"]))
+            colors.append("c")
+        for k in range(r.randint(3, 7)):
+            m, n, v = r.choice(maps), r.choice(maps), r.choice(lists)
+            at, row = f"Math.floorMod({whole()}, {v}.size())", lambda: f"g[Math.floorMod({whole()}, 2)]"  # noqa: E731
+            forms = [f"{m}.put({key()}, {value()});"] * 5 + [f"{v}.add({value()});"] * 4 + [
+                f"{m}.remove({key()});", f"{m}.putIfAbsent({key()}, {value()});", f"{m}.merge({key()}, {value()}, Integer::sum);", f"{m}.computeIfAbsent({key()}, z -> z + 1);", f"{m}.putAll({n});" if m != n else f"{m}.put(1, 1);",
+                f"{m}.computeIfPresent({key()}, (y, z) -> z > {r.choice([0, 3, 100])} ? null : z + y);", f"if ({self.condition()}) {m}.clear();", f"if ({m}.containsKey({key()})) {v}.add({m}.size());", f"{m} = new HashMap<>(); {m}.putAll({n});" if m != n else f"{m} = new LinkedHashMap<>();",
+                f"if ({self.condition()}) {v}.add({value()});", f"{v}.add(0, {value()});", f"if (!{v}.isEmpty()) {v}.set({at}, {value()});", f"if (!{v}.isEmpty()) {v}.remove({at});", f"{v}.remove(Integer.valueOf({key()}));",
+                f"try {{ {v}.add({v}.get({whole()} % 4)); }} catch (IndexOutOfBoundsException e) {{ {v}.add(-1); }}", f"for (Iterator<Integer> i = {v}.iterator(); i.hasNext();) if (i.next() % 2 == 0) i.remove();",
+                f"try {{ for (int x : {v}) if (x == {key()}) {v}.add(1); }} catch (ConcurrentModificationException e) {{ {v}.clear(); }}", f"{v}.addAll({m}.keySet());"]
+            forms += [form for s in sets for form in [f"s.add({key()});"] * 4 + [f"s.remove({key()});", f"if (!s.add({key()})) {v}.add(3);", f"s.addAll({v});"]]
+            forms += [form for g in grids for form in [f"{row()}[Math.floorMod({whole()}, 3)] = {value()};"] * 3 + [f"{row()} = {row()};", f"{row()}[2]++;", f"{row()} = {row()}.clone();"]]
+            forms += [form for c in colors for form in ["c = c.next();", "if (c == Color.GREEN) c = Color.valueOf(\"RED\");", f"if (c.compareTo(Color.BLUE) < 0) {v}.add(c.weight);"]]
+            lines.append(r.choice(forms))
+        for k in range(r.randint(2, 3)):
+            m, n, v = r.choice(maps), r.choice(maps), r.choice(lists)
+            forms = [f"or({m}.get({key()}), -5)", f"or({m}.get({key()}), 9)", f"{m}.size()", f"{m}.getOrDefault({key()}, 8)", f"{m}.containsKey({key()}) ? 1 : 0", f"total({m})", f"total({m})", f"total({m}.keySet())", f"{m}.equals({n}) ? 1 : 0",
+                     f"{v}.size()", f"{v}.contains({value()}) ? 1 : 0", f"{v}.indexOf({value()})", f"total({v})", f"total({v})", f"{v}.isEmpty() ? 6 : {v}.get({v}.size() - 1)", f"calls(Math.floorMod({whole()}, 7))", f"sum({whole()}, 2, {key()})",
+                     f"Optional.ofNullable({m}.get({key()})).map(z -> z + 1).orElse(4)", f"{v}.equals({r.choice(lists)}) ? 1 : 0"]
+            forms += [form for s in sets for form in ("s.size()", f"s.contains({key()}) ? 1 : 0", "total(s)")] * 2
+            forms += [form for g in grids for form in ("sum(g[0]) - g[1][2]", f"g[Math.floorMod({whole()}, 2)][Math.floorMod({whole()}, 3)]", "g[0] == g[1] ? 1 : 0")] * 2
+            forms += [form for c in colors for form in ("part(c)", "c.weight * 3 + c.name().length()", "c.ordinal()")] * 2
+            lines.append(f"int o{k} = {r.choice(forms)};")
+            self.names.append((f"o{k}", "int"))
+
+    # Arrays and Strings that the method is given
+
+    def give(self):
+        """Makes the first input an array or a String. The JVM counts through all of them, so its range is that of their numbers."""
+        r, of = self.r, self.r.choice(("int", "int", "String", "String") + CELLS)
+        end = {"byte": 2**7, "short": 2**15, "char": 2**16, "boolean": 2, "String": 2**16}.get(of, END.get(of))
+        width, longest = (2, 5) if of == "boolean" else r.choice([(2, 5), (3, 4), (5, 3), (9, 2)])
+        low = {"boolean": 0, "String": r.choice([48, 97, 65, 0xd7ff, 31])}.get(of, r.choice([0, 0, 1, 97, end - width] + ([] if of == "char" else [-1, -2, -end])))
+        self.given = of, low, width, longest
+        self.ranges[0] = 0, sum(width ** n for n in range(longest + 1)) - 1
+
+    def over_inputs(self):
+        r, lines, of = self.r, self.lines, self.given[0]
+        text, flags, wide = of == "String", of == "boolean", "long" if of == "long" else "int"
+        long, first = "v.length()" if text else "v.length", "v.charAt({})" if text else "v[{}]"
+        at = lambda: r.choice(["0", f"{long} - 1", f"Math.floorMod({self.word('int')}, {long})"])  # noqa: E731
+        read = lambda i: first.format(i) + (" ? 1 : 0" if flags else "")  # noqa: E731
+        cell = lambda: self.condition() if flags else self.word(wide) if of == wide else f"({of}) ({self.word(wide)})"  # noqa: E731
+        empty = f"if ({long} == 0) return {r.choice([0, 7, -1])};"
+        lines += [empty] if r.random() < .8 else [f"try {{ {'char' if text else of} no = {first.format(0)}; }} catch ({'StringIndexOutOfBoundsException' if text else 'ArrayIndexOutOfBoundsException'} e) {{ return -3; }}"]
+        for k in range(r.randint(0, 3)):
+            if text:
+                lines.append(r.choice([f"v = v + v.charAt({at()});", f"v = v.substring({at()});", f"if (v.charAt({at()}) == v.charAt({at()})) v = v.substring(0, 1);", f"if (v.compareTo(\"b0\") > 0) v = \"b\" + v;",
+                                       f"v = {self.word('int')} + v;", "v = v.toLowerCase();", f"StringBuilder all{k} = new StringBuilder(v); all{k}.append('b').append(v); all{k}.setCharAt({at()}, 'z'); v = all{k}.toString();"]))
+            else:
+                own = [f"v[{at()}] ^= {cell()};", f"for (int i = 1; i < v.length; i++) v[i] &= v[i - 1];"] if flags else [
+                    f"v[{at()}]++;", f"v[{at()}] += {self.word(wide)};", f"for (int i = 1; i < v.length; i++) v[i] += v[i - 1];",
+                    f"for (int i = 1; i < v.length; i++) if (v[i - 1] > v[i]) {{ {of} t = v[i]; v[i] = v[i - 1]; v[i - 1] = t; }}"]
+                lines.append(r.choice(own + [
+                    f"v[{at()}] = {cell()};", f"v[{at()}] = v[{at()}];", f"if ({self.condition()}) v[{at()}] = {cell()};", f"System.arraycopy(v, 0, v, {long} - 1, 1);", f"System.arraycopy(v, 1, v, 0, v.length - 1);",
+                    f"v = Arrays.copyOf(v, v.length + {r.choice([0, 1, 2])});", "v = v.clone();", f"v = Arrays.copyOfRange(v, {at()}, v.length);" if of in ("byte", "char") else "v[0]--;" if not flags else "v[0] = !v[0];", f"{of}[] w{k} = v; w{k}[{at()}] = {cell()};", f"Arrays.fill(v, {at()}, v.length, {cell()});",
+                    f"{of}[] w{k} = new {of}[v.length]; for (int i = 0; i < v.length; i++) w{k}[v.length - 1 - i] = v[i]; if (Arrays.equals(v, w{k})) v[0] = {cell()}; else v = w{k};"]))
+        for k in range(r.randint(1, 3)):
+            forms = [(wide, read(at())), (wide, read(at())), ("int", long)]
+            if text:
+                forms += [("int", form) for form in ("v.hashCode()", f"v.indexOf('{r.choice('ab01A')}')", "v.isEmpty() ? 1 : 0", 'v.equals("ab") ? 1 : 0', "read(v)", "read(v)", f"v.charAt({at()}) - v.charAt({at()})", "v.trim().length()",
+                                                     "Character.isLetter(v.charAt(0)) ? 1 : 0", 'v.compareTo("a0")', "largest(v.toCharArray())", "v.lastIndexOf(v.charAt(0))", "runs(v)")]
+            else:
+                forms += [("int", "Arrays.hashCode(v)"), ("long", "sum(v)"), ("long", "sum(v)")] + ([] if flags else [(wide, f"v[{at()}] - v[{at()}]")]) + ([("int", "largest(v)"), ("int", "found(v, 1)")] if of in ("int", "char") else [])
+            kind, value = r.choice(forms)
+            lines.append(f"{kind} o{k} = {value};")
+            self.names.append((f"o{k}", kind))
+
+    # Loops
+
+    def over_loops(self):
+        r, lines = self.r, self.lines
+        for k in range(r.randint(1, 2)):
+            kind = r.choice(["int", "int", "long"])
+            n, s = lambda value: literal(value, kind), f"s{k}"  # noqa: E731,B023
+            start, step, m = r.choice([0, 0, 1, 5, -3]), r.choice([1, 1, 1, 2, 3, 7]), r.choice([2, 3, 5, 7, 10, 16, 100, 1000])
+            lines.append(f"{kind} {s} = {r.choice([n(0), n(1), self.word(kind)])};")
+            body = r.choice([
+                f"{s} += i;", f"{s} += {n(r.choice(SMALL))};", f"{s} = ({s} * {n(r.choice(SMALL))} + i) % {n(m)};", f"{s} = Math.floorMod({s} + i, {n(m)});", f"if (i % {m} == 0) {s}++;", f"{s} ^= i;",
+                f"if (i == {self.word('int')}) {s} = -1;", f"if (i == {r.choice(SMALL + LARGE)}) {s} = {n(r.choice(SMALL))};", f"{s} |= i & {n(r.choice([1, 6, 8, 15]))};", f"{s} = {s} > {n(m)} ? 0 : {s} + 1;",
+                f"if ({s} < {n(m * 10)}) {s} += 2; else {s} -= {n(m)};", f"{s} = Math.max({s}, i % {m});", f"{s} = Math.min({s}, i - {m});", f"if (i > {r.choice(SMALL + LARGE)}) break; {s} = i;", f"if (i % 2 == 0) continue; {s} += 2;",
+                f"{s} = -{s};", f"{s} = {n(m)} - {s};", f"for (int j = 0; j < i % 4; j++) {s}++;", f"if ({s} == {n(m)}) return {s}{' > 0 ? 1 : 0' if kind == 'long' else ''};"])
+            bound = f"{self.word('int')} % {r.choice([30, 200, 1000])}" if r.random() < .7 else str(r.choice([7, 50, 100, 1000, 3000]))
+            lines.append(r.choice([
+                f"for (int i = {start}; i < {bound}; i += {step}) {{ {body} }}", f"for (int i = {start}; i < {bound}; i += {step}) {{ {body} }}", f"for (int i = {bound}; i > {start}; i -= {step}) {{ {body} }}",
+                f"{{ int i = {self.word('int')}; while (i != 0) {{ i /= {r.choice([2, 3, 10])}; {body} }} }}", f"{{ int i = {start}; do {{ i += {step}; {body} }} while (i <= {bound}); }}"]))
+            self.names.append((s, kind))
+
     # Floating point
 
     def real(self, wide):
@@ -351,6 +634,12 @@ class Method:
         r, kind = self.r, self.kind
         x, y = self.word(kind), self.word(kind, last=True)
         return r.choices([y, f"{x} * {self.c(kind)} + {y}", f"{y} - {x}"], [40, 40, 20])[0]
+
+    def all(self):
+        """What up to four of the lines have found, together."""
+        r, n = self.r, lambda value: literal(value, self.kind)
+        names = [name for name, _ in self.names if name not in ("a", "b")]
+        return " + ".join(f"({self.kind}) {name} * {n(r.choice([1, 1, 3, 31, 100, 1000]))}" for name in r.sample(names, min(len(names), r.randint(2, 4))))
 
     def off(self, n):
         """A constant that is right most of the time."""
@@ -420,16 +709,22 @@ class Method:
 
     def source(self):
         (k, l), body = self.kinds, "".join(f"        {line}\n" for line in self.lines)
-        return f"    static {self.kind} f{self.number}({k} a, {l} b) {{\n{body}        return {self.result};\n    }}\n"
+        first = {None: f"{k} a", "String": "String v"}.get(self.given and self.given[0], f"{self.given and self.given[0]}[] v")
+        return f"    static {self.kind} f{self.number}({first}, {l} b) {{\n{body}        return {self.result};\n    }}\n"
 
     def trial(self):
         (k, l), ends = self.kinds, ", ".join(literal(n, "long") for limits in self.ranges for n in limits)
+        first = f"{self.given[0]}Of(cells(a, {literal(self.given[1], 'long')}, {self.given[2]}))" if self.given else f"({k}) a"
         return (f"        all.add(pool.submit(() -> tried({self.number}, {ends}, "
-                f"(a, b) -> Arithmetic.f{self.number}(({k}) a, ({l}) b))));\n")
+                f"(a, b) -> Arithmetic.f{self.number}({first}, ({l}) b))));\n")
 
     def guard(self):
-        return " && ".join(f"{name} >= {literal(low, kind)} && {name} <= {literal(high, kind)}"
-                           for name, kind, (low, high) in zip("ab", self.kinds, self.ranges))
+        limits = [f"{name} >= {literal(low, kind)} && {name} <= {literal(high, kind)}" for name, kind, (low, high) in zip("ab", self.kinds, self.ranges)]
+        if self.given:
+            of, low, width, longest = self.given
+            size, cell, n = ("v.length()", "v.charAt({})", str) if of == "String" else ("v.length", "v[{}]", lambda value: literal(value, "long" if of == "long" else "int"))
+            limits[0] = " && ".join([f"{size} <= {longest}"] + [f"({size} <= {i} || {cell.format(i)} >= {n(low)} && {cell.format(i)} <= {n(low + width - 1)})" for i in range(longest) if of != "boolean"])
+        return " && ".join(limits)
 
 
 def methods(profile, seed, count):
@@ -439,7 +734,7 @@ def methods(profile, seed, count):
 
 def claims(method, said):
     """The claims about a method for which the JVM gave these numbers, and whether each is true."""
-    rare, _, absent, least, greatest = map(int, said.split())
+    rare, _, absent, least, greatest, *ends = map(int, said.split())
     n = lambda value: literal(value, method.kind)  # noqa: E731
     found = [("never its rarest", f"result != {n(rare)}", False),
              ("between its ends", f"result >= {n(least)} && result <= {n(greatest)}", True)]
@@ -447,6 +742,12 @@ def claims(method, said):
         found.append(("never an absent one", f"result != {n(absent)}", True))
     if least < greatest:
         found.append(("below its greatest", f"result < {n(greatest)}", False))
+    if method.profile == "loops" and ends:
+        # An invariant knows one end of the range, or the last bits.
+        found += [("at least its least", f"result >= {n(least)}", True), ("at most its greatest", f"result <= {n(greatest)}", True)]
+        rarest = min((times, bits) for bits, times in enumerate(ends) if times)[1]
+        found.append(("never its rarest last bits", f"(result & 7) != {rarest}", False))
+        found += [("never absent last bits", f"(result & 7) != {bits}", True) for bits, times in enumerate(ends) if not times][:1]
     return found
 
 
@@ -458,7 +759,9 @@ def contradicts(verdict, true):
 def tried(chosen, java, folder, threads):
     """What the JVM says of each method: five numbers, or that one of its inputs throws."""
     classes = folder / "classes"
-    head, rest = {"library": ("import java.nio.*;\n\n" + HELPERS + LIBRARY, TABLES), "arrays": ("import java.util.Arrays;\n\n" + HELPERS + ARRAYS, "")}.get(chosen[0].profile, (HELPERS, ""))
+    head, rest = {"library": ("import java.nio.*;\n\n" + HELPERS + LIBRARY, TABLES), "arrays": ("import java.util.Arrays;\n\n" + HELPERS + ARRAYS, ""),
+                  "objects": (HELPERS + OBJECTS, ""), "strings": (HELPERS + TEXT, ""), "collections": ("import java.util.*;\n\n" + HELPERS + COLLECTIONS, ""),
+                  "inputs": ("import java.util.Arrays;\n\n" + HELPERS + ARRAYS + TEXT + INPUTS, "")}.get(chosen[0].profile, (HELPERS, ""))
     (folder / "Arithmetic.java").write_text(head + "\n".join(m.source() for m in chosen) + "}\n" + rest)
     (folder / "Tried.java").write_text(TRIED % (len(chosen), "".join(m.trial() for m in chosen)))
     subprocess.run([java / "javac", "-proc:none", "-parameters", "-g", "-d", classes, folder / "Arithmetic.java", folder / "Tried.java"], check=True)
@@ -468,7 +771,7 @@ def tried(chosen, java, folder, threads):
 
 def ask(checker, home, folder, method, claim, seconds):
     command = [checker, "prove", f"Arithmetic#f{method.number}", "--classes", folder / "classes", "--allow-non-public", "--assume", method.guard(),
-               "--assert", claim, "--engine", "native", "--gaps", "strict", "--unwind", "128", "--timeout", str(seconds), "--json"]
+               "--assert", claim, "--engine", "native", "--gaps", "strict", "--unwind", str(UNWIND.get(method.profile, 128)), "--timeout", str(seconds), "--json"]
     # The checker runs the bytecode of the JDK that it finds, and that has to be the one it is compared with.
     run = subprocess.run([str(part) for part in command], capture_output=True, text=True, env={**os.environ, "JAVA_HOME": str(home)})
     try:
@@ -492,6 +795,8 @@ def compare(checker, home, profile, seed, count, seconds, jobs):
             verdict, native = answer.get("verdict"), (answer.get("search") or {}).get("native") or {}
             answers[f"{name}: {verdict}"] += 1
             rules.update(rule for rule in RULES if native.get(rule))
+            if verdict in DECIDED and native.get("loops"):
+                rules["decided past a loop"] += 1
             if verdict not in DECIDED:
                 reasons[re.sub(r"\d+", "N", str(answer.get("problem")))[:200]] += 1
             if contradicts(verdict, true) or verdict == "no answer":
