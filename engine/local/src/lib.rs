@@ -710,16 +710,23 @@ impl Store {
 
     /// Read a checkout's own history. If its last write was interrupted, finish that first. A copy stays as it
     /// is, and so does a history that this command may not write to. The lock is still held.
-    fn live(dir: PathBuf, wait: Duration) -> Result<Self> { past::live(|write| Self::open(dir.clone(), write, wait), Self::unsettled) }
+    fn live(dir: PathBuf, wait: Duration) -> Result<Self> {
+        past::live(|write| {
+            let store = Self::open(dir.clone(), write, wait)?;
+            // A power cut can leave two intact older slots after a confirmed write.
+            // Check on both opens, so a failed recovery cannot expose the earlier head.
+            if let (Access::Reader(journal), Some(_)) = (&store.access, &store.payloads.file) {
+                if journal.goes_on()? { return Err(Unfinished.into()); }
+            }
+            Ok(store)
+        }, Self::needs_upkeep)
+    }
 
     fn lock_live(dir: PathBuf, wait: Duration) -> Result<Self> { Ok(Self::live(dir, wait)?.released()) }
 
-    /// Whether a writer of the second format has left something behind the confirmed ends, or a damaged slot.
-    fn unsettled(&self) -> Result<bool> {
-        Ok(match (&self.access, &self.payloads.file) {
-            (Access::Reader(journal), Some(payloads)) => self.torn || journal.goes_on()? || payloads.goes_on()?,
-            _ => false,
-        })
+    /// Without more events the head is safe to read even if this cleanup has to wait.
+    fn needs_upkeep(&self) -> Result<bool> {
+        Ok(self.torn || match &self.payloads.file { Some(payloads) => payloads.goes_on()?, None => false })
     }
 
     /// Open a history under its lock.

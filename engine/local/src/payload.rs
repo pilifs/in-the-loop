@@ -95,12 +95,14 @@ pub(super) struct Payloads {
     places: OnceLock<HashMap<Digest, u64>>,
     /// Whether some still have files of their own, from the first format. In the second one none gets any.
     apart: OnceLock<bool>,
+    /// The newer file that took in separate payloads while this reader was open.
+    moved: Mutex<Option<Box<Self>>>,
     staged: Mutex<HashMap<Digest, Vec<u8>>>,
 }
 
 impl Payloads {
     pub fn first(dir: &Path) -> Self {
-        Self { dir: dir.to_owned(), file: None, places: OnceLock::new(), apart: OnceLock::new(), staged: Mutex::default() }
+        Self { dir: dir.to_owned(), file: None, places: OnceLock::new(), apart: OnceLock::new(), moved: Mutex::default(), staged: Mutex::default() }
     }
 
     /// Call with a lock on the folder.
@@ -166,12 +168,34 @@ impl Payloads {
     pub fn staged(&self, digest: Digest) -> Option<Vec<u8>> { self.staged.lock().unwrap().get(&digest).cloned() }
 
     /// One in the file for all of them, or in a file of its own.
-    pub fn load_from(&self, place: Option<u64>, digest: Digest) -> Result<Vec<u8>> {
+    fn here(&self, place: Option<u64>, digest: Digest) -> Result<Vec<u8>> {
         match place {
             Some(at) => self.at(at, digest),
             None if self.file.is_some() && !self.apart()? => Err(MissingPayload(digest).into()),
             None => load(&self.dir, digest),
         }
+    }
+
+    /// A reader can outlive the first pack --free, which removes the separate
+    /// files. Look up a missing one by its original digest in the newer file.
+    /// Keep the journal and its head pinned, and check the bytes on every read.
+    pub fn load_from(&self, place: Option<u64>, digest: Digest) -> Result<Vec<u8>> {
+        let missing = match self.here(place, digest) {
+            Err(e) if place.is_none() && (e.is::<MissingPayload>()
+                || e.downcast_ref::<io::Error>().is_some_and(|e| e.kind() == io::ErrorKind::NotFound)) => e,
+            found => return found,
+        };
+        let mut moved = self.moved.lock().unwrap();
+        if let Some(later) = moved.as_ref() {
+            if let Some(at) = later.place(digest)? { return later.at(at, digest); }
+        }
+        let super::Found::Second(ends) = super::Found::load(&self.dir, super::past::stream(&self.dir)?)? else { return Err(missing) };
+        if self.file.as_ref().is_some_and(|file| file.length >= ends.payloads) { return Err(missing); }
+        let later = Self::second(&self.dir, &ends)?;
+        let Some(at) = later.place(digest)? else { return Err(missing) };
+        let bytes = later.at(at, digest)?;
+        *moved = Some(Box::new(later));
+        Ok(bytes)
     }
 
     pub fn load(&self, digest: Digest) -> Result<Vec<u8>> {
@@ -180,7 +204,7 @@ impl Payloads {
 
     /// Whether the history has this payload in one piece. One that got damaged is worth writing again.
     pub fn sound(&self, place: Option<u64>, digest: Digest) -> Result<bool> {
-        match self.load_from(place, digest) {
+        match self.here(place, digest) {
             Ok(_) => Ok(true),
             Err(error) if error.is::<MissingPayload>() || error.is::<ChangedPayload>() => Ok(false),
             Err(error) => Err(error),

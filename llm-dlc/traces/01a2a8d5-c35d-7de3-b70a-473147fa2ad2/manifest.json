@@ -1,0 +1,155 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+  "status": "open",
+  "title": null,
+  "first_prompt": "The agent in main:10 (\"JET\") is working on implementing a new itl feature and building the project. Review its work for any possible issues, then if high confidence / no regrets you can update code di",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-24T21:23:42.211Z",
+  "ended": "2026-12-24T21:43:34.946Z",
+  "duration_seconds": 1193,
+  "stats": {
+    "turns": 1,
+    "api_calls": 104,
+    "tool_calls": 191,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 268769,
+    "usage": {
+      "input_tokens": 260178,
+      "output_tokens": 42355,
+      "cache_read_input_tokens": 18996641,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 103,
+    "Bash": 87,
+    "send_message_to_user_async": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-24T21:23:42.211Z",
+      "ended": "2026-12-24T21:43:34.946Z",
+      "turns": 1,
+      "api_calls": 104,
+      "usage": {
+        "input_tokens": 260178,
+        "output_tokens": 42355,
+        "cache_read_input_tokens": 18996641,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 268769
+    }
+  ],
+  "log": {
+    "sha256": "3c1535aa32026b9a18f7bb9fdb5fe2811c6b5bde60ad0a43653db1c2bd9535bb",
+    "bytes": 2020855,
+    "lines": 861,
+    "gzip_bytes": null,
+    "cutId": "c948c92260a8923c7ac905055fedc4aa853b92bc384718fbfaba3d315f7b7d16",
+    "generation": 1,
+    "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qzvvnmvltxyukwmyrzrtzolqnwuksvuq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bound streaming writes and match refusals to work requests",
+      "body": "Both Python writers blocked on a full input pipe before timing the reply. A stand-in that waited 600 ms before reading a 500 kB request succeeded with an 80 ms limit. The clients now write in pipe-sized pieces and read diagnostics and replies in the same wait. On that input both report an unknown outcome after about 84 ms.\n\nA refusal for a different work request or one without a status now preserves the request for retry. An unreadable event answer closes the stream. All 25 client tests passed, including sending and receiving more than a pipe holds at once. The changed run passed 173 targets and 159 replays, with the slower suite deferred.",
+      "log_sha256": "b5bb89812eab0d26c665c6b7da02b627d5385e5962098dd1e683d93637f81a51"
+    },
+    {
+      "change_id": "truxyklntvqxlmvuzkvokvyyqoxslvso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse a stale journal head after failed recovery",
+      "body": "A power cut can leave both slots intact at the previous write. When the attempt to settle the journal failed, the next read could still answer from that earlier head. Live readers of checkout and shared journals now require recovery if events follow the visible end. Optional cleanup and rebuilding lookup tables can still wait.\n\nBoth regression checks failed before the change and passed afterward. With the ends file read-only in two throwaway journals, the CLI now reports the interruption instead of returning the previous head. After restoring write access both journals recover the acknowledged head. The changed tests passed across 22 Rust binaries, three Python files and 159 replays. Guide links are clean.",
+      "log_sha256": "ab79b687bd20b1a2b8d2a5cb305355ef71979b0f615586c0884f34f2c77bc7d4"
+    },
+    {
+      "change_id": "pkptsnovmxzlpszsszlwzyvtrurzursw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep journal data past a stale end in a flagged backup",
+      "body": "An acknowledged group can outlast the slot naming it. The daily backup used to cut at that slot before checking its copy. When an extra group could fit, copy the growing files under the journal lock and mark the archive for recovery. Normal copies still drop the lock before copying large files and ignore reserved zeros.\n\nIn disposable checkout and shared journals, saving both older slots after an append used to make the archive lose the group. Live reads of both extracted archives now recover the exact acknowledged heads. All 16 backup tests, the seven selected Python targets and 159 replays passed. Guide checks found no errors.",
+      "log_sha256": "8901a678a04fe5fb1f3ca26401c90e9dd65f281cd34d8702afc62fe26fa40188"
+    },
+    {
+      "change_id": "vylxlqrmsppmkylrqonusqxzllsyxxmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep invalid stream input distinct from a lost reply",
+      "body": "The CLI sends an explicit null request ID with status 3 when it cannot parse the input. Keep the single-command Invalid result in that case. A wrong ID, missing status or anonymous refusal still leaves the outcome unknown. A real CLI and a stand-in both exercise the distinction. The 25 client tests, 171 selected targets and 159 replays passed.",
+      "log_sha256": "169f92d2de33dc328b19c7c8619b032e20ac1d66db342b243ecac5a646204b98"
+    },
+    {
+      "change_id": "ntykuyltpyvlxnkxmlqnrywrkxzptzov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find moved payloads for readers opened before packing",
+      "body": "The first pack with --free can remove separate payloads while an older reader still needs them. On a missing file, find the original digest in the newer payload file and verify its contents. Keep the reader's journal and head fixed. Writers already hold the lock and keep their normal lookup path.\n\nAn open CLI stream used to stop after one of eight pages. The rebuilt CLI returned all eight unchanged, both below and above a payload block. The regression failed on the previous source and now passes with a pre-upgrade lookup and a detached reader. All four packing tests, 22 Rust test binaries, three selected Python targets, 159 replays and guide checks passed.",
+      "log_sha256": "3c1535aa32026b9a18f7bb9fdb5fe2811c6b5bde60ad0a43653db1c2bd9535bb"
+    }
+  ],
+  "logs": {
+    "b5bb89812eab0d26c665c6b7da02b627d5385e5962098dd1e683d93637f81a51": {
+      "url": null,
+      "bytes": 1308761,
+      "lines": 290,
+      "gzip_bytes": null,
+      "cutId": "5757a2593360dd3ccfe6c75f6bf50d1c171ee5143e363b6e72f77d7c5b63452a",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "ab79b687bd20b1a2b8d2a5cb305355ef71979b0f615586c0884f34f2c77bc7d4": {
+      "url": null,
+      "bytes": 1509058,
+      "lines": 466,
+      "gzip_bytes": null,
+      "cutId": "4ffe716bdce4a2136ad96b43a9b12fb4545b7d6a22f34ad24e5071d0a467531a",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "8901a678a04fe5fb1f3ca26401c90e9dd65f281cd34d8702afc62fe26fa40188": {
+      "url": null,
+      "bytes": 1707109,
+      "lines": 607,
+      "gzip_bytes": null,
+      "cutId": "a0b32dfdc02cd5efbd158b682a077a8a88ad7a4fdf87ada3b1ec3dab119de156",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "169f92d2de33dc328b19c7c8619b032e20ac1d66db342b243ecac5a646204b98": {
+      "url": null,
+      "bytes": 1927157,
+      "lines": 743,
+      "gzip_bytes": null,
+      "cutId": "9a495b05407855cb639b655a17ed1a6a27a892a68dbaf57a4265292fb19a864d",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "3c1535aa32026b9a18f7bb9fdb5fe2811c6b5bde60ad0a43653db1c2bd9535bb": {
+      "url": null,
+      "bytes": 2020855,
+      "lines": 861,
+      "gzip_bytes": null,
+      "cutId": "c948c92260a8923c7ac905055fedc4aa853b92bc384718fbfaba3d315f7b7d16",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-jet-followup"
+}

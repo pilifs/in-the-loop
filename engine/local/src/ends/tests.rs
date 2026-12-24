@@ -96,7 +96,9 @@ fn a_history_goes_on_from_whatever_a_power_cut_left() {
                 if *which == "torn" && (there(events) || there(payloads)) { assert!(read(&dir).is_err(), "{what}"); } else { agree(&dir, &reader(&dir)); }
                 let whole = events == "everything" && payloads == "everything";
                 assert_eq!(writer(&dir).count(), if whole { 5 } else { 4 }, "{what}");
-                assert!(!live(&dir).unwrap().unsettled().unwrap() && !Ends::load(&dir).unwrap().torn, "{what}");
+                let store = live(&dir).unwrap();
+                assert!(!store.needs_upkeep().unwrap() && !Ends::load(&dir).unwrap().unsettled(&dir).unwrap(), "{what}");
+                drop(store);
                 assert_eq!(event(&dir, 20).unwrap(), head, "{what}");
                 assert_eq!((bytes(&dir, "events"), bytes(&dir, "payloads")), (bytes(&temp.dir(), "events"), bytes(&temp.dir(), "payloads")), "{what}");
                 event(&dir, 21).unwrap();
@@ -141,6 +143,19 @@ fn what_was_confirmed_is_never_cut() {
         for (file, content) in ["events", "payloads", "ends"].iter().zip(files) { fs::write(dir.join(file), content).unwrap(); }
         dir
     };
+    // A power cut can leave two clean old slots even after the writer reported success.
+    // If recovery fails, a live reader must not return the older head.
+    let other = Temp::new();
+    let before = history(&other, 1);
+    let old = bytes(&before, "ends");
+    let head = event(&before, 30).unwrap();
+    fs::write(before.join("ends"), old).unwrap();
+    STOP.set(Some(Box::new(|point| if point == "written" { Err(rows::Trouble::Busy) } else { Ok(()) })));
+    let failed = live(&before);
+    STOP.set(None);
+    assert!(failed.is_err_and(|error| error.is::<crate::Unfinished>()));
+    assert_eq!(live(&before).unwrap().history().unwrap().head(), &head);
+
     // Without its slot the last write still has all of its content.
     let one = without(newest, newest + SLOT);
     let dir = place("slot", [&events, &payloads, &one]);

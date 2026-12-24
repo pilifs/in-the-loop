@@ -182,14 +182,20 @@ class Batches(unittest.TestCase):
     def test_one_open_writer_raises_what_append_raises_and_an_older_itl_gets_single_appends(self):
         ref = identity("docs", "one")
         current = f"""
-import json, sys
+import json, signal, sys
 assert sys.argv[1:] == ["events", "append", "--stream", "--launch", "step", "head"]
+# More than fits in either pipe, in both directions. Bound the wait if the client blocks on its write.
+signal.alarm(5)
+sys.stderr.write("warning" * 50000 + "\\n")
+sys.stderr.flush()
+signal.alarm(0)
 for line in sys.stdin:
     key = json.loads(line)[0]["key"]
     if key == "warn":
         for i in range(2000): print(f"itl: warning: slow disk {{i:04d}} " + "x" * 40, file=sys.stderr)
         sys.stderr.flush()
     if key == "bad": print("123", flush=True); continue
+    if key == "partial": print(json.dumps({{"error": "partial"}}), flush=True); continue
     if key == "end": sys.exit("itl: other commands kept the history busy")
     if key == "hang": sys.stdin.read()
     print(json.dumps({{"conflict": {{"error": "conflicting occurrence {ref}", "status": 5}},
@@ -211,6 +217,7 @@ print(json.dumps({"added": ["single", *(row["key"] for row in json.load(sys.stdi
                 return history
             row = lambda key: [event("docs", key, "Edited", {})]  # noqa: E731
             with client(current, timeout=5).writer() as append:
+                self.assertEqual(append([event("docs", "first", "Edited", {"data": "x" * 500000})]), ["first"])
                 self.assertEqual([append(row(key)) for key in ("a", "b", "warn")], [["a"], ["b"], ["warn"]])
                 process = append.process
                 with self.assertRaises(OccurrenceConflict) as conflict:
@@ -222,9 +229,10 @@ print(json.dumps({"added": ["single", *(row["key"] for row in json.load(sys.stdi
                     append(row("end"))
                 self.assertNotIn("slow disk", str(ended.exception))
                 self.assertEqual(append(row("c")), ["c"])
-                with self.assertRaisesRegex(ValueError, "unreadable answer"):
-                    append(row("bad"))
-                self.assertIsNone(append.process)
+                for key in ("bad", "partial"):
+                    with self.assertRaisesRegex(ValueError, "unreadable answer"):
+                        append(row(key))
+                    self.assertIsNone(append.process)
                 self.assertEqual(append(row("e")), ["e"])
                 process = append.process
             self.assertEqual(process.returncode, 0)

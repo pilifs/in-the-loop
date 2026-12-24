@@ -35,15 +35,27 @@ fn a_packed_history_says_what_it_said_before() {
     // The first events are from the time of the first format.
     let both = |n: u64| for dir in [&dir, &plain] { add(dir, n, (n * 37 % 400) as usize) };
     for n in 0..20 { both(n); }
+    let first = reader(&dir);
     upgrade(&dir).unwrap();
+    let detached = Store::offline(dir.clone()).unwrap().detach().unwrap();
+    let first_head = first.head().unwrap().clone();
     let mut most = 0;
     for round in 1..13 {
         for n in round * 20..round * 20 + 20 { both(n); }
         let before = PARTS.map(|part| content(&dir, part));
         let early = reader(&dir);
         pack(&dir).unwrap();
-        if round % 3 == 0 {
+        if round == 1 || round % 3 == 0 {
             free(&dir).unwrap();
+            // Someone who started reading before the old data files moved
+            // still sees the same groups and can load their payloads.
+            assert_eq!(first.head(), Some(&first_head));
+            assert_eq!(first.count(), detached.count());
+            for (_, _, _, digest) in detached.attachments(APPLICATION) {
+                let expected = crate::payload::load(&plain, digest).unwrap();
+                assert_eq!(first.payload(digest).unwrap(), expected);
+                assert_eq!(detached.payload(digest).unwrap(), expected);
+            }
             assert_eq!(state(&dir).spare, 0);
         }
         // Nothing moved, and whoever was reading goes on.

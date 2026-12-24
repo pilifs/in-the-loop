@@ -175,19 +175,20 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
             assert_eq!(again.audit().unwrap(), shared.audit().unwrap());
         }
     }
-    // Somebody who may only read gets everything that was confirmed.
-    fs::write(base.join("events"), &whole[..entry.end]).unwrap();
-    let modes = |mode| for path in [&base, &base.join("events"), &base.join("ends")] {
-        let mode = if path == &base { mode | 0o100 } else { mode };
-        fs::set_permissions(path, std::os::unix::fs::PermissionsExt::from_mode(mode)).unwrap();
-    };
-    modes(0o400);
-    let read_only = Shared { dir: base.clone(), id: "j".into() };
-    if File::options().write(true).open(base.join("events")).is_err() {
-        // The copy has another name than the journal, so its rows are about another one.
-        assert!(read_only.read(|draft, _| draft.count()).is_err());
-    }
-    modes(0o600);
+    // Keep the same stream ID. A power cut can leave two clean old slots
+    // and old rows even though the writer confirmed the next entry.
+    let place = temp.0.join("interrupted");
+    folder(&place);
+    let dir = place.join("j");
+    copy(&base, &dir);
+    let again = Shared::open(dir.clone()).unwrap();
+    assert_eq!(again.read(|_, view| Ok(view.count())).unwrap().0, 4);
+    fs::write(dir.join("events"), &whole[..entry.end]).unwrap();
+    STOP.set(Some(Box::new(|point| if point == "written" { Err(Trouble::Busy) } else { Ok(()) })));
+    let failed = again.read(|_, view| Ok(view.count()));
+    STOP.set(None);
+    assert!(matches!(failed, Err(Failed { fault: Fault::Storage(Trouble::Unsure(_)), .. })));
+    assert_eq!(again.read(|_, view| Ok(view.count())).unwrap().0, 5);
     // What was confirmed and is gone is damage, whatever else is there. Nobody cuts anything then.
     let (events, ends) = (shared.path().join("events"), shared.path().join("ends"));
     let slots = fs::read(&ends).unwrap();

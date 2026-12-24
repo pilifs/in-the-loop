@@ -1,12 +1,13 @@
 """Local application events for itl. Only explicit live writes can dispatch."""
 import hashlib
-from contextlib import closing, contextmanager, suppress
+from contextlib import closing, contextmanager
 from itertools import islice
 import json
 import math
 import os
 from pathlib import Path
 import re
+from select import PIPE_BUF
 import selectors
 import subprocess
 import time
@@ -249,12 +250,10 @@ class _Writer:
             first = False
         self.said.clear()
         try:
-            with suppress(BrokenPipeError):  # it says why on the other pipe
-                self.process.stdin.write(_pack(batch) + b"\n")
-                self.process.stdin.flush()
-            answer = self._answer()
+            answer = self._answer(_pack(batch) + b"\n")
         except BaseException:
             # After a lost reply the next line would belong to another request.
+            self.process.kill()
             self._stop()
             raise
         if answer is None:
@@ -267,19 +266,29 @@ class _Writer:
             raise _refusal(answer["status"], f"itl: {answer['error']}", True)
         return answer["added"]
 
-    def _answer(self):
-        """The next line, or None if the program ended."""
+    def _answer(self, text):
+        """Send one request and read the reply under one deadline. None if the program ended."""
+        sending = memoryview(text)
         end = None if self.history.timeout is None else time.monotonic() + self.history.timeout
         with selectors.DefaultSelector() as pipes:
+            pipes.register(self.process.stdin, selectors.EVENT_WRITE)
             pipes.register(self.process.stdout, selectors.EVENT_READ, self.pending)
             # ITL would stop at a full pipe. A long session can bring that many warnings.
             pipes.register(self.process.stderr, selectors.EVENT_READ, self.said)
-            while b"\n" not in self.pending:
+            while sending or b"\n" not in self.pending:
                 left = None if end is None else end - time.monotonic()
                 if left is not None and left <= 0:
                     raise TimeoutError("ITL command timed out, outcome unknown")
                 for key, _ in pipes.select(left):
-                    if chunk := os.read(key.fd, 65536):
+                    if key.fileobj is self.process.stdin:
+                        # A writable pipe can take PIPE_BUF bytes without blocking, even if the reader stops.
+                        try:
+                            sending = sending[os.write(key.fd, sending[:PIPE_BUF]):]
+                        except BrokenPipeError:
+                            sending = b""  # the reason can still be on stderr
+                        if not sending:
+                            pipes.unregister(key.fileobj)
+                    elif chunk := os.read(key.fd, 65536):
                         key.data.extend(chunk)
                     elif key.data is self.pending:
                         return None
@@ -290,9 +299,13 @@ class _Writer:
                     del self.said[:self.said.find(b"\n") + 1]  # only whole lines
         line, _, self.pending = self.pending.partition(b"\n")
         answer = json.loads(line)
-        if not isinstance(answer, dict):
-            raise ValueError("ITL returned an unreadable answer")
-        return answer
+        if isinstance(answer, dict):
+            if "error" in answer:
+                if isinstance(answer["error"], str) and type(answer.get("status")) is int:
+                    return answer
+            elif isinstance(answer.get("added"), list) and all(isinstance(item, str) for item in answer["added"]):
+                return answer
+        raise ValueError("ITL returned an unreadable answer")
 
     def _stop(self):
         process, self.process, self.pending = self.process, None, bytearray()

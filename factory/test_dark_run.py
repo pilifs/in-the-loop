@@ -56,6 +56,9 @@ from factory.services import dark_box
 at = Path(sys.argv[1]); dark_box.REPO = Path(sys.argv[2])
 dark_box.prepare(at)
 dark_box.prepare = lambda at: None    # or Git would stop first
+work = dark_box.open_journal(at, "test")
+from itl_work import put
+work.apply(*(put(f"room/{n}", n, 0) for n in range(4000)))    # uses up what an itl sets aside for small writes
 with (at / "filler").open("wb", buffering=0) as filler:
     try:
         while filler.write(b"0" * 65536): pass

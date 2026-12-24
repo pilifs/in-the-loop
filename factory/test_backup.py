@@ -60,6 +60,10 @@ def record_in_one_file(journal: Path, events: str, payloads: str, *, confirmed: 
             file.write(f'{{"sha256":"{hashlib.sha256(tip.encode()).hexdigest()}","tip":{tip}}}'.encode().ljust(4096, b"\0"))
 
 
+def frame(body: bytes) -> bytes:
+    return len(body).to_bytes(4, "little") + body + hashlib.sha256(body).hexdigest().encode()
+
+
 def asked(words, where, copy) -> str:
     if words[0] != "itl" or words[1] not in ("replay", "events"):
         return ""
@@ -191,6 +195,27 @@ class Copies(unittest.TestCase):
             self.assertEqual([tar.extractfile(f"itl/{ONE}/{name}").read() for name in ("events-131072", f"pack-{'1' * 64}", f"pack-{'2' * 64}")], [b"first.", b"1", b"2"])
         self.assertIn("no longer goes on", self.save(1)[0])
 
+        # Both slots can be intact but one write behind. The original files
+        # can change on unlock, including the part of the payloads past the slot.
+        extra = frame(b"another group")
+        tail = journal / "events-196608"
+        with tail.open("ab") as file:
+            file.write(extra)
+        (journal / "payloads").write_bytes(b"ab")
+
+        @contextlib.contextmanager
+        def recovered(folder, *how):
+            with held(folder, *how):
+                yield
+            if folder == journal:
+                tail.write_bytes(b"second.")
+                (journal / "payloads").write_bytes(b"a")
+        with mock.patch.object(backup, "held", recovered):
+            self.assertIn("journal needs recovery", self.save(2)[0])
+        with tarfile.open(self.places[0] / named(2, ".problem")) as tar:
+            self.assertEqual(tar.extractfile(f"itl/{ONE}/{tail.name}").read(), b"second." + extra)
+            self.assertEqual(tar.extractfile(f"itl/{ONE}/payloads").read(), b"ab")
+
     def test_a_shared_journal_is_copied_up_to_what_was_confirmed_and_one_of_an_older_itl_whole(self):
         journal, older, held = self.itl / "repositories/one", self.itl / "repositories/two", backup.held
         record_in_one_file(journal, "first.", "")
@@ -215,9 +240,20 @@ class Copies(unittest.TestCase):
             self.assertEqual(tar.extractfile("itl/repositories/one/events").read(), b"first.")
         self.assertEqual(names, {"one", "one/ends", "one/events", "one/home", "one/payloads", "two", "two/home", "two/journal",
                                  "two/journal/CURRENT", "two/rows-2", "two/rows-2/tip"})
+        # Space set aside for the next write is harmless. A group that fits
+        # there can be a confirmed one whose slot was lost in a power cut.
+        more = journal / "events"
+        more.write_bytes(b"first." + bytes(128))
+        self.assertEqual(self.save(1), [])
+        content = b"first." + frame(b"entry")
+        more.write_bytes(content)
+        self.assertIn("journal needs recovery", self.save(2)[0])
+        with tarfile.open(self.places[0] / named(2, ".problem")) as tar:
+            self.assertEqual(tar.extractfile("itl/repositories/one/events").read(), content)
+        more.write_bytes(b"first.")
         (journal / "ends").write_bytes(slot.replace(b'"next": 6', b'"next": 5').replace(hashlib.sha256(text.encode()).hexdigest().encode(),
                                        hashlib.sha256(text.replace('"next": 6', '"next": 5').encode()).hexdigest().encode()))
-        self.assertEqual([line.partition(",")[0] for line in self.save(1)], ["one: no longer goes on from the last good copy"])
+        self.assertEqual([line.partition(",")[0] for line in self.save(3)], ["one: no longer goes on from the last good copy"])
 
     def test_after_a_restore_the_damaged_folder_is_saved_but_no_longer_live(self):
         self.assertEqual(self.save(0), [])

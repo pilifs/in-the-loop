@@ -589,13 +589,13 @@ impl<S: Subject> Open<S> {
     pub(super) fn confirmed(&self, head: &Head, end: u64) -> Result<bool> { Ok(self.past.journal.is_none() && head.next == 0 || self.past.ends(head, end)?) }
 }
 
-/// Open a journal to read it. If its last write was interrupted, finish that first. A copy stays as it is, and so does
-/// a journal that this command may not write to. The lock is still held.
-pub(super) fn live<T>(open: impl Fn(bool) -> Result<T>, unsettled: impl FnOnce(&T) -> Result<bool>) -> Result<T> {
+/// A read must return Unfinished if a confirmed group might follow the visible head, even after a recovery attempt.
+/// Upkeep is optional and can wait for the next writer. The lock is still held.
+pub(super) fn live<T>(open: impl Fn(bool) -> Result<T>, upkeep: impl FnOnce(&T) -> Result<bool>) -> Result<T> {
     let found = open(false);
     let unfinished = match &found {
         Err(error) => error.is::<super::Unfinished>(),
-        Ok(found) => unsettled(found)?,
+        Ok(found) => upkeep(found)?,
     };
     if !unfinished { return found; }
     drop(found);
