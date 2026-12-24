@@ -177,6 +177,67 @@ class Answers(Store):
         self.assertIn(beside + ": nobody has answered for large.", why)
 
 
+EXPERIMENT = "verification/experiments/numbers"
+
+
+def ran(*outputs, purpose="verify"):
+    """The record of a job that brought OUTPUTS back for the experiment."""
+    return json.dumps({"id": "a-job", "job": {"spec": {"purpose": purpose}}, "outputs": [{"path": f"{EXPERIMENT}/{name}"} for name in outputs]})
+
+
+class Experiments(Store):
+    def asked(self, files, record=None):
+        """The names a push asks for. FILES lie below the experiment."""
+        found = self.push({**{f"{EXPERIMENT}/{name}": text if isinstance(text, str) else json.dumps(text) for name, text in files.items()},
+                           **({JOB: record} if record else {})})
+        return found[0].split("answered for ")[1].split(". Could")[0].split() if found else []
+
+    def test_a_push_asks_for_what_is_false_on_the_current_code_in_any_form_of_results(self):
+        listed = {"checks": [{"id": "A1", "side": "parent", "outcome": "refuted"}, {"id": "A1", "side": "fix", "outcome": "established", "predicted": "refuted"},
+                             {"id": "A2", "side": "fix", "role": "negative", "outcome": "refuted", "facts": {"verdict": "violation"}}]}
+        keyed = {"answers": {"I1.3-late": {"parent": {"strict": {"verdict": "refuted"}}, "fix": {"jvm": {"answer": "broken"}, "strict": {"verdict": "open"}}},
+                             "I1.4": {"fix": {"strict": {"verdict": "counterexample"}}}, "I1.5": {"fix": {"strict": {"verdict": "established"}}}}}
+        self.assertEqual(self.asked({"runs/one/summary.json": listed}), ["A2"], "its role does not matter")
+        self.assertEqual(self.asked({"runs/two/result.json": keyed}), ["I1.3-late", "I1.4"], "a verdict nobody knows is asked for")
+        # The checker's own output names no claim. Its file is called after one, or stands for itself.
+        raw = {"runs/one/raw/A1-parent.json": {"verdict": "violation"}, "runs/one/raw/A9-fix.json": {"verdict": "violation"}}
+        self.assertEqual(self.asked({"runs/one/summary.json": listed, **raw}), ["A2", "runs/one/raw/A9-fix.json"])
+        self.assertEqual(self.asked({"runs/one/summary.json": "{", "runs/one/rows.jsonl": '{"id": "r1", "answer": "false"}\n\n{"id": "r2", "answer": "holds"}'}), ["r1", "runs/one/summary.json"])
+
+    def test_a_proof_whose_files_state_no_verdict_is_asked_for_by_its_job(self):
+        files = {"runs/one/raw.tar.gz": "", "runs/one/times.json": {"id": "A1", "status": "done"}}
+        self.assertEqual(self.asked(files, ran(*files)), ["a-job"])
+        self.assertEqual(self.asked(files, ran(*files, purpose="measure")), [])
+        self.assertEqual(self.asked({**files, "runs/one/result.json": {"verdict": "verified"}}, ran(*files, "runs/one/result.json")), [])
+        self.assertEqual(self.asked({}, ran("runs/one/raw.tar.gz")), [], "everyone can read its files already")
+
+    def test_an_answer_says_no_and_why_and_holds_for_what_lies_below_the_claim(self):
+        files = {"runs/one/summary.json": [{"id": "A2", "verdict": "refuted", "seen": [{"id": "x", "outcome": "false"}]}, {"id": "A20", "verdict": "refuted"}]}
+        self.assertEqual(self.asked(files), ["A2", "A20"])
+        for name, why, said in (("numbers", "harmless", "say no and why"), ("numbers", "maybe: a header", "say no and why"), ("numbers/runs", NO, "by its folder")):
+            with self.assertRaisesRegex(Problem, said):
+                held.answer(self.root, name, ["A2"], why)
+        held.answer(self.root, EXPERIMENT + "/", ["A2"], NO)
+        held.answer(self.root.parent / "other", "numbers", ["A20"], NO)
+        held.answer(self.root, "letters", ["A20"], NO)
+        self.assertEqual(self.asked(files), ["A20"], "another repository and another experiment answer for themselves")
+        held.answer(self.root, "numbers", ["A20"], NO)
+        self.assertEqual(self.asked(files), [])
+        (held.home() / "answers.jsonl").write_text("{")
+        self.assertIn("cannot read the answers", self.push({f"{EXPERIMENT}/a.json": "{}"})[0])
+
+    def test_a_result_that_only_the_main_checkout_has_can_be_held_from_another_workspace(self):
+        second, result = self.root.parent / "second", EXPERIMENT + "/runs/one/summary.json"
+        (self.root / ".jj/repo").mkdir(parents=True)
+        (second / ".jj").mkdir(parents=True)
+        (second / ".jj/repo").write_text("../../checkout/.jj/repo")
+        (self.root / result).parent.mkdir(parents=True)
+        (self.root / result).write_text("{}")
+        held.add(second, EXPERIMENT + "/runs/one", "a length skips the check")
+        self.assertTrue((held.home() / "H1/case/summary.json").is_file())
+        self.assertIn("(H1)", self.push({result: "{}"})[0])
+
+
 class Push(test_checkpoint.Sandbox):
     @cost("tool")
     def test_the_real_push_and_the_check_before_landing_stop_at_a_held_case(self):

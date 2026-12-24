@@ -37,9 +37,26 @@ machine. Only the user reads it and decides, at their own terminal, with [`held_
   Check those files and their history first. Collected outputs can include claim text, arguments and source
   files. Permission covers the named paths across outgoing commits and can also release the job's result record.
 
-A push asks the same question and stops at a new finding without an answer. But what a job returned is on the line as
-soon as the job has finished, and the next push publishes it, often before anyone has judged it. So stop a case as soon
-as the question comes up.
+A push asks the same question and stops at a new finding without an answer. But what a job returned for a case is on the
+line as soon as the job has finished, and the next push publishes it, often before anyone has judged it. So stop a case as
+soon as the question comes up.
+
+### In an experiment
+
+A brief that studies the checker keeps its results in `verification/experiments/NAME`, without a plan or a judgment. There a
+push waits until somebody has answered for every claim that is false on the project's current code. Answer as soon as you
+see the result:
+
+```sh
+python3 factory result answer NAME CLAIM... --why "no: the caller gets its own data back"
+```
+
+- **Claims that are false on purpose need an answer too,** such as `"no: we made this one false"`. What a brief calls
+  negative can still say something true about the project.
+- **One answer holds for every later job that repeats the claim,** and for whatever lies below its name. It stays on this
+  machine, beside the held cases.
+- **Write results that a push can read.** Give each claim an `id`, the `side` (`parent` for the code before the change)
+  and a `verdict` of `established`, `refuted` or `open`. Otherwise the push asks for the whole file or job.
 
 ## Say three things before the proof
 

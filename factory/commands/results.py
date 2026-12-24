@@ -21,6 +21,18 @@ def hold(case, *, why):
                    f"Commits, notes and messages say no more about it than {row['id']}."], {"id": row["id"], "at": row["at"]})
 
 
+@command("result answer", CHANGE)
+def answer(experiment, claim, *more: "CLAIM", why):
+    """Say why nobody can use a false claim of an experiment to harm people.
+
+    EXPERIMENT is its folder in verification/experiments, CLAIM the name in its results. No push goes out before each claim
+    that is false on a project's current code has its answer, one that is false on purpose too. WHY is "no: REASON". If you
+    can't rule it out, write nothing about it and use `result hold`.
+    """
+    row = load("held_results").answer(ROOT, experiment, [claim, *more], why)
+    return Answer([f"{row['experiment']}: answered for {len(row['claims'])}. No push asks for them again."], {key: row[key] for key in ("experiment", "claims", "at")})
+
+
 def waiting():
     """The number and the time only: an answer to an agent ends up in its log."""
     return [{"id": row["id"], "at": row["at"]} for row in load("held_results").waiting(ROOT)]

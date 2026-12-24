@@ -12,34 +12,34 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-24T16:03:02.733Z",
-  "duration_seconds": 242599,
+  "ended": "2026-12-24T16:20:11.817Z",
+  "duration_seconds": 243628,
   "stats": {
     "turns": 80,
-    "api_calls": 2064,
-    "tool_calls": 3434,
-    "tool_errors": 53,
+    "api_calls": 2097,
+    "tool_calls": 3511,
+    "tool_errors": 57,
     "compactions": 32,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 4264,
-      "output_tokens": 4953241,
-      "cache_read_input_tokens": 684090062,
-      "cache_creation_input_tokens": 15090958
+      "input_tokens": 4332,
+      "output_tokens": 5054922,
+      "cache_read_input_tokens": 692907500,
+      "cache_creation_input_tokens": 15301376
     }
   },
   "tools": {
-    "Bash": 3321,
+    "Bash": 3394,
     "Read": 28,
-    "Write": 26,
+    "Write": 28,
     "Agent": 19,
-    "ToolSearch": 15,
+    "ToolSearch": 16,
     "WebSearch": 9,
     "TaskStop": 6,
     "SendMessage": 5,
     "ListAgents": 2,
-    "mcp__easel__chart": 2,
-    "Monitor": 1
+    "Monitor": 2,
+    "mcp__easel__chart": 2
   },
   "files_touched": [
     "~/.cache/in-the-loop/itl-init/clean/follow.sh",
@@ -63,6 +63,7 @@
     "~/code/in-the-loop-itl-init/engine/release-test/run.py",
     "~/code/in-the-loop-itl-init/engine/release-test/test_run.py",
     "~/code/in-the-loop-itl-init/factory/services/backup.py",
+    "~/code/in-the-loop-itl-init/llm-dlc/tools/experiment_results.py",
     "~/code/in-the-loop-itl-init/llm-dlc/tools/held_results.py",
     "~/code/in-the-loop-itl-init/llm-dlc/tools/judged_results.py",
     "~/code/in-the-loop-itl-init/llm-dlc/tools/release_check.py"
@@ -519,24 +520,24 @@
     {
       "index": 32,
       "started": "2026-12-24T04:39:52.293Z",
-      "ended": "2026-12-24T16:03:02.733Z",
+      "ended": "2026-12-24T16:20:11.817Z",
       "turns": 1,
-      "api_calls": 13,
+      "api_calls": 46,
       "usage": {
-        "input_tokens": 26,
-        "output_tokens": 10918,
-        "cache_read_input_tokens": 1344304,
-        "cache_creation_input_tokens": 123243
+        "input_tokens": 94,
+        "output_tokens": 112599,
+        "cache_read_input_tokens": 10161742,
+        "cache_creation_input_tokens": 333661
       },
-      "peak_context_tokens": 142264
+      "peak_context_tokens": 352682
     }
   ],
   "log": {
-    "sha256": "f91c53af82c61fcb536365755146615a52a26a0832c1c78e982a79cda1f5b8d7",
-    "bytes": 32374538,
-    "lines": 23970,
+    "sha256": "c7042e635900a25fbb92b95d6996c336ccb603daa333ff8f0f7a3ae4e7d2f033",
+    "bytes": 32901525,
+    "lines": 24461,
     "gzip_bytes": null,
-    "cutId": "7323abb06fc276ab5162297b0883cf3a0279b88b135c0a7a4bd9aa6c8d70581c",
+    "cutId": "dd8c70dd93b92fff0daaa36871a6c6b95507521ffb09990653e910cafbf8431a",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2053,6 +2054,14 @@
       "summary": "Check the 33 waiting findings on the newest releases (verification pending)",
       "body": "One job runs the programs of 28 case folders in 17 projects on the newest published JARs of each project, each with its own controls. The answer decides which of the prepared reports still hold in a release that people use today. The user filed the request on 2026-12-24, after the new way of handling proof results had landed as ee2b0a1ee41d.\n\nJob: 20261224-160254-newest-release-28-cases-2707d99a450e\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f91c53af82c61fcb536365755146615a52a26a0832c1c78e982a79cda1f5b8d7"
+    },
+    {
+      "change_id": "xyyypkkwuywuvoysoknyomuwsluvoqwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask about an experiment's false claims before a push",
+      "body": "The question whether somebody could use a result to harm people was asked for cases and for things noticed beside them. Two running briefs keep their results in verification/experiments instead, each in a form of its own and without a review, so a push took them along unasked. The watcher found this and has stood in with a script of its own.\n\nA push now reads every result that leaves for an experiment and stops until each claim that is false on the project's current code has an answer: python3 factory result answer NAME CLAIM... --why \"no: REASON\". It looks for a verdict wherever one stands, so the next brief's form needs no new code. A verdict in unknown words, a file it can't read and a proof that brought back no verdict are asked about as well. A claim's role doesn't exempt it: one of the claims called negative says something true about the project. The answers stay on this machine beside the held cases, because a job's results reach the line hours before the files of the agent that asked for it. For the same reason a result can now be held from a workspace that doesn't have it yet.\n\nChecked on real records: for everything recorded since the two briefs began, the new check and the watcher's own script name the same 103 claims, and answering them lets the push go. The briefs' own readings agree in all 118 result folders, three of which are saved as replays. 1,500 quick tests in 152 targets and 80 saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c7042e635900a25fbb92b95d6996c336ccb603daa333ff8f0f7a3ae4e7d2f033"
     }
   ],
   "logs": {
@@ -2980,6 +2989,15 @@
       "lines": 23970,
       "gzip_bytes": null,
       "cutId": "7323abb06fc276ab5162297b0883cf3a0279b88b135c0a7a4bd9aa6c8d70581c",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "c7042e635900a25fbb92b95d6996c336ccb603daa333ff8f0f7a3ae4e7d2f033": {
+      "url": null,
+      "bytes": 32901525,
+      "lines": 24461,
+      "gzip_bytes": null,
+      "cutId": "dd8c70dd93b92fff0daaa36871a6c6b95507521ffb09990653e910cafbf8431a",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
