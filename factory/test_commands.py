@@ -187,8 +187,8 @@ class Changes(unittest.TestCase):
         self.assertEqual(changes.said(data), ["0123456789ab  Do it", "  made 2 Jan 2020, on the line", "  follow-up work: 1 done, 1 pending",
                                               "    metrics is pending"])
         self.assertEqual(changes.said({**data, "on": {"the line": False}})[1:], ["  made 2 Jan 2020, not landed"])
-        self.assertEqual(changes.said_line({"last": data, "maintenance": {"state": "active", "restart": "new code"}})[1],
-                         "maintenance is active, needs a restart: new code")
+        self.assertEqual(changes.said_line({"last": data, "maintenance": {"state": "active", "verdict": {"says": "slow but alive"}}})[1],
+                         "maintenance is slow but alive")
 
 
 def test_run(last, *suites, code=0, more=""):

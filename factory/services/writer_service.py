@@ -116,13 +116,25 @@ class Service:
             self.loaded = None
         self.report = {"schema": SCHEMA, "interval": interval, "loaded": self.loaded,
                        "lastSuccess": None, "recent": [], "state": "active"}
-        self.next_scan, self.signal, self.worker = 0, None, None
+        self.next_scan, self.signal, self.worker, self.lease = 0, None, None, None
 
     def heartbeat(self, **fields):
         from factory.briefs import writer_upcoming
         now = self.clock()
         self.report.update(heartbeat=now, upcoming=writer_upcoming.health(self.authority, now), **fields)
         control.write(self.authority.directory / control.HEALTH, self.report)
+
+    def follow(self):
+        """Which delivery the pass is at, and since when. Read beside the pass, so that a step that hangs shows too."""
+        from factory.landing import writer_effects
+        names = writer_effects.MAINTENANCE_CONSUMERS
+        with control.Ledger(self.authority.directory / "events.sqlite", readonly=True) as ledger:
+            row = ledger.db.execute(f"""SELECT consumer, token FROM deliveries WHERE state='leased' AND expiry>?
+                AND consumer IN ({','.join('?' * len(names))}) ORDER BY expiry DESC LIMIT 1""", (self.clock(), *names)).fetchone()
+        consumer, lease = row or (None, None)
+        if lease != self.lease:
+            self.lease = lease
+            self.report["step"] = {"consumer": consumer, "since": self.clock()}
 
     def observe(self, receipts):
         stamp = self.clock()
@@ -203,6 +215,8 @@ class Service:
                     if not reason:
                         self.schedule(pool, control.selected(self.authority), False)
                         writer_upcoming.refresh(self.authority)
+                    with contextlib.suppress(ValueError, OSError, sqlite3.Error):
+                        self.follow()  # a busy ledger must not cost the sign of life
                     self.heartbeat(restart=reason)
                 except (ValueError, OSError, sqlite3.Error):
                     self.report["observer"] = "unavailable"
@@ -266,7 +280,9 @@ class Service:
                 except (ValueError, KeyError, TypeError, OSError, sqlite3.Error):
                     grant = {**control.DEFAULT, "reason": "invalid-grant"}
                 self.transfers()
-                self.heartbeat(operation="checking", restart=reason, admitted=admitted,
+                self.lease, began = None, self.clock()
+                self.heartbeat(operation="checking", restart=reason, admitted=admitted, passStarted=began,
+                               step={"consumer": None, "since": began},
                                verification=grant["verification"], actions=grant["actions"],
                                generation=grant["generation"], grantIssue=grant.get("reason"))
                 rows = []

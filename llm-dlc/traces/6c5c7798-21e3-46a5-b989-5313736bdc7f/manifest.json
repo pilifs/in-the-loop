@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-24T16:36:44.779Z",
-  "duration_seconds": 3366558,
+  "ended": "2026-12-24T16:46:08.896Z",
+  "duration_seconds": 3367122,
   "stats": {
-    "turns": 4850,
-    "api_calls": 22891,
-    "tool_calls": 20985,
+    "turns": 4851,
+    "api_calls": 22906,
+    "tool_calls": 21005,
     "tool_errors": 220,
     "compactions": 66,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 56008,
-      "output_tokens": 10537222,
-      "cache_read_input_tokens": 7108191785,
-      "cache_creation_input_tokens": 41822865
+      "input_tokens": 56040,
+      "output_tokens": 10563876,
+      "cache_read_input_tokens": 7114093176,
+      "cache_creation_input_tokens": 41882608
     }
   },
   "tools": {
-    "Bash": 20195,
+    "Bash": 20215,
     "SendMessage": 321,
     "Edit": 119,
     "ToolSearch": 73,
@@ -1063,24 +1063,24 @@
     {
       "index": 66,
       "started": "2026-12-24T14:34:05.616Z",
-      "ended": "2026-12-24T16:36:44.779Z",
-      "turns": 12,
-      "api_calls": 64,
+      "ended": "2026-12-24T16:46:08.896Z",
+      "turns": 13,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 150,
-        "output_tokens": 72043,
-        "cache_read_input_tokens": 18149032,
-        "cache_creation_input_tokens": 340096
+        "input_tokens": 182,
+        "output_tokens": 98697,
+        "cache_read_input_tokens": 24050423,
+        "cache_creation_input_tokens": 399839
       },
-      "peak_context_tokens": 359984
+      "peak_context_tokens": 420074
     }
   ],
   "log": {
-    "sha256": "b0062bacbcc63b78df5dbbd5e39b03bc26093a75e161f6969ef2f90cf74cb9bb",
-    "bytes": 96298000,
-    "lines": 121519,
+    "sha256": "a5a2cfce1f2704bf481a473fe5347e1d175e5ab102a8892cf6516e97192c68b9",
+    "bytes": 96491119,
+    "lines": 121659,
     "gzip_bytes": null,
-    "cutId": "0f5d83d6d8b0edc40139d8d27db6fee24ee964980735ea9abbd5cbaacd50d56c",
+    "cutId": "f41a41eef8bdc40571fba8cd84b6d978c609294b49a162e5aa0f5185a7cc78cb",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -59120,6 +59120,14 @@
       "summary": "Job results · 3 passed",
       "body": "Outputs applied for 3 of the 3 job(s). 20261224-151200-proof-03-related-t5-6f80d806: passed: 1 passed step(s) in 47.3s, peak 1.8 GiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-154000-proof-03-unseen-laws-u5-ae49238c: passed: 1 passed step(s) in 4m05s, peak 276.1 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-163404-resolve-14cae864d1c6-newest-releases-for: passed: 1 passed step(s) in 3.8s, peak 75.0 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "b0062bacbcc63b78df5dbbd5e39b03bc26093a75e161f6969ef2f90cf74cb9bb"
+    },
+    {
+      "change_id": "nsplvovklyyzttsuspvmvvyxlpmkttqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tell slow maintenance apart from stuck and from old code",
+      "body": "The watcher's check raised one alarm for three things. Any pass longer than 90 seconds read as if the landed code had never run, and a real hang would have looked the same. On 2026-12-24 every pass took about three minutes, because the metrics page failed again and again.\n\nThe status now carries a verdict with its reason in words: ok, slow, stuck, new-code or unknown. Slow is no alarm and names what takes the time. The sign of life comes from a thread of its own and goes on while a delivery hangs, so the service now also writes down which delivery it is at and since when. More than 15 minutes at one step is stuck, and so is a service that begins no new pass or gives no sign of life. That limit is three times a delivery's lease. The longest step measured took 188 seconds. New-code says why the landed code doesn't run yet.\n\nThe list of changes on the line shows the same sentence.\n\nVerified with new tests on the numbers of that day and on a delivery that hangs, by breaking the rule and the service in nine ways, which the tests notice, and read-only against the running service. All 152 affected test targets pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a5a2cfce1f2704bf481a473fe5347e1d175e5ab102a8892cf6516e97192c68b9"
     }
   ],
   "logs": {
@@ -83747,6 +83755,15 @@
       "lines": 121519,
       "gzip_bytes": null,
       "cutId": "0f5d83d6d8b0edc40139d8d27db6fee24ee964980735ea9abbd5cbaacd50d56c",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "a5a2cfce1f2704bf481a473fe5347e1d175e5ab102a8892cf6516e97192c68b9": {
+      "url": null,
+      "bytes": 96491119,
+      "lines": 121659,
+      "gzip_bytes": null,
+      "cutId": "f41a41eef8bdc40571fba8cd84b6d978c609294b49a162e5aa0f5185a7cc78cb",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

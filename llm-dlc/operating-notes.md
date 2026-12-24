@@ -1008,6 +1008,8 @@ consumer. After a lost launcher acknowledgement, use `sync.py writer status --ru
 reservation and its leg ID. A pending renderer can use its retained proof inputs. [Writer recovery](specification.md#review-and-run-receipts)
 
 After a landing that changes maintenance code, check `sync.py writer verification status`.
+Its `verdict` tells three cases apart. `slow` goes on by itself and names what takes the time. `stuck` has been at one
+step for over 15 minutes, begins no new pass, or gives no sign of life. `new-code` says why the landed code doesn't run yet.
 An active heartbeat can accompany a paused operation. Check the loaded and admitted code,
 restart reason, last successful pass, forecast age and any configured ITL sampler.
 If a restart is required, the existing owner resumes maintenance from the refreshed
