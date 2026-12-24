@@ -1,0 +1,178 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "verified",
+    "target": "Calendar#dateBack(int)",
+    "domain": "day: int",
+    "assume": "true",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": null,
+    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over day: int in 0.4 s; loops unwound 32 times with unwinding assertions",
+    "problem": null,
+    "statement": "/tmp/proof-01-wcbiz7rb/fix/tmp/jvmcontract-property-165-1798126717883662939-0/harness/PropertyHarness.java",
+    "findings": [],
+    "output": "✓ Calendar#dateBack(int) satisfies `result` on every input where true (jvmcontract's own checker (CaDiCaL): 1 properties proved over day: int in 0.4 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: dateBack(day=15) reaches the calls\n",
+    "work": "/tmp/proof-01-wcbiz7rb/fix/tmp/jvmcontract-property-165-1798126717883662939-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.408641205,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 16,
+      "stage": null,
+      "native": {
+        "paths": 13,
+        "merges": 11,
+        "solver_calls": 17,
+        "conflicts": 1047,
+        "cycles": [
+          146097
+        ],
+        "solving_seconds": 0.086071734,
+        "gates_evaluated": 30133,
+        "evaluating_seconds": 0.274598885,
+        "divisions": 13,
+        "divisions_built": 9,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "quotients": 20,
+        "variables": 8786,
+        "clauses": 31324,
+        "seconds": 0.395847633,
+        "loading_seconds": 0.000268703,
+        "decoding_seconds": 0.00051988,
+        "encoding_seconds": 0.010523182,
+        "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 120.0,
+          "seconds": 0.396,
+          "ended": "verified",
+          "ending": "verified",
+          "phases": {
+            "loading": 0.0,
+            "lowering": 0.001,
+            "symbolic": 0.298,
+            "encoding": 0.011,
+            "solving": 0.086,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 8786,
+            "clauses": 31324
+          }
+        },
+        {
+          "checker": "native",
+          "purpose": "probe",
+          "stage": null,
+          "budget_seconds": 119.591,
+          "seconds": 0.005,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.0,
+            "lowering": 0.0,
+            "symbolic": 0.005,
+            "encoding": 0.0,
+            "solving": 0.0,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 68,
+            "clauses": 106
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 0.431,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.401,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.03
+      }
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "day",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "day: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "true",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": true
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null,
+      "vacuity": {
+        "status": "non-vacuous",
+        "basis": "probe",
+        "text": "Some input in the domain reaches the calls: the tool's own checker found dateBack(day=15).",
+        "witness": "dateBack(day=15)"
+      }
+    }
+  }
+]
