@@ -554,7 +554,7 @@
    "row": "random-plain",
    "override": {
     "title": "Random methods · Sums, divisions and choices",
-    "description": "Compares the checker of this commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect.",
+    "description": "Compares the checker of this job's commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which is the one of the proofs. Without them a job has no JDK.",
     "expected": "exits 0. summary.json has the counts for each of the 20 seeds and an empty list of wrong answers",
     "steps": [
      {
@@ -572,14 +572,19 @@
      "duration": "15m",
      "timeout": "90m",
      "disk": "3G"
-    }
+    },
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ]
    }
   },
   {
    "row": "random-wide",
    "override": {
     "title": "Random methods · Wide numbers and the divisors of calendars",
-    "description": "Compares the checker of this commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect.",
+    "description": "Compares the checker of this job's commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which is the one of the proofs. Without them a job has no JDK.",
     "expected": "exits 0. summary.json has the counts for each of the 20 seeds and an empty list of wrong answers",
     "steps": [
      {
@@ -597,14 +602,19 @@
      "duration": "15m",
      "timeout": "90m",
      "disk": "3G"
-    }
+    },
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ]
    }
   },
   {
    "row": "random-calendar",
    "override": {
     "title": "Random methods · Numbers taken apart as a calendar does",
-    "description": "Compares the checker of this commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect.",
+    "description": "Compares the checker of this job's commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which is the one of the proofs. Without them a job has no JDK.",
     "expected": "exits 0. summary.json has the counts for each of the 20 seeds and an empty list of wrong answers",
     "steps": [
      {
@@ -622,14 +632,19 @@
      "duration": "15m",
      "timeout": "90m",
      "disk": "3G"
-    }
+    },
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ]
    }
   },
   {
    "row": "random-ends",
    "override": {
     "title": "Random methods · Numbers at the ends of the int and long ranges",
-    "description": "Compares the checker of this commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect.",
+    "description": "Compares the checker of this job's commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which is the one of the proofs. Without them a job has no JDK.",
     "expected": "exits 0. summary.json has the counts for each of the 20 seeds and an empty list of wrong answers",
     "steps": [
      {
@@ -647,14 +662,19 @@
      "duration": "15m",
      "timeout": "90m",
      "disk": "3G"
-    }
+    },
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ]
    }
   },
   {
    "row": "random-identities",
    "override": {
     "title": "Random methods · Pairs of formulas that agree or nearly do",
-    "description": "Compares the checker of this commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect.",
+    "description": "Compares the checker of this job's commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which is the one of the proofs. Without them a job has no JDK.",
     "expected": "exits 0. summary.json has the counts for each of the 20 seeds and an empty list of wrong answers",
     "steps": [
      {
@@ -672,7 +692,42 @@
      "duration": "15m",
      "timeout": "90m",
      "disk": "3G"
-    }
+    },
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ]
+   }
+  },
+  {
+   "row": "random-library",
+   "override": {
+    "title": "Random methods · The JDK's integer methods, overflow checks, tables, bytes and boxes",
+    "description": "Compares the checker of this job's commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which is the one of the proofs. Without them a job has no JDK.",
+    "expected": "exits 0. summary.json has the counts for each of the 20 seeds and an empty list of wrong answers",
+    "steps": [
+     {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --profile library --seeds 1-20 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/corrected/random-library"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/random-library"
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "6G",
+     "duration": "15m",
+     "timeout": "90m",
+     "disk": "3G"
+    },
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ]
    }
   }
  ]

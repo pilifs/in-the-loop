@@ -5,7 +5,8 @@
     python3 results.py --write PAGE [--runs DIR]          the tables of the page, between its markers
 
 A row is one obligation on one side. "Newest" is the answer of the last job that asked for it, so an answer that a later
-checker lost would show here. A row with no baseline job, or none at all, says so.
+checker lost would show here. A row with no baseline job, or none at all, says so. The jobs that compared the checker with
+a JVM on random methods are counted below the table.
 """
 from pathlib import Path
 import argparse
@@ -33,12 +34,25 @@ def answers(runs):
     found = {}
     for path in sorted(Path(runs).glob("*/*/summary.json")):
         summary = json.loads(path.read_text())
-        for check in summary["checks"]:
+        for check in summary.get("checks", ()):
             row = {**check, "label": summary["label"], "job": summary.get("job") or "", "checker": summary["checker"]["sha256"][:12]}
             found.setdefault((check["id"], check["side"]), []).append(row)
     for rows in found.values():
         rows.sort(key=lambda r: r["job"])
     return found
+
+
+def compared(runs):
+    """What each batch's random methods beside a JVM came to: a line for each checker, the last batch's last."""
+    found = {}
+    for path in sorted(Path(runs).glob("*/random-*/summary.json")):
+        summary = json.loads(path.read_text())
+        found.setdefault((path.parts[-3], summary["checker"][:12]), []).append(summary)
+    for (label, checker), all_of in found.items():
+        rows = [row for summary in all_of for row in summary["rows"]]
+        decided = sum(count for row in rows for answer, count in row["answers"].items() if answer.endswith((": verified", ": violation")))
+        yield (f"random methods in {label}, checker {checker}: {sum(row['methods'] for row in rows):,} methods, {sum(row['questions'] for row in rows):,} claims, "
+               f"{decided:,} decided, {sum(len(summary['wrong']) for summary in all_of)} wrong")
 
 
 def said(row):
@@ -130,6 +144,8 @@ def main():
             print(f"{name:<24}{side:<7}{expected:<11}{said(first):<26}{said(last):<26}{last['label'] if last else '':<10}{why}")
     print(f"\n{decided} of {total} rows as registered, {before} on the baseline")
     print(both(runs))
+    for line in compared(args.runs):
+        print(line)
 
 
 if __name__ == "__main__":
