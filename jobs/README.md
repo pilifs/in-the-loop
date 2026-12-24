@@ -1733,7 +1733,8 @@ the collector's work. A landed result can still have a pending review delivery. 
 
 Watch `python3 jobs/pipeline.py view` for the first job. When the writer has admitted its result,
 add `--use-result JOB` to the second `python3 jobs/pipeline.py submit`. Repeat the option for each input.
-If the second job also asks for a readiness, its resolution is given the same inputs.
+If the second job also asks for a readiness, the resolver uses the inputs of the requester it selects.
+When requesters share the same source revision, the first eligible one supplies those inputs, even if it has none.
 The producer stays in its private workspace. The watcher handles collection, review and landing,
 including incomplete setups. A receipt on another private head alone cannot supply an input.
 

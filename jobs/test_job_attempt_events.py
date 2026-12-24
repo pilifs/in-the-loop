@@ -101,6 +101,29 @@ class Submissions(Batches):
         self.assertEqual(result["data"]["spec"], job_events.spec_digest(stored))
         self.assertEqual(result["data"]["file_action"], "write")
 
+    def test_a_shared_resolution_uses_only_the_selected_requesters_inputs(self):
+        from types import SimpleNamespace
+        task = dict(task=dict(name="offline"))
+        key = pipeline.readiness.key(task)
+        given = [dict(job="earlier", canonicalCommit="a" * 40, receiptSha256="b" * 64)]
+        jobs = [dict(id=name, source="c" * 40, state="waiting", labels={"proof-producer": [name]}) for name in ("first", "second")]
+        jobs[0]["resultInputs"] = given
+        wanted = [job["id"] for job in jobs]
+        view = dict(jobs=jobs, snapshot=dict(queueHeads=[]), idle=True,
+                    readiness=[dict(key=key, wantedBy=wanted, unanswered=True, state="waiting", resolvers=[])])
+        keeper = pipeline.sha256(json.dumps({key: wanted}, sort_keys=True).encode())
+        args = SimpleNamespace(keys=[key], dry_run=False, json=True, keeper=keeper, again=False)
+        with (mock.patch.object(pipeline, "view_of", return_value=view),
+              mock.patch.object(pipeline, "request_operation", return_value=task),
+              mock.patch.object(pipeline, "show", return_value=json.dumps(task)),
+              mock.patch.object(pipeline, "submitted_by", return_value=dict(at="2026-12-15T01:00:00Z")),
+              mock.patch.object(pipeline, "sources_not_allowed", return_value=[])):
+            self.assertEqual(pipeline.cmd_resolve(args), 0)
+        name, = self.job_files()
+        stored = json.loads((self.root / name).read_bytes())
+        self.assertEqual(stored["labels"]["proof-producer"], ["second"])
+        self.assertNotIn("resultInputs", stored)
+
     def test_interrupted_map_publication_keeps_only_a_start_then_retry_reuses_the_files(self):
         first = Observation(Invocation("request", "one"))
         with mock.patch.object(batch, "save_view", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):

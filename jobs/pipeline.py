@@ -3722,8 +3722,8 @@ def cmd_resolve(args):
         if asking and not source:
             skipped.append({"key": key, "why": "the selected source does not contain this operation"})
             continue
-        # The task may read the results its requester was given (--use-result), which that tree does not hold.
-        given = next((j["resultInputs"] for j in consumers if j.get("source") == source and j.get("resultInputs")), None)
+        # Several requesters can share a tree. Only the selected requester's --use-result pins belong to this task.
+        given = next((j.get("resultInputs") for j in consumers if j.get("source") == source), None)
         job = ordered({
             "schema": JOB_SCHEMA_V2, "id": new_id(f"resolve {key[:12]} {operation.get('title') or ''}", at), "title": title,
             **({"source": {"revision": source}} if source else {}), **({"resultInputs": given} if given else {}),
