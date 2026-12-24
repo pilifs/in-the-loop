@@ -6,7 +6,7 @@
 
 use super::bounds::Range;
 use super::cycles::{CYCLES, OTHER, POSITION};
-use super::{is_const, Bits, Blaster, Def, Lit, Sum, FALSE};
+use super::{is_const, is_zero_const, Bits, Blaster, Def, Lit, Sum, FALSE};
 
 /// The most conditions that one choice has tried along with a position, and how deep in its own they are looked for.
 const ATOMS: usize = 3;
@@ -23,17 +23,23 @@ impl Blaster {
         if self.positions.is_empty() || is_const(c) {
             return None;
         }
-        let word = match self.same_where(a.1, a.0, b.0).or_else(|| self.same_where(b.1, b.0, a.0)) {
+        let word = match self.same_where(a.1, a.0, b.0).or_else(|| self.same_where(b.1, b.0, a.0)).or_else(|| self.same_by_size(a, b)) {
             Some(word) => word,
             None => self.choice_of(c, a, b)?,
         };
         if self.depends_on(&word) & CYCLES == 0 {
             return Some((word, None));
         }
-        let [a, b] = [a, b].map(|(word, conditions)| {
+        let mut ranges = [a, b].map(|(word, conditions)| {
             let bounds = self.bounds(conditions);
             self.limits_under(&bounds, word)
         });
+        // Where one is known not to be negative, whether the other is not either is worth trying.
+        if (ranges[0].0 < 0) != (ranges[1].0 < 0) {
+            let (word, conditions) = if ranges[0].0 < 0 { a } else { b };
+            ranges[usize::from(ranges[0].0 >= 0)] = self.reach(conditions, word);
+        }
+        let [a, b] = ranges;
         Some((word, Some((a.0.min(b.0), a.1.max(b.1)))))
     }
 
@@ -59,13 +65,13 @@ impl Blaster {
             return None;
         }
         let width = a.len();
-        let (x, y) = (self.sums.of(a), self.sums.of(b));
-        for (conditions, apart, other) in [(on_a, x.with(-1, &y, width)?, b), (on_b, y.with(-1, &x, width)?, a)] {
-            let none = self.on_positions(conditions, apart, width);
-            if none.is_some_and(|sum| sum == Sum::of_constant(0)) {
+        let same = self.eq(a, b);
+        for (conditions, other) in [(on_a, b), (on_b, a)] {
+            if self.at_all(conditions, same) {
                 return Some(other.clone());
             }
         }
+        let (x, y) = (self.sums.of(a), self.sums.of(b));
         let ids: std::collections::BTreeSet<u32> = x.terms().iter().chain(y.terms()).map(|t| t.0).collect();
         let times = |sum: &Sum, id| sum.terms().iter().find(|t| t.0 == id).map_or(0, |t| t.1);
         let (mut both, mut mine, mut theirs, mut chosen) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
@@ -192,6 +198,23 @@ impl Blaster {
         None
     }
 
+    /// The one of two words on the paths of their conditions that is the other one too, as nothing else is left there for their
+    /// difference: any second is the sum it was computed as also on the path that it is zero on.
+    fn same_by_size(&mut self, a: (&Bits, &[Lit]), b: (&Bits, &[Lit])) -> Option<Bits> {
+        let width = a.0.len();
+        let apart = self.sums.of(a.0).with(-1, &self.sums.of(b.0), width)?;
+        [(b.1, a.0), (a.1, b.0)].into_iter().find_map(|(conditions, word)| {
+            let bounds = self.bounds(conditions);
+            (self.sum_under(&bounds, &apart, width) == (0, 0)).then(|| word.clone())
+        })
+    }
+
+    /// The word that another one is a choice of, or nothing.
+    pub(super) fn or_nothing(&self, x: &Bits) -> Option<Bits> {
+        let (a, b) = self.sums.chosen(x)?;
+        if is_zero_const(&b) { Some(a) } else { is_zero_const(&a).then_some(b) }
+    }
+
     /// Notes the two words that a word is one of.
     pub(in super::super) fn chosen_from(&mut self, x: &Bits, a: &Bits, b: &Bits) {
         if !self.positions.is_empty() {
@@ -202,11 +225,30 @@ impl Blaster {
 
 #[cfg(test)]
 mod tests {
+    use super::super::cycles::tests::days;
     use super::*;
+
+    /// Where a few days are none on one path, the day less these is the day there. That one is the choice for both paths then,
+    /// and not the other.
+    #[test]
+    fn a_choice_is_the_word_that_the_other_one_is_on_its_path() {
+        let mut b = Blaster::new();
+        let (x, conditions, ..) = day(&mut b);
+        let (few, c, zero) = (b.fresh(3), b.var(), b.constant(0, 64));
+        let few = b.sext(&few, 64);
+        let less = b.sub(&x, &few);
+        let none = [b.sle(&few, &zero), b.sle(&zero, &few)];
+        let some = conditions.clone();
+        let none = [&conditions[..], &none].concat();
+        assert_eq!(b.choice(c, (&x, &some), (&less, &none)).unwrap().0, x);
+        assert_eq!(b.choice(c, (&x, &none), (&less, &some)).unwrap().0, less);
+        let (word, _) = b.choice(c, (&x, &some), (&less, &some)).unwrap();
+        assert!(word != x && word != less, "neither where any is left");
+    }
 
     /// An input as 1,461 days times its cycles and a day of one, what is true of both, the cycles and the day.
     fn day(b: &mut Blaster) -> (Bits, Vec<Lit>, Bits, Bits) {
-        let (x, conditions) = b.cycled(64, 1461, 0);
+        let (x, conditions) = days(b, 1461, 0);
         let sum = b.sum_of(&x);
         let of = |b: &Blaster, k: i128| b.word_of(sum.terms().iter().find(|t| t.1 == k).unwrap().0);
         (x, conditions, of(b, 1461), of(b, 1))

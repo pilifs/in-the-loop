@@ -265,8 +265,8 @@ pub struct Options {
     /// In a pair of versions, whether a call of a static method both versions share may be taken as one function
     /// of both ([`ties`]). A check it leaves undecided runs again without ([`check`]).
     pub calls_as_one_function: bool,
-    /// The longs among the parameters that are written as cycles and a position in one ([`cycles`]). [`check`] adds them as
-    /// it finds that a check needs them.
+    /// The ints and longs among the parameters that are written as cycles and a position in one ([`cycles`]). [`check`] adds
+    /// them as it finds that a check needs them.
     pub cycles: Vec<cycles::Input>,
 }
 
@@ -595,7 +595,7 @@ pub struct Stats {
     pub inputs_tried: u64,
     #[serde(skip_serializing_if = "is_zero")]
     pub calls_tried: u64,
-    /// The size of the cycles that each input written as cycles and a position in one has. Absent where none is.
+    /// How many values a cycle has, for each input written as cycles and a position in one. Absent where none is.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub cycles: Vec<i64>,
     pub solving_seconds: f64,
@@ -983,8 +983,6 @@ struct Decoded {
     /// Per instruction, whether control can reach it from more than one place (the instruction after an `if`'s
     /// scope, a loop header, a handler): where the paths that reach it are merged ([`Engine::merge`]).
     joins: Vec<bool>,
-    /// Whether it returns in more than one place.
-    returns: bool,
     /// Whether an instruction is where a loop is left: a join once paths are merged eagerly ([`Engine::eager`]).
     exits: Vec<bool>,
     /// By instruction, the locals that are live before it: read on some way from there before they are written
@@ -1121,7 +1119,8 @@ struct Path {
     /// The conditions that followed from those before them, in a check that merges for a position's sake ([`cycles`]): they
     /// have no part in what sets the path apart from another it is merged with.
     decided: Vec<Lit>,
-    /// Whether the path has just come back from a method with more than one return, where such a check merges too.
+    /// Whether the path has just come back from a call, where such a check merges too: the call may have been one on each of
+    /// several objects.
     returned: bool,
 }
 
@@ -1841,7 +1840,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         conflicts: engine.b.work(),
         inputs_tried: engine.b.listed,
         calls_tried: engine.b.tries,
-        cycles: engine.cycles.iter().map(|input| input.size).collect(),
+        cycles: engine.cycles.iter().map(|input| input.cycle()).collect(),
         solving: engine.b.solving.as_secs_f64(),
         evaluated: engine.b.evaluated,
         evaluating: engine.b.evaluating.as_secs_f64(),
@@ -1894,6 +1893,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
             Ok(shape) => shape,
             Err(why) => break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(why))),
         };
+        let made = engine.cycled_parameters(&descriptor.params, &mut cond);
         for t in &descriptor.params {
             if let Some(why) = unsupported_parameter(t) {
                 break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("outside the fragment: {why}"))));
@@ -1976,6 +1976,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                 continue;
             }
             let bits = match t {
+                Type::Int | Type::Long if made.contains_key(&slot) => made[&slot].clone(),
                 Type::Boolean => {
                     let mut v = vec![FALSE; 32];
                     v[0] = engine.b.var();
@@ -1995,15 +1996,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                 }
                 Type::Int => engine.b.int_input(options_in.int_intervals.get(&slot).copied()),
                 Type::Float => engine.b.fresh(32),
-                Type::Long => match options.cycles.iter().find(|input| input.slot == slot) {
-                    Some(input) => {
-                        let (word, conditions) = engine.b.cycled(64, input.size, input.offset);
-                        cond.extend(conditions.into_iter().filter(|&c| c != TRUE));
-                        word
-                    }
-                    None => engine.b.fresh(64),
-                },
-                Type::Double => engine.b.fresh(64),
+                Type::Long | Type::Double => engine.b.fresh(64),
                 _ => unreachable!(),
             };
             engine.params.push((slot, t.clone(), bits.clone()));
@@ -2099,8 +2092,9 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                     break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("outside the fragment: {what}"))) })
                 }
                 Err(Stop::Budget(what)) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(what)) }),
-                Err(stop @ Stop::Again(input)) => {
-                    break 'search Ok(if best.is_some() { violation(&engine, best) } else { Outcome { wanted: Some(input), ..outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop))) } })
+                Err(Stop::Again(input)) => {
+                    let why = Some(stop_text(&Stop::Again(input.clone())));
+                    break 'search Ok(if best.is_some() { violation(&engine, best) } else { Outcome { wanted: Some(input), ..outcome(&engine, Verdict::Unverifiable, Input::default(), None, why) } })
                 }
             }
         }
@@ -2218,7 +2212,7 @@ fn site(frame: &Frame) -> Site {
 fn stop_text(stop: &Stop) -> String {
     match stop {
         Stop::Unsupported(s) | Stop::Budget(s) => s.clone(),
-        Stop::Again(input) => format!("parameter {} is to be written as cycles of {}", input.slot, input.size),
+        Stop::Again(input) => format!("parameter {} is to be written as cycles of {}", input.slot, input.cycle()),
     }
 }
 
@@ -2280,7 +2274,6 @@ impl<'a> Engine<'a> {
             }
         }
         let joins: Vec<bool> = ways_in.iter().map(|&n| n >= 2).collect();
-        let returns = insns.iter().filter(|insn| matches!(insn, Insn::Return(_))).count() > 1;
         let mut loops: BTreeMap<u32, u32> = BTreeMap::new();
         for (i, insn) in insns.iter().enumerate() {
             for target in insn.targets().into_iter().filter(|t| *t <= pcs[i]) {
@@ -2354,7 +2347,7 @@ impl<'a> Engine<'a> {
             }
         }
         let lines = pcs.iter().map(|&pc| code.line_at(pc)).collect();
-        Ok(Rc::new(Decoded { insns, pcs, index, handlers: code.exception_table.clone(), max_locals: code.max_locals as usize, lines, joins, returns, exits, live, loops, descriptor: descriptor.to_string() }))
+        Ok(Rc::new(Decoded { insns, pcs, index, handlers: code.exception_table.clone(), max_locals: code.max_locals as usize, lines, joins, exits, live, loops, descriptor: descriptor.to_string() }))
     }
 
     /// Whether the paths are many enough to be merged eagerly ([`Options::merge_heaps_after`]): heaps of two shapes
@@ -2478,7 +2471,7 @@ impl<'a> Engine<'a> {
     }
 
     /// Whether every input of the path makes `c` true, asked within a branch probe's budget. No answer in it is no,
-    /// so that a rule resting on `c` is left out. The path keeps its models.
+    /// so that a rule resting on `c` is left out. The path keeps its models, and gains one at another position that says no.
     fn implied(&mut self, path: &mut Path, c: Lit) -> Result<bool, Stop> {
         if c == TRUE || path.cond.contains(&c) {
             return Ok(true);
@@ -2486,12 +2479,20 @@ impl<'a> Engine<'a> {
         if c == FALSE || path.cond.contains(&-c) || path.models.iter_mut().any(|model| !self.b.holds(model, c)) {
             return Ok(false);
         }
-        let mut holds = self.b.known_by_size(&path.cond, c) == Some(true) || matches!(self.at_a_position(path, -c), Some(None));
-        if !holds {
-            let mut assumptions = path.cond.clone();
-            assumptions.push(-c);
-            holds = self.probe(&assumptions)? == Some(false);
-        }
+        let holds = self.b.known_by_size(&path.cond, c) == Some(true) || match self.at_a_position(path, -c) {
+            Some(None) => true,
+            Some(Some(model)) => {
+                if path.models.len() < MOST_MODELS {
+                    path.models.push(model);
+                }
+                false
+            }
+            None => {
+                let mut assumptions = path.cond.clone();
+                assumptions.push(-c);
+                self.probe(&assumptions)? == Some(false)
+            }
+        };
         if holds {
             self.decide(path, c);
         }
@@ -2925,6 +2926,9 @@ impl<'a> Engine<'a> {
                 }
             }
             self.initialise_alike(&mut group);
+            if self.b.has_positions() {
+                group.sort_by_cached_key(|path| self.constants(path));
+            }
         }
         let mut merged: Vec<Path> = Vec::new();
         for mut path in group {
@@ -3886,7 +3890,7 @@ impl<'a> Engine<'a> {
         // Where no object is the target the reference is null, which throws; there the value is any of them.
         let (_, mut value) = values.pop().expect("a choice has an object or two options");
         while let Some((g, v)) = values.pop() {
-            value = choose(&mut self.b, g, &v, &value).ok_or_else(|| Stop::Unsupported(format!("fields {name} of different kinds")))?;
+            value = self.choose_on(path, g, &v, &value).ok_or_else(|| Stop::Unsupported(format!("fields {name} of different kinds")))?;
         }
         let null = self.any(&null);
         self.branch_throw(path, null, "java/lang/NullPointerException", value)
@@ -4409,7 +4413,7 @@ impl<'a> Engine<'a> {
                 // The branch on what it leaves is one comparison of the longs.
                 let frame = path.frames.last().expect("a frame");
                 if let Some(&Insn::If(cond, target)) = frame.code.insns.get(frame.at + 1) {
-                    let c = if !equal { self.compare_longs(path, cond, &x, &y) } else if matches!(cond, Cond::Eq | Cond::Le | Cond::Ge) { TRUE } else { FALSE };
+                    let c = if !equal { self.compare_on(path, cond, &x, &y) } else if matches!(cond, Cond::Eq | Cond::Le | Cond::Ge) { TRUE } else { FALSE };
                     self.advance(path);
                     return self.conditional(path, c, target);
                 }
@@ -4431,13 +4435,13 @@ impl<'a> Engine<'a> {
             Insn::If(cond, target) => {
                 let x = self.pop_int(path)?;
                 let zero = self.b.constant(0, 32);
-                let c = self.compare(cond, &x, &zero);
+                let c = self.compare_on(path, cond, &x, &zero);
                 return self.conditional(path, c, target);
             }
             Insn::IfICmp(cond, target) => {
                 let y = self.pop_int(path)?;
                 let x = self.pop_int(path)?;
-                let c = self.compare(cond, &x, &y);
+                let c = self.compare_on(path, cond, &x, &y);
                 return self.conditional(path, c, target);
             }
             // Over known references these are constants; over a symbolic one, formulas of its guards.
@@ -4480,7 +4484,7 @@ impl<'a> Engine<'a> {
                 if path.frames.is_empty() {
                     return Ok(Some(End::Returned));
                 }
-                path.returned = returned.code.returns && !self.cycles.is_empty();
+                path.returned = !self.cycles.is_empty();
                 // A `<clinit>` returned: its class is initialized, and the instruction that ran it runs again.
                 if let Some(c) = returned.initializes {
                     // In a lemma's proof, what it made a caller may change before anything else reads it (an
@@ -6904,19 +6908,6 @@ impl<'a> Engine<'a> {
         Ok(())
     }
 
-    /// A comparison of two longs on the path.
-    fn compare_longs(&mut self, path: &Path, cond: Cond, x: &Bits, y: &Bits) -> Lit {
-        let less = match cond {
-            Cond::Lt | Cond::Ge => self.b.less_by(&path.cond, x, y),
-            Cond::Gt | Cond::Le => self.b.less_by(&path.cond, y, x),
-            Cond::Eq | Cond::Ne => None,
-        };
-        match less {
-            Some(less) => if matches!(cond, Cond::Lt | Cond::Gt) { less } else { -less },
-            None => self.compare(cond, x, y),
-        }
-    }
-
     fn compare(&mut self, cond: Cond, x: &Bits, y: &Bits) -> Lit {
         match cond {
             Cond::Eq => self.b.eq(x, y),
@@ -7300,7 +7291,7 @@ mod tests {
     fn a_joined_condition_is_not_left_out_for_one_that_follows_from_it() {
         let mut b = Blaster::new();
         b.defer();
-        let (day, guard) = b.cycled(64, 1461, 0);
+        let (day, guard) = b.cycled(64, &bits::Shape { units: Vec::new(), size: 1461, offset: 0 }, (i64::MIN.into(), i64::MAX.into()));
         let day = b.cycled_literals()[day.len()..].to_vec();
         let [three, five, ten, fifteen, twenty, thirty] = [3, 5, 10, 15, 20, 30].map(|n| b.constant(n, 64));
         let [below_five, below_ten, below_twenty] = [five, ten, twenty].map(|n| b.slt(&day, &n));

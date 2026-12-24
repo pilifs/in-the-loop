@@ -538,3 +538,80 @@ fn a_calendar_is_right_on_every_day_it_can_count() {
         assert_eq!(answer.search.unwrap().native.unwrap().cycles, cycles, "{method} where {guard}");
     }
 }
+
+/// A program on JDK 21.0.13 where that is installed. A later one keeps its zone offsets in an array of atomic references,
+/// which the checker does not run.
+fn on_21(program: &str) -> Command {
+    let jdk = std::env::var_os("HOME").map(|home| Path::new(&home).join(".sdkman/candidates/java/21.0.13.0+9-tem"));
+    let Some(jdk) = jdk.filter(|jdk| jdk.join("bin/javac").is_file()) else { return Command::new(program) };
+    let own = jdk.join("bin").join(program);
+    let mut command = if own.is_file() { Command::new(own) } else { Command::new(program) };
+    command.env("PATH", format!("{}:{}", jdk.join("bin").display(), std::env::var("PATH").unwrap_or_default())).env("JAVA_HOME", jdk);
+    command
+}
+
+/// A claim of the `Stamps` fixture with its guard, how many of its values a cycle has, and where it is wrong.
+type Claim<'a> = (&'a str, &'a str, i64, Option<fn(i64) -> bool>);
+
+/// Runs the fixture on the JVM and then the claims, side by side.
+fn stamps(claims: &[Claim]) {
+    let work = tempfile::tempdir().unwrap();
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/arithmetic/Stamps.java");
+    run(on_21("javac").args(["-proc:none", "-parameters", "-g", "-d"]).arg(work.path()).arg(source));
+    run(on_21("java").arg("-cp").arg(work.path()).arg("Stamps"));
+    std::thread::scope(|scope| {
+        for claim in claims {
+            scope.spawn(|| stamp(work.path(), claim));
+        }
+    });
+}
+
+fn stamp(classes: &Path, &(method, guard, cycle, wrong): &Claim) {
+    let mut command = on_21(env!("CARGO_BIN_EXE_jvmcontract"));
+    command.args(["prove", &format!("Stamps#{method}"), "--classes"]).arg(classes);
+    command.args(["--assume", guard, "--assert", "result", "--engine", "native", "--gaps", "strict", "--timeout", "20", "--json"]);
+    let answer: serde_json::Value = serde_json::from_slice(&command.output().unwrap().stdout).unwrap();
+    let answer = &answer[0];
+    if answer["problem"].as_str().is_some_and(|p| p.contains("java.util.concurrent.atomic.AtomicReferenceArray")) {
+        eprintln!("skipped {method}: no JDK 21.0.13 here, and a later one is not run this far");
+        return;
+    }
+    match wrong {
+        None => assert_eq!(answer["verdict"], "verified", "{method}: {answer}"),
+        Some(wrong) => {
+            assert!(answer["verdict"] == "violation" && answer["replay"]["reproduced"] == true, "{method}: {answer}");
+            let value = &answer["counterexample"]["inputs"][0]["value"];
+            // A long is a text there.
+            assert!(wrong(value.as_i64().or_else(|| value.as_str()?.parse().ok()).unwrap()), "{method}: {value}");
+        }
+    }
+    assert_eq!(answer["search"]["native"]["cycles"], serde_json::json!([cycle]), "{method}");
+}
+
+/// A day may be an int, or come out of the JDK's table of boxes. Every int is a day, and only the last has no next one. An
+/// int of seconds is less than one cycle of them.
+#[test]
+fn a_day_may_be_an_int_or_in_a_box() {
+    jvmcontract::tool_tier!();
+    stamps(&[
+        ("ofInt", "true", 146_097, None),
+        ("nextInt", "true", 146_097, Some(|day| day == 2_147_483_647)),
+        ("ofBox", "day >= -365243219162L && day <= 365241780471L", 146_097, None),
+        ("secondsOfInt", "true", 12_622_780_800, None),
+    ]);
+}
+
+/// A day may be computed from seconds or milliseconds, in a zone some seconds away. The input is then written in all of
+/// these units. Every long of milliseconds is a time, and every second that has a date is one at every offset. The claims
+/// that are false on one input or before 1970 are refuted there.
+#[test]
+fn a_timestamp_is_a_day_and_a_time_of_it_in_any_zone() {
+    jvmcontract::tool_tier!();
+    let seconds = "second >= -31557014135532000L && second <= 31556889832715999L && offset >= -64800 && offset <= 64800";
+    stamps(&[
+        ("atOffset", seconds, 12_622_780_800, None),
+        ("atAllButOne", seconds, 12_622_780_800, Some(|second| second == 1_234_567_890_123)),
+        ("andBack", "true", 12_622_780_800_000, None),
+        ("dayByDivision", "true", 12_622_780_800_000, Some(|millis| millis < 0 && millis % 86_400_000 != 0)),
+    ]);
+}

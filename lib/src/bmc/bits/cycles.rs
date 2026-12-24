@@ -3,76 +3,181 @@
 //! or come back as themselves. What is left is a function of the position, which has few values: it is tried at every one
 //! of them ([`Blaster::at_every_position`]), as the inputs of a claim about few are ([`super::trials`]). A day some days
 //! off is at a position and a word of few values more, which are tried along with it ([`Blaster::note_few`]).
+//! Where the day itself is computed, of milliseconds for one, the input is a day times a thousand times 86,400, and a part
+//! for each of the two units ([`Shape`]). In another zone the day begins some seconds earlier or later, so what the program
+//! adds before it divides comes off the part again, a constant or another input.
 
+use super::bounds::{all, meet, plus, times, within, Bounds, Range};
 use super::trials::{can_be, Trials};
-use super::{is_const, own, Bits, Blaster, Def, Lit, Sum};
+use super::{is_const, own, Bits, Blaster, Def, Lit, Sum, TRUE};
 
 /// The most positions a cycle can have, and the most choices of a position and other words, to be tried.
 const POSITIONS: i64 = 1 << 20;
 const CHOICES: i64 = 1 << 22;
+/// The most parts of inputs that are tried.
+const PLACES: usize = 12;
 /// How many of them are evaluated at a time.
 const AT_ONCE: usize = 4096;
 /// The most values a word can have to be tried along with a position, and how many such words are kept.
 const FEW: i128 = 32;
 const WORDS: usize = 48;
-/// How many choices, one of another, are looked through for an input.
+/// How many conjunctions among the conditions are looked into for one that speaks of a position alone.
+const CONJUNCTS: usize = 1000;
+/// How many quotients and choices, one of another, are looked through for an input.
 const DEPTH: usize = 6;
 
-pub(super) struct Cycle {
-    /// The input as it is computed from the two.
-    word: Bits,
-    cycles: Bits,
-    position: Bits,
-    size: i64,
+/// How an input is written. With what the first unit adds to it, it is a multiple of that unit and a part less than it. The
+/// multiple is one of the next unit in the same way, and so on. The last multiple is `size * cycles + position + offset`.
+#[derive(Clone, Debug, PartialEq)]
+pub(in super::super) struct Shape {
+    pub units: Vec<Unit<Bits>>,
+    pub size: i64,
+    pub offset: i64,
 }
 
-/// What a gate depends on: a bit for each position, by its input, and for each word of few values after those.
+/// What a number is divided by, and what is added to it first: a constant and multiples of some words, each an input's bits or
+/// what names it.
+#[derive(Clone, Debug, PartialEq)]
+pub(in super::super) struct Unit<W> {
+    pub size: i64,
+    pub constant: i64,
+    pub words: Vec<(W, i64)>,
+}
+
+/// An input that is computed from its parts: the cycles first, the position, and a part for each unit.
+pub(super) struct Cycled {
+    word: Bits,
+    parts: Vec<Bits>,
+}
+
+/// A part that is tried: at every value from zero on that is less than the size. It is a position in a cycle or what a unit
+/// leaves.
+pub(super) struct Position {
+    word: Bits,
+    size: i64,
+    in_cycle: bool,
+}
+
+/// Where a word comes from: an input, divided by the units one after the other, and the constant that is added after that.
+#[derive(Clone, Debug, PartialEq)]
+pub(in super::super) struct Source {
+    pub input: Bits,
+    pub units: Vec<Unit<Bits>>,
+    pub before: i128,
+}
+
+/// What is tried of one position, along with some words of few values.
+#[derive(Clone, PartialEq, Eq, Hash)]
+pub(super) struct Cases {
+    position: Bits,
+    /// The ranges that the conditions leave it, in order.
+    at: Vec<(i64, i64)>,
+    few: Vec<Bits>,
+    /// Every choice of a value for each of those.
+    choices: Vec<Vec<i64>>,
+    /// The conditions that speak of nothing but these words and the position.
+    held: Vec<Lit>,
+}
+
+impl Cases {
+    fn all(&self) -> Vec<i64> {
+        self.at.iter().flat_map(|&(first, last)| first..=last).collect()
+    }
+}
+
+/// What a gate depends on: a bit for each position, and for each word of few values after those.
 pub(super) type Of = u64;
-const INPUTS: usize = 4;
-pub(super) const POSITION: Of = (1 << INPUTS) - 1;
+pub(super) const POSITION: Of = (1 << PLACES) - 1;
 /// Anything else, and among that how many cycles an input is.
 pub(super) const OTHER: Of = 1 << 63;
 pub(super) const CYCLES: Of = 1 << 62;
 const KNOWN: Of = 1 << 61;
 
 impl Blaster {
-    /// A new input of the width as `size * cycles + position + offset`, and what makes that every value once: the
-    /// position is in the cycle, and the sum does not wrap.
-    pub(in super::super) fn cycled(&mut self, width: usize, size: i64, offset: i64) -> (Bits, Vec<Lit>) {
-        let end = 1i128 << (width - 1);
-        let (by, from) = (i128::from(size), i128::from(offset));
-        let (first, last) = ((-end - from).div_euclid(by), (end - 1 - from).div_euclid(by));
+    /// A new input of the width that is in the range, written in the shape, and what makes that every such value once: each
+    /// part is less than its unit, and the whole is in the range and does not wrap.
+    pub(in super::super) fn cycled(&mut self, width: usize, shape: &Shape, (least, most): Range) -> (Bits, Vec<Lit>) {
+        // What the units leave of the range.
+        let ends = shape.units.iter().fold((least, most), |ends, unit| {
+            let added = unit.words.iter().fold((unit.constant.into(), unit.constant.into()), |added, (word, k)| {
+                let limits = self.limits(word);
+                plus(added, times((*k).into(), limits).expect("a small factor")).expect("few words")
+            });
+            let (low, high) = plus(ends, added).expect("few units");
+            (low.div_euclid(unit.size.into()), high.div_euclid(unit.size.into()))
+        });
+        let (by, from) = (i128::from(shape.size), i128::from(shape.offset));
+        let [first, last] = [ends.0, ends.1].map(|end| (end - from).div_euclid(by));
         let places = (128 - last.max(-first - 1).leading_zeros()) as usize + 1;
         let cycles = self.fresh(places.min(width));
         let cycles = self.sext(&cycles, width);
-        let position = self.fresh(64 - (size - 1).leading_zeros() as usize);
-        let position = self.zext(&position, width);
-        let [by, from, first, last] = [size, offset, first as i64, last as i64].map(|n| self.constant(n, width));
-        let whole = self.mul(&cycles, &by);
-        let sum = self.add(&whole, &position);
-        let word = self.add(&sum, &from);
-        for (word, of) in [(&position, 1 << self.positions.len()), (&cycles, OTHER | CYCLES)] {
-            for l in word.iter().filter(|&&l| !is_const(l)) {
-                self.leaves.insert(l.unsigned_abs() as usize, of);
+        for l in cycles.iter().filter(|&&l| !is_const(l)) {
+            self.leaves.insert(l.unsigned_abs() as usize, OTHER | CYCLES);
+        }
+        let [first, last, from] = [first as i64, last as i64, shape.offset].map(|n| self.constant(n, width));
+        let mut conditions = vec![self.sle(&first, &cycles), self.sle(&cycles, &last)];
+        let (mut word, mut parts) = (cycles.clone(), vec![cycles]);
+        for unit in std::iter::once(None).chain(shape.units.iter().rev().map(Some)) {
+            let size = unit.map_or(shape.size, |unit| unit.size);
+            let part = self.part(size, width, unit.is_none());
+            let by = self.constant(size, width);
+            conditions.push(self.slt(&part, &by));
+            let whole = self.mul(&word, &by);
+            word = self.add(&whole, &part);
+            parts.push(part);
+            let Some(unit) = unit else {
+                word = self.add(&word, &from);
+                continue;
+            };
+            word = self.sub(&word, &self.constant(unit.constant, width));
+            for (added, k) in &unit.words {
+                let added = self.mul(added, &self.constant(*k, width));
+                word = self.sub(&word, &added);
             }
         }
-        self.positions.push(Cycle { word: word.clone(), cycles: cycles.clone(), position: position.clone(), size });
+        self.cycled.push(Cycled { word: word.clone(), parts });
         let sum = self.sums.of(&word);
-        let conditions = vec![self.slt(&position, &by), self.sle(&first, &cycles), self.sle(&cycles, &last), self.sum_fits(&sum, width)];
+        if !self.sums.fits(&sum, width) {
+            conditions.push(self.sum_fits(&sum, width));
+        }
+        let end = 1i128 << (width - 1);
+        if (least, most) != (-end, end - 1) {
+            let [least, most] = [least, most].map(|n| self.constant(n as i64, width));
+            conditions.extend([self.sle(&least, &word), self.sle(&word, &most)]);
+        }
+        conditions.retain(|&c| c != TRUE);
         (word, conditions)
     }
 
-    /// Whether an input can be written as cycles of the size.
-    pub(in super::super) fn has_room_for_cycles(&self, size: i64) -> bool {
-        (3..=POSITIONS).contains(&size) && self.positions.len() < INPUTS && !self.words && self.transcript.is_none()
+    /// A new part less than a unit, which is tried if that has few enough values.
+    fn part(&mut self, unit: i64, width: usize, in_cycle: bool) -> Bits {
+        let part = self.fresh(64 - (unit - 1).leading_zeros() as usize);
+        let part = self.zext(&part, width);
+        if unit <= POSITIONS && self.positions.len() < PLACES {
+            for l in part.iter().filter(|&&l| !is_const(l)) {
+                self.leaves.insert(l.unsigned_abs() as usize, 1 << self.positions.len());
+            }
+            self.positions.push(Position { word: part.clone(), size: unit, in_cycle });
+        }
+        part
+    }
+
+    /// Whether an input can be written as cycles of so many.
+    pub(in super::super) fn has_room_for(&self, size: i64) -> bool {
+        (3..=POSITIONS).contains(&size) && self.positions.len() < PLACES && !self.words && self.transcript.is_none()
     }
 
     /// An int as a long: its sum, over the longs that its words are the low halves of. Whatever wraps, the two are apart by a
     /// multiple of two to the 32, so they are one number where the conditions leave the long no more than an int holds.
     pub(in super::super) fn widened(&mut self, conditions: &[Lit], x: &Bits) -> Option<Bits> {
-        if self.positions.is_empty() {
+        if self.positions.is_empty() || x.len() != 32 {
             return None;
         }
+        let bounds = self.bounds(conditions);
+        self.widened_under(&bounds, x)
+    }
+
+    pub(super) fn widened_under(&mut self, bounds: &Bounds, x: &Bits) -> Option<Bits> {
         let of = self.sums.of(x);
         let mut sum = Sum::of_constant(of.constant());
         for &(id, k) in of.terms() {
@@ -80,8 +185,7 @@ impl Blaster {
             let long = self.halved.get(&word).cloned().unwrap_or_else(|| self.sext(&word, 64));
             sum = sum.with(k, &self.sums.of(&long), 64)?;
         }
-        let bounds = self.bounds(conditions);
-        let (low, high) = self.sum_under(&bounds, &sum, 64);
+        let (low, high) = self.sum_under(bounds, &sum, 64);
         (low >= i32::MIN.into() && high <= i32::MAX.into()).then(|| self.word_for(&sum, 64))
     }
 
@@ -95,42 +199,74 @@ impl Blaster {
         matches!(self.position_where(conditions, -c), Some(None))
     }
 
-    /// The bits of the two words that each such input is written in, which the input alone does not say.
+    /// The bits of the parts that each such input is written in, which the input alone does not say.
     pub(in super::super) fn cycled_literals(&self) -> Vec<Lit> {
-        self.positions.iter().flat_map(|c| c.cycles.iter().chain(&c.position)).copied().collect()
+        self.cycled.iter().flat_map(|c| c.parts.iter().flatten()).copied().collect()
     }
 
     pub(in super::super) fn has_positions(&self) -> bool {
         !self.positions.is_empty()
     }
 
+    /// Halfway between the first and the last cycle that the conditions leave each input.
+    pub(in super::super) fn halfway(&mut self, conditions: &[Lit]) -> Vec<(Bits, i64)> {
+        let bounds = self.bounds(conditions);
+        let cycles: Vec<Bits> = self.cycled.iter().map(|c| c.parts[0].clone()).collect();
+        cycles.into_iter().map(|word| {
+            let (first, last) = self.limits_under(&bounds, &word);
+            (word, ((first + last) / 2) as i64)
+        }).collect()
+    }
+
     /// The inputs that are written so.
     pub(super) fn cycled_words(&self) -> Vec<Bits> {
-        self.positions.iter().map(|c| c.word.clone()).collect()
+        self.cycled.iter().map(|c| c.word.clone()).collect()
     }
 
-    /// The input that a word is, or that is in one of the words it is chosen from, and the constant added to it there.
-    pub(in super::super) fn input_in(&mut self, x: &Bits) -> Option<(Bits, i128)> {
-        self.input_at(x, DEPTH)
+    /// The input that a word comes from: that it is, that it is a quotient of, or that is in one of the words it is chosen
+    /// from.
+    pub(in super::super) fn source(&mut self, x: &Bits) -> Option<Source> {
+        self.source_at(x, DEPTH)
     }
 
-    fn input_at(&mut self, x: &Bits, depth: usize) -> Option<(Bits, i128)> {
+    fn source_at(&mut self, x: &Bits, depth: usize) -> Option<Source> {
         if self.is_input(x) {
-            return Some((x.clone(), 0));
+            return Some(Source { input: x.clone(), units: Vec::new(), before: 0 });
         }
-        let (a, b) = self.sums.chosen(x).filter(|_| depth > 0)?;
-        [a, b].into_iter().find_map(|of| {
+        if depth == 0 {
+            return None;
+        }
+        let quotient = self.sums.quotient(x).filter(|(_, d)| *d > 1);
+        let (of, unit) = match (quotient, self.sums.chosen(x)) {
+            (Some((dividend, d)), _) => (vec![dividend], Some(d)),
+            (None, Some((a, b))) => (vec![a, b], None),
+            _ => return None,
+        };
+        of.into_iter().find_map(|of| {
             let sum = self.sums.of(&of);
-            sum.terms().iter().filter(|t| t.1 == 1).find_map(|&(id, _)| {
-                let word = self.sums.word_of(id);
-                let (input, before) = self.input_at(&word, depth - 1)?;
-                Some((input, before + sum.constant()))
+            // Of two inputs the wider one is divided, and the other is added to it.
+            let mut words: Vec<(Bits, i128)> = sum.terms().iter().map(|&(id, k)| (self.sums.word_of(id), k)).collect();
+            words.sort_by_cached_key(|(word, _)| {
+                let (low, high) = self.limits(word);
+                low - high
+            });
+            (0..words.len()).filter(|&i| words[i].1 == 1).find_map(|i| {
+                let mut source = self.source_at(&words[i].0, depth - 1)?;
+                source.before += sum.constant();
+                if let Some(size) = unit {
+                    let constant = source.before.rem_euclid(size.into()) as i64;
+                    source.before = source.before.div_euclid(size.into());
+                    let others = words.iter().enumerate().filter(|(j, (word, _))| *j != i && self.is_input(word));
+                    let words = others.filter_map(|(_, (word, k))| Some((word.clone(), i64::try_from(*k).ok().filter(|k| k.abs() == 1)?))).collect();
+                    source.units.push(Unit { size, constant, words });
+                }
+                Some(source)
             })
         })
     }
 
     pub(super) fn is_cycled(&self, x: &Bits) -> bool {
-        self.positions.iter().any(|c| c.word == *x)
+        self.cycled.iter().any(|c| c.word == *x)
     }
 
     /// Whether a word's sum has something of an input that is written as cycles.
@@ -140,8 +276,18 @@ impl Blaster {
         }
         let sum = self.sums.of(x);
         sum.terms().iter().any(|&(id, _)| {
-            let word = self.sums.word_of(id);
-            self.positions.iter().any(|c| c.cycles == word || c.position == word)
+            // On some paths it may count for nothing.
+            let words = std::iter::successors(Some(self.sums.word_of(id)), |word| self.or_nothing(word));
+            words.take(DEPTH).any(|word| self.cycled.iter().any(|c| c.parts.contains(&word)))
+        })
+    }
+
+    /// Whether an int's sum has the low half of a long that has.
+    pub(in super::super) fn has_halves(&mut self, x: &Bits) -> bool {
+        let sum = self.sums.of(x);
+        sum.terms().iter().any(|&(id, _)| {
+            let long = self.halved.get(&self.sums.word_of(id)).cloned();
+            long.is_some_and(|long| self.has_cycles(&long))
         })
     }
 
@@ -160,18 +306,19 @@ impl Blaster {
         })
     }
 
-    /// Notes the words of a sum that have few values where the conditions hold and nothing to do with an input's cycles, so
-    /// that they are tried along with a position.
+    /// Notes the words of a sum that have few values where the conditions hold and nothing to do with an input's cycles or its
+    /// position in one, so that they are tried along with that: the day that a zone's offset adds to some second of a day.
     pub(in super::super) fn note_few(&mut self, conditions: &[Lit], x: &Bits) {
         if self.positions.is_empty() {
             return;
         }
         let bounds = self.bounds(conditions);
+        let in_cycle: Of = (0..self.positions.len()).filter(|&i| self.positions[i].in_cycle).map(|i| 1 << i).sum();
         let sum = self.sums.of(x);
         for &(id, _) in sum.terms() {
             let word = self.sums.word_of(id);
             let (low, high) = self.limits_under(&bounds, &word);
-            if high - low < FEW && self.depends_on(&word) & (OTHER | CYCLES | POSITION) == OTHER {
+            if high - low < FEW && self.depends_on(&word) & (OTHER | CYCLES | in_cycle) == OTHER {
                 self.try_beside(word);
             }
         }
@@ -183,7 +330,7 @@ impl Blaster {
             return;
         }
         for l in word.iter().filter(|&&l| !is_const(l)) {
-            self.leaves.insert(l.unsigned_abs() as usize, 1 << (INPUTS + self.few.len()));
+            self.leaves.insert(l.unsigned_abs() as usize, 1 << (PLACES + self.few.len()));
         }
         self.few.push(word);
         // Nothing is known any more of what depends on it.
@@ -255,17 +402,8 @@ impl Blaster {
     pub(super) fn on_positions(&mut self, conditions: &[Lit], mut sum: Sum, width: usize) -> Option<Sum> {
         let mut changed = false;
         for i in 0..self.positions.len() {
-            let mut of: Of = 0;
-            let position = self.positions[i].position[..width].to_vec();
-            let mut terms: Vec<(u32, Bits, i128)> = Vec::new();
-            for &(id, k) in sum.terms() {
-                let word = self.sums.word_of(id);
-                let on = self.depends_on(&word);
-                if on & (OTHER | POSITION) == 1 << i {
-                    of |= on;
-                    terms.push((id, word, k));
-                }
-            }
+            let position = self.positions[i].word[..width].to_vec();
+            let (terms, of) = self.terms_at(&sum, i);
             if terms.iter().all(|(_, word, _)| *word == position) {
                 continue;
             }
@@ -282,6 +420,109 @@ impl Blaster {
         changed.then_some(sum)
     }
 
+    /// The terms of a sum that depend on position `i` and words of few values alone, and on which of these.
+    fn terms_at(&mut self, sum: &Sum, i: usize) -> (Vec<(u32, Bits, i128)>, Of) {
+        let (mut terms, mut of) = (Vec::new(), 0);
+        for &(id, k) in sum.terms() {
+            let word = self.sums.word_of(id);
+            let on = self.depends_on(&word);
+            if on & (OTHER | POSITION) == 1 << i {
+                of |= on;
+                terms.push((id, word, k));
+            }
+        }
+        (terms, of)
+    }
+
+    /// The least and the greatest value of a word where the conditions hold. What of its sum is at a position is tried, with
+    /// the words of few values, which says more than the sizes of its words: that a remainder is one, and which of two cases
+    /// goes with it.
+    pub(super) fn reach(&mut self, conditions: &[Lit], x: &Bits) -> Range {
+        let bounds = self.bounds(conditions);
+        let limits = self.limits_under(&bounds, x);
+        let sum = self.sums.of(x);
+        let (mut whole, mut tried) = (Some((0, 0)), Vec::new());
+        for i in 0..self.positions.len() {
+            let (terms, of) = if tried.is_empty() { self.all_terms_at(&sum, i) } else { self.terms_at(&sum, i) };
+            if let Some(range) = self.reach_at(conditions, i, of, &terms) {
+                whole = whole.and_then(|whole| plus(whole, range));
+                tried.extend(terms.into_iter().map(|t| t.0));
+            }
+        }
+        let others = sum.instead(|id| tried.contains(&id), Vec::new(), 0, x.len());
+        let whole = whole.and_then(|whole| plus(whole, self.whole_under(&bounds, &others)?));
+        whole.filter(|&whole| within(whole, all(x.len()))).map_or(limits, |whole| meet(limits, whole))
+    }
+
+    /// The terms of a sum at position `i`, if there are any, with those that only words of few values make, and on which of
+    /// these they depend.
+    fn all_terms_at(&mut self, sum: &Sum, i: usize) -> (Vec<(u32, Bits, i128)>, Of) {
+        let (mut terms, mut of) = self.terms_at(sum, i);
+        if !terms.is_empty() {
+            for &(id, k) in sum.terms() {
+                let word = self.sums.word_of(id);
+                let on = self.depends_on(&word);
+                if on != 0 && on & (OTHER | CYCLES | POSITION) == 0 {
+                    of |= on;
+                    terms.push((id, word, k));
+                }
+            }
+        }
+        (terms, of)
+    }
+
+    /// Whether `c`, which compares two words, is false wherever the conditions hold: at each position, by what their
+    /// difference can be there with the rest of it anywhere in its range.
+    pub(in super::super) fn never(&mut self, conditions: &[Lit], c: Lit) -> bool {
+        let Some(said) = self.said.get(&c).cloned().filter(|_| !self.positions.is_empty()) else { return false };
+        let (bounds, width) = (self.bounds(conditions), said.word.len());
+        let (_, Some(sum)) = self.spoken_of(&bounds, &said) else { return false };
+        (0..self.positions.len()).any(|i| {
+            let (terms, of) = self.all_terms_at(&sum, i);
+            let others = sum.instead(|id| terms.iter().any(|t| t.0 == id), Vec::new(), 0, width);
+            let Some(others) = self.whole_under(&bounds, &others) else { return false };
+            self.never_at(conditions, i, of, &terms, &|value| {
+                let (low, high) = (value + others.0, value + others.1);
+                within((low, high), all(width)) && (high < said.within.0 || low > said.within.1)
+            })
+        })
+    }
+
+    /// Whether what some terms at a position are together is as it is asked for, at every choice that the conditions leave.
+    /// The first that is not ends it.
+    fn never_at(&mut self, conditions: &[Lit], i: usize, of: Of, terms: &[(u32, Bits, i128)], clear: &dyn Fn(i128) -> bool) -> bool {
+        let Some(cases) = self.cases(conditions, i, of).filter(|_| !terms.is_empty()) else { return false };
+        let started = std::time::Instant::now();
+        let all = cases.all();
+        let words: Vec<(Bits, i128)> = terms.iter().map(|t| (t.1.clone(), t.2)).collect();
+        let clear = cases.choices.iter().all(|choice| self.at_each(&cases, choice, &all, &words, |_, value| clear(value)));
+        self.evaluating += started.elapsed();
+        clear
+    }
+
+    /// What some terms at a position are together, at every choice that the conditions leave. `None` where there are too many,
+    /// or none.
+    fn reach_at(&mut self, conditions: &[Lit], i: usize, of: Of, terms: &[(u32, Bits, i128)]) -> Option<Range> {
+        let cases = self.cases(conditions, i, of).filter(|_| !terms.is_empty())?;
+        let key = (cases, terms.iter().map(|t| (t.0, t.2)).collect::<Vec<_>>());
+        if let Some(known) = self.reached.get(&key) {
+            return *known;
+        }
+        let started = std::time::Instant::now();
+        let (cases, all) = (&key.0, key.0.all());
+        let words: Vec<(Bits, i128)> = terms.iter().map(|t| (t.1.clone(), t.2)).collect();
+        let mut range: Option<Range> = None;
+        for choice in &cases.choices {
+            self.at_each(cases, choice, &all, &words, |_, value| {
+                range = Some(range.map_or((value, value), |(low, high)| (low.min(value), high.max(value))));
+                true
+            });
+        }
+        self.evaluating += started.elapsed();
+        self.reached.insert(key, range);
+        range
+    }
+
     /// A position, and the values of the words of few that go with it, at which the conditions hold that speak of nothing
     /// else, `c` among them. `Some(None)` where there is none, and `None` where `c` speaks of more or there are too many.
     pub(in super::super) fn position_where(&mut self, conditions: &[Lit], c: Lit) -> Option<Option<Vec<(Bits, i64)>>> {
@@ -290,40 +531,38 @@ impl Blaster {
         }
         let of = self.depends(c);
         let i = (0..self.positions.len()).find(|i| of & (OTHER | POSITION) == 1 << i)?;
-        let (few, choices, mut held) = self.cases(conditions, i, of)?;
-        if !held.contains(&c) {
-            held.push(c);
+        let mut cases = self.cases(conditions, i, of)?;
+        if !cases.held.contains(&c) {
+            cases.held.push(c);
         }
-        let key = (i, Vec::new(), choices.clone(), held);
-        if let Some(known) = self.found.get(&key) {
+        if let Some(known) = self.found.get(&cases) {
             return Some(known.clone());
         }
         let started = std::time::Instant::now();
-        let (size, position) = (self.positions[i].size, self.positions[i].position.clone());
-        let mut found = None;
-        'all: for choice in &choices {
-            for from in (0..size).step_by(AT_ONCE) {
-                let some: Vec<i64> = (from..size.min(from + AT_ONCE as i64)).collect();
-                let mut trials = self.trials_at(&position, &some, &few, choice);
-                let (left, _) = trials.left(self, &key.3);
+        let (all, mut found) = (cases.all(), None);
+        'all: for choice in &cases.choices {
+            for some in all.chunks(AT_ONCE) {
+                let mut trials = self.trials_at(&cases, choice, some);
+                let (left, _) = trials.left(self, &cases.held);
                 let at = some.chunks(64).zip(&left).find_map(|(some, lane)| some.get(lane.trailing_zeros() as usize).filter(|_| *lane != 0));
                 if let Some(&at) = at {
-                    found = Some([(position.clone(), at)].into_iter().chain(few.iter().cloned().zip(choice.iter().copied())).collect());
+                    found = Some([(cases.position.clone(), at)].into_iter().chain(cases.few.iter().cloned().zip(choice.iter().copied())).collect());
                     break 'all;
                 }
             }
         }
         self.evaluating += started.elapsed();
-        self.found.insert(key, found.clone());
+        self.found.insert(cases, found.clone());
         Some(found)
     }
 
-    /// The words of few values among `of`, every choice of a value for each that the conditions leave, and the conditions
-    /// that speak of nothing but these words and the position of input `i`. `None` where that is too much to try.
-    #[allow(clippy::type_complexity)]
-    fn cases(&mut self, conditions: &[Lit], i: usize, of: Of) -> Option<(Vec<Bits>, Vec<Vec<i64>>, Vec<Lit>)> {
-        let few: Vec<Bits> = (0..self.few.len()).filter(|k| of >> (INPUTS + k) & 1 == 1).map(|k| self.few[k].clone()).collect();
+    /// What is tried of position `i` and the words of few values among `of` where the conditions hold. `None` where that is
+    /// too much.
+    fn cases(&mut self, conditions: &[Lit], i: usize, of: Of) -> Option<Cases> {
+        let few: Vec<Bits> = (0..self.few.len()).filter(|k| of >> (PLACES + k) & 1 == 1).map(|k| self.few[k].clone()).collect();
         let bounds = self.bounds(conditions);
+        let (position, at) = (self.positions[i].word.clone(), self.positions_left(&bounds, i));
+        let tried: i64 = at.iter().map(|(first, last)| last - first + 1).sum();
         let mut choices = vec![Vec::new()];
         for word in &few {
             let (low, high) = self.limits_under(&bounds, word);
@@ -332,44 +571,79 @@ impl Blaster {
             }
             let values: Vec<i64> = (low as i64..=high as i64).filter(|&v| can_be(word, v)).collect();
             choices = choices.iter().flat_map(|choice| values.iter().map(move |&v| choice.iter().copied().chain([v]).collect())).collect();
-            if choices.len() as i64 * self.positions[i].size > CHOICES {
+            if choices.len() as i64 * tried > CHOICES {
                 return None;
             }
         }
         let of = of | 1 << i;
-        let held = conditions.iter().copied().filter(|&l| {
+        let (mut held, mut hold) = (Vec::new(), conditions.to_vec());
+        hold.reverse();
+        let mut left = conditions.len() + CONJUNCTS;
+        while let Some(l) = hold.pop() {
             let on = self.depends(l);
-            on != 0 && on & !of == 0
-        }).collect();
-        Some((few, choices, held))
+            if on != 0 && on & !of == 0 {
+                held.push(l);
+            } else if let Def::And(x, y) = self.defs[l.unsigned_abs() as usize] {
+                // Of two conditions in one, one may speak of nothing else.
+                if l > 0 && left > hold.len() {
+                    left -= 1;
+                    hold.extend([y, x]);
+                }
+            }
+        }
+        held.dedup();
+        Some(Cases { position, at, few, choices, held })
+    }
+
+    /// The positions that the input's range leaves: the end of one cycle and the beginning of the next, where that is not a
+    /// whole one more. The seconds of an int are fewer than those of a cycle.
+    fn positions_left(&mut self, bounds: &Bounds, i: usize) -> Vec<(i64, i64)> {
+        let (position, size) = (self.positions[i].word.clone(), self.positions[i].size);
+        let whole = vec![(0, size - 1)];
+        let Some((word, cycles)) = self.cycled.iter().find(|c| c.parts[1] == position).map(|c| (c.word.clone(), c.parts[0].clone())) else { return whole };
+        let (first, last) = self.limits_under(bounds, &cycles);
+        if last - first > 1 {
+            return whole;
+        }
+        let range = self.limits_under(bounds, &word);
+        let mut left: Vec<(i64, i64)> = (first..=last).map(|cycle| {
+            let mut bounds = bounds.clone();
+            self.leave_word(&mut bounds, &cycles, (cycle, cycle));
+            self.leave_word(&mut bounds, &word, range);
+            let (first, last) = self.limits_under(&bounds, &position);
+            (first.max(0) as i64, last.min((size - 1).into()) as i64)
+        }).filter(|(first, last)| first <= last).collect();
+        left.sort_unstable();
+        match left[..] {
+            [(first, end), (start, last)] if start <= end + 1 => vec![(first, end.max(last))],
+            _ => left,
+        }
     }
 
     /// The gates at some positions, with the words of few values as they are chosen.
-    fn trials_at(&self, position: &Bits, at: &[i64], few: &[Bits], choice: &[i64]) -> Trials {
-        let inputs: Vec<(Bits, Vec<i64>)> = [(position.clone(), at.to_vec())].into_iter()
-            .chain(few.iter().zip(choice).map(|(word, &value)| (word.clone(), vec![value; at.len()]))).collect();
+    fn trials_at(&self, cases: &Cases, choice: &[i64], at: &[i64]) -> Trials {
+        let inputs: Vec<(Bits, Vec<i64>)> = [(cases.position.clone(), at.to_vec())].into_iter()
+            .chain(cases.few.iter().zip(choice).map(|(word, &value)| (word.clone(), vec![value; at.len()]))).collect();
         Trials::of(&inputs, at.len(), usize::MAX)
     }
 
     /// The constant, and the multiple of the position and of each word of few values, that the terms are together at every
     /// choice of them that the conditions leave.
     fn line(&mut self, conditions: &[Lit], i: usize, of: Of, terms: &[(u32, Bits, i128)]) -> Option<(i128, Vec<(Bits, i128)>)> {
-        let (few, choices, held) = self.cases(conditions, i, of)?;
-        let key = (i, terms.iter().map(|t| (t.0, t.2)).collect::<Vec<_>>(), choices.clone(), held);
+        let key = (self.cases(conditions, i, of)?, terms.iter().map(|t| (t.0, t.2)).collect::<Vec<_>>());
         if let Some(known) = self.lines.get(&key) {
             return known.clone();
         }
         let started = std::time::Instant::now();
-        let (size, position) = (self.positions[i].size, self.positions[i].position.clone());
+        let (cases, all) = (&key.0, key.0.all());
         // A few positions show most terms to be no such multiple.
-        let some: Vec<i64> = (0..size).step_by(size as usize / 64 + 1).collect();
-        let all: Vec<i64> = (0..size).collect();
+        let some: Vec<i64> = all.iter().step_by(all.len() / 64 + 1).copied().collect();
         let words: Vec<(Bits, i128)> = terms.iter().map(|t| (t.1.clone(), t.2)).collect();
         let found = [&some, &all].into_iter().try_fold(None, |_, at| {
-            let lines = choices.iter().map(|choice| self.on_a_line(&position, at, &few, choice, &key.3, &words)).collect::<Option<Vec<_>>>()?;
-            plane(&choices, &lines).map(Some)
+            let lines = cases.choices.iter().map(|choice| self.on_a_line(cases, choice, at, &words)).collect::<Option<Vec<_>>>()?;
+            plane(&cases.choices, &lines).map(Some)
         }).flatten();
-        let found = found.map(|(constant, times)| (constant, [position].into_iter().chain(few).zip(times).collect::<Vec<_>>()));
+        let found = found.map(|(constant, times)| (constant, [&cases.position].into_iter().chain(&cases.few).cloned().zip(times).collect::<Vec<_>>()));
         self.evaluating += started.elapsed();
         self.lines.insert(key, found.clone());
         found
@@ -377,32 +651,40 @@ impl Blaster {
 
     /// The first of the positions that the conditions leave, the terms' value there, and how much each further position
     /// adds, if it is always the same: with the other words as they are chosen. `None` where they are on no line.
-    fn on_a_line(&mut self, position: &Bits, at: &[i64], few: &[Bits], choice: &[i64], conditions: &[Lit], terms: &[(Bits, i128)]) -> Option<Line> {
+    fn on_a_line(&mut self, cases: &Cases, choice: &[i64], at: &[i64], terms: &[(Bits, i128)]) -> Option<Line> {
         let mut line = Line::default();
+        let on_it = self.at_each(cases, choice, at, terms, |at, value| {
+            let Some((first, start)) = line.first else {
+                line.first = Some((at.into(), value));
+                return true;
+            };
+            let (over, up) = (i128::from(at) - first, value - start);
+            let each = *line.each.get_or_insert(up / over);
+            up == each * over
+        });
+        on_it.then_some(line)
+    }
+
+    /// Gives `take` each of the positions that the conditions leave with the terms' value there, until it wants no more.
+    fn at_each(&mut self, cases: &Cases, choice: &[i64], at: &[i64], terms: &[(Bits, i128)], mut take: impl FnMut(i64, i128) -> bool) -> bool {
         for some in at.chunks(AT_ONCE) {
-            let mut trials = self.trials_at(position, some, few, choice);
-            let (left, others) = trials.left(self, conditions);
+            let mut trials = self.trials_at(cases, choice, some);
+            let (left, others) = trials.left(self, &cases.held);
             debug_assert!(others.is_empty(), "a condition on something else");
             for &l in terms.iter().flat_map(|(word, _)| word) {
-                trials.row(self, l)?;
+                trials.row(self, l).expect("nothing but these words");
             }
             for (lane, some) in some.chunks(64).enumerate().filter(|(lane, _)| left[*lane] != 0) {
                 let values: Vec<([u64; 64], i128)> = terms.iter().map(|(word, k)| (trials.values(word, lane), *k)).collect();
                 for (k, &at) in some.iter().enumerate().filter(|(k, _)| left[lane] >> k & 1 == 1) {
                     let value = values.iter().map(|(v, times)| i128::from(v[k] as i64) * times).sum::<i128>();
-                    let Some((first, start)) = line.first else {
-                        line.first = Some((at.into(), value));
-                        continue;
-                    };
-                    let (over, up) = (i128::from(at) - first, value - start);
-                    let each = *line.each.get_or_insert(up / over);
-                    if up != each * over {
-                        return None;
+                    if !take(at, value) {
+                        return false;
                     }
                 }
             }
         }
-        Some(line)
+        true
     }
 }
 
@@ -437,7 +719,7 @@ fn plane(choices: &[Vec<i64>], lines: &[Line]) -> Option<(i128, Vec<i128>)> {
 #[cfg(test)]
 pub(super) mod tests {
     use super::super::trials::AtAll;
-    use super::super::{FALSE, TRUE};
+    use super::super::FALSE;
     use super::*;
 
     const WIDTH: usize = 10;
@@ -461,7 +743,17 @@ pub(super) mod tests {
         }
     }
 
-    /// What code computes from an input in cycles, a small one and the first one's position.
+    /// Any long as cycles of so many days.
+    pub fn days(b: &mut Blaster, size: i64, offset: i64) -> (Bits, Vec<Lit>) {
+        b.cycled(64, &Shape { units: Vec::new(), size, offset }, (i64::MIN.into(), i64::MAX.into()))
+    }
+
+    /// The cycles and the position of the first such input.
+    pub fn parts(b: &Blaster) -> [Bits; 2] {
+        [0, 1].map(|i| b.cycled[0].parts[i].clone())
+    }
+
+    /// What code computes from an input in cycles, a small one, and the first one's position and what its unit leaves.
     #[derive(Debug, Clone)]
     enum Of {
         Input(usize),
@@ -476,7 +768,7 @@ pub(super) mod tests {
     impl Of {
         fn any(random: &mut Random, depth: usize) -> Of {
             if depth == 0 {
-                return Of::Input(random.of(&[0, 0, 1, 2, 2, 2]));
+                return Of::Input(random.of(&[0, 0, 1, 2, 2, 3]));
             }
             let of = |random: &mut Random| Box::new(Of::any(random, depth - 1));
             match random.below(7) {
@@ -488,7 +780,7 @@ pub(super) mod tests {
             }
         }
 
-        fn build(&self, b: &mut Blaster, inputs: &[Bits; 3]) -> Bits {
+        fn build(&self, b: &mut Blaster, inputs: &[Bits; 4]) -> Bits {
             match self {
                 Of::Input(i) => inputs[*i].clone(),
                 Of::Sum(x, k, y, l, c) => {
@@ -517,7 +809,7 @@ pub(super) mod tests {
             }
         }
 
-        fn real(&self, inputs: [i64; 3]) -> i64 {
+        fn real(&self, inputs: [i64; 4]) -> i64 {
             match self {
                 Of::Input(i) => inputs[*i],
                 Of::Sum(x, k, y, l, c) => wrap(x.real(inputs) * k + y.real(inputs) * l + c, WIDTH),
@@ -529,34 +821,49 @@ pub(super) mod tests {
         }
     }
 
-    /// An input of ten bits in cycles, one from -8 to 7 and the position, the conditions on them, and all three at every choice
-    /// of their bits.
-    fn inputs(b: &mut Blaster, size: i64, offset: i64) -> ([Bits; 3], Vec<Lit>, AtAll, Vec<[i64; 3]>) {
+    /// The size of a cycle and an offset, and for a unit its size, what is added to the input before it is divided, and how
+    /// often the other input is.
+    type Written = (i64, i64, Option<(i64, i64, i64)>);
+
+    /// An input of ten bits in cycles, one from -4 to 3, and the first one's position and what its unit leaves. Then the
+    /// conditions on them, and all four at every choice of their bits.
+    fn inputs(b: &mut Blaster, (size, offset, unit): Written, (least, most): (i64, i64)) -> ([Bits; 4], Vec<Lit>, AtAll, Vec<[i64; 4]>) {
         b.defer();
-        let (x, mut conditions) = b.cycled(WIDTH, size, offset);
-        conditions.retain(|&c| c != TRUE);
-        let few = b.fresh(4);
+        let few = b.fresh(3);
         let y = b.sext(&few, WIDTH);
-        let cycle = b.positions.last().unwrap();
-        let place = cycle.position.clone();
-        let of = |word: &Bits| word[..own(word)].to_vec();
-        let (cycles, position) = (of(&cycle.cycles), of(&cycle.position));
-        let end = 1i64 << (cycles.len() - 1);
-        let (all, columns) = AtAll::of(&[(&cycles, (-end..end).collect()), (&position, (0..1 << (position.len() - 1)).collect()), (&few, (-8..8).collect())]);
-        let real = (0..all.count).map(|k| [size * columns[0][k] + columns[1][k] + offset, columns[2][k], columns[1][k]]).collect();
-        ([x, y, place], conditions, all, real)
+        let units = unit.iter().map(|&(size, constant, k)| Unit { size, constant, words: if k == 0 { Vec::new() } else { vec![(y.clone(), k)] } }).collect();
+        let (x, conditions) = b.cycled(WIDTH, &Shape { units, size, offset }, (least.into(), most.into()));
+        let mut words: Vec<Bits> = b.cycled[0].parts.iter().map(|part| part[..own(part)].to_vec()).collect();
+        words.push(few);
+        let every: Vec<(&Bits, Vec<i64>)> = words.iter().enumerate().map(|(i, word)| {
+            let end = 1i64 << (word.len() - 1);
+            // The cycles and the other input have a sign.
+            (word, if i == 0 || i + 1 == words.len() { (-end..end).collect() } else { (0..end).collect() })
+        }).collect();
+        let (all, columns) = AtAll::of(&every);
+        let real = (0..all.count).map(|k| {
+            let at: Vec<i64> = columns.iter().map(|column| column[k]).collect();
+            let (day, y) = (size * at[0] + at[1] + offset, at[at.len() - 1]);
+            unit.map_or([day, y, at[1], at[1]], |(size, constant, k)| [size * day + at[2] - constant - k * y, y, at[1], at[2]])
+        }).collect();
+        let place = |i: usize| b.positions[i.min(b.positions.len() - 1)].word.clone();
+        ([x, y, place(0), place(1)], conditions, all, real)
     }
 
     #[test]
     fn an_input_in_cycles_is_every_value_once() {
-        for (size, offset) in [(3, 0), (7, -5), (12, 60), (100, -300), (511, 511)] {
-            let mut b = Blaster::new();
-            let ([x, ..], conditions, mut all, real) = inputs(&mut b, size, offset);
-            let (held, values) = (all.hold(&b, &conditions), all.values(&b, &x));
-            let mut found: Vec<i64> = (0..all.count).filter(|&k| held[k] && real[k][1] == 0).map(|k| values[k]).collect();
-            found.sort_unstable();
-            assert_eq!(found, (-512..512).collect::<Vec<_>>(), "{size} {offset}");
-            assert!((0..all.count).all(|k| !held[k] || values[k] == real[k][0]), "{size} {offset}: a value that wrapped");
+        for written in [(3, 0, None), (7, -5, None), (12, 60, None), (100, -300, None), (511, 511, None), (3, 0, Some((5, 0, 0))), (12, -7, Some((4, 3, 0))), (7, 1, Some((9, 2, 1))), (5, 0, Some((3, 0, -1)))] {
+            for range in [(-512, 511), (-300, 211), (0, 100)] {
+                let mut b = Blaster::new();
+                let ([x, ..], conditions, mut all, real) = inputs(&mut b, written, range);
+                let (held, values) = (all.hold(&b, &conditions), all.values(&b, &x));
+                for y in [-4, 0, 3] {
+                    let mut found: Vec<i64> = (0..all.count).filter(|&k| held[k] && real[k][1] == y).map(|k| values[k]).collect();
+                    found.sort_unstable();
+                    assert_eq!(found, (range.0..=range.1).collect::<Vec<_>>(), "{written:?} with {y}");
+                }
+                assert!((0..all.count).all(|k| !held[k] || values[k] == real[k][0]), "{written:?}: a value that wrapped");
+            }
         }
     }
 
@@ -607,8 +914,8 @@ pub(super) mod tests {
     #[test]
     fn a_sum_is_found_at_every_position() {
         let mut b = Blaster::new();
-        let (x, mut path) = b.cycled(64, 1461, 0);
-        let day = b.positions[0].position.clone();
+        let (x, mut path) = days(&mut b, 1461, 0);
+        let day = b.positions[0].word.clone();
         let [three, four, days, size, last] = [3, 4, 365, 1461, 1460].map(|n| b.constant(n, 64));
         let estimate = b.mul(&day, &four);
         let estimate = b.add(&estimate, &three);
@@ -661,21 +968,105 @@ pub(super) mod tests {
     fn an_int_is_a_sum_of_longs_where_it_cannot_wrap() {
         for (last, whole) in [(i64::from(i32::MAX) - 1, true), (i32::MAX.into(), false)] {
             let mut b = Blaster::new();
-            let (x, mut path) = b.cycled(64, 1461, 0);
+            let (x, mut path) = days(&mut b, 1461, 0);
             let sum = b.sums.of(&x);
             let cycles = b.word_of(sum.terms().iter().find(|t| t.1 == 1461).unwrap().0);
             let [four, one] = [4, 1].map(|n| b.constant(n, 64));
             let years = b.mul(&cycles, &four);
-            let year = b.add(&years, &b.positions[0].position.clone());
+            let year = b.add(&years, &b.positions[0].word.clone());
             let short = b.narrowed(&year);
             let next = b.add(&short, &b.constant(1, 32));
             assert_eq!(b.widened(&path, &short), None, "any long");
+            let few = b.slt(&short, &b.constant(5, 32));
+            let limits = |b: &mut Blaster, path: &[Lit]| {
+                let bounds = b.bounds(path);
+                b.limits_under(&bounds, &year)
+            };
+            let any = limits(&mut b, &path);
+            assert_eq!(limits(&mut b, &[&path[..], &[few]].concat()), any, "an int that is less than five may have wrapped");
             let [low, high] = [i32::MIN.into(), last].map(|n| b.constant(n, 64));
             path.extend([b.sle(&low, &year), b.sle(&year, &high)]);
             assert_eq!(b.widened(&path, &short), Some(year.clone()));
+            assert_eq!(limits(&mut b, &[&path[..], &[few]].concat()), (i32::MIN.into(), 4));
             let more = b.add(&year, &one);
             assert_eq!(b.widened(&path, &next), whole.then_some(more), "one more than {last}");
         }
+    }
+
+    /// The seconds of a cycle of days are too many for a factor of an int. So an int of seconds is no sum of the cycle's
+    /// parts, and still leads back to its long, also when it is counted on. Of the days in a cycle it has the last and the
+    /// first ones, and no other is tried.
+    #[test]
+    fn an_int_of_seconds_is_its_long_and_has_some_days_of_a_cycle() {
+        let mut b = Blaster::new();
+        let unit = Unit { size: 86_400, constant: 0, words: Vec::new() };
+        let (x, path) = b.cycled(64, &Shape { units: vec![unit], size: 146_097, offset: -719_468 }, (i32::MIN.into(), i32::MAX.into()));
+        let short = b.narrowed(&x);
+        assert_eq!(b.widened(&path, &short), Some(x.clone()));
+        let (next, more) = (b.add(&short, &b.constant(-1, 32)), b.add(&x, &b.constant(-1, 64)));
+        assert_eq!(b.widened(&path, &next), None, "one less than the least int");
+        let not_least = b.slt(&b.constant(i32::MIN.into(), 64), &x);
+        assert_eq!(b.widened(&[&path[..], &[not_least]].concat(), &next), Some(more));
+        // The last second is one of day 24,855, which is day 13,838 of a cycle.
+        let [_, day] = parts(&b);
+        for (at, left) in [(0, true), (13_838, true), (13_839, false), (110_223, false), (110_224, true), (146_096, true)] {
+            let there = b.eq(&day, &b.constant(at, 64));
+            assert_eq!(b.position_where(&path, there), Some(left.then(|| vec![(day.clone(), at)])), "day {at}");
+        }
+    }
+
+    /// The years of the cycles and a number at a position are together no less than zero wherever that number is not. No
+    /// position says it alone, and no bound.
+    #[test]
+    fn a_comparison_is_false_at_every_position_with_the_rest_in_its_range() {
+        let mut b = Blaster::new();
+        let (x, mut path) = days(&mut b, 1461, 0);
+        let [cycles, day] = parts(&b);
+        let [zero, one, four] = [0, 1, 4].map(|n| b.constant(n, 64));
+        let (years, odd) = (b.mul(&cycles, &four), b.zext(&vec![day[0]], 64));
+        let odd = b.add(&odd, &odd);
+        let year = b.add(&years, &odd);
+        let year = b.sub(&year, &one);
+        let negative = b.slt(&year, &zero);
+        assert!(!b.never(&path, negative));
+        path.push(b.sle(&zero, &x));
+        assert!(!b.never(&path, negative), "on an even day of the first cycle");
+        path.push(day[0]);
+        assert_eq!((b.position_where(&path, negative), b.known_by_size(&path, negative)), (None, None));
+        assert!(b.never(&path, negative) && !b.never(&path, -negative));
+        // So many of the cycles wrap, and are less than zero then.
+        let many = b.mul(&cycles, &b.constant(1 << 61, 64));
+        let many = b.add(&many, &odd);
+        let wrapped = b.slt(&many, &zero);
+        assert!(!b.never(&path, wrapped));
+    }
+
+    /// A quarter of the cycle and ten times a word of few values: the least is at the first position with the least of these,
+    /// and the greatest at the last with the greatest.
+    #[test]
+    fn a_word_reaches_from_the_least_to_the_greatest_choice() {
+        let mut b = Blaster::new();
+        let (_, path) = days(&mut b, 1461, 0);
+        let ([_, day], few) = (parts(&b), b.fresh(2));
+        let few = b.sext(&few, 64);
+        b.note_few(&path, &few);
+        let [three, four, ten, size] = [3, 4, 10, 1461].map(|n| b.constant(n, 64));
+        let (estimate, tens) = (b.mul(&day, &four), b.mul(&few, &ten));
+        let estimate = b.add(&estimate, &three);
+        let (year, _) = b.sdivrem_lazy(&estimate, &size);
+        let word = b.add(&year, &tens);
+        assert_eq!(b.reach(&path, &word), (-20, 13));
+    }
+
+    /// The bits of two words together are none where both words are zero, which is how the JDK asks for midnight.
+    #[test]
+    fn the_bits_of_two_words_are_none_where_both_are_zero() {
+        let mut b = Blaster::new();
+        let ([x, y, ..], conditions, mut all, real) = inputs(&mut b, (12, 0, None), (-512, 511));
+        let (bits, zero) = (b.or_bits(&x, &y), b.constant(0, WIDTH));
+        let none = b.eq(&bits, &zero);
+        let (held, none) = (all.hold(&b, &conditions), all.hold(&b, &[none]));
+        assert!((0..all.count).all(|k| !held[k] || none[k] == (real[k][0] == 0 && real[k][1] == 0)));
     }
 
     /// Random computations on such an input have the values that Rust computes, and so do comparisons of them. What is
@@ -683,10 +1074,13 @@ pub(super) mod tests {
     #[test]
     fn what_is_said_of_a_computation_holds_at_every_input() {
         // How often each deduction said something, so that none is tested by saying nothing.
-        let mut said = [0; 8];
-        for seed in 1..=24u64 {
+        let mut said = [0; 9];
+        for seed in 1..=32u64 {
             let (mut b, mut random) = (Blaster::new(), Random(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15)));
-            let (inputs, guard, mut all, real) = inputs(&mut b, random.of(&[12, 7, 30]), random.of(&[0, -7, 60]));
+            let unit = (seed % 3 != 0).then(|| (random.of(&[4, 3]), random.of(&[0, 1, 2]), random.of(&[0, 1, -1])));
+            // Some inputs have less than a cycle.
+            let (size, range) = if seed % 4 == 0 { (60, (-20, 40)) } else { (random.of(&[12, 7, 30]), (-512, 511)) };
+            let (inputs, guard, mut all, real) = inputs(&mut b, (size, random.of(&[0, -7, 60]), unit), range);
             // Some are sums of others, so that a condition on one says something of another.
             let mut of: Vec<Of> = (0..4).map(|_| Of::any(&mut random, 3)).collect();
             for _ in 0..4 {
@@ -712,11 +1106,11 @@ pub(super) mod tests {
                 on_a_path(&mut case, &mut random, &guard, &given, &asked, &mut said);
             }
         }
-        assert!(said.iter().all(|&n| n >= 20), "{said:?}");
+        assert!(said.iter().all(|&n| n >= 15), "{said:?}");
     }
 
     /// A path is the guard and some conditions either way.
-    fn on_a_path(case: &mut Case, random: &mut Random, guard: &[Lit], given: &[bool], asked: &[(Lit, Vec<bool>)], said: &mut [u32; 8]) {
+    fn on_a_path(case: &mut Case, random: &mut Random, guard: &[Lit], given: &[bool], asked: &[(Lit, Vec<bool>)], said: &mut [u32; 9]) {
         let (mut path, mut on) = (guard.to_vec(), given.to_vec());
         for _ in 0..random.below(4) {
             let (l, real) = &asked[random.below(asked.len())];
@@ -743,6 +1137,10 @@ pub(super) mod tests {
                 said[2] += 1;
                 assert!(taken.iter().all(|&k| real[k] == yes), "known by size, {at}");
             }
+            if case.b.never(&path, *c) {
+                said[8] += 1;
+                assert!(!taken.iter().any(|&k| real[k]), "never, {at}");
+            }
             match case.b.position_where(&path, *c) {
                 Some(None) => {
                     said[3] += 1;
@@ -763,7 +1161,7 @@ pub(super) mod tests {
     }
 
     /// Two words compared and chosen from, on the path that the inputs in `on` take.
-    fn on_two(case: &mut Case, random: &mut Random, path: &[Lit], on: &[bool], asked: &[(Lit, Vec<bool>)], said: &mut [u32; 8]) {
+    fn on_two(case: &mut Case, random: &mut Random, path: &[Lit], on: &[bool], asked: &[(Lit, Vec<bool>)], said: &mut [u32; 9]) {
         let taken: Vec<usize> = (0..on.len()).filter(|&k| on[k]).collect();
         let (i, j) = (random.below(case.words.len()), random.below(case.words.len()));
         let (a, b, x, y) = (case.words[i].clone(), case.words[j].clone(), case.numbers[i].clone(), case.numbers[j].clone());

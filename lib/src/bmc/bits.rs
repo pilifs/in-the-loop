@@ -21,7 +21,8 @@ mod trials;
 use super::sat::{Gate, WordOp};
 use super::lookups::Lookups;
 use super::sums::{Sum, Sums};
-pub(super) use bounds::Bounds;
+pub(super) use bounds::{gcd, Bounds};
+pub(super) use cycles::{Shape, Source, Unit};
 
 /// A propositional literal: a positive or negative variable number, as a SAT solver numbers them.
 pub type Lit = i32;
@@ -292,21 +293,24 @@ pub struct Blaster {
     /// The inputs of claims about few of them ([`trials`]), what comparisons with constants say of an input, answers about
     /// conditions that are apart from the inputs, and the last model where it is one of those inputs.
     trials: Vec<trials::Trials>,
-    /// The inputs that are written as cycles and a position, and the longs with one of them by the int each was narrowed to.
-    /// Then the words of few values that are tried along with a position, what the bits of both and any other gate depend
-    /// on, and what sums were found to be at every position ([`cycles`]).
-    positions: Vec<cycles::Cycle>,
+    /// The inputs that are written as cycles and a position, the parts of them that are tried, and the longs with one of them
+    /// by the int each was narrowed to. Then the words of few values that are tried along with a position, what the bits of
+    /// both and any other gate depend on, and what sums were found to be at every position ([`cycles`]).
+    cycled: Vec<cycles::Cycled>,
+    positions: Vec<cycles::Position>,
     halved: HashMap<Bits, Bits>,
     few: Vec<Bits>,
     leaves: HashMap<usize, cycles::Of>,
     of: Vec<cycles::Of>,
+    found: HashMap<cycles::Cases, Option<Vec<(Bits, i64)>>>,
     #[allow(clippy::type_complexity)]
-    found: HashMap<(usize, Vec<(u32, i128)>, Vec<Vec<i64>>, Vec<Lit>), Option<Vec<(Bits, i64)>>>,
+    lines: HashMap<(cycles::Cases, Vec<(u32, i128)>), Option<(i128, Vec<(Bits, i128)>)>>,
     #[allow(clippy::type_complexity)]
-    lines: HashMap<(usize, Vec<(u32, i128)>, Vec<Vec<i64>>, Vec<Lit>), Option<(i128, Vec<(Bits, i128)>)>>,
+    reached: HashMap<(cycles::Cases, Vec<(u32, i128)>), Option<(i128, i128)>>,
     said: HashMap<Lit, bounds::Said>,
-    /// Words that are zero exactly where another one is.
+    /// Words that are zero exactly where another one is, and the two words that one is the `or` of.
     zeros: HashMap<Bits, Bits>,
+    either: HashMap<Bits, (Bits, Bits)>,
     /// What some conditions leave the words they speak of ([`bounds`]).
     bounded: (Vec<Lit>, std::rc::Rc<Bounds>),
     apart: HashMap<Vec<Lit>, Option<Vec<(usize, bool)>>>,
@@ -444,7 +448,7 @@ impl Blaster {
         let words = solver.terms().is_some();
         assert!(!(words && transcript.is_some()), "a transcript records clauses, and this solver is given terms");
         let call_boundary = transcript.as_ref().map(|_| String::new());
-        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), halves: HashMap::new(), sums: Sums::default(), lookups: Lookups::default(), trials: Vec::new(), positions: Vec::new(), halved: HashMap::new(), few: Vec::new(), leaves: HashMap::new(), of: Vec::new(), found: HashMap::new(), lines: HashMap::new(), said: HashMap::new(), zeros: HashMap::new(), bounded: Default::default(), apart: HashMap::new(), point: None, listed: 0, tries: 0, congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
+        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), halves: HashMap::new(), sums: Sums::default(), lookups: Lookups::default(), trials: Vec::new(), cycled: Vec::new(), positions: Vec::new(), halved: HashMap::new(), few: Vec::new(), leaves: HashMap::new(), of: Vec::new(), found: HashMap::new(), lines: HashMap::new(), reached: HashMap::new(), said: HashMap::new(), zeros: HashMap::new(), either: HashMap::new(), bounded: Default::default(), apart: HashMap::new(), point: None, listed: 0, tries: 0, congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
         b.clause(&[TRUE]);
         b
     }
@@ -973,7 +977,11 @@ impl Blaster {
         if self.bitwise_word(a, b) {
             return self.encoding(|s| s.word(WordOp::Or, &[a, b]));
         }
-        self.encoding(|s| a.iter().zip(b).map(|(&x, &y)| s.or(x, y)).collect())
+        let word: Bits = self.encoding(|s| a.iter().zip(b).map(|(&x, &y)| s.or(x, y)).collect());
+        if !self.cycled.is_empty() && word != *a && word != *b {
+            self.either.insert(word.clone(), (a.clone(), b.clone()));
+        }
+        word
     }
 
     pub fn xor_bits(&mut self, a: &Bits, b: &Bits) -> Bits {
@@ -1090,6 +1098,12 @@ impl Blaster {
         self.sums.word_of(id)
     }
 
+    /// The word that already is the sum of two.
+    pub(super) fn known_sum(&mut self, a: &Bits, b: &Bits) -> Option<Bits> {
+        let sum = self.sums.of(a).with(1, &self.sums.of(b), a.len())?;
+        self.sums.known(a.len(), &sum)
+    }
+
     /// The word a sum is.
     pub(super) fn weigh(&mut self, sum: &Sum, width: usize) -> Bits {
         let mut word = self.constant(sum.constant() as i64, width);
@@ -1134,15 +1148,20 @@ impl Blaster {
         if self.words {
             return self.trunc(x, 32);
         }
-        let low = self.sums.narrowed(x);
-        if !self.positions.is_empty() {
-            // The int and each word of its sum, as [`Blaster::widened`] looks them up.
-            let words = self.sums.of(x).terms().iter().map(|&(id, _)| self.sums.word_of(id)).collect::<Vec<_>>();
-            for word in words.iter().chain([x]) {
-                self.halved.entry(word[..32].to_vec()).or_insert_with(|| word.clone());
-            }
-            self.halved.insert(low.clone(), x.clone());
+        if self.positions.is_empty() {
+            return self.sums.narrowed(x);
         }
+        // An int is a word of its own where a factor is none, such as the seconds of a cycle: of its sum the long's could not be
+        // told any more.
+        let sum = self.sums.of(x);
+        let ints = sum.terms().iter().all(|t| i32::try_from(t.1).is_ok());
+        let low = if ints { self.sums.narrowed(x) } else { x[..32].to_vec() };
+        // The int and each word of its sum, as [`Blaster::widened`] looks them up.
+        let words = sum.terms().iter().map(|&(id, _)| self.sums.word_of(id)).collect::<Vec<_>>();
+        for word in words.iter().chain([x]) {
+            self.halved.entry(word[..32].to_vec()).or_insert_with(|| word.clone());
+        }
+        self.halved.insert(low.clone(), x.clone());
         low
     }
 
@@ -1246,6 +1265,11 @@ impl Blaster {
         match self.known_equal(a, b) {
             Some(same) => if same { TRUE } else { FALSE },
             None => {
+                // The bits of two words are none where each of these is zero, which says something of each.
+                if let Some((x, y)) = self.either.get(a).cloned().filter(|_| is_zero_const(b)) {
+                    let (x, y) = (self.eq(&x, b), self.eq(&y, b));
+                    return self.encoding(|s| s.and(x, y));
+                }
                 // A remainder is zero where the one of the division rounded down is, whatever the sign.
                 let a = if is_zero_const(b) { self.zeros.get(a).cloned().unwrap_or_else(|| a.clone()) } else { a.clone() };
                 let a = &a;
