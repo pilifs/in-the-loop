@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-24T21:40:39.685Z",
-  "duration_seconds": 1017,
+  "ended": "2026-12-24T21:43:34.946Z",
+  "duration_seconds": 1193,
   "stats": {
     "turns": 1,
-    "api_calls": 92,
-    "tool_calls": 169,
-    "tool_errors": 1,
+    "api_calls": 104,
+    "tool_calls": 191,
+    "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 254147,
+    "peak_context_tokens": 268769,
     "usage": {
-      "input_tokens": 245396,
-      "output_tokens": 35602,
-      "cache_read_input_tokens": 15852964,
+      "input_tokens": 260178,
+      "output_tokens": 42355,
+      "cache_read_input_tokens": 18996641,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 91,
-    "Bash": 77,
+    "exec": 103,
+    "Bash": 87,
     "send_message_to_user_async": 1
   },
   "files_touched": [],
@@ -38,24 +38,24 @@
     {
       "index": 0,
       "started": "2026-12-24T21:23:42.211Z",
-      "ended": "2026-12-24T21:40:39.685Z",
+      "ended": "2026-12-24T21:43:34.946Z",
       "turns": 1,
-      "api_calls": 92,
+      "api_calls": 104,
       "usage": {
-        "input_tokens": 245396,
-        "output_tokens": 35602,
-        "cache_read_input_tokens": 15852964,
+        "input_tokens": 260178,
+        "output_tokens": 42355,
+        "cache_read_input_tokens": 18996641,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 254147
+      "peak_context_tokens": 268769
     }
   ],
   "log": {
-    "sha256": "169f92d2de33dc328b19c7c8619b032e20ac1d66db342b243ecac5a646204b98",
-    "bytes": 1927157,
-    "lines": 743,
+    "sha256": "3c1535aa32026b9a18f7bb9fdb5fe2811c6b5bde60ad0a43653db1c2bd9535bb",
+    "bytes": 2020855,
+    "lines": 861,
     "gzip_bytes": null,
-    "cutId": "9a495b05407855cb639b655a17ed1a6a27a892a68dbaf57a4265292fb19a864d",
+    "cutId": "c948c92260a8923c7ac905055fedc4aa853b92bc384718fbfaba3d315f7b7d16",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -92,6 +92,14 @@
       "summary": "Keep invalid stream input distinct from a lost reply",
       "body": "The CLI sends an explicit null request ID with status 3 when it cannot parse the input. Keep the single-command Invalid result in that case. A wrong ID, missing status or anonymous refusal still leaves the outcome unknown. A real CLI and a stand-in both exercise the distinction. The 25 client tests, 171 selected targets and 159 replays passed.",
       "log_sha256": "169f92d2de33dc328b19c7c8619b032e20ac1d66db342b243ecac5a646204b98"
+    },
+    {
+      "change_id": "ntykuyltpyvlxnkxmlqnrywrkxzptzov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find moved payloads for readers opened before packing",
+      "body": "The first pack with --free can remove separate payloads while an older reader still needs them. On a missing file, find the original digest in the newer payload file and verify its contents. Keep the reader's journal and head fixed. Writers already hold the lock and keep their normal lookup path.\n\nAn open CLI stream used to stop after one of eight pages. The rebuilt CLI returned all eight unchanged, both below and above a payload block. The regression failed on the previous source and now passes with a pre-upgrade lookup and a detached reader. All four packing tests, 22 Rust test binaries, three selected Python targets, 159 replays and guide checks passed.",
+      "log_sha256": "3c1535aa32026b9a18f7bb9fdb5fe2811c6b5bde60ad0a43653db1c2bd9535bb"
     }
   ],
   "logs": {
@@ -128,6 +136,15 @@
       "lines": 743,
       "gzip_bytes": null,
       "cutId": "9a495b05407855cb639b655a17ed1a6a27a892a68dbaf57a4265292fb19a864d",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "3c1535aa32026b9a18f7bb9fdb5fe2811c6b5bde60ad0a43653db1c2bd9535bb": {
+      "url": null,
+      "bytes": 2020855,
+      "lines": 861,
+      "gzip_bytes": null,
+      "cutId": "c948c92260a8923c7ac905055fedc4aa853b92bc384718fbfaba3d315f7b7d16",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
