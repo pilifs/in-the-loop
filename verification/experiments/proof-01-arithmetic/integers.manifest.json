@@ -1,0 +1,235 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "proof-01-integers",
+ "created": "2026-12-24T04:13:00+00:00",
+ "title": "proof-01-arithmetic · the integer cases again, with exact JDK integer calls and reciprocal divisions",
+ "submitted": {
+  "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md"
+ },
+ "template": {
+  "purpose": "verify",
+  "workload": "verification",
+  "description": "The registered obligations of A1, A2 and A3 again, on the same deployments, studies, bounds and time limits as the batch proof-01-baseline. The checker is the one of this commit. It has exact JDK integer calls and takes a multiplication and shift for a division inside its exact range. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "labels": {
+   "capability": [
+    "jvmcontract:prove",
+    "jvmcontract:equivalence",
+    "public:jvm"
+   ]
+  },
+  "requires": [
+   "java",
+   "javac",
+   "jvmcontract"
+  ],
+  "environment": {
+   "network": "none"
+  }
+ },
+ "rows": [
+  {
+   "row": "A1-fields",
+   "override": {
+    "title": "A1 fields · Unsigned fields in signed holders",
+    "case": "A1",
+    "needs": [
+     {
+      "readiness": "9dfdd154e00871b6d379a404d6537e106ca6c3a68580a2a0bc4c0879c2a722a0"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A1 integers --part fields"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/integers/A1-fields"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "10m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A2-bytes",
+   "override": {
+    "title": "A2 bytes · A faster division by 1,000",
+    "case": "A2",
+    "needs": [
+     {
+      "readiness": "5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A2 integers --part bytes --only A2.3,A2.5-bytes"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/integers/A2-bytes"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "6m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A2-chars",
+   "override": {
+    "title": "A2 chars · A faster division by 1,000",
+    "case": "A2",
+    "needs": [
+     {
+      "readiness": "5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A2 integers --part chars --only A2.4,A2.5-chars --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/integers/A2-chars"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "6m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A2-pairs",
+   "override": {
+    "title": "A2 pairs · A faster division by 1,000",
+    "case": "A2",
+    "needs": [
+     {
+      "readiness": "5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A2 integers --part pairs --only A2.6,A2.7 --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/integers/A2-pairs"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "6m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A2-formula",
+   "override": {
+    "title": "A2 formula · A faster division by 1,000",
+    "case": "A2",
+    "needs": [
+     {
+      "readiness": "5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A2 integers --part formula --only A2.1,A2.2,A2.2-value,A2.exact,A2.short-range,A2.n-short-range,A2.n-shift-small,A2.n-shift-large,A2.n-multiplier,A2.n-tail,A2.no-advantage --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "10m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A3-grid",
+   "override": {
+    "title": "A3 grid · Reduce the quotient before narrowing",
+    "case": "A3",
+    "needs": [
+     {
+      "readiness": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A3 integers --part grid --only A3.1,A3.2,A3.3,A3.4,A3.5,A3.n-returns"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/integers/A3-grid"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "10m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A3-free",
+   "override": {
+    "title": "A3 free · Reduce the quotient before narrowing",
+    "case": "A3",
+    "needs": [
+     {
+      "readiness": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A3 integers --part free --only A3.6,A3.7 --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/integers/A3-free"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "6m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  }
+ ]
+}
