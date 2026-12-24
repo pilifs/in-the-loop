@@ -1,0 +1,203 @@
+--- /dev/null
++++ b/verification/readiness/receipts/5872499d895d2ae460675af3981a6c66e449604df23b3351c865368f5a4ec663.json
+@@ -0,0 +1,200 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "5872499d895d2ae460675af3981a6c66e449604df23b3351c865368f5a4ec663",
++  "operation": {
++    "schema": "itl-readiness-operation/v1",
++    "title": "Prepare the pi 1.11.0 stock Linux x64 archive",
++    "consumer": "pi",
++    "describes": {
++      "project": "earendil-works/pi",
++      "version": "1.11.0",
++      "platform": "linux-x64",
++      "task": "read release inventory"
++    },
++    "level": "readable",
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "Use a small system directory without any client installation or profile."
++    },
++    "view": {
++      "env": "HARNESS_VIEW"
++    },
++    "repositories": [],
++    "pinned": [
++      {
++        "path": "pi-linux-x64.tar.gz",
++        "url": "https://github.com/earendil-works/pi/releases/download/v1.11.0/pi-linux-x64.tar.gz",
++        "sha256": "347e2f9f2a33eca08b60587e227ea9262772bf1f344708a9b7fc31f7d2bcb6ba"
++      }
++    ],
++    "task": {
++      "steps": [
++        {
++          "name": "inventory",
++          "run": "tar -tzf \"$HARNESS_VIEW/pi-linux-x64.tar.gz\" > \"$ITL_READINESS_OUT/archive.txt\""
++        }
++      ]
++    },
++    "outputs": [
++      "archive.txt"
++    ],
++    "resources": {
++      "cpus": 1,
++      "memory": "512M",
++      "duration": "3m"
++    }
++  },
++  "level": "readable",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/5872499d895d2ae460675af3981a6c66e449604df23b3351c865368f5a4ec663",
++    "digest": "60e8d0390519d04fe3b7f9dba06314448e8c9b8446abdf7abd4e7d4979f6483b",
++    "files": [
++      {
++        "path": "pi-linux-x64.tar.gz",
++        "sha256": "347e2f9f2a33eca08b60587e227ea9262772bf1f344708a9b7fc31f7d2bcb6ba",
++        "bytes": 59083830,
++        "source": "https://github.com/earendil-works/pi/releases/download/v1.11.0/pi-linux-x64.tar.gz",
++        "verifiedBy": "the operation's sha256",
++        "phase": "pinned"
++      }
++    ]
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/5872499d895d2ae4-89e57bae"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      }
++    },
++    "steps": [
++      {
++        "name": "inventory",
++        "run": "tar -tzf \"$HARNESS_VIEW/pi-linux-x64.tar.gz\" > \"$ITL_READINESS_OUT/archive.txt\"",
++        "exitCode": 0,
++        "seconds": 0.8,
++        "logStart": 14,
++        "logEnd": 14
++      }
++    ],
++    "round": 1,
++    "log": "/srv/in-the-loop/proof-data/work/20261224-201002-resolve-5872499d895d-prepare-the-pi-1-11/20261224-201002-resolve-5872499d895d-prepare-the-pi-1-11.001.cfd215/resolution/5872499d895d2ae4-d7662837/consumer-1.log",
++    "outputs": [
++      {
++        "path": "archive.txt",
++        "sha256": "b6fd527dc9f116845109abf9b506f78ef400b75c4666c945e3416c218f147a48"
++      }
++    ]
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [
++        {
++          "path": "pi-linux-x64.tar.gz",
++          "source": "https://github.com/earendil-works/pi/releases/download/v1.11.0/pi-linux-x64.tar.gz",
++          "bytes": 59083830,
++          "verifiedBy": "the operation's sha256",
++          "seconds": 3.264,
++          "phase": "pinned"
++        }
++      ],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 0.9,
++      "askedNew": 0
++    }
++  ],
++  "fetch": {
++    "files": 1,
++    "bytes": 59083830,
++    "seconds": 3.264,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 1,
++      "bytes": 59083830
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [
++      {
++        "folder": "https://github.com/earendil-works/",
++        "first": "https://github.com/earendil-works/pi/releases/download/v1.11.0/pi-linux-x64.tar.gz",
++        "requests": 1
++      }
++    ],
++    "redirects": [
++      {
++        "from": "https://github.com/earendil-works/pi/releases/download/v1.11.0/pi-linux-x64.tar.gz",
++        "to": "https://release-assets.githubusercontent.com/github-production-release-asset/1035029907/4a5923f2-a22f-4e44-9760-d985ebcf217f?\u2026",
++        "code": 302
++      }
++    ],
++    "downloadWaitSeconds": 0.058
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "Use a small system directory without any client installation or profile."
++  },
++  "reads": [],
++  "startedAt": "2026-12-24T20:15:47+00:00",
++  "at": "2026-12-24T20:15:51+00:00",
++  "resolvedBy": {
++    "job": "20261224-201002-resolve-5872499d895d-prepare-the-pi-1-11",
++    "host": "claude-vm",
++    "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
++  },
++  "attempts": [],
++  "starts": {
++    "fetchRun": 0,
++    "offline": 1
++  },
++  "resolution": {
++    "rounds": 1,
++    "fetchRuns": 0,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      0
++    ],
++    "stopped": "ran-through",
++    "why": "round 1 ran through with no network and asked for nothing new"
++  },
++  "warnings": [
++    "this resolution fetched from https://github.com/earendil-works/ (1 request(s), first https://github.com/earendil-works/pi/releases/download/v1.11.0/pi-linux-x64.tar.gz): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
++  ],
++  "disk": {
++    "peakBytes": 53248,
++    "endBytes": 53248,
++    "samples": 2,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 59092992
++  }
++}

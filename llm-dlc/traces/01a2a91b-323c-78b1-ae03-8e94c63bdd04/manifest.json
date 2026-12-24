@@ -12,50 +12,77 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-24T17:39:59.464Z",
-  "duration_seconds": 504,
+  "ended": "2026-12-24T20:13:53.656Z",
+  "duration_seconds": 9738,
   "stats": {
-    "turns": 2,
-    "api_calls": 44,
-    "tool_calls": 67,
-    "tool_errors": 2,
-    "compactions": 0,
-    "peak_context_tokens": 94152,
+    "turns": 5,
+    "api_calls": 326,
+    "tool_calls": 564,
+    "tool_errors": 10,
+    "compactions": 1,
+    "peak_context_tokens": 286693,
     "usage": {
-      "input_tokens": 84975,
-      "output_tokens": 12292,
-      "cache_read_input_tokens": 2433985,
+      "input_tokens": 289433,
+      "output_tokens": 92328,
+      "cache_read_input_tokens": 61337618,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 41,
-    "Bash": 25,
-    "request_user_input_async": 1
+    "exec": 313,
+    "Bash": 232,
+    "apply_patch": 12,
+    "wait": 5,
+    "request_user_input_async": 1,
+    "send_message_to_user_async": 1
   },
-  "files_touched": [],
+  "files_touched": [
+    "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/job_copies_until_itl.py",
+    "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/pipeline.py",
+    "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/repository_cleanup.py",
+    "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/repository_source.py",
+    "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/storage.py",
+    "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_job_copies_until_itl.py",
+    "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_repository_cleanup.py",
+    "~/code/in-the-loop-st/jobs/test_repository_cleanup.py",
+    "~/code/in-the-loop-st/verification/storage/cleanup_trial.py"
+  ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-24T17:31:35.909Z",
-      "ended": "2026-12-24T17:39:59.464Z",
-      "turns": 2,
-      "api_calls": 44,
+      "ended": "2026-12-24T19:40:33.833Z",
+      "turns": 4,
+      "api_calls": 325,
       "usage": {
-        "input_tokens": 84975,
-        "output_tokens": 12292,
-        "cache_read_input_tokens": 2433985,
+        "input_tokens": 279685,
+        "output_tokens": 91943,
+        "cache_read_input_tokens": 61328146,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 94152
+      "peak_context_tokens": 286693
+    },
+    {
+      "index": 1,
+      "started": "2026-12-24T19:40:33.959Z",
+      "ended": "2026-12-24T20:13:53.656Z",
+      "turns": 1,
+      "api_calls": 1,
+      "usage": {
+        "input_tokens": 9748,
+        "output_tokens": 385,
+        "cache_read_input_tokens": 9472,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 19220
     }
   ],
   "log": {
-    "sha256": "6728773819e03a959a3a6037034318398ac2bc3a04cbe5359f648977ac4cde9c",
-    "bytes": 761631,
-    "lines": 327,
+    "sha256": "68b8a79648bf9d13a0c2794526e8b817d67749b0bd6964fbca249d5bef89626e",
+    "bytes": 2581019,
+    "lines": 2617,
     "gzip_bytes": null,
-    "cutId": "733cf1db6c4571f4484c61626cc4bdf95a398682ad5a61c9d8dc223cd24d342f",
+    "cutId": "b5557940292e4167fb6d72337db2103c2fa6dde26ae6d64247904f2f15c44881",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -68,6 +95,14 @@
       "summary": "Set proof-02-collections aside",
       "body": "proof-02-collections leaves its turn on the brief queue with its runs and its place: The user holds the queue after proof-01 and proof-03 are done. The setup stays ready.. `brief_queue.py release proof-02-collections` returns it.",
       "log_sha256": "6728773819e03a959a3a6037034318398ac2bc3a04cbe5359f648977ac4cde9c"
+    },
+    {
+      "change_id": "ylkolpxrkrmoruuwwunktwpmrpmlmuzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 6 passed",
+      "body": "Outputs applied for 6 of the 6 job(s). 20261224-184500-proof-03-any-length-i7-6d80d2ab: passed: 1 passed step(s) in 22.7s, peak 403.3 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-l2-3ce0b617: passed: 1 passed step(s) in 49.1s, peak 624.6 MiB (estimated 8m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t2-f33ed466: passed: 1 passed step(s) in 4m20s, peak 509.5 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t5-374fe056: passed: 1 passed step(s) in 42.0s, peak 927.6 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-201002-resolve-547716da2bff-prepare-the-opencod: passed: 1 passed step(s) in 6.0s, peak 287.6 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). 20261224-201002-resolve-5872499d895d-prepare-the-pi-1-11: passed: 1 passed step(s) in 4.7s, peak 149.7 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "68b8a79648bf9d13a0c2794526e8b817d67749b0bd6964fbca249d5bef89626e"
     }
   ],
   "logs": {
@@ -77,6 +112,15 @@
       "lines": 327,
       "gzip_bytes": null,
       "cutId": "733cf1db6c4571f4484c61626cc4bdf95a398682ad5a61c9d8dc223cd24d342f",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "68b8a79648bf9d13a0c2794526e8b817d67749b0bd6964fbca249d5bef89626e": {
+      "url": null,
+      "bytes": 2581019,
+      "lines": 2617,
+      "gzip_bytes": null,
+      "cutId": "b5557940292e4167fb6d72337db2103c2fa6dde26ae6d64247904f2f15c44881",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

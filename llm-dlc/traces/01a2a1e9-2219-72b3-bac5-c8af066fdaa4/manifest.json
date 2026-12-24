@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:06.723Z",
-  "ended": "2026-12-24T16:55:09.663Z",
-  "duration_seconds": 118563,
+  "ended": "2026-12-24T20:14:31.806Z",
+  "duration_seconds": 130525,
   "stats": {
-    "turns": 6,
-    "api_calls": 1344,
-    "tool_calls": 2613,
-    "tool_errors": 31,
+    "turns": 8,
+    "api_calls": 1743,
+    "tool_calls": 3344,
+    "tool_errors": 39,
     "compactions": 2,
     "peak_context_tokens": 550659,
     "usage": {
-      "input_tokens": 1775602,
-      "output_tokens": 346387,
-      "cache_read_input_tokens": 386859448,
+      "input_tokens": 2404774,
+      "output_tokens": 463921,
+      "cache_read_input_tokens": 536435966,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1273,
-    "Bash": 1188,
-    "apply_patch": 88,
-    "wait": 32,
+    "exec": 1666,
+    "Bash": 1503,
+    "apply_patch": 107,
+    "wait": 35,
     "sleep": 31,
-    "send_message_to_user_async": 1
+    "send_message_to_user_async": 2
   },
   "files_touched": [
     "engine/cli/src/work.rs",
@@ -46,6 +46,14 @@
     "engine/work/README.md",
     "engine/work/src/rules.rs",
     "engine/work/tests/rules.rs",
+    "~/.cache/in-the-loop/tmp/ink-findings-review.ncsCSWqG/source-fixture/jobs/batch.py",
+    "~/.cache/in-the-loop/tmp/ink-findings-review.ncsCSWqG/source-fixture/jobs/brief_source.py",
+    "~/.cache/in-the-loop/tmp/ink-findings-review.ncsCSWqG/source-fixture/jobs/pipeline.py",
+    "~/.cache/in-the-loop/tmp/ink-findings-review.ncsCSWqG/source-fixture/jobs/schema/job-format.json",
+    "~/.cache/in-the-loop/tmp/ink-findings-review.ncsCSWqG/source-fixture/jobs/schema/job.schema.json",
+    "~/.cache/in-the-loop/tmp/ink-findings-review.ncsCSWqG/source-fixture/jobs/test_batch.py",
+    "~/.cache/in-the-loop/tmp/ink-findings-review.ncsCSWqG/source-fixture/jobs/test_view.py",
+    "~/.cache/in-the-loop/tmp/ink-findings-review.ncsCSWqG/source-fixture/verification/schema/job.schema.json",
     "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/combined/engine/cli/src/work/kinds.rs",
     "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/combined/engine/local/src/work/repository.rs",
     "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/combined/engine/python/check_work.py",
@@ -77,6 +85,7 @@
     "~/code/in-the-loop-ink-decisions-review/jobs/README.md",
     "~/code/in-the-loop-ink-decisions-review/llm-dlc/specification.md",
     "~/code/in-the-loop-ink-decisions-review/llm-dlc/tools/decisions_store.py",
+    "~/code/in-the-loop-ink-decisions-review/llm-dlc/tools/test_redact_by_default.py",
     "~/code/in-the-loop-ink-decisions-review/llm-dlc/tools/test_review.py",
     "~/code/in-the-loop-ink-decisions-review/verification/README.md",
     "~/code/in-the-loop-ink-decisions-review/verification/findings.md",
@@ -86,12 +95,24 @@
     "~/code/in-the-loop-ink-findings-review/factory/older/doc_links.py",
     "~/code/in-the-loop-ink-findings-review/factory/older/sync_commands/review.py",
     "~/code/in-the-loop-ink-findings-review/factory/test_commands.py",
+    "~/code/in-the-loop-ink-findings-review/itl/changes/2026/12/checker-after-domain-landings-0bf8c9d35f60657e.md",
+    "~/code/in-the-loop-ink-findings-review/itl/changes/2026/12/checker-after-domain-landings-bee8cfefca389f15.md",
+    "~/code/in-the-loop-ink-findings-review/jobs/README.md",
+    "~/code/in-the-loop-ink-findings-review/jobs/batch.py",
+    "~/code/in-the-loop-ink-findings-review/jobs/brief_source.py",
+    "~/code/in-the-loop-ink-findings-review/jobs/pipeline.py",
+    "~/code/in-the-loop-ink-findings-review/jobs/schema/job-format.json",
+    "~/code/in-the-loop-ink-findings-review/jobs/schema/job.schema.json",
+    "~/code/in-the-loop-ink-findings-review/jobs/test_batch.py",
     "~/code/in-the-loop-ink-findings-review/jobs/test_setup_permits.py",
+    "~/code/in-the-loop-ink-findings-review/jobs/test_view.py",
     "~/code/in-the-loop-ink-findings-review/llm-dlc/specification.md",
     "~/code/in-the-loop-ink-findings-review/llm-dlc/tools/test_architecture.py",
     "~/code/in-the-loop-ink-findings-review/llm-dlc/tools/test_review.py",
     "~/code/in-the-loop-ink-findings-review/llm-dlc/tools/test_writer_cutover.py",
+    "~/code/in-the-loop-ink-findings-review/verification/README.md",
     "~/code/in-the-loop-ink-findings-review/verification/experiments/older-proofs-again/again.py",
+    "~/code/in-the-loop-ink-findings-review/verification/schema/job.schema.json",
     "~/code/in-the-loop-itl-work-format-review/engine/cli/src/work.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/cli/src/work/kinds.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/cli/tests/work.rs",
@@ -143,24 +164,24 @@
     {
       "index": 2,
       "started": "2026-12-23T23:10:59.480Z",
-      "ended": "2026-12-24T16:55:09.663Z",
-      "turns": 1,
-      "api_calls": 225,
+      "ended": "2026-12-24T20:14:31.806Z",
+      "turns": 3,
+      "api_calls": 624,
       "usage": {
-        "input_tokens": 432542,
-        "output_tokens": 61480,
-        "cache_read_input_tokens": 32159918,
+        "input_tokens": 1061714,
+        "output_tokens": 179014,
+        "cache_read_input_tokens": 181736436,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 245552
+      "peak_context_tokens": 495566
     }
   ],
   "log": {
-    "sha256": "554371006a1c5122d99aff86611a1f971b1d94c00fb26f08b6c202b51c56c4fa",
-    "bytes": 12288390,
-    "lines": 10464,
+    "sha256": "b4b90905ce6961f6f35308836b933149903a6664ade39b1a4dd77ccc2963f5ba",
+    "bytes": 14731096,
+    "lines": 13694,
     "gzip_bytes": null,
-    "cutId": "c04cf172f9635d9af40edae6e0c9b3a63d0368ef7add9a4fc856d2af8430b7a3",
+    "cutId": "298132530e9dce299e3e6c8430277fc55ed15fdad98ffac39c13ec174f5ed5a0",
     "generation": 1,
     "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4"
   },
@@ -325,6 +346,14 @@
       "summary": "Leave the maker unknown when a change record is damaged",
       "body": "Make the trace reader and writer attribution agree when a second record cannot be read. A session recorded for a different identifiable change does not affect this one. Exercise missing, damaged, repeated and distinct makers in both orders with temporary files. Both regression tests and 1,331 affected quick tests passed, along with 70 saved cases and the guide checks.",
       "log_sha256": "554371006a1c5122d99aff86611a1f971b1d94c00fb26f08b6c202b51c56c4fa"
+    },
+    {
+      "change_id": "ylkolpxrkrmoruuwwunktwpmrpmlmuzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 6 passed",
+      "body": "Outputs applied for 6 of the 6 job(s). 20261224-184500-proof-03-any-length-i7-6d80d2ab: passed: 1 passed step(s) in 22.7s, peak 403.3 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-l2-3ce0b617: passed: 1 passed step(s) in 49.1s, peak 624.6 MiB (estimated 8m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t2-f33ed466: passed: 1 passed step(s) in 4m20s, peak 509.5 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t5-374fe056: passed: 1 passed step(s) in 42.0s, peak 927.6 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-201002-resolve-547716da2bff-prepare-the-opencod: passed: 1 passed step(s) in 6.0s, peak 287.6 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). 20261224-201002-resolve-5872499d895d-prepare-the-pi-1-11: passed: 1 passed step(s) in 4.7s, peak 149.7 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "b4b90905ce6961f6f35308836b933149903a6664ade39b1a4dd77ccc2963f5ba"
     }
   ],
   "logs": {
@@ -507,9 +536,18 @@
       "cutId": "c04cf172f9635d9af40edae6e0c9b3a63d0368ef7add9a4fc856d2af8430b7a3",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
+    },
+    "b4b90905ce6961f6f35308836b933149903a6664ade39b1a4dd77ccc2963f5ba": {
+      "url": null,
+      "bytes": 14731096,
+      "lines": 13694,
+      "gzip_bytes": null,
+      "cutId": "298132530e9dce299e3e6c8430277fc55ed15fdad98ffac39c13ec174f5ed5a0",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
     }
   },
-  "redaction_policy": 12,
+  "redaction_policy": 11,
   "generator": "llm-dlc/tools/sync.py",
   "workspace": "~/code/in-the-loop-itl-work-review"
 }

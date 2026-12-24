@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:32:05.663Z",
-  "ended": "2026-12-24T18:10:28.665Z",
-  "duration_seconds": 2303,
+  "ended": "2026-12-24T20:14:02.309Z",
+  "duration_seconds": 9717,
   "stats": {
-    "turns": 3,
-    "api_calls": 31,
-    "tool_calls": 74,
-    "tool_errors": 2,
-    "compactions": 0,
-    "peak_context_tokens": 274571,
+    "turns": 10,
+    "api_calls": 77,
+    "tool_calls": 139,
+    "tool_errors": 5,
+    "compactions": 1,
+    "peak_context_tokens": 379651,
     "usage": {
-      "input_tokens": 66,
-      "output_tokens": 49212,
-      "cache_read_input_tokens": 5914313,
-      "cache_creation_input_tokens": 253020
+      "input_tokens": 166,
+      "output_tokens": 92841,
+      "cache_read_input_tokens": 20555101,
+      "cache_creation_input_tokens": 409262
     }
   },
   "tools": {
-    "Bash": 72,
+    "Bash": 137,
     "Write": 2
   },
   "files_touched": [
@@ -40,24 +40,38 @@
     {
       "index": 0,
       "started": "2026-12-24T17:32:05.663Z",
-      "ended": "2026-12-24T18:10:28.665Z",
-      "turns": 3,
-      "api_calls": 31,
+      "ended": "2026-12-24T19:08:50.011Z",
+      "turns": 7,
+      "api_calls": 74,
       "usage": {
-        "input_tokens": 66,
-        "output_tokens": 49212,
-        "cache_read_input_tokens": 5914313,
-        "cache_creation_input_tokens": 253020
+        "input_tokens": 160,
+        "output_tokens": 91530,
+        "cache_read_input_tokens": 20399236,
+        "cache_creation_input_tokens": 358100
       },
-      "peak_context_tokens": 274571
+      "peak_context_tokens": 379651
+    },
+    {
+      "index": 1,
+      "started": "2026-12-24T19:40:10.315Z",
+      "ended": "2026-12-24T20:14:02.309Z",
+      "turns": 3,
+      "api_calls": 3,
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 1311,
+        "cache_read_input_tokens": 155865,
+        "cache_creation_input_tokens": 51162
+      },
+      "peak_context_tokens": 72713
     }
   ],
   "log": {
-    "sha256": "d635d8a168c841ee662c5994dfcedc8e960b840c9a4399d75f2a07a0a25da923",
-    "bytes": 692391,
-    "lines": 499,
+    "sha256": "8724e930f2536eebf2730a48767384db41398ae6e7fa2106f51793cda6a6ccb6",
+    "bytes": 1102400,
+    "lines": 998,
     "gzip_bytes": null,
-    "cutId": "cd0b20c946fa2fa9f94d9b3aea6594b615a03c4668880dee2a0312865a817eb9",
+    "cutId": "9d7cd0cfab811ed944c6633531bb17f9add0b61f429fee1bfdae11fc08d40b47",
     "generation": 1,
     "stream": "9885799a-bf32-45b8-a611-a1121b983774"
   },
@@ -78,6 +92,14 @@
       "summary": "Set proof-04-unicode-parsing aside",
       "body": "The user holds the queue after proof-01 and proof-03 are done. The queue recorded this at 17:46 UTC, but its own commit of the log entry ran into a time limit of jj on a busy machine. `brief_queue.py release proof-04-unicode-parsing` returns the brief.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d635d8a168c841ee662c5994dfcedc8e960b840c9a4399d75f2a07a0a25da923"
+    },
+    {
+      "change_id": "ylkolpxrkrmoruuwwunktwpmrpmlmuzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 6 passed",
+      "body": "Outputs applied for 6 of the 6 job(s). 20261224-184500-proof-03-any-length-i7-6d80d2ab: passed: 1 passed step(s) in 22.7s, peak 403.3 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-l2-3ce0b617: passed: 1 passed step(s) in 49.1s, peak 624.6 MiB (estimated 8m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t2-f33ed466: passed: 1 passed step(s) in 4m20s, peak 509.5 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t5-374fe056: passed: 1 passed step(s) in 42.0s, peak 927.6 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-201002-resolve-547716da2bff-prepare-the-opencod: passed: 1 passed step(s) in 6.0s, peak 287.6 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). 20261224-201002-resolve-5872499d895d-prepare-the-pi-1-11: passed: 1 passed step(s) in 4.7s, peak 149.7 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "8724e930f2536eebf2730a48767384db41398ae6e7fa2106f51793cda6a6ccb6"
     }
   ],
   "logs": {
@@ -96,6 +118,15 @@
       "lines": 499,
       "gzip_bytes": null,
       "cutId": "cd0b20c946fa2fa9f94d9b3aea6594b615a03c4668880dee2a0312865a817eb9",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "8724e930f2536eebf2730a48767384db41398ae6e7fa2106f51793cda6a6ccb6": {
+      "url": null,
+      "bytes": 1102400,
+      "lines": 998,
+      "gzip_bytes": null,
+      "cutId": "9d7cd0cfab811ed944c6633531bb17f9add0b61f429fee1bfdae11fc08d40b47",
       "stream": "9885799a-bf32-45b8-a611-a1121b983774",
       "generation": 1
     }
