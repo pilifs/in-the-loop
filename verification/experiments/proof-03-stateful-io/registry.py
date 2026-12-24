@@ -1,0 +1,226 @@
+"""The questions of proof-03-stateful-io: caller, prediction per side, domain, bounds and controls.
+
+`python3 registry.py freeze` writes registration.json, which measure.py holds every run to. A changed question gets a
+new id and names the one it follows. An answered row is never edited.
+"""
+from itertools import product
+from pathlib import Path
+import hashlib
+import json
+import sys
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+MAX, LONG = 2**31 - 1, 2**63 - 1
+SKIPS = [*range(9), MAX, MAX + 1, LONG]
+XAB = [ord(c) for c in "xab"]
+
+
+def words(units, longest, shortest=0):
+    for n in range(shortest, longest + 1):
+        yield from product(units, repeat=n)
+
+
+def windows():
+    return ((g, p) for g in range(7) for p in range(g + 1))
+
+
+def slices(n):
+    return [(o, k) for o in range(n + 1) for k in range(n - o + 1)]
+
+
+# The finite domain of each question, as the points a fresh JVM is asked. Exhaustive where `cover` says so.
+DOMAINS = {
+    "I1.4-full": lambda: ((g, p, r) for g, p in windows() for r in SKIPS),
+    "I1.5-marked": lambda: ((g, p, a, r) for g, p in windows() for a in range(7) for r in SKIPS),
+    "I1.6-back": lambda: ((g, p, k) for g, p in windows() for k in range(1, p + 1)),
+    "I1.7-any-source": lambda: product((0, 1, 5, MAX), (0, 1, 5, MAX), (1, 3, MAX), (0, 1, 3, MAX, MAX + 1, LONG), (0, 1, 3, MAX, MAX + 1, LONG)),
+    "I1.8-any-history": lambda: ((g, n, m, 40, s) for g in (0, 1, 7, 1000, MAX) for n in (1000, MAX) if n >= g for m in (1, 3, MAX) for s in range(40)),
+    "I2.1-bulk": lambda: ((w, a, b, n) for w in words(XAB, 6) for a, b, n in product((1, 2, 3), repeat=3)),
+    "I2.2-skip": lambda: ((w, r) for w in words(XAB, 6) for r in (*range(8), LONG)),
+    "I2.3-none": lambda: ((w, p) for w in words(XAB, 6) for p in range(len(w) + 2)),
+    "I2.4-prefix": lambda: ((w, e, r) for w in words(XAB, 6) for e in (1, 2) for r in range(8)),
+    "I2.5-residue": lambda: ((w, n) for w in words(XAB, 6) for n in (1, 2, 3)),
+    "I2.6-any-run": lambda: product((0, 1, 2, 5, 1000), (1, 2, 3), (1, 2, 3)),
+    "I3.1-empty": lambda: ((n, r, o) for n in range(5) for r in range(n + 2) for o in range(9)),
+    "I3.2-memory": lambda: ((w, r, o) for w in words((0, 255), 4) for r in range(len(w) + 2) for o in range(9)),
+    "I3.3-grown": lambda: ((n, r, o, k) for n in range(5) for r in range(n + 2) for o in range(9) for k in (1, 2)),
+    "I4.1-slice": lambda: ((w, o, a, b, s) for w in words((0, 1, 128, 255), 4, 1) for o in range(4) for a, b in product(range(1, 5), repeat=2) for s in (0, 9, 255)),
+    "I4.2-corrupt": lambda: ((w, o, s) for w in words((0, 1, 128, 255), 4, 1) for o in range(4) for s in (0, 1, 2, 9, 255)),
+    "I4.3-caller-bytes": lambda: ((w, o, s) for w in words((0, 1, 128, 255), 4, 1) for o in range(4) for s in (0, 1, 2, 9, 255)),
+    "I5.1-writes": lambda: ((b, *x, *y, *z) for b in ((0, 1, 255), (7, 7, 7)) for x, y, z in product(slices(3), repeat=3)),
+    "I5.2-relayout": lambda: ((tuple(range(1, n + 1)), c, s, a) for n in range(5) for c in range(n + 1) for s in range(4) for a in (0, 7, 255)),
+    "I5.3-archive": lambda: ((f, t) for t in (4096, 4099, 4100, 4102) for f in sorted({0, 1, 6, min(4096, t), t})),
+    "I6.1-independent": lambda: ((n, c, p, t) for t in (2, 262144) for n in range(4) for c in range(3**n) for p in range(n + 1)),
+    "I6.2-memory": lambda: ((w, p) for w in words((0, 97, 255), 4) for p in range(len(w) + 1)),
+    "I7.1-from-start": lambda: product((-128, -1, 0, 7, 120, 123, 127), (-64, -1, 0, 1, 2, 63), ((), (0,), (2, 7, 0), (255, 255, 255))),
+    "I7.2-positioned": lambda: product(((), (0,), (2, 7, 0), (4, 0, 7)), (-128, -1, 0, 7, 120, 123, 127), (-64, -1, 0, 1, 2, 63)),
+    "I7.4-cut-short": lambda: product((-128, -1, 0, 7, 120, 123, 127), (-64, -1, 0, 1, 2, 63), (0, 1, 2)),
+    "I7.5-view-ignored": lambda: ((w, o, n) for w in words((0, 1, 2, 128, 255), 4) for o, n in slices(len(w))),
+}
+DOMAINS["I1.4-capped"] = DOMAINS["I1.4-full"]
+DOMAINS["I7.3-sliced"] = DOMAINS["I7.2-positioned"]
+
+
+def points(row):
+    if "point" in row:
+        return [tuple(row["point"])]
+    return list(DOMAINS[row["id"]]())
+
+
+def line(point):
+    """A point as Sweep reads it: cells joined by commas, an array's elements by dots."""
+    return ",".join(".".join(map(str, c)) if isinstance(c, tuple) else str(c) for c in point)
+
+
+def q(id, method, params, guard, parent, fix, what, *, role="primary", cls="Study", cover="sampled", strict=True, **more):
+    return dict(id=id, cls=cls, method=method, params=params, guard=guard, role=role, what=what, strict=strict, cover=cover,
+                prediction=dict(parent=parent, fix=fix), post=dict(parent="result", fix="result"), **more)
+
+
+def control(id, method, name, value, what, *, parent=True, fix=True, cls="Study", strict=True):
+    """A point both engines must reach. A positive one holds on both sides; a false one must be refuted on both."""
+    false = not (parent and fix)
+    row = q(id, method, [["int", name]], f"{name} == {value}", "refute" if false else "establish", "refute" if false else "establish",
+            what, role="negative" if false else "positive", cls=cls, strict=strict, cover="point", point=[value])
+    row["expected"] = dict(parent=parent, fix=fix)
+    if false:
+        # Where a side really behaves as the wrong rule says, the statement to refute is the opposite one.
+        row["post"] = {side: "!result" if row["expected"][side] else "result" for side in ("parent", "fix")}
+    return row
+
+
+GP = "g >= 0 && g <= 6 && p >= 0 && p <= g"
+R, E, U = "refute", "establish", "unavailable"
+I, J = "int", "long"
+CASES = {
+    "I1": dict(pr="https://github.com/apache/commons-io/pull/860", readiness="52cff5ff93e4", module=".", jdk="21.0.13.0+9-tem",
+               subject="org.apache.commons.io.input.BoundedReader", shared=["Cursor", "Positions"], checks=[
+        q("I1.4-full", "full", [[I, "g"], [I, "p"], [J, "r"]], GP + " && r >= 0", R, E,
+          "Count, wrapper suffix and delegate position after skip(r) at every window and prefix of 012345, on a delegate that moves as far as asked."),
+        q("I1.4-capped", "capped", [[I, "g"], [I, "p"], [J, "r"]], GP + " && r >= 0", R, E, "The same on a delegate that moves one character per skip."),
+        q("I1.5-marked", "marked", [[I, "g"], [I, "p"], [I, "a"], [J, "r"]], GP + " && a >= 0 && a <= 6 && r >= 0", R, R,
+          "After mark(a), skip stops where repeated reads stop. The recorded divergence.", role="secondary"),
+        q("I1.6-back", "back", [[I, "g"], [I, "p"], [I, "k"]], GP + " && k >= 1 && k <= p", E, R,
+          "A step back of k, which StringReader allows, keeps the window's end. Reader.skip promises nothing for a negative request.", role="secondary", cover="exhaustive"),
+        q("I1.7-any-source", "anySource", [[I, "g"], [I, "length"], [I, "most"], [J, "first"], [J, "second"]],
+          "g >= 0 && length >= 0 && most >= 1 && first >= 0 && second >= 0", R, E, "Two skips over a stand-in source of any length and any progress per call."),
+        q("I1.8-any-history", "anyHistory", [[I, "g"], [I, "length"], [I, "most"], [I, "steps"], [J, "script"]],
+          "g >= 0 && length >= g && most >= 1 && steps >= 0", R, E, "Any number of reads and skips in any order over the same stand-in."),
+        control("I1.2-control", "control", "r", 1, "Request 1 on the short delegate at limit 3."),
+        control("I1.3-false", "chargesRequest", "r", 3, "Charging the request ends the wrapper after one character.", parent=True, fix=False)]),
+    "I2": dict(pr="https://github.com/apache/commons-io/pull/931", readiness="58095a198139", module=".", jdk="21.0.13.0+9-tem",
+               subject="org.apache.commons.io.input.AbstractCharacterFilterReader", shared=["Cursor", "Positions"], checks=[
+        q("I2.1-bulk", "bulk", [["char[]", "text"], [I, "c1"], [I, "c2"], [I, "len"]],
+          "text.length <= 6 && c1 >= 1 && c1 <= 3 && c2 >= 1 && c2 <= 3 && len >= 1 && len <= 3", R, E,
+          "Progress or end on every positive read, exact survivors, untouched neighbours. Strict over every UTF-16 unit, JVM over {x, a, b}.", cover="exhaustive"),
+        q("I2.2-skip", "skip", [["char[]", "text"], [J, "r"]], "text.length <= 6 && r >= 0", R, E, "skip counts survivors and leaves the next one.", cover="exhaustive"),
+        q("I2.3-none", "none", [["char[]", "text"], [I, "p"]], "text.length <= 6 && p >= 0 && p <= text.length + 1", E, E,
+          "A request of none at every cursor, the end included.", role="secondary", cover="exhaustive"),
+        q("I2.4-prefix", "prefix", [["char[]", "text"], [I, "extra"], [J, "r"]], "text.length <= 6 && extra >= 1 && extra <= 2 && r >= 0", R, E,
+          "Discarded characters in front change nothing after a skip.", cover="exhaustive"),
+        q("I2.5-residue", "residue", [["char[]", "text"], [I, "len"]], "text.length <= 6 && len >= 1 && len <= 3", R, R,
+          "The requested cells past the returned count keep the caller's values. Reader's contract is silent.", role="secondary", cover="exhaustive"),
+        q("I2.6-any-run", "anyRun", [[I, "run"], [I, "most"], [I, "len"]], "run >= 0 && run <= 1000000000 && most >= 1 && len >= 1 && len <= 3", R, E,
+          "One bulk read past a run of discarded characters of any length, over a stand-in source."),
+        control("I2.7-control", "control", "len", 3, "Nothing to discard."),
+        control("I2.8-false", "countsConsumed", "len", 2, "Counting what was consumed gives two for xxa.", parent=False, fix=False)]),
+    "I3": dict(pr="https://github.com/google/jimfs/pull/435", readiness="8f003236ff24", module="jimfs", jdk="21.0.13.0+9-tem",
+               subject="com.google.common.jimfs.JimfsInputStream", shared=[], checks=[
+        q("I3.1-empty", "empty", [[I, "size"], [I, "reads"], [I, "off"]], "size >= 0 && size <= 4 && reads >= 0 && reads <= size + 1 && off >= 0 && off <= 8", R, E,
+          "Files.newInputStream: zero, kept destination and the twin's later reads, at every cursor and offset.", cover="exhaustive"),
+        q("I3.2-memory", "empty", [["byte[]", "content"], [I, "reads"], [I, "off"]],
+          "content.length <= 4 && reads >= 0 && reads <= content.length + 1 && off >= 0 && off <= 8", R, E,
+          "The deployed stream, file and disk without the file system in front, over any bytes.", cls="com.google.common.jimfs.MemoryStudy"),
+        q("I3.3-grown", "grown", [[I, "size"], [I, "reads"], [I, "off"], [I, "grow"]],
+          "size >= 0 && size <= 4 && reads >= 0 && reads <= size + 1 && off >= 0 && off <= 8 && grow >= 1 && grow <= 2", R, E,
+          "A stream that made an empty read sees bytes appended later as its twin does.", role="secondary", cover="exhaustive"),
+        control("I3.4-control", "control", "off", 2, "An empty read away from the end."),
+        control("I3.5-false", "endFirst", "off", 2, "Reporting the end before looking at the request.", parent=True, fix=False)]),
+    "I4": dict(pr="https://github.com/apache/commons-compress/pull/725", readiness="255da4bf33d4", held="47a515cc9182", module=".", jdk="21.0.13.0+9-tem",
+               subject="org.apache.commons.compress.archivers.cpio.CpioArchiveInputStream", shared=[], checks=[
+        q("I4.1-slice", "slice", [["byte[]", "data"], [I, "off"], [I, "c1"], [I, "c2"], [I, "sentinel"]],
+          "data.length >= 1 && data.length <= 4 && off >= 0 && off <= 3 && c1 >= 1 && c1 <= 4 && c2 >= 1 && c2 <= 4 && sentinel >= 0 && sentinel <= 255", R, E,
+          "Exact data, intact neighbours, a quiet end and a readable second entry. Strict over every byte, JVM over {0, 1, 128, 255}.", cover="exhaustive"),
+        q("I4.2-corrupt", "corrupt", [["byte[]", "data"], [I, "off"], [I, "sentinel"]],
+          "data.length >= 1 && data.length <= 4 && off >= 0 && off <= 3 && sentinel >= 0 && sentinel <= 255", R, E,
+          "A checksum that is off by one is rejected whatever the caller's array held before."),
+        q("I4.3-caller-bytes", "callerBytesDecide", [["byte[]", "data"], [I, "off"], [I, "sentinel"]],
+          "data.length >= 1 && data.length <= 4 && off >= 0 && off <= 3 && sentinel >= 0 && sentinel <= 255", E, R,
+          "The verdict is the sum of the array's first cells, the caller's own among them.", role="secondary"),
+        control("I4.4-control", "control", "off", 0, "The recorded payload at offset zero."),
+        control("I4.5-false", "acceptsCorrupt", "off", 0, "Right bytes alone taken for validation.", parent=False, fix=False)]),
+    "I5": dict(pr="https://github.com/spring-projects/spring-boot/pull/52593", readiness="45c35ca1e42d", module="buildpack/spring-boot-buildpack-platform",
+               jdk="25.0.5.0+8-tem", subject="org.springframework.boot.buildpack.platform.io.InspectedContent", shared=[], checks=[
+        q("I5.1-writes", "writes", [["byte[]", "b"], *[[I, n + str(i)] for i in (1, 2, 3) for n in ("o", "n")]],
+          "b.length <= 3 && " + " && ".join(f"o{i} >= 0 && n{i} >= 0 && o{i} <= b.length && n{i} <= b.length - o{i}" for i in (1, 2, 3)), R, E,
+          "Up to three legal slices, empty ones among them: the size is the sum of lengths and the contents their concatenation."),
+        q("I5.2-relayout", "relayout", [["byte[]", "b"], [I, "cut"], [I, "shift"], [I, "around"]],
+          "b.length <= 4 && cut >= 0 && cut <= b.length && shift >= 0 && shift <= 3 && around >= 0 && around <= 255", R, E,
+          "One write, two writes and a shifted window of a larger array agree."),
+        q("I5.3-archive", "readable", [[I, "first"], [I, "total"]], "", R, E,
+          "A layer whose declared sizes an independent reader accepts, across the 4,099-byte memory limit.", role="secondary", cls="Tar", strict=False),
+        control("I5.4-control", "control", "off", 0, "A write from offset zero."),
+        control("I5.5-false", "chargesOffset", "off", 5, "Taking the offset from the length.", parent=True, fix=False)]),
+    "I6": dict(pr="https://github.com/spring-projects/spring-framework/pull/37531", readiness="cba08a608b53", module="spring-web", jdk="25.0.5.0+8-tem",
+               subject="org.springframework.http.converter.multipart.DefaultParts", shared=[], checks=[
+        q("I6.1-independent", "independent", [[I, "length"], [I, "code"], [I, "prefix"], [I, "threshold"]],
+          "length >= 0 && length <= 3 && code >= 0 && code <= 26 && prefix >= 0 && prefix <= length && (threshold == 2 || threshold == 262144)", R, E,
+          "The public converter and a real file: B and the transfer see everything, A its own suffix, and nothing stale remains.", cover="exhaustive"),
+        q("I6.2-memory", "independent", [["byte[]", "body"], [I, "prefix"]], "body.length <= 4 && prefix >= 0 && prefix <= body.length", R, E,
+          "The deployed in-memory part alone, over any bytes.", cls="org.springframework.http.converter.multipart.MemoryStudy"),
+        control("I6.3-control", "control", "prefix", 3, "The upload on disk."),
+        control("I6.4-false", "sharesCursor", "prefix", 3, "One cursor for both readers.", parent=True, fix=False)]),
+    "I7": dict(pr="https://github.com/apache/avro/pull/2282", readiness="a3ba1b155c3f", module="lang/java/avro", jdk="21.0.13.0+9-tem",
+               subject="org.apache.avro.Conversions$BigDecimalConversion", shared=[], absent=["parent"], checks=[
+        q("I7.1-from-start", "fromStart", [[I, "unscaled"], [I, "scale"], ["byte[]", "behind"]],
+          "unscaled >= -128 && unscaled <= 127 && scale >= -64 && scale <= 63 && behind.length <= 3", U, E,
+          "The safe region: a view that starts at its array's first byte, whatever follows the value."),
+        q("I7.2-positioned", "positioned", [["byte[]", "front"], [I, "unscaled"], [I, "scale"]],
+          "front.length <= 3 && unscaled >= -128 && unscaled <= 127 && scale >= -64 && scale <= 63", U, R, "The same visible bytes behind a position."),
+        q("I7.3-sliced", "sliced", [["byte[]", "front"], [I, "unscaled"], [I, "scale"]],
+          "front.length <= 3 && unscaled >= -128 && unscaled <= 127 && scale >= -64 && scale <= 63", U, R, "The same visible bytes in a slice."),
+        q("I7.4-cut-short", "cutShort", [[I, "unscaled"], [I, "scale"], [I, "visible"]],
+          "unscaled >= -128 && unscaled <= 127 && scale >= -64 && scale <= 63 && visible >= 0 && visible <= 2", U, R,
+          "A view that ends before the value does not decode to it.", role="secondary"),
+        q("I7.5-view-ignored", "viewIgnored", [["byte[]", "all"], [I, "off"], [I, "len"]],
+          "all.length <= 4 && off >= 0 && len >= 0 && off <= all.length && len <= all.length - off", U, E,
+          "The mechanism: a view decodes to what its whole backing array decodes to.", role="secondary"),
+        control("I7.6-control", "control", "scale", 2, "12.30 keeps its scale."),
+        control("I7.7-false", "scaleFree", "scale", 1, "Numeric equality taken for the same decimal.", parent=False, fix=False)]),
+}
+OPTIONS = dict(engine="native", gaps="strict", unwind=32, array=8, seconds=60)
+
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def sources(case):
+    folder = HERE / "cases" / case
+    found = [*folder.rglob("*.java"), HERE / "shared/Sweep.java", *(HERE / f"shared/{n}.java" for n in CASES[case]["shared"])]
+    return {str(p.relative_to(HERE)): sha(p) for p in sorted(found)}
+
+
+def freeze():
+    cases = {}
+    for name, case in CASES.items():
+        receipt, = (ROOT / "verification/readiness/receipts").glob(case["readiness"] + "*.json")
+        for row in case["checks"]:
+            asked = points(row)
+            assert len(set(asked)) == len(asked), "a repeated point in " + row["id"]
+            row["points"] = len(asked)
+            row["pointsSha256"] = hashlib.sha256("\n".join(map(line, asked)).encode()).hexdigest()
+        cases[name] = dict(case, receipt=receipt.stem, revisions=json.loads(receipt.read_text())["operation"]["describes"]["revisions"], sources=sources(name))
+    return dict(schema="stateful-io-registration/v1", brief="briefs/accepted/proof-03-stateful-io.md", options=OPTIONS, cases=cases)
+
+
+if __name__ == "__main__":
+    out = HERE / "registration.json"
+    text = json.dumps(freeze(), indent=1, ensure_ascii=False) + "\n"
+    if sys.argv[1:] == ["freeze"]:
+        out.write_text(text)
+    elif out.read_text() != text:
+        sys.exit("registration.json does not match registry.py and the sources")
+    rows = [r for c in CASES.values() for r in c["checks"]]
+    print(len(CASES), "cases,", len(rows), "questions,", sum(r["points"] for r in rows), "JVM points a side")
