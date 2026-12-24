@@ -145,8 +145,18 @@ class Replays(unittest.TestCase):
 
     def test_a_deliberate_change_that_no_case_notices_is_listed(self):
         replay.save(self.shop)
+        with mock.patch.object(replay, "save") as bulk, contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            replay.main(["save", "shop", "--made-up", "input.json", "--why", "boundary"])
+        bulk.assert_not_called()
+        with self.assertRaisesRegex(SystemExit, "single file name"):
+            replay.save_made_up(self.shop, "group/case", "boundary", {})
         count, missed = replay.unnoticed(self.shop)
         self.assertEqual((count, [(c.line, c.what) for c in missed]), (15, [(6, "100 changed")]))  # no order comes to 101
+        said = replay.save_made_up(self.shop, "a-little-over", "the discount starts above 100", {"count": 1, "each": 101})
+        self.assertEqual(said, 'replays/shop/made-up-a-little-over.json: is this answer right? {"total": 91}')
+        self.assertEqual(replay.unnoticed(self.shop)[1], [])
+        replay.save(self.shop, again=True)
+        self.assertEqual(self.saved()["made-up/a-little-over"]["why"], "the discount starts above 100", "no record could bring it back")
 
     def test_kept_tests_must_be_distinct_and_cover_the_remaining_changes(self):
         replay.save(self.shop)
@@ -212,6 +222,24 @@ class Replays(unittest.TestCase):
             self.assertGreater(timer.call_args.args[1], 25)
         self.assertEqual((self.folder / "shop.py").read_text(), SHOP)
         self.assertEqual(replay.ask(self.shop, {"count": 1, "each": float("inf")})["raises"], "TimeoutError")
+
+    def test_changed_code_that_grows_without_end_gets_only_so_much_memory(self):
+        limits = lambda: replay.resource.getrlimit(replay.resource.RLIMIT_DATA)
+        before, size = limits(), 128 << 20
+        limit = min(size, before[0]) if before[0] != replay.resource.RLIM_INFINITY else size
+        replay.save(self.shop)
+        change = next(replay.changes(self.shop, list(replay.cases(self.shop).values())))
+        original = change.function.__code__
+        # One bounded request, even if the guard itself is missing.
+        with mock.patch.object(replay, "ROOM", size), self.assertRaisesRegex(RuntimeError, "leave the change"), change:
+            self.assertEqual(limits(), (limit, before[1]))
+            with mock.patch.object(replay, "ROOM", 2**40), change:
+                self.assertEqual(limits()[0], limit, "a stricter limit stays")
+            grows = SimpleNamespace(answer=lambda _: bytes(size + 4096))
+            self.assertEqual(replay.ask(grows, {})["raises"], "MemoryError")
+            raise RuntimeError("leave the change")
+        self.assertEqual(limits(), before)
+        self.assertIs(change.function.__code__, original)
 
     def test_no_history_and_code_that_does_not_load_are_not_run_rather_than_fine(self):
         lines, loaded = replay.run()

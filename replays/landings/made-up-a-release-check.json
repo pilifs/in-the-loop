@@ -1,0 +1,128 @@
+{
+ "id": "made-up/a-release-check",
+ "why": "What a release says about a case is no new evidence for its review. Anything else in the same result still is.",
+ "input": {
+  "event": {
+   "before": null,
+   "after": "ab952fac8c55c7df68a6d161ad4af0e1b922780a",
+   "submission": "land/brief/1/x",
+   "changedPaths": [
+    "verification/results/2026/12/24/20261224-120000-a-job/result.json",
+    "verification/results/2026/12/24/20261224-120001-a-job/result.json"
+   ]
+  },
+  "read": {
+   "trees": {
+    "ab952fac8c55c7df68a6d161ad4af0e1b922780a": {
+     "verification/results/2026/12/24/20261224-120000-a-job/result.json": "100644 blob c1b0730e0133447badcfd47fd144e254807b06e1",
+     "verification/results/2026/12/24/20261224-120001-a-job/result.json": "100644 blob c1b0730e0133447badcfd47fd144e254807b06e1",
+     "verification/review-candidates.json": null
+    }
+   },
+   "blobs": {
+    "ab952fac8c55c7df68a6d161ad4af0e1b922780a:verification/results/2026/12/24/20261224-120000-a-job/result.json": {
+     "id": "20261224-120000-a-job",
+     "finishedAt": "2026-12-24T12:00:00Z",
+     "status": "passed",
+     "job": {
+      "spec": {
+       "labels": {}
+      }
+     },
+     "outputs": [
+      {
+       "path": "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/runs/r/release.json"
+      },
+      {
+       "path": "verification/noticed/fixture/project/a/runs/r/release.json"
+      }
+     ]
+    },
+    "ab952fac8c55c7df68a6d161ad4af0e1b922780a:verification/results/2026/12/24/20261224-120001-a-job/result.json": {
+     "id": "20261224-120001-a-job",
+     "finishedAt": "2026-12-24T12:00:00Z",
+     "status": "passed",
+     "job": {
+      "spec": {
+       "labels": {}
+      }
+     },
+     "outputs": [
+      {
+       "path": "verification/projects/fixture/project/2/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/runs/r/release.json"
+      },
+      {
+       "path": "verification/projects/fixture/project/2/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/runs/r/result.json"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "answer": {
+  "reviews": [
+   {
+    "case": "verification/projects/fixture/project/2/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222",
+    "job": "20261224-120001-a-job"
+   }
+  ],
+  "projections": [],
+  "ambiguousInputs": [],
+  "jobs": {
+   "20261224-120000-a-job": [
+    {
+     "job": "20261224-120000-a-job",
+     "reason": "job-passed",
+     "level": "info",
+     "source": "receipt",
+     "observedAt": "2026-12-24T12:00:00Z"
+    }
+   ],
+   "20261224-120001-a-job": [
+    {
+     "job": "20261224-120001-a-job",
+     "reason": "job-passed",
+     "level": "info",
+     "source": "receipt",
+     "observedAt": "2026-12-24T12:00:00Z"
+    }
+   ]
+  },
+  "receipts": [
+   {
+    "fields": {
+     "status": "passed",
+     "finishedAt": "2026-12-24T12:00:00Z"
+    },
+    "fact": {
+     "job": "20261224-120000-a-job",
+     "receipt": "2813a195dc6ff15a1417118a07ecb048b401514dc2a0f0756b9a08ee8ab16449",
+     "revision": "ab952fac8c55c7df68a6d161ad4af0e1b922780a",
+     "schema": "itl-writer-event/v1",
+     "id": "edb692a4966b01bd2a88b9d6208ae42ba2c1efde683a277424bda3bfc9980680",
+     "kind": "JobReceiptObserved",
+     "aggregate": "job/20261224-120000-a-job",
+     "repository": "",
+     "cause": "2813a195dc6ff15a1417118a07ecb048b401514dc2a0f0756b9a08ee8ab16449"
+    }
+   },
+   {
+    "fields": {
+     "status": "passed",
+     "finishedAt": "2026-12-24T12:00:00Z"
+    },
+    "fact": {
+     "job": "20261224-120001-a-job",
+     "receipt": "a1c5a76ff006dcea65ab2873622bb0cfcab3d6a1e6545a84563b434e613ebdab",
+     "revision": "ab952fac8c55c7df68a6d161ad4af0e1b922780a",
+     "schema": "itl-writer-event/v1",
+     "id": "47b0f31a5dfe3f6b475be5c59f105c9572eec158e96b7d496aab768bd115ccff",
+     "kind": "JobReceiptObserved",
+     "aggregate": "job/20261224-120001-a-job",
+     "repository": "",
+     "cause": "a1c5a76ff006dcea65ab2873622bb0cfcab3d6a1e6545a84563b434e613ebdab"
+    }
+   }
+  ]
+ }
+}

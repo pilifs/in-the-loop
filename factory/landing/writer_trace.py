@@ -11,6 +11,33 @@ from factory.landing.writer_publication import destination, fenced
 from factory.landing.writer_workspace import configured
 
 
+def makers(state, change):
+    """Return the recorded makers only if the records for this change can be read in full.
+
+    The writer attributes a change to a sole maker. Losing a damaged second entry could make one
+    session look unique. An unreadable change ID leaves us unable to exclude the entry either.
+    """
+    if not change:
+        return []
+    sessions = set()
+    try:
+        for line in (state / "commits-made.jsonl").read_text().splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if not isinstance(row, dict) or not isinstance(row.get("change"), str) or not row["change"].strip():
+                return []
+            if row["change"] != change:
+                continue
+            session = row.get("session")
+            if not isinstance(session, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", session):
+                return []
+            sessions.add(session)
+    except (OSError, ValueError):
+        return []
+    return sorted(sessions)
+
+
 def lookup(s, revision):
     import checkpoint
 
@@ -99,6 +126,7 @@ def lookup(s, revision):
         "schema": "itl-trace-view/v1",
         "revision": target["commit"],
         "change": target["change"],
+        "madeBy": makers(s.state.STATE, target["change"]),
         "asOf": cursor or target["commit"],
         "state": overall,
         "bindings": rows,
@@ -117,6 +145,7 @@ def run(s, args, machine):
         print(json.dumps(doc, sort_keys=True))
     else:
         print(f"{doc['revision']}  {doc['state']}  (as of {doc['asOf']})")
+        print(f"  made by {', '.join(doc['madeBy'])}" if doc["madeBy"] else "  maker unknown")
         for row in doc["bindings"]:
             print(
                 f"  {row['session']}  {row['binding'] or 'legacy'}  {row['state']}  {row.get('publicUrl') or row.get('reason') or ''}"

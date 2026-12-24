@@ -12,6 +12,7 @@ import json
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
@@ -157,13 +158,24 @@ def closing_phase(root, jobs):
     return False
 
 
-def collection_due(root, status, *, automatic=True):
+def collection_due(root, status, *, automatic=True, looked=None):
+    """LOOKED takes when this was asked, and whether a phase that has ended waits for the results."""
     if not status:
         return False
     if status.get("collectedNotCommitted") or status.get("stagedForRelease"):
         return True
-    return any(_local_finish(row) for row in status["jobs"]) and (
-        not automatic or not batch_settling(status) or closing_phase(root, status["jobs"]))
+    finished = any(_local_finish(row) for row in status["jobs"])
+    if not finished or not automatic:
+        return finished
+    now = datetime.now(timezone.utc)
+    if looked is not None:
+        looked["at"] = now
+    if not batch_settling(status, now=now):
+        return True
+    stopped = closing_phase(root, status["jobs"])
+    if looked is not None:
+        looked["stopped"] = stopped
+    return stopped
 
 
 def _inventory(root, report, ids):
@@ -268,10 +280,11 @@ def _write_watch_runner(root: Path, data: dict) -> None:
     path.write_text(json.dumps(data, indent=1) + "\n")
 
 
-def runnable_jobs(status: dict) -> list[str]:
+def runnable_jobs(status: dict, looked=None) -> list[str]:
     """A runner can finish between the queue snapshot and the check for a live
     runner. Recheck just the proposed jobs in the spool that supplied this view.
     Cancelled attempts can run again. A waiting consumer needs its resolver.
+    LOOKED takes the jobs that had finished in between.
     """
     unanswered = {job for request in status.get("readiness") or [] if request.get("unanswered")
                   for job in request.get("wantedBy") or []}
@@ -290,6 +303,8 @@ def runnable_jobs(status: dict) -> list[str]:
                 receipt = None
             if (isinstance(receipt, dict) and receipt.get("id") == ident and receipt.get("status")
                     and receipt["status"] != "cancelled"):
+                if looked is not None:
+                    looked.setdefault("meanwhile", []).append(ident)
                 continue
         waiting.append(ident)
     return waiting
@@ -380,19 +395,20 @@ def _proposal(action, rows, jobs, keys=()):
             **({"keys": sorted(keys)} if keys else {})}
 
 
-def proposals(root, status, *, automatic=True):
-    """Mechanical candidates only. Never reserve work, acknowledge delivery or consult a display cache."""
+def proposals(root, status, *, automatic=True, looked=None):
+    """Mechanical candidates only. Never reserve work, acknowledge delivery or consult a display cache. LOOKED takes what was read for
+    them beside STATUS."""
     if not status:
         return []
     rows = {r["id"]: r for r in status["jobs"]}
     plans = []
-    if collection_due(root, status, automatic=automatic):
+    if collection_due(root, status, automatic=automatic, looked=looked):
         jobs = [i for i, row in rows.items() if _local_finish(row)]
         jobs.extend(status.get("stagedForRelease") or [])
         jobs.extend(status.get("collectedNotCommitted") or [])
         plans.append(_proposal("collect", rows, jobs))
     if not status.get("drain"):
-        waiting = runnable_jobs(status)
+        waiting = runnable_jobs(status, looked)
         if waiting:
             plans.append(_proposal("runner", rows, waiting))
         asks = {}
@@ -409,6 +425,26 @@ def proposals(root, status, *, automatic=True):
             plan["requests"] = hashlib.sha256(json.dumps(asks, sort_keys=True).encode()).hexdigest()
             plans.append(plan)
     return plans
+
+
+def _look(status, automatic, looked):
+    """What the proposals of this moment rest on that nobody can look up later. The jobs themselves are in these commits."""
+    rows = {row["id"]: row for row in status["jobs"]}
+    results = {job: row.get("result") or {} for job, row in rows.items()}
+    ended = lambda jobs: {job: results.get(job, {}).get("status") for job in jobs or ()}
+    finished = {job: results[job] for job, row in rows.items() if _local_finish(row)}
+    reads = (status.get("runner") or {}).get("reads") or {}
+    at = looked["at"].isoformat() if "at" in looked else status.get("generatedAt")
+    return {"stopped": False, "meanwhile": [], **looked, "at": at, "automatic": automatic,
+            "revs": (status.get("snapshot") or {}).get("queueHeads"), "permits": status.get("setupPermits"), "drain": status.get("drain"),
+            "storage": status.get("storageWait"), "level": reads.get("landedLevel" if reads.get("handsOver") else "level"),
+            "running": [job for job, row in rows.items() if row["state"] == "running"],
+            "finished": {job: [r.get("status"), r.get("finishedAt"), bool(r.get("attention") or r.get("pipelineError"))] for job, r in finished.items()},
+            "away": ended(job for job, row in rows.items() if row["state"] == "finished" and job not in finished),
+            "uncommitted": ended(status.get("collectedNotCommitted")), "toRelease": ended(status.get("stagedForRelease")),
+            "asked": status.get("collectionRequestedAt"), "refused": [job for job, row in rows.items() if row.get("lastAdmission")],
+            "cannotRun": {job: why for job, row in rows.items() if (why := (row.get("plan") or {}).get("cannotRun"))},
+            "builds": {job: row["builds"] for job, row in rows.items() if row.get("builds")}}
 
 
 def require_clear_keeper(root):
@@ -841,7 +877,8 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
             for token in notices.keys() & state["issues"].keys():
                 state["issues"][token]["reported"] = True
         rows = {row["id"]: row for row in status["jobs"]}
-        plans = {p["action"]: p for p in proposals(root, status, automatic=automatic)}
+        beside = {}
+        plans = {p["action"]: p for p in proposals(root, status, automatic=automatic, looked=beside)}
         refresh = False
         for action in (("collect", "resolve", "runner") if service else ("collect", "runner", "resolve")):
             if action not in actions:
@@ -858,7 +895,8 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
                         report["queueError"] = "Verification queue unavailable. Inspect jobs/pipeline.py status."
                     break
                 rows = {row["id"]: row for row in status["jobs"]}
-                plans = {p["action"]: p for p in proposals(root, status, automatic=automatic)}
+                beside = {}
+                plans = {p["action"]: p for p in proposals(root, status, automatic=automatic, looked=beside)}
                 refresh = False
             plan = plans.get(action)
             pending = state["pending"].get(action)
@@ -875,14 +913,14 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
                     keeper_receipts.observe(root, state, action, [], audience=False)
                 continue
 
-            looked = {"proposal": plan, "service": service, "drain": status.get("drain"), "owners": {}, "refused": {}}
+            looked = {"proposal": plan, "service": service, "again": reconciling, "owners": {}, "refused": {}}
 
             def kept(jobs):
                 folder, about = decided.folder(root), f"{action} for {run.name if run else 'the queue'}"
                 with decided.recording(folder, "keeper/act", about):
-                    looked["jobs"] = {i: {k: rows[i].get(k) for k in ("state", "labels", "source")}
-                                      for i in looked["proposal"]["jobs"] if i in rows}
-                    decided.save(folder, "keeper/act", about, looked, {"act": sorted(jobs)})
+                    looked["look"] = _look(status, automatic, beside)
+                    others = {p["action"]: p.get("keys") or p["jobs"] for p in plans.values() if p["action"] != action}
+                    decided.save(folder, "keeper/act", about, looked, {"act": sorted(jobs), "others": others})
 
             if service and not reconciling:
                 scoped = delegated(root, plan, rows, status, looked)

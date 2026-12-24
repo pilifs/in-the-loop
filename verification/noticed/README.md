@@ -37,6 +37,9 @@ the table the Spring Boot rows U49, V04.8 and V05. Each has a program or steps t
 | 24 Spring Framework #37465 | takes a direct call of a callback that only the framework calls |
 | 28 AssertJ #3710 | takes a record whose getter and component of one name disagree |
 | V08.8 Spring Boot #52819 | the address it refuses is no legal URI |
+| Setup of T5, Maven Surefire 3.6.0 | repaired in 3.6.1, whose filter no longer cuts `.java` out of a package name such as `com.github.javaparser` |
+| Setup of A4 and I7, `org.apache:apache-resource-bundles:2` | its checksums on Maven Central are those of an empty file. Published files stay as they are, and a project with a newer Apache parent (40) doesn't need this one |
+| Setup of C2, Eclipse Collections #1786 | takes a build of that project itself in a folder whose path contains `test` or `impl` |
 
 Entries 31 and 32 are judged in their cases, like 30 and all from 33 on.
 

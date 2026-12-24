@@ -1581,7 +1581,11 @@ def run_tier(
     if not own:
         own = tempfile.mkdtemp(prefix="itl-tests-own-")
         atexit.register(shutil.rmtree, own, True)
-    runs = [(label, argv, {**env, **tests_own(own)}, cwd) for label, argv, env, cwd in runs]
+    # Their temporary files go there too. The verifier keeps the work folder of a check that names none, and a killed
+    # test keeps its own: tens of thousands filled a disk twice (VF-036; the user, 2026-12-23).
+    scratch = Path(own) / "tmp"
+    scratch.mkdir(exist_ok=True)
+    runs = [(label, argv, {**env, **tests_own(own), "TMPDIR": str(scratch)}, cwd) for label, argv, env, cwd in runs]
     cargo = [r for r in runs if r[0] in CARGO_RUNS]
     from concurrent.futures import ThreadPoolExecutor
     import default_run

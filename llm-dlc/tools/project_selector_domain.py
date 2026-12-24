@@ -5,7 +5,7 @@ from pathlib import Path
 
 from assessment_evidence import original_bytes, primary_outcome
 from project_consumer import require, SIDES
-from project_evidence import JobOutput, digest, load, within
+from project_evidence import JobOutput, digest, load, registers, within
 from project_first_evidence import census, selector_domain
 from project_pr import folder
 from qualifier_registry import Qualifier
@@ -114,7 +114,7 @@ def attach(root,pair,review,view):
                 original = original_bytes(root,source,path)
                 observed = json.loads(collector.output(str(folder(pair)/loc)))
                 runtime = collector.output(str(folder(pair)/loc.with_name("runtime.json")))
-                require(digest(original)==observed["comparisonSha256"] and digest(runtime)==observed["runtimeSha256"]
+                require(registers(original, observed["comparisonSha256"]) and digest(runtime)==observed["runtimeSha256"]
                         and registered["route"].get("runtimeSha256")==domain["runtimeSha256"],
                         "the caller registration or executed runtime differs")
                 value = population(domain,json.loads(original),observed,side)

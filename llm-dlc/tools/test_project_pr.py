@@ -428,6 +428,18 @@ class ProjectComparison(unittest.TestCase):
                 with self.assertRaisesRegex(project_pr.Problem, "job source"):
                     project_review.current_public_caller(root, asset, record, A)
 
+            # The worker wrote the registered questions again until 2026-12-23, with an escaped character as itself (VF-134).
+            escaped = b'{\n  "q": "it\\u2019s"\n}\n'
+            (asset / "comparison.json").write_bytes(escaped)
+            record = {"inputs": {}, "comparisonSha256": project_evidence.digest('{\n  "q": "it\u2019s"\n}\n'.encode())}
+            self.assertNotEqual(record["comparisonSha256"], project_evidence.digest(escaped))
+            self.assertTrue(project_review.current_public_caller(root, asset, record, A))
+            (asset / "comparison.json").write_bytes(escaped.replace(b"it", b"is"))
+            with patch.object(project_review.job_setup, "shown", return_value=escaped):
+                self.assertFalse(project_review.current_public_caller(root, asset, record, A))
+            with patch.object(project_review.job_setup, "shown", return_value=None), self.assertRaises(project_pr.Problem):
+                project_review.current_public_caller(root, asset, record, A)
+
         root = project_evidence.ROOT
         directory, = (root / "verification/projects/fasterxml/jackson-core/1838").iterdir()
         run, = (directory / "runs").glob("*-424af692")

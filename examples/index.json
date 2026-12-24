@@ -6290,7 +6290,7 @@
       "id": "147",
       "path": "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it",
       "title": "A contract that says Random.nextInt never throws is refuted on the JVM before the proof relies on it",
-      "summary": "Crosscut's retry filter gains full jitter: a wait drawn by `Random.nextInt` below a ceiling the base doubled by a shift kept short of the sign bit with `Integer.numberOfLeadingZeros`. The tool's own checker implements none of the three JDK calls, so under `--gaps advised` the agent driving it writes a contract for each. Its contract for `nextInt` says the call returns a value in [0, bound) and nothing else, which is true wherever this kernel calls it. The tool tests every contract on a real JVM before it relies on one: the JDK's `nextInt` throws `IllegalArgumentException` at `bound=0`, the contract is refused with the JVM's counterexamples, its gap stays open, and the proof stops there, with the other two contracts accepted.",
+      "summary": "Crosscut's retry filter gains full jitter: a wait drawn by `Random.nextInt` below a ceiling the base doubled by a shift kept short of the sign bit with `Integer.numberOfLeadingZeros`. The tool's own checker computes the last exactly and implements neither call of `java.util.Random`, so under `--gaps advised` the agent driving it writes a contract for each of those two. Its contract for `nextInt` says the call returns a value in [0, bound) and nothing else, which is true wherever this kernel calls it. The tool tests every contract on a real JVM before it relies on one: the JDK's `nextInt` throws `IllegalArgumentException` at `bound=0`, the contract is refused with the JVM's counterexamples, its gap stays open, and the proof stops there, with the other contract accepted.",
       "origin": "constructed",
       "system": "Crosscut",
       "symbol": "net.terminalvalue.crosscut.retry.Jitter#fullJitterMillis",
@@ -6321,7 +6321,8 @@
       "snapshot": null,
       "existingTestsPassed": null,
       "notes": [
-        "The proof reaches three calls the tool's own checker does not implement, each a gap with an id that names the JDK it is about: `jdk-static-method:java.lang.Integer.numberOfLeadingZeros(I)I@jdk-25.0.4.1`, `jdk-constructor:java.util.Random.<init>(J)V@jdk-25.0.4.1` and `jdk-primitive-method:java.util.Random.nextInt(I)I@jdk-25.0.4.1`. Under `--gaps strict` or `assume` the run would end with no verdict: the two methods return a value the proof reads, which has no assume form. Under `--gaps advised` with no contracts the tool stops before solving with the three gaps, what a contract for each must state, and a template, which is where an agent starts (step 3a of `llm-dlc/loops/sound-verdicts.md`).",
+        "Since 2026-12-23 `build.py` copies the contracts from the example's own folder before the runner starts (`run()`, with a test that goes through it), which was the last thing that stopped this example (VF-002). In the same pass the contract for `Integer.numberOfLeadingZeros` was taken out, since the checker computes the call exactly, and the two that are left name JDK 25.0.5, the one the proofs run on: a contract for another JDK is refused. The texts say two contracts now, as the user decided on 2026-11-07.",
+        "The notes from here on are from November 2026, when the checker did not compute `Integer.numberOfLeadingZeros` itself and the contracts named JDK 25.0.4.1. The proof reaches three calls the tool's own checker does not implement, each a gap with an id that names the JDK it is about: `jdk-static-method:java.lang.Integer.numberOfLeadingZeros(I)I@jdk-25.0.4.1`, `jdk-constructor:java.util.Random.<init>(J)V@jdk-25.0.4.1` and `jdk-primitive-method:java.util.Random.nextInt(I)I@jdk-25.0.4.1`. Under `--gaps strict` or `assume` the run would end with no verdict: the two methods return a value the proof reads, which has no assume form. Under `--gaps advised` with no contracts the tool stops before solving with the three gaps, what a contract for each must state, and a template, which is where an agent starts (step 3a of `llm-dlc/loops/sound-verdicts.md`).",
         "The contracts in `gaps.contracts` were written by an agent, the session that made this example (Claude Opus 5.5), from the template and the JDK's documentation of each call, and are marked so in their `written-by:` lines. Nothing in the library or the runner calls a model: the agent is whoever drives the tool, and the file is committed like any other.",
         "The JVM test is the one that refutes it. The proof against the JDK's bytecode applies only to a static JDK method of primitive parameters, so it covers `numberOfLeadingZeros` and not the two `Random` calls, whose receiver's state it cannot see; those are tested and, at best, `tested`. The test calls `nextInt` on `new java.util.Random()`, the receiver its class's constructor of no arguments builds, since the JDK's `nextInt` throws on its argument alone.",
         "Each of the 84 refuting inputs is a bound of zero or below; the advice keeps the first, `bound=0`, and four more as examples (`-1`, `-2`, `-2147483648`, `-2147483647`). The other 82 inputs return a value in [0, bound), as the contract says.",
@@ -6339,8 +6340,8 @@
     {
       "id": "148",
       "path": "examples/148-full-jitter-proved-below-the-cap-on-an-agent-s-contracts-one-proved-against-the-jdk-and-two-tested",
-      "title": "Full jitter proved below the cap on an agent's contracts, one proved against the JDK and two tested",
-      "summary": "The jitter of example 147, with the agent's contract for `Random.nextInt` corrected to say that it throws `IllegalArgumentException` when the bound is not positive. The proof by the tool's own checker reaches three JDK calls it does not implement and closes on the agent's contracts for them alone: the one for `Integer.numberOfLeadingZeros` is proved against the JDK's own bytecode of `java.lang.Integer`, the two for `java.util.Random` are tested on a real JVM. On those, a wait is never negative and always below the cap, on every input, and an invalid policy is refused, and the verdict says which contracts it rests on and how each was checked.",
+      "title": "Full jitter proved below the cap on an agent's contracts for java.util.Random, both tested on a JVM",
+      "summary": "The jitter of example 147, with the agent's contract for `Random.nextInt` corrected to say that it throws `IllegalArgumentException` when the bound is not positive. The proof by the tool's own checker reaches two JDK calls it does not implement, both of `java.util.Random`, and closes on the agent's contracts for them alone, which are tested on a real JVM. On those, a wait is never negative and always below the cap, on every input, and an invalid policy is refused, and the verdict says which contracts it rests on and how each was checked.",
       "origin": "constructed",
       "system": "Crosscut",
       "symbol": "net.terminalvalue.crosscut.retry.Jitter#fullJitterMillis",
@@ -6372,7 +6373,8 @@
       "snapshot": null,
       "existingTestsPassed": null,
       "notes": [
-        "The proof reaches three calls the tool's own checker does not implement, each a gap with an id that names the JDK it is about: `jdk-static-method:java.lang.Integer.numberOfLeadingZeros(I)I@jdk-25.0.4.1`, `jdk-constructor:java.util.Random.<init>(J)V@jdk-25.0.4.1` and `jdk-primitive-method:java.util.Random.nextInt(I)I@jdk-25.0.4.1`. Under `--gaps strict` or `assume` the run would end with no verdict: the two methods return a value the proof reads, which has no assume form. Under `--gaps advised` with no contracts the tool stops before solving with the three gaps, what a contract for each must state, and a template, which is where an agent starts (step 3a of `llm-dlc/loops/sound-verdicts.md`).",
+        "Since 2026-12-23 `build.py` copies the contracts from the example's own folder before the runner starts (`run()`, with a test that goes through it), which was the last thing that stopped this example (VF-002). In the same pass the contract for `Integer.numberOfLeadingZeros` was taken out, since the checker computes the call exactly, and the two that are left name JDK 25.0.5, the one the proofs run on: a contract for another JDK is refused. The texts say two contracts now, as the user decided on 2026-11-07.",
+        "The notes from here on are from November 2026, when the checker did not compute `Integer.numberOfLeadingZeros` itself and the contracts named JDK 25.0.4.1. The proof reaches three calls the tool's own checker does not implement, each a gap with an id that names the JDK it is about: `jdk-static-method:java.lang.Integer.numberOfLeadingZeros(I)I@jdk-25.0.4.1`, `jdk-constructor:java.util.Random.<init>(J)V@jdk-25.0.4.1` and `jdk-primitive-method:java.util.Random.nextInt(I)I@jdk-25.0.4.1`. Under `--gaps strict` or `assume` the run would end with no verdict: the two methods return a value the proof reads, which has no assume form. Under `--gaps advised` with no contracts the tool stops before solving with the three gaps, what a contract for each must state, and a template, which is where an agent starts (step 3a of `llm-dlc/loops/sound-verdicts.md`).",
         "The contracts in `gaps.contracts` were written by an agent, the session that made this example (Claude Opus 5.5), from the template and the JDK's documentation of each call, and are marked so in their `written-by:` lines. Nothing in the library or the runner calls a model: the agent is whoever drives the tool, and the file is committed like any other.",
         "Example 147 is the same change with the agent's first contract for `nextInt`, which leaves out the exception: the JVM refutes it at `bound=0`, and the run stops with the gap open. This example is the run after the agent corrected it, the loop the advised mode is for: run, read the gaps, write contracts, run again.",
         "Only the contract for `numberOfLeadingZeros` can be proved: a static JDK method whose parameters and result are primitives, in the checker's fragment, its class copied from the JDK image onto the proof's class path so that the checker runs its bytecode (18 paths, loops unwound 16 times). The `Random` calls have a receiver whose state the proof cannot see, so their contracts are tested, and the verdict counts them apart.",
@@ -7954,7 +7956,7 @@
       "severity": "high",
       "changeKind": "bug-fix",
       "verdict": null,
-      "verdictLabel": "✗ more than 72 bytes not rejected on 6.3.7 (the guard lemma, by the route; the public claim through its adapter entry, beside the route) and on the mutant; ✓ rejected on 6.3.8 by both; preservation not decided",
+      "verdictLabel": "✗ more than 72 bytes not rejected on 6.3.7 (the guard lemma, by the route; the public claim through its adapter entry, beside the route) and on the mutant; ✓ rejected on 6.3.8 by both; ✓ preservation on runs that end (beside the route)",
       "vacuous": false,
       "snapshot": null,
       "existingTestsPassed": null,
@@ -8114,7 +8116,7 @@
           "resources"
         ],
         "historical": {
-          "verdictLabel": "✗ more than 72 bytes not rejected on 6.3.7 (the guard lemma, by the route; the public claim through its adapter entry, beside the route) and on the mutant; ✓ rejected on 6.3.8 by both; preservation not decided",
+          "verdictLabel": "✗ more than 72 bytes not rejected on 6.3.7 (the guard lemma, by the route; the public claim through its adapter entry, beside the route) and on the mutant; ✓ rejected on 6.3.8 by both; ✓ preservation on runs that end (beside the route)",
           "source": "https://github.com/spring-projects/spring-security/commit/46f0dc6dfc8402cd556c598fdf2d31f9d46cdbf3",
           "note": "the example's authored label, a historical report's or the case's own: context only; no receipt or claim status is derived from it"
         },
@@ -9561,7 +9563,7 @@
       "severity": "none",
       "changeKind": "cleanup",
       "verdict": null,
-      "verdictLabel": "scaffold: no verdict recorded",
+      "verdictLabel": "✓ preservation on runs that end; ✗ on the mutant (both beside the route)",
       "vacuous": false,
       "snapshot": null,
       "existingTestsPassed": null,
@@ -9667,7 +9669,7 @@
           "java-semantics"
         ],
         "historical": {
-          "verdictLabel": "scaffold: no verdict recorded",
+          "verdictLabel": "✓ preservation on runs that end; ✗ on the mutant (both beside the route)",
           "source": "https://github.com/spring-projects/spring-security/commit/fe9e4549780e940c9cef7f2991e75e0b686fc5d1",
           "note": "the example's authored label, a historical report's or the case's own: context only; no receipt or claim status is derived from it"
         },

@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 from factory import copies
-from factory.older.doc_links import (MODEL_HISTORY, broken, changed_paths, guides, links, prompt_errors, read_guide, read_result,
+from factory.older.doc_links import (MODEL_HISTORY, broken, broken_in_reports, changed_paths, guides, links, prompt_errors, read_guide, read_result,
                        root_manual, slug)
 from factory.briefs import queue_settings
 from factory.briefs import run_record
@@ -455,11 +455,15 @@ class TheCheck(unittest.TestCase):
 
     def test_a_finding_opens_by_its_number_and_a_page_without_headings_opens_whole(self):
         self.put("verification/findings.md", "# Findings\n## Open\n### VF-138: a longer number\nNot this.\n"
-                 "### VF-13: the short one\nThis.\n#### Later\nOmitted\n")
+                 "### VF-13: the short one\nThis.\n#### Later\nOmitted\n"
+                 "## Decided and closed\n### VF-092: closed\nFound it.\n")
         for number in ("vf-13", "VF-13", "vf-13-the-short-one"):
             self.assertEqual(read_guide(self.root, "verification/findings.md#" + number),
                              "verification/findings.md:5\n### VF-13: the short one\nThis.\n"
                              "Subsections (open separately)\n   7  #later")
+        for number in ("vf-92", "VF-092", "vf-092-closed"):
+            self.assertEqual(read_guide(self.root, "verification/findings.md#" + number),
+                             "verification/findings.md:10\n### VF-092: closed\nFound it.")
         with self.assertRaisesRegex(ValueError, "no such Markdown heading"):
             read_guide(self.root, "verification/findings.md#vf-1")
         self.put("docs/short.md", "No headings.\n")
@@ -486,6 +490,29 @@ class TheCheck(unittest.TestCase):
             self.assertNotIn(page, changed)
             self.assertIn(self.root / "new.md", changed)
             self.assertEqual(len(broken(page, self.root, changed)), 2)
+
+    @cost("tool")
+    def test_a_changed_report_answers_for_the_links_it_gained(self):
+        def jj(*args):
+            return subprocess.check_output(["jj", *args], cwd=self.root, text=True, stderr=subprocess.PIPE).strip()
+
+        jj("git", "init", "--colocate")
+        self.put("docs/there.md", "# Title")
+        report = self.put("llm-dlc/loops/first-results.md", "[gone since](old.md)")
+        self.put("llm-dlc/loops/second-results.md", "[gone since](old.md)")
+        self.put("llm-dlc/loops/notes.md", "[no report](nowhere.md)")
+        jj("new")
+        found = lambda base=None: broken_in_reports(self.root, changed_paths(self.root, base), base)
+        self.assertEqual(found(), (0, []))
+        report.write_text("[gone since](old.md), [fine](../../docs/there.md#title) and\n[new](missing.md)")
+        self.put("llm-dlc/loops/third-results.md", "[never there](old.md)")
+        wrong = ["llm-dlc/loops/first-results.md:2: missing.md: no such local target", "llm-dlc/loops/third-results.md:1: old.md: no such local target"]
+        self.assertEqual((found(), found("@-")), ((2, wrong), (2, wrong)))
+        # Whoever merges doesn't answer for the reports of either side.
+        jj("new", "@-")
+        self.put("other.md", "text")
+        jj("new", "@", "children(@-) ~ @")
+        self.assertEqual(found(), (2, []))
 
     @cost("tool")
     def test_clean_merge_checks_links_across_the_parent_lines(self):

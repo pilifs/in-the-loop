@@ -1,0 +1,67 @@
+{
+ "id": "made-up/a-caller-without-a-comparison",
+ "why": "It waits for the caller's comparison.",
+ "input": {
+  "event": {
+   "case": "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a",
+   "caller": "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/callers/b",
+   "callerEntry": "fixture-1",
+   "job": "20261220-120001-a-job",
+   "receipt": "3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "revision": "1ed98a84fea042ba5a2ad0afda4cfe1992437791",
+  "read": {
+   "trees": {
+    "1ed98a84fea042ba5a2ad0afda4cfe1992437791": {
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/comparison.json": "100644 blob 94b490f517790a86f76d98f4903811b2197e6fd0",
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/plan.json": "100644 blob 9e26dfeeb6e641a33dae4961196235bdb965b21b",
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/callers/b/comparison.json": null,
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/callers/b/plan.json": null,
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/callers/b/public/comparison.json": null,
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/callers/b/public/plan.json": null
+    }
+   },
+   "blobs": {
+    "94b490f517790a86f76d98f4903811b2197e6fd0": {
+     "schema": "project-pr-comparison/v1",
+     "url": "https://github.com/fixture/project/pull/1",
+     "entry": "fixture-1",
+     "kind": "landed",
+     "before": "1111111111111111111111111111111111111111",
+     "after": "2222222222222222222222222222222222222222",
+     "assessment": "a"
+    }
+   }
+  }
+ },
+ "answer": {
+  "waitsFor": "awaiting canonical comparison",
+  "member": "comparison.json",
+  "jobs": [],
+  "folders": [
+   {
+    "kind": "case",
+    "case": "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a",
+    "pair": {
+     "schema": "project-pr-comparison/v1",
+     "url": "https://github.com/fixture/project/pull/1",
+     "entry": "fixture-1",
+     "kind": "landed",
+     "before": "1111111111111111111111111111111111111111",
+     "after": "2222222222222222222222222222222222222222",
+     "assessment": "a"
+    }
+   },
+   {
+    "kind": "missing",
+    "reason": "awaiting canonical comparison"
+   }
+  ],
+  "said": {
+   "state": "waiting",
+   "reason": "awaiting canonical comparison",
+   "member": "comparison.json",
+   "revision": "1ed98a84fea042ba5a2ad0afda4cfe1992437791"
+  }
+ }
+}

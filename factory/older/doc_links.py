@@ -73,8 +73,8 @@ def links(text: str):
             yield number, re.sub(r"\\([()# ])", r"\1", target)
 
 
-def broken(page: Path, root: Path, changed=None, cache=None, notes=None) -> list[str]:
-    """Check unchanged callers too when a destination moves or loses a heading."""
+def broken(page: Path, root: Path, changed=None, cache=None, notes=None, known=()) -> list[str]:
+    """Check unchanged callers too when a destination moves or loses a heading. Links that are KNOWN are left alone."""
     cache = {} if cache is None else cache
     source = page.relative_to(root).as_posix()
     text = retired.text_of(page, root)
@@ -82,6 +82,8 @@ def broken(page: Path, root: Path, changed=None, cache=None, notes=None) -> list
         return [f"{source}: cannot read guide"]
     errors = []
     for number, target in links(text):
+        if target in known:
+            continue
         if "{" in target or "}" in target:
             continue  # Template arguments need the renderer's bindings.
         path, _, fragment = target.partition("#")
@@ -146,6 +148,10 @@ def guides(root):
     return sorted(p for p in pages if p.is_file() and p.resolve().is_relative_to(root))
 
 
+def is_report(root: Path, page: Path) -> bool:
+    return page.parent == root / "llm-dlc/loops" and page.name.endswith("-results.md")
+
+
 def example_section(lines: list[str], start: int) -> list[str]:
     """Keep the surrounding instructions. Offer a lookup instead of hundreds of result links."""
     output = []
@@ -171,7 +177,7 @@ def read_guide(root: Path, target: str, *, at: str | None = None) -> str:
     page = root / path
     # Briefs, reports, findings and numbered examples can be opened on request. Their historical
     # links stay out of guide maintenance. Never expose a brief's delivery ledger.
-    report = page.parent == root / "llm-dlc/loops" and page.name.endswith("-results.md")
+    report = is_report(root, page)
     example = re.fullmatch(r"examples/[0-9]{3}-[\w.-]+/README\.md", path)
     if (at is not None or page.parent == root / "briefs/accepted" or page.parent.name == "run-inputs"
             or path.startswith("itl/changes/")):
@@ -197,8 +203,11 @@ def format_section(root: Path, path: str, fragment: str, text: str) -> str:
         # A page without headings has no parts to choose from.
         return "\n".join(f"{number:4}  #{name}" for number, _, name in outline) or f"{path}:1\n{text.rstrip()}"
     if path == FINDINGS and re.fullmatch(r"vf-[0-9]+", fragment, re.I):
-        # Guides cite a finding by its number. Its heading goes on with the title.
-        fragment = next((name for _, _, name in outline if name.startswith(fragment.lower() + "-")), fragment)
+        # The command passes a number, but the register pads it (92 is
+        # VF-092). Match the whole number before the title, never a prefix.
+        digits = fragment[3:].lstrip("0") or "0"
+        entry = re.compile(rf"vf-0*{digits}(?:-|$)")
+        fragment = next((name for _, _, name in outline if entry.match(name)), fragment)
     for i, (start, level, name) in enumerate(outline):
         if name != fragment:
             continue
@@ -291,15 +300,32 @@ def prompt_errors(root: Path) -> list[str]:
     return errors
 
 
+def parents(root: Path, base: str | None = None) -> list[str]:
+    return [base] if base else subprocess.check_output(
+        ["jj", "log", "--no-graph", "-r", "parents(@)", "-T", 'commit_id ++ "\\n"'], cwd=root, text=True).split()
+
+
+def broken_in_reports(root: Path, changed: set[Path], base: str | None = None) -> tuple[int, list[str]]:
+    """How many reports of runs changed, and the links they gained that lead nowhere. A report describes its own time, so an earlier link
+    may be dead by now. In a merge, what either side had already isn't new."""
+    pages = sorted(p for p in changed if is_report(root, p) and p.is_file())
+    if not pages:
+        return 0, []
+    jj, known = lambda *args: subprocess.check_output(["jj", "--ignore-working-copy", "file", *args], cwd=root, text=True), {p: set() for p in pages}
+    for revision in parents(root, base):
+        listed = set(jj("list", "-r", revision, 'root-glob:"llm-dlc/loops/*-results.md"').splitlines())
+        for page in pages:
+            if (name := page.relative_to(root).as_posix()) in listed:
+                known[page] |= {target for _, target in links(jj("show", "-r", revision, f'root-file:"{name}"'))}
+    return len(pages), [error for page in pages for error in broken(page, root, known=known[page])]
+
+
 def changed_paths(root: Path, base: str | None = None) -> set[Path]:
     # --name-only reports only the destination of a rename. Directories can also
     # disappear when their last file moves, even though jj only tracks files.
     # A clean merge has an empty default diff even if one side just introduced
     # a link to a heading removed by the other. Compare with each parent.
-    bases = [base] if base else subprocess.check_output(
-        ["jj", "log", "--no-graph", "-r", "parents(@)", "-T", 'commit_id ++ "\\n"'],
-        cwd=root, text=True,
-    ).split()
+    bases = parents(root, base)
     seen = [] if base else ["--ignore-working-copy"]  # the log has just recorded the files on disk
     paths = set()
     for revision in bases:
@@ -318,7 +344,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--changed", action="store_true",
-                      help="check changed pages and incoming links, including source line ranges, against each parent of @")
+                      help="check changed pages and incoming links, including source line ranges, against each parent of @. "
+                           "In the report of a run, check the links that it gained")
     mode.add_argument("--from", dest="base", metavar="REV", help="include changes since this jj revision")
     mode.add_argument("--read", metavar="PAGE[#HEADING]",
                       help="list headings or open a guide section, a finding by number (verification/findings.md#vf-137), example tag, approach, "
@@ -343,10 +370,12 @@ def main():
     pages = guides(ROOT)
     notes = []
     errors = [error for p in pages for error in broken(p, ROOT, changed, cache, notes)]
+    reports, more = broken_in_reports(ROOT, changed, args.base) if changed else (0, [])
+    errors += more
     for note in notes:
         print(f"note: {note}")
     prompts, manual = prompt_errors(ROOT), root_manual(ROOT)
     for error in manual + errors + prompts:
         print(error)
-    print(f"{len(pages)} guides scanned, {len(errors)} unresolved links, {len(prompts)} prompt errors")
+    print(f"{len(pages)} guides" + (f" and {reports} changed report(s)" if reports else "") + f" scanned, {len(errors)} unresolved links, {len(prompts)} prompt errors")
     return int(bool(manual or errors or prompts))

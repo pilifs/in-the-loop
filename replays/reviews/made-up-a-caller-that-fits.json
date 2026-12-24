@@ -1,0 +1,98 @@
+{
+ "id": "made-up/a-caller-that-fits",
+ "why": "The caller's comparison belongs to this assessment.",
+ "input": {
+  "event": {
+   "case": "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a",
+   "caller": "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/callers/b",
+   "callerEntry": "fixture-1",
+   "job": "20261220-120001-a-job",
+   "receipt": "3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "revision": "f9fbd5985eba113f070780ea27d66056580b0daa",
+  "read": {
+   "trees": {
+    "f9fbd5985eba113f070780ea27d66056580b0daa": {
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/comparison.json": "100644 blob 94b490f517790a86f76d98f4903811b2197e6fd0",
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/plan.json": "100644 blob 9e26dfeeb6e641a33dae4961196235bdb965b21b",
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/callers/b/comparison.json": null,
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/callers/b/plan.json": null,
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/callers/b/public/comparison.json": "100644 blob e15437ed3f405a9f9c6cc3cd88077825f5a139cf",
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/callers/b/public/plan.json": null
+    }
+   },
+   "blobs": {
+    "94b490f517790a86f76d98f4903811b2197e6fd0": {
+     "schema": "project-pr-comparison/v1",
+     "url": "https://github.com/fixture/project/pull/1",
+     "entry": "fixture-1",
+     "kind": "landed",
+     "before": "1111111111111111111111111111111111111111",
+     "after": "2222222222222222222222222222222222222222",
+     "assessment": "a"
+    },
+    "e15437ed3f405a9f9c6cc3cd88077825f5a139cf": {
+     "schema": "public-comparison/v1",
+     "source": "https://github.com/fixture/project/pull/1",
+     "revisions": {
+      "parent": "1111111111111111111111111111111111111111",
+      "fix": "2222222222222222222222222222222222222222"
+     }
+    }
+   }
+  }
+ },
+ "answer": {
+  "waitsFor": null,
+  "member": null,
+  "jobs": [
+   "20261220-120001-a-job"
+  ],
+  "folders": [
+   {
+    "kind": "case",
+    "case": "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a",
+    "pair": {
+     "schema": "project-pr-comparison/v1",
+     "url": "https://github.com/fixture/project/pull/1",
+     "entry": "fixture-1",
+     "kind": "landed",
+     "before": "1111111111111111111111111111111111111111",
+     "after": "2222222222222222222222222222222222222222",
+     "assessment": "a"
+    }
+   },
+   {
+    "kind": "support",
+    "case": "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a",
+    "schema": "public-comparison/v1",
+    "entry": "fixture-1",
+    "path": "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/callers/b/public/comparison.json",
+    "blob": "e15437ed3f405a9f9c6cc3cd88077825f5a139cf",
+    "parentBlob": "94b490f517790a86f76d98f4903811b2197e6fd0"
+   }
+  ],
+  "said": {
+   "pair": {
+    "schema": "project-pr-comparison/v1",
+    "url": "https://github.com/fixture/project/pull/1",
+    "entry": "fixture-1",
+    "kind": "landed",
+    "before": "1111111111111111111111111111111111111111",
+    "after": "2222222222222222222222222222222222222222",
+    "assessment": "a"
+   },
+   "jobs": [
+    {
+     "id": "20261220-120001-a-job",
+     "case": "fixture-1",
+     "state": "collected",
+     "result": {
+      "where": "collected",
+      "receiptSha256": "3333333333333333333333333333333333333333333333333333333333333333"
+     }
+    }
+   ]
+  }
+ }
+}

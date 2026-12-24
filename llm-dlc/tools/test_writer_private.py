@@ -15,6 +15,7 @@ from factory.older import sync
 from test_promotion_records import paths
 from test_writer_workflows import Outage
 from factory.landing.writer_ledger import Ledger
+import redactor
 import writer_projections
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -215,6 +216,23 @@ class Private(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()) as out:
                 self.assertEqual(check.run(sync.services(), []), 0, out.getvalue())
             self.assertIn("awaits canonical admission", out.getvalue())
+            # The end of a run asks only about its own commits, and leaves the caches that all workspaces share alone.
+            def own(base=host.base):
+                with (contextlib.redirect_stdout(io.StringIO()) as said, contextlib.redirect_stderr(said),
+                      mock.patch.object(redactor.LocalCache, "save_merged", side_effect=AssertionError("a shared cache was saved")),
+                      mock.patch.object(sync, "all_manifests", side_effect=AssertionError("every session was read"))):
+                    return check.run(sync.services(), ["--from", base]), said.getvalue()
+            code, said = own()
+            self.assertEqual((code, "1 commit(s) since" in said, "1 session(s) and 1 log(s) of theirs: 0 error(s)" in said), (0, True, True), said)
+            self.assertIn("awaits canonical admission", said)
+            with mock.patch.object(capture_store.CaptureStore, "restore", return_value=None):
+                code, said = own()
+                self.assertEqual((code, "segment custody" in said), (1, True), said)
+            with mock.patch.object(sync, "load_manifest", return_value={"logs": {}}):
+                code, said = own()
+                self.assertEqual((code, "is not in the manifest of" in said), (1, True), said)
+            self.assertEqual((own("@-")[0], "0 commit(s) since" in own("@-")[1]), (0, True))
+            self.assertEqual(own("no-such-revision")[0], 2)
             prepared = writer_checks.prepared_cuts(sync.services())
             self.assertEqual(len(prepared), 1)
             sid, = prepared

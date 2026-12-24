@@ -5,6 +5,7 @@ The loop in pipeline.py decides. It tells a `Pass` what it read, and the pass is
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import re
 
 import assembly_capacity
@@ -22,13 +23,40 @@ FIGURE = re.compile(r"\d[\d.,:]*")
 class Pass:
     def __init__(self, runner, folder, queue, early, urgent, **read):
         self.runner, self.folder, self.jobs, self.started = runner, folder, {}, []
+        self.known = None    # what the loop asked about prerequisites
         self.basis = None
         with decided.recording(folder, DECISION, "queue"):
-            self.basis = {"order": [job["id"] for job, _, _ in queue], "early": sorted(early), "urgent": sorted(urgent), **read,
-                          "running": self._running(), "settings": {k: runner.runner.get(k) for k in SETTINGS}, "level": runner.code["formatLevel"]}
+            # A worker moves a job out of running into finished or broken under this same lock.
+            # Copy only the fields it changes here. Saving and reporting a gap happen after release.
+            with runner.lock:
+                began = datetime.now(timezone.utc)
+                # An attempt says only the second of its end, so a pass names those that ended since the last one that was saved. They
+                # stay on the list until that second is over.
+                if (saved := getattr(runner, "saved_ends", None)) and saved[0] < began.replace(microsecond=0):
+                    del runner.ended[:saved[1]]
+                    runner.saved_ends = None
+                running, ended, broken = self._running(), runner.ended.copy(), runner.broken.copy()
+            self.ends = began, len(ended)
+            order, last = [job["id"] for job, _, _ in queue], getattr(runner, "answered", {})
+            present = set(order)
+            self.basis = {"order": order, "early": sorted(early), "urgent": sorted(urgent), **read,
+                          "running": running, "settings": {k: runner.runner.get(k) for k in SETTINGS}, "level": runner.code["formatLevel"],
+                          # Why a job in one of the commits isn't in the order: it had ended, or this runner had set it aside since it read them.
+                          "began": began.isoformat(timespec="milliseconds"), "since": runner.since, "ended": ended, "broken": sorted(broken),
+                          "aside": {job: last[job][0] if job in last else None for job in getattr(runner, "found", ()) if job not in present},
+                          "stagedAway": {job: row.get("status") for job, row in getattr(runner, "staged_away", {}).items()},
+                          "rehearsal": runner.release_job and runner.release_job["id"]}
 
     def _running(self):
         return [[job, e["cpus"], e["memory"]] for job, e in list(self.runner.running.items())]
+
+    def _heard(self):
+        """Of the jobs at work: which ones still were when the loop asked about prerequisites, and which had written a result already.
+        A job stays at work until its files are safe."""
+        if self.known is None:
+            return None
+        found, running = self.known.statuses.found, sorted(self.known.running)
+        return {"running": running, "results": {job: found[job] for job in {*running, *(row[0] for row in self.basis["running"])} if found.get(job)}}
 
     def at_work(self):
         if self.basis is not None:
@@ -49,8 +77,9 @@ class Pass:
             shapes = {job: (d["state"], FIGURE.sub("#", d.get("why") or "")) for job, d in said.items()}
             last = getattr(self.runner, "answered", {})
             if self.started or any(last.get(job) != shape for job, shape in shapes.items()):
-                basis = {**self.basis, "jobs": self.jobs, "left": getattr(self.runner, "held", {})}
+                basis = {**self.basis, "jobs": self.jobs, "left": getattr(self.runner, "held", {}), "heard": self._heard()}
                 if decided.save(self.folder, DECISION, "queue", basis, {"started": self.started, "jobs": said}, code=self.runner.code["digest"]):
+                    self.runner.saved_ends = self.ends
                     self.runner.answered = {job: shape for job, shape in {**last, **shapes}.items() if job not in self.started}
 
 
@@ -67,12 +96,18 @@ def answers(basis) -> dict:
             states[job], wanted = "held", wanted or read.get("landedReads")
             continue
         plan, early = read.get("plan") or {}, job in basis["early"]
-        states[job] = scheduling.decide({}, read.get("problems", []), plan.get("cannotRun", []), read.get("needs", []))[0]
+        needs = read.get("needs", [])
+        states[job] = scheduling.decide({}, read.get("problems", []), plan.get("cannotRun", []), needs)[0]
+        if states[job] in ("queued", "waiting") and any(need["state"] == "unread" for need in needs):
+            states[job] = "unread"
         if states[job] != "queued":
             continue
         states[job] = "waiting" if read.get("storage") else "deferred"
         if (read.get("storage") or basis.get("drain") or read.get("unpermitted") or handover.get("steady") and wanted
                 or early and foreground):
+            continue
+        if "memory" not in read:    # never in the runner's own row, but itl can ask about a job that the runner passed over
+            states[job] = "unread"
             continue
         running = read.get("running", running)
         full, disk = _full(read, plan, basis["settings"], running, early), read.get("disk") or {}

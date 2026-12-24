@@ -36,7 +36,7 @@ llm-dlc/publication-summary.schema.json                   checked in; what every
   It answers "which session made this commit" and "what happened in October" without opening every manifest.
   The same rows appear as a table in `llm-dlc/README.md`.
 - **Traces overview:** `llm-dlc/traces/README.md`, totals and tables over all sessions: tokens, tools, commits and logs. It is rendered from the manifests and session notes alone, when it is published or asked for (see *Rendering* under [Workflow](#workflow)), and `check --rendered` fails if it does not match them.
-- **Run record:** what `llm-dlc/tools/feature-loop.sh` wrote of one run in `llm-dlc/loop-summaries/<record>.md` (gitignored): the session it ran, the instruction, a line per commit and how the run ended. `sync` publishes a copy, each line redacted by the transcripts' rules, beside the session the record's header names, and that session's `summary.md` lists its runs under *Loop runs*. A record still being written is republished as it grows. `check` scans each copy: what the redactor would still change is an error, and what it leaves to judge a warning. Only the default workspace publishes records, and only of sessions with a trace there; the records of a run that worked in another workspace are published once they are copied into it (`run_records.py`), which no command of a run does today.
+- **Run record:** what `llm-dlc/tools/feature-loop.sh` wrote of one run in `llm-dlc/loop-summaries/<record>.md` (gitignored): the session it ran, the instruction, a line per commit and how the run ended. The record of a single run, the only kind there is now, stays private: it goes to the private archive and is never published. The records of the loops of before 2026-11-19 have a published copy, each line redacted by the transcripts' rules, beside the session the record's header names, and that session's `summary.md` lists them under *Loop runs*. `check` scans each copy: what the redactor would still change is an error, and what it leaves to judge a warning.
 - **Session note:** a correction or context that the log and commits cannot give, such as work committed to another repo. It is written by hand, and appears as *Notes* near the top of `summary.md`.
 - **Manifest:** the detailed metadata of one session, meaning one context window plus any windows after a compaction.
   It holds stats, the commits with their full messages, and every referenced log.
@@ -75,16 +75,20 @@ These are the stable part of the design. Everything else may change.
    So a pushed manifest does not know its own commit's SHA. The next commit records it.
 
 **What a trace line means** (the user's decision, 2026-11-28, VF-079). A commit's `LLM-Trace` line says that the
-session was at work when the commit was made: `sync.py` (`link_commits`) gives a session every mutable ancestor of `@`
-whose author date falls while it ran, and `@` itself while it is live. It does not say that the session's own
-command made the commit, so a commit with several lines does not say which of them wrote it, and a session's line can
-be on a commit another session made on the same line. A session rendered from another workspace's transcript is
-never given the rendering checkout's `@` (`current_here`). Tying a commit to the session whose command made it is
-product work that is not built: [VF-084](../verification/findings.md).
+session was at work when the commit was made. The writer includes the session that ran the command and can also
+include other sessions recently active in that workspace. Older commits can carry lines assigned by author date.
+Today `link_commits` needs a record that the session made an earlier mutable ancestor before adding its line there.
+
+[`itl why REV`](../engine/cli/README.md#let-a-commit-name-its-session) shows the recorded sessions named in the
+commit message and, for a merge, in the messages it brings in. There can be several or none. Those names alone
+cannot tell you whose command made the commit. On the machine that made it, `sync.py trace REV` lists the
+sessions the writer recorded for that change (`made by`). The writer attributes the change to a single session
+only when all its records agree. A damaged session on that change or an unreadable change identifier leaves the
+maker unknown. A damaged session on an identifiable different change has no effect. These records stay local.
 
 **The session that makes a commit is one of them, wherever it was started.** `sync.py commit` syncs the session
 that runs it (`ANTIGRAVITY_CONVERSATION_ID`, Codex's `CODEX_THREAD_ID`, or `CLAUDE_CODE_SESSION_ID`) even when its client keeps the transcript in
-another workspace's project folder, and writes that session's manifest alone: no other session is rendered. Until
+another workspace's project folder. Until
 2026-12-03 a sync read only the checkout's own project folder, so a session started in one workspace and committing
 from another left commits with no line of it, and `check` reported nothing (the advisor's session, 2026-12-02). The
 command, and the hook that traces a plain commit, also record which session made which change, in
@@ -136,7 +140,7 @@ A file written before then is still read (`metrics.bounded` gives the same file 
 
 | Field | Content |
 |---|---|
-| `source`, `pricing_as_of` | The log the file was built from, and the price list used |
+| `source`, `pricing_as_of` | The log the file was built from, and the price list used. `withheld_subagents` names the subagents that it leaves out, if there are any (see *Logs that nobody may read*) |
 | `totals` | Prompts, commands, commits, compactions, subagents, tool errors, peak context, and the usage block below |
 | `after_last_commit` | The usage block for work no commit points at yet |
 | `time` | `elapsed_ms`, `agent_ms`, `model_ms`, `tool_ms`, `busy_ms`, `compaction_ms`, `paused_ms` (see *Time*) |
@@ -158,6 +162,8 @@ The **usage block** is the same everywhere: `api_calls`, `tool_calls`, `input_to
 **Loops** (`llm-dlc/traces/loops.json` and `loops.md`): what the unattended loops up to 18 November 2026 cost and produced. Both stay as they were last computed ([why](retired.md#loop-statistics)). The page explains its tables.
 
 **How rows connect.** `prompt`, `commit`, `window`, `call` and `seq` are indexes into the tables of the same file. `line` is the line of the session's log, counted from 1, so any row can be found in the log. A commit's log is a prefix of the session's log and redaction works line by line, so the line count of that log says which calls came before the commit, even when the two logs were made under different redaction policies. A commit whose log was withdrawn has no line count and shows no work; that work moves to the next commit. Subagent rows have an `agent` id. Their `line` is in the subagent's own log, and they are placed in a prompt by time.
+
+**Logs that nobody may read.** A person can withdraw a log, and the redaction rules can refuse it after a rule changed. Both close it, and often only this machine knows. The pages then go without it: a subagent's work is missing from the totals and the subagent is named in `source`, a commit shows no work, and a session whose current log is closed keeps its page as it was. The manifest doesn't change. A log that is simply missing still stops the render. If the rules pass a refused log later, it's back with the session's next render. `check --rendered` holds the named subagents against the manifest and against what this machine knows. A fresh clone can't tell a log that was closed later from an open one, and takes the page's word.
 
 **Cost.** `usd` is tokens times the list price, and `uncached_usd` is what the same calls would cost if nothing were cached. Both are estimates of list price, not a bill: fast mode and web search are not priced. Logs leave out some calls, namely compactions and Haiku side calls, so the sum of `calls[]` is lower than the real cost. Claude Code writes its own count in a `cost-state` record when a session stops, and `reported` keeps the last one: `usd`, per-model usage, `api_ms`, `tool_ms`, lines changed, and `unattributed_usd`, the part of that cost that no call in the log explains. A session that has not stopped yet has no `reported`. That count is the session's running total, carried over every resume, so it is never a run's cost by itself. What a run's own turns cost is a third record, kept outside the traces as the run goes: `llm-dlc/tools/session_costs.py` records each turn's own cost with the session's total beside it (`turn-cost/v1`, in the run's directory and the session's ledger under `llm-dlc/loop-summaries/`, neither committed), from the client's count for Claude Code and from the thread's or conversation's priced calls for Codex and Antigravity (`agy`). The Proof Workflow's spend cap reads that record.
 
@@ -209,6 +215,7 @@ python3 llm-dlc/tools/sync.py init      # once per clone: jj file-size limit and
 jj trace-commit -m "Summary line" -m "Body"   # finish @; its message and its manifest point at the same log
 jj trace-push --bookmark main          # record outstanding traces, upload, check, push; leaves @ empty
 python3 llm-dlc/tools/sync.py check     # verify hashes, trailers (in the history of @) and redaction
+python3 llm-dlc/tools/sync.py check --from REV  # only the trace lines and logs that the commits after REV bring, as a run asks at its end
 python3 llm-dlc/tools/sync.py check --rendered  # and that every generated file is what its inputs give, as a promotion asks
 python3 llm-dlc/tools/sync.py render    # bring the summaries, metrics, index and overview up to date now (the same as `sync`)
 python3 llm-dlc/tools/sync.py trace REV # what a commit's LLM-Trace line resolves to: session, summary, and the log's state
@@ -457,7 +464,7 @@ Use `python3 llm-dlc/tools/sync.py review show ID` for masked context. A marker 
 
 ```bash
 python3 llm-dlc/tools/sync.py review                               # open findings, masked, with ids
-python3 llm-dlc/tools/sync.py review accept <id>... --reason "why"  # a person, at a terminal
+python3 llm-dlc/tools/sync.py review accept <id>... --reason "why"  # a person, at a terminal; --show-values prints the real values
 python3 llm-dlc/tools/sync.py review --checkpoint REV               # what a checkpoint of REV is refused for
 python3 llm-dlc/tools/sync.py review accept <id>... --checkpoint REV --reason "why"  # a person, for a checkpoint
 ```
@@ -476,7 +483,7 @@ Listing is open to anyone. Accepting is a person's decision: the command shows t
 ```bash
 python3 llm-dlc/tools/sync.py allow                                       # entries: approved values, proposals by id and kind
 python3 llm-dlc/tools/sync.py allow propose <id>... --reason "why"         # anyone, an agent included; optional; commits it (--no-commit)
-python3 llm-dlc/tools/sync.py allow approve [<id>...] [--no-commit]        # a person, at a terminal; commits it
+python3 llm-dlc/tools/sync.py allow approve [<id>...] [--show-values]      # a person, at a terminal; commits it (--no-commit)
 python3 llm-dlc/tools/sync.py allow rekey [--dry-run] [--no-commit]        # a person, at a terminal: name the entries under this machine's key
 python3 llm-dlc/tools/sync.py allow rekey --copy PATH [--dry-run]          # anyone, on a copy of the list
 python3 llm-dlc/tools/sync.py allow vouch                                   # a person, at a terminal: see below
@@ -736,7 +743,7 @@ The single-run and queue watcher share the same proposals, input checks and oper
 
 Use `python3 llm-dlc/tools/sync.py writer upcoming` for up to twelve rows, decisions first. Add `--attention`, `--brief NAME`, `--run NAME`, `--job ID`, `--consumer NAME`, `--limit N` (1–100), `--item KEY` or `--json`. A filtered query also finds settled rows. The JSON contract `itl-writer-upcoming/v1` includes per-group omissions, observation time, source health, job and writer boundaries and a read-only inspection command per row. Conditional eligibility cannot reserve capacity.
 
-The integration service replaces an owner-only `upcoming.sqlite` under the local writer directory. Readers use immutable, read-only connections. Deleting this file loses no decisions, permissions or evidence. Keep it out of repository exports and backup restores. There is at most one refresh in flight. At the default interval the observer coalesces changes for 15 seconds and rechecks job history within 60 seconds even without a signal. A moving observation gets one retry. A changed boundary or partial source degrades the result and 120 seconds expires it. An unknown identity, absent compulsory input or unsafe file yields no forecast. Stale and unknown answers exit 1. Use `brief_queue.py intake list`, `jobs/pipeline.py status ID` or `sync.py writer status --event EVENT` for current authority. Agent queries never trigger a refresh.
+The integration service replaces an owner-only `upcoming.sqlite` under the local writer directory. Readers use immutable, read-only connections. Deleting this file loses no decisions, permissions or evidence. Keep it out of repository exports and backup restores. There is at most one refresh in flight. At the default interval the observer coalesces changes for 15 seconds and rechecks job history within 60 seconds even without a signal. A moving observation gets one retry. The answer is stale when one of its rows can have changed since, or after 120 seconds. It's partial when a source was incomplete, and names that source. A ledger that is behind the newest landing is only mentioned, unless the list is empty. A source that moved without touching a listed row doesn't make it stale, but `--json` names it under `moved`. A row that is new since then isn't noticed, unless the list is empty. An unknown identity, absent compulsory input or unsafe file yields no forecast. Stale, partial and unknown answers exit 1. Use `brief_queue.py intake list`, `jobs/pipeline.py status ID` or `sync.py writer status --event EVENT` for current authority. Agent queries never trigger a refresh.
 
 For a consumed setup, the [forecast](../factory/briefs/upcoming_work.py) can show a lone unapplied
 `pins.json` alert as settled. It checks the producer and generation and requires the receipt, lock, retained
@@ -897,6 +904,11 @@ verifies the bundle and files in an empty authority and leaves it paused. That t
 ref to disk: about three for 15,900 refs on a busy machine. `writer reconcile` recovers the
 accepted Git descriptors. `writer rebuild` restores the views without executing their effects. `writer activate
 --version 1` resumes compatible workers. The backup contains private material and belongs on private storage.
+
+Before activation, check `mode.itl` in the restore result. The backup carries [assignments for uploads and finding numbers](../factory/README.md#handing-work-over).
+The dark run's timer belongs to the machine. If the restored writer has assignments and the timer won't run here, the operator can
+return them with `python3 llm-dlc/tools/sync.py writer hand-over --to older`. The writer stays paused. Otherwise the older worker
+will wait for a worker that never starts.
 
 ### Retaining private writer refs
 

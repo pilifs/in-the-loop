@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb",
+  "title": "Newest release: https://github.com/fasterxml/jackson-core/pull/1619",
+  "description": "Run each case's own program, with its controls, on the newest published JARs, to say whether what the review found still happens there.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "One release.json for each case: which release, what the program said there, and whether the controls let the two be compared.",
+  "submitted": {
+    "at": "2026-12-24T16:33:02+00:00",
+    "session": "98159796-01e5-41dc-a107-1230d879f5ec"
+  },
+  "needs": [
+    {
+      "readiness": "14cae864d1c61f0664f785f1fe33b8038125f7a3a547db81fd570ae08e45ad7f"
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run the programs on the newest release",
+      "run": "python3 llm-dlc/tools/release_check.py run out/release-check verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032@20261201-142000-java-pr-project-dept-jackson-core-1619-4bd7d7c2",
+      "phase": "test"
+    }
+  ],
+  "outputs": [
+    "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032/runs"
+  ]
+}
