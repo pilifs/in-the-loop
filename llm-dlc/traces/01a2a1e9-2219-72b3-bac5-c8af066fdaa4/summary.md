@@ -174,6 +174,22 @@ change `qntvmxrmptox` · [log `b4b90905ce69`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-calendar-db7ae825: failed: 1 failed step(s) in 0.2s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-calendar is not there (missing) Collected by the shared verification keeper.
 
+### Keep conflicted scratch commits out of the visible heads
+
+change `kzwmnmkyltxm` · [log `6f309edfcd7c`](https://terminalvalue.net/raw-traces/01a2a1e9-2219-72b3-bac5-c8af066fdaa4/6f309edfcd7c3b22bb1242d6be999b29c03c07e1811881e2aa6369f16cc29864.jsonl.gz)
+
+The writer protects conflicted heads from general cleanup. During a scoped commit alongside a merge, its temporary rebase could therefore leave an extra conflicted head after success or refusal. Clear only the disposable preparation on refusal and restore only the blocked paths after the rebase. Preserve the producer's tree and the normal protection of all other heads.
+
+Eleven disposable jj cases covered private and shared commits, unresolved files with one or two parents, independent edits, empty changes and keeper inventory. The new check in the existing merge tests compares conflict heads before and after each attempt. All 165 quick targets passed with 163 saved cases matching and the tier register clean. The slower tests await the user on the integrated line.
+
+### Keep appended briefs last when the whole queue was set aside
+
+change `myxzsrvtlmqk` · [log `914a09ae58d6`](https://terminalvalue.net/raw-traces/01a2a1e9-2219-72b3-bac5-c8af066fdaa4/914a09ae58d6faf0c34ada140c83bb4bb8e41826b9f0bbded45cadbaf1021e33.jsonl.gz)
+
+With A and B set aside in reverse order, adding a new brief and releasing B first put the newcomer ahead of both. When no remembered neighbor is present, put the last brief held at its saved index first. Its neighbors can then take their places. Count the entries still in the queue in a single pass using the placement invariant.
+
+The new test failed before the fix and now passes all four orders. A separate check covered 2,596 transitions including an append. All 301 existing queue positions and 20 set-aside positions agreed in a read-only comparison. All 165 quick targets passed, the 163 saved cases matched and test lint passed. The user runs the slower tests on the integrated line.
+
 ### Job results · 1 failed
 
 change `wwmnxlnutnzl` · [log `faf207d7328f`](https://terminalvalue.net/raw-traces/01a2a1e9-2219-72b3-bac5-c8af066fdaa4/faf207d7328f0ea43116587b299c7d0b3cddc34a366c7b7af931ae254591a0d2.jsonl.gz)
