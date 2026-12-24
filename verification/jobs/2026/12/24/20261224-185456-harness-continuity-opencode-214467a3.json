@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-185456-harness-continuity-opencode-214467a3",
+  "title": "Check opencode 2.6.7 session continuity offline",
+  "description": "Run the pinned Linux x64 release in a disposable namespace with a scripted loopback provider. Observe one local job and Git commit during an open shell call, recover after a lost acknowledgement, restart, compact and check the original session. Refuse invalid resumes. No external models, account access or queue dispatch.",
+  "purpose": "test",
+  "labels": {
+    "capability": [
+      "clients:continuity"
+    ],
+    "tool": [
+      "opencode"
+    ]
+  },
+  "case": "opencode",
+  "batch": {
+    "id": "harness-continuity",
+    "row": "opencode",
+    "work": "214467a338617ef4b0e4e88f23250d4fa75c7dd3e2b62e22cb348ee3c04c06cc"
+  },
+  "submitted": {
+    "by": "factory client trials",
+    "at": "2026-12-24T18:54:56+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7"
+    }
+  ],
+  "requires": [
+    "python3",
+    "git",
+    "bwrap"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "2m",
+    "timeout": "5m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "trial",
+      "phase": "test",
+      "run": "python3 -I llm-dlc/tools/test_harness_trial.py --stock opencode \"$HARNESS_VIEW/opencode-linux-x64.tar.gz\"",
+      "promises": {
+        "tests": {
+          "min": 1
+        }
+      }
+    }
+  ],
+  "outputs": [
+    "opencode.json"
+  ]
+}

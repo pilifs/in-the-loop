@@ -8,13 +8,15 @@ from __future__ import annotations
 
 import fcntl
 import json
+import os
+import tempfile
 import uuid
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
 from factory.base.problem import Problem
-from cache_files import atomic_write, sha256
+from cache_files import sha256
 
 
 def require(condition, reason):
@@ -26,6 +28,29 @@ def digest(value):
     return sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode())
 
 
+def sync_directory(path):
+    directory = os.open(path, os.O_DIRECTORY | os.O_RDONLY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
+def persist(path, document):
+    """Make the new bytes durable before replacing the last good binding."""
+    fd, temp = tempfile.mkstemp(dir=path.parent, prefix=".pending-")
+    try:
+        with os.fdopen(fd, "w") as saved:
+            json.dump(document, saved)
+            saved.write("\n")
+            saved.flush()
+            os.fsync(saved.fileno())
+        os.replace(temp, path)
+        sync_directory(path.parent)
+    finally:
+        Path(temp).unlink(missing_ok=True)
+
+
 @dataclass(frozen=True)
 class Observation:
     """Only facts about one attempt. Never move a checkpoint on a partial observation."""
@@ -33,6 +58,7 @@ class Observation:
     finished: bool = False
     reply: str | None = None
     compacted: bool = False
+    command: str | None = None
 
 
 class Binding:
@@ -42,7 +68,7 @@ class Binding:
 
     def save(self, **changes):
         updated = dict(self.record, **changes)
-        atomic_write(self.path, json.dumps(updated) + "\n", private=True)
+        persist(self.path, updated)
         self.record = updated
 
     def identify(self, native, checkpoint):
@@ -71,13 +97,14 @@ class Binding:
 
 
 @contextmanager
-def locked(folder: Path, trace: str, *, client, cwd, profile, build, fresh=False):
+def locked(folder: Path, trace: str, *, client, cwd, profile, build, fresh=False, recover=None):
     """Hold across preflight, transport and reconciliation. A pending intent survives a crash."""
     try:
         require(str(uuid.UUID(trace)) == trace, "expected a canonical loop UUID")
     except ValueError:
         raise Problem("invalid loop UUID") from None
     require(client in ("pi", "opencode"), "unknown fixture client")
+    require(not fresh or recover is None, "cannot create during recovery")
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     path = folder / (trace + ".json")
     selection = dict(schema="itl-continuity/v1", session=trace, trace=trace, client=client,
@@ -91,6 +118,7 @@ def locked(folder: Path, trace: str, *, client, cwd, profile, build, fresh=False
             raise Problem("binding already in use") from None
         if fresh:
             require(not path.exists(), "binding already exists")
+            sync_directory(folder.parent)
             binding = Binding(path, selection)
             binding.save(state="creating")
         else:
@@ -99,7 +127,11 @@ def locked(folder: Path, trace: str, *, client, cwd, profile, build, fresh=False
             except (OSError, ValueError):
                 raise Problem("missing or invalid binding") from None
             require(isinstance(record, dict) and selection.items() <= record.items(), "changed session selection")
-            require(record.get("state") == "ready" and record.get("native") and record.get("checkpoint")
-                    and not record.get("pending"), "session needs reconciliation")
+            if recover is None:
+                require(record.get("state") == "ready" and record.get("native") and record.get("checkpoint")
+                        and not record.get("pending"), "session needs reconciliation")
+            else:
+                require(recover and record.get("state") == "pending" and record.get("native")
+                        and (record.get("pending") or {}).get("attempt") == recover, "wrong pending attempt")
             binding = Binding(path, record)
         yield binding

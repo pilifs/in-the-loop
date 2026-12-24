@@ -4,9 +4,11 @@ import tempfile
 import unittest
 import uuid
 from pathlib import Path
+from unittest.mock import patch
 
 from factory.base.problem import Problem
 from factory.clients import continuity, opencode_client as oc, pi_client as pi
+from factory.clients.trial_transport import Pi, reconcile
 from cache_files import sha256
 
 
@@ -44,6 +46,12 @@ class Continuity(unittest.TestCase):
             with self.assertRaisesRegex(Problem, "selection"), self.lock(**changed):
                 self.fail()
         with self.lock() as bound:
+            before = bound.path.read_bytes()
+            with patch("factory.clients.continuity.os.fsync", side_effect=OSError("failed sync")):
+                with self.assertRaises(OSError):
+                    bound.begin("prompt", "never sent")
+            self.assertEqual(bound.path.read_bytes(), before)
+            self.assertFalse(list(self.root.glob(".pending-*")))
             first = bound.begin("prompt", "same")
             bound.finish({"seq": 7}, continuity.Observation(reply="done"))
             second = bound.begin("prompt", "same")
@@ -55,6 +63,15 @@ class Continuity(unittest.TestCase):
                 bound.finish({"seq": 9}, continuity.Observation(call="call", reply="done"))
         with self.assertRaisesRegex(Problem, "reconciliation"), self.lock():
             self.fail()
+        settings = dict(client="opencode", cwd=self.root, profile=self.root, build="synthetic")
+        with self.assertRaisesRegex(Problem, "wrong pending"):
+            reconcile(self.root, self.trace, first["attempt"], **settings)
+        with self.assertRaisesRegex(Problem, "no terminal evidence"):
+            reconcile(self.root, self.trace, second["attempt"], **settings)
+        bound.path.with_suffix(".terminal").write_text('{"bound":"stale"}')
+        with self.assertRaisesRegex(Problem, "stale terminal"):
+            reconcile(self.root, self.trace, second["attempt"], **settings)
+        self.assertEqual(json.loads(bound.path.read_bytes())["pending"], second)
 
     def test_pi_prefix_cursor_and_selected_path_are_distinct_checks(self):
         path = self.root / "one.jsonl"
@@ -101,6 +118,34 @@ class Continuity(unittest.TestCase):
         with self.assertRaises(Problem):
             pi.observe(entries, pending, events)
 
+    def test_pi_rpc_reads_utf8_across_chunks_and_splits_only_on_lf(self):
+        stream = Pi(None, None)
+        data = '{"type":"a","line":"x\u2028é"}\r\n{"type":"b"}\n'.encode()
+        split = data.index(b"\xc3")+1
+        with patch("factory.clients.trial_transport.select.select", return_value=([0], [], [])), \
+                patch("factory.clients.trial_transport.os.read", side_effect=[data[:split], data[split:]]):
+            from types import SimpleNamespace
+            stream.child = SimpleNamespace(stdout=SimpleNamespace(fileno=lambda: 0))
+            self.assertEqual(stream.read(float("inf")), {"type": "a", "line": "x\u2028é"})
+            self.assertEqual(stream.read(float("inf")), {"type": "b"})
+
+    def test_refuse_a_model_fallback_and_changed_native_creation_evidence(self):
+        model = dict(provider="fixture", id="local")
+        state = dict(model=model, thinkingLevel="off", isStreaming=False, isCompacting=False, pendingMessageCount=0)
+        record = dict(provider="fixture", model="local")
+        pi.check_state(state, record)
+        for key, value in [("model", dict(model, id="other")), ("thinkingLevel", "low"), ("pendingMessageCount", 1)]:
+            with self.assertRaises(Problem):
+                pi.check_state(dict(state, **{key: value}), record)
+        info = dict(id="ses_one", location=dict(directory=str(self.root)), projectID="project", time=dict(created=42),
+                    model=dict(providerID="fixture", id="local"))
+        original = oc.identity(info, self.root)
+        for changed in (dict(projectID="another"), dict(time=dict(created=43))):
+            self.assertNotEqual(oc.identity(dict(info, **changed), self.root), original)
+        for wrong in (dict(parentID="ses_other"), dict(model=dict(providerID="other", id="local"))):
+            with self.assertRaises(Problem):
+                oc.identity(dict(info, **wrong), self.root)
+
     def test_pi_prompt_follows_the_saved_system_message(self):
         def said(role, **data):
             return dict(type="message", message=dict(role=role, **data))
@@ -114,12 +159,16 @@ class Continuity(unittest.TestCase):
         events = [dict(type="tool_execution_start", toolCallId="c", toolName="bash", args=call["arguments"]),
                   dict(type="message_end", message=entries[-1]["message"]), dict(type="agent_settled", aborted=False)]
         pending = dict(operation="prompt", promptSha256=sha256(b"review"))
-        self.assertEqual(pi.observe(entries, pending, events), continuity.Observation("c", True, "OK"))
+        self.assertEqual(pi.observe(entries, pending, events), continuity.Observation("c", True, "OK", command="true"))
         # A shell started over RPC and an extension's message are not the prompt's.
         for extra in (said("bashExecution", command="true"), dict(type="custom_message", content="more")):
             with self.assertRaisesRegex(Problem, "unexpected Pi input"):
                 pi.observe(entries[:3] + [extra] + entries[3:], pending, events)
         compaction = [dict(type="compaction", summary="so far")]
+        with self.assertRaisesRegex(Problem, "automatic Pi"):
+            pi.observe(entries + compaction, pending, events)
+        with self.assertRaisesRegex(Problem, "automatic Pi"):
+            pi.observe(entries, pending, [dict(type="compaction_start"), *events])
         self.assertTrue(pi.observe(compaction, dict(operation="compact"), []).compacted)
         with self.assertRaisesRegex(Problem, "compaction"):
             pi.observe(entries + compaction, dict(operation="compact"), [])
@@ -151,7 +200,7 @@ class Continuity(unittest.TestCase):
         good = turn(*shell(status="completed", exit=0), *answer("msg_c", "OK"))
         self.assertEqual(oc.observe(good, pending), continuity.Observation("c", True, "OK"))
         for metadata in (dict(status="running", shellID="s"), dict(status="completed", exit=1),
-                         dict(status="completed", signal="SIGKILL"), {}):
+                         dict(status="completed", signal="SIGKILL"), dict(status="completed", exit=False), {}):
             with self.assertRaisesRegex(Problem, "shell"):
                 oc.observe(turn(*shell(**metadata), *answer("msg_c", "OK")), pending)
         cut = turn(*answer("msg_b", "First half,", "length"), event("synthetic", text="Continue"),

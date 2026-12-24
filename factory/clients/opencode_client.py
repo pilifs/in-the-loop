@@ -37,8 +37,8 @@ def history(native, events, previous=None):
     return dict(count=len(events), seq=seq, sha256=digest(events)), events[count:]
 
 
-# Only a direct API call makes these. The shell and the texts are effects and inputs nobody attributed to the prompt.
-OUTSIDE = ("shell.started", "skill.activated", "agent.selected", "model.selected", "permissions")
+# Extra inputs (including automatic synthetic continuations) or effects have no place in the controlled trial.
+OUTSIDE = ("shell.started", "skill.activated", "agent.selected", "model.selected", "permissions", "synthetic")
 
 
 def observe(events, pending):
@@ -46,7 +46,7 @@ def observe(events, pending):
     expected = pending["message"]
     compact = pending["operation"] == "compact"
     queued = delivered = started = succeeded = compacting = compacted = finished = False
-    step = call = reply = finish = None
+    step = call = reply = command = finish = None
     names = {}
     for event in events:
         kind, data = event["type"].removeprefix("session."), event["data"]
@@ -102,12 +102,13 @@ def observe(events, pending):
                     require(not call and names.get((step, data["id"])) in ("bash", "shell"),
                             "unexpected OpenCode tool")
                     call = (step, data["id"])
+                    command = data["input"].get("command")
                     reply = None
                 else:
                     require(not finished and call == (step, data["id"]), "unmatched OpenCode tool result")
                     # The shell also reports success for a command that failed or still runs in the background.
                     result = data.get("metadata") or {}
-                    require(result.get("status") == "completed" and result.get("exit") == 0,
+                    require(result.get("status") == "completed" and type(result.get("exit")) is int and result["exit"] == 0,
                             "failed or unfinished OpenCode shell")
                     finished = True
-    return Observation(call[1] if call else None, finished, reply if succeeded else None, succeeded and compacted)
+    return Observation(call[1] if call else None, finished, reply if succeeded else None, succeeded and compacted, command)

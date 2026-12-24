@@ -78,8 +78,12 @@ def observe(entries, pending, events):
             and not any(e["type"] == "custom_message" for e in entries), "unexpected Pi input or shell")
     if pending["operation"] == "compact":
         summaries = [e for e in entries if e["type"] == "compaction" and e.get("summary")]
-        require(len(summaries) == 1 and not messages, "missing or ambiguous Pi compaction")
+        require(len(summaries) == 1 and not any(e["type"] == "message" for e in entries),
+                "missing or ambiguous Pi compaction")
         return Observation(compacted=True)
+    require(not any(e["type"] == "compaction" for e in entries)
+            and not any(e["type"] in ("compaction_start", "compaction_end") for e in events),
+            "automatic Pi compaction during a prompt")
     prompts = [m for m in messages if m["role"] == "user"]
     require(len(prompts) == 1 and messages[0] == prompts[0], "ambiguous Pi delivery")
     content = prompts[0]["content"]
@@ -94,20 +98,21 @@ def observe(entries, pending, events):
     starts = [e for e in events if e["type"] == "tool_execution_start"]
     results = [m for m in messages if m["role"] == "toolResult"]
     require(len(calls) == len(starts) <= 1 and len(results) <= len(calls), "unexpected Pi tool count")
-    call = None
+    call = command = None
     if calls:
         call = calls[0]["id"]
+        command = calls[0]["arguments"].get("command")
         require(call and starts[0]["toolCallId"] == call and starts[0]["toolName"] == calls[0]["name"] == "bash"
                 and starts[0]["args"] == calls[0]["arguments"], "unmatched Pi tool")
         if results:
             require(results[0]["toolCallId"] == call and results[0].get("isError") is False, "failed Pi tool")
     settled = [e for e in events if e["type"] == "agent_settled"]
     if not settled:
-        return Observation(call, bool(results))
+        return Observation(call, bool(results), command=command)
     require(len(settled) == 1 and settled[0].get("aborted") is False, "Pi aborted or settled twice")
     last = assistants[-1]
     ends = [e["message"] for e in events if e["type"] == "message_end" and e["message"]["role"] == "assistant"]
     require(ends and ends[-1] == last == messages[-1] and last.get("stopReason") == "stop",
             "Pi has no matching final reply")
     text = "".join(part["text"] for part in last["content"] if part["type"] == "text")
-    return Observation(call, bool(results), text)
+    return Observation(call, bool(results), text, command=command)

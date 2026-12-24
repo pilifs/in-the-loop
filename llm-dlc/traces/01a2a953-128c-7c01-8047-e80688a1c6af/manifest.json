@@ -12,49 +12,61 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-24T18:48:32.971Z",
-  "duration_seconds": 878,
+  "ended": "2026-12-24T19:29:52.923Z",
+  "duration_seconds": 3358,
   "stats": {
-    "turns": 1,
-    "api_calls": 74,
-    "tool_calls": 120,
-    "tool_errors": 6,
+    "turns": 2,
+    "api_calls": 223,
+    "tool_calls": 378,
+    "tool_errors": 16,
     "compactions": 0,
-    "peak_context_tokens": 141644,
+    "peak_context_tokens": 268451,
     "usage": {
-      "input_tokens": 132841,
-      "output_tokens": 25567,
-      "cache_read_input_tokens": 6698975,
+      "input_tokens": 261385,
+      "output_tokens": 72914,
+      "cache_read_input_tokens": 37958383,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 74,
-    "Bash": 46
+    "exec": 222,
+    "Bash": 143,
+    "apply_patch": 13
   },
-  "files_touched": [],
+  "files_touched": [
+    "factory/clients/README.md",
+    "factory/clients/continuity.py",
+    "factory/clients/harness_standin.py",
+    "factory/clients/opencode_client.py",
+    "factory/clients/pi_client.py",
+    "factory/clients/trial_transport.py",
+    "factory/harness_fixture.py",
+    "factory/harness_trial.py",
+    "llm-dlc/tools/test_client_continuity.py",
+    "llm-dlc/tools/test_harness_trial.py"
+  ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-24T18:33:55.359Z",
-      "ended": "2026-12-24T18:48:32.971Z",
-      "turns": 1,
-      "api_calls": 74,
+      "ended": "2026-12-24T19:29:52.923Z",
+      "turns": 2,
+      "api_calls": 223,
       "usage": {
-        "input_tokens": 132841,
-        "output_tokens": 25567,
-        "cache_read_input_tokens": 6698975,
+        "input_tokens": 261385,
+        "output_tokens": 72914,
+        "cache_read_input_tokens": 37958383,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 141644
+      "peak_context_tokens": 268451
     }
   ],
   "log": {
-    "sha256": "5291bdb45cddb8c466d017dce6d04d1461abbbf55b20dff0f78638397c634761",
-    "bytes": 1053446,
-    "lines": 574,
+    "sha256": "023c0d991894fd0d48a458b4f0e997786f7ae444d29a162ec7a98485247a9256",
+    "bytes": 2169215,
+    "lines": 1782,
     "gzip_bytes": null,
-    "cutId": "2390f8122d57f07a888598078d54eed9fa3503b364bc0f51baaf741c2356c7fa",
+    "cutId": "4681466580f24b6aca2ac6a2132572eb384c0c5ab48259378abc0f61cfddfa8a",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -67,6 +79,14 @@
       "summary": "Check private OpenCode and Pi session continuity offline",
       "body": "Keep native bindings separate from production dispatch. Persist delivery intent before a client sees a prompt and refuse implicit creation or retry. Check one OpenCode inbox delivery against the session execution and verify Pi's selected lineage separately from its append cursor.\n\nFive synthetic replay tests passed. The changed run passed 32 tests and 77 saved cases. Test inventory lint and the guide link check passed. These checks do not qualify stock binaries or live provider routes.",
       "log_sha256": "5291bdb45cddb8c466d017dce6d04d1461abbbf55b20dff0f78638397c634761"
+    },
+    {
+      "change_id": "mzoxwxxnzylsnnwvwtvkmssntsvoyouq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test OpenCode and Pi worker continuity (verification pending)",
+      "body": "Run isolated HTTP and RPC trials with one loopback model, two worktrees and a disposable pipeline. Check the native prefix during the committing shell, reconcile a pending delivery from saved evidence and verify the compacted context on restart. Keep live dispatch closed.\n\nNine replay tests and both scripted process trials passed, including the prepared runner isolation path. The full changed selection passed 98 suites and 77 saved cases. Historical judgment RC-d45a747ada has a pre-existing difference when its held proposal is shortened. These results cover synthetic data and a local Git writer. The two stock releases still need their own runs.\n\nOpenCode 2.6.7 job 20261224-185456-harness-continuity-opencode-214467a3 and Pi 1.11.0 job 20261224-185456-harness-continuity-pi-4a0728d5 require separate checksum-pinned Linux x64 archives.",
+      "log_sha256": "023c0d991894fd0d48a458b4f0e997786f7ae444d29a162ec7a98485247a9256"
     }
   ],
   "logs": {
@@ -76,6 +96,15 @@
       "lines": 574,
       "gzip_bytes": null,
       "cutId": "2390f8122d57f07a888598078d54eed9fa3503b364bc0f51baaf741c2356c7fa",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "023c0d991894fd0d48a458b4f0e997786f7ae444d29a162ec7a98485247a9256": {
+      "url": null,
+      "bytes": 2169215,
+      "lines": 1782,
+      "gzip_bytes": null,
+      "cutId": "4681466580f24b6aca2ac6a2132572eb384c0c5ab48259378abc0f61cfddfa8a",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }
