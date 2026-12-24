@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-24T19:46:35.666Z",
-  "duration_seconds": 156255,
+  "ended": "2026-12-24T20:06:05.743Z",
+  "duration_seconds": 157425,
   "stats": {
-    "turns": 79,
-    "api_calls": 2409,
-    "tool_calls": 3690,
+    "turns": 87,
+    "api_calls": 2428,
+    "tool_calls": 3703,
     "tool_errors": 55,
     "compactions": 27,
     "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 4992,
-      "output_tokens": 4149840,
-      "cache_read_input_tokens": 819580314,
-      "cache_creation_input_tokens": 14597984
+      "input_tokens": 5048,
+      "output_tokens": 4160254,
+      "cache_read_input_tokens": 824847797,
+      "cache_creation_input_tokens": 14618797
     }
   },
   "tools": {
-    "Bash": 3561,
+    "Bash": 3573,
     "Read": 22,
-    "ToolSearch": 20,
+    "ToolSearch": 21,
     "Write": 20,
     "TaskStop": 16,
     "Monitor": 15,
@@ -440,24 +440,24 @@
     {
       "index": 27,
       "started": "2026-12-24T18:01:43.594Z",
-      "ended": "2026-12-24T19:46:35.666Z",
-      "turns": 26,
-      "api_calls": 98,
+      "ended": "2026-12-24T20:06:05.743Z",
+      "turns": 34,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 248,
-        "output_tokens": 60660,
-        "cache_read_input_tokens": 19825679,
-        "cache_creation_input_tokens": 247428
+        "input_tokens": 304,
+        "output_tokens": 71074,
+        "cache_read_input_tokens": 25093162,
+        "cache_creation_input_tokens": 268241
       },
-      "peak_context_tokens": 268979
+      "peak_context_tokens": 289792
     }
   ],
   "log": {
-    "sha256": "fec018add4a925a29b3702cc53dccb35ab615fe950e8f4c3598c41c9b1a44ee2",
-    "bytes": 33183488,
-    "lines": 25468,
+    "sha256": "15bbf4bf7f3dfd66fb01d1d09cf9098eb1c30174c2066ec9ab61f094232e96c9",
+    "bytes": 33271567,
+    "lines": 25605,
     "gzip_bytes": null,
-    "cutId": "d34ce37bda8a62d6b9100ef88b47748dcaa3a86ec95b281c316abd898e3d7d9a",
+    "cutId": "524861882046a47006356826608b0398666cfa36b3572086d34d5c1eb97bc555",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1731,6 +1731,14 @@
       "summary": "Queue the build of V03 and V10 for LAB's trial (verification pending)",
       "body": "Two landed-test jobs of the batch setup-three-builds-trial waited for a build that nobody had asked for. These two jobs make it. The user asked for them.\n\n20261224-194802-resolve-268fd9819b3a-v03-build-the-jars\n\n20261224-194802-resolve-ea1d5edd9a84-v10-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fec018add4a925a29b3702cc53dccb35ab615fe950e8f4c3598c41c9b1a44ee2"
+    },
+    {
+      "change_id": "wzltxkvrqtnoloqomyszxxqropzpusuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 32 passed, 2 failed",
+      "body": "Outputs applied for 30 of the 33 job(s); 2 declared or produced none; 1 with outputs not applied because they changed since the job's commit. 20261223-233000-setup-three-builds-t-pin-844e9eba: passed: 1 passed step(s) in 2.9s, peak 496.9 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-181829-measure-a-full-size-proof-export-trim-an: passed: 1 passed step(s) in 4m22s, peak 2.0 GiB (estimated 15m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-182256-measure-a-full-size-export-trim-that-sta-5b5eb55d198a: failed: 1 failed step(s) in 0.6s, peak 46.2 MiB (estimated 15m00s, 1.0 GiB); not fulfilled: 0 test(s) failed and 1 ended in an error (and 1 more) 20261224-184500-proof-03-any-length-i1-1c0c3bb9: passed: 1 passed step(s) in 4m21s, peak 655.3 MiB (estimated 9m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-i2-ad7be500: passed: 1 passed step(s) in 2m24s, peak 281.1 MiB (estimated 6m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-i3-a094129d: passed: 1 passed step(s) in 31.9s, peak 363.5 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-i4-48bde5a1: passed: 1 passed step(s) in 4m45s, peak 1.5 GiB (estimated 10m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-l1-d506a813: passed: 1 passed step(s) in 7m34s, peak 800.1 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-l3-b1012eb0: passed: 1 passed step(s) in 6m06s, peak 672.9 MiB (estimated 15m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-l4-463b6ed1: passed: 1 passed step(s) in 29.1s, peak 468.4 MiB (estimated 8m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-t3-88524c7c: passed: 1 passed step(s) in 1m58s, peak 508.1 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-u2-917310ae: passed: 1 passed step(s) in 9m58s, peak 1.8 GiB (estimated 30m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-u3-075c346b: passed: 1 passed step(s) in 1m48s, peak 394.9 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184500-proof-03-any-length-u4-034e6aa1: passed: 1 passed step(s) in 6m02s, peak 1.2 GiB (estimated 10m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-184528-measure-a-full-size-export-trim-that-sta: passed: 1 passed step(s) in 5m23s, peak 4.0 GiB (estimated 15m00s, 2.0 GiB); 1 output file(s) changed 1 output(s) not applied: changed since the job's commit. 20261224-185147-proof-01-corrected-a1-fields-a3afe3c5: passed: 1 passed step(s) in 19.6s, peak 125.0 MiB (estimated 1m00s, 4.0 GiB); 22 output file(s) changed Applied 22 output(s). 20261224-185147-proof-01-corrected-a2-bytes-76f72b76: passed: 1 passed step(s) in 22.1s, peak 115.9 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-185147-proof-01-corrected-a2-chars-d85ec5de: passed: 1 passed step(s) in 18.6s, peak 101.1 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-185147-proof-01-corrected-a2-formula-d45076e4: passed: 1 passed step(s) in 16.4s, peak 98.6 MiB (estimated 1m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). 20261224-185147-proof-01-corrected-a2-pairs-095aae4b: passed: 1 passed step(s) in 19.2s, peak 111.1 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261224-185147-proof-01-corrected-a2-product-5e07121c: passed: 1 passed step(s) in 2m12s, peak 98.3 MiB (estimated 3m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-185147-proof-01-corrected-a3-free-5d45e5f8: passed: 1 passed step(s) in 2m17s, peak 257.2 MiB (estimated 6m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-185147-proof-01-corrected-a3-grid-b273ce69: passed: 1 passed step(s) in 11.9s, peak 123.0 MiB (estimated 1m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). 20261224-185147-proof-01-corrected-a4-calendar-2c31596f: passed: 1 passed step(s) in 1m48s, peak 307.1 MiB (estimated 3m00s, 4.0 GiB); 19 output file(s) changed Applied 19 output(s). 20261224-185147-proof-01-corrected-a4-words-1589cc99: passed: 1 passed step(s) in 12.7s, peak 135.1 MiB (estimated 1m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261224-185147-proof-01-corrected-a5-any-03007226: passed: 1 passed step(s) in 3m15s, peak 128.1 MiB (estimated 4m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-185147-proof-01-corrected-a5-grid-f9ec4941: passed: 1 passed step(s) in 24.1s, peak 104.4 MiB (estimated 1m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261224-185147-proof-01-corrected-a5-wide-e349219a: passed: 1 passed step(s) in 1m19s, peak 120.4 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-185147-proof-01-corrected-a6-payload-41ad1a45: passed: 1 passed step(s) in 7.9s, peak 100.6 MiB (estimated 1m00s, 4.0 GiB); 7 output file(s) changed Applied 7 output(s). 20261224-185147-proof-01-corrected-a6-search-62410fdd: passed: 1 passed step(s) in 42.0s, peak 125.5 MiB (estimated 1m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261224-185147-proof-01-corrected-a7-pairs-831d2c41: passed: 1 passed step(s) in 3m14s, peak 661.6 MiB (estimated 3m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261224-185147-proof-01-corrected-a7-points-dc8797ae: passed: 1 passed step(s) in 11.2s, peak 126.4 MiB (estimated 1m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). 20261224-185147-proof-01-corrected-random-plain-5c9e3303: failed: 1 failed step(s) in 0.2s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-plain is not there (missing) 1 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261224-170400-proof-01-fractions-a3-every-46a3efa6. Collected by the shared verification keeper.",
+      "log_sha256": "15bbf4bf7f3dfd66fb01d1d09cf9098eb1c30174c2066ec9ab61f094232e96c9"
     }
   ],
   "logs": {
@@ -2946,6 +2954,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d34ce37bda8a62d6b9100ef88b47748dcaa3a86ec95b281c316abd898e3d7d9a",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "15bbf4bf7f3dfd66fb01d1d09cf9098eb1c30174c2066ec9ab61f094232e96c9": {
+      "url": null,
+      "bytes": 33271567,
+      "lines": 25605,
+      "gzip_bytes": null,
+      "cutId": "524861882046a47006356826608b0398666cfa36b3572086d34d5c1eb97bc555",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

@@ -1,0 +1,722 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261224-185147-proof-01-corrected-a4-calendar-2c31596f",
+  "title": "A4 calendar · Dates and timestamps for every value of their integers",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m48s, peak 307.1 MiB (estimated 3m00s, 4.0 GiB); 19 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/24/20261224-185147-proof-01-corrected-a4-calendar-2c31596f.json",
+    "sha256": "d25d9b0f271a0a8644e6a2b3b202e67ff8bc50f604f62d2dc4bfc7794857ccfc",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261224-185147-proof-01-corrected-a4-calendar-2c31596f",
+      "title": "A4 calendar · Dates and timestamps for every value of their integers",
+      "description": "The registered obligations of the seven cases and the questions of registration.calendar.json again, on the same deployments, studies, bounds and time limits as the batch proof-01-timestamps. The checker is the one of this commit. It corrects a rule for floor divisions near the end of the int and long ranges, which had proved false claims. No registered row had reached that step, and this batch asks them all again. A3.6 on the parent is expected to stay open. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "jvmcontract:equivalence",
+          "public:jvm"
+        ]
+      },
+      "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+      "case": "A4",
+      "batch": {
+        "id": "proof-01-corrected",
+        "row": "A4-calendar",
+        "work": "2c31596f5fa44bb37c000368a15698bd6dd4bdadd568140f973caef8b0ddeda8"
+      },
+      "submitted": {
+        "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md",
+        "at": "2026-12-24T18:51:47+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "3m",
+        "timeout": "60m",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "measure",
+          "phase": "proof",
+          "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A4 corrected --part calendar --registration verification/experiments/proof-01-arithmetic/registration.calendar.json"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar"
+      ]
+    }
+  },
+  "sourceCommit": "ff6cbae8c22df6dbb64750508c1897ca367222d2",
+  "runnerRoles": {
+    "source": "ff6cbae8c22df6dbb64750508c1897ca367222d2",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "0900dc46c2413ccbd3f73dd661599112ad86f8be",
+        "digest": "f148921c8c7ed600828cce34fdcc1e120c901b14df41d4916ca0666f7c7832c9",
+        "formatLevel": 12
+      },
+      "inputs": [
+        {
+          "key": "3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e",
+          "bundleDigest": "555071f9b157e9a5fb469ab0a8fb769d9ed34caba6af83b93136800527af380d",
+          "resolvedBy": {
+            "job": "20261224-014317-resolve-3baeeda700f6-a4-build-the-jars-a",
+            "host": "claude-vm",
+            "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "0900dc46c2413ccbd3f73dd661599112ad86f8be",
+        "digest": "f148921c8c7ed600828cce34fdcc1e120c901b14df41d4916ca0666f7c7832c9",
+        "formatLevel": 12
+      }
+    }
+  },
+  "startedAt": "2026-12-24T19:28:12+00:00",
+  "finishedAt": "2026-12-24T19:30:40+00:00",
+  "wallSeconds": 148.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "80b9fb98f36f41adbe080f7892fe2b7b",
+      "sequence": 18,
+      "active": [
+        10,
+        12,
+        13,
+        16,
+        17
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 10,
+          "cpus": 4.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 12,
+          "cpus": 4.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 13,
+          "cpus": 4.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 16,
+          "cpus": 4.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 17,
+          "cpus": 1.0,
+          "memoryBytes": 3221225472
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 76960186368
+        }
+      ]
+    },
+    "code": {
+      "digest": "f148921c8c7ed600828cce34fdcc1e120c901b14df41d4916ca0666f7c7832c9",
+      "commit": "0900dc46c2413ccbd3f73dd661599112ad86f8be",
+      "formatLevel": 12
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 321982464,
+    "wallSeconds": 108.5,
+    "cpuSeconds": 92.9,
+    "memoryOfEstimate": 0.07,
+    "durationOfEstimate": 0.6
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "measure",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A4 corrected --part calendar --registration verification/experiments/proof-01-arithmetic/registration.calendar.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 108.30461903399555,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 108.507,
+      "cpuSeconds": 92.855,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 321982464,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure.log",
+        "lines": 18,
+        "bytes": 1418,
+        "sha256": "f9d8d3dd853c32de6beaf5090b971def55ebd731de79db2ccd22f556bbfeafa4",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "A4.4                   parent  established  as predicted         0.581 s  ",
+        "A4.4                   fix     established  as predicted         0.914 s  ",
+        "A4.5                   parent  established  as predicted         0.374 s  ",
+        "A4.5                   fix     established  as predicted         0.372 s  ",
+        "A4.6                   parent  established  as predicted         1.325 s  ",
+        "A4.6                   fix     established  as predicted         1.874 s  ",
+        "A4.7                   parent  established  as predicted         1.177 s  ",
+        "A4.7                   fix     established  as predicted         1.118 s  ",
+        "A4.8                   parent  established  as predicted        14.908 s  ",
+        "A4.8                   fix     established  as predicted        14.166 s  ",
+        "A4.9                   parent  established  as predicted        21.381 s  ",
+        "A4.9                   fix     established  as predicted        20.840 s  ",
+        "A4.10                  parent  established  as predicted         3.468 s  ",
+        "A4.10                  fix     established  as predicted         3.932 s  ",
+        "A4.n-slip              parent  refuted      as predicted         1.293 s  [1615937338]",
+        "A4.n-slip              fix     refuted      as predicted         1.234 s  [1615937338]",
+        "A4.n-cut               parent  refuted      as predicted         2.426 s  [-5987277920543765504]",
+        "A4.n-cut               fix     refuted      as predicted         2.505 s  [-5987277920543765504]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.10-fix.json",
+      "change": "added",
+      "bytes": 5418,
+      "sha256": "f0feee920312bc4e5a8fd2543ceaf473cdaf9be37613d79f79c60c170c15328e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.10-parent.json",
+      "change": "added",
+      "bytes": 5418,
+      "sha256": "c22c7d2fba2041410cb67d39abc7a3785b80ad4310fdb54d2fe3613dc3601ff6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.4-fix.json",
+      "change": "added",
+      "bytes": 5370,
+      "sha256": "721e05b78d60769cce772b2a25e0955d1eee899480a53304cb3ccc84a0faa419",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.4-parent.json",
+      "change": "added",
+      "bytes": 5380,
+      "sha256": "a220929667e834f106690ea4fe40d811fd311760141dadf1d1ebb40f7e479d26",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.5-fix.json",
+      "change": "added",
+      "bytes": 5339,
+      "sha256": "e6b5a2fb880a6fc5d6417ac3a309fc9d0c3add41e276a388dd65684fa487090c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.5-parent.json",
+      "change": "added",
+      "bytes": 5349,
+      "sha256": "b250f39cabde25de60f4a49e4b77c8a7d77868d52af96a6903bd0c6d1476b6bd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.6-fix.json",
+      "change": "added",
+      "bytes": 5374,
+      "sha256": "10de41238f684e15232c94f66089988d4de935a5bd3ac0653acfc724b69015ac",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.6-parent.json",
+      "change": "added",
+      "bytes": 5379,
+      "sha256": "254ae68b101762353440c3cb4c15441fa543a5cb6d02abd8a8063363ff462ada",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.7-fix.json",
+      "change": "added",
+      "bytes": 5373,
+      "sha256": "3511270ad2d8b113651abf2f0f85b106ccacd2f0fcd8086f49c6efdc07da8ad5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.7-parent.json",
+      "change": "added",
+      "bytes": 5388,
+      "sha256": "31e9da7ea690708ee51cf4a4a1370401404f0ec3751889af059b347eb33ea7a7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.8-fix.json",
+      "change": "added",
+      "bytes": 5440,
+      "sha256": "33bec97ed3386cf858e556d0d4b15235e256bfa59c43609fbb57b7951becbf07",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.8-parent.json",
+      "change": "added",
+      "bytes": 5444,
+      "sha256": "d036eb497af4fc6de863829c66e0f075a12aeb31d41b6404647c22c10d9ae5e8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.9-fix.json",
+      "change": "added",
+      "bytes": 5475,
+      "sha256": "865e4964a18fcedbe7a1e05ee8f4fdd6385338d0756a88ad6ef7844ac3f8f968",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.9-parent.json",
+      "change": "added",
+      "bytes": 5479,
+      "sha256": "ce00526cf0a83277de28c19202eeec151b35c93c488d73b1302ce1ee8a44f8d3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.n-cut-fix.json",
+      "change": "added",
+      "bytes": 5951,
+      "sha256": "18b96c620f345e12e434877f434d3cfb25dae06c0c6be8da36473f6242a0d45e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.n-cut-parent.json",
+      "change": "added",
+      "bytes": 5958,
+      "sha256": "7c5cbd6f54d8d2decee68681aeaa0ecd6f8e02f98e2f87f9ad8dd0dc166c8ab8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.n-slip-fix.json",
+      "change": "added",
+      "bytes": 5776,
+      "sha256": "557edb0fa80bf2473c16396369ffce80d48a1ee253eee79bfa5d77473589b1d0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.n-slip-parent.json",
+      "change": "added",
+      "bytes": 5779,
+      "sha256": "586fc70867ebc97057f842a95ad8697917e96d010c1b7a5318649aa101569f11",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/summary.json",
+      "change": "added",
+      "bytes": 33324,
+      "sha256": "644c60a2bc6bd0a4d72e3c55bcf797c907dff45b7e97cf10d36a3a9488e46a26",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T20:02:08+00:00",
+    "applied": [
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.10-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.10-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.4-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.4-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.5-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.5-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.6-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.6-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.7-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.7-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.8-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.8-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.9-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.9-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.n-cut-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.n-cut-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.n-slip-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.n-slip-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.10-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.10-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.4-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.4-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.5-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.5-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.6-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.6-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.7-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.7-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.8-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.8-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.9-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.9-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.n-cut-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.n-cut-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.n-slip-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/raw/A4.n-slip-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar/summary.json": null
+    },
+    "why": null,
+    "staged": "a7d0ba215999c181a4ac624c85ecbf86c877f7c7f55f8ed7efd1d8f7b6962264",
+    "disk": {
+      "resultBytes": 184320,
+      "retainedBytes": 4128436224
+    }
+  },
+  "attempt": {
+    "id": "20261224-185147-proof-01-corrected-a4-calendar-2c31596f.001.f8c37a",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261224-185147-proof-01-corrected-a4-calendar-2c31596f/001-f8c37a",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e",
+      "view": "/srv/in-the-loop/proof-data/work/20261224-185147-proof-01-corrected-a4-calendar-2c31596f/20261224-185147-proof-01-corrected-a4-calendar-2c31596f.001.f8c37a/readiness/3baeeda700f6d5e1",
+      "env": "PROOF01_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261224-185147-proof-01-corrected-a4-calendar-2c31596f/20261224-185147-proof-01-corrected-a4-calendar-2c31596f.001.f8c37a/readiness/3baeeda700f6d5e1/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261224-185147-proof-01-corrected-a4-calendar-2c31596f/20261224-185147-proof-01-corrected-a4-calendar-2c31596f.001.f8c37a/readiness/3baeeda700f6d5e1/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261224-185147-proof-01-corrected-a4-calendar-2c31596f/20261224-185147-proof-01-corrected-a4-calendar-2c31596f.001.f8c37a/readiness/3baeeda700f6d5e1/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/f18a2f005a821a0f61eee0b72ed0b23be466059d2405435bf75aef3e52b1938a",
+        "ITL_RETAINED_JARS_DIGEST": "f18a2f005a821a0f61eee0b72ed0b23be466059d2405435bf75aef3e52b1938a"
+      },
+      "bundleDigest": "555071f9b157e9a5fb469ab0a8fb769d9ed34caba6af83b93136800527af380d",
+      "receiptAt": "2026-12-24T01:49:21+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/avro.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261224-014317-resolve-3baeeda700f6-a4-build-the-jars-a",
+        "host": "claude-vm",
+        "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "09a838652b4b9fc16a6d17ae0ad9af4b60f1fa3d",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/09a838652b4b9fc16a6d17ae0ad9af4b60f1fa3d/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 38.0,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 19
+      },
+      "producer": "20261224-185147-proof-01-corrected-a4-calendar-2c31596f.001.f8c37a"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2185.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 148.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 38.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 108.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 92.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 108.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T18:54:15+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T18:56:55+00:00",
+      "admittedAt": "2026-12-24T19:28:12+00:00",
+      "startedAt": "2026-12-24T19:28:12+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1877.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 2037.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared memory capacity",
+          "at": "2026-12-24T18:57:01+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T193040Z-771334653da9dd90",
+      "outputs": "20261224T193041Z-09871778bd1fc823",
+      "diff": "20261224T193041Z-48818970e20d5c88"
+    }
+  },
+  "storage": {
+    "allocation": "20261224-185147-proof-01-corrected-a4-calendar-2c31596f.001.f8c37a",
+    "generation": "a4bcac3ef0e42f7547a2a88463fcc400",
+    "access": "ordinary",
+    "review": {
+      "members": 56,
+      "bytes": 262518,
+      "allocation": "ee1fccea403f0ed95c3e4e4fa707630b",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 349667823616,
+    "peakBytes": 4141449216,
+    "endBytes": 4128411648,
+    "retainedBytes": 4128411648,
+    "samples": 10,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4141428736,
+        "bytes": 4128391168,
+        "inodes": 155825
+      }
+    }
+  }
+}

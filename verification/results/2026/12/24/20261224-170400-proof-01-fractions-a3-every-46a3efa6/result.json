@@ -1,0 +1,488 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261224-170400-proof-01-fractions-a3-every-46a3efa6",
+  "title": "A3 every · Two claims tried on every int, on the JVM",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 57m57s, peak 565.9 MiB (estimated 15m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "took 57m57s, 3.86× the estimate"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/24/20261224-170400-proof-01-fractions-a3-every-46a3efa6.json",
+    "sha256": "b37b5feef3a49c2015af08885bddf7d5e8922ff39788e2c5eb96f15125723869",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261224-170400-proof-01-fractions-a3-every-46a3efa6",
+      "title": "A3 every · Two claims tried on every int, on the JVM",
+      "description": "The registered obligations of case A3 again, on the same deployments, study, bounds and time limits as the batch proof-01-baseline, with the checker of this commit. A3.6 asks for every int numerator over 48 small choices of the other three terms and was open on every earlier checker. A3.6 on the parent and A3.7 are expected to stay open, which is a result here. One job tries a claim of registration.every.json on a JVM instead, for all 4,294,967,296 ints on each version. That is an exhaustive run and no proof. The step fails when a control gets an impossible verdict.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "jvmcontract:equivalence",
+          "public:jvm"
+        ]
+      },
+      "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open. The exhaustive job has a line for each claim and side with the ints tried and the ones that are wrong",
+      "case": "A3",
+      "batch": {
+        "id": "proof-01-fractions",
+        "row": "A3-every",
+        "work": "46a3efa6b4b1668bdac1c4b8859bdbed791b62c3e5c8f421efe3228b284f576b"
+      },
+      "submitted": {
+        "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md",
+        "at": "2026-12-24T17:04:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 8,
+        "memory": "2G",
+        "duration": "15m",
+        "timeout": "110m",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "measure",
+          "phase": "proof",
+          "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A3 fractions --part every --registration verification/experiments/proof-01-arithmetic/registration.every.json"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-01-arithmetic/runs/fractions/A3-every"
+      ]
+    }
+  },
+  "sourceCommit": "c9587f8f8184832199546f6de0e710aee9a69502",
+  "runnerRoles": {
+    "source": "c9587f8f8184832199546f6de0e710aee9a69502",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "fabd0075a4867fc1e05811ba96cadf155690d9e1",
+        "digest": "ce2f092451639f25dc9012e3a93455973a759d0d412a058f703346a6b347bad4",
+        "formatLevel": 12
+      },
+      "inputs": [
+        {
+          "key": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a",
+          "bundleDigest": "8fc9e5977b490ca23b1bd0c7305cae1b8d6a3ceb7c473b6a5f73feba693f6fea",
+          "resolvedBy": {
+            "job": "20261223-225553-resolve-7b4b79db3bee-a3-build-the-jars-a",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "fabd0075a4867fc1e05811ba96cadf155690d9e1",
+        "digest": "ce2f092451639f25dc9012e3a93455973a759d0d412a058f703346a6b347bad4",
+        "formatLevel": 12
+      }
+    }
+  },
+  "startedAt": "2026-12-24T17:17:00+00:00",
+  "finishedAt": "2026-12-24T18:23:25+00:00",
+  "wallSeconds": 3985.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "8e2315caadc24c5e94625087e813344d",
+      "sequence": 3,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 8.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 88526761984
+        }
+      ]
+    },
+    "code": {
+      "digest": "ce2f092451639f25dc9012e3a93455973a759d0d412a058f703346a6b347bad4",
+      "commit": "fabd0075a4867fc1e05811ba96cadf155690d9e1",
+      "formatLevel": 12
+    }
+  },
+  "limits": {
+    "cpus": 8.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 6600.0
+  },
+  "estimate": {
+    "cpus": 8.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 900.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 593408000,
+    "wallSeconds": 3477.5,
+    "cpuSeconds": 11266.8,
+    "memoryOfEstimate": 0.28,
+    "durationOfEstimate": 3.86
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "measure",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A3 fractions --part every --registration verification/experiments/proof-01-arithmetic/registration.every.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 3477.329105309007,
+        "truncated": false
+      },
+      "timeoutSeconds": 6600.0,
+      "cancelled": false,
+      "wallSeconds": 3477.529,
+      "cpuSeconds": 11266.831,
+      "cpuThrottledSeconds": 0.004,
+      "peakMemoryBytes": 593408000,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/fractions/A3-every/summary.json",
+      "change": "added",
+      "bytes": 2645,
+      "sha256": "2dd72e70abaeb191ddce8a29ace9dfdec127d7d4c638a46598cc19d4b8f2650d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T18:25:33+00:00",
+    "applied": [
+      "verification/experiments/proof-01-arithmetic/runs/fractions/A3-every/summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-01-arithmetic/runs/fractions/A3-every/summary.json": null
+    },
+    "why": null,
+    "staged": "e07772d07529d006f5f5ed703729b9a721bcfe94d40133f7f5933f51f41f8c1b",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 4128772096
+    }
+  },
+  "attempt": {
+    "id": "20261224-170400-proof-01-fractions-a3-every-46a3efa6.001.d9b99e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261224-170400-proof-01-fractions-a3-every-46a3efa6/001-d9b99e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a",
+      "view": "/srv/in-the-loop/proof-data/work/20261224-170400-proof-01-fractions-a3-every-46a3efa6/20261224-170400-proof-01-fractions-a3-every-46a3efa6.001.d9b99e/readiness/7b4b79db3bee09fc",
+      "env": "PROOF01_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261224-170400-proof-01-fractions-a3-every-46a3efa6/20261224-170400-proof-01-fractions-a3-every-46a3efa6.001.d9b99e/readiness/7b4b79db3bee09fc/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261224-170400-proof-01-fractions-a3-every-46a3efa6/20261224-170400-proof-01-fractions-a3-every-46a3efa6.001.d9b99e/readiness/7b4b79db3bee09fc/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261224-170400-proof-01-fractions-a3-every-46a3efa6/20261224-170400-proof-01-fractions-a3-every-46a3efa6.001.d9b99e/readiness/7b4b79db3bee09fc/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/8749bd141c57b4bb75c6090666dcf83fa39e9fb96fadcad5a17b20a5f9fa95f7",
+        "ITL_RETAINED_JARS_DIGEST": "8749bd141c57b4bb75c6090666dcf83fa39e9fb96fadcad5a17b20a5f9fa95f7"
+      },
+      "bundleDigest": "8fc9e5977b490ca23b1bd0c7305cae1b8d6a3ceb7c473b6a5f73feba693f6fea",
+      "receiptAt": "2026-12-23T23:16:22+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261223-225553-resolve-7b4b79db3bee-a3-build-the-jars-a",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "9481d3900fa4e62e6487172addbfc9149f59640a",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/9481d3900fa4e62e6487172addbfc9149f59640a/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 505.9,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/fractions/A3-every",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-170400-proof-01-fractions-a3-every-46a3efa6.001.d9b99e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 780.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 3985.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 505.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 3477.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 11266.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 3477.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T17:07:56+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T17:17:00+00:00",
+      "admittedAt": "2026-12-24T17:17:00+00:00",
+      "startedAt": "2026-12-24T17:17:00+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 544.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T182325Z-581204ece71df870",
+      "outputs": "20261224T182325Z-990795802ae283a2",
+      "diff": "20261224T182326Z-4411114ea627f918"
+    }
+  },
+  "storage": {
+    "allocation": "20261224-170400-proof-01-fractions-a3-every-46a3efa6.001.d9b99e",
+    "generation": "51ecd0a03df8365450f6d48cefde5e1e",
+    "access": "ordinary",
+    "review": {
+      "members": 38,
+      "bytes": 132725,
+      "allocation": "a7cc6793d55b9fceb2b2eff8d11d4bb6",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 310108450816,
+    "peakBytes": 4130508800,
+    "endBytes": 4128755712,
+    "retainedBytes": 4128755712,
+    "samples": 235,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4130488320,
+        "bytes": 4128735232,
+        "inodes": 156008
+      }
+    }
+  }
+}

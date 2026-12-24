@@ -1,0 +1,38 @@
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261224-185147-proof-01-corrected-random-plain-5c9e3303/20261224-185147-proof-01-corrected-random-plain-5c9e3303.001.e8520b/work/lib/tools/random_arithmetic.py", line 389, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/srv/in-the-loop/proof-data/work/20261224-185147-proof-01-corrected-random-plain-5c9e3303/20261224-185147-proof-01-corrected-random-plain-5c9e3303.001.e8520b/work/lib/tools/random_arithmetic.py", line 370, in main
+    row, found = compare(args.checker, java, profile, seed, args.methods, args.seconds, args.jobs)
+                 ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261224-185147-proof-01-corrected-random-plain-5c9e3303/20261224-185147-proof-01-corrected-random-plain-5c9e3303.001.e8520b/work/lib/tools/random_arithmetic.py", line 332, in compare
+    said = tried(chosen, java, folder, min(jobs, 4))
+  File "/srv/in-the-loop/proof-data/work/20261224-185147-proof-01-corrected-random-plain-5c9e3303/20261224-185147-proof-01-corrected-random-plain-5c9e3303.001.e8520b/work/lib/tools/random_arithmetic.py", line 310, in tried
+    subprocess.run([java / "javac", "-proc:none", "-parameters", "-g", "-d", classes, folder / "Arithmetic.java", folder / "Tried.java"], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 555, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 1875, in _execute_child
+    self._posix_spawn(args, executable, env, restore_signals, close_fds,
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                      p2cread, p2cwrite,
+                      ^^^^^^^^^^^^^^^^^^
+                      c2pread, c2pwrite,
+                      ^^^^^^^^^^^^^^^^^^
+                      errread, errwrite)
+                      ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 1819, in _posix_spawn
+    self.pid = os.posix_spawn(executable, args, env, **kwargs)
+               ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/run/itl-home/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac'

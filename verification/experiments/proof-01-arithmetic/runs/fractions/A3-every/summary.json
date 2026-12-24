@@ -1,0 +1,93 @@
+{
+ "case": "A3",
+ "part": "every",
+ "label": "fractions",
+ "registration": {
+  "file": "registration.every.json",
+  "sha256": "dfe9faf531e50fb9cb91b7de1c91950ac0d978a2da3e7b791cb8fdf392220c6f"
+ },
+ "options": {
+  "engine": "native",
+  "gaps": "strict",
+  "unwind": 128,
+  "array": 16,
+  "seconds": 120
+ },
+ "checker": {
+  "sha256": "d6e0f20ac7cafd61f422d2aa21714b8bdd0a52d2596b6ec0f45cf70d39fdece3",
+  "libTree": "9481d3900fa4e62e6487172addbfc9149f59640a",
+  "settings": {
+   "JVMCONTRACT_JBMC_MEMORY_MB": "2560",
+   "JVMCONTRACT_JAVA_OPTS": "-Xmx1843m"
+  }
+ },
+ "job": "20261224-170400-proof-01-fractions-a3-every-46a3efa6",
+ "source": "c9587f8f8184832199546f6de0e710aee9a69502",
+ "sides": {
+  "parent": {
+   "classPath": [
+    {
+     "file": "parent/commons-lang3-3.22.1-SNAPSHOT.jar",
+     "sha256": "a0fa1fd73ac09a6df7dfcf8fc1588c38570e05469b3bfdaee9aa6a5e93a24f32"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-0c16luxk/deployment/parent/commons-lang3-3.22.1-SNAPSHOT.jar ab48a2eb6fedf64bbf0a9df6abc10a2b32ba881dbec68e0a34e19f0de8f68922"
+   ],
+   "table": {
+    "freeOverMin": {
+     "calls": 4294967296,
+     "mismatches": 2147483648,
+     "first": "-2147483648",
+     "predicted": "some",
+     "asPredicted": true
+    },
+    "freeOverSmall": {
+     "calls": 4294967296,
+     "mismatches": 0,
+     "first": "-",
+     "predicted": 0,
+     "asPredicted": true
+    }
+   },
+   "studies": {
+    "Study.class": "50acfed4cff0fc9a997fcab21825946db3aa03d44a036cdb268c5a5d4a7d29fe",
+    "Table$Claim.class": "2e2fe65c4bab31aab18348fbb613a700c72091904fc26435da4c955d07611899",
+    "Table.class": "06eb4f4b75f64c31da9a538675d21a65260844db7ee14b44142b63ebdfcbef69"
+   }
+  },
+  "fix": {
+   "classPath": [
+    {
+     "file": "fix/commons-lang3-3.22.1-SNAPSHOT.jar",
+     "sha256": "92e3a971f06653f19d7289e300d0c14d7d2b75b90d4e16fa72866aa8c55c21a3"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-0c16luxk/deployment/fix/commons-lang3-3.22.1-SNAPSHOT.jar 3fa8e19a4356899c0dc92d0d16e8b619b22fe0f2939d667e92f279aff3779383"
+   ],
+   "table": {
+    "freeOverMin": {
+     "calls": 4294967296,
+     "mismatches": 0,
+     "first": "-",
+     "predicted": 0,
+     "asPredicted": true
+    },
+    "freeOverSmall": {
+     "calls": 4294967296,
+     "mismatches": 0,
+     "first": "-",
+     "predicted": 0,
+     "asPredicted": true
+    }
+   },
+   "studies": {
+    "Study.class": "50acfed4cff0fc9a997fcab21825946db3aa03d44a036cdb268c5a5d4a7d29fe",
+    "Table$Claim.class": "2e2fe65c4bab31aab18348fbb613a700c72091904fc26435da4c955d07611899",
+    "Table.class": "06eb4f4b75f64c31da9a538675d21a65260844db7ee14b44142b63ebdfcbef69"
+   }
+  }
+ },
+ "checks": []
+}
