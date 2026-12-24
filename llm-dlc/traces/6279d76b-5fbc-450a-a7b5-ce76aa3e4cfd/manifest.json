@@ -12,28 +12,28 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-24T18:05:12.027Z",
-  "duration_seconds": 150171,
+  "ended": "2026-12-24T18:19:00.371Z",
+  "duration_seconds": 150999,
   "stats": {
-    "turns": 56,
-    "api_calls": 2322,
-    "tool_calls": 3615,
+    "turns": 59,
+    "api_calls": 2348,
+    "tool_calls": 3641,
     "tool_errors": 55,
     "compactions": 27,
     "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 4772,
-      "output_tokens": 4094720,
-      "cache_read_input_tokens": 801176669,
-      "cache_creation_input_tokens": 14473145
+      "input_tokens": 4830,
+      "output_tokens": 4119385,
+      "cache_read_input_tokens": 805522504,
+      "cache_creation_input_tokens": 14524890
     }
   },
   "tools": {
-    "Bash": 3490,
+    "Bash": 3515,
     "Read": 22,
     "ToolSearch": 20,
     "Write": 20,
-    "TaskStop": 15,
+    "TaskStop": 16,
     "Agent": 12,
     "Monitor": 12,
     "SendMessage": 10,
@@ -440,24 +440,24 @@
     {
       "index": 27,
       "started": "2026-12-24T18:01:43.594Z",
-      "ended": "2026-12-24T18:05:12.027Z",
-      "turns": 3,
-      "api_calls": 11,
+      "ended": "2026-12-24T18:19:00.371Z",
+      "turns": 6,
+      "api_calls": 37,
       "usage": {
-        "input_tokens": 28,
-        "output_tokens": 5540,
-        "cache_read_input_tokens": 1422034,
-        "cache_creation_input_tokens": 122589
+        "input_tokens": 86,
+        "output_tokens": 30205,
+        "cache_read_input_tokens": 5767869,
+        "cache_creation_input_tokens": 174334
       },
-      "peak_context_tokens": 144140
+      "peak_context_tokens": 195885
     }
   ],
   "log": {
-    "sha256": "f328ec68725481dafbaccb5c2ba86173baf572146916698c29bf99a6e206cc77",
-    "bytes": 32693523,
-    "lines": 24822,
+    "sha256": "d24accd9489316fa5c8bb3c7e282723f9ea20f8a56ead799334e98a1105d4044",
+    "bytes": 32881862,
+    "lines": 25032,
     "gzip_bytes": null,
-    "cutId": "d2f3855234fbd8c8f31e3922df7bdc9e695a0df9691727610cd4c1d3a8ec2632",
+    "cutId": "f77f4251cd545453433861847cb56d62a98faed018f5771adc96add6e9b23201",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1651,6 +1651,14 @@
       "summary": "Say what is wrong in three answers that agents rely on",
       "body": "factory job list with a misspelled state said \"0 open\" and exited with 0. Now it refuses any state that no open job can have, and names those that exist.\n\ndoc_links.py --changed passed over the reports of runs (llm-dlc/loops/*-results.md). Now it checks the links that a change adds to one. Earlier links are left alone, because a report describes its own time: 28 of 118 reports have links that lead nowhere by now, and a merge would answer for all of them.\n\nwriter upcoming called its list STALE nearly always, 62 of 72 looks on the live machine, because files like the keeper's are written again with the same text. Now it compares their content, and says STALE only if one of the listed rows has changed: it knows which rows a source can change, and asks the ledger about the listed deliveries as of now. On the live list that was none of 63 looks. An incomplete source is no old data, so that's called INCOMPLETE and named. An empty list goes by every source. --json names all sources that moved. AXE-R found several rows that depend on more than their own source, and the faster question to the ledger.\n\nAlso binds the services once in a session's own sync.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f328ec68725481dafbaccb5c2ba86173baf572146916698c29bf99a6e206cc77"
+    },
+    {
+      "change_id": "lptsukltvmptqsloyoumtpxwsrkvmkmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the list of upcoming work follow every run with open jobs",
+      "body": "The list of upcoming work compared only the runs that a live queue entry names. A run that was started without the queue can own jobs too, and it decides when their results are collected and who acts for them. Now the list follows every run whose jobs aren't archived yet. If one of them changes, each open job on the list counts as possibly changed, because jobs wait for each other's results and share requests.\n\nAfter each landing the ledger is behind for a few minutes. That alone failed the answer, although every listed row still held. Now one line above the list says that new deliveries can be missing. An empty list still fails, since it has nothing else to go by.\n\nChecked with a run that has no queue entry, on the live machine (63 looks, none stale or incomplete), and with AXE-R's made-up cases. AXE-R found the missing owners, the shared requests, and that the ledger's own row hid an empty list.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d24accd9489316fa5c8bb3c7e282723f9ea20f8a56ead799334e98a1105d4044"
     }
   ],
   "logs": {
@@ -2776,6 +2784,15 @@
       "lines": 24822,
       "gzip_bytes": null,
       "cutId": "d2f3855234fbd8c8f31e3922df7bdc9e695a0df9691727610cd4c1d3a8ec2632",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "d24accd9489316fa5c8bb3c7e282723f9ea20f8a56ead799334e98a1105d4044": {
+      "url": null,
+      "bytes": 32881862,
+      "lines": 25032,
+      "gzip_bytes": null,
+      "cutId": "f77f4251cd545453433861847cb56d62a98faed018f5771adc96add6e9b23201",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

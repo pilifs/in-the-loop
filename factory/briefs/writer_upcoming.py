@@ -141,6 +141,17 @@ def _job_version(boundary):
             (boundary["ledger"][0] or [])[:2], boundary["ledger"][2]]
 
 
+def _owners(view):
+    """The runs whose jobs aren't archived yet. Such a run needs no entry in the queue, and still decides when its results are collected and
+    who acts for it."""
+    from factory.briefs import queue_keeping
+    from factory.briefs import run_record
+
+    left = {*(view.get("stagedForRelease") or ()), *(view.get("collectedNotCommitted") or ())}
+    owners = {queue_keeping._identity(job)[0] for job in view["jobs"] if job["state"] not in ("collected", "superseded") or job["id"] in left}
+    return {run for run in owners if name(run) and run_record.NAME.fullmatch(run)}    # name() keeps session IDs out
+
+
 def _runs_signal(root, runs):
     from factory.briefs import run_record
 
@@ -273,7 +284,7 @@ def _materialize(writer, root, clock, read_jobs, last=True):
             raise ValueError("missing queue")
         live = [entry for entry in data["entries"] if entry["state"] not in ("done", "removed")]
         names = sorted({run for e in live for run in [*(e.get("runs") or {}).values(),
-                        (e.get("preparation") or {}).get("run")] if name(run)})
+                        (e.get("preparation") or {}).get("run")] if name(run)} | (_owners(jobs) if jobs else set()))
         before["runs"] = _runs_signal(root, names)
         details["runNames"] = names
         details["queueSha256"] = hashlib.sha256((root / queue_state.QUEUE).read_bytes()).hexdigest()
@@ -354,7 +365,7 @@ def _materialize(writer, root, clock, read_jobs, last=True):
     if len(rows) > MAX_ROWS:
         raise ValueError("observer row budget exhausted")
     for source, health in sources.items():
-        if health not in ("ok", "not-installed"):
+        if health not in ("ok", "not-installed", "behind"):    # a ledger that is behind catches up by itself
             rows.append(item("source/" + source, "attention", "watcher", "unknown", f"{source} {health}",
                              {"queue": INTAKE + "list", "runs": INTAKE + "list", "jobs": JOBS}.get(source, STATUS)))
     # Timed eligibility changes without a ledger event or a file write.
@@ -541,9 +552,9 @@ def _outdated(writer, rows, meta, current, moved, now):
     for source in moved:
         if source in ("ledger", "journal") and current["ledger"][2] == boundary["ledger"][2]:    # else a restore is under way
             changed = not same
-        elif source == "runs":    # a run that ends also ends the wait for results that are collected together, and nobody acts for it any more
-            changed = any(row.get("run") in runs or row["id"].startswith(("jobs/", "readiness/")) or
-                          row["id"].startswith("job/") and row["state"] == "finished" for row in rows)
+        elif source == "runs":    # jobs wait for each other's results and share requests, so a run can also change the open jobs of another
+            changed = any(row.get("run") in runs or row["id"].startswith(("job/", "jobs/", "readiness/")) and row.get("group") != "settled"
+                          for row in rows)
         else:
             changed = any((kind := row["id"].partition("/")[0]) in CHANGES.get(source, (kind,)) or source == "jobs" and row.get("batch")
                           for row in rows)
@@ -592,7 +603,9 @@ def read(writer, args, *, clock=time.time):
             stale = _outdated(writer, rows, meta, current, moved, now)
         if args.item and not rows:
             return _unknown("item not found")
-        partial = sorted(f"{source} {health}" for source, health in meta["sources"].items() if health not in ("ok", "not-installed"))
+        # After each landing the ledger is behind for a while. Then a new row can be missing, and those that are listed still hold.
+        fine = ("ok", "not-installed", *(["behind"] if rows else []))
+        partial = sorted(f"{source} {health}" for source, health in meta["sources"].items() if health not in fine)
         return {**meta, "state": "stale" if stale else "partial" if partial else "observed", "ageSeconds": int(now - observed),
                 "reasons": stale or partial, "moved": moved, "items": rows, "omitted": omitted,
                 **({"fallback": FALLBACK} if stale or partial else {})}
@@ -610,6 +623,8 @@ def human(doc, *, inspect=False):
     lines = [header]
     if doc["reasons"]:
         lines.append(("STALE" if doc["state"] == "stale" else "INCOMPLETE") + " · verify before acting · " + ", ".join(doc["reasons"]))
+    if doc["sources"].get("writer") == "behind" and doc["state"] == "observed":
+        lines.append("The newest landing isn't in the ledger yet, so its deliveries can be missing here.")
     if inspect:
         for row in doc["items"]:
             lines.append(json.dumps(row, indent=2, sort_keys=True))

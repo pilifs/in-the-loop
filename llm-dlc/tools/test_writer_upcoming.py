@@ -1,6 +1,7 @@
 """Observer contract on disposable writer refs, queue files, clocks and spools."""
 import argparse
 import contextlib
+from datetime import datetime, timezone
 import hashlib
 import json
 import subprocess
@@ -11,6 +12,7 @@ import tempfile
 import time
 import unittest
 from unittest import mock
+import uuid
 
 from factory.briefs import brief_queue
 from factory.briefs import keeper_receipts
@@ -392,9 +394,11 @@ class PrivateCache(unittest.TestCase):
 
     def test_which_rows_a_source_can_change(self):
         rows = {"brief": {"id": "brief/a", "run": "one"}, "batch": {"id": "brief/b", "run": "two", "batch": "x"}, "service": {"id": "service/restart"},
-                "queued": {"id": "job/q", "run": "one", "state": "queued"}, "finished": {"id": "job/f", "run": "three", "state": "finished"},
+                "queued": {"id": "job/q", "run": "one", "state": "queued"}, "finished": {"id": "job/f", "run": "three", "group": "waiting"},
+                "settled": {"id": "job/s", "run": "three", "group": "settled"},
                 "collection": {"id": "jobs/collection", "state": "scheduled"}, "build": {"id": "readiness/k"}, "keeper": {"id": "keeper/k"}}
-        work, jobs = {"brief", "batch", "queued", "finished", "collection", "build"}, {"queued", "finished", "collection", "build"}
+        jobs = {"queued", "finished", "settled", "collection", "build"}
+        work = jobs | {"brief", "batch"}
         for source, touched in {"line": work, "queue": work, "kinds": work, "jobs": jobs | {"batch"}, "grant": jobs | {"service"}, "keeper": {"keeper"},
                                 "runs": {"brief", "queued", "finished", "collection", "build"}, "a new source": set(rows)}.items():
             boundary = {"runs": {"one": ["a"], "two": ["b"]}, "ledger": [0, 0, None]}
@@ -448,7 +452,33 @@ class PrivateCache(unittest.TestCase):
             now = time.time()
             self.assertTrue(upcoming._refresh(writer, read_jobs=lambda _: jobs, clock=lambda: now))
             run.update(legs=[{}, {}])
-            self.assertEqual((look()[0], looks()), (["runs"], {**calm, "all": ["runs"], "nothing": ["runs"]}))
+            self.assertEqual((look()[0], looks()), (["runs"], {**calm, "all": ["runs"], "jobs": ["runs"], "nothing": ["runs"]}))
+
+    @cost("tool")
+    def test_a_run_without_a_queue_entry_counts_while_its_jobs_are_open(self):
+        with fixture(3, 1) as (writer, jobs):
+            now, (mine, other, old) = time.time(), jobs["jobs"]
+            finished = {"status": "passed", "where": "staged", "finishedAt": datetime.fromtimestamp(now - 5, timezone.utc).isoformat()}
+            mine.update(state="finished", result=finished, labels={"proof-producer": ["alone"]})
+            other.update(state="finished", result=finished, labels={"proof-producer": ["No run's name"]})
+            old.update(state="collected", labels={"proof-producer": ["long-gone"]})
+            self.assertEqual([upcoming._owners({**jobs, "collectedNotCommitted": left}) for left in (None, [old["id"]])],
+                             [{"alone"}, {"alone", "long-gone"}])
+            session = {"id": "x", "state": "queued", "labels": {"proof-producer": [str(uuid.uuid4())]}}
+            self.assertEqual(upcoming._owners({"jobs": [session]}), set())
+            run = run_record.Run(writer.root, "alone")
+            run.update(session="session", legs=[{}])
+            self.assertTrue(upcoming._refresh(writer, read_jobs=lambda _: jobs, clock=lambda: now))
+            read = lambda *args: upcoming.read(writer, options(*args), clock=lambda: now + 1)
+            rows = {row["id"]: row for row in read()["items"]}
+            held = [rows["jobs/collection"], rows["job/" + other["id"]]]    # results of others wait for the same moment
+            self.assertEqual([read("--item", row["key"])["state"] for row in held], ["observed"] * 2)
+            run.update(loop={"ended": "now"})    # it has no work left, so all of them are due at once
+            self.assertEqual([read("--item", row["key"])["reasons"] for row in held], [["runs"]] * 2)
+            self.assertTrue(upcoming._refresh(writer, read_jobs=lambda _: jobs, clock=lambda: now + 1))
+            fresh = {row["id"]: row for row in read()["items"]}
+            self.assertEqual([(row["state"], "dueAt" in row and row["dueAt"] is not None) for row in (held[0], fresh["jobs/collection"])],
+                             [("scheduled", True), ("due", False)])
 
     @cost("tool")
     def test_continuous_movement_discards_publication_with_bounded_retry(self):
@@ -582,6 +612,14 @@ class PrivateCache(unittest.TestCase):
             self.assertEqual((read()["sources"]["jobs"], read()["state"], read()["reasons"]), ("unavailable", "partial", ["jobs unavailable"]))
             self.assertIn("INCOMPLETE · verify before acting · jobs unavailable", upcoming.human(read()))
             self.assertTrue(upcoming._refresh(writer, read_jobs=lambda _: jobs))
+            path = writer.directory / upcoming.CACHE
+            path.unlink()
+            with mock.patch.object(writer_ledger.Ledger, "cursor", return_value="0" * 40):    # as after each landing, for a while
+                self.assertTrue(upcoming._refresh(writer, read_jobs=lambda _: jobs))
+            empty = upcoming.read(writer, options("--job", "none"))
+            self.assertEqual((read()["state"], empty["state"], empty["reasons"]), ("observed", "partial", ["writer behind"]))
+            self.assertNotIn("source/writer", [row["id"] for row in read()["items"]])
+            self.assertIn("The newest landing isn't in the ledger yet", upcoming.human(read()))
             with writer.ledger() as ledger:
                 ledger.claim("metrics")
                 self.assertIn("ledger", read()["reasons"])
@@ -590,7 +628,6 @@ class PrivateCache(unittest.TestCase):
             replacement.write_bytes(index.read_bytes())
             replacement.replace(index)
             self.assertEqual(read()["state"], "unknown")
-            path = writer.directory / upcoming.CACHE
             with contextlib.closing(sqlite3.connect(path)) as db, db:
                 db.execute("UPDATE header SET meta='{}'")
             self.assertEqual(read()["state"], "unknown")
