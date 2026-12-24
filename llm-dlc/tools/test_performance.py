@@ -1603,7 +1603,7 @@ class Fingerprints(unittest.TestCase):
                         self.assertEqual(json.loads(finding.communicate("\n")[0]), c)
                     self.assertEqual(json.loads(verifier.communicate("\n")[0]), b)
                 self.assertEqual(json.loads(old.communicate("\n")[0]), a)
-    SOURCES = ("sync.py", "redactor.py", "cache_files.py", "verified_bytes.py", "redaction_rules.py", "measure.py", "metrics.py", "held_results.py",
+    SOURCES = ("sync.py", "redactor.py", "cache_files.py", "verified_bytes.py", "redaction_rules.py", "measure.py", "metrics.py", "held_results.py", "experiment_results.py",
                "trace_uploader.py", "trace_literals.py", "trace_publisher.py", "session_table.py", "trace_publication.py", "repo_context.py", "git_objects.py", "served_logs.py", "trace_store.py", "decisions_store.py", "sync_interfaces.py", "decisions.py", "codex_rollout.py", "agy_transcript.py", "transfers.py", "transfer_budget.py", "artifacts.py", "policy_client.py", "detections.py")
 
     def imports(self, name: str) -> set[str]:
