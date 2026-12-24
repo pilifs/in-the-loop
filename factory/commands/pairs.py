@@ -23,10 +23,10 @@ def participant(call):
     return invoke
 
 
-@command("pairs")
+@command("pairs", group=True)
 @participant
 def board(room, name=None, *, wait=0):
-    """List assigned agents, progress and message counts without delivering anything.
+    """List interactive pairs. See pairs --help for feedback and workspace commands.
 
     Give a name for that seat's latest handoff and recent decisions on its advice. A handoff
     records evidence only. --wait SECONDS watches one name for a change up to five

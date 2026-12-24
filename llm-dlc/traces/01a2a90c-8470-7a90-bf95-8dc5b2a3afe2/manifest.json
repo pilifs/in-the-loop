@@ -12,49 +12,49 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-24T18:59:19.186Z",
-  "duration_seconds": 6135,
+  "ended": "2026-12-24T19:19:40.494Z",
+  "duration_seconds": 7356,
   "stats": {
     "turns": 4,
-    "api_calls": 284,
-    "tool_calls": 514,
-    "tool_errors": 8,
+    "api_calls": 331,
+    "tool_calls": 602,
+    "tool_errors": 11,
     "compactions": 0,
-    "peak_context_tokens": 359447,
+    "peak_context_tokens": 383139,
     "usage": {
-      "input_tokens": 350934,
-      "output_tokens": 106036,
-      "cache_read_input_tokens": 72124903,
+      "input_tokens": 374911,
+      "output_tokens": 115316,
+      "cache_read_input_tokens": 89521550,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 281,
-    "Bash": 233
+    "exec": 328,
+    "Bash": 274
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-24T17:17:04.365Z",
-      "ended": "2026-12-24T18:59:19.186Z",
+      "ended": "2026-12-24T19:19:40.494Z",
       "turns": 4,
-      "api_calls": 284,
+      "api_calls": 331,
       "usage": {
-        "input_tokens": 350934,
-        "output_tokens": 106036,
-        "cache_read_input_tokens": 72124903,
+        "input_tokens": 374911,
+        "output_tokens": 115316,
+        "cache_read_input_tokens": 89521550,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 359447
+      "peak_context_tokens": 383139
     }
   ],
   "log": {
-    "sha256": "4adb1b0994157e5cc714c5b1246794230974b4ba6bb9496b6a96d6d5a1f08c93",
-    "bytes": 3164106,
-    "lines": 2192,
+    "sha256": "fbdbd69faf1e9febc6799a7fb20b9bcf4a001b5519d4670849b1028862868e17",
+    "bytes": 3404670,
+    "lines": 2556,
     "gzip_bytes": null,
-    "cutId": "85682159936538cc1094348f00cde09134343881428bf527dfeaf72a26250b1d",
+    "cutId": "90c12ba41cb696caa815f0aba172bc00895a2da6e29d8003f701aa1504c95e3c",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -75,6 +75,14 @@
       "summary": "Coordinate interactive agent pairs through ITL work",
       "body": "Give workers, reviewers, advisors, the logger and the watcher a shared skill. Direct reviews can reach a checkpoint while outside advice waits for the recipient to finish. The owner chooses how to handle each note. The work journal binds each editor to one workspace and records moves so the same folder can follow reviewed work and return to trunk.\n\nChecked with the real ITL and jj clients in isolated repositories, including advice retries, replacement, review, workspace reuse and recovery. All 177 affected targets passed, one scheduling test on verified retry. All 77 saved replays agreed. The historical judgment difference on RC-d45a747ada was corrected independently in 6d16a0e124. The final quick run passed 154 targets, with clean link and test inventory checks.",
       "log_sha256": "4adb1b0994157e5cc714c5b1246794230974b4ba6bb9496b6a96d6d5a1f08c93"
+    },
+    {
+      "change_id": "ptwlqstzwkutososyotvkmwuqqxuqzpm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Group pair commands in factory help and keep the overview short",
+      "body": "The pairs list and the new result command changed the same test declaration. Keep the pair names together so both sets survive integration. The combined table exceeded the help screen limit, so the overview now has one entry for pairs. Its own help and the full command listing expose every operation.\n\nRehearsed the merged command table against c8da729c835a. All 2,617 tests in 174 affected targets passed without skips or retries, followed by 1,359 quick tests. All 77 saved replays agreed. The older judgment difference remains on this base and is corrected on the integration line by 6d16a0e124.",
+      "log_sha256": "fbdbd69faf1e9febc6799a7fb20b9bcf4a001b5519d4670849b1028862868e17"
     }
   ],
   "logs": {
@@ -93,6 +101,15 @@
       "lines": 2192,
       "gzip_bytes": null,
       "cutId": "85682159936538cc1094348f00cde09134343881428bf527dfeaf72a26250b1d",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "fbdbd69faf1e9febc6799a7fb20b9bcf4a001b5519d4670849b1028862868e17": {
+      "url": null,
+      "bytes": 3404670,
+      "lines": 2556,
+      "gzip_bytes": null,
+      "cutId": "90c12ba41cb696caa815f0aba172bc00895a2da6e29d8003f701aa1504c95e3c",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }

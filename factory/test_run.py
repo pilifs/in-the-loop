@@ -17,9 +17,10 @@ sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 
-NEW = ("result hold", "result check", "upstream", "upstream show", "parity show", "dark show",
-       "pairs", "pairs join", "pairs leave", "pairs check", "pairs inbox", "pairs decide", "pairs withdraw",
-       "pairs status", "pairs sync", "pairs close")
+NEW = ("result hold", "result check", "upstream", "upstream show", "parity show", "dark show")
+
+PAIR_COMMANDS = ("pairs", "pairs join", "pairs leave", "pairs check", "pairs inbox", "pairs decide", "pairs withdraw",
+                 "pairs status", "pairs sync", "pairs close")
 
 
 class MadeUp(unittest.TestCase):
@@ -121,8 +122,14 @@ class TheTable(unittest.TestCase):
                     self.assertTrue(entry.person)
                     self.assertEqual(run.run([*name.split(), "x"], err=lambda _: None), run.PERSONS)
                 else:
-                    self.assertEqual(bool(entry.replaces), name not in NEW)    # nothing older did these
+                    self.assertEqual(bool(entry.replaces), name not in NEW + PAIR_COMMANDS)    # nothing older did these
         self.assertLess(len(run.overview()), 60)
+        pairs = "\n".join(run.explain(run.TABLE["pairs"]))
+        full = "\n".join(run.overview(full=True))
+        for name in PAIR_COMMANDS:
+            self.assertIn(name, pairs)
+            self.assertIn(name, full)
+        self.assertNotIn("pairs join", "\n".join(run.overview()))
 
     @cost("tool")
     def test_a_reader_that_already_closed_the_pipe_is_done(self):
