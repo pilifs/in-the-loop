@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-24T23:21:00Z",
-  "duration_seconds": 1297431,
+  "ended": "2026-12-24T23:39:35Z",
+  "duration_seconds": 1298546,
   "stats": {
     "turns": 72,
-    "api_calls": 3575,
-    "tool_calls": 8508,
-    "tool_errors": 196,
-    "compactions": 46,
+    "api_calls": 3585,
+    "tool_calls": 8548,
+    "tool_errors": 197,
+    "compactions": 47,
     "peak_context_tokens": 513739,
     "usage": {
-      "input_tokens": 39017141,
-      "output_tokens": 7405716,
-      "cache_read_input_tokens": 977841280,
+      "input_tokens": 39146401,
+      "output_tokens": 7440473,
+      "cache_read_input_tokens": 979281576,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5709,
-    "Read": 1780,
-    "Edit": 792,
+    "Bash": 5743,
+    "Read": 1784,
+    "Edit": 794,
     "manage_task": 82,
     "update_steps": 74,
     "Write": 40,
@@ -887,24 +887,38 @@
     {
       "index": 46,
       "started": "2026-12-24T21:40:57Z",
-      "ended": "2026-12-24T23:21:00Z",
+      "ended": "2026-12-24T23:29:25Z",
       "turns": 1,
-      "api_calls": 47,
+      "api_calls": 49,
       "usage": {
-        "input_tokens": 508901,
-        "output_tokens": 197812,
-        "cache_read_input_tokens": 12121007,
+        "input_tokens": 528446,
+        "output_tokens": 200602,
+        "cache_read_input_tokens": 13108917,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 487231
+      "peak_context_tokens": 504725
+    },
+    {
+      "index": 47,
+      "started": "2026-12-24T23:29:25Z",
+      "ended": "2026-12-24T23:39:35Z",
+      "turns": 0,
+      "api_calls": 8,
+      "usage": {
+        "input_tokens": 109715,
+        "output_tokens": 31967,
+        "cache_read_input_tokens": 452386,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 105613
     }
   ],
   "log": {
-    "sha256": "f1500bb076a8de2e2a87a3e9115008888059fa2dde5c426b65598b1c5da2b233",
-    "bytes": 65144005,
-    "lines": 12903,
+    "sha256": "242b5e6ae00992839de184026c4b06fda22d58c66ed656755dff98c212eee3d9",
+    "bytes": 65441605,
+    "lines": 12956,
     "gzip_bytes": null,
-    "cutId": "118bdfd4417f56711e01ade2f924ee38877a24f82c95a8a70ef0c1c3c74eecf0",
+    "cutId": "a840ff23f59843f70336ebebef0725e850700deaec5a6c0b067ba2ca5e6c729f",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -5100,6 +5114,14 @@
       "summary": "Prepare the JARs of case U18 again (verification pending)",
       "body": "The first preparation of 2026-12-24 failed in our own setup code: it could not move a file that nothing vouches for to another drive. 9e97c2a61441 fixes that, and no longer asks for the path list that stopped it. The user asked for this second try.\n\n20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f1500bb076a8de2e2a87a3e9115008888059fa2dde5c426b65598b1c5da2b233"
+    },
+    {
+      "change_id": "psmumsmrltmunynqnsqxlnulmuoklpuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261224-230645-verify-the-redb-5-0-1-build-input-offlin-9ef5731644a0: passed: 1 passed step(s) in 0.2s, peak 3.7 MiB (estimated 10.0s, 256.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "242b5e6ae00992839de184026c4b06fda22d58c66ed656755dff98c212eee3d9"
     }
   ],
   "logs": {
@@ -7401,6 +7423,15 @@
       "lines": 12903,
       "gzip_bytes": null,
       "cutId": "118bdfd4417f56711e01ade2f924ee38877a24f82c95a8a70ef0c1c3c74eecf0",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "242b5e6ae00992839de184026c4b06fda22d58c66ed656755dff98c212eee3d9": {
+      "url": null,
+      "bytes": 65441605,
+      "lines": 12956,
+      "gzip_bytes": null,
+      "cutId": "a840ff23f59843f70336ebebef0725e850700deaec5a6c0b067ba2ca5e6c729f",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }

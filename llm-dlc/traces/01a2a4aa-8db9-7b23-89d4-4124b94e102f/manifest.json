@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-24T23:21:00.421Z",
-  "duration_seconds": 95404,
+  "ended": "2026-12-24T23:36:33.431Z",
+  "duration_seconds": 96337,
   "stats": {
     "turns": 25,
-    "api_calls": 1013,
-    "tool_calls": 1670,
-    "tool_errors": 28,
+    "api_calls": 1110,
+    "tool_calls": 1823,
+    "tool_errors": 32,
     "compactions": 4,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 1751153,
-      "output_tokens": 300792,
-      "cache_read_input_tokens": 257671612,
+      "input_tokens": 1885669,
+      "output_tokens": 334275,
+      "cache_read_input_tokens": 269142339,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 833,
-    "Bash": 704,
-    "followup_task": 50,
-    "apply_patch": 38,
-    "send_message": 25,
+    "exec": 912,
+    "Bash": 763,
+    "followup_task": 52,
+    "apply_patch": 47,
+    "send_message": 29,
     "spawn_agent": 9,
     "interrupt_agent": 4,
     "list_agents": 3,
@@ -45,11 +45,24 @@
     "~/code/in-the-loop-factory-views/.itl/factory-views.toml",
     "~/code/in-the-loop-factory-views/factory/README.md",
     "~/code/in-the-loop-factory-views/factory/actions.md",
+    "~/code/in-the-loop-factory-views/factory/borders.py",
+    "~/code/in-the-loop-factory-views/factory/calls.py",
+    "~/code/in-the-loop-factory-views/factory/commands/__init__.py",
     "~/code/in-the-loop-factory-views/factory/commands/now.py",
+    "~/code/in-the-loop-factory-views/factory/commands/store.py",
+    "~/code/in-the-loop-factory-views/factory/operational/README.md",
+    "~/code/in-the-loop-factory-views/factory/operational/database.py",
+    "~/code/in-the-loop-factory-views/factory/operational/follow.py",
+    "~/code/in-the-loop-factory-views/factory/operational/project.py",
+    "~/code/in-the-loop-factory-views/factory/operational/query.py",
+    "~/code/in-the-loop-factory-views/factory/operational/test_disclosure.py",
+    "~/code/in-the-loop-factory-views/factory/operational/test_store.py",
+    "~/code/in-the-loop-factory-views/factory/run.py",
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
     "~/code/in-the-loop-factory-views/factory/test_run.py",
     "~/code/in-the-loop-factory-views/jobs/job_times.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/tools/test_brief_queue.py",
     "~/code/in-the-loop-inventory-next/factory/README.md",
     "~/code/in-the-loop-inventory-next/factory/commands/jobs.py",
     "~/code/in-the-loop-inventory-next/factory/commands/now.py",
@@ -145,24 +158,24 @@
     {
       "index": 4,
       "started": "2026-12-24T23:20:14.886Z",
-      "ended": "2026-12-24T23:21:00.421Z",
+      "ended": "2026-12-24T23:36:33.431Z",
       "turns": 1,
-      "api_calls": 9,
+      "api_calls": 106,
       "usage": {
-        "input_tokens": 33226,
-        "output_tokens": 1447,
-        "cache_read_input_tokens": 287378,
+        "input_tokens": 167742,
+        "output_tokens": 34930,
+        "cache_read_input_tokens": 11758105,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 42674
+      "peak_context_tokens": 167261
     }
   ],
   "log": {
-    "sha256": "8311cb26f46d28b1f30a4fad4e032e39533ff7d662211a8269145949294d9815",
-    "bytes": 11405176,
-    "lines": 8044,
+    "sha256": "0ac87f758594a0e8054a2c040db09e3451878a05046df93b4c615223d0c9267e",
+    "bytes": 12557027,
+    "lines": 8815,
     "gzip_bytes": null,
-    "cutId": "1d8be80ddc06984d62243880636b924d3f8d6350974406787dd793d98ac9172c",
+    "cutId": "3e567cc5749cd10afa618d699e1d799d5b7b658d090b6de7756f2897adacd71d",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -343,6 +356,14 @@
       "summary": "Prepare the JARs of case U18 again (verification pending)",
       "body": "The first preparation of 2026-12-24 failed in our own setup code: it could not move a file that nothing vouches for to another drive. 9e97c2a61441 fixes that, and no longer asks for the path list that stopped it. The user asked for this second try.\n\n20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8311cb26f46d28b1f30a4fad4e032e39533ff7d662211a8269145949294d9815"
+    },
+    {
+      "change_id": "psmumsmrltmunynqnsqxlnulmuoklpuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261224-230645-verify-the-redb-5-0-1-build-input-offlin-9ef5731644a0: passed: 1 passed step(s) in 0.2s, peak 3.7 MiB (estimated 10.0s, 256.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "0ac87f758594a0e8054a2c040db09e3451878a05046df93b4c615223d0c9267e"
     }
   ],
   "logs": {
@@ -514,6 +535,15 @@
       "lines": 8044,
       "gzip_bytes": null,
       "cutId": "1d8be80ddc06984d62243880636b924d3f8d6350974406787dd793d98ac9172c",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "0ac87f758594a0e8054a2c040db09e3451878a05046df93b4c615223d0c9267e": {
+      "url": null,
+      "bytes": 12557027,
+      "lines": 8815,
+      "gzip_bytes": null,
+      "cutId": "3e567cc5749cd10afa618d699e1d799d5b7b658d090b6de7756f2897adacd71d",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
