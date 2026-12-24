@@ -259,10 +259,14 @@ def results(root: Path) -> list[dict]:
     out = [{**row, "card": card(cards, row["url"])} for row in out + beside(root, holds)]
     # What names another one as its cause stands behind it from the start, and not only once a landing has recorded the group.
     named, rows = {(row["case"], row["claim"]): row for row in out}, {row["id"]: row for row in out}
+    # Start pending answers from the current form. Mixing a new primary with the old one can hide both.
+    for row in out:
+        if row["of"] not in rows or (row["outcome"] and row["step"] not in (TOLD, DONE)):
+            row["of"] = row["id"]
     for row in out:
         cause = row["parts"][1].get("sameAs")
         first = (named.get((row["case"], cause)) or rows.get(cause)) if isinstance(cause, str) else None
-        if first and first is not row and not first["parts"][1].get("sameAs"):
+        if first and first is not row and first["of"] == first["id"] and not first["parts"][1].get("sameAs"):
             row["of"] = first["id"]
     alike = Counter(row["of"] for row in out)
     return sorted(({**row, "alike": alike[row["id"]] - 1} for row in out if row["of"] == row["id"]), key=lambda row: row["strength"])

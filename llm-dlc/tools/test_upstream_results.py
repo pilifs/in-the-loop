@@ -259,6 +259,16 @@ class ACheckout(sample.Published):
         self.assertEqual(shown(first=None, second="unknown"), {"first": 0, "second": 0})
         self.assertEqual(shown(first="second", second="first"), {"first": 0, "second": 0}, "nobody disappears behind a circle")
 
+        beside = upstream.beside
+
+        def previously_grouped(root, holds):
+            first, second = beside(root, holds)
+            return [first, {**second, "of": first["id"]}]
+
+        with mock.patch.object(upstream, "beside", previously_grouped):
+            self.assertEqual(shown(first="second", second=None), {"second": 1}, "a change of primary cannot hide both")
+            self.assertEqual(shown(first=None, second=None), {"first": 0, "second": 0})
+
     def test_a_case_without_a_public_comparison_needs_review_and_a_link_cannot_supply_a_program(self):
         self.write("plan.json", {"claims": self.claims})
         (self.root / upstream.release_check.CARDS).write_text('{"projects": {}}')
