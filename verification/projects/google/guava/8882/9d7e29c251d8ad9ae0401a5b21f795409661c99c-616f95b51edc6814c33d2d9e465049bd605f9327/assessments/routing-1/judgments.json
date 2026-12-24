@@ -1,0 +1,25 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "harmless",
+   "title": "Guava's Android map builder ignores a collection that wrongly says it is empty",
+   "why": "A reported size of zero now ends the method before it looks at the entries.",
+   "against": "A collection that reports a wrong size is broken itself.",
+   "attack": "no: the application brings the collection itself",
+   "seen": "608a87df7502"
+  },
+  {
+   "claim": "q6",
+   "outcome": "harmless",
+   "title": "A second build of the same map names another duplicate key",
+   "why": "The first build remembers the last duplicate it met, and the second one reports that.",
+   "against": "Each of the duplicates is a correct answer, and the documentation doesn't say which one is named.",
+   "attack": "no: it only concerns the text of an exception",
+   "seen": "1c49633c7c81"
+  }
+ ]
+}

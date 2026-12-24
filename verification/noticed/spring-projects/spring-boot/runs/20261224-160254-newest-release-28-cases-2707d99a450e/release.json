@@ -1,0 +1,59 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/spring-projects/spring-boot",
+ "revisions": {},
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "-",
+ "about": {
+  "jdk": "25.0.5.0+8-tem",
+  "jars": [
+   "org.springframework.boot:spring-boot",
+   "org.springframework.boot:spring-boot-autoconfigure",
+   "org.springframework:spring-core",
+   "org.springframework:spring-beans",
+   "org.springframework:spring-aop",
+   "org.springframework:spring-expression",
+   "org.springframework:spring-context",
+   "org.jspecify:jspecify",
+   "commons-logging:commons-logging:1.3.5",
+   "io.micrometer:micrometer-observation",
+   "io.micrometer:micrometer-commons"
+  ]
+ },
+ "at": "2026-12-24",
+ "jdk": "25.0.5.0+8-tem",
+ "artifact": "org.springframework.boot:spring-boot",
+ "release": "4.2.1",
+ "was": "4.2.1",
+ "jars": {
+  "org.springframework.boot:spring-boot:4.2.1": "c1871a30b4b2ee99281e4beb1edddc429182e59991523774b3fad30f39850e7f",
+  "org.springframework.boot:spring-boot-autoconfigure:4.2.1": "7d4ee86a4419b322bf9a54fc68543f02302c5c7a247c8b2cbd7778e084e5ffcb",
+  "org.springframework:spring-core:7.1.1": "a3509bf54dddca757288445a9866f60eead836685884344bc3be8419a3764b62",
+  "org.springframework:spring-beans:7.1.1": "62abcf01b50bfbec2833e4a20feb81ba7a0115716b20f6e1b3e5bbbdafd3481b",
+  "org.springframework:spring-aop:7.1.1": "5df8b5560545306fa31afeab4439491772faee6774e22f815f823e1482161df4",
+  "org.springframework:spring-expression:7.1.1": "b52dd08738d00c169f8dafe74aab192f68815dce47c59b7a3e95e692e7fd97b9",
+  "org.springframework:spring-context:7.1.1": "94981c5460f843a749400816b367f2d6f8d73a3f46b84c594ac5b8fe280a8d41",
+  "org.jspecify:jspecify:1.0.1": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+  "commons-logging:commons-logging:1.3.5": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4",
+  "io.micrometer:micrometer-observation:1.18.1": "cbb7900c87820e8d86908b88b2e9132cd3ab72c4d5fa64454c226912683563d5",
+  "io.micrometer:micrometer-commons:1.18.1": "d01cbe477254327d478c7b830240a25500d63a409893dd1c6b080c012b1160c5"
+ },
+ "notes": [],
+ "observations": {},
+ "standing": {
+  "comparable": false,
+  "controls": [],
+  "broken": [],
+  "hasChange": null,
+  "claims": {}
+ },
+ "programs": {
+  "report/KeepAlive.java": {
+   "sha256": "efd9a7b3dfbbfc33a1c073e31d93a72fbd7f70eed0c20386a2e6b711ffa192c6",
+   "release": {
+    "exit": 0,
+    "output": "1s: the executor is there\n[2026-12-24 16:16:19.021] - 365 WARNING [main] --- org.springframework.context.annotation.AnnotationConfigApplicationContext: Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'applicationTaskExecutor' defined in class path resource [org/springframework/boot/autoconfigure/task/TaskExecutorConfigurations$TaskExecutorConfiguration.class]: Core threads must have nonzero keep alive times\n[2026-12-24 16:16:19.056] - 365 INFO [main] --- org.springframework.boot.autoconfigure.logging.ConditionEvaluationReportLogger: \n\nError starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.\n[2026-12-24 16:16:19.096] - 365 SEVERE [main] --- org.springframework.boot.SpringApplication: Application run failed\norg.springframework.beans.factory.BeanCreationException: Error creating bean with name 'applicationTaskExecutor' defined in class path resource [org/springframework/boot/autoconfigure/task/TaskExecutorConfigurations$TaskExecutorConfiguration.class]: Core threads must have nonzero keep alive times\n\tat org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1817)\n\tat org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:590)\n\tat org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:512)\n\tat org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:335)\n\tat org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:360)\n\tat org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:333)\n\tat org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:192)\n\tat org.springframework.context.support.AbstractApplicationContext.finishBeanFactoryInitialization(AbstractApplicationContext.java:940)\n\tat org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:611)\n\tat org.springframework.boot.SpringApplication.refresh(SpringApplication.java:743)\n\tat org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:432)\n\tat org.springframework.boot.SpringApplication.run(SpringApplication.java:310)\n\tat org.springframework.boot.builder.SpringApplicationBuilder.run(SpringApplicationBuilder.java:143)\n\tat KeepAlive.main(KeepAlive.java:11)\nCaused by: java.lang.IllegalArgumentException: Core threads must have nonzero keep alive times\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.allowCoreThreadTimeOut(ThreadPoolExecutor.java:1611)\n\tat org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.initializeExecutor(ThreadPoolTaskExecutor.java:294)\n\tat org.springframework.scheduling.concurrent.ExecutorConfigurationSupport.initialize(ExecutorConfigurationSupport.java:296)\n\tat org.springframework.scheduling.concurrent.ExecutorConfigurationSupport.afterPropertiesSet(ExecutorConfigurationSupport.java:281)\n\tat org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.invokeInitMethods(AbstractAutowireCapableBeanFactory.java:1864)\n\tat org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1813)\n\t... 13 more\n\n500ms: java.lang.IllegalArgumentException: Core threads must have nonzero keep alive times"
+   }
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q6",
+   "outcome": "harmless",
+   "title": "The metadata of an immutable group member can be changed from outside",
+   "why": "The member returns its stored metadata object itself, and that object has setters. A changed timeout then holds for the member too.",
+   "against": "The classes are internal to the group coordinator, and no code there changes the object in this way as far as we saw.",
+   "attack": "no: only code of the coordinator can reach the object",
+   "seen": "650dfcda5354"
+  },
+  {
+   "claim": "q5",
+   "outcome": "report",
+   "title": "A classic group in which two members claim the same partition can't be converted",
+   "why": "The converter takes over the partitions of each member as they are. With two owners for one partition it throws, and the group is not converted.",
+   "against": "Two owners only come from a broken assignor.",
+   "promise": {
+    "says": "the fixes that keep a single owner per partition during the conversion need state of their own while they convert the members",
+    "url": "https://github.com/apache/kafka/pull/24440",
+    "from": "change"
+   },
+   "notice": {
+    "who": "Whoever moves such a group to the new protocol",
+    "effect": "exception",
+    "input": "unusual"
+   },
+   "attack": "no: a member can only do this to its own group",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "ClassicGroupConverter",
+    "issues": [
+     "https://github.com/apache/kafka/pull/24440"
+    ],
+    "fixes": []
+   },
+   "seen": "bfe66bdfe87a"
+  }
+ ]
+}

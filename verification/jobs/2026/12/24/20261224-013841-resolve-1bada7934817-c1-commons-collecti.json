@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-013841-resolve-1bada7934817-c1-commons-collecti",
+  "title": "Resolve readiness 1bada7934817: c1-commons-collections-704: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/1bada7934817b87747ddaf69212fc9668c1aae7b3bfdd058c44a0514657a861f.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "1bada7934817b87747ddaf69212fc9668c1aae7b3bfdd058c44a0514657a861f"
+    ],
+    "download-admission": [
+      "on-miss"
+    ],
+    "proof-producer": [
+      "prep-proof-02-collections-72de22a80f52"
+    ],
+    "early-setup": [
+      "72de22a80f5245fabbdc54e54cef1821"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d"
+    ],
+    "paths": [
+      "verification/readiness/1bada7934817b87747ddaf69212fc9668c1aae7b3bfdd058c44a0514657a861f.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "c1-commons-collections-704",
+  "submitted": {
+    "at": "2026-12-24T01:38:41+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the prep-proof-02-collections-72de22a80f52 run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "93509a3d40ce7adee2ef3f12b07d9e5f39c10464"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "15m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/1bada7934817b87747ddaf69212fc9668c1aae7b3bfdd058c44a0514657a861f.json --receipt verification/readiness/receipts/1bada7934817b87747ddaf69212fc9668c1aae7b3bfdd058c44a0514657a861f.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/1bada7934817b87747ddaf69212fc9668c1aae7b3bfdd058c44a0514657a861f.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ],
+  "format": 9
+}

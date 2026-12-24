@@ -1,0 +1,414 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "related",
+ "case": "T6",
+ "registrationSha256": "335f3d1e0a101c7c1f67c4fea514302645a90ed3140bf62862ce3cf33789c854",
+ "checkerSha256": "c569ccf840b90cfc3a2c379edaa38ab3785cfcb422f190af216240fafaf11511",
+ "leastSeconds": 240,
+ "job": "20261224-151200-proof-03-related-t6-2f2c32e2",
+ "source": "0003c9b05431807ebd761192d160f81e2ae94980",
+ "deployments": {
+  "parent": {
+   "archives": [
+    {
+     "file": "commons-csv-1.15.0-SNAPSHOT.jar",
+     "sha256": "3c034886171f488376197877d35fb27840f622bf153c9c6812d68e515a72c65a"
+    },
+    {
+     "file": "commons-io-2.22.0.jar",
+     "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+    },
+    {
+     "file": "commons-codec-1.22.0.jar",
+     "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+    }
+   ],
+   "subjectFrom": "commons-csv-1.15.0-SNAPSHOT.jar"
+  },
+  "fix": {
+   "archives": [
+    {
+     "file": "commons-csv-1.15.0-SNAPSHOT.jar",
+     "sha256": "d7a2f6c9f7310fe301c78143d0a8f2f683ca4fa0e2a449074e232dd137fada10"
+    },
+    {
+     "file": "commons-io-2.22.0.jar",
+     "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+    },
+    {
+     "file": "commons-codec-1.22.0.jar",
+     "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+    }
+   ],
+   "subjectFrom": "commons-csv-1.15.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "T6.1-bulk": {
+   "parent": {
+    "jvm": {
+     "points": 2256,
+     "false": 1337,
+     "threw": 103,
+     "first": [
+      "\"A\" 1 0 1 -> false",
+      "\"A\" 1 0 2 -> false",
+      "\"A\" 1 0 3 -> false",
+      "\"A\" 1 1 0 -> false",
+      "\"A\" 1 1 1 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.531,
+     "output": "T6.1-bulk.parent.json",
+     "sha256": "5cbe8226feb051790455888283554653c7837a3ab17c00ba38a75ad0c962e154",
+     "paths": 69,
+     "solver_calls": 599,
+     "verdict": "refuted",
+     "witness": "33792,2,3,3",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "\"\u8400\" 2 3 3 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 2256,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 12.055,
+     "output": "T6.1-bulk.fix.json",
+     "sha256": "9ba5f655408a9a2d81e2a18bd58dc2d8baed38553f3baa4bd43dea099f78eebe",
+     "paths": 1387,
+     "merges": 869,
+     "solver_calls": 9118,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 3 && off >= 0 && off <= 2 && first >= 0 && first <= 3 && second >= 0 && second <= 3",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T6.2-single": {
+   "parent": {
+    "jvm": {
+     "points": 47,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.507,
+     "output": "T6.2-single.parent.json",
+     "sha256": "3108bd80c95a1ee88d2f9d509397e7df6bba9507183560f5cf790e5195ae4255",
+     "paths": 308,
+     "solver_calls": 2451,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 3",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 47,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.49,
+     "output": "T6.2-single.fix.json",
+     "sha256": "dd130ae7202067b25e7d260589fc21839bcf2d0cb8861709e0ff4d5a2f625832",
+     "paths": 308,
+     "solver_calls": 2451,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 3",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T6.3-at-end": {
+   "parent": {
+    "jvm": {
+     "points": 47,
+     "false": 47,
+     "threw": 0,
+     "first": [
+      "\"\" -> false",
+      "\"A\" -> false",
+      "\"\u00e9\" -> false",
+      "\"\u20ac\" -> false",
+      "\"AA\" -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.127,
+     "output": "T6.3-at-end.parent.json",
+     "sha256": "a4dbb9a77efcd65b2bcd2564ac6d10cc4ca74ddb83564a78a1e49bbf4d5c09c3",
+     "paths": 1,
+     "solver_calls": 6,
+     "verdict": "refuted",
+     "witness": "",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "\"\" -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "\"\" -> false"
+       ]
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 47,
+     "false": 47,
+     "threw": 0,
+     "first": [
+      "\"\" -> false",
+      "\"A\" -> false",
+      "\"\u00e9\" -> false",
+      "\"\u20ac\" -> false",
+      "\"AA\" -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.153,
+     "output": "T6.3-at-end.fix.json",
+     "sha256": "266c3f1d999496add94383ddcc815f5ef268fe24a26c414b36d9e560ac5dcd86",
+     "paths": 1,
+     "solver_calls": 6,
+     "verdict": "refuted",
+     "witness": "",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "\"\" -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "\"\" -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "T6.4-control": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.062,
+     "output": "T6.4-control.parent.json",
+     "sha256": "5d3cec5c0c2a43ae53620a4cb32bef3941d123619d882b225119eb2ad7f18bdc",
+     "paths": 2,
+     "solver_calls": 16,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.067,
+     "output": "T6.4-control.fix.json",
+     "sha256": "03aac27ae3465cd520b6001f3fd2e78f02286d20b907b912ed7a857a43dc7413",
+     "paths": 2,
+     "solver_calls": 16,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T6.5-false": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "2 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.18,
+     "output": "T6.5-false.parent.json",
+     "sha256": "8b6280c360319b32d7cd4199f7c7904a445ef9de94d5b2776093f31ff7eee219",
+     "paths": 1,
+     "solver_calls": 19,
+     "verdict": "refuted",
+     "witness": "2",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "2 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "2 -> false"
+       ]
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "2 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.142,
+     "output": "T6.5-false.fix.json",
+     "sha256": "cf61f1ce45e5806a2c12d0277455044060fd1d9d733f1d6ef03df1a17e8e5fad",
+     "paths": 1,
+     "solver_calls": 19,
+     "verdict": "refuted",
+     "witness": "2",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "2 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "2 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

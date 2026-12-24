@@ -1,0 +1,56 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/apache/avro",
+ "revisions": {},
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "-",
+ "about": {
+  "jdk": "21.0.13.0+9-tem",
+  "jars": [
+   "org.apache.avro:avro",
+   "com.fasterxml.jackson.core:jackson-core:2.21.8",
+   "com.fasterxml.jackson.core:jackson-databind:2.21.8",
+   "com.fasterxml.jackson.core:jackson-annotations:2.21",
+   "org.slf4j:slf4j-api:2.0.17",
+   "org.slf4j:slf4j-nop:2.0.17"
+  ]
+ },
+ "at": "2026-12-24",
+ "jdk": "21.0.13.0+9-tem",
+ "artifact": "org.apache.avro:avro",
+ "release": "1.12.2",
+ "was": "1.12.2",
+ "jars": {
+  "org.apache.avro:avro:1.12.2": "6522e2a146b859ad158bb024dcc3b0bc826680794a2523b0881dafcbd59ce2df",
+  "com.fasterxml.jackson.core:jackson-core:2.21.8": "604ef7765013daf5cde192e40bc4c8412c4ca93f4aaf7bf8e9a62fad1e1026bb",
+  "com.fasterxml.jackson.core:jackson-databind:2.21.8": "ad77f2285717e2f34c319d988b7c85783a47d0b33f33a501d1fcbf196e61bbaa",
+  "com.fasterxml.jackson.core:jackson-annotations:2.21": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
+  "org.slf4j:slf4j-api:2.0.17": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
+  "org.slf4j:slf4j-nop:2.0.17": "3716f83649ec66161a2edefd4f49df34d1dd1c51cdcf941996c6987260f0a829"
+ },
+ "notes": [],
+ "observations": {},
+ "standing": {
+  "comparable": false,
+  "controls": [],
+  "broken": [],
+  "hasChange": null,
+  "claims": {}
+ },
+ "programs": {
+  "report/UnionDefault.java": {
+   "sha256": "ac3feec8b5d68cbefd87df6e4e468b76374c9113ce92db271aa48d53c2c66e31",
+   "release": {
+    "exit": 0,
+    "output": "the default [1] of [{\"type\":\"array\",\"items\":\"int\"},\"int\"]: [1]\nthe default [1] of [\"int\",{\"type\":\"array\",\"items\":\"int\"}]: org.apache.avro.AvroRuntimeException: Not an array: \"int\""
+   }
+  },
+  "report/SlicedDecimal.java": {
+   "sha256": "a5011e03b53d38b99b54a07ece8d4dd37423ae4eb941210c5d5ccda4d3ee8002",
+   "release": {
+    "exit": 0,
+    "output": "12.30 by itself: 12.30\n12.30 behind a 7: 7\n12.30 read-only: java.nio.ReadOnlyBufferException"
+   }
+  }
+ }
+}

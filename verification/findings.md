@@ -21,6 +21,49 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-153: OpenAI's filter stopped a reviewer of our own storage code, and nobody noticed for eight hours
+
+- **Importance**: 3
+- **Status**: open. No review is waiting on it. For the user: whether to apply for OpenAI's Daybreak access.
+- **Raised**: 2026-12-24 by the advisor (session `e61d882b…`), at the user's request.
+- **Happened**: on 2026-12-23 at about 22:40 UTC the reviewer JET-R was stopped with "This content can't be shown" and a note about cybersecurity requests. It ran interactively on Codex (`gpt-6.3-astra` at `max`, thread `01a2a1e8-47dc-7211-b25b-7d055f08d9e1`), and had been reviewing the first phase of the faster write path for `itl` for about 30 minutes. On 2026-12-24, by about 16:12 UTC, the user asked the same session for a summary of its work, explaining that the library is their own and unpublished. That was refused as well.
+- **What it was working on**: robustness of our own Rust journal code: power cuts, damaged files, and an interface that let a caller change a view without a record. No bytecode, Lean or outside project was involved, unlike the stops that [VF-061](#vf-061-openais-filter-stops-clustered-on-raw-bytecode-lean-work-precautions-for-more-lean-work) began with. **Possible cause, not tested**: reproducing one failure after another in a storage format may read like looking for weaknesses to exploit.
+- **Effect**: phases 2 to 6 of that work (up to `d8067176704f`) got no review during the night. The notes on phase 1 were already saved in `~/.cache/in-the-loop/reports/jet-storage-review-2026-12-23.md`, so nothing written was lost.
+- **Why it went unnoticed**: the advisor's watch only saw an idle window, which looks the same as a finished review. It was found at 06:41 UTC the next morning.
+- **Decided by the user (2026-12-24)**: an Antigravity session reviews the remaining phases, and JET-R's window gets a new Codex session on the same model. This is the user's exception for this work. The rule in VF-061 still holds for agents: no retry, and no other model or client, on their own.
+- **Needs**:
+  - The watch reports a filter stop as its own state, from the text in the window, and not as idle.
+  - The stopped session is not resumed: its history is refused, as VF-061 saw on 2026-12-10.
+  - The user decides about Daybreak access, since reviews like this one will come up again.
+- **Closes when**: the watch names such a stop by itself, and the user has decided about the access.
+
+### VF-152: an agent's own script without a memory limit took down its whole window and other sessions' work
+
+- **Importance**: 2
+- **Status**: open. Nothing is damaged and nothing is blocked. For the user: whether every agent window gets a memory limit.
+- **Raised**: 2026-12-24 on `claude-vm` by the queue's watcher (session `6c5c7798…`). The user named the cause.
+- **Happened**: at 04:09:32 UTC the kernel killed everything in the tmux window of the session AXE. The window's processes had reached 85 GB together, and the machine had 3 GB left.
+- **Cause**: a script of the session's own, `gaps.py`, kept outside the repository. It runs the unit tests of the job rules in one process while it changes those rules, one small change after another, to see which changes no test notices. It set no limit for memory and none for time. It never wrote its result file, so it was stopped before its end. AXE's reviewer found the change that grows without end the same day: with the check for visited jobs removed, two jobs that supersede each other are listed again and again (`test_superseding_in_a_circle_ends` in [`test_scheduling.py`](../jobs/test_scheduling.py)). The rules themselves have that check and are not affected. The test now stops at the second round (`d3a95af1b0c3`, on the line since `0c5e0a1cb4ee`). With it, the reviewer's run of all 772 changes peaked at 51 MiB.
+- **Effect**: the session was gone, with its uncommitted changes safe on disk. At the same moment the watcher lost three background watches. The job runner stopped one job of `proof-03-stateful-io` to free memory, and it passed when it ran again.
+- **Why nothing stopped it earlier**: jobs, agent runs and the test runner have limits, and [the kill order](../llm-dlc/operating-notes.md#the-kill-order-when-memory-runs-out) decides who goes first between them. A script that an agent starts by hand in its window has none. `CLAUDE.md` asks for one only for a proof probe.
+- **Needs**: one of two.
+  - A rule: whoever runs tests on changed code, or anything else that may not end, starts it with the same `systemd-run` line as a probe, with a limit for memory and one for time.
+  - Or a limit on each agent's window, so that a forgotten one costs only that window and not the machine. This one needs the user, because it changes the machine's setup.
+- **Closes when**: such a script is stopped by its own limit, and the other sessions don't notice.
+
+### VF-151: a setup agent on Codex or Antigravity leaves no mark of the jobs it waits for
+
+- **Importance**: 3
+- **Status**: open. The watcher works around it, so nothing is blocked. For whoever next changes [`jobs/setup.py`](../jobs/setup.py) or [`agent_client.py`](../factory/clients/agent_client.py). Not while a setup is running.
+- **Raised**: 2026-12-24 on `claude-vm` by the queue's watcher (session `6c5c7798…`), from the setups of `proof-01-arithmetic`, `proof-02-collections` and `proof-03-stateful-io`, the first ones on Antigravity.
+- **Found**: `setup.py wait` writes down which batch the agent waits for, in `verification/.state/setup-waits/`. It does so only if `FEATURE_LOOP_RECORD_AS` and `FEATURE_LOOP_LEG` are set. The wrapper that starts Codex and Antigravity removes all `FEATURE_LOOP_` variables on purpose (`child_env`), so that a worker doesn't take its own commands for the run's. All three agents ran `setup.py wait`, and none of their workspaces has the file. Every earlier setup ran on Claude Code, which keeps the variables.
+- **Effect**, once such a setup has stopped to wait for its jobs:
+  - `single_run.py jobs RUN` waits for the whole queue and not for this batch. With jobs on hold, that can take for ever.
+  - `single_run.py start RUN` doesn't notice that jobs are still out, and would continue the agent too early.
+  - The list of upcoming work doesn't show what the setup waits for.
+- **Needs**: another way to tell `setup.py wait` its run, for example from the run's record for the workspace it is called in. Passing the variables on would undo the wrapper's protection.
+- **Closes when**: a setup on Antigravity or Codex stops with jobs out, and `single_run.py jobs RUN` returns when its own batch has settled.
+
 ### VF-150: a pin job that completes a shallow mirror writes a word the input lock refuses
 
 - **Importance**: 3
@@ -29,6 +72,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Found**: when a mirror on this machine is shallow, the pin job fetches the rest and records `"how": "unshallowed"` (`jobs/setup.py`, and [`test_setup.py`](../jobs/test_setup.py) expects it). [The lock's schema](../jobs/schema/input-lock.schema.json) allows only `held`, `cloned` and `fetched` for a mirror. So the pin job passes, and then `setup.py lock` refuses its output.
 - **Cost**: brief 03 needed two pin jobs and brief 02 three, each with a commit and a wait. The next pin passes, because the mirror is complete by then and counts as `held`. The lock then no longer says that this setup had fetched anything.
 - **Needs**: `unshallowed` in the schema's list, with its meaning, and a test that takes such a pin through `setup.py lock`. Check whether the job format needs a new level for the added word.
+- **Fixed by**: `da185afa0a32`, on the line since `9f631615978a` (2026-12-24). The setup of `proof-04-unicode-parsing` met it once more before that. No setup has pinned a shallow mirror with the new code yet.
 - **Closes when**: a setup with a shallow mirror gets its lock from its first pin job.
 
 ### VF-149: the speed of the shadow recorder has not been measured yet
@@ -135,20 +179,6 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - Point 3: a note in the guide that these statuses are unknown, or the retirement of the old hooks.
   - Point 4: the cheaper write that [`engine/local/README.md`](../engine/local/README.md#the-queue-for-agents) already asks for, before this repository moves to the new hooks.
 - **Closes when**: a test shows that a session whose hooks were disabled after its first event is no longer reported as fully recorded. Another drops events for two different causes and finds the marker in `itl agents` and a gap in the history. The old hooks are retired or their guide carries the note, and the cost of a write no longer grows with the whole history.
-
-### VF-142: copying the commit ledger inside the maintenance service can destroy it
-
-- **Importance**: 1
-- **Status**: open, until the maintenance service runs the fix. For the watcher.
-- **Raised**: 2026-12-23 on `claude-vm`, from the damage to the live ledger on 21 December (22:52 to 22:55Z) and 22 December (16:04Z).
-- **Found**:
-  - Since 21 December the service has copied `events.sqlite` for ITL, at most every 30 seconds (`snapshot` in [`writer_ledger.py`](../llm-dlc/tools/writer_ledger.py)). It opened and closed the file itself, in the process that also had the ledger open through SQLite. When a process closes any descriptor of a file, Linux drops all its POSIX locks on that file ([SQLite's own warning](https://sqlite.org/howtocorrupt.html)). The next command to close the ledger then takes itself for the last user and deletes the write-ahead log that the service is still writing to.
-  - Reproduced with the real code on made-up ledgers, 25 seconds each. With the copy, 16 of 1,981 commits were lost and "database disk image is malformed" appeared, the message of both days. Without the copy, or with another process making it, none of 2,694 and 2,706 were lost.
-  - This probably caused both live cases: the first came on the day the copying began, and the message and the missing log match. It can't be proven afterwards.
-  - The first suspect was SQLite's WAL-reset bug. The installed 3.46.1-9ubuntu0.3 does have it. Ubuntu fixed it in 3.46.1-9ubuntu0.4.
-- **Fixed by**: a separate process makes the copy. [`test_a_copy_of_the_ledger_leaves_it_in_use_here`](../llm-dlc/tools/test_commit_writer.py) fails on the old code. Under the same stress, 4,699 commits lost nothing.
-- **Needs**: a restart of the maintenance service once this has landed. Until then every copy still carries the risk. Installing Ubuntu's SQLite update is the user's choice.
-- **Closes when**: the restarted service has run for a day and the live ledger passes `PRAGMA integrity_check`.
 
 ### VF-140: setup agents work around tests that need the network, where stopping early and asking would be simpler
 
@@ -659,10 +689,10 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
 
 ### VF-065: real-world bugs the runs found in other projects, to confirm and report
 
+- **Importance**: 3
 **Reading this history.** A citation records an investigation. Open the [generated candidate index](review-candidates.md) for the latest recorded decisions and the [confirmation procedure](../llm-dlc/finding-confirmation.md) for how to interpret them. Preserve each observation and its original scope when later evidence changes the conclusion. The [December reconciliation](experiments/finding-confirmation/README.md) is a preview.
 
 
-- **Importance**: 3
 - **Status**: open: a register. The user asked on 2026-11-24 for every real-world bug a run finds in another project, a defect in released or merged upstream code shown by a replayed JVM witness, to be kept here until it is followed up. An entry is done when it has been confirmed and either reported upstream by the user or dismissed with a reason. The finding closes when every entry is done. Runs and watchers add new entries here, not elsewhere.
 - **Raised**: 2026-11-24 by the watcher, at the user's request (relayed by the advisor), after the queued run `organic-pr-20-additional-cases` (Astra 6.2 at max effort, session `c3caedf3`).
 - **Nothing outward-facing from an agent**: an agent prepares a report and its reproduction. The user files it, or decides not to.
@@ -690,8 +720,11 @@ It also holds what is not confirmed yet, and questions of intent. A confirmed bu
 | **U13.5** [#52829](https://github.com/spring-projects/spring-boot/pull/52829) `RC-1962e6ae62` | A second `configure` call with `common-messages` unset now keeps the earlier common messages. Before, it cleared them. | **Question:** is that intended? | [notes](projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/evidence-notes.md) |
 | **U30.5** [#50432](https://github.com/spring-projects/spring-boot/pull/50432) `RC-7573bff741` | With `leave-group-on-close` unset, Boot now assigns `false` and can override an application’s `true`. The pull request says nothing changes unless the property is set. | **Question.** Reaches only a configurer that runs before Boot’s. | [notes](projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/evidence-notes.md) |
 | **U25.6** [#52509](https://github.com/spring-projects/spring-boot/pull/52509) `RC-19e660450e` | A notified thread that waits to get its monitor back is printed as `waiting on`, without the owner. The JDK prints `waiting to re-lock in wait()`. | **Suggestion at most.** The run recommends no report. | [notes](projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/evidence-notes.md) |
+| **Setup of A4 and I7** (Avro [#2520](https://github.com/apache/avro/pull/2520), [#2282](https://github.com/apache/avro/pull/2282)) | On Maven Central the `.sha1` and `.md5` of `org.apache:apache-resource-bundles:2` (its POM) are the checksums of an empty file: `da39a3ee…` and `d41d8cd9…`. The POM isn’t empty (SHA-1 `bfadc7db…`). A build that insists on checksums can’t fetch it. It reaches every project whose parent is `org.apache:apache:29`, through the Remote Resources plugin. | **Mention at most,** to the Apache Maven project. It is not an Avro bug, and published files on Central normally stay as they are. First check whether a newer Apache parent still needs it. | Compared on Central, 2026-12-24. [Setup of A4](../llm-dlc/loops/proof-01-arithmetic-setup.md), [setup of I7](../llm-dlc/loops/proof-03-stateful-io-setup.md) |
+| **Setup of C2** (Eclipse Collections [#1786](https://github.com/eclipse-collections/eclipse-collections/pull/1786)) | The build fails if the path of the checkout contains `test`. The code generator takes every template whose absolute path contains that word for a test template (`FileUtils.recurse`). | **Report** of low weight. Seen in a build on 2026-11-29. First check it on the current default branch. | [judgment of the earlier setup](setups/preservation-bytecode/setup-record.md) |
+| **Setup of T5** (JavaParser [#5176](https://github.com/javaparser/javaparser/pull/5176)) | With Maven Surefire 3.6.0, `-Dtest=com.github.javaparser.….LiteralStringValueExprTest` runs 0 tests, although the class is found. The provider for JUnit 5 removes every `.java` from the filter, so `com.github.javaparser` becomes `com.githubparser`. It reaches every package with a part that starts with `java`. With slashes in place of dots the same classes run (24 tests). | **Report** to Apache Maven Surefire, not to JavaParser. The effect was seen in two builds and went away with the slashes. The cause was read in the plugin’s JAR by the setup agent. First check it on the newest release and the default branch. | Judgment J8 in the setup record of `proof-04-unicode-parsing`, which lands with that brief. 2026-12-24 |
 
-All of them concern Spring Boot and come from the briefs U06 to U50 and V01 to V10.
+The last three rows come from the setups of `proof-01-arithmetic` to `proof-04-unicode-parsing`. All others concern Spring Boot and come from the briefs U06 to U50 and V01 to V10.
 Older candidates are not repeated here. They are in the [generated index](review-candidates.md) and under [Candidates to sort](#candidates-to-sort).
 
 #### Entries
@@ -1040,6 +1073,18 @@ Streams that remember a failure and rethrow the same instance make the first cas
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-142: copying the commit ledger inside the maintenance service can destroy it
+
+- **Status**: closed 2026-12-24 by the check this entry asked for.
+- **Raised**: 2026-12-23 on `claude-vm`, from the damage to the live ledger on 21 December (22:52 to 22:55Z) and 22 December (16:04Z).
+- **Found**:
+  - Since 21 December the service has copied `events.sqlite` for ITL, at most every 30 seconds (`snapshot` in [`writer_ledger.py`](../llm-dlc/tools/writer_ledger.py)). It opened and closed the file itself, in the process that also had the ledger open through SQLite. When a process closes any descriptor of a file, Linux drops all its POSIX locks on that file ([SQLite's own warning](https://sqlite.org/howtocorrupt.html)). The next command to close the ledger then takes itself for the last user and deletes the write-ahead log that the service is still writing to.
+  - Reproduced with the real code on made-up ledgers, 25 seconds each. With the copy, 16 of 1,981 commits were lost and "database disk image is malformed" appeared, the message of both days. Without the copy, or with another process making it, none of 2,694 and 2,706 were lost.
+  - This probably caused both live cases: the first came on the day the copying began, and the message and the missing log match. It can't be proven afterwards.
+  - The first suspect was SQLite's WAL-reset bug. The installed 3.46.1-9ubuntu0.3 does have it. Ubuntu fixed it in 3.46.1-9ubuntu0.4.
+- **Fixed by**: a separate process makes the copy. [`test_a_copy_of_the_ledger_leaves_it_in_use_here`](../llm-dlc/tools/test_commit_writer.py) fails on the old code. Under the same stress, 4,699 commits lost nothing.
+- **Checked 2026-12-24 01:47Z**: the service has run the fix since 2026-12-23 01:34Z. It was restarted many times in that day, for landings and once after the machine ran out of memory. The live ledger passes `PRAGMA integrity_check` with 14,920 events and no gap in their numbers. "database disk image is malformed" is in the service's log twice, both times before the fix (21 December 22:52Z, 22 December 16:01Z). Ubuntu's SQLite update has been installed since 2026-12-23 01:39Z too.
 
 ### VF-081: the two routes a new reader takes from a fresh checkout have not been walked
 

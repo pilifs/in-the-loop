@@ -2354,7 +2354,7 @@ def operation_of(request: dict, case: dict, task: dict, lock: dict) -> dict:
                  "repositories": shared.get("repositories") or list(request.get("resolveFrom") or []),
                  "reads": reads, **({"pinned": pinned} if pinned else {}),
                  "lock": {"file": f"{folder_of(request)}/input-lock.json", "entries": sorted(used)},
-                 "task": {"steps": task["steps"], **{k: task[k] for k in ("timeout", "tests", "independent") if task.get(k)}},
+                 "task": {"steps": task["steps"], **{k: task[k] for k in ("timeout", "tests", "independent", "fetchSteps") if task.get(k)}},
                  "outputs": task.get("outputs") or [],
                  **({"resources": task["resources"]} if task.get("resources") else {})}
     if source["mirror"].startswith(storage.VIRTUAL):
@@ -2646,6 +2646,8 @@ def tasks_manifest(request: dict, request_path: str, plan: list[dict]) -> dict:
                     promise["aggregate"] = True
                 if promise.get("reports"):
                     promise["reports"] = [f"{out}/{pattern}" for pattern in promise["reports"]]
+                if promise.get("setAside"):
+                    promise["setAside"] = [f"{out}/{path}" for path in promise["setAside"]]
             steps.append({"name":name, "run":f'mkdir -p {out} && export ITL_READINESS_OUT="$PWD/{out}" && {s["run"]}',
                           "phase":"test" if promise else "build", **({"promises":{"tests":promise}} if promise else {}),
                           **({"expectExit":s["expectExit"]} if "expectExit" in s else {})})
@@ -2662,7 +2664,7 @@ def tasks_manifest(request: dict, request_path: str, plan: list[dict]) -> dict:
                            f"operation {readiness.FOLDER}/{item['key']}.json at the level {item['level']}, waits until a resolution job has made that "
                            "ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then "
                            "runs the task's own steps with no network on the base and the bundle the receipt names.",
-            "purpose": "test" if item["level"] == "tests-run" else "build",
+            "purpose": consumer.get("purpose") or ("test" if item["level"] == "tests-run" else "build"),
             "needs": [{"readiness": item["key"]}], "environment": {"network": "none"}, "steps": steps,
             "outputs": consumer.get("outputs") or [f"{out}/{o['path'] if isinstance(o, dict) else o}" for o in operation.get("outputs") or []],
             "resources": consumer.get("resources") or task.get("resources") or operation.get("resources") or {"cpus": 2, "memory": "2G", "duration": "20m"},
@@ -2726,6 +2728,10 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
                 return row, False
         return None, False
 
+    checked, _ = written("kept.json")
+    if checked:
+        may.append(f"its job read back what the resolution built with no network and kept as the tree {str(checked.get('tree'))[:12]}: "
+                   f"{checked['archives']['fix']} archive(s) of the fix and {checked['archives']['parent']} of the parent, each as its inventory names it. Nothing was built a second time.")
     for side in ("fix", "parent"):
         ran, ran_from_job = written(f"tests-{side}.json")
         decisions = (ran or {}).get("decisions")
@@ -2811,7 +2817,9 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
         # The job built the pin again. Its archives against the ones the resolution's offline run built, which the
         # receipt records at both levels: the same bytes, or the same entries whatever their times and order.
         proved = next((row.get("archives") for row in ((receipt or {}).get("offline") or {}).get("outputs") or [] if row.get("path") == f"artifacts-{side}.json"), None)
-        if built and built_from_job and proved is not None:
+        if checked:
+            said.setdefault(side, {})["kept"] = {"archives": (checked.get("archives") or {}).get(side), "tree": checked.get("tree")}
+        elif built and built_from_job and proved is not None:
             try:
                 # (A long list of entries is named by its digest in the receipt; where the two builds differ, the
                 # entries that do are named from the list in this machine's store, or the reason says it is not here.)
@@ -3518,6 +3526,7 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
                 tests = test_evidence.get("executed")
                 ready.append({**where, "receipt": f"{readiness.FOLDER}/receipts/{item['key']}.json", "starts": receipt.get("starts") or {"offline": len(receipt.get("rounds") or [])},
                               "fetch": receipt.get("fetch"), **({"testsExecuted": tests} if tests is not None else {}),
+                              **({"testsSetAside": test_evidence["setAside"]} if test_evidence.get("setAside") else {}),
                               **({"testScope":test_evidence} if "steps" in test_evidence or "population" in test_evidence else {}),
                               "lock": (receipt.get("lock") or item["operation"]["lock"])["entries"], "bundle": (receipt.get("bundle") or {}).get("digest"),
                               # Where the task's steps put the archives they keep, when it is not the side's folder itself (VF-110).
@@ -3525,6 +3534,9 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
                               **({"replaced": receipt["replaced"]} if receipt.get("replaced") else {}), **({"warnings": receipt["warnings"]} if receipt.get("warnings") else {})})
                 may.append(f"{item['case']} {item['task']}: ready at `{item['level']}` by receipt `{item['key'][:12]}`: the task ran through with no network on the base "
                            "and the bundle the receipt names" + (f", and {tests} test(s) executed" if tests is not None else "") + ".")
+                if apart := test_evidence.get("setAside"):
+                    may_not.append(f"{item['case']} {item['task']}: {len(apart)} test(s) can't run without a network and were set aside at the fix and at the "
+                                   "parent, so nothing is known of them: " + "; ".join(f"`{row['test']}` {row['why']}" for row in apart) + ".")
                 if ref:
                     ready[-1]["reuseReceipt"] = ref
                     may.append(f"{item['case']} {item['task']} reuses {ref['job']} from {ref['folder']} by digest {ref['sha256']}.")
@@ -3819,7 +3831,8 @@ def render(document: dict) -> str:
         starts = r.get("starts") or {}
         ready.append(f"{r['case']}: {r['task']} at `{r['level']}`, by receipt `{r['receipt']}`"
                      + (f" ({starts.get('fetchRun', 0)} fetch run and {starts.get('offline', 0)} offline run(s)" +
-                        (f", {r['testsExecuted']} test(s) executed" if "testsExecuted" in r else "") + ")")
+                        (f", {r['testsExecuted']} test(s) executed" if "testsExecuted" in r else "") +
+                        (f", {len(r['testsSetAside'])} set aside for want of a network" if r.get("testsSetAside") else "") + ")")
                      + f". Lock entries: {', '.join(f'`{e}`' for e in r['lock'])}."
                      + (f" Job `{r['job']['id']}`: {r['job']['status'] or r['job']['state']}." if r.get("job") else ""))
     transplant_rows = []
@@ -4102,6 +4115,30 @@ def auto_mapping(folder, case, task, roles, plan, made):
     return mapping
 
 
+def expansion_of(case: dict) -> str:
+    """What an expansion of this case was asked for: its pins, its template options and its plan."""
+    return sha256(json.dumps([case.get("revisions"), case.get("template"), plan_of(case)], sort_keys=True).encode())
+
+
+def unexpanded(request: dict) -> bool:
+    """Whether a template case has no task yet, or one written for other pins, options or another plan. A task whose
+    template has only learned more since then stays as it is: its operation may be resolved already."""
+    for case in request["cases"]:
+        if case.get("template"):
+            task = next((t for t in case.get("tasks") or [] if t.get("name") == template.TASK), None)
+            if task is None:
+                return True
+            if "expandedFor" in task:
+                if task["expandedFor"] != expansion_of(case):
+                    return True
+            else:
+                # A request from before prepare has no fingerprint. Its saved spec still identifies the pins.
+                spec = (task.get("describes") or {}).get("spec")
+                if spec and template_spec(spec).get("revisions") != case.get("revisions"):
+                    return True
+    return False
+
+
 def _expand(args) -> int:
     """Write, for each case that uses the task template, what `jobs/template.py` works out for it: the tools it
     needs (added to the request's), the case's JDK, tools, door and repositories, its `landed-tests` task, and its
@@ -4149,6 +4186,7 @@ def _expand(args) -> int:
             if tool["id"] not in tools:
                 tools[tool["id"]] = tool
                 added.append(tool["id"])
+        made["task"]["expandedFor"] = expansion_of(as_it_was)
         before = {t.get("name"): t for t in case.get("tasks") or [] if isinstance(t, dict)}
         if (before.get(template.TASK) or {}).get("routingSubject"):
             made["task"]["routingSubject"] = before[template.TASK]["routingSubject"]      # what the case said of its task stays over an expansion
@@ -4405,7 +4443,11 @@ def _fallback(args) -> int:
         raise Problem(f"write the setup record first (python3 jobs/setup.py record {rel(path)}): the ladder reads what was withheld from it")
     withheld = {(row.get("case"), row.get("task")): row for row in record_["withheld"]}
     cases, steps, calls = [], [], []
+    selected = getattr(args, "repair_cases", None)
     for case in request["cases"]:
+        if selected is not None and case["case"] not in selected:
+            cases.append(case)
+            continue
         gone = template.gone_parent(withheld.get((case["case"], template.TASK)) or {}) if case.get("template") else None
         names = {t["name"] for t in case.get("tasks") or []}
         if gone is None:
@@ -4675,11 +4717,17 @@ def cmd_record(args) -> int:
     return 1 if left else 0
 
 
+def cmd_prepare(args) -> int:
+    import setup_prepare
+    return setup_prepare.run(sys.modules[__name__], args)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                      epilog="See jobs/README.md#setup-as-a-tool for submission and recovery.")
     sub = parser.add_subparsers(dest="command", required=True)
-    for name, func, about in (("check", cmd_check, "what the request asks for, and what is wrong with it"),
+    for name, func, about in (("prepare", cmd_prepare, "take the request through every step to its record, and say what needs a decision; run it again to go on"),
+                              ("check", cmd_check, "what the request asks for, and what is wrong with it"),
                               ("pin", cmd_pin, "write the manifest of the pin job; with --run, the pin job's own step"),
                               ("released", cmd_released, "a released-input job's step"),
                               ("lock", cmd_lock, "compose the input lock from what the pin job and the released-input jobs wrote"),
@@ -4703,6 +4751,10 @@ def main(argv=None) -> int:
             p.add_argument("--version", help="with --rebuild: explicit -SNAPSHOT version (default inferred from the pin's build files)")
             p.add_argument("--tool", choices=("maven", "gradle"), help="with --rebuild: build tool for the input repository")
             p.add_argument("--why", help="with --rebuild: rationale recorded on the rebuild entry and judgment")
+        if name == "prepare":
+            p.add_argument("--into", help="the page whose `## Setup record` section is written as well")
+            p.add_argument("--timeout", type=float, default=540, help="the most seconds to wait for jobs before it ends with exit 3 (default 540)")
+            p.add_argument("--no-commit", action="store_true", help="leave the commits after each submission to you")
         if name == "wait":
             p.add_argument("--phase", choices=("pin", "tasks"), default="pin")
             p.add_argument("--timeout", type=float, default=180, help="maximum seconds to wait in this cycle (default 180)")

@@ -1,0 +1,515 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261224-071916-proof-01-powers-a7-pairs-626973f6",
+  "title": "A7 pairs · Confine the change to the minimum representable power",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m28s, peak 541.3 MiB (estimated 6m00s, 4.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/24/20261224-071916-proof-01-powers-a7-pairs-626973f6.json",
+    "sha256": "54cc8937bc1be6e24867a89bc44d8df378ae1ea5e9419fb99a12a3477e8dbf0b",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261224-071916-proof-01-powers-a7-pairs-626973f6",
+      "title": "A7 pairs · Confine the change to the minimum representable power",
+      "description": "The registered pair claims of A7 again, on the same deployment, bounds and time limits as the batch proof-01-baseline. The registration is the linked successor whose replay runs the overload that was asked, since the first one could not confirm a witness of pow(int, int). The checker is the one of this commit. It reads the overflow of a long product from the leading bits of its factors. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "jvmcontract:equivalence",
+          "public:jvm"
+        ]
+      },
+      "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+      "case": "A7",
+      "batch": {
+        "id": "proof-01-powers",
+        "row": "A7-pairs",
+        "work": "626973f6020436470d41299fc24f5974e9fc3fcf64f1741b3fc7d161cf82b3c0"
+      },
+      "submitted": {
+        "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md",
+        "at": "2026-12-24T07:19:16+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "6m",
+        "timeout": "60m",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "measure",
+          "phase": "proof",
+          "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A7 powers --part pairs --only A7.6,A7.n-everywhere --no-table --registration verification/experiments/proof-01-arithmetic/registration.overloads.json"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-01-arithmetic/runs/powers/A7-pairs"
+      ]
+    }
+  },
+  "sourceCommit": "e8ea141db3a5814e3fb589a40d125cf8afec7ec4",
+  "runnerRoles": {
+    "source": "e8ea141db3a5814e3fb589a40d125cf8afec7ec4",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "54fa350b44ae896de3ad936036c8854296c8665a",
+        "digest": "f4adda4b06180792efb290b12e36a38dd69caf772e34eb123b6442c99f306d2c",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34",
+          "bundleDigest": "dd765cebf52310e0a0bc133cb87ff33de529bbbff577539b3605803e581745aa",
+          "resolvedBy": {
+            "job": "20261223-225553-resolve-56050f6e007c-a7-build-the-jars-a",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "54fa350b44ae896de3ad936036c8854296c8665a",
+        "digest": "f4adda4b06180792efb290b12e36a38dd69caf772e34eb123b6442c99f306d2c",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-24T07:20:35+00:00",
+  "finishedAt": "2026-12-24T07:26:11+00:00",
+  "wallSeconds": 336.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "29b03ce6b9c04e4b8e7f40dd17c6cac7",
+      "sequence": 43,
+      "active": [
+        42
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 42,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 93076762624
+        }
+      ]
+    },
+    "code": {
+      "digest": "f4adda4b06180792efb290b12e36a38dd69caf772e34eb123b6442c99f306d2c",
+      "commit": "54fa350b44ae896de3ad936036c8854296c8665a",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 360.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 567570432,
+    "wallSeconds": 88.4,
+    "cpuSeconds": 91.5,
+    "memoryOfEstimate": 0.13,
+    "durationOfEstimate": 0.25
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "measure",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A7 powers --part pairs --only A7.6,A7.n-everywhere --no-table --registration verification/experiments/proof-01-arithmetic/registration.overloads.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 88.2342410689962,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 88.435,
+      "cpuSeconds": 91.508,
+      "cpuThrottledSeconds": 0.628,
+      "peakMemoryBytes": 567570432,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure.log",
+        "lines": 2,
+        "bytes": 158,
+        "sha256": "25fb0e32d73007ed33f5941b41e2bbf6612e142997da26ac1bb7372bcd073bf3",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "A7.6                   pair    established  as predicted        53.014 s  ",
+        "A7.n-everywhere        pair    refuted      as predicted        32.819 s  [-2, 63]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/powers/A7-pairs/raw/A7.6-pair.json",
+      "change": "added",
+      "bytes": 13049,
+      "sha256": "818cc29cebf0d60bb7111ee2ed1bd495a53ecf3e81e0b00b11da793fdfc6604c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/powers/A7-pairs/raw/A7.n-everywhere-pair.json",
+      "change": "added",
+      "bytes": 13385,
+      "sha256": "4f0c93402f1ea0c977b73c41a4e09b971393b4e891002e59042664966a649675",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/powers/A7-pairs/summary.json",
+      "change": "added",
+      "bytes": 4919,
+      "sha256": "c5a7725388bf72a6624be16a79c717f2bc81dd025b3cbc1e7f295414c8c66d38",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T07:55:25+00:00",
+    "applied": [
+      "verification/experiments/proof-01-arithmetic/runs/powers/A7-pairs/raw/A7.6-pair.json",
+      "verification/experiments/proof-01-arithmetic/runs/powers/A7-pairs/raw/A7.n-everywhere-pair.json",
+      "verification/experiments/proof-01-arithmetic/runs/powers/A7-pairs/summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-01-arithmetic/runs/powers/A7-pairs/raw/A7.6-pair.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/powers/A7-pairs/raw/A7.n-everywhere-pair.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/powers/A7-pairs/summary.json": null
+    },
+    "why": null,
+    "staged": "171a9978b6cc949341df741a116e925e5826a7d6402e1b943b86db3e1b4cb9aa",
+    "disk": {
+      "resultBytes": 65536,
+      "retainedBytes": 4131766272
+    }
+  },
+  "attempt": {
+    "id": "20261224-071916-proof-01-powers-a7-pairs-626973f6.001.2c8c28",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261224-071916-proof-01-powers-a7-pairs-626973f6/001-2c8c28",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34",
+      "view": "/srv/in-the-loop/proof-data/work/20261224-071916-proof-01-powers-a7-pairs-626973f6/20261224-071916-proof-01-powers-a7-pairs-626973f6.001.2c8c28/readiness/56050f6e007c3dbb",
+      "env": "PROOF01_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261224-071916-proof-01-powers-a7-pairs-626973f6/20261224-071916-proof-01-powers-a7-pairs-626973f6.001.2c8c28/readiness/56050f6e007c3dbb/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261224-071916-proof-01-powers-a7-pairs-626973f6/20261224-071916-proof-01-powers-a7-pairs-626973f6.001.2c8c28/readiness/56050f6e007c3dbb/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261224-071916-proof-01-powers-a7-pairs-626973f6/20261224-071916-proof-01-powers-a7-pairs-626973f6.001.2c8c28/readiness/56050f6e007c3dbb/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/c7134887b27f255fe5199b0e10cd4e8a5bfcf39986d6b57903933ff491ba2e56",
+        "ITL_RETAINED_JARS_DIGEST": "c7134887b27f255fe5199b0e10cd4e8a5bfcf39986d6b57903933ff491ba2e56"
+      },
+      "bundleDigest": "dd765cebf52310e0a0bc133cb87ff33de529bbbff577539b3605803e581745aa",
+      "receiptAt": "2026-12-23T23:14:48+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-numbers.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261223-225553-resolve-56050f6e007c-a7-build-the-jars-a",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "f7955da555873cc05908d42e289d8f7526c7f9bf",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/f7955da555873cc05908d42e289d8f7526c7f9bf/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 247.1,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/powers/A7-pairs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261224-071916-proof-01-powers-a7-pairs-626973f6.001.2c8c28"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 79.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 336.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 247.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 88.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 91.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 88.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T07:19:59+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T07:20:35+00:00",
+      "admittedAt": "2026-12-24T07:20:35+00:00",
+      "startedAt": "2026-12-24T07:20:35+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 36.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T072611Z-36537437f25ba20b",
+      "outputs": "20261224T072611Z-3996780e0edc486b",
+      "diff": "20261224T072611Z-435386d6b4b6a84f"
+    }
+  },
+  "storage": {
+    "allocation": "20261224-071916-proof-01-powers-a7-pairs-626973f6.001.2c8c28",
+    "generation": "997f1cb2d604b71b113d4927fd9e341d",
+    "access": "ordinary",
+    "review": {
+      "members": 40,
+      "bytes": 161409,
+      "allocation": "a86321b02a3f0b8b4489bf3145779cfd",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 240598392832,
+    "peakBytes": 4132700160,
+    "endBytes": 4131749888,
+    "retainedBytes": 4131749888,
+    "samples": 22,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4132683776,
+        "bytes": 4131729408,
+        "inodes": 156799
+      }
+    }
+  }
+}

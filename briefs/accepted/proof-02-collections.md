@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: proof-02-collections
-revision: 1
-definitionSha256: b3e10963472dc93e0ad52008947cdb6eb56ddaa1d85c15ff5c9f5f118d33b65d
-predecessor: null
+revision: 2
+definitionSha256: d60e1d71e922600f4dd9f7997f28bab9fd2e9537c0ef8843cf5458fe9cb6b0a2
+predecessor: b3e10963472dc93e0ad52008947cdb6eb56ddaa1d85c15ff5c9f5f118d33b65d
 recordKind: runnable
 ---
 
@@ -143,11 +143,11 @@ This is an open direction within the admitted run limits. A cycle advances it th
     "family": null,
     "intent": "product",
     "lineage": {
-      "kind": "commissioned"
+      "kind": "amendment"
     },
-    "predecessor": null,
+    "predecessor": "b3e10963472dc93e0ad52008947cdb6eb56ddaa1d85c15ff5c9f5f118d33b65d",
     "queueName": "proof-02-collections",
-    "revision": 1
+    "revision": 2
   },
   "members": {},
   "prompts": {
@@ -218,13 +218,13 @@ This is an open direction within the admitted run limits. A cycle advances it th
           "threshold": "450k"
         },
         "session": {
-          "bindingPoint": "phase-start",
-          "rule": "previous",
+          "bindingPoint": "admission",
+          "rule": "fixed",
           "scope": {
             "client": "claude",
             "kind": "product"
           },
-          "value": "previous"
+          "value": "fe8142b2-3469-476f-8353-9df28d8b8125"
         }
       },
       "generate": {
@@ -321,7 +321,7 @@ This is an open direction within the admitted run limits. A cycle advances it th
       "reviewFirst": "built-in",
       "reviewHandover": "kind product",
       "reviewSession": "kind product",
-      "session": "review override",
+      "session": "amended",
       "setup": "review override",
       "setupClient": "review override",
       "setupContinue": "built-in",
@@ -339,7 +339,7 @@ This is an open direction within the admitted run limits. A cycle advances it th
         "model": "claude-opus-5-6",
         "prompt": "verbatim",
         "proofMode": "single-parent",
-        "session": "previous"
+        "session": "fe8142b2-3469-476f-8353-9df28d8b8125"
       },
       "generate": {
         "client": "codex",
@@ -389,8 +389,8 @@ This is an open direction within the admitted run limits. A cycle advances it th
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `proof-02-collections` · **Revision:** `1` · **Record kind:** `runnable`
-- **Definition SHA-256:** `b3e10963472dc93e0ad52008947cdb6eb56ddaa1d85c15ff5c9f5f118d33b65d`
+- **Brief ID:** `proof-02-collections` · **Revision:** `2` · **Record kind:** `runnable`
+- **Definition SHA-256:** `d60e1d71e922600f4dd9f7997f28bab9fd2e9537c0ef8843cf5458fe9cb6b0a2` · **Predecessor:** `b3e10963472dc93e0ad52008947cdb6eb56ddaa1d85c15ff5c9f5f118d33b65d`
 
 ### Runs and Results
 
@@ -412,6 +412,7 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-23T22:33:06Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Settings confirmed by the user on 2026-12-23: two streams side by side, early setup, the user's own texts |
+| 2026-12-24T02:40:14Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, runtimeRules.phases.domain.session.bindingPoint, runtimeRules.phases.domain.session.rule, runtimeRules.phases.domain.… | Continues the Opus session of proof-01-arithmetic, as the user planned for this stream |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -423,6 +424,10 @@ Not yet executed.
     "ev-26355da35a9a010c": {
       "at": "2026-12-23T22:33:06Z",
       "kind": "created"
+    },
+    "ev-4f48a82683793b7b": {
+      "at": "2026-12-24T02:40:14Z",
+      "kind": "settings-change"
     }
   },
   "briefId": "proof-02-collections",
@@ -443,9 +448,61 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "Settings confirmed by the user on 2026-12-23: two streams side by side, early setup, the user's own texts"
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "identity.lineage.kind",
+        "runtimeRules.phases.domain.session.bindingPoint",
+        "runtimeRules.phases.domain.session.rule",
+        "runtimeRules.phases.domain.session.value",
+        "settings.origins.session",
+        "settings.phases.domain.session"
+      ],
+      "at": "2026-12-24T02:40:14Z",
+      "changes": [
+        {
+          "after": "amendment",
+          "before": "commissioned",
+          "field": "identity.lineage.kind"
+        },
+        {
+          "after": "admission",
+          "before": "phase-start",
+          "field": "runtimeRules.phases.domain.session.bindingPoint"
+        },
+        {
+          "after": "fixed",
+          "before": "previous",
+          "field": "runtimeRules.phases.domain.session.rule"
+        },
+        {
+          "after": "fe8142b2-3469-476f-8353-9df28d8b8125",
+          "before": "previous",
+          "field": "runtimeRules.phases.domain.session.value"
+        },
+        {
+          "after": "amended",
+          "before": "review override",
+          "field": "settings.origins.session"
+        },
+        {
+          "after": "fe8142b2-3469-476f-8353-9df28d8b8125",
+          "before": "previous",
+          "field": "settings.phases.domain.session"
+        }
+      ],
+      "eventId": "ev-4f48a82683793b7b",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "d60e1d71e922600f4dd9f7997f28bab9fd2e9537c0ef8843cf5458fe9cb6b0a2",
+      "newRevision": 2,
+      "priorDefinitionSha256": "b3e10963472dc93e0ad52008947cdb6eb56ddaa1d85c15ff5c9f5f118d33b65d",
+      "priorRevision": 1,
+      "reason": "Continues the Opus session of proof-01-arithmetic, as the user planned for this stream"
     }
   ],
-  "definitionSha256": "b3e10963472dc93e0ad52008947cdb6eb56ddaa1d85c15ff5c9f5f118d33b65d",
+  "definitionSha256": "d60e1d71e922600f4dd9f7997f28bab9fd2e9537c0ef8843cf5458fe9cb6b0a2",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],

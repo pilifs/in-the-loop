@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-150554-resolve-50e092bebf33-t5-build-the-jars-a",
+  "title": "Resolve readiness 50e092bebf33: T5: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/50e092bebf33bc5e54c7be00542a8c2949513238b96f2ea7a6808cba62734b1b.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "50e092bebf33bc5e54c7be00542a8c2949513238b96f2ea7a6808cba62734b1b"
+    ],
+    "download-admission": [
+      "on-miss"
+    ],
+    "proof-producer": [
+      "prep-proof-04-unicode-parsing-804ab4ccb529"
+    ],
+    "early-setup": [
+      "804ab4ccb5294a6383f3166ebf8f8b20"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b"
+    ],
+    "paths": [
+      "verification/readiness/50e092bebf33bc5e54c7be00542a8c2949513238b96f2ea7a6808cba62734b1b.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "T5",
+  "submitted": {
+    "at": "2026-12-24T15:05:54+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-03-stateful-io run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "e3e8c3d6ff92e3215bf23eac7db1c586650b6638"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "15m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/50e092bebf33bc5e54c7be00542a8c2949513238b96f2ea7a6808cba62734b1b.json --receipt verification/readiness/receipts/50e092bebf33bc5e54c7be00542a8c2949513238b96f2ea7a6808cba62734b1b.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/50e092bebf33bc5e54c7be00542a8c2949513238b96f2ea7a6808cba62734b1b.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ],
+  "format": 9
+}

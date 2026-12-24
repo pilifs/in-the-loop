@@ -1,0 +1,23 @@
+{
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "repaired",
+   "title": "The simulator's CAMP policy evicts only one entry when a hit makes an entry heavier",
+   "why": "After a hit with a new weight, record evicted only once if the cache was too full. If one entry wasn't enough, the cache stayed too full, and finished() ended the run with an exception. Since 30 July 2026 it evicts in a loop, and 3.3.1 has that.",
+   "attack": "no: it is a tool for research, and the trace comes from its user",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "CampPolicy.java on the main branch",
+    "issues": [],
+    "fixes": [
+     "https://github.com/ben-manes/caffeine/commit/fec17608580e57480918f889dbe090981a655e4f"
+    ]
+   },
+   "seen": "a90bac8ffb0b"
+  }
+ ],
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24"
+}

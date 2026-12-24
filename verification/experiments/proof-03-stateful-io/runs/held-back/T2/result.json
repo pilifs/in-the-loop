@@ -1,0 +1,429 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "held-back",
+ "case": "T2",
+ "registrationSha256": "09d50e5f2358dd690ea53d91a8fe6e3e735390acea23d519e65d60883a73aef9",
+ "checkerSha256": "6d0da4ffd8f8dfa6ebffaa35116cb51889c6fc69b12f070563927bcd301414b7",
+ "leastSeconds": 240,
+ "job": "20261224-083700-proof-03-held-back-t2-e5b9267e",
+ "source": "db7f4ad16d8b841ca6b1e84ab70f6a9ec1e21751",
+ "deployments": {
+  "parent": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "5f1fad346ceabd2c670e2a40b844ec80b6c63ec8f2ce03ce3b5debb88850506a"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  },
+  "fix": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "T2.1-unmarked": {
+   "parent": {
+    "jvm": {
+     "points": 9555,
+     "false": 9548,
+     "threw": 0,
+     "first": [
+      "[239] 0 -> false",
+      "[239] 1 -> false",
+      "[239] 2 -> false",
+      "[239] 3 -> false",
+      "[239] 4 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.788,
+     "output": "T2.1-unmarked.parent.json",
+     "sha256": "d1e31ca932578f2c7859000477ccc1ca4f5a6858a06f408bb738a95989e52053",
+     "paths": 688,
+     "merges": 169,
+     "solver_calls": 1901,
+     "verdict": "refuted",
+     "witness": "-17.-69.-65.-17.-69,4",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[239,187,191,239,187] 4 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 9555,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.676,
+     "output": "T2.1-unmarked.fix.json",
+     "sha256": "a6ef548ee109a7739c5e77bd44d4001b7886497b2875a3b15d28144a1d4e68f2",
+     "paths": 693,
+     "merges": 176,
+     "solver_calls": 1424,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "data.length <= 5 && before >= 0 && before <= 6",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T2.2-marked": {
+   "parent": {
+    "jvm": {
+     "points": 8525,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.929,
+     "output": "T2.2-marked.parent.json",
+     "sha256": "6a67efa46a8fa16d697ce351c675e723be41120cdc0117aa40947b6ba744475d",
+     "paths": 747,
+     "merges": 230,
+     "solver_calls": 1017,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "data.length <= 5 && before >= 0 && before <= 5 && behind >= 0 && behind <= 5",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 8525,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 1.065,
+     "output": "T2.2-marked.fix.json",
+     "sha256": "153edaeb8da55566ca6de9431e95693731c556f4ff408af6a4652a92f757e5cd",
+     "paths": 747,
+     "merges": 230,
+     "solver_calls": 1017,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "data.length <= 5 && before >= 0 && before <= 5 && behind >= 0 && behind <= 5",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T2.3-history": {
+   "parent": {
+    "jvm": {
+     "points": 960,
+     "false": 149,
+     "threw": 0,
+     "first": [
+      "[239] 40 8 -> false",
+      "[239] 40 9 -> false",
+      "[239] 40 10 -> false",
+      "[239] 40 11 -> false",
+      "[239] 40 12 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.645,
+     "output": "T2.3-history.parent.json",
+     "sha256": "1e0d4761f24ca7743b01c6254e2779871a7043a3aa22e4b7b50c2d89741872d9",
+     "paths": 291,
+     "loops": [
+      "Study.history at pc 12",
+      "org.apache.commons.io.input.BOMInputStream.readBom at pc 26"
+     ],
+     "relations": [
+      "Study.history at pc 12: BOMInputStream.fbIndex <= history's local 1",
+      "Study.history at pc 12: BOMInputStream.fbIndex = BOMInputStream.markedAtStart + 1 or BOMInputStream.fbIndex <= BOMInputStream.markFbIndex",
+      "Study.history at pc 12: BOMInputStream.fbIndex = ByteArrayInputStream.mark + 1 or BOMInputStream.fbIndex <= BOMInputStream.markFbIndex",
+      "Study.history at pc 12: BOMInputStream.fbIndex = ByteArrayInputStream.pos + 1 or BOMInputStream.fbIndex <= BOMInputStream.markFbIndex",
+      "Study.history at pc 12: BOMInputStream.markFbIndex <= history's local 1",
+      "Study.history at pc 12: BOMInputStream.markFbIndex = BOMInputStream.markedAtStart or BOMInputStream.fbIndex <= BOMInputStream.markFbIndex",
+      "Study.history at pc 12: BOMInputStream.markFbIndex = ByteArrayInputStream.mark or BOMInputStream.fbIndex <= BOMInputStream.markFbIndex",
+      "Study.history at pc 12: BOMInputStream.markFbIndex = ByteArrayInputStream.pos or BOMInputStream.fbIndex <= BOMInputStream.markFbIndex",
+      "Study.history at pc 12: BOMInputStream.markedAtStart <= history's local 1",
+      "Study.history at pc 12: BOMInputStream.markedAtStart = ByteArrayInputStream.mark",
+      "Study.history at pc 12: BOMInputStream.markedAtStart = ByteArrayInputStream.pos",
+      "Study.history at pc 12: ByteArrayInputStream.mark <= history's local 1",
+      "Study.history at pc 12: ByteArrayInputStream.mark = ByteArrayInputStream.pos",
+      "Study.history at pc 12: ByteArrayInputStream.pos <= history's local 1",
+      "Study.history at pc 12: Study.at <= history's local 1",
+      "Study.history at pc 12: Study.at = BOMInputStream.fbIndex - 1 or BOMInputStream.fbIndex <= BOMInputStream.markFbIndex",
+      "Study.history at pc 12: Study.at = BOMInputStream.markFbIndex or BOMInputStream.fbIndex <= BOMInputStream.markFbIndex",
+      "Study.history at pc 12: Study.at = BOMInputStream.markFbIndex or BOMInputStream.markFbIndex >= 1",
+      "Study.history at pc 12: Study.at = BOMInputStream.markedAtStart",
+      "Study.history at pc 12: Study.at = ByteArrayInputStream.mark",
+      "Study.history at pc 12: Study.at = ByteArrayInputStream.pos",
+      "Study.history at pc 12: Study.at = Study.marked",
+      "Study.history at pc 12: Study.marked <= history's local 1",
+      "Study.history at pc 12: Study.marked = BOMInputStream.fbIndex - 1 or BOMInputStream.fbIndex <= BOMInputStream.markFbIndex",
+      "Study.history at pc 12: Study.marked = BOMInputStream.markFbIndex or BOMInputStream.fbIndex <= BOMInputStream.markFbIndex",
+      "Study.history at pc 12: Study.marked = BOMInputStream.markFbIndex or BOMInputStream.markFbIndex >= 1",
+      "Study.history at pc 12: Study.marked = BOMInputStream.markedAtStart",
+      "Study.history at pc 12: Study.marked = ByteArrayInputStream.mark",
+      "Study.history at pc 12: Study.marked = ByteArrayInputStream.pos",
+      "Study.history at pc 12: history's local 4 <= history's local 1",
+      "org.apache.commons.io.input.BOMInputStream.readBom at pc 26: ByteArrayInputStream.pos <= ByteArrayInputStream.count",
+      "org.apache.commons.io.input.BOMInputStream.readBom at pc 26: readBom's local 1 <= ByteArrayInputStream.count",
+      "org.apache.commons.io.input.BOMInputStream.readBom at pc 26: readBom's local 1 = ByteArrayInputStream.pos",
+      "org.apache.commons.io.input.BOMInputStream.readBom at pc 26: readBom's local 1 = readBom's local 4",
+      "org.apache.commons.io.input.BOMInputStream.readBom at pc 26: readBom's local 4 <= ByteArrayInputStream.count",
+      "org.apache.commons.io.input.BOMInputStream.readBom at pc 26: readBom's local 4 = ByteArrayInputStream.pos"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Study",
+       "method": "history",
+       "pc": 12,
+       "line": 57,
+       "unwind": 1
+      },
+      {
+       "class": "java.util.stream.StreamOpFlag$MaskBuilder",
+       "method": "build",
+       "pc": 9,
+       "line": 424,
+       "unwind": 1
+      },
+      {
+       "class": "org.apache.commons.io.input.BOMInputStream",
+       "method": "readBom",
+       "pc": 26,
+       "line": 477,
+       "unwind": 1,
+       "trips": 3,
+       "covering_unwind": 3
+      }
+     ],
+     "solver_calls": 796,
+     "verdict": "open",
+     "blocker": "a loop was not fully unwound with --unwind 1 (java.util.stream.StreamOpFlag$MaskBuilder.build at pc 9; no invariant was found that covers its further iterations: an iteration changes a cell of a java.lang.Object[], which holds a reference)"
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 960,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.109,
+     "output": "T2.3-history.fix.json",
+     "sha256": "aeb96873b7c4f5470ff8a6309063c0d6d6b2c0440e0f94446801d67f4fa12b31",
+     "paths": 9,
+     "exhausted_unwinding": [
+      {
+       "class": "Study",
+       "method": "history",
+       "pc": 12,
+       "line": 57,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 25,
+     "verdict": "open",
+     "blocker": "a loop was not fully unwound with --unwind 1 (Study.history at pc 12; no invariant was found that covers its further iterations: an iteration changes the field firstBytes of a org.apache.commons.io.input.BOMInputStream, which holds a reference)"
+    }
+   }
+  },
+  "T2.4-control": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.16,
+     "output": "T2.4-control.parent.json",
+     "sha256": "15974276abce0e15cb728cede2a1b84d8bcb49b45a454b38cdeef8129218ab45",
+     "paths": 25,
+     "solver_calls": 78,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "before == 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.105,
+     "output": "T2.4-control.fix.json",
+     "sha256": "c582275a29ba3b37553176cae9befcb24926d44f9abd2a54136965cb80bf28a0",
+     "paths": 25,
+     "solver_calls": 78,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "before == 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T2.5-false": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.241,
+     "output": "T2.5-false.parent.json",
+     "sha256": "ef21834c1b912e8204aff0dad452e38a37bd40b3461eea91768d7eea70352879",
+     "paths": 24,
+     "solver_calls": 127,
+     "verdict": "refuted",
+     "witness": "1",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "1 -> false"
+       ]
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "1 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.267,
+     "output": "T2.5-false.fix.json",
+     "sha256": "42c5d2d475eed1d5e1dd36e9fc6eed9a66178b1564ea240ab965dbd1b75d254b",
+     "paths": 24,
+     "solver_calls": 151,
+     "verdict": "refuted",
+     "witness": "1",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "1 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

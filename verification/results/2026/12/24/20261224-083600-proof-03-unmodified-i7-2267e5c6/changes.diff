@@ -1,0 +1,297 @@
+Binary file verification/experiments/proof-03-stateful-io/runs/unmodified/I7/raw.tar.gz changed
+--- /dev/null
++++ b/verification/experiments/proof-03-stateful-io/runs/unmodified/I7/result.json
+@@ -0,0 +1,293 @@
++{
++ "schema": "stateful-io-run/v1",
++ "label": "unmodified",
++ "case": "I7",
++ "registrationSha256": "09d50e5f2358dd690ea53d91a8fe6e3e735390acea23d519e65d60883a73aef9",
++ "checkerSha256": "013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8",
++ "leastSeconds": 240,
++ "job": "20261224-083600-proof-03-unmodified-i7-2267e5c6",
++ "source": "fe30ad7a0c8dc75e13c1018285d492d9788da35d",
++ "deployments": {
++  "fix": {
++   "archives": [
++    {
++     "file": "avro-1.12.0-SNAPSHOT.jar",
++     "sha256": "429cb5bd9d15a544ee1d212c6d7bc077ee16b79f06f22f48bc448f2309eb3d64"
++    },
++    {
++     "file": "jackson-core-2.15.2.jar",
++     "sha256": "303c99e82b1faa91a0bae5d8fbeb56f7e2adf9b526a900dd723bf140d62bd4b4"
++    },
++    {
++     "file": "jackson-databind-2.15.2.jar",
++     "sha256": "0eb2fdad6e40ab8832a78c9b22f58196dd970594e8d3d5a26ead87847c4f3a96"
++    },
++    {
++     "file": "jackson-annotations-2.15.2.jar",
++     "sha256": "04e21f94dcfee4b078fa5a5f53047b785aaba69d19de392f616e7a7fe5d3882f"
++    },
++    {
++     "file": "commons-compress-1.22.jar",
++     "sha256": "53d04a0efc7223baecaa303bd5d298eb0600e6b82b4076f9cecd558b97ba760b"
++    },
++    {
++     "file": "snappy-java-1.1.10.4.jar",
++     "sha256": "55b30c94e5c4cc2d4b6976916098d0678a8a6cc7427fa8c875621bd94e731ac8"
++    },
++    {
++     "file": "xz-1.9.jar",
++     "sha256": "211b306cfc44f8f96df3a0a3ddaf75ba8c5289eed77d60d72f889bb855f535e5"
++    },
++    {
++     "file": "zstd-jni-1.5.5-5.jar",
++     "sha256": "c78d4e139894f555d956d12fbfcf3d45af751d4b2f183880ed5f99b69b284416"
++    },
++    {
++     "file": "slf4j-api-1.7.36.jar",
++     "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0"
++    }
++   ],
++   "subjectFrom": "avro-1.12.0-SNAPSHOT.jar"
++  }
++ },
++ "answers": {
++  "I7.1-from-start": {
++   "fix": {
++    "strict": {
++     "seconds": 0.052,
++     "output": "I7.1-from-start.fix.json",
++     "sha256": "871943b1c3b7673f3a187d91d6946dfde2e39d1530fae2fd753bed6dc6cbdc78",
++     "paths": 13,
++     "solver_calls": 259,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.avro.SystemLimitException.<clinit>()V (org.apache.avro.SystemLimitException.<clinit>() at org.apache.avro.io.BinaryDecoder.readBytes:308). With --gaps assume it assumes instead that org.apache.avro.SystemLimitException.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "I7.2-positioned": {
++   "fix": {
++    "strict": {
++     "seconds": 0.083,
++     "output": "I7.2-positioned.fix.json",
++     "sha256": "627894dfe5fdac8186c9299285c107a0f0bb9624a16040d73bf1ddfe0cb57a39",
++     "paths": 25,
++     "solver_calls": 320,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.avro.SystemLimitException.<clinit>()V (org.apache.avro.SystemLimitException.<clinit>() at org.apache.avro.io.BinaryDecoder.readBytes:308). With --gaps assume it assumes instead that org.apache.avro.SystemLimitException.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "I7.3-sliced": {
++   "fix": {
++    "strict": {
++     "seconds": 0.088,
++     "output": "I7.3-sliced.fix.json",
++     "sha256": "358fafb3f24907907c6254e8f4b44a11c32f33e9eea66a62b5f67e1c0df6e0e9",
++     "paths": 25,
++     "solver_calls": 336,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.avro.SystemLimitException.<clinit>()V (org.apache.avro.SystemLimitException.<clinit>() at org.apache.avro.io.BinaryDecoder.readBytes:308). With --gaps assume it assumes instead that org.apache.avro.SystemLimitException.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "I7.4-cut-short": {
++   "fix": {
++    "strict": {
++     "seconds": 0.047,
++     "output": "I7.4-cut-short.fix.json",
++     "sha256": "aeacf76ed58f9f1bf0d4446e050590b7297c3b32b30bd665c9644bfe14a5e2aa",
++     "paths": 8,
++     "solver_calls": 9,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.avro.SystemLimitException.<clinit>()V (org.apache.avro.SystemLimitException.<clinit>() at org.apache.avro.io.BinaryDecoder.readBytes:308). With --gaps assume it assumes instead that org.apache.avro.SystemLimitException.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "I7.5-view-ignored": {
++   "fix": {
++    "strict": {
++     "seconds": 0.056,
++     "output": "I7.5-view-ignored.fix.json",
++     "sha256": "eb60234e3d53575b41cf93688558fe908b8944c06baebbaac292d40a2cf956d9",
++     "paths": 23,
++     "solver_calls": 99,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.lang.RuntimeException.<init>(Ljava/lang/Throwable;)V@jdk-21.0.13 (java.lang.RuntimeException.<init>(java.lang.Throwable) at org.apache.avro.Conversions$BigDecimalConversion.fromBytes:186); class-initializer:org.apache.avro.SystemLimitException.<clinit>()V (org.apache.avro.SystemLimitException.<clinit>() at org.apache.avro.io.BinaryDecoder.readBytes:308). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption"
++    }
++   }
++  },
++  "I7.6-control": {
++   "fix": {
++    "strict": {
++     "seconds": 0.04,
++     "output": "I7.6-control.fix.json",
++     "sha256": "96af3cef2fb2f0f5bc11922163176d63d4c6f91a98525fe04c5711803a743901",
++     "paths": 3,
++     "solver_calls": 2,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.avro.SystemLimitException.<clinit>()V (org.apache.avro.SystemLimitException.<clinit>() at org.apache.avro.io.BinaryDecoder.readBytes:308). With --gaps assume it assumes instead that org.apache.avro.SystemLimitException.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "I7.7-false": {
++   "fix": {
++    "strict": {
++     "seconds": 0.041,
++     "output": "I7.7-false.fix.json",
++     "sha256": "7210c9aaf939fa3cb9314a2b70572300039b01eb26d37a6178af267213d1379e",
++     "paths": 3,
++     "solver_calls": 2,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.avro.SystemLimitException.<clinit>()V (org.apache.avro.SystemLimitException.<clinit>() at org.apache.avro.io.BinaryDecoder.readBytes:308). With --gaps assume it assumes instead that org.apache.avro.SystemLimitException.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "I7.8-from-start": {
++   "fix": {
++    "strict": {
++     "seconds": 0.506,
++     "output": "I7.8-from-start.fix.json",
++     "sha256": "a14ccd5e726968caf98f4617c8e0abed31647470e90c2a332eacc519b101b661",
++     "paths": 2,
++     "solver_calls": 60,
++     "verdict": "open",
++     "blocker": "outside the fragment: reads static field java.math.BigInteger.posConst from Study.decodes"
++    }
++   }
++  },
++  "I7.9-positioned": {
++   "fix": {
++    "strict": {
++     "seconds": 0.568,
++     "output": "I7.9-positioned.fix.json",
++     "sha256": "461629469dc329691eb7b070178785cdef954e7c5a765f645847039f0e343194",
++     "paths": 2,
++     "solver_calls": 77,
++     "verdict": "open",
++     "blocker": "outside the fragment: reads static field java.math.BigInteger.posConst from Study.decodes"
++    }
++   }
++  },
++  "I7.10-sliced": {
++   "fix": {
++    "strict": {
++     "seconds": 0.506,
++     "output": "I7.10-sliced.fix.json",
++     "sha256": "407d7c5c765eaf5d805beaef336f96eba2e5a1196521c9ab01b62ac08786bb21",
++     "paths": 2,
++     "solver_calls": 79,
++     "verdict": "open",
++     "blocker": "outside the fragment: reads static field java.math.BigInteger.posConst from Study.decodes"
++    }
++   }
++  },
++  "I7.11-cut-short": {
++   "fix": {
++    "strict": {
++     "seconds": 0.533,
++     "output": "I7.11-cut-short.fix.json",
++     "sha256": "16953f4a04065c5f05c7251c6bbf64a253d70782489d3b8eb1e26e9f7afa0c60",
++     "paths": 2,
++     "solver_calls": 20,
++     "verdict": "open",
++     "blocker": "outside the fragment: reads static field java.math.BigInteger.posConst from Study.decodes"
++    }
++   }
++  },
++  "I7.12-view-ignored": {
++   "fix": {
++    "strict": {
++     "seconds": 0.617,
++     "output": "I7.12-view-ignored.fix.json",
++     "sha256": "4e4b81724b46ba0274678dc44ebf87a60a5edcce435416b4bb8f6b5a24aa06ab",
++     "paths": 18,
++     "solver_calls": 153,
++     "verdict": "open",
++     "blocker": "outside the fragment: reads static field java.math.BigInteger.ZERO from org.apache.avro.Conversions$BigDecimalConversion.fromBytes"
++    }
++   }
++  },
++  "I7.13-control": {
++   "fix": {
++    "strict": {
++     "seconds": 0.56,
++     "output": "I7.13-control.fix.json",
++     "sha256": "ae7172344a4c7fbe45ea7a10e65c5a860a0a37392b6eb8a51d1dea49f92ebc74",
++     "paths": 3,
++     "solver_calls": 6,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "scale == 2",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "the class initializer of org.apache.avro.SystemLimitException was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 edd7a3868805), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read the system properties org.apache.avro.limits.bytes.maxLength, not set; org.apache.avro.limits.collectionItems.maxLength, not set; org.apache.avro.limits.string.maxLength, not set, and the result holds where each is as it was; it initialized org.apache.avro.AvroRuntimeException besides, and left each in the state the class has initialized alone, every value of it compared (one the observation does not hold by what the observer read of it: an object's fields, a lambda's method and captured values, a collection's elements); and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
++       "basis": "engine",
++       "id": "observed-initializer:org.apache.avro.SystemLimitException:edd7a3868805763fff7ec62cb20ab7a3768af7cdbab7705a2f48c7eabe4c0fef:6a1de8e30cd469c95f154080e4215d110ad200d708ba3e78ea32c0d2bac46f7b"
++      }
++     ]
++    }
++   }
++  },
++  "I7.14-false": {
++   "fix": {
++    "strict": {
++     "seconds": 0.573,
++     "output": "I7.14-false.fix.json",
++     "sha256": "f4d232f2e76391334a20ac1f8b6e7b6f206b29c65680893696da05278ad388ef",
++     "paths": 1,
++     "solver_calls": 2,
++     "verdict": "open",
++     "blocker": "outside the fragment: reads static field java.math.BigInteger.posConst from Study.scaleFree"
++    }
++   }
++  },
++  "I7.15-view-ignored": {
++   "fix": {
++    "strict": {
++     "seconds": 0.582,
++     "output": "I7.15-view-ignored.fix.json",
++     "sha256": "5a1edf366f247d18d3db571e86c24ae1d92be872df3b756a32d33f549345b24d",
++     "paths": 18,
++     "solver_calls": 184,
++     "verdict": "open",
++     "blocker": "outside the fragment: reads static field java.math.BigInteger.ZERO from org.apache.avro.Conversions$BigDecimalConversion.fromBytes"
++    }
++   }
++  },
++  "I7.16-control": {
++   "fix": {
++    "strict": {
++     "seconds": 0.348,
++     "output": "I7.16-control.fix.json",
++     "sha256": "b854ae427f4f2b9b1755f71ef446ac837363378cdc70b49283c012701a5d3734",
++     "paths": 3,
++     "solver_calls": 6,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.lang.RuntimeException.<init>(Ljava/lang/Throwable;)V@jdk-21.0.13 (java.lang.RuntimeException.<init>(java.lang.Throwable) at org.apache.avro.Conversions$BigDecimalConversion.fromBytes:186). With --gaps assume it assumes instead that java.lang.RuntimeException.<init>(java.lang.Throwable) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "I7.17-false": {
++   "fix": {
++    "strict": {
++     "seconds": 0.402,
++     "output": "I7.17-false.fix.json",
++     "sha256": "aadcc343bbf39e0dbabd3cb996f8540ee19b8c22359410d23ae2f261957f0f2f",
++     "paths": 3,
++     "solver_calls": 6,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.lang.RuntimeException.<init>(Ljava/lang/Throwable;)V@jdk-21.0.13 (java.lang.RuntimeException.<init>(java.lang.Throwable) at org.apache.avro.Conversions$BigDecimalConversion.fromBytes:186). With --gaps assume it assumes instead that java.lang.RuntimeException.<init>(java.lang.Throwable) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++    }
++   }
++  }
++ }
++}

@@ -59,6 +59,7 @@ def schedule(authority, event):
 
 
 def _materialize_candidates(authority, revision, directory):
+    import judged_results
     import review_candidates
     from factory.landing import writer_outputs
 
@@ -67,18 +68,30 @@ def _materialize_candidates(authority, revision, directory):
         .decode()
         .split("\0")
     )
+    judged = [p for p in listing if p.endswith("/" + judged_results.FILE)]
     paths = [p for p in listing if p.endswith(("/comparison.json", "/review.json", "/handoff.json", "/plan.json"))]
     writer_outputs.materialize(
-        authority, revision, [*paths, review_candidates.DECISIONS, review_candidates.REGISTER_PAGE], directory
+        authority, revision, [*paths, *judged, review_candidates.DECISIONS, review_candidates.REGISTER_PAGE], directory
+    )
+    cases = [case for path in judged if (directory / (case := path.rpartition("/")[0]) / "review.json").is_file()]
+    writer_outputs.materialize(
+        authority, revision, set().union(*(judged_results.material(directory, case, listing) for case in cases)), directory
     )
     writer_outputs.materialize(authority, revision, review_candidates.confirmation.references(directory), directory)
 
 
 def candidate_outputs(authority, revision, directory):
+    """The page of findings, and first the judgments that landed with their cases."""
+    import judged_results
     import review_candidates
 
     _materialize_candidates(authority, revision, directory)
-    return {review_candidates.PAGE: review_candidates.render(directory).encode()}
+    decisions = directory / review_candidates.DECISIONS
+    before = decisions.read_bytes() if decisions.is_file() else None
+    for case, lacking in judged_results.recorded(directory).items():
+        print(f"writer: {case} is judged and not recorded: {'; '.join(lacking)[:400]}", file=sys.stderr)
+    after = decisions.read_bytes() if decisions.is_file() else None
+    return {review_candidates.PAGE: review_candidates.render(directory).encode(), **({review_candidates.DECISIONS: after} if after != before else {})}
 
 
 def finding_outputs(authority, revision, folder):
@@ -355,45 +368,6 @@ def render(services, authority, event):
         return payload
 
 
-def classify(services, authority, args, expected=None):
-    import review_candidates
-
-    before = expected or authority.ref(LINE)
-    with scratch("classify-candidate-") as tmp:
-        path = Path(tmp)
-        _materialize_candidates(authority, before, path)
-        old = review_candidates.decisions(path)
-        if args.evidence and not args.evidence.startswith("https://"):
-            from factory.landing import writer_outputs
-
-            writer_outputs.materialize(authority, before, [args.evidence.split("#", 1)[0]], path)
-        rows = review_candidates.classify(
-            path, args.ids, args.kind, args.why, args.by or review_candidates.who(), args.evidence, args.entry, args.at
-        )
-        new = review_candidates.decisions(path)
-    fields = {
-        "base": before,
-        "decisions": {row["id"]: {"expected": old.get(row["id"]), "proposed": new[row["id"]]} for row in rows},
-    }
-    repo = authority.baseline()["repository"]
-    logical = key(["ClassifyCandidates", fields])
-    with authority.ledger() as ledger:
-        cmd = ledger.issue(repo, logical, "ClassifyCandidates", "review-candidates", fields, ["classify"], select=False)
-    from factory.landing import writer_effects
-
-    event = key([repo, "ClassifyCandidates", cmd["id"]])
-    with authority.ledger() as ledger:
-        ledger.retry(event, "classify")
-    receipts = writer_effects.work(
-        authority, "classify", lambda e: apply_decisions(services, authority, e), event=event
-    )
-    with authority.ledger() as ledger:
-        settled = ledger.command(logical)
-    if settled["state"] != "completed":
-        raise review_candidates.Problem(f"classification {logical} is pending: {receipts}")
-    return rows
-
-
 def choose(services, authority, ident, choice, why, issue=None):
     """Build a filing choice from the canonical writer line so recent admissions are visible."""
     import finding_decisions
@@ -476,50 +450,19 @@ def _confirmed(services, authority, cmd):
 
 
 def apply_decisions(services, authority, event):
-    import review_candidates
-    from factory.landing import writer_outputs
+    """Record the assessments or the filing choice that a request asks for, once."""
+    import finding_disclosure
+    from publication_guard import protected
 
     with authority.ledger() as ledger:
         cmd = ledger.command(event["command"])
         if cmd["state"] == "completed":
             return cmd["answer"]
-        if "confirmation" in cmd["payload"]:
-            answer = _confirmed(services, authority, cmd)
-            from publication_guard import protected
-            import finding_disclosure
-            guarded = protected(authority.root)
-            with ledger.transaction():
-                if guarded:
-                    finding_disclosure.reconsider(ledger, event, cmd)
-                ledger.answer(cmd["id"], "completed", answer)
-            return answer
-        before = authority.ref(LINE)
-        with scratch("candidate-decisions-") as tmp:
-            folder = Path(tmp)
-            _materialize_candidates(authority, before, folder)
-            decision_map = review_candidates.decisions(folder)
-            for identity, update in cmd["payload"]["decisions"].items():
-                actual = decision_map.get(identity)
-                if actual != update["expected"] and actual != update["proposed"]:
-                    raise WriterError(
-                        "conflicting classification for "
-                        + identity
-                        + ". Both the existing row and command are retained"
-                    )
-                decision_map[identity] = update["proposed"]
-            doc = review_candidates.encoded(folder, decision_map).encode()
-            target = folder / review_candidates.DECISIONS
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(doc)
-            files = {
-                review_candidates.DECISIONS: doc,
-                review_candidates.PAGE: review_candidates.render(folder).encode(),
-            }
-            result = writer_outputs.publish(
-                authority, services, "classification/" + cmd["id"], before, files, "Classify review candidates"
-            )
-        answer = {"revision": result["after"], "decisions": sorted(cmd["payload"]["decisions"])}
+        answer = _confirmed(services, authority, cmd)
+        guarded = protected(authority.root)
         with ledger.transaction():
+            if guarded:
+                finding_disclosure.reconsider(ledger, event, cmd)
             ledger.answer(cmd["id"], "completed", answer)
         return answer
 

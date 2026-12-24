@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-224200-proof-01-arithmetic-pin-d777f601",
+  "title": "Pin the inputs of the setup proof-01-arithmetic",
+  "description": "The pin job of the setup request verification/setups/proof-01-arithmetic/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "proof-01-arithmetic"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "proof-01-arithmetic-pin",
+    "row": "pin",
+    "work": "d777f6014f669766357ff9445952544bf2d3c3c3ec88d6d82cccc4014378e7e3"
+  },
+  "submitted": {
+    "by": "the setup agent of briefs/accepted/proof-01-arithmetic.md, following the /run-setup skill",
+    "at": "2026-12-23T22:42:00+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "5G",
+    "duration": "5m",
+    "timeout": "45m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/proof-01-arithmetic/request.json --run --out verification/setups/proof-01-arithmetic/pins.json --inputs a1dd4bd00e61abc901aff6905b0bdb50d9b0339ecaf39315dc408fd086b9195a"
+    }
+  ],
+  "outputs": [
+    "verification/setups/proof-01-arithmetic/pins.json",
+    "verification/setups/proof-01-arithmetic/pin-snapshots/a1dd4bd00e61abc901aff6905b0bdb50d9b0339ecaf39315dc408fd086b9195a"
+  ]
+}

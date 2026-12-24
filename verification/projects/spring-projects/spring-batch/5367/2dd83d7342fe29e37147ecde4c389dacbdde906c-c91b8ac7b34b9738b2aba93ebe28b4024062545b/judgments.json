@@ -1,0 +1,59 @@
+{
+ "schema": "judgments/v1",
+ "results": [
+  {
+   "claim": "J02.5",
+   "outcome": "report",
+   "title": "ExitStatus loses its exception in replaceExitCode and addExitDescription",
+   "why": "Both methods return a copy of the exit status. The copy has no exception any more, although the original has one.",
+   "against": "The original status still has the exception, and the stack trace in the description is not affected.",
+   "promise": {
+    "says": "Both return a new ExitStatus with the same properties but a new exit code or description",
+    "url": "https://github.com/spring-projects/spring-batch/blob/c91b8ac7b34b9738b2aba93ebe28b4024062545b/spring-batch-core/src/main/java/org/springframework/batch/core/ExitStatus.java",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever changes the exit code in a listener and reads the exception later",
+    "effect": "data",
+    "input": "ordinary"
+   },
+   "attack": "no: only the program's own status object is concerned",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "ExitStatus exception replaceExitCode; addExitDescription; exitException lost",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/LostException.java",
+   "shows": "replaceExitCode:     null\naddExitDescription:  null",
+   "cause": "https://github.com/spring-projects/spring-batch/blob/c6d67d9c8cf287f4f86932c6593f58d29c0b41f6/spring-batch-core/src/main/java/org/springframework/batch/core/ExitStatus.java#L249"
+  },
+  {
+   "claim": "J02.6",
+   "outcome": "report",
+   "title": "ExitStatus loses its exception in addExitDescription",
+   "why": "Both methods return a copy of the exit status. The copy has no exception any more, although the original has one.",
+   "against": "The original status still has the exception, and the stack trace in the description is not affected.",
+   "promise": {
+    "says": "Both return a new ExitStatus with the same properties but a new exit code or description",
+    "url": "https://github.com/spring-projects/spring-batch/blob/c91b8ac7b34b9738b2aba93ebe28b4024062545b/spring-batch-core/src/main/java/org/springframework/batch/core/ExitStatus.java",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever changes the exit code in a listener and reads the exception later",
+    "effect": "data",
+    "input": "ordinary"
+   },
+   "attack": "no: only the program's own status object is concerned",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "ExitStatus exception replaceExitCode; addExitDescription; exitException lost",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/LostException.java",
+   "sameAs": "J02.5",
+   "shows": "addExitDescription:  null"
+  }
+ ]
+}

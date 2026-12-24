@@ -1,0 +1,561 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "related",
+ "case": "T3",
+ "registrationSha256": "335f3d1e0a101c7c1f67c4fea514302645a90ed3140bf62862ce3cf33789c854",
+ "checkerSha256": "c569ccf840b90cfc3a2c379edaa38ab3785cfcb422f190af216240fafaf11511",
+ "leastSeconds": 240,
+ "job": "20261224-151200-proof-03-related-t3-b1fb3db7",
+ "source": "0003c9b05431807ebd761192d160f81e2ae94980",
+ "deployments": {
+  "parent": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "aa994b17ba32d346a81336a3d72fcaa70c380549f984282cfd402d5a92212707"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  },
+  "fix": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "14eea4dc0e4a6b7bbd5e9adc877bbbaeee5d1d2077d0c1a8218eb57f081cfc79"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "T3.1-reads": {
+   "parent": {
+    "jvm": {
+     "points": 1344,
+     "false": 528,
+     "threw": 0,
+     "first": [
+      "1 1 0 0 -> false",
+      "1 1 0 1 -> false",
+      "1 1 0 2 -> false",
+      "1 1 0 3 -> false",
+      "1 1 0 4 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.198,
+     "output": "T3.1-reads.parent.json",
+     "sha256": "4a348bfa38b285510275c5170abfd3748b73cd908bda82e40285858a1f46abdc",
+     "paths": 66,
+     "exhausted_unwinding": [
+      {
+       "class": "Study",
+       "method": "reads",
+       "pc": 30,
+       "line": 27,
+       "unwind": 1
+      },
+      {
+       "class": "org.apache.commons.io.input.BOMInputStream",
+       "method": "read",
+       "pc": 18,
+       "line": 432,
+       "unwind": 1
+      },
+      {
+       "class": "org.apache.commons.io.input.BOMInputStream",
+       "method": "readBom",
+       "pc": 26,
+       "line": 457,
+       "unwind": 1,
+       "trips": 3,
+       "covering_unwind": 3
+      }
+     ],
+     "solver_calls": 113,
+     "verdict": "refuted",
+     "witness": "1,20,0,20",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "1 20 0 20 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1344,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 39.232,
+     "output": "T3.1-reads.fix.json",
+     "sha256": "3cbd4fdfd209a09a93194e488907f3ae9696effc25d528c75f4aac48e4ffc78c",
+     "paths": 1881,
+     "merges": 532,
+     "loops": [
+      "Study.reads at pc 30",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18"
+     ],
+     "relations": [
+      "Study.reads at pc 30: Bytes.at - Study.told stays what it was",
+      "Study.reads at pc 30: Bytes.at <= Bytes.length",
+      "Study.reads at pc 30: Bytes.at = Study.told",
+      "Study.reads at pc 30: Bytes.at >= Study.fbIndex",
+      "Study.reads at pc 30: Bytes.at >= the length of ArrayList.a",
+      "Study.reads at pc 30: Bytes.at is what it was or Study.fbIndex < Bytes.length",
+      "Study.reads at pc 30: Bytes.at is what it was or Study.fbIndex >= 1",
+      "Study.reads at pc 30: Bytes.at is what it was or Study.fbIndex >= the length of ArrayList.a",
+      "Study.reads at pc 30: Study.fbIndex <= 4 * reads's local 7",
+      "Study.reads at pc 30: Study.fbIndex <= Bytes.length",
+      "Study.reads at pc 30: Study.fbIndex <= Study.told",
+      "Study.reads at pc 30: Study.fbIndex <= the length of Study.firstBytes",
+      "Study.reads at pc 30: Study.fbIndex <= the length of reads's local 6",
+      "Study.reads at pc 30: Study.told <= Bytes.length",
+      "Study.reads at pc 30: Study.told >= the length of ArrayList.a",
+      "Study.reads at pc 30: Study.told is what it was or Bytes.at > the length of Study.firstBytes",
+      "Study.reads at pc 30: Study.told is what it was or Study.fbIndex >= 1",
+      "Study.reads at pc 30: Study.told is what it was or Study.fbIndex >= the length of ArrayList.a",
+      "Study.reads at pc 30: reads's local 7 <= reads's local 2",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex <= 0 or read's local 3 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex <= 0 or read's local 3 < the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex <= 0 or read's local 5 < Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex <= 0 or read's local 5 < Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex <= 0 or read's local 5 < Study.include",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex <= 0 or read's local 5 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex <= 1 or read's local 5 >= 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex <= 2 * read's local 2",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex <= 2 * read's local 4",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex <= Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex <= Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex <= Bytes.most",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex <= Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex <= the length of ArrayList.a",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex <= the length of Study.firstBytes",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex <= the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex >= Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex >= Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex >= Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex is what it was or read's local 3 < Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex is what it was or read's local 3 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex is what it was or read's local 3 < the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex is what it was or read's local 5 < Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex is what it was or read's local 5 < Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex is what it was or read's local 5 < Study.include",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: Study.fbIndex is what it was or read's local 5 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: cell 0 is what it was",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: cell 1 is what it was",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: cell 2 is what it was",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 + read's local 3 stays what it was",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 + read's local 4 stays what it was",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 - Study.fbIndex stays what it was",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 - read's local 3 stays what it was",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 <= 0 or Study.fbIndex > read's local 5",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 <= 0 or Study.fbIndex >= the length of ArrayList.a",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 <= 0 or read's local 3 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 <= 0 or read's local 3 < the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 <= Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 <= Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 <= Bytes.most",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 <= Study.fbIndex",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 <= Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 <= read's local 3",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 <= the length of ArrayList.a",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 <= the length of Study.firstBytes",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 <= the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = Study.fbIndex",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = Study.fbIndex or Study.fbIndex > Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = Study.fbIndex or Study.fbIndex > Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = Study.fbIndex or Study.fbIndex > Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = Study.fbIndex or Study.fbIndex > the length of ArrayList.a",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = Study.fbIndex or Study.fbIndex >= 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = Study.fbIndex or Study.fbIndex >= the length of ArrayList.a",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = Study.fbIndex or Study.fbIndex >= the length of Study.firstBytes",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = Study.fbIndex or read's local 3 < the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = Study.fbIndex or read's local 3 <= Study.fbIndex",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = Study.fbIndex or read's local 5 < Study.fbIndex",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = Study.fbIndex or read's local 5 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = read's local 3 - 3 or read's local 3 < Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = read's local 3 - 3 or read's local 3 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = read's local 3 - 3 or read's local 3 < the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = read's local 4",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = read's local 5 or Study.fbIndex > Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = read's local 5 or Study.fbIndex >= 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = read's local 5 or Study.fbIndex >= the length of ArrayList.a",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = read's local 5 or Study.fbIndex >= the length of Study.firstBytes",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = read's local 5 or read's local 3 < Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = read's local 5 or read's local 3 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = read's local 5 or read's local 3 < the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = read's local 5 or read's local 5 < Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = read's local 5 or read's local 5 < Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = read's local 5 or read's local 5 < Study.fbIndex",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 = read's local 5 or read's local 5 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 >= Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 >= Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 >= Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 2 >= read's local 5",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 + Study.fbIndex stays what it was",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 + read's local 4 stays what it was",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 - read's local 4 stays what it was",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 <= Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 <= Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 <= Bytes.most",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 <= Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 <= the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 = Study.fbIndex + 3 or read's local 3 < Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 = Study.fbIndex + 3 or read's local 3 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 = Study.fbIndex + 3 or read's local 3 < the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 = read's local 4 + 3 or read's local 3 < Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 = read's local 4 + 3 or read's local 3 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 = read's local 4 + 3 or read's local 3 < the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 = read's local 5 + 3 or read's local 3 < Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 = read's local 5 + 3 or read's local 3 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 = read's local 5 + 3 or read's local 3 < the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 >= Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 >= Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 >= Study.fbIndex",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 >= Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 >= read's local 4",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 >= read's local 5",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 >= the length of ArrayList.a",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 >= the length of Study.firstBytes",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 is what it was",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 is what it was or Study.fbIndex > Study.include",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 is what it was or Study.fbIndex > read's local 5",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 is what it was or Study.fbIndex >= 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 is what it was or Study.fbIndex >= the length of ArrayList.a",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 is what it was or read's local 5 < Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 is what it was or read's local 5 < Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 is what it was or read's local 5 < Study.fbIndex",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 3 is what it was or read's local 5 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 - Study.fbIndex stays what it was",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 <= 0 or Study.fbIndex > read's local 5",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 <= 0 or Study.fbIndex >= the length of ArrayList.a",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 <= 0 or read's local 3 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 <= 0 or read's local 3 < the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 <= Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 <= Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 <= Bytes.most",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 <= Study.fbIndex",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 <= Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 <= the length of ArrayList.a",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 <= the length of Study.firstBytes",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 <= the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = Study.fbIndex",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = Study.fbIndex or Study.fbIndex > Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = Study.fbIndex or Study.fbIndex > Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = Study.fbIndex or Study.fbIndex > Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = Study.fbIndex or Study.fbIndex > the length of ArrayList.a",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = Study.fbIndex or Study.fbIndex >= 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = Study.fbIndex or Study.fbIndex >= the length of ArrayList.a",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = Study.fbIndex or Study.fbIndex >= the length of Study.firstBytes",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = Study.fbIndex or read's local 3 < the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = Study.fbIndex or read's local 3 <= Study.fbIndex",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = Study.fbIndex or read's local 5 < Study.fbIndex",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = Study.fbIndex or read's local 5 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = read's local 5 or Study.fbIndex > Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = read's local 5 or Study.fbIndex >= 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = read's local 5 or Study.fbIndex >= the length of ArrayList.a",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = read's local 5 or Study.fbIndex >= the length of Study.firstBytes",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = read's local 5 or read's local 3 < Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = read's local 5 or read's local 3 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = read's local 5 or read's local 3 < the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = read's local 5 or read's local 5 < Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = read's local 5 or read's local 5 < Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = read's local 5 or read's local 5 < Study.fbIndex",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 = read's local 5 or read's local 5 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 >= Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 >= Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 >= Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 4 >= read's local 5",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 + Study.fbIndex stays what it was",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= 0 or Study.fbIndex > Study.include",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= 0 or Study.fbIndex > the length of ArrayList.a",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= 0 or Study.fbIndex >= Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= 0 or Study.fbIndex >= Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= 0 or Study.fbIndex >= Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= 0 or read's local 3 < Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= 0 or read's local 3 < Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= 0 or read's local 3 < Study.fbIndex",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= 0 or read's local 3 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= 0 or read's local 3 < the length of Study.firstBytes",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= 0 or read's local 3 < the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= 0 or read's local 3 <= Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= 0 or read's local 3 <= Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= 0 or read's local 3 <= Study.fbIndex",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= 0 or read's local 3 <= Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= 0 or read's local 3 <= the length of ArrayList.a",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= 2 * read's local 2",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= 2 * read's local 4",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= Bytes.most",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= Study.fbIndex",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= the length of ArrayList.a",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= the length of Study.firstBytes",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 <= the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 = Study.fbIndex or Study.fbIndex > Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 = Study.fbIndex or Study.fbIndex > Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 = Study.fbIndex or Study.fbIndex >= 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 = Study.fbIndex or Study.fbIndex >= the length of ArrayList.a",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 = Study.fbIndex or Study.fbIndex >= the length of Study.firstBytes",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 = Study.fbIndex or read's local 3 < Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 = Study.fbIndex or read's local 3 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 = Study.fbIndex or read's local 3 < the length of read's local 1",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 = Study.fbIndex or read's local 5 < Bytes.at",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 = Study.fbIndex or read's local 5 < Bytes.length",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 = Study.fbIndex or read's local 5 < Study.told",
+      "org.apache.commons.io.input.BOMInputStream.read at pc 18: read's local 5 >= 0 or Study.fbIndex >= 1"
+     ],
+     "solver_calls": 7100,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "length >= 0 && most >= 1 && steps >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "the loop of org.apache.commons.io.input.BOMInputStream.read at pc 18 ends: no local of its frame was found that every iteration leaves greater, or every iteration leaves less, so what is proved holds of the runs in which it ends",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T3.2-told": {
+   "parent": {
+    "jvm": {
+     "points": 1408,
+     "false": 1216,
+     "threw": 0,
+     "first": [
+      "[0] 0 0 -> false",
+      "[0] 0 1 -> false",
+      "[0] 0 2 -> false",
+      "[0] 0 3 -> false",
+      "[0] 1 0 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.295,
+     "output": "T3.2-told.parent.json",
+     "sha256": "e9170ae7ca3d77b6b957036db2c2c1bdb1d364c70552c40ebc2306e9a2c9bb1b",
+     "paths": 81,
+     "solver_calls": 393,
+     "verdict": "refuted",
+     "witness": "0,1,1",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[0] 1 1 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1408,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 1.625,
+     "output": "T3.2-told.fix.json",
+     "sha256": "c351ffc27a642d883c36ac04a8437e8d62753621724490573e884d2548c2477a",
+     "paths": 697,
+     "merges": 180,
+     "solver_calls": 2633,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "data.length <= 5 && first >= 0 && first <= 3 && second >= 0 && second <= 3",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T3.3-control": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.116,
+     "output": "T3.3-control.parent.json",
+     "sha256": "b4bc4a4d58503fd566c4ff14bd4da23db2c207702f95216739a5bc281f0c8f7e",
+     "paths": 25,
+     "solver_calls": 366,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 5",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.098,
+     "output": "T3.3-control.fix.json",
+     "sha256": "9122d39f2e6fb8ec7c4e5cf7dbe3f41ce8538304f82050f37ddfc7384d0e36c0",
+     "paths": 25,
+     "solver_calls": 366,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 5",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T3.4-false": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.203,
+     "output": "T3.4-false.parent.json",
+     "sha256": "40ae8aceb0c3e3c1110a2f9fe1f4aca1b6be5509a63078e4664a1c9dae65f100",
+     "paths": 25,
+     "solver_calls": 113,
+     "verdict": "refuted",
+     "witness": "65",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "65 -> false"
+       ]
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "65 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.196,
+     "output": "T3.4-false.fix.json",
+     "sha256": "74e4824d1372b8c16650394c4916015a82e637c068da21cf12d93de8774f712e",
+     "paths": 25,
+     "solver_calls": 107,
+     "verdict": "refuted",
+     "witness": "65",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "65 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,1498 @@
+--- /dev/null
++++ b/verification/experiments/proof-01-arithmetic/runs/timestamps/A7-int/raw/A7.int-everywhere-pair.json
+@@ -0,0 +1,417 @@
++{
++  "wire_version": 1,
++  "verdict": "violation",
++  "target": "org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int)",
++  "domain": "k: int × e: int",
++  "counterexample": {
++    "input": "pow(k=-2, e=31)",
++    "before": "throws ArithmeticException(\"integer overflow\")",
++    "after": "-2147483648",
++    "values": [
++      "-2",
++      "31"
++    ],
++    "shrink_runs": 0,
++    "inputs": [
++      {
++        "name": "k",
++        "type": "int",
++        "value": -2
++      },
++      {
++        "name": "e",
++        "type": "int",
++        "value": 31
++      }
++    ],
++    "call": {
++      "class": "org.apache.commons.numbers.core.ArithmeticUtils",
++      "class_file": "org/apache/commons/numbers/core/ArithmeticUtils.class",
++      "classes": "after",
++      "method": "pow",
++      "descriptor": "(II)I",
++      "static": true,
++      "arguments": [
++        {
++          "name": "k",
++          "type": "int",
++          "value": -2,
++          "from": "k"
++        },
++        {
++          "name": "e",
++          "type": "int",
++          "value": 31,
++          "from": "e"
++        }
++      ]
++    },
++    "previous_call": {
++      "class": "org.apache.commons.numbers.core.ArithmeticUtils",
++      "class_file": "org/apache/commons/numbers/core/ArithmeticUtils.class",
++      "classes": "before",
++      "method": "pow",
++      "descriptor": "(II)I",
++      "static": true,
++      "arguments": [
++        {
++          "name": "k",
++          "type": "int",
++          "value": -2,
++          "from": "k"
++        },
++        {
++          "name": "e",
++          "type": "int",
++          "value": 31,
++          "from": "e"
++        }
++      ]
++    },
++    "differs": [
++      "exception"
++    ],
++    "jvm": "21.0.13"
++  },
++  "proof": "found by jvmcontract's own checker (CaDiCaL) in 3.1 s searching inputs in [-100000:100000], replayed in the interpreter; domain k: int × e: int",
++  "problem": null,
++  "statement": "/tmp/proof-01-hau0yqt6/fix/tmp/jvmcontract-equivalence-144-1798127187356746790-0/pair/RegressionPair.java",
++  "findings": [
++    {
++      "rule_id": "property-violated",
++      "message": "Property of RegressionPair#agree violated: `result` where e >= 0:\n  agree(k=-2, e=31)\n    outcome: false",
++      "uri": null,
++      "line": 38
++    }
++  ],
++  "output": "note: checked as a property of the pair of versions: RegressionPair.agree (/tmp/proof-01-hau0yqt6/fix/tmp/jvmcontract-equivalence-144-1798127187356746790-0/pair/RegressionPair.java) calls the previous version's org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int), relocated under `before`, and then the new one's on the same inputs, each array argument a copy of its own, and returns whether they returned equal results or threw exceptions of classes of one name, implementing the same interfaces, that extend classes of one name up to Object (a copy's class being its own); an exception's message, cause and own fields are not compared. Each starts as if it ran alone: the scope, the previous version and the new one each from a fresh state of the static fields, the classes' initialization and the default locale\n✗ org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int): the two versions differ on pow(k=-2, e=31) (the pair's property, below, returns false on it)\n  JVM before: throws ArithmeticException(\"integer overflow\")\n  JVM after: -2147483648\n✗ Property of RegressionPair#agree violated: `result` where e >= 0:\n  agree(k=-2, e=31)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 3.1 s searching inputs in [-100000:100000], replayed in the interpreter; domain k: int × e: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
++  "work": "/tmp/proof-01-hau0yqt6/fix/tmp/jvmcontract-equivalence-144-1798127187356746790-0",
++  "search": {
++    "engine": "native",
++    "checker": "jvmcontract's own checker (CaDiCaL)",
++    "seconds": 3.066207835,
++    "properties": 1,
++    "unwind": 32,
++    "max_array_length": 16,
++    "stage": "[-100000:100000]",
++    "native": {
++      "paths": 98,
++      "merges": 0,
++      "solver_calls": 179,
++      "conflicts": 1826,
++      "solving_seconds": 2.61462451,
++      "gates_evaluated": 5717,
++      "evaluating_seconds": 0.000887578,
++      "divisions": 0,
++      "divisions_built": 0,
++      "multiplications": 30,
++      "multiplications_built": 21,
++      "variables": 166600,
++      "clauses": 655367,
++      "seconds": 2.989490447,
++      "loading_seconds": 0.00188691,
++      "decoding_seconds": 0.000130422,
++      "encoding_seconds": 0.269759528,
++      "witness_seconds": 0.000463158
++    },
++    "gap_mode": "strict",
++    "deadline_seconds": 120.0,
++    "runs": [
++      {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 120.0,
++        "seconds": 2.989,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++          "loading": 0.002,
++          "lowering": 0.0,
++          "symbolic": 0.103,
++          "encoding": 0.27,
++          "solving": 2.615,
++          "trace": 0.0,
++          "other": 0.0
++        },
++        "formula": {
++          "variables": 166600,
++          "clauses": 655367
++        }
++      }
++    ]
++  },
++  "replay": {
++    "by": "jvm",
++    "reproduced": true
++  },
++  "stated": {
++    "kind": "property",
++    "domain": {
++      "parameters": [
++        {
++          "name": "k",
++          "type": "int",
++          "kind": "primitive",
++          "null": false
++        },
++        {
++          "name": "e",
++          "type": "int",
++          "kind": "primitive",
++          "null": false
++        }
++      ],
++      "shared_arrays": false,
++      "text": "k: int × e: int"
++    },
++    "assumptions": [
++      {
++        "kind": "precondition",
++        "text": "e >= 0",
++        "basis": "stated"
++      },
++      {
++        "kind": "initialization",
++        "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++        "basis": "engine"
++      }
++    ],
++    "observations": {
++      "result": "the result and the parameters, against result",
++      "exceptions": "none may be thrown"
++    },
++    "bounds": {
++      "unwind": 32,
++      "max_array_length": null,
++      "complete": false
++    },
++    "models": {
++      "used": true,
++      "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++      "classes": 40,
++      "jdk": "21.0.13"
++    },
++    "checker": {
++      "engine": "native",
++      "name": "jvmcontract's own checker (CaDiCaL)",
++      "solver": "CaDiCaL 1.9.5 (bundled)",
++      "fallback": null,
++      "sat": {
++        "solver": "CaDiCaL",
++        "version": "1.9.5",
++        "source": "bundled by the Rust crate cadical 0.1.16",
++        "configuration": [
++          "CaDiCaL's default options",
++          "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++          "the run's deadline through CaDiCaL's terminate callback",
++          "native per-call conflict limits, with deterministic termination polls for scheduling"
++        ]
++      }
++    },
++    "gap_mode": "strict",
++    "confirmation": null
++  },
++  "pair": {
++    "verdict": "violation",
++    "target": "RegressionPair#agree",
++    "domain": "k: int × e: int",
++    "assume": "e >= 0",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": {
++      "input": "agree(k=-2, e=31)",
++      "outcome": "false",
++      "values": [
++        "-2",
++        "31"
++      ],
++      "shrink_runs": 8,
++      "inputs": [
++        {
++          "name": "k",
++          "type": "int",
++          "value": -2
++        },
++        {
++          "name": "e",
++          "type": "int",
++          "value": 31
++        }
++      ],
++      "call": {
++        "class": "RegressionPair",
++        "class_file": "RegressionPair.class",
++        "classes": "after",
++        "method": "agree",
++        "descriptor": "(II)Z",
++        "static": true,
++        "arguments": [
++          {
++            "name": "k",
++            "type": "int",
++            "value": -2,
++            "from": "k"
++          },
++          {
++            "name": "e",
++            "type": "int",
++            "value": 31,
++            "from": "e"
++          }
++        ]
++      }
++    },
++    "proof": "found by jvmcontract's own checker (CaDiCaL) in 3.1 s searching inputs in [-100000:100000], replayed in the interpreter; domain k: int × e: int",
++    "problem": null,
++    "statement": "/tmp/proof-01-hau0yqt6/fix/tmp/jvmcontract-equivalence-144-1798127187356746790-0/pair-work/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "property-violated",
++        "message": "Property of RegressionPair#agree violated: `result` where e >= 0:\n  agree(k=-2, e=31)\n    outcome: false",
++        "uri": null,
++        "line": 38
++      }
++    ],
++    "output": "✗ Property of RegressionPair#agree violated: `result` where e >= 0:\n  agree(k=-2, e=31)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 3.1 s searching inputs in [-100000:100000], replayed in the interpreter; domain k: int × e: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
++    "work": "/tmp/proof-01-hau0yqt6/fix/tmp/jvmcontract-equivalence-144-1798127187356746790-0/pair-work",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 3.066207835,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 16,
++      "stage": "[-100000:100000]",
++      "native": {
++        "paths": 98,
++        "merges": 0,
++        "solver_calls": 179,
++        "conflicts": 1826,
++        "solving_seconds": 2.61462451,
++        "gates_evaluated": 5717,
++        "evaluating_seconds": 0.000887578,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 30,
++        "multiplications_built": 21,
++        "variables": 166600,
++        "clauses": 655367,
++        "seconds": 2.989490447,
++        "loading_seconds": 0.00188691,
++        "decoding_seconds": 0.000130422,
++        "encoding_seconds": 0.269759528,
++        "witness_seconds": 0.000463158
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 120.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 120.0,
++          "seconds": 2.989,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.002,
++            "lowering": 0.0,
++            "symbolic": 0.103,
++            "encoding": 0.27,
++            "solving": 2.615,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 166600,
++            "clauses": 655367
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 3.182,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 2.989,
++        "replay": 0.013,
++        "jvm": 0.077,
++        "other": 0.103
++      }
++    },
++    "replay": {
++      "by": "jvm",
++      "reproduced": true
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "k",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "e",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "k: int × e: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "e >= 0",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++}
+--- /dev/null
++++ b/verification/experiments/proof-01-arithmetic/runs/timestamps/A7-int/raw/A7.int-pair.json
+@@ -0,0 +1,386 @@
++{
++  "wire_version": 1,
++  "verdict": "verified",
++  "target": "org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int)",
++  "domain": "k: int × e: int",
++  "counterexample": null,
++  "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over k: int × e: int in 7.0 s; loops unwound 32 times with unwinding assertions",
++  "problem": null,
++  "statement": "/tmp/proof-01-hau0yqt6/fix/tmp/jvmcontract-equivalence-124-1798127179649725561-0/pair/RegressionPair.java",
++  "findings": [],
++  "output": "note: checked as a property of the pair of versions: RegressionPair.agree (/tmp/proof-01-hau0yqt6/fix/tmp/jvmcontract-equivalence-124-1798127179649725561-0/pair/RegressionPair.java) calls the previous version's org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int), relocated under `before`, and then the new one's on the same inputs, outside the inputs the change is meant to affect (`k == -2 && e == 31`, read on the new version), each array argument a copy of its own, and returns whether they returned equal results or threw exceptions of classes of one name, implementing the same interfaces, that extend classes of one name up to Object (a copy's class being its own); an exception's message, cause and own fields are not compared. Each starts as if it ran alone: the scope, the previous version and the new one each from a fresh state of the static fields, the classes' initialization and the default locale\n✓ org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int): the two versions agree on every input where e >= 0, outside `k == -2 && e == 31` (the pair's property, below)\n✓ RegressionPair#agree satisfies `result` on every input where e >= 0 (jvmcontract's own checker (CaDiCaL): 1 properties proved over k: int × e: int in 7.0 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: agree(k=15, e=15) reaches the calls\n  outside the allowed change: agree(k=0, e=0) lies outside `k == -2 && e == 31`, so both versions are called on it\n",
++  "work": "/tmp/proof-01-hau0yqt6/fix/tmp/jvmcontract-equivalence-124-1798127179649725561-0",
++  "search": {
++    "engine": "native",
++    "checker": "jvmcontract's own checker (CaDiCaL)",
++    "seconds": 6.9842221030000005,
++    "properties": 1,
++    "unwind": 32,
++    "max_array_length": 16,
++    "stage": null,
++    "native": {
++      "paths": 130,
++      "merges": 0,
++      "solver_calls": 307,
++      "conflicts": 2319,
++      "solving_seconds": 6.510702643,
++      "gates_evaluated": 10562,
++      "evaluating_seconds": 0.001874374,
++      "divisions": 0,
++      "divisions_built": 0,
++      "multiplications": 30,
++      "multiplications_built": 17,
++      "variables": 143310,
++      "clauses": 577245,
++      "seconds": 6.943429329,
++      "loading_seconds": 0.00210682,
++      "decoding_seconds": 0.00019135,
++      "encoding_seconds": 0.299728816,
++      "witness_seconds": 0.0
++    },
++    "gap_mode": "strict",
++    "deadline_seconds": 120.0,
++    "runs": [
++      {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 120.0,
++        "seconds": 6.943,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++          "loading": 0.002,
++          "lowering": 0.0,
++          "symbolic": 0.131,
++          "encoding": 0.3,
++          "solving": 6.511,
++          "trace": 0.0,
++          "other": 0.0
++        },
++        "formula": {
++          "variables": 143310,
++          "clauses": 577245
++        }
++      },
++      {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 113.016,
++        "seconds": 0.005,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++          "loading": 0.0,
++          "lowering": 0.0,
++          "symbolic": 0.004,
++          "encoding": 0.0,
++          "solving": 0.0,
++          "trace": 0.0,
++          "other": 0.0
++        },
++        "formula": {
++          "variables": 136,
++          "clauses": 214
++        }
++      },
++      {
++        "checker": "native",
++        "purpose": "outside-change proof",
++        "stage": null,
++        "budget_seconds": 120.0,
++        "seconds": 0.003,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++          "loading": 0.0,
++          "lowering": 0.0,
++          "symbolic": 0.002,
++          "encoding": 0.0,
++          "solving": 0.0,
++          "trace": 0.0,
++          "other": 0.0
++        },
++        "formula": {
++          "variables": 167,
++          "clauses": 307
++        }
++      }
++    ]
++  },
++  "stated": {
++    "kind": "property",
++    "domain": {
++      "parameters": [
++        {
++          "name": "k",
++          "type": "int",
++          "kind": "primitive",
++          "null": false
++        },
++        {
++          "name": "e",
++          "type": "int",
++          "kind": "primitive",
++          "null": false
++        }
++      ],
++      "shared_arrays": false,
++      "text": "k: int × e: int"
++    },
++    "assumptions": [
++      {
++        "kind": "precondition",
++        "text": "e >= 0",
++        "basis": "stated"
++      },
++      {
++        "kind": "initialization",
++        "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++        "basis": "engine"
++      }
++    ],
++    "observations": {
++      "result": "the result and the parameters, against result",
++      "exceptions": "none may be thrown"
++    },
++    "bounds": {
++      "unwind": 32,
++      "max_array_length": null,
++      "complete": true
++    },
++    "models": {
++      "used": true,
++      "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++      "classes": 40,
++      "jdk": "21.0.13"
++    },
++    "checker": {
++      "engine": "native",
++      "name": "jvmcontract's own checker (CaDiCaL)",
++      "solver": "CaDiCaL 1.9.5 (bundled)",
++      "fallback": null,
++      "sat": {
++        "solver": "CaDiCaL",
++        "version": "1.9.5",
++        "source": "bundled by the Rust crate cadical 0.1.16",
++        "configuration": [
++          "CaDiCaL's default options",
++          "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++          "the run's deadline through CaDiCaL's terminate callback",
++          "native per-call conflict limits, with deterministic termination polls for scheduling"
++        ]
++      }
++    },
++    "gap_mode": "strict",
++    "confirmation": null,
++    "vacuity": {
++      "status": "non-vacuous",
++      "basis": "probe",
++      "text": "Some input in the domain reaches the calls: the tool's own checker found agree(k=0, e=0). It lies outside the allowed change `k == -2 && e == 31`, so both versions are called on it.",
++      "witness": "agree(k=0, e=0)",
++      "outside": "k == -2 && e == 31"
++    }
++  },
++  "pair": {
++    "verdict": "verified",
++    "target": "RegressionPair#agree",
++    "domain": "k: int × e: int",
++    "assume": "e >= 0",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over k: int × e: int in 7.0 s; loops unwound 32 times with unwinding assertions",
++    "problem": null,
++    "statement": "/tmp/proof-01-hau0yqt6/fix/tmp/jvmcontract-equivalence-124-1798127179649725561-0/pair-work/harness/PropertyHarness.java",
++    "findings": [],
++    "output": "✓ RegressionPair#agree satisfies `result` on every input where e >= 0 (jvmcontract's own checker (CaDiCaL): 1 properties proved over k: int × e: int in 7.0 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: agree(k=15, e=15) reaches the calls\n  outside the allowed change: agree(k=0, e=0) lies outside `k == -2 && e == 31`, so both versions are called on it\n",
++    "work": "/tmp/proof-01-hau0yqt6/fix/tmp/jvmcontract-equivalence-124-1798127179649725561-0/pair-work",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 6.9842221030000005,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 16,
++      "stage": null,
++      "native": {
++        "paths": 130,
++        "merges": 0,
++        "solver_calls": 307,
++        "conflicts": 2319,
++        "solving_seconds": 6.510702643,
++        "gates_evaluated": 10562,
++        "evaluating_seconds": 0.001874374,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 30,
++        "multiplications_built": 17,
++        "variables": 143310,
++        "clauses": 577245,
++        "seconds": 6.943429329,
++        "loading_seconds": 0.00210682,
++        "decoding_seconds": 0.00019135,
++        "encoding_seconds": 0.299728816,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 120.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 120.0,
++          "seconds": 6.943,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.002,
++            "lowering": 0.0,
++            "symbolic": 0.131,
++            "encoding": 0.3,
++            "solving": 6.511,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 143310,
++            "clauses": 577245
++          }
++        },
++        {
++          "checker": "native",
++          "purpose": "probe",
++          "stage": null,
++          "budget_seconds": 113.016,
++          "seconds": 0.005,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.004,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 136,
++            "clauses": 214
++          }
++        },
++        {
++          "checker": "native",
++          "purpose": "outside-change proof",
++          "stage": null,
++          "budget_seconds": 120.0,
++          "seconds": 0.003,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.002,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 167,
++            "clauses": 307
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 7.006,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 6.948,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.058
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "k",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "e",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "k: int × e: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "e >= 0",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "non-vacuous",
++        "basis": "probe",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found agree(k=0, e=0). It lies outside the allowed change `k == -2 && e == 31`, so both versions are called on it.",
++        "witness": "agree(k=0, e=0)",
++        "outside": "k == -2 && e == 31"
++      }
++    }
++  }
++}
+--- /dev/null
++++ b/verification/experiments/proof-01-arithmetic/runs/timestamps/A7-int/raw/A7.jar-pair.json
+@@ -0,0 +1,421 @@
++{
++  "wire_version": 1,
++  "verdict": "violation",
++  "target": "org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int)",
++  "domain": "k: int × e: int",
++  "counterexample": {
++    "input": "pow(k=-2, e=31)",
++    "before": "throws ArithmeticException(\"integer overflow\")",
++    "after": "-2147483648",
++    "values": [
++      "-2",
++      "31"
++    ],
++    "shrink_runs": 0,
++    "inputs": [
++      {
++        "name": "k",
++        "type": "int",
++        "value": -2
++      },
++      {
++        "name": "e",
++        "type": "int",
++        "value": 31
++      }
++    ],
++    "call": {
++      "class": "org.apache.commons.numbers.core.ArithmeticUtils",
++      "class_file": "org/apache/commons/numbers/core/ArithmeticUtils.class",
++      "classes": "after",
++      "method": "pow",
++      "descriptor": "(II)I",
++      "static": true,
++      "arguments": [
++        {
++          "name": "k",
++          "type": "int",
++          "value": -2,
++          "from": "k"
++        },
++        {
++          "name": "e",
++          "type": "int",
++          "value": 31,
++          "from": "e"
++        }
++      ]
++    },
++    "previous_call": {
++      "class": "org.apache.commons.numbers.core.ArithmeticUtils",
++      "class_file": "org/apache/commons/numbers/core/ArithmeticUtils.class",
++      "classes": "before",
++      "method": "pow",
++      "descriptor": "(II)I",
++      "static": true,
++      "arguments": [
++        {
++          "name": "k",
++          "type": "int",
++          "value": -2,
++          "from": "k"
++        },
++        {
++          "name": "e",
++          "type": "int",
++          "value": 31,
++          "from": "e"
++        }
++      ]
++    },
++    "differs": [
++      "exception"
++    ],
++    "jvm": "21.0.13"
++  },
++  "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000], replayed in the interpreter; domain k: int × e: int",
++  "problem": null,
++  "statement": "/tmp/proof-01-hau0yqt6/fix/tmp/jvmcontract-equivalence-224-1798127191252830082-0/pair/RegressionPair.java",
++  "findings": [
++    {
++      "rule_id": "property-violated",
++      "message": "Property of RegressionPair#agree violated: `result` where k == -2 && e == 31:\n  agree(k=-2, e=31)\n    outcome: false",
++      "uri": null,
++      "line": 38
++    }
++  ],
++  "output": "note: checked as a property of the pair of versions: RegressionPair.agree (/tmp/proof-01-hau0yqt6/fix/tmp/jvmcontract-equivalence-224-1798127191252830082-0/pair/RegressionPair.java) calls the previous version's org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int), relocated under `before`, and then the new one's on the same inputs, each array argument a copy of its own, and returns whether they returned equal results or threw exceptions of classes of one name, implementing the same interfaces, that extend classes of one name up to Object (a copy's class being its own); an exception's message, cause and own fields are not compared. Each starts as if it ran alone: the scope, the previous version and the new one each from a fresh state of the static fields, the classes' initialization and the default locale\n✗ org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int): the two versions differ on pow(k=-2, e=31) (the pair's property, below, returns false on it)\n  JVM before: throws ArithmeticException(\"integer overflow\")\n  JVM after: -2147483648\n✗ Property of RegressionPair#agree violated: `result` where k == -2 && e == 31:\n  agree(k=-2, e=31)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000], replayed in the interpreter; domain k: int × e: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
++  "work": "/tmp/proof-01-hau0yqt6/fix/tmp/jvmcontract-equivalence-224-1798127191252830082-0",
++  "search": {
++    "engine": "native",
++    "checker": "jvmcontract's own checker (CaDiCaL)",
++    "seconds": 0.010138163,
++    "properties": 1,
++    "unwind": 32,
++    "max_array_length": 16,
++    "stage": "[-100000:100000]",
++    "native": {
++      "paths": 3,
++      "merges": 0,
++      "solver_calls": 2,
++      "conflicts": 1,
++      "inputs_tried": 1,
++      "calls_tried": 24,
++      "solving_seconds": 0.000015539,
++      "gates_evaluated": 808,
++      "evaluating_seconds": 0.000105301,
++      "divisions": 0,
++      "divisions_built": 0,
++      "multiplications": 8,
++      "multiplications_built": 0,
++      "variables": 127,
++      "clauses": 187,
++      "seconds": 0.009360925,
++      "loading_seconds": 0.002314702,
++      "decoding_seconds": 0.000112511,
++      "encoding_seconds": 0.000221841,
++      "witness_seconds": 0.000021793
++    },
++    "gap_mode": "strict",
++    "deadline_seconds": 120.0,
++    "runs": [
++      {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 120.0,
++        "seconds": 0.009,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++          "loading": 0.002,
++          "lowering": 0.0,
++          "symbolic": 0.007,
++          "encoding": 0.0,
++          "solving": 0.0,
++          "trace": 0.0,
++          "other": 0.0
++        },
++        "formula": {
++          "variables": 127,
++          "clauses": 187
++        }
++      }
++    ]
++  },
++  "replay": {
++    "by": "jvm",
++    "reproduced": true
++  },
++  "stated": {
++    "kind": "property",
++    "domain": {
++      "parameters": [
++        {
++          "name": "k",
++          "type": "int",
++          "kind": "primitive",
++          "null": false
++        },
++        {
++          "name": "e",
++          "type": "int",
++          "kind": "primitive",
++          "null": false
++        }
++      ],
++      "shared_arrays": false,
++      "text": "k: int × e: int"
++    },
++    "assumptions": [
++      {
++        "kind": "precondition",
++        "text": "k == -2 && e == 31",
++        "basis": "stated"
++      },
++      {
++        "kind": "initialization",
++        "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++        "basis": "engine"
++      }
++    ],
++    "observations": {
++      "result": "the result and the parameters, against result",
++      "exceptions": "none may be thrown"
++    },
++    "bounds": {
++      "unwind": 32,
++      "max_array_length": null,
++      "complete": false
++    },
++    "models": {
++      "used": true,
++      "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++      "classes": 40,
++      "jdk": "21.0.13"
++    },
++    "checker": {
++      "engine": "native",
++      "name": "jvmcontract's own checker (CaDiCaL)",
++      "solver": "CaDiCaL 1.9.5 (bundled)",
++      "fallback": null,
++      "sat": {
++        "solver": "CaDiCaL",
++        "version": "1.9.5",
++        "source": "bundled by the Rust crate cadical 0.1.16",
++        "configuration": [
++          "CaDiCaL's default options",
++          "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++          "the run's deadline through CaDiCaL's terminate callback",
++          "native per-call conflict limits, with deterministic termination polls for scheduling"
++        ]
++      }
++    },
++    "gap_mode": "strict",
++    "confirmation": null
++  },
++  "pair": {
++    "verdict": "violation",
++    "target": "RegressionPair#agree",
++    "domain": "k: int × e: int",
++    "assume": "k == -2 && e == 31",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": {
++      "input": "agree(k=-2, e=31)",
++      "outcome": "false",
++      "values": [
++        "-2",
++        "31"
++      ],
++      "shrink_runs": 8,
++      "inputs": [
++        {
++          "name": "k",
++          "type": "int",
++          "value": -2
++        },
++        {
++          "name": "e",
++          "type": "int",
++          "value": 31
++        }
++      ],
++      "call": {
++        "class": "RegressionPair",
++        "class_file": "RegressionPair.class",
++        "classes": "after",
++        "method": "agree",
++        "descriptor": "(II)Z",
++        "static": true,
++        "arguments": [
++          {
++            "name": "k",
++            "type": "int",
++            "value": -2,
++            "from": "k"
++          },
++          {
++            "name": "e",
++            "type": "int",
++            "value": 31,
++            "from": "e"
++          }
++        ]
++      }
++    },
++    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000], replayed in the interpreter; domain k: int × e: int",
++    "problem": null,
++    "statement": "/tmp/proof-01-hau0yqt6/fix/tmp/jvmcontract-equivalence-224-1798127191252830082-0/pair-work/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "property-violated",
++        "message": "Property of RegressionPair#agree violated: `result` where k == -2 && e == 31:\n  agree(k=-2, e=31)\n    outcome: false",
++        "uri": null,
++        "line": 38
++      }
++    ],
++    "output": "✗ Property of RegressionPair#agree violated: `result` where k == -2 && e == 31:\n  agree(k=-2, e=31)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000], replayed in the interpreter; domain k: int × e: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
++    "work": "/tmp/proof-01-hau0yqt6/fix/tmp/jvmcontract-equivalence-224-1798127191252830082-0/pair-work",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.010138163,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 16,
++      "stage": "[-100000:100000]",
++      "native": {
++        "paths": 3,
++        "merges": 0,
++        "solver_calls": 2,
++        "conflicts": 1,
++        "inputs_tried": 1,
++        "calls_tried": 24,
++        "solving_seconds": 0.000015539,
++        "gates_evaluated": 808,
++        "evaluating_seconds": 0.000105301,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 8,
++        "multiplications_built": 0,
++        "variables": 127,
++        "clauses": 187,
++        "seconds": 0.009360925,
++        "loading_seconds": 0.002314702,
++        "decoding_seconds": 0.000112511,
++        "encoding_seconds": 0.000221841,
++        "witness_seconds": 0.000021793
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 120.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 120.0,
++          "seconds": 0.009,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.002,
++            "lowering": 0.0,
++            "symbolic": 0.007,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 127,
++            "clauses": 187
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.139,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.009,
++        "replay": 0.013,
++        "jvm": 0.103,
++        "other": 0.013
++      }
++    },
++    "replay": {
++      "by": "jvm",
++      "reproduced": true
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "k",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "e",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "k: int × e: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "k == -2 && e == 31",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++}
+--- /dev/null
++++ b/verification/experiments/proof-01-arithmetic/runs/timestamps/A7-int/summary.json
+@@ -0,0 +1,262 @@
++{
++ "case": "A7",
++ "part": "int",
++ "label": "timestamps",
++ "registration": {
++  "file": "registration.overloads.json",
++  "sha256": "22114f765e5fec58086f497338640afc86060679bf905f2aa98135b8e8ad1ca0"
++ },
++ "options": {
++  "engine": "native",
++  "gaps": "strict",
++  "unwind": 32,
++  "array": 16,
++  "seconds": 120
++ },
++ "checker": {
++  "sha256": "4716dfb906956c17ba508b06ce7bc37e81bad3bb530f3ab12b97a9f4c95a7b3a",
++  "libTree": "f1b0c772d7d369e9c714adc9691fc2382a8d8a26",
++  "settings": {
++   "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
++   "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m"
++  }
++ },
++ "job": "20261224-152108-proof-01-timestamps-a7-int-93274d95",
++ "source": "ecdf66866efacbac645f6c57fdc14a34d5e320ea",
++ "sides": {
++  "parent": {
++   "classPath": [
++    {
++     "file": "parent/commons-numbers-core-1.4-SNAPSHOT.jar",
++     "sha256": "6f893872a5c0110eef7a7777b0cff42823a0538f45f51b59067860ec47f8e90d"
++    }
++   ],
++   "origins": [
++    "origin /tmp/proof-01-hau0yqt6/deployment/parent/commons-numbers-core-1.4-SNAPSHOT.jar b16a93b2024e533613579918b6bdcb0df6cdea1594c7bf5183b9b0ac8033d88d"
++   ],
++   "table": {},
++   "studies": {
++    "Study.class": "5926cf38b5ffa4ecb8f89d8fd5c4f3bbc8e8babb097c0fe7ce0a9de6cec81ffe",
++    "Table.class": "b07a9d64774f23d7a55e988f0c37624dea6a225eec98818ac06c2ee803756980"
++   }
++  },
++  "fix": {
++   "classPath": [
++    {
++     "file": "fix/commons-numbers-core-1.4-SNAPSHOT.jar",
++     "sha256": "1621a84e75306f852ed194f9c06c828c44b09ff932ca78e359ab72fd83521b90"
++    }
++   ],
++   "origins": [
++    "origin /tmp/proof-01-hau0yqt6/deployment/fix/commons-numbers-core-1.4-SNAPSHOT.jar 8e7a73082bfa343736cf3df89fd783710ad05fdbb4da65ffe48c7b573e04a4c2"
++   ],
++   "table": {},
++   "studies": {
++    "Study.class": "5926cf38b5ffa4ecb8f89d8fd5c4f3bbc8e8babb097c0fe7ce0a9de6cec81ffe",
++    "Table.class": "b07a9d64774f23d7a55e988f0c37624dea6a225eec98818ac06c2ee803756980"
++   }
++  }
++ },
++ "checks": [
++  {
++   "id": "A7.int",
++   "side": "pair",
++   "role": "regression",
++   "predicted": "established",
++   "seconds": 7.708,
++   "cpuSeconds": 8.266,
++   "peakBytes": 139120640,
++   "exit": 0,
++   "raw": "A7.int-pair.json",
++   "rawSha256": "8dff72ca66c26bcd0148bdf37f9fa618a97c080d52cadbc6b11dd84dbc946fbb",
++   "facts": {
++    "verdict": "verified",
++    "complete": true,
++    "vacuity": "non-vacuous",
++    "fresh": true,
++    "reproduced": null,
++    "replayedBy": null
++   },
++   "gaps": [],
++   "stated": {
++    "mode": "strict",
++    "engine": "native"
++   },
++   "statistics": {
++    "paths": 130,
++    "merges": 0,
++    "solver_calls": 307,
++    "conflicts": 2319,
++    "solving_seconds": 6.510702643,
++    "gates_evaluated": 10562,
++    "evaluating_seconds": 0.001874374,
++    "divisions": 0,
++    "divisions_built": 0,
++    "multiplications": 30,
++    "multiplications_built": 17,
++    "variables": 143310,
++    "clauses": 577245,
++    "seconds": 6.943429329,
++    "loading_seconds": 0.00210682,
++    "decoding_seconds": 0.00019135,
++    "encoding_seconds": 0.299728816,
++    "witness_seconds": 0.0,
++    "runs": [
++     {
++      "checker": "native",
++      "purpose": "proof",
++      "ended": "verified",
++      "ending": "verified",
++      "seconds": 6.943
++     },
++     {
++      "checker": "native",
++      "purpose": "probe",
++      "ended": "violation",
++      "ending": "counterexample",
++      "seconds": 0.005
++     },
++     {
++      "checker": "native",
++      "purpose": "outside-change proof",
++      "ended": "violation",
++      "ending": "counterexample",
++      "seconds": 0.003
++     }
++    ]
++   },
++   "outcome": "established",
++   "asPredicted": true
++  },
++  {
++   "id": "A7.int-everywhere",
++   "side": "pair",
++   "role": "negative",
++   "predicted": "refuted",
++   "seconds": 3.764,
++   "cpuSeconds": 4.258,
++   "peakBytes": 148869120,
++   "exit": 1,
++   "raw": "A7.int-everywhere-pair.json",
++   "rawSha256": "8153b8cc522e8e96b6ee8e61df900f83cc51e38d81552c76567c7919b398f9de",
++   "facts": {
++    "verdict": "violation",
++    "complete": false,
++    "vacuity": null,
++    "fresh": true,
++    "reproduced": true,
++    "replayedBy": "jvm"
++   },
++   "gaps": [],
++   "stated": {
++    "mode": "strict",
++    "engine": "native"
++   },
++   "statistics": {
++    "paths": 98,
++    "merges": 0,
++    "solver_calls": 179,
++    "conflicts": 1826,
++    "solving_seconds": 2.61462451,
++    "gates_evaluated": 5717,
++    "evaluating_seconds": 0.000887578,
++    "divisions": 0,
++    "divisions_built": 0,
++    "multiplications": 30,
++    "multiplications_built": 21,
++    "variables": 166600,
++    "clauses": 655367,
++    "seconds": 2.989490447,
++    "loading_seconds": 0.00188691,
++    "decoding_seconds": 0.000130422,
++    "encoding_seconds": 0.269759528,
++    "witness_seconds": 0.000463158,
++    "runs": [
++     {
++      "checker": "native",
++      "purpose": "proof",
++      "ended": "violation",
++      "ending": "counterexample",
++      "seconds": 2.989
++     }
++    ]
++   },
++   "witness": [
++    -2,
++    31
++   ],
++   "replay": {
++    "parent": "throws java.lang.ArithmeticException",
++    "fix": "return -2147483648"
++   },
++   "outcome": "refuted",
++   "asPredicted": true
++  },
++  {
++   "id": "A7.jar",
++   "side": "pair",
++   "role": "route",
++   "predicted": "refuted",
++   "seconds": 0.924,
++   "cpuSeconds": 1.45,
++   "peakBytes": 86040576,
++   "exit": 1,
++   "raw": "A7.jar-pair.json",
++   "rawSha256": "5c49ef9471047b72a54135d787889ec0eaad4ace04e0e76276936bf033cffe9f",
++   "facts": {
++    "verdict": "violation",
++    "complete": false,
++    "vacuity": null,
++    "fresh": true,
++    "reproduced": true,
++    "replayedBy": "jvm"
++   },
++   "gaps": [],
++   "stated": {
++    "mode": "strict",
++    "engine": "native"
++   },
++   "statistics": {
++    "paths": 3,
++    "merges": 0,
++    "solver_calls": 2,
++    "conflicts": 1,
++    "inputs_tried": 1,
++    "calls_tried": 24,
++    "solving_seconds": 1.5539e-05,
++    "gates_evaluated": 808,
++    "evaluating_seconds": 0.000105301,
++    "divisions": 0,
++    "divisions_built": 0,
++    "multiplications": 8,
++    "multiplications_built": 0,
++    "variables": 127,
++    "clauses": 187,
++    "seconds": 0.009360925,
++    "loading_seconds": 0.002314702,
++    "decoding_seconds": 0.000112511,
++    "encoding_seconds": 0.000221841,
++    "witness_seconds": 2.1793e-05,
++    "runs": [
++     {
++      "checker": "native",
++      "purpose": "proof",
++      "ended": "violation",
++      "ending": "counterexample",
++      "seconds": 0.009
++     }
++    ]
++   },
++   "witness": [
++    -2,
++    31
++   ],
++   "replay": {
++    "parent": "throws java.lang.ArithmeticException",
++    "fix": "return -2147483648"
++   },
++   "outcome": "refuted",
++   "asPredicted": true
++  }
++ ]
++}

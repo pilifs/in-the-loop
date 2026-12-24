@@ -1,0 +1,202 @@
+--- /dev/null
++++ b/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "T3", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.12.19.jar", "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [], "runtime": {".": {"entries": 2, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.commons.csv.CSVParserTest"], "reports": 1, "revision": "5770cc07e351cc124d34a6049c59e9aea8885675", "skipped": 4, "step": "fix", "tests": 117}
+--- /dev/null
++++ b/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/artifacts-fix.json
+@@ -0,0 +1,92 @@
++{
++ "bindingControl": {
++  "archive": "commons-csv-1.11.0-SNAPSHOT.jar",
++  "changed": null,
++  "differences": {
++   "added": [],
++   "changed": [
++    "org/apache/commons/csv/Lexer.class"
++   ],
++   "removed": []
++  },
++  "entry": "org/apache/commons/csv/Lexer.class",
++  "holds": true,
++  "repacked": "entries"
++ },
++ "case": "T3",
++ "changedSources": [
++  "org/apache/commons/csv/Lexer"
++ ],
++ "how": "maven on 21.0.13+9-LTS",
++ "jars": [
++  {
++   "bytes": 56231,
++   "changedClasses": {
++    "org/apache/commons/csv/Lexer.class": "5cf3677f061176248826537dd9393d91fded573621af0a6357b50f7844790651"
++   },
++   "entries": {
++    "count": 32,
++    "sha256": "f58d1c1502c933fd320f6208ac4bdb1e433cf57b264ee4adc33cfd8150d13f69"
++   },
++   "members": {
++    "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
++    "META-INF/MANIFEST.MF": "3ed05676f542e05a00a269a369c0152b2c190875297b1c8887fb53412687d14c",
++    "META-INF/NOTICE.txt": "c981decfd3e077985edc1e4b2f71c3529604098c9bfc663ac4083ae0d57f9f53",
++    "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/org.apache.commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/org.apache.commons/commons-csv/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/org.apache.commons/commons-csv/pom.properties": "2c77e05dcec53b69d1f78dcac6529e3a6039bbeb78899ace4ca02f46dbc9edf2",
++    "META-INF/maven/org.apache.commons/commons-csv/pom.xml": "3fbff2811a9e1a98b119857da261f2f7511094a1e882a0eb239724cfb602c2b7",
++    "META-INF/versions/9/module-info.class": "0e7ac1f7983b3b286d5e0e79c6839ce6e7c10ec8eee320eb7ffbbbb1d507cc83",
++    "org/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/commons/csv/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/commons/csv/CSVFormat$1.class": "913b235e801f0e7634df30be743815c3cbbbf38d09cdec890fc31c8c82ed17f4",
++    "org/apache/commons/csv/CSVFormat$Builder.class": "68bf24a7edbe88355d6e2c488402dda76153d2a8bbf19333bc4a152a9bf1b5ca",
++    "org/apache/commons/csv/CSVFormat$Predefined.class": "5abf977aa8afdd8afa44b29d98825c991909d81b079fd9002c517012b73b0895",
++    "org/apache/commons/csv/CSVFormat.class": "a03cd673a0bc082cb02fd8f1b8d3230421e9cc145a1d735d8e4679f5d0ed5688",
++    "org/apache/commons/csv/CSVParser$1.class": "608a34df080fd896faa238dbdc51c19eb4fe3fc225055ba7d91a954986ec2f40",
++    "org/apache/commons/csv/CSVParser$CSVRecordIterator.class": "b27b616cf7104d086a9131ff9c1aaa4b604f7f7be0394058bb972f1948a79249",
++    "org/apache/commons/csv/CSVParser$Headers.class": "36caca9664e9993650b86b392f9d7bcbcdced2a151a5f7efb1252a7563d76a59",
++    "org/apache/commons/csv/CSVParser.class": "b3500eb6801d25d3f2b177693d265b0ef6f51c4b3d4cd9112064e1ab9c5f9938",
++    "org/apache/commons/csv/CSVPrinter.class": "e3e9a7fdcfa8b54ee6f7ad732bbcfc0b24191f57c321fc9fdfbffbfece30f091",
++    "org/apache/commons/csv/CSVRecord.class": "fb1d9253bf9256d81dadca65d008bd4c847c6752ee1b333c4d3b9ca5b25e6b52",
++    "org/apache/commons/csv/Constants.class": "065a806aa9cbe58dd6b751c779660f73f89d27aa0baa098ee99aa6906db4b82d",
++    "org/apache/commons/csv/DuplicateHeaderMode.class": "bdd69365005aba18550c2dfadd547042c97137e18e2b9f39116feb064de24884",
++    "org/apache/commons/csv/ExtendedBufferedReader.class": "532570930acc1095eb8c1c4e8be2a48313931adfcfd591c532fac8c03486818a",
++    "org/apache/commons/csv/Lexer.class": "5cf3677f061176248826537dd9393d91fded573621af0a6357b50f7844790651",
++    "org/apache/commons/csv/QuoteMode.class": "2cdc7b7746b365b401f3fa83dc4e63f003b7e76dbc411a421ebd280025a49e79",
++    "org/apache/commons/csv/Token$Type.class": "437c0a541967aaae763158fe21bd62df32900f3dba888e359f60ff42b3b3736d",
++    "org/apache/commons/csv/Token.class": "ce2d9a0802017f0074f3f910d90f62e3bd23b0a9333c1f908546db9f5d82031b",
++    "org/apache/commons/csv/package-info.class": "15ab3a5afd0423e332c945f3779e1a8c8c8da160cb9cbba7dc1a8053fc144f32"
++   },
++   "name": "commons-csv-1.11.0-SNAPSHOT.jar",
++   "sha256": "c9ae5d3e26e03b5c4761383f1ebafb4cb940e36822171a9f0bcb9991eb87f89d"
++  }
++ ],
++ "revision": "5770cc07e351cc124d34a6049c59e9aea8885675",
++ "runtime": {
++  ".": {
++   "entries": [
++    {
++     "coordinates": "commons-io:commons-io:2.16.0",
++     "file": "commons-io-2.16.0.jar",
++     "kind": "module",
++     "sha256": "d1e417901235fae3aa0cb9736baeaf5b74de7349817d1c72390d82e3d83d3a97"
++    },
++    {
++     "coordinates": "commons-codec:commons-codec:1.16.1",
++     "file": "commons-codec-1.16.1.jar",
++     "kind": "module",
++     "sha256": "ec87bfb55f22cbd1b21e2190eeda28b2b312ed2a431ee49fbdcc01812d04a5e4"
++    }
++   ],
++   "own": [
++    "commons-csv-1.11.0-SNAPSHOT.jar"
++   ]
++  }
++ },
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "T3", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.12.19.jar", "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "parentSide": {"mode": "tests", "ran": 112}, "profile": [], "runtime": {".": {"entries": 2, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.commons.csv.CSVParserTest"], "reports": 1, "revision": "2abebaa74eb413ece7a56d86f826bc690ee26df9", "skipped": 4, "step": "parent", "tests": 116}
+--- /dev/null
++++ b/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/artifacts-parent.json
+@@ -0,0 +1,92 @@
++{
++ "bindingControl": {
++  "archive": "commons-csv-1.11.0-SNAPSHOT.jar",
++  "changed": null,
++  "differences": {
++   "added": [],
++   "changed": [
++    "org/apache/commons/csv/Lexer.class"
++   ],
++   "removed": []
++  },
++  "entry": "org/apache/commons/csv/Lexer.class",
++  "holds": true,
++  "repacked": "entries"
++ },
++ "case": "T3",
++ "changedSources": [
++  "org/apache/commons/csv/Lexer"
++ ],
++ "how": "maven on 21.0.13+9-LTS",
++ "jars": [
++  {
++   "bytes": 56228,
++   "changedClasses": {
++    "org/apache/commons/csv/Lexer.class": "2bdbf22f594b086913c0014f906ce76c3d3ae6a9932bf0e203bd5c7b0b289e45"
++   },
++   "entries": {
++    "count": 32,
++    "sha256": "a3a3636e4d21816f597d039ffd5f3ca9f1e543ebedecf8576b3afff900b96111"
++   },
++   "members": {
++    "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
++    "META-INF/MANIFEST.MF": "3ed05676f542e05a00a269a369c0152b2c190875297b1c8887fb53412687d14c",
++    "META-INF/NOTICE.txt": "c981decfd3e077985edc1e4b2f71c3529604098c9bfc663ac4083ae0d57f9f53",
++    "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/org.apache.commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/org.apache.commons/commons-csv/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/org.apache.commons/commons-csv/pom.properties": "2c77e05dcec53b69d1f78dcac6529e3a6039bbeb78899ace4ca02f46dbc9edf2",
++    "META-INF/maven/org.apache.commons/commons-csv/pom.xml": "3fbff2811a9e1a98b119857da261f2f7511094a1e882a0eb239724cfb602c2b7",
++    "META-INF/versions/9/module-info.class": "0e7ac1f7983b3b286d5e0e79c6839ce6e7c10ec8eee320eb7ffbbbb1d507cc83",
++    "org/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/commons/csv/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/commons/csv/CSVFormat$1.class": "913b235e801f0e7634df30be743815c3cbbbf38d09cdec890fc31c8c82ed17f4",
++    "org/apache/commons/csv/CSVFormat$Builder.class": "68bf24a7edbe88355d6e2c488402dda76153d2a8bbf19333bc4a152a9bf1b5ca",
++    "org/apache/commons/csv/CSVFormat$Predefined.class": "5abf977aa8afdd8afa44b29d98825c991909d81b079fd9002c517012b73b0895",
++    "org/apache/commons/csv/CSVFormat.class": "a03cd673a0bc082cb02fd8f1b8d3230421e9cc145a1d735d8e4679f5d0ed5688",
++    "org/apache/commons/csv/CSVParser$1.class": "608a34df080fd896faa238dbdc51c19eb4fe3fc225055ba7d91a954986ec2f40",
++    "org/apache/commons/csv/CSVParser$CSVRecordIterator.class": "b27b616cf7104d086a9131ff9c1aaa4b604f7f7be0394058bb972f1948a79249",
++    "org/apache/commons/csv/CSVParser$Headers.class": "36caca9664e9993650b86b392f9d7bcbcdced2a151a5f7efb1252a7563d76a59",
++    "org/apache/commons/csv/CSVParser.class": "b3500eb6801d25d3f2b177693d265b0ef6f51c4b3d4cd9112064e1ab9c5f9938",
++    "org/apache/commons/csv/CSVPrinter.class": "e3e9a7fdcfa8b54ee6f7ad732bbcfc0b24191f57c321fc9fdfbffbfece30f091",
++    "org/apache/commons/csv/CSVRecord.class": "fb1d9253bf9256d81dadca65d008bd4c847c6752ee1b333c4d3b9ca5b25e6b52",
++    "org/apache/commons/csv/Constants.class": "065a806aa9cbe58dd6b751c779660f73f89d27aa0baa098ee99aa6906db4b82d",
++    "org/apache/commons/csv/DuplicateHeaderMode.class": "bdd69365005aba18550c2dfadd547042c97137e18e2b9f39116feb064de24884",
++    "org/apache/commons/csv/ExtendedBufferedReader.class": "532570930acc1095eb8c1c4e8be2a48313931adfcfd591c532fac8c03486818a",
++    "org/apache/commons/csv/Lexer.class": "2bdbf22f594b086913c0014f906ce76c3d3ae6a9932bf0e203bd5c7b0b289e45",
++    "org/apache/commons/csv/QuoteMode.class": "2cdc7b7746b365b401f3fa83dc4e63f003b7e76dbc411a421ebd280025a49e79",
++    "org/apache/commons/csv/Token$Type.class": "437c0a541967aaae763158fe21bd62df32900f3dba888e359f60ff42b3b3736d",
++    "org/apache/commons/csv/Token.class": "ce2d9a0802017f0074f3f910d90f62e3bd23b0a9333c1f908546db9f5d82031b",
++    "org/apache/commons/csv/package-info.class": "15ab3a5afd0423e332c945f3779e1a8c8c8da160cb9cbba7dc1a8053fc144f32"
++   },
++   "name": "commons-csv-1.11.0-SNAPSHOT.jar",
++   "sha256": "f0585b7b24d7e3993406296483129b84a8c6c2fb879646290bcad25a1476cce9"
++  }
++ ],
++ "revision": "2abebaa74eb413ece7a56d86f826bc690ee26df9",
++ "runtime": {
++  ".": {
++   "entries": [
++    {
++     "coordinates": "commons-io:commons-io:2.16.0",
++     "file": "commons-io-2.16.0.jar",
++     "kind": "module",
++     "sha256": "d1e417901235fae3aa0cb9736baeaf5b74de7349817d1c72390d82e3d83d3a97"
++    },
++    {
++     "coordinates": "commons-codec:commons-codec:1.16.1",
++     "file": "commons-codec-1.16.1.jar",
++     "kind": "module",
++     "sha256": "ec87bfb55f22cbd1b21e2190eeda28b2b312ed2a431ee49fbdcc01812d04a5e4"
++    }
++   ],
++   "own": [
++    "commons-csv-1.11.0-SNAPSHOT.jar"
++   ]
++  }
++ },
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/proof-04-unicode-parsing/out/T3/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "T3", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.12.19.jar", "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 1, "failing": ["org.apache.commons.csv.CSVParserTest.testParsingPrintedEmptyFirstColumn"], "failures": 0, "landedClasses": ["org.apache.commons.csv.CSVParserTest"], "reports": 1, "revision": "2abebaa74eb413ece7a56d86f826bc690ee26df9", "skipped": 4, "step": "transplant", "tests": 117, "verdict": "fails"}

@@ -1,0 +1,104 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/spring-projects/spring-boot/pull/52984",
+ "revisions": {
+  "parent": "05c8ed6977e1f6efe40897da09f94992bee503bf",
+  "fix": "f28642af3ed7ec3480af952a7eda2eb90e54b7e4"
+ },
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea",
+ "at": "2026-12-24",
+ "jdk": "25.0.5.0+8-tem",
+ "artifact": "org.springframework.boot:spring-boot-grpc-client",
+ "release": "4.2.1",
+ "was": "4.1.4-SNAPSHOT",
+ "jars": {
+  "org.springframework.boot:spring-boot-grpc-client:4.2.1": "bdaaac4ac17507cc4241acf0d612ba823626a7f695edd200202944c5b0213911",
+  "org.springframework.boot:spring-boot-autoconfigure:4.2.1": "7d4ee86a4419b322bf9a54fc68543f02302c5c7a247c8b2cbd7778e084e5ffcb",
+  "org.springframework.boot:spring-boot-micrometer-observation:4.2.1": "fab69de9246029d9d4ada4c3e717c345023dd0a3bbbdba59ba49311cf776bd31",
+  "org.springframework.boot:spring-boot-test:4.2.1": "b49f517b37b33beba72d90e35a1f53f972e25fd57dda47469d908479553e4beb",
+  "org.springframework.boot:spring-boot:4.2.1": "c1871a30b4b2ee99281e4beb1edddc429182e59991523774b3fad30f39850e7f",
+  "io.micrometer:micrometer-core:1.17.4": "338775be98591ea3ef830260397eb5eedaecb3bbb577921456ce326b6b5885a3",
+  "org.springframework:spring-context:7.0.12": "5697d1ce7fbe6b8477a634dc823152c585982e9e89ee5b42092781d4456437dd",
+  "org.springframework:spring-core-test:7.0.12": "0130e926212622cefea3de5363ba2a3df5f5d92e37395c2f580d94c362376212",
+  "org.springframework:spring-test:7.0.12": "76ce5c307d088537b7e7e3104a368a877d4d8f4840eb2fd3abcbf13f95a2fb3c",
+  "org.springframework:spring-aop:7.0.12": "1a0278668b6668ca949c942e840b981eb0db6516e7d6f6497ba2fc518be71d92",
+  "org.springframework:spring-beans:7.0.12": "41941fd5b9c496ebfb7592bd6e03a127584efe705e5f596e43c1291c1240bbba",
+  "org.springframework:spring-expression:7.0.12": "a267c8e919147b561d3fcfa9a8ba8cf2a155ac8e0516b9580788c5a57263c5ac",
+  "org.springframework:spring-core:7.0.12": "b3e8b293e671feac44cafc19453efc3ddc67d2f69ac98a2a4345f2c573d8e2ec",
+  "io.micrometer:micrometer-observation:1.17.4": "fe8e64d39212ee41699d7878c1b5aababd97484891be6bbc4cb02c4da0d02851",
+  "io.micrometer:micrometer-commons:1.17.4": "1fc6d95259fce6c7a6add90aaf33a26761b8bc8f1207d5f3701b819ad32eb27b"
+ },
+ "notes": [
+  "without spring-boot-test-support-4.1.4-SNAPSHOT.jar: org.springframework.boot:spring-boot-test-support:4.2.1 is not published"
+ ],
+ "observations": {
+  "V01.1": {
+   "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; supports(local) = true; createChannel(local) returns an open channel; in-process callbacks [local]"
+  },
+  "V01.2": {
+   "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; on InProcessGrpcChannelFactory supports(local) = true; createChannel(local) returns an open channel; in-process callbacks [local]"
+  },
+  "V01.3": {
+   "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; supports(in-process:test) = true; createChannel(in-process:test) returns an open channel; in-process callbacks [in-process:test]"
+  },
+  "V01.4": {
+   "return": "in the customizer [supports(local) = true]; after refresh [supports(local) = false, supports(custom) = true]; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy, without a cause, raised in io.grpc.internal.ManagedChannelImplBuilder.defaultLoadBalancingPolicy; in-process callbacks []"
+  },
+  "V01.5": {
+   "return": "supports(local) = true; createChannel(local) returns an open channel, and a call on it is answered by the in-process server test after 1 byte(s); in-process callbacks [local]"
+  },
+  "V01.6": {
+   "return": "on InProcessGrpcChannelFactory supports(long-alias-other) = true; createChannel(long-alias-other) returns an open channel, and a call on it is answered by the in-process server test after 1 byte(s); in-process callbacks [long-alias-other]"
+  },
+  "V01.7": {
+   "return": "supports(in-process:test) = true; createChannel(in-process:test) returns an open channel, and a call on it is answered by the in-process server test after 1 byte(s); in-process callbacks [in-process:test]"
+  },
+  "V01.8": {
+   "return": "supports(remote) = true; on InProcessGrpcChannelFactory supports(remote) = false; createChannel(remote) returns an open channel; in-process callbacks []; Netty callbacks [remote]"
+  },
+  "V01.9": {
+   "return": "getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy, without a cause, raised in io.grpc.internal.ManagedChannelImplBuilder.defaultLoadBalancingPolicy; in-process callbacks []"
+  },
+  "V01.10": {
+   "return": "getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) returns an open channel; in-process callbacks [custom]"
+  },
+  "V01.11": {
+   "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; on InProcessGrpcChannelFactory supports(custom) = true; createChannel(custom) returns an open channel; in-process callbacks []; Netty callbacks [custom]"
+  }
+ },
+ "standing": {
+  "comparable": true,
+  "controls": [
+   "V01.3"
+  ],
+  "broken": [],
+  "hasChange": true,
+  "claims": {
+   "V01.1": "same",
+   "V01.2": "same",
+   "V01.3": "same",
+   "V01.4": "same",
+   "V01.5": "same",
+   "V01.6": "same",
+   "V01.7": "same",
+   "V01.8": "same",
+   "V01.9": "same",
+   "V01.10": "same",
+   "V01.11": "same"
+  }
+ },
+ "programs": {
+  "report/OwnMapping.java": {
+   "sha256": "ccc852eadb488a9564a6872437f55f6c55267d430f3c4f418c79fa4219d9a6bb",
+   "release": {
+    "exit": 0,
+    "output": "supports orders: true\njava.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy"
+   },
+   "merge": {
+    "exit": 0,
+    "output": "supports orders: true\njava.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy"
+   }
+  }
+ }
+}

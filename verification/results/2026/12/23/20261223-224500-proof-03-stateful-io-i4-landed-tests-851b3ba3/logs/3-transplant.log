@@ -1,0 +1,283 @@
+transplanted src/test/java/org/apache/commons/compress/archivers/cpio/CpioArchiveInputStreamTest.java
+case=I4 step=transplant revision=a7a749f028a38a07c6b3765a4b2c3607b1ab6e71 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: org.apache.commons.compress.archivers.cpio.CpioArchiveInputStreamTest
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress --global-toolchains /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/toolchains.xml --toolchains /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/toolchains.xml -Dmaven.test.failure.ignore=true -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.apache.commons.compress.archivers.cpio.CpioArchiveInputStreamTest,org.apache.commons.compress.archivers.cpio.CpioArchiveInputStreamTest$* -Dsurefire.failIfNoSpecifiedTests=false package
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/itl-preload/itl-preload.jar=/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< org.apache.commons:commons-compress >-----------------
+[INFO] Building Apache Commons Compress 1.29.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (enforce-maven-version) @ commons-compress ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (enforce-java-version) @ commons-compress ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- apache-rat:0.16.1:check (rat-check) @ commons-compress ---
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- artifact:3.6.1:check-buildplan (check-buildplan) @ commons-compress ---
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] No known issue in 22 plugins
+[INFO] 
+[INFO] --- build-helper:3.6.1:parse-version (parse-version) @ commons-compress ---
+[INFO] 
+[INFO] --- antrun:3.1.0:run (javadoc.resources) @ commons-compress ---
+[INFO] Executing tasks
+[INFO]      [copy] Copying 2 files to /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/target/apidocs/META-INF
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ commons-compress ---
+[INFO] Skipping remote resources execution.
+[INFO] 
+[INFO] --- buildnumber:3.2.1:create (default) @ commons-compress ---
+[INFO] Executing: /bin/sh -c cd '/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree' && 'git' 'log' '-1' '--no-merges' '--format=format:%H %aI %aE %aN'
+[INFO] Working directory: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree
+[INFO] Storing buildNumber: null at timestamp: 1798077619900
+[INFO] Executing: /bin/sh -c cd '/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree' && 'git' 'symbolic-ref' 'HEAD'
+[INFO] Working directory: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree
+[WARNING] Cannot get the branch information from the git repository: 
+Detecting the current branch failed: fatal: ref HEAD is not a symbolic ref
+
+[INFO] Executing: /bin/sh -c cd '/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree' && 'git' 'log' '-1' '--no-merges' '--format=format:%H %aI %aE %aN'
+[INFO] Working directory: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree
+[INFO] Storing scmBranch: UNKNOWN
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ commons-compress ---
+[INFO] skip non existing resourceDirectory /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/src/main/resources
+[INFO] Copying 2 resources from  to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ commons-compress ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 412 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/src/main/java/org/apache/commons/compress/archivers/ArchiveStreamFactory.java: Some input files use or override a deprecated API.
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/src/main/java/org/apache/commons/compress/archivers/ArchiveStreamFactory.java: Recompile with -Xlint:deprecation for details.
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/src/main/java/org/apache/commons/compress/compressors/CompressorStreamFactory.java: Some input files use unchecked or unsafe operations.
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/src/main/java/org/apache/commons/compress/compressors/CompressorStreamFactory.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- bundle:6.0.0:manifest (bundle-manifest) @ commons-compress ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ commons-compress ---
+[INFO] Copying 370 resources from src/test/resources to target/test-classes
+[INFO] Copying 2 resources from  to target/test-classes/META-INF
+[INFO] 
+[INFO] --- antrun:3.1.0:run (default) @ commons-compress ---
+[INFO] Executing tasks
+[INFO]     [untar] Expanding: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/src/test/resources/zstd-tests.tar into /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/target/test-classes
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ commons-compress ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 244 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/src/test/java/org/apache/commons/compress/LegacyConstructorsTest.java: Some input files use or override a deprecated API.
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/src/test/java/org/apache/commons/compress/LegacyConstructorsTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/src/test/java/org/apache/commons/compress/harmony/unpack200/BcBandsTest.java: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/src/test/java/org/apache/commons/compress/harmony/unpack200/BcBandsTest.java uses unchecked or unsafe operations.
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/src/test/java/org/apache/commons/compress/harmony/unpack200/BcBandsTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jacoco:0.8.13:prepare-agent (prepare-agent) @ commons-compress ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ commons-compress ---
+[INFO] Surefire report directory: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/itl-preload/itl-preload.jar=/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/preload.log
+[INFO] Running org.apache.commons.compress.archivers.cpio.CpioArchiveInputStreamTest
+[ERROR] Tests run: 10, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.624 s <<< FAILURE! -- in org.apache.commons.compress.archivers.cpio.CpioArchiveInputStreamTest
+[ERROR] org.apache.commons.compress.archivers.cpio.CpioArchiveInputStreamTest.testCrcVerification -- Time elapsed: 0.026 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception thrown: org.apache.commons.compress.archivers.ArchiveException: CRC Error. Occurred at byte: 155
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertDoesNotThrow.createAssertionFailedError(AssertDoesNotThrow.java:84)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:53)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3199)
+	at org.apache.commons.compress.archivers.cpio.CpioArchiveInputStreamTest.testCrcVerification(CpioArchiveInputStreamTest.java:195)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: org.apache.commons.compress.archivers.ArchiveException: CRC Error. Occurred at byte: 155
+	at org.apache.commons.compress.archivers.cpio.CpioArchiveInputStream.read(CpioArchiveInputStream.java:396)
+	at org.apache.commons.compress.archivers.cpio.CpioArchiveInputStreamTest.lambda$testCrcVerification$2(CpioArchiveInputStreamTest.java:198)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+	... 6 more
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   CpioArchiveInputStreamTest.testCrcVerification:195 Unexpected exception thrown: org.apache.commons.compress.archivers.ArchiveException: CRC Error. Occurred at byte: 155
+[INFO] 
+[ERROR] Tests run: 10, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[ERROR] There are test failures.
+
+See /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/target/surefire-reports for the individual test results.
+See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ commons-compress ---
+[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/target/commons-compress-1.29.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- jar:3.4.2:test-jar (default) @ commons-compress ---
+[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/target/commons-compress-1.29.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- source:3.2.1:jar-no-fork (create-source-jar) @ commons-compress ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- source:3.2.1:test-jar-no-fork (create-source-jar) @ commons-compress ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-compress ---
+[INFO] Skipping CycloneDX goal
+[INFO] 
+[INFO] >>> spdx:0.5.5:createSPDX (build-sbom-spdx) > verify @ commons-compress >>>
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (enforce-maven-version) @ commons-compress ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (enforce-java-version) @ commons-compress ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- apache-rat:0.16.1:check (rat-check) @ commons-compress ---
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- artifact:3.6.1:check-buildplan (check-buildplan) @ commons-compress ---
+[INFO] No known issue in 22 plugins
+[INFO] 
+[INFO] --- build-helper:3.6.1:parse-version (parse-version) @ commons-compress ---
+[INFO] 
+[INFO] --- antrun:3.1.0:run (javadoc.resources) @ commons-compress ---
+[INFO] Executing tasks
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ commons-compress ---
+[INFO] Skipping remote resources execution.
+[INFO] 
+[INFO] --- buildnumber:3.2.1:create (default) @ commons-compress ---
+[INFO] Executing: /bin/sh -c cd '/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree' && 'git' 'log' '-1' '--no-merges' '--format=format:%H %aI %aE %aN'
+[INFO] Working directory: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree
+[INFO] Storing buildNumber: null at timestamp: 1798077643077
+[INFO] Executing: /bin/sh -c cd '/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree' && 'git' 'symbolic-ref' 'HEAD'
+[INFO] Working directory: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree
+[WARNING] Cannot get the branch information from the git repository: 
+Detecting the current branch failed: fatal: ref HEAD is not a symbolic ref
+
+[INFO] Executing: /bin/sh -c cd '/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree' && 'git' 'log' '-1' '--no-merges' '--format=format:%H %aI %aE %aN'
+[INFO] Working directory: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree
+[INFO] Storing scmBranch: UNKNOWN
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ commons-compress ---
+[INFO] skip non existing resourceDirectory /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/src/main/resources
+[INFO] Copying 2 resources from  to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ commons-compress ---
+[INFO] Nothing to compile - all classes are up to date.
+[WARNING] Overwriting artifact's file from /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/target/commons-compress-1.29.0-SNAPSHOT.jar to /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/target/classes
+[INFO] 
+[INFO] --- bundle:6.0.0:manifest (bundle-manifest) @ commons-compress ---
+[INFO] Writing manifest: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ commons-compress ---
+[INFO] Copying 370 resources from src/test/resources to target/test-classes
+[INFO] Copying 2 resources from  to target/test-classes/META-INF
+[INFO] 
+[INFO] --- antrun:3.1.0:run (default) @ commons-compress ---
+[INFO] Executing tasks
+[INFO]     [untar] Expanding: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/src/test/resources/zstd-tests.tar into /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/target/test-classes
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ commons-compress ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 244 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/src/test/java/org/apache/commons/compress/LegacyConstructorsTest.java: Some input files use or override a deprecated API.
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/src/test/java/org/apache/commons/compress/LegacyConstructorsTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/src/test/java/org/apache/commons/compress/harmony/unpack200/BcBandsTest.java: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/src/test/java/org/apache/commons/compress/harmony/unpack200/BcBandsTest.java uses unchecked or unsafe operations.
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/src/test/java/org/apache/commons/compress/harmony/unpack200/BcBandsTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jacoco:0.8.13:prepare-agent (prepare-agent) @ commons-compress ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ commons-compress ---
+[INFO] Skipping execution of surefire because it has already been run for this configuration
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ commons-compress ---
+[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/target/commons-compress-1.29.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- jar:3.4.2:test-jar (default) @ commons-compress ---
+[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/target/commons-compress-1.29.0-SNAPSHOT-tests.jar
+[WARNING] artifact org.apache.commons:commons-compress:test-jar:tests:1.29.0-SNAPSHOT already attached, replace previous instance
+[INFO] 
+[INFO] --- source:3.2.1:jar-no-fork (create-source-jar) @ commons-compress ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- source:3.2.1:test-jar-no-fork (create-source-jar) @ commons-compress ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-compress ---
+[INFO] Skipping CycloneDX goal
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-compress ---
+[INFO] Running jdeps --generate-module-info /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/target/moditect --add-modules org.apache.commons.io,org.objectweb.asm,org.apache.commons.lang3,dec,com.github.luben.zstd_jni,org.tukaani.xz,org.apache.commons.codec --module-path /home/filip/.m2/repository/commons-io/commons-io/2.21.0-SNAPSHOT/commons-io-2.21.0-SNAPSHOT.jar:/home/filip/.m2/repository/org/ow2/asm/asm/9.9/asm-9.9.jar:/home/filip/.m2/repository/org/apache/commons/commons-lang3/3.19.0/commons-lang3-3.19.0.jar:/home/filip/.m2/repository/org/brotli/dec/0.1.2/dec-0.1.2.jar:/home/filip/.m2/repository/com/github/luben/zstd-jni/1.5.7-4/zstd-jni-1.5.7-4.jar:/home/filip/.m2/repository/org/tukaani/xz/1.10/xz-1.10.jar:/home/filip/.m2/repository/commons-codec/commons-codec/1.19.0/commons-codec-1.19.0.jar --multi-release=9 /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/target/commons-compress-1.29.0-SNAPSHOT.jar
+writing to /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/target/moditect/org.apache.commons.compress/versions/9/module-info.java
+[WARNING] Cannot derive uses clause from service loader invocation with non constant class literal
+[INFO] Created module descriptor at /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/target/moditect/generated-sources/org.apache.commons.compress/module-info.java
+[INFO] 
+[INFO] --- site:3.21.0:attach-descriptor (attach-descriptor) @ commons-compress ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] 
+[INFO] --- changes:3.0.0-M3:changes-validate (validate-changes) @ commons-compress ---
+[INFO] 
+[INFO] --- jacoco:0.8.13:check (check) @ commons-compress ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- japicmp:0.24.1:cmp (default) @ commons-compress ---
+[INFO] Skipping execution because parameter 'skip' was set to true.
+[INFO] 
+[INFO] <<< spdx:0.5.5:createSPDX (build-sbom-spdx) < verify @ commons-compress <<<
+[INFO] 
+[INFO] 
+[INFO] --- spdx:0.5.5:createSPDX (build-sbom-spdx) @ commons-compress ---
+[INFO] Creating SPDX File /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3/20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3.001.5a6f2c/work/verification/setups/proof-03-stateful-io/out/I4/landed-tests/.build-I4-transplant-h139hjwk/tree/target/site/Apache Commons Compress-1.29.0-SNAPSHOT.spdx.rdf.xml
+[ERROR] I/O error opening Json TOC URL, using local TOC file
+spdx.org
+[WARNING] Unable to open SPDX listed license model.  Using local file copy for SPDX listed licenses
+[WARNING] IO Exception opening web page for JSON for SPDX listed licenses.  Using cached version
+[WARNING] Unable to map maven licenses to a declared license.  Using NOASSERTION
+spdx.org
+[WARNING] Unable to open SPDX listed license model.  Using local file copy for SPDX listed licenses
+spdx.org
+[WARNING] Unable to open SPDX listed license model.  Using local file copy for SPDX listed licenses
+spdx.org
+[WARNING] Unable to open SPDX listed license model.  Using local file copy for SPDX listed licenses
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-compress ---
+[WARNING] File commons-compress-1.29.0-SNAPSHOT.jar is already modular
+[INFO] 
+[INFO] --- site:3.21.0:attach-descriptor (attach-descriptor) @ commons-compress ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:06 min
+[INFO] Finished at: 2026-12-24T02:01:04Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "I4", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.12.19.jar", "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 0, "failing": ["org.apache.commons.compress.archivers.cpio.CpioArchiveInputStreamTest.testCrcVerification"], "failures": 1, "landedClasses": ["org.apache.commons.compress.archivers.cpio.CpioArchiveInputStreamTest"], "reports": 1, "revision": "a7a749f028a38a07c6b3765a4b2c3607b1ab6e71", "skipped": 0, "step": "transplant", "tests": 10, "verdict": "fails"}

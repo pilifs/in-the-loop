@@ -1,0 +1,48 @@
+{
+ "schema": "judgments/v1",
+ "about": {
+  "jdk": "21.0.13.0+9-tem",
+  "jars": [
+   "org.mnode.ical4j:ical4j",
+   "org.slf4j:slf4j-api:2.0.12",
+   "org.slf4j:slf4j-nop:2.0.12",
+   "commons-codec:commons-codec:1.17.0",
+   "org.apache.commons:commons-lang3:3.18.0",
+   "org.threeten:threeten-extra:1.8.0",
+   "com.github.ben-manes.caffeine:caffeine:3.1.8",
+   "org.jparsec:jparsec:3.1",
+   "org.codehaus.groovy:groovy:3.0.25"
+  ]
+ },
+ "noticed": [
+  {
+   "name": "swapped-overrides",
+   "url": "https://github.com/ical4j/ical4j/pull/931",
+   "outcome": "report",
+   "origin": "introduced",
+   "title": "ComponentGroup loses a moved occurrence if a later override names its new start as RECURRENCE-ID",
+   "why": "The meeting of the 15th moves to the 16th at 00:00, and the one of the 16th moves to 03:00. calculateRecurrenceSet takes the overrides one by one and removes every period that starts at the override's RECURRENCE-ID, also the one that an earlier override has just added. So the order of the two components decides whether both meetings are there or only the second.",
+   "against": "A moved meeting has to start exactly when another one was planned that moved as well.",
+   "promise": {
+    "says": "The property value is the original value of the \"DTSTART\" property of the recurrence instance",
+    "url": "https://www.rfc-editor.org/rfc/rfc5545#section-3.8.4.4",
+    "from": "specification"
+   },
+   "notice": {
+    "who": "Whoever expands a calendar in which one meeting took the old time of another",
+    "effect": "data",
+    "input": "unusual"
+   },
+   "attack": "no: only the author of a series can place its overrides, and what gets lost is one of their own meetings",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "calculateRecurrenceSet, RECURRENCE-ID, order of overrides",
+    "issues": [],
+    "fixes": []
+   },
+   "cause": "https://github.com/ical4j/ical4j/blob/c9baf4d22d7f626a32621652f6ec68fdacd42ecc/src/main/java/net/fortuna/ical4j/model/ComponentGroup.java#L172",
+   "program": "report/SwappedOverrides.java",
+   "shows": "the 15th listed first: [20210716T030000Z/PT1H]"
+  }
+ ]
+}

@@ -217,6 +217,16 @@ class Vouched(fixture.NestedBuild):
         self.assertEqual((wrong["state"], wrong["outcome"]), ("failed", "digest-mismatch"))
         self.assertIn("door.pins", wrong["why"])
 
+    def test_a_published_checksum_of_an_empty_file_is_called_broken_and_still_vouches_for_nothing(self):
+        """Maven Central has one for apache-resource-bundles 2, which stopped two setups of Avro on 2026-12-23."""
+        pom = b"<project>whole, and its checksum was taken before it was written</project>\n"
+        self.publish("com/x/bundles/2/bundles-2.pom", pom, checksum=False)
+        (self.repository / "com/x/bundles/2/bundles-2.pom.sha1").write_text(hashlib.sha1(b"").hexdigest())
+        refused = self.also("com/x/bundles/2/bundles-2.pom")
+        self.assertEqual((refused["state"], refused["outcome"]), ("failed", "digest-mismatch"))
+        self.assertIn("the published checksum is broken", refused["why"])
+        self.assertIn(hashlib.sha256(pom).hexdigest(), refused["why"])
+
     def test_a_module_a_round_names_by_its_coordinates_is_taken_by_the_operations_pin_too(self):
         """gRPC #13083's first replay: the tool asked its own repository past the door, a round read the module's
         coordinates from its log, and the fetch by coordinates knew no pin."""

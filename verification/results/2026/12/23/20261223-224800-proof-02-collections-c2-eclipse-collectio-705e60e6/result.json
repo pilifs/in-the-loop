@@ -1,0 +1,905 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6",
+  "title": "c2-eclipse-collections-1786: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 9m56s, peak 3.1 GiB (estimated 45m00s, 8.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6.json",
+    "sha256": "7a40cfba23b76f5d3d54854fc3dc8b667ab7ff54a3dafbffeb767bd5744cfb71",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6",
+      "title": "c2-eclipse-collections-1786: landed-tests on the prepared inputs",
+      "description": "A task of the setup proof-02-collections (request verification/setups/proof-02-collections/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6c73dd3126e3fa99dc1bf1faeb1f134659f97c68743bb081cc7e446b3e412081.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "proof-02-collections"
+        ],
+        "proof-producer": [
+          "prep-proof-02-collections-72de22a80f52"
+        ],
+        "early-setup": [
+          "72de22a80f5245fabbdc54e54cef1821"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "c2-eclipse-collections-1786",
+      "batch": {
+        "id": "proof-02-collections",
+        "row": "c2-eclipse-collections-1786-landed-tests",
+        "work": "705e60e6f7debb885f3796c628a9f185a1bfd7d14e0967a1c37bd5faa1ea5ac0"
+      },
+      "submitted": {
+        "by": "the setup agent of briefs/accepted/proof-02-collections.md",
+        "run": "prep-proof-02-collections-72de22a80f52",
+        "phase": "setup",
+        "at": "2026-12-23T22:48:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "6c73dd3126e3fa99dc1bf1faeb1f134659f97c68743bb081cc7e446b3e412081"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "45m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "mkdir -p /tmp/ec-work && ITL_READINESS_SCRATCH=/tmp/ec-work CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c2-eclipse-collections-1786.json fix verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "mkdir -p /tmp/ec-work && ITL_READINESS_SCRATCH=/tmp/ec-work CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c2-eclipse-collections-1786.json parent verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "mkdir -p /tmp/ec-work && ITL_READINESS_SCRATCH=/tmp/ec-work CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c2-eclipse-collections-1786.json transplant verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/tests-fix.json",
+        "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/artifacts-fix.json",
+        "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/tests-parent.json",
+        "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/artifacts-parent.json",
+        "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/tests-transplant.json"
+      ],
+      "format": 9
+    }
+  },
+  "sourceCommit": "93509a3d40ce7adee2ef3f12b07d9e5f39c10464",
+  "runnerRoles": {
+    "source": "93509a3d40ce7adee2ef3f12b07d9e5f39c10464",
+    "requiredLevel": 9,
+    "capabilities": [
+      "labels.early-setup"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+        "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "6c73dd3126e3fa99dc1bf1faeb1f134659f97c68743bb081cc7e446b3e412081",
+          "bundleDigest": "284d5444597f0862cf3429e2728b272b114809f3d91f3b66cfa71e0a6f460176",
+          "resolvedBy": {
+            "job": "20261224-013841-resolve-6c73dd3126e3-c2-eclipse-collecti",
+            "host": "claude-vm",
+            "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+        "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-24T02:12:31+00:00",
+  "finishedAt": "2026-12-24T02:23:22+00:00",
+  "wallSeconds": 651.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d05bfe4faf004d48b510e25cffe66cc5",
+      "sequence": 32,
+      "active": [
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "early": true
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 26,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 27,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 28,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 29,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 30,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 31,
+          "cpus": 4.0,
+          "memoryBytes": 12884901888
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 4.0,
+          "memoryBytes": 12884901888,
+          "availableBytes": 87440248832
+        },
+        {
+          "cpus": 5.0,
+          "memoryBytes": 15032385536,
+          "availableBytes": 87431598080
+        }
+      ]
+    },
+    "code": {
+      "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+      "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 10800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 2700.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3335925760,
+    "wallSeconds": 596.1,
+    "cpuSeconds": 1142.9,
+    "memoryOfEstimate": 0.39,
+    "durationOfEstimate": 0.22
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "mkdir -p /tmp/ec-work && ITL_READINESS_SCRATCH=/tmp/ec-work CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c2-eclipse-collections-1786.json fix verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 158.01397497700236,
+        "truncated": false
+      },
+      "timeoutSeconds": 10800.0,
+      "cancelled": false,
+      "wallSeconds": 158.214,
+      "cpuSeconds": 343.989,
+      "cpuThrottledSeconds": 1.448,
+      "peakMemoryBytes": 2984300544,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 498,
+        "bytes": 61063,
+        "sha256": "4aa2d07a25ec3d21faa726bf40af34bd59025bef2e84cb9da13cdb369bb5f45f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "02:15:54:485 [INFO] skip non existing resourceDirectory /tmp/ec-work/.build-c2-eclipse-collections-1786-fix-8fml2uvd/tree/unit-tests-java8/src/test/resources",
+        "02:15:54:485 [INFO] ",
+        "02:15:54:485 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ unit-tests-java8 ---",
+        "02:15:54:492 [INFO] Recompiling the module because of changed dependency.",
+        "02:15:54:493 [INFO] Compiling 184 source files with javac [forked debug target 17] to target/test-classes",
+        "02:16:01:291 [INFO] ",
+        "02:16:01:291 [INFO] --- surefire:3.5.0:test (default-test) @ unit-tests-java8 ---",
+        "02:16:01:294 [INFO] Tests will run in random order. To reproduce ordering use flag -Dsurefire.runOrder.random.seed=37839491592707",
+        "02:16:01:300 [INFO] Surefire report directory: /tmp/ec-work/.build-c2-eclipse-collections-1786-fix-8fml2uvd/tree/unit-tests-java8/target/surefire-reports",
+        "02:16:01:301 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/ec-work/itl-preload/itl-preload.jar=/tmp/ec-work/.build-c2-eclipse-collections-1786-fix-8fml2uvd/preload.log",
+        "02:16:02:596 [INFO] ",
+        "02:16:02:596 [INFO] --- jar:3.3.0:jar (default-jar) @ unit-tests-java8 ---",
+        "02:16:02:599 [WARNING] JAR will be empty - no content was marked for inclusion!",
+        "02:16:02:600 [INFO] Building jar: /tmp/ec-work/.build-c2-eclipse-collections-1786-fix-8fml2uvd/tree/unit-tests-java8/target/unit-tests-java8-14.0.0-SNAPSHOT.jar",
+        "02:16:02:602 [INFO] ",
+        "02:16:02:602 [INFO] --- dependency:3.8.1:build-classpath (default-cli) @ unit-tests-java8 ---",
+        "02:16:02:605 [INFO] No dependencies found.",
+        "02:16:02:605 [INFO] Wrote classpath file '/tmp/ec-work/.build-c2-eclipse-collections-1786-fix-8fml2uvd/tree/unit-tests-java8/target/itl-runtime-classpath.txt'.",
+        "02:16:02:605 [INFO] ------------------------------------------------------------------------",
+        "02:16:02:605 [INFO] Reactor Summary for Eclipse Collections Parent Project 14.0.0-SNAPSHOT:",
+        "02:16:02:605 [INFO] ",
+        "02:16:02:606 [INFO] Eclipse Collections Parent Project ................. SUCCESS [  2.283 s]",
+        "02:16:02:606 [INFO] Eclipse Collections Code Generator ................. SUCCESS [  0.616 s]",
+        "02:16:02:606 [INFO] Eclipse Collections Code Generator Maven Plugin .... SUCCESS [  1.120 s]",
+        "02:16:02:606 [INFO] Eclipse Collections API ............................ SUCCESS [  8.593 s]",
+        "02:16:02:606 [INFO] Eclipse Collections Main Library ................... SUCCESS [ 32.449 s]",
+        "02:16:02:606 [INFO] Eclipse Collections Test Utilities ................. SUCCESS [  3.240 s]",
+        "02:16:02:606 [INFO] Eclipse Collections Unit Test Suite ................ SUCCESS [01:15 min]",
+        "02:16:02:606 [INFO] Eclipse Collections Java 8 Unit Test Suite ......... SUCCESS [  8.269 s]",
+        "02:16:02:606 [INFO] ------------------------------------------------------------------------",
+        "02:16:02:606 [INFO] BUILD SUCCESS",
+        "02:16:02:606 [INFO] ------------------------------------------------------------------------",
+        "02:16:02:607 [INFO] Total time:  02:13 min",
+        "02:16:02:607 [INFO] Finished at: 2026-12-24T02:16:02Z",
+        "02:16:02:607 [INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"c2-eclipse-collections-1786\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-17.0.21-9\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-17.",
+        "binding control on eclipse-collections-14.0.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/eclipse/collections/impl/map/mutable/UnifiedMap$1.class changed it is not bound",
+        "2 jar(s) kept; changed classes found: 24"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 7,
+          "suites": [
+            "org.eclipse.collections.impl.bimap.mutable.UnmodifiableBiMapTest",
+            "org.eclipse.collections.impl.map.mutable.UnifiedMapTest",
+            "org.eclipse.collections.impl.map.mutable.UnmodifiableMutableMapTest",
+            "org.eclipse.collections.impl.map.sorted.mutable.UnmodifiableTreeMapTest",
+            "org.eclipse.collections.impl.map.strategy.mutable.UnifiedMapWithHashingStrategyTest",
+            "org.eclipse.collections.test.map.mutable.UnifiedMapTest",
+            "org.eclipse.collections.test.map.mutable.strategy.UnifiedMapWithHashingStrategyTest"
+          ],
+          "executed": 1474,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "mkdir -p /tmp/ec-work && ITL_READINESS_SCRATCH=/tmp/ec-work CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c2-eclipse-collections-1786.json parent verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 239.3194384929957,
+        "truncated": false
+      },
+      "timeoutSeconds": 10800.0,
+      "cancelled": false,
+      "wallSeconds": 239.525,
+      "cpuSeconds": 417.638,
+      "cpuThrottledSeconds": 0.044,
+      "peakMemoryBytes": 3276546048,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 498,
+        "bytes": 61511,
+        "sha256": "a05a0a1565c0f2db891de4d407374e0fb66f3715982a67dd0c93986f025c7d04",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "02:19:43:433 [INFO] skip non existing resourceDirectory /tmp/ec-work/.build-c2-eclipse-collections-1786-parent-p3o1kp4u/tree/unit-tests-java8/src/test/resources",
+        "02:19:43:439 [INFO] ",
+        "02:19:43:439 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ unit-tests-java8 ---",
+        "02:19:43:461 [INFO] Recompiling the module because of changed dependency.",
+        "02:19:43:462 [INFO] Compiling 184 source files with javac [forked debug target 17] to target/test-classes",
+        "02:19:58:499 [INFO] ",
+        "02:19:58:500 [INFO] --- surefire:3.5.0:test (default-test) @ unit-tests-java8 ---",
+        "02:19:58:503 [INFO] Tests will run in random order. To reproduce ordering use flag -Dsurefire.runOrder.random.seed=38076700959947",
+        "02:19:58:514 [INFO] Surefire report directory: /tmp/ec-work/.build-c2-eclipse-collections-1786-parent-p3o1kp4u/tree/unit-tests-java8/target/surefire-reports",
+        "02:19:58:515 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/ec-work/itl-preload/itl-preload.jar=/tmp/ec-work/.build-c2-eclipse-collections-1786-parent-p3o1kp4u/preload.log",
+        "02:20:01:955 [INFO] ",
+        "02:20:01:955 [INFO] --- jar:3.3.0:jar (default-jar) @ unit-tests-java8 ---",
+        "02:20:01:958 [WARNING] JAR will be empty - no content was marked for inclusion!",
+        "02:20:01:960 [INFO] Building jar: /tmp/ec-work/.build-c2-eclipse-collections-1786-parent-p3o1kp4u/tree/unit-tests-java8/target/unit-tests-java8-14.0.0-SNAPSHOT.jar",
+        "02:20:01:967 [INFO] ",
+        "02:20:01:967 [INFO] --- dependency:3.8.1:build-classpath (default-cli) @ unit-tests-java8 ---",
+        "02:20:01:970 [INFO] No dependencies found.",
+        "02:20:01:970 [INFO] Wrote classpath file '/tmp/ec-work/.build-c2-eclipse-collections-1786-parent-p3o1kp4u/tree/unit-tests-java8/target/itl-runtime-classpath.txt'.",
+        "02:20:01:971 [INFO] ------------------------------------------------------------------------",
+        "02:20:01:971 [INFO] Reactor Summary for Eclipse Collections Parent Project 14.0.0-SNAPSHOT:",
+        "02:20:01:971 [INFO] ",
+        "02:20:01:973 [INFO] Eclipse Collections Parent Project ................. SUCCESS [  2.891 s]",
+        "02:20:01:973 [INFO] Eclipse Collections Code Generator ................. SUCCESS [  1.450 s]",
+        "02:20:01:973 [INFO] Eclipse Collections Code Generator Maven Plugin .... SUCCESS [  1.954 s]",
+        "02:20:01:973 [INFO] Eclipse Collections API ............................ SUCCESS [ 12.885 s]",
+        "02:20:01:973 [INFO] Eclipse Collections Main Library ................... SUCCESS [ 48.758 s]",
+        "02:20:01:973 [INFO] Eclipse Collections Test Utilities ................. SUCCESS [  6.566 s]",
+        "02:20:01:973 [INFO] Eclipse Collections Unit Test Suite ................ SUCCESS [01:55 min]",
+        "02:20:01:973 [INFO] Eclipse Collections Java 8 Unit Test Suite ......... SUCCESS [ 18.757 s]",
+        "02:20:01:973 [INFO] ------------------------------------------------------------------------",
+        "02:20:01:973 [INFO] BUILD SUCCESS",
+        "02:20:01:973 [INFO] ------------------------------------------------------------------------",
+        "02:20:01:973 [INFO] Total time:  03:32 min",
+        "02:20:01:976 [INFO] Finished at: 2026-12-24T02:20:01Z",
+        "02:20:01:976 [INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"c2-eclipse-collections-1786\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-17.0.21-9\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-17.",
+        "binding control on eclipse-collections-14.0.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/eclipse/collections/impl/map/mutable/UnifiedMap$1.class changed it is not bound",
+        "2 jar(s) kept; changed classes found: 24"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "mkdir -p /tmp/ec-work && ITL_READINESS_SCRATCH=/tmp/ec-work CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c2-eclipse-collections-1786.json transplant verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 198.20999467700312,
+        "truncated": false
+      },
+      "timeoutSeconds": 10800.0,
+      "cancelled": false,
+      "wallSeconds": 198.41,
+      "cpuSeconds": 381.232,
+      "cpuThrottledSeconds": 0.189,
+      "peakMemoryBytes": 3335925760,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 489,
+        "bytes": 61626,
+        "sha256": "6057222bb5cf1507106aacf993201b790b0d046aa7511e6ca201a27ef5d89f3e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "02:23:11:799 [INFO] ",
+        "02:23:11:799 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ unit-tests-java8 ---",
+        "02:23:11:809 [INFO] Recompiling the module because of changed dependency.",
+        "02:23:11:812 [INFO] Compiling 184 source files with javac [forked debug target 17] to target/test-classes",
+        "02:23:19:905 [INFO] ",
+        "02:23:19:905 [INFO] --- surefire:3.5.0:test (default-test) @ unit-tests-java8 ---",
+        "02:23:19:914 [INFO] Tests will run in random order. To reproduce ordering use flag -Dsurefire.runOrder.random.seed=38278111457445",
+        "02:23:19:924 [INFO] Surefire report directory: /tmp/ec-work/.build-c2-eclipse-collections-1786-transplant-7oiw71vl/tree/unit-tests-java8/target/surefire-reports",
+        "02:23:19:925 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/ec-work/itl-preload/itl-preload.jar=/tmp/ec-work/.build-c2-eclipse-collections-1786-transplant-7oiw71vl/preload.log",
+        "02:23:21:891 [ERROR] Failures: ",
+        "02:23:21:891 [ERROR]   UnifiedMapTest.MutableMapIterable_updateValue expected: <{1=1, 2=2, 3=3, 4=null}> but was: <{1=1, 2=2, 3=3}>",
+        "02:23:21:891 [ERROR]   UnifiedMapWithHashingStrategyTest.MutableMapIterable_updateValue expected: <{1=1, 2=2, 3=3, 4=null}> but was: <{1=1, 2=2, 3=3}>",
+        "02:23:21:891 [ERROR] There are test failures.",
+        "",
+        "Please refer to /tmp/ec-work/.build-c2-eclipse-collections-1786-transplant-7oiw71vl/tree/unit-tests-java8/target/surefire-reports for the individual test results.",
+        "Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "02:23:21:892 [INFO] ",
+        "02:23:21:892 [INFO] --- jar:3.3.0:jar (default-jar) @ unit-tests-java8 ---",
+        "02:23:21:893 [WARNING] JAR will be empty - no content was marked for inclusion!",
+        "02:23:21:896 [INFO] Building jar: /tmp/ec-work/.build-c2-eclipse-collections-1786-transplant-7oiw71vl/tree/unit-tests-java8/target/unit-tests-java8-14.0.0-SNAPSHOT.jar",
+        "02:23:21:899 [INFO] ------------------------------------------------------------------------",
+        "02:23:21:899 [INFO] Reactor Summary for Eclipse Collections Parent Project 14.0.0-SNAPSHOT:",
+        "02:23:21:899 [INFO] ",
+        "02:23:21:901 [INFO] Eclipse Collections Parent Project ................. SUCCESS [  0.003 s]",
+        "02:23:21:901 [INFO] Eclipse Collections Code Generator ................. SUCCESS [  1.674 s]",
+        "02:23:21:901 [INFO] Eclipse Collections Code Generator Maven Plugin .... SUCCESS [  1.655 s]",
+        "02:23:21:901 [INFO] Eclipse Collections API ............................ SUCCESS [ 13.894 s]",
+        "02:23:21:901 [INFO] Eclipse Collections Main Library ................... SUCCESS [ 39.837 s]",
+        "02:23:21:901 [INFO] Eclipse Collections Test Utilities ................. SUCCESS [  3.109 s]",
+        "02:23:21:901 [INFO] Eclipse Collections Unit Test Suite ................ SUCCESS [01:30 min]",
+        "02:23:21:901 [INFO] Eclipse Collections Java 8 Unit Test Suite ......... SUCCESS [ 10.309 s]",
+        "02:23:21:901 [INFO] ------------------------------------------------------------------------",
+        "02:23:21:901 [INFO] BUILD SUCCESS",
+        "02:23:21:901 [INFO] ------------------------------------------------------------------------",
+        "02:23:21:901 [INFO] Total time:  02:43 min",
+        "02:23:21:902 [INFO] Finished at: 2026-12-24T02:23:21Z",
+        "02:23:21:902 [INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"c2-eclipse-collections-1786\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-17.0.21-9\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-17."
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 1233,
+      "sha256": "469ef879eb6919a268a1792fbbc6594972c9ee888e53b04a00400035ca13ce55",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 881570,
+      "sha256": "cc2fe85fe1bc82d58b9bd81fdf5defc51eb62ee671a4f0d4e0baf4aab3c4bb47",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1282,
+      "sha256": "e5ec63fe3c439f8d1595faf8f5f5044315197a6973872b32511e13ce461e988f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 881573,
+      "sha256": "7087c5151eb87df5ff4e51cb1d87381053a550e680a6d2a43897634345c63ca8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1701,
+      "sha256": "5a268754c298a9d0c3242177638818e909b4e1d1dd6bc37d5d41db4317991928",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T02:25:22+00:00",
+    "applied": [
+      "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/tests-fix.json",
+      "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/artifacts-fix.json",
+      "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/tests-parent.json",
+      "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/artifacts-parent.json",
+      "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/tests-fix.json": null,
+      "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/artifacts-fix.json": null,
+      "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/tests-parent.json": null,
+      "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/artifacts-parent.json": null,
+      "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/tests-transplant.json": null
+    },
+    "why": null,
+    "staged": "400617740d2b3082827bf393b96d43c52012ae9c5b935e41ea30872c8373a97b",
+    "changesDiff": {
+      "bytes": 1779516,
+      "kept": "changes.diff.gz",
+      "how": "gzipped"
+    },
+    "disk": {
+      "resultBytes": 745472,
+      "retainedBytes": 4077744128
+    }
+  },
+  "attempt": {
+    "id": "20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6.001.406a27",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6/001-406a27",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "6c73dd3126e3fa99dc1bf1faeb1f134659f97c68743bb081cc7e446b3e412081",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6/20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6.001.406a27/readiness/6c73dd3126e3fa99",
+      "env": "P02_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6/20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6.001.406a27/readiness/6c73dd3126e3fa99/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6/20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6.001.406a27/readiness/6c73dd3126e3fa99/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6/20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6.001.406a27/readiness/6c73dd3126e3fa99/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/593a5f6974e28612c0634a595b56b9020318326f57905f0230cd37f3f41e6ae2",
+        "ITL_RETAINED_JARS_DIGEST": "593a5f6974e28612c0634a595b56b9020318326f57905f0230cd37f3f41e6ae2"
+      },
+      "bundleDigest": "284d5444597f0862cf3429e2728b272b114809f3d91f3b66cfa71e0a6f460176",
+      "receiptAt": "2026-12-24T02:02:51+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/eclipse-collections.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261224-013841-resolve-6c73dd3126e3-c2-eclipse-collecti",
+        "host": "claude-vm",
+        "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+      },
+      "downloadWaitSeconds": 0.022,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 53.5,
+  "declared": [
+    {
+      "path": "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6.001.406a27"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6.001.406a27"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6.001.406a27"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6.001.406a27"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c2-eclipse-collections-1786/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6.001.406a27"
+    }
+  ],
+  "changesDiff": "changes.diff.gz",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 12271.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 651.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 53.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 596.1,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 1142.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 596.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T01:37:22+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T01:39:03+00:00",
+      "admittedAt": "2026-12-24T02:12:31+00:00",
+      "startedAt": "2026-12-24T02:12:31+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2008.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 2109.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 6c73dd3126e3 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-24T01:39:03+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T022322Z-867297546c02eaec",
+      "outputs": "20261224T022322Z-984865ae6e6eea14",
+      "diff": "20261224T022323Z-09105744e9939567"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-224800-proof-02-collections-c2-eclipse-collectio-705e60e6.001.406a27",
+    "generation": "88bd211aad4e8a0f3fdb3fc6722b6cd0",
+    "access": "ordinary",
+    "review": {
+      "members": 63,
+      "bytes": 2591412,
+      "allocation": "f0b763b81dd9c2e0405ec3bc659379b6",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 264081199104,
+    "peakBytes": 4398596096,
+    "endBytes": 4077703168,
+    "retainedBytes": 4077703168,
+    "samples": 38,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4398575616,
+        "bytes": 4077682688,
+        "inodes": 152483
+      }
+    }
+  }
+}

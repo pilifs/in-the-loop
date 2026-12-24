@@ -1,0 +1,864 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd",
+  "title": "c6-jackson-databind-6473: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 4m58s, peak 1.4 GiB (estimated 15m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.json",
+    "sha256": "11b6bae155003643a76eb5c1fb8a70507d083d33fff29495516c2fa792dde722",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd",
+      "title": "c6-jackson-databind-6473: landed-tests on the prepared inputs",
+      "description": "A task of the setup proof-02-collections (request verification/setups/proof-02-collections/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/82e448a680c03af61727f645c58dcf0372770034aa3743e14325e02906430a1e.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "proof-02-collections"
+        ],
+        "proof-producer": [
+          "prep-proof-02-collections-72de22a80f52"
+        ],
+        "early-setup": [
+          "72de22a80f5245fabbdc54e54cef1821"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "c6-jackson-databind-6473",
+      "batch": {
+        "id": "proof-02-collections",
+        "row": "c6-jackson-databind-6473-landed-tests",
+        "work": "ef376afd0edcfea85509a82bfec2b9d07c6c870fe46b037ff75eb92ccf3f8fb1"
+      },
+      "submitted": {
+        "by": "the setup agent of briefs/accepted/proof-02-collections.md",
+        "run": "prep-proof-02-collections-72de22a80f52",
+        "phase": "setup",
+        "at": "2026-12-23T22:48:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "82e448a680c03af61727f645c58dcf0372770034aa3743e14325e02906430a1e"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "15m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c6-jackson-databind-6473.json fix verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c6-jackson-databind-6473.json parent verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c6-jackson-databind-6473.json transplant verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/tests-fix.json",
+        "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/artifacts-fix.json",
+        "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/tests-parent.json",
+        "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/artifacts-parent.json",
+        "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/tests-transplant.json"
+      ],
+      "format": 9
+    }
+  },
+  "sourceCommit": "f0a844cc6a5cac2617175e3158e1b679d1942fbf",
+  "runnerRoles": {
+    "source": "f0a844cc6a5cac2617175e3158e1b679d1942fbf",
+    "requiredLevel": 9,
+    "capabilities": [
+      "door.held.read",
+      "labels.early-setup"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "54fa350b44ae896de3ad936036c8854296c8665a",
+        "digest": "f4adda4b06180792efb290b12e36a38dd69caf772e34eb123b6442c99f306d2c",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "82e448a680c03af61727f645c58dcf0372770034aa3743e14325e02906430a1e",
+          "bundleDigest": "da9c9e2643959f55626b8c7608dba44930885186f5ed49ebd38dc3eea26e130e",
+          "resolvedBy": {
+            "job": "20261224-032152-resolve-82e448a680c0-c6-jackson-databind",
+            "host": "claude-vm",
+            "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "54fa350b44ae896de3ad936036c8854296c8665a",
+        "digest": "f4adda4b06180792efb290b12e36a38dd69caf772e34eb123b6442c99f306d2c",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-24T03:29:13+00:00",
+  "finishedAt": "2026-12-24T03:34:32+00:00",
+  "wallSeconds": 319.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "29b03ce6b9c04e4b8e7f40dd17c6cac7",
+      "sequence": 2,
+      "active": [],
+      "early": true
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 86013890560
+        },
+        {
+          "cpus": 3.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 86013435904
+        }
+      ]
+    },
+    "code": {
+      "digest": "f4adda4b06180792efb290b12e36a38dd69caf772e34eb123b6442c99f306d2c",
+      "commit": "54fa350b44ae896de3ad936036c8854296c8665a",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 900.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1489776640,
+    "wallSeconds": 298.4,
+    "cpuSeconds": 249.5,
+    "memoryOfEstimate": 0.35,
+    "durationOfEstimate": 0.33
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c6-jackson-databind-6473.json fix verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 94.78316616100346,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 94.983,
+      "cpuSeconds": 71.36,
+      "cpuThrottledSeconds": 8.485,
+      "peakMemoryBytes": 1489776640,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 119,
+        "bytes": 20637,
+        "sha256": "8a23b8fc488992f2bc251f2185eb9c22fdec84db44772fdcc3a9ec811f6fb603",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --- surefire:3.6.1:test (default-test) @ jackson-databind ---",
+        "[INFO] Surefire report directory: /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/.b",
+        "[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true",
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/land",
+        "[INFO] Running tools.jackson.databind.deser.merge.EnumMapMerge6445Test",
+        "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.255 s -- in tools.jackson.databind.deser.merge.EnumMapMerge6445Test",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-databind ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/.build-c6-jacks",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-databind ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-databind ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-databind ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jackson-databind ---",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/.build-",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:30 min",
+        "[INFO] Finished at: 2026-12-24T03:31:07Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"c6-jackson-databind-6473\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.15.jar\", \"sha256\": \"9744e23dfbed9ca95f576fdd699409b76dc975a93a332022aeda6de0daf0c5b5\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetc",
+        "binding control on jackson-databind-3.4.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with tools/jackson/databind/deser/jdk/EnumMapDeserializer.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "tools.jackson.databind.deser.merge.EnumMapMerge6445Test"
+          ],
+          "executed": 10,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c6-jackson-databind-6473.json parent verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 103.98513427199941,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 104.186,
+      "cpuSeconds": 87.195,
+      "cpuThrottledSeconds": 5.55,
+      "peakMemoryBytes": 1482883072,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 104,
+        "bytes": 18067,
+        "sha256": "2714ce7499f8b6c732bb4fb0aecd6f9c0165a15d52802614e3f56b9f802d9e3e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Compiling 861 source files with javac [debug:lines,source,vars deprecation release 21 module-path] to target/test-classes",
+        "[INFO] JDK-8318913 workaround: patched module-info.class requires version from [21.0.13] to [21] on 5 JDK modules [java.base, java.desktop, java.sql, java.sql.rowset, java.xml]",
+        "[WARNING] /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/.build-c6-jackson-databind",
+        "[WARNING] /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/.build-c6-jackson-databind",
+        "[WARNING] /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/.build-c6-jackson-databind",
+        "[WARNING] /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/.build-c6-jackson-databind",
+        "[WARNING] /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/.build-c6-jackson-databind",
+        "[WARNING] /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/.build-c6-jackson-databind",
+        "[WARNING] /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/.build-c6-jackson-databind",
+        "[WARNING] /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/.build-c6-jackson-databind",
+        "[WARNING] /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/.build-c6-jackson-databind",
+        "[INFO] /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/.build-c6-jackson-databind-64",
+        "[INFO] /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/.build-c6-jackson-databind-64",
+        "[INFO] ",
+        "[INFO] --- surefire:3.6.1:test (default-test) @ jackson-databind ---",
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-databind ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/.build-c6-jacks",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-databind ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-databind ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-databind ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jackson-databind ---",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/.build-",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:41 min",
+        "[INFO] Finished at: 2026-12-24T03:32:52Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"c6-jackson-databind-6473\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-2",
+        "binding control on jackson-databind-3.4.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with tools/jackson/databind/deser/jdk/EnumMapDeserializer.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c6-jackson-databind-6473.json transplant verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 99.07441670900153,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 99.275,
+      "cpuSeconds": 90.979,
+      "cpuThrottledSeconds": 6.462,
+      "peakMemoryBytes": 1443442688,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 185,
+        "bytes": 28909,
+        "sha256": "189301b08a29c6f6d15f7191240c7a9c82dbe3547db8932a5e728410c8b5cc6b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "\tat tools.jackson.databind/tools.jackson.databind.deser.merge.EnumMapMerge6445Test.mergeIntoEnumMapWithNonCreatableValues(EnumMapMerge6445Test.java:159)",
+        "",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[ERROR] Failures: ",
+        "[ERROR]   EnumMapMerge6445Test.mergeKeepsExistingValueAndAddsMissingKeys:198 expected: <tools.jackson.databind.deser.merge.EnumMapMerge6445Test$Creatable@1ddae9b5> but was: <tools.jackson.databind.deser.merge.EnumMapMerge6445Test$Creatable@427b5f92>",
+        "[ERROR] Errors: ",
+        "[ERROR]   EnumMapMerge6445Test.mergeIntoEnumMapWithNonCreatableValues:159 » InvalidDefinition Cannot construct instance of `tools.jackson.databind.deser.merge.EnumMapMerge6445Test$Value` (no Creators, like default constructor, exist): cannot deserialize from Object value (no delegate- or property-ba",
+        " at [Source: (String)\"{\"map\":{\"A\":{\"count\":3},\"B\":{\"data\":\"b\"}}}",
+        "\"; line: 1, column: 14] (through reference chain: tools.jackson.databind.deser.merge.EnumMapMerge6445Test$EnumMapBean[\"map\"]->java.util.EnumMap[\"A\"])",
+        "[ERROR]   EnumMapMerge6445Test.mergeIntoMapTypedEnumMap:175 » InvalidDefinition Cannot construct instance of `tools.jackson.databind.deser.merge.EnumMapMerge6445Test$Value` (no Creators, like default constructor, exist): cannot deserialize from Object value (no delegate- or property-based Creator)",
+        " at [Source: (String)\"{\"map\":{\"C\":{\"count\":7}}}",
+        "\"; line: 1, column: 14] (through reference chain: tools.jackson.databind.deser.merge.EnumMapMerge6445Test$MapTypedBean[\"map\"]->java.util.EnumMap[\"C\"])",
+        "[INFO] ",
+        "[ERROR] Tests run: 10, Failures: 1, Errors: 2, Skipped: 0",
+        "[INFO] ",
+        "[ERROR] There are test failures.",
+        "",
+        "See /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/.build-c6-jackson-databind-6473-",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-databind ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/work/verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/.build-c6-jacks",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-databind ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-databind ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-databind ---",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:35 min",
+        "[INFO] Finished at: 2026-12-24T03:34:32Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"c6-jackson-databind-6473\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.15.jar\", \"sha256\": \"9744e23dfbed9ca95f576fdd699409b76dc975a93a332022aeda6de0daf0c5b5\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetc"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 862,
+      "sha256": "ee9a6a23d4905198cc5663b3ebde785a0d89660928869f9795c93a68dacb3a37",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 132662,
+      "sha256": "a62e8765919000121b199d1ce5f415cafdb5b04e7e88f7f6a9748ba780446e74",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 883,
+      "sha256": "14cb094d5a3fe4493616edfd377d8a467292d409f58776647f51cba6e97f7182",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 132665,
+      "sha256": "1e6f431ebc7518ad385a37f74bd60b961b586b6fc08374e1c32b87fbd2a9bc1e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1120,
+      "sha256": "13ffda30981478e92d09eda0cf47974052495b4c967d2ca13024b8b7f3990cf6",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T03:35:05+00:00",
+    "applied": [
+      "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/tests-fix.json",
+      "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/artifacts-fix.json",
+      "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/tests-parent.json",
+      "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/artifacts-parent.json",
+      "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/tests-fix.json": null,
+      "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/artifacts-fix.json": null,
+      "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/tests-parent.json": null,
+      "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/artifacts-parent.json": null,
+      "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/tests-transplant.json": null
+    },
+    "why": null,
+    "staged": "84a1c09a950d18e49ed37889189e2b86ef428c2e7945f54b71cb3479b36eb838",
+    "disk": {
+      "resultBytes": 401408,
+      "retainedBytes": 4126171136
+    }
+  },
+  "attempt": {
+    "id": "20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/001-93d6ea",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "82e448a680c03af61727f645c58dcf0372770034aa3743e14325e02906430a1e",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/readiness/82e448a680c03af6",
+      "env": "P02_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/readiness/82e448a680c03af6/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/readiness/82e448a680c03af6/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd/20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea/readiness/82e448a680c03af6/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/c4c5409eac64e0ed3e940cbf810c5c6a3e7a23cba7ef855083591001c5c1ae1d",
+        "ITL_RETAINED_JARS_DIGEST": "c4c5409eac64e0ed3e940cbf810c5c6a3e7a23cba7ef855083591001c5c1ae1d"
+      },
+      "bundleDigest": "da9c9e2643959f55626b8c7608dba44930885186f5ed49ebd38dc3eea26e130e",
+      "receiptAt": "2026-12-24T03:28:02+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/readiness/produced/032a528b3adc908f86c9f13baaecdc720b6d347a2f5bddab6f4221ea34190162",
+          "verified": true,
+          "sha256": "032a528b3adc908f86c9f13baaecdc720b6d347a2f5bddab6f4221ea34190162",
+          "files": 9,
+          "bytes": 790281
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261224-032152-resolve-82e448a680c0-c6-jackson-databind",
+        "host": "claude-vm",
+        "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 19.3,
+  "declared": [
+    {
+      "path": "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 16873.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 319.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 298.4,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 249.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 298.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T03:18:15+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T03:20:49+00:00",
+      "admittedAt": "2026-12-24T03:29:13+00:00",
+      "startedAt": "2026-12-24T03:29:13+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 504.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 658.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 82e448a680c0 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-24T03:20:50+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T033432Z-859147ef9adb9ef0",
+      "outputs": "20261224T033433Z-1240174844101453",
+      "diff": "20261224T033433Z-280762419b91a0be"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.001.93d6ea",
+    "generation": "7c7c7e2740782f8e0929f36afee1c5e5",
+    "access": "ordinary",
+    "review": {
+      "members": 44,
+      "bytes": 343363,
+      "allocation": "9df91dac6a6a659d6d2351372a9c58a2",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 252104937472,
+    "peakBytes": 4326871040,
+    "endBytes": 4126130176,
+    "retainedBytes": 4126130176,
+    "samples": 21,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4326850560,
+        "bytes": 4126109696,
+        "inodes": 155267
+      }
+    }
+  }
+}

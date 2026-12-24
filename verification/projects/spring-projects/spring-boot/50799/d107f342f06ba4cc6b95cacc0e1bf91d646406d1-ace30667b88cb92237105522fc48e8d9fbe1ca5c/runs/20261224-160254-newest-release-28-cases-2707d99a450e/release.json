@@ -1,0 +1,75 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/spring-projects/spring-boot/pull/50799",
+ "revisions": {
+  "parent": "d107f342f06ba4cc6b95cacc0e1bf91d646406d1",
+  "fix": "ace30667b88cb92237105522fc48e8d9fbe1ca5c"
+ },
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "20261222-054808-boot-u31-u35-actuato-u35-96f6585d",
+ "at": "2026-12-24",
+ "jdk": "25.0.5.0+8-tem",
+ "artifact": "org.springframework.boot:spring-boot-grpc-server",
+ "release": "4.2.1",
+ "was": "4.1.1-SNAPSHOT",
+ "jars": {
+  "org.springframework.boot:spring-boot-grpc-server:4.2.1": "b9da315b181e1ebcb951acc83d30b7162e2023998ff4c8fc02d0617e874383f4",
+  "org.springframework.boot:spring-boot-autoconfigure:4.2.1": "7d4ee86a4419b322bf9a54fc68543f02302c5c7a247c8b2cbd7778e084e5ffcb",
+  "org.springframework.boot:spring-boot-health:4.2.1": "1b560a00490f5a43b4d5178114fdf39296e8ab006dbb9e57c5f3bcb77ac2b817",
+  "org.springframework.boot:spring-boot-micrometer-observation:4.2.1": "fab69de9246029d9d4ada4c3e717c345023dd0a3bbbdba59ba49311cf776bd31",
+  "org.springframework.boot:spring-boot-security-oauth2-resource-server:4.2.1": "41a3eceac40aee483952dbd56434b3bcbfcd982ea1740a885c6eddb9b06a3dd2",
+  "org.springframework.boot:spring-boot-security:4.2.1": "0b2484cd8e188379960b193513075b1ea5d0d11773c20c44fd41feca71a50de5",
+  "org.springframework.boot:spring-boot-test:4.2.1": "b49f517b37b33beba72d90e35a1f53f972e25fd57dda47469d908479553e4beb",
+  "org.springframework.boot:spring-boot:4.2.1": "c1871a30b4b2ee99281e4beb1edddc429182e59991523774b3fad30f39850e7f"
+ },
+ "notes": [
+  "without spring-boot-4.1.1-SNAPSHOT-test-fixtures.jar: org.springframework.boot:spring-boot:4.2.1:test-fixtures is not published",
+  "without spring-boot-autoconfigure-4.1.1-SNAPSHOT-test-fixtures.jar: org.springframework.boot:spring-boot-autoconfigure:4.2.1:test-fixtures is not published",
+  "without spring-boot-test-support-4.1.1-SNAPSHOT.jar: org.springframework.boot:spring-boot-test-support:4.2.1 is not published"
+ ],
+ "observations": {
+  "U35.1": {
+   "return": "getServer() null; service names []; indicator calls before the update: orders 0, mail 0; updates []; indicator calls during the update: orders 0, mail 0"
+  },
+  "U35.2": {
+   "return": "getServer() a component with isMember(orders) true and isMember(mail) true; service names []; indicator calls before the update: orders 0, mail 0; updates [(\"\", SERVING)]; indicator calls during the update: orders 1, mail 1"
+  },
+  "U35.3": {
+   "return": "getServer() a component with isMember(orders) true and isMember(mail) true; service names []; indicator calls before the update: orders 0, mail 0; updates [(\"\", SERVING)]; indicator calls during the update: orders 1, mail 1"
+  },
+  "U35.4": {
+   "return": "getServer() null; service names [checkout]; getService(\"checkout\") a component with isMember(orders) true and isMember(mail) false; indicator calls before the update: orders 0, mail 0; updates [(\"checkout\", SERVING)]; indicator calls during the update: orders 1, mail 0"
+  },
+  "U35.5": {
+   "return": "orders reports DOWN and mail UP; before any update: check(\"\") SERVING, check(\"checkout\") error NOT_FOUND (unknown service checkout); after one update: check(\"\") SERVING, check(\"checkout\") NOT_SERVING; indicator calls during the update: orders 1, mail 0"
+  }
+ },
+ "standing": {
+  "comparable": true,
+  "controls": [
+   "U35.3"
+  ],
+  "broken": [],
+  "hasChange": true,
+  "claims": {
+   "U35.1": "same",
+   "U35.2": "same",
+   "U35.3": "same",
+   "U35.4": "same",
+   "U35.5": "same"
+  }
+ },
+ "programs": {
+  "report/OverallHealth.java": {
+   "sha256": "bc6556acd4c017eac3f8ae0eb5f941c0adb7ab4cb523a20de889f7cae89c874e",
+   "release": {
+    "exit": 0,
+    "output": "include-overall-health=true: NOT_SERVING\ninclude-overall-health=false: SERVING"
+   },
+   "merge": {
+    "exit": 0,
+    "output": "include-overall-health=true: NOT_SERVING\ninclude-overall-health=false: SERVING"
+   }
+  }
+ }
+}

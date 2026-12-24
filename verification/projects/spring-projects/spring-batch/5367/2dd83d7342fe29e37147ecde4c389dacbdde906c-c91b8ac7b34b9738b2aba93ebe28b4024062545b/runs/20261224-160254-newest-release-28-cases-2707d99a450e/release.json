@@ -1,0 +1,78 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/spring-projects/spring-batch/pull/5367",
+ "revisions": {
+  "parent": "2dd83d7342fe29e37147ecde4c389dacbdde906c",
+  "fix": "c91b8ac7b34b9738b2aba93ebe28b4024062545b"
+ },
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "20261215-000136-spring-04-batch-obse-j02-29565841",
+ "at": "2026-12-24",
+ "jdk": "25.0.5.0+8-tem",
+ "artifact": "org.springframework.batch:spring-batch-core",
+ "release": "6.1.1",
+ "was": "6.0.4-SNAPSHOT",
+ "jars": {
+  "org.springframework.batch:spring-batch-core:6.1.1": "879faad6cf48fe76570c7157f8958dee6efd3f37c72c7d843fdb65a2eb7c6f6b",
+  "org.springframework.batch:spring-batch-infrastructure:6.1.1": "09d1f668cc2da618ed5933bfe66ce501d7633e018932163ddded830cbbd65b13",
+  "org.springframework:spring-core:7.0.12": "b3e8b293e671feac44cafc19453efc3ddc67d2f69ac98a2a4345f2c573d8e2ec",
+  "org.springframework.retry:spring-retry:2.0.13": "213785750007f90b067ba43036cbffdad2890f6bb98917e199f6b049cf810040",
+  "org.springframework:spring-aop:7.0.12": "1a0278668b6668ca949c942e840b981eb0db6516e7d6f6497ba2fc518be71d92",
+  "org.springframework:spring-beans:7.0.12": "41941fd5b9c496ebfb7592bd6e03a127584efe705e5f596e43c1291c1240bbba",
+  "org.springframework:spring-context:7.0.12": "5697d1ce7fbe6b8477a634dc823152c585982e9e89ee5b42092781d4456437dd",
+  "org.springframework:spring-expression:7.0.12": "a267c8e919147b561d3fcfa9a8ba8cf2a155ac8e0516b9580788c5a57263c5ac",
+  "org.springframework:spring-tx:7.0.12": "306ed18e1bcad44343d45edc01191209f4efc30ec272ebd004f186a4ab6c1f90",
+  "org.springframework:spring-jdbc:7.0.12": "05c7ed86645214d64857729838e9c331b32cf49d71a702d0e31fbda5e04e376f",
+  "io.micrometer:micrometer-core:1.16.10": "d3e74b29bd5c52992a5625ac4896145029549127a0e32c4cb9ed7bceb668bfcb",
+  "io.micrometer:micrometer-commons:1.16.10": "8d661318e89b8bc5bcb096753e3c8af6caea4bf437c311a38b6d970c9cbff6ea",
+  "io.micrometer:micrometer-observation:1.16.10": "df34d7ef5112b237e30f540ada441b4d82b7a16ee0bc0e1fe6a5c1d7dba07662",
+  "org.springframework.data:spring-data-mongodb:5.0.10": "e0bb207180cd470af834765799230d4ebf58dbfdce2451688e18a8b9987306a1",
+  "org.springframework.data:spring-data-commons:4.0.10": "5e442e403fcea1f7181d11afb50afc99e77267a9b2388a2bb38127e36aaea573"
+ },
+ "notes": [],
+ "observations": {
+  "J02.1": {
+   "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+  },
+  "J02.2": {
+   "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+  },
+  "J02.3": {
+   "return": "FAILED(d,null), same=true / a=FAILED(d,null) / b=FAILED(d,e)"
+  },
+  "J02.4": {
+   "return": "first=FAILED(d,e) then FAILED(d,e), second=FAILED(d,f) / a=FAILED(d,null) / b=FAILED(d,e)"
+  },
+  "J02.5": {
+   "return": "STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+  },
+  "J02.6": {
+   "return": "FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+  }
+ },
+ "standing": {
+  "comparable": true,
+  "controls": [
+   "J02.3"
+  ],
+  "broken": [],
+  "hasChange": true,
+  "claims": {
+   "J02.1": "same",
+   "J02.2": "same",
+   "J02.3": "same",
+   "J02.4": "same",
+   "J02.5": "same",
+   "J02.6": "same"
+  }
+ },
+ "programs": {
+  "report/LostException.java": {
+   "sha256": "ee7dcacd7bcff8ab02e89ceb1191bb77f3bde8d270b0a886fcf72e3954cc3a72",
+   "release": {
+    "exit": 0,
+    "output": "original:            java.lang.IllegalStateException: disk full\nreplaceExitCode:     null\naddExitDescription:  null"
+   }
+  }
+ }
+}

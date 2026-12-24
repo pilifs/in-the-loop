@@ -55,6 +55,19 @@ macro_rules! tool_tier {
     };
 }
 
+/// Writes a program that a test starts, such as a stand-in for JBMC.
+///
+/// Another process writes it. If this one did, a test starting a process at that moment would hand its child the file
+/// still open for writing, and the first start of the program would fail with "Text file busy" (VF-085).
+#[doc(hidden)]
+pub fn program(path: &std::path::Path, text: &str) {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let mut install = Command::new("install").args(["-m", "755", "/dev/stdin"]).arg(path).stdin(Stdio::piped()).spawn().unwrap();
+    install.stdin.take().unwrap().write_all(text.as_bytes()).unwrap();
+    assert!(install.wait().unwrap().success(), "{} was not written", path.display());
+}
+
 #[cfg(test)]
 mod tests {
     use super::unit_only_under;

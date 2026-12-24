@@ -21,6 +21,7 @@ import urllib.parse
 import urllib.request
 
 import artifacts
+import held_results
 import repo_context
 import served_logs
 import transfers
@@ -402,6 +403,8 @@ class Uploader:
     def stop_point(self, sid: str, sha: str) -> None:
         if self.stopped.is_set():
             raise UploadStopped(f"log {sha[:12]} of {sid} not uploaded: the upload was interrupted")
+        if why := held_results.before_an_upload(self.services.repo.REPO, sid):
+            raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: {why[0]}")
 
     def checked_gzip(self, sid: str, sha: str, path: Path):
         stored = self.checks.snapshot(path, by_stat=False)

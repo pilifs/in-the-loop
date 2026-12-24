@@ -1,0 +1,16 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "harmless",
+   "title": "A plus sign in a date pattern is not recognised in file names",
+   "why": "The general expression for file names doesn't escape it, so it doesn't fit the names that the same pattern makes.",
+   "against": "Logback only uses it to warn about two appenders with the same file, and a plus sign is rare there. Finding old files uses another expression, and the pull request repaired that one.",
+   "attack": "no: whoever configures the logging writes the pattern",
+   "seen": "3132f05af869"
+  }
+ ]
+}

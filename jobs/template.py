@@ -492,6 +492,41 @@ def declared_snapshots(mirror: Path, revision: str, base: str = "") -> list[dict
     return found
 
 
+# The first Gradle that runs on each Java, as docs.gradle.org/current/userguide/compatibility.html lists them (read on
+# 2026-12-23, Gradle 9.8). Gradle 9 itself needs Java 17. Our 172 recorded Gradle cases all keep to it.
+GRADLE_RUNS_ON = {8: (2, 0), 9: (4, 3), 10: (4, 7), 11: (5, 0), 12: (5, 4), 13: (6, 0), 14: (6, 3), 15: (6, 7), 16: (7, 0), 17: (7, 3), 18: (7, 5), 19: (7, 6),
+                  20: (8, 3), 21: (8, 5), 22: (8, 8), 23: (8, 10), 24: (8, 14), 25: (9, 1), 26: (9, 4), 27: (9, 8)}
+
+
+def gradle_runs_on(version: str, feature: int) -> bool:
+    """Whether a Gradle runs on a Java. True for a pair the table can't judge: a newer Java may work before it is listed."""
+    at = tuple(int(n) for n in re.findall(r"\d+", version)[:2])
+    if len(at) < 2 or feature not in GRADLE_RUNS_ON:
+        return True
+    return at >= GRADLE_RUNS_ON[feature] and not (at >= (9, 0) and feature < 17)
+
+
+def open_proposals(repository: str, folder: Path | None = None) -> list[dict]:
+    """What earlier setups proposed for a repository's build profile and the profile doesn't have, each once, with where
+    it was proposed. One that a person declined is named in jobs/profiles/declined.json: {the proposal's path: why}."""
+    root, held, found = HERE.parent, profile_of(repository, folder), {}
+    try:
+        declined = json.loads(((folder or PROFILES) / "declined.json").read_text())
+    except OSError:
+        declined = {}
+    for path in sorted((root / "verification/setups").glob("*/profile-proposal.json")):
+        where = path.relative_to(root).as_posix()
+        try:
+            proposed = [p for p in json.loads(path.read_text()) if p.get("repository", "").lower() == repository.lower()]
+        except (OSError, ValueError, AttributeError):
+            continue
+        for key, value in ((k, v) for p in proposed if where not in declined for k, v in p.items() if k not in ("schema", "repository", "note")):
+            for item in value if isinstance(value, list) else [value]:
+                if item != held.get(key) and not (isinstance(held.get(key), list) and item in held[key]):
+                    found[key, json.dumps(item, sort_keys=True)] = {"key": key, "value": item, "from": where}
+    return list(found.values())
+
+
 def ci_jdk_hint(mirror: Path, revision: str, base: str = "", files: set[str] | None = None) -> dict | None:
     """Fallback JDK feature hint read from `.java-version`, `.sdkmanrc`, or `.github/workflows/*.yml` at the pinned
     commit (a workflow's matrix gives its highest release). `expanded` uses it only when no case `jdk`, no
@@ -751,7 +786,8 @@ def options_of(case: dict) -> dict | None:
     auto-detection on dual-build repos without needing a profile commit), `tests` (MODULE:CLASS, for a landing that
     changed no test), `skipTests`, `jarModules`, `parentFailures`, `base` (the folder of the tree the build is in),
     `jdk` (the feature version the build tool runs on), `jdkExact` ({feature: the exact release a claim names}),
-    `aliases` ([{"offeredAs", "jdk", "judgment"}]), `runtime` (true, or the modules: keep each one's runtime
+    `aliases` ([{"offeredAs", "jdk", "judgment"}]), `fetch` (`"resolve"`: a Gradle case's first fetch run only asks for
+    what the builds need and makes none), `runtime` (true, or the modules: keep each one's runtime
     closure, for a brief that names a runtime observation), `withoutPrepared` (the profile's prepared files this
     case leaves out, taking their recorded alternative), `repositories` (an explicit repository list that replaces
     the request's `resolveFrom` and the profile's repositories for this case alone), `excludeRepositories` (URLs
@@ -771,7 +807,7 @@ def behavior_digest(mode: str, path=None) -> str:
     """Hash reachable executable syntax, selecting the branch that runs this task.
 
     Preserve assignment and call order. Module initializers and imports always count. The worker's
-    two local libraries are part of the implementation too. Historical requests retain their keys.
+    local libraries are part of the implementation too. Historical requests retain their keys.
     """
     class Selected(ast.NodeTransformer):
         def visit_If(self, node):
@@ -822,10 +858,12 @@ def behavior_digest(mode: str, path=None) -> str:
     syntax = [mode, *(ast.dump(n) for n in module.body if n in selected)]
     if mode == REBUILD:
         syntax.append(ast.dump(implementation))
-    for lib in ("jdk.py", "archives.py"):
+    for lib in ("jdk.py", "archives.py", "network_tests.py"):
         syntax.append(ast.dump(ast.parse((HERE / lib).read_text())))
     return hashlib.sha256(json.dumps(syntax).encode()).hexdigest()
 
+
+CENTRAL = "https://repo.maven.apache.org/maven2/"
 
 TASK_OPTIONS = ("attachedClassifiers", "classpathScopes", "effectivePom", "activeProfiles", "keepMavenPlugins",
                 "pluginReports", "consumerCheck", "inspectConfigurations", "failsafe", "testTasks", "buildOnlyTasks",
@@ -858,6 +896,8 @@ def mode_problems(settings):
          isinstance(v.get("dependencies"), list) and v["dependencies"] and
          all(isinstance(gav,str) and len(gav.split(":")) == 3 for gav in v["dependencies"])) for v in conf):
         issues.append("inspectConfigurations needs names or detached {name, dependencies} rows")
+    if settings.get("fetch", "build") not in ("build", "resolve"):
+        issues.append("fetch is build (the first fetch run makes the case's own builds) or resolve (it only asks for what they need)")
     check = settings.get("consumerCheck")
     if check is not None and not (check is True or isinstance(check, dict) and bool(check) and set(check) <= {"coordinates", "exclusions"}
             and all(isinstance(values, list) and values and all(isinstance(v,str) and len(v.split(":")) == (3 if k == "coordinates" else 2)
@@ -909,6 +949,16 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     if not explicit_jdk and not rule_matched and (ci_hint := seen["fix"].get("ciJdk")):
         run_on = int(ci_hint["feature"])
         ci_used = ci_hint
+    wrappers = [fact["wrapper"]["version"] for fact in seen.values() if fact.get("wrapper")]
+    if tool == "gradle" and not options.get("jdk") and not compile_pin and not all(gradle_runs_on(v, run_on) for v in wrappers):
+        # Not a failure to repair afterwards: Gradle says which Java it runs on. The project's own choice comes first.
+        hint = seen["fix"].get("ciJdk") or {}
+        # (A toolchain of the build is what it compiles with, and says nothing of the Java that runs it.)
+        for feature, said_by in [(hint.get("feature"), hint.get("source")), *((n, "the newest long-term release it runs on") for n in (25, 21, 17, 11, 8))]:
+            if feature and all(gradle_runs_on(v, feature) for v in wrappers):
+                ci_used = {"feature": feature, "source": f"{said_by}, since Gradle {' and '.join(dict.fromkeys(wrappers))} doesn't run on JDK {run_on}"}
+                run_on = feature
+                break
     if tool == "maven":
         bounds = [fact.get("javaBounds", (0, None)) for fact in seen.values()]
         low = max(v[0] for v in bounds)
@@ -1047,22 +1097,13 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     digest = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
     step = lambda name: f'python3 {SCRIPT} {spec_path} {name} "$ITL_READINESS_OUT"'      # noqa: E731
     out = f"{folder}/out/{case['case']}/{TASK}"
-    consumer = []
-    for name in ("fix", "parent", "transplant"):
-        row = {"name": name, "run": f"CASE_JARS_TO=/tmp/jars python3 {SCRIPT} {spec_path} {name} {out}", "phase": "test"}
-        if name == "fix" and runs_tests:
-            # The fix promises its tests. The parent does not: whether its side has tests to run is decided by the
-            # step itself, from the tree (the parent may hold none of the landed classes, or copies that run nothing).
-            row["promises"] = {"tests": {"min": 1, "reports": [f"{out}/reports/fix/**/TEST-*.xml"]}}
-        consumer.append(row)
     heavy = tool == "gradle"
+    resolve_first = heavy and options.get("fetch") == "resolve"
     stated = {k: v for k, v in (profile.get("resources") or {}).items() if k not in SAID}
     resources = stated or ({"cpus": 4, "memory": "6G", "duration": "20m"} if heavy else {"cpus": 2, "memory": "4G", "duration": "15m"})
-    outputs = [f"{kind}-{name}.json" for name in ("fix", "parent") for kind in ("tests", "artifacts")]
-    outputs += [f"{stem}-{side}.{ext}" for flag, stem, ext in (
-        ("effectivePom", "effective-pom", "xml"), ("activeProfiles", "active-profiles", "txt"),
-        ("consumerCheck", "consumer", "json"), ("pluginReports", "plugin-reports", "json"))
-        if options.get(flag) for side in ("fix","parent")]
+    outputs = [f"{kind}-{name}.json" for name in ("fix", "parent") for kind in ("tests", "artifacts")] + ["tests-transplant.json"]
+    from case_task import auxiliary_reports
+    outputs += auxiliary_reports(spec)
     # An inventory of the archives a side built: its receipt then records each archive at both levels, so that the
     # job's own build of the same pin is bound to the build the resolution proved (jobs/archives.py). Also retain the
     # built artifacts folder by tree digest when present so domain workers verify and reuse setup JARs without rebuilding.
@@ -1071,9 +1112,10 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     snaps = declared_snapshots(mirror, revisions["fix"], base)
     task = {"name": TASK, "level": "tests-run" if runs_tests else "builds", "independent": True, "timeout": int(profile.get("timeout") or (5400 if heavy else 3600)),
             "title": f"{case['case']}: build the jars" + (" and run the landed test classes" if runs_tests else "") + ", at the fix and at the parent (the task template)",
-            "steps": [{"name": name, "run": step(name)} for name in ("fix", "parent")],
-            **({"tests": {"reports": ["reports/fix/**/TEST-*.xml" if options.get("parentFailures") == "allowed"
-                                     else "reports/**/TEST-*.xml"], "min": 1}} if runs_tests else {}), "outputs": declared, "resources": resources,
+            # The transplant is evidence and brings nothing the two pins didn't, so the fetch run leaves it out.
+            "steps": [{"name": name, "run": step(name)} for name in ("fix", "parent", "transplant")],
+            "fetchSteps": [{"name": name, "run": step(name)} for name in (("resolve-fix", "resolve-parent") if resolve_first else ("fix", "parent"))],
+            **({"tests": {"reports": [f"reports/{side}/**/TEST-*.xml" for side in (("fix",) if options.get("parentFailures") == "allowed" else ("fix", "parent"))], "min": 1, "setAside": ["tests-fix.json"]}} if runs_tests else {}), "outputs": declared, "resources": resources,
             # (The step's own code is part of what an operation describes: a receipt says that this step made the task
             # ready, and a step that has learned to keep more since is another operation, resolved again. Until
             # 2026-12-03 a changed step met the receipt of the old one, ready, and nothing ran.)
@@ -1101,7 +1143,10 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
                               + " is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest"} if options.get("runtime") else {}),
                           "profile": {"repository": repository, "settings": [s["id"] for s in spec["settings"]]},
                           **({"aliases": aliases} if aliases else {})},
-            "consumer": {"stopOnFailure": False, "steps": consumer, "outputs": [f"{out}/{o}" for o in outputs] + [f"{out}/tests-transplant.json"]}}
+            # The resolution built both pins with no network and kept what it built. The job reads that back.
+            "consumer": {"purpose": "build", "steps": [{"name": "verify-kept", "run": f"python3 {SCRIPT} {spec_path} verify {out}", "phase": "build"}],
+                         "outputs": [f"{out}/{o}" for o in [*outputs, "kept.json"]], "resources": {"cpus": 1, "memory": "1G", "duration": "2m"},
+                         "expected": "the archives that the resolution built with no network are here, each as its inventory names it"}}
     # The case's operation: what the case itself says stays, the door is the template's, and its repositories are
     # the request's, then the profile's as it is now, then what the case names beyond them — unless the case scopes
     # its own repositories (`repositories` to replace, or `excludeRepositories` to drop batch/profile entries).
@@ -1136,9 +1181,11 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
             under = next((r for r in effective_repos if address.startswith(r.rstrip("/") + "/")), None)
             if under and not any(p.get("path") == address[len(under.rstrip("/")) + 1:] for p in pins):
                 pins.append({"path": address[len(under.rstrip("/")) + 1:], "sha256": digest_})
+    # Under their own names too: a test may ask a repository from its own JVM, past the build tool.
+    names = sorted({r.rstrip("/") + "/" for r in (CENTRAL, *effective_repos) if re.fullmatch(r"https://[a-z0-9.-]+(/[\w.-]+)*/?", r)}) if runs_tests else []
     held_by = [{k: row[k] for k in ("repository", "groups", "absent") if k in row} for row in profile.get("content") or []]
     door = {"tools": [tool], **({"pins": pins} if pins else {}), **({"ivy": [row["url"] for row in profile["ivy"]]} if profile.get("ivy") else {}),
-            **({"content": held_by} if held_by else {})}
+            **({"content": held_by} if held_by else {}), **({"names": names} if names else {})}
     for key, prior in existing_door.items():
         if isinstance(prior, list):
             items = list(door.get(key,[]))

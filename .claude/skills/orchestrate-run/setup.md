@@ -44,6 +44,7 @@ python3 llm-dlc/tools/single_run.py setup NAME-setup --brief FILE [--workspace W
 - **What waits for the user** is the user's: a source fetched from outside the list and proposed for it, or one a
   task waits for under strict mode (`python3 jobs/pipeline.py sources` lists both), a stand-in the agent proposes for a repository that is gone, a
   signature that fails to verify. Relay it with the command that is theirs to run, and don't answer it yourself.
+  So is a case withheld as `needs-network`: say which test it is and what it lacks. A run with a network is no answer.
   Something refused (the classifier, a permission) is recorded by the agent and not worked round. A readiness
   that is withheld for want of an input no allowed source has stays withheld: it is a result, in the record.
 - **For an early preparation**, follow the [named watcher handoff](queue.md#early-setup) after judging

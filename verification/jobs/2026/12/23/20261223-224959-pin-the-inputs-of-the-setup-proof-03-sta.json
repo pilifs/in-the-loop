@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-224959-pin-the-inputs-of-the-setup-proof-03-sta",
+  "title": "Pin the inputs of the setup proof-03-stateful-io",
+  "description": "The pin job of the setup request verification/setups/proof-03-stateful-io/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "proof-03-stateful-io"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "proof-03-stateful-io-pin",
+    "row": "pin",
+    "work": "ec36943f58cba52a4fb39446a31a944c1820de24e22b14e4fb20bd5f73bbd4bc"
+  },
+  "submitted": {
+    "at": "2026-12-23T22:49:59+00:00",
+    "session": "3e004806-19ae-4be4-98c9-02223aad07f4",
+    "run": "single-proof-03-stateful-io-setup",
+    "turn": {
+      "leg": 1,
+      "cycle": 1
+    }
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m",
+    "notes": "Re-run pin after initial pin unshallowed 3 shallow bare mirrors; input-lock.schema.json does not yet accept how=unshallowed"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/proof-03-stateful-io/request.json --run --out verification/setups/proof-03-stateful-io/pins.json --inputs 4f1385ae95558555de3ebf9b1881a75f1c6191dfdde03710c0faaa985c4d2b52"
+    }
+  ],
+  "outputs": [
+    "verification/setups/proof-03-stateful-io/pins.json",
+    "verification/setups/proof-03-stateful-io/pin-snapshots/4f1385ae95558555de3ebf9b1881a75f1c6191dfdde03710c0faaa985c4d2b52"
+  ],
+  "supersedes": "20261223-224500-proof-03-stateful-io-pin-ec36943f",
+  "format": 10
+}

@@ -760,9 +760,11 @@ def tests_own(folder, environ=os.environ):
       tests' own, also for a test that forgets to say so.
     - `CODEX_HOME`: this machine's Codex sessions are not the tests' to read as a checkout's, and a Codex started by
       mistake has no login.
+    - `ITL_EARLY_SETUP`, `ITL_SETUP_ROUTING_INDEX`: of the setup run whose agent started the tests. The repositories the
+      tests build have no such run, and refuse its permit.
     - `PATH`: GUARDS first, so a test that reaches `claude` or `codex` without a stand-in fails with the reason."""
     folder = Path(folder)
-    return {**{k: "" for k in environ if _observer_key(k)},
+    return {**{k: "" for k in environ if _observer_key(k) or k in ("ITL_EARLY_SETUP", "ITL_SETUP_ROUTING_INDEX")},
             "ITL_UNDER_TEST": "1", "XDG_STATE_HOME": str(folder / "state"), "CODEX_HOME": str(folder / "codex"),
             "CLAUDE_CONFIG_DIR": str(folder/"claude"), "ITL_TEST_RUNS": str(folder/"run-evidence"),
             "ITL_TRANSFERS_HOME": str(folder/"transfers"),

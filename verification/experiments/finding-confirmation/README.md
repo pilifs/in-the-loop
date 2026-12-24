@@ -53,12 +53,20 @@ The proposal covers 21 of 118 triggered RCs plus the libGDX example. Of those 21
 
 **97 triggered IDs across 61 PRs remain for investigation** in this rehearsal. Of these, 85 still appear in the latest assessment, ten were omitted and two have been revisited under a later claim. Five cases in Kafka and Guava have the Refuted trigger only in earlier assessments. A worklist based solely on the final verdict would miss them. The five outstanding contradicted predictions come from [Maven #12744](https://github.com/apache/maven/pull/12744) and [JUnit #6281](https://github.com/junit-team/junit-framework/pull/6281).
 
-To repeat the dry run from the repository root, choose a fresh output directory.
+The pilot predates the [safety question](../../../llm-dlc/finding-confirmation.md#first-ask-whether-it-could-be-a-security-problem).
+Today's preview requires an answer for each proposal. Keep the dated input intact. To try the preview from
+the repository root, start with a private copy.
 
 ```sh
-python3 llm-dlc/tools/review_candidates.py preview \
-  verification/experiments/finding-confirmation/pilot.json \
-  --output "$HOME/.cache/in-the-loop/tmp/confirmation-$(date -u +%Y%m%dT%H%M%SZ)"
+lab=$(mktemp -d "$HOME/.cache/in-the-loop/confirmation-XXXXXXXX")
+cp verification/experiments/finding-confirmation/pilot.json "$lab/proposals.json"
+```
+
+Review each proposal you want to preview and add its own `attack` answer in the copy. Follow the hold
+procedure above if you cannot rule out harm. Remove any proposals you did not review, keeping groups together.
+
+```sh
+python3 llm-dlc/tools/review_candidates.py preview "$lab/proposals.json" --output "$lab/preview"
 ```
 
 The output contains the local assessments, proposed public records, frozen request and remaining worklist. This fixture omits draft copy. Supply a separate private file with `--drafts` when reviewing draft wording. A preview does not submit a decision to the writer.

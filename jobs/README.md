@@ -545,6 +545,9 @@ end, and the bundle). Otherwise readiness is withheld, with the stage and a name
 | `no-offline-run` | rounds | no offline run of the task passed, whatever else happened: nothing is published (`rounds` is a count from 1 to 50, and one round runs at least) |
 | `output-mismatch` | outputs | the task ran, and an output is missing or is not what was declared |
 | `tests-not-shown`, `tests-not-as-declared` | level | the task ran through at the level `tests-run`, and nothing shows a test that executed, or tests failed that the operation did not say would |
+| `tests-failed` | consumer | tests failed. The reason names up to three, each with the last exception of its trace |
+| `needs-network` | consumer | a test that the landing changed, or every test there is, needs a network or a container engine. A person decides: see [tests that need a network](#tests-that-need-a-network) |
+| `network-at-the-fix-alone` | consumer | a test lacked a network at the fix and not at the parent |
 | `offline-unenforceable` | consumer | this runner cannot take the network away, so nothing was proved |
 | `unverifiable` | fetch | a repository has the file with no checksum beside it (`.sha1`, `.sha256`, `.sha512`) and the operation pins no digest for it: nothing vouches for it, and it is never staged. The reason states its digest as it arrived, and `unvouched` lists every such file |
 | `unnamed-repository` | fetch | the build asks an Ivy repository the operation does not name (`door.ivy`): nothing was asked of it |
@@ -631,6 +634,26 @@ file it lacks (`"absent": [403]`, as a bucket that may not be listed does), whic
 the status kept in the reason; any other refusal is still `repository-unavailable`. Gradle #39630 needed both: of
 its build's four repositories one answers 403 for anything it lacks, and the door's question to it about a plugin
 marker no repository has ended the build.
+
+#### Tests that need a network
+
+A task's tests run where only its door answers. A run with a network is never evidence.
+
+- **A test that asks a repository itself**, from its own JVM and past the build tool, is answered too. The door also
+  stands for the repositories of `door.names` under their own names, over TLS, and the JDKs the operation reads trust
+  the certificate made for that one run. The runner uses its own `keytool` on a copy of each trust store.
+  The template names Maven Central and the case's `https` repositories. A JDK
+  that the step unpacks from an archive doesn't trust it. A named address doesn't open anything: the door gives what
+  the operation's repositories have, in a fetch run, and what was staged, in every other.
+- **Any other test that needs a name, a route or a container engine is set aside** by the template's step
+  ([`network_tests.py`](network_tests.py)): when its own report says so at the fix and at the parent, and the landing
+  changed neither the test nor what its file holds beside its tests. A parent that ran no tests cannot confirm a failure.
+  If a display name hides the method, changes elsewhere in the file can also require review. The runner checks
+  the same reports it counts and ignores stale exclusions. Every failure with that name must give the same reason
+  within the reports being counted. An excluded test counts neither as run nor as failed. The
+  receipt (`offline.evidence.setAside`) and the setup record name each one with what it lacked.
+- **A test the landing did change is the case's own evidence.** The resolution is withheld as `needs-network`, and the
+  user decides whether the case goes on without it.
 
 ### Readiness sources
 
@@ -746,8 +769,21 @@ Use [`/run-setup`](../.claude/skills/run-setup/SKILL.md) for a new batch or a mi
 The [setup command](setup.py) writes manifests and records. Only jobs fetch, clone, build and run tests.
 On the S batch, 41 of 49 first jobs failed for setup reasons under the old free-form process (VF-070, VF-072).
 
-- For a new batch, [prepare one request](#prepare-a-request), [pin its inputs](#pin-inputs-and-check-signatures),
-  then [prepare its tasks](#prepare-tasks). Submit each manifest you receive as shown below.
+- For a new batch, [write one request](#prepare-a-request) and run `python3 jobs/setup.py prepare REQUEST --into PAGE`
+  ([`setup_prepare.py`](setup_prepare.py)). It takes the request through every step to its record, commits what it
+  submits and lists what still needs a decision (`exceptions`). Where a template case is withheld for a JDK that its
+  reason names, or for a SNAPSHOT parent that has gone, it asks for the case once more by itself, with a judgment call.
+  It also lists what earlier setups proposed for the build profile and nobody took over (`openProfileProposals`). A
+  person declines one in `jobs/profiles/declined.json` (`{"PATH OF THE PROPOSAL": "why"}`). Run it again after a timeout (exit 3) or a correction
+  (exit 1). If the queue is unreadable (exit 4), restore access and retry. The command checks the queue before
+  submitting another pin. It expands a case again when its pins, options or plan changed. Older requests only
+  record the pins in their saved specification. Use `setup.py expand` after changing their options or plan.
+  For a Maven JDK requirement, automatic repair respects both ends of a single range of feature numbers.
+  A union of ranges or a requirement for a particular patch level needs review.
+  Automatic commits select the request, its specifications, mappings, judgments, profile proposal and lock, plus
+  the submission or record files. Keep unrelated edits out of those files. Other files in the setup folder stay untouched.
+- The steps can be run one by one as well: [pin the inputs](#pin-inputs-and-check-signatures), then
+  [prepare the tasks](#prepare-tasks). Submit each manifest you receive as shown below.
 - For a [missing task mid-proof](#add-a-task-mid-proof), keep the pin unless its inputs changed.
   For a reassessment, leave the first assessment’s request and records as they are.
 - Only a [verified receipt](#read-the-setup-record) establishes readiness. Keep withheld cases and their reasons.
@@ -941,6 +977,18 @@ the lock is another operation. The manifest has one job a task, which needs that
 task's own steps with no network on what was prepared; at `tests-run` its steps promise their tests. Whoever
 keeps the queue admits one resolution job for each operation, as for any request.
 
+A case of the template is built three times, all in its resolution's offline run: the fix, the parent, and the parent
+with the fix's test files. The receipt has the verdict of the third. The case's job builds nothing. It reads back the
+archives that the resolution kept, against their inventory, and hands on what each step wrote (`case_task.py verify`).
+This includes requested Maven reports such as the effective POM and active profiles. A missing report stops verification.
+Requests expanded before 2026-12-24 have a job that builds all three again.
+
+The fetch run before it makes the builds of both pins once more, behind the open door. With `"fetch": "resolve"` in a
+Gradle case's template it only asks for the files that the builds' tasks name as inputs, and runs none of the tasks. If
+an offline step then lacked something, that step runs once behind the open door. Each fetch and retry uses the full
+operation's key so the case specification is checked against the same record throughout. A JDK that is
+missing or can't build the project's release ends it there, before anything is built. This is on trial.
+
 ### Expand a pull request into a task
 
 **The task template.** A case of a merged pull request (its `fix` and its `parent`) does not write its task: it
@@ -955,6 +1003,9 @@ and a `make_request.py` of its own and found the same things out from withheld l
   setups found (Lucene's `.gradle/tmp` in the tree, Log4j 2's `-Dxml.skip=true` and the `java9` modules `-am`
   leaves out), each with its reason, the revisions it was seen at and the judgment that introduced it. The next
   setup of the project starts from it and can propose changes;
+- **the Java a Gradle runs on,** from Gradle's own table (`GRADLE_RUNS_ON`). Where the profile's or the default JDK is
+  too new or too old for the wrapper's Gradle, the build runs on the one the project names, or on the newest long-term
+  release that fits (`jdkFrom` in what the task describes says so). A JDK the case names itself is taken as it is;
 - **this machine's JDKs,** each by what its `release` file states. A JDK the build or a claim names is the
   machine's when the machine holds that release, and is otherwise asked for as a `jdk-distribution`. No JDK is
   offered to a build as another version, unless the case names the alias with a judgment call on record that says
@@ -987,10 +1038,7 @@ ready and what may be relied on:
   agent are the step's own work and go when the step ends, so the folder of its outputs holds outputs alone;
 - **the landed test files laid on the parent** (`transplant`), byte for byte as the repository holds them;
 - **each kept archive** with its bytes' digest, its entries digest and every entry ([`archives.py`](archives.py)).
-  The resolution's offline run builds a pin and the task's own job builds it again, and the two need not give the
-  same bytes: the receipt records the first build's archives at both levels, and the setup record says at which
-  level the job's build is bound to it (`binding`: so many archives by their bytes, so many by their entries), or
-  that it is not, with the entries that differ. Each step also runs the comparison's control on an archive it
+  The receipt records them at both levels, so that a later build of the same pin can be bound to this one. Each step also runs the comparison's control on an archive it
   kept (`bindingControl`): packed again in another order with other times it must be bound by its entries, and
   with one changed class altered it must not be bound, by that class alone. A step whose control does not hold
   fails;
@@ -1534,7 +1582,7 @@ said `queued` with no reason, and the runner went on running the old code after 
   the line that added `resources.disk` still reads it. A manifest or a job file may state a higher level than its
   words explain (what it needs of the runner's own behaviour), and that stays. A job on a readiness is also of
   the level its operation's words need (`operation` in the same table; level 4: `door.pins`, `door.ivy`,
-  `door.content`, a prepared tree beside the base): the runner itself makes the view and the door a job's steps
+  `door.content`, a prepared tree beside the base; `door.names` has a later one): the runner itself makes the view and the door a job's steps
   run behind, so a runner of an earlier line would run such a job wrongly and record a failure that says nothing
   of the case. It holds the job instead, and the runner of the landed code runs it. (On 2026-12-04 three task
   jobs of this kind failed on a runner of the line before: gRPC #13083's for a settings class path its init
@@ -1742,6 +1790,8 @@ the collector's work. A landed result can still have a pending review delivery. 
 
 Watch `python3 jobs/pipeline.py view` for the first job. When the writer has admitted its result,
 add `--use-result JOB` to the second `python3 jobs/pipeline.py submit`. Repeat the option for each input.
+If the second job also asks for a readiness, the resolver uses the inputs of the requester it selects.
+When requesters share the same source revision, the first eligible one supplies those inputs, even if it has none.
 The producer stays in its private workspace. The watcher handles collection, review and landing,
 including incomplete setups. A receipt on another private head alone cannot supply an input.
 

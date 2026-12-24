@@ -1,0 +1,64 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/spring-projects/spring-framework/pull/37394",
+ "revisions": {
+  "parent": "055766eb50bb8aef0f92f8a274840134047ffb58",
+  "fix": "891f9f94dbd6dd4edcc8c6a86fd5907f0262b206"
+ },
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07",
+ "at": "2026-12-24",
+ "jdk": "25.0.5.0+8-tem",
+ "artifact": "org.springframework:spring-core",
+ "release": "7.1.1",
+ "was": "7.1.0-SNAPSHOT",
+ "jars": {
+  "org.springframework:spring-core:7.1.1": "a3509bf54dddca757288445a9866f60eead836685884344bc3be8419a3764b62"
+ },
+ "notes": [],
+ "observations": {
+  "q1": {
+   "return": "A|true|null|null|null"
+  },
+  "q2": {
+   "return": "B|true|null|null|null"
+  },
+  "q3": {
+   "return": "A|false|A|A|B"
+  },
+  "q4": {
+   "return": "A|true|false|null|null|null"
+  },
+  "q5": {
+   "return": "A|true|B|null|B"
+  },
+  "q6": {
+   "return": "A|false|A|A|null"
+  }
+ },
+ "standing": {
+  "comparable": true,
+  "controls": [
+   "q3"
+  ],
+  "broken": [],
+  "hasChange": true,
+  "claims": {
+   "q1": "same",
+   "q2": "same",
+   "q3": "same",
+   "q4": "same",
+   "q5": "same",
+   "q6": "same"
+  }
+ },
+ "programs": {
+  "report/HiddenValue.java": {
+   "sha256": "6105deb9a1a6546cea32625a4bda735d6f2616c808ffcfa7fe122af53f6cb3b0",
+   "release": {
+    "exit": 0,
+    "output": "removed: true\nkey is now: hidden"
+   }
+  }
+ }
+}

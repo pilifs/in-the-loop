@@ -1,0 +1,59 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-163404-resolve-14cae864d1c6-newest-releases-for",
+  "title": "Resolve readiness 14cae864d1c6: Newest releases for 1 cases",
+  "description": "Makes the operation in verification/readiness/14cae864d1c61f0664f785f1fe33b8038125f7a3a547db81fd570ae08e45ad7f.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "14cae864d1c61f0664f785f1fe33b8038125f7a3a547db81fd570ae08e45ad7f"
+    ],
+    "download-admission": [
+      "on-miss"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb"
+    ],
+    "paths": [
+      "verification/readiness/14cae864d1c61f0664f785f1fe33b8038125f7a3a547db81fd570ae08e45ad7f.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "submitted": {
+    "at": "2026-12-24T16:34:04+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-03-stateful-io run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "d4baeb5ecf309be86291ae5e8cf75648d2ac48d2"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/14cae864d1c61f0664f785f1fe33b8038125f7a3a547db81fd570ae08e45ad7f.json --receipt verification/readiness/receipts/14cae864d1c61f0664f785f1fe33b8038125f7a3a547db81fd570ae08e45ad7f.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/14cae864d1c61f0664f785f1fe33b8038125f7a3a547db81fd570ae08e45ad7f.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

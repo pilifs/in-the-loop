@@ -617,7 +617,10 @@ class TextsAndKinds(HeldQueue):
             return brief_queue.single_run.proof_guidance(brief_queue.ran_with(entry, base, base, origin, phase))
         self.assertEqual(self.run_queue("set", "named", "proofMode=two-pr-fork")[0], 1, "a retired mode (llm-dlc/retired.md)")
         self.assertIn("I trust you to carry this brief through in your own session.", guidance("product", "domain"))
-        self.assertEqual([guidance(name, phase) for name, phase in (("product", "setup"), ("named", "domain"))], ["", ""])
+        self.assertEqual(guidance("product", "setup"), "")
+        self.assertEqual(guidance("named", "domain"), brief_queue.single_run.JUDGE)
+        for name in ("product", "campaign", "named"):
+            self.assertIn("python3 factory result judge CASE", guidance(name, "domain"))
         # An entry from before kinds were recorded keeps the texts it had, and one that names a template keeps that.
         self.assertEqual((self.entry().get("settings", {}).get("prompt"), "kind" in self.entry(), brief_queue.effective(data, self.entry())["prompt"]),
                          (None, False, "aspirational"))

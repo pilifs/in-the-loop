@@ -32,12 +32,33 @@ from cost_tier import cost  # noqa: E402
 
 JDKS = [j for j in template.machine_jdks() if j["feature"] >= 17 and j.get("implementor") == "Eclipse Adoptium"]
 
+# What both stand-ins report of a class: each @Test of its file ran as `t`, and all failed where the file says FAILS. A
+# line `// LACKS method trace` has that one method fail with that trace, under its own name.
+REPORT = r'''
+def report(folder, name):
+    source = Path("src/test/java") / (name.replace(".", "/") + ".java")
+    text = source.read_text() if source.is_file() else ""
+    if "// NO TESTS RAN" in text:
+        return False
+    lacks = re.findall(r"// LACKS (\w+) (.+)", text)
+    fails, cases = "FAILS" in text, []
+    for n in range(text.count("@Test")):
+        method, trace = lacks[n] if n < len(lacks) else ("t", None)
+        cases.append(f'<testcase classname="{name}" name="{method}">' + (f"<failure>{trace}</failure>" if trace else "<failure/>" if fails else "") + "</testcase>")
+    if cases:
+        Path(folder, f"TEST-{name}.xml").write_text(f'<testsuite tests="{len(cases)}" failures="{len(lacks) or int(fails)}" errors="0" skipped="0">' + "".join(cases) + "</testsuite>")
+    return "lacks" if lacks else fails and "fails"
+'''
 # A stand-in for Maven: it "runs" each class of -Dtest by counting the @Test of its file in the tree, writes a
 # Surefire report for a class that has one, and packs a jar whose class is the main source's bytes.
 MVN = r'''#!/usr/bin/env python3
 import hashlib, json, os, re, sys, zipfile
 from pathlib import Path
+''' + REPORT + r'''
 args = sys.argv[1:]
+for option in args:
+    if option.startswith("-Doutput="):
+        Path(option.split("=", 1)[1]).write_text("requested report")
 if any(a.endswith(":copy-dependencies") for a in args):      # the declared dependencies of an exact-sources build: one made-up jar each
     to = Path(next(a[len("-DoutputDirectory="):] for a in args if a.startswith("-DoutputDirectory=")))
     for artifact, version in re.findall(r"<artifactId>([^<]+)</artifactId><version>([^<]+)</version></dependency>", Path("pom.xml").read_text()):
@@ -51,12 +72,8 @@ with open(os.environ["STANDIN_LOG"], "a") as log:
 selected = next((a[len("-Dtest="):] for a in args if a.startswith("-Dtest=")), "")
 Path("target/surefire-reports").mkdir(parents=True, exist_ok=True)
 for name in [c for c in selected.split(",") if c and not c.endswith("$*")]:
-    source = Path("src/test/java") / (name.replace(".", "/") + ".java")
-    count = source.read_text().count("@Test") if source.is_file() else 0
-    if count:
-        failing = "<failure/>" if "FAILS" in source.read_text() else ""
-        Path(f"target/surefire-reports/TEST-{name}.xml").write_text(
-            f'<testsuite tests="{count}" failures="{1 if failing else 0}" errors="0" skipped="0">' + f'<testcase classname="{name}" name="t">{failing}</testcase>' * count + "</testsuite>")
+    if report("target/surefire-reports", name) == "lacks" and "-Dmaven.test.failure.ignore=true" not in args:
+        sys.exit(1)      # as Maven does: a module whose tests failed is not packed
 with zipfile.ZipFile("target/app-1.0.jar", "w") as jar:
     jar.writestr(zipfile.ZipInfo("META-INF/MANIFEST.MF", (2026, 12, 3, 0, 0, int(os.environ.get("STANDIN_SECOND", "0")))), "Manifest-Version: 1.0\n")
     jar.writestr(zipfile.ZipInfo("g/A.class", (2026, 12, 3, 0, 0, int(os.environ.get("STANDIN_SECOND", "0")))), Path("src/main/java/g/A.java").read_bytes())
@@ -69,6 +86,7 @@ sys.exit(1 if any("FAILS" in p.read_text() for p in Path("src/main/java").rglob(
 GRADLE = r'''#!/usr/bin/env python3
 import hashlib, json, os, re, sys, urllib.request, zipfile
 from pathlib import Path
+''' + REPORT + r'''
 args = sys.argv[1:]
 home = Path(os.environ["GRADLE_USER_HOME"])
 # What the build's own JVM does with the agent it was started with: a task of the build opens each address the
@@ -93,13 +111,7 @@ with open(os.environ["STANDIN_LOG"], "a") as log:
 failed = False
 Path("build/test-results/test").mkdir(parents=True, exist_ok=True)
 for name in [args[i + 1] for i, a in enumerate(args) if a == "--tests"]:
-    source = Path("src/test/java") / (name.replace(".", "/") + ".java")
-    count = source.read_text().count("@Test") if source.is_file() else 0
-    if count:
-        failing = "<failure/>" if "FAILS" in source.read_text() else ""
-        failed = failed or bool(failing)
-        Path(f"build/test-results/test/TEST-{name}.xml").write_text(
-            f'<testsuite tests="{count}" failures="{1 if failing else 0}" errors="0" skipped="0">' + f'<testcase classname="{name}" name="t">{failing}</testcase>' * count + "</testsuite>")
+    failed = bool(report("build/test-results/test", name)) or failed
 if any(a.endswith(":jar") for a in args):      # with --continue a task that failed does not stop the others
     Path("build/libs").mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile("build/libs/app-1.0.jar", "w") as jar:
@@ -465,7 +477,7 @@ class AStep(unittest.TestCase):
 
     def commit(self, message):
         self.git("add", "-A")
-        self.git("commit", "-q", "-m", message)
+        self.git("commit", "-q", "--allow-empty", "-m", message)
         return self.git("rev-parse", "HEAD")
 
     def spec(self, fix="full", **more):
@@ -567,6 +579,98 @@ class AStep(unittest.TestCase):
         self.assertTrue((self.scratch / "itl-preload/itl-preload.jar").is_file())
 
     @cost("tool")
+    def test_a_job_reads_back_what_the_resolution_built_and_builds_nothing_again(self):
+        """The three builds of a case are its resolution's, and the archives it kept are what its job hands on."""
+        spec = self.spec(effectivePom=True, activeProfiles=True, pluginReports=["src/main/resources/*/*.properties"])
+        for name in ("fix", "parent", "transplant"):
+            self.assertEqual(self.step(spec, name)[0].returncode, 0)
+        kept = self.dir / "out/artifacts"
+        records = [f"{stem}-{side}.{ext}" for side in ("fix", "parent")
+                   for stem, ext in (("artifacts", "json"), ("tests", "json"), ("effective-pom", "xml"),
+                                     ("active-profiles", "txt"), ("plugin-reports", "json"))] + ["tests-transplant.json"]
+        self.assertCountEqual([p.name for p in (kept / "records").iterdir()], records)
+        ran, call, _ = self.step(spec, "verify", out="job", ITL_READINESS_SCRATCH="", ITL_RETAINED_JARS=str(kept), ITL_RETAINED_JARS_DIGEST="d" * 64)
+        self.assertEqual((ran.returncode, call), (0, None), ran.stdout + ran.stderr)
+        self.assertEqual(json.loads((self.dir / "job/kept.json").read_text()), {"archives": {"fix": 1, "parent": 1}, "built": False, "tree": "d" * 64})
+        for name in records:
+            self.assertEqual((self.dir / "job" / name).read_bytes(), (self.dir / "out" / name).read_bytes())
+        (kept / "records/active-profiles-fix.txt").unlink()
+        ran, _, _ = self.step(spec, "verify", out="other", ITL_READINESS_SCRATCH="", ITL_RETAINED_JARS=str(kept))
+        self.assertEqual(ran.returncode, 2)
+        self.assertIn("did not retain active-profiles-fix.txt", ran.stdout)
+        shutil.copyfile(kept / "fix/app-1.0.jar", kept / "parent/app-1.0.jar")      # another build in its place
+        for given, said in ((str(kept), "the kept parent/app-1.0.jar is not the archive"), ("", "kept no archives on this machine")):
+            ran, _, _ = self.step(self.spec(), "verify", out="other", ITL_RETAINED_JARS=given)
+            self.assertEqual(ran.returncode, 2)
+            self.assertIn(said, ran.stdout)
+            self.assertFalse((self.dir / "other").exists())
+
+    def pins_of(self, wrapper=False, **tests):
+        """A landing on a class ATest, given as its text at the parent and at the fix. Both are fetched into the mirror."""
+        pins = {}
+        for side in ("parent", "fix"):
+            self.git("checkout", "-q", self.parent)
+            self.lay(self.dir / "work", {"src/test/java/g/ATest.java": tests[side], "src/main/java/g/A.java": f"package g; class A {{}} // {side}\n",
+                                         **({"gradle/wrapper/gradle-wrapper.properties": "distributionUrl=https\\://x/gradle-9.9.9-bin.zip\n"} if wrapper else {})})
+            pins[side] = self.commit(side)
+            subprocess.run(["git", "-C", str(self.mirror), "fetch", "-q", str(self.dir / "work"), pins[side]], check=True, capture_output=True)
+        self.pins["here"], self.parent = pins["fix"], pins["parent"]
+
+    @cost("tool")
+    def test_a_test_that_lacks_a_network_on_both_sides_is_set_aside_and_one_the_landing_changed_is_not(self):
+        """VF-135. V03 of boot-v01-v10 was withheld by one of 18 tests, which asks a DNS server."""
+        view = self.dir / "view"
+        (view / "downloads").mkdir(parents=True)
+        with zipfile.ZipFile(view / "downloads/gradle-9.9.9-bin.zip", "w") as packed:
+            packed.writestr("gradle-9.9.9/bin/gradle", GRADLE)
+        lacks = "\n// LACKS cloud com.mongodb.MongoException: no such name&#10;Caused by: java.net.UnknownHostException: db.example.org&#10;\n"
+        old = "class ATest { @Test void cloud() { ask(); } @Test void one() {} }"
+        new = "class ATest { @Test void cloud() { ask(); } @Test void one() { more(); } @Test void two() {} }"
+        fails = new + "\n// LACKS cloud java.net.UnknownHostException: x&#10;\n// LACKS one org.opentest4j.AssertionFailedError: expected 1&#10;"
+        import evidence
+        promise = {"reports": ["reports/**/TEST-*.xml"], "min": 1, "setAside": ["tests-fix.json"]}
+        for tool in ("maven", "gradle"):
+            def run(step, spec, tool=tool):
+                return self.step(spec, step, **({"ITL_READINESS_VIEW": str(view)} if tool == "gradle" else {}))
+
+            def landing(parent, fix, tool=tool):
+                shutil.rmtree(self.dir / "out", ignore_errors=True)
+                self.pins_of(wrapper=tool == "gradle", parent=parent, fix=fix)
+                return self.spec("here", tool=tool)
+            with self.subTest(tool=tool):
+                spec = landing(old + lacks, new + lacks)
+                for step in ("fix", "parent", "transplant"):
+                    ran, _, record = run(step, spec)
+                    self.assertEqual((ran.returncode, record["failing"], record.get("setAside")),
+                                     (0, [], [{"test": "g.ATest.cloud", "why": "needs the host db.example.org"}]), ran.stdout + ran.stderr)
+                    if step != "transplant":
+                        self.assertTrue(json.loads((self.dir / f"out/artifacts-{step}.json").read_text())["jars"][0]["changedClasses"])
+                self.assertEqual(record["verdict"], "passes")
+                # The receipt counts it neither as run nor as failed, and only while its own report says why.
+                shown = evidence.tests(promise, self.dir / "out", self.log)
+                self.assertEqual((shown["unmet"], shown["executed"], shown["failed"], [r["test"] for r in shown["setAside"]]), ([], 5, 0, ["g.ATest.cloud"]))
+                report = self.dir / "out/reports/parent"
+                report = next(report.rglob("TEST-*.xml"))
+                report.write_text(report.read_text().replace("UnknownHostException", "IllegalStateException"))
+                other = evidence.tests({**promise, "reports": ["reports/parent/**/TEST-*.xml"]}, self.dir / "out", self.log)
+                self.assertEqual((other["failing"], other["unmet"]), (["g.ATest.cloud"], ["1 test(s) failed and 0 ended in an error"]))
+
+                if tool == "maven":
+                    continue      # what is refused does not depend on the tool
+                for parent, fix, step, outcome in (
+                        (old + lacks, new.replace("ask()", "ask(2)") + lacks, "fix", "needs-network fix 1 test(s)"),      # the landing changed it
+                        (old, "class ATest { @Test void cloud() { ask(); } }" + lacks, "fix", "needs-network fix 1 test(s)"),      # there is no other
+                        (old, new + lacks, "parent", "network-at-the-fix-alone parent"),
+                        (old + "\n// NO TESTS RAN", new + lacks, "parent", "network-at-the-fix-alone parent"),
+                        (old, fails, "fix", "tests-failed fix 1 of 3 test(s): g.ATest.one: org.opentest4j.AssertionFailedError: expected 1")):
+                    spec = landing(parent, fix)
+                    if step == "parent":
+                        self.assertEqual(run("fix", spec)[0].returncode, 0)
+                    ran, _, record = run(step, spec)
+                    self.assertEqual(ran.returncode, 1, ran.stdout)
+                    self.assertIn(f"case_task: {outcome}", ran.stdout)
+
+    @cost("tool")
     def test_a_gradle_build_runs_from_the_views_distribution_with_a_home_of_its_own_that_a_resolution_keeps_and_a_job_does_not(self):
         """VF-097 items 3 and 4 in the step, and what the three setups' scripts did for a Gradle case: the pinned
         distribution unpacked from the view, a home of the step's own, every task asked for though one fails."""
@@ -616,6 +720,11 @@ class AStep(unittest.TestCase):
         # With no door the build is told it is offline.
         _, call, _ = self.step(spec(), "fix", ITL_READINESS_VIEW=str(view))
         self.assertIn("--offline", call["args"])
+        # A step that only asks for what the build needs: the same tasks, turned off, on the home the build then finds.
+        ran, call, _ = self.step(spec(), "resolve-fix", out="asked", **resolving)
+        self.assertEqual((ran.returncode, call["home"], call["homeSeenBefore"]), (0, str(self.scratch / "gradle-home-app-1-fix"), True), ran.stdout)
+        self.assertEqual(call["args"][call["args"].index(":test"):], [*args[args.index(":test"):], "itlResolve"])
+        self.assertEqual(list((self.dir / "asked").iterdir()), [])
         # In the job that runs on the bundle: a home that goes with the step, and nothing of it among the outputs.
         ran, call, record = self.step(spec(), "fix", out="job", ITL_READINESS_VIEW=str(view), ITL_READINESS_SCRATCH="")
         self.assertEqual((ran.returncode, record["decisions"]["gradleHome"], call["homeSeenBefore"]), (0, "the step's own, removed with the step", False), ran.stdout)

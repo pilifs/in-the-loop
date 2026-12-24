@@ -1,0 +1,239 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "unmodified",
+ "case": "T3",
+ "registrationSha256": "09d50e5f2358dd690ea53d91a8fe6e3e735390acea23d519e65d60883a73aef9",
+ "checkerSha256": "013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8",
+ "leastSeconds": 240,
+ "job": "20261224-083600-proof-03-unmodified-t3-b03efa0b",
+ "source": "fe30ad7a0c8dc75e13c1018285d492d9788da35d",
+ "deployments": {
+  "parent": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "aa994b17ba32d346a81336a3d72fcaa70c380549f984282cfd402d5a92212707"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  },
+  "fix": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "14eea4dc0e4a6b7bbd5e9adc877bbbaeee5d1d2077d0c1a8218eb57f081cfc79"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "T3.1-reads": {
+   "parent": {
+    "strict": {
+     "seconds": 0.064,
+     "output": "T3.1-reads.parent.json",
+     "sha256": "c685804c53dc099923b14e654c0470d13a1b3f62a2555dfb3204ed72bee9d9ef",
+     "paths": 13,
+     "loops": [
+      "org.apache.commons.io.input.BOMInputStream.readBom at pc 26"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "org.apache.commons.io.input.BOMInputStream",
+       "method": "readBom",
+       "pc": 26,
+       "line": 457,
+       "unwind": 1,
+       "trips": 3,
+       "covering_unwind": 3
+      }
+     ],
+     "solver_calls": 55,
+     "verdict": "open",
+     "blocker": "outside the fragment: an array of computed size beyond the checked local allocation limit (in org.apache.commons.io.input.BOMInputStream.readBom)"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.05,
+     "output": "T3.1-reads.fix.json",
+     "sha256": "836c7a4e82affbb43cb6e35b0386be144f172a490389631b6af9a6ee634084b6",
+     "paths": 11,
+     "loops": [
+      "org.apache.commons.io.input.BOMInputStream.readBom at pc 26"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "org.apache.commons.io.input.BOMInputStream",
+       "method": "readBom",
+       "pc": 26,
+       "line": 477,
+       "unwind": 1,
+       "trips": 3,
+       "covering_unwind": 3
+      }
+     ],
+     "solver_calls": 41,
+     "verdict": "open",
+     "blocker": "outside the fragment: an array of computed size beyond the checked local allocation limit (in org.apache.commons.io.input.BOMInputStream.readBom)"
+    }
+   }
+  },
+  "T3.2-told": {
+   "parent": {
+    "strict": {
+     "seconds": 4.229,
+     "output": "T3.2-told.parent.json",
+     "sha256": "3f4a1e810954c31cf8925e353daa5202f4d3a8f17ddef8d3f127d3f00166d589",
+     "paths": 717,
+     "merges": 190,
+     "solver_calls": 2691,
+     "verdict": "refuted",
+     "witness": "0,2,2",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[0] 2 2 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 2.786,
+     "output": "T3.2-told.fix.json",
+     "sha256": "9af4654d644d301e36154660ab123e8bd89126191799d93578527ca530c61833",
+     "paths": 711,
+     "merges": 192,
+     "solver_calls": 2669,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "data.length <= 5 && first >= 0 && first <= 3 && second >= 0 && second <= 3",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T3.3-control": {
+   "parent": {
+    "strict": {
+     "seconds": 0.173,
+     "output": "T3.3-control.parent.json",
+     "sha256": "145ecaa36ce464c1ba6f11299115b94400f720be098a249f510f2d097e16ee54",
+     "paths": 49,
+     "solver_calls": 732,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 5",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.176,
+     "output": "T3.3-control.fix.json",
+     "sha256": "cb5e25243825e16cbb304b84d98190ab25cb08f4112e0ba418bb81bf9e7258d5",
+     "paths": 49,
+     "solver_calls": 732,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 5",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T3.4-false": {
+   "parent": {
+    "strict": {
+     "seconds": 0.306,
+     "output": "T3.4-false.parent.json",
+     "sha256": "30014295a75aa4e3894c4dbdbb509da6a7bc981aba1c91cad08e9b046b1013ae",
+     "paths": 49,
+     "solver_calls": 218,
+     "verdict": "refuted",
+     "witness": "65",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "65 -> false"
+       ]
+      }
+     }
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.3,
+     "output": "T3.4-false.fix.json",
+     "sha256": "71c49834065ff8a30c6b20a31b310b279224a29f4265022f598a095a89c477f5",
+     "paths": 49,
+     "solver_calls": 206,
+     "verdict": "refuted",
+     "witness": "65",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "65 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

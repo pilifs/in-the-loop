@@ -1,0 +1,43 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q9",
+   "outcome": "harmless",
+   "title": "A decorator that fails to close leaves the file open",
+   "why": "Jackson closes the stream that the decorator returned, once. If that one throws before it closes the file behind it, nobody else does.",
+   "against": "Whoever wraps a stream takes over closing it, as everywhere in Java.",
+   "attack": "no: the application brings the decorator itself",
+   "seen": "411605d67dc3"
+  },
+  {
+   "claim": "q10",
+   "outcome": "harmless",
+   "title": "An Error while a parser is created leaves the stream open",
+   "why": "The cleanup catches RuntimeException. An AssertionError passes by, so the stream isn't closed and the buffer isn't returned.",
+   "against": "After an Error a program can't rely on much, and the pull request speaks of RuntimeException only.",
+   "attack": "no: nobody can cause an Error from outside here",
+   "seen": "250640cc2506"
+  },
+  {
+   "claim": "q8",
+   "outcome": "harmless",
+   "title": "The pool gets no buffer back when a stream throws the same unchecked exception twice",
+   "why": "The cleanup after a failed createParser stops when Java refuses to add an exception to itself. The buffer recycler isn't returned to its pool then.",
+   "against": "A pool only saves work. The next parser makes its own buffer.",
+   "attack": "no: one more buffer is made for a parser that failed anyway",
+   "seen": "2df7bd3f6a5b"
+  },
+  {
+   "claim": "q7",
+   "outcome": "harmless",
+   "title": "A stream that throws the same unchecked exception twice hides it when createParser fails",
+   "why": "The cleanup after a failed read adds the failure of close to the first one. If both are the same object, Java refuses that, and the caller gets an IllegalArgumentException.",
+   "against": "An IOException is wrapped first, so it takes a stream that throws one unchecked exception twice.",
+   "attack": "no: createParser fails either way",
+   "seen": "5135c6f74b01"
+  }
+ ]
+}

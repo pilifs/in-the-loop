@@ -1,0 +1,46 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "round-trip",
+   "outcome": "harmless",
+   "title": "With the proposed checksum LZ4BlockInputStream can't read what the matching writer wrote",
+   "why": "The writer keeps 28 bits of the checksum, and the reader of the proposal compares all 32 in some of its constructors.",
+   "against": "It was never merged, and the repository is archived. The released versions read these blocks.",
+   "attack": "no: no release has it",
+   "seen": "325a4b95b69f"
+  },
+  {
+   "claim": "double-close",
+   "outcome": "harmless",
+   "title": "With the proposed checksum a block of a writer that was closed twice can't be read either",
+   "why": "The writer writes the same block, and the reader compares too many bits of its checksum.",
+   "against": "It was never merged, and the repository is archived. The released versions read these blocks.",
+   "attack": "no: no release has it",
+   "sameAs": "round-trip",
+   "seen": "325a4b95b69f"
+  },
+  {
+   "claim": "concatenated",
+   "outcome": "harmless",
+   "title": "With the proposed checksum two streams in a row can't be read either",
+   "why": "The reader already refuses the first of the two.",
+   "against": "It was never merged, and the repository is archived. The released versions read these blocks.",
+   "attack": "no: no release has it",
+   "sameAs": "round-trip",
+   "seen": "325a4b95b69f"
+  },
+  {
+   "claim": "decompressor",
+   "outcome": "harmless",
+   "title": "With the proposed checksum the reader for a safe decompressor refuses the block as well",
+   "why": "This constructor compares all 32 bits, too.",
+   "against": "It was never merged, and the repository is archived. The released versions read these blocks.",
+   "attack": "no: no release has it",
+   "sameAs": "round-trip",
+   "seen": "325a4b95b69f"
+  }
+ ]
+}

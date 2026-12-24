@@ -14,8 +14,8 @@ python3 factory job show --help    # one command explained
 
 Type it from the top of a checkout. Every workspace runs its own version, and there is nothing to install.
 
-`python3 factory now --json` includes the queue, runs, open jobs, runner, drain, source requests, latest change, what is wrong with the daily backup,
-which decisions could not save what they looked at, and the last pass of the [dark run](#the-dark-run).
+`python3 factory now --json` includes the queue, runs, open jobs, runner, drain, source requests, latest change, results held for a person,
+what could be told to other projects, what is wrong with the daily backup, which decisions could not save what they looked at, and the last pass of the [dark run](#the-dark-run).
 A stopped run that also appears in the queue asks for help once in the text answer.
 Use `python3 llm-dlc/tools/sync.py writer upcoming` for the integration service's private forecast and its freshness.
 

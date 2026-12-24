@@ -12,27 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:27.000Z",
-  "ended": "2026-12-23T18:08:29.555Z",
-  "duration_seconds": 36543,
+  "ended": "2026-12-23T23:46:00.734Z",
+  "duration_seconds": 56794,
   "stats": {
-    "turns": 4,
-    "api_calls": 1070,
-    "tool_calls": 2132,
-    "tool_errors": 11,
+    "turns": 6,
+    "api_calls": 1404,
+    "tool_calls": 2778,
+    "tool_errors": 18,
     "compactions": 2,
     "peak_context_tokens": 550709,
     "usage": {
-      "input_tokens": 1248235,
-      "output_tokens": 374782,
-      "cache_read_input_tokens": 304399941,
+      "input_tokens": 1563164,
+      "output_tokens": 463378,
+      "cache_read_input_tokens": 399047963,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1064,
-    "Bash": 1020,
-    "apply_patch": 47,
-    "send_message_to_user_async": 1
+    "exec": 1388,
+    "Bash": 1313,
+    "apply_patch": 68,
+    "sleep": 5,
+    "send_message_to_user_async": 3,
+    "request_user_input_async": 1
   },
   "files_touched": [
     "examples/tools/targets/test_runtime.py",
@@ -45,6 +47,11 @@
     "lib/tools/test_test_costs.py",
     "lib/tools/test_uses/sitecustomize.py",
     "llm-dlc/tools/test_performance.py",
+    "~/.cache/in-the-loop/lab-hooks-review/trial/jobs/case_task.py",
+    "~/.cache/in-the-loop/lab-hooks-review/trial/jobs/evidence.py",
+    "~/.cache/in-the-loop/lab-hooks-review/trial/jobs/network_tests.py",
+    "~/.cache/in-the-loop/lab-hooks-review/trial/jobs/test_case_task.py",
+    "~/.cache/in-the-loop/lab-hooks-review/trial/jobs/test_network_tests.py",
     "~/.cache/in-the-loop/main13-review/continuation/clone-fix/lib/tools/case_selection.py",
     "~/.cache/in-the-loop/main13-review/continuation/clone-fix/lib/tools/test_case_selection.py",
     "~/.cache/in-the-loop/main13-review/continuation/copies-trial/lib/tools/case_selection.py",
@@ -80,6 +87,27 @@
     "~/.cache/in-the-loop/main14-review/import-trial/lib/tools/case_selection.py",
     "~/.cache/in-the-loop/main14-review/safe-trial/lib/tools/case_selection.py",
     "~/.cache/in-the-loop/main14-review/safe-trial/lib/tools/test_case_selection.py",
+    "~/code/in-the-loop-lab-setup-review/factory/briefs/project_register.py",
+    "~/code/in-the-loop-lab-setup-review/itl/changes/2026/12/setup-prepare-resume-ee08d0496e33dcaa.md",
+    "~/code/in-the-loop-lab-setup-review/jobs/README.md",
+    "~/code/in-the-loop-lab-setup-review/jobs/case_task.py",
+    "~/code/in-the-loop-lab-setup-review/jobs/evidence.py",
+    "~/code/in-the-loop-lab-setup-review/jobs/network_tests.py",
+    "~/code/in-the-loop-lab-setup-review/jobs/readiness.py",
+    "~/code/in-the-loop-lab-setup-review/jobs/setup.py",
+    "~/code/in-the-loop-lab-setup-review/jobs/setup_prepare.py",
+    "~/code/in-the-loop-lab-setup-review/jobs/template.py",
+    "~/code/in-the-loop-lab-setup-review/jobs/test_case_task.py",
+    "~/code/in-the-loop-lab-setup-review/jobs/test_door.py",
+    "~/code/in-the-loop-lab-setup-review/jobs/test_network_tests.py",
+    "~/code/in-the-loop-lab-setup-review/jobs/test_readiness.py",
+    "~/code/in-the-loop-lab-setup-review/jobs/test_rebuild.py",
+    "~/code/in-the-loop-lab-setup-review/jobs/test_setup.py",
+    "~/code/in-the-loop-lab-setup-review/jobs/test_setup_permits.py",
+    "~/code/in-the-loop-lab-setup-review/jobs/test_template.py",
+    "~/code/in-the-loop-lab-setup-review/llm-dlc/project-proof.md",
+    "~/code/in-the-loop-lab-setup-review/llm-dlc/tools/test_project_routing.py",
+    "~/code/in-the-loop-lab-setup-review/verification/test_pipeline.py",
     "~/code/in-the-loop-lab-split-review/lib/README.md",
     "~/code/in-the-loop-lab-split-review/lib/tools/quick_tests.py",
     "~/code/in-the-loop-lab-split-review/lib/tools/test_quick_tests.py",
@@ -122,24 +150,24 @@
     {
       "index": 2,
       "started": "2026-12-23T14:47:44.259Z",
-      "ended": "2026-12-23T18:08:29.555Z",
-      "turns": 1,
-      "api_calls": 81,
+      "ended": "2026-12-23T23:46:00.734Z",
+      "turns": 3,
+      "api_calls": 415,
       "usage": {
-        "input_tokens": 112272,
-        "output_tokens": 19083,
-        "cache_read_input_tokens": 5942812,
+        "input_tokens": 427201,
+        "output_tokens": 107679,
+        "cache_read_input_tokens": 100590834,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 115930
+      "peak_context_tokens": 416639
     }
   ],
   "log": {
-    "sha256": "0aff64a66e184b59c8c23a4aa96e0f6450e8ff0d5b63c1fb4b5da880f8dab6b0",
-    "bytes": 9707620,
-    "lines": 9032,
+    "sha256": "86048ec855d1cac928f3ee6c2cdc023457d29a07cb5650b6cc463238b1c9c819",
+    "bytes": 12693483,
+    "lines": 11709,
     "gzip_bytes": null,
-    "cutId": "200cf4a9c2fb302f0eae65d327889732f86cf84c38ae923bc66d782df753e977",
+    "cutId": "9dac04ccb89c425cd3ae0515f94188c150b1303ee2b23d9c4929bade1d782f1c",
     "generation": 1,
     "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
   },
@@ -312,6 +340,70 @@
       "summary": "Run each selected test once when splitting long files",
       "body": "A group left empty by rounded times ran the whole file again. Skip empty groups and schedule classes with shared setup by class name so untimed methods stay with them. Individual exclusions still apply. Count a nonpositive worker setting as one worker when estimating the share.\n\nTwo reproductions went from six executions to three for three tests and from two class setups to one. Verified 180 split plans, 34 focused tests, 583 quick cases and 63 saved replays.",
       "log_sha256": "0aff64a66e184b59c8c23a4aa96e0f6450e8ff0d5b63c1fb4b5da880f8dab6b0"
+    },
+    {
+      "change_id": "xoowmvtryopowwvsysszkproxxpvkzuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give pinned briefs a usable path after registration stops",
+      "body": "Intake cannot amend a brief after setup has begun. Point to a successor brief when the approved index is wrong, retain the amendment route for queued work and report a mirror timeout as a case-specific problem.\n\nThe U37 mismatch stopped registration and the corrected rerun passed the same check. Six focused checks, 1,527 quick cases, 64 saved replays and guide links passed.",
+      "log_sha256": "77e2c3f64afeeacbb386de3426eeae33accbc938464d09690085582489f6c54c"
+    },
+    {
+      "change_id": "ptqzlxputnkqutoqqskyqsnymsvsvutx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare test trust stores with the runner's own keytool",
+      "body": "An operation lists input paths for a sandboxed task. The runner imports its temporary certificate before the task enters that sandbox. Resolve keytool from the runner's PATH and refuse when no host tool is available. This also brings in the network tests and the earlier brief registration review.\n\nVerified host tool choice and refusal with a stand-in and exercised the local JVM fixture in the fetch and offline phases. The inventory lint, guide links, 1,611 quick cases and 64 replays passed.",
+      "log_sha256": "69aed34d2240dfa5e91699f7c91d5969d2b558dbb3494c3937286250a347c91a"
+    },
+    {
+      "change_id": "xqzsyzxmxvuuurumxomrqxtvnnxrlomo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Require current and consistent evidence to exclude network tests",
+      "body": "Previously a stale report or the last of two failures with the same name could suppress an assertion. Decide from the observations already counted and require agreement across failures. Keep assertions, changed literals and ambiguous methods visible. Require a parent result even if that side ran nothing.\n\nThe stand-in cases cover both report orders, stale exclusions, changed display names and a parent with no tests. Four focused tests, 1,533 quick cases, all 64 saved replays, guide links and inventory lint passed.",
+      "log_sha256": "3dcbe7ad9c6028fcaac13f2f08dccd83076c420311e0f928cc35962d0b009ec0"
+    },
+    {
+      "change_id": "xlqookzvunnrowosypzonwykpwustloy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve the setup operation and the promised Maven reports",
+      "body": "Keep the operation ID stable while fetching a subset of the task's steps. Otherwise the pinned specification check looks for a different record. Retain optional reports in the offline output and require them when the consumer reads that output back.\n\nThe local Maven fixture recovered all eleven reports, including six previously missing. The door test checked the original key throughout the initial fetch, retry and offline run. Guide links, 1,529 quick cases and 64 replays passed.",
+      "log_sha256": "be2e4a1e290ffd6f66e72700f723b1ceba84b0fa80da30e7e9795dfc45a8d825"
+    },
+    {
+      "change_id": "ulrlnwvrxowvwxntsmsvzwwuokvyllty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Respect setup boundaries when resuming a request",
+      "body": "Check a legacy task's saved pins before reuse. Stop with exit 4 if the queue is unavailable, before asking for a new pin. Limit automatic fallback to the cases chosen for this repair. Commit named request files without sweeping in unrelated work from the setup folder.\n\nVerified recovery with the pipeline stand-in, a two-case fallback and a corrected pin. Checked all 242 case specification references in 81 requests. All local references were selected and six references to other setups stayed out. The inventory, links, 1,398 quick cases and 64 replays passed.",
+      "log_sha256": "e3cca90beb8ae203478daaab6a61f79df06facbfb0ae94aac6be8ffe558636b3"
+    },
+    {
+      "change_id": "yxsrllznszxkpyrvtwomxoxuyomnpsmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep pipeline tests reliable while other jobs are busy",
+      "body": "Expect the new repository alias in the rebuild fixture. Hold the first stub job until collection of the second, allow the claim fixture time to import the pipeline and require every paced request to start. The previous six-second sleep let the first job finish before collection on both attempts.\n\nBoth previously failing tests passed directly, as did the three related checks. The quick run passed 239 cases and all 64 replays.",
+      "log_sha256": "9304ebbdfcde603fbb6d05c848f90b50308bf322dc786938b2ce2019c435ce40"
+    },
+    {
+      "change_id": "svrvykttqpvpqmznktlqzxrxszwtwosw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Respect both ends of the build JDK range during setup repair",
+      "body": "The first locally installed JDK above the minimum can be outside Maven's permitted range. Carry a separate error line through to the repair and choose a compatible feature. Leave ambiguous ranges and an explicitly named build JDK for review.\n\nChecked inclusive and exclusive bounds, an unavailable compatible installation, explicit compiler pins, complex ranges and a multiline diagnostic. Nine focused checks, 1,500 quick cases, all 64 saved replays and guide links passed.",
+      "log_sha256": "e703445bdb6d3141b921aa90b9d4344567c7f1504526aeac9a32d05ffc91a367"
+    },
+    {
+      "change_id": "kyqqmvotlyuuyruwqxovzwxknnlxmqyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the landed pipeline tests into the setup review",
+      "body": "Keep the shared helper for the held pipeline job and the current line's explicit disk limits. Preserve the empty permit check and the deadline for starting the interrupted claim fixture. The generated records were reconciled by sync.py regenerate.\n\nAll four focused checks passed. The merged quick run including Rust recorded 2,682 executions, 22 skips and no failures. All 70 saved replays agreed.",
+      "log_sha256": "86048ec855d1cac928f3ee6c2cdc023457d29a07cb5650b6cc463238b1c9c819"
     }
   ],
   "logs": {
@@ -501,6 +593,78 @@
       "lines": 9032,
       "gzip_bytes": null,
       "cutId": "200cf4a9c2fb302f0eae65d327889732f86cf84c38ae923bc66d782df753e977",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "77e2c3f64afeeacbb386de3426eeae33accbc938464d09690085582489f6c54c": {
+      "url": null,
+      "bytes": 10739645,
+      "lines": 9719,
+      "gzip_bytes": null,
+      "cutId": "71186ab1e44d592bdd152709ba996500ffb49aee81f00b703d4402a28a253cf9",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "69aed34d2240dfa5e91699f7c91d5969d2b558dbb3494c3937286250a347c91a": {
+      "url": null,
+      "bytes": 10968437,
+      "lines": 9977,
+      "gzip_bytes": null,
+      "cutId": "e610fe0e005d8b8ebdbdcba3463cf906daaea912d89cc3450e7dc05cfbf754a1",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "3dcbe7ad9c6028fcaac13f2f08dccd83076c420311e0f928cc35962d0b009ec0": {
+      "url": null,
+      "bytes": 11113853,
+      "lines": 10126,
+      "gzip_bytes": null,
+      "cutId": "a980bcee0a7458edb32299ff918658bc5c43f712bf008fdc502902763844ce8e",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "be2e4a1e290ffd6f66e72700f723b1ceba84b0fa80da30e7e9795dfc45a8d825": {
+      "url": null,
+      "bytes": 11456978,
+      "lines": 10383,
+      "gzip_bytes": null,
+      "cutId": "202bce193543e16f6dd3ae1d5ba6c70c5e793f2c18b68c926877c6afe81695ef",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "e3cca90beb8ae203478daaab6a61f79df06facbfb0ae94aac6be8ffe558636b3": {
+      "url": null,
+      "bytes": 11937624,
+      "lines": 10798,
+      "gzip_bytes": null,
+      "cutId": "729ba5c7c6dac569ac9f2456e08040bf8a740014fb7f1a2e5532bccf48c2b744",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "9304ebbdfcde603fbb6d05c848f90b50308bf322dc786938b2ce2019c435ce40": {
+      "url": null,
+      "bytes": 12355278,
+      "lines": 11229,
+      "gzip_bytes": null,
+      "cutId": "b7b2bf5c9d07822cde74ba0f73ca63db60be7d6cd40dc840c175eb97588a8c78",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "e703445bdb6d3141b921aa90b9d4344567c7f1504526aeac9a32d05ffc91a367": {
+      "url": null,
+      "bytes": 12515708,
+      "lines": 11425,
+      "gzip_bytes": null,
+      "cutId": "4ef960d1364bd8aec7a0bc86fa3fe63ac991e5f7adf73f29aa24ea94890f7957",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "86048ec855d1cac928f3ee6c2cdc023457d29a07cb5650b6cc463238b1c9c819": {
+      "url": null,
+      "bytes": 12693483,
+      "lines": 11709,
+      "gzip_bytes": null,
+      "cutId": "9dac04ccb89c425cd3ae0515f94188c150b1303ee2b23d9c4929bade1d782f1c",
       "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
       "generation": 1
     }

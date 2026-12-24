@@ -1,0 +1,25 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "harmless",
+   "title": "A buffer recycler that throws on release replaces the write failure",
+   "why": "The buffer is released in a finally block, so an exception from there comes out instead of the IOException.",
+   "against": "Jackson's own recyclers don't throw on release, and one that does breaks more than this.",
+   "attack": "no: the application brings the recycler itself",
+   "seen": "04120d597e33"
+  },
+  {
+   "claim": "q6",
+   "outcome": "harmless",
+   "title": "Closing a UTF8Writer hides the write failure if the stream throws the same exception twice",
+   "why": "If the last write fails, close now closes the stream as well and adds a failure there to the first one. If both are the same object, Java refuses that, and the caller gets an IllegalArgumentException instead of the IOException.",
+   "against": "In Jackson only the TOML format uses this class, and since 3.3 it puts a stream in front that never fails when it is closed. The original exception is still there as the cause.",
+   "attack": "no: writing has failed already, and only the type of the exception is another",
+   "seen": "0bd24824dd6f"
+  }
+ ]
+}

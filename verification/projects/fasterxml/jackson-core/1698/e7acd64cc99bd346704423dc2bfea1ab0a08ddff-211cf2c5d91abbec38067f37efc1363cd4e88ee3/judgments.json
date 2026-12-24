@@ -1,0 +1,36 @@
+{
+ "results": [
+  {
+   "claim": "q6",
+   "outcome": "intended",
+   "title": "A single true at the very end of a DataInput ends in an exception",
+   "why": "After the last letter the parser has to look at the next character, and a DataInput can only throw when there is none.",
+   "promise": {
+    "says": "This is the existing DataInput limitation: it cannot look ahead to find where a number ends.",
+    "url": "https://github.com/FasterXML/jackson-core/pull/1848",
+    "from": "change"
+   },
+   "attack": "no: the document is refused",
+   "seen": "88422379f6ee"
+  },
+  {
+   "claim": "q7",
+   "outcome": "repaired",
+   "title": "The non-blocking parser garbles an unknown token with letters beyond ASCII in its message",
+   "why": "Each byte was turned into a character by itself, so for a token like trué the message showed two wrong characters in place of the last letter. Now it ends the token before the first byte beyond ASCII. That is on the main branch for 3.4.0 and not released yet.",
+   "attack": "no: the wrong characters stand for the same bytes that were sent",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "_finishErrorToken in NonBlockingUtf8JsonParserBase.java on the main branch",
+    "issues": [],
+    "fixes": [
+     "https://github.com/FasterXML/jackson-core/commit/c5e2707d08144a3653bc464a47d858f193803110"
+    ]
+   },
+   "seen": "d8a1b009b11e"
+  }
+ ],
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24"
+}

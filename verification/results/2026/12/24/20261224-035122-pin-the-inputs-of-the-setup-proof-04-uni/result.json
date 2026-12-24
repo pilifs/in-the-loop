@@ -1,0 +1,403 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261224-035122-pin-the-inputs-of-the-setup-proof-04-uni",
+  "title": "Pin the inputs of the setup proof-04-unicode-parsing",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 6.6s, peak 808.1 MiB (estimated 30m00s, 4.0 GiB); 2 output file(s) changed",
+  "attention": [
+    "1 output(s) changed in the working copy since the job's commit and were not applied (kept under outputs/): rerun the job on the newer commit"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/24/20261224-035122-pin-the-inputs-of-the-setup-proof-04-uni.json",
+    "sha256": "93cb342aac13ac486536140d0e6357b595ef6afcceeb75745a96c26c4a1a8996",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261224-035122-pin-the-inputs-of-the-setup-proof-04-uni",
+      "title": "Pin the inputs of the setup proof-04-unicode-parsing",
+      "description": "The pin job of the setup request verification/setups/proof-04-unicode-parsing/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "proof-04-unicode-parsing"
+        ],
+        "proof-producer": [
+          "prep-proof-04-unicode-parsing-804ab4ccb529"
+        ],
+        "early-setup": [
+          "804ab4ccb5294a6383f3166ebf8f8b20"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "proof-04-unicode-parsing-pin",
+        "row": "pin",
+        "work": "386f981748e319bb57aa6ccb8f08007c703d3c85be53567b6f6c86c732bd239a"
+      },
+      "submitted": {
+        "at": "2026-12-24T03:51:22+00:00",
+        "session": "9a0a5294-75b2-4d22-b8e4-e3336d6ba625",
+        "run": "prep-proof-04-unicode-parsing-804ab4ccb529",
+        "turn": {
+          "leg": 1,
+          "cycle": 1
+        },
+        "phase": "setup"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/proof-04-unicode-parsing/request.json --run --out verification/setups/proof-04-unicode-parsing/pins.json --inputs 6da95d974630db295c005161499fb5ddc4702fea2895ae295a2d2c82ef57b5cc"
+        }
+      ],
+      "outputs": [
+        "verification/setups/proof-04-unicode-parsing/pins.json",
+        "verification/setups/proof-04-unicode-parsing/pin-snapshots/6da95d974630db295c005161499fb5ddc4702fea2895ae295a2d2c82ef57b5cc"
+      ],
+      "supersedes": "20261224-034700-proof-04-unicode-par-pin-386f9817",
+      "format": 10
+    }
+  },
+  "sourceCommit": "988fc40430de41a0a60096159ced2fe82f4e1e7f",
+  "runnerRoles": {
+    "source": "988fc40430de41a0a60096159ced2fe82f4e1e7f",
+    "requiredLevel": 10,
+    "capabilities": [
+      "labels.early-setup",
+      "submitted.turn"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "54fa350b44ae896de3ad936036c8854296c8665a",
+        "digest": "f4adda4b06180792efb290b12e36a38dd69caf772e34eb123b6442c99f306d2c",
+        "formatLevel": 11
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "54fa350b44ae896de3ad936036c8854296c8665a",
+        "digest": "f4adda4b06180792efb290b12e36a38dd69caf772e34eb123b6442c99f306d2c",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-24T03:53:35+00:00",
+  "finishedAt": "2026-12-24T03:54:01+00:00",
+  "wallSeconds": 26.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "29b03ce6b9c04e4b8e7f40dd17c6cac7",
+      "sequence": 4,
+      "active": [],
+      "early": true
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 60880826368
+        },
+        {
+          "cpus": 3.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 60880826368
+        }
+      ]
+    },
+    "code": {
+      "digest": "f4adda4b06180792efb290b12e36a38dd69caf772e34eb123b6442c99f306d2c",
+      "commit": "54fa350b44ae896de3ad936036c8854296c8665a",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 847400960,
+    "wallSeconds": 6.6,
+    "cpuSeconds": 3.2,
+    "memoryOfEstimate": 0.2,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/proof-04-unicode-parsing/request.json --run --out verification/setups/proof-04-unicode-parsing/pins.json --inputs 6da95d974630db295c005161499fb5ddc4702fea2895ae295a2d2c82ef57b5cc",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 6.427949113996874,
+        "truncated": false
+      },
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 6.628,
+      "cpuSeconds": 3.179,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 847400960,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 19,
+        "sha256": "0ab2064343fe626a14e033d48baa290924566954e147b8dff5bb34985c82d45a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 43 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-04-unicode-parsing/pins.json",
+      "change": "added",
+      "bytes": 31256,
+      "sha256": "3874937d4f76b01cacca83e3a6f4bf035521a44b994a0e29dfb4a36f1b570f77",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-04-unicode-parsing/pin-snapshots/6da95d974630db295c005161499fb5ddc4702fea2895ae295a2d2c82ef57b5cc/pins-20261224-035122-pin-the-inputs-of-the-setup-proof-04-uni.json",
+      "change": "added",
+      "bytes": 31256,
+      "sha256": "3874937d4f76b01cacca83e3a6f4bf035521a44b994a0e29dfb4a36f1b570f77",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T03:54:35+00:00",
+    "applied": [
+      "verification/setups/proof-04-unicode-parsing/pin-snapshots/6da95d974630db295c005161499fb5ddc4702fea2895ae295a2d2c82ef57b5cc/pins-20261224-035122-pin-the-inputs-of-the-setup-proof-04-uni.json"
+    ],
+    "conflicts": [
+      "verification/setups/proof-04-unicode-parsing/pins.json"
+    ],
+    "kept": [],
+    "before": {
+      "verification/setups/proof-04-unicode-parsing/pins.json": "20f311dece0df3e57d3819213b9cc7f35a8c01466f86cfbca47654e9cc6f5149",
+      "verification/setups/proof-04-unicode-parsing/pin-snapshots/6da95d974630db295c005161499fb5ddc4702fea2895ae295a2d2c82ef57b5cc/pins-20261224-035122-pin-the-inputs-of-the-setup-proof-04-uni.json": null
+    },
+    "why": null,
+    "staged": "6254d915276789a033eded20abf84b595e8fdb72f5920ec51b2e1e571e456fef",
+    "disk": {
+      "resultBytes": 143360,
+      "retainedBytes": 4105646080
+    }
+  },
+  "attempt": {
+    "id": "20261224-035122-pin-the-inputs-of-the-setup-proof-04-uni.001.fda34b",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261224-035122-pin-the-inputs-of-the-setup-proof-04-uni/001-fda34b",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 18.7,
+  "declared": [
+    {
+      "path": "verification/setups/proof-04-unicode-parsing/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-035122-pin-the-inputs-of-the-setup-proof-04-uni.001.fda34b"
+    },
+    {
+      "path": "verification/setups/proof-04-unicode-parsing/pin-snapshots/6da95d974630db295c005161499fb5ddc4702fea2895ae295a2d2c82ef57b5cc",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-035122-pin-the-inputs-of-the-setup-proof-04-uni.001.fda34b"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 133.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 26.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 18.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 6.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 6.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T03:51:22+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T03:53:34+00:00",
+      "admittedAt": "2026-12-24T03:53:35+00:00",
+      "startedAt": "2026-12-24T03:53:35+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 133.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T035401Z-1184290ce1a0ea19",
+      "outputs": "20261224T035401Z-194386352c1b63a2",
+      "diff": "20261224T035401Z-294408b067576993"
+    }
+  },
+  "storage": {
+    "allocation": "20261224-035122-pin-the-inputs-of-the-setup-proof-04-uni.001.fda34b",
+    "generation": "90b420e200a03d4afd0df43a2c95105d",
+    "access": "ordinary",
+    "review": {
+      "members": 35,
+      "bytes": 64241,
+      "allocation": "ec7c9f39ec927a7fe75e8764d3dc2c43",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 246888808448,
+    "peakBytes": 4105633792,
+    "endBytes": 4105633792,
+    "retainedBytes": 4105633792,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4105613312,
+        "bytes": 4105613312,
+        "inodes": 149209
+      }
+    }
+  }
+}

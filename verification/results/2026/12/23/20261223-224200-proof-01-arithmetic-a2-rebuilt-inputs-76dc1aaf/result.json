@@ -1,0 +1,512 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf",
+  "title": "A2: rebuilt-inputs on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.8s, peak 45.7 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf.json",
+    "sha256": "148477f472ecaa5c90fa3bb6408b0db58c6b61c65946b7835bcb7e70f3a59523",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf",
+      "title": "A2: rebuilt-inputs on the prepared inputs",
+      "description": "A task of the setup proof-01-arithmetic (request verification/setups/proof-01-arithmetic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d353a3d44d15fa3373a39d04165d3b13d1b8e7f4bfd2ce23be299a8decb1c814.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "proof-01-arithmetic"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "A2",
+      "batch": {
+        "id": "proof-01-arithmetic",
+        "row": "A2-rebuilt-inputs",
+        "work": "76dc1aafafd52bfd68ccad9b06242296d84be7991881d198893a8058426eb202"
+      },
+      "submitted": {
+        "by": "the setup agent of briefs/accepted/proof-01-arithmetic.md, following the /run-setup skill",
+        "at": "2026-12-23T22:42:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "d353a3d44d15fa3373a39d04165d3b13d1b8e7f4bfd2ce23be299a8decb1c814"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "2G",
+        "duration": "5m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "verify-rebuilt",
+          "run": "python3 jobs/rebuild.py --verify verification/setups/proof-01-arithmetic/out/A2/rebuilt-inputs",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/proof-01-arithmetic/out/A2/rebuilt-inputs/rebuilt.json"
+      ],
+      "supersedes": "20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-3a8b9242"
+    }
+  },
+  "sourceCommit": "f40add226bd7c1640a969ce66469d6c7d9a01215",
+  "runnerRoles": {
+    "source": "f40add226bd7c1640a969ce66469d6c7d9a01215",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+        "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "d353a3d44d15fa3373a39d04165d3b13d1b8e7f4bfd2ce23be299a8decb1c814",
+          "bundleDigest": "a7ef40011936a170973f741fd416f39d982e92da83f05deeed5a4c459a764992",
+          "resolvedBy": {
+            "job": "20261224-014317-resolve-d353a3d44d15-a2-rebuild-its-unre",
+            "host": "claude-vm",
+            "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+        "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-24T01:57:23+00:00",
+  "finishedAt": "2026-12-24T01:58:55+00:00",
+  "wallSeconds": 92.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d05bfe4faf004d48b510e25cffe66cc5",
+      "sequence": 25,
+      "active": [
+        14,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 14,
+          "cpus": 4.0,
+          "memoryBytes": 12884901888
+        },
+        {
+          "sequence": 18,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 19,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 20,
+          "cpus": 4.0,
+          "memoryBytes": 12884901888
+        },
+        {
+          "sequence": 21,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 22,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 23,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 24,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 3221225472,
+          "availableBytes": 88750686208
+        }
+      ]
+    },
+    "code": {
+      "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+      "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 47960064,
+    "wallSeconds": 0.8,
+    "cpuSeconds": 0.6,
+    "memoryOfEstimate": 0.02,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "verify-rebuilt",
+      "run": "python3 jobs/rebuild.py --verify verification/setups/proof-01-arithmetic/out/A2/rebuilt-inputs",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 0.6332775310002035,
+        "truncated": false
+      },
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 0.836,
+      "cpuSeconds": 0.644,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 47960064,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-verify-rebuilt.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-01-arithmetic/out/A2/rebuilt-inputs/rebuilt.json",
+      "change": "added",
+      "bytes": 831,
+      "sha256": "8954e326776ee287452afcfb317079bfada6aba10c1acf97cd021e4ac57d5956",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T02:09:13+00:00",
+    "applied": [
+      "verification/setups/proof-01-arithmetic/out/A2/rebuilt-inputs/rebuilt.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/setups/proof-01-arithmetic/out/A2/rebuilt-inputs/rebuilt.json": null
+    },
+    "why": null,
+    "staged": "86b941f54c0f0e5f1605253438f433cee1846cc39e3ee789e6b9f1790b5c653d",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 4074790912
+    }
+  },
+  "attempt": {
+    "id": "20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf.001.87f3d6",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf/001-87f3d6",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "d353a3d44d15fa3373a39d04165d3b13d1b8e7f4bfd2ce23be299a8decb1c814",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf/20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf.001.87f3d6/readiness/d353a3d44d15fa33",
+      "env": "PROOF01_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf/20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf.001.87f3d6/readiness/d353a3d44d15fa33/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf/20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf.001.87f3d6/readiness/d353a3d44d15fa33/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf/20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf.001.87f3d6/readiness/d353a3d44d15fa33/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_REBUILT_TREE": "/home/filip/.cache/in-the-loop/readiness/produced/c4dd2b6a0065a31a686699c8ba6ee067305cfe9b7552198bea786a428dbd933e",
+        "ITL_REBUILT_DIGEST": "c4dd2b6a0065a31a686699c8ba6ee067305cfe9b7552198bea786a428dbd933e"
+      },
+      "bundleDigest": "a7ef40011936a170973f741fd416f39d982e92da83f05deeed5a4c459a764992",
+      "receiptAt": "2026-12-24T01:48:02+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-parent.git",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261224-014317-resolve-d353a3d44d15-a2-rebuild-its-unre",
+        "host": "claude-vm",
+        "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+      },
+      "downloadWaitSeconds": 0.057,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 89.2,
+  "declared": [
+    {
+      "path": "verification/setups/proof-01-arithmetic/out/A2/rebuilt-inputs/rebuilt.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf.001.87f3d6"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 11723.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 92.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 89.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 0.8
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T01:41:38+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T01:43:38+00:00",
+      "admittedAt": "2026-12-24T01:57:23+00:00",
+      "startedAt": "2026-12-24T01:57:23+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 825.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 945.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness d353a3d44d15 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-24T01:43:40+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T015855Z-294479f912541858",
+      "outputs": "20261224T015855Z-528969772c934258",
+      "diff": "20261224T015855Z-749687b71144c1a1"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf.001.87f3d6",
+    "generation": "f2f4bffd94d7033fbe5c10df34b215aa",
+    "access": "ordinary",
+    "review": {
+      "members": 45,
+      "bytes": 789867,
+      "allocation": "179dc667b512afb5f1e3b897d294e62e",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 264377016320,
+    "peakBytes": 4074774528,
+    "endBytes": 4074774528,
+    "retainedBytes": 4074774528,
+    "samples": 8,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4074754048,
+        "bytes": 4074754048,
+        "inodes": 153102
+      }
+    }
+  }
+}

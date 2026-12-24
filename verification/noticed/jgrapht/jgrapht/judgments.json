@@ -1,0 +1,40 @@
+{
+ "schema": "judgments/v1",
+ "about": {
+  "jdk": "21.0.13.0+9-tem",
+  "jars": [
+   "org.jgrapht:jgrapht-core",
+   "org.jheaps:jheaps:0.14"
+  ]
+ },
+ "noticed": [
+  {
+   "name": "foreign-edge",
+   "url": "https://github.com/jgrapht/jgrapht/pull/792",
+   "outcome": "report",
+   "title": "A k-disjoint shortest path can hold an edge object that its graph does not contain",
+   "why": "With k = 3 both algorithms return the right vertices and weights, but the first path's edge from 3 to 7 belongs to the algorithm's working copy. graph.containsEdge(edge) is false for it, so nobody can remove it or find it among the graph's own edges. Every round replaces the edges of the last path by new, reversed ones. An edge that was turned round twice points the old way again and is another object.",
+   "against": "The path is right as a list of vertices, and one can look the edge up again by its two ends.",
+   "promise": {
+    "says": "Returns the graph over which this path is defined",
+    "url": "https://jgrapht.org/javadoc/org.jgrapht.core/org/jgrapht/GraphPath.html",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever marks, compares or removes the edges of the paths in the graph",
+    "effect": "data",
+    "input": "ordinary"
+   },
+   "attack": "no: paths and weights are right, and only an edge of the result cannot be found again",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "Suurballe, Bhandari, disjoint paths, containsEdge",
+    "issues": [],
+    "fixes": []
+   },
+   "cause": "https://github.com/jgrapht/jgrapht/blob/9c02192f9d634275a937da990280746c52050150/jgrapht-core/src/main/java/org/jgrapht/alg/shortestpath/BaseKDisjointShortestPathsAlgorithm.java#L220",
+   "program": "report/ForeignEdge.java",
+   "shows": "has the edge (3 : 7), which is not in the graph\nBhandariKDisjointShortestPaths: [(1 : 3), (3 : 7), (7 : 2)] has the edge (3 : 7), which is not in the graph"
+  }
+ ]
+}

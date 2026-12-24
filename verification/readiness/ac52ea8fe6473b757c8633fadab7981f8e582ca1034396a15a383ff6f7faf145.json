@@ -1,0 +1,362 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then allowed public repositories), and each build-tool distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "PROOF04_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "T4: rebuild its unreleased inputs (jackson-bom, jackson-parent, jackson-annotations, jackson-core, jackson-databind, jackson-modules-base) from their own repositories",
+  "consumer": "T4",
+  "describes": {
+    "batch": "proof-04-unicode-parsing",
+    "case": "T4",
+    "project": "https://github.com/FasterXML/jackson-dataformat-xml.git",
+    "pullRequest": "https://github.com/FasterXML/jackson-dataformat-xml/pull/895",
+    "revisions": {
+      "parent": "f560daa9ecb75c50de084c5a57559f84134554b3",
+      "fix": "c3584c7120d6a11e3d417a081d8600be47103fe9"
+    },
+    "task": "rebuilt-inputs",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "brief": "proof-04-unicode-parsing",
+    "template": "jobs/rebuild.py",
+    "templateSha256": "f746a82860a74a152a11abf87ee6a38fae7e7a751c1d914922d15bf49e2576f5",
+    "recipe": {
+      "schema": "itl-rebuild/v1",
+      "jdk": "jdk-21.0.13-9-LTS",
+      "jdks": [
+        {
+          "id": "jdk-21.0.13-9-LTS",
+          "feature": 21,
+          "version": "21.0.13+9-LTS",
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+        }
+      ],
+      "maven": "~/.sdkman/candidates/maven/3.10.0",
+      "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+      "viewEnv": "PROOF04_VIEW",
+      "inputs": [
+        {
+          "source": "jackson-bom",
+          "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
+          "version": "3.3.0-SNAPSHOT",
+          "branch": "3.3",
+          "provides": [
+            "tools.jackson:jackson-bom",
+            "tools.jackson:jackson-base"
+          ]
+        },
+        {
+          "source": "jackson-parent",
+          "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-parent.git",
+          "version": "2.23-SNAPSHOT",
+          "branch": "2.x",
+          "provides": [
+            "com.fasterxml.jackson:jackson-parent"
+          ]
+        },
+        {
+          "source": "jackson-annotations",
+          "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-annotations.git",
+          "version": "2.23-SNAPSHOT",
+          "branch": "2.x",
+          "provides": [
+            "com.fasterxml.jackson.core:jackson-annotations"
+          ]
+        },
+        {
+          "source": "jackson-core",
+          "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+          "version": "3.3.0-SNAPSHOT",
+          "branch": "3.x",
+          "provides": [
+            "tools.jackson.core:jackson-core"
+          ]
+        },
+        {
+          "source": "jackson-databind",
+          "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+          "version": "3.3.0-SNAPSHOT",
+          "branch": "3.x",
+          "provides": [
+            "tools.jackson.core:jackson-databind"
+          ]
+        },
+        {
+          "source": "jackson-modules-base",
+          "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-modules-base.git",
+          "version": "3.3.0-SNAPSHOT",
+          "branch": "3.x",
+          "provides": [
+            "tools.jackson.module:jackson-module-jakarta-xmlbind-annotations"
+          ],
+          "flags": [
+            "-pl",
+            ":jackson-module-jakarta-xmlbind-annotations",
+            "-am"
+          ]
+        }
+      ]
+    },
+    "spec": {
+      "path": "verification/setups/proof-04-unicode-parsing/cases/T4.rebuild.json",
+      "sha256": "d5f6333e7f39cd3377897056491e72b4fb270e7803a828c29b6da3770e7299ee"
+    },
+    "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+    "inputs": [
+      {
+        "source": "jackson-bom",
+        "branch": "3.3",
+        "version": "3.3.0-SNAPSHOT",
+        "provides": [
+          "tools.jackson:jackson-bom",
+          "tools.jackson:jackson-base"
+        ],
+        "why": "Both Jackson XML #895 pins (2026-08-21) inherit tools.jackson:jackson-base:3.3.0-SNAPSHOT (parent com.fasterxml:oss-parent:79, released). Rebuild jackson-bom on branch 3.3 at or before the fix commit rather than using post-fix or expired snapshots."
+      },
+      {
+        "source": "jackson-parent",
+        "branch": "2.x",
+        "version": "2.23-SNAPSHOT",
+        "provides": [
+          "com.fasterxml.jackson:jackson-parent"
+        ],
+        "why": "jackson-annotations 2.23-SNAPSHOT inherits com.fasterxml.jackson:jackson-parent:2.23-SNAPSHOT (whose own parent com.fasterxml:oss-parent:79 is a release)."
+      },
+      {
+        "source": "jackson-annotations",
+        "branch": "2.x",
+        "version": "2.23-SNAPSHOT",
+        "provides": [
+          "com.fasterxml.jackson.core:jackson-annotations"
+        ],
+        "why": "jackson-bom 3.3.0-SNAPSHOT at T4's fix commit pins jackson-annotations to 2.23-SNAPSHOT; rebuild at or before the fix commit so both sides share the reconstructed annotations companion."
+      },
+      {
+        "source": "jackson-core",
+        "branch": "3.x",
+        "version": "3.3.0-SNAPSHOT",
+        "provides": [
+          "tools.jackson.core:jackson-core"
+        ],
+        "why": "jackson-dataformat-xml 3.3.0-SNAPSHOT depends on tools.jackson.core:jackson-core:3.3.0-SNAPSHOT; rebuild at or before the fix commit."
+      },
+      {
+        "source": "jackson-databind",
+        "branch": "3.x",
+        "version": "3.3.0-SNAPSHOT",
+        "provides": [
+          "tools.jackson.core:jackson-databind"
+        ],
+        "why": "jackson-dataformat-xml 3.3.0-SNAPSHOT depends on tools.jackson.core:jackson-databind:3.3.0-SNAPSHOT; rebuild at or before the fix commit."
+      },
+      {
+        "source": "jackson-modules-base",
+        "branch": "3.x",
+        "version": "3.3.0-SNAPSHOT",
+        "provides": [
+          "tools.jackson.module:jackson-module-jakarta-xmlbind-annotations"
+        ],
+        "why": "jackson-dataformat-xml pom.xml declares test-scope dependency tools.jackson.module:jackson-module-jakarta-xmlbind-annotations:3.3.0-SNAPSHOT from FasterXML/jackson-modules-base; rebuild only that module and its parent POM at or before the fix commit."
+      }
+    ],
+    "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published",
+    "chosen": [
+      {
+        "source": "jackson-bom",
+        "commit": "f842eb3ee28d56cb1c58728f8ae49aea97fdf2a0",
+        "branch": "3.3",
+        "at": "2026-08-22T02:24:17+00:00",
+        "atCommit": "c3584c7120d6a11e3d417a081d8600be47103fe9",
+        "commitTime": "2026-08-14T21:14:54+00:00",
+        "walked": 20
+      },
+      {
+        "source": "jackson-parent",
+        "commit": "4353c10457bf3fb679f3944e7a49b3a6e011dc81",
+        "branch": "2.x",
+        "at": "2026-08-22T02:24:17+00:00",
+        "atCommit": "c3584c7120d6a11e3d417a081d8600be47103fe9",
+        "commitTime": "2026-05-31T04:38:44+00:00",
+        "walked": 1
+      },
+      {
+        "source": "jackson-annotations",
+        "commit": "474f7c9449f0efc6bf2200aac7ea4c348b429536",
+        "branch": "2.x",
+        "at": "2026-08-22T02:24:17+00:00",
+        "atCommit": "c3584c7120d6a11e3d417a081d8600be47103fe9",
+        "commitTime": "2026-08-16T03:14:11+00:00",
+        "walked": 0
+      },
+      {
+        "source": "jackson-core",
+        "commit": "11196f775b2c6674d50651e1420bcd859c447209",
+        "branch": "3.x",
+        "at": "2026-08-22T02:24:17+00:00",
+        "atCommit": "c3584c7120d6a11e3d417a081d8600be47103fe9",
+        "commitTime": "2026-08-21T20:09:44+00:00",
+        "walked": 0
+      },
+      {
+        "source": "jackson-databind",
+        "commit": "e82178d19415dddce37ede95c125b70b20561954",
+        "branch": "3.x",
+        "at": "2026-08-22T02:24:17+00:00",
+        "atCommit": "c3584c7120d6a11e3d417a081d8600be47103fe9",
+        "commitTime": "2026-08-21T20:02:11+00:00",
+        "walked": 0
+      },
+      {
+        "source": "jackson-modules-base",
+        "commit": "ee1499227a0d6632c4eb8c3b3e73bfd75830e269",
+        "branch": "3.x",
+        "at": "2026-08-22T02:24:17+00:00",
+        "atCommit": "c3584c7120d6a11e3d417a081d8600be47103fe9",
+        "commitTime": "2026-08-16T18:01:57+00:00",
+        "walked": 0
+      }
+    ],
+    "revisionInputs": [
+      {
+        "repo": "https://github.com/FasterXML/jackson-bom.git",
+        "commit": "f842eb3ee28d56cb1c58728f8ae49aea97fdf2a0",
+        "version": "3.3.0-SNAPSHOT",
+        "coordinates": [
+          "tools.jackson:jackson-base",
+          "tools.jackson:jackson-bom"
+        ]
+      },
+      {
+        "repo": "https://github.com/FasterXML/jackson-parent.git",
+        "commit": "4353c10457bf3fb679f3944e7a49b3a6e011dc81",
+        "version": "2.23-SNAPSHOT",
+        "coordinates": [
+          "com.fasterxml.jackson:jackson-parent"
+        ]
+      },
+      {
+        "repo": "https://github.com/FasterXML/jackson-annotations.git",
+        "commit": "474f7c9449f0efc6bf2200aac7ea4c348b429536",
+        "version": "2.23-SNAPSHOT",
+        "coordinates": [
+          "com.fasterxml.jackson.core:jackson-annotations"
+        ]
+      },
+      {
+        "repo": "https://github.com/FasterXML/jackson-core.git",
+        "commit": "11196f775b2c6674d50651e1420bcd859c447209",
+        "version": "3.3.0-SNAPSHOT",
+        "coordinates": [
+          "tools.jackson.core:jackson-core"
+        ]
+      },
+      {
+        "repo": "https://github.com/FasterXML/jackson-databind.git",
+        "commit": "e82178d19415dddce37ede95c125b70b20561954",
+        "version": "3.3.0-SNAPSHOT",
+        "coordinates": [
+          "tools.jackson.core:jackson-databind"
+        ]
+      },
+      {
+        "repo": "https://github.com/FasterXML/jackson-modules-base.git",
+        "commit": "ee1499227a0d6632c4eb8c3b3e73bfd75830e269",
+        "version": "3.3.0-SNAPSHOT",
+        "coordinates": [
+          "tools.jackson.module:jackson-module-jakarta-xmlbind-annotations"
+        ]
+      }
+    ]
+  },
+  "level": "builds",
+  "reads": [
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    },
+    "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
+    "~/.cache/in-the-loop/git-mirrors/jackson-parent.git",
+    "~/.cache/in-the-loop/git-mirrors/jackson-annotations.git",
+    "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+    "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+    "~/.cache/in-the-loop/git-mirrors/jackson-modules-base.git"
+  ],
+  "pinned": [
+    {
+      "path": "downloads/apache-maven-3.9.9-bin.zip",
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip",
+      "sha512": "8beac8d11ef208f1e2a8df0682b9448a9a363d2ad13ca74af43705549e72e74c9378823bf689287801cbbfc2f6ea9596201d19ccacfdfb682ee8a2ff4c4418ba"
+    },
+    {
+      "path": "downloads/apache-maven-3.9.6-bin.zip",
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.6/apache-maven-3.9.6-bin.zip",
+      "sha512": "0eb0432004a91ebf399314ad33e5aaffec3d3b29279f2f143b2f43ade26f4db7bd1c0f08e436e9445ac6dc4a564a2945d13072a160ae54a930e90581284d6461"
+    },
+    {
+      "path": "downloads/apache-maven-3.9.11-bin.zip",
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+      "sha512": "03e2d65d4483a3396980629f260e25cac0d8b6f7f2791e4dc20bc83f9514db8d0f05b0479e699a5f34679250c49c8e52e961262ded468a20de0be254d8207076"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/proof-04-unicode-parsing/input-lock.json",
+    "entries": [
+      "revision:jackson-annotations@474f7c9449f0efc6bf2200aac7ea4c348b429536",
+      "revision:jackson-bom@f842eb3ee28d56cb1c58728f8ae49aea97fdf2a0",
+      "revision:jackson-core@11196f775b2c6674d50651e1420bcd859c447209",
+      "revision:jackson-databind@e82178d19415dddce37ede95c125b70b20561954",
+      "revision:jackson-modules-base@ee1499227a0d6632c4eb8c3b3e73bfd75830e269",
+      "revision:jackson-parent@4353c10457bf3fb679f3944e7a49b3a6e011dc81",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0",
+      "tool:rebuild-maven-03d7e36a140982ee",
+      "tool:rebuild-maven-0f95e7798d182e33",
+      "tool:rebuild-maven-8e74001100ff70d6"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "rebuild",
+        "run": "python3 jobs/rebuild.py verification/setups/proof-04-unicode-parsing/cases/T4.rebuild.json \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600
+  },
+  "outputs": [
+    {
+      "path": "rebuilt.json"
+    },
+    {
+      "path": "rebuilt",
+      "tree": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "5m"
+  }
+}

@@ -1,0 +1,829 @@
+transplanted lang/java/avro/src/test/java/org/apache/avro/TestLogicalType.java
+transplanted lang/java/avro/src/test/java/org/apache/avro/generic/TestGenericLogicalTypes.java
+transplanted lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java
+case=A4 step=transplant revision=119c3fc99203cf6fb63dda7c3bb307c8841f179a tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-11.0.33-10=11.0.33+10, jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: lang/java/avro; landed test classes at this pin: org.apache.avro.TestLogicalType org.apache.avro.generic.TestGenericLogicalTypes org.apache.avro.util.TimePeriodTest
+profile setting this-case: applied
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress --global-toolchains /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/toolchains.xml --toolchains /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/toolchains.xml -Dmaven.test.failure.ignore=true -pl lang/java/avro -am -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dremoteresources.skip=true -Dtest=org.apache.avro.TestLogicalType,org.apache.avro.TestLogicalType$*,org.apache.avro.generic.TestGenericLogicalTypes,org.apache.avro.generic.TestGenericLogicalTypes$*,org.apache.avro.util.TimePeriodTest,org.apache.avro.util.TimePeriodTest$* -Dsurefire.failIfNoSpecifiedTests=false package
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/itl-preload/itl-preload.jar=/srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Cache configuration is not available at configured path /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/.mvn/maven-build-cache-config.xml, cache is enabled with defaults
+[INFO] Using XX hash algorithm for cache
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Apache Avro Toplevel                                               [pom]
+[INFO] Apache Avro Java                                                   [pom]
+[INFO] Apache Avro                                                     [bundle]
+[INFO] 
+[INFO] -------------------< org.apache.avro:avro-toplevel >--------------------
+[INFO] Building Apache Avro Toplevel 1.12.0-SNAPSHOT                      [1/3]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] Going to calculate checksum for project [groupId=org.apache.avro, artifactId=avro-toplevel]
+[INFO] Project inputs calculated in 18 ms. XX checksum [8730369114654b0a] calculated in 3 ms.
+[INFO] Attempting to restore project org.apache.avro:avro-toplevel from build cache
+[INFO] Remote cache is incomplete or missing, trying local build for org.apache.avro:avro-toplevel
+[INFO] Local build was not found by checksum 8730369114654b0a for org.apache.avro:avro-toplevel
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-maven-version) @ avro-toplevel ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-java-version) @ avro-toplevel ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (default-cli) @ avro-toplevel ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce) @ avro-toplevel ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-banned-dependencies) @ avro-toplevel ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.0.0:process (process-resource-bundles) @ avro-toplevel ---
+[INFO] Skipping remote resources execution.
+[INFO] 
+[INFO] --- apache-rat:0.15:check (default) @ avro-toplevel ---
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- site:3.12.1:attach-descriptor (attach-descriptor) @ avro-toplevel ---
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] No site descriptor found: nothing to attach.
+[INFO] 
+[INFO] --------------------< org.apache.avro:avro-parent >---------------------
+[INFO] Building Apache Avro Java 1.12.0-SNAPSHOT                          [2/3]
+[INFO]   from lang/java/pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] Going to calculate checksum for project [groupId=org.apache.avro, artifactId=avro-parent]
+[INFO] Project inputs calculated in 3 ms. XX checksum [e2d018f8e66cf30f] calculated in 0 ms.
+[INFO] Attempting to restore project org.apache.avro:avro-parent from build cache
+[INFO] Remote cache is incomplete or missing, trying local build for org.apache.avro:avro-parent
+[INFO] Local build was not found by checksum e2d018f8e66cf30f for org.apache.avro:avro-parent
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-maven-version) @ avro-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-java-version) @ avro-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (default-cli) @ avro-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce) @ avro-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-banned-dependencies) @ avro-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.0.0:process (process-resource-bundles) @ avro-parent ---
+[INFO] Skipping remote resources execution.
+[INFO] 
+[INFO] --- spotless:2.27.2:check (spotless-check) @ avro-parent ---
+[INFO] Spotless check skipped
+[INFO] 
+[INFO] --- bundle:5.1.8:manifest (bundle-manifest) @ avro-parent ---
+[WARNING] Ignoring project type pom - supportedProjectTypes = [bundle]
+[INFO] 
+[INFO] --- checkstyle:3.2.2:check (checkstyle-check) @ avro-parent ---
+[INFO] 
+[INFO] --- site:3.12.1:attach-descriptor (attach-descriptor) @ avro-parent ---
+[INFO] No site descriptor found: nothing to attach.
+[INFO] 
+[INFO] --- cyclonedx:2.7.9:makeBom (default) @ avro-parent ---
+[INFO] Skipping CycloneDX
+[INFO] 
+[INFO] ------------------------< org.apache.avro:avro >------------------------
+[INFO] Building Apache Avro 1.12.0-SNAPSHOT                               [3/3]
+[INFO]   from lang/java/avro/pom.xml
+[INFO] -------------------------------[ bundle ]-------------------------------
+[INFO] Going to calculate checksum for project [groupId=org.apache.avro, artifactId=avro]
+[INFO] Scanning plugins configurations to find input files. Probing is enabled, values will be checked for presence in file system
+[INFO] Found 309 input files. Project dir processing: 15, plugins: 7 millis
+[INFO] Project inputs calculated in 29 ms. XX checksum [6ca75bce018610bb] calculated in 59 ms.
+[INFO] Attempting to restore project org.apache.avro:avro from build cache
+[INFO] Remote cache is incomplete or missing, trying local build for org.apache.avro:avro
+[INFO] Local build was not found by checksum 6ca75bce018610bb for org.apache.avro:avro
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-maven-version) @ avro ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-java-version) @ avro ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (default-cli) @ avro ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce) @ avro ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-banned-dependencies) @ avro ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.0.0:process (process-resource-bundles) @ avro ---
+[INFO] Skipping remote resources execution.
+[INFO] 
+[INFO] --- resources:3.3.0:resources (default-resources) @ avro ---
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- compiler:3.10.1:compile (default-compile) @ avro ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 171 source files to /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/target/classes
+[WARNING] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/main/java/org/apache/avro/reflect/FieldAccessUnsafe.java:[27,16] sun.misc.Unsafe is internal proprietary API and may be removed in a future release
+[WARNING] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/main/java/org/apache/avro/Protocol.java:[613,28] createRecord(java.util.List<org.apache.avro.Schema.Field>) in org.apache.avro.Schema has been deprecated
+[WARNING] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/main/java/org/apache/avro/reflect/ReflectData.java:[946,28] createRecord(java.util.List<org.apache.avro.Schema.Field>) in org.apache.avro.Schema has been deprecated
+[WARNING] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/main/java/org/apache/avro/reflect/FieldAccessUnsafe.java:[32,24] sun.misc.Unsafe is internal proprietary API and may be removed in a future release
+[WARNING] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/main/java/org/apache/avro/reflect/FieldAccessUnsafe.java:[36,25] sun.misc.Unsafe is internal proprietary API and may be removed in a future release
+[WARNING] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/main/java/org/apache/avro/reflect/FieldAccessUnsafe.java:[38,17] sun.misc.Unsafe is internal proprietary API and may be removed in a future release
+[WARNING] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/main/java/org/apache/avro/reflect/FieldAccessUnsafe.java:[81,27] objectFieldOffset(java.lang.reflect.Field) in sun.misc.Unsafe has been deprecated
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/main/java/org/apache/avro/Schema.java: Some input files use unchecked or unsafe operations.
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/main/java/org/apache/avro/Schema.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- spotless:2.27.2:check (spotless-check) @ avro ---
+[INFO] Spotless check skipped
+[INFO] 
+[INFO] --- bundle:5.1.8:manifest (bundle-manifest) @ avro ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.3.0:testResources (default-testResources) @ avro ---
+[INFO] Copying 12 resources
+[INFO] 
+[INFO] --- compiler:3.10.1:testCompile (default-testCompile) @ avro ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 109 source files to /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/target/test-classes
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemas.java: Some input files use unchecked or unsafe operations.
+[INFO] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemas.java: Recompile with -Xlint:unchecked for details.
+[INFO] -------------------------------------------------------------
+[WARNING] COMPILATION WARNING : 
+[INFO] -------------------------------------------------------------
+[WARNING] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemaCompatibility.java:[117,53] createRecord(java.util.List<org.apache.avro.Schema.Field>) in org.apache.avro.Schema has been deprecated
+[WARNING] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchema.java:[235,61] toString(java.util.Collection<org.apache.avro.Schema>,boolean) in org.apache.avro.Schema has been deprecated
+[INFO] 2 warnings 
+[INFO] -------------------------------------------------------------
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/generic/TestGenericLogicalTypes.java:[33,28] cannot find symbol
+  symbol:   class TimePeriod
+  location: package org.apache.avro.util
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[219,70] cannot find symbol
+  symbol:   class TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/TestLogicalType.java:[217,41] cannot find symbol
+  symbol:   method duration()
+  location: class org.apache.avro.LogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/TestLogicalType.java:[218,30] cannot find symbol
+  symbol:   method duration()
+  location: class org.apache.avro.LogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/TestLogicalType.java:[222,27] cannot find symbol
+  symbol:   method duration()
+  location: class org.apache.avro.LogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/TestLogicalType.java:[226,27] cannot find symbol
+  symbol:   method duration()
+  location: class org.apache.avro.LogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/generic/TestGenericLogicalTypes.java:[69,53] cannot find symbol
+  symbol:   class DurationConversion
+  location: class org.apache.avro.Conversions
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/generic/TestGenericLogicalTypes.java:[127,17] cannot find symbol
+  symbol:   method duration()
+  location: class org.apache.avro.LogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/generic/TestGenericLogicalTypes.java:[134,5] cannot find symbol
+  symbol:   class TimePeriod
+  location: class org.apache.avro.generic.TestGenericLogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/generic/TestGenericLogicalTypes.java:[134,21] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.generic.TestGenericLogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/generic/TestGenericLogicalTypes.java:[139,5] cannot find symbol
+  symbol:   class TimePeriod
+  location: class org.apache.avro.generic.TestGenericLogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/generic/TestGenericLogicalTypes.java:[139,21] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.generic.TestGenericLogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[60,5] cannot find symbol
+  symbol:   class TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[60,29] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[61,28] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[64,32] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[66,36] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[67,35] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[68,33] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[69,32] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[70,31] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[72,32] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[73,31] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[74,31] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[75,40] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[77,40] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[78,37] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[79,35] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[80,31] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[81,31] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[82,31] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[85,49] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[86,49] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[89,52] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[90,49] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[91,64] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[92,64] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[94,51] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[95,51] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[96,51] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[100,64] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[105,18] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[105,43] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[106,18] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[106,42] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[107,18] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[107,43] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[108,18] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[108,42] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[110,18] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[110,42] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[111,18] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[111,42] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[112,18] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[112,46] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[113,18] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[113,47] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[114,18] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[114,49] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[116,18] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[116,50] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[121,5] cannot find symbol
+  symbol:   class TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[121,25] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[122,5] cannot find symbol
+  symbol:   class TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[122,23] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[123,5] cannot find symbol
+  symbol:   class TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[123,23] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[124,5] cannot find symbol
+  symbol:   class TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[124,22] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[136,49] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[152,5] cannot find symbol
+  symbol:   class TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[152,34] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[153,5] cannot find symbol
+  symbol:   class TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[153,30] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[154,5] cannot find symbol
+  symbol:   class TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[154,36] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[179,5] cannot find symbol
+  symbol:   class TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[179,31] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[180,5] cannot find symbol
+  symbol:   class TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[180,31] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[181,5] cannot find symbol
+  symbol:   class TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[181,30] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[182,5] cannot find symbol
+  symbol:   class TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[182,30] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[183,5] cannot find symbol
+  symbol:   class TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[183,30] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[203,24] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[204,25] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[205,25] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[206,24] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[207,28] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[208,26] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[209,29] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[210,32] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[211,36] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[212,41] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[216,41] cannot find symbol
+  symbol:   variable TimePeriod
+  location: class org.apache.avro.util.TimePeriodTest
+[INFO] 97 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Apache Avro Toplevel 1.12.0-SNAPSHOT:
+[INFO] 
+[INFO] Apache Avro Toplevel ............................... SUCCESS [  8.676 s]
+[INFO] Apache Avro Java ................................... SUCCESS [  4.765 s]
+[ERROR] Apache Avro ........................................ FAILURE [  8.576 s]
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  30.603 s
+[INFO] Finished at: 2026-12-24T02:03:38Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.10.1:testCompile (default-testCompile) on project avro: Compilation failure: Compilation failure: 
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/generic/TestGenericLogicalTypes.java:[33,28] cannot find symbol
+[ERROR]   symbol:   class TimePeriod
+[ERROR]   location: package org.apache.avro.util
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[219,70] cannot find symbol
+[ERROR]   symbol:   class TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/TestLogicalType.java:[217,41] cannot find symbol
+[ERROR]   symbol:   method duration()
+[ERROR]   location: class org.apache.avro.LogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/TestLogicalType.java:[218,30] cannot find symbol
+[ERROR]   symbol:   method duration()
+[ERROR]   location: class org.apache.avro.LogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/TestLogicalType.java:[222,27] cannot find symbol
+[ERROR]   symbol:   method duration()
+[ERROR]   location: class org.apache.avro.LogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/TestLogicalType.java:[226,27] cannot find symbol
+[ERROR]   symbol:   method duration()
+[ERROR]   location: class org.apache.avro.LogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/generic/TestGenericLogicalTypes.java:[69,53] cannot find symbol
+[ERROR]   symbol:   class DurationConversion
+[ERROR]   location: class org.apache.avro.Conversions
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/generic/TestGenericLogicalTypes.java:[127,17] cannot find symbol
+[ERROR]   symbol:   method duration()
+[ERROR]   location: class org.apache.avro.LogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/generic/TestGenericLogicalTypes.java:[134,5] cannot find symbol
+[ERROR]   symbol:   class TimePeriod
+[ERROR]   location: class org.apache.avro.generic.TestGenericLogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/generic/TestGenericLogicalTypes.java:[134,21] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.generic.TestGenericLogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/generic/TestGenericLogicalTypes.java:[139,5] cannot find symbol
+[ERROR]   symbol:   class TimePeriod
+[ERROR]   location: class org.apache.avro.generic.TestGenericLogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/generic/TestGenericLogicalTypes.java:[139,21] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.generic.TestGenericLogicalTypes
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[60,5] cannot find symbol
+[ERROR]   symbol:   class TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[60,29] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[61,28] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[64,32] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[66,36] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[67,35] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[68,33] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[69,32] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[70,31] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[72,32] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[73,31] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[74,31] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[75,40] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[77,40] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[78,37] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[79,35] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[80,31] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[81,31] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[82,31] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[85,49] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[86,49] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[89,52] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[90,49] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[91,64] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[92,64] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[94,51] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[95,51] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[96,51] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[100,64] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[105,18] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[105,43] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[106,18] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[106,42] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[107,18] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[107,43] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[108,18] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[108,42] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[110,18] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[110,42] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[111,18] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[111,42] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[112,18] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[112,46] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[113,18] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[113,47] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[114,18] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[114,49] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[116,18] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[116,50] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[121,5] cannot find symbol
+[ERROR]   symbol:   class TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[121,25] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[122,5] cannot find symbol
+[ERROR]   symbol:   class TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[122,23] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[123,5] cannot find symbol
+[ERROR]   symbol:   class TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[123,23] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[124,5] cannot find symbol
+[ERROR]   symbol:   class TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[124,22] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[136,49] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[152,5] cannot find symbol
+[ERROR]   symbol:   class TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[152,34] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[153,5] cannot find symbol
+[ERROR]   symbol:   class TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[153,30] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[154,5] cannot find symbol
+[ERROR]   symbol:   class TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[154,36] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[179,5] cannot find symbol
+[ERROR]   symbol:   class TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[179,31] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[180,5] cannot find symbol
+[ERROR]   symbol:   class TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[180,31] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[181,5] cannot find symbol
+[ERROR]   symbol:   class TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[181,30] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[182,5] cannot find symbol
+[ERROR]   symbol:   class TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[182,30] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[183,5] cannot find symbol
+[ERROR]   symbol:   class TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[183,30] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[203,24] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[204,25] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[205,25] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[206,24] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[207,28] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[208,26] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[209,29] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[210,32] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[211,36] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[212,41] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] /srv/in-the-loop/proof-data/work/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c/20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c.001.401ed6/work/verification/setups/proof-01-arithmetic/out/A4/landed-tests/.build-A4-transplant-8_5yz_gs/tree/lang/java/avro/src/test/java/org/apache/avro/util/TimePeriodTest.java:[216,41] cannot find symbol
+[ERROR]   symbol:   variable TimePeriod
+[ERROR]   location: class org.apache.avro.util.TimePeriodTest
+[ERROR] -> [Help 1]
+org.apache.maven.lifecycle.LifecycleExecutionException: Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.10.1:testCompile (default-testCompile) on project avro: Compilation failure
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:342)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.buildcache.BuildCacheMojosExecutionStrategy.execute (BuildCacheMojosExecutionStrategy.java:132)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+Caused by: org.apache.maven.plugin.compiler.CompilationFailureException: Compilation failure
+    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.execute (AbstractCompilerMojo.java:1310)
+    at org.apache.maven.plugin.compiler.TestCompilerMojo.execute (TestCompilerMojo.java:183)
+    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.buildcache.BuildCacheMojosExecutionStrategy.execute (BuildCacheMojosExecutionStrategy.java:132)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[ERROR] 
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :avro
+build-exit=1
+{"buildExit": 1, "case": "A4", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-11.0.33-10": {"feature": 11, "implementor": "Eclipse Adoptium", "version": "11.0.33+10"}, "jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [{"applied": true, "id": "this-case"}]}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.avro.TestLogicalType", "org.apache.avro.generic.TestGenericLogicalTypes", "org.apache.avro.util.TimePeriodTest"], "reports": 0, "revision": "119c3fc99203cf6fb63dda7c3bb307c8841f179a", "skipped": 0, "step": "transplant", "tests": 0, "verdict": "does-not-build"}

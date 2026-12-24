@@ -1,0 +1,16 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "harmless",
+   "title": "A switch map merges two keys that only its own comparator tells apart",
+   "why": "The map is now copied into a LinkedHashMap, which goes by equals. A TreeMap can hold two keys that are equal by equals, and in the copy the second value wins.",
+   "against": "Such a map breaks the rule that its order has to agree with equals.",
+   "attack": "no: the application writes the map itself",
+   "seen": "8b540a4de8ad"
+  }
+ ]
+}

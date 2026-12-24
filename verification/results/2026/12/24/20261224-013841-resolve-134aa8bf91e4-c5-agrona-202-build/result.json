@@ -1,0 +1,499 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261224-013841-resolve-134aa8bf91e4-c5-agrona-202-build",
+  "title": "Resolve readiness 134aa8bf91e4: c5-agrona-202: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m55s, peak 1.8 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/24/20261224-013841-resolve-134aa8bf91e4-c5-agrona-202-build.json",
+    "sha256": "51eb781e156391dd4f4132557cf94a6cea1525477958a1f9c2523cfdbe45cc91",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261224-013841-resolve-134aa8bf91e4-c5-agrona-202-build",
+      "title": "Resolve readiness 134aa8bf91e4: c5-agrona-202: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc"
+        ],
+        "download-admission": [
+          "on-miss"
+        ],
+        "proof-producer": [
+          "prep-proof-02-collections-72de22a80f52"
+        ],
+        "early-setup": [
+          "72de22a80f5245fabbdc54e54cef1821"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47"
+        ],
+        "paths": [
+          "verification/readiness/134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "c5-agrona-202",
+      "submitted": {
+        "at": "2026-12-24T01:38:41+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the prep-proof-02-collections-72de22a80f52 run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "93509a3d40ce7adee2ef3f12b07d9e5f39c10464"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc.json --receipt verification/readiness/receipts/134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ],
+      "format": 9
+    }
+  },
+  "sourceCommit": "93509a3d40ce7adee2ef3f12b07d9e5f39c10464",
+  "runnerRoles": {
+    "source": "93509a3d40ce7adee2ef3f12b07d9e5f39c10464",
+    "requiredLevel": 9,
+    "capabilities": [
+      "labels.early-setup"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+        "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+        "formatLevel": 11
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+        "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-24T01:39:17+00:00",
+  "finishedAt": "2026-12-24T01:42:07+00:00",
+  "wallSeconds": 170.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d05bfe4faf004d48b510e25cffe66cc5",
+      "sequence": 12,
+      "active": [
+        11
+      ],
+      "early": true
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 11,
+          "cpus": 1.0,
+          "memoryBytes": 5368709120
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 4.0,
+          "memoryBytes": 9663676416,
+          "availableBytes": 91876171776
+        },
+        {
+          "cpus": 5.0,
+          "memoryBytes": 11811160064,
+          "availableBytes": 91875262464
+        }
+      ]
+    },
+    "code": {
+      "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+      "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1966010368,
+    "wallSeconds": 115.9,
+    "cpuSeconds": 227.7,
+    "memoryOfEstimate": 0.31,
+    "durationOfEstimate": 0.1
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc.json --receipt verification/readiness/receipts/134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 115.67550196600496,
+        "truncated": false
+      },
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 115.928,
+      "cpuSeconds": 227.708,
+      "cpuThrottledSeconds": 0.325,
+      "peakMemoryBytes": 1966010368,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 150,
+        "sha256": "b5c256a3e62f7b92f231070018a5b21ed25a07ecc16dbf403ba758c2ab7dd368",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 134aa8bf91e4: ready after 1 fetch run(s) and 1 round(s), 153 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc.json",
+      "change": "added",
+      "bytes": 280601,
+      "sha256": "4fea6d3d4f6beaf52da4b6739c29129d715d3ad5d1a130b393fbe84babd1c65f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T01:45:40+00:00",
+    "applied": [
+      "verification/readiness/receipts/134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/readiness/receipts/134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc.json": null
+    },
+    "why": null,
+    "staged": "7d349d5a5aef233934a6ae610f988cc1512aa276814d98cce06378e47340afe7",
+    "disk": {
+      "resultBytes": 319488,
+      "retainedBytes": 4429422592
+    }
+  },
+  "attempt": {
+    "id": "20261224-013841-resolve-134aa8bf91e4-c5-agrona-202-build.001.699d68",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261224-013841-resolve-134aa8bf91e4-c5-agrona-202-build/001-699d68",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 54.0,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-013841-resolve-134aa8bf91e4-c5-agrona-202-build.001.699d68"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 36.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 170.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 54.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 115.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 227.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 115.9
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T01:38:42+00:00",
+      "announcedAt": "2026-12-24T01:39:12+00:00",
+      "seenAt": "2026-12-24T01:39:17+00:00",
+      "admittedAt": "2026-12-24T01:39:17+00:00",
+      "startedAt": "2026-12-24T01:39:17+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": 30.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 5.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 35.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 153,
+          "bytes": 174195015,
+          "seconds": 17.92,
+          "reused": 78,
+          "reusedBytes": 6060288,
+          "outside": {
+            "files": 75,
+            "bytes": 168134727
+          },
+          "doorAsked": {
+            "questions": 304,
+            "outside": 98
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://services.gradle.org/distributions/gradle-6.1.1-all.zip",
+              "to": "https://github.com/gradle/gradle-distributions/releases/download/v6.1.1/gradle-6.1.1-all.zip",
+              "code": 307
+            },
+            {
+              "from": "https://github.com/gradle/gradle-distributions/releases/download/v6.1.1/gradle-6.1.1-all.zip",
+              "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/1a2715ae-146c-40ea-a25d-a3bac375e5b8?…",
+              "code": 302
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/jengelman/gradle/plugins/shadow/5.2.0/shadow-5.2.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.github.jengelman.gradle.plugins/shadow/5.2.0/54468f4cf5d16864b46dca4e96cd9359a6b720a3cfbff6d403f2486e31cf88f9/shadow-5.2.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/freefair/gradle/maven-plugin/4.1.6/maven-plugin-4.1.6.pom",
+              "to": "https://plugins-artifacts.gradle.org/io.freefair.gradle/maven-plugin/4.1.6/1f5611ee748c675a0f4b805dfb6ff767ac4209d4469cefb6f3a1cc9cdce485d4/maven-plugin-4.1.6.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/ben-manes/gradle-versions-plugin/0.27.0/gradle-versions-plugin-0.27.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.github.ben-manes/gradle-versions-plugin/0.27.0/0681d620f61867f6acd1cefe00e44ce8dc4add6e2c43893db7cf5ecadfecf5f3/gradle-versions-plugin-0.27.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/ben-manes/gradle-versions-plugin/0.27.0/gradle-versions-plugin-0.27.0.pom.sha1",
+              "to": "https://plugins-artifacts.gradle.org/com.github.ben-manes/gradle-versions-plugin/0.27.0/35109d00f5a99a5641ccf04d46bb535ef3ad3d58c5d48eb9f6a1bd9f9ee6da0a/gradle-versions-plugin-0.27.0.pom.sha1",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/freefair/gradle/okhttp-plugin/4.1.6/okhttp-plugin-4.1.6.pom",
+              "to": "https://plugins-artifacts.gradle.org/io.freefair.gradle/okhttp-plugin/4.1.6/fcd60be7fb0c90cec1eb4ab33b4acb71159f55c587866748c0b831be27394fe1/okhttp-plugin-4.1.6.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/jengelman/gradle/plugins/shadow/5.2.0/shadow-5.2.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.github.jengelman.gradle.plugins/shadow/5.2.0/b748da66d6f11acef435e1f2e95151dab902bb2de23fc8af575b86237d6ba6c8/shadow-5.2.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/freefair/gradle/maven-plugin/4.1.6/maven-plugin-4.1.6.jar",
+              "to": "https://plugins-artifacts.gradle.org/io.freefair.gradle/maven-plugin/4.1.6/eddfd4e26dcdf7a8b97026e42092f3c9494580829ab1c358cfa834cc94f410b0/maven-plugin-4.1.6.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/freefair/gradle/okhttp-plugin/4.1.6/okhttp-plugin-4.1.6.jar",
+              "to": "https://plugins-artifacts.gradle.org/io.freefair.gradle/okhttp-plugin/4.1.6/ca3c0d3f7358178d3eaef6e24c35dd396f980a86e1e800fb5439415d1da7df96/okhttp-plugin-4.1.6.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/ben-manes/gradle-versions-plugin/0.27.0/gradle-versions-plugin-0.27.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.github.ben-manes/gradle-versions-plugin/0.27.0/44563c412ab31448513e3c737b23801770bf675da4bf524d7e47d99f8dfd85bd/gradle-versions-plugin-0.27.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/ben-manes/gradle-versions-plugin/0.27.0/gradle-versions-plugin-0.27.0.jar.sha1",
+              "to": "https://plugins-artifacts.gradle.org/com.github.ben-manes/gradle-versions-plugin/0.27.0/848640aab7d87f6f45ac2d942b6b79c60c98f7633eac81a0c735f168ed9a2705/gradle-versions-plugin-0.27.0.jar.sha1",
+              "code": 303
+            }
+          ],
+          "downloadWaitSeconds": 0.022
+        },
+        "reused": false,
+        "bundleDigest": "ee5c01f24691ed380a1fb6e175b8763479237d7184738abfed90c7defa2d34f5",
+        "downloadWaitSeconds": 0.022,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T014208Z-1169889fc814c844",
+      "outputs": "20261224T014208Z-1613852198d68adc",
+      "diff": "20261224T014208Z-208415ed6069022c"
+    }
+  },
+  "storage": {
+    "allocation": "20261224-013841-resolve-134aa8bf91e4-c5-agrona-202-build.001.699d68",
+    "generation": "8511dda246e58b61fc890fe1f5c4a01b",
+    "access": "ordinary",
+    "review": {
+      "members": 36,
+      "bytes": 324197,
+      "allocation": "51a220b4cad711fb64329fedf2b98380",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 265053179904,
+    "peakBytes": 4601139200,
+    "endBytes": 4429402112,
+    "retainedBytes": 4429402112,
+    "samples": 9,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4601118720,
+        "bytes": 4429381632,
+        "inodes": 165325
+      }
+    }
+  }
+}

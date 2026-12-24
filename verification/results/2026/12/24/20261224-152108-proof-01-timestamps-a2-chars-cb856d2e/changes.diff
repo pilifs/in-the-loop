@@ -1,0 +1,1087 @@
+--- /dev/null
++++ b/verification/experiments/proof-01-arithmetic/runs/timestamps/A2-chars/raw/A2.4-fix.json
+@@ -0,0 +1,186 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "verified",
++    "target": "Study#chars(int, int)",
++    "domain": "n: int × off: int",
++    "assume": "off >= 0 && off <= 5",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int × off: int in 1.0 s; loops unwound 32 times with unwinding assertions",
++    "problem": null,
++    "statement": "/tmp/proof-01-d0s37yab/fix/tmp/jvmcontract-property-127-1798126218566422390-0/harness/PropertyHarness.java",
++    "findings": [],
++    "output": "✓ Study#chars(int, int) satisfies `result` on every input where off >= 0 && off <= 5 (jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int × off: int in 1.0 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: chars(n=15, off=5) reaches the calls\n",
++    "work": "/tmp/proof-01-d0s37yab/fix/tmp/jvmcontract-property-127-1798126218566422390-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 1.01884558,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 16,
++      "stage": null,
++      "native": {
++        "paths": 140,
++        "merges": 0,
++        "solver_calls": 1634,
++        "conflicts": 10896,
++        "inputs_tried": 6,
++        "calls_tried": 455,
++        "solving_seconds": 0.634429405,
++        "gates_evaluated": 31718,
++        "evaluating_seconds": 0.098626297,
++        "divisions": 12,
++        "divisions_built": 12,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "reciprocals": 84,
++        "reciprocals_proved": 84,
++        "read_backs": 282,
++        "read_backs_proved": 276,
++        "variables": 18523,
++        "clauses": 66156,
++        "seconds": 1.014417978,
++        "loading_seconds": 0.000743504,
++        "decoding_seconds": 0.000211618,
++        "encoding_seconds": 0.089584486,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 120.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 120.0,
++          "seconds": 1.014,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.001,
++            "lowering": 0.0,
++            "symbolic": 0.289,
++            "encoding": 0.09,
++            "solving": 0.634,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 18523,
++            "clauses": 66156
++          }
++        },
++        {
++          "checker": "native",
++          "purpose": "probe",
++          "stage": null,
++          "budget_seconds": 118.981,
++          "seconds": 0.005,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.005,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 168,
++            "clauses": 310
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 1.037,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 1.019,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.018
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "n",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "off",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "n: int × off: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "off >= 0 && off <= 5",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "non-vacuous",
++        "basis": "probe",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found chars(n=15, off=5).",
++        "witness": "chars(n=15, off=5)"
++      }
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-01-arithmetic/runs/timestamps/A2-chars/raw/A2.4-parent.json
+@@ -0,0 +1,184 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "verified",
++    "target": "Study#chars(int, int)",
++    "domain": "n: int × off: int",
++    "assume": "off >= 0 && off <= 5",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int × off: int in 1.2 s; loops unwound 32 times with unwinding assertions",
++    "problem": null,
++    "statement": "/tmp/proof-01-d0s37yab/parent/tmp/jvmcontract-property-126-1798126217342061588-0/harness/PropertyHarness.java",
++    "findings": [],
++    "output": "✓ Study#chars(int, int) satisfies `result` on every input where off >= 0 && off <= 5 (jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int × off: int in 1.2 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: chars(n=15, off=5) reaches the calls\n",
++    "work": "/tmp/proof-01-d0s37yab/parent/tmp/jvmcontract-property-126-1798126217342061588-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 1.188360128,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 16,
++      "stage": null,
++      "native": {
++        "paths": 140,
++        "merges": 0,
++        "solver_calls": 1592,
++        "conflicts": 11169,
++        "inputs_tried": 6,
++        "calls_tried": 419,
++        "solving_seconds": 0.779521037,
++        "gates_evaluated": 31230,
++        "evaluating_seconds": 0.102164558,
++        "divisions": 12,
++        "divisions_built": 12,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "read_backs": 282,
++        "read_backs_proved": 276,
++        "variables": 18523,
++        "clauses": 66156,
++        "seconds": 1.1829389319999999,
++        "loading_seconds": 0.000890743,
++        "decoding_seconds": 0.000254766,
++        "encoding_seconds": 0.093073932,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 120.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 120.0,
++          "seconds": 1.183,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.001,
++            "lowering": 0.0,
++            "symbolic": 0.309,
++            "encoding": 0.093,
++            "solving": 0.78,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 18523,
++            "clauses": 66156
++          }
++        },
++        {
++          "checker": "native",
++          "purpose": "probe",
++          "stage": null,
++          "budget_seconds": 118.812,
++          "seconds": 0.006,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.005,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 168,
++            "clauses": 310
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 1.209,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 1.189,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.02
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "n",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "off",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "n: int × off: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "off >= 0 && off <= 5",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "non-vacuous",
++        "basis": "probe",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found chars(n=15, off=5).",
++        "witness": "chars(n=15, off=5)"
++      }
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-01-arithmetic/runs/timestamps/A2-chars/raw/A2.5-chars-fix.json
+@@ -0,0 +1,182 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "verified",
++    "target": "Study#chars(int, int)",
++    "domain": "n: int × off: int",
++    "assume": "n == -2147483648 && off >= 0 && off <= 5",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int × off: int in 0.0 s; loops unwound 32 times with unwinding assertions",
++    "problem": null,
++    "statement": "/tmp/proof-01-d0s37yab/fix/tmp/jvmcontract-property-129-1798126219682087029-0/harness/PropertyHarness.java",
++    "findings": [],
++    "output": "✓ Study#chars(int, int) satisfies `result` on every input where n == -2147483648 && off >= 0 && off <= 5 (jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int × off: int in 0.0 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: chars(n=-2147483648, off=0) reaches the calls\n",
++    "work": "/tmp/proof-01-d0s37yab/fix/tmp/jvmcontract-property-129-1798126219682087029-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.041598962,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 16,
++      "stage": null,
++      "native": {
++        "paths": 9,
++        "merges": 0,
++        "solver_calls": 3,
++        "conflicts": 4,
++        "inputs_tried": 6,
++        "calls_tried": 29,
++        "solving_seconds": 0.000018294,
++        "gates_evaluated": 256,
++        "evaluating_seconds": 0.000439106,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 127,
++        "clauses": 190,
++        "seconds": 0.040735854,
++        "loading_seconds": 0.000643033,
++        "decoding_seconds": 0.000160751,
++        "encoding_seconds": 0.007520391,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 120.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 120.0,
++          "seconds": 0.041,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.001,
++            "lowering": 0.0,
++            "symbolic": 0.032,
++            "encoding": 0.008,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 127,
++            "clauses": 190
++          }
++        },
++        {
++          "checker": "native",
++          "purpose": "probe",
++          "stage": null,
++          "budget_seconds": 119.958,
++          "seconds": 0.007,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.006,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 336,
++            "clauses": 814
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.06,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.048,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.012
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "n",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "off",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "n: int × off: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "n == -2147483648 && off >= 0 && off <= 5",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "non-vacuous",
++        "basis": "probe",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found chars(n=-2147483648, off=0).",
++        "witness": "chars(n=-2147483648, off=0)"
++      }
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-01-arithmetic/runs/timestamps/A2-chars/raw/A2.5-chars-parent.json
+@@ -0,0 +1,182 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "verified",
++    "target": "Study#chars(int, int)",
++    "domain": "n: int × off: int",
++    "assume": "n == -2147483648 && off >= 0 && off <= 5",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int × off: int in 0.0 s; loops unwound 32 times with unwinding assertions",
++    "problem": null,
++    "statement": "/tmp/proof-01-d0s37yab/parent/tmp/jvmcontract-property-128-1798126219610381236-0/harness/PropertyHarness.java",
++    "findings": [],
++    "output": "✓ Study#chars(int, int) satisfies `result` on every input where n == -2147483648 && off >= 0 && off <= 5 (jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int × off: int in 0.0 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: chars(n=-2147483648, off=0) reaches the calls\n",
++    "work": "/tmp/proof-01-d0s37yab/parent/tmp/jvmcontract-property-128-1798126219610381236-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.039344975,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 16,
++      "stage": null,
++      "native": {
++        "paths": 9,
++        "merges": 0,
++        "solver_calls": 3,
++        "conflicts": 4,
++        "inputs_tried": 6,
++        "calls_tried": 29,
++        "solving_seconds": 0.000023715,
++        "gates_evaluated": 256,
++        "evaluating_seconds": 0.000449174,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 127,
++        "clauses": 190,
++        "seconds": 0.038618193,
++        "loading_seconds": 0.000840915,
++        "decoding_seconds": 0.000215856,
++        "encoding_seconds": 0.00719945,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 120.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 120.0,
++          "seconds": 0.039,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.001,
++            "lowering": 0.0,
++            "symbolic": 0.03,
++            "encoding": 0.007,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 127,
++            "clauses": 190
++          }
++        },
++        {
++          "checker": "native",
++          "purpose": "probe",
++          "stage": null,
++          "budget_seconds": 119.961,
++          "seconds": 0.005,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.005,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 336,
++            "clauses": 814
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.058,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.044,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.014
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "n",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "off",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "n: int × off: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "n == -2147483648 && off >= 0 && off <= 5",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "non-vacuous",
++        "basis": "probe",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found chars(n=-2147483648, off=0).",
++        "witness": "chars(n=-2147483648, off=0)"
++      }
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-01-arithmetic/runs/timestamps/A2-chars/summary.json
+@@ -0,0 +1,338 @@
++{
++ "case": "A2",
++ "part": "chars",
++ "label": "timestamps",
++ "registration": {
++  "file": "registration.json",
++  "sha256": "f4fe192b2742e8186f9ec7cff55307bb20ac44a00ab3f5d1701c134b7d959961"
++ },
++ "options": {
++  "engine": "native",
++  "gaps": "strict",
++  "unwind": 32,
++  "array": 16,
++  "seconds": 120
++ },
++ "checker": {
++  "sha256": "4716dfb906956c17ba508b06ce7bc37e81bad3bb530f3ab12b97a9f4c95a7b3a",
++  "libTree": "f1b0c772d7d369e9c714adc9691fc2382a8d8a26",
++  "settings": {
++   "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
++   "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m"
++  }
++ },
++ "job": "20261224-152108-proof-01-timestamps-a2-chars-cb856d2e",
++ "source": "ecdf66866efacbac645f6c57fdc14a34d5e320ea",
++ "sides": {
++  "parent": {
++   "classPath": [
++    {
++     "file": "parent/jackson-core-2.17.0-rc1-SNAPSHOT.jar",
++     "sha256": "208d40ccfc1886a5160b545c64033dd00d17cf41c36bfa5f84cc641e448fdf88"
++    },
++    {
++     "file": "dependencies/fastdoubleparser-1.0.0.jar",
++     "sha256": "dc6f616fe7d05818466aedad4660dc94de00219e06eacf22511b5de7cea09bab"
++    }
++   ],
++   "origins": [
++    "origin /tmp/proof-01-d0s37yab/deployment/parent/jackson-core-2.17.0-rc1-SNAPSHOT.jar db8c97f503b9fa9155ee56407892c9540454e036e85f5e31ef5d81f34b0458d3"
++   ],
++   "table": {},
++   "studies": {
++    "Reciprocal.class": "a6a10b1d7e1a1a51d0e873faf4d0a889c5e93c6b68f891b9c1d1f8a01fbc9c73",
++    "Study.class": "4ff257487f30c9f5571574c4ebab23e7651b274212466abb94a4ae47a39fee7d",
++    "Table.class": "0ef39cb31bd55a2fbc467cc0fe5d437881c8e708c9ee513d6d526e130d0f6f73"
++   }
++  },
++  "fix": {
++   "classPath": [
++    {
++     "file": "fix/jackson-core-2.17.0-rc1-SNAPSHOT.jar",
++     "sha256": "7425464a0abbe9e5bc69aca5c596d0700d0543febcff1cc30931ccf3d9466641"
++    },
++    {
++     "file": "dependencies/fastdoubleparser-1.0.0.jar",
++     "sha256": "dc6f616fe7d05818466aedad4660dc94de00219e06eacf22511b5de7cea09bab"
++    }
++   ],
++   "origins": [
++    "origin /tmp/proof-01-d0s37yab/deployment/fix/jackson-core-2.17.0-rc1-SNAPSHOT.jar e656ae6547bdfc14bd8613ad458c2e64f75d821ad8217cc3fd0d774ab21967de"
++   ],
++   "table": {},
++   "studies": {
++    "Reciprocal.class": "a6a10b1d7e1a1a51d0e873faf4d0a889c5e93c6b68f891b9c1d1f8a01fbc9c73",
++    "Study.class": "4ff257487f30c9f5571574c4ebab23e7651b274212466abb94a4ae47a39fee7d",
++    "Table.class": "0ef39cb31bd55a2fbc467cc0fe5d437881c8e708c9ee513d6d526e130d0f6f73"
++   }
++  }
++ },
++ "checks": [
++  {
++   "id": "A2.4",
++   "side": "parent",
++   "role": "primary",
++   "predicted": "established",
++   "seconds": 1.224,
++   "cpuSeconds": 1.212,
++   "peakBytes": 49999872,
++   "exit": 0,
++   "raw": "A2.4-parent.json",
++   "rawSha256": "2e03c36343fef02cee4f994346966ba8ca444f193da34cb41fde42f919213bc6",
++   "facts": {
++    "verdict": "verified",
++    "complete": true,
++    "vacuity": "non-vacuous",
++    "fresh": true,
++    "reproduced": null,
++    "replayedBy": null
++   },
++   "gaps": [],
++   "stated": {
++    "mode": "strict",
++    "engine": "native"
++   },
++   "statistics": {
++    "paths": 140,
++    "merges": 0,
++    "solver_calls": 1592,
++    "conflicts": 11169,
++    "inputs_tried": 6,
++    "calls_tried": 419,
++    "solving_seconds": 0.779521037,
++    "gates_evaluated": 31230,
++    "evaluating_seconds": 0.102164558,
++    "divisions": 12,
++    "divisions_built": 12,
++    "multiplications": 0,
++    "multiplications_built": 0,
++    "read_backs": 282,
++    "read_backs_proved": 276,
++    "variables": 18523,
++    "clauses": 66156,
++    "seconds": 1.1829389319999999,
++    "loading_seconds": 0.000890743,
++    "decoding_seconds": 0.000254766,
++    "encoding_seconds": 0.093073932,
++    "witness_seconds": 0.0,
++    "runs": [
++     {
++      "checker": "native",
++      "purpose": "proof",
++      "ended": "verified",
++      "ending": "verified",
++      "seconds": 1.183
++     },
++     {
++      "checker": "native",
++      "purpose": "probe",
++      "ended": "violation",
++      "ending": "counterexample",
++      "seconds": 0.006
++     }
++    ]
++   },
++   "outcome": "established",
++   "asPredicted": true
++  },
++  {
++   "id": "A2.4",
++   "side": "fix",
++   "role": "primary",
++   "predicted": "established",
++   "seconds": 1.044,
++   "cpuSeconds": 1.042,
++   "peakBytes": 49332224,
++   "exit": 0,
++   "raw": "A2.4-fix.json",
++   "rawSha256": "caaba903668538b1b43735336797a78aa96bc3ade18802154a1db2e2d54fddbf",
++   "facts": {
++    "verdict": "verified",
++    "complete": true,
++    "vacuity": "non-vacuous",
++    "fresh": true,
++    "reproduced": null,
++    "replayedBy": null
++   },
++   "gaps": [],
++   "stated": {
++    "mode": "strict",
++    "engine": "native"
++   },
++   "statistics": {
++    "paths": 140,
++    "merges": 0,
++    "solver_calls": 1634,
++    "conflicts": 10896,
++    "inputs_tried": 6,
++    "calls_tried": 455,
++    "solving_seconds": 0.634429405,
++    "gates_evaluated": 31718,
++    "evaluating_seconds": 0.098626297,
++    "divisions": 12,
++    "divisions_built": 12,
++    "multiplications": 0,
++    "multiplications_built": 0,
++    "reciprocals": 84,
++    "reciprocals_proved": 84,
++    "read_backs": 282,
++    "read_backs_proved": 276,
++    "variables": 18523,
++    "clauses": 66156,
++    "seconds": 1.014417978,
++    "loading_seconds": 0.000743504,
++    "decoding_seconds": 0.000211618,
++    "encoding_seconds": 0.089584486,
++    "witness_seconds": 0.0,
++    "runs": [
++     {
++      "checker": "native",
++      "purpose": "proof",
++      "ended": "verified",
++      "ending": "verified",
++      "seconds": 1.014
++     },
++     {
++      "checker": "native",
++      "purpose": "probe",
++      "ended": "violation",
++      "ending": "counterexample",
++      "seconds": 0.005
++     }
++    ]
++   },
++   "outcome": "established",
++   "asPredicted": true
++  },
++  {
++   "id": "A2.5-chars",
++   "side": "parent",
++   "role": "primary",
++   "predicted": "established",
++   "seconds": 0.071,
++   "cpuSeconds": 0.062,
++   "peakBytes": 30298112,
++   "exit": 0,
++   "raw": "A2.5-chars-parent.json",
++   "rawSha256": "aea7f043a63c763961dffc90c66867969c10d3cf972d0a1addbfa517b752438a",
++   "facts": {
++    "verdict": "verified",
++    "complete": true,
++    "vacuity": "non-vacuous",
++    "fresh": true,
++    "reproduced": null,
++    "replayedBy": null
++   },
++   "gaps": [],
++   "stated": {
++    "mode": "strict",
++    "engine": "native"
++   },
++   "statistics": {
++    "paths": 9,
++    "merges": 0,
++    "solver_calls": 3,
++    "conflicts": 4,
++    "inputs_tried": 6,
++    "calls_tried": 29,
++    "solving_seconds": 2.3715e-05,
++    "gates_evaluated": 256,
++    "evaluating_seconds": 0.000449174,
++    "divisions": 0,
++    "divisions_built": 0,
++    "multiplications": 0,
++    "multiplications_built": 0,
++    "variables": 127,
++    "clauses": 190,
++    "seconds": 0.038618193,
++    "loading_seconds": 0.000840915,
++    "decoding_seconds": 0.000215856,
++    "encoding_seconds": 0.00719945,
++    "witness_seconds": 0.0,
++    "runs": [
++     {
++      "checker": "native",
++      "purpose": "proof",
++      "ended": "verified",
++      "ending": "verified",
++      "seconds": 0.039
++     },
++     {
++      "checker": "native",
++      "purpose": "probe",
++      "ended": "violation",
++      "ending": "counterexample",
++      "seconds": 0.005
++     }
++    ]
++   },
++   "outcome": "established",
++   "asPredicted": true
++  },
++  {
++   "id": "A2.5-chars",
++   "side": "fix",
++   "role": "primary",
++   "predicted": "established",
++   "seconds": 0.071,
++   "cpuSeconds": 0.064,
++   "peakBytes": 30298112,
++   "exit": 0,
++   "raw": "A2.5-chars-fix.json",
++   "rawSha256": "63bb2e9922988abf20231b78900479ce0b12c2b3a0c1ee021641e753f86c3496",
++   "facts": {
++    "verdict": "verified",
++    "complete": true,
++    "vacuity": "non-vacuous",
++    "fresh": true,
++    "reproduced": null,
++    "replayedBy": null
++   },
++   "gaps": [],
++   "stated": {
++    "mode": "strict",
++    "engine": "native"
++   },
++   "statistics": {
++    "paths": 9,
++    "merges": 0,
++    "solver_calls": 3,
++    "conflicts": 4,
++    "inputs_tried": 6,
++    "calls_tried": 29,
++    "solving_seconds": 1.8294e-05,
++    "gates_evaluated": 256,
++    "evaluating_seconds": 0.000439106,
++    "divisions": 0,
++    "divisions_built": 0,
++    "multiplications": 0,
++    "multiplications_built": 0,
++    "variables": 127,
++    "clauses": 190,
++    "seconds": 0.040735854,
++    "loading_seconds": 0.000643033,
++    "decoding_seconds": 0.000160751,
++    "encoding_seconds": 0.007520391,
++    "witness_seconds": 0.0,
++    "runs": [
++     {
++      "checker": "native",
++      "purpose": "proof",
++      "ended": "verified",
++      "ending": "verified",
++      "seconds": 0.041
++     },
++     {
++      "checker": "native",
++      "purpose": "probe",
++      "ended": "violation",
++      "ending": "counterexample",
++      "seconds": 0.007
++     }
++    ]
++   },
++   "outcome": "established",
++   "asPredicted": true
++  }
++ ]
++}

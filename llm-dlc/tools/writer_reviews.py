@@ -433,7 +433,7 @@ def accepted(ledger, authority, event, cmd, receipt, manifest):
         if hashlib.sha256(raw).hexdigest() != sha:
             raise WriterError("the published generation differs from its frozen manifest")
         if name == "review.json":
-            advisory = finding_confirmation.handoff(json.loads(raw))
+            advisory = finding_confirmation.handoff(json.loads(raw), manifest["case"])
     for path, sha in manifest.get("changes", {}).items():
         raw = change_log.blob(authority.call, receipt["after"], path)
         if raw is None or change_log.digest(raw) != sha:

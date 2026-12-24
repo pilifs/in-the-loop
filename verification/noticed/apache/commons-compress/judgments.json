@@ -1,0 +1,43 @@
+{
+ "schema": "judgments/v1",
+ "about": {
+  "jdk": "21.0.13.0+9-tem",
+  "jars": [
+   "org.apache.commons:commons-compress",
+   "commons-io:commons-io:2.20.0",
+   "org.apache.commons:commons-lang3:3.18.0",
+   "commons-codec:commons-codec:1.19.0"
+  ]
+ },
+ "noticed": [
+  {
+   "name": "lost-preamble",
+   "url": "https://github.com/apache/commons-compress/pull/334",
+   "outcome": "report",
+   "origin": "introduced",
+   "title": "ZipFile does not find a preamble that ZipArchiveOutputStream.writePreamble wrote",
+   "why": "writePreamble counts its bytes, so all offsets in the archive already include them. ZipFile derives the start of the first entry from the difference between the stated and the real offsets, and here there is none. So getFirstLocalFileHeaderOffset() returns 0 and getContentBeforeFirstLocalFileHeader() returns null, although the first header is at byte 9. The same bytes put in front of a finished archive are found.",
+   "against": "The entries are read correctly either way. Only these two methods miss the content.",
+   "promise": {
+    "says": "Gets the offset of the first local file header in the file",
+    "url": "https://commons.apache.org/proper/commons-compress/apidocs/org/apache/commons/compress/archivers/zip/ZipFile.html",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever reads back the script in front of an archive that Commons Compress wrote",
+    "effect": "data",
+    "input": "ordinary"
+   },
+   "attack": "no: the entries are read the same way, and the content in front of them stays in the file for everyone to see",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "writePreamble, getFirstLocalFileHeaderOffset, getContentBeforeFirstLocalFileHeader",
+    "issues": [],
+    "fixes": []
+   },
+   "cause": "https://github.com/apache/commons-compress/blob/2336ed171aad62d9ee93993b62149813912f9f84/src/main/java/org/apache/commons/compress/archivers/zip/ZipFile.java#L1473",
+   "program": "report/LostPreamble.java",
+   "shows": "written by writePreamble: the first entry is at 0, before it: null"
+  }
+ ]
+}
