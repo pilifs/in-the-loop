@@ -1,6 +1,8 @@
 """Offline replays of synthetic OpenCode messages, durable events and Pi v3/RPC records."""
 import json
+import secrets
 import tempfile
+import time
 import unittest
 import uuid
 from pathlib import Path
@@ -8,7 +10,7 @@ from unittest.mock import patch
 
 from factory.base.problem import Problem
 from factory.clients import continuity, opencode_client as oc, opencode_messages as pages, pi_client as pi
-from factory.clients.trial_transport import Pi, opencode_worker, reconcile
+from factory.clients.trial_transport import OpenCode, Pi, opencode_worker, reconcile
 from cache_files import sha256
 
 
@@ -230,6 +232,25 @@ class Continuity(unittest.TestCase):
         events[-1]["aborted"] = True
         with self.assertRaises(Problem):
             pi.observe(entries, pending, events)
+
+    def test_opencode_startup_is_bounded_and_matches_the_local_listener(self):
+        def start(data, deadline=10):
+            with tempfile.TemporaryFile() as stream:
+                stream.write(data)
+                stream.seek(0)
+                return OpenCode.from_startup(stream, 9000, None, time.monotonic() + deadline)
+
+        first = b"server listening on http://127.0.0.1:9000\r\n"
+        value = secrets.token_urlsafe(32).encode()
+        second = b"server password " + value + b"\n"
+        self.assertEqual(start(first + second).port, 9000)
+        for bad in (b"", first, second, second + first, first * 2 + second,
+                    first.replace(b"9000", b"9001") + second, first + second[:-2] + b"\n", first + second[:-1]):
+            with self.assertRaises(Problem) as error:
+                start(bad)
+            self.assertNotIn(value.decode(), str(error.exception))
+        with self.assertRaisesRegex(Problem, "timeout"):
+            start(first + second, deadline=-1)
 
     def test_pi_rpc_reads_utf8_across_chunks_and_splits_only_on_lf(self):
         stream = Pi(None, None)
