@@ -50,8 +50,7 @@ def landings(data: dict) -> int:
 
 def with_those_aside(data: dict) -> list[dict]:
     """The queue's entries with the ones set aside in their places among them: after the entry each followed, else before
-    the one it preceded. A neighbor can be set aside too, and then has to be placed first. One without a neighbor any
-    more is left out."""
+    the one it preceded. When all its neighbors are also set aside, use the last saved index to place the group."""
     line, aside = list(data["entries"]), list(data.get(LIST) or [])
 
     def place(side, step):
@@ -62,8 +61,16 @@ def with_those_aside(data: dict) -> list[dict]:
                 del aside[index_in(aside, entry)]
                 return True
 
-    while place("after", 1) or place("before", 0):
-        pass
+    while aside:
+        if place("after", 1) or place("before", 0):
+            continue
+        # No neighbor remains on the queue. The last brief taken out recorded
+        # its index with the others already absent. Put it back first so a
+        # later append stays behind the group whichever brief returns first.
+        last = aside.pop()
+        index = (last[LIST].get("position") or {}).get("index")
+        if isinstance(index, int):
+            line.insert(index, last)
     return line
 
 
@@ -92,7 +99,7 @@ def back(data: dict, entry: dict, *, at: str, commit: str | None, why: str) -> d
     if here is None:
         at_index = min((mark.get("position") or {}).get("index") or 0, len(entries))
     else:
-        at_index = sum(index_in(entries, e) is not None for e in line[:here])
+        at_index = sum(not e.get(LIST) for e in line[:here])
     transition(entry, "return", "queue", "entry returned")
     queue_state.take_back(data, entry)
     entries.insert(at_index, entry)
