@@ -7,7 +7,6 @@ publication or worker delay simply leaves an attempt for a subsequent pass.
 from __future__ import annotations
 
 import argparse
-import collections
 import json
 import os
 from pathlib import Path
@@ -19,6 +18,7 @@ import time
 import attempts
 import job_copies_until_itl as copies
 import pipeline
+import repository_source
 import storage
 
 LIMIT = 3
@@ -57,14 +57,14 @@ def candidates(router, state, mode, target=None):
     for job in jobs:
         if job["id"] not in known:
             reasons["matching collected receipt is not admitted"] += 1
-        elif not job["published"]:
+        elif not job["published"] and mode != "protected":
             reasons["source is not on local origin/develop"] += 1
         else:
             ready.append(job)
     return ready, reasons
 
 
-def trim_one(job, state, mode, keep):
+def trim_one(job, state, mode, keep, binding=None):
     router = job["router"]
     inventory = Path(job["list"])
     if inventory.resolve() != inventory:
@@ -79,9 +79,12 @@ def trim_one(job, state, mode, keep):
             raise storage.Held(next(iter(why)))
         if ready != [selected] or storage.digest_file(inventory) != digest:
             raise storage.Held("attempt or review changed during planning")
-        if pipeline.repository_copy_mode() != mode or mode != "published":
+        if not selected["published"]:
+            if mode != "protected" or not binding or repository_source.protect(router, selected["source"]) != binding:
+                raise storage.Held("source backup not verified")
+        if pipeline.repository_copy_mode() != mode or mode not in ("published", "protected"):
             raise storage.Held("automatic trim disabled or mode changed")
-        return {}
+        return {"sourceBackup": binding} if binding else {}
 
     return copies.trim(job, keep, authorize=authorize)
 
@@ -90,17 +93,22 @@ def run_pass(router, state, mode, *, target=None, generation=None, watch=False):
     """The same inspection drives a dry report, a fenced single attempt and the watching runner."""
     began = time.monotonic()
     ready, reasons = candidates(router, state, mode, target)
-    result = {"at": attempts.now(), "mode": mode, "eligible": len(ready), "held": reasons,
-              "oldestEligible": min((job["finished"] for job in ready), default=None), "trimmed": [], "errors": []}
-    if target and ready:
-        result["generation"] = ready[0]["generation"]
+    result = {"at": attempts.now(), "mode": mode, "eligible": sum(j["published"] for j in ready), "held": reasons,
+              "checkProtection": sum(not j["published"] for j in ready),
+              "oldestCandidate": min((job["finished"] for job in ready), default=None), "trimmed": [], "errors": []}
+    if target:
+        with router.reader() as db:
+            row = db.execute("SELECT generation FROM allocations WHERE id=? AND kind='work' AND access='ordinary' AND state='live'",
+                             (target,)).fetchone()
+        if row:
+            result["generation"] = row[0]
     if generation is not None and (not target or not ready or generation != ready[0]["generation"]):
         raise storage.Held(next(iter(reasons), "allocation generation changed"))
     if mode == "report":
         if generation is not None:
             raise storage.Held("report mode cannot trim")
         return result
-    if mode != "published" or pipeline.repository_copy_mode() != mode:
+    if mode not in ("published", "protected") or pipeline.repository_copy_mode() != mode:
         raise storage.Held("automatic trim disabled or mode changed")
     if target and generation is None:
         raise storage.Held("missing allocation generation")
@@ -111,13 +119,27 @@ def run_pass(router, state, mode, *, target=None, generation=None, watch=False):
     now = time.time()
     result["retryAfter"] = {j["id"]: retry[j["id"]] for j in ready if retry.get(j["id"], 0) > now}
     due = [j for j in ready if j["id"] not in result["retryAfter"]][:LIMIT]
-    kept = copies.named(copies.ROOT) if due else {}
+    kept, bindings = None, {}
     for job in due:
         key = job["id"]
         try:
             if pipeline.repository_copy_mode() != mode:
                 raise storage.Held("automatic trim disabled or mode changed")
-            trimmed = trim_one(job, state, mode, kept.get(key, set()))
+            binding = None
+            if not job["published"]:
+                source = job["source"]
+                if source not in bindings:
+                    bindings[source] = repository_source.protect(router, source, create=True)
+                binding = bindings[source]
+                result["checkProtection"] -= 1
+                if binding is None:
+                    reasons["awaiting verified source backup"] += 1
+                    result["retryAfter"][key] = time.time() + 90
+                    continue
+                result["eligible"] += 1
+            if kept is None:
+                kept = copies.named(copies.ROOT)
+            trimmed = trim_one(job, state, mode, kept.get(key, set()), binding)
             result["trimmed"].append({"attempt": key, **trimmed})
         except ERRORS as exc:
             if target:
@@ -135,6 +157,7 @@ def main(argv=None):
     trim = commands.add_parser("trim", help="trim only this attempt and generation in an enabled mode")
     trim.add_argument("attempt")
     trim.add_argument("generation")
+    commands.add_parser("retire-pin", help="release a published source's local cleanup pin").add_argument("source")
     watch = commands.add_parser("watch", help="one bounded pass for the running pipeline")
     watch.add_argument("parent", type=int)
     watch.add_argument("code")
@@ -146,6 +169,9 @@ def main(argv=None):
     router = storage.Router.from_runner(runner)
     if not router or runner["keep_workdirs"] == "always":
         raise storage.Held("no configured volume or explicit retention of all work directories")
+    if args.command == "retire-pin":
+        repository_source.retire(router, args.source)
+        return 0
     mode = pipeline.repository_copy_mode() if args.command != "report" else "report"
     state = runner["state_dir"]
     if watching:
@@ -168,7 +194,7 @@ def main(argv=None):
                     print(json.dumps(result), file=history)
         else:
             print(json.dumps(result, indent=2))
-        return int(bool(result["errors"]))
+        return int(bool(result["errors"]) or (args.command == "trim" and not result["trimmed"]))
 
 
 if __name__ == "__main__":

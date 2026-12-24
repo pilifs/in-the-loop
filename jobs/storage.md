@@ -76,10 +76,11 @@ The default is off. The operator sets `repository_copies` in the machine's exist
 | `off` | Stop the worker. Keep all notes for retry or restore. |
 | `report` | Count eligible and held attempts without touching exports. |
 | `published` | Trim only sources reachable from local `origin/develop`. |
+| `protected` | Also protect unpublished commits in the restricted archive. Wait for verified custody before trimming. |
 
 The [worker](repository_cleanup.py) looks for completed collections on startup and about once a minute. It runs separately at low priority. Each pass selects up to three eligible attempts, shares one search for paths named in tracked records and hashes every file considered for removal. A failed attempt waits five minutes before retry. An absent, unreadable or unknown mode means off. Disabling cleanup or changing runner code stops the old worker. A stopped pass can leave an interrupted note, readable by the existing restore command.
 
-Along with the manual checks, the automatic path requires the matching committed result on the writer line (or committed parent without a writer). The receipt has to identify this attempt, generation and the digest of its staged result. A later rerun cannot release an earlier attempt. A pending archive transfer or a private source leaves the folder for another pass. Failed work also needs a verified work-directory original. Declared outputs and prepared result inputs stay. Review, quarantine and purge rules still apply.
+Along with the manual checks, the automatic path requires the matching committed result on the writer line (or committed parent without a writer). The receipt has to identify this attempt, generation and the digest of its staged result. A later rerun cannot release an earlier attempt. A pending archive transfer leaves the folder for another pass. Failed work also needs a verified work-directory original. Declared outputs and prepared result inputs stay. Review, quarantine and purge rules still apply.
 
 ```sh
 python3 jobs/repository_cleanup.py report
@@ -88,4 +89,14 @@ python3 jobs/repository_cleanup.py trim ATTEMPT GENERATION
 python3 jobs/job_copies_until_itl.py restore ATTEMPT
 ```
 
-Use the attempt ID from the job result. The targeted report gives its current generation if eligible. A targeted trim requires an enabled trimming mode and repeats the eligibility checks. A report inspects the records only. A reference search, file check or changed lease can still stop removal. The storage journal directory holds the latest watch pass in `repository-cleanup.json` and passes with trims or errors in `repository-cleanup.jsonl`. Byte counts estimate the file blocks removed by that pass. Check the filesystem for actual free space. The original job receipt keeps its measurements from execution.
+Use the attempt ID from the job result. The targeted report gives its current generation when live. Report mode shows the published baseline and never starts a source backup. A targeted trim requires an enabled trimming mode and repeats the eligibility checks. A report inspects the records only. A reference search, file check or changed lease can still stop removal. The storage journal directory holds the latest watch pass in `repository-cleanup.json` and passes with trims or errors in `repository-cleanup.jsonl`. Byte counts estimate the file blocks removed by that pass. Check the filesystem for actual free space. The original job receipt keeps its measurements from execution.
+
+#### Private sources before publication
+
+The [source protector](repository_source.py) pins a commit at `refs/itl/pins/job-source/COMMIT` in the runner repository. The pin stays local. Each distinct source has one incremental Git bundle over an ancestor on local `origin/develop`. The archive holds it under the restricted kind `job-repository-source`. The normal uploader handles retries. A pending, withdrawn, ambiguous or mismatched receipt leaves the export in place. The worker never retrieves restricted bytes.
+
+The storage journal's `repository-sources/COMMIT.json` records the exact base, prerequisites, source, tree, bundle SHA-256, archive occurrence and manifest digest. Each protected trim note carries the same binding. The worker verifies the pin, ancestry, archive digest and verified custody again after the file walk. If publication intervenes the next pass can use the published commit. A targeted request that starts a backup can report a pending transfer and exit nonzero. Retry once verified. In a protected pass `checkProtection` counts remaining candidates whose private custody still needs checking.
+
+**Recovery drill for the operator.** Routine restore still uses local Git. If the local object store was lost, recover the published base first in a separate repository. Have the authorized archive operator recover the restricted bundle for the recorded occurrence. Match its manifest and SHA-256 to the binding. On that repository run `git bundle verify FILE`, check that `git bundle list-heads FILE` gives only the recorded commit and pin, then `git bundle unbundle FILE`. Confirm the exact tree with `git rev-parse COMMIT^{tree}`. Return the verified objects and pin to the runner repository before using the ordinary restore command. A missing prerequisite or a mismatched digest stops recovery.
+
+After publication an operator can use `python3 jobs/repository_cleanup.py retire-pin COMMIT` with the full source ID. It checks the binding and ancestry, then checks the published tip and exact pin in one Git transaction. This keeps the private receipt, bundle and recovery notes intact. No other refs change.

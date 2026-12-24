@@ -743,7 +743,7 @@ def repository_copy_mode():
         mode = tomllib.loads(path.read_text()).get("runner", {}).get("repository_copies") if path else None
     except (OSError, ValueError, AttributeError):
         return "off"
-    return mode if mode in ("published", "report") else "off"
+    return mode if mode in ("published", "protected", "report") else "off"
 
 
 class RepositoryCleanup:
@@ -6871,7 +6871,7 @@ def main(argv=None):
     p.add_argument("--release-rehearsal", metavar="JOB", help="operator terminal only: run one installed release rehearsal on stand-ins")
     p.add_argument("--rev", help="the commit whose jobs to run (default: jj's @- here and in every other workspace, else HEAD)")
     p.add_argument("--watch", action="store_true", help="keep going for later jobs and poll the machine's repository_copies "
-                   "setting for finished export cleanup (off by default, report or published)")
+                   "setting for finished export cleanup (off by default, report, published or protected)")
     p.add_argument("--min-priority", type=int, help="only jobs at this priority or above (verification/priorities.json, else the job's own)")
     p.add_argument("ids", nargs="*", help="only these jobs")
     p.set_defaults(func=cmd_run)
