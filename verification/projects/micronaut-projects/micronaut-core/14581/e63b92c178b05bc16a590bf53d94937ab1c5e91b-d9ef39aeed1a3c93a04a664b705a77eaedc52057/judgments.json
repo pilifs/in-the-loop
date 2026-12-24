@@ -1,0 +1,28 @@
+{
+ "results": [
+  {
+   "claim": "metadata",
+   "outcome": "own-setup",
+   "title": "The comparison of the generated metadata did not run",
+   "why": "Our processor path lacked the JSpecify annotations, so each call failed before it compared anything, the control included. With a complete path the metadata is the same in both file orders on each revision.",
+   "seen": "c7a80e8d2af4"
+  },
+  {
+   "claim": "schema",
+   "outcome": "own-setup",
+   "title": "The comparison of the generated schema did not run",
+   "why": "Our processor path lacked the JSpecify annotations, so each call failed before it compared anything, the control included. With a complete path the order of the properties changes the schema before the change and not after it, as the project intended.",
+   "seen": "c7a80e8d2af4"
+  },
+  {
+   "claim": "control",
+   "outcome": "own-setup",
+   "title": "The control for the generated files did not run",
+   "why": "Our processor path lacked the JSpecify annotations, so each call failed before it compared anything, the control included. With a complete path it finds all three names and types on both revisions.",
+   "seen": "c7a80e8d2af4"
+  }
+ ],
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24"
+}
