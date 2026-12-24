@@ -141,6 +141,8 @@ def checked(over: dict, allow_run: bool = False, root: Path | None = None, sourc
         raise Problem("proofMode is single-parent or as-briefed")
     if "cycles" in over and not str(over["cycles"]).isdigit():
         raise Problem("cycles is a count, 0 for no limit")
+    if over.get("client") in agent_client.OFFLINE_CLIENTS:
+        raise Problem("offline fixture clients cannot run queued briefs")
     if "setupClient" in over and over["setupClient"] not in agent_client.CLIENTS:
         raise Problem(f"unknown setup client {over['setupClient']}")
     if "reviewClient" in over and over["reviewClient"] not in (run_record.REVIEW_AUTO, *agent_client.CLIENTS):
