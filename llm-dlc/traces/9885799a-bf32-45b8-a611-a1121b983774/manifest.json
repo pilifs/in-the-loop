@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:32:05.663Z",
-  "ended": "2026-12-24T18:14:02.769Z",
-  "duration_seconds": 2517,
+  "ended": "2026-12-24T18:27:19.935Z",
+  "duration_seconds": 3314,
   "stats": {
     "turns": 3,
-    "api_calls": 35,
-    "tool_calls": 82,
-    "tool_errors": 2,
+    "api_calls": 44,
+    "tool_calls": 101,
+    "tool_errors": 3,
     "compactions": 0,
-    "peak_context_tokens": 289892,
+    "peak_context_tokens": 323579,
     "usage": {
-      "input_tokens": 74,
-      "output_tokens": 53467,
-      "cache_read_input_tokens": 7037286,
-      "cache_creation_input_tokens": 268341
+      "input_tokens": 92,
+      "output_tokens": 68466,
+      "cache_read_input_tokens": 9790189,
+      "cache_creation_input_tokens": 302028
     }
   },
   "tools": {
-    "Bash": 80,
+    "Bash": 99,
     "Write": 2
   },
   "files_touched": [
@@ -40,24 +40,24 @@
     {
       "index": 0,
       "started": "2026-12-24T17:32:05.663Z",
-      "ended": "2026-12-24T18:14:02.769Z",
+      "ended": "2026-12-24T18:27:19.935Z",
       "turns": 3,
-      "api_calls": 35,
+      "api_calls": 44,
       "usage": {
-        "input_tokens": 74,
-        "output_tokens": 53467,
-        "cache_read_input_tokens": 7037286,
-        "cache_creation_input_tokens": 268341
+        "input_tokens": 92,
+        "output_tokens": 68466,
+        "cache_read_input_tokens": 9790189,
+        "cache_creation_input_tokens": 302028
       },
-      "peak_context_tokens": 289892
+      "peak_context_tokens": 323579
     }
   ],
   "log": {
-    "sha256": "015ced85fde57dd1b8cde4bf808974cd605548265de2967c25a1851d5cbdf583",
-    "bytes": 743054,
-    "lines": 552,
+    "sha256": "5e891dd6be182f30ce3786b47a9c5f46887c291cbd3290b471622fca98e598c3",
+    "bytes": 848936,
+    "lines": 677,
     "gzip_bytes": null,
-    "cutId": "68e72fc0b6ec63523c1f18919744f9a014731ca6eb67af85539e4fa41a752487",
+    "cutId": "c30b488ca2e82059c375631b3f57954f9401c2ff96fe3ef071485025c62e211f",
     "generation": 1,
     "stream": "9885799a-bf32-45b8-a611-a1121b983774"
   },
@@ -70,6 +70,14 @@
       "summary": "Read exports with four threads and let restore run beside trims",
       "body": "Two changes to the automatic cleanup of finished job folders, from the review of 3b392cd10ee9. Automatic cleanup compares every file of a folder with Git before it removes any. On the busy proof drive one thread needed 107 to 125 seconds for a folder of 107,000 files, so one worker could just keep up with about 29 folders an hour. The aim is 30, and jobs have come at about 25 an hour. Four threads needed 40 seconds. On a real folder both ways planned the same 106,409 removals in the same order.\n\nThe restore command waited for the lock that a cleanup pass holds on all job folders. With a backlog the passes follow each other closely, so a person's restore would have been refused most of the time. The lock on the job's own folder is enough, because trim and restore both take it. The final restore in the test now runs while the wider lock is held.\n\nA comment in the runner is back above the loop it explains. Verified with the direct storage and cleanup tests, 151 quick test targets and 77 replays. No live folder was changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "015ced85fde57dd1b8cde4bf808974cd605548265de2967c25a1851d5cbdf583"
+    },
+    {
+      "change_id": "ouxotxsosxpqpzykkxnotrlrnvtqkxnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Start the cleanup rehearsal from the drive (verification pending)",
+      "body": "Job 20261224-182256-measure-a-full-size-export-trim-that-sta-5b5eb55d198a repeats the full-size rehearsal of the automatic cleanup. It also joins the four readers and the independent restore (afe573ac743b) with the private backups of unlanded commits (16b0f3035e82).\n\nThe rehearsal wrote 4 GB, read all of it for an inventory and then timed the trim, so the files were still in memory. At a tenth of the size a trim then took 4.8 seconds, against 25.5 seconds from the drive (one run each, on the busy home drive). Its number of jobs per hour would have looked far too good. The files are now dropped from memory first. The rehearsal also used about 1,070 folders, and the repository has 43,235, so it now makes about as many.\n\nVerified with the small rehearsal, the direct cleanup tests, 133 quick test targets and 78 replays. The full-size numbers are pending.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5e891dd6be182f30ce3786b47a9c5f46887c291cbd3290b471622fca98e598c3"
     }
   ],
   "logs": {
@@ -79,6 +87,15 @@
       "lines": 552,
       "gzip_bytes": null,
       "cutId": "68e72fc0b6ec63523c1f18919744f9a014731ca6eb67af85539e4fa41a752487",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "5e891dd6be182f30ce3786b47a9c5f46887c291cbd3290b471622fca98e598c3": {
+      "url": null,
+      "bytes": 848936,
+      "lines": 677,
+      "gzip_bytes": null,
+      "cutId": "c30b488ca2e82059c375631b3f57954f9401c2ff96fe3ef071485025c62e211f",
       "stream": "9885799a-bf32-45b8-a611-a1121b983774",
       "generation": 1
     }
