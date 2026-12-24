@@ -51,7 +51,7 @@ fn alone(dir: &Path) -> Result<File> {
 
 /// Look at a history without checking its content.
 pub fn state(dir: &Path) -> Result<State> {
-    let store = Store::live(dir.to_owned())?;
+    let store = Store::live(dir.to_owned(), PATIENT)?;
     let (format, head) = match &store.access {
         Access::Reader(journal) => (Some(if store.payloads.file.is_some() { 2 } else { 1 }), Some(&journal.head)),
         _ => (None, None),
@@ -140,7 +140,7 @@ pub struct Checked { pub records: u64, pub groups: usize, pub payloads: usize, p
 pub fn check(dir: &Path) -> Result<Checked> {
     // So that no pack goes away meanwhile.
     let _alone = alone(dir)?;
-    let checked = check_all(Store::live(dir.to_owned())?)?;
+    let checked = check_all(Store::live(dir.to_owned(), PATIENT)?)?;
     Ok(Checked { rows: Lookup::rows_agree(dir)?, ..checked })
 }
 
@@ -295,7 +295,7 @@ fn compress<S: Subject>(dir: &Path) -> Result<Head> {
 fn adopt(dir: &Path) -> Result<()> {
     drop(held::<Archive>(dir)?);
     if !fs::read_dir(dir)?.any(|file| file.is_ok_and(|file| file.file_name().to_string_lossy().starts_with("data-"))) { return Ok(()); }
-    let store = Store::lock_live(dir.to_owned())?.indexed()?.0;
+    let store = Store::lock_live(dir.to_owned(), PATIENT)?.indexed()?.0;
     let (mut size, mut next) = (0, Vec::new());
     for digest in named(&store) {
         if store.payloads.place(digest)?.is_some() { continue; }

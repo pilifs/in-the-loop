@@ -51,7 +51,7 @@ struct SnapshotSource {
 
 impl SnapshotSource {
     fn capture(dir: PathBuf, expected: Option<&str>) -> Result<Self> {
-        let source = Store::live(dir)?;
+        let source = Store::live(dir, super::PATIENT)?;
         let Access::Reader(journal) = source.access else { return Err("no recorded history".into()); };
         if expected.is_some_and(|pin| pin != journal.head.sha256) {
             return Err("snapshot requires the current head, see itl impact --head".into());

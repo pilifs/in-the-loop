@@ -304,7 +304,7 @@ impl Lookup {
 
     /// Open the history of a checkout to read it. None if nothing is recorded.
     pub fn reader(root: &Path) -> Result<Option<Self>> {
-        let Store { dir, lock, access: Access::Reader(journal), payloads, .. } = Store::live(super::location(root, false)?)? else { return Ok(None) };
+        let Store { dir, lock, access: Access::Reader(journal), payloads, .. } = Store::live(super::location(root, false)?, super::BRIEF)? else { return Ok(None) };
         let open = Self::read(&dir, lock, journal, Rc::new(payloads))?;
         open.leave_rows();
         Ok(Some(open))
@@ -312,7 +312,7 @@ impl Lookup {
 
     /// Whether the rows say what follows from the history. Wrong ones are removed.
     pub(super) fn rows_agree(dir: &Path) -> Result<bool> {
-        let Store { lock, access: Access::Reader(journal), payloads, .. } = Store::live(dir.to_owned())? else { return Ok(true) };
+        let Store { lock, access: Access::Reader(journal), payloads, .. } = Store::live(dir.to_owned(), super::PATIENT)? else { return Ok(true) };
         let tip = made::<Archive>(dir).join("tip");
         // Where there are none yet, none can be wrong.
         if !tip.exists() { return Ok(true); }

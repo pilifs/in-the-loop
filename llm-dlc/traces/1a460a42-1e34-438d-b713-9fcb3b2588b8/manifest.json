@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-24T05:57:50.093Z",
-  "duration_seconds": 79363,
+  "ended": "2026-12-24T06:15:45.545Z",
+  "duration_seconds": 80439,
   "stats": {
     "turns": 24,
-    "api_calls": 884,
-    "tool_calls": 1234,
+    "api_calls": 914,
+    "tool_calls": 1267,
     "tool_errors": 19,
     "compactions": 11,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 1822,
-      "output_tokens": 2004289,
-      "cache_read_input_tokens": 306968970,
-      "cache_creation_input_tokens": 5835562
+      "input_tokens": 1882,
+      "output_tokens": 2043726,
+      "cache_read_input_tokens": 321801701,
+      "cache_creation_input_tokens": 5917284
     }
   },
   "tools": {
-    "Bash": 1198,
+    "Bash": 1231,
     "SendMessage": 8,
     "ToolSearch": 8,
     "Write": 7,
@@ -205,24 +205,24 @@
     {
       "index": 11,
       "started": "2026-12-24T04:12:38.150Z",
-      "ended": "2026-12-24T05:57:50.093Z",
+      "ended": "2026-12-24T06:15:45.545Z",
       "turns": 0,
-      "api_calls": 116,
+      "api_calls": 146,
       "usage": {
-        "input_tokens": 234,
-        "output_tokens": 134875,
-        "cache_read_input_tokens": 37543820,
-        "cache_creation_input_tokens": 437989
+        "input_tokens": 294,
+        "output_tokens": 174312,
+        "cache_read_input_tokens": 52376551,
+        "cache_creation_input_tokens": 519711
       },
-      "peak_context_tokens": 459540
+      "peak_context_tokens": 541262
     }
   ],
   "log": {
-    "sha256": "27a6549aabac4bb083d13b38f4ea49cdc7a9a9dc6265181c426ea47a00152014",
-    "bytes": 12959484,
-    "lines": 8487,
+    "sha256": "ce7e69b20442b0f47a88d6d1bd8d7fe62b30652fb63f8b7c55d222f13902908e",
+    "bytes": 13217570,
+    "lines": 8714,
     "gzip_bytes": null,
-    "cutId": "5e5c0fdbf9ec09a50fbd282bf45a824447aa82bc81081370ed6fab8e211ed558",
+    "cutId": "d83870ac5439a8a35e64c63a77ce50314bf5f70ec36be271dd579d5af420e142",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -369,6 +369,14 @@
       "summary": "Write to a nearly full disk without the zeros ahead",
       "body": "Small writes put zeros behind them, so that the next ones change no file size. Without room for those zeros a write failed, although the event itself still fitted. On a disk that is nearly full, or with a limit on the size of a file, that was the first event already. Now the content goes in without them.\n\nA new test runs the binary with a limit of 16 KB per file. Before the fix no event went in, now dozens do until the file is full, and with more room the history goes on where it was. The power-cut simulator found nothing wrong on 20,923 disks in eight scenarios.\n\nThis came up because AXE's test of a full disk behaves differently with the new itl: it gets through at once, since room was set aside before the disk was full. That test needs a small change when the new itl gets installed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "27a6549aabac4bb083d13b38f4ea49cdc7a9a9dc6265181c426ea47a00152014"
+    },
+    {
+      "change_id": "mqllonxxpmovostmmwpquovtmqppyluv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let itl history and snapshots wait longer in a crowd",
+      "body": "Commands that look after a history gave up when others kept it busy for two seconds: `itl history`, its checks and snapshots. In a crowd of 32 programs that wrote without a pause on the slow disk, `itl history pack` had compressed everything and then reported a failure, because it could not read the new state in time. Whoever runs such a command wants it to finish, so it now waits up to 30 seconds, like the writing steps before. Views for agents and people still wait two.\n\nWith 128 programs writing, 10 of 48 calls of `itl history` failed before and none does now. The longest one took 2.9 seconds. Sixteen crowds gave 312,828 answers with 85,839 programs killed in between, and none was wrong.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ce7e69b20442b0f47a88d6d1bd8d7fe62b30652fb63f8b7c55d222f13902908e"
     }
   ],
   "logs": {
@@ -513,6 +521,15 @@
       "lines": 8487,
       "gzip_bytes": null,
       "cutId": "5e5c0fdbf9ec09a50fbd282bf45a824447aa82bc81081370ed6fab8e211ed558",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "ce7e69b20442b0f47a88d6d1bd8d7fe62b30652fb63f8b7c55d222f13902908e": {
+      "url": null,
+      "bytes": 13217570,
+      "lines": 8714,
+      "gzip_bytes": null,
+      "cutId": "d83870ac5439a8a35e64c63a77ce50314bf5f70ec36be271dd579d5af420e142",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
       "generation": 1
     }

@@ -16,7 +16,7 @@ pub(crate) fn content(path: &Path) -> Vec<u8> {
     bytes
 }
 fn bytes(dir: &Path, name: &str) -> Vec<u8> { if name == "ends" { fs::read(dir.join(name)).unwrap() } else { content(&dir.join(name)) } }
-fn live(dir: &Path) -> Result<Store> { Store::live(dir.to_owned()) }
+fn live(dir: &Path) -> Result<Store> { Store::live(dir.to_owned(), Duration::ZERO) }
 fn opened(dir: &Path) -> Result<Store> { Store::open(dir.to_owned(), true, Duration::ZERO) }
 fn missing<T>(result: Result<T>) -> bool { result.err().is_some_and(|error| error.is::<Missing>()) }
 

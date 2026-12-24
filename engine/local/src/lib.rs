@@ -514,7 +514,7 @@ fn a_quoted_id_can_cross_a_read_boundary() {
 }
 
 /// How long to wait for others that use the history. Someone waits for a view or for the hook of an agent.
-/// What a command does as it runs gets only one chance to be recorded.
+/// What a command does as it runs gets only one chance to be recorded, and a copy or a check may take its time.
 const BRIEF: Duration = Duration::from_secs(2);
 const PATIENT: Duration = Duration::from_secs(30);
 
@@ -627,13 +627,13 @@ impl Store {
     /// Verify the complete worktree journal, then project through a selected
     /// group. None selects the current head. This handle is always read-only.
     pub fn read_at(root: &Path, revision: Option<&str>) -> Result<(Self, Option<History<Archive>>)> {
-        Self::lock_live(location(root, false)?)?.indexed_at(revision)
+        Self::lock_live(location(root, false)?, BRIEF)?.indexed_at(revision)
     }
 
     /// Release the shared lock after capture, then verify the archive
     /// for a custom projection without building the default view.
     pub fn read_history(root: &Path) -> Result<History<Archive>> {
-        Self::lock_live(location(root, false)?)?.history()
+        Self::lock_live(location(root, false)?, BRIEF)?.history()
     }
 
     /// Acquire exclusive access and reconcile any interrupted append.
@@ -710,9 +710,9 @@ impl Store {
 
     /// Read a checkout's own history. If its last write was interrupted, finish that first. A copy stays as it
     /// is, and so does a history that this command may not write to. The lock is still held.
-    fn live(dir: PathBuf) -> Result<Self> { past::live(|write| Self::open(dir.clone(), write, BRIEF), Self::unsettled) }
+    fn live(dir: PathBuf, wait: Duration) -> Result<Self> { past::live(|write| Self::open(dir.clone(), write, wait), Self::unsettled) }
 
-    fn lock_live(dir: PathBuf) -> Result<Self> { Ok(Self::live(dir)?.released()) }
+    fn lock_live(dir: PathBuf, wait: Duration) -> Result<Self> { Ok(Self::live(dir, wait)?.released()) }
 
     /// Whether a writer of the second format has left something behind the confirmed ends, or a damaged slot.
     fn unsettled(&self) -> Result<bool> {

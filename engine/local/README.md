@@ -44,9 +44,9 @@ lock shared and keeps it while waiting for an active writer to finish.
 That lets waiting readers enter together before another writer acquires
 the file lock. Both kinds of caller release the file lock as soon as they
 get the directory lock. The two locks share one wait budget: two seconds,
-or 30 for a `Store::patient_writer`, which records what cannot be recorded later.
-They look again after a quarter of a millisecond at first and later every four, so there is no arrival order. Release
-views promptly.
+or 30 for a `Store::patient_writer`, which records what cannot be recorded later, and for snapshots and `itl history`.
+They look again after a quarter of a millisecond at first and later every four, so there is no arrival order. Among 48
+programs that write without a pause, a reader waited 0.3 seconds in the middle and up to two. Release views promptly.
 
 Readers release the directory lock before verification. Each read has
 its own offset and stops at the captured length. Later appends cannot
