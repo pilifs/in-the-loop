@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-24T01:37:17.381Z",
-  "duration_seconds": 58737,
+  "ended": "2026-12-24T01:38:30.143Z",
+  "duration_seconds": 58810,
   "stats": {
     "turns": 8,
-    "api_calls": 2257,
-    "tool_calls": 4789,
-    "tool_errors": 60,
+    "api_calls": 2267,
+    "tool_calls": 4817,
+    "tool_errors": 61,
     "compactions": 5,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 2790552,
-      "output_tokens": 742039,
-      "cache_read_input_tokens": 635193698,
+      "input_tokens": 2801469,
+      "output_tokens": 744383,
+      "cache_read_input_tokens": 637674030,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2337,
-    "exec": 2221,
-    "apply_patch": 207,
+    "Bash": 2353,
+    "exec": 2231,
+    "apply_patch": 209,
     "sleep": 20,
     "send_message_to_user_async": 4
   },
@@ -150,6 +150,7 @@
     "~/code/in-the-loop-axe-parity-review/factory/briefs/single_run.py",
     "~/code/in-the-loop-axe-parity-review/factory/briefs/writer_polls.py",
     "~/code/in-the-loop-axe-parity-review/factory/briefs/writer_runs.py",
+    "~/code/in-the-loop-axe-parity-review/factory/commands/dark.py",
     "~/code/in-the-loop-axe-parity-review/factory/landing/landing_record.py",
     "~/code/in-the-loop-axe-parity-review/factory/landing/writer_effects.py",
     "~/code/in-the-loop-axe-parity-review/factory/landing/writer_workspace.py",
@@ -158,6 +159,7 @@
     "~/code/in-the-loop-axe-parity-review/factory/services/dark_run.py",
     "~/code/in-the-loop-axe-parity-review/factory/services/effects.py",
     "~/code/in-the-loop-axe-parity-review/factory/test_base.py",
+    "~/code/in-the-loop-axe-parity-review/factory/test_commands.py",
     "~/code/in-the-loop-axe-parity-review/factory/test_dark_run.py",
     "~/code/in-the-loop-axe-parity-review/factory/test_hand_over.py",
     "~/code/in-the-loop-axe-parity-review/jobs/admission_look.py",
@@ -298,24 +300,24 @@
     {
       "index": 5,
       "started": "2026-12-24T00:47:54.638Z",
-      "ended": "2026-12-24T01:37:17.381Z",
+      "ended": "2026-12-24T01:38:30.143Z",
       "turns": 0,
-      "api_calls": 243,
+      "api_calls": 253,
       "usage": {
-        "input_tokens": 240370,
-        "output_tokens": 67790,
-        "cache_read_input_tokens": 35672956,
+        "input_tokens": 251287,
+        "output_tokens": 70134,
+        "cache_read_input_tokens": 38153288,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 243875
+      "peak_context_tokens": 254642
     }
   ],
   "log": {
-    "sha256": "254785865fc00efa8a3608b392a6aa3d82beaebc1a1028793367f6b3f5f55d9f",
-    "bytes": 24596258,
-    "lines": 18743,
+    "sha256": "1b899185531404026fa26f71afa2a82f66a4766a5f39ff5f6d4466a93f627e43",
+    "bytes": 24704795,
+    "lines": 18835,
     "gzip_bytes": null,
-    "cutId": "95be455b24acd2db3c7fb2203a6fc000862e1fdf31c3cd4ae62cfe6e441e9319",
+    "cutId": "4db994d3bcab78e39b73e48e5a783308c0b991a0a52113248aeaad6be0cc26a7",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -712,6 +714,14 @@
       "summary": "Bind the dark run folder before replacing its journal",
       "body": "The last status cannot be the only ownership check. A missing or malformed report allowed another checkout to replace the journal. Write the checkout path under the lock before a pass can rebuild anything. Keep checking an existing status too, and refuse a stand-in trying to claim an earlier installation.\n\nA second checkout was refused on intact, malformed, truncated and absent status in stand-ins. An older installation could upgrade and its owner still rebuilt on a format change. Fourteen focused tests, all 1,581 quick tests, 114 saved cases and the guide checks passed.",
       "log_sha256": "254785865fc00efa8a3608b392a6aa3d82beaebc1a1028793367f6b3f5f55d9f"
+    },
+    {
+      "change_id": "xyssrrrwvqnwstoyolxolustlupkvtqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep factory now available when assignment lookup fails",
+      "body": "If a machine has no dark run status, the new warning looks for delegated work in Git. On a failed lookup it discarded the queue, jobs and runs the command had already read. Report the unavailable assignment check and preserve the rest of the summary.\n\nInjected a denied read in the summary test and checked the result outside a repository. The five focused checks, 1,582 quick tests across 151 suites and 114 saved cases passed.",
+      "log_sha256": "1b899185531404026fa26f71afa2a82f66a4766a5f39ff5f6d4466a93f627e43"
     }
   ],
   "logs": {
@@ -1153,6 +1163,15 @@
       "lines": 18743,
       "gzip_bytes": null,
       "cutId": "95be455b24acd2db3c7fb2203a6fc000862e1fdf31c3cd4ae62cfe6e441e9319",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "1b899185531404026fa26f71afa2a82f66a4766a5f39ff5f6d4466a93f627e43": {
+      "url": null,
+      "bytes": 24704795,
+      "lines": 18835,
+      "gzip_bytes": null,
+      "cutId": "4db994d3bcab78e39b73e48e5a783308c0b991a0a52113248aeaad6be0cc26a7",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
