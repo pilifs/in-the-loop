@@ -1534,7 +1534,8 @@ python3 lib/tools/replay.py break COMPONENT --tests OLD.py::Class.test --kept NE
 
 This changes the code on purpose, one place at a time. It lists the changes that only the tests after `--tests` notice, and
 neither the replays nor the tests after `--kept`. Both groups first have to pass on the unchanged code. A test that fails,
-hangs or no longer runs on a change has noticed it. If nothing is left, the old tests can go. If something is, a small
+hangs or no longer runs on a change has noticed it. No process that runs changed code gets more than 2 GB of memory, because such
+code can also grow without end. A script of your own that changes code needs such a limit too. If nothing is left, the old tests can go. If something is, a small
 unit test usually shows it. A test that starts a process also runs the code around the decision, so name those functions
 with `--also`. The comparison says nothing about code that it doesn't change. Keep tests of how a process ends, of a
 crash, of two writers at once, and proofs.

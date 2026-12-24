@@ -15,6 +15,8 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import replay
 from cost_tier import cost  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 SHOP = '''
 def price(order):
@@ -222,6 +224,15 @@ class Replays(unittest.TestCase):
             self.assertGreater(timer.call_args.args[1], 25)
         self.assertEqual((self.folder / "shop.py").read_text(), SHOP)
         self.assertEqual(replay.ask(self.shop, {"count": 1, "each": float("inf")})["raises"], "TimeoutError")
+
+    def test_changed_code_that_grows_without_end_gets_only_so_much_memory(self):
+        limits, forever = lambda: replay.resource.getrlimit(replay.resource.RLIMIT_DATA), iter(int, 1)
+        before, grows = limits(), SimpleNamespace(answer=lambda _: [bytes(2**26) for _ in forever])
+        with mock.patch.multiple(replay, PATIENCE=30, ROOM=2**29), replay.little_room():
+            self.assertEqual(replay.ask(grows, {})["raises"], "MemoryError")
+            with mock.patch.object(replay, "ROOM", 2**40), replay.little_room():
+                self.assertEqual(limits()[0], 2**29, "a stricter limit stays")
+        self.assertEqual(limits(), before)
 
     def test_no_history_and_code_that_does_not_load_are_not_run_rather_than_fine(self):
         lines, loaded = replay.run()

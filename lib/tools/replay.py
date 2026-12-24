@@ -47,6 +47,7 @@ import multiprocessing
 import os
 from pathlib import Path
 import re
+import resource
 import signal
 import subprocess
 import sys
@@ -59,6 +60,7 @@ REPLAYS = ROOT / "replays"
 CODE = ("llm-dlc/tools", "jobs", "lib/tools", "examples/tools")  # where a component imports the code it asks
 CASE_LIMIT, SET_LIMIT, HISTORY_LIMIT = 0.05, 1.0, 60.0  # seconds: one case, one component's cases, all history
 PATIENCE = 2.0  # seconds until an answer is given up: changed code may never end
+ROOM = 2 * 2**30  # bytes for each process that runs changed code: it may also grow until the machine has no memory left
 COUNTS = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop/replay-records"
 
 
@@ -636,6 +638,18 @@ def explain(component, why, pins):
     (component.folder / "known.json").write_text(json.dumps(reasons, indent=1, ensure_ascii=False) + "\n")
 
 
+@contextlib.contextmanager
+def little_room():
+    """This process and those it starts get ROOM and no more. A stricter limit stays."""
+    before = resource.getrlimit(resource.RLIMIT_DATA)
+    resource.setrlimit(resource.RLIMIT_DATA, (min([ROOM, *(n for n in before if n != resource.RLIM_INFINITY)]), before[1]))
+    try:
+        yield
+    finally:
+        resource.setrlimit(resource.RLIMIT_DATA, before)
+
+
+@little_room()
 def unnoticed(component, also=()):
     """How many deliberate changes there are, and those that no saved case notices."""
     saved = list(cases(component).values())
@@ -647,6 +661,7 @@ def unnoticed(component, also=()):
     return len(every), [change for change in every if not notices(component, saved, change)]
 
 
+@little_room()
 def tests_that_notice(files, missed, jobs=12):
     """The changes among MISSED that each test of FILES (FILE, or FILE::Class.test) notices. A changed module is shown to
     the tests' own sandbox (bwrap), so the checkout stays as it is. A test that fails on a change has noticed it, and so has

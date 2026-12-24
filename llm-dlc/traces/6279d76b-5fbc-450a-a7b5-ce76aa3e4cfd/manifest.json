@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-24T16:40:49.866Z",
-  "duration_seconds": 145109,
+  "ended": "2026-12-24T16:41:08.211Z",
+  "duration_seconds": 145127,
   "stats": {
     "turns": 49,
-    "api_calls": 2187,
-    "tool_calls": 3457,
+    "api_calls": 2188,
+    "tool_calls": 3458,
     "tool_errors": 53,
     "compactions": 26,
     "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 4486,
-      "output_tokens": 3943686,
-      "cache_read_input_tokens": 753297849,
-      "cache_creation_input_tokens": 13989828
+      "input_tokens": 4488,
+      "output_tokens": 3944675,
+      "cache_read_input_tokens": 753503282,
+      "cache_creation_input_tokens": 13991473
     }
   },
   "tools": {
-    "Bash": 3339,
+    "Bash": 3340,
     "Read": 22,
     "Write": 20,
     "ToolSearch": 18,
@@ -426,24 +426,24 @@
     {
       "index": 26,
       "started": "2026-12-24T16:29:41.233Z",
-      "ended": "2026-12-24T16:40:49.866Z",
+      "ended": "2026-12-24T16:41:08.211Z",
       "turns": 0,
-      "api_calls": 24,
+      "api_calls": 25,
       "usage": {
-        "input_tokens": 48,
-        "output_tokens": 30805,
-        "cache_read_input_tokens": 4032945,
-        "cache_creation_input_tokens": 183884
+        "input_tokens": 50,
+        "output_tokens": 31794,
+        "cache_read_input_tokens": 4238378,
+        "cache_creation_input_tokens": 185529
       },
-      "peak_context_tokens": 205435
+      "peak_context_tokens": 207080
     }
   ],
   "log": {
-    "sha256": "e61ed34f09466d4630bf330eb87b444b6c1ae2608126f7a5cbf7f4dc9707b037",
-    "bytes": 31480369,
-    "lines": 23662,
+    "sha256": "327e80dff519ecd2b3d3aea00e3ff8c1184ca078d8b36cbfe8c1b691f27eda25",
+    "bytes": 31487327,
+    "lines": 23669,
     "gzip_bytes": null,
-    "cutId": "c42c0ce356fe6360039c238b0dd45e8d2851b02661ae514a525fa87d1fd79a75",
+    "cutId": "0f24798f0174455ea4ed4caf3db097bede4efc8aa326e767392c3d0c89e140ba",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1525,6 +1525,14 @@
       "summary": "Let itl decide in the dark run what the keeper of jobs does",
       "body": "The keeper of jobs collects results, starts a runner when one is needed, and has missing builds made. After each look that it saves, itl now says from the same facts what was due, and python3 factory dark show jobs compares both. itl does nothing of it itself.\n\nA saved look holds what the decision itself read, also what it read beside the queue's view: when it asked, whether a phase that has ended waits for the results, and which jobs finished in between. Nothing is read a second time for the record. The keeper's decisions stay the same: 768 variants of its proposals agreed with the earlier keeper, and a record that can't be saved never stops it.\n\nAXE-R's review is in this step: a wrong clock no longer holds up later comparisons, several jobs that wait for one build count as the keeper counts them, and an early setup without a permit asks for nothing. Checked with 527 tests of runner, keeper and dark run, 3 saved cases of a real keeper, the live queue (62 jobs, no difference), and 278 deliberate changes: the 33 to the keeper's own rule that no saved case notices all fail a unit test.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e61ed34f09466d4630bf330eb87b444b6c1ae2608126f7a5cbf7f4dc9707b037"
+    },
+    {
+      "change_id": "vvxpqlnpqwpqrsrslmqqqwxtnkrpxtpw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give code that is changed on purpose at most 2 GB of memory",
+      "body": "replay.py break changes the code in one place at a time and runs saved cases and tests against it. On 24 December a script of mine did the same outside the repository, without any limit, and used up the machine's memory: with one check removed, two jobs that supersede each other were listed again and again. The repository's own command stopped such code after some seconds, but it had no limit for memory either, and it runs twelve tests at once.\n\nNow this process and each one it starts may use 2 GB. An answer that runs out of memory counts as a noticed change. Tried with the change that caused the trouble: the test failed, and no process went above 600 MB.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "327e80dff519ecd2b3d3aea00e3ff8c1184ca078d8b36cbfe8c1b691f27eda25"
     }
   ],
   "logs": {
@@ -2524,6 +2532,15 @@
       "lines": 23662,
       "gzip_bytes": null,
       "cutId": "c42c0ce356fe6360039c238b0dd45e8d2851b02661ae514a525fa87d1fd79a75",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "327e80dff519ecd2b3d3aea00e3ff8c1184ca078d8b36cbfe8c1b691f27eda25": {
+      "url": null,
+      "bytes": 31487327,
+      "lines": 23669,
+      "gzip_bytes": null,
+      "cutId": "0f24798f0174455ea4ed4caf3db097bede4efc8aa326e767392c3d0c89e140ba",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
