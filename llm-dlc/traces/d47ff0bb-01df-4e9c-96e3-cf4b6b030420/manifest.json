@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-24T22:45:08.591Z",
-  "duration_seconds": 139763,
+  "ended": "2026-12-24T22:46:33.501Z",
+  "duration_seconds": 139848,
   "stats": {
     "turns": 32,
-    "api_calls": 998,
-    "tool_calls": 1402,
+    "api_calls": 1004,
+    "tool_calls": 1408,
     "tool_errors": 15,
     "compactions": 10,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2086,
-      "output_tokens": 1818139,
-      "cache_read_input_tokens": 344080191,
-      "cache_creation_input_tokens": 5355524
+      "input_tokens": 2098,
+      "output_tokens": 1824801,
+      "cache_read_input_tokens": 345866631,
+      "cache_creation_input_tokens": 5372671
     }
   },
   "tools": {
-    "Bash": 1334,
+    "Bash": 1340,
     "SendMessage": 16,
     "Agent": 14,
     "Write": 12,
@@ -196,24 +196,24 @@
     {
       "index": 10,
       "started": "2026-12-24T22:07:10.954Z",
-      "ended": "2026-12-24T22:45:08.591Z",
+      "ended": "2026-12-24T22:46:33.501Z",
       "turns": 3,
-      "api_calls": 33,
+      "api_calls": 39,
       "usage": {
-        "input_tokens": 70,
-        "output_tokens": 68163,
-        "cache_read_input_tokens": 5907008,
-        "cache_creation_input_tokens": 266236
+        "input_tokens": 82,
+        "output_tokens": 74825,
+        "cache_read_input_tokens": 7693448,
+        "cache_creation_input_tokens": 283383
       },
-      "peak_context_tokens": 287787
+      "peak_context_tokens": 304934
     }
   ],
   "log": {
-    "sha256": "c7964ea85b7a9b4b160dbef91db7095e1c5881caab0922ad15cb74a69ed2f816",
-    "bytes": 13039986,
-    "lines": 11020,
+    "sha256": "c04d0e899be1b624b6b88a67c937279f7219643e343929aa3ebc29d716e93572",
+    "bytes": 13091411,
+    "lines": 11066,
     "gzip_bytes": null,
-    "cutId": "34b131fa4da9877d30b0e9651ea967105a7b3994d805c4e1fe6d741a326dcc98",
+    "cutId": "5f48ad66b59234f359c76b80c569f5772e6b80402ec29d8b315937275ef67310",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1209,6 +1209,14 @@
       "summary": "Return briefs that were set aside in the order they had",
       "body": "A brief that is set aside remembers the briefs before and after it. Only those still on the queue counted. If two briefs side by side were set aside one after the other, both remembered the same brief before them. Released in that order, the second one came back in front of the first. With three neighbors, some orders put a brief at a wrong place in the queue.\n\nThe neighbors that are set aside themselves now count too, each in its place. A returning brief looks for its place among all of them. The stored form is the same, so the marks of today stay valid. Two marks written before this change that name the same brief before them can still come back in the wrong order. There are none at the moment: on a copy of the live queue, each of the five briefs that are set aside returns to its stored place.\n\nA unit test goes through all 1,050 sequences of setting aside and releasing two or three briefs. Before the change 210 of them ended in a wrong order. All 165 quick test files pass. The slower tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c7964ea85b7a9b4b160dbef91db7095e1c5881caab0922ad15cb74a69ed2f816"
+    },
+    {
+      "change_id": "zqsvkqkusxopwqwonqszxmlwszzwosxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reach the viewer test's socket by a short path",
+      "body": "The test of the live loop hook puts a Unix socket into its temporary folder. Linux allows 107 characters for such a path. With a long TMPDIR of its own, as one session had, the path took 109 and the test failed. That looked like a fault of the work under test.\n\nThe test now works in its temporary folder and names the socket there, as test_viewer_disclosure.py does. The missing socket of its last part is named the same way, so it is still missing and not merely too long to name.\n\nA quick test opens the socket and sends an event with a TMPDIR of over 107 characters. It failed before the change with \"AF_UNIX path too long\". The quick run also took in the changed test itself, which passed with an ordinary TMPDIR. A trial with the real hook and a path of 188 characters delivered its events. The other slower tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c04d0e899be1b624b6b88a67c937279f7219643e343929aa3ebc29d716e93572"
     }
   ],
   "logs": {
@@ -1992,6 +2000,15 @@
       "lines": 11020,
       "gzip_bytes": null,
       "cutId": "34b131fa4da9877d30b0e9651ea967105a7b3994d805c4e1fe6d741a326dcc98",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "c04d0e899be1b624b6b88a67c937279f7219643e343929aa3ebc29d716e93572": {
+      "url": null,
+      "bytes": 13091411,
+      "lines": 11066,
+      "gzip_bytes": null,
+      "cutId": "5f48ad66b59234f359c76b80c569f5772e6b80402ec29d8b315937275ef67310",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
