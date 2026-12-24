@@ -174,7 +174,9 @@ without a version stands for its newest release:
 "about": {"jdk": "21.0.13.0+9-tem", "jars": ["org.apache.avro:avro", "org.slf4j:slf4j-api:2.0.17"]}
 ```
 
-`result judge` and `result check` take that folder like a case.
+`result judge` and `result check` take that folder like a case. Put only `noticed` items there. The project in each
+link must match the folder. A release check records the JDK and the ordered list of JARs. Changing either calls for
+a new check, even when the program itself has not changed.
 
 ## Filing stays the user's
 

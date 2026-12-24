@@ -198,12 +198,16 @@ class ACheckout(sample.Published):
         thing = {"name": "small", **{key: value for key, value in SHORT.items() if key != "claim"}}
         self.write("plan.json", {**json.loads((self.root / sample.CASE / "plan.json").read_text()), "url": "https://github.com/acme/widgets/pull/7", "revisions": {"fix": "b" * 40}})
         alone, run = "verification/noticed/acme/widgets", {"release": "7.1.0", "standing": judged.release_check.standing([], {}, {}), "jdk": "21.0.13-tem"}
+        about = {"jdk": run["jdk"], "jars": ["org.acme:widgets"]}
 
         def beside(case, **changes):
             (self.root / case / "report").mkdir(parents=True, exist_ok=True)
             (self.root / case / "report/Lost.java").write_bytes(PROGRAM)
             item = {key: value for key, value in {**thing, "url": "https://github.com/acme/widgets/pull/9", **changes}.items() if value is not None}
-            (self.root / case / "judgments.json").write_text(json.dumps({"schema": judged.SCHEMA, "noticed": [item]}))
+            document = {"schema": judged.SCHEMA, "noticed": [item]}
+            if case == alone:
+                document["about"] = about
+            (self.root / case / "judgments.json").write_text(json.dumps(document))
             answer = judged.judge(self.root, case, by="a session", on="2026-12-24")
             row, = [row for row in upstream.results(self.root) if row["claim"] == "small"]
             return answer["needs"].get("small"), row
@@ -213,10 +217,11 @@ class ACheckout(sample.Published):
             self.assertEqual(upstream.cases_of(self.root, ["acme/widgets"]).count(case), 1)
             for missing, changes in (("attack", {"attack": None}), ("program", {"program": None, "shows": None}), ("url", {"url": "https://example.org/9"}), ("told", {"told": "yes"})):
                 needs, row = beside(case, **changes)
-                self.assertTrue(row["step"] in ("judge", "done") and (held_results.ASK if missing == "attack" else f'"{missing}"') in " ".join(needs), (missing, needs))
+                self.assertTrue(row["step"] == "judge" and (held_results.ASK if missing == "attack" else f'"{missing}"') in " ".join(needs), (missing, needs))
             (self.root / case / "runs/check").mkdir(parents=True)
             for printed, step in ((RIGHT, "judge"), (SHOWN, "file")):
-                (self.root / case / "runs/check/release.json").write_text(json.dumps(release({**run, "of": "-"}, release=printed)))
+                extra = {"about": about} if case == alone else {}
+                (self.root / case / "runs/check/release.json").write_text(json.dumps(release({**run, "of": "-", **extra}, release=printed)))
                 self.assertEqual(beside(case)[1]["step"], step)
             needs, row = beside(case, origin="pre-existing")
             text = upstream.report(self.root, row)["text"]
@@ -225,6 +230,14 @@ class ACheckout(sample.Published):
             with mock.patch.object(upstream, "withheld", return_value={case}):
                 self.assertNotIn(case, [row["case"] for row in upstream.results(self.root)])
             self.assertEqual([beside(case, told=told)[1]["step"] for told in ("https://github.com/acme/widgets/issues/10", "no: they say so on the page")], ["told", "done"])
+            if case == alone:
+                ready = beside(case)[1]
+                self.assertEqual(beside(case, url="https://github.com/acme/other/issues/5")[1]["step"], "judge")
+                self.assertEqual(beside(case, url=None)[1]["step"], "judge")
+                about["jars"] = ["org.acme:changed"]
+                self.assertEqual(beside(case)[1]["step"], "check")
+                with self.assertRaises(upstream.Problem):
+                    upstream.report(self.root, ready)
             shutil.rmtree(self.root / case / "runs")
             (self.root / case / "judgments.json").unlink()
 

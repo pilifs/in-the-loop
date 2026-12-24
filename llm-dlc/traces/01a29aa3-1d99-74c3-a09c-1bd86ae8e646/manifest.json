@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-24T02:15:21.774Z",
-  "duration_seconds": 187749,
+  "ended": "2026-12-24T02:46:28.093Z",
+  "duration_seconds": 189615,
   "stats": {
     "turns": 13,
-    "api_calls": 2760,
-    "tool_calls": 5564,
+    "api_calls": 2817,
+    "tool_calls": 5680,
     "tool_errors": 57,
     "compactions": 7,
     "peak_context_tokens": 550457,
     "usage": {
-      "input_tokens": 3995234,
-      "output_tokens": 917921,
-      "cache_read_input_tokens": 743115811,
+      "input_tokens": 4469787,
+      "output_tokens": 942543,
+      "cache_read_input_tokens": 765434021,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2731,
-    "Bash": 2638,
-    "apply_patch": 184,
+    "exec": 2788,
+    "Bash": 2693,
+    "apply_patch": 188,
     "sleep": 8,
     "send_message_to_user_async": 3
   },
@@ -123,6 +123,13 @@
     "~/.cache/in-the-loop/spy-enhancements-review/preview/engine/local/src/lib.rs",
     "~/.cache/in-the-loop/spy-proof-outcomes-review/code22/llm-dlc/tools/review_candidates.py",
     "~/.cache/in-the-loop/spy-proof-outcomes-review/code22/llm-dlc/tools/test_review_candidates.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/code23/factory/commands/upstream.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/code23/factory/test_commands.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/code23/llm-dlc/tools/judged_results.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/code23/llm-dlc/tools/release_check.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/code23/llm-dlc/tools/test_release_check.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/code23/llm-dlc/tools/test_upstream_results.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/code23/llm-dlc/tools/upstream_results.py",
     "~/.cache/in-the-loop/spy-proof-outcomes-review/draft/factory/landing/writer_checks.py",
     "~/.cache/in-the-loop/spy-proof-outcomes-review/draft/llm-dlc/tools/checkpoint.py",
     "~/.cache/in-the-loop/spy-proof-outcomes-review/draft/llm-dlc/tools/held_results.py",
@@ -217,6 +224,7 @@
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_writer_review.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/upstream_results.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/verification/experiments/finding-confirmation/README.md",
+    "~/code/in-the-loop-spy-proof-outcomes-review/verification/noticed/README.md",
     "~/code/in-the-loop-spy-proof-outcomes-review/verification/projects/spring-projects/spring-batch/5367/2dd83d7342fe29e37147ecde4c389dacbdde906c-c91b8ac7b34b9738b2aba93ebe28b4024062545b/judgments.json"
   ],
   "context_windows": [
@@ -321,24 +329,24 @@
     {
       "index": 7,
       "started": "2026-12-24T00:37:58.515Z",
-      "ended": "2026-12-24T02:15:21.774Z",
+      "ended": "2026-12-24T02:46:28.093Z",
       "turns": 0,
-      "api_calls": 305,
+      "api_calls": 362,
       "usage": {
-        "input_tokens": 361757,
-        "output_tokens": 90434,
-        "cache_read_input_tokens": 65896734,
+        "input_tokens": 836310,
+        "output_tokens": 115056,
+        "cache_read_input_tokens": 88214944,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 363606
+      "peak_context_tokens": 428833
     }
   ],
   "log": {
-    "sha256": "f0edebccfd159339f7ad96d20e6a0664dfc947b0fc60545be788f7b9ea27745b",
-    "bytes": 29529056,
-    "lines": 22868,
+    "sha256": "c75e3ad9e5535b47bb425c8291862fa0fe14350cbea078824311a1e686c44520",
+    "bytes": 30095355,
+    "lines": 23325,
     "gzip_bytes": null,
-    "cutId": "1b0b34320d09b164808e3699fd00c7cf7209e161164dc59be455fcc7b7d010d0",
+    "cutId": "53cb77fcf3ca22d244b06b0b9d2bda67d51f744d9b49b82c1c9b1d5548916cde",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -767,6 +775,14 @@
       "summary": "Link fixture findings to the table in their review",
       "body": "The review for example 341 lists the finding in a table with no per-claim heading. Open that page directly and keep the individual section links for ordinary reviews.\n\nOn SPY's new page all 168 candidate identifiers occur once. Checked 363 local links and 136 remaining section links. All four page tests, 1,563 quick tests, 77 replays and the guide and retirement checks passed.",
       "log_sha256": "f0edebccfd159339f7ad96d20e6a0664dfc947b0fc60545be788f7b9ea27745b"
+    },
+    {
+      "change_id": "ntppspwmqxktunysvllqrzonznmryqvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind standalone findings to their JDK and ordered class path",
+      "body": "A standalone program has no prior proof job to identify its inputs. Include the requested JDK and JAR list in the readiness key and the record of each check. Discard stale outputs on changed inputs or project identity. Handle invalid links, filing answers and nontext values without losing the rest of the list.\n\nThree distinct configurations now select three distinct readiness keys. Simulated matching and unrelated outputs for twelve findings in eight folders, including held cases. The isolated job test passed with a local stand-in. All 34 other focused tests, 1,648 quick tests, 77 replays and the guide and inventory checks passed.",
+      "log_sha256": "c75e3ad9e5535b47bb425c8291862fa0fe14350cbea078824311a1e686c44520"
     }
   ],
   "logs": {
@@ -1244,6 +1260,15 @@
       "lines": 22868,
       "gzip_bytes": null,
       "cutId": "1b0b34320d09b164808e3699fd00c7cf7209e161164dc59be455fcc7b7d010d0",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "c75e3ad9e5535b47bb425c8291862fa0fe14350cbea078824311a1e686c44520": {
+      "url": null,
+      "bytes": 30095355,
+      "lines": 23325,
+      "gzip_bytes": null,
+      "cutId": "53cb77fcf3ca22d244b06b0b9d2bda67d51f744d9b49b82c1c9b1d5548916cde",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }

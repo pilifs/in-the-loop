@@ -1,6 +1,7 @@
 # Noticed without a case
 
 Things that another project might want to hear and that no case has the JARs of, one folder for each project.
+Use that project's pull request or issue link. Rerun the check if you change the JDK or the order or versions of the JARs.
 [How to add one](../../llm-dlc/finding-confirmation.md#what-you-noticed-beside-the-claims) ·
 What is ready and what is missing: `python3 factory upstream`
 

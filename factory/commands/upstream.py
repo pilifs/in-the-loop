@@ -19,9 +19,10 @@ def plain(rows: list[dict]) -> list[dict]:
 
 
 def line(row: dict) -> str:
-    owner, name, _, number = row["url"].split("/")[3:7]
+    parts = row["url"].split("/")[3:7]
+    project = "/".join(parts[:2]) + (f" #{parts[3]}" if len(parts) == 4 else "")
     more = f" (and {row['alike']} more of the same cause)" if row["alike"] else ""
-    return f"{row['id']}  {KIND.get(row['outcome'], 'result'):8} {owner}/{name} #{number}: {cut(row['title'], 110)}{more}"
+    return f"{row['id']}  {KIND.get(row['outcome'], 'result'):8} {project}: {cut(row['title'], 110)}{more}"
 
 
 def short(rows: list[dict]) -> str:

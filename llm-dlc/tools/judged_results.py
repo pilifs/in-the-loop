@@ -150,7 +150,9 @@ def linked(value):
 def matches(row: dict, release: dict | None) -> bool:
     """Only a check of the measured job on this pair can supply a version or test date. A noticed thing has no such job."""
     if row.get("kind") == NOTICED:
-        return isinstance(release, dict)
+        return (isinstance(release, dict) and release.get("about") == row.get("about")
+                and release.get("revisions", row["revisions"]) == row["revisions"]
+                and str(release.get("url", row["sourceUrl"])).lower() == row["sourceUrl"].lower())
     receipt = row["evidence"].get("fix") or ""
     job = re.search(r"(?:^|/)runs/([^/]+)/", receipt)
     return bool(isinstance(release, dict) and job and release.get("of") == job[1]
@@ -477,6 +479,10 @@ def proposals(root: Path, case: str, rows: list[dict], judged: dict, *, newest_s
     return list(grouped(records, judgments).values()), {claim: lacking for claim, lacking in needs.items() if lacking}
 
 
+def declined(value) -> bool:
+    return isinstance(value, str) and bool(re.match(r"no\b\W+\w+", value))
+
+
 def noticed(root: Path, case: str, document: dict) -> list[dict]:
     """What DOCUMENT, the judgments.json of CASE, holds beside its results: each thing in the form of a result, so that the
     list and the report treat both alike, with its `answers` and what it still `needs`."""
@@ -486,19 +492,29 @@ def noticed(root: Path, case: str, document: dict) -> list[dict]:
     for item in document[NOTICED]:
         answers = linked({key: value for key, value in item.items() if key not in BESIDE})
         where = item.get("url", plan["url"])
-        known = isinstance(where, str) and bool(re.fullmatch(r"https://github\.com/[^/]+/[^/]+/(pull|issues)/\d+", where))
+        known = (isinstance(where, str) and bool(re.fullmatch(r"https://github\.com/[^/]+/[^/]+/(pull|issues)/\d+", where))
+                 and where.lower().split("/")[:5] == plan["url"].lower().split("/")[:5])
         row = {"id": "NT-" + confirmation.digest([case, item["name"]])[:10], "claim": item["name"], "kind": NOTICED, "statement": item["name"], "shape": "",
                "url": where if known else plan["url"], "pullRequest": "landed", "revisions": plan["revisions"], "review": f"{case}/review.json",
-               "observedSha256": "", "told": item.get("told"), "answers": answers}
+               "observedSha256": "", "sourceUrl": plan["url"], "told": item.get("told"), "answers": answers}
         source = release_check.program_path(root, case, answers.get("program"))
-        row["release"] = own = current_output(answers, release, source.read_bytes() if source else None)
+        problem = None
+        if source and release_check.without_a_case(case):
+            try:
+                row["about"] = release_check.by_name(root, case, document)
+            except release_check.Problem as error:
+                problem = str(error)
+        own = current_output(answers, release, source.read_bytes() if source else None)
+        row["release"] = own = own if not problem and matches(row, own) else None
         needs = missing(case, row, {}, answers, own, runnable="steps" not in answers)
-        worth = answers.get("outcome") in ("report", "ask")
+        if problem:
+            needs.append(problem)
+        worth = answers.get("outcome") in ("report", "ask") and not reported(answers)
         if not known:
             needs.append('"url": the pull request where it was noticed')
         if worth and not source and "steps" not in answers:
             needs.append('"program": report/NAME.java beside this file, which shows it by itself')
-        if row["told"] is not None and not a_link(row["told"]) and not re.match(r"no\b\W+\w+", str(row["told"])):
+        if row["told"] is not None and not a_link(row["told"]) and not declined(row["told"]):
             needs.append('"told": the link of the report, or "no: REASON" if the user decided against it')
         # What is known about the release can stand in for a check, but not for a program that shows nothing.
         if worth and not needs and source and not any(shown_by(answers, own, place) for place in ("release", "merge")):
@@ -591,6 +607,8 @@ def judge(root: Path, case: str, *, by: str, on: str) -> dict:
     original = file.read_bytes() if file.is_file() else None
     judged = checked(json.loads(original)) if original is not None else {}
     judged = {**judged, "schema": SCHEMA, "by": judged.get("by") or by, "on": judged.get("on") or on, "results": judged.get("results") or []}
+    if alone and judged["results"]:
+        raise ValueError('A folder without a case has no claims. Use "noticed" instead of "results"')
     beside = noticed(root, case, judged)
     lacking = {row["claim"]: row["needs"] for row in beside if row["needs"]}
     if alone:

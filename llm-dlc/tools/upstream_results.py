@@ -83,8 +83,10 @@ def step(row: dict, judgment: dict | None, release: dict | None, program: bytes 
 def step_beside(row: dict) -> tuple[str, str]:
     """How far a noticed thing is. Its answers say all, since no landing has to record them."""
     record, release = row["confirmation"], judged.ASK_RELEASE.format(posixpath.dirname(row["review"]))
-    if row["told"]:
-        return (TOLD, row["told"]) if judged.a_link(row["told"]) else (DONE, "declined")
+    if judged.a_link(row["told"]):
+        return TOLD, row["told"]
+    if judged.declined(row["told"]):
+        return DONE, "declined"
     if row["needs"]:
         return (CHECK, ASK[CHECK]) if row["needs"] == [release] else (JUDGE, ASK[JUDGE])
     if record["action"] in judged.reports.DRAFTS:
@@ -222,7 +224,8 @@ def entry(row: dict, answers: dict, release: dict | None, program: Path | None, 
     """One line of the list, and what its report is written from."""
     case, record, title = posixpath.dirname(row["review"]), row.get("confirmation") or {}, answers.get("title")
     return {"id": row["id"], "case": case, "claim": row["claim"], "url": row["url"], "of": record.get("primary", row["id"]),
-            "title": title if judged.a_title(title) else record.get("title") or row["statement"], "step": now, "needs": needs.replace("CASE", case), "outcome": answers.get("outcome"),
+            "title": title if judged.a_title(title) else record.get("title") or row["statement"], "step": now, "needs": needs.replace("CASE", case),
+            "outcome": answers.get("outcome") if isinstance(answers.get("outcome"), str) else None,
             "newest": judged.newest(row, release, answers)[1], "strength": strength(row, answers), "parts": (row, answers, release, program)}
 
 
@@ -269,6 +272,8 @@ def report(root: Path, ready: dict) -> dict:
     if ready["step"] != FILE or hidden(case, withheld(root)):
         raise Problem("This result is unavailable for reporting")
     row, answers, release, _ = ready["parts"]
+    if row.get("about") and row["about"] != release_check.by_name(root, case):
+        raise Problem("The JDK or JARs changed. Check the program again before reporting")
     program = release_check.program_path(root, case, answers.get("program"))
     data = program.read_bytes() if program else None
     if judged.current_output(answers, release, data) != release:

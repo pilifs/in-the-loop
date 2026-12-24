@@ -167,10 +167,14 @@ def without_a_case(case) -> str | None:
     return path if ALONE.fullmatch(path) and ".." not in Path(path).parts else None
 
 
-def by_name(root: Path, case: str) -> dict:
+def by_name(root: Path, case: str, document: dict | None = None) -> dict:
     """What the programs of such a folder run on: its judgments.json names the JDK, and the JARs as Maven does."""
-    about = load(root / case / "judgments.json").get("about") if (root / case / "judgments.json").is_file() else None
-    if (not isinstance(about, dict) or set(about) != {"jdk", "jars"} or not re.fullmatch(r"[\w.+-]+", str(about["jdk"])) or not about["jars"]
+    file = root / case / "judgments.json"
+    if document is None:
+        document = load(file) if file.is_file() else {}
+    about = document.get("about")
+    if (not isinstance(about, dict) or set(about) != {"jdk", "jars"} or not isinstance(about["jdk"], str)
+            or not re.fullmatch(r"[\w.+-]+", about["jdk"]) or about["jdk"] in (".", "..") or not about["jars"]
             or not isinstance(about["jars"], list) or not all(isinstance(jar, str) and NAMED.fullmatch(jar) for jar in about["jars"])):
         raise Problem(f'{case}/judgments.json needs "about": {{"jdk": A FOLDER OF {JDKS.name}, "jars": ["GROUP:ARTIFACT" for the newest release, "GROUP:ARTIFACT:VERSION", ...]}}')
     return about
@@ -520,6 +524,7 @@ def record(source: dict, prepared: dict, said: dict) -> dict:
     """What the case keeps: which release, how it was put together, what the program said there and what follows."""
     plan = source["plan"]
     return {"schema": SCHEMA, "url": plan["url"], "revisions": plan["revisions"], "job": os.environ.get("VERIFY_JOB_ID"), "of": source["job"],
+            **({"about": {"jdk": source["jdk"].name, "jars": source["names"]}} if "names" in source else {}),
             "at": datetime.now(timezone.utc).date().isoformat(), "jdk": source["jdk"].name, **{key: prepared[key] for key in ("artifact", "release", "was", "jars", "notes")},
             "observations": said, "standing": standing(plan["claims"], source["tested"], said)}
 
@@ -577,8 +582,12 @@ def why(error: Exception) -> str:
 
 def unable(root: Path, case: str, job: str, problem: str) -> dict:
     plan = plan_of(root, case)
+    details = {}
+    if without_a_case(case):
+        with contextlib.suppress(*UNABLE):
+            details["about"] = by_name(root, case)
     return {"schema": SCHEMA, "url": plan["url"], "revisions": plan["revisions"], "job": os.environ.get("VERIFY_JOB_ID"), "of": job,
-            "at": datetime.now(timezone.utc).date().isoformat(), "problem": " ".join(problem.split())[:400]}
+            "at": datetime.now(timezone.utc).date().isoformat(), "problem": " ".join(problem.split())[:400], **details}
 
 
 def answered(root: Path, case: str, job: str, answer: dict, folder: Path) -> dict:
@@ -639,16 +648,19 @@ def operation(root: Path, jobs: dict[str, str]) -> dict:
     """What the check needs before it can start (jobs/README.md#what-the-operation-binds): the published JARs, which `fetch`
     chooses behind an open door, and what this machine holds of each case. JOBS: the job that measured each case."""
     reads, named = set(), [f"{case}@{job}" for case, job in jobs.items()]
+    # A standalone check has no measurement job to identify its class path. Its order matters too.
+    inputs = {case: by_name(root, case) for case in jobs if without_a_case(case)}
     for case, job in jobs.items():
         setup, run = setup_of(root, case), root / case / "runs" / job / "runtime.json"
-        name = by_name(root, case)["jdk"] if without_a_case(case) else load(run)["jdk"] if run.is_file() else Path((setup.get("jdk") or {}).get("path") or "").name
+        name = inputs[case]["jdk"] if case in inputs else load(run)["jdk"] if run.is_file() else Path((setup.get("jdk") or {}).get("path") or "").name
         if not name:
             raise Problem(f"{case}: its setup does not say which JDK it runs on")
         # What is gone by now is left out, so that its case alone says so and the others go on.
         reads.update(place for place in (jdk_of(setup, name), *itertools.chain(*held(root, setup))) if place.is_dir())
     spelled = lambda place: f"~/{place.relative_to(HOME)}" if place.is_relative_to(HOME) else str(place)
     return {"schema": "itl-readiness-operation/v1", "title": f"Newest releases for {len(jobs)} cases", "level": "readable",
-            "describes": {"task": "newest release", "cases": named, "on": datetime.now(timezone.utc).date().isoformat(), "platform": "linux-x86_64"},
+            "describes": {"task": "newest release", "cases": named, "on": datetime.now(timezone.utc).date().isoformat(), "platform": "linux-x86_64",
+                          **({"about": inputs} if inputs else {})},
             "base": {"path": "/usr/share/base-files", "why": "Nothing is prepared. Every published JAR comes through the door."},
             "reads": sorted(map(spelled, reads)), "door": {"tools": []}, "repositories": [CENTRAL],
             "task": {"steps": [{"name": "Choose the releases", "run": f'{TOOL} fetch "$ITL_READINESS_OUT" {shlex.join(named)}'}], "timeout": 3600},

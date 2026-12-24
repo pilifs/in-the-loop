@@ -160,13 +160,19 @@ class OnAMachine(unittest.TestCase):
         with self.assertRaisesRegex(Problem, "has no program"):
             rc.job(self.root, [folder])
         self.write(folder + "/report/Shown.java", "public class Shown { }")
-        for about in (None, {"jdk": "21", "jars": []}, {"jdk": "../21", "jars": ["org.acme:tool"]}, {"jdk": "21", "jars": ["org/acme/tool.jar"]}):
+        for about in (None, {"jdk": "21", "jars": []}, {"jdk": "../21", "jars": ["org.acme:tool"]}, {"jdk": "21", "jars": ["org/acme/tool.jar"]},
+                      {"jdk": 21, "jars": ["org.acme:tool"]}, {"jdk": "..", "jars": ["org.acme:tool"]}):
             self.write(folder + "/judgments.json", {"about": about, "noticed": [{"name": "small", "program": "report/Shown.java"}]})
             with self.assertRaisesRegex(Problem, 'needs "about"'):
                 rc.job(self.root, [folder])
         self.write(folder + "/judgments.json", {"about": {"jdk": "21", "jars": ["org.acme:tool", "org.dep:lib:1.0"]}, "noticed": [{"name": "small", "program": "report/Shown.java"}]})
         spec, operation, inputs = rc.job(self.root, [folder])
         self.assertEqual((inputs, spec["outputs"], readiness.problems(operation)), ([], [folder + "/runs"], []))
+        about = operation["describes"]["about"][folder]
+        self.assertEqual(rc.unable(self.root, folder, "-", "not available")["about"], about)
+        for other in ({**about, "jdk": "17"}, {**about, "jars": list(reversed(about["jars"]))}):
+            self.write(folder + "/judgments.json", {"about": other, "noticed": [{"name": "small", "program": "report/Shown.java"}]})
+            self.assertNotEqual(readiness.key(rc.job(self.root, [folder])[1]), readiness.key(operation))
         jar = self.root / "any.jar"
         jar.write_bytes(b"bytes")
         central = mock.Mock(versions=lambda *_: ["1.0", "2.0", "3.0-M1"], jar=lambda group, artifact, version, _: None if version == "9" else jar)
@@ -300,6 +306,7 @@ class AsAJob(unittest.TestCase):
         self.assertEqual(shown, {"report/Shown.java": ({"exit": 3, "output": "old"}, {"exit": 3, "output": "new"})})
         self.assertIn("write down the Maven group", second["problem"])
         self.assertEqual((alone["release"], alone["jdk"], alone["programs"]["report/Alone.java"]["release"]), ("1.1", JDK.name, {"exit": 0, "output": "old"}))
+        self.assertEqual(alone["about"], {"jdk": JDK.name, "jars": ["org.acme:tool:1.1"]})
 
 
 if __name__ == "__main__":
