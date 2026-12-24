@@ -1,5 +1,6 @@
 """How far a result is on its way to another project follows from its case. The text of a report comes from there too."""
 import hashlib
+import io
 import json
 import shutil
 import unittest
@@ -102,6 +103,12 @@ class Reports(unittest.TestCase):
                 self.assertIn(said, upstream.on_main(cause))
             self.assertEqual(read.call_args.args, ("acme/widgets/HEAD/Count.java",))
         self.assertEqual(upstream.on_main(None), "")
+        block = "a\nb\nc\nd\ne\nf\ng"
+        for anchor, old, new in (("1", "run();", "rerun();"), ("1", "run", "running"),
+                                 ("1", 'return "a b";', 'return "ab";'), ("8", block, block),
+                                 ("1-L7", block, block[:-1] + "h"), ("4", block + "\n" + block, block)):
+            with mock.patch.object(upstream, "urlopen", side_effect=[io.BytesIO(data.encode()) for data in (old, new)]):
+                self.assertIn("LOOK FIRST", upstream.on_main(cause[:-1] + anchor), anchor)
 
     def test_a_form_is_filled_in_where_the_project_has_one(self):
         cards = {"owners": {"acme": {"security": "https://acme.org/security"}}, "projects": {"acme/gears": {"reports": "https://jira.acme.org/GEARS"}}}

@@ -154,26 +154,38 @@ def written(row: dict, answers: dict, release: dict | None, program: str | None,
 
 
 def page(place: str) -> list[str]:
-    """The lines of a public file on GitHub, without their spaces."""
+    """Keep spaces inside source lines. They can be part of the value a program returns."""
     with urlopen(f"https://raw.githubusercontent.com/{place}", timeout=10) as answer:
-        return ["".join(line.split()) for line in answer.read().decode("utf-8", "replace").splitlines()]
+        return answer.read().decode("utf-8").splitlines()
 
 
 def on_main(cause: str | None) -> str:
     """Whether the lines around CAUSE still stand on the project's main branch. Weeks can pass between a judgment and its
     report, and what was repaired meanwhile may not be released yet."""
-    link = re.match(r"https://github\.com/([^/]+/[^/]+)/blob/([0-9a-fA-F]{7,40})/([^#]+)#L(\d+)", cause or "")
+    link = re.fullmatch(r"https://github\.com/([^/]+/[^/]+)/blob/([0-9a-fA-F]{7,40})/([^#]+)#L(\d+)(?:C\d+)?(?:-L(\d+)(?:C\d+)?)?", cause or "")
     if not link:
         return ""
-    project, commit, path, number = link.groups()
+    project, commit, path, start, end = link.groups()
     now = f"https://github.com/{project}/blob/HEAD/{path}"
     try:
-        then, today = (page(f"{project}/{at}/{path}") for at in (commit, "HEAD"))
-    except (OSError, HTTPException) as error:
+        first, last = int(start), int(end or start)
+        then = page(f"{project}/{commit}/{path}")
+        if not 1 <= first <= last <= len(then) or not any(line.strip() for line in then[first - 1:last]):
+            return f"LOOK FIRST: the link does not identify a source line in the cited file. Check it against {now}"
+        today = page(f"{project}/HEAD/{path}")
+    except (OSError, HTTPException, ValueError) as error:
         return f"The main branch could not be looked up ({error}). Compare it before you send anything: {now}"
-    around = "\n".join(filter(None, then[max(0, int(number) - 4):int(number) + 3]))
-    return ("The code behind it is the same on the main branch today." if around and around in "\n".join(filter(None, today)) else
-            f"LOOK FIRST: the code behind it has changed on the main branch since it was judged: {now}")
+    # Match complete lines, including the whole cited range. A second copy can survive a change to the first.
+    around = "\n" + "\n".join(then[max(0, first - 4):last + 3]) + "\n"
+
+    def unique(lines):
+        text = "\n" + "\n".join(lines) + "\n"
+        first_match = text.find(around)
+        return first_match >= 0 and first_match == text.rfind(around)
+
+    if then == today or (unique(then) and unique(today)):
+        return "The cited source excerpt is the same on the main branch today."
+    return f"LOOK FIRST: the cited lines changed or could not be matched uniquely on the main branch. Check {now}"
 
 
 def address(place: str, title: str, text: str) -> str:

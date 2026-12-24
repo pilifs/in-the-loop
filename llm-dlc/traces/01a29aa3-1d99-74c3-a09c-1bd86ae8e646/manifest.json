@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-24T03:18:37.194Z",
-  "duration_seconds": 191544,
+  "ended": "2026-12-24T03:30:18.614Z",
+  "duration_seconds": 192246,
   "stats": {
     "turns": 13,
-    "api_calls": 2870,
-    "tool_calls": 5788,
+    "api_calls": 2899,
+    "tool_calls": 5846,
     "tool_errors": 57,
     "compactions": 7,
     "peak_context_tokens": 550457,
     "usage": {
-      "input_tokens": 4516470,
-      "output_tokens": 965272,
-      "cache_read_input_tokens": 789354677,
+      "input_tokens": 4540913,
+      "output_tokens": 976425,
+      "cache_read_input_tokens": 803509551,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2841,
-    "Bash": 2746,
-    "apply_patch": 190,
+    "exec": 2870,
+    "Bash": 2774,
+    "apply_patch": 191,
     "sleep": 8,
     "send_message_to_user_async": 3
   },
@@ -132,6 +132,11 @@
     "~/.cache/in-the-loop/spy-proof-outcomes-review/code23/llm-dlc/tools/upstream_results.py",
     "~/.cache/in-the-loop/spy-proof-outcomes-review/code24/llm-dlc/tools/test_upstream_results.py",
     "~/.cache/in-the-loop/spy-proof-outcomes-review/code24/llm-dlc/tools/upstream_results.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/code27/factory/commands/upstream.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/code27/factory/test_commands.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/code27/llm-dlc/finding-confirmation.md",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/code27/llm-dlc/tools/test_upstream_results.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/code27/llm-dlc/tools/upstream_results.py",
     "~/.cache/in-the-loop/spy-proof-outcomes-review/draft/factory/landing/writer_checks.py",
     "~/.cache/in-the-loop/spy-proof-outcomes-review/draft/llm-dlc/tools/checkpoint.py",
     "~/.cache/in-the-loop/spy-proof-outcomes-review/draft/llm-dlc/tools/held_results.py",
@@ -331,24 +336,24 @@
     {
       "index": 7,
       "started": "2026-12-24T00:37:58.515Z",
-      "ended": "2026-12-24T03:18:37.194Z",
+      "ended": "2026-12-24T03:30:18.614Z",
       "turns": 0,
-      "api_calls": 415,
+      "api_calls": 444,
       "usage": {
-        "input_tokens": 882993,
-        "output_tokens": 137785,
-        "cache_read_input_tokens": 112135600,
+        "input_tokens": 907436,
+        "output_tokens": 148938,
+        "cache_read_input_tokens": 126290474,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 474937
+      "peak_context_tokens": 499036
     }
   ],
   "log": {
-    "sha256": "7e433b5a5b88a2d20968625937e4d0d7780cdab4e10e220870eeb5444f4ffc29",
-    "bytes": 30471665,
-    "lines": 23768,
+    "sha256": "d7ce0cd79f7dccdba8c0bd478d70a366617aba870a6193bf903b0a385ba33353",
+    "bytes": 30683298,
+    "lines": 24009,
     "gzip_bytes": null,
-    "cutId": "7b4530e49b29b694ddc85d38a7ac690f13f7efb3823d7b4271cf2de918a9937c",
+    "cutId": "5926321e6cd0becf3d7f159f6d5c034c9db2b25859c79e9deb708f9212a12159",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -801,6 +806,14 @@
       "summary": "Require a source line for each new report or question",
       "body": "Validate GitHub links against the project and a commit with a line anchor. Keep a typo or cycle in a noticed item's cause from presenting it as a separate draft with no source. The check covers the link structure, while the reviewer checks the live branch.\n\nAll 35 current primary references passed. Eight invalid cases returned for judgment. A disposable projection preserved all 168 candidate IDs and 363 links. All 23 focused tests, 1,523 quick tests, 77 replays and 187 guide checks passed.",
       "log_sha256": "7e433b5a5b88a2d20968625937e4d0d7780cdab4e10e220870eeb5444f4ffc29"
+    },
+    {
+      "change_id": "wstlkmtlusvlrskpswvpksvtwukxyuqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check full source ranges and surface warnings in JSON",
+      "body": "A report could say the code was unchanged after a literal changed, an edit was made to the end of the cited range or only a substring matched. Match the complete source lines with their context and ask for a manual check on ambiguous matches or invalid coordinates. One lookup supplies the same information in text and JSON.\n\nCompared thirteen simulated source pairs and error conditions without a network, and checked both output formats. All 27 focused tests, 1,515 quick tests, 77 replays, the cost inventory and 187 guide checks passed.",
+      "log_sha256": "d7ce0cd79f7dccdba8c0bd478d70a366617aba870a6193bf903b0a385ba33353"
     }
   ],
   "logs": {
@@ -1305,6 +1318,15 @@
       "lines": 23768,
       "gzip_bytes": null,
       "cutId": "7b4530e49b29b694ddc85d38a7ac690f13f7efb3823d7b4271cf2de918a9937c",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "d7ce0cd79f7dccdba8c0bd478d70a366617aba870a6193bf903b0a385ba33353": {
+      "url": null,
+      "bytes": 30683298,
+      "lines": 24009,
+      "gzip_bytes": null,
+      "cutId": "5926321e6cd0becf3d7f159f6d5c034c9db2b25859c79e9deb708f9212a12159",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }

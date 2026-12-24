@@ -193,9 +193,10 @@ python3 factory upstream show ID        # the text, and the project's form with 
 ```
 
 The list omits held cases. A report needs the recorded judgment and the matching program output. If the
-answers change, review them again and let the new judgment land before using the draft. `upstream show` also looks at
-the project's main branch at that moment, and says first if the code behind the report has changed since. No command
-files anything. The user reports a result or decides against it, and notes that at their own terminal:
+answers change, review them again and let the new judgment land before using the draft. For a GitHub source link,
+`upstream show` reads that file at the cited commit and at the current default branch. It compares the cited lines
+and their immediate context. A match says nothing about changes elsewhere in the project. The same message appears
+in `onMain` with `--json`. No command files anything. The user reports a result or decides against it at their own terminal.
 
 ```sh
 python3 llm-dlc/tools/review_candidates.py choice ID reported --issue URL --why TEXT    # or declined, handled, pending

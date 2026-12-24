@@ -63,7 +63,7 @@ def upstream(project=""):
 def show(id):
     """The text of a report or question, where it goes, and how to note that you sent it.
 
-    Nothing is sent from here. It only looks whether the code behind it has changed on the project's main branch.
+    For a GitHub source link this reads the cited file and the project's current file. It never sends the report.
     """
     row = next((row for row in view() if row["id"].lower() == id.lower()), None)
     if not row:
@@ -76,7 +76,8 @@ def show(id):
     choice, file = f"python3 llm-dlc/tools/review_candidates.py choice {row['id']}", f"{row['case']}/judgments.json"
     noted = ([f'Sent: write "told": "LINK" beside "name": "{row["claim"]}" in {file}, or let an agent do it', 'Not worth their time: the same with "no: REASON"']
              if row["id"].startswith("NT-") else [f"Sent: {choice} reported --issue URL --why TEXT", f"Not worth their time: {choice} declined --why TEXT"])
-    return Answer([line(row), row["newest"], *filter(None, [tool.on_main(text["cause"])]), f"Who notices: {text['notice']['who']} ({text['notice']['effect']}, {text['notice']['input']} input)",
+    on_main = tool.on_main(text["cause"])
+    return Answer([line(row), row["newest"], *([on_main] if on_main else []), f"Who notices: {text['notice']['who']} ({text['notice']['effect']}, {text['notice']['input']} input)",
                    f"Against it: {text['against']}", *([f"They ask for: {text['wants']}"] if text["wants"] else []), "", f"# {row['title']}", "", text["text"],
                    f"Send it here: {text['to']}", *noted],
-                  {**plain([row])[0], **text}, whole=True)
+                  {**plain([row])[0], **text, "onMain": on_main}, whole=True)

@@ -307,6 +307,21 @@ class Words(unittest.TestCase):
         for suffix, target in (("", "acme/widgets"), ("/pull/7", "acme/widgets #7"), ("/issues/9", "acme/widgets #9")):
             self.assertIn(f"{target}: A lost widget", upstream.line({**row, "url": url + suffix}))
 
+    def test_a_main_branch_warning_reaches_the_text_and_json_from_one_lookup(self):
+        from factory.commands import upstream
+
+        row = dict(id="RC-0123456789", step="file", url="https://github.com/acme/widgets/pull/7", case="a/case",
+                   claim="count", title="A lost widget", outcome="report", newest="Latest release", alike=0)
+        tool = mock.Mock()
+        tool.report.return_value = dict(text="Report", cause="a line", notice=dict(who="users", effect="data", input="ordinary"),
+                                        wants=None, against="Another reading", to="https://example.org/")
+        tool.on_main.return_value = "Check the source first"
+        with mock.patch.object(upstream, "view", return_value=[row]), mock.patch.object(upstream, "load", return_value=tool):
+            answer = upstream.show(row["id"])
+        self.assertIn(tool.on_main.return_value, answer.lines)
+        self.assertEqual(answer.data["onMain"], tool.on_main.return_value)
+        tool.on_main.assert_called_once_with("a line")
+
     def test_a_time_is_as_long_as_it_has_to_be(self):
         from datetime import datetime, timezone
         now = datetime(2026, 12, 23, 10, tzinfo=timezone.utc)
