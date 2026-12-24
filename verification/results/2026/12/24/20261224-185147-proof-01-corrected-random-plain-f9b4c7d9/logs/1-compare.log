@@ -1,0 +1,31 @@
+plain       seed 1: 100 methods, 375 claims, 375 decided, 0 wrong, 5.2 s
+plain       seed 2: 100 methods, 362 claims, 354 decided, 0 wrong, 18.1 s
+plain       seed 3: 100 methods, 379 claims, 376 decided, 0 wrong, 13.6 s
+plain       seed 4: 100 methods, 371 claims, 359 decided, 0 wrong, 27.2 s
+plain       seed 5: 100 methods, 367 claims, 358 decided, 0 wrong, 17.0 s
+plain       seed 6: 100 methods, 373 claims, 368 decided, 0 wrong, 10.8 s
+plain       seed 7: 100 methods, 367 claims, 362 decided, 0 wrong, 13.2 s
+plain       seed 8: 100 methods, 363 claims, 361 decided, 0 wrong, 9.6 s
+plain       seed 9: 100 methods, 370 claims, 366 decided, 0 wrong, 12.7 s
+plain       seed 10: 100 methods, 369 claims, 368 decided, 0 wrong, 8.1 s
+plain       seed 11: 100 methods, 366 claims, 365 decided, 0 wrong, 7.3 s
+plain       seed 12: 100 methods, 367 claims, 365 decided, 0 wrong, 9.6 s
+plain       seed 13: 100 methods, 374 claims, 373 decided, 0 wrong, 10.1 s
+plain       seed 14: 100 methods, 370 claims, 370 decided, 0 wrong, 6.9 s
+plain       seed 15: 100 methods, 364 claims, 361 decided, 0 wrong, 15.0 s
+plain       seed 16: 100 methods, 376 claims, 374 decided, 0 wrong, 10.5 s
+plain       seed 17: 100 methods, 366 claims, 364 decided, 0 wrong, 8.5 s
+plain       seed 18: 100 methods, 372 claims, 364 decided, 0 wrong, 17.4 s
+plain       seed 19: 100 methods, 372 claims, 370 decided, 0 wrong, 7.0 s
+plain       seed 20: 100 methods, 377 claims, 374 decided, 1 wrong, 8.7 s
+
+WRONG: verified for a false claim
+    static long f50(int a, long b) {
+        long v0 = (long) a * 16L + b;
+        long v1 = b - v0;
+        int v2 = Math.floorDiv(a + 2147483647, 15);
+        int v3 = v2 * 12 + v2;
+        return (long) v3;
+    }
+    a >= 25680 && a <= 45679 && b >= 0L && b <= 0L
+    result != (-1861130245L)
