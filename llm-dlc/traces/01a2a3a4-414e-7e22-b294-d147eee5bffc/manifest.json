@@ -12,50 +12,50 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T16:07:42.189Z",
-  "ended": "2026-12-24T15:18:56.869Z",
-  "duration_seconds": 83475,
+  "ended": "2026-12-24T17:10:38.152Z",
+  "duration_seconds": 90176,
   "stats": {
-    "turns": 11,
-    "api_calls": 184,
-    "tool_calls": 321,
-    "tool_errors": 4,
+    "turns": 18,
+    "api_calls": 313,
+    "tool_calls": 546,
+    "tool_errors": 7,
     "compactions": 0,
-    "peak_context_tokens": 295537,
+    "peak_context_tokens": 461490,
     "usage": {
-      "input_tokens": 464571,
-      "output_tokens": 106596,
-      "cache_read_input_tokens": 31461206,
+      "input_tokens": 634124,
+      "output_tokens": 206630,
+      "cache_read_input_tokens": 80720184,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 171,
-    "Bash": 148,
-    "request_user_input_async": 2
+    "exec": 292,
+    "Bash": 251,
+    "request_user_input_async": 3
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-23T16:07:42.189Z",
-      "ended": "2026-12-24T15:18:56.869Z",
-      "turns": 11,
-      "api_calls": 184,
+      "ended": "2026-12-24T17:10:38.152Z",
+      "turns": 18,
+      "api_calls": 313,
       "usage": {
-        "input_tokens": 464571,
-        "output_tokens": 106596,
-        "cache_read_input_tokens": 31461206,
+        "input_tokens": 634124,
+        "output_tokens": 206630,
+        "cache_read_input_tokens": 80720184,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 295537
+      "peak_context_tokens": 461490
     }
   ],
   "log": {
-    "sha256": "f8006fa6105d5f7216a64101be29a0d7246d0e227b68614a34441107d594e682",
-    "bytes": 1921465,
-    "lines": 1515,
+    "sha256": "a6b7cee0062343fa9417e7307e884d05c76ce9be03c519400cf5608a77db23de",
+    "bytes": 3204154,
+    "lines": 2681,
     "gzip_bytes": null,
-    "cutId": "a704f5c12f393268063e8bf439f12bd58568fc2274fdba882247d842de5f7a3f",
+    "cutId": "b84202e10128838c81f0b24ee76323358cead7ef85098e31c92b55858a21ee8a",
     "generation": 1,
     "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc"
   },
@@ -140,6 +140,46 @@
       "summary": "Name the cause of the memory growth and a Surefire bug",
       "body": "AXE's reviewer found which change made the script grow without end: two jobs that supersede each other, listed again and again once the check for visited jobs is gone. The rules themselves are not affected.\n\nThe maintainers list gets one more row: Maven Surefire 3.6.0 runs no test when a part of the package name starts with java. The setup of brief 04 met it at JavaParser and got past it. The entry on shallow mirrors names the commit that fixes it.\n\nText only. The guide links and the quick tests that the change reaches pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f8006fa6105d5f7216a64101be29a0d7246d0e227b68614a34441107d594e682"
+    },
+    {
+      "change_id": "zopnqzltnwtvykpnkmqkpuuyzrpoqnor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261224-163404-resolve-14cae864d1c6-newest-releases-for. Each resolves a waiting request. 14cae864d1c6 for 20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb. Admitted by the watcher of the proof-03-stateful-io run.",
+      "log_sha256": "0aeef0d10fb7327e63cfbfc1ca8937dbbe9df796030ae1c04e07b8fc5b601c22"
+    },
+    {
+      "change_id": "ktnpnmxpsuptpynvxxsmqknqmnxvzmxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Note that the test behind the memory crash is fixed",
+      "body": "The test that grew without end when the cycle check was removed now stops at the second round. The entry names the commit and the reviewer's measurement. It stays open for the limit on scripts that a session starts by hand.\n\nText only. The guide links pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ab4d766023537b5812190066555f32d427f98d5c04f2d45efcfbaa1b25b2c474"
+    },
+    {
+      "change_id": "squoqsxlmzopnlnrxnxzmxkmuwypnupu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261224-151200-proof-03-related-t5-6f80d806: passed: 1 passed step(s) in 47.3s, peak 1.8 GiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-154000-proof-03-unseen-laws-u5-ae49238c: passed: 1 passed step(s) in 4m05s, peak 276.1 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-163404-resolve-14cae864d1c6-newest-releases-for: passed: 1 passed step(s) in 3.8s, peak 75.0 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "ceb93fedcf290d8a47029980fd68d07a5377eb38b88f55e326cf191f61d01851"
+    },
+    {
+      "change_id": "qymruslqsurrsyymzmkzorrlkrrqnslo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb: passed: 1 passed step(s) in 3.6s, peak 121.3 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "4915955aa3c8ceda9c756089dee4cc49e44149d6b6ce451b91bf903bb1c59faf"
+    },
+    {
+      "change_id": "xtqsltykmqrztswlyozzstzypvmyoxwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the Daybreak application open for the user in VF-153",
+      "body": "The user will likely apply for OpenAI's Daybreak access in the days after 2026-12-24. VF-153 now lists that as their open item instead of an undecided question, says that no agent applies and nothing waits for it, and closes once they have applied or decided against it. Checked with the quick tests of the change (27 tests, 77 saved cases) and the guide link check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a6b7cee0062343fa9417e7307e884d05c76ce9be03c519400cf5608a77db23de"
     }
   ],
   "logs": {
@@ -212,6 +252,51 @@
       "lines": 1515,
       "gzip_bytes": null,
       "cutId": "a704f5c12f393268063e8bf439f12bd58568fc2274fdba882247d842de5f7a3f",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "0aeef0d10fb7327e63cfbfc1ca8937dbbe9df796030ae1c04e07b8fc5b601c22": {
+      "url": null,
+      "bytes": 2196392,
+      "lines": 1792,
+      "gzip_bytes": null,
+      "cutId": "a3be2d79f300a6a12c3c91225c3d66ef7bab24215bcd17a56e63f10b0b04c769",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "ab4d766023537b5812190066555f32d427f98d5c04f2d45efcfbaa1b25b2c474": {
+      "url": null,
+      "bytes": 2239865,
+      "lines": 1813,
+      "gzip_bytes": null,
+      "cutId": "a18b6374b51785db5f5f86c9348c03412a55357ea00d347db34ca1799500094e",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "ceb93fedcf290d8a47029980fd68d07a5377eb38b88f55e326cf191f61d01851": {
+      "url": null,
+      "bytes": 2260317,
+      "lines": 1840,
+      "gzip_bytes": null,
+      "cutId": "5ef2a894b00014396b52ab7e9b4a49f8b18005a70cbdc38ecc074b47f2f8c333",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "4915955aa3c8ceda9c756089dee4cc49e44149d6b6ce451b91bf903bb1c59faf": {
+      "url": null,
+      "bytes": 3141015,
+      "lines": 2612,
+      "gzip_bytes": null,
+      "cutId": "6d37af8d76044b1b2fa5f79ddd1e5880971ff1cbd6daf59984d2244b8e314fa6",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "a6b7cee0062343fa9417e7307e884d05c76ce9be03c519400cf5608a77db23de": {
+      "url": null,
+      "bytes": 3204154,
+      "lines": 2681,
+      "gzip_bytes": null,
+      "cutId": "b84202e10128838c81f0b24ee76323358cead7ef85098e31c92b55858a21ee8a",
       "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
       "generation": 1
     }

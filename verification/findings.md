@@ -18,9 +18,9 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-codex-reviewer-filter-stop: OpenAI's filter stopped a reviewer of our own storage code, and nobody noticed for eight hours
+### VF-153: OpenAI's filter stopped a reviewer of our own storage code, and nobody noticed for eight hours
 
-- **Status**: open. No review is waiting on it. For the user: whether to apply for OpenAI's Daybreak access.
+- **Status**: open. No review is waiting on it. For the user, open since 2026-12-24: apply for OpenAI's Daybreak access.
 - **Raised**: 2026-12-24 by the advisor (session `e61d882b…`), at the user's request.
 - **Happened**: on 2026-12-23 at about 22:40 UTC the reviewer JET-R was stopped with "This content can't be shown" and a note about cybersecurity requests. It ran interactively on Codex (`gpt-6.3-astra` at `max`, thread `01a2a1e8-47dc-7211-b25b-7d055f08d9e1`), and had been reviewing the first phase of the faster write path for `itl` for about 30 minutes. On 2026-12-24, by about 16:12 UTC, the user asked the same session for a summary of its work, explaining that the library is their own and unpublished. That was refused as well.
 - **What it was working on**: robustness of our own Rust journal code: power cuts, damaged files, and an interface that let a caller change a view without a record. No bytecode, Lean or outside project was involved, unlike the stops that [VF-061](#vf-061-openais-filter-stops-clustered-on-raw-bytecode-lean-work-precautions-for-more-lean-work) began with. **Possible cause, not tested**: reproducing one failure after another in a storage format may read like looking for weaknesses to exploit.
@@ -30,15 +30,15 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Needs**:
   - The watch reports a filter stop as its own state, from the text in the window, and not as idle.
   - The stopped session is not resumed: its history is refused, as VF-061 saw on 2026-12-10.
-  - The user decides about Daybreak access, since reviews like this one will come up again.
-- **Closes when**: the watch names such a stop by itself, and the user has decided about the access.
+  - The user applies for Daybreak access, since reviews like this one will come up again. They will likely do it in the days after 2026-12-24. This is theirs alone: no agent applies, and nothing waits for it.
+- **Closes when**: the watch names such a stop by itself, and the user has applied for the access or decided against it.
 
 ### VF-152: an agent's own script without a memory limit took down its whole window and other sessions' work
 
 - **Status**: open. Nothing is damaged and nothing is blocked. For the user: whether every agent window gets a memory limit.
 - **Raised**: 2026-12-24 on `claude-vm` by the queue's watcher (session `6c5c7798…`). The user named the cause.
 - **Happened**: at 04:09:32 UTC the kernel killed everything in the tmux window of the session AXE. The window's processes had reached 85 GB together, and the machine had 3 GB left.
-- **Cause**: a script of the session's own, `gaps.py`, kept outside the repository. It runs the unit tests of the job rules in one process while it changes those rules, one small change after another, to see which changes no test notices. It set no limit for memory and none for time. It never wrote its result file, so it was stopped before its end. AXE's reviewer found the change that grows without end the same day: with the check for visited jobs removed, two jobs that supersede each other are listed again and again (`test_superseding_in_a_circle_ends` in [`test_scheduling.py`](../jobs/test_scheduling.py)). The rules themselves have that check and are not affected. The reviewer made the test stop at the second round, in `d3a95af1b0c3`, which has not landed.
+- **Cause**: a script of the session's own, `gaps.py`, kept outside the repository. It runs the unit tests of the job rules in one process while it changes those rules, one small change after another, to see which changes no test notices. It set no limit for memory and none for time. It never wrote its result file, so it was stopped before its end. AXE's reviewer found the change that grows without end the same day: with the check for visited jobs removed, two jobs that supersede each other are listed again and again (`test_superseding_in_a_circle_ends` in [`test_scheduling.py`](../jobs/test_scheduling.py)). The rules themselves have that check and are not affected. The test now stops at the second round (`d3a95af1b0c3`, on the line since `0c5e0a1cb4ee`). With it, the reviewer's run of all 772 changes peaked at 51 MiB.
 - **Effect**: the session was gone, with its uncommitted changes safe on disk. At the same moment the watcher lost three background watches. The job runner stopped one job of `proof-03-stateful-io` to free memory, and it passed when it ran again.
 - **Why nothing stopped it earlier**: jobs, agent runs and the test runner have limits, and [the kill order](../llm-dlc/operating-notes.md#the-kill-order-when-memory-runs-out) decides who goes first between them. A script that an agent starts by hand in its window has none. `CLAUDE.md` asks for one only for a proof probe.
 - **Needs**: one of two.

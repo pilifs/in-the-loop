@@ -12,28 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T23:17:38.964Z",
-  "duration_seconds": 50358,
+  "ended": "2026-12-24T16:24:10.692Z",
+  "duration_seconds": 111950,
   "stats": {
-    "turns": 8,
-    "api_calls": 1725,
-    "tool_calls": 3634,
-    "tool_errors": 48,
-    "compactions": 4,
+    "turns": 10,
+    "api_calls": 3183,
+    "tool_calls": 6749,
+    "tool_errors": 85,
+    "compactions": 6,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 2284281,
-      "output_tokens": 577087,
-      "cache_read_input_tokens": 477762701,
+      "input_tokens": 3405761,
+      "output_tokens": 957479,
+      "cache_read_input_tokens": 885414452,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1740,
-    "exec": 1701,
-    "apply_patch": 180,
-    "sleep": 11,
-    "send_message_to_user_async": 2
+    "Bash": 3335,
+    "exec": 2997,
+    "apply_patch": 246,
+    "sleep": 164,
+    "send_message_to_user_async": 6,
+    "request_user_input_async": 1
   },
   "files_touched": [
     "factory/README.md",
@@ -56,6 +57,12 @@
     "~/.cache/in-the-loop/axe-r-dark/service8/factory/test_dark_run.py",
     "~/.cache/in-the-loop/axe-r-dark/trial/lib/tools/replay.py",
     "~/.cache/in-the-loop/axe-r-dark/trial/lib/tools/test_replay.py",
+    "~/.cache/in-the-loop/axe-r-parity/alias-fix.py",
+    "~/.cache/in-the-loop/axe-r-parity/check-archive/factory/landing/writer_effects.py",
+    "~/.cache/in-the-loop/axe-r-parity/check-archive/factory/services/effects.py",
+    "~/.cache/in-the-loop/axe-r-parity/check-archive/factory/test_dark_run.py",
+    "~/.cache/in-the-loop/axe-r-parity/check-archive/factory/test_hand_over.py",
+    "~/.cache/in-the-loop/axe-r-parity/check-archive/replays/uploads/component.py",
     "~/.cache/in-the-loop/axe-r-parity/edge/factory/base/decided.py",
     "~/.cache/in-the-loop/axe-r-parity/edge/factory/briefs/brief_queue.py",
     "~/.cache/in-the-loop/axe-r-parity/edge/factory/landing/commit_writer.py",
@@ -65,6 +72,10 @@
     "~/.cache/in-the-loop/axe-r-parity/edge/llm-dlc/tools/test_brief_queue.py",
     "~/.cache/in-the-loop/axe-r-parity/edge/llm-dlc/tools/test_machine_budget.py",
     "~/.cache/in-the-loop/axe-r-parity/edge/verification/test_pipeline.py",
+    "~/.cache/in-the-loop/axe-r-parity/root-check/factory/README.md",
+    "~/.cache/in-the-loop/axe-r-parity/root-check/factory/base/decided.py",
+    "~/.cache/in-the-loop/axe-r-parity/root-check/factory/services/dark_queue.py",
+    "~/.cache/in-the-loop/axe-r-parity/root-check/factory/test_dark_queue.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/areas.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/commands/changes.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/commands/tests.py",
@@ -100,6 +111,7 @@
     "~/.cache/in-the-loop/codex-main8/followup/merged-tests/llm-dlc/tools/session_costs.py",
     "~/.cache/in-the-loop/codex-main8/followup/merged-tests/llm-dlc/tools/test_turn_split.py",
     "~/.cache/in-the-loop/codex-main8/followup/report.md",
+    "~/code/in-the-loop-axe-cycle-review/jobs/test_scheduling.py",
     "~/code/in-the-loop-axe-dark-review/factory/README.md",
     "~/code/in-the-loop-axe-dark-review/factory/briefs/preparation_upgrade.py",
     "~/code/in-the-loop-axe-dark-review/factory/commands/dark.py",
@@ -132,6 +144,7 @@
     "~/code/in-the-loop-axe-domains-review/llm-dlc/tools/test_writer_maintenance.py",
     "~/code/in-the-loop-axe-domains-review/llm-dlc/tools/writer_upcoming.py",
     "~/code/in-the-loop-axe-domains-review/verification/experiments/event-driven-commits/rehearse.py",
+    "~/code/in-the-loop-axe-parity-review/factory/README.md",
     "~/code/in-the-loop-axe-parity-review/factory/base/decided.py",
     "~/code/in-the-loop-axe-parity-review/factory/base/person.py",
     "~/code/in-the-loop-axe-parity-review/factory/briefs/brief_queue.py",
@@ -143,9 +156,23 @@
     "~/code/in-the-loop-axe-parity-review/factory/briefs/single_run.py",
     "~/code/in-the-loop-axe-parity-review/factory/briefs/writer_polls.py",
     "~/code/in-the-loop-axe-parity-review/factory/briefs/writer_runs.py",
+    "~/code/in-the-loop-axe-parity-review/factory/commands/dark.py",
     "~/code/in-the-loop-axe-parity-review/factory/landing/landing_record.py",
+    "~/code/in-the-loop-axe-parity-review/factory/landing/writer_effects.py",
     "~/code/in-the-loop-axe-parity-review/factory/landing/writer_workspace.py",
+    "~/code/in-the-loop-axe-parity-review/factory/rules/findings.py",
+    "~/code/in-the-loop-axe-parity-review/factory/services/dark-jobs.toml",
+    "~/code/in-the-loop-axe-parity-review/factory/services/dark_box.py",
+    "~/code/in-the-loop-axe-parity-review/factory/services/dark_jobs.py",
+    "~/code/in-the-loop-axe-parity-review/factory/services/dark_queue.py",
+    "~/code/in-the-loop-axe-parity-review/factory/services/dark_run.py",
+    "~/code/in-the-loop-axe-parity-review/factory/services/effects.py",
     "~/code/in-the-loop-axe-parity-review/factory/test_base.py",
+    "~/code/in-the-loop-axe-parity-review/factory/test_commands.py",
+    "~/code/in-the-loop-axe-parity-review/factory/test_dark_jobs.py",
+    "~/code/in-the-loop-axe-parity-review/factory/test_dark_queue.py",
+    "~/code/in-the-loop-axe-parity-review/factory/test_dark_run.py",
+    "~/code/in-the-loop-axe-parity-review/factory/test_hand_over.py",
     "~/code/in-the-loop-axe-parity-review/jobs/admission_look.py",
     "~/code/in-the-loop-axe-parity-review/jobs/assembly_capacity.py",
     "~/code/in-the-loop-axe-parity-review/jobs/pipeline.py",
@@ -157,14 +184,22 @@
     "~/code/in-the-loop-axe-parity-review/jobs/test_storage.py",
     "~/code/in-the-loop-axe-parity-review/jobs/test_workloads.py",
     "~/code/in-the-loop-axe-parity-review/jobs/workloads/resolution.py",
+    "~/code/in-the-loop-axe-parity-review/lib/README.md",
+    "~/code/in-the-loop-axe-parity-review/lib/tools/replay.py",
+    "~/code/in-the-loop-axe-parity-review/lib/tools/test_replay.py",
+    "~/code/in-the-loop-axe-parity-review/llm-dlc/specification.md",
     "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_brief_queue.py",
+    "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_capture_store.py",
     "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_conductor.py",
     "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_landing_record.py",
     "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_queue_keeping.py",
     "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_single_run.py",
     "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_writer_cutover.py",
     "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_writer_merges.py",
+    "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_writer_review.py",
     "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_writer_runs.py",
+    "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/writer_projections.py",
+    "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/writer_reviews.py",
     "~/code/in-the-loop-axe-parity-review/verification/test_pipeline.py",
     "~/code/in-the-loop-main8-factory-review/factory/README.md",
     "~/code/in-the-loop-main8-factory-review/factory/commands/changes.py",
@@ -262,24 +297,52 @@
     {
       "index": 4,
       "started": "2026-12-23T22:33:40.585Z",
-      "ended": "2026-12-23T23:17:38.964Z",
+      "ended": "2026-12-24T00:47:54.606Z",
       "turns": 0,
-      "api_calls": 254,
+      "api_calls": 543,
       "usage": {
-        "input_tokens": 286132,
-        "output_tokens": 73776,
-        "cache_read_input_tokens": 46488947,
+        "input_tokens": 552033,
+        "output_tokens": 170938,
+        "cache_read_input_tokens": 168246988,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 286661
+      "peak_context_tokens": 550223
+    },
+    {
+      "index": 5,
+      "started": "2026-12-24T00:47:54.638Z",
+      "ended": "2026-12-24T03:25:00.519Z",
+      "turns": 0,
+      "api_calls": 582,
+      "usage": {
+        "input_tokens": 548955,
+        "output_tokens": 175852,
+        "cache_read_input_tokens": 171492025,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 549628
+    },
+    {
+      "index": 6,
+      "started": "2026-12-24T03:25:00.558Z",
+      "ended": "2026-12-24T16:24:10.692Z",
+      "turns": 2,
+      "api_calls": 587,
+      "usage": {
+        "input_tokens": 306624,
+        "output_tokens": 107378,
+        "cache_read_input_tokens": 114401685,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 307157
     }
   ],
   "log": {
-    "sha256": "7e663f2fcb9319cf2d133ba3feb3a79d5cf5ab3cc273e50b972c6f9d3d05c0d5",
-    "bytes": 19870447,
-    "lines": 14361,
+    "sha256": "471814313399ed723f9b728654b61e1b1480a57e382764dd5ed9d42c4dfe0eb2",
+    "bytes": 30831874,
+    "lines": 25889,
     "gzip_bytes": null,
-    "cutId": "d85ed598742017091f9c0ae04fa106be53ff0dcc31d8db47fc3167c0e980c3c0",
+    "cutId": "474eef0f6c40808d019e601c3cbbfaa90d4edea2c7ad2ebfd1c7db20797c7ce7",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -668,6 +731,22 @@
       "summary": "Release the long pipeline test job after the short one finishes",
       "body": "The nudge test lost the race to a fixed six-second sleep twice under load. Hold the first fixture job for the entire observation and collection, then release it. Use the same scheme for polling without a nudge. Keep the whole-second finish-time assertion strict.\n\nBoth overlap tests passed twice in a disposable copy. All 173 affected quick tests and all 70 saved cases passed.",
       "log_sha256": "7e663f2fcb9319cf2d133ba3feb3a79d5cf5ab3cc273e50b972c6f9d3d05c0d5"
+    },
+    {
+      "change_id": "quyxpkqxtwkzxlxlmyqllnqlmnwznzqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop the supersession cycle test when a job is expanded twice",
+      "body": "A mutation that forced the visited check to succeed made the termination test grow a list without bound. Watch traversal of the two successor lists and fail on the first repeat. The real scheduler and its decision order are unchanged.\n\nWith the assertion the 772-change rehearsal completed without a timeout, peaked at 51 MiB and reported the same 109 gaps. The 36 affected tests and all 77 saved replays passed. The separate judgment history warning for RC-d45a747ada comes from shortening plausible impact and a hold to a harmless outcome.",
+      "log_sha256": "42f01c1d84076552b59799eae3b9e5d00112ceef2362dd015740babe9cc9defd"
+    },
+    {
+      "change_id": "zopnqzltnwtvykpnkmqkpuuyzrpoqnor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261224-163404-resolve-14cae864d1c6-newest-releases-for. Each resolves a waiting request. 14cae864d1c6 for 20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb. Admitted by the watcher of the proof-03-stateful-io run.",
+      "log_sha256": "471814313399ed723f9b728654b61e1b1480a57e382764dd5ed9d42c4dfe0eb2"
     }
   ],
   "logs": {
@@ -1100,6 +1179,24 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "8c1bf3db7901b3b97f7deaa336bd44cba37b9f12fe1502ce82c5410d0326cdb7",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "42f01c1d84076552b59799eae3b9e5d00112ceef2362dd015740babe9cc9defd": {
+      "url": null,
+      "bytes": 30655239,
+      "lines": 25577,
+      "gzip_bytes": null,
+      "cutId": "b3155cb6d8ffb748586eddd727ffe80b01dcce5be1741b7028293591e7147dc0",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "471814313399ed723f9b728654b61e1b1480a57e382764dd5ed9d42c4dfe0eb2": {
+      "url": null,
+      "bytes": 30831874,
+      "lines": 25889,
+      "gzip_bytes": null,
+      "cutId": "474eef0f6c40808d019e601c3cbbfaa90d4edea2c7ad2ebfd1c7db20797c7ce7",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

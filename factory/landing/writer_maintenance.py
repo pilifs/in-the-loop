@@ -23,6 +23,9 @@ DEFAULT = {"verification": "watcher", "actions": [], "generation": 0}
 GRANT = "verification-grant.json"
 HEALTH = "maintenance-health.json"
 COMPARISON = "verification-observations.json"
+# Seconds. A pass over SLOW keeps other follow-up work waiting. One step over STUCK is no longer taken for work: that is
+# three times a delivery's lease, and the longest step measured took 158 (2026-12-24).
+SLOW, STUCK = 90, 900
 
 
 def read(path, default=None):
@@ -141,6 +144,49 @@ def comparison(authority, generation):
             "watcherOnly": len(actual - shadow), "recent": rows[-12:]}
 
 
+def _for(seconds):
+    return f"{seconds:.0f} s" if seconds < 600 else f"{seconds / 60:.0f} min"
+
+
+def verdict(report, now, restart=None):
+    """Whether maintenance needs somebody, from its own REPORT: `ok`, `slow`, `stuck`, `new-code` or `unknown`.
+
+    The sign of life comes from a thread of its own and goes on while a delivery hangs. So `stuck` asks how long the
+    pass has been at the same step. RESTART is a reason found just now, which the report may not have yet."""
+    if "heartbeat" not in report:
+        return {"state": "unknown", "says": "unknown: it has left no report that can be read"}
+    if report["state"] == "stale":
+        return {"state": "stuck", "says": f"stuck: no sign of life for {_for(now - report['heartbeat'])}. It has ended or hangs. "
+                                          "Look at its window, then restart it"}
+    if restart := restart or report.get("restart"):
+        return {"state": "new-code", "says": f"not on the new code yet: {restart}" + (
+            ". It runs older code than the line has and needs a restart" if restart == "new-code" else
+            ". It is paused until somebody has looked at this")}
+    last = report.get("lastSuccess")
+    under_way = report.get("operation") != "idle"
+    # A service from before these two fields existed says neither. Its last pass is then the best start there is.
+    began = report.get("passStarted") or last or report["heartbeat"]
+    step = report.get("step") or {"since": began}
+    where = f"at {step['consumer']}" if step.get("consumer") else "between two deliveries" if "consumer" in step else "under way"
+    at = f"{where} for {_for(now - step['since'])}"
+    if under_way and now - step["since"] > STUCK:
+        return {"state": "stuck", "says": f"stuck: {at}. Look at its window before you restart it"}
+    if not under_way and last is not None and now - last > max(SLOW, 3 * report["interval"]):
+        return {"state": "stuck", "says": f"stuck: no new pass has begun for {_for(now - last)}. Look at its window before you restart it"}
+    if last is None:
+        return {"state": "new-code", "says": f"not on the new code yet: its first pass has run for {_for(now - began)}, {at}"}
+    took = report.get("passSeconds") or 0
+    if under_way and now - began > SLOW or took > SLOW:
+        says = f"slow but alive: the last pass took {_for(took)}"
+        # A pass writes its receipts down just before it is complete. Those of the pass before a slow one are older than SLOW.
+        rows = [row for row in report.get("recent") or [] if 0 <= last - row["at"] < SLOW]
+        if rows and took > SLOW:
+            longest = max(rows, key=lambda row: row.get("seconds") or 0)
+            says += f", {_for(longest.get('seconds') or 0)} of it for {longest['consumer']} ({longest['state']})"
+        return {"state": "slow", "says": says + (f". This one is {at}" if under_way else "")}
+    return {"state": "ok", "says": "ok"}
+
+
 def health(authority, *, now=None):
     now = time.time() if now is None else now
     try:
@@ -149,17 +195,21 @@ def health(authority, *, now=None):
             age = now - report["heartbeat"]
             if not 0 <= age <= max(60, report["interval"] * 3):
                 report["state"] = "stale"
-            return report
+            return {**report, "verdict": verdict(report, now)}
     except (ValueError, KeyError, TypeError, OSError):
         pass
-    return {"state": "unknown", "verification": "unknown", "polling": "unknown"}
+    return {"state": "unknown", "verification": "unknown", "polling": "unknown", "verdict": verdict({}, now)}
 
 
-def status(authority):
+def status(authority, restart=None):
+    """RESTART answers for a report's loaded code, live: a landing can have changed the code since the service looked."""
     from factory.base.places import watcher_root
     authority = Authority(watcher_root(authority.root))
     grant = selected(authority)
-    return {"selection": grant, "health": health(authority),
+    report = health(authority)
+    if restart and report["state"] == "active":
+        report["verdict"] = verdict(report, time.time(), restart(authority, report.get("loaded"))[0])
+    return {"selection": grant, "health": report,
             "comparison": comparison(authority, grant["generation"])}
 
 

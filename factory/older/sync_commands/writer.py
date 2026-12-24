@@ -376,7 +376,8 @@ def run(services: Services, argv: list[str]) -> int:
             if args.mode == "status":
                 if args.operations:
                     raise WriterError("use --action only with execute")
-                result = writer_maintenance.status(writer)
+                from factory.services import writer_service
+                result = writer_maintenance.status(writer, writer_service.restart_reason)
             else:
                 if not services.state.person_at_terminal():
                     raise WriterError("verification delegation requires the operator at their terminal")

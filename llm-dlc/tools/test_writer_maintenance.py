@@ -3,10 +3,12 @@
 from concurrent.futures import ThreadPoolExecutor
 import shutil
 import os
+import sqlite3
 from pathlib import Path
 import subprocess
 import sys
 import threading
+import time
 import unittest
 from unittest import mock
 
@@ -21,6 +23,52 @@ from factory.briefs import writer_upcoming
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+
+
+class Verdict(unittest.TestCase):
+    """Slow, stuck and not on the new code yet are three things. The numbers are those of 2026-12-24, 16:25 UTC."""
+
+    NOW = 1798129505.0
+    REPORT = {"state": "active", "heartbeat": NOW - 1, "interval": 15, "restart": None, "operation": "deliveries",
+              "lastSuccess": NOW - 16, "passSeconds": 184.2, "passStarted": NOW - 15.5,
+              "step": {"consumer": "metrics", "since": NOW - 5},
+              "recent": [{"consumer": "metrics", "state": "retry", "seconds": 150.1, "at": NOW - 300},
+                         {"consumer": "candidate-page", "state": "done", "seconds": 7.5, "at": NOW - 16.1},
+                         {"consumer": "metrics", "state": "retry", "seconds": 157.8, "at": NOW - 16.1}]}
+
+    def said(self, restart=None, **fields):
+        found = control.verdict({**self.REPORT, **fields}, self.NOW, restart)
+        return found["state"], found["says"]
+
+    def test_a_slow_pass_that_goes_on_is_no_alarm_and_names_what_takes_the_time(self):
+        self.assertEqual(self.said(), ("slow", "slow but alive: the last pass took 184 s, 158 s of it for metrics (retry). "
+                                               "This one is at metrics for 5 s"))
+        # Before the first slow pass has ended, only the one under way can tell.
+        self.assertEqual(self.said(passSeconds=2, passStarted=self.NOW - 100)[0], "slow")
+        self.assertEqual(self.said(passSeconds=2, passStarted=self.NOW - 80), ("ok", "ok"))
+        self.assertEqual(self.said(operation="idle", passSeconds=2, passStarted=self.NOW - 100), ("ok", "ok"))
+
+    def test_a_step_that_never_ends_is_stuck_although_the_sign_of_life_goes_on(self):
+        self.assertEqual(self.said(passStarted=self.NOW - 1000, step={"consumer": "metrics", "since": self.NOW - 960}),
+                         ("stuck", "stuck: at metrics for 16 min. Look at its window before you restart it"))
+        # Many steps can add up to a long pass. That is slow and not stuck.
+        self.assertEqual(self.said(passStarted=self.NOW - 1000)[0], "slow")
+        self.assertIn("between two deliveries", self.said(step={"consumer": None, "since": self.NOW - 960})[1])
+        self.assertEqual(self.said(operation="idle", lastSuccess=self.NOW - 100)[0], "stuck")
+        self.assertIn("no sign of life for 200 s", self.said(state="stale", heartbeat=self.NOW - 200)[1])
+
+    def test_code_that_does_not_run_yet_is_told_apart_from_both(self):
+        self.assertEqual(self.said(restart="new-code")[0], "new-code")   # found just now, not in the report yet
+        self.assertIn("dirty-or-unrefreshed. It is paused", control.verdict(
+            {**self.REPORT, "operation": "paused", "restart": "dirty-or-unrefreshed"}, self.NOW)["says"])
+        first = dict(lastSuccess=None, passSeconds=None, passStarted=self.NOW - 40)
+        self.assertEqual(self.said(**first), ("new-code", "not on the new code yet: its first pass has run for 40 s, at metrics for 5 s"))
+        self.assertEqual(self.said(**{**first, "step": {"consumer": "metrics", "since": self.NOW - 960}})[0], "stuck")
+
+    def test_a_report_of_the_service_before_these_fields_and_no_report_at_all(self):
+        older = {k: v for k, v in self.REPORT.items() if k not in ("passStarted", "step")}
+        self.assertIn("This one is under way for 16 s", control.verdict(older, self.NOW)["says"])
+        self.assertEqual(control.verdict({"state": "unknown"}, self.NOW)["state"], "unknown")
 
 
 @cost("tool")
@@ -145,6 +193,9 @@ class Maintenance(unittest.TestCase):
             cycle()
             collect.assert_called_once()
         self.assertEqual(control.health(a)["state"], "active")
+        # What landed since the service last looked is asked for on the spot.
+        self.assertEqual(control.status(a, service.restart_reason)["health"]["verdict"]["state"], "ok")
+        self.assertEqual(control.status(a, lambda *_: ("new-code", None))["health"]["verdict"]["state"], "new-code")
         self.assertEqual(queue_keeping.keep(self.root, run=self.run_record)["collected"], ["job-1"])
         self.assertNotIn("collected", queue_keeping.keep(self.root, run=self.run_record))
 
@@ -190,6 +241,36 @@ class Maintenance(unittest.TestCase):
         called.assert_called_once()
         self.assertEqual(service.handover(a, expected, [], called.call_args.args[2], run=self.fail,
                                           replace=self.fail), "restart-limit")
+
+    @cost("tool")
+    def test_the_step_keeps_its_start_while_the_sign_of_life_goes_on(self):
+        a, late = self.authority, [0]
+        worker = service.Service(a, 0.01, clock=lambda: time.time() + late[0])
+        def until(check):
+            for _ in range(500):
+                if check(report := control.read(a.directory / control.HEALTH, {})):
+                    return report
+                time.sleep(0.01)
+            self.fail("the pulse did not report it")
+        with a.ledger() as ledger:
+            for event in ("one", "two"):
+                ledger.db.execute("INSERT INTO events(id,kind,payload) VALUES(?,'example',?)", (event, f'{{"id": "{event}"}}'))
+                ledger.db.execute("INSERT INTO deliveries(event,consumer,created) VALUES(?,'metrics',1)", (event,))
+            worker.report.update(lastSuccess=time.time(), passStarted=time.time(), operation="deliveries")
+            with mock.patch.object(writer_upcoming, "refresh"), ThreadPoolExecutor(1) as pool, worker.during_pass(pool, False):
+                first = ledger.claim("metrics", seconds=5000)
+                began = until(lambda r: r.get("step", {}).get("consumer") == "metrics")["step"]
+                late[0] = control.STUCK + 60
+                hangs = until(lambda r: r["heartbeat"] > began["since"] + control.STUCK)
+                self.assertEqual(hangs["step"], began)
+                self.assertEqual(control.verdict(hangs, hangs["heartbeat"])["state"], "stuck")
+                with mock.patch.object(worker, "follow", side_effect=sqlite3.OperationalError("locked")):
+                    seen = control.read(a.directory / control.HEALTH)["heartbeat"]
+                    until(lambda r: r["heartbeat"] > seen)
+                ledger.settle(first, "done", {})
+                ledger.claim("metrics", seconds=5000)
+                after = until(lambda r: r["step"]["since"] > began["since"])
+                self.assertEqual(control.verdict(after, after["heartbeat"])["state"], "slow")
 
     @cost("tool")
     def test_failed_handover_does_not_mask_a_later_restart_reason(self):
