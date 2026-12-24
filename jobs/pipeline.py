@@ -3906,7 +3906,6 @@ def cmd_run(args):
             revs = [resolve(args.rev)] if args.rev else queue_revs()
             with runner.lock:
                 queue = runner.pending(revs, wanted, args.min_priority)
-            scan = {"at": iso(now()), "revs": revs, "ids": sorted(wanted or ()), "minPriority": args.min_priority}
             observing = True  # retry a failed journal append at most once per scan
             # A capacity stop can leave part of the new scan unevaluated.
             # Retain only unchanged, unclaimed work until its next decision.
@@ -3945,8 +3944,9 @@ def cmd_run(args):
         permits = runner.permits()
         ordered_queue, background, urgent = setup_order(permits, queue)
         foreground_waiting = None
-        seen = admission_look.Pass(runner, decision_folder(runner.state), ordered_queue, background, urgent, scan=scan, permits=permits, drain=drain,
-                                   watch=bool(args.watch), handover={"landed": landed, "steady": steady, "wanted": wants_landed} if landed else None)
+        seen = admission_look.Pass(runner, decision_folder(runner.state), ordered_queue, background, urgent, revs=revs, ids=args.ids,
+                                   minPriority=args.min_priority, permits=permits, drain=drain, watch=bool(args.watch),
+                                   handover={"landed": landed, "steady": steady, "wanted": wants_landed} if landed else None)
         for position, (job, path, source) in enumerate(ordered_queue):
             job_id = job["id"]
             refusals.pop(job_id, None)

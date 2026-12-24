@@ -5,6 +5,7 @@ The loop in pipeline.py decides. It tells a `Pass` what it read, and the pass is
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import re
 
 import assembly_capacity
@@ -16,6 +17,7 @@ import worker_slots
 DECISION = "jobs/start"
 SETTINGS = ("workers", "cpus", "memory", "memory_floor", "job_memory_max", "fetch_slots", "disk_mode", "disk_floor", "disk_recover")
 SAID = ("state", "why", "earlyReason", "resourceWait")
+ENDED = 50    # more jobs than can end between two passes
 FIGURE = re.compile(r"\d[\d.,:]*")
 
 
@@ -26,8 +28,9 @@ class Pass:
         with decided.recording(folder, DECISION, "queue"):
             self.basis = {"order": [job["id"] for job, _, _ in queue], "early": sorted(early), "urgent": sorted(urgent), **read,
                           "running": self._running(), "settings": {k: runner.runner.get(k) for k in SETTINGS}, "level": runner.code["formatLevel"],
-                          # Why a job that waits in one of the scanned commits isn't in the order.
-                          "broken": sorted(runner.broken), "stagedAway": {job: row.get("status") for job, row in getattr(runner, "staged_away", {}).items()}}
+                          # Why a job in one of the commits isn't in the order. The attempts know only the second in which a job ended.
+                          "began": datetime.now(timezone.utc).isoformat(timespec="milliseconds"), "finished": runner.finished[-ENDED:], "broken": sorted(runner.broken),
+                          "stagedAway": {job: row.get("status") for job, row in getattr(runner, "staged_away", {}).items()}}
 
     def _running(self):
         return [[job, e["cpus"], e["memory"]] for job, e in list(self.runner.running.items())]

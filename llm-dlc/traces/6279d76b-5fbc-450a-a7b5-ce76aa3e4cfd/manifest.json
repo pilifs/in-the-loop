@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-24T01:45:27.947Z",
-  "duration_seconds": 91387,
+  "ended": "2026-12-24T01:50:02.424Z",
+  "duration_seconds": 91661,
   "stats": {
     "turns": 46,
-    "api_calls": 1882,
-    "tool_calls": 3088,
+    "api_calls": 1889,
+    "tool_calls": 3097,
     "tool_errors": 44,
     "compactions": 23,
     "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 3872,
-      "output_tokens": 3380913,
-      "cache_read_input_tokens": 642537140,
-      "cache_creation_input_tokens": 12096211
+      "input_tokens": 3886,
+      "output_tokens": 3395073,
+      "cache_read_input_tokens": 645721643,
+      "cache_creation_input_tokens": 12123373
     }
   },
   "tools": {
-    "Bash": 2979,
+    "Bash": 2987,
     "Read": 22,
     "Write": 20,
     "ToolSearch": 16,
     "Agent": 12,
-    "TaskStop": 11,
+    "TaskStop": 12,
     "SendMessage": 10,
     "ListAgents": 6,
     "AskUserQuestion": 4,
@@ -384,24 +384,24 @@
     {
       "index": 23,
       "started": "2026-12-24T01:13:23.630Z",
-      "ended": "2026-12-24T01:45:27.947Z",
+      "ended": "2026-12-24T01:50:02.424Z",
       "turns": 0,
-      "api_calls": 74,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 150,
-        "output_tokens": 121644,
-        "cache_read_input_tokens": 21812936,
-        "cache_creation_input_tokens": 420371
+        "input_tokens": 164,
+        "output_tokens": 135804,
+        "cache_read_input_tokens": 24997439,
+        "cache_creation_input_tokens": 447533
       },
-      "peak_context_tokens": 441922
+      "peak_context_tokens": 469084
     }
   ],
   "log": {
-    "sha256": "634861491f0bff11bac27b9f4bec2fac38ea65536f61db30a77cc4e5c6d447fe",
-    "bytes": 28460267,
-    "lines": 20918,
+    "sha256": "9b9c186b90c1877e8f4393aef196c0eaf582aba96dc860b7398fa8072d88d90e",
+    "bytes": 28525524,
+    "lines": 20999,
     "gzip_bytes": null,
-    "cutId": "05e2c2e47fce56083e70dcd9eb43a1a07011854edc940af0d4ccb626ae2720dd",
+    "cutId": "29df63e748b0d1d9dcd569cbc0aafe1a7b2df8af691ea2bdde0e8ba95f995785",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1435,6 +1435,14 @@
       "summary": "Save the commits and permits that the runner's queue rests on",
       "body": "The runner keeps what each pass looked at, so that itl can decide the same question later. The row had the jobs of the queue, but not where they came from: the commits of all workspaces at that scan, jobs named on the command line, the minimum priority, the permits for early setups, results waiting in another workspace, and jobs that this runner gave up. These exist only at that moment. Nobody could have found them again afterwards, so they should be saved before itl's own queue is built.\n\nThe runner decides nothing differently. Its tests now find the queue again from each saved row and Git alone: every job of a pass is in one of its commits, and the permits give the same early and urgent jobs. All 107 of these tests pass. The point came from AXE-R's review of the design.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "634861491f0bff11bac27b9f4bec2fac38ea65536f61db30a77cc4e5c6d447fe"
+    },
+    {
+      "change_id": "xttskynuuxmtkzyollrkkylxzxoxkomv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read what only the saved pass needs behind its guard",
+      "body": "The commit before this one read the time of the queue scan outside the guard for such records. If that had failed, the runner would have stopped before its first decision. The time of the scan isn't needed, so it's gone. Everything else that only the record needs is read behind the guard now. A failure there leaves a counted gap and changes no decision.\n\nEach saved pass also says when it began and which jobs had ended by then. The attempts only have whole seconds, and a pass usually begins in the second in which a job ends.\n\nAll 107 runner tests pass. AXE-R found the mistake, and confirmed with an injected failure that the runner now makes the same decisions.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b9c186b90c1877e8f4393aef196c0eaf582aba96dc860b7398fa8072d88d90e"
     }
   ],
   "logs": {
@@ -2380,6 +2388,15 @@
       "lines": 20918,
       "gzip_bytes": null,
       "cutId": "05e2c2e47fce56083e70dcd9eb43a1a07011854edc940af0d4ccb626ae2720dd",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "9b9c186b90c1877e8f4393aef196c0eaf582aba96dc860b7398fa8072d88d90e": {
+      "url": null,
+      "bytes": 28525524,
+      "lines": 20999,
+      "gzip_bytes": null,
+      "cutId": "29df63e748b0d1d9dcd569cbc0aafe1a7b2df8af691ea2bdde0e8ba95f995785",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
