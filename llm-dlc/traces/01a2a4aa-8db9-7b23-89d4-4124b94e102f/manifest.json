@@ -201,6 +201,30 @@
       "log_sha256": "cf0074b79a974db4f3f4c70ffa165a808b6fc3b3513f85b176da412e7189ef5e"
     },
     {
+      "change_id": "sqvllrlvxqxnxqpytnnotwpmuysvvmwt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow same-named Rust helpers in the test cost inventory",
+      "body": "Follow paths in function bodies and mark each definition by source and offset. A helper in another module can share the test name while genuinely recursive references still terminate. Keep the conservative short-name fallback where module paths cannot be resolved.\n\nReproduced the missing process in a fixture before the change. Tested recursive calls, colliding modules and changes to a helper in the reusable view. All 1,352 existing Rust call sets were unchanged. Tier lint, guide links, 1,615 quick tests and 159 saved replays passed. No slow tests were run.",
+      "log_sha256": "e4ab67b537abb8e24b9fb242f20db44493cf6098fdb2ae795717ae3c164d3204"
+    },
+    {
+      "change_id": "znxyrpwwnrwoutvpmwxtoosumprqvlpy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep imported Rust helpers visible beside impl methods",
+      "body": "An associated method may have the same name as an imported free function. Count module nesting separately from other braces so that method cannot hide the helper and its proof tools. Keep the short-name fallback when import resolution is uncertain.\n\nReproduced an overlooked TLC call with a same-named method in an impl block. The regression passes with the fix. The inventory and tags remained unchanged. Tier lint, 1,576 quick tests and 159 saved replays passed. Slow tests were not run.",
+      "log_sha256": "2a21dfceb7160aebd55994717fa02e0ead473fdb5b638e6fc5d228e31fbd3fe9"
+    },
+    {
+      "change_id": "ywnvzuntqvyxvsznllorrpwooysrpllt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse Git reads within the factory now job report",
+      "body": "List each shared job tree once and reuse successful full commit ID resolutions within a single report. Small additions use direct file history. Retain source decisions, brief gates, diagnostics and first-head precedence. The runner, keeper and dark comparisons use their existing path.\n\nThe same 76 heads yielded 4,647 ordered jobs and identical factory output for 92 open jobs. In two paired reads the report went from 5.41 to 3.40 seconds and 8.19 to 4.69 seconds. The quick sweep passed 1,646 tests across 172 targets and 159 saved replays. Lint, links and the retired register passed. No slow tests ran.",
+      "log_sha256": "ce7214fe534b441f4587cb20752a9cb1a1c9c83fcd6121f086ec65acb85533ea"
+    },
+    {
       "change_id": "mvpntnnssnppnpmowxoomkzyxtzswnzs",
       "commit_id": null,
       "immutable": false,
@@ -218,6 +242,15 @@
     }
   ],
   "logs": {
+    "0b53fcb61a2b32b1a583d91f9ad0873a18e65a5fe49829a8b2e463ae3e57c09a": {
+      "bytes": 7419620,
+      "lines": 5367,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "37680f68eb1c7e24ac9b7aed527a6277a5182e07cd600730bed6fcb7c6dcc0be",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
     "0da79d02dcf8df369de8d57177fb3c67d77c8755eff8bb781a51b6ca482cbd58": {
       "bytes": 2718614,
       "lines": 1415,
@@ -233,6 +266,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "462bdd3c61f2cbb44380c90c4877af12bfcf30336849fd9cb3f75349a315db28",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "2a21dfceb7160aebd55994717fa02e0ead473fdb5b638e6fc5d228e31fbd3fe9": {
+      "bytes": 6770343,
+      "lines": 4729,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "089c80b7813dc21548635f1731b0233542d4280394af04c9d4ad198613484d3a",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
@@ -281,6 +323,15 @@
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
+    "ce7214fe534b441f4587cb20752a9cb1a1c9c83fcd6121f086ec65acb85533ea": {
+      "bytes": 7249292,
+      "lines": 5183,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ffea77de5a9b591aa4e1d4ac7c6bb25bcf084d7c9c35e9a7d4b800665660a2de",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
     "cf0074b79a974db4f3f4c70ffa165a808b6fc3b3513f85b176da412e7189ef5e": {
       "bytes": 6408591,
       "lines": 4395,
@@ -290,12 +341,12 @@
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
-    "0b53fcb61a2b32b1a583d91f9ad0873a18e65a5fe49829a8b2e463ae3e57c09a": {
-      "url": null,
-      "bytes": 7419620,
-      "lines": 5367,
+    "e4ab67b537abb8e24b9fb242f20db44493cf6098fdb2ae795717ae3c164d3204": {
+      "bytes": 6685342,
+      "lines": 4630,
       "gzip_bytes": null,
-      "cutId": "37680f68eb1c7e24ac9b7aed527a6277a5182e07cd600730bed6fcb7c6dcc0be",
+      "url": null,
+      "cutId": "f97df407ab592e7c926dc6341227bd78b05ad34e1f372db4fabb360c2831a493",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

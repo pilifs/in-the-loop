@@ -1173,15 +1173,19 @@ def _batch_last_commits(rev, paths):
 job_id_of = functools.cache(layout.job_id_of)    # asked of every job file at every workspace's commit
 
 
-def committed_jobs(rev, needs_source=None, diagnostics=None, held=None):
+def _job_listing(rev):
+    return dict(reversed(line.split(" ", 1)) for line in
+                git("ls-tree", "-r", "--format=%(objectname) %(path)", rev, "--", JOBS + "/").stdout.splitlines())
+
+
+def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, report=None):
     """Every job file in the commit's tree, as (job, path, source commit). The source commit is the job's own
     revision if it names one, else the last commit that touched the file. With links.afterBriefs it waits for the
     first tree containing that commit and the completed domain landings.
     `needs_source(job id)` may say which jobs it is wanted for (a job that has run needs none); the others come
     with None. HELD: job files, by the id their path gives, that the caller has from another commit already and
     that are left out here, unread (queued_jobs)."""
-    listing = dict(reversed(line.split(" ", 1)) for line in
-                   git("ls-tree", "-r", "--format=%(objectname) %(path)", rev, "--", JOBS + "/").stdout.splitlines())
+    listing = report.listing(rev, _job_listing) if report is not None else _job_listing(rev)
     paths = sorted(p for p in listing if (job_id := job_id_of(p)) and not (held and job_id in held))
     if not paths:
         return []
@@ -1207,7 +1211,9 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None):
         parsed.append((job, path, wanted, not_a_job))
         if wanted:
             need_log.append(path)
-    batched = _batch_last_commits(rev, need_log)
+    # Most extra heads add just a few jobs. In the interactive report, use
+    # the normal per-path lookup below instead of walking all queue history.
+    batched = {} if report is not None and len(need_log) <= 8 else _batch_last_commits(rev, need_log)
     jobs = []
     for job, path, wanted, not_a_job in parsed:
         if not wanted:
@@ -1225,7 +1231,8 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None):
         if jj_workspace and subject == "wip: another session's files":
             continue
         try:
-            source = resolve(job_revision(job) or commit)
+            revision = job_revision(job) or commit
+            source = report.resolve(revision, resolve) if report is not None else resolve(revision)
         except RuntimeError:      # a revision git does not know: this job cannot run, and the others can
             not_a_job(f"its revision {job_revision(job)!r} is not a commit of this repository")
             continue
@@ -1234,15 +1241,20 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None):
     return jobs
 
 
-def queued_jobs(revs, needs_source=None, diagnostics=None):
+def queued_jobs(revs, needs_source=None, diagnostics=None, *, for_now=False):
     """committed_jobs over several commits, each job once, as the first commit that has it holds it. A job file one
     commit gave is not read at the commits after it: until 2026-12-04 every commit's whole queue was read and each
     waiting job's source looked up again at every one of them, and with the 31 workspaces a wave of the Proof Workflow
     had left (each one's `@-` is a commit of the queue, queue_revs) one `view` of 2,995 jobs took 87 seconds, 84 of
     them in 4,687 git processes. The watcher's look at the queue reads the view before it can start a runner."""
+    read = committed_jobs
+    if for_now:
+        import job_report
+        revs = list(revs)
+        read = functools.partial(committed_jobs, report=job_report.Reads(ROOT, JOBS, revs))
     seen, held, jobs = set(), set(), []
     for rev in revs:
-        for job, path, source in committed_jobs(rev, needs_source, diagnostics, held):
+        for job, path, source in read(rev, needs_source, diagnostics, held):
             job_id = job.get("id") or Path(path).stem
             if job_id not in seen:
                 seen.add(job_id)
@@ -4186,7 +4198,7 @@ def collected_detail(job_id, folder, *, with_steps=False):
     return {"result": result, **({"steps": steps} if with_steps else {})}
 
 
-def lifecycle_view(config, revs, full=(), *, with_steps=False):
+def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
     """The one view of every job: its admission, its scheduling state with the reason, its claim, its attempts,
     its result and what was collected of it (`itl-job-lifecycle/v1`). `status`, `wait` and the keepers render or
     read this; nothing else decides what state a job is in. `full`: job ids whose collected receipt is opened
@@ -4217,7 +4229,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False):
     elsewhere = {i: head for i, head in heads.items() if i not in collected and i not in finished}
     waiting = lambda job_id: job_id not in collected and job_id not in finished and job_id not in claims and job_id not in elsewhere
     try:
-        queue = queued_jobs(revs, waiting, diagnostics)
+        queue = queued_jobs(revs, waiting, diagnostics, for_now=for_now)
     except (RuntimeError, OSError) as e:
         # The queue could not be read. That is not an empty queue: whoever asks is told it is unknown.
         queue, available["queue"] = [], f"unavailable: {e}"
@@ -4576,7 +4588,7 @@ def disk_view(config, said):
             "admissions": str(Path(r["state_dir"]) / DISK_ADMISSIONS)}
 
 
-def view_of(args, *, with_steps=False):
+def view_of(args, *, with_steps=False, for_now=False):
     config = load_config(args)
     try:
         revs = [resolve(args.rev)] if getattr(args, "rev", None) else queue_revs()
@@ -4596,7 +4608,7 @@ def view_of(args, *, with_steps=False):
                 "idle": None, "totals": {"unit": "jobs", "of": 0, "byState": {}}, "priorities": {"uncommittedChanges": False},
                 "lastCollect": None, "readiness": [], "jobs": []}
     with storage.one_look():
-        return lifecycle_view(config, revs, full=set(getattr(args, "ids", None) or []), with_steps=with_steps)
+        return lifecycle_view(config, revs, full=set(getattr(args, "ids", None) or []), with_steps=with_steps, for_now=for_now)
 
 
 ID_MADE = re.compile(r"^(\d{4})(\d{2})(\d{2})-\d{6}-")

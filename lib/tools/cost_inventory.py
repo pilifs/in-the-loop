@@ -251,8 +251,9 @@ def _kinds(text: str) -> frozenset[str]:
                               if re.search(rx, text)})
 
 
-def _calls(text: str) -> set[str]:
-    return set(re.findall(r"(?<![.\w])(\w+)\s*(?:::<[^>]*>)?\s*\(", text))
+def _calls(body: str) -> set[str]:
+    """The names called in a function's body, with comments and literals blanked. Its signature is no call."""
+    return set(re.findall(r"(?<![.\w])(\w+)\s*(?:::<[^>]*>)?\s*\(", body))
 
 
 def rust_tests(root: Path = ROOT, *, targets=None, read=Path.read_text) -> list[dict]:
@@ -266,34 +267,39 @@ def rust_tests(root: Path = ROOT, *, targets=None, read=Path.read_text) -> list[
         sources = [(src, rust_items(src, prefix))] + [(text, rust_items(text)) for text in map(read, mods)]
         if not any(it.get("test") for it in sources[0][1]):
             continue
-        texts: dict[str, list[tuple[str, str]]] = {}  # fn name: (its text with comments blanked, and strings too)
-        for s, items in sources:
+        # Several definitions can have the same name, even the test and a helper it calls.
+        # Identify each by source and offset. Equal source files can share cached rust_items.
+        # A call reaches every fn of its name. Its path alone can point to the wrong one, since imports
+        # and impls are not read, and a helper missed that way would hide what the test runs.
+        definitions, by_name, edges = {}, {}, {}
+        for file, (s, items) in enumerate(sources):
             nc, code = blank(s, strings=False), blank(s)
             for it in items:
                 if "fn" in it:
-                    span = slice(it["start"], it["body"][1])
-                    texts.setdefault(it["fn"], []).append((nc[span], code[span]))
-        nc, code = blank(src, strings=False), blank(src)
+                    key = file, it["start"]
+                    definitions[key] = it["fn"], nc[it["start"]:it["body"][1]], code[slice(*it["body"])]
+                    by_name.setdefault(it["fn"], []).append(key)
         for it in sources[0][1]:
             if not it.get("test"):
                 continue
-            span = slice(it["start"], it["body"][1])
-            seen, todo, reach = {it["fn"]}, [(nc[span], code[span])], []
+            start = 0, it["start"]
+            seen, todo, found = {start}, [start], set()
             while todo:
-                text, text_code = todo.pop()
-                reach.append(text)
-                for name in _calls(text_code) - seen - NOT_FOLLOWED:
-                    if name in texts:
-                        seen.add(name)
-                        todo += texts[name]
-            found = set().union(*(_kinds(text) for text in reach))
+                key = todo.pop()
+                _, text, body = definitions[key]
+                found.update(_kinds(text))
+                if key not in edges:
+                    edges[key] = {k for name in _calls(body) - NOT_FOLLOWED for k in by_name.get(name, ())}
+                todo.extend(edges[key] - seen)
+                seen.update(edges[key])
+            helpers = {definitions[k][0] for k in seen - {start}}
             calls = found - {"default jbmc", "native"}
             if "default jbmc" in found and "native" not in found:
                 calls.add("jbmc")
             if "stand-in" in calls:
                 calls.discard("jbmc")  # the JBMC it names is the stand-in
             out.append({"binary": binary, "name": it["name"], "file": str(path.relative_to(root)), "line": it["line"],
-                        "ignore": it["ignore"], "calls": sorted(calls), "helpers": sorted(seen - {it["fn"]})})
+                        "ignore": it["ignore"], "calls": sorted(calls), "helpers": sorted(helpers)})
     return out
 
 

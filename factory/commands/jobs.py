@@ -8,8 +8,9 @@ from ..run import LATER, NO, START, WRONG, Answer, Refused, command
 from ..words import cut, when
 
 
-def view(*ids) -> dict:
-    data = load("pipeline").view_of(Namespace(ids=list(ids), rev=None, json=True, config=None), with_steps=len(ids) == 1)
+def view(*ids, for_now=False) -> dict:
+    data = load("pipeline").view_of(Namespace(ids=list(ids), rev=None, json=True, config=None),
+                                    with_steps=len(ids) == 1, for_now=for_now)
     if missing := [f"{part}: {why}" for part, why in data["snapshot"]["views"].items() if str(why).startswith("unavailable")]:
         raise Refused("the queue could not be read. " + "; ".join(missing))
     return data
