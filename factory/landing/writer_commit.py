@@ -306,9 +306,13 @@ def conflicts(folder):
     return merge_resolution.conflicted(folder)
 
 
-def refuse_conflicts(paths):
-    if paths:
-        raise WriterError("unresolved conflicts in " + ", ".join(paths[:8]) + ". Settle them before you commit")
+def refuse_conflicts(folder, first, paths):
+    # Cleanup deliberately protects conflicted heads. Clear only this disposable
+    # preparation before refusing it. The producer still owns the original tree.
+    with contextlib.suppress(WriterError):
+        jj(folder, "restore", "--from", first, "--into", "@", snapshot=True)
+    where = " in " + ", ".join(paths[:8]) if paths else ""
+    raise WriterError(f"unresolved conflicts{where}. Settle them before you commit")
 
 
 HELD = ("its change is made on top of the merge in progress in the working copy, whose other side changes the same part "
@@ -325,10 +329,14 @@ def beside_merge(root, snapshot, parents, own, only):
     with preparation(root, parents, abandon=True) as folder:
         disputed = set(conflicts(folder))
         take(folder, snapshot, own)
-        refuse_conflicts(selected(conflicts(folder), only))
+        if unresolved := selected(conflicts(folder), only):
+            refuse_conflicts(folder, parents[0], unresolved)
         jj(folder, "rebase", "-r", "@", "-d", parents[0], snapshot=True)
+        # Keep the independent edits and leave no conflict in the scratch head.
+        blocked = conflicts(folder)
+        take(folder, parents[0], blocked)
         source = jj(folder, "log", "--no-graph", "-r", "@", "-T", "commit_id", snapshot=True)
-        stands = set(changed_in(folder, source)) - disputed - set(conflicts(folder))
+        stands = set(changed_in(folder, source)) - disputed - set(blocked)
         return source, [path for path in own if path not in stands]
 
 
@@ -342,7 +350,7 @@ def prepare(services, authority, snapshot, parents, paths, message, *, only=None
         jj(folder, "describe", "-m", description, snapshot=True)
         candidate, conflict = jj(folder, "log", "--no-graph", "-r", "@", "-T", 'commit_id ++ " " ++ conflict', snapshot=True).split()
         if conflict == "true":
-            refuse_conflicts(conflicts(folder))
+            refuse_conflicts(folder, parents[0], conflicts(folder))
         # With --only, an evidence file can still have its parent's bytes even
         # when the producer's checkout matches the note. Check the frozen tree.
         if extra or any(path.startswith(change_log.ROOT) for path in paths):

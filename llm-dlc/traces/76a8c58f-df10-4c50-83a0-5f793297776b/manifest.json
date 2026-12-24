@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-24T21:32:45.338Z",
-  "duration_seconds": 9997,
+  "ended": "2026-12-24T22:34:48.391Z",
+  "duration_seconds": 13720,
   "stats": {
-    "turns": 8,
-    "api_calls": 146,
-    "tool_calls": 238,
+    "turns": 9,
+    "api_calls": 163,
+    "tool_calls": 273,
     "tool_errors": 1,
     "compactions": 1,
     "peak_context_tokens": 495607,
     "usage": {
-      "input_tokens": 324,
-      "output_tokens": 164760,
-      "cache_read_input_tokens": 39941871,
-      "cache_creation_input_tokens": 645965
+      "input_tokens": 360,
+      "output_tokens": 202970,
+      "cache_read_input_tokens": 44531692,
+      "cache_creation_input_tokens": 767134
     }
   },
   "tools": {
-    "Bash": 227,
+    "Bash": 262,
     "CronCreate": 3,
     "CronDelete": 3,
     "ToolSearch": 2,
@@ -58,24 +58,24 @@
     {
       "index": 1,
       "started": "2026-12-24T21:17:58.775Z",
-      "ended": "2026-12-24T21:32:45.338Z",
-      "turns": 4,
-      "api_calls": 27,
+      "ended": "2026-12-24T22:34:48.391Z",
+      "turns": 5,
+      "api_calls": 44,
       "usage": {
-        "input_tokens": 56,
-        "output_tokens": 32710,
-        "cache_read_input_tokens": 3549651,
-        "cache_creation_input_tokens": 171909
+        "input_tokens": 92,
+        "output_tokens": 70920,
+        "cache_read_input_tokens": 8139472,
+        "cache_creation_input_tokens": 293078
       },
-      "peak_context_tokens": 193460
+      "peak_context_tokens": 314629
     }
   ],
   "log": {
-    "sha256": "35160dff4c2409541628d98b7318ef829532a08ebad38ccf1e917b432ffcb5ed",
-    "bytes": 1882178,
-    "lines": 1858,
+    "sha256": "159f6aa223e07186087df46c8aecfade5cd461a82a9696d642acfc9b0cfa8150",
+    "bytes": 2226604,
+    "lines": 2107,
     "gzip_bytes": null,
-    "cutId": "e4f3908e0612c096ef35328bf2d07a006c31c63da776b566a6cb27830a2ce496",
+    "cutId": "151c491bb34c7595ed3451ecfc113585739b5bf1675506e893d19700e61742c6",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -192,6 +192,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261224-211917-resolve-29d026f31691-u33-build-the-jars: passed: 1 passed step(s) in 12m12s, peak 8.0 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "35160dff4c2409541628d98b7318ef829532a08ebad38ccf1e917b432ffcb5ed"
+    },
+    {
+      "change_id": "ukxlomkvnxvworuzsrsqpsqurxmlqnkq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse a second compaction before it can block the session",
+      "body": "OpenCode and Pi can refuse to compact twice without a turn in between. The offline adapter asked them after it had marked the attempt pending, so the refusal left the session waiting for reconciliation. It now refuses first and keeps the binding as it was. The scripted clients accept a second compaction, which is why the tests had passed.\n\nA prompt that is not valid text is refused before the session store exists. Until now it left a store without a binding, and the session could not be used again.\n\nOpenCode declares the kind of a failed request. Use that kind to recognize a missing sign-in or a quota, and show it for every other failure. Pi gives only text, which is read as before.\n\nEach case has a test that fails on 708f57b94ed5. The quick selection, all saved cases, both scripted trials, inventory lint and guide links passed. The slower tests and the stock clients were not run on this revision. Live use stays off.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "159f6aa223e07186087df46c8aecfade5cd461a82a9696d642acfc9b0cfa8150"
     }
   ],
   "logs": {
@@ -273,6 +281,15 @@
       "lines": 1858,
       "gzip_bytes": null,
       "cutId": "e4f3908e0612c096ef35328bf2d07a006c31c63da776b566a6cb27830a2ce496",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "159f6aa223e07186087df46c8aecfade5cd461a82a9696d642acfc9b0cfa8150": {
+      "url": null,
+      "bytes": 2226604,
+      "lines": 2107,
+      "gzip_bytes": null,
+      "cutId": "151c491bb34c7595ed3451ecfc113585739b5bf1675506e893d19700e61742c6",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }

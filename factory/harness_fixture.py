@@ -10,7 +10,9 @@ from pathlib import Path
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from factory.base.problem import Problem
 from factory.clients.continuity import require
+from factory.clients.managed_worker import CHECK
 from factory.clients.trial_transport import COMMAND, LAB, TREE, isolated
 from cache_files import sha256
 
@@ -101,6 +103,10 @@ class Provider(BaseHTTPRequestHandler):
             return
         self.server.stage = "result" if stage == "first" else "idle"
         self.server.calls.append(stage)
+        message, finish = self.respond(stage, body)
+        self.write_reply(body, stage, message, finish)
+
+    def respond(self, stage, body):
         if stage == "first":
             require(FIRST in json.dumps(body["messages"]), "provider did not receive the first prompt")
             names = {t["function"]["name"] for t in body["tools"]}
@@ -121,6 +127,9 @@ class Provider(BaseHTTPRequestHandler):
             content = compaction_reply(body["messages"]) if stage == "compact" else {"result": SUMMARY, "resume": ANSWER}[stage]
             message = dict(content=content)
             finish = "stop"
+        return message, finish
+
+    def write_reply(self, body, stage, message, finish):
         base = dict(id="chatcmpl-" + stage, created=1800000000, model="local")
         usage = dict(prompt_tokens=2000, completion_tokens=100, total_tokens=2100)
         self.send_response(200)
@@ -142,5 +151,52 @@ class Provider(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(dict(base, object="chat.completion", choices=[choice], usage=usage)).encode())
 
 
+class WorkerProvider(Provider):
+    """One fixed read-only command per prompt. An instruction digest is the tool's whole output."""
+    def do_POST(self):
+        try:
+            super().do_POST()
+        except Problem as exc:
+            self.server.failure = str(exc)
+            self.send_error(400)
+        except (KeyError, ValueError, TypeError):
+            self.server.failure = "unexpected fixture request shape"
+            self.send_error(400)
+
+    def respond(self, stage, body):
+        context = json.dumps(body["messages"])
+        if stage == "first":
+            request = self.server.request_data
+            require(json.dumps(request["prompt"])[1:-1] in context, "wrong fixture input")
+            if request["fresh"]:
+                text = (TREE / "CLAUDE.md").read_text().strip()
+                require(json.dumps(text)[1:-1] in context, "missing project instructions")
+            if self.server.after_compact:
+                require(self.server.summary in context, "missing summary after compaction")
+            name = "shell" if self.server.client == "opencode" else "bash"
+            require(any(t["function"]["name"] == name for t in body["tools"]), "missing fixture tool")
+            call = dict(id="call_" + self.server.attempt, type="function",
+                        function=dict(name=name, arguments=json.dumps(dict(command=CHECK))))
+            return dict(tool_calls=[call]), "tool_calls"
+        if stage == "compact":
+            require(self.server.document in context, "missing tool evidence in compaction request")
+            return dict(content="## Work State\n\n" + self.server.summary), "stop"
+        require(stage == "result" and self.server.document in context, "wrong fixture tool result")
+        return dict(content="Offline fixture verified CLAUDE.md (" + self.server.document[:12] + ")."), "stop"
+
+
+def inspect_document():
+    isolated()
+    for _ in range(400):
+        if (LAB / "inspect").is_file():
+            print(sha256((TREE / "CLAUDE.md").read_bytes()))
+            return
+        time.sleep(.025)
+    raise Problem("unconfirmed fixture tool")
+
+
 if __name__ == "__main__":
-    submit_and_commit()
+    if sys.argv[1:] == ["--inspect"]:
+        inspect_document()
+    else:
+        submit_and_commit()

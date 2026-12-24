@@ -11,7 +11,7 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
 | `capture.py` | the pipeline | none | `test_vm_inventory.py`, `test_capture.py`, `test_pipeline.py` | `factory/briefs/brief_queue.py`; `factory/services/writer_service.py`; `jobs/job_copies_until_itl.py`; 6 page(s), such as `factory/actions.md`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
-| `layout.py` | the pipeline | none | `test_base.py`, `test_script_inventory.py`, `test_run.py` | `examples/tools/accept.py`; `factory/briefs/brief_queue.py`; `factory/briefs/queue_keeping.py`; 5 page(s), such as `jobs/README.md`; 5 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `layout.py` | the pipeline | none | `test_base.py`, `test_script_inventory.py`, `test_run.py` | `examples/tools/accept.py`; `factory/briefs/brief_queue.py`; `factory/briefs/queue_keeping.py`; 6 page(s), such as `itl/changes/2026/12/factory-now-job-report-d22820834cc19851.md`; 5 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
 
 ## Compatibility entry point (1)
 

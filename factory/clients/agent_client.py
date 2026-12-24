@@ -1,4 +1,4 @@
-"""The client boundary for Codex and Antigravity CLI (agy) loop turns.
+"""The loop client boundary, with isolated fixture workers for OpenCode and Pi.
 
 The loops build one instruction and decide everything around it (feature-loop.sh, single_run.py); which client carries a turn is decided here and nowhere else. Claude Code's turns are started by
 the loops as they always were, with the arguments they always had. A Codex turn is started by this file, which
@@ -10,6 +10,9 @@ stderr, never into that stream.
     agent_client.py run --client codex --session ID --model MODEL --effort LEVEL [--cwd DIR] [--compact-at TOKENS] PROMPT
         one turn. The first turn of a session starts a Codex thread; every later one resumes that exact
         thread. Prints the stream, exits 0 when the turn ended with a result.
+    agent_client.py run --client pi --session ID --model fixture/local --effort low PROMPT
+        a fixed offline instruction check. Also accepts opencode. Repeat --archive FILE on every
+        run and compact to select a pinned stock client. The default client is scripted.
     agent_client.py compact --client codex --session ID [--cwd DIR]
         compact the session's thread now (the loops do this between cycles). A `/compact` sent as a turn's text
         is only text to Codex, so this asks its app server (`thread/compact/start`) and waits for the end.
@@ -79,7 +82,9 @@ except ImportError:
     agy_client = None
 
 ROOT = Path(__file__).resolve().parents[2]
-CLIENTS = ("claude", "codex", "agy")
+CLIENTS = ("claude", "codex", "agy")  # clients admitted to the queue and single_run
+OFFLINE_CLIENTS = ("opencode", "pi")
+ADAPTERS = CLIENTS + OFFLINE_CLIENTS
 # The operator's equivalences (2026-11-18; Astra 6.3 for Fable since 2026-12-12, the user): what Codex runs for a role
 # a brief names by its Claude model. Opus 5.6 took over the Opus role on 2026-12-21 (the user); 5.5 stays for the runs
 # and queue entries that already name it.
@@ -127,11 +132,14 @@ PARENT_MARKERS = ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_ENTRYPOIN
                   "ANTIGRAVITY_CONVERSATION_ID", "ANTIGRAVITY_CSRF_TOKEN", "ANTIGRAVITY_LS_ADDRESS",
                   "ANTIGRAVITY_LS_VERSION", "ANTIGRAVITY_PROJECT_ID", "ANTIGRAVITY_SOURCE_METADATA",
                   "ANTIGRAVITY_TRAJECTORY_ID")
-PARENT_PREFIXES = ("ANTIGRAVITY_",)
+PARENT_PREFIXES = ("ANTIGRAVITY_", "OPENCODE_", "PI_SESSION_")
 
 
 def resolve(client: str, model: str) -> str:
     """The model CLIENT runs for MODEL, a brief's name for a role's model."""
+    if client in OFFLINE_CLIENTS:
+        from factory.clients import managed_worker
+        return managed_worker.resolve(client, model)
     if client not in CLIENTS:
         raise Problem(f"{client!r} is not a client this knows ({', '.join(CLIENTS)})")
     if client == "claude":
@@ -154,6 +162,9 @@ def resolve(client: str, model: str) -> str:
 
 
 def plan(client: str, model: str, effort: str) -> dict:
+    if client in OFFLINE_CLIENTS:
+        from factory.clients import managed_worker
+        return managed_worker.plan(client, model, effort)
     if effort not in EFFORTS:
         raise Problem(f"{effort!r} is not an effort ({', '.join(EFFORTS)})")
     if effort in CODEX_ONLY_EFFORTS and client != "codex":
@@ -176,11 +187,16 @@ def state_dir(cwd: Path) -> Path:
 
 
 def binding(session: str, cwd: Path) -> dict | None:
+    folder = state_dir(cwd)
     try:
-        data = json.loads((state_dir(cwd) / f"{session}.json").read_text())
+        data = json.loads((folder / f"{session}.json").read_text())
     except (OSError, ValueError):
-        return None
-    return data if isinstance(data, dict) and data.get("thread") else None
+        data = None
+    if isinstance(data, dict) and data.get("thread"):
+        return data
+    if SESSION.fullmatch(session) and (folder / "offline" / session).is_dir():
+        raise Problem("missing or invalid offline binding")
+    return None
 
 
 def resume_binding(session: str, cwd: Path) -> dict | None:
@@ -234,7 +250,8 @@ def child_env(session: str | None = None) -> tuple[dict, dict | None]:
         parent = {"client": "claude", "session": env["CLAUDE_CODE_SESSION_ID"]}
     elif env.get("CODEX_THREAD_ID"):
         parent = {"client": "codex", "thread": env["CODEX_THREAD_ID"]}
-    for key in [k for k in env if k in PARENT_MARKERS or k.startswith(PARENT_PREFIXES) or k in RUN_NAMES or k.startswith(RUN_PREFIXES)]:
+    for key in [k for k in env if k in PARENT_MARKERS or k == "OPENCODE" or k.startswith(PARENT_PREFIXES)
+                or k in RUN_NAMES or k.startswith(RUN_PREFIXES)]:
         del env[key]
     if session:
         tmp = tmp_of(session)
@@ -921,7 +938,7 @@ def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prom
     return _dispatch_codex(turn, n, before, argv, model, effort, env, parent, observe)
 
 
-def event_observer(env, turn, n, given, argv):
+def event_observer(env, turn, n, given, argv, *, prompt=None):
     """Shared opt-in observation. Client dispatch and outcome handling stay independent."""
     recording = None
     try:
@@ -930,7 +947,10 @@ def event_observer(env, turn, n, given, argv):
             if here not in sys.path:
                 sys.path.insert(0, here)
             from client_events import Recording
-            if turn.client == "agy":
+            if turn.client in OFFLINE_CLIENTS:
+                if not isinstance(prompt, str) or given.get("client") != turn.client:
+                    raise ValueError("missing offline prompt selection")
+            elif turn.client == "agy":
                 if argv[1] != "-p":
                     raise ValueError("expected agy prompt argument")
                 prompt = argv[2]
@@ -1397,7 +1417,8 @@ def main(argv: list[str] | None = None) -> int:
 
     def common(p, session=True, client=True):
         if client:
-            p.add_argument("--client", choices=CLIENTS, required=True)
+            p.add_argument("--client", choices=ADAPTERS, required=True,
+                           help="OpenCode and Pi support only the isolated fixture/local model at low effort")
         if session:
             p.add_argument("--session", required=True)
         p.add_argument("--cwd", default=".")
@@ -1407,24 +1428,28 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--model", required=True)
     r.add_argument("--effort", required=True)
     r.add_argument("--sandbox", default=os.environ.get("AGENT_CLIENT_SANDBOX") or "auto",
-                   help="auto (the default: Codex workspace-write with auto_review; agy unconstrained with deny rules and PreToolUse guard), or a "
-                        "sandbox named outright: read-only, workspace-write, danger-full-access")
+                   help="auto selects Codex workspace-write with auto_review, agy unconstrained with deny rules "
+                        "and PreToolUse guard, or read-only for OpenCode and Pi. Explicit modes are read-only, "
+                        "workspace-write and danger-full-access. Offline clients accept only auto or read-only.")
     r.add_argument("--require-thread", action="store_true", help="refuse to start a new thread or conversation on this turn")
-    r.add_argument("--no-subagents", action="store_true", help="disable native Codex agent spawning for this turn")
+    r.add_argument("--no-subagents", action="store_true", help="disable Codex agent spawning (always off for offline clients)")
     r.add_argument("--compact-at", help="the tokens at which the thread compacts itself (600k), over the machine's own setting")
     r.add_argument("prompt", help="the turn's text; - reads it from stdin")
     c = sub.add_parser("compact")
     common(c)
+    for command in (r, c):
+        command.add_argument("--archive", type=Path, help="pinned Linux x64 OpenCode or Pi archive for offline use only "
+                             "(defaults to the scripted worker, repeat the selection on resume)")
     c.add_argument("--timeout", type=float, default=900)
     common(sub.add_parser("exists"))
     common(sub.add_parser("binding"), client=False)
     common(sub.add_parser("thread"), client=False)
     common(sub.add_parser("instructions"), session=False)
     v = sub.add_parser("resolve")
-    v.add_argument("--client", choices=CLIENTS, required=True)
+    v.add_argument("--client", choices=ADAPTERS, required=True)
     v.add_argument("model")
     p = sub.add_parser("plan")
-    p.add_argument("--client", choices=CLIENTS, required=True)
+    p.add_argument("--client", choices=ADAPTERS, required=True)
     p.add_argument("--model", required=True)
     p.add_argument("--effort", required=True)
     g = sub.add_parser("sign-in", help="exit 0, with the client's words, when a turn's stream ended for want of a login")
@@ -1443,8 +1468,29 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(plan(a.client, a.model, a.effort)))
             return 0
         cwd = Path(a.cwd).resolve()
+        if getattr(a, "client", None) in OFFLINE_CLIENTS:
+            from factory.clients import managed_worker
+            if a.command == "instructions":
+                out = managed_worker.instructions(a.client, cwd)
+                print(json.dumps(out, indent=1))
+                return 1 if out["problems"] else 0
+            if not SESSION.fullmatch(a.session):
+                raise Problem("expected a loop session UUID")
+            if a.command == "exists":
+                bound = binding(a.session, cwd) or {}
+                return 0 if (bound.get("client") == a.client
+                             and managed_worker.ready(bound, state_dir(cwd), cwd, a.session)) else 1
+            prompt = "" if a.command == "compact" else sys.stdin.read() if a.prompt == "-" else a.prompt
+            return managed_worker.run(a, cwd, state_dir(cwd), prompt, emit=emit, observer=event_observer,
+                                      resume=resume_binding, attempt_path=attempt_path, now=now)
+        if getattr(a, "archive", None):
+            raise Problem("--archive is only for offline clients")
         if a.command == "thread":  # the Codex thread or agy conversation a loop's session is bound to, for the loop's record
             bound = binding(a.session, cwd) or {}
+            if bound.get("client") in OFFLINE_CLIENTS:
+                from factory.clients import managed_worker
+                if not managed_worker.ready(bound, state_dir(cwd), cwd, a.session):
+                    return 1
             if not bound.get("thread"):
                 return 1
             print(bound["thread"])

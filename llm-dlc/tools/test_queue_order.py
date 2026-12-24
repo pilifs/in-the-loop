@@ -182,6 +182,19 @@ class Places(unittest.TestCase):
         self.assertEqual((wrong[:5], len(wrong)), ([], 0), f"of {tried}")
         self.assertEqual(tried, 10 * 6 + 10 * 90 + 90)
 
+    def test_an_append_while_every_brief_is_set_aside_stays_last_in_either_release_order(self):
+        for held in ("ab", "ba"):
+            for released in ("ab", "ba"):
+                with self.subTest(held=held, released=released):
+                    data = {"entries": [brief("a"), brief("b")]}
+                    for name in held:
+                        self.put(data, name)
+                    data["entries"].append(brief("new"))
+                    for name in released:
+                        self.back(data, name)
+                        self.assertEqual(data["entries"][-1]["name"], "new")
+                    self.assertEqual([e["name"] for e in data["entries"]], ["a", "b", "new"])
+
     def test_a_place_counts_from_its_neighbors_also_when_they_moved_or_are_gone(self):
         data = {"entries": [brief(name) for name in "abcde"]}
         for name in "bcd":

@@ -15,6 +15,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from factory.clients.continuity import require
+from factory.clients.managed_worker import CHECK
 from cache_files import atomic_write
 from factory.clients.trial_transport import COMMAND, LAB, MODEL, TREE, isolated
 
@@ -22,6 +23,8 @@ from factory.clients.trial_transport import COMMAND, LAB, MODEL, TREE, isolated
 def model(messages):
     conn = HTTPConnection("127.0.0.1", int(os.environ["FIXTURE_PORT"]), timeout=10)
     name = "shell" if sys.argv[1] == "serve" else "bash"
+    if os.environ.get("ITL_FIXTURE_MODE") == "inspect":
+        messages = [dict(role="system", content=(TREE / "CLAUDE.md").read_text()), *messages]
     body = dict(model="local", messages=messages, tools=[dict(function=dict(name=name))], stream=True)
     conn.request("POST", "/v1/chat/completions", json.dumps(body))
     response = conn.getresponse()
@@ -33,9 +36,10 @@ def model(messages):
 
 
 def shell(args, **identity):
-    require(args["command"] == COMMAND, "invalid fixture command")
+    command = CHECK if os.environ.get("ITL_FIXTURE_MODE") == "inspect" else COMMAND
+    require(args["command"] == command, "invalid fixture command")
     env = dict(os.environ, **identity)
-    result = subprocess.check_output(["/bin/sh", "-c", COMMAND], text=True, env=env, timeout=18)
+    result = subprocess.check_output(["/bin/sh", "-c", command], text=True, env=env, timeout=18)
     return dict(role="tool", content=result)
 
 

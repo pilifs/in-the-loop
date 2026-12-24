@@ -288,104 +288,6 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Needs**: `setup.py released` to read the mirror from a declared input (as `reads` does for other operations), or the sandbox to provide the mirror path. Then pin the two cases again; the same candidates should match.
 - **Closes when**: J09 and J10's released-match pins pass, and their tasks are ready or withheld for a reason in the releases themselves.
 
-### VF-131: the local commit writer's first live use: every commit's metrics delivery fails, and admission, deliveries and a session's first capture need attention
-
-- **Brief 21, private verification of items 1–6 and retention.** The synthetic warm capture median
-  was 0.320 seconds for 74.3 MB. The [retention drill](../llm-dlc/tools/test_writer_gc.py) reduced
-  28 fixture refs to 23 and restored a verified post-cleanup backup. The [results page](../llm-dlc/loops/21-writer-hardening-results.md)
-  separates private evidence from live follow-up.
-- **Brief 21, private verification of items 8–11.** [Lifecycle and backlog tests](../llm-dlc/tools/test_writer_backlog.py)
-  cover 11 terminal deliveries and a 58-delivery, 19-command historical queue. [Review controls](../llm-dlc/tools/test_writer_gates.py)
-  exercise rewritten commits, controller identity, a failed checkpoint, a pending journal and finish replay.
-  The watcher still owns live reconciliation and the operational acceptance check.
-- **Brief 21, private verification of item 7.** [Producer merge tests](../llm-dlc/tools/test_writer_merges.py)
-  join 359 and 360 bindings into 361, exercise capture custody and regenerate a conflicting index.
-  A racing projection forces a second attempt against the original two-parent producer. Admission
-  and the first operational check remain with the watcher.
-- **Importance**: 3
-- **Status**: open for one step by the watcher. All three closing conditions are met, and items 1 to 11 are done except the old rows of item 9: `sync.py writer reconcile-backlog --dry-run` names 54 deliveries and 27 commands from before 2026-12-14 that nobody will take up. Running it once without `--dry-run` in the main checkout settles them. It starts nothing.
-- **Raised**: 2026-12-13 by the brief queue's watcher (vm-1).
-  - **Install.** The user asked to enable the writer on their return. `sync.py writer init --base 6c545ae54169` was refused at first by an orphan `events.sqlite-shm` (from 02:33 the same day, with no database or WAL beside it and no process holding it). The same attempt had already retired an earlier ledger, with no events, attempts or commands, into `.git/itl-writer-v1/retired-eqhx5uwm/`. The watcher moved the orphan beside it, and the second `init` installed paused (import `0597b230`). `writer activate --version 1` then made it active (generation 2) at 15:20 UTC.
-  - **First commits.** The advisor's VF-061 update (`lrrznkwo`, `7dad57b8`, from the advisor-notes workspace) went first, then the watcher's queueing of 13b (`lystmyxl`, `68e5f920`) and parking of 13b (`oulrupls`, `6c13f8b3`), the last two from the integration checkout.
-- **Found**:
-  1. **Every commit's metrics delivery fails.**
-     - A commit through the writer binds the session's log as a cut, and the manifest it commits carries `"log": {..., "gzip_bytes": null}`: the gzip is assembled later, by `private-transfer`.
-     - `trace_publisher.render_summary` formats `m['log']['gzip_bytes'] / 1e6` (`llm-dlc/tools/trace_publisher.py`, line 151), so `writer work metrics` fails with `TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'`, and the delivery stays in `retry`.
-     - Both commits so far left one. The session summary pages and the metrics they would render are not updated until it is fixed.
-  2. **The renderer works under `/tmp`.** The failing render ran in `/tmp/itl-writer-*/workspace`, against the rule that temporary files stay off `/tmp` on this machine (its `/tmp` is memory with a quota per user).
-  3. **A commit from another workspace is only prepared.** From advisor-notes, `sync.py commit --only ...` printed `committed lrrznkwoslrz` and `{"state": "prepared", ...}`, and `writer receipt` read `pending` (`writer_commit.py`: a phase's private commit is retained until its watcher admits it). Nothing told the committer the change was not on the line yet, and a `prepared` that follows `committed` reads as done.
-     - The watcher admitted it with `writer submit --submission KEY --attempt ID --expected 6c545ae5… --rev 7dad57b8…`, which was accepted in 3 s. The integration checkout followed the admitted commit on its own.
-     - A commit from the integration checkout is submitted and admitted in the same call.
-  4. **Deliveries run only when asked.** After an admission, `writer reconcile` indexed the new descriptor and scheduled `notify`, `private-transfer` and `projections`, and those fanned out to `finding-numbers` and `metrics`. Each ran only when the watcher called `writer work CONSUMER`. No consumer is served by default, so without that step nothing reaches the private archive.
-     - `private-transfer` verified 25 occurrences in 19 s, then 13 in 17 s; the other consumers finished within a second.
-  5. **A session's first commit through the writer is slow.** The advisor's commit took about 5 minutes (its own account) and the watcher's first took 33 minutes (15:43 to 16:17 UTC). Both were spent almost entirely sealing the whole session into `trace-cuts` at about 30 records a second, with a file and an fsync for each record. The same session's next commit took 28 s, so the cost is paid once per session. While it lasts, the commit holds the capture locks, and another session's commit waits or races it to the tip.
-  6. **The new path prints no `check` summary line**, so a committer no longer sees `0 error(s)` after a commit; `sync.py check` run on its own still reports 0 errors.
-- **Needs**:
-  - The fix for 1, and either a recorded `gzip_bytes` or a renderer that reads it once the transfer has assembled the gzip. Then `writer retry EVENT metrics` for the two deliveries left in `retry`.
-  - For 2 to 6: main:2's writer fixes, reviewed by the user.
-  - The user's choice of whether consumers are served (`writer serve`) or run by the watcher after each admission.
-- **Tracked in**: this entry; the watcher's log for the user (`~/.cache/in-the-loop/advisor/away-log-2026-12-13.md`); the advisor's product notes (P500).
-- **Closes when**:
-  - a commit through the writer settles every delivery it schedules, metrics included, with no step by hand beyond what the user chooses;
-  - a non-integration commit says plainly that it waits for admission;
-  - the two `retry` deliveries are settled.
-- **Update 17:40, the fixes landed and maintenance piloted live** (the watcher, at the user's word, following main:2's instructions):
-  - **Landing.** Two commits from the writer-throughput workspace were admitted in dependency order with `writer submit`, each accepted in about 1.5 s: main:2's `lzyvqkxt` (`e300df56`: batched capture, cut-aware rendering, `writer serve maintenance`, temporary workspaces on disk) and main:9's `nxxlpsqm` (`fa5528cf`: capture index hardening, maintenance ordering, projection materialization). The line went `da53471a` → `fa5528cf`. The integration checkout was refreshed by the same rebase `writer_workspace.refresh` makes, and both receipts read `accepted`.
-  - **Maintenance pilot.** `writer serve maintenance` runs in tmux `main:12` (`writer-maintenance`), with `TMPDIR` under `~/.cache/in-the-loop/writer-tmp`.
-    - It drained all 34 deliveries in about 2 minutes, the four stuck metrics deliveries included, and rendered `cb83a728` (625 files: the full rebuild expected after the renderer changed).
-    - The integration checkout followed its generated commits on its own. `check` went from 2 errors (the two authoring sessions' logs not yet copied) to 0.
-    - The session summaries behind the VF-061 and 13b commits render with their gzipped sizes (9.1 MB and 11.1 MB). Item 1 is fixed, and the two `retry` deliveries are settled.
-  - **First ordinary commit after the fixes** (the watcher's unparking of 12b, `yoptyvsu`, `5e7b1dcc`, from the integration checkout):
-    - 17.2 s wall, peak RSS 1.8 GiB (the largest child), 24 s user and 20 s system time; the trace-cut store grew by about 105 KB.
-    - Maintenance settled its 7 deliveries within 50 s of admission, with no step by hand, and rendered `40a66963` (6 files). So a new commit no longer re-renders the whole history.
-    - The maintenance process held about 277 MB after 9 minutes.
-  - **Closing conditions.** Conditions 1 and 3 are met. Condition 2 (a non-integration commit says plainly that it waits for admission) has not been seen live since the fixes: brief 19 was re-committed from the integration checkout (item 7).
-  - **7. A conflicted rebase of a writer-era session manifest comes out short.** Brief 19's candidate (main:10's `qpnqvxpr`, made on `6c545ae5`) had to be revalidated against the tip, and its session's manifest conflicted. `merge_resolution.py resolve` regenerated that manifest from the session files on this machine. The result had 29 logs where the tip and the candidate had 36: it dropped the logs that exist only as cuts in the capture store. The writer refused the candidate ("missing prior binding fd6bbba7 … 1ee0e3ea …: the manifest producer owns repair"), which is right. Hand edits under `llm-dlc/traces/` are not allowed, so at the user's word the watcher re-committed the brief from its own session on main:10's behalf, and the process is to be fixed later.
-  - **Needs, now.** A cut-aware manifest merge, or a producer-side revalidation path that does not regenerate manifests from legacy session files (main:2). A live sighting of condition 2 at the next non-integration commit.
-  - **8. A domain run that lands its own commits skips the product review.**
-    - **What happened.** Brief 12b's domain agent (Codex, session `2aa7ef54`, thread `01a27080`) admitted its work onto the canonical line during the run. It used the writer's explicit form (`sync.py commit --submission KEY --expected SHA`), in batches named `proof-follow-ups-2/jackson-inputs`, `/reports`, `/ordinary-inputs`, `/entry30`, `/lz4-inputs`, `/lz4-providers` and `/results`. Its brief asked for "the landed event-driven commit and the review publication paths".
-    - **The consequence.** When the run ended, `brief_queue.py next --finished` reached `review-start`, which found the workspace already merged (`landing.merged_in`). It recorded "pre-landing review skipped (no unlanded commits in workspace)", so 12b landed without the agy review the product kind gets.
-    - **Why.** The queue's review gate assumes nothing lands before `domain-land`, and the writer lets any producer admit its own commit. Nothing failed, and the skip is recorded in the entry's `reviewNote`, but the gate did not apply.
-    - **Needs.** The user's decision, with main:2: whether a reviewed product run may self-admit, and if not, how the writer or the queue holds its commits for review (for instance, refusing an explicit submission from a workspace whose run has a review phase pending). Then whether 12b gets a review after landing.
-    - **The second product brief, 13b, landed unreviewed too, by another path** (20:07 UTC). Its agent did not self-admit, so `review-start` had commits to review. But the review run could not start: "the review workspace does not descend from the authorized parent" (`single_run.py`, line 564).
-      - On an initialized line, a run's launch ticket selects the canonical tip as its parent, and a review must descend from it.
-      - The domain workspace was made before the line moved under it: maintenance's generated commits (metrics, inventories, candidate pages) and the watcher's collected results land on the line throughout a run. So the check fails for any run longer than a few minutes.
-      - The queue then landed 13b with a `pre-landing review warning`, as designed for a review that cannot start.
-    - **So, at present, no product brief gets its pre-landing review on the writer line.** Brief 19 (setup-hardening), started at 20:08, will meet the same check unless it is fixed first. Needed: the review launch takes the domain workspace's own parent (or rebases it onto the tip) rather than the current tip (main:2).
-  - **9. Two delivery faults, seen at 21:55 UTC.**
-    - **A projections delivery has retried 35 times over four hours.** The error is "collector path and receipt identify different jobs" (`writer_projections.schedule`, line 56).
-      - The scheduler takes every changed path under `verification/results/` that ends in `/result.json` as a job's receipt. A job's own outputs can hold a file of that name too.
-      - Brief 13's two Gradle #39630 architect jobs (`20261213-143500-backlog-13-architect-{fix,parent}-*`) carry one under `outputs/verification/projects/.../runs/JOB/result.json`, with no `id`. So the event can never settle.
-      - Needed: match only `verification/results/YYYY/MM/DD/JOB/result.json`.
-    - **Operator deliveries are never attempted.** At 21:55 these were pending with 0 tries, the oldest about four hours: 4 `launch` (ContinueRun), 2 `wake-queue` (AgentLegEnded), 2 `poll` (OrdinaryPollDue) and 12 `review-intake` (ReviewEvidenceAvailable).
-      - The queue ran on `brief_queue.py` and `single_run.py`, so nothing drains them.
-      - The watcher deliberately left `launch` alone, since it could start agent runs.
-      - Needed (main:2): say which operator drains these on the writer line, or whether they may be retired while the queue runs on its own path.
-  - **10. Brief 19's landing (23:03-23:07 UTC) failed twice in `domain-land`, both times after its commit was accepted.**
-    - **First failure.** `single_run.py land` committed the watcher's decisions (`577016b9`, accepted on the line), but the integration checkout was not refreshed afterwards. The next commit then failed with "stale integration parent adc751c6...". The watcher moved the checkout onto the tip by hand (`jj rebase -r @ -d TIP`; the overlapping files were byte-identical to the tip).
-    - **Second failure.** On the retry, the queue's commit of its log was accepted (`4e5ed4f8`, *Record the brief queue's handover*). But `brief_queue.commit` raised "the queue change has no matching canonical acceptance receipt" anyway. Maintenance's *Render metrics* (`8a62450f`) had been admitted seven seconds before it, which may be why the receipt and the descriptor it compares did not match.
-    - A third `next` carried on and landed 19.
-    - **Needed (main:2).** Refresh the integration checkout after every accepted commit made from it. Make `brief_queue.commit`'s receipt check tolerate a projection admitted between its commit and its read.
-  - **11. Finished runs keep their 8 GiB session reservations in the runner's shared budget** (seen 2026-12-14 09:15 UTC).
-    - **What the watcher found.** `verification/.state/assembly-budget.json` held controller reservations for six runs that had ended and landed: `proof-follow-ups-2`, `proof-follow-ups-3`, `proof-backlog-sweep-2`, `proof-backlog-sweep-3`, `setup-hardening` and `20-strict-native-pr-verifier-expansion`. Each held 2 CPUs and 8 GiB.
-    - **The effect.** Together with the running setup's own reservation, they took 56 of the policy's 64 GiB. So spring-01-core's ten 6 GiB resolution jobs sat queued for an hour: "waiting for shared memory capacity", while the host had 88 GB available. A runner started meanwhile ended having finished nothing.
-    - **What the watcher did.** It released the six with `assembly_capacity.release` and started a runner. The builds then began.
-    - **Needed (main:2).** A Brief Workflow run's reservation must be released when its phase lands or ends. Today only the Proof Workflow paths (`batch_queue`, `proof_line`, `give_back`) release theirs.
-  - **Update 2026-12-14 (Phase 0 + Phase 1 unblock fixes prepared in workspace `writer-unblock`):**
-    - **Fixed in `writer-unblock`:**
-      - **Item 10 (stale integration parent & false receipt failure):** `writer_workspace.refresh()` resolves byte/mode-identical overlaps; `sync.py writer submit`/`resume` auto-refresh the integration checkout; integration `writer_commit.commit()` and `single_run.py land` retry on `stale` (abandoning stale candidates); `brief_queue.checkpoint`, `queue_state.Landed`, `landing.merged_in`, and `landing.onto_line` read canonical `LINE`.
-      - **Item 11 (host-budget reservation leak):** `writer_runs.release_host_budget()` now releases slots on `ended()`, `stop()`, `_start()` failures before spawn, `_finish()`, `cmd_land()`, `land_phase()`, `set_aside()`, `give_back()`, and `cli_remove()` for Brief Workflow and whole-brief runs as well as Proof Workflow runs.
-      - **Setup stop/continue deadlock (`spring-01-core-setup`):** `writer_runs.register()` enables `private_continue` for any non-review continued run with unlanded private commits descending from `startRevision`, and supersedes stale unreserved `recorded` commands when `parent`, `envelope`, or `continuation` changes.
-      - Temporary renders and stale merges clean up their own jj heads. `writer prune-heads` now selects only unpinned empty, undescribed single-parent heads outside working copies and named refs. A stale attempt can still contain authored edits.
-      - `collect --keep-staged` persists through retries. `--release-staged` checks the exact admitted receipt, and the keeper can finish a release after a crash. The view caches immutable result sets and falls back to per-path source history for jobs changed more than once.
-      - The writer replaces a pending launch atomically and leaves a newer reservation alone on a repeated completion. Lost spawn acknowledgements retain capacity until reconciled. Maintenance releases interrupted leases by token, blocks after 20 consecutive non-transient failures and allows `retry --include-leased` only with workers idle.
-    - **Spring follow-up, 14 December.** Spring-02’s controller started before `192389765a45`. Replaying
-      its matched terminal receipt returned 8 GiB and two CPUs. The watcher can now recover that missed
-      release on `wait` or `jobs`, while a later leg keeps its reservation. An isolated launch replay
-      resumed the private setup by name after collection. Spring-01’s domain landing succeeded but a
-      separate handover lost the race to a projection. The queue now reports the two outcomes separately.
-    - **Remaining open items (7, 9b, plus mid-run isolation & hygiene):** commissioned in [`llm-dlc/loops/21-writer-hardening.md`](../llm-dlc/loops/21-writer-hardening.md).
-
 ### VF-127: the concurrency proof library closed after round 8 at the user's word; its open gates wait for the efficiency fixes, and this is what resuming needs
 
 - **Importance**: 3
@@ -980,6 +882,103 @@ Streams that remember a failure and rethrow the same instance make the first cas
   10. **The private record of values only grows**: every value ever marked on the machine is kept, and the file is read, merged and written whole when a sealing marks something new. A value marked during a scan is filed under the session that asks next. Neither loses anything; both want a look once the file is large.
   11. **`review accept` of a redacted row** (a person's command) writes a masked value into the reviewed findings and keeps the value in later logs, and does not put it back in a log already sealed. The allow list is the way for a review kind; `review accept` could refuse those kinds.
 - **Closes when**: the allow list is re-keyed, `CLAUDE.md` says what the tools do, and items 3 to 5 are decided or moved to entries of their own.
+
+### VF-131: the local commit writer's first live use: every commit's metrics delivery fails, and admission, deliveries and a session's first capture need attention
+
+- **Brief 21, private verification of items 1–6 and retention.** The synthetic warm capture median
+  was 0.320 seconds for 74.3 MB. The [retention drill](../llm-dlc/tools/test_writer_gc.py) reduced
+  28 fixture refs to 23 and restored a verified post-cleanup backup. The [results page](../llm-dlc/loops/21-writer-hardening-results.md)
+  separates private evidence from live follow-up.
+- **Brief 21, private verification of items 8–11.** [Lifecycle and backlog tests](../llm-dlc/tools/test_writer_backlog.py)
+  cover 11 terminal deliveries and a 58-delivery, 19-command historical queue. [Review controls](../llm-dlc/tools/test_writer_gates.py)
+  exercise rewritten commits, controller identity, a failed checkpoint, a pending journal and finish replay.
+  The watcher still owns live reconciliation and the operational acceptance check.
+- **Brief 21, private verification of item 7.** [Producer merge tests](../llm-dlc/tools/test_writer_merges.py)
+  join 359 and 360 bindings into 361, exercise capture custody and regenerate a conflicting index.
+  A racing projection forces a second attempt against the original two-parent producer. Admission
+  and the first operational check remain with the watcher.
+- **Status**: closed 2026-12-24. All three closing conditions are met, and items 1 to 11 are done. The last step was the old rows of item 9. The watcher ran `sync.py writer reconcile-backlog` at 22:27 UTC at the user's word. It settled the 54 deliveries and 27 commands from before 2026-12-14 that the preview had named, and started nothing. A new preview names none. It keeps 88 other rows, which are live or have no matching receipt of a successor.
+- **Raised**: 2026-12-13 by the brief queue's watcher (vm-1).
+  - **Install.** The user asked to enable the writer on their return. `sync.py writer init --base 6c545ae54169` was refused at first by an orphan `events.sqlite-shm` (from 02:33 the same day, with no database or WAL beside it and no process holding it). The same attempt had already retired an earlier ledger, with no events, attempts or commands, into `.git/itl-writer-v1/retired-eqhx5uwm/`. The watcher moved the orphan beside it, and the second `init` installed paused (import `0597b230`). `writer activate --version 1` then made it active (generation 2) at 15:20 UTC.
+  - **First commits.** The advisor's VF-061 update (`lrrznkwo`, `7dad57b8`, from the advisor-notes workspace) went first, then the watcher's queueing of 13b (`lystmyxl`, `68e5f920`) and parking of 13b (`oulrupls`, `6c13f8b3`), the last two from the integration checkout.
+- **Found**:
+  1. **Every commit's metrics delivery fails.**
+     - A commit through the writer binds the session's log as a cut, and the manifest it commits carries `"log": {..., "gzip_bytes": null}`: the gzip is assembled later, by `private-transfer`.
+     - `trace_publisher.render_summary` formats `m['log']['gzip_bytes'] / 1e6` (`llm-dlc/tools/trace_publisher.py`, line 151), so `writer work metrics` fails with `TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'`, and the delivery stays in `retry`.
+     - Both commits so far left one. The session summary pages and the metrics they would render are not updated until it is fixed.
+  2. **The renderer works under `/tmp`.** The failing render ran in `/tmp/itl-writer-*/workspace`, against the rule that temporary files stay off `/tmp` on this machine (its `/tmp` is memory with a quota per user).
+  3. **A commit from another workspace is only prepared.** From advisor-notes, `sync.py commit --only ...` printed `committed lrrznkwoslrz` and `{"state": "prepared", ...}`, and `writer receipt` read `pending` (`writer_commit.py`: a phase's private commit is retained until its watcher admits it). Nothing told the committer the change was not on the line yet, and a `prepared` that follows `committed` reads as done.
+     - The watcher admitted it with `writer submit --submission KEY --attempt ID --expected 6c545ae5… --rev 7dad57b8…`, which was accepted in 3 s. The integration checkout followed the admitted commit on its own.
+     - A commit from the integration checkout is submitted and admitted in the same call.
+  4. **Deliveries run only when asked.** After an admission, `writer reconcile` indexed the new descriptor and scheduled `notify`, `private-transfer` and `projections`, and those fanned out to `finding-numbers` and `metrics`. Each ran only when the watcher called `writer work CONSUMER`. No consumer is served by default, so without that step nothing reaches the private archive.
+     - `private-transfer` verified 25 occurrences in 19 s, then 13 in 17 s; the other consumers finished within a second.
+  5. **A session's first commit through the writer is slow.** The advisor's commit took about 5 minutes (its own account) and the watcher's first took 33 minutes (15:43 to 16:17 UTC). Both were spent almost entirely sealing the whole session into `trace-cuts` at about 30 records a second, with a file and an fsync for each record. The same session's next commit took 28 s, so the cost is paid once per session. While it lasts, the commit holds the capture locks, and another session's commit waits or races it to the tip.
+  6. **The new path prints no `check` summary line**, so a committer no longer sees `0 error(s)` after a commit; `sync.py check` run on its own still reports 0 errors.
+- **Needs**:
+  - The fix for 1, and either a recorded `gzip_bytes` or a renderer that reads it once the transfer has assembled the gzip. Then `writer retry EVENT metrics` for the two deliveries left in `retry`.
+  - For 2 to 6: main:2's writer fixes, reviewed by the user.
+  - The user's choice of whether consumers are served (`writer serve`) or run by the watcher after each admission.
+- **Tracked in**: this entry; the watcher's log for the user (`~/.cache/in-the-loop/advisor/away-log-2026-12-13.md`); the advisor's product notes (P500).
+- **Closes when**:
+  - a commit through the writer settles every delivery it schedules, metrics included, with no step by hand beyond what the user chooses;
+  - a non-integration commit says plainly that it waits for admission;
+  - the two `retry` deliveries are settled.
+- **Update 17:40, the fixes landed and maintenance piloted live** (the watcher, at the user's word, following main:2's instructions):
+  - **Landing.** Two commits from the writer-throughput workspace were admitted in dependency order with `writer submit`, each accepted in about 1.5 s: main:2's `lzyvqkxt` (`e300df56`: batched capture, cut-aware rendering, `writer serve maintenance`, temporary workspaces on disk) and main:9's `nxxlpsqm` (`fa5528cf`: capture index hardening, maintenance ordering, projection materialization). The line went `da53471a` → `fa5528cf`. The integration checkout was refreshed by the same rebase `writer_workspace.refresh` makes, and both receipts read `accepted`.
+  - **Maintenance pilot.** `writer serve maintenance` runs in tmux `main:12` (`writer-maintenance`), with `TMPDIR` under `~/.cache/in-the-loop/writer-tmp`.
+    - It drained all 34 deliveries in about 2 minutes, the four stuck metrics deliveries included, and rendered `cb83a728` (625 files: the full rebuild expected after the renderer changed).
+    - The integration checkout followed its generated commits on its own. `check` went from 2 errors (the two authoring sessions' logs not yet copied) to 0.
+    - The session summaries behind the VF-061 and 13b commits render with their gzipped sizes (9.1 MB and 11.1 MB). Item 1 is fixed, and the two `retry` deliveries are settled.
+  - **First ordinary commit after the fixes** (the watcher's unparking of 12b, `yoptyvsu`, `5e7b1dcc`, from the integration checkout):
+    - 17.2 s wall, peak RSS 1.8 GiB (the largest child), 24 s user and 20 s system time; the trace-cut store grew by about 105 KB.
+    - Maintenance settled its 7 deliveries within 50 s of admission, with no step by hand, and rendered `40a66963` (6 files). So a new commit no longer re-renders the whole history.
+    - The maintenance process held about 277 MB after 9 minutes.
+  - **Closing conditions.** Conditions 1 and 3 are met. Condition 2 (a non-integration commit says plainly that it waits for admission) has not been seen live since the fixes: brief 19 was re-committed from the integration checkout (item 7).
+  - **7. A conflicted rebase of a writer-era session manifest comes out short.** Brief 19's candidate (main:10's `qpnqvxpr`, made on `6c545ae5`) had to be revalidated against the tip, and its session's manifest conflicted. `merge_resolution.py resolve` regenerated that manifest from the session files on this machine. The result had 29 logs where the tip and the candidate had 36: it dropped the logs that exist only as cuts in the capture store. The writer refused the candidate ("missing prior binding fd6bbba7 … 1ee0e3ea …: the manifest producer owns repair"), which is right. Hand edits under `llm-dlc/traces/` are not allowed, so at the user's word the watcher re-committed the brief from its own session on main:10's behalf, and the process is to be fixed later.
+  - **Needs, now.** A cut-aware manifest merge, or a producer-side revalidation path that does not regenerate manifests from legacy session files (main:2). A live sighting of condition 2 at the next non-integration commit.
+  - **8. A domain run that lands its own commits skips the product review.**
+    - **What happened.** Brief 12b's domain agent (Codex, session `2aa7ef54`, thread `01a27080`) admitted its work onto the canonical line during the run. It used the writer's explicit form (`sync.py commit --submission KEY --expected SHA`), in batches named `proof-follow-ups-2/jackson-inputs`, `/reports`, `/ordinary-inputs`, `/entry30`, `/lz4-inputs`, `/lz4-providers` and `/results`. Its brief asked for "the landed event-driven commit and the review publication paths".
+    - **The consequence.** When the run ended, `brief_queue.py next --finished` reached `review-start`, which found the workspace already merged (`landing.merged_in`). It recorded "pre-landing review skipped (no unlanded commits in workspace)", so 12b landed without the agy review the product kind gets.
+    - **Why.** The queue's review gate assumes nothing lands before `domain-land`, and the writer lets any producer admit its own commit. Nothing failed, and the skip is recorded in the entry's `reviewNote`, but the gate did not apply.
+    - **Needs.** The user's decision, with main:2: whether a reviewed product run may self-admit, and if not, how the writer or the queue holds its commits for review (for instance, refusing an explicit submission from a workspace whose run has a review phase pending). Then whether 12b gets a review after landing.
+    - **The second product brief, 13b, landed unreviewed too, by another path** (20:07 UTC). Its agent did not self-admit, so `review-start` had commits to review. But the review run could not start: "the review workspace does not descend from the authorized parent" (`single_run.py`, line 564).
+      - On an initialized line, a run's launch ticket selects the canonical tip as its parent, and a review must descend from it.
+      - The domain workspace was made before the line moved under it: maintenance's generated commits (metrics, inventories, candidate pages) and the watcher's collected results land on the line throughout a run. So the check fails for any run longer than a few minutes.
+      - The queue then landed 13b with a `pre-landing review warning`, as designed for a review that cannot start.
+    - **So, at present, no product brief gets its pre-landing review on the writer line.** Brief 19 (setup-hardening), started at 20:08, will meet the same check unless it is fixed first. Needed: the review launch takes the domain workspace's own parent (or rebases it onto the tip) rather than the current tip (main:2).
+  - **9. Two delivery faults, seen at 21:55 UTC.**
+    - **A projections delivery has retried 35 times over four hours.** The error is "collector path and receipt identify different jobs" (`writer_projections.schedule`, line 56).
+      - The scheduler takes every changed path under `verification/results/` that ends in `/result.json` as a job's receipt. A job's own outputs can hold a file of that name too.
+      - Brief 13's two Gradle #39630 architect jobs (`20261213-143500-backlog-13-architect-{fix,parent}-*`) carry one under `outputs/verification/projects/.../runs/JOB/result.json`, with no `id`. So the event can never settle.
+      - Needed: match only `verification/results/YYYY/MM/DD/JOB/result.json`.
+    - **Operator deliveries are never attempted.** At 21:55 these were pending with 0 tries, the oldest about four hours: 4 `launch` (ContinueRun), 2 `wake-queue` (AgentLegEnded), 2 `poll` (OrdinaryPollDue) and 12 `review-intake` (ReviewEvidenceAvailable).
+      - The queue ran on `brief_queue.py` and `single_run.py`, so nothing drains them.
+      - The watcher deliberately left `launch` alone, since it could start agent runs.
+      - Needed (main:2): say which operator drains these on the writer line, or whether they may be retired while the queue runs on its own path.
+  - **10. Brief 19's landing (23:03-23:07 UTC) failed twice in `domain-land`, both times after its commit was accepted.**
+    - **First failure.** `single_run.py land` committed the watcher's decisions (`577016b9`, accepted on the line), but the integration checkout was not refreshed afterwards. The next commit then failed with "stale integration parent adc751c6...". The watcher moved the checkout onto the tip by hand (`jj rebase -r @ -d TIP`; the overlapping files were byte-identical to the tip).
+    - **Second failure.** On the retry, the queue's commit of its log was accepted (`4e5ed4f8`, *Record the brief queue's handover*). But `brief_queue.commit` raised "the queue change has no matching canonical acceptance receipt" anyway. Maintenance's *Render metrics* (`8a62450f`) had been admitted seven seconds before it, which may be why the receipt and the descriptor it compares did not match.
+    - A third `next` carried on and landed 19.
+    - **Needed (main:2).** Refresh the integration checkout after every accepted commit made from it. Make `brief_queue.commit`'s receipt check tolerate a projection admitted between its commit and its read.
+  - **11. Finished runs keep their 8 GiB session reservations in the runner's shared budget** (seen 2026-12-14 09:15 UTC).
+    - **What the watcher found.** `verification/.state/assembly-budget.json` held controller reservations for six runs that had ended and landed: `proof-follow-ups-2`, `proof-follow-ups-3`, `proof-backlog-sweep-2`, `proof-backlog-sweep-3`, `setup-hardening` and `20-strict-native-pr-verifier-expansion`. Each held 2 CPUs and 8 GiB.
+    - **The effect.** Together with the running setup's own reservation, they took 56 of the policy's 64 GiB. So spring-01-core's ten 6 GiB resolution jobs sat queued for an hour: "waiting for shared memory capacity", while the host had 88 GB available. A runner started meanwhile ended having finished nothing.
+    - **What the watcher did.** It released the six with `assembly_capacity.release` and started a runner. The builds then began.
+    - **Needed (main:2).** A Brief Workflow run's reservation must be released when its phase lands or ends. Today only the Proof Workflow paths (`batch_queue`, `proof_line`, `give_back`) release theirs.
+  - **Update 2026-12-14 (Phase 0 + Phase 1 unblock fixes prepared in workspace `writer-unblock`):**
+    - **Fixed in `writer-unblock`:**
+      - **Item 10 (stale integration parent & false receipt failure):** `writer_workspace.refresh()` resolves byte/mode-identical overlaps; `sync.py writer submit`/`resume` auto-refresh the integration checkout; integration `writer_commit.commit()` and `single_run.py land` retry on `stale` (abandoning stale candidates); `brief_queue.checkpoint`, `queue_state.Landed`, `landing.merged_in`, and `landing.onto_line` read canonical `LINE`.
+      - **Item 11 (host-budget reservation leak):** `writer_runs.release_host_budget()` now releases slots on `ended()`, `stop()`, `_start()` failures before spawn, `_finish()`, `cmd_land()`, `land_phase()`, `set_aside()`, `give_back()`, and `cli_remove()` for Brief Workflow and whole-brief runs as well as Proof Workflow runs.
+      - **Setup stop/continue deadlock (`spring-01-core-setup`):** `writer_runs.register()` enables `private_continue` for any non-review continued run with unlanded private commits descending from `startRevision`, and supersedes stale unreserved `recorded` commands when `parent`, `envelope`, or `continuation` changes.
+      - Temporary renders and stale merges clean up their own jj heads. `writer prune-heads` now selects only unpinned empty, undescribed single-parent heads outside working copies and named refs. A stale attempt can still contain authored edits.
+      - `collect --keep-staged` persists through retries. `--release-staged` checks the exact admitted receipt, and the keeper can finish a release after a crash. The view caches immutable result sets and falls back to per-path source history for jobs changed more than once.
+      - The writer replaces a pending launch atomically and leaves a newer reservation alone on a repeated completion. Lost spawn acknowledgements retain capacity until reconciled. Maintenance releases interrupted leases by token, blocks after 20 consecutive non-transient failures and allows `retry --include-leased` only with workers idle.
+    - **Spring follow-up, 14 December.** Spring-02’s controller started before `192389765a45`. Replaying
+      its matched terminal receipt returned 8 GiB and two CPUs. The watcher can now recover that missed
+      release on `wait` or `jobs`, while a later leg keeps its reservation. An isolated launch replay
+      resumed the private setup by name after collection. Spring-01’s domain landing succeeded but a
+      separate handover lost the race to a projection. The queue now reports the two outcomes separately.
+    - **Remaining open items (7, 9b, plus mid-run isolation & hygiene):** commissioned in [`llm-dlc/loops/21-writer-hardening.md`](../llm-dlc/loops/21-writer-hardening.md).
 
 ### VF-146: two kinds of Claude Code log entries are left out of the session logs
 

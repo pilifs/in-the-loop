@@ -9,7 +9,7 @@ from __future__ import annotations
 from urllib.parse import urlencode
 
 from factory.clients import opencode_client as oc
-from factory.clients.continuity import Observation, digest, require
+from factory.clients.continuity import ClientFailure, Observation, digest, failed_request, require
 from cache_files import sha256
 
 
@@ -105,8 +105,14 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None):
     require(delivered["id"] == mid, "wrong OpenCode delivery")
     idle = steps.pop() if steps and steps[-1]["type"] == "idle" else None
     if idle:
+        if idle.get("outcome") == "interrupted":
+            raise ClientFailure("error_cancelled", "OpenCode execution interrupted")
+        if idle.get("error"):
+            failed_request(idle["error"])
         terminal(info, idle, previous["idle"])
     if compact:
+        if delivered["type"] == "compaction" and delivered.get("status") == "failed":
+            failed_request(delivered.get("error"))
         require(delivered["type"] == "compaction" and delivered["reason"] == "manual" and not steps
                 and delivered["status"] in ("running", "completed") and not cut, "unexpected OpenCode compaction")
         if not idle:
@@ -122,8 +128,10 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None):
     for index, step in enumerate(steps):
         if notice(step):
             continue
-        require(step["type"] == "assistant" and not step.get("error") and not step.get("retry")
-                and oc.fixture_model(step["model"]) and not reply, "unowned or failed OpenCode step")
+        require(step["type"] == "assistant" and not reply, "unowned OpenCode step")
+        require(oc.fixture_model(step["model"]), "OpenCode changed step model")
+        if step.get("error") or step.get("retry"):
+            failed_request(step.get("error") or step["retry"].get("error"))
         require(not native["agent"] or step["agent"] == native["agent"], "OpenCode changed agent")
         content = step["content"]
         tools = [part for part in content if part["type"] == "tool"]

@@ -21,15 +21,12 @@ if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
 
 from factory.base.problem import Problem
+from factory.clients.managed_worker import CHECK, PINS, box
 from factory.clients.continuity import digest, locked, require
 from factory.clients.trial_transport import COMMAND, LAB, TREE, isolated, opencode_worker, pi_worker, reconcile
-from factory.harness_fixture import ANSWER, FIRST, SECOND, SUMMARY, Provider, commit, git
+from factory.harness_fixture import ANSWER, FIRST, SECOND, SUMMARY, Provider, WorkerProvider, commit, git
 from cache_files import atomic_write, sha256
 
-PINS = {
-    "opencode": ("2.6.7", "528ca8f31e1260ac12e3a1898227637fec5254fd0286f0b56dbe740b8ba87217"),
-    "pi": ("1.11.0", "347e2f9f2a33eca08b60587e227ea9262772bf1f344708a9b7fc31f7d2bcb6ba"),
-}
 PROFILE = LAB / "profile"
 
 
@@ -65,16 +62,7 @@ def sandbox(client, archive=None):
     tmp = Path(os.environ.get("TMPDIR") or Path.home() / ".cache/in-the-loop")
     tmp.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=tmp) as scratch:
-        args = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
-                "--ro-bind", "/usr", "/usr", "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
-                "--symlink", "usr/lib64", "/lib64", "--dev", "/dev", "--proc", "/proc", "--bind", scratch, "/lab",
-                "--dir", "/lab/home", "--dir", "/lab/a", "--dir", "/lab/home/.cache/in-the-loop", "--chdir", "/lab/a",
-                "--setenv", "HOME", "/lab/home", "--setenv", "TMPDIR", "/lab/home/.cache/in-the-loop",
-                "--setenv", "PATH", "/usr/bin:/bin", "--setenv", "LANG", "C.UTF-8"]
-        for folder in ("factory", "jobs", "llm-dlc/tools", "lib/tools", "verification/layout.py", "verification/schema"):
-            args.extend(["--ro-bind", str(ROOT / folder), "/src/" + folder])
-        if archive:
-            args.extend(["--ro-bind", str(archive.resolve(strict=True)), "/stock.tar.gz"])
+        args = box(scratch, archive)
         args.extend(["python3", "-I", "/src/factory/harness_trial.py", client, "--inside"])
         if archive:
             args.extend(["--archive", "/stock.tar.gz"])
@@ -100,8 +88,11 @@ def executable(client, archive):
     return [binary], dict(kind="stock", version=version, archiveSha256=expected)
 
 
-def configure(client, port):
-    PROFILE.mkdir(mode=0o700)
+def configure(client, port, *, resume=False, managed=False):
+    if resume:
+        require(PROFILE.is_dir() and not PROFILE.is_symlink(), "missing offline profile")
+    else:
+        PROFILE.mkdir(mode=0o700)
     endpoint = f"http://127.0.0.1:{port}/v1"
     env = dict(os.environ, FIXTURE_PORT=str(port))
     if client == "pi":
@@ -114,6 +105,10 @@ def configure(client, port):
         provider = dict(name="Fixture", package="@opencode/ai/providers/openai-compatible",
                         env=["FIXTURE_LOCAL"], settings=dict(baseURL=endpoint), models={"local": {"name": "local"}})
         config = dict(model="fixture/local", providers=dict(fixture=provider))
+        if managed:
+            # Project discovery is disabled. Admit only the read-only file
+            # selected by the adapter, even in a fresh untrusted worktree.
+            config["instructions"] = [str(TREE / "CLAUDE.md")]
         (PROFILE / "opencode.json").write_text(json.dumps(config))
         env.update(OPENCODE_CONFIG_DIR=str(PROFILE), XDG_DATA_HOME=str(PROFILE / "data"),
                    XDG_STATE_HOME=str(PROFILE / "state"), FIXTURE_LOCAL="local-" + "fixture")
@@ -241,17 +236,77 @@ def trial(client, provider, archive):
                 refused=refusals, queueEligible=False)
 
 
+def managed(client, provider, archive, request):
+    """The sandbox end of agent_client. Only verified progress crosses this pipe."""
+    os.umask(0o077)
+    command, build = executable(client, archive)
+    require(build == request["build"], "changed offline executable")
+    trace, operation = request["session"], request["operation"]
+    settings = dict(client=client, cwd=TREE, profile=PROFILE,
+                    build=digest([build, request["thread"], request["instructionsSha256"]]))
+    provider.client, provider.request_data = client, request
+    if request["fresh"]:
+        git("init", "-q", "--template=", "--initial-branch=offline")
+    provider.stage = "compact" if operation == "compact" else "first"
+    provider.document = sha256((TREE / "CLAUDE.md").read_bytes())
+    require(provider.document == request["instructionsSha256"], "changed offline instructions")
+    provider.summary = "Verified project instructions for " + request["thread"]
+    provider.attempt = uuid.uuid4().hex
+    gate = LAB / "inspect"
+    gate.unlink(missing_ok=True)
+    env = configure(client, provider.server_port, resume=not request["fresh"], managed=True)
+    env["ITL_FIXTURE_MODE"] = "inspect"
+    worker = pi_worker if client == "pi" else opencode_worker
+    with locked(LAB / "bindings", trace, fresh=request["fresh"], **settings) as binding:
+        provider.after_compact = (binding.record.get("last") or {}).get("operation") == "compact"
+        tool = None
+
+        def submitted(text):
+            stamp = sha256(text.encode())
+            require(stamp == binding.record["pending"]["promptSha256"], "changed offline prompt")
+            print(json.dumps(dict(kind="submitted", sha256=stamp, operation=operation)), flush=True)
+
+        def started(checkpoint, observation):
+            nonlocal tool
+            require(tool is None and checkpoint and observation.call and observation.command == CHECK
+                    and not observation.finished, "unexpected offline tool")
+            tool = digest([binding.record["pending"]["attempt"], observation.call])
+            print(json.dumps(dict(kind="tool", id=tool)), flush=True)
+            gate.touch(exist_ok=False)
+
+        with worker(command, binding, env) as session:
+            result = session.run(operation, request["prompt"], submitted=submitted, on_tool=started)
+        expected = ["compact"] if operation == "compact" else ["first", "result"]
+        require(provider.calls == expected and not provider.unexpected, "unexpected offline provider activity")
+        if operation == "prompt":
+            require(tool and result.finished and result.command == CHECK
+                    and tool == digest([binding.record["last"]["attempt"], result.call]), "unmatched offline tool")
+        print(json.dumps(dict(kind="completed", operation=operation, build=build, tool=tool,
+                              reply=result.reply, compacted=result.compacted,
+                              checkpoint=sha256(binding.path.read_bytes()))), flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("client", choices=PINS)
     parser.add_argument("--archive", type=Path, help="Pinned Linux x64 release archive. Defaults to the scripted client.")
     parser.add_argument("--inside", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--managed", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
+    require(not args.managed or args.inside, "managed requests require the isolated launcher")
     if args.inside:
         isolated()
-        with ThreadingHTTPServer(("127.0.0.1", 0), Provider) as provider:
+        with ThreadingHTTPServer(("127.0.0.1", 0), WorkerProvider if args.managed else Provider) as provider:
             provider.stage, provider.calls, provider.unexpected = "idle", [], 0
             threading.Thread(target=provider.serve_forever, daemon=True).start()
+            if args.managed:
+                try:
+                    managed(args.client, provider, args.archive, json.load(sys.stdin))
+                except Problem as exc:
+                    stage = f" (fixture calls {len(provider.calls)}, unexpected {provider.unexpected})"
+                    print(json.dumps(dict(kind="error", subtype=getattr(exc, "subtype", "error_no_result"),
+                                          reason=getattr(provider, "failure", str(exc)) + stage)), flush=True)
+                return
             result = trial(args.client, provider, args.archive)
     else:
         result = sandbox(args.client, args.archive)

@@ -600,9 +600,15 @@ by another attempt under one wrapper. A requested resume shows separately from a
 Set `ITL_EVENT_RUN` and `ITL_EVENT_PHASE` for optional labels and `ITL_EVENT_INPUT` for a declared
 prior event, such as a phase input check in this journal. Only use identifiers safe for local history.
 The adapter records the selected prompt digest before starting the process. After a successful start,
-it records that the argument was supplied to the process. Model use remains unknown.
+Codex and agy record that the argument was supplied to the process. Model use remains unknown.
 A submission in the child inherits the selection ID. This lets the job refer to the exact attempt
 even when it arrives before the parent records the binding.
+
+The [offline OpenCode and Pi workers](../factory/clients/README.md#run-an-isolated-worker)
+record supply when the adapter reports the digest of the prompt sent over HTTP or RPC.
+The Python turn reader checks both the transport and its match to the selected digest.
+The host records the public thread handle and tool outcome. The isolated process receives
+no journal access. These observations cannot authorize a job, a capture or a controller leg.
 
 For Codex and agy, the [client observer](tools/client_events.py) reads tool types and outcomes from the stream
 the adapter already processes. It saves no command text, arguments, file names, prompts or replies.
