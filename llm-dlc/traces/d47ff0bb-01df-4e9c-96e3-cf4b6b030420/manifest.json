@@ -1117,6 +1117,14 @@
       "log_sha256": "68fada398b8e0f829e835ba8332ab38dc299c0670ce11841c621825a9eac14fb"
     },
     {
+      "change_id": "ytonkqkntxrwqnmpoptpusmslmlvprky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the lock back before a decision is committed",
+      "body": "The commands allow, review and delegate hold this repository's lock and then commit the decision they wrote. The commit writer takes the same lock by itself, so such a command waited for its own process. On 2026-12-24 the first allow rekey since the writer came waited nine minutes that way, and every landing waited behind it.\n\nThey give the lock back for the commit now and take it again after. A plain commit never holds it there either. Letting the writer pass while the command keeps the lock would not be safe, since a landing takes the writer's locks first and this one after.\n\nIf allow rekey finds the reviewed findings named already but not committed, it says how to commit them.\n\nA quick test holds that the lock is free during the commit and held again after it, also when the commit fails. 169 of 169 quick test files pass and 159 saved cases agree. No slow tests have run on this revision, as the user wants it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "35a96c45671cb7dafef9740cc95a4e3ad4f730b2756e4a2cf61250ae65f94912"
+    },
+    {
       "change_id": "mvpntnnssnppnpmowxoomkzyxtzswnzs",
       "commit_id": null,
       "immutable": false,
@@ -1206,6 +1214,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "1ed8b12bb4b3b35e5c61a9a8af12bfc06de9804e50d98974d6a4de326be96011": {
+      "bytes": 12206821,
+      "lines": 10435,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "bc033e51dabf84a11e2c5acbf731abe26284c46765d75f07fd3c3b27f8a44ff3",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "215b2566824e5b6dcdc6ecaf8c04c4e104db439bac89da142205f56700035d13": {
       "bytes": 7159810,
       "lines": 5591,
@@ -1248,6 +1265,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "5073b6a0276815f983d9dec9de4b49fb00168f87f40283b6fe27ae254a01ce3c",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "35a96c45671cb7dafef9740cc95a4e3ad4f730b2756e4a2cf61250ae65f94912": {
+      "bytes": 12193402,
+      "lines": 10416,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c67b9c11cc4a43aa94f56b33941cf6a9b0adf09ad03e86babfcb7ea139d9cd26",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -1323,6 +1349,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "53ec7f4eddd6e6235cd5c1d296cd74822af80d2a5189515867b2c54bca3dac72": {
+      "bytes": 12194511,
+      "lines": 10419,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a9285648a9aa9550ff1b56765eb7116f5cc1332d489c9a85c05abf4efc6e233e",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "58bc28c6d9dcf094de145256dd6ac918dfb0d363f9d73e5ee72cb56201481242": {
       "bytes": 11117830,
       "lines": 8565,
@@ -1374,6 +1409,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "3f977b87ae534e4e17d1ca5785697f88e2a0b2c9af2cb71af7543f938bad29ca",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "68fada398b8e0f829e835ba8332ab38dc299c0670ce11841c621825a9eac14fb": {
+      "bytes": 12020527,
+      "lines": 10253,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f30c3a88e2af92f25a83f99793ed687bd08b312a693c05e31d97f227633c789b",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -1824,33 +1868,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "fc604fa1a66ca40f5fff86a0495e957e73908c8a4d8f6a6c2250c372c4517ad1",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "68fada398b8e0f829e835ba8332ab38dc299c0670ce11841c621825a9eac14fb": {
-      "url": null,
-      "bytes": 12020527,
-      "lines": 10253,
-      "gzip_bytes": null,
-      "cutId": "f30c3a88e2af92f25a83f99793ed687bd08b312a693c05e31d97f227633c789b",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "53ec7f4eddd6e6235cd5c1d296cd74822af80d2a5189515867b2c54bca3dac72": {
-      "url": null,
-      "bytes": 12194511,
-      "lines": 10419,
-      "gzip_bytes": null,
-      "cutId": "a9285648a9aa9550ff1b56765eb7116f5cc1332d489c9a85c05abf4efc6e233e",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "1ed8b12bb4b3b35e5c61a9a8af12bfc06de9804e50d98974d6a4de326be96011": {
-      "url": null,
-      "bytes": 12206821,
-      "lines": 10435,
-      "gzip_bytes": null,
-      "cutId": "bc033e51dabf84a11e2c5acbf731abe26284c46765d75f07fd3c3b27f8a44ff3",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
