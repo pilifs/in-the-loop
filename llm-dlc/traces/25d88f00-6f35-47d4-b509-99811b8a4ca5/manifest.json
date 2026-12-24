@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-24T06:40:12.604Z",
-  "duration_seconds": 15380,
+  "ended": "2026-12-24T06:53:53.323Z",
+  "duration_seconds": 16201,
   "stats": {
     "turns": 1,
-    "api_calls": 436,
-    "tool_calls": 598,
-    "tool_errors": 7,
-    "compactions": 3,
+    "api_calls": 475,
+    "tool_calls": 647,
+    "tool_errors": 8,
+    "compactions": 4,
     "peak_context_tokens": 566547,
     "usage": {
-      "input_tokens": 874,
-      "output_tokens": 733603,
-      "cache_read_input_tokens": 145461367,
-      "cache_creation_input_tokens": 2177469
+      "input_tokens": 952,
+      "output_tokens": 793202,
+      "cache_read_input_tokens": 151859816,
+      "cache_creation_input_tokens": 2391219
     }
   },
   "tools": {
-    "Bash": 590,
+    "Bash": 639,
     "Read": 5,
     "ToolSearch": 2,
     "TaskStop": 1
@@ -81,24 +81,38 @@
     {
       "index": 3,
       "started": "2026-12-24T05:26:45.050Z",
-      "ended": "2026-12-24T06:40:12.604Z",
+      "ended": "2026-12-24T06:40:20.190Z",
       "turns": 0,
-      "api_calls": 118,
+      "api_calls": 119,
       "usage": {
-        "input_tokens": 238,
-        "output_tokens": 179613,
-        "cache_read_input_tokens": 37981881,
-        "cache_creation_input_tokens": 540717
+        "input_tokens": 240,
+        "output_tokens": 179992,
+        "cache_read_input_tokens": 38536713,
+        "cache_creation_input_tokens": 542260
       },
-      "peak_context_tokens": 554834
+      "peak_context_tokens": 556377
+    },
+    {
+      "index": 4,
+      "started": "2026-12-24T06:42:33.823Z",
+      "ended": "2026-12-24T06:53:53.323Z",
+      "turns": 0,
+      "api_calls": 38,
+      "usage": {
+        "input_tokens": 76,
+        "output_tokens": 59220,
+        "cache_read_input_tokens": 5843617,
+        "cache_creation_input_tokens": 212207
+      },
+      "peak_context_tokens": 226324
     }
   ],
   "log": {
-    "sha256": "7fab175bca99a426a984488b9f3373f0ec0d6e4e3bdff497b25e6438ee248fde",
-    "bytes": 5677190,
-    "lines": 3687,
+    "sha256": "71ebe7037ae370da6c359dfc176410263ade720f9885246a62aafa5ff3e571a7",
+    "bytes": 6160043,
+    "lines": 3998,
     "gzip_bytes": null,
-    "cutId": "5b2707689ae520e14411f9c0ccba905f0de615ebf21ff99b8a015435fbcfdb1e",
+    "cutId": "a469c9713d132cbf0b19f9af7914a05922a32c5c3fa0eef5193a55c34adb99f8",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -175,6 +189,14 @@
       "summary": "Register eight successors for Jimfs and the CPIO reader",
       "body": "I3.6 asks for any number of single, empty and bulk reads of a Jimfs stream over any bytes. It tests whether the relation that holds until a source ends, made for BoundedReader, serves another library. I3.7 and I3.8 are its controls on the memory-only stream.\n\nI4.6 to I4.10 repeat the five questions about the CPIO checksum with two things changed. The caller names the encoding, because the reader's own default is found among the aliases of UTF-8 through a stream, and the startup of commons-io's Charsets is observed once under C.UTF-8. Entries, offsets and claims are unchanged, and the first answers stay as they were.\n\nEach was tried on the checker before it was registered, which registry.py says: the predictions are not blind, and what counts is the run that follows.\n\nmeasure.py passes the observed runtime setting on, and takes a least time for every claim, which the result records.\n\nVerified: registry.py freeze (64 questions, 269,012 JVM points a side), and one run of measure.py on I4.7 and I4.10, where a fresh JVM repeats the parent's witness -66,3,191 and the landing holds at it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7fab175bca99a426a984488b9f3373f0ec0d6e4e3bdff497b25e6438ee248fde"
+    },
+    {
+      "change_id": "lmxrqkpxyyllmxlzxmmuvlkosrpnlsxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take a missing entry for a default only of a declared field",
+      "body": "Fixes an unsound answer that 6dde32318714 of this series brought in. Where two paths meet and only one has written a field of an application's object, that commit writes Java's default on the other, so that the object stays one. It did so for everything the checker keeps of an object, and some of that is no field: the binding of a ThreadLocal, the list of an exception's suppressed ones, an identity hash. There a missing entry means that nothing has asked yet, and the first to ask gets initialValue(), an empty list or any number. The checker took null or zero, and proved statements that are false on a JVM. It needs more than 512 paths, or a loop summary, for paths to be merged at all.\n\nThe default now goes only to a field that a class whose methods the checker runs declares, at a join and before a loop's summary. Paths that differ in anything else keep two objects, as before that commit.\n\nFound while adding the exception constructor that takes only a cause. claims.Later has four false statements that the old rule proved and two true ones that it could not prove. The new checker refutes three, leaves the one about the hash open as the unchanged checker does, and proves the two. main prints what a JVM answers for each.\n\nThe batch proof-03-coupled was measured with the faulty checker (SHA-256 6d1e0d480896). Its verdicts stand only once the next batch repeats them.\n\nTests: the changed tests pass (640 of 73 targets, 70 replays agree). jbmc::tests::a_run_that_dies_gives_no_verdict_whatever_it_printed failed once and passed when repeated, as recorded before in verification/findings.md.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "71ebe7037ae370da6c359dfc176410263ade720f9885246a62aafa5ff3e571a7"
     }
   ],
   "logs": {
@@ -256,6 +278,15 @@
       "lines": 3687,
       "gzip_bytes": null,
       "cutId": "5b2707689ae520e14411f9c0ccba905f0de615ebf21ff99b8a015435fbcfdb1e",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "71ebe7037ae370da6c359dfc176410263ade720f9885246a62aafa5ff3e571a7": {
+      "url": null,
+      "bytes": 6160043,
+      "lines": 3998,
+      "gzip_bytes": null,
+      "cutId": "a469c9713d132cbf0b19f9af7914a05922a32c5c3fa0eef5193a55c34adb99f8",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }

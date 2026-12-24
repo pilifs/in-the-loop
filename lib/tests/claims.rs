@@ -897,6 +897,33 @@ fn an_exceptions_message_and_cause_are_kept_from_the_jdks_constructor() {
     }
 }
 
+/// Where two paths meet and only one has asked an object for what the JVM or the JDK keeps of it from the first
+/// asking on (`claims.Later`: a `ThreadLocal`'s binding, an exception's suppressed ones, an identity hash), the other
+/// has not asked, which is neither null nor zero. The merge once gave every missing key of an application's object
+/// Java's default for a field, and proved each of the four false statements here.
+#[test]
+fn what_no_path_asked_for_yet_is_no_default_where_paths_meet() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let jvm = Command::new("java").arg("-XX:-UsePerfData").arg("-cp").arg(classes).arg("claims.Later").output().expect("java runs");
+    assert_eq!(
+        String::from_utf8_lossy(&jvm.stdout).trim(),
+        "keepsSuppressed=true losesSuppressed=false keepsInitial=true losesInitial=false losesSupplied=false hashIsZero=false",
+        "{}",
+        String::from_utf8_lossy(&jvm.stderr)
+    );
+    for method in ["keepsSuppressed", "keepsInitial"] {
+        proved(classes, &format!("claims.Later#{method}"), 1);
+    }
+    for method in ["losesSuppressed", "losesInitial", "losesSupplied"] {
+        let o = run(&options(classes, &format!("claims.Later#{method}"), 1, &format!("Later-{method}")));
+        assert_eq!(o.verdict, Verdict::Violation, "{method}: {}", o.output);
+    }
+    let o = run(&options(classes, "claims.Later#hashIsZero", 1, "Later-hashIsZero"));
+    assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
+    assert!(o.output.contains("a path with a JVM-chosen identity hash"), "{}", o.output);
+}
+
 /// Under `--gaps assume` a JDK call that returns an object returns one of its declared class or of any below it
 /// (`claims.Cloned`: `Object.clone()` of a `Cloned` is one). The engine does not know which, so a virtual call on it
 /// (the class's override runs on a JVM) and a type test the declared class does not settle are refused by name, and

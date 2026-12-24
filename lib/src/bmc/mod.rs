@@ -2817,17 +2817,36 @@ impl<'a> Engine<'a> {
         merged
     }
 
-    /// Whether every write to `object` since it was made is among its fields, so that a field it does not have holds
-    /// Java's default: one this run made with `new`, of a class whose methods it runs. Of an input, an object the JDK
-    /// returned or one that was there before, a missing field is a value not known.
+    /// Whether every write to `object` since it was made is among its fields, so that a field it does not have, and
+    /// that a class declares ([`Engine::declares`]), holds Java's default: one this run made with `new`, of a class
+    /// whose methods it runs. Of an input, an object the JDK returned or one that was there before, a missing field
+    /// is a value not known.
     fn written_whole(&self, object: &Obj) -> bool {
         object.bytecode_new && !object.given && !object.before && !object.assumed && !object.unknown
             && (self.cp.is_application(&object.class) || self.cp.state_image_class(&object.class).is_some())
     }
 
+    /// Whether `key` is that of a field which an object of `class` has and a class whose methods this run runs
+    /// declares. What the engine keeps among the fields for itself is no such field. Where the binding of a
+    /// `ThreadLocal`, the list of an exception's suppressed ones or an identity hash is missing, nothing has asked for
+    /// it yet, and the first to ask gets `initialValue()`, an empty list or any number: never null or zero because it
+    /// was missing.
+    fn declares(&self, class: &str, key: &str) -> bool {
+        let mut above = Some(class.to_string());
+        while let Some(c) = above {
+            let run = if self.cp.is_application(&c) { self.cp.application(&c).ok().flatten() } else { self.cp.checker_class(&c) };
+            if run.is_some_and(|cf| cf.fields.iter().any(|f| !f.is_static() && self.cp.field_key(class, &c, &f.name) == key)) {
+                return true;
+            }
+            above = self.cp.load(&c).ok().flatten().and_then(|loaded| loaded.class.super_class.clone());
+        }
+        false
+    }
+
     /// Writes out, on each path of a join point, the default that a field holds there where another path wrote the
     /// same object's field and this one has not yet: the object is then of one shape on both, and stays one object.
-    /// A counter no constructor sets is written first on the paths that count.
+    /// A counter no constructor sets is written first on the paths that count. What else is kept of an object is no
+    /// field ([`Engine::declares`]), and the paths that differ in it keep two objects.
     fn write_defaults(&self, group: &mut [Path]) {
         let mut first: HashMap<u64, (usize, usize)> = HashMap::new();
         let mut uneven: BTreeMap<u64, BTreeMap<String, Val>> = BTreeMap::new();
@@ -2842,16 +2861,20 @@ impl<'a> Engine<'a> {
         if uneven.is_empty() {
             return;
         }
+        let mut declared: HashMap<(&str, &str), bool> = HashMap::new();
         for object in group.iter().flat_map(|path| &path.objects) {
             let Some(defaults) = uneven.get_mut(&object.made) else { continue };
             for (key, value) in &object.fields {
+                if defaults.contains_key(key) || !*declared.entry((&object.class, key)).or_insert_with(|| self.declares(&object.class, key)) {
+                    continue;
+                }
                 let default = match value {
                     Val::I(bits) => Val::I(self.b.constant(0, bits.len())),
                     Val::J(bits) => Val::J(self.b.constant(0, bits.len())),
                     Val::R(_) | Val::C(_) => Val::R(None),
                     Val::Unobserved(_) | Val::Handle(_) => continue,
                 };
-                defaults.entry(key.clone()).or_insert(default);
+                defaults.insert(key.clone(), default);
             }
         }
         for object in group.iter_mut().flat_map(|path| &mut path.objects) {

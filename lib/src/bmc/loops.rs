@@ -844,14 +844,15 @@ impl Engine<'_> {
 
     /// Writes out the zero that a field an iteration writes holds in `base` where nothing wrote it before, so that
     /// candidates can be stated of it: a counter no constructor sets is one of the loop's numbers like any other.
-    /// Only of an object whose every write is among its fields ([`Engine::written_whole`]).
+    /// Only of an object whose every write is among its fields ([`Engine::written_whole`]), and of a field that a
+    /// class declares ([`Engine::declares`]).
     fn write_zeros(&mut self, base: &mut Path, written: &BTreeMap<Place, (usize, bool)>) {
         let there = by_allocation(base);
         for (place, &(width, long)) in written {
             let Place::Field(made, key) = place else { continue };
             let Some(&o) = there.get(made) else { continue };
             let object = &base.objects[o];
-            if object.fields.contains_key(key) || !self.written_whole(object) {
+            if object.fields.contains_key(key) || !self.written_whole(object) || !self.declares(&object.class, key) {
                 continue;
             }
             let zero = self.b.constant(0, width);
