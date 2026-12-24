@@ -401,6 +401,7 @@ Not yet executed.
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | setup | 1 | original | running | agy / gemini-4-neon (high) | `057268f4-767` | unknown | `tvrtkolpvywm` |
+| setup | 3 | original | established | ? / ? (?) | `—` | $6.02 | `0248f17af32e` |
 
 ### Runtime Bindings
 
@@ -408,6 +409,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | running | new | phase-start | `057268f4-7677-4f97-b174-33ce7a01df80` | — |
+| setup | completed | — | — | `—` | — |
 | domain | deferred | new | phase-start | `new` | — |
 | review | deferred | previous | phase-start | `previous` | — |
 
@@ -416,17 +418,49 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-23T22:33:31Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Settings confirmed by the user on 2026-12-23: two streams side by side, early setup, the user's own texts |
+| 2026-12-24T02:23:16Z | 1 → 1 | setup-handoff | proof-03-stateful-io-setup | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/proof-03-stateful-io-setup.md |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-24T02:23:16Z",
+      "causalOrder": [
+        "2026-12-24T02:23:16Z",
+        "setup-ann-5f507ca469eaf66f"
+      ],
+      "digest": "5f507ca469eaf66fb13dbee6ddf3ec3c005bda671e144f73b3a932ecce90f2e7",
+      "eventId": "setup-ann-5f507ca469eaf66f",
+      "kind": "setup-annotation",
+      "record": "llm-dlc/loops/proof-03-stateful-io-setup.md",
+      "setupRun": "proof-03-stateful-io-setup"
+    }
+  ],
   "appliedEvents": {
     "ev-df611af0f74edcfe": {
       "at": "2026-12-23T22:33:31Z",
       "kind": "created"
+    },
+    "land-bind-8738a780025366": {
+      "at": "2026-12-24T02:23:16Z",
+      "causalOrder": [
+        "2026-12-24T02:23:16Z",
+        "1-land",
+        "8738a780025366"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-run-8738a780025366": {
+      "at": "2026-12-24T02:23:16Z",
+      "causalOrder": [
+        "2026-12-24T02:23:16Z",
+        "1-land",
+        "8738a780025366"
+      ],
+      "kind": "run-recorded"
     },
     "launch-bind-bb6c125edb02bd": {
       "at": "2026-12-23T22:38:20Z",
@@ -445,6 +479,14 @@ Not yet executed.
         "bb6c125edb02bd"
       ],
       "kind": "run-recorded"
+    },
+    "setup-ann-5f507ca469eaf66f": {
+      "at": "2026-12-24T02:23:16Z",
+      "causalOrder": [
+        "2026-12-24T02:23:16Z",
+        "setup-ann-5f507ca469eaf66f"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "proof-03-stateful-io",
@@ -465,6 +507,26 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "Settings confirmed by the user on 2026-12-23: two streams side by side, early setup, the user's own texts"
+    },
+    {
+      "actor": "proof-03-stateful-io-setup",
+      "affected": [
+        "annotations.setupRecord"
+      ],
+      "at": "2026-12-24T02:23:16Z",
+      "causalOrder": [
+        "2026-12-24T02:23:16Z",
+        "setup-ann-5f507ca469eaf66f"
+      ],
+      "changes": [],
+      "eventId": "setup-ann-5f507ca469eaf66f",
+      "eventRef": "5f507ca469eaf66fb13dbee6ddf3ec3c005bda671e144f73b3a932ecce90f2e7",
+      "kind": "setup-handoff",
+      "newDefinitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "newRevision": 1,
+      "priorDefinitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "priorRevision": 1,
+      "reason": "Attached setup record annotation from llm-dlc/loops/proof-03-stateful-io-setup.md"
     }
   ],
   "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
@@ -504,6 +566,28 @@ Not yet executed.
       "startedAt": "2026-12-23T22:38:20Z",
       "status": "running",
       "workspace": "stream-3"
+    },
+    {
+      "at": "2026-12-24T02:23:16Z",
+      "attempt": 3,
+      "briefRevision": 1,
+      "causalOrder": [
+        "2026-12-24T02:23:16Z",
+        "1-land",
+        "8738a780025366"
+      ],
+      "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "endedAt": "2026-12-24T02:22:36Z",
+      "eventId": "land-run-8738a780025366",
+      "landedRevision": "0248f17af32e47ba2916c034cb1174345ac34eca",
+      "phase": "setup",
+      "runId": "proof-03-stateful-io-setup",
+      "status": "established",
+      "usage": {
+        "source": "single-proof-03-stateful-io-setup/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 6.0187
+      }
     }
   ],
   "runtimeBindings": [
@@ -551,6 +635,22 @@ Not yet executed.
       "selectionRule": "new",
       "state": "running",
       "workspace": "stream-3"
+    },
+    {
+      "at": "2026-12-24T02:23:16Z",
+      "attempt": 3,
+      "causalOrder": [
+        "2026-12-24T02:23:16Z",
+        "1-land",
+        "8738a780025366"
+      ],
+      "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "eventId": "land-bind-8738a780025366",
+      "landedRevision": "0248f17af32e47ba2916c034cb1174345ac34eca",
+      "phase": "setup",
+      "revision": 1,
+      "run": "proof-03-stateful-io-setup",
+      "state": "completed"
     },
     {
       "bindingPoint": "phase-start",
