@@ -477,16 +477,23 @@ def finding_id(kind: str, value: str) -> str:
 REVIEWED_NAMES = "reviewed-names.json"  # in STATE: the name a reviewed finding has in the published file -> its id
 
 
-def reviewed_names() -> dict[str, str]:
+def reviewed_names(*, writing: bool = False) -> dict[str, str]:
     """This machine's record of what each name in the reviewed findings stands for. The file is published, and an id of
     a kind the redactor removes is a plain hash: a user name or an address could be found from it by hashing
     candidates. So since `allow rekey` the file names each finding by a keyed hash of its id (reviewed_name), which
     says nothing without this machine's key, and only this record leads back (VF-115)."""
     try:
         found = json.loads((STATE / REVIEWED_NAMES).read_text())
+        if isinstance(found, dict) and all(isinstance(fid, str) and re.fullmatch(r"[0-9a-f]{32}", fid)
+                                          for pair in found.items() for fid in pair):
+            return found
+    except FileNotFoundError:
+        return {}
     except (OSError, ValueError):
-        found = {}
-    return found if isinstance(found, dict) else {}
+        pass
+    if writing:
+        raise TraceInputError("Cannot update reviewed findings while the private name record is unreadable")
+    return {}
 
 
 def reviewed_name(fid: str) -> str:
@@ -2601,7 +2608,11 @@ def unrecorded_decisions(rev: str | None = None) -> dict[str, dict[str, dict]]:
     for path, data in decision_files(rev or None).items():
         state.update(data + b"\0")
         try:
-            current[path] = _decisions(path.name, json.loads(data)) if data else {}
+            doc = json.loads(data) if data else {}
+            current[path] = _decisions(path.name, doc)
+            # The same public names can resolve differently after restoring or losing the local record.
+            if path == REVIEWED and doc.get("ids"):
+                state.update(json.dumps(current[path], sort_keys=True).encode() + b"\0")
         except ValueError:
             current[path] = {}  # allowlist_problems and reviewed_problems say what is wrong with the file
     import delegation
@@ -2655,12 +2666,18 @@ def save_reviewed(findings: dict[str, dict], ids: dict | None = None) -> dict[st
     held = decisions_store.allowlist_ids(REVIEWED)
     named = {fid: fid for fid in findings}
     if ids or held:
-        names = reviewed_names()
-        # A name with no record here was given under another machine's key, and is kept.
-        foreign = set(decisions_store.load_reviewed(REVIEWED)) - set(names) if held else set()
-        named = {fid: fid if fid in foreign else reviewed_name(fid) for fid in findings}
-        names |= {name: fid for fid, name in named.items() if name != fid}
-        atomic_write(STATE / REVIEWED_NAMES, json.dumps(names, indent=1, sort_keys=True) + "\n", private=True)
+        import fcntl
+        # Operation locks one checkout. The private record is shared by all this machine's workspaces.
+        path = STATE / REVIEWED_NAMES
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.with_suffix(".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            names = reviewed_names(writing=True)
+            # A name with no record here was given under another machine's key, and is kept.
+            foreign = set(decisions_store.load_reviewed(REVIEWED)) - set(names) if held else set()
+            named = {fid: fid if fid in foreign else reviewed_name(fid) for fid in findings}
+            names |= {name: fid for fid, name in named.items() if name != fid}
+            atomic_write(path, json.dumps(names, indent=1, sort_keys=True) + "\n", private=True)
     decisions_store.save_reviewed({named[fid]: e for fid, e in findings.items()}, REVIEWED, ids or held)
     return named
 

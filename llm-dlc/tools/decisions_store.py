@@ -9,7 +9,7 @@ import sys
 
 from factory.base.person import at_terminal as person_at_terminal, in_agent_session  # noqa: F401
 from measure import perf
-from repo_context import CHANGES
+from repo_context import CHANGES, atomic_write
 from redactor import Redactor, _mask, finding_id as keyed_finding_id, markers_in
 from redaction_rules import MARKER_ID
 
@@ -53,7 +53,7 @@ def save_allowlist(entries: dict[str, dict], ids, path: Path) -> None:
 
 def save_reviewed(findings: dict[str, dict], path: Path, ids: dict | None = None) -> None:
     doc = {"schema": REVIEWED_SCHEMA, **({"ids": ids} if ids else {}), "findings": dict(sorted(findings.items()))}
-    path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+    atomic_write(path, json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
 
 
 def session_word(where: str) -> str:

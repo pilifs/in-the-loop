@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:06.723Z",
-  "ended": "2026-12-24T18:29:00.609Z",
-  "duration_seconds": 124194,
+  "ended": "2026-12-24T18:38:48.808Z",
+  "duration_seconds": 124782,
   "stats": {
     "turns": 7,
-    "api_calls": 1682,
-    "tool_calls": 3233,
-    "tool_errors": 38,
+    "api_calls": 1717,
+    "tool_calls": 3301,
+    "tool_errors": 39,
     "compactions": 2,
     "peak_context_tokens": 550659,
     "usage": {
-      "input_tokens": 2372662,
-      "output_tokens": 443315,
-      "cache_read_input_tokens": 507064029,
+      "input_tokens": 2394228,
+      "output_tokens": 457367,
+      "cache_read_input_tokens": 523700075,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1608,
-    "Bash": 1454,
-    "apply_patch": 104,
+    "exec": 1642,
+    "Bash": 1484,
+    "apply_patch": 107,
     "wait": 35,
     "sleep": 31,
-    "send_message_to_user_async": 1
+    "send_message_to_user_async": 2
   },
   "files_touched": [
     "engine/cli/src/work.rs",
@@ -85,6 +85,7 @@
     "~/code/in-the-loop-ink-decisions-review/jobs/README.md",
     "~/code/in-the-loop-ink-decisions-review/llm-dlc/specification.md",
     "~/code/in-the-loop-ink-decisions-review/llm-dlc/tools/decisions_store.py",
+    "~/code/in-the-loop-ink-decisions-review/llm-dlc/tools/test_redact_by_default.py",
     "~/code/in-the-loop-ink-decisions-review/llm-dlc/tools/test_review.py",
     "~/code/in-the-loop-ink-decisions-review/verification/README.md",
     "~/code/in-the-loop-ink-decisions-review/verification/findings.md",
@@ -163,24 +164,24 @@
     {
       "index": 2,
       "started": "2026-12-23T23:10:59.480Z",
-      "ended": "2026-12-24T18:29:00.609Z",
+      "ended": "2026-12-24T18:38:48.808Z",
       "turns": 2,
-      "api_calls": 563,
+      "api_calls": 598,
       "usage": {
-        "input_tokens": 1029602,
-        "output_tokens": 158408,
-        "cache_read_input_tokens": 152364499,
+        "input_tokens": 1051168,
+        "output_tokens": 172460,
+        "cache_read_input_tokens": 169000545,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 463859
+      "peak_context_tokens": 484914
     }
   ],
   "log": {
-    "sha256": "2037fe7f945124d846909b6ca52ae1b9cfbf19be115328a8d7dee05c9e87d428",
-    "bytes": 14422982,
-    "lines": 13184,
+    "sha256": "d1be415cc828c99587ee3909c6dac0ea33746edb5c94e24342352c3c9f573f5c",
+    "bytes": 14599894,
+    "lines": 13484,
     "gzip_bytes": null,
-    "cutId": "1a994cf8506ce700940544fcc1b4fecdaa7ce82155748e62e5375b6b2c5ffe35",
+    "cutId": "c94492ef513ad680a35cd679d30ae577ca7316546dd82dcccb1985b7338f7624",
     "generation": 1,
     "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4"
   },
@@ -353,6 +354,14 @@
       "summary": "Wait for four proof landings to rerun 61 jobs (verification pending)",
       "body": "The original jobs would build the checker from the December 23 submissions even if left until after proof-01 through proof-04. Keep their IDs, batch work, commands, estimates and priority of −1. Bind the source to the first committed snapshot with the job and all four completed domain results, checking their landing revisions. Older runners hold these format 13 jobs.\n\nThe affected jobs are all rows of older-example-proofs and older-answers-beside-the-route plus 20261223-230904-example-147-advised-contracts-for-java-u-4385915c04ce and 20261223-230907-example-148-advised-contracts-for-java-u-a3c8e43d178b. The queue view reports 61 waiting with zero attempts. No rerun was started.\n\nVerified all 61 definitions on a disposable history with out-of-order landings. A later edit preserves the selected checker. The two job formats, merges, admission, batch retry, dependency borders and 187 guides were checked. Carried the job change alone onto the first series at 2096dbd7caac. All 119 quick targets and 77 saved cases passed.",
       "log_sha256": "2037fe7f945124d846909b6ca52ae1b9cfbf19be115328a8d7dee05c9e87d428"
+    },
+    {
+      "change_id": "knxzxytsnxprsxspwxvtpymnprlxpnnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Protect reviewed names across workspaces and interrupted writes",
+      "body": "Serialize updates to the machine's shared name record and refuse to overwrite a damaged one. Replace the public file atomically after saving the correspondence. The check for a decision recorded under an older name also depends on the local mapping, so a cache hit now follows the same rule as a fresh check. The policy and the decision files themselves are unchanged.\n\nVerified duplicate writers in two isolated processes, interruptions before and during the public write, a published old name and a missing mapping. All 1,309 quick tests and 77 saved cases passed.",
+      "log_sha256": "d1be415cc828c99587ee3909c6dac0ea33746edb5c94e24342352c3c9f573f5c"
     }
   ],
   "logs": {
@@ -542,6 +551,15 @@
       "lines": 13184,
       "gzip_bytes": null,
       "cutId": "1a994cf8506ce700940544fcc1b4fecdaa7ce82155748e62e5375b6b2c5ffe35",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "d1be415cc828c99587ee3909c6dac0ea33746edb5c94e24342352c3c9f573f5c": {
+      "url": null,
+      "bytes": 14599894,
+      "lines": 13484,
+      "gzip_bytes": null,
+      "cutId": "c94492ef513ad680a35cd679d30ae577ca7316546dd82dcccb1985b7338f7624",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
     }

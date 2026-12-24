@@ -479,6 +479,11 @@ Listing is open to anyone. Accepting is a person's decision: the command shows t
 
 **Names in the reviewed findings.** That file is published too, and it names a finding by the plain hash of its kind and value. For a user name or an address, hashing candidates leads back from there to the value. `allow rekey` renames those findings as well: each name becomes a keyed hash of the finding's id, and the file says which key (`ids`). A private record in the state folder (`reviewed-names.json`) leads from a name to its id, so on this machine every decision counts as before and no log is processed again. Later acceptances get such a name by themselves. A name without a record, as on another machine, waives nothing there: its finding is raised again. What was published before stays in the history.
 
+All workspaces on the machine share the private record. A writer locks it while adding names and stops if an
+existing record is unreadable. It saves the private record first and replaces the public file in one step.
+A stop between those writes leaves the old file usable. A check uses the names this machine can resolve today,
+so a missing or restored record changes which checks it can reuse.
+
 ```bash
 python3 llm-dlc/tools/sync.py allow                                       # entries: approved values, proposals by id and kind
 python3 llm-dlc/tools/sync.py allow propose <id>... --reason "why"         # anyone, an agent included; optional; commits it (--no-commit)
