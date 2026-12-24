@@ -17,6 +17,7 @@ Standard library only.
 from __future__ import annotations
 
 import ast
+import copy
 import functools
 import json
 import re
@@ -254,10 +255,12 @@ def _calls(text: str) -> set[str]:
     return set(re.findall(r"(?<![.\w])(\w+)\s*(?:::<[^>]*>)?\s*\(", text))
 
 
-def rust_tests(root: Path = ROOT) -> list[dict]:
-    """Every Rust test: binary, name (as cargo prints it), file, line, ignore reason, and what it calls."""
+def rust_tests(root: Path = ROOT, *, targets=None) -> list[dict]:
+    """Every Rust test: binary, name (as cargo prints it), file, line, ignore reason, and what it calls.
+    Pass entries from rust_files(root) as targets to analyze only those files.
+    """
     out = []
-    for binary, path, mods in rust_files(root):
+    for binary, path, mods in targets if targets is not None else rust_files(root):
         src = path.read_text()
         prefix = _module_prefix(path.relative_to(root)) if "src" in Path(binary).parts else ()
         sources = [(src, rust_items(src, prefix))] + [(m.read_text(), rust_items(m.read_text())) for m in mods]
@@ -371,6 +374,7 @@ class PyModule:
         self.funcs = {n.name: n for n in body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
         self.classes = {n.name: n for n in body if isinstance(n, ast.ClassDef)}
         self.imports = {}
+        self._shows = {}
         for n in body:
             if isinstance(n, ast.Import):
                 for a in n.names:
@@ -383,7 +387,24 @@ class PyModule:
         """The lines of NODE's source."""
         return "\n".join(self.lines[node.lineno - 1:node.end_lineno])
 
-    def module(self, dotted: str, root: Path) -> "PyModule | None":
+    def shows(self, node) -> tuple[frozenset[str], tuple[str, ...], tuple[str, ...]]:
+        """What a function here shows by itself: its PY_CALLS kinds, the names it calls on self or cls, and the plain
+        names it calls. Read once, since many tests reach the same helpers. The tree keeps its nodes, so an id stays
+        that node's."""
+        if (known := self._shows.get(id(node))) is None:
+            own, plain = {}, {}  # in the order of the source
+            for c in ast.walk(node):
+                if isinstance(c, ast.Call):
+                    f = c.func
+                    if isinstance(f, ast.Name):
+                        plain[f.id] = None
+                    elif isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) and f.value.id in ("self", "cls"):
+                        own[f.attr] = None
+            text = self.segment(node)
+            known = self._shows[id(node)] = (frozenset(k for k, rx in PY_CALLS if re.search(rx, text)), tuple(own), tuple(plain))
+        return known
+
+    def module(self, dotted: str, root: Path, *, probe=None) -> "PyModule | None":
         """The repository file DOTTED names, imported as this file's directory or an ancestor up to ROOT would
         import it (a test file puts its package's parent on sys.path), or None."""
         if self.path is None:
@@ -391,47 +412,54 @@ class PyModule:
         rel = Path(*dotted.split("."))
         for d in [self.path.parent, *self.path.parents]:
             for f in (d / rel.with_suffix(".py"), d / rel / "__init__.py"):
+                if probe is not None:
+                    probe(f)
                 if f.is_file():
                     return _py_module(f.resolve())
             if d == root:
                 break
         return None
 
-    def base(self, expr, root: Path) -> "tuple[PyModule, ast.ClassDef] | None":
+    def base(self, expr, root: Path, *, probe=None) -> "tuple[PyModule, ast.ClassDef] | None":
         """The class a base expression of a class here names, in this file or a repository file it imports."""
         if isinstance(expr, ast.Name):
             if expr.id in self.classes:
                 return self, self.classes[expr.id]
             module, attr = self.imports.get(expr.id, (None, None))
-            other = self.module(module, root) if attr else None
+            other = self.module(module, root, probe=probe) if attr else None
             return (other, other.classes[attr]) if other and attr in other.classes else None
         if isinstance(expr, ast.Attribute) and isinstance(expr.value, ast.Name):
             module, attr = self.imports.get(expr.value.id, (None, None))
             if module is None:
                 return None
-            other = self.module(f"{module}.{attr}" if attr else module, root)
+            other = self.module(f"{module}.{attr}" if attr else module, root, probe=probe)
             return (other, other.classes[expr.attr]) if other and expr.attr in other.classes else None
         return None
 
 
 def _py_module(path: Path) -> PyModule:
-    st = path.stat()
-    return _py_module_as_of(path, st.st_mtime_ns, st.st_size)
+    return _py_module_as_of(path, path.read_text())
 
 
 @functools.lru_cache(maxsize=None)
-def _py_module_as_of(path: Path, _mtime_ns: int, _size: int) -> PyModule:
-    return PyModule(path)
+def _py_module_as_of(path: Path, src: str) -> PyModule:
+    """A rewrite can preserve the file's size and mtime. Only reuse a parse of the exact input."""
+    return PyModule(path, src)
 
 
-def python_cases(mod: PyModule, root: Path = ROOT):
+def clear_python_cache() -> None:
+    """Forget parsed modules before comparing trees with possibly identical file sizes and mtimes."""
+    _py_module_as_of.cache_clear()
+
+
+def python_cases(mod: PyModule, root: Path = ROOT, *, probe=None):
     """Each test method of a parsed test file, inherited ones once per TestCase that has them, bases imported from
     another repository file included: (class name, class node, method name, method node, the class's methods by name
     as {name: (module, node)})."""
     def methods(m, cls, seen=()):
         own = {n.name: (m, n) for n in cls.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
         for b in cls.bases:
-            found = m.base(b, root)
+            found = m.base(b, root, probe=probe)
             if found and (key := (id(found[0]), found[1].name)) not in seen:
                 own = {**methods(*found, seen + (key,)), **own}
         return own
@@ -441,7 +469,7 @@ def python_cases(mod: PyModule, root: Path = ROOT):
             name = b.id if isinstance(b, ast.Name) else b.attr if isinstance(b, ast.Attribute) else None
             if name in ("TestCase", "IsolatedAsyncioTestCase"):
                 return True
-            found = m.base(b, root)
+            found = m.base(b, root, probe=probe)
             if found and (key := (id(found[0]), found[1].name)) not in seen and is_case(*found, seen + (key,)):
                 return True
         return False
@@ -488,33 +516,31 @@ def unconditional_skip(node) -> str | None:
     return None
 
 
-def python_tests(root: Path = ROOT, files=None) -> list[dict]:
-    """Every Python test method: file, name (Class.method), line, what it calls, and its `@cost` tag."""
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from test_costs import python_test_files
+def python_tests(root: Path = ROOT, files=None, *, probe=None) -> list[dict]:
+    """Every Python test method: file, name (Class.method), line, what it calls, and its `@cost` tag.
+
+    probe(path) sees every import candidate checked for inherited cases, including misses.
+    A newly created file can shadow a base class found farther up the directory tree.
+    """
+    if files is None:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from test_costs import python_test_files
+        files = python_test_files(root)
     out = []
-    for path in files if files is not None else python_test_files(root):
+    for path in files:
         mod = _py_module(Path(path).resolve())
-        for cname, cls, mname, node, ms in python_cases(mod, root):
+        for cname, cls, mname, node, ms in python_cases(mod, root, probe=probe):
             setup = [ms[k] for k in ("setUp", "setUpClass", "tearDown", "asyncSetUp") if k in ms]
             setup += [(mod, mod.funcs[k]) for k in ("setUpModule",) if k in mod.funcs]
-            seen, todo, reach = set(), [(ms[mname][0], node), *setup], []
+            seen, todo, calls = set(), [(ms[mname][0], node), *setup], set()
             while todo:
                 m, n = todo.pop()
-                reach.append(m.segment(n))
-                for c in ast.walk(n):
-                    if isinstance(c, ast.Call):
-                        f = c.func
-                        name = f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else None
-                        if isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) and f.value.id in ("self", "cls"):
-                            target = ms.get(name)
-                        else:
-                            target = (m, m.funcs[name]) if isinstance(f, ast.Name) and name in m.funcs else None
-                        if target is not None and id(target[1]) not in seen:
-                            seen.add(id(target[1]))
-                            todo.append(target)
-            body = "\n".join(reach)
-            calls = {kind for kind, rx in PY_CALLS if re.search(rx, body)}
+                kinds, own, plain = m.shows(n)
+                calls |= kinds
+                for target in [ms[name] for name in own if name in ms] + [(m, m.funcs[name]) for name in plain if name in m.funcs]:
+                    if id(target[1]) not in seen:
+                        seen.add(id(target[1]))
+                        todo.append(target)
             if "process" not in calls:
                 calls -= PY_PROOF_CALLS
             out.append({"file": str(Path(path).resolve().relative_to(root)), "name": f"{cname}.{mname}",
@@ -556,7 +582,8 @@ def cost_decorators(src: str, rel: str, rows: dict, root: Path | None = ROOT) ->
     other, and the import of `cost` present exactly when a decorator is: (new source, test methods changed). A
     method a base class gives several TestCases takes the highest tag they ask for. REL is the file's path from the
     repository root."""
-    mod = PyModule(root / rel if root else None, src)
+    # Reuse the parse only for this text. Keep the local module distinct from imported bases.
+    mod = copy.copy(_py_module_as_of(root / rel, src)) if root else PyModule(None, src)
     want, nodes = {}, {}
     for cname, _cls, mname, node, ms in python_cases(mod, root or ROOT):
         if ms[mname][0] is not mod:
@@ -579,7 +606,7 @@ def cost_decorators(src: str, rel: str, rows: dict, root: Path | None = ROOT) ->
     for first, n, text in sorted(edits, key=lambda e: (e[0], -e[1]), reverse=True):
         lines[first:first + n] = [text] if text else []
     src = "".join(lines)
-    tagged = any(cost_tag(n) is not None for n in ast.walk(ast.parse(src))
+    tagged = any(cost_tag(n) is not None for n in ast.walk(ast.parse(src) if edits else mod.tree)
                  if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)))
     block = COST_IMPORT_RX.search(src)
     if block and not tagged:
