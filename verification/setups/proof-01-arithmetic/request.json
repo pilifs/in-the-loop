@@ -18,6 +18,11 @@
       "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git"
     },
     {
+      "name": "jackson-parent",
+      "url": "https://github.com/FasterXML/jackson-parent.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-parent.git"
+    },
+    {
       "name": "jackson-bom",
       "url": "https://github.com/FasterXML/jackson-bom.git",
       "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git"
@@ -199,6 +204,15 @@
       },
       "rebuild": [
         {
+          "source": "jackson-parent",
+          "branch": "2.x",
+          "version": "2.17-rc1-SNAPSHOT",
+          "provides": [
+            "com.fasterxml.jackson:jackson-parent"
+          ],
+          "why": "A2's jackson-bom rebuild (commit 18ba3c93470b, 2.17.0-rc1-SNAPSHOT) declares parent com.fasterxml.jackson:jackson-parent:2.17-rc1-SNAPSHOT, which was absent (HTTP 404) in readiness 0bd3e7ddd419; jackson-parent 2.17-rc1-SNAPSHOT inherits released com.fasterxml:oss-parent:56."
+        },
+        {
           "source": "jackson-bom",
           "branch": "2.17",
           "version": "2.17.0-rc1-SNAPSHOT",
@@ -346,7 +360,7 @@
             "jdk-21.0.13-9-LTS",
             "maven-3.10.0"
           ],
-          "title": "A2: rebuild its unreleased inputs (jackson-bom) from their own repositories",
+          "title": "A2: rebuild its unreleased inputs (jackson-parent, jackson-bom) from their own repositories",
           "steps": [
             {
               "name": "rebuild",
@@ -398,6 +412,15 @@
               "viewEnv": "PROOF01_VIEW",
               "inputs": [
                 {
+                  "source": "jackson-parent",
+                  "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-parent.git",
+                  "version": "2.17-rc1-SNAPSHOT",
+                  "branch": "2.x",
+                  "provides": [
+                    "com.fasterxml.jackson:jackson-parent"
+                  ]
+                },
+                {
                   "source": "jackson-bom",
                   "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
                   "version": "2.17.0-rc1-SNAPSHOT",
@@ -411,10 +434,19 @@
             },
             "spec": {
               "path": "verification/setups/proof-01-arithmetic/cases/A2.rebuild.json",
-              "sha256": "d21e446658b477f27102bc6315306eba6dcc3cedc8827171086232adf6682653"
+              "sha256": "e49d609294463babac750f76e601430e88c114598fe7e6b829651d3b7f41249c"
             },
             "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
             "inputs": [
+              {
+                "source": "jackson-parent",
+                "branch": "2.x",
+                "version": "2.17-rc1-SNAPSHOT",
+                "provides": [
+                  "com.fasterxml.jackson:jackson-parent"
+                ],
+                "why": "A2's jackson-bom rebuild (commit 18ba3c93470b, 2.17.0-rc1-SNAPSHOT) declares parent com.fasterxml.jackson:jackson-parent:2.17-rc1-SNAPSHOT, which was absent (HTTP 404) in readiness 0bd3e7ddd419; jackson-parent 2.17-rc1-SNAPSHOT inherits released com.fasterxml:oss-parent:56."
+              },
               {
                 "source": "jackson-bom",
                 "branch": "2.17",
@@ -581,7 +613,13 @@
       },
       "template": {
         "task": "landed-tests",
-        "runtime": true
+        "runtime": true,
+        "set": {
+          "mavenFlags": [
+            "-Dremoteresources.skip=true"
+          ]
+        },
+        "why": "Avro #2520 inherits org.apache:apache:29, whose maven-remote-resources-plugin fetches org.apache:apache-jar-resource-bundle:1.4 -> org.apache:apache-resource-bundles:2, whose 2007 .sha1 on Maven Central mismatches its POM (withholding readiness 18d1c9086a4a at fetch as digest-mismatch). Skipping remote-resources omits only ASF LICENSE/NOTICE boilerplate in META-INF without altering compiled bytecode, tests, or checksum verification."
       },
       "jdk": "jdk-21.0.13-9-LTS",
       "tools": [
@@ -651,7 +689,7 @@
             "templateSha256": "908cfc01429f166d30787259401d9f8c969dd230b7cb1d158d42cd36942996fe",
             "spec": {
               "path": "verification/setups/proof-01-arithmetic/cases/A4.json",
-              "sha256": "4318a9fadc2b3d77b002b5df7a3649ade68c61ab5bf99905ac56c9ce79c5044c"
+              "sha256": "ef2322af68bd8c87b69244b94667b8292e2079b44c7fe3459d2a5d46ffb357be"
             },
             "build": "maven on JDK 21",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
@@ -660,7 +698,9 @@
             "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
             "profile": {
               "repository": "apache/avro",
-              "settings": []
+              "settings": [
+                "this-case"
+              ]
             }
           },
           "consumer": {

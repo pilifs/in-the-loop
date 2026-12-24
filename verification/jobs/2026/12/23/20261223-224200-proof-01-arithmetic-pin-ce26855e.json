@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-224200-proof-01-arithmetic-pin-ce26855e",
+  "title": "Pin the inputs of the setup proof-01-arithmetic",
+  "description": "The pin job of the setup request verification/setups/proof-01-arithmetic/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "proof-01-arithmetic"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "proof-01-arithmetic-pin",
+    "row": "pin",
+    "work": "ce26855e7f0b214b2316eee18261ac23f89e65ceaf343d4020418a8754235cdb"
+  },
+  "submitted": {
+    "by": "the setup agent of briefs/accepted/proof-01-arithmetic.md, following the /run-setup skill",
+    "at": "2026-12-23T22:42:00+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "5G",
+    "duration": "5m",
+    "timeout": "45m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/proof-01-arithmetic/request.json --run --out verification/setups/proof-01-arithmetic/pins.json --inputs 3de38a02622e39f388ed713bd80a3ad0f2e9087f7816017d3dd0334dc3bd0443"
+    }
+  ],
+  "outputs": [
+    "verification/setups/proof-01-arithmetic/pins.json",
+    "verification/setups/proof-01-arithmetic/pin-snapshots/3de38a02622e39f388ed713bd80a3ad0f2e9087f7816017d3dd0334dc3bd0443"
+  ],
+  "supersedes": "20261223-224200-proof-01-arithmetic-pin-742689c0"
+}

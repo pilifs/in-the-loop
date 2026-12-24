@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-23T22:38:16Z",
-  "ended": "2026-12-23T22:54:20Z",
-  "duration_seconds": 964,
+  "ended": "2026-12-24T01:38:43Z",
+  "duration_seconds": 10827,
   "stats": {
-    "turns": 1,
-    "api_calls": 73,
-    "tool_calls": 93,
+    "turns": 3,
+    "api_calls": 110,
+    "tool_calls": 135,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 238583,
+    "peak_context_tokens": 339560,
     "usage": {
-      "input_tokens": 334874,
-      "output_tokens": 36587,
-      "cache_read_input_tokens": 12786974,
+      "input_tokens": 751631,
+      "output_tokens": 56134,
+      "cache_read_input_tokens": 22856208,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 45,
-    "Read": 30,
-    "manage_task": 15,
+    "Bash": 73,
+    "Read": 34,
+    "manage_task": 25,
     "Write": 2,
     "Edit": 1
   },
@@ -43,24 +43,24 @@
     {
       "index": 0,
       "started": "2026-12-23T22:38:16Z",
-      "ended": "2026-12-23T22:54:20Z",
-      "turns": 1,
-      "api_calls": 73,
+      "ended": "2026-12-24T01:38:43Z",
+      "turns": 3,
+      "api_calls": 110,
       "usage": {
-        "input_tokens": 334874,
-        "output_tokens": 36587,
-        "cache_read_input_tokens": 12786974,
+        "input_tokens": 751631,
+        "output_tokens": 56134,
+        "cache_read_input_tokens": 22856208,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 238583
+      "peak_context_tokens": 339560
     }
   ],
   "log": {
-    "sha256": "7361a95a28b3636af8290a8fcd06100c6bc89767bb81698435d52a9adcc8b2ed",
-    "bytes": 641673,
-    "lines": 177,
+    "sha256": "0e1e0979ea213aeaa093c5084c36099506a5ae89a1baa501d4f6d921fc2c2df8",
+    "bytes": 900464,
+    "lines": 268,
     "gzip_bytes": null,
-    "cutId": "1027fb0b00ed73a18dff4275ea56824baf341e2dbdf9944a81b7cae0ef796914",
+    "cutId": "6061fda665b0f4c15e4fe2f7c7b67339af5f93f3794cbca6d0a7ea033f544e3b",
     "generation": 1,
     "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6"
   },
@@ -89,6 +89,14 @@
       "summary": "Lock inputs and submit proof-01-arithmetic setup tasks (verification pending)",
       "body": "Compose verification/setups/proof-01-arithmetic/input-lock.json (27 entries, pinned from job 20261223-224200-proof-01-arithmetic-pin-742689c0) and submit 7 setup task jobs in batch proof-01-arithmetic: A1-landed-tests (ee69d3a5), A2-rebuilt-inputs (3a8b9242), A3-landed-tests (b5e6665f), A4-landed-tests (363816ac), A5-landed-tests (9d609ceb), A6-landed-tests (be4b5b37), and A7-landed-tests (c25e66bb). A2-landed-tests waits for A2-rebuilt-inputs (0bd3e7ddd419) to settle before setup.py tasks emits it.",
       "log_sha256": "7361a95a28b3636af8290a8fcd06100c6bc89767bb81698435d52a9adcc8b2ed"
+    },
+    {
+      "change_id": "urzumtpuxsltkywpunsvrlrqmooktnzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add jackson-parent rebuild for A2, skip remote-resources for A4, and re-pin (verification pending)",
+      "body": "Prepend FasterXML/jackson-parent (branch 2.x, 2.17-rc1-SNAPSHOT) before jackson-bom in A2.rebuild (J3, retry 1 of 2) after readiness 0bd3e7ddd419 was withheld for missing jackson-parent:2.17-rc1-SNAPSHOT; add -Dremoteresources.skip=true to A4 template.set (J4, retry 1 of 2) after readiness 18d1c9086a4a was withheld on Maven Central's mismatched 2007 .sha1 for org.apache:apache-resource-bundles:2; submit updated pin job 20261223-224200-proof-01-arithmetic-pin-ce26855e in batch proof-01-arithmetic-pin. Verified with setup.py expand and setup.py check.",
+      "log_sha256": "0e1e0979ea213aeaa093c5084c36099506a5ae89a1baa501d4f6d921fc2c2df8"
     }
   ],
   "logs": {
@@ -116,6 +124,15 @@
       "lines": 177,
       "gzip_bytes": null,
       "cutId": "1027fb0b00ed73a18dff4275ea56824baf341e2dbdf9944a81b7cae0ef796914",
+      "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6",
+      "generation": 1
+    },
+    "0e1e0979ea213aeaa093c5084c36099506a5ae89a1baa501d4f6d921fc2c2df8": {
+      "url": null,
+      "bytes": 900464,
+      "lines": 268,
+      "gzip_bytes": null,
+      "cutId": "6061fda665b0f4c15e4fe2f7c7b67339af5f93f3794cbca6d0a7ea033f544e3b",
       "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6",
       "generation": 1
     }

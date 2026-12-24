@@ -13,5 +13,21 @@
     "case": "A2",
     "rely": "may",
     "at": "2026-12-23T22:50:13+00:00"
+  },
+  {
+    "by": "the setup agent of briefs/accepted/proof-01-arithmetic.md",
+    "what": "Prepend FasterXML/jackson-parent (branch 2.x, version 2.17-rc1-SNAPSHOT) before jackson-bom in A2.rebuild (retry 1 of 2)",
+    "why": "A2-rebuilt-inputs (readiness 0bd3e7ddd419) was withheld at fetch (absent) because jackson-bom 2.17.0-rc1-SNAPSHOT inherits expired snapshot com.fasterxml.jackson:jackson-parent:2.17-rc1-SNAPSHOT. Commit 600df76b9dd6 on jackson-parent branch 2.x (2024-02-09, before A2's fix 2024-02-14) states 2.17-rc1-SNAPSHOT and inherits released com.fasterxml:oss-parent:56.",
+    "case": "A2",
+    "rely": "may",
+    "at": "2026-12-24T01:38:17+00:00"
+  },
+  {
+    "by": "the setup agent of briefs/accepted/proof-01-arithmetic.md",
+    "what": "Pass -Dremoteresources.skip=true in A4's Maven build via template.set (retry 1 of 2)",
+    "why": "A4-landed-tests (readiness 18d1c9086a4a) was withheld at fetch (digest-mismatch) on org.apache:apache-resource-bundles:2 POM from Maven Central (a known mismatched 2007 .sha1 pulled only by maven-remote-resources-plugin in org.apache:apache:29 to package ASF LICENSE/NOTICE boilerplate). Skipping remote-resources keeps checksum verification intact and leaves all compiled Java classes and tests unchanged.",
+    "case": "A4",
+    "rely": "may",
+    "at": "2026-12-24T01:38:17+00:00"
   }
 ]

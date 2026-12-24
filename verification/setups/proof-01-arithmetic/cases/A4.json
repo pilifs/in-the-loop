@@ -29,7 +29,17 @@
       "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
     }
   ],
-  "settings": [],
+  "settings": [
+    {
+      "id": "this-case",
+      "set": {
+        "mavenFlags": [
+          "-Dremoteresources.skip=true"
+        ]
+      },
+      "reason": "Avro #2520 inherits org.apache:apache:29, whose maven-remote-resources-plugin fetches org.apache:apache-jar-resource-bundle:1.4 -> org.apache:apache-resource-bundles:2, whose 2007 .sha1 on Maven Central mismatches its POM (withholding readiness 18d1c9086a4a at fetch as digest-mismatch). Skipping remote-resources omits only ASF LICENSE/NOTICE boilerplate in META-INF without altering compiled bytecode, tests, or checksum verification."
+    }
+  ],
   "viewEnv": "PROOF01_VIEW",
   "runtime": true,
   "maven": "~/.sdkman/candidates/maven/3.10.0"
