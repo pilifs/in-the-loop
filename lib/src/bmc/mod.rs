@@ -6434,7 +6434,8 @@ impl<'a> Engine<'a> {
                 if let Some(step) = self.decode_bytes(path, o, &args) { return step; }
             }
             if matches!((member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()),
-                ("jdk/internal/access/JavaLangAccess", "decodeASCII" | "uncheckedDecodeASCII", "([BI[CII)I"))
+                ("jdk/internal/access/JavaLangAccess", "decodeASCII" | "uncheckedDecodeASCII", "([BI[CII)I")
+                | ("jdk/internal/access/JavaLangAccess", "encodeASCII" | "uncheckedEncodeASCII", "([CI[BII)I"))
                 && matches!(path.statics.get(&("sun/nio/cs/UTF_8".into(), "JLA".into())), Some(Val::R(Some(r))) if *r == o) {
                 if let Some((cf, method)) = self.cp.find_method(&path.objects[o].class, &member.name, &member.descriptor) {
                     let mut full = vec![Val::R(Some(o))];

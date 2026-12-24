@@ -1410,6 +1410,7 @@ impl ClassPath {
             | ("java/lang/String", "decodeASCII", "([BI[CII)I")
             | ("java/lang/String", "rangeCheck", "([CII)Ljava/lang/Void;")
             | ("java/lang/StringCoding", "countPositives", "([BII)I")
+            | ("java/lang/StringCoding", "implEncodeAsciiArray", "([CI[BII)I")
             | ("java/lang/StringLatin1", "inflate", "([BI[CII)V")
             | ("sun/nio/cs/UTF_8", "updatePositions", "(Ljava/nio/Buffer;ILjava/nio/Buffer;I)V")
             | ("java/util/Arrays", "sort" | "legacyMergeSort", "([Ljava/lang/Object;Ljava/util/Comparator;)V" | "([Ljava/lang/Object;)V")
@@ -2126,7 +2127,8 @@ impl ClassPath {
 
     pub(crate) fn surrogate_arithmetic(owner: &str, name: &str, descriptor: &str) -> bool {
         owner == "java/lang/Character" && matches!((name, descriptor),
-            ("isSurrogate" | "isHighSurrogate" | "isLowSurrogate", "(C)Z") | ("isSupplementaryCodePoint", "(I)Z")
+            ("isSurrogate" | "isHighSurrogate" | "isLowSurrogate", "(C)Z") | ("isSurrogatePair", "(CC)Z")
+            | ("isSupplementaryCodePoint" | "isBmpCodePoint" | "isValidCodePoint", "(I)Z")
             | ("charCount", "(I)I")
             | ("toCodePoint", "(CC)I")
             | ("highSurrogate" | "lowSurrogate", "(I)C"))
@@ -2390,6 +2392,8 @@ impl ClassPath {
             | "jdk/internal/util/ByteArray" | "jdk/internal/util/ByteArrayLittleEndian"
             | "java/io/InputStreamReader" | "sun/nio/cs/StreamDecoder" | "jdk/internal/misc/InternalLock" | "java/nio/charset/CodingErrorAction" | "java/nio/ByteOrder"
             | "java/nio/charset/CharsetDecoder" | "java/nio/charset/CoderResult" | "sun/nio/cs/UTF_8$Decoder"
+            | "java/nio/charset/CharsetEncoder" | "sun/nio/cs/UTF_8$Encoder" | "sun/nio/cs/Surrogate$Parser"
+            | "java/nio/charset/MalformedInputException" | "java/nio/charset/UnmappableCharacterException"
             | "java/util/Comparator" | "java/util/Comparators$NaturalOrderComparator"
             | "java/util/TimSort" | "java/util/ComparableTimSort" | "java/util/BitSet"
             | "java/util/Stack" | "java/util/Vector" | "java/util/Collections$SingletonList" | "java/util/Collections$SingletonSet" | "java/util/Collections$1"

@@ -1922,6 +1922,22 @@ fn a_wrapped_stream_gives_the_bytes_in_order_and_takes_back_what_was_marked() {
     assert_eq!(forever.verdict, Verdict::Violation, "{}", forever.output);
 }
 
+/// The encoder of UTF-8 runs as the JDK's own bytecode: for every character, every two and every room of up to four bytes it
+/// writes what the encoding says, and takes nothing of what it does not write.
+#[test]
+fn an_encoder_writes_the_bytes_of_every_character_and_pair_or_none_of_them() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(classes).arg("claims.Encoders").status().unwrap().success());
+    for name in ["unit", "two", "room"] {
+        proved(classes, &format!("claims.Encoders#{name}"), 8);
+    }
+    for name in ["unitIsByte", "takesAnyway"] {
+        let o = run(&options(classes, &format!("claims.Encoders#{name}"), 8, name));
+        assert_eq!(o.verdict, Verdict::Violation, "{name}: {}", o.output);
+    }
+}
+
 /// What a library asks of the JVM it runs on is any answer the JVM may give, and one that code only stores (the byte order
 /// every buffer keeps, the assertion setting every class keeps) does not split the path. Characters in a buffer, and two
 /// texts compared whatever their case, are what the JVM makes of them.

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-24T13:43:36.362Z",
-  "duration_seconds": 40784,
+  "ended": "2026-12-24T13:49:18.499Z",
+  "duration_seconds": 41126,
   "stats": {
     "turns": 1,
-    "api_calls": 1196,
-    "tool_calls": 1580,
+    "api_calls": 1205,
+    "tool_calls": 1592,
     "tool_errors": 19,
     "compactions": 10,
     "peak_context_tokens": 566781,
     "usage": {
-      "input_tokens": 2396,
-      "output_tokens": 1889328,
-      "cache_read_input_tokens": 394924825,
-      "cache_creation_input_tokens": 5931762
+      "input_tokens": 2414,
+      "output_tokens": 1925575,
+      "cache_read_input_tokens": 399328138,
+      "cache_creation_input_tokens": 5983325
     }
   },
   "tools": {
-    "Bash": 1569,
+    "Bash": 1581,
     "Read": 5,
     "TaskStop": 3,
     "ToolSearch": 2,
@@ -180,24 +180,24 @@
     {
       "index": 10,
       "started": "2026-12-24T13:18:32.216Z",
-      "ended": "2026-12-24T13:43:36.362Z",
+      "ended": "2026-12-24T13:49:18.499Z",
       "turns": 0,
-      "api_calls": 65,
+      "api_calls": 74,
       "usage": {
-        "input_tokens": 130,
-        "output_tokens": 96374,
-        "cache_read_input_tokens": 17287394,
-        "cache_creation_input_tokens": 455030
+        "input_tokens": 148,
+        "output_tokens": 132621,
+        "cache_read_input_tokens": 21690707,
+        "cache_creation_input_tokens": 506593
       },
-      "peak_context_tokens": 469147
+      "peak_context_tokens": 520710
     }
   ],
   "log": {
-    "sha256": "11a59131ee3e79796812a4475fc7d419d24ffb37009a8276b0966b5991ae1337",
-    "bytes": 15081874,
-    "lines": 9725,
+    "sha256": "84a3b8e04156b472843b8e432663c856296b222907677a1187828f1faec274a7",
+    "bytes": 15196171,
+    "lines": 9805,
     "gzip_bytes": null,
-    "cutId": "93f179e57b6b8aa03b1af107b78a1e53d4dc96b05ecf88ca9a254889391c5470",
+    "cutId": "64c2cf5da4493a3b9114b6ebfb43a21148214d7001891991cfafb9cd7105ca88",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -394,6 +394,14 @@
       "summary": "Cover loops that replace their objects, and raise the bound",
       "body": "The checker finds an invariant for a loop that goes round more often than --unwind. Until now an iteration could change numbers only. One that put a new buffer in the place of an old one, made an object at the first read, or was the first to use a class ended the search. Five questions of the held-back set stopped there.\n\nNow the state after an iteration is compared with the state before it by walking both heaps in step. A new object may stand for the old one when nothing else holds the old one, and its length and cells count as written. A state in which something refers to something else gets an invariant of its own, for up to 32 of them. A class is initialized before the loop where no instruction could tell the difference. The search also states sums, bounds that the loop's code names, and what is to hold of a number that a reset copied from another.\n\nA claim whose loops run out of the bound is now asked in up to four ways: within the bound, with invariants from the loops' entry, with the bound doubled up to 1,024, and with invariants past the bound. An input found past an invariant is put to the interpreter, or to a JVM where the interpreter can't run it, before it ends the attempts.\n\nA counterexample is also made smaller on a new machine each time static state could carry over. The checker had reported callee(n=0), on which the claim holds. No recorded input is affected (VF-NEW-proof-03-shrunk-input).\n\nVerified: every guard of the search was taken out of a copy, one at a time, and named claims notice each (lib/tests/fixtures/loop-countermodels/README.md). Random programs whose answers a JVM gave found no wrong answer. The tests that the change reaches pass, 956 over 70 targets, and all 70 replays agree. On the brief's questions, tried one at a time, T2.3, T3.1 and T5.2 are now proved on the landing, and the parents of T2.3 and T3.1 are refuted. A registered run follows.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "11a59131ee3e79796812a4475fc7d419d24ffb37009a8276b0966b5991ae1337"
+    },
+    {
+      "change_id": "kqqyrsupwyqqownzqzxsztqslynvzzqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run the JDK's UTF-8 encoder in the checker",
+      "body": "All ten questions about Commons CSV #613 stopped at Charset.newEncoder(). An encoder of StandardCharsets.UTF_8 now runs as the JDK's own bytecode, as the decoder already did: CharsetEncoder, UTF_8's encoder, the parser of surrogate pairs and the two exceptions they throw.\n\nclaims.Encoders states what the encoding says, from its own ranges: for every character, for every two characters after an earlier use, and for every room of up to four bytes. Two false claims beside them are refuted. A JVM runs the same claims on samples. They were also tried on JDK 11, 21 and 25. On JDK 17 encode(CharBuffer) stops at ByteBuffer.putBuffer, and the guide says so.\n\nVerified: the tests that the change reaches pass, 957 over 70 targets, and all 70 replays agree. Tried one at a time, all ten CSV questions are now decided and agree with a JVM's count. That set was held back, so this is a second measurement and no transfer.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "84a3b8e04156b472843b8e432663c856296b222907677a1187828f1faec274a7"
     }
   ],
   "logs": {
@@ -610,6 +618,15 @@
       "lines": 9725,
       "gzip_bytes": null,
       "cutId": "93f179e57b6b8aa03b1af107b78a1e53d4dc96b05ecf88ca9a254889391c5470",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "84a3b8e04156b472843b8e432663c856296b222907677a1187828f1faec274a7": {
+      "url": null,
+      "bytes": 15196171,
+      "lines": 9805,
+      "gzip_bytes": null,
+      "cutId": "64c2cf5da4493a3b9114b6ebfb43a21148214d7001891991cfafb9cd7105ca88",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }

@@ -1102,6 +1102,11 @@ use their direct factories. Encoding or decoding UTF-16 remains unsupported. In 
 a complete three-byte surrogate sequence consumes three bytes and produces one replacement character.
 The [JVM differential test](tests/legacy_text.rs) covers all 2,048 sequences at a nonzero offset.
 
+A `CharsetEncoder` or `CharsetDecoder` of `StandardCharsets.UTF_8` runs as the JDK's own bytecode, over
+a buffer of any room. [`claims.Encoders`](tests/fixtures/claims/claims/Encoders.java) states what an
+encoder writes for every character and pair. On JDK 17 its `encode(CharBuffer)` stops at
+`ByteBuffer.putBuffer`, since the copy between buffers is known only for images whose class was read.
+
 On the checked Temurin 8u512 image, [literal text operations](src/legacy_text.rs) accept concrete ASCII
 Strings for nonempty literal replacement and UTF-8 form conversion. A replacement with no match and
 an unchanged form conversion return the original object. Malformed escapes, non-ASCII form data,

@@ -828,8 +828,13 @@ impl Engine<'_> {
     /// on the object `o`, and `getClass()` on it: see the module's
     /// notes. `None` where the call stays the JDK's.
     pub(super) fn class_method(&mut self, path: &mut Path, o: usize, owner: &str, name: &str, descriptor: &str) -> Option<Step> {
-        if (owner, name, descriptor) == (super::bytes::CHARSET, "newDecoder", "()Ljava/nio/charset/CharsetDecoder;")
-            && path.literals.get(&Literal::Charset("UTF_8")) == Some(&o) && path.objects[o].class == "sun/nio/cs/UTF_8" {
+        // What UTF-8 decodes and encodes with is made by one constructor each, which the method does nothing beside.
+        let coder = match (owner, name, descriptor) {
+            (super::bytes::CHARSET, "newDecoder", "()Ljava/nio/charset/CharsetDecoder;") => Some("sun/nio/cs/UTF_8$Decoder"),
+            (super::bytes::CHARSET, "newEncoder", "()Ljava/nio/charset/CharsetEncoder;") => Some("sun/nio/cs/UTF_8$Encoder"),
+            _ => None,
+        };
+        if let Some(coder) = coder.filter(|_| path.literals.get(&Literal::Charset("UTF_8")) == Some(&o) && path.objects[o].class == "sun/nio/cs/UTF_8") {
             let loaded = self.cp.load("sun/nio/cs/UTF_8").ok()??;
             if !matches!(loaded.origin, crate::classpath::Origin::Jdk) { return None; }
             let method = loaded.class.method(name, descriptor)?.clone();
@@ -837,8 +842,8 @@ impl Engine<'_> {
             let insns = body.instructions().ok()?;
             let [(_, Insn::New(c)), (_, Insn::Dup), (_, Insn::Load(Kind::Ref, 0)), (_, Insn::InvokeSpecial(m)), (_, Insn::Return(Some(Kind::Ref)))] = insns.as_slice() else { return None };
             let target = loaded.class.pool.member(*m).ok()?;
-            if !body.exception_table.is_empty() || loaded.class.pool.class_name(*c).ok()? != "sun/nio/cs/UTF_8$Decoder"
-                || (target.owner.as_str(), target.name.as_str(), target.descriptor.as_str()) != ("sun/nio/cs/UTF_8$Decoder", "<init>", "(Ljava/nio/charset/Charset;)V") { return None; }
+            if !body.exception_table.is_empty() || loaded.class.pool.class_name(*c).ok()? != coder
+                || (target.owner.as_str(), target.name.as_str(), target.descriptor.as_str()) != (coder, "<init>", "(Ljava/nio/charset/Charset;)V") { return None; }
             return Some(self.enter_method(path, owner, loaded.class, method, vec![Val::R(Some(o))]));
         }
         if (owner, name, descriptor) == (super::bytes::CHARSET, "name", "()Ljava/lang/String;") {
