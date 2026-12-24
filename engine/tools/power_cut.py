@@ -64,7 +64,7 @@ class Stopped(Exception):
         return any(need in str(self) for need in NEEDS)
 
 
-NEEDS = "`itl work init` finds or creates it", "`itl work upgrade` moves it", "restore a backup with `itl work restore`", "itl: undeclared: "
+NEEDS = "`itl work init` finds or creates it", "`itl work upgrade` moves it", "restore a backup with `itl work restore`", "itl: undeclared: ", "see itl history upgrade"
 
 
 class Place:
@@ -225,6 +225,8 @@ def in_format(number):
 UPGRADE, DOWNGRADE = Step("history", "upgrade", proof=in_format(2)), Step("history", "downgrade", proof=in_format(1))
 # Somebody goes back, is interrupted, and then wants the new format after all.
 TURN = Step("history", "downgrade", proof=lambda place: place.events() >= 2, again=lambda place, **rest: place.itl("history", "upgrade", **rest))
+# Each change of the form meets what another one left. Later ones change it again, so only the events have to stay.
+FORMS = {words: Step("history", *words.split(), proof=lambda place: place.events() >= 301) for words in ("upgrade", "downgrade", "pack", "pack --free")}
 PACK = Step("history", "pack", "--free", proof=lambda place: json.loads(place.itl("history", "--json"))["packs"] > 0 and place.events() >= 2)
 
 
@@ -257,6 +259,8 @@ SCENARIOS = {
     "one-file/rotate": (lambda place: notes(place, UPGRADE, many("x", 1200)), lambda: [many("y", 1200), noted("b")]),
     "one-file/upgrade": (lambda place: notes(place, noted("x"), noted("y")), lambda: [UPGRADE, noted("a")]),
     "one-file/downgrade": (lambda place: notes(place, noted("x"), UPGRADE, noted("y")), lambda: [DOWNGRADE, noted("a")]),
+    "one-file/forms": (lambda place: notes(place, noted("x"), many("y", 300)), lambda: [
+        *map(FORMS.get, ("upgrade", "downgrade", "upgrade", "pack", "pack --free", "downgrade")), noted("a"), *map(FORMS.get, ("upgrade", "pack --free")), noted("b")]),
     # The older part compressed. Its blocks have 64 KB of events or 4 MB of payloads, some from the time of the first format.
     "packed/pack": (lambda place: notes(place, noted("x"), many("y", 300), UPGRADE), lambda: [PACK, noted("a"), many("z", 300), PACK, noted("b")]),
     "packed/again": (lambda place: notes(place, UPGRADE, many("x", 300), PACK, many("y", 300)), lambda: [PACK, noted("a")]),

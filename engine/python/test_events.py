@@ -230,6 +230,7 @@ print(json.dumps({"added": ["single", *(row["key"] for row in json.load(sys.stdi
             self.assertEqual(process.returncode, 0)
             with client(current, timeout=0.3).writer() as append:
                 self.assertRaisesRegex(TimeoutError, "outcome unknown", append, row("hang"))
+                append.history.timeout = 5  # a busy computer needs longer to start the next one
                 self.assertEqual(append(row("d")), ["d"])
             # The first batch does not fit into the pipe, so the older one has ended before all of it was written.
             with client(older).writer() as append:

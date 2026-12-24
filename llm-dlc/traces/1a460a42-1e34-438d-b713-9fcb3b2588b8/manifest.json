@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-24T18:14:13.745Z",
-  "duration_seconds": 123547,
+  "ended": "2026-12-24T18:41:40.559Z",
+  "duration_seconds": 125194,
   "stats": {
     "turns": 25,
-    "api_calls": 992,
-    "tool_calls": 1388,
+    "api_calls": 1031,
+    "tool_calls": 1442,
     "tool_errors": 22,
-    "compactions": 12,
+    "compactions": 13,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 2040,
-      "output_tokens": 2231332,
-      "cache_read_input_tokens": 353130129,
-      "cache_creation_input_tokens": 6467644
+      "input_tokens": 2118,
+      "output_tokens": 2280571,
+      "cache_read_input_tokens": 360924807,
+      "cache_creation_input_tokens": 6684820
     }
   },
   "tools": {
-    "Bash": 1349,
+    "Bash": 1403,
     "Read": 9,
     "SendMessage": 8,
     "ToolSearch": 8,
@@ -219,24 +219,38 @@
     {
       "index": 12,
       "started": "2026-12-24T07:27:04.895Z",
-      "ended": "2026-12-24T18:14:13.745Z",
+      "ended": "2026-12-24T18:15:09.563Z",
       "turns": 1,
-      "api_calls": 73,
+      "api_calls": 75,
       "usage": {
-        "input_tokens": 148,
-        "output_tokens": 180545,
-        "cache_read_input_tokens": 28602475,
-        "cache_creation_input_tokens": 539720
+        "input_tokens": 152,
+        "output_tokens": 183783,
+        "cache_read_input_tokens": 29726471,
+        "cache_creation_input_tokens": 545047
       },
-      "peak_context_tokens": 561271
+      "peak_context_tokens": 566598
+    },
+    {
+      "index": 13,
+      "started": "2026-12-24T18:15:13.314Z",
+      "ended": "2026-12-24T18:41:40.559Z",
+      "turns": 0,
+      "api_calls": 37,
+      "usage": {
+        "input_tokens": 74,
+        "output_tokens": 46001,
+        "cache_read_input_tokens": 6670682,
+        "cache_creation_input_tokens": 211849
+      },
+      "peak_context_tokens": 233400
     }
   ],
   "log": {
-    "sha256": "ed38ef2d8dfdc49fb8dfba8d568fd2e78d1f481044f067d2f978bb9f87c78821",
-    "bytes": 14499432,
-    "lines": 9583,
+    "sha256": "66a7f848c4150e3e03cf2a09c08d0177afd036b29c9e0ee3c147c63643b33661",
+    "bytes": 14870470,
+    "lines": 9975,
     "gzip_bytes": null,
-    "cutId": "0e2390b53a2f03638d5a528e8ae34785307f4f1617930f087c1b9c87b6a6dafc",
+    "cutId": "2bfbc42df6b601fedda9b4612f7f7e535a1e7c9664cf4eddde744e691a929022",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -399,6 +413,14 @@
       "summary": "Save a format's name before writing, and test what follows a failure",
       "body": "The review in the commit before this one is right: if the last sync of `itl history pack` failed and an ordinary write came next, a power cut could take that write although it was confirmed. The simulator had missed it, because it always ran the interrupted command again. With the new option `--leave`, `power_cut.py` goes on with the next command instead. That finds this error in `pack` and `packed/again` without a scenario made for it.\n\nIt also found a second one. If `itl history upgrade` was killed right after the tip got its new name, the next write came before that name was on the disk. A power cut could bring the old tip back, and itl then refused the history as damaged, although nothing confirmed was lost. Until the first write in the new format, each writer now syncs that name before anything else.\n\nThe review's other fixes stay, most of them shorter. Two parts are gone: another sync after a torn end was cut, because every write does that itself, and a look at who owns a shared Git folder, because Git does not check that either and both have to give the same answer. Its test of the backup's slots also passed with the old code, so there is another one. `itl history check DIRECTORY` works outside a worktree, and `itl history --json --all` prints an object on each line.\n\n`power_cut.py` cleans up when it is stopped. Its disks are in memory. After a SIGTERM they stayed there, and its helpers went on alone. Now SIGTERM, SIGHUP and Ctrl-C stop the helpers first and then remove everything. `--folder` puts the disks somewhere else.\n\nVerified with this version: all 21 scenarios in both ways, with 391,207 simulated disks, 2,225 kills and 528 failed syncs, where nothing confirmed was lost and nothing refused. 120 stops of the simulator at random moments. 48,000 answers from crowds with 16,000 killed programs. 4,656 comparisons with the installed itl on copies of 103 journals, in each of the three forms. All tests of the engine, and each new test fails without its fix. One append takes as long as before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ed38ef2d8dfdc49fb8dfba8d568fd2e78d1f481044f067d2f978bb9f87c78821"
+    },
+    {
+      "change_id": "rwpmllsrrlonnymvvrqwypsxltyzykkq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow each change of a history's form with a different one",
+      "body": "The review had shown what the simulated power cuts missed: another command after one that failed. An ordinary write is one such command. The new scenario `one-file/forms` has the others: `upgrade`, `downgrade` and `pack`, with and without `--free`. With `--leave`, each of them is killed or fails at every point, and a different one comes next. It found nothing.\n\nOne test of the Python client gave a new program 0.3 seconds to start and answer. On a busy machine that was too short in 4 of 80 runs. It has 5 seconds now.\n\nVerified: the scenario in both ways, with 125,749 simulated disks, 484 kills and 102 failed syncs, and nothing was lost or refused. The changed test passes 80 of 80 times at the lowest priority on the same machine.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "66a7f848c4150e3e03cf2a09c08d0177afd036b29c9e0ee3c147c63643b33661"
     }
   ],
   "logs": {
@@ -561,6 +583,15 @@
       "lines": 9583,
       "gzip_bytes": null,
       "cutId": "0e2390b53a2f03638d5a528e8ae34785307f4f1617930f087c1b9c87b6a6dafc",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "66a7f848c4150e3e03cf2a09c08d0177afd036b29c9e0ee3c147c63643b33661": {
+      "url": null,
+      "bytes": 14870470,
+      "lines": 9975,
+      "gzip_bytes": null,
+      "cutId": "2bfbc42df6b601fedda9b4612f7f7e535a1e7c9664cf4eddde744e691a929022",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
       "generation": 1
     }
