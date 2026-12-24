@@ -23,7 +23,9 @@ def key(prefix):
 # A claim that stays open uses its whole time, and the slices of I4 take minutes. Every claim gets at least this many seconds,
 # so that a busy machine decides none of them.
 SECONDS = 240
-LONGER = {"I1": "9m", "I2": "6m", "I4": "10m", "L1": "15m"}
+# The size after a million bytes (T4.2) is proved in the second attempt at it, which gets half of the time.
+PATIENT = {"T4": 600}
+LONGER = {"I1": "9m", "I2": "6m", "I4": "10m", "L1": "15m", "T4": "10m"}
 # The measured peaks are 0.2 to 1.7 GiB. The settled and held-back batches still asked for 10 and waited for the room.
 MEMORY = "10G" if sys.argv[1] in ("settled", "held-back") else "3G"
 
@@ -42,7 +44,7 @@ def unmodified():
 
 label, created, *cases = sys.argv[1:]
 old, one = label.startswith("unmodified"), label.endswith("laws")
-rows = [dict(row=name, vars=dict(what=NAMES[name]),
+rows = [dict(row=name, vars=dict(what=NAMES[name], seconds=str(SECONDS if old else PATIENT.get(name, SECONDS))),
              override=dict(needs=[key(CASES[name][k]) for k in ("readiness", "held") if k in CASES[name]] + [key(k) for k in BESIDE.get(name, [])]
                            + [{"readiness": UNMODIFIED}] * old,
                            resources=dict(cpus=4, memory=MEMORY, duration="2m" if old else LONGER.get(name, "4m"), timeout="45m", disk="2G")))
@@ -58,6 +60,6 @@ print(json.dumps(dict(
         labels=dict(capability=["jvmcontract:prove", "public:jvm"]), requires=["java", "javac"] + ["jvmcontract"] * (not old),
         resources=dict(cpus=4, memory="6G", duration="4m", timeout="25m", disk="2G"), environment=dict(network="none"),
         steps=[dict(name="Every JVM point, then the strict claims and replays", phase="proof",
-                    run=f"python3 {HERE}/measure.py {label} --case {{row}} --workers 4 --seconds {SECONDS}{unmodified() if old else ''}")],
+                    run=f"python3 {HERE}/measure.py {label} --case {{row}} --workers 4 --seconds {{seconds}}{unmodified() if old else ''}")],
         outputs=[f"{HERE}/runs/{label}/{{row}}"]),
     rows=rows), indent=1))

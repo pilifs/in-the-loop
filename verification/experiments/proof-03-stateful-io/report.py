@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 # In the order they were asked: the unmodified checker first, on the first questions and later on all of them.
 # The answers of the coupled batch rest on a rule that was wrong: a field that was never written was taken for Java's default even
 # where the engine keeps something else under that name. They count where a later batch repeats them.
-ORDER = ["baseline", "unmodified", "coupled", "settled", "held-back", "renewed", "unmodified-laws", "laws"]
+ORDER = ["baseline", "unmodified", "coupled", "settled", "held-back", "renewed", "related", "unmodified-laws", "laws", "related-laws"]
 QUARANTINED = {"coupled": "rests on the wrong default rule"}
 
 

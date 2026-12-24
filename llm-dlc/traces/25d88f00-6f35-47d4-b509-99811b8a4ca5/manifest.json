@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-24T15:08:57.471Z",
-  "duration_seconds": 45905,
+  "ended": "2026-12-24T15:12:09.087Z",
+  "duration_seconds": 46097,
   "stats": {
     "turns": 1,
-    "api_calls": 1414,
-    "tool_calls": 1906,
+    "api_calls": 1421,
+    "tool_calls": 1916,
     "tool_errors": 26,
     "compactions": 12,
     "peak_context_tokens": 566781,
     "usage": {
-      "input_tokens": 2832,
-      "output_tokens": 2241121,
-      "cache_read_input_tokens": 467928433,
-      "cache_creation_input_tokens": 7066288
+      "input_tokens": 2846,
+      "output_tokens": 2258129,
+      "cache_read_input_tokens": 471574548,
+      "cache_creation_input_tokens": 7103815
     }
   },
   "tools": {
-    "Bash": 1894,
+    "Bash": 1904,
     "Read": 5,
     "TaskStop": 3,
     "ToolSearch": 3,
@@ -208,24 +208,24 @@
     {
       "index": 12,
       "started": "2026-12-24T14:38:34.082Z",
-      "ended": "2026-12-24T15:08:57.471Z",
+      "ended": "2026-12-24T15:12:09.087Z",
       "turns": 0,
-      "api_calls": 91,
+      "api_calls": 98,
       "usage": {
-        "input_tokens": 182,
-        "output_tokens": 140864,
-        "cache_read_input_tokens": 26469293,
-        "cache_creation_input_tokens": 488006
+        "input_tokens": 196,
+        "output_tokens": 157872,
+        "cache_read_input_tokens": 30115408,
+        "cache_creation_input_tokens": 525533
       },
-      "peak_context_tokens": 502123
+      "peak_context_tokens": 539650
     }
   ],
   "log": {
-    "sha256": "d05bcc8586dfdaa03edaa9daa0976c75396e0b9f11d6e5f052a84244fd5750e1",
-    "bytes": 17975621,
-    "lines": 11667,
+    "sha256": "ba389dde0afcf531be848cd23b13fa731f0c80603559876bd6fdb4dbddc721af",
+    "bytes": 18053545,
+    "lines": 11723,
     "gzip_bytes": null,
-    "cutId": "f98245b21cc7891d9598c8ad00532fde2e3ce19e433b35143653471086dd1079",
+    "cutId": "d9cbb064c149b1e33e15104d5f5cd448c5e13bc90349b66560179329c5a9326e",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -454,6 +454,14 @@
       "summary": "Relate differences in loops and list sets as a JVM does",
       "body": "The search for a loop's invariant takes a difference that an iteration computes, such as limit minus position, for a number of its own. It can then state how a third number compares with it: what is left to deliver is at most what the window holds. A loop that goes round only a few times more than the bound is followed instead of covered, since a copy of eight units says what each of them is and an invariant of numbers does not.\n\nThe checker runs more of the JDK's own bytecode: both ends of an ArrayDeque and its growth, TreeMap and TreeSet with their views, and a CharBuffer over a CharSequence. String.compareToIgnoreCase and CASE_INSENSITIVE_ORDER are answered for units below 128. In == System.in is false for every stream a run makes.\n\nThe interpreter that replays counterexamples could confirm a false one. It listed hash sets, sorted sets and sorted maps in the order in which their elements came, and two equal sets filled in another order counted as different results. It now runs the JDK's sorted collections, refuses to list what a JVM orders by hash or at its start, and compares sets without regard to order. The finding has the four pairs that were reported as changed. No recorded answer rests on it.\n\nWhere the last attempt at a claim runs out of time, the answer gives the reason that an earlier one found instead of the time limit alone. A test of mine depended on the machine's speed and no longer does.\n\nVerified by 962 quick tests and the 70 saved replays. With one of the two new rules broken on purpose, the search proves false claims about the new loops or loses true ones, and the tests notice. Random programs with seeds 51, 52 and 61 show no answer that a JVM contradicts. The claims about the JDK's collections are proved on JDK 11, 17, 21 and 25. In unregistered probes the 15 open questions of the third set and the size after a million bytes (T4.2) are now decided. The registered measurement follows.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d05bcc8586dfdaa03edaa9daa0976c75396e0b9f11d6e5f052a84244fd5750e1"
+    },
+    {
+      "change_id": "nxzxmwsurxvtwslxuxrlkkzypktulrto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask every stream question again of the new checker (verification pending)",
+      "body": "All 163 answers about the pull requests and 67 about the laws of java.io are asked again of the checker that relates differences and runs more of the JDK's code. The questions are the registered ones, unchanged. What was decided before must stay decided, and unregistered probes say that the 15 open questions of the third set and the size after a million bytes (T4.2) now have answers. T4 gets 600 seconds a claim instead of 240, because its proof is the second attempt's, which gets half of the time.\n\nThe unmodified checker has now been asked everything too. It settles 43 of the 163 and 41 of the 67. No answer contradicts a JVM.\n\nJobs:\n- 20261224-151200-proof-03-related-i1-c826a207\n- 20261224-151200-proof-03-related-i2-d4eddc74\n- 20261224-151200-proof-03-related-i3-7174d067\n- 20261224-151200-proof-03-related-i4-cee24492\n- 20261224-151200-proof-03-related-i5-cf61fdea\n- 20261224-151200-proof-03-related-i6-ff9feffb\n- 20261224-151200-proof-03-related-i7-421e9d71\n- 20261224-151200-proof-03-related-law-l1-5e76a120\n- 20261224-151200-proof-03-related-law-l2-1421ecd1\n- 20261224-151200-proof-03-related-law-l3-411c61d8\n- 20261224-151200-proof-03-related-law-l4-41ef9402\n- 20261224-151200-proof-03-related-t1-d2857ef5\n- 20261224-151200-proof-03-related-t2-6ac2a590\n- 20261224-151200-proof-03-related-t3-b1fb3db7\n- 20261224-151200-proof-03-related-t4-97a076d4\n- 20261224-151200-proof-03-related-t5-6f80d806\n- 20261224-151200-proof-03-related-t6-2f2c32e2\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ba389dde0afcf531be848cd23b13fa731f0c80603559876bd6fdb4dbddc721af"
     }
   ],
   "logs": {
@@ -706,6 +714,15 @@
       "lines": 11667,
       "gzip_bytes": null,
       "cutId": "f98245b21cc7891d9598c8ad00532fde2e3ce19e433b35143653471086dd1079",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "ba389dde0afcf531be848cd23b13fa731f0c80603559876bd6fdb4dbddc721af": {
+      "url": null,
+      "bytes": 18053545,
+      "lines": 11723,
+      "gzip_bytes": null,
+      "cutId": "d9cbb064c149b1e33e15104d5f5cd448c5e13bc90349b66560179329c5a9326e",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }
