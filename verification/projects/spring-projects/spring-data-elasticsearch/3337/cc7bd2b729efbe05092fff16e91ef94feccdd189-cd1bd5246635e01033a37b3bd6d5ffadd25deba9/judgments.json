@@ -1,0 +1,31 @@
+{
+ "schema": "judgments/v1",
+ "results": [
+  {
+   "claim": "D08.5",
+   "outcome": "report",
+   "title": "Timestamps saved with strict_date_optional_time_nanos can't be read after an upgrade",
+   "why": "The format wrote six digits after the second until #3337 and now writes nine. Reading demands exactly nine, so every timestamp saved before throws DateTimeParseException.",
+   "against": "The change was needed to keep the nanoseconds, and new values are read correctly. A project can index its documents again.",
+   "promise": {
+    "says": "The time is optional, and the fraction of a second part has a nanosecond resolution. Examples: yyyy-MM-dd'T'HH:mm:ss.SSSSSSZ or yyyy-MM-dd",
+    "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-date-format",
+    "from": "specification"
+   },
+   "notice": {
+    "who": "Whoever upgrades with documents that use this format",
+    "effect": "exception",
+    "input": "ordinary"
+   },
+   "attack": "no: the values are the application's own older documents",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "strict_date_optional_time_nanos; nanos date format",
+    "issues": [],
+    "fixes": []
+   },
+   "shows": "DateTimeParseException",
+   "program": "report/SavedTimestamps.java"
+  }
+ ]
+}

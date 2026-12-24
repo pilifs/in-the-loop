@@ -1,0 +1,31 @@
+{
+ "schema": "judgments/v1",
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "report",
+   "title": "ByteArraySeekableByteChannel overwrites the beginning when opened with APPEND",
+   "why": "The builder accepts APPEND and takes it only as permission to write. The first write starts at position 0 and overwrites the existing bytes.",
+   "against": "The channel always starts at position 0 and says so for wrap. A caller can move to the end first.",
+   "promise": {
+    "says": "If the file is opened for WRITE access then bytes will be written to the end of the file rather than the beginning",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/StandardOpenOption.html#APPEND",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever opens existing bytes with APPEND to add something",
+    "effect": "data",
+    "input": "ordinary"
+   },
+   "attack": "no: the program chooses the option itself",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "ByteArraySeekableByteChannel APPEND; setOpenOptions APPEND",
+    "issues": [],
+    "fixes": []
+   },
+   "shows": ", moreline",
+   "program": "report/AppendOverwrites.java"
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q6",
+   "outcome": "ask",
+   "title": "OutputStreamAppender.stop leaves its stream open when the footer throws",
+   "why": "The footer is asked for before the stream is closed. An unchecked exception from it leaves stop at once, so the stream stays open and the appender counts as started.",
+   "against": "An encoder should not throw from its footer.",
+   "promise": "none: the project says nothing about a footer that fails",
+   "notice": {
+    "who": "Whoever uses an encoder whose footer can fail",
+    "effect": "hang",
+    "input": "unusual"
+   },
+   "attack": "no: the encoder is part of the application",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "OutputStreamAppender stop footer",
+    "issues": [
+     "https://github.com/qos-ch/logback/issues/1087"
+    ],
+    "fixes": []
+   },
+   "seen": "9edff6cf45a1"
+  }
+ ]
+}

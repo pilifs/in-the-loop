@@ -1,0 +1,31 @@
+{
+ "schema": "judgments/v1",
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "report",
+   "title": "JsonParserSequence.nextValue ends after the first parser",
+   "why": "JsonParserSequence overrides nextToken to go on with the next parser, but not nextValue. That one asks only the current parser and returns null at its end, while more values follow.",
+   "against": "Calling nextToken goes on. But null from nextValue means the end of the input, so a loop stops there.",
+   "promise": {
+    "says": "Next non-field-name token from the stream, if any found, or null to indicate end-of-input",
+    "url": "https://github.com/FasterXML/jackson-core/blob/479765ba7abd52c283e81ed7a47aee0f09ba3032/src/main/java/tools/jackson/core/JsonParser.java",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever reads joined parsers in a loop over nextValue",
+    "effect": "data",
+    "input": "ordinary"
+   },
+   "attack": "no: the program joins the parsers itself",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "JsonParserSequence nextValue",
+    "issues": [],
+    "fixes": []
+   },
+   "shows": "nextValue: [1, 2]",
+   "program": "report/SequenceEndsEarly.java"
+  }
+ ]
+}

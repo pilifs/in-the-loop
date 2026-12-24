@@ -1,0 +1,31 @@
+{
+ "schema": "judgments/v1",
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "report",
+   "title": "TransformedMultiValuedMap.putAll skips the transformer of the map it decorates",
+   "why": "putAll(K, Iterable) adds the values to the collection that the decorated map returns from get. That goes past put of a transforming map underneath, so its transformer isn't called: One became one, and Two stayed as it was. put(K, V) calls both transformers.",
+   "against": "Changes through a collection from get are not transformed. But putAll is one of the put methods the class promises to cover.",
+   "promise": {
+    "says": "This class affects the MultiValuedMap put methods",
+    "url": "https://github.com/apache/commons-collections/blob/b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/src/main/java/org/apache/commons/collections4/multimap/TransformedMultiValuedMap.java",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever stacks two transforming maps and adds several values at once",
+    "effect": "data",
+    "input": "unusual"
+   },
+   "attack": "no: the program builds the maps itself, and no transformer is promised to protect anything",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "TransformedMultiValuedMap putAll; transformedMultiValuedMap",
+    "issues": [],
+    "fixes": []
+   },
+   "shows": "Two",
+   "program": "report/StackedMaps.java"
+  }
+ ]
+}

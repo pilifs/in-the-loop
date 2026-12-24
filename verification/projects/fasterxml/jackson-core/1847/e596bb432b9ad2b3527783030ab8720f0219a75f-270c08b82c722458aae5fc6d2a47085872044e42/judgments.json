@@ -1,0 +1,31 @@
+{
+ "schema": "judgments/v1",
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "report",
+   "title": "FilteringParserDelegate.getText(Writer) writes the text of another token",
+   "why": "The filter returns the names on the way to a match late, when the parser underneath already stands on a later token. getText() knows this and returns the right name. getText(Writer) isn't overridden and writes the text of that later token.",
+   "against": "Few callers write a field name with getText(Writer), and getText() is right.",
+   "promise": {
+    "says": "Method to read the textual representation of the current token in chunks and pass it to the given Writer. Conceptually same as calling writer.write(parser.getText())",
+    "url": "https://github.com/FasterXML/jackson-core/blob/270c08b82c722458aae5fc6d2a47085872044e42/src/main/java/com/fasterxml/jackson/core/JsonParser.java",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever copies the text of every token of a filtered document to a writer",
+    "effect": "data",
+    "input": "unusual"
+   },
+   "attack": "no: the program chooses the filter and the accessor itself",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "FilteringParserDelegate getText Writer; FilteringParserDelegate field name",
+    "issues": [],
+    "fixes": []
+   },
+   "shows": "returns a, getText(Writer) writes b",
+   "program": "report/FilteredName.java"
+  }
+ ]
+}
