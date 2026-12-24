@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-154000-proof-03-unmodified-u4-db9020db",
+  "title": "U4 · HttpCore and a Commons Compress channel, unseen: registered questions on one side, unmodified-unseen-laws",
+  "description": "Ask a fresh JVM every registered point of each question on the landing, then ask the strict native checker for the same statement. A refutation counts only when the JVM repeats its input. A stopped claim keeps the first operation it stopped at. The job passes when every question was asked: a contradicted prediction is a result, not a failure.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-03-stateful-io",
+  "batch": {
+    "id": "proof-03-unmodified-unseen-laws",
+    "row": "U4",
+    "work": "db9020dbb77258c8cb7a4f8d713287e8bf721df399dd3c19246bf44da477db8e"
+  },
+  "submitted": {
+    "at": "2026-12-24T15:40:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "45c35ca1e42dba7597e56f2ecbe06b842f2e2c7e6834a89ad9aaef070aeeeb27"
+    },
+    {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "3G",
+    "duration": "2m",
+    "timeout": "45m",
+    "disk": "2G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Every JVM point, then the strict claims and replays",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-03-stateful-io/measure.py unmodified-unseen-laws --case U4 --workers 4 --seconds 240 --checker ~/code/in-the-loop/verification/.state/tools/jvmcontract/78fdb2b27942d02d392ad46089860f0f530a357d/jvmcontract --held 013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8 --no-jvm"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-03-stateful-io/runs/unmodified-unseen-laws/U4"
+  ]
+}

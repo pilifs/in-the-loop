@@ -4,7 +4,8 @@ One line a question and side: what was predicted, what a JVM said of every regis
 measured checker with its seconds. A conflict between a JVM and a strict answer ends the report with exit 1, since nothing that
 rests on such a checker counts. --open adds what an open claim stopped at. --page writes the tables of a results page, between
 `<!-- results:CASE -->` and `<!-- end -->`: the unmodified checker's answer beside the newest one, for the held-back set its first
-answer beside the newest one, and for the third set the classes against the laws (`<!-- results:laws -->`).
+answer beside the newest one, for the third set the classes against the laws (`<!-- results:laws -->`), and for the unseen one the
+classes against the laws that succeed them (`<!-- results:unseen -->`).
 """
 from pathlib import Path
 import argparse
@@ -17,7 +18,8 @@ HERE = Path(__file__).resolve().parent
 # In the order they were asked: the unmodified checker first, on the first questions and later on all of them.
 # The answers of the coupled batch rest on a rule that was wrong: a field that was never written was taken for Java's default even
 # where the engine keeps something else under that name. They count where a later batch repeats them.
-ORDER = ["baseline", "unmodified", "coupled", "settled", "held-back", "renewed", "related", "unmodified-laws", "laws", "related-laws"]
+ORDER = ["baseline", "unmodified", "coupled", "settled", "held-back", "renewed", "related", "unmodified-laws", "laws", "related-laws",
+         "unmodified-unseen-laws", "unseen-laws"]
 QUARANTINED = {"coupled": "rests on the wrong default rule"}
 
 
@@ -100,29 +102,35 @@ def table(case, held, runs, labels):
     return "\n".join(lines)
 
 
-ACROSS = {"skips": "Skip", "empties": "Read of none", "resets": "Reset to a mark", "unmarked": "Reset without a mark", "history": "Any history"}
+ACROSS = {"skips": "Skip", "empties": "Read of none", "slices": "Read of some", "resets": "Reset to a mark", "unmarked": "Reset without a mark", "history": "Any history"}
+SEATS = {"seeks": "Seek", "refuses": "Negative place", "cuts": "Cut", "writes": "Write", "history": "Any history"}
 
 
-def laws(frozen, runs, label="laws"):
+def laws(frozen, runs, label="laws", which=None):
     """The classes that the laws were asked of, one row each: the strict answer, and on how many of the points a JVM breaks the law."""
-    streams, beside = {}, []
+    found, beside = {}, []
     for case, held in frozen.items():
-        for row in held["checks"] if held.get("role") == "law" else []:
+        for row in held["checks"] if held.get("role") == "law" and held.get("set") == which else []:
             got = runs.get((label, case), {}).get("answers", {}).get(row["id"], {}).get("fix", {})
             jvm, strict = got.get("jvm"), got.get("strict")
             broken = f"{jvm['false'] + jvm['threw']:,} of {jvm['points']:,}" if jvm and "points" in jvm else "not asked"
             answer = told(strict)
             if strict and strict["verdict"] != "open" and row["prediction"]["fix"] != {"established": "establish", "refuted": "refute"}[strict["verdict"]]:
                 answer += " (not as predicted)"
-            if row["law"] in ACROSS and row["stream"] != "controls":
-                streams.setdefault((case, row["stream"]), {})[row["law"]] = answer if broken.startswith("0 of") else f"{answer}. A JVM breaks {broken}"
+            library = row.get("library") or {"L1": "Commons IO", "L2": "fastutil", "L3": "Avro", "L4": "Spring"}.get(case, "")
+            kinds = "channels" if "channel-" in row["id"] else "streams"
+            if row["law"] in (SEATS if kinds == "channels" else ACROSS) and row["stream"] != "controls":
+                cell = answer if broken.startswith("0 of") else f"{answer}. A JVM breaks {broken}"
+                found.setdefault(kinds, {}).setdefault(("JDK" if row["stream"].startswith("java.") else library, row["stream"]), {})[row["law"]] = cell
             else:
                 beside.append(f"| {row['id']} | {row['stream']} | {row['what']} | {broken} | {answer} |")
-    lines = ["| Library | Class | " + " | ".join(ACROSS.values()) + " |", "|---|---|" + "---|" * len(ACROSS)]
-    for (case, stream), cells in streams.items():
-        library = {"L1": "Commons IO", "L2": "fastutil", "L3": "Avro", "L4": "Spring"}[case] if not stream.startswith("java.") else "JDK"
-        lines.append(f"| {library} | {stream} | " + " | ".join(cells.get(kind, "") for kind in ACROSS) + " |")
-    return "\n".join([*lines, "", "| ID | Class | What else is asked | A JVM breaks | The checker |", "|---|---|---|---|---|", *beside])
+    lines = []
+    for kinds, streams in found.items():
+        columns = {k: v for k, v in (SEATS if kinds == "channels" else ACROSS).items() if any(k in cells for cells in streams.values())}
+        lines += ["| Library | Class | " + " | ".join(columns.values()) + " |", "|---|---|" + "---|" * len(columns)]
+        lines += [f"| {library} | {stream} | " + " | ".join(cells.get(kind, "") for kind in columns) + " |" for (library, stream), cells in streams.items()]
+        lines.append("")
+    return "\n".join([*lines, "| ID | Class | What else is asked | A JVM breaks | The checker |", "|---|---|---|---|---|", *beside])
 
 
 def main():
@@ -140,7 +148,7 @@ def main():
     if a.page:
         page = a.page.read_text()
         tables = {case: table(case, held, runs, labels) for case, held in frozen.items() if held.get("role") != "law"}
-        for case, text in {**tables, "laws": laws(frozen, runs)}.items():
+        for case, text in {**tables, "laws": laws(frozen, runs), "unseen": laws(frozen, runs, "unseen-laws", "unseen")}.items():
             begin = f"<!-- results:{case} -->"
             page, n = re.subn(re.escape(begin) + r".*?<!-- end -->", lambda _: f"{begin}\n\n{text}\n\n<!-- end -->", page, flags=re.S)
             if n != 1:

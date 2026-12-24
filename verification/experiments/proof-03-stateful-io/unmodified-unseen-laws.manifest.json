@@ -1,0 +1,195 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "proof-03-unmodified-unseen-laws",
+ "created": "2026-12-24T15:40:00Z",
+ "title": "Stateful I/O questions, unmodified-unseen-laws",
+ "template": {
+  "title": "{row} \u00b7 {what}: registered questions on one side, unmodified-unseen-laws",
+  "description": "Ask a fresh JVM every registered point of each question on the landing, then ask the strict native checker for the same statement. A refutation counts only when the JVM repeats its input. A stopped claim keeps the first operation it stopped at. The job passes when every question was asked: a contradicted prediction is a result, not a failure.",
+  "purpose": "verify",
+  "workload": "verification",
+  "case": "proof-03-stateful-io",
+  "labels": {
+   "capability": [
+    "jvmcontract:prove",
+    "public:jvm"
+   ]
+  },
+  "requires": [
+   "java",
+   "javac"
+  ],
+  "resources": {
+   "cpus": 4,
+   "memory": "6G",
+   "duration": "4m",
+   "timeout": "25m",
+   "disk": "2G"
+  },
+  "environment": {
+   "network": "none"
+  },
+  "steps": [
+   {
+    "name": "Every JVM point, then the strict claims and replays",
+    "phase": "proof",
+    "run": "python3 verification/experiments/proof-03-stateful-io/measure.py unmodified-unseen-laws --case {row} --workers 4 --seconds {seconds} --checker ~/code/in-the-loop/verification/.state/tools/jvmcontract/78fdb2b27942d02d392ad46089860f0f530a357d/jvmcontract --held 013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8 --no-jvm"
+   }
+  ],
+  "outputs": [
+   "verification/experiments/proof-03-stateful-io/runs/unmodified-unseen-laws/{row}"
+  ]
+ },
+ "rows": [
+  {
+   "row": "U1",
+   "vars": {
+    "what": "Guava, unseen",
+    "seconds": "240"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "8f003236ff2411113813180fa6a6b0b2be07ba4fc836b26f227905a1b32773ee"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  },
+  {
+   "row": "U2",
+   "vars": {
+    "what": "Jackson, Jetty, Woodstox, Groovy, Spring and Netty, unseen",
+    "seconds": "240"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "cba08a608b53e2cde72da84bba1cfc1d5cde8a5eb19dc5d83f29078edcbd96a2"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  },
+  {
+   "row": "U3",
+   "vars": {
+    "what": "Commons Lang and a Commons IO channel, unseen",
+    "seconds": "240"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "255da4bf33d480e9e991c6adb1136aa0941865971b1b4174f76c9fcb96d69606"
+     },
+     {
+      "readiness": "47a515cc9182e7d4a17896e970a343bbc50b3896fdcabf65ad74c2cbfac5f949"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  },
+  {
+   "row": "U4",
+   "vars": {
+    "what": "HttpCore and a Commons Compress channel, unseen",
+    "seconds": "240"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "45c35ca1e42dba7597e56f2ecbe06b842f2e2c7e6834a89ad9aaef070aeeeb27"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  },
+  {
+   "row": "U5",
+   "vars": {
+    "what": "fastutil slabs, unseen",
+    "seconds": "240"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "141827f06059125f5e81736e76b0a182f7326a5403fa0f6334d279ab50b93045"
+     },
+     {
+      "readiness": "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  },
+  {
+   "row": "U6",
+   "vars": {
+    "what": "Commons IO sequence reader, unseen",
+    "seconds": "240"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "1b102f1c630598869d260fb41e27f2f57fc163bddd6b8099a552a3319b1422fc"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  }
+ ]
+}

@@ -370,17 +370,19 @@ CLAIMED = {
     "unmarked": "With no mark set, a reset refuses or starts over.",
     "history": "The same through any number of reads, skips, marks and resets in any order.",
 }
+PROMISED = dict(
+    CLAIMED,
+    slices="After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+    resets="Where the stream says that it can be marked, a reset brings back everything behind the mark. It may refuse once more was asked for than the mark was set for.",
+    steady="Whether the stream can be marked does not change.",
+    history="The same through any number of reads of one or of some, skips, marks and resets in any order.",
+)
+INTO = [(91,), (91, 92), (91, 92, 93)]
 
 
-def law(name, stream, laws, broken="", *, unit="byte[]", size=False, end=1, extra=None, cls="Streams"):
-    """The rows of one class: the laws asked of it, and the ones it is predicted to break. A stream that must not be read again after its
-    end has been reported is given end=0. `extra` is one more argument of the opener: its name, its guard and its values for a length."""
-    n = "size" if size else "text.length"
-    lead = [[I, "size"]] if size else [[unit, "text"]]
-    guard = "size >= 0 && size <= 4" if size else "text.length <= 4"
-    if extra:
-        lead, guard = [*lead, [I, extra[0]]], f"{guard} && {extra[1]}"
-    asks = {
+def of_law(n, end):
+    """What Law asks: for each rule its parameters, its guard and its points for a text of k units."""
+    return {
         "skips": ([[I, "p"], [J, "n"]], f"p >= 0 && p <= {n} && n >= 0", lambda k: ((p, a) for p in range(k + 1) for a in ASKED)),
         "empties": ([[I, "p"]], f"p >= 0 && p <= {n} + {end}", lambda k: ((p,) for p in range(k + end + 1))),
         "resets": ([[I, "p"], [I, "limit"], [I, "q"], [J, "n"]], f"p >= 0 && p <= {n} && limit >= 0 && q >= 0 && q <= {n} - p + {end} && n >= 0",
@@ -388,9 +390,31 @@ def law(name, stream, laws, broken="", *, unit="byte[]", size=False, end=1, extr
         "unmarked": ([[I, "p"]], f"p >= 0 && p <= {n} + {end}", lambda k: ((p,) for p in range(k + end + 1))),
         "history": ([[I, "steps"], [I, "script"], [J, "asked"]], "steps >= 0 && asked >= 0", lambda k: product((0, 1, 5, 12), range(40), (0, 1, MAX, LONG))),
     }
+
+
+def of_promise(n, end):
+    """What Promise asks, which is more: a read of some into an array of the caller's, and marks that hold as long as they were set for."""
+    asks, reset = of_law(n, end), of_law(n, end)["resets"]
+    return {**asks, "steady": asks["unmarked"],
+            "slices": ([[I, "p"], ["byte[]", "into"], [I, "off"], [I, "len"], [I, "cell"]],
+                       f"p >= 0 && p <= {n} + {end} && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+                       lambda k: ((p, into, o, m, c) for p in range(k + end + 1) for into in INTO for o, m in slices(len(into)) if m for c in range(len(into)))),
+            "resets": ([*reset[0][:3], [I, "n"]], reset[1],
+                       lambda k: ((p, m, q, a) for p in range(k + 1) for m in (0, 1, 2, 9, MAX) for q in range(k - p + end + 1) for a in (0, 1, 2, 9, MAX))),
+            "history": (*asks["history"][:2], lambda k: product((0, 1, 5, 40), range(40), (0, 1, MAX, LONG)))}
+
+
+def law(name, stream, laws, broken="", *, unit="byte[]", size=False, end=1, extra=None, cls="Streams", asks=of_law, claimed=CLAIMED, **more):
+    """The rows of one class: the laws asked of it, and the ones it is predicted to break. A stream that must not be read again after its
+    end has been reported is given end=0. `extra` is one more argument of the opener: its name, its guard and its values for a length."""
+    n = "size" if size else "text.length"
+    lead = [[I, "size"]] if size else [[unit, "text"]]
+    guard = "size >= 0 && size <= 4" if size else "text.length <= 4"
+    if extra:
+        lead, guard = [*lead, [I, extra[0]]], f"{guard} && {extra[1]}"
     rows = []
     for kind in laws.split():
-        params, more, points_of = asks[kind]
+        params, also, points_of = asks(n, end)[kind]
         id = f"{name}-{kind}"
 
         def domain(points_of=points_of):
@@ -400,8 +424,8 @@ def law(name, stream, laws, broken="", *, unit="byte[]", size=False, end=1, extr
                     for rest in points_of(k):
                         yield (text, *(() if value is None else (value,)), *rest)
         DOMAINS[id] = domain
-        rows.append(q(id, name.split(".")[1] + kind.capitalize(), [*lead, *params], f"{guard} && {more}", U, R if kind in broken.split() else E, CLAIMED[kind],
-                      cls=cls, stream=stream, law=kind, **(ONE if kind == "history" else {})))
+        rows.append(q(id, name.split(".")[1] + kind.capitalize(), [*lead, *([unit, name] if name == "into" else [type, name] for type, name in params)], f"{guard} && {also}",
+                      U, R if kind in broken.split() else E, claimed[kind], cls=cls, stream=stream, law=kind, **(ONE if kind == "history" else {}), **more))
     return rows
 
 
@@ -465,6 +489,126 @@ CASES["L4"]["checks"] += [
 DOMAINS["L1.buffered-rereads"] = lambda: (x for x in DOMAINS["L1.buffered-resets"]() if x[-1] == 0)
 DOMAINS["L4.block-skips-int"] = lambda: (x for x in DOMAINS["L4.block-skips"]() if x[-1] <= MAX)
 
+# The unseen set: classes that nothing in the checker was tuned on, in libraries that the builds above bring along. The drivers, the
+# rows and the predictions were written from the classes' bytecode and the JDK's documentation, and committed before a JVM or a
+# checker was asked about any of them. Its laws are Promise and Placed, which ask more than Law does.
+def promise(name, stream, laws, broken="", **more):
+    return law(name, stream, laws, broken, asks=of_promise, claimed=PROMISED, **more)
+
+
+def row_of(rows, id):
+    return next(r for r in rows if r["id"] == id)
+
+
+FAR = MAX - 8
+PLACES = (*range(6), FAR, FAR + 1, MAX, MAX + 1, LONG)
+SEATS = {
+    "seeks": ([[J, "to"], [I, "room"], [I, "cell"]], "to >= 0 && room >= 1 && room <= 4 && cell >= 0 && cell < room",
+              lambda k: ((to, room, c) for to in PLACES for room in range(1, 5) for c in range(room)),
+              "At any place that is not negative a read gives what is there, or the end, and moves on by what it gave."),
+    "refuses": ([[I, "p"], [J, "to"]], "p >= 0 && p <= text.length + 1 && to < 0", lambda k: product(range(k + 2), (-1, -2, -MAX - 1, -LONG - 1)),
+                "A negative place is an IllegalArgumentException, and the channel stays where it was."),
+    "cuts": ([[I, "p"], [J, "to"]], "p >= 0 && p <= 6 && to >= 0", lambda k: product(range(7), PLACES),
+             "A cut takes away what is behind it, leaves a shorter text alone, and brings a place behind it back to it."),
+    "writes": ([[I, "p"], ["byte[]", "piece"], [I, "cell"]], "p >= 0 && p <= 6 && piece.length <= 3 && cell >= 0 && cell <= 8",
+               lambda k: product(range(7), ((), *INTO), range(9)), "A write puts its bytes at its place, grows the text if it reaches further, and leaves everything else alone."),
+    "history": ([[I, "steps"], [I, "script"], [I, "asked"]], f"steps >= 0 && asked >= 0 && asked <= {FAR}", lambda k: product((0, 1, 5, 40), range(40), (0, 1, 7, FAR)),
+                "The same through any number of reads, seeks and cuts in any order."),
+}
+
+
+def placed(case, stream, broken, **more):
+    """The rows of a channel, and the broken ones again without the one thing that is predicted to break them."""
+    rows = []
+    for kind, (params, also, points_of, what) in SEATS.items():
+        id = f"{case}.channel-{kind}"
+        DOMAINS[id] = lambda points_of=points_of: ((t, *rest) for t in TEXTS for rest in points_of(len(t)))
+        rows.append(q(id, f"channel{kind.capitalize()}", [["byte[]", "text"], *params], f"text.length <= 4 && {also}", U, R if kind in broken.split() else E, what,
+                      cls="Streams", stream=stream, law=kind, **(ONE if kind == "history" else {}), **more))
+    for kind, id, limit, inside, why in (("seeks", "seeks-int", f" && to <= {FAR}", lambda x: x[1] <= FAR, "The same up to the longest array there can be."),
+                                         ("cuts", "cuts-int", f" && to <= {FAR}", lambda x: x[2] <= FAR, "The same up to the longest array there can be."),
+                                         ("writes", "writes-some", " && piece.length >= 1", lambda x: len(x[2]) > 0, "The same for a piece that is not empty.")):
+        if kind in broken.split():
+            first = row_of(rows, f"{case}.channel-{kind}")
+            rows.append(follows(first, f"{case}.channel-{id}", why, guard=first["guard"] + limit, prediction=dict(parent=U, fix=E), law=id))
+            DOMAINS[f"{case}.channel-{id}"] = lambda first=first["id"], inside=inside: (x for x in DOMAINS[first]() if inside(x))
+    return rows
+
+
+def narrowed(rows, first, id, limit, inside, why, what, prediction=E):
+    """A row asked again on a part of its domain."""
+    first = row_of(rows, first)
+    DOMAINS[id] = lambda: (x for x in DOMAINS[first["id"]]() if inside(x))
+    return follows(first, id, why, guard=f"{first['guard']} && {limit}", prediction=dict(parent=U, fix=prediction), what=what, law=id.split("-", 1)[1])
+
+
+SOME, MARKS, BYTES = "skips empties slices history", "skips empties slices resets history", "skips empties slices resets unmarked history"
+FRONT = ("cut", "cut >= 1 && cut <= text.length", lambda k: range(1, k + 1))
+SHORT = ("most", "most >= 0 && most <= text.length", lambda k: range(k + 1))
+ENOUGH = ("most", "most >= 1 && most >= text.length && most <= 5", lambda k: range(max(1, k), 6))
+UNSEEN = dict(role="law", set="unseen", absent=["parent"], module=".", jdk="21.0.13.0+9-tem")
+
+
+def built(case, **more):
+    """The build that a case above was made ready with."""
+    return dict(UNSEEN, **{k: CASES[case][k] for k in ("pr", "readiness", "module", "jdk", "held", "reads") if k in CASES[case]}, **more)
+
+
+CASES.update({
+    "U1": built("I3", subject="com.google.common.io.ByteStreams$LimitedInputStream", shared=["Promise"], checks=[
+        *promise("U1.limited", "ByteStreams.limit", BYTES, "empties", extra=MOST, library="Guava"),
+        *promise("U1.counting", "CountingInputStream", BYTES, "empties", library="Guava"),
+        *promise("U1.joined", "ByteSource.concat", SOME, "empties", extra=CUT, library="Guava"),
+        *promise("U1.sequence", "CharSource.wrap", MARKS, "empties", unit="char[]", library="Guava"),
+        *promise("U1.readers", "CharSource.concat", SOME, "empties", unit="char[]", extra=CUT, library="Guava"),
+        *controls("U1")]),
+    "U2": built("L4", subject="com.fasterxml.jackson.databind.util.ByteBufferBackedInputStream", shared=["Promise"], checks=[
+        *promise("U2.backed", "ByteBufferBackedInputStream", SOME, "empties", library="Jackson"),
+        *promise("U2.merged", "MergedStream", SOME + " steady", "empties steady", extra=FRONT, library="Jackson"),
+        *promise("U2.wrapped", "ByteBufferInputStream", SOME, "empties", library="Jetty"),
+        *promise("U2.unread", "MergedReader", SOME, unit="char[]", extra=FRONT, library="Woodstox"),
+        *promise("U2.letters", "CharSequenceReader", MARKS, "skips empties history", unit="char[]", library="Groovy"),
+        *promise("U2.data", "DataBufferInputStream", BYTES, "empties resets", library="Spring"),
+        *promise("U2.capped", "BoundedInputStream", BYTES, "empties resets unmarked history", extra=ENOUGH, library="Netty"),
+        *controls("U2")]),
+    "U3": built("I4", subject="org.apache.commons.lang3.text.StrBuilder$StrBuilderReader", shared=["Placed", "Promise"], checks=[
+        *promise("U3.builder", "StrBuilder.asReader", MARKS, "skips history", unit="char[]", library="Commons Lang"),
+        *placed("U3", "ByteArraySeekableByteChannel", "seeks cuts writes", library="Commons IO"),
+        *controls("U3")]),
+    "U4": built("I5", subject="org.apache.hc.core5.http.impl.io.ContentLengthInputStream", shared=["Placed", "Promise"], checks=[
+        *promise("U4.content", "ContentLengthInputStream", SOME, extra=SHORT, library="HttpCore"),
+        *placed("U4", "SeekableInMemoryByteChannel", "refuses cuts writes", library="Commons Compress"),
+        *controls("U4")]),
+    "U5": built("L2", subject="it.unimi.dsi.fastutil.io.FastMultiByteArrayInputStream", shared=["Promise"], checks=[
+        *promise("U5.slab", "FastMultiByteArrayInputStream", SOME, library="fastutil"),
+        q("U5.slab-positions", "slabPositions", [["byte[]", "text"], [I, "p"], [J, "n"], [I, "to"]],
+          "text.length <= 4 && p >= 0 && p <= text.length && n >= 0 && to >= 0 && to <= text.length", U, E,
+          "After any reads and a skip the stream is put at any place of the text and goes on from there, as RepositionableStream says.",
+          cls="Streams", stream="FastMultiByteArrayInputStream", law="position", library="fastutil"),
+        *controls("U5")]),
+    "U6": built("L1", subject="org.apache.commons.io.input.CharSequenceReader", shared=["Promise"], checks=[
+        *promise("U6.window", "CharSequenceReader", MARKS, unit="char[]", extra=CUT, library="Commons IO"),
+        *controls("U6")]),
+})
+DOMAINS["U5.slab-positions"] = DOMAINS["L2.buffered-positions"]
+rows = CASES["U2"]["checks"]
+rows += [
+    narrowed(rows, "U2.letters-skips", "U2.letters-skips-inside", "p < text.length && n <= 2147483647", lambda x: x[1] < len(x[0]) and x[2] <= MAX,
+             "The same before the end, for what an int can ask.", "Before the end a skip of no more than an int can ask goes as far as it says."),
+    narrowed(rows, "U2.data-resets", "U2.data-resets-some", "limit >= 1", lambda x: x[2] >= 1,
+             "The same for a mark that is set for one unit or more.", "A reset to a mark that was set for one unit or more brings back everything behind the mark, or refuses once more was asked for."),
+]
+first = row_of(rows, "U2.capped-slices")
+DOMAINS["U2.capped-slices-any"] = lambda: ((t, m, *x) for t in TEXTS for m in (max(1, len(t)), MAX - 1, MAX) for x in of_promise("", 1)["slices"][2](len(t)))
+rows += [follows(first, "U2.capped-slices-any", "The same for any limit that the text does not reach.", guard=first["guard"].replace(" && most <= 5", ""), prediction=dict(parent=U, fix=R),
+                 law="slices, any limit")]
+rows = CASES["U3"]["checks"]
+rows += [
+    narrowed(rows, "U3.builder-skips", "U3.builder-skips-int", "n <= 2147483647", lambda x: x[2] <= MAX,
+             "The same for what an int can ask.", "After any reads a skip of no more than an int can ask goes as far as it says."),
+    narrowed(rows, "U3.builder-history", "U3.builder-history-int", "asked <= 2147483647", lambda x: x[3] <= MAX,
+             "The same for what an int can ask.", "The same through any number of reads, skips of no more than an int can ask, marks and resets in any order."),
+]
 
 
 def sha(path):

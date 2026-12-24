@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-24T15:12:09.087Z",
-  "duration_seconds": 46097,
+  "ended": "2026-12-24T15:28:35.587Z",
+  "duration_seconds": 47083,
   "stats": {
     "turns": 1,
-    "api_calls": 1421,
-    "tool_calls": 1916,
+    "api_calls": 1438,
+    "tool_calls": 1943,
     "tool_errors": 26,
-    "compactions": 12,
+    "compactions": 13,
     "peak_context_tokens": 566781,
     "usage": {
-      "input_tokens": 2846,
-      "output_tokens": 2258129,
-      "cache_read_input_tokens": 471574548,
-      "cache_creation_input_tokens": 7103815
+      "input_tokens": 2880,
+      "output_tokens": 2345913,
+      "cache_read_input_tokens": 475099586,
+      "cache_creation_input_tokens": 7356904
     }
   },
   "tools": {
-    "Bash": 1904,
+    "Bash": 1931,
     "Read": 5,
     "TaskStop": 3,
     "ToolSearch": 3,
@@ -208,24 +208,38 @@
     {
       "index": 12,
       "started": "2026-12-24T14:38:34.082Z",
-      "ended": "2026-12-24T15:12:09.087Z",
+      "ended": "2026-12-24T15:13:13.990Z",
       "turns": 0,
-      "api_calls": 98,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 196,
-        "output_tokens": 157872,
-        "cache_read_input_tokens": 30115408,
-        "cache_creation_input_tokens": 525533
+        "input_tokens": 200,
+        "output_tokens": 164577,
+        "cache_read_input_tokens": 31195546,
+        "cache_creation_input_tokens": 537304
       },
-      "peak_context_tokens": 539650
+      "peak_context_tokens": 551421
+    },
+    {
+      "index": 13,
+      "started": "2026-12-24T15:15:29.271Z",
+      "ended": "2026-12-24T15:28:35.587Z",
+      "turns": 0,
+      "api_calls": 15,
+      "usage": {
+        "input_tokens": 30,
+        "output_tokens": 81079,
+        "cache_read_input_tokens": 2444900,
+        "cache_creation_input_tokens": 241318
+      },
+      "peak_context_tokens": 255435
     }
   ],
   "log": {
-    "sha256": "ba389dde0afcf531be848cd23b13fa731f0c80603559876bd6fdb4dbddc721af",
-    "bytes": 18053545,
-    "lines": 11723,
+    "sha256": "04aff545ab3703ffe2aaeebeaa4eaea3a64352f1a08c58c5010d18bed2cd2b15",
+    "bytes": 18444615,
+    "lines": 11916,
     "gzip_bytes": null,
-    "cutId": "d9cbb064c149b1e33e15104d5f5cd448c5e13bc90349b66560179329c5a9326e",
+    "cutId": "c35ad0d4d33fc8166208df07b6ce3180006cb55a347b257c04205fa1768fd678",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -462,6 +476,14 @@
       "summary": "Ask every stream question again of the new checker (verification pending)",
       "body": "All 163 answers about the pull requests and 67 about the laws of java.io are asked again of the checker that relates differences and runs more of the JDK's code. The questions are the registered ones, unchanged. What was decided before must stay decided, and unregistered probes say that the 15 open questions of the third set and the size after a million bytes (T4.2) now have answers. T4 gets 600 seconds a claim instead of 240, because its proof is the second attempt's, which gets half of the time.\n\nThe unmodified checker has now been asked everything too. It settles 43 of the 163 and 41 of the 67. No answer contradicts a JVM.\n\nJobs:\n- 20261224-151200-proof-03-related-i1-c826a207\n- 20261224-151200-proof-03-related-i2-d4eddc74\n- 20261224-151200-proof-03-related-i3-7174d067\n- 20261224-151200-proof-03-related-i4-cee24492\n- 20261224-151200-proof-03-related-i5-cf61fdea\n- 20261224-151200-proof-03-related-i6-ff9feffb\n- 20261224-151200-proof-03-related-i7-421e9d71\n- 20261224-151200-proof-03-related-law-l1-5e76a120\n- 20261224-151200-proof-03-related-law-l2-1421ecd1\n- 20261224-151200-proof-03-related-law-l3-411c61d8\n- 20261224-151200-proof-03-related-law-l4-41ef9402\n- 20261224-151200-proof-03-related-t1-d2857ef5\n- 20261224-151200-proof-03-related-t2-6ac2a590\n- 20261224-151200-proof-03-related-t3-b1fb3db7\n- 20261224-151200-proof-03-related-t4-97a076d4\n- 20261224-151200-proof-03-related-t5-6f80d806\n- 20261224-151200-proof-03-related-t6-2f2c32e2\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ba389dde0afcf531be848cd23b13fa731f0c80603559876bd6fdb4dbddc721af"
+    },
+    {
+      "change_id": "mpkyorprkuzopuoulxuwuvsuplvutvml",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register classes the checker has never seen (verification pending)",
+      "body": "Six builds that proof-03 made ready bring along libraries that no work on the checker has looked at. This registers 110 questions about 14 of their classes, with a prediction each, before a JVM or a checker is asked about any of them. The answers say how far the checker's new loop rules and JDK models carry on code they were not made for.\n\nTwo new laws are asked, both written from the JDK's documentation and naming no class under test. shared/Promise.java succeeds shared/Law.java for streams and readers and asks for more: a read of some gives at least one unit before the end, says how many, and leaves every other place of the caller's array alone, and a reset within the mark's limit must not refuse. shared/Placed.java asks a SeekableByteChannel where it stands and how much it holds after reads, seeks, cuts and a write.\n\nThe classes are Guava's ByteStreams.limit, CountingInputStream, ByteSource.concat, CharSource.wrap and CharSource.concat (U1), Jackson's, Jetty's, Woodstox's, Groovy's, Spring's and Netty's in-memory streams (U2), Commons Lang's StrBuilder reader and Commons IO's array channel (U3), HttpCore's ContentLengthInputStream and Commons Compress's in-memory channel (U4), and one more class each of fastutil (U5) and Commons IO (U6).\n\nThe predictions come from reading bytecode. The ones worth a look, if they hold: Groovy's CharSequenceReader.skip gives -1 at the end where Reader documents zero, Commons Lang's reader throws on a skip of Long.MAX_VALUE after a read, Spring's DataBufferInputStream refuses mark(0), Netty's BoundedInputStream counts bytes again after a reset and overflows at Integer.MAX_VALUE, Jackson's MergedStream changes its mind about markSupported, and both channels refuse legal places or sizes with the wrong exception.\n\nregistry.py: the row generator now takes the set of rules to ask. The 160 rows registered earlier are unchanged, which freezing the registration again checks. The registration's SHA-256 is abc895998f5ae77bc990d097ec13682d607d3557a8a91a71ea104df378c030c6. report.py prints the new set in tables of its own.\n\nVerified: the drivers compile on the JDK each build uses, registry.py accepts the frozen registration, and the default tests the change reaches pass (149 of 149). Nothing else was run.\n\nJobs, one a build for the current checker and one for the checker as it was before proof-03:\n20261224-154000-proof-03-unmodified-u1-2e927ebf\n20261224-154000-proof-03-unmodified-u2-0e3d0c6f\n20261224-154000-proof-03-unmodified-u3-031f897e\n20261224-154000-proof-03-unmodified-u4-db9020db\n20261224-154000-proof-03-unmodified-u5-5621b2e2\n20261224-154000-proof-03-unmodified-u6-3e255370\n20261224-154000-proof-03-unseen-laws-u1-42bd7c86\n20261224-154000-proof-03-unseen-laws-u2-aa2b4cae\n20261224-154000-proof-03-unseen-laws-u3-89a2dce9\n20261224-154000-proof-03-unseen-laws-u4-0acb5019\n20261224-154000-proof-03-unseen-laws-u5-ae49238c\n20261224-154000-proof-03-unseen-laws-u6-040e2752\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "04aff545ab3703ffe2aaeebeaa4eaea3a64352f1a08c58c5010d18bed2cd2b15"
     }
   ],
   "logs": {
@@ -723,6 +745,15 @@
       "lines": 11723,
       "gzip_bytes": null,
       "cutId": "d9cbb064c149b1e33e15104d5f5cd448c5e13bc90349b66560179329c5a9326e",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "04aff545ab3703ffe2aaeebeaa4eaea3a64352f1a08c58c5010d18bed2cd2b15": {
+      "url": null,
+      "bytes": 18444615,
+      "lines": 11916,
+      "gzip_bytes": null,
+      "cutId": "c35ad0d4d33fc8166208df07b6ce3180006cb55a347b257c04205fa1768fd678",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }

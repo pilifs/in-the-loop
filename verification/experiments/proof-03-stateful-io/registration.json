@@ -6288,6 +6288,4775 @@
     "shared/Law.java": "f2a5b0d86bedff3d16ade7579bb82334be10f9eb1a53962ecf0be133f1649bf0",
     "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
    }
+  },
+  "U1": {
+   "role": "law",
+   "set": "unseen",
+   "absent": [
+    "parent"
+   ],
+   "module": "jimfs",
+   "jdk": "21.0.13.0+9-tem",
+   "pr": "https://github.com/google/jimfs/pull/435",
+   "readiness": "8f003236ff24",
+   "subject": "com.google.common.io.ByteStreams$LimitedInputStream",
+   "shared": [
+    "Promise"
+   ],
+   "checks": [
+    {
+     "id": "U1.limited-skips",
+     "cls": "Streams",
+     "method": "limitedSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteStreams.limit",
+     "law": "skips",
+     "library": "Guava",
+     "points": 6615,
+     "pointsSha256": "ff38177f8867a724dd80d3065eefaba61e37560a186dbb4026f541ad0a605f27"
+    },
+    {
+     "id": "U1.limited-empties",
+     "cls": "Streams",
+     "method": "limitedEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteStreams.limit",
+     "law": "empties",
+     "library": "Guava",
+     "points": 940,
+     "pointsSha256": "9244914c22ae77be0a79c16361d92578958446b1993807b1f132d6f89106210b"
+    },
+    {
+     "id": "U1.limited-slices",
+     "cls": "Streams",
+     "method": "limitedSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteStreams.limit",
+     "law": "slices",
+     "library": "Guava",
+     "points": 23500,
+     "pointsSha256": "6a5c6315cca40238188a2f84333af6a2569474c8b8ca8a1f7f962f7e13725db1"
+    },
+    {
+     "id": "U1.limited-resets",
+     "cls": "Streams",
+     "method": "limitedResets",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "limit"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "int",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+     "role": "primary",
+     "what": "Where the stream says that it can be marked, a reset brings back everything behind the mark. It may refuse once more was asked for than the mark was set for.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteStreams.limit",
+     "law": "resets",
+     "library": "Guava",
+     "points": 62000,
+     "pointsSha256": "d2fa3bf9056460c595e5e59e26c98d554e1293abca752af9390ad24f3287ea39"
+    },
+    {
+     "id": "U1.limited-unmarked",
+     "cls": "Streams",
+     "method": "limitedUnmarked",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "With no mark set, a reset refuses or starts over.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteStreams.limit",
+     "law": "unmarked",
+     "library": "Guava",
+     "points": 940,
+     "pointsSha256": "9244914c22ae77be0a79c16361d92578958446b1993807b1f132d6f89106210b"
+    },
+    {
+     "id": "U1.limited-history",
+     "cls": "Streams",
+     "method": "limitedHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && most >= 0 && most <= 5 && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteStreams.limit",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Guava",
+     "points": 131200,
+     "pointsSha256": "fd5e4f3e3e58541e67ceedbe9532d7ae85fe38611eb456b070d47cdae351c989"
+    },
+    {
+     "id": "U1.counting-skips",
+     "cls": "Streams",
+     "method": "countingSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CountingInputStream",
+     "law": "skips",
+     "library": "Guava",
+     "points": 1323,
+     "pointsSha256": "f0b11260a516169c00f12d72a2e21fa4005e51d6ffc6dd2f921e0fa03f1054aa"
+    },
+    {
+     "id": "U1.counting-empties",
+     "cls": "Streams",
+     "method": "countingEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CountingInputStream",
+     "law": "empties",
+     "library": "Guava",
+     "points": 188,
+     "pointsSha256": "76f044341d49af8eb0f55b2b605feaec3d9f68c3065c789d934011e9114f5cce"
+    },
+    {
+     "id": "U1.counting-slices",
+     "cls": "Streams",
+     "method": "countingSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CountingInputStream",
+     "law": "slices",
+     "library": "Guava",
+     "points": 4700,
+     "pointsSha256": "fa58d18d8378e64d6d0135b8b5546350b5070ccda9356b908d5e0d20cf5cbc96"
+    },
+    {
+     "id": "U1.counting-resets",
+     "cls": "Streams",
+     "method": "countingResets",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "limit"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "int",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+     "role": "primary",
+     "what": "Where the stream says that it can be marked, a reset brings back everything behind the mark. It may refuse once more was asked for than the mark was set for.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CountingInputStream",
+     "law": "resets",
+     "library": "Guava",
+     "points": 12400,
+     "pointsSha256": "274097c1bbdcacca2bc109ef47db6bc0937e9dadb2dcd278a35df1a0c395234d"
+    },
+    {
+     "id": "U1.counting-unmarked",
+     "cls": "Streams",
+     "method": "countingUnmarked",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "With no mark set, a reset refuses or starts over.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CountingInputStream",
+     "law": "unmarked",
+     "library": "Guava",
+     "points": 188,
+     "pointsSha256": "76f044341d49af8eb0f55b2b605feaec3d9f68c3065c789d934011e9114f5cce"
+    },
+    {
+     "id": "U1.counting-history",
+     "cls": "Streams",
+     "method": "countingHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CountingInputStream",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Guava",
+     "points": 26240,
+     "pointsSha256": "0d367ae4f9e23486c601b688d8f50215670c3b3278a3cb4b6f167a390fddccb8"
+    },
+    {
+     "id": "U1.joined-skips",
+     "cls": "Streams",
+     "method": "joinedSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteSource.concat",
+     "law": "skips",
+     "library": "Guava",
+     "points": 4959,
+     "pointsSha256": "edceacc8b95fdf46f874ec6e86b13551e800a6e9ef46858de9e7a755692298ff"
+    },
+    {
+     "id": "U1.joined-empties",
+     "cls": "Streams",
+     "method": "joinedEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteSource.concat",
+     "law": "empties",
+     "library": "Guava",
+     "points": 698,
+     "pointsSha256": "492b8e8c76ce8e0d1713500ed739f642e78ff54d992f094131f6578801d79a23"
+    },
+    {
+     "id": "U1.joined-slices",
+     "cls": "Streams",
+     "method": "joinedSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteSource.concat",
+     "law": "slices",
+     "library": "Guava",
+     "points": 17450,
+     "pointsSha256": "db5f71ec20cb35137b5a96e21a023e75f2ddb0e1baf4ebcc5f67a114f9a40bed"
+    },
+    {
+     "id": "U1.joined-history",
+     "cls": "Streams",
+     "method": "joinedHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 0 && cut <= text.length && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteSource.concat",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Guava",
+     "points": 94080,
+     "pointsSha256": "e8026f83ffa901167cd93babc0e24063029bc31223eb6250b5e53f1b90640949"
+    },
+    {
+     "id": "U1.sequence-skips",
+     "cls": "Streams",
+     "method": "sequenceSkips",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSource.wrap",
+     "law": "skips",
+     "library": "Guava",
+     "points": 1323,
+     "pointsSha256": "f0b11260a516169c00f12d72a2e21fa4005e51d6ffc6dd2f921e0fa03f1054aa"
+    },
+    {
+     "id": "U1.sequence-empties",
+     "cls": "Streams",
+     "method": "sequenceEmpties",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSource.wrap",
+     "law": "empties",
+     "library": "Guava",
+     "points": 188,
+     "pointsSha256": "76f044341d49af8eb0f55b2b605feaec3d9f68c3065c789d934011e9114f5cce"
+    },
+    {
+     "id": "U1.sequence-slices",
+     "cls": "Streams",
+     "method": "sequenceSlices",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "char[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSource.wrap",
+     "law": "slices",
+     "library": "Guava",
+     "points": 4700,
+     "pointsSha256": "fa58d18d8378e64d6d0135b8b5546350b5070ccda9356b908d5e0d20cf5cbc96"
+    },
+    {
+     "id": "U1.sequence-resets",
+     "cls": "Streams",
+     "method": "sequenceResets",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "limit"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "int",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+     "role": "primary",
+     "what": "Where the stream says that it can be marked, a reset brings back everything behind the mark. It may refuse once more was asked for than the mark was set for.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSource.wrap",
+     "law": "resets",
+     "library": "Guava",
+     "points": 12400,
+     "pointsSha256": "274097c1bbdcacca2bc109ef47db6bc0937e9dadb2dcd278a35df1a0c395234d"
+    },
+    {
+     "id": "U1.sequence-history",
+     "cls": "Streams",
+     "method": "sequenceHistory",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSource.wrap",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Guava",
+     "points": 26240,
+     "pointsSha256": "0d367ae4f9e23486c601b688d8f50215670c3b3278a3cb4b6f167a390fddccb8"
+    },
+    {
+     "id": "U1.readers-skips",
+     "cls": "Streams",
+     "method": "readersSkips",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSource.concat",
+     "law": "skips",
+     "library": "Guava",
+     "points": 4959,
+     "pointsSha256": "edceacc8b95fdf46f874ec6e86b13551e800a6e9ef46858de9e7a755692298ff"
+    },
+    {
+     "id": "U1.readers-empties",
+     "cls": "Streams",
+     "method": "readersEmpties",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSource.concat",
+     "law": "empties",
+     "library": "Guava",
+     "points": 698,
+     "pointsSha256": "492b8e8c76ce8e0d1713500ed739f642e78ff54d992f094131f6578801d79a23"
+    },
+    {
+     "id": "U1.readers-slices",
+     "cls": "Streams",
+     "method": "readersSlices",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "char[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSource.concat",
+     "law": "slices",
+     "library": "Guava",
+     "points": 17450,
+     "pointsSha256": "db5f71ec20cb35137b5a96e21a023e75f2ddb0e1baf4ebcc5f67a114f9a40bed"
+    },
+    {
+     "id": "U1.readers-history",
+     "cls": "Streams",
+     "method": "readersHistory",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 0 && cut <= text.length && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSource.concat",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Guava",
+     "points": 94080,
+     "pointsSha256": "e8026f83ffa901167cd93babc0e24063029bc31223eb6250b5e53f1b90640949"
+    },
+    {
+     "id": "U1.control",
+     "cls": "Streams",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 2",
+     "role": "positive",
+     "what": "Two of four bytes after one was read.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      2
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+     "id": "U1.false",
+     "cls": "Streams",
+     "method": "goesAllTheWay",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 9",
+     "role": "negative",
+     "what": "A skip that goes as far as it is asked to.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      9
+     ],
+     "expected": {
+      "parent": false,
+      "fix": false
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7"
+    }
+   ],
+   "receipt": "8f003236ff2411113813180fa6a6b0b2be07ba4fc836b26f227905a1b32773ee",
+   "revisions": {
+    "parent": "f0dcab50faa6626b9275d6604a89d7debfff3677",
+    "fix": "0e5725b4d44ec51d54fba15336aa23147c1bedc7"
+   },
+   "sources": {
+    "cases/U1/Streams.java": "bb68b2b4c8a6806c1b2f1886f613afa99caef6d2a87e4352c75e6515d4aa08cc",
+    "shared/Promise.java": "90663ea240f684c4d79af1d69af9ffe271533e58d2eeec9ba371e91d1a744f0e",
+    "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
+   }
+  },
+  "U2": {
+   "role": "law",
+   "set": "unseen",
+   "absent": [
+    "parent"
+   ],
+   "module": "spring-web",
+   "jdk": "25.0.5.0+8-tem",
+   "pr": "https://github.com/spring-projects/spring-framework/pull/37531",
+   "readiness": "cba08a608b53",
+   "subject": "com.fasterxml.jackson.databind.util.ByteBufferBackedInputStream",
+   "shared": [
+    "Promise"
+   ],
+   "checks": [
+    {
+     "id": "U2.backed-skips",
+     "cls": "Streams",
+     "method": "backedSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteBufferBackedInputStream",
+     "law": "skips",
+     "library": "Jackson",
+     "points": 1323,
+     "pointsSha256": "f0b11260a516169c00f12d72a2e21fa4005e51d6ffc6dd2f921e0fa03f1054aa"
+    },
+    {
+     "id": "U2.backed-empties",
+     "cls": "Streams",
+     "method": "backedEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteBufferBackedInputStream",
+     "law": "empties",
+     "library": "Jackson",
+     "points": 188,
+     "pointsSha256": "76f044341d49af8eb0f55b2b605feaec3d9f68c3065c789d934011e9114f5cce"
+    },
+    {
+     "id": "U2.backed-slices",
+     "cls": "Streams",
+     "method": "backedSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteBufferBackedInputStream",
+     "law": "slices",
+     "library": "Jackson",
+     "points": 4700,
+     "pointsSha256": "fa58d18d8378e64d6d0135b8b5546350b5070ccda9356b908d5e0d20cf5cbc96"
+    },
+    {
+     "id": "U2.backed-history",
+     "cls": "Streams",
+     "method": "backedHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteBufferBackedInputStream",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Jackson",
+     "points": 26240,
+     "pointsSha256": "0d367ae4f9e23486c601b688d8f50215670c3b3278a3cb4b6f167a390fddccb8"
+    },
+    {
+     "id": "U2.merged-skips",
+     "cls": "Streams",
+     "method": "mergedSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 1 && cut <= text.length && p >= 0 && p <= text.length && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "MergedStream",
+     "law": "skips",
+     "library": "Jackson",
+     "points": 3636,
+     "pointsSha256": "1c3f51ff5d4f317aab7f0224c11050118893fc87066bb4d3a91314ba61e5beea"
+    },
+    {
+     "id": "U2.merged-empties",
+     "cls": "Streams",
+     "method": "mergedEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 1 && cut <= text.length && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "MergedStream",
+     "law": "empties",
+     "library": "Jackson",
+     "points": 510,
+     "pointsSha256": "510b24497fbe86b7f72baf39872d2c32b2ede3b997258aa7e14746150ab5e2cb"
+    },
+    {
+     "id": "U2.merged-slices",
+     "cls": "Streams",
+     "method": "mergedSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 1 && cut <= text.length && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "MergedStream",
+     "law": "slices",
+     "library": "Jackson",
+     "points": 12750,
+     "pointsSha256": "536e2592d7c9867a5278a8c5e270a50f32df89ff708f3ca6d8b04cd910424933"
+    },
+    {
+     "id": "U2.merged-history",
+     "cls": "Streams",
+     "method": "mergedHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 1 && cut <= text.length && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "MergedStream",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Jackson",
+     "points": 67840,
+     "pointsSha256": "3fcf6fda4dfe7531de1996a6a3707cceeadc44b5677a08042bf5e9b0688f13c2"
+    },
+    {
+     "id": "U2.merged-steady",
+     "cls": "Streams",
+     "method": "mergedSteady",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 1 && cut <= text.length && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "Whether the stream can be marked does not change.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "MergedStream",
+     "law": "steady",
+     "library": "Jackson",
+     "points": 510,
+     "pointsSha256": "510b24497fbe86b7f72baf39872d2c32b2ede3b997258aa7e14746150ab5e2cb"
+    },
+    {
+     "id": "U2.wrapped-skips",
+     "cls": "Streams",
+     "method": "wrappedSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteBufferInputStream",
+     "law": "skips",
+     "library": "Jetty",
+     "points": 1323,
+     "pointsSha256": "f0b11260a516169c00f12d72a2e21fa4005e51d6ffc6dd2f921e0fa03f1054aa"
+    },
+    {
+     "id": "U2.wrapped-empties",
+     "cls": "Streams",
+     "method": "wrappedEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteBufferInputStream",
+     "law": "empties",
+     "library": "Jetty",
+     "points": 188,
+     "pointsSha256": "76f044341d49af8eb0f55b2b605feaec3d9f68c3065c789d934011e9114f5cce"
+    },
+    {
+     "id": "U2.wrapped-slices",
+     "cls": "Streams",
+     "method": "wrappedSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteBufferInputStream",
+     "law": "slices",
+     "library": "Jetty",
+     "points": 4700,
+     "pointsSha256": "fa58d18d8378e64d6d0135b8b5546350b5070ccda9356b908d5e0d20cf5cbc96"
+    },
+    {
+     "id": "U2.wrapped-history",
+     "cls": "Streams",
+     "method": "wrappedHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteBufferInputStream",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Jetty",
+     "points": 26240,
+     "pointsSha256": "0d367ae4f9e23486c601b688d8f50215670c3b3278a3cb4b6f167a390fddccb8"
+    },
+    {
+     "id": "U2.unread-skips",
+     "cls": "Streams",
+     "method": "unreadSkips",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 1 && cut <= text.length && p >= 0 && p <= text.length && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "MergedReader",
+     "law": "skips",
+     "library": "Woodstox",
+     "points": 3636,
+     "pointsSha256": "1c3f51ff5d4f317aab7f0224c11050118893fc87066bb4d3a91314ba61e5beea"
+    },
+    {
+     "id": "U2.unread-empties",
+     "cls": "Streams",
+     "method": "unreadEmpties",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 1 && cut <= text.length && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "MergedReader",
+     "law": "empties",
+     "library": "Woodstox",
+     "points": 510,
+     "pointsSha256": "510b24497fbe86b7f72baf39872d2c32b2ede3b997258aa7e14746150ab5e2cb"
+    },
+    {
+     "id": "U2.unread-slices",
+     "cls": "Streams",
+     "method": "unreadSlices",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "char[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 1 && cut <= text.length && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "MergedReader",
+     "law": "slices",
+     "library": "Woodstox",
+     "points": 12750,
+     "pointsSha256": "536e2592d7c9867a5278a8c5e270a50f32df89ff708f3ca6d8b04cd910424933"
+    },
+    {
+     "id": "U2.unread-history",
+     "cls": "Streams",
+     "method": "unreadHistory",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 1 && cut <= text.length && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "MergedReader",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Woodstox",
+     "points": 67840,
+     "pointsSha256": "3fcf6fda4dfe7531de1996a6a3707cceeadc44b5677a08042bf5e9b0688f13c2"
+    },
+    {
+     "id": "U2.letters-skips",
+     "cls": "Streams",
+     "method": "lettersSkips",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSequenceReader",
+     "law": "skips",
+     "library": "Groovy",
+     "points": 1323,
+     "pointsSha256": "f0b11260a516169c00f12d72a2e21fa4005e51d6ffc6dd2f921e0fa03f1054aa"
+    },
+    {
+     "id": "U2.letters-empties",
+     "cls": "Streams",
+     "method": "lettersEmpties",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSequenceReader",
+     "law": "empties",
+     "library": "Groovy",
+     "points": 188,
+     "pointsSha256": "76f044341d49af8eb0f55b2b605feaec3d9f68c3065c789d934011e9114f5cce"
+    },
+    {
+     "id": "U2.letters-slices",
+     "cls": "Streams",
+     "method": "lettersSlices",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "char[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSequenceReader",
+     "law": "slices",
+     "library": "Groovy",
+     "points": 4700,
+     "pointsSha256": "fa58d18d8378e64d6d0135b8b5546350b5070ccda9356b908d5e0d20cf5cbc96"
+    },
+    {
+     "id": "U2.letters-resets",
+     "cls": "Streams",
+     "method": "lettersResets",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "limit"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "int",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+     "role": "primary",
+     "what": "Where the stream says that it can be marked, a reset brings back everything behind the mark. It may refuse once more was asked for than the mark was set for.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSequenceReader",
+     "law": "resets",
+     "library": "Groovy",
+     "points": 12400,
+     "pointsSha256": "274097c1bbdcacca2bc109ef47db6bc0937e9dadb2dcd278a35df1a0c395234d"
+    },
+    {
+     "id": "U2.letters-history",
+     "cls": "Streams",
+     "method": "lettersHistory",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSequenceReader",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Groovy",
+     "points": 26240,
+     "pointsSha256": "0d367ae4f9e23486c601b688d8f50215670c3b3278a3cb4b6f167a390fddccb8"
+    },
+    {
+     "id": "U2.data-skips",
+     "cls": "Streams",
+     "method": "dataSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "DataBufferInputStream",
+     "law": "skips",
+     "library": "Spring",
+     "points": 1323,
+     "pointsSha256": "f0b11260a516169c00f12d72a2e21fa4005e51d6ffc6dd2f921e0fa03f1054aa"
+    },
+    {
+     "id": "U2.data-empties",
+     "cls": "Streams",
+     "method": "dataEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "DataBufferInputStream",
+     "law": "empties",
+     "library": "Spring",
+     "points": 188,
+     "pointsSha256": "76f044341d49af8eb0f55b2b605feaec3d9f68c3065c789d934011e9114f5cce"
+    },
+    {
+     "id": "U2.data-slices",
+     "cls": "Streams",
+     "method": "dataSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "DataBufferInputStream",
+     "law": "slices",
+     "library": "Spring",
+     "points": 4700,
+     "pointsSha256": "fa58d18d8378e64d6d0135b8b5546350b5070ccda9356b908d5e0d20cf5cbc96"
+    },
+    {
+     "id": "U2.data-resets",
+     "cls": "Streams",
+     "method": "dataResets",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "limit"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "int",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+     "role": "primary",
+     "what": "Where the stream says that it can be marked, a reset brings back everything behind the mark. It may refuse once more was asked for than the mark was set for.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "DataBufferInputStream",
+     "law": "resets",
+     "library": "Spring",
+     "points": 12400,
+     "pointsSha256": "274097c1bbdcacca2bc109ef47db6bc0937e9dadb2dcd278a35df1a0c395234d"
+    },
+    {
+     "id": "U2.data-unmarked",
+     "cls": "Streams",
+     "method": "dataUnmarked",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "With no mark set, a reset refuses or starts over.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "DataBufferInputStream",
+     "law": "unmarked",
+     "library": "Spring",
+     "points": 188,
+     "pointsSha256": "76f044341d49af8eb0f55b2b605feaec3d9f68c3065c789d934011e9114f5cce"
+    },
+    {
+     "id": "U2.data-history",
+     "cls": "Streams",
+     "method": "dataHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "DataBufferInputStream",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Spring",
+     "points": 26240,
+     "pointsSha256": "0d367ae4f9e23486c601b688d8f50215670c3b3278a3cb4b6f167a390fddccb8"
+    },
+    {
+     "id": "U2.capped-skips",
+     "cls": "Streams",
+     "method": "cappedSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && most >= 1 && most >= text.length && most <= 5 && p >= 0 && p <= text.length && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BoundedInputStream",
+     "law": "skips",
+     "library": "Netty",
+     "points": 4293,
+     "pointsSha256": "531f22984f38a1424ee9f2062d72b208ceae896041e6f390269aa0716e31649d"
+    },
+    {
+     "id": "U2.capped-empties",
+     "cls": "Streams",
+     "method": "cappedEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && most >= 1 && most >= text.length && most <= 5 && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BoundedInputStream",
+     "law": "empties",
+     "library": "Netty",
+     "points": 616,
+     "pointsSha256": "5d1b7fcc0ccd733e3d08c0a02f147ec9b4354cce1f42252da815fedaf3267c7b"
+    },
+    {
+     "id": "U2.capped-slices",
+     "cls": "Streams",
+     "method": "cappedSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && most >= 1 && most >= text.length && most <= 5 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BoundedInputStream",
+     "law": "slices",
+     "library": "Netty",
+     "points": 15400,
+     "pointsSha256": "7c99d5769f600029f33798e2957c62f214be77e69336e30d116782b191611d4e"
+    },
+    {
+     "id": "U2.capped-resets",
+     "cls": "Streams",
+     "method": "cappedResets",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "limit"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "int",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && most >= 1 && most >= text.length && most <= 5 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+     "role": "primary",
+     "what": "Where the stream says that it can be marked, a reset brings back everything behind the mark. It may refuse once more was asked for than the mark was set for.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BoundedInputStream",
+     "law": "resets",
+     "library": "Netty",
+     "points": 39575,
+     "pointsSha256": "34bf64dbf7bd45821db720b87701f2e2ad4be199caebf38fdabf9d8397d8a763"
+    },
+    {
+     "id": "U2.capped-unmarked",
+     "cls": "Streams",
+     "method": "cappedUnmarked",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && most >= 1 && most >= text.length && most <= 5 && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "With no mark set, a reset refuses or starts over.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BoundedInputStream",
+     "law": "unmarked",
+     "library": "Netty",
+     "points": 616,
+     "pointsSha256": "5d1b7fcc0ccd733e3d08c0a02f147ec9b4354cce1f42252da815fedaf3267c7b"
+    },
+    {
+     "id": "U2.capped-history",
+     "cls": "Streams",
+     "method": "cappedHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && most >= 1 && most >= text.length && most <= 5 && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BoundedInputStream",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Netty",
+     "points": 88960,
+     "pointsSha256": "9190af2f16979354f0288488c5cda2826a121d6c7153ecc4dce25827cd6a52cb"
+    },
+    {
+     "id": "U2.control",
+     "cls": "Streams",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 2",
+     "role": "positive",
+     "what": "Two of four bytes after one was read.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      2
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+     "id": "U2.false",
+     "cls": "Streams",
+     "method": "goesAllTheWay",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 9",
+     "role": "negative",
+     "what": "A skip that goes as far as it is asked to.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      9
+     ],
+     "expected": {
+      "parent": false,
+      "fix": false
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7"
+    },
+    {
+     "id": "U2.letters-skips-inside",
+     "cls": "Streams",
+     "method": "lettersSkips",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0 && p < text.length && n <= 2147483647",
+     "role": "primary",
+     "what": "Before the end a skip of no more than an int can ask goes as far as it says.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSequenceReader",
+     "law": "skips-inside",
+     "library": "Groovy",
+     "follows": "U2.letters-skips",
+     "why": "The same before the end, for what an int can ask.",
+     "points": 636,
+     "pointsSha256": "0f844c7d4ef5c8e485035b07fff3323071a58b84cba89cf8c3f417788b5bfc02"
+    },
+    {
+     "id": "U2.data-resets-some",
+     "cls": "Streams",
+     "method": "dataResets",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "limit"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "int",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0 && limit >= 1",
+     "role": "primary",
+     "what": "A reset to a mark that was set for one unit or more brings back everything behind the mark, or refuses once more was asked for.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "DataBufferInputStream",
+     "law": "resets-some",
+     "library": "Spring",
+     "follows": "U2.data-resets",
+     "why": "The same for a mark that is set for one unit or more.",
+     "points": 9920,
+     "pointsSha256": "2a373e3dba6837f5314b944d6d8eb05287fc9f429dd7e03f387fb590564b24ed"
+    },
+    {
+     "id": "U2.capped-slices-any",
+     "cls": "Streams",
+     "method": "cappedSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && most >= 1 && most >= text.length && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BoundedInputStream",
+     "law": "slices, any limit",
+     "library": "Netty",
+     "follows": "U2.capped-slices",
+     "why": "The same for any limit that the text does not reach.",
+     "points": 14100,
+     "pointsSha256": "edcd54bc2f3f82b242837149e9832a2e8f4cb51f9f390cb39f4b06b19a878799"
+    }
+   ],
+   "receipt": "cba08a608b53e2cde72da84bba1cfc1d5cde8a5eb19dc5d83f29078edcbd96a2",
+   "revisions": {
+    "parent": "a38ebf4b7cffe5946e07d0fb8ef2d7dc0ec9bbe3",
+    "fix": "18860f5732ac4bccdd26bb4254f23ec57f4bd99c"
+   },
+   "sources": {
+    "cases/U2/Streams.java": "563a0b82239e03663f7d63bd6ac97fe913e534760e874f17aeb0f8a5956e4770",
+    "shared/Promise.java": "90663ea240f684c4d79af1d69af9ffe271533e58d2eeec9ba371e91d1a744f0e",
+    "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
+   }
+  },
+  "U3": {
+   "role": "law",
+   "set": "unseen",
+   "absent": [
+    "parent"
+   ],
+   "module": ".",
+   "jdk": "21.0.13.0+9-tem",
+   "pr": "https://github.com/apache/commons-compress/pull/725",
+   "readiness": "255da4bf33d4",
+   "held": "47a515cc9182",
+   "subject": "org.apache.commons.lang3.text.StrBuilder$StrBuilderReader",
+   "shared": [
+    "Placed",
+    "Promise"
+   ],
+   "checks": [
+    {
+     "id": "U3.builder-skips",
+     "cls": "Streams",
+     "method": "builderSkips",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "StrBuilder.asReader",
+     "law": "skips",
+     "library": "Commons Lang",
+     "points": 1323,
+     "pointsSha256": "f0b11260a516169c00f12d72a2e21fa4005e51d6ffc6dd2f921e0fa03f1054aa"
+    },
+    {
+     "id": "U3.builder-empties",
+     "cls": "Streams",
+     "method": "builderEmpties",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "StrBuilder.asReader",
+     "law": "empties",
+     "library": "Commons Lang",
+     "points": 188,
+     "pointsSha256": "76f044341d49af8eb0f55b2b605feaec3d9f68c3065c789d934011e9114f5cce"
+    },
+    {
+     "id": "U3.builder-slices",
+     "cls": "Streams",
+     "method": "builderSlices",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "char[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "StrBuilder.asReader",
+     "law": "slices",
+     "library": "Commons Lang",
+     "points": 4700,
+     "pointsSha256": "fa58d18d8378e64d6d0135b8b5546350b5070ccda9356b908d5e0d20cf5cbc96"
+    },
+    {
+     "id": "U3.builder-resets",
+     "cls": "Streams",
+     "method": "builderResets",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "limit"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "int",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+     "role": "primary",
+     "what": "Where the stream says that it can be marked, a reset brings back everything behind the mark. It may refuse once more was asked for than the mark was set for.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "StrBuilder.asReader",
+     "law": "resets",
+     "library": "Commons Lang",
+     "points": 12400,
+     "pointsSha256": "274097c1bbdcacca2bc109ef47db6bc0937e9dadb2dcd278a35df1a0c395234d"
+    },
+    {
+     "id": "U3.builder-history",
+     "cls": "Streams",
+     "method": "builderHistory",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "StrBuilder.asReader",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Commons Lang",
+     "points": 26240,
+     "pointsSha256": "0d367ae4f9e23486c601b688d8f50215670c3b3278a3cb4b6f167a390fddccb8"
+    },
+    {
+     "id": "U3.channel-seeks",
+     "cls": "Streams",
+     "method": "channelSeeks",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "long",
+       "to"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && to >= 0 && room >= 1 && room <= 4 && cell >= 0 && cell < room",
+     "role": "primary",
+     "what": "At any place that is not negative a read gives what is there, or the end, and moves on by what it gave.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteArraySeekableByteChannel",
+     "law": "seeks",
+     "library": "Commons IO",
+     "points": 4510,
+     "pointsSha256": "3f0c4730a68b95449e50bb714f1f45695a651b5880604e7040ef14467aa1e39b"
+    },
+    {
+     "id": "U3.channel-refuses",
+     "cls": "Streams",
+     "method": "channelRefuses",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "to"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1 && to < 0",
+     "role": "primary",
+     "what": "A negative place is an IllegalArgumentException, and the channel stays where it was.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteArraySeekableByteChannel",
+     "law": "refuses",
+     "library": "Commons IO",
+     "points": 752,
+     "pointsSha256": "e3915ce2a0eca3d601199cf9f990deb741be295f73a15724e300a63323798777"
+    },
+    {
+     "id": "U3.channel-cuts",
+     "cls": "Streams",
+     "method": "channelCuts",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "to"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= 6 && to >= 0",
+     "role": "primary",
+     "what": "A cut takes away what is behind it, leaves a shorter text alone, and brings a place behind it back to it.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteArraySeekableByteChannel",
+     "law": "cuts",
+     "library": "Commons IO",
+     "points": 3157,
+     "pointsSha256": "59ba7c3c95b3919fa1775bc5a3b1e1d8b941585852be7865452c3fbc3bbddb01"
+    },
+    {
+     "id": "U3.channel-writes",
+     "cls": "Streams",
+     "method": "channelWrites",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "piece"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= 6 && piece.length <= 3 && cell >= 0 && cell <= 8",
+     "role": "primary",
+     "what": "A write puts its bytes at its place, grows the text if it reaches further, and leaves everything else alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteArraySeekableByteChannel",
+     "law": "writes",
+     "library": "Commons IO",
+     "points": 10332,
+     "pointsSha256": "2bb07d130c8586e90cd5ea842c83ca85f3aa914e4369137c5360faf7472a9f28"
+    },
+    {
+     "id": "U3.channel-history",
+     "cls": "Streams",
+     "method": "channelHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && steps >= 0 && asked >= 0 && asked <= 2147483639",
+     "role": "primary",
+     "what": "The same through any number of reads, seeks and cuts in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteArraySeekableByteChannel",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Commons IO",
+     "points": 26240,
+     "pointsSha256": "fd3c1a53f821356512a57ed39f12fcba1ed76d14eb21be380b82b3e93397fe77"
+    },
+    {
+     "id": "U3.channel-seeks-int",
+     "cls": "Streams",
+     "method": "channelSeeks",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "long",
+       "to"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && to >= 0 && room >= 1 && room <= 4 && cell >= 0 && cell < room && to <= 2147483639",
+     "role": "primary",
+     "what": "At any place that is not negative a read gives what is there, or the end, and moves on by what it gave.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteArraySeekableByteChannel",
+     "law": "seeks-int",
+     "library": "Commons IO",
+     "follows": "U3.channel-seeks",
+     "why": "The same up to the longest array there can be.",
+     "points": 2870,
+     "pointsSha256": "19ead4f5f063efc22b86146350fd71933335c87012ae2367c5e15143588c4818"
+    },
+    {
+     "id": "U3.channel-cuts-int",
+     "cls": "Streams",
+     "method": "channelCuts",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "to"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= 6 && to >= 0 && to <= 2147483639",
+     "role": "primary",
+     "what": "A cut takes away what is behind it, leaves a shorter text alone, and brings a place behind it back to it.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteArraySeekableByteChannel",
+     "law": "cuts-int",
+     "library": "Commons IO",
+     "follows": "U3.channel-cuts",
+     "why": "The same up to the longest array there can be.",
+     "points": 2009,
+     "pointsSha256": "17ff81e01388bd92ff4fe29d0f620e537891ff82bb62d52d6e09148929d3aac6"
+    },
+    {
+     "id": "U3.channel-writes-some",
+     "cls": "Streams",
+     "method": "channelWrites",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "piece"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= 6 && piece.length <= 3 && cell >= 0 && cell <= 8 && piece.length >= 1",
+     "role": "primary",
+     "what": "A write puts its bytes at its place, grows the text if it reaches further, and leaves everything else alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ByteArraySeekableByteChannel",
+     "law": "writes-some",
+     "library": "Commons IO",
+     "follows": "U3.channel-writes",
+     "why": "The same for a piece that is not empty.",
+     "points": 7749,
+     "pointsSha256": "b4125d2ae56456bc4d3953720924abd1feee8d7ad23f982b8984651441801a3e"
+    },
+    {
+     "id": "U3.control",
+     "cls": "Streams",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 2",
+     "role": "positive",
+     "what": "Two of four bytes after one was read.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      2
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+     "id": "U3.false",
+     "cls": "Streams",
+     "method": "goesAllTheWay",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 9",
+     "role": "negative",
+     "what": "A skip that goes as far as it is asked to.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      9
+     ],
+     "expected": {
+      "parent": false,
+      "fix": false
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7"
+    },
+    {
+     "id": "U3.builder-skips-int",
+     "cls": "Streams",
+     "method": "builderSkips",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0 && n <= 2147483647",
+     "role": "primary",
+     "what": "After any reads a skip of no more than an int can ask goes as far as it says.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "StrBuilder.asReader",
+     "law": "skips-int",
+     "library": "Commons Lang",
+     "follows": "U3.builder-skips",
+     "why": "The same for what an int can ask.",
+     "points": 882,
+     "pointsSha256": "85c3ba4d3ef9768bffba288e576b50e28ed3d3ad5f7ac5cf495df73fe7e60693"
+    },
+    {
+     "id": "U3.builder-history-int",
+     "cls": "Streams",
+     "method": "builderHistory",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && steps >= 0 && asked >= 0 && asked <= 2147483647",
+     "role": "primary",
+     "what": "The same through any number of reads, skips of no more than an int can ask, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "StrBuilder.asReader",
+     "law": "history-int",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Commons Lang",
+     "follows": "U3.builder-history",
+     "why": "The same for what an int can ask.",
+     "points": 19680,
+     "pointsSha256": "46c6045c539836de163beec73179b301e19bff709dd98914ae1e1a21b47f839c"
+    }
+   ],
+   "receipt": "255da4bf33d480e9e991c6adb1136aa0941865971b1b4174f76c9fcb96d69606",
+   "revisions": {
+    "parent": "a7a749f028a38a07c6b3765a4b2c3607b1ab6e71",
+    "fix": "befbfe070270f61c29e032b51363dfc8c8ef51f1"
+   },
+   "sources": {
+    "cases/U3/Streams.java": "ca1a1e23766c8bce3c1c132e3650f0cae7cdbefbcf525d69eabe334b6f55b4c7",
+    "shared/Placed.java": "953bd58590a17b6fde2f17581d34e2e703dacadb8683aa35f4721131b8527867",
+    "shared/Promise.java": "90663ea240f684c4d79af1d69af9ffe271533e58d2eeec9ba371e91d1a744f0e",
+    "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
+   }
+  },
+  "U4": {
+   "role": "law",
+   "set": "unseen",
+   "absent": [
+    "parent"
+   ],
+   "module": "buildpack/spring-boot-buildpack-platform",
+   "jdk": "25.0.5.0+8-tem",
+   "pr": "https://github.com/spring-projects/spring-boot/pull/52593",
+   "readiness": "45c35ca1e42d",
+   "subject": "org.apache.hc.core5.http.impl.io.ContentLengthInputStream",
+   "shared": [
+    "Placed",
+    "Promise"
+   ],
+   "checks": [
+    {
+     "id": "U4.content-skips",
+     "cls": "Streams",
+     "method": "contentSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && most >= 0 && most <= text.length && p >= 0 && p <= text.length && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ContentLengthInputStream",
+     "law": "skips",
+     "library": "HttpCore",
+     "points": 4959,
+     "pointsSha256": "edceacc8b95fdf46f874ec6e86b13551e800a6e9ef46858de9e7a755692298ff"
+    },
+    {
+     "id": "U4.content-empties",
+     "cls": "Streams",
+     "method": "contentEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && most >= 0 && most <= text.length && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ContentLengthInputStream",
+     "law": "empties",
+     "library": "HttpCore",
+     "points": 698,
+     "pointsSha256": "492b8e8c76ce8e0d1713500ed739f642e78ff54d992f094131f6578801d79a23"
+    },
+    {
+     "id": "U4.content-slices",
+     "cls": "Streams",
+     "method": "contentSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && most >= 0 && most <= text.length && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ContentLengthInputStream",
+     "law": "slices",
+     "library": "HttpCore",
+     "points": 17450,
+     "pointsSha256": "db5f71ec20cb35137b5a96e21a023e75f2ddb0e1baf4ebcc5f67a114f9a40bed"
+    },
+    {
+     "id": "U4.content-history",
+     "cls": "Streams",
+     "method": "contentHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && most >= 0 && most <= text.length && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ContentLengthInputStream",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "HttpCore",
+     "points": 94080,
+     "pointsSha256": "e8026f83ffa901167cd93babc0e24063029bc31223eb6250b5e53f1b90640949"
+    },
+    {
+     "id": "U4.channel-seeks",
+     "cls": "Streams",
+     "method": "channelSeeks",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "long",
+       "to"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && to >= 0 && room >= 1 && room <= 4 && cell >= 0 && cell < room",
+     "role": "primary",
+     "what": "At any place that is not negative a read gives what is there, or the end, and moves on by what it gave.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "SeekableInMemoryByteChannel",
+     "law": "seeks",
+     "library": "Commons Compress",
+     "points": 4510,
+     "pointsSha256": "3f0c4730a68b95449e50bb714f1f45695a651b5880604e7040ef14467aa1e39b"
+    },
+    {
+     "id": "U4.channel-refuses",
+     "cls": "Streams",
+     "method": "channelRefuses",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "to"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1 && to < 0",
+     "role": "primary",
+     "what": "A negative place is an IllegalArgumentException, and the channel stays where it was.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "SeekableInMemoryByteChannel",
+     "law": "refuses",
+     "library": "Commons Compress",
+     "points": 752,
+     "pointsSha256": "e3915ce2a0eca3d601199cf9f990deb741be295f73a15724e300a63323798777"
+    },
+    {
+     "id": "U4.channel-cuts",
+     "cls": "Streams",
+     "method": "channelCuts",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "to"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= 6 && to >= 0",
+     "role": "primary",
+     "what": "A cut takes away what is behind it, leaves a shorter text alone, and brings a place behind it back to it.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "SeekableInMemoryByteChannel",
+     "law": "cuts",
+     "library": "Commons Compress",
+     "points": 3157,
+     "pointsSha256": "59ba7c3c95b3919fa1775bc5a3b1e1d8b941585852be7865452c3fbc3bbddb01"
+    },
+    {
+     "id": "U4.channel-writes",
+     "cls": "Streams",
+     "method": "channelWrites",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "piece"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= 6 && piece.length <= 3 && cell >= 0 && cell <= 8",
+     "role": "primary",
+     "what": "A write puts its bytes at its place, grows the text if it reaches further, and leaves everything else alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "SeekableInMemoryByteChannel",
+     "law": "writes",
+     "library": "Commons Compress",
+     "points": 10332,
+     "pointsSha256": "2bb07d130c8586e90cd5ea842c83ca85f3aa914e4369137c5360faf7472a9f28"
+    },
+    {
+     "id": "U4.channel-history",
+     "cls": "Streams",
+     "method": "channelHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && steps >= 0 && asked >= 0 && asked <= 2147483639",
+     "role": "primary",
+     "what": "The same through any number of reads, seeks and cuts in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "SeekableInMemoryByteChannel",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Commons Compress",
+     "points": 26240,
+     "pointsSha256": "fd3c1a53f821356512a57ed39f12fcba1ed76d14eb21be380b82b3e93397fe77"
+    },
+    {
+     "id": "U4.channel-cuts-int",
+     "cls": "Streams",
+     "method": "channelCuts",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "to"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= 6 && to >= 0 && to <= 2147483639",
+     "role": "primary",
+     "what": "A cut takes away what is behind it, leaves a shorter text alone, and brings a place behind it back to it.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "SeekableInMemoryByteChannel",
+     "law": "cuts-int",
+     "library": "Commons Compress",
+     "follows": "U4.channel-cuts",
+     "why": "The same up to the longest array there can be.",
+     "points": 2009,
+     "pointsSha256": "17ff81e01388bd92ff4fe29d0f620e537891ff82bb62d52d6e09148929d3aac6"
+    },
+    {
+     "id": "U4.channel-writes-some",
+     "cls": "Streams",
+     "method": "channelWrites",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "piece"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= 6 && piece.length <= 3 && cell >= 0 && cell <= 8 && piece.length >= 1",
+     "role": "primary",
+     "what": "A write puts its bytes at its place, grows the text if it reaches further, and leaves everything else alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "SeekableInMemoryByteChannel",
+     "law": "writes-some",
+     "library": "Commons Compress",
+     "follows": "U4.channel-writes",
+     "why": "The same for a piece that is not empty.",
+     "points": 7749,
+     "pointsSha256": "b4125d2ae56456bc4d3953720924abd1feee8d7ad23f982b8984651441801a3e"
+    },
+    {
+     "id": "U4.control",
+     "cls": "Streams",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 2",
+     "role": "positive",
+     "what": "Two of four bytes after one was read.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      2
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+     "id": "U4.false",
+     "cls": "Streams",
+     "method": "goesAllTheWay",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 9",
+     "role": "negative",
+     "what": "A skip that goes as far as it is asked to.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      9
+     ],
+     "expected": {
+      "parent": false,
+      "fix": false
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7"
+    }
+   ],
+   "receipt": "45c35ca1e42dba7597e56f2ecbe06b842f2e2c7e6834a89ad9aaef070aeeeb27",
+   "revisions": {
+    "parent": "a938beab5f1d370f63d62ce78f3ab029f868bd03",
+    "fix": "979ccd4e9ff5d5a34f2552ff5973a2254dcebc4f"
+   },
+   "sources": {
+    "cases/U4/Streams.java": "3ef2e608910ec8939daf54b150ec615f109525f63e3ba6c31835ccb501354915",
+    "shared/Placed.java": "953bd58590a17b6fde2f17581d34e2e703dacadb8683aa35f4721131b8527867",
+    "shared/Promise.java": "90663ea240f684c4d79af1d69af9ffe271533e58d2eeec9ba371e91d1a744f0e",
+    "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
+   }
+  },
+  "U5": {
+   "role": "law",
+   "set": "unseen",
+   "absent": [
+    "parent"
+   ],
+   "module": ".",
+   "jdk": "21.0.13.0+9-tem",
+   "pr": "https://github.com/vigna/fastutil/pull/384",
+   "readiness": "141827f06059",
+   "reads": {
+    "parent": "R14-parent/",
+    "fix": "R14-fix/"
+   },
+   "subject": "it.unimi.dsi.fastutil.io.FastMultiByteArrayInputStream",
+   "shared": [
+    "Promise"
+   ],
+   "checks": [
+    {
+     "id": "U5.slab-skips",
+     "cls": "Streams",
+     "method": "slabSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "FastMultiByteArrayInputStream",
+     "law": "skips",
+     "library": "fastutil",
+     "points": 1323,
+     "pointsSha256": "f0b11260a516169c00f12d72a2e21fa4005e51d6ffc6dd2f921e0fa03f1054aa"
+    },
+    {
+     "id": "U5.slab-empties",
+     "cls": "Streams",
+     "method": "slabEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "FastMultiByteArrayInputStream",
+     "law": "empties",
+     "library": "fastutil",
+     "points": 188,
+     "pointsSha256": "76f044341d49af8eb0f55b2b605feaec3d9f68c3065c789d934011e9114f5cce"
+    },
+    {
+     "id": "U5.slab-slices",
+     "cls": "Streams",
+     "method": "slabSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "FastMultiByteArrayInputStream",
+     "law": "slices",
+     "library": "fastutil",
+     "points": 4700,
+     "pointsSha256": "fa58d18d8378e64d6d0135b8b5546350b5070ccda9356b908d5e0d20cf5cbc96"
+    },
+    {
+     "id": "U5.slab-history",
+     "cls": "Streams",
+     "method": "slabHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "FastMultiByteArrayInputStream",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "fastutil",
+     "points": 26240,
+     "pointsSha256": "0d367ae4f9e23486c601b688d8f50215670c3b3278a3cb4b6f167a390fddccb8"
+    },
+    {
+     "id": "U5.slab-positions",
+     "cls": "Streams",
+     "method": "slabPositions",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ],
+      [
+       "int",
+       "to"
+      ]
+     ],
+     "guard": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0 && to >= 0 && to <= text.length",
+     "role": "primary",
+     "what": "After any reads and a skip the stream is put at any place of the text and goes on from there, as RepositionableStream says.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "FastMultiByteArrayInputStream",
+     "law": "position",
+     "library": "fastutil",
+     "points": 4959,
+     "pointsSha256": "068c3486ade20aaab0a9a5e86072018385b4af3597127ca7a19cd1f6c8bd5b45"
+    },
+    {
+     "id": "U5.control",
+     "cls": "Streams",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 2",
+     "role": "positive",
+     "what": "Two of four bytes after one was read.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      2
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+     "id": "U5.false",
+     "cls": "Streams",
+     "method": "goesAllTheWay",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 9",
+     "role": "negative",
+     "what": "A skip that goes as far as it is asked to.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      9
+     ],
+     "expected": {
+      "parent": false,
+      "fix": false
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7"
+    }
+   ],
+   "receipt": "141827f06059125f5e81736e76b0a182f7326a5403fa0f6334d279ab50b93045",
+   "revisions": {
+    "fix": "cbf3c2ec706d16c56e6896b13ef0b5361be981c8",
+    "parent": "a3d44187dca3deb185455274bb877703f2f541fe"
+   },
+   "sources": {
+    "cases/U5/Streams.java": "8a782ddd0f96819b36bbc4e8560a4ed82ce527731b30b3fb01f2b20fcedba6e7",
+    "shared/Promise.java": "90663ea240f684c4d79af1d69af9ffe271533e58d2eeec9ba371e91d1a744f0e",
+    "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
+   }
+  },
+  "U6": {
+   "role": "law",
+   "set": "unseen",
+   "absent": [
+    "parent"
+   ],
+   "module": ".",
+   "jdk": "21.0.13.0+9-tem",
+   "pr": "https://github.com/apache/commons-io/pull/932",
+   "readiness": "1b102f1c6305",
+   "subject": "org.apache.commons.io.input.CharSequenceReader",
+   "shared": [
+    "Promise"
+   ],
+   "checks": [
+    {
+     "id": "U6.window-skips",
+     "cls": "Streams",
+     "method": "windowSkips",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSequenceReader",
+     "law": "skips",
+     "library": "Commons IO",
+     "points": 4959,
+     "pointsSha256": "edceacc8b95fdf46f874ec6e86b13551e800a6e9ef46858de9e7a755692298ff"
+    },
+    {
+     "id": "U6.window-empties",
+     "cls": "Streams",
+     "method": "windowEmpties",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length + 1",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSequenceReader",
+     "law": "empties",
+     "library": "Commons IO",
+     "points": 698,
+     "pointsSha256": "492b8e8c76ce8e0d1713500ed739f642e78ff54d992f094131f6578801d79a23"
+    },
+    {
+     "id": "U6.window-slices",
+     "cls": "Streams",
+     "method": "windowSlices",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "char[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSequenceReader",
+     "law": "slices",
+     "library": "Commons IO",
+     "points": 17450,
+     "pointsSha256": "db5f71ec20cb35137b5a96e21a023e75f2ddb0e1baf4ebcc5f67a114f9a40bed"
+    },
+    {
+     "id": "U6.window-resets",
+     "cls": "Streams",
+     "method": "windowResets",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "limit"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "int",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+     "role": "primary",
+     "what": "Where the stream says that it can be marked, a reset brings back everything behind the mark. It may refuse once more was asked for than the mark was set for.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSequenceReader",
+     "law": "resets",
+     "library": "Commons IO",
+     "points": 47175,
+     "pointsSha256": "d1f169bfe81ccd0ad1d0197b492d0dadbfb72fbe50f430f429cda8fb0e580ae0"
+    },
+    {
+     "id": "U6.window-history",
+     "cls": "Streams",
+     "method": "windowHistory",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "cut"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && cut >= 0 && cut <= text.length && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CharSequenceReader",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Commons IO",
+     "points": 94080,
+     "pointsSha256": "e8026f83ffa901167cd93babc0e24063029bc31223eb6250b5e53f1b90640949"
+    },
+    {
+     "id": "U6.control",
+     "cls": "Streams",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 2",
+     "role": "positive",
+     "what": "Two of four bytes after one was read.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      2
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+     "id": "U6.false",
+     "cls": "Streams",
+     "method": "goesAllTheWay",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 9",
+     "role": "negative",
+     "what": "A skip that goes as far as it is asked to.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      9
+     ],
+     "expected": {
+      "parent": false,
+      "fix": false
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7"
+    }
+   ],
+   "receipt": "1b102f1c630598869d260fb41e27f2f57fc163bddd6b8099a552a3319b1422fc",
+   "revisions": {
+    "parent": "841736875c179084964a688753c3857003e709a1",
+    "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9"
+   },
+   "sources": {
+    "cases/U6/Streams.java": "a8fc9aa7cb30a0729be0897f00a120d5fc389e03d24e8b95fa3d54bf5b4f74f6",
+    "shared/Promise.java": "90663ea240f684c4d79af1d69af9ffe271533e58d2eeec9ba371e91d1a744f0e",
+    "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
+   }
   }
  }
 }
