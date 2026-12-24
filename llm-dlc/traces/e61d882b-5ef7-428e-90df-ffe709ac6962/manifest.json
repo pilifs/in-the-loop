@@ -46602,6 +46602,14 @@
       "summary": "Close the ledger finding, record missing setup marks",
       "body": "VF-142 asked for a day of the maintenance service on the fix and an intact ledger. Both hold: the fix has run since 2026-12-23 01:34Z, PRAGMA integrity_check passes with no gap in the event numbers, and the service's log has the damage message only from before the fix.\n\nThe new finding: a setup agent on Codex or Antigravity leaves no mark of the batch it waits for, because the client wrapper removes the variables that setup.py wait reads. The watcher's wait then covers the whole queue. Checked in the three workspaces of the current setups. Text only: links and the quick tests pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7e179120b8d32f14595e9f34638f5e880714bb4c79031536b328ebb060d5b38e"
+    },
+    {
+      "change_id": "wmqzonvqqqzpsmrqtypsoyyxtvszprpl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261224-013841-resolve-1bada7934817-c1-commons-collecti: passed: 1 passed step(s) in 3m00s, peak 1.9 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "7e179120b8d32f14595e9f34638f5e880714bb4c79031536b328ebb060d5b38e"
     }
   ],
   "logs": {
