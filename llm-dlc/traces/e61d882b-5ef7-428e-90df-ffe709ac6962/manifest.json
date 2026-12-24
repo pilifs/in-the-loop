@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-24T15:20:49.030Z",
-  "duration_seconds": 3206586,
+  "ended": "2026-12-24T15:36:20.623Z",
+  "duration_seconds": 3207517,
   "stats": {
     "turns": 1138,
-    "api_calls": 13735,
-    "tool_calls": 12351,
+    "api_calls": 13742,
+    "tool_calls": 12356,
     "tool_errors": 120,
     "compactions": 60,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 132689,
-      "output_tokens": 10104169,
-      "cache_read_input_tokens": 4298913568,
-      "cache_creation_input_tokens": 30246232
+      "input_tokens": 132707,
+      "output_tokens": 10108482,
+      "cache_read_input_tokens": 4300530823,
+      "cache_creation_input_tokens": 30258481
     }
   },
   "tools": {
-    "Bash": 11320,
+    "Bash": 11325,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 127,
@@ -1057,24 +1057,24 @@
     {
       "index": 60,
       "started": "2026-12-24T11:44:14.758Z",
-      "ended": "2026-12-24T15:20:49.030Z",
+      "ended": "2026-12-24T15:36:20.623Z",
       "turns": 3,
-      "api_calls": 65,
+      "api_calls": 72,
       "usage": {
-        "input_tokens": 164,
-        "output_tokens": 29901,
-        "cache_read_input_tokens": 11243435,
-        "cache_creation_input_tokens": 345936
+        "input_tokens": 182,
+        "output_tokens": 34214,
+        "cache_read_input_tokens": 12860690,
+        "cache_creation_input_tokens": 358185
       },
-      "peak_context_tokens": 225561
+      "peak_context_tokens": 237892
     }
   ],
   "log": {
-    "sha256": "a3f75a8b3f68313d84e95d786317abbd863340d568bf48d5449efe320e3eb78c",
-    "bytes": 72779700,
-    "lines": 70862,
+    "sha256": "d4b182cc0bb988ac4affece97df0b114e866668ec753abbbfe7243ab910b7c28",
+    "bytes": 72824200,
+    "lines": 70908,
     "gzip_bytes": null,
-    "cutId": "3071eef19fa7bd2daf46c30d8cbb80195ba259d6d046d2e44c1f43380029d1d1",
+    "cutId": "f052ad829c6dd787bd035dc25b59a316f836fcd6905f3bab4b9ee5e08f088129",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -47664,6 +47664,14 @@
       "summary": "Name the cause of the memory growth and a Surefire bug",
       "body": "AXE's reviewer found which change made the script grow without end: two jobs that supersede each other, listed again and again once the check for visited jobs is gone. The rules themselves are not affected.\n\nThe maintainers list gets one more row: Maven Surefire 3.6.0 runs no test when a part of the package name starts with java. The setup of brief 04 met it at JavaParser and got past it. The entry on shallow mirrors names the commit that fixes it.\n\nText only. The guide links and the quick tests that the change reaches pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a3f75a8b3f68313d84e95d786317abbd863340d568bf48d5449efe320e3eb78c"
+    },
+    {
+      "change_id": "pusmmrnlnkwrxlvkqmuorrtqkxvsrkkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 13 passed",
+      "body": "Outputs applied for 13 of the 13 job(s). 20261224-151200-proof-03-related-i1-c826a207: passed: 1 passed step(s) in 4m06s, peak 601.2 MiB (estimated 9m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-151200-proof-03-related-i2-d4eddc74: passed: 1 passed step(s) in 1m25s, peak 254.5 MiB (estimated 6m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-151200-proof-03-related-i3-7174d067: passed: 1 passed step(s) in 15.0s, peak 422.9 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-151200-proof-03-related-i4-cee24492: passed: 1 passed step(s) in 2m41s, peak 1.5 GiB (estimated 10m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-151200-proof-03-related-i5-cf61fdea: passed: 1 passed step(s) in 5.0s, peak 250.7 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-151200-proof-03-related-i7-421e9d71: passed: 1 passed step(s) in 6.3s, peak 361.5 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-151200-proof-03-related-law-l1-5e76a120: passed: 1 passed step(s) in 51.0s, peak 582.9 MiB (estimated 15m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-151200-proof-03-related-law-l4-41ef9402: passed: 1 passed step(s) in 3.8s, peak 341.9 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-151200-proof-03-related-t2-6ac2a590: passed: 1 passed step(s) in 1m05s, peak 499.4 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-152108-proof-01-timestamps-a1-fields-0888f5b4: passed: 1 passed step(s) in 6.7s, peak 129.2 MiB (estimated 1m00s, 4.0 GiB); 22 output file(s) changed Applied 22 output(s). 20261224-152108-proof-01-timestamps-a2-bytes-cb1b3cbe: passed: 1 passed step(s) in 6.5s, peak 117.0 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-152108-proof-01-timestamps-a2-chars-cb856d2e: passed: 1 passed step(s) in 6.3s, peak 99.8 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-152108-proof-01-timestamps-a2-formula-940cebe4: passed: 1 passed step(s) in 5.7s, peak 97.3 MiB (estimated 1m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "d4b182cc0bb988ac4affece97df0b114e866668ec753abbbfe7243ab910b7c28"
     }
   ],
   "logs": {
@@ -60198,6 +60206,15 @@
       "lines": 70862,
       "gzip_bytes": null,
       "cutId": "3071eef19fa7bd2daf46c30d8cbb80195ba259d6d046d2e44c1f43380029d1d1",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "d4b182cc0bb988ac4affece97df0b114e866668ec753abbbfe7243ab910b7c28": {
+      "url": null,
+      "bytes": 72824200,
+      "lines": 70908,
+      "gzip_bytes": null,
+      "cutId": "f052ad829c6dd787bd035dc25b59a316f836fcd6905f3bab4b9ee5e08f088129",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

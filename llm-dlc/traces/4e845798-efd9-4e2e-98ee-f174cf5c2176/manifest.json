@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-24T15:20:26Z",
-  "duration_seconds": 1268597,
+  "ended": "2026-12-24T15:39:25Z",
+  "duration_seconds": 1269736,
   "stats": {
     "turns": 71,
-    "api_calls": 3385,
-    "tool_calls": 7546,
+    "api_calls": 3389,
+    "tool_calls": 7581,
     "tool_errors": 188,
     "compactions": 42,
     "peak_context_tokens": 513739,
     "usage": {
-      "input_tokens": 36695566,
-      "output_tokens": 6584535,
-      "cache_read_input_tokens": 924681329,
+      "input_tokens": 36730794,
+      "output_tokens": 6599137,
+      "cache_read_input_tokens": 926251585,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4850,
+    "Bash": 4884,
     "Read": 1730,
-    "Edit": 741,
+    "Edit": 742,
     "manage_task": 82,
     "update_steps": 74,
     "Write": 38,
@@ -831,24 +831,24 @@
     {
       "index": 42,
       "started": "2026-12-24T13:29:32Z",
-      "ended": "2026-12-24T15:20:26Z",
+      "ended": "2026-12-24T15:39:25Z",
       "turns": 0,
-      "api_calls": 38,
+      "api_calls": 42,
       "usage": {
-        "input_tokens": 405787,
-        "output_tokens": 130440,
-        "cache_read_input_tokens": 7445709,
+        "input_tokens": 441015,
+        "output_tokens": 145042,
+        "cache_read_input_tokens": 9015965,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 381185
+      "peak_context_tokens": 412314
     }
   ],
   "log": {
-    "sha256": "ee2cad7aa8edc4423489d97a676f7d2f1ec1aa3536c1f31c202d5234af8519c3",
-    "bytes": 58916402,
-    "lines": 11698,
+    "sha256": "22b44eef2b02a089f53c6bca6ec66281906ee0e8324eb4cc476569350c0a8d01",
+    "bytes": 59083376,
+    "lines": 11739,
     "gzip_bytes": null,
-    "cutId": "32d73d483eefb37c9d53fd61ba1e7d9af91f2d7257617215d63977708d54af24",
+    "cutId": "5ef39e4f4377988c63f619fdc2db90b4d578bf5139b941fb281ef8cdb3fb676b",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -4716,6 +4716,14 @@
       "summary": "Name the cause of the memory growth and a Surefire bug",
       "body": "AXE's reviewer found which change made the script grow without end: two jobs that supersede each other, listed again and again once the check for visited jobs is gone. The rules themselves are not affected.\n\nThe maintainers list gets one more row: Maven Surefire 3.6.0 runs no test when a part of the package name starts with java. The setup of brief 04 met it at JavaParser and got past it. The entry on shallow mirrors names the commit that fixes it.\n\nText only. The guide links and the quick tests that the change reaches pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ee2cad7aa8edc4423489d97a676f7d2f1ec1aa3536c1f31c202d5234af8519c3"
+    },
+    {
+      "change_id": "pusmmrnlnkwrxlvkqmuorrtqkxvsrkkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 13 passed",
+      "body": "Outputs applied for 13 of the 13 job(s). 20261224-151200-proof-03-related-i1-c826a207: passed: 1 passed step(s) in 4m06s, peak 601.2 MiB (estimated 9m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-151200-proof-03-related-i2-d4eddc74: passed: 1 passed step(s) in 1m25s, peak 254.5 MiB (estimated 6m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-151200-proof-03-related-i3-7174d067: passed: 1 passed step(s) in 15.0s, peak 422.9 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-151200-proof-03-related-i4-cee24492: passed: 1 passed step(s) in 2m41s, peak 1.5 GiB (estimated 10m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-151200-proof-03-related-i5-cf61fdea: passed: 1 passed step(s) in 5.0s, peak 250.7 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-151200-proof-03-related-i7-421e9d71: passed: 1 passed step(s) in 6.3s, peak 361.5 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-151200-proof-03-related-law-l1-5e76a120: passed: 1 passed step(s) in 51.0s, peak 582.9 MiB (estimated 15m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-151200-proof-03-related-law-l4-41ef9402: passed: 1 passed step(s) in 3.8s, peak 341.9 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-151200-proof-03-related-t2-6ac2a590: passed: 1 passed step(s) in 1m05s, peak 499.4 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-152108-proof-01-timestamps-a1-fields-0888f5b4: passed: 1 passed step(s) in 6.7s, peak 129.2 MiB (estimated 1m00s, 4.0 GiB); 22 output file(s) changed Applied 22 output(s). 20261224-152108-proof-01-timestamps-a2-bytes-cb1b3cbe: passed: 1 passed step(s) in 6.5s, peak 117.0 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-152108-proof-01-timestamps-a2-chars-cb856d2e: passed: 1 passed step(s) in 6.3s, peak 99.8 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-152108-proof-01-timestamps-a2-formula-940cebe4: passed: 1 passed step(s) in 5.7s, peak 97.3 MiB (estimated 1m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "22b44eef2b02a089f53c6bca6ec66281906ee0e8324eb4cc476569350c0a8d01"
     }
   ],
   "logs": {
@@ -6747,6 +6755,15 @@
       "lines": 11698,
       "gzip_bytes": null,
       "cutId": "32d73d483eefb37c9d53fd61ba1e7d9af91f2d7257617215d63977708d54af24",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "22b44eef2b02a089f53c6bca6ec66281906ee0e8324eb4cc476569350c0a8d01": {
+      "url": null,
+      "bytes": 59083376,
+      "lines": 11739,
+      "gzip_bytes": null,
+      "cutId": "5ef39e4f4377988c63f619fdc2db90b4d578bf5139b941fb281ef8cdb3fb676b",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }
