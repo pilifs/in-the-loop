@@ -36,7 +36,7 @@ Nothing.
 
 ### The judgment calls, and by whom
 
-Nothing.
+- J1. T6: Build Commons CSV on JDK 21, as the profiles of the other Commons projects do. By the domain agent of proof-03-stateful-io: The pom compiles for Java 8 with --release, so the template would take a JDK 8. The project's own workflow builds on 8, 11, 17, 21, 25 and 26. Both pins built on 21.0.13 and 326 tests ran.
 
 **Not yet in a build profile:**
 
@@ -60,6 +60,7 @@ Nothing.
 - revision `c2114db0c6abc7a6454787653291d3576317a265` of commons-io: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
 - revision `774079888218e1c4e433699a9391a6abaa74bb2d` of commons-io: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
 - revision `871f7457b9373c8668a2324f4d662b18e74d63d3` of commons-csv: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
+- T6: Build Commons CSV on JDK 21, as the profiles of the other Commons projects do. (the domain agent of proof-03-stateful-io: The pom compiles for Java 8 with --release, so the template would take a JDK 8. The project's own workflow builds on 8, 11, 17, 21, 25 and 26. Both pins built on 21.0.13 and 326 tests ran.)
 
 | Case | Task | JDK (fix / parent) | Applied profile settings | Byte Buddy | Runtime closure | Binding (fix / parent) |
 |---|---|---|---|---|---|---|

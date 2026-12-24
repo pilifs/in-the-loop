@@ -902,7 +902,17 @@
     }
   ],
   "withheld": [],
-  "judgments": [],
+  "judgments": [
+    {
+      "by": "the domain agent of proof-03-stateful-io",
+      "what": "Build Commons CSV on JDK 21, as the profiles of the other Commons projects do.",
+      "why": "The pom compiles for Java 8 with --release, so the template would take a JDK 8. The project's own workflow builds on 8, 11, 17, 21, 25 and 26. Both pins built on 21.0.13 and 326 tests ran.",
+      "case": "T6",
+      "rely": "may",
+      "at": "2026-12-24T13:51:46+00:00",
+      "n": 1
+    }
+  ],
   "rely": {
     "may": [
       "T1 landed-tests: ready at `tests-run` by receipt `1b102f1c6305`: the task ran through with no network on the base and the bundle the receipt names, and 34 test(s) executed.",
@@ -948,7 +958,8 @@
       "revision `4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce` of commons-io: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "revision `c2114db0c6abc7a6454787653291d3576317a265` of commons-io: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "revision `774079888218e1c4e433699a9391a6abaa74bb2d` of commons-io: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
-      "revision `871f7457b9373c8668a2324f4d662b18e74d63d3` of commons-csv: in the mirror, and its signature verifies (GitHub <noreply@github.com>)."
+      "revision `871f7457b9373c8668a2324f4d662b18e74d63d3` of commons-csv: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "T6: Build Commons CSV on JDK 21, as the profiles of the other Commons projects do. (the domain agent of proof-03-stateful-io: The pom compiles for Java 8 with --release, so the template would take a JDK 8. The project's own workflow builds on 8, 11, 17, 21, 25 and 26. Both pins built on 21.0.13 and 326 tests ran.)"
     ],
     "mayNot": [
       "T4 landed-tests: landed tests transplanted onto the parent code did not build (buildExit=1): upstream test discrimination is not established by transplant alone.",
