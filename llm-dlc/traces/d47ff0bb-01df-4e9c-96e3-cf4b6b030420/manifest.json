@@ -12,31 +12,32 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T23:28:09.517Z",
-  "duration_seconds": 55944,
+  "ended": "2026-12-24T18:05:15.638Z",
+  "duration_seconds": 122970,
   "stats": {
-    "turns": 21,
-    "api_calls": 764,
-    "tool_calls": 1081,
+    "turns": 24,
+    "api_calls": 876,
+    "tool_calls": 1237,
     "tool_errors": 14,
-    "compactions": 7,
+    "compactions": 8,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 1584,
-      "output_tokens": 1512245,
-      "cache_read_input_tokens": 267331972,
-      "cache_creation_input_tokens": 4131394
+      "input_tokens": 1816,
+      "output_tokens": 1656401,
+      "cache_read_input_tokens": 310423066,
+      "cache_creation_input_tokens": 4680634
     }
   },
   "tools": {
-    "Bash": 1031,
+    "Bash": 1178,
     "Agent": 14,
+    "Write": 12,
     "SendMessage": 11,
-    "Write": 11,
-    "ToolSearch": 6,
+    "ToolSearch": 8,
     "AskUserQuestion": 4,
-    "ListAgents": 3,
-    "Read": 1
+    "ListAgents": 4,
+    "Read": 4,
+    "TaskStop": 2
   },
   "files_touched": [
     "engine/work/src/facts.rs",
@@ -45,6 +46,7 @@
     "~/.cache/in-the-loop/findings-cleanup/close.py",
     "~/.cache/in-the-loop/findings-cleanup/update.py",
     "~/.cache/in-the-loop/reports/findings-cleanup-plan-2026-12-23.md",
+    "~/.cache/in-the-loop/reports/findings-cleanup-result-2026-12-23.md",
     "~/.cache/in-the-loop/reports/itl-why-question-2026-12-23.md",
     "~/.cache/in-the-loop/reports/itl-work-format-2026-12-23.md",
     "~/.cache/in-the-loop/reports/plan-itl-step-6-2026-12-23.md",
@@ -152,24 +154,38 @@
     {
       "index": 7,
       "started": "2026-12-23T22:33:11.628Z",
-      "ended": "2026-12-23T23:28:09.517Z",
-      "turns": 1,
-      "api_calls": 101,
+      "ended": "2026-12-23T23:56:51.776Z",
+      "turns": 3,
+      "api_calls": 138,
       "usage": {
-        "input_tokens": 206,
-        "output_tokens": 105317,
-        "cache_read_input_tokens": 32176145,
-        "cache_creation_input_tokens": 459274
+        "input_tokens": 286,
+        "output_tokens": 138431,
+        "cache_read_input_tokens": 51596870,
+        "cache_creation_input_tokens": 542340
       },
-      "peak_context_tokens": 481127
+      "peak_context_tokens": 564586
+    },
+    {
+      "index": 8,
+      "started": "2026-12-24T00:51:31.660Z",
+      "ended": "2026-12-24T18:05:15.638Z",
+      "turns": 1,
+      "api_calls": 75,
+      "usage": {
+        "input_tokens": 152,
+        "output_tokens": 111042,
+        "cache_read_input_tokens": 23670369,
+        "cache_creation_input_tokens": 466174
+      },
+      "peak_context_tokens": 487725
     }
   ],
   "log": {
-    "sha256": "d5fbfe330f34bfef5c9f3f44ab296815c8a87d5958d0ea89d2236badcbc370c5",
-    "bytes": 9867388,
-    "lines": 7678,
+    "sha256": "e1ebc83c10e0f3d9b6d628f9c102a03ebfce14fc7b4ab3e9c298fc33a5e0917d",
+    "bytes": 11344721,
+    "lines": 8744,
     "gzip_bytes": null,
-    "cutId": "6513d29c8d5ee5032109db215ff707c635407dd948d858ec7d3d1ea34663e441",
+    "cutId": "d93c12e2142c129c3fad60b1ba92c626d1de312da47503de85deeaad41c1ec2f",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -813,6 +829,14 @@
       "summary": "Job results · 2 passed",
       "body": "Outputs applied for 2 of the 2 job(s). 20261223-225553-resolve-d9f27e6fa2ad-a5-build-the-jars-a: passed: 1 passed step(s) in 3m03s, peak 1.5 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261223-225553-resolve-fa88a8bdb288-a6-build-the-jars-a: passed: 1 passed step(s) in 3m35s, peak 1.9 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "d5fbfe330f34bfef5c9f3f44ab296815c8a87d5958d0ea89d2236badcbc370c5"
+    },
+    {
+      "change_id": "wotovmwmyvuyrzqzstzszxnlrmywxtmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set proof-04-unicode-parsing aside",
+      "body": "The user holds the queue after proof-01 and proof-03 are done. The queue recorded this at 17:46 UTC, but its own commit of the log entry ran into a time limit of jj on a busy machine. `brief_queue.py release proof-04-unicode-parsing` returns the brief.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e1ebc83c10e0f3d9b6d628f9c102a03ebfce14fc7b4ab3e9c298fc33a5e0917d"
     }
   ],
   "logs": {
@@ -1227,6 +1251,15 @@
       "lines": 7678,
       "gzip_bytes": null,
       "cutId": "6513d29c8d5ee5032109db215ff707c635407dd948d858ec7d3d1ea34663e441",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "e1ebc83c10e0f3d9b6d628f9c102a03ebfce14fc7b4ab3e9c298fc33a5e0917d": {
+      "url": null,
+      "bytes": 11344721,
+      "lines": 8744,
+      "gzip_bytes": null,
+      "cutId": "d93c12e2142c129c3fad60b1ba92c626d1de312da47503de85deeaad41c1ec2f",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
