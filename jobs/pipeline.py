@@ -4207,10 +4207,10 @@ def cmd_run(args):
             last_scan, last_look = None, True  # one more look: a job may have come in since the last one
             continue
         runner.wait_for_worker()
-    # Another completion can wake us while the last worker is releasing
-    # its claim, after it has left running. Finish that release too.
     if cleanup:
         cleanup.stop()
+    # Another completion can wake us while the last worker is releasing
+    # its claim, after it has left running. Finish that release too.
     for thread in runner.threads:
         thread.join()
     # A one-shot runner can exit before a side workspace's first wait poll.

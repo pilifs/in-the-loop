@@ -1,0 +1,89 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "9885799a-bf32-45b8-a611-a1121b983774",
+  "status": "open",
+  "title": "SET-T proof job disk usage",
+  "first_prompt": "The agent in main:27 (SET-T) is doing strategic work related to optimizing disk usage for proof jobs. Review its work as it goes, make changes in a new workspace if high confidence / no regrets, other",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.358"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-24T17:32:05.663Z",
+  "ended": "2026-12-24T18:14:02.769Z",
+  "duration_seconds": 2517,
+  "stats": {
+    "turns": 3,
+    "api_calls": 35,
+    "tool_calls": 82,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 289892,
+    "usage": {
+      "input_tokens": 74,
+      "output_tokens": 53467,
+      "cache_read_input_tokens": 7037286,
+      "cache_creation_input_tokens": 268341
+    }
+  },
+  "tools": {
+    "Bash": 80,
+    "Write": 2
+  },
+  "files_touched": [
+    "/tmp/claude-1001/s/733917407891/scratchpad/look2.sh",
+    "~/.cache/in-the-loop/reports/set-t-review-2026-12-24.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-24T17:32:05.663Z",
+      "ended": "2026-12-24T18:14:02.769Z",
+      "turns": 3,
+      "api_calls": 35,
+      "usage": {
+        "input_tokens": 74,
+        "output_tokens": 53467,
+        "cache_read_input_tokens": 7037286,
+        "cache_creation_input_tokens": 268341
+      },
+      "peak_context_tokens": 289892
+    }
+  ],
+  "log": {
+    "sha256": "015ced85fde57dd1b8cde4bf808974cd605548265de2967c25a1851d5cbdf583",
+    "bytes": 743054,
+    "lines": 552,
+    "gzip_bytes": null,
+    "cutId": "68e72fc0b6ec63523c1f18919744f9a014731ca6eb67af85539e4fa41a752487",
+    "generation": 1,
+    "stream": "9885799a-bf32-45b8-a611-a1121b983774"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ssmptpwwwvmkwxovwlnwmzqqulxmoxmo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read exports with four threads and let restore run beside trims",
+      "body": "Two changes to the automatic cleanup of finished job folders, from the review of 3b392cd10ee9. Automatic cleanup compares every file of a folder with Git before it removes any. On the busy proof drive one thread needed 107 to 125 seconds for a folder of 107,000 files, so one worker could just keep up with about 29 folders an hour. The aim is 30, and jobs have come at about 25 an hour. Four threads needed 40 seconds. On a real folder both ways planned the same 106,409 removals in the same order.\n\nThe restore command waited for the lock that a cleanup pass holds on all job folders. With a backlog the passes follow each other closely, so a person's restore would have been refused most of the time. The lock on the job's own folder is enough, because trim and restore both take it. The final restore in the test now runs while the wider lock is held.\n\nA comment in the runner is back above the loop it explains. Verified with the direct storage and cleanup tests, 151 quick test targets and 77 replays. No live folder was changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "015ced85fde57dd1b8cde4bf808974cd605548265de2967c25a1851d5cbdf583"
+    }
+  ],
+  "logs": {
+    "015ced85fde57dd1b8cde4bf808974cd605548265de2967c25a1851d5cbdf583": {
+      "url": null,
+      "bytes": 743054,
+      "lines": 552,
+      "gzip_bytes": null,
+      "cutId": "68e72fc0b6ec63523c1f18919744f9a014731ca6eb67af85539e4fa41a752487",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-st-review"
+}

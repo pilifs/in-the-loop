@@ -156,6 +156,10 @@ class JobCopies(unittest.TestCase):
                     tool.trim({**ready, "id": "another"})
                 with mock.patch.object(tool.capture, "_git_blob", lambda path: "another"), self.assertRaisesRegex(ValueError, "runner.s list"):
                     tool.trim(ready, {"deep/named", "kept.txt"})  # the spot check disagrees with the runner's list
+                keep = {"deep/named", "kept.txt"}
+                self.assertEqual(tool.plan(ready, keep, verify_all=True), tool.plan(ready, keep))
+                with mock.patch.object(tool.capture, "_git_blob", lambda path: "another"):
+                    self.assertEqual(tool.plan(ready, keep, verify_all=True)[0], {})  # nothing goes unless it was read and is the same
                 self.assertEqual(left(), before)
 
                 def stop_after_one(path, **kwargs):
@@ -190,8 +194,6 @@ class JobCopies(unittest.TestCase):
                 self.assertTrue((work / "then-empty").is_dir())
                 self.assertEqual(tool.folders(router, state), ([], collections.Counter(trimmed=1)))
 
-                with mock.patch.object(storage, "configured", return_value=router), tool.exclusive(router.root / "work"):
-                    self.assertEqual(tool.main(["restore", job]), 1)
                 with tool.exclusive(folder):
                     self.assertEqual(tool.restore(router, job), 1)
                 (work / "same").write_text("sa")
@@ -208,8 +210,9 @@ class JobCopies(unittest.TestCase):
                 def synced(command, **options):
                     return notes.append(tool.note_of(folder)["state"]) if command[0] == "sync" else run(command, **options)
 
-                with mock.patch.object(tool.subprocess, "run", synced):
-                    self.assertEqual(tool.restore(router, job), 0)
+                with mock.patch.object(tool.subprocess, "run", synced), mock.patch.object(storage, "configured", return_value=router), \
+                        tool.exclusive(router.root / "work"):   # other folders are being trimmed
+                    self.assertEqual(tool.main(["restore", job]), 0)
                 self.assertEqual(notes, ["trimmed"])        # the files are on the drive before the note says so
                 self.assertEqual(left(), before)
                 self.assertEqual((work / "changed").read_text(), "CHANGED")

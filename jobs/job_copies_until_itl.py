@@ -50,6 +50,7 @@ import storage
 NOTE = "repository-copy.json"
 WORKERS = 8   # mostly waiting for the disk, at the lowest priority
 SPOT_CHECK = 50
+READERS = 4   # for a whole folder: one took 107 to 125 s, four took 40 s (a busy drive, 24 December 2026)
 
 
 def git(*args, **options) -> bytes:
@@ -261,8 +262,8 @@ def plan(job: dict, keep: set = frozenset(), *, verify_all=False) -> tuple[dict,
                 held.add(folder)
         return real[folder]
 
-    go, absent = {}, []
-    for path, (executable, digest, length) in files.items():
+    go, absent, read = {}, [], []
+    for path, (executable, _, length) in files.items():
         above = path.rpartition("/")[0]
         try:
             look = os.lstat(f"{work}/{path}") if is_real(above) else None
@@ -271,9 +272,16 @@ def plan(job: dict, keep: set = frozenset(), *, verify_all=False) -> tuple[dict,
         if look is None:
             absent.append(path)
         elif (path not in changed and path not in held and above not in held and stat.S_ISREG(look.st_mode) and look.st_nlink == 1
-              and look.st_size == length and bool(look.st_mode & 0o100) == executable and look.st_mtime_ns == unpacked
-              and ((not verify_all and above not in moved and look.st_ctime < ended) or capture._git_blob(work / path) == digest)):
+              and look.st_size == length and bool(look.st_mode & 0o100) == executable and look.st_mtime_ns == unpacked):
             go[path] = look.st_ino, look.st_ctime_ns
+            if verify_all or above in moved or look.st_ctime >= ended:
+                read.append(path)
+
+    def differ(paths):
+        return [path for path in paths if capture._git_blob(work / path) != files[path][1]]
+    with ThreadPoolExecutor(READERS if verify_all else 1) as pool:
+        for path in itertools.chain.from_iterable(pool.map(differ, itertools.batched(read, 256))):
+            del go[path]
     for path in (() if verify_all else random.sample(list(go), min(SPOT_CHECK, len(go)))):
         if capture._git_blob(Path(work, path)) != files[path][1]:
             raise ValueError(f"not what the runner's list says, nothing was removed: {path}")
@@ -502,16 +510,16 @@ def main(args: list[str]) -> int:
     if not args:
         check(*folders(router, pipeline.load_config()["runner"]["state_dir"]))
         return 0
+    if restoring:   # it holds this job's folder, and need not wait for a trim of others
+        return restore(router, args[1])
     try:
         with exclusive(router.root / "work"):
-            if restoring:
-                return restore(router, args[1])
             os.nice(10)
             subprocess.run(["ionice", "-c3", "-p", str(os.getpid())], check=False)
             ready, _ = folders(router, pipeline.load_config()["runner"]["state_dir"])
             return trim_all(ready[:int(args[1])] if len(args) == 2 else ready)
     except BlockingIOError:
-        print("another trim or restore is at work", file=sys.stderr)
+        print("another trim is at work", file=sys.stderr)
         return 1
 
 
