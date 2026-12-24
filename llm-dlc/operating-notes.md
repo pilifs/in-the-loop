@@ -1094,7 +1094,8 @@ the tracked files that cite it, `verification/finding-ids.json` records which nu
 are committed as "Number the findings the landing brought". It reads and rewrites only files with no uncommitted
 change: while the page itself has one (another session's note in progress) nothing is numbered until a later
 landing, and a citing file with one keeps the provisional id, which the next numbering rewrites. A case's and a
-setup's records, a queued brief and the saved cases of the replays (`replays/`) are never rewritten; the map resolves what they cite. An id two entries share
+setup's records, a queued brief and replay data (`replays/*/*.json`) keep their original ids. The map resolves
+what they cite. Numbering still updates citations in replay code. An id two entries share
 is left with both and said (`clashes`), and holds up no other. The watcher, who writes on the line, writes provisional ids as well, and runs
 `python3 llm-dlc/tools/finding_numbers.py number` there when no landing is about to (it is refused in any other
 workspace, where `--dry-run` shows what the line would do). A commit message, a published log and a collected
