@@ -160,16 +160,29 @@ class QuickTests(unittest.TestCase):
         run = ("test_long.py", [sys.executable, "-m", "unittest", "test_long"], {}, self.root)
         self.enterContext(mock.patch.dict("os.environ", {"ITL_TEST_RUNS": str(self.root / "runs"), "ITL_TESTS_ONLY": "Plain.test_a"}))
         journal, _, failed, flaky, suites = self.results([run], {"test_long.py": self.TIMES})
-        # Nine tests, as test_c and test_d are in two classes, and the set-up of those two. The repeat comes after them.
-        ran = [line.split() for line in (self.root / "ran.txt").read_text().splitlines()][:11]
+        # Nine tests, as test_c and test_d are in two classes, and the set-up of those two. The case-level retry
+        # reruns only test_once afterwards, leaving the other passing tests unrepeated.
+        all_ran = [line.split() for line in (self.root / "ran.txt").read_text().splitlines()]
+        ran = all_ran[:11]
         self.assertEqual(Counter(what for _, what in ran), {**dict.fromkeys(("test_a", "test_b", "test_new", "test_once", "test_skipped"), 1),
                                                            **dict.fromkeys(("test_c", "test_d", "set-up"), 2)})
+        self.assertEqual([what for _, what in all_ran[11:]], ["test_once"])
         self.assertEqual(len({pid for pid, _ in ran}), 3)
         self.assertEqual((failed, flaky, [s["state"] for s in suites]), ([], ["test_long.py"], ["verified-retry"]))
-        first = journal.rows[0]
+        first, retry = journal.rows[0], journal.rows[1]
         self.assertEqual([first[key] for key in ("executed", "skipped", "failed", "exit", "complete", "leftOut", "parts")], [8, 1, 1, 1, True, False, 3])
+        self.assertEqual((retry["case"], retry["executed"], retry["leftOut"]), ("test_long.Plain.test_once", 1, True))
         self.assertRegex((journal.folder / first["log"]).read_text(),
                          r"(?s)part 1 of 3.*part 3 of 3.*all 3 parts, side by side\nRan 9 tests in [\d.]+s\n\nFAILED \(failures=1, skipped=1\)")
+        # Two failures are repeated by one process. One that fails again fails the file, and the other is still named as cleared.
+        for gone in ("ran.txt", "again"):
+            (self.root / gone).unlink()
+        text = (self.root / "test_long.py").read_text()
+        (self.root / "test_long.py").write_text(text.replace("def test_new(self): pass", "def test_new(self): self.fail()"))
+        journal, _, failed, flaky, (suite,) = self.results([run], {"test_long.py": self.TIMES})
+        self.assertEqual((failed, flaky, len(journal.rows), journal.rows[1]["executed"]), (["test_long.py"], [], 2, 2))
+        self.assertEqual((suite["executed"], suite["failed"], suite["recoveredCases"]), (8, 1, ["test_long.Plain.test_once"]))
+        (self.root / "test_long.py").write_text(text)
         # What goes wrong in one part goes wrong for the file. It isn't repeated, as nobody knows what the other tests would have said.
         for what, kind, unexecuted, errors in (("kill", "signal", "test_long.Plain.test_b", 0), ("bad class", "test-error", "test_long.Shared.test_c", 1),
                                                ("bad end", "test-error", None, 1),

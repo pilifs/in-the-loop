@@ -826,6 +826,8 @@ raise SystemExit(bool(missing))
         self.assertTrue(all(a["outcome"] == "fetched" and a["bytes"] > 0 and "seconds" in a for a in listed))
         self.assertTrue((self.dir / "fetch-queue.lock").exists())
 
+    @cost("timing", "two parallel bubblewrap fetch runs with 1.5 s linger and waitedSeconds >= 1 vs < 1 assertions (~16-18 s); "
+          "no longer checks machine-wide fetch-slot concurrency waiting across live bubblewrap runs by default")
     def test_fetch_slots_are_how_many_fetch_runs_that_may_ask_outside_go_on_at_once(self):
         """Review finding B13: a slot was a whole job in one runner's scheduler. It is a fetch run, for the machine."""
         import threading

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Tests for test_costs.py, on made-up inputs; `measure` itself is never run here.
 Run: python3 lib/tools/test_test_costs.py"""
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -9,6 +11,7 @@ import tempfile
 import tomllib
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import test_costs as tc
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -297,6 +300,21 @@ class RunningATier(unittest.TestCase):
         self.assertEqual([r[0] for r in runs[1:]], ["tools/targets/test_x.py"])
         self.assertEqual(runs[1][1][-2:], ["-k", "X.test_proof"])
         self.assertEqual(runs[1][2]["TEST_COST"], "proof")
+
+    def test_the_timing_tier_runs_only_timing_tests_and_is_excluded_from_default_and_proof(self):
+        import cost_tier
+        for value in (None, "", "unit", "tool", "proof"):
+            self.assertFalse(cost_tier.included("timing", value), value)
+        self.assertTrue(cost_tier.included("timing", "timing"))
+        self.assertFalse(cost_tier.included("proof", "timing"))
+        doc = {"python": [*self.DOC["python"], {"file": "tools/test_y.py", "name": "Y.test_timed", "tier": "timing"}]}
+        runs = tc.tier_runs("timing", doc, self.root, test_threads=2)
+        self.assertEqual(runs[0][1], ["cargo", "test", "--manifest-path", "lib/Cargo.toml", "--profile", "test-fast",
+                                      "--", "--ignored", "--test-threads", "2"])
+        self.assertEqual([r[0] for r in runs[1:]], ["tools/test_y.py"])
+        self.assertEqual(runs[1][1][-2:], ["-k", "Y.test_timed"])
+        self.assertEqual(runs[1][2]["TEST_COST"], "timing")
+        self.assertEqual([r[0] for r in tc.tier_runs("proof", doc, self.root)[1:]], ["tools/targets/test_x.py"])
 
     def test_one_language_and_a_misspelt_tier(self):
         self.assertEqual([r[0] for r in tc.tier_runs("unit", self.DOC, self.root, only="rust")], ["cargo test"])
@@ -594,6 +612,38 @@ class Changed(unittest.TestCase):
                 os.environ.update(old)
 
 
+class ListedRustTests(unittest.TestCase):
+    """A tier's run names its Rust tests from the inventory. One that is gone must fail the run, not shorten it."""
+
+    def run_with(self, listed, engine=False):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            root = Path(tmp)
+            (root / "lib/tests").mkdir(parents=True)
+            (root / "lib/Cargo.toml").write_text("[package]\nname = 'a'\nversion = '0.0.0'\n")
+            (root / "lib/tests/a.rs").write_text("")
+            built = json.dumps({"reason": "compiler-artifact", "executable": str(root / "x/y/z/a"), "profile": {"test": True},
+                                "target": {"src_path": str(root / "lib/tests/a.rs")}, "manifest_path": str(root / "lib/Cargo.toml")})
+            ran = []
+
+            def attempt(name, argv, env, cwd, number=1, *, build=False, planned=None, case=None):
+                if not build:
+                    ran.append(argv)
+                row = dict(exit=0, complete=True, log="log", executed=1, skipped=0, failed=0, errors=0, seconds=0.0, termination={},
+                           cases=[] if build else [{"name": "slow_one", "status": "passed"}])
+                return row, "slow_one: test\n\n1 test, 0 benchmarks\n" if "--list" in argv else built if build else "test result: ok."
+
+            journal = mock.Mock(folder=root, doc={}, attempt=attempt)
+            ok, _, _ = tc.rust_test_run.run(["cargo", "test", "--", "--ignored"], {}, root, 1, {}, root, journal, True, "s.json",
+                                            only_cases=listed)
+            return ok, len(ran)
+
+    def test_a_listed_test_that_no_binary_has_fails_the_run(self):
+        here = "lib/tests/a.rs"
+        self.assertEqual(self.run_with({here: ["slow_one"], "engine/cli/tests/z.rs": ["the other workspace's"]}), (True, 1))
+        self.assertEqual(self.run_with({here: ["slow_one", "its_old_name"]}), (False, 0))
+        self.assertEqual(self.run_with({here: ["slow_one"], "lib/tests/gone.rs": ["it"]}), (False, 0))
+
+
 class KillOrder(unittest.TestCase):
     """A test run comes after the verification jobs and before the agents in the kernel's kill order."""
 
@@ -610,19 +660,20 @@ class KillOrder(unittest.TestCase):
 
 
 class Watching(unittest.TestCase):
-    """The process sampling, on made-up commands of well under a second."""
+    """The process sampling, on made-up commands. Each outlives a pause of the sampler on a busy machine: with 0.2 s,
+    nine runs in two days saw no process at all."""
 
     @cost("tool")
     def test_watch_records_a_spawned_process_and_passes_the_exit_on(self):
         with tempfile.TemporaryDirectory() as tmp:
             env = {**os.environ, "TEST_COSTS_DIR": tmp, "NEXTEST_BINARY_ID": "demo::bin", "NEXTEST_TEST_NAME": "t"}
             code = subprocess.run([sys.executable, str(HERE / "test_costs.py"), "watch", "--", "sh", "-c",
-                                   "sleep 0.2; exit 3"], env=env).returncode
+                                   "sleep 2; exit 3"], env=env).returncode
             self.assertEqual(code, 3)
             [record] = [json.loads(p.read_text()) for p in Path(tmp).glob("*.json")]
             self.assertEqual((record["binary"], record["name"], record["exit"]), ("demo::bin", "t", 3))
             self.assertEqual(record["spawned"], {"sleep": 1})
-            self.assertGreaterEqual(record["wall_s"], 0.2)
+            self.assertGreaterEqual(record["wall_s"], 2)
             self.assertGreater(record["max_rss_mb"], 0)
 
     @cost("tool")
@@ -645,7 +696,7 @@ class Watching(unittest.TestCase):
                 "class T(unittest.TestCase):\n"
                 "    def test_spawns(self):\n"
                 "        self.assertFalse(any(k.startswith('ITL_EVENT_') for k in os.environ))\n"
-                "        subprocess.run(['sleep', '0.2'], check=True)\n"
+                "        subprocess.run(['sleep', '2'], check=True)\n"
                 "    def test_fails(self):\n"
                 "        self.fail('made up')\n"
                 "    @unittest.skip('made up')\n"
@@ -665,7 +716,7 @@ class Watching(unittest.TestCase):
                               "test_demo.T.test_skipped": "skipped"})
             spawns = records["test_demo.T.test_spawns"]
             self.assertEqual(spawns["spawned"], {"sleep": 1})
-            self.assertGreaterEqual(spawns["wall_s"], 0.2)
+            self.assertGreaterEqual(spawns["wall_s"], 2)
             self.assertEqual(records["test_demo.T.test_fails"]["spawned"], {})
 
 

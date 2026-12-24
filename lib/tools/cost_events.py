@@ -117,8 +117,8 @@ def completed(history, token, samples, doc, content):
         data["timingCount"] = len(refs)
     for language in ("rust", "python"):
         counts = doc["summary"][language].values()
-        data[language] = {key: sum(row[key] for row in counts)
-                          for key in ("unit", "tool", "proof", "estimated", "retier pending")}
+        data[language] = {key: sum(row.get(key, 0) for row in counts)
+                          for key in ("unit", "tool", "proof", "timing", "estimated", "retier pending")}
     inputs = [identity(SOURCE, token), *_inputs(history, refs)]
     history.append([event(SOURCE, token + "/inventory", "CostsEstimated", data, inputs=inputs)])
 

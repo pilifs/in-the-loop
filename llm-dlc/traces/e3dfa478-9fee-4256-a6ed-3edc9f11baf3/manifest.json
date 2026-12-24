@@ -129,6 +129,14 @@
   "subagents": [],
   "commits": [
     {
+      "change_id": "qqusomyzqrounqmsozzzwknysstmnwsy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add timing cost tier, case-level Python retries, and timing fixes",
+      "body": "Add a reason-only 'timing' cost tier adjacent to 'proof' across Rust and Python test tooling (cost_tier.py, test_tier.rs, cost_inventory.py, cost_events.py, tiers.rs, rust_test_run.py, test_costs.py, lib/README.md) so wall-clock, sleep and host-load-sensitive tests can be excluded from default, unit and proof runs and run explicitly via 'test_costs.py run --tier timing'. Nothing runs the timing tier automatically yet, as documented in lib/README.md. Rust --tier proof and --tier timing filter by costs.json and fail if a listed target or test is missing.\n\nRetry failed Python test cases in one process via ITL_TESTS_ONLY instead of rerunning the entire file, preserving cached timings for non-retried cases and removing the unused run_evidence.recovered helper.\n\nFix load-induced flakes kept in the default run: loop private-transfer passes in Outage.land_two() until both deliveries finish; raise margins in conformance.rs (jbmc_runs_only_the_stages...), test_test_costs.py (Watching sleep 2), test_performance.py (Uploads.busy wait=15s), test_readiness.py (CDN <5s, local mirror <8s), test_queue_order.py (<10s), and test_viewer_export_integration.py (<30s). Leave LAB's test_requests_to_outside_take_turns_in_one_queue_and_keep_their_distance_to_a_host and the retier:pending conformance test in the default run.\n\nMove 13 slow/load-sensitive Python tests to the timing tier (0 Rust tests moved) with reasons stating both why they depend on timing/load and what behaviour is no longer checked by default, and regenerate lib/tests/costs.json.\n\nVerified with test_costs.py lint, doc_links.py --changed (187 guides, 0 unresolved), test_tier_lint.py (13/13), test_cost_inventory.py (21/21), test_quick_tests.py (6/6), test_feedback.py (2/2), test_test_costs.py (29/29), the 6 modified default-run Python tests, cargo test --profile test-fast for test_tier (2/2), tiers (2/2), and conformance staging tests (2/2), and test_costs.py run --changed (84/84 replays agreed; 68/69 Rust binaries and 213/215 Python quick suites passed, with the remaining 3 failures solely sandbox bwrap/gradlew offline restrictions).",
+      "log_sha256": "131a2e56303649c598779d6044f900d59c76616a11379ea88af4aff57876f9a5"
+    },
+    {
       "change_id": "xxsplrmszxxyurwxoytytkxuosnzlvym",
       "commit_id": null,
       "immutable": false,
@@ -210,47 +218,56 @@
     }
   ],
   "logs": {
-    "d354a10d07c86c143f1ac907c5492b62351866c77018af4a311a70a074823d9b": {
-      "url": null,
-      "bytes": 1916243,
-      "lines": 376,
+    "131a2e56303649c598779d6044f900d59c76616a11379ea88af4aff57876f9a5": {
+      "bytes": 1984537,
+      "lines": 409,
       "gzip_bytes": null,
-      "cutId": "e42e42252769f64fb432e808ee6b13f6cf0bd00a4cc9c292a20df5f956058b7a",
+      "url": null,
+      "cutId": "d07b5a4c6af82a3baaf364068083c4f04743ffa7d14004fd156feda110a82e33",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     },
     "7dc574808756bb9b8e37235711d8e4b65492c7e135cf9629d3674bb120fa923d": {
-      "url": null,
       "bytes": 2002577,
       "lines": 414,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "cc7e6b7265b0e8896f2cc5d67d15131bc22ad409acb1a2bf84c2d770ec6dfe84",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     },
     "b6f61bff211cedaa98a14241496a9236087823c57345cb6f6f1c1256fca5bc8d": {
-      "url": null,
       "bytes": 2005062,
       "lines": 416,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "b96774c0bb84b5acaa8261e02cc0f057c13935610a14040787127abc77e13af7",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     },
     "d2608c659a4919beb592eb1d5fb5acb2ea192e8dd67008b4ce558041690a100c": {
-      "url": null,
       "bytes": 2325207,
       "lines": 468,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "1767f7ad954578991264c82382249b379004e470bdc969e880fd84e0d01185f3",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     },
-    "f8777d5255755cd0a534cfc0b0c78e0a31ac0ee1003ea2d5b6b54cddf5569595": {
+    "d354a10d07c86c143f1ac907c5492b62351866c77018af4a311a70a074823d9b": {
+      "bytes": 1916243,
+      "lines": 376,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "e42e42252769f64fb432e808ee6b13f6cf0bd00a4cc9c292a20df5f956058b7a",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
+    "f8777d5255755cd0a534cfc0b0c78e0a31ac0ee1003ea2d5b6b54cddf5569595": {
       "bytes": 2333976,
       "lines": 469,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "525477b6503a555f5e36f5f98873720e025be2c592cb495f89fa8ab4bef700d3",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1

@@ -67,10 +67,10 @@ class Feedback(unittest.TestCase):
         self.assertEqual(first["names"], ["test_sample.Cases.test_once"])
         self.assertEqual(
             [
-                (a["number"], a["executed"], a["skipped"], a["failed"], a["exit"])
+                (a["number"], a["case"], a["executed"], a["skipped"], a["failed"], a["exit"])
                 for a in receipt["attempts"][0]["attempts"]
             ],
-            [(1, 3, 7, 1, 1), (2, 3, 7, 0, 0)],
+            [(1, None, 3, 7, 1, 1), (2, "test_sample.Cases.test_once", 1, 0, 0, 0)],
         )
         self.assertIn("AssertionError", (run_evidence.home() / record["id"] / first["log"]).read_text())
         self.assertEqual(evidence.tests({"min": 3}, self.root, log)["unmet"], [])

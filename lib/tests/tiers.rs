@@ -1,9 +1,10 @@
 //! The lint of the Rust tests' cost tiers in `cargo test` (step 7 of llm-dlc/loops/test-cost.md), against the
 //! inventory `lib/tests/costs.json`:
 //!
-//! - every `#[ignore]` reason is a proof tag, `cost:proof: WHAT IT RUNS, ~TIME; proxy: TEST`;
-//! - its proxy names tests that run by default, or says `proxy: none yet` for a test on the inventory's list;
-//! - no test the inventory says calls JBMC or TLC runs by default, except its `retier: pending` tests;
+//! - every `#[ignore]` reason is either a proof tag, `cost:proof: WHAT IT RUNS, ~TIME; proxy: TEST`, or a timing
+//!   tag, `cost:timing: WHY IT DEPENDS ON LOAD/TIMING; WHAT IS NO LONGER CHECKED`;
+//! - a proof tag's proxy names tests that run by default, or says `proxy: none yet` for a test on the inventory's list;
+//! - no test the inventory says calls JBMC or TLC runs by default (or in the timing tier), except its `retier: pending` tests;
 //! - every test is in the inventory, and every test the inventory names exists.
 //!
 //! It reads what can be read here without following a test into its helpers. `python3 lib/tools/test_costs.py lint`
@@ -15,6 +16,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 const PROOF_PREFIX: &str = "cost:proof: ";
+const TIMING_PREFIX: &str = "cost:timing: ";
 const NONE_YET: &str = "none yet";
 
 /// A `#[test]` function in the sources: file (from the repository root), name, and its ignore reason.
@@ -172,11 +174,20 @@ fn every_rust_test_is_tagged_with_its_cost_tier_as_the_inventory_says() {
         }
     }
 
-    // Every ignore reason is a proof tag whose proxy runs by default, or is on the inventory's `none yet` list.
+    // Every ignore reason is a proof tag whose proxy runs by default (or is on the inventory's `none yet` list),
+    // or a timing tag with a non-empty reason.
     let runs: BTreeMap<&str, ()> = tests.iter().filter(|t| t.ignore.is_none()).map(|t| (t.name.as_str(), ())).collect();
     for (at, reason) in &ignores {
+        if let Some(detail) = reason.strip_prefix(TIMING_PREFIX) {
+            if detail.trim().is_empty() {
+                problems.push(format!("{at}: its timing tag gives no reason (`{TIMING_PREFIX}WHY`)"));
+            }
+            continue;
+        }
         if !reason.starts_with(PROOF_PREFIX) {
-            problems.push(format!("{at}: its ignore reason doesn't start with {PROOF_PREFIX:?}: {reason:?}"));
+            problems.push(format!(
+                "{at}: its ignore reason doesn't start with {PROOF_PREFIX:?} or {TIMING_PREFIX:?}: {reason:?}"
+            ));
         }
         let Some((_, proxies)) = reason.rsplit_once("; proxy:") else {
             problems.push(format!("{at}: its proof tag names no proxy (`; proxy: TEST`, or `; proxy: {NONE_YET}`)"));
@@ -210,7 +221,10 @@ fn every_rust_test_is_tagged_with_its_cost_tier_as_the_inventory_says() {
         let calls: Vec<&str> = r["calls"].as_array().unwrap().iter().filter_map(|c| c.as_str()).collect();
         // (TLC's name in capitals: the inventory reads a lowercase one in quotes as a test that runs TLC.)
         let proof = calls.iter().any(|c| *c == "jbmc" || c.eq_ignore_ascii_case("TLC"));
-        if proof && r.get("ignored").is_none() && r.get("retier").and_then(|v| v.as_str()) != Some("pending") {
+        if proof
+            && (r.get("ignored").is_none() || r["tier"].as_str() == Some("timing"))
+            && r.get("retier").and_then(|v| v.as_str()) != Some("pending")
+        {
             problems.push(format!(
                 "{at}: calls JBMC or TLC but isn't proof tier: tag it #[ignore = \"cost:proof: …; proxy: TEST\"] and \
                  queue it, or a person lists it as retier: pending"

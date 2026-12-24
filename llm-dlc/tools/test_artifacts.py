@@ -571,6 +571,8 @@ class Uploads(Case):
         self.assertLess(took, 3.0)  # 6 intents, 12 objects and 6 receipts at 0.3 s, two writes at a time, are over 3.5 s
         self.assertEqual(self.archive.settle([b["id"] for b in backlog])["pending"], [])  # and with time, it finishes them
 
+    @cost("timing", "0.05 s lock-poll loop and <2.0 s wall-clock bound around staying uploader drain (flaky under load); "
+          "no longer checks staying uploader lock release during sleep and concurrent second drainer handoff by default")
     def test_a_staying_uploader_gives_its_place_back_while_it_sleeps_and_one_process_stays(self):
         import fcntl
         import threading

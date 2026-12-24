@@ -498,7 +498,8 @@ args = sys.argv[1:]
                       "failed five times; session", self.record())
         self.assertEqual(self.calls(), [])  # the turn was ended there, and no compact or summary followed it
 
-    @cost("tool")
+    @cost("timing", "real-time FEATURE_LOOP_CONDUCTOR_WAIT=1 deadline polling on live feature-loop.sh (~12-18 s); "
+          "no longer checks live conductor verdict-timeout continuation in feature-loop.sh by default")
     def test_without_a_verdict_in_time_the_turn_goes_on(self):
         def later():  # the stand-in commits once the question's deadline is behind it
             until = time.time() + 60

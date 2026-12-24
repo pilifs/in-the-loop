@@ -122,16 +122,6 @@ def failure_names(row):
     return {c["name"] for c in row["cases"] if c["status"] in ("failed", "error")}
 
 
-def recovered(first, second):
-    if not first["complete"] or not second["complete"] or second["exit"] != 0 or not failure_names(first):
-        return False
-    wanted = Counter(c["name"] for c in first["cases"])
-    actual = Counter(c["name"] for c in second["cases"])
-    passed = Counter(c["name"] for c in second["cases"] if c["status"] == "passed")
-    executed = Counter(c["name"] for c in first["cases"] if c["status"] != "skipped")
-    return wanted == actual and executed <= passed and not failure_names(second)
-
-
 def tree_rss():
     """Sample only the runner's descendants. RSS includes each process's shared pages."""
     pending, seen, total = [os.getpid()], set(), 0
@@ -374,7 +364,7 @@ class Attempt:
                 row["fixtureErrors"] = [error for n, error in enumerate(errors) if error not in errors[:n]]
             if len(finished) == len(wrote):
                 row["setup"] = {of: max(doc["setup"].get(of, 0) for doc in wrote) for doc in wrote for of in doc["setup"]}
-                row["leftOut"] = bool(self.env.get("ITL_TESTS_LEFT_OUT"))
+                row["leftOut"] = bool(self.env.get("ITL_TESTS_LEFT_OUT") or self.env.get("ITL_TESTS_ONLY"))
             if plans := [doc["planned"] for doc in wrote if "planned" in doc]:
                 row["planned"] = [name for plan in plans for name in plan]
                 row["unexecuted"] = list((Counter(row["planned"]) - Counter(c["name"] for c in row["cases"])).elements())

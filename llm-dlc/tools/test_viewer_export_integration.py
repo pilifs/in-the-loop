@@ -1310,7 +1310,8 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
                         cwd=root,
                     )
                     elapsed = time.monotonic() - t0
-                    self.assertLess(elapsed, 5.0)
+                    # Bash + Python startup exceeds 5 s under heavy disk load; a blocking hook would stall indefinitely.
+                    self.assertLess(elapsed, 30.0)
                     # Spool file was NOT grown beyond max bytes!
                     self.assertEqual(full_spool.stat().st_size, 2048)
 

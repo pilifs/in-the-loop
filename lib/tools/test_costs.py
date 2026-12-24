@@ -442,7 +442,7 @@ def write_inventory(raw, source, path=INVENTORY):
 
 # --- estimate: the inventory from past runs and what each test calls --------------------------------------------
 
-TIERS = ("unit", "tool", "proof")
+TIERS = ("unit", "tool", "proof", "timing")
 PROOF_CALLS = {"jbmc": "JBMC", "tlc": "TLC"}
 
 
@@ -454,15 +454,18 @@ def _source_text(sources):
     return ", ".join(sources) if sources else "no past run"
 
 
-def estimate_tier(calls, cost, ignore=None):
+def estimate_tier(calls, cost, ignore=None, *, timing=False):
     """A test's tier from what it calls (cost_inventory's `calls`) and what past runs say (its `cost`): the higher of
-    the two. Returns the tier, why (what decided it, besides the cost), and, when no past run settles it, why it is
-    an estimate."""
+    the two, or `timing` when explicitly tagged as timing/load-sensitive. Returns the tier, why (what decided it,
+    besides the cost), and, when no past run settles it, why it is an estimate."""
     proof = [PROOF_CALLS[c] for c in calls if c in PROOF_CALLS]
     spawns = [c for c in calls if c not in PROOF_CALLS]
     static = "proof" if proof else "tool" if spawns else "unit"
     why = ["calls " + " and ".join(proof) if proof else "spawns " + ", ".join(spawns) if spawns
            else "nothing outside the process"]
+    if timing:
+        why.append("set aside as timing/load-sensitive")
+        return "timing", "; ".join(why), None
     s, kind = cost["seconds"], cost["kind"]
     timed = _by_time(s) if kind == "run alone" else "proof" if kind == "over 60 s" else None
     tier = max(static, timed or "unit", "proof" if ignore is not None else "unit", key=TIERS.index)
@@ -482,8 +485,8 @@ def estimate_tier(calls, cost, ignore=None):
     return tier, "; ".join(why), f"past runs bound it only at {s:g} s: the tier is from what it calls"
 
 
-def _row(key, test, cost, ignore=None):
-    tier_, why, estimated = estimate_tier(test["calls"], cost, ignore)
+def _row(key, test, cost, ignore=None, *, timing=False):
+    tier_, why, estimated = estimate_tier(test["calls"], cost, ignore, timing=timing)
     row = {**key, "tier": tier_, "calls": test["calls"], "cost": {**cost, "estimated": estimated} if estimated else cost,
            "why": why}
     if ignore is not None:
@@ -512,7 +515,7 @@ def _listed(rows, previous, listed):
             if not (named or old.get("retier") == "pending"):
                 del r["retier"]
                 unlisted.append("retier: pending")
-        if NONE_YET in (r.get("ignored") or ""):
+        if r["tier"] != "timing" and NONE_YET in (r.get("ignored") or ""):
             if not (named or (NONE_YET in (old.get("ignored") or "") and "unlisted" not in old)):
                 unlisted.append(NONE_YET)
         if unlisted:
@@ -563,15 +566,20 @@ def estimate_from_tests(root, rust_tests, py_tests, fetch=False, exclude=("test-
                 "sessions_without_a_log_here": len(missing), "left_out_loops": list(exclude)}
     rust = []
     for t in rust_tests:
-        row = _row({"file": t["file"], "name": t["name"]}, t, samples[("rust", t["file"], t["name"])], t["ignore"])
+        is_timing = bool(t["ignore"] and t["ignore"].startswith(TIMING_PREFIX))
+        row = _row({"file": t["file"], "name": t["name"]}, t, samples[("rust", t["file"], t["name"])],
+                   t["ignore"], timing=is_timing)
         if row["tier"] == "proof" and t["ignore"] is None:
             row["retier"] = "pending"
         rust.append(row)
     python = []
     for t in py_tests:
         # Python's counterpart of an ignore reason
-        skipped = (t["reason"] or '@cost("proof")') if t["cost"] == "proof" else None
-        row = _row({"file": t["file"], "name": t["name"]}, t, samples[("python", t["file"], t["name"])], skipped)
+        is_timing = t["cost"] == "timing"
+        skipped = ((t["reason"] or '@cost("timing")') if is_timing
+                   else (t["reason"] or '@cost("proof")') if t["cost"] == "proof" else None)
+        row = _row({"file": t["file"], "name": t["name"]}, t, samples[("python", t["file"], t["name"])],
+                   skipped, timing=is_timing)
         if row["tier"] == "proof" and skipped is None:
             row["retier"] = "pending"
         python.append(row)
@@ -582,7 +590,7 @@ def estimate_from_tests(root, rust_tests, py_tests, fetch=False, exclude=("test-
     def counts(rows, key):
         out = {}
         for r in rows:
-            c = out.setdefault(r[key], {"unit": 0, "tool": 0, "proof": 0, "estimated": 0, "retier pending": 0})
+            c = out.setdefault(r[key], {"unit": 0, "tool": 0, "proof": 0, "timing": 0, "estimated": 0, "retier pending": 0})
             c[r["tier"]] += 1
             c["estimated"] += "estimated" in r["cost"]
             c["retier pending"] += r.get("retier") == "pending"
@@ -598,7 +606,8 @@ def estimate_from_tests(root, rust_tests, py_tests, fetch=False, exclude=("test-
         "generated": "by `python3 lib/tools/test_costs.py estimate`, from what each test calls and past runs; regenerate, "
                      "never edit by hand. A test's tier is the higher of what it calls (JBMC or TLC: proof; javac, "
                      "java, the jvmcontract binary, a stand-in script or another process: tool; nothing: unit) and "
-                     "what a past run took (cost.kind `run alone` or `over 60 s`). `at most` is a bound from runs "
+                     "what a past run took (cost.kind `run alone` or `over 60 s`), or `timing` when explicitly tagged "
+                     "as timing/load-sensitive. `at most` is a bound from runs "
                      "with other tests. A source is a past job (`job:ID`) or a session's redacted log (`log:` and the "
                      "start of its sha256, in full under sources.logs); `estimated` says why no past run settles the tier. `retier: pending` marks "
                      "a proof-tier test that runs by default, for the next loop. A test that calls JBMC or TLC joins "
@@ -606,7 +615,8 @@ def estimate_from_tests(root, rust_tests, py_tests, fetch=False, exclude=("test-
                      "(`estimate --list FILE::NAME`); until then its row is `unlisted`, which `test_costs.py lint` "
                      "refuses. A later `measure` run replaces the estimates.",
         "thresholds": {"unit": f"no subprocess, under {UNIT_S:g} s", "tool": f"under {TOOL_S:g} s and {TOOL_MB} MB",
-                       "proof": "JBMC, TLC, or over the tool tier's limits"},
+                       "proof": "JBMC, TLC, or over the tool tier's limits",
+                       "timing": "set aside as timing/load-sensitive (reason-only); run with --tier timing"},
         "sources": {"read": read,
                     "logs": {short[src]: src for src in used}},
         "summary": {"rust": counts(rust, "file"), "python": counts(python, "file")},
@@ -739,7 +749,7 @@ def measure(out, threads, source):
 
 # --- running a tier -----------------------------------------------------------------------------------------------
 
-RUN_TIERS = ("default", "unit", "proof")
+RUN_TIERS = ("default", "unit", "proof", "timing")
 PY_RAN_LINE = re.compile(r"^Ran \d+ tests? in [\d.]+s$", re.M)
 PY_OUTCOME_LINE = re.compile(r"^(?:OK|FAILED|NO TESTS RAN)\b.*$", re.M)
 
@@ -783,15 +793,32 @@ ENGINE_RUN = "cargo test (engine)"
 CARGO_RUNS = {"cargo test", ENGINE_RUN}
 
 
+def _rust_target(file, root=ROOT):
+    """The Cargo target src_path (repository-relative) that compiles a Rust test in FILE."""
+    p = Path(file)
+    if "tests" in p.parts:
+        return file
+    if "src" in p.parts:
+        idx = p.parts.index("src")
+        crate = Path(*p.parts[:idx])
+        if p.name == "main.rs" and len(p.parts) == idx + 2:
+            return file
+        if (Path(root) / crate / "src/lib.rs").is_file():
+            return (crate / "src/lib.rs").as_posix()
+        return (crate / "src/main.rs").as_posix()
+    return file
+
+
 def tier_runs(tier, doc, root=ROOT, only=None, tests=(), test_threads=None, own=None):
     """The commands that run TIER, as (label, argv, env, cwd): each Cargo workspace, then each Python test file the
     inventory DOC lists, in its own process. `default` is what runs inline: the unit and tool tiers and the
-    `retier: pending` tests. `unit` is the unit tier alone. `proof` is the ignored Rust tests in release and the
-    Python tests tagged `@cost("proof")`: a pipeline job, never run inline. ONLY ("rust" or "python") keeps one
+    `retier: pending` tests. `unit` is the unit tier alone. `proof` is the ignored proof Rust tests in release and the
+    Python tests tagged `@cost("proof")`: a pipeline job, never run inline. `timing` is the timing/load-sensitive tests
+    (`cost:timing:` / `@cost("timing", ...)`), skipped by default and by `proof`. ONLY ("rust" or "python") keeps one
     language; TESTS keeps those Rust test binaries (`--test NAME`)."""
     if tier not in RUN_TIERS:
         raise ValueError(f"tier {tier!r}: the tiers to run are {', '.join(RUN_TIERS)}")
-    value = {"default": "tool", "unit": "unit", "proof": "proof"}[tier]
+    value = {"default": "tool", "unit": "unit", "proof": "proof", "timing": "timing"}[tier]
     # VERIFY_MACHINE_CONFIG empty: no test reads this machine's runner settings (verification/pipeline.py).
     # ITL_ORIGINALS_OFF: a test that runs the pipeline in a copy of the repository seals nothing into this machine's
     # private archive (llm-dlc/tools/artifacts.py); the tests of capture itself use a spool of their own.
@@ -810,7 +837,7 @@ def tier_runs(tier, doc, root=ROOT, only=None, tests=(), test_threads=None, own=
         names = {p.stem for package in packages for p in (package / "tests").glob("*.rs")}
         lib_tests = [t for t in tests if t not in names or (root / "lib/tests" / f"{t}.rs").is_file()]
         engine_tests = [t for t in tests if t in names]
-        after = (["--ignored"] if tier == "proof" else []) + (["--test-threads", str(test_threads)] if test_threads else [])
+        after = (["--ignored"] if tier in ("proof", "timing") else []) + (["--test-threads", str(test_threads)] if test_threads else [])
         lib_flags = ["--release"] if tier == "proof" else ["--profile", "test-fast"]
         engine_flags = ["--workspace", "--locked"] + (["--release"] if tier == "proof" else [])
         commands = [("cargo test", "lib/Cargo.toml", lib_flags, lib_tests)]
@@ -825,13 +852,16 @@ def tier_runs(tier, doc, root=ROOT, only=None, tests=(), test_threads=None, own=
     if only in (None, "python"):
         rows = {}
         for r in doc["python"]:
-            if tier != "proof" or (r["tier"] == "proof" and r.get("retier") != "pending"):
-                rows.setdefault(r["file"], []).append(r["name"])
+            if tier == "proof" and not (r["tier"] == "proof" and r.get("retier") != "pending"):
+                continue
+            if tier == "timing" and r["tier"] != "timing":
+                continue
+            rows.setdefault(r["file"], []).append(r["name"])
         for rel in sorted(rows):
             top, here, module = _module_for(root / rel)
             paths = [os.path.relpath(d, root) for d in ([top] if top == here else [top, here])]
             argv = [sys.executable, "-m", "unittest", module]
-            if tier == "proof":
+            if tier in ("proof", "timing"):
                 argv += [a for name in rows[rel] for a in ("-k", name)]
             runs.append((rel, argv, {**env, "PYTHONPATH": os.pathsep.join(paths)}, root))
     return runs
@@ -1404,13 +1434,13 @@ def selected_runs(tier, doc, root, only, tests, test_threads, changed, reasons=F
         known = {r["file"] for r in doc["python"]}
         for rel in changed:
             if rel not in known and unregistered_suite(root, rel):
-                if tier == "proof":
+                if tier in ("proof", "timing"):
                     import cost_inventory
 
                     doc["python"].extend(
                         {**r, "tier": r["cost"]}
                         for r in cost_inventory.python_tests(root, [root / rel])
-                        if r.get("cost") == "proof"
+                        if r.get("cost") == tier
                     )
                 else:
                     doc["python"].append({"file": rel, "name": "", "tier": "unit"})
@@ -1475,24 +1505,40 @@ def python_results(runs, journal, retry, python_jobs, root, known, brief=False):
 
     def rerun(run, first):
         label, argv, env, cwd = run
-        again, output = journal.attempt(label, argv, env, cwd, 2, python=True)
-        if run_evidence.recovered(first, again):
-            names = ", ".join(sorted(run_evidence.failure_names(first)))
+        failed_names = sorted(run_evidence.failure_names(first))
+        # One process for all of them: a file with thirty failures would otherwise start thirty, one after another.
+        only = {"ITL_TESTS_LEFT_OUT": "", "ITL_TESTS_ONLY": "\n".join(map(unittest_evidence.name, failed_names))}
+        again, output = journal.attempt(label, argv, {**env, **only}, cwd, 2, python=True,
+                                        case=failed_names[0] if len(failed_names) == 1 else None)
+        passed = {c["name"] for c in again["cases"] if c["status"] == "passed"}
+        # An exit code that no test explains (a clean-up of the class, say) clears nothing.
+        sound = again["complete"] and (again["exit"] == 0 or run_evidence.failure_names(again))
+        cleared = [case for case in failed_names if sound and case in passed]
+        unresolved = sorted(set(failed_names) - set(cleared))
+        if cleared and not unresolved:
+            names = ", ".join(cleared)
+            final = {**first, "failed": 0, "errors": 0}
             summary = (
-                f"{label}: Ran {len(again['cases'])} tests in {again['seconds']:.3f}s, OK "
-                f"(skipped={again['skipped']}) [{again['executed']} executed; {again['skipped']} skipped]"
+                f"{label}: Ran {len(first['cases'])} tests in {again['seconds']:.3f}s, OK "
+                f"(skipped={first['skipped']}) [{first['executed']} executed; {first['skipped']} skipped]"
             )
             print(f"FLAKY {summary} (verified retry: {names}; first: {journal.folder / first['log']})", flush=True)
             flaky.append(label)
-            suites.append(run_evidence.suite(label, again, "verified-retry", first))
+            suites.append(run_evidence.suite(label, final, "verified-retry", first))
         else:
             print(
-                f"FAIL {label}: retry did not clear {sorted(run_evidence.failure_names(first))}; "
+                f"FAIL {label}: retry did not clear {unresolved}; "
                 f"first: {journal.folder / first['log']}; retry: {journal.folder / again['log']}\n{output}",
                 flush=True,
             )
             failed.append(label)
-            suites.append(run_evidence.suite(label, again, "failed/incomplete", first))
+            record = run_evidence.suite(label, first, "failed/incomplete", first)
+            unresolved_set = set(unresolved)
+            record["failed"] = sum(c["status"] == "failed" for c in first["cases"] if c["name"] in unresolved_set)
+            record["errors"] = sum(c["status"] == "error" for c in first["cases"] if c["name"] in unresolved_set)
+            if cleared:
+                record["recoveredCases"] = cleared
+            suites.append(record)
 
     if python_jobs > 1 and len(pieces) > 1:
         from concurrent.futures import ThreadPoolExecutor
@@ -1542,7 +1588,8 @@ def run_tier(
 
     Discover Rust executables before scheduling them so one failure never hides unstarted targets.
     Each executable can retry an identified case once. A long Python file can run in parts side by side. Python
-    retries a file, whole, after other Python files finish and checks that the same cases executed. The attempt journal keeps both results.
+    retries a file's failed cases, and only those, after other Python files finish and checks that each executed and passed.
+    The attempt journal keeps both results.
     """
     selection_start = time.monotonic()
     doc = json.loads(Path(path).read_text())
@@ -1569,8 +1616,8 @@ def run_tier(
                     evidence.update(empty.doc)
             print(f"{tier} tier: nothing to run for what changed")
             return 0
-    if tier == "proof" and not any(label not in CARGO_RUNS for label, *_ in runs) and only != "rust":
-        print("python: no proof-tier tests")
+    if tier in ("proof", "timing") and not any(label not in CARGO_RUNS for label, *_ in runs) and only != "rust":
+        print(f"python: no {tier}-tier tests")
     if dry_run:
         for label, argv, env, cwd in runs:
             print(_shown(argv, env))
@@ -1601,7 +1648,7 @@ def run_tier(
         scope,
         [r[0] for r in runs],
         identity[0] if identity else os.getenv("VERIFY_SOURCE_TREE"),
-        {"rust": 1 if serial or tier == "proof" else max(1, rust_jobs), "python": max(1, python_jobs), "testThreads": test_threads},
+        {"rust": 1 if serial or tier in ("proof", "timing") else max(1, rust_jobs), "python": max(1, python_jobs), "testThreads": test_threads},
         lock_wait,
         workload="fixture" if Path(root) != ROOT and workload == "ordinary" else workload,
     )
@@ -1612,8 +1659,16 @@ def run_tier(
 
     def rust():
         # Build and test one workspace at a time within the same Rust worker budget.
-        jobs = 1 if serial or tier == "proof" else rust_jobs
-        return [(label, rust_test_run.run(argv, env, cwd, jobs, rust_seconds(doc), root, journal, retry, BINARY_SECONDS))
+        jobs = 1 if serial or tier in ("proof", "timing") else rust_jobs
+        only_cases = None
+        if tier in ("proof", "timing") and doc.get("rust"):
+            only_cases = {}
+            for r in doc["rust"]:
+                if r["tier"] == tier and r.get("ignored") is not None:
+                    only_cases.setdefault(_rust_target(r["file"], root), []).append(r["name"])
+            only_cases = {k: sorted(v) for k, v in only_cases.items()}
+        return [(label, rust_test_run.run(argv, env, cwd, jobs, rust_seconds(doc), root, journal, retry, BINARY_SECONDS,
+                                          only_cases=only_cases))
                 for label, argv, env, cwd in cargo]
 
     background = ThreadPoolExecutor(max_workers=1) if cargo and not serial else None
@@ -1666,14 +1721,21 @@ def run_tier(
 
 PROXY = re.compile(r";\s*proxy:\s*(.+?)\s*$", re.S)
 PROOF_PREFIX = "cost:proof: "
+TIMING_PREFIX = "cost:timing: "
 
 
-def _proof_reason(test, lang):
-    """A test's proof tag as the inventory records it: Rust's ignore reason, or Python's `@cost("proof", ...)`
-    reason (`@cost("proof")` without one), or None."""
+def _ignored_reason(test, lang):
+    """A test's non-default tag as the inventory records it: (kind, reason) where kind is 'proof', 'timing', or None."""
     if lang == "rust":
-        return test["ignore"]
-    return (test["reason"] or '@cost("proof")') if test["cost"] == "proof" else None
+        ignore = test["ignore"]
+        if ignore is None:
+            return None, None
+        return ("timing" if ignore.startswith(TIMING_PREFIX) else "proof"), ignore
+    if test["cost"] == "timing":
+        return "timing", (test["reason"] or '@cost("timing")')
+    if test["cost"] == "proof":
+        return "proof", (test["reason"] or '@cost("proof")')
+    return None, None
 
 
 def _lint_language(rows, tests, lang, root):
@@ -1687,24 +1749,33 @@ def _lint_language(rows, tests, lang, root):
     for f, n in sorted(inv.keys() - src.keys()):
         problems.append(f"{f}::{n}: in the inventory, but no such test: {fix}")
     # A proxy is any test of the same language that runs by default, named in full or (Rust) by its last segment.
-    runs, proof_tests = set(), set()
+    runs, non_default = set(), set()
     for (f, n), t in src.items():
         names = {n, n.rsplit("::", 1)[-1]}
-        (runs if _proof_reason(t, lang) is None else proof_tests).update(names)
+        (runs if _ignored_reason(t, lang)[0] is None else non_default).update(names)
     for key in sorted(src.keys() & inv.keys()):
         t, r = src[key], inv[key]
         where = f"{key[0]}::{key[1]}"
-        reason = _proof_reason(t, lang)
+        kind, reason = _ignored_reason(t, lang)
         if r.get("ignored") != reason or r["calls"] != t["calls"]:
             problems.append(f"{where}: the inventory is out of date (what it calls, or its proof tag): {fix}")
         if "unlisted" in r:
             problems.append(f"{where}: {r['unlisted']}")
         if lang == "python" and t["skip"] is not None:
             problems.append(f"{where}: skipped unconditionally ({t['skip']!r}): a test set aside for its cost is "
-                            f"@cost(\"proof\", \"WHAT IT RUNS, ~TIME; proxy: TEST\")")
-        if reason is not None:
+                            f"@cost(\"proof\", \"WHAT IT RUNS, ~TIME; proxy: TEST\") or @cost(\"timing\", \"WHY\")")
+        if kind == "timing":
+            if lang == "rust" and not reason[len(TIMING_PREFIX):].strip():
+                problems.append(f"{where}: its timing tag gives no reason (`{TIMING_PREFIX}WHY`)")
+            if lang == "python" and (t["reason"] is None or not t["reason"].strip()):
+                problems.append(f"{where}: @cost(\"timing\") without a reason: say why it depends on load or timing "
+                                f"and what is no longer checked by default")
+            if PROOF_CALLS.keys() & set(t["calls"]):
+                tools = " and ".join(PROOF_CALLS[c] for c in t["calls"] if c in PROOF_CALLS)
+                problems.append(f"{where}: calls {tools}; tag it as proof tier, not timing tier")
+        elif kind == "proof":
             if lang == "rust" and not reason.startswith(PROOF_PREFIX):
-                problems.append(f"{where}: its ignore reason doesn't start with {PROOF_PREFIX!r}: {reason!r}")
+                problems.append(f"{where}: its ignore reason doesn't start with {PROOF_PREFIX!r} or {TIMING_PREFIX!r}: {reason!r}")
             if lang == "python" and t["reason"] is None:
                 problems.append(f"{where}: @cost(\"proof\") without a reason: give what it runs, about how long, and "
                                 f"its proxy")
@@ -1715,9 +1786,9 @@ def _lint_language(rows, tests, lang, root):
                 for proxy in (x.strip() for x in m[1].split(",")):
                     if proxy in runs:
                         continue
-                    problems.append(f"{where}: its proxy {proxy} is " + ("itself proof tier: a proxy runs by default"
-                                                                       if proxy in proof_tests else "no test"))
-        if reason is None and PROOF_CALLS.keys() & set(t["calls"]) and r.get("retier") != "pending":
+                    problems.append(f"{where}: its proxy {proxy} is " + ("itself non-default: a proxy runs by default"
+                                                                       if proxy in non_default else "no test"))
+        if kind is None and PROOF_CALLS.keys() & set(t["calls"]) and r.get("retier") != "pending":
             tools = " and ".join(PROOF_CALLS[c] for c in t["calls"] if c in PROOF_CALLS)
             problems.append(f"{where}: calls {tools} but isn't proof tier: tag it "
                             + ("#[ignore = \"cost:proof: …; proxy: TEST\"]" if lang == "rust"
@@ -1851,8 +1922,8 @@ def main(argv=None):
                                    "@cost in Python)")
     t.add_argument("files", nargs="+")
     t.add_argument("--path", default=str(INVENTORY))
-    r = sub.add_parser("run", help="run one tier: default (what runs inline), unit (the unit tier alone) or proof "
-                                   "(a pipeline job, never inline)")
+    r = sub.add_parser("run", help="run one tier: default (what runs inline), unit (the unit tier alone), proof "
+                                   "(a pipeline job, never inline) or timing (load/timing-sensitive tests)")
     r.add_argument("--tier", choices=RUN_TIERS, default="default")
     r.add_argument("--only", choices=("rust", "python"), help="one language")
     r.add_argument("--test", action="append", default=[], metavar="NAME", help="a Rust test binary (repeatable)")

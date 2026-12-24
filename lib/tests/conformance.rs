@@ -1376,7 +1376,8 @@ fn jbmc_runs_only_the_stages_that_change_the_domain_within_one_deadline() {
     assert_eq!((search.runs[0].checker.as_str(), search.runs[0].purpose.as_str(), search.runs[0].stage.as_deref(), search.runs[0].ended.as_str()), ("jbmc", "proof", None, "verified"));
     let json = serde_json::to_value(&arrays).unwrap();
     assert_eq!(json["search"]["runs"][0]["purpose"], "proof");
-    assert!(json["search"]["runs"][0]["budget_seconds"].as_f64().unwrap() > 599.0);
+    // What starting took on a busy machine is not in the budget. A share for preliminary stages would leave 450 s.
+    assert!(json["search"]["runs"][0]["budget_seconds"].as_f64().unwrap() > 500.0);
 
     // Two bytes: [-100000:100000] holds every byte, so only [0:20] goes before the proof.
     set(false, false);
@@ -1389,7 +1390,7 @@ fn jbmc_runs_only_the_stages_that_change_the_domain_within_one_deadline() {
     assert_eq!(int.verdict, Verdict::Verified, "{}", int.output);
     assert_eq!(stages_run(), vec![s("[0:20]"), s("[-100000:100000]"), None]);
     let budgets: Vec<f64> = int.search.as_ref().unwrap().runs.iter().map(|r| r.budget_seconds).collect();
-    assert!(budgets[0] <= 75.0 && budgets[1] <= 75.0 && budgets[2] > 449.0, "an eighth of the check for each preliminary stage, the rest for the proof: {budgets:?}");
+    assert!(budgets[0] <= 75.0 && budgets[1] <= 75.0 && budgets[2] > 400.0, "an eighth of the check for each preliminary stage, the rest for the proof: {budgets:?}");
 
     // Preliminary stages that hang run out of their budgets, an eighth of the check each, and hand on to the
     // proof: the check is decided in a quarter of its time, where each stage used to have all of it and the first

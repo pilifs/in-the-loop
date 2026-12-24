@@ -48,9 +48,10 @@ def executables(output, root, cwd, env, harness_args, build_failed):
 
 
 def retries(name, argv, where, env, journal, first):
+    base = argv[:argv.index("--exact")] if "--exact" in argv else argv
     cleared = []
     for case in sorted(evidence.failure_names(first)):
-        attempt, _ = journal.attempt(name, [*argv, "--exact", case], env, where, 2, case=case)
+        attempt, _ = journal.attempt(name, [*base, "--exact", case], env, where, 2, case=case)
         observed = [(c["name"], c["status"]) for c in attempt["cases"]]
         if attempt["exit"] == 0 and attempt["complete"] and observed == [(case, "passed")]:
             cleared.append(case)
@@ -67,6 +68,9 @@ def target(unit, journal, retry, print_lock):
         total = re.search(r"^(\d+) tests?, \d+ benchmarks?$", text, re.M)
         if listing["exit"] != 0 or not total or int(total[1]) != len(names):
             print(f"FAIL {name}: the harness did not enumerate its selection; see {journal.folder / listing['log']}")
+            return evidence.suite(name, listing, "failed/incomplete"), [], 0
+        if "--exact" in argv and (gone := sorted(set(argv[argv.index("--exact") + 1:]) - set(names))):
+            print(f"FAIL {name}: the inventory lists tests that this binary doesn't have: {gone}")
             return evidence.suite(name, listing, "failed/incomplete"), [], 0
         planned = names
     first, output = journal.attempt(name, argv, local, where, planned=planned)
@@ -148,7 +152,7 @@ def expected_targets(package):
     return expected
 
 
-def run(command, env, cwd, jobs, seconds, root, journal, retry, cache_name):
+def run(command, env, cwd, jobs, seconds, root, journal, retry, cache_name, *, only_cases=None):
     jobs = max(1, jobs)
     split = command.index("--") if "--" in command else len(command)
     front, args = command[:split], command[split + 1 :]
@@ -170,6 +174,23 @@ def run(command, env, cwd, jobs, seconds, root, journal, retry, cache_name):
         record["unexecutedTargets"] = sorted(missing)
         return False, [], [record]
 
+    if only_cases is not None:
+        # A listed test without its executable would leave a passing run that never ran it.
+        lost = sorted({t for t in only_cases if t.startswith("engine/") == engine} - {name for name, *_ in units})
+        if lost and not wanted:
+            print(f"FAIL {prefix}cargo test: no test binary for the listed tests of {lost}")
+            record = evidence.suite(prefix + "cargo discovery", build, "failed/incomplete")
+            record["unexecutedTargets"] = lost
+            return False, [], [record]
+        units = [
+            (name, [*argv, "--exact", *only_cases[name]], where, local)
+            for name, argv, where, local in units
+            if only_cases.get(name)
+        ]
+        if not units:
+            print("cargo test: 0 test binaries matching this tier")
+            return True, [], []
+
     executable = Path(units[0][1][0]).resolve()
     target_dir = executable.parents[2] if executable.parent.name == "deps" else root / ("engine" if engine else "lib") / "target"
     cache = target_dir / cache_name
@@ -183,7 +204,7 @@ def run(command, env, cwd, jobs, seconds, root, journal, retry, cache_name):
     start = time.monotonic()
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         results = list(pool.map(lambda unit: target(unit, journal, retry, lock), units))
-    if not wanted:
+    if not wanted and only_cases is None:
         durations = {r["target"]: round(seconds, 1) for r, _, seconds in results if not r["target"].endswith("--doc")}
         try:
             evidence.save_timings(cache, durations)

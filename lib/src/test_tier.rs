@@ -9,22 +9,25 @@
 //!   default (`retier: pending` in the inventory) calls `tool_tier!(pending)` first, so the unit-only run skips it
 //!   too, until a later change moves it to the proof tier.
 //!
+//! - **timing**: wall-clock, sleep, or load-sensitive tests that flake or add load on a busy host. Ignored, with a
+//!   reason `cost:timing: WHY IT DEPENDS ON LOAD/TIMING; WHAT IS NO LONGER CHECKED`, and run with `--tier timing`.
+//!
 //! Without the variable, nothing is skipped.
 
 /// The environment variable that picks the tiers a run includes.
 pub const VARIABLE: &str = "JVMCONTRACT_TEST_TIER";
 
-/// Whether this run skips the tool tier: `JVMCONTRACT_TEST_TIER=unit`. Unset, empty, `tool` and `proof` include it.
-/// Any other value panics, so that a misspelt tier fails the run instead of running everything.
+/// Whether this run skips the tool tier: `JVMCONTRACT_TEST_TIER=unit`. Unset, empty, `tool`, `proof` and `timing`
+/// include it. Any other value panics, so that a misspelt tier fails the run instead of running everything.
 pub fn unit_only() -> bool {
     unit_only_under(std::env::var(VARIABLE).ok().as_deref())
 }
 
 fn unit_only_under(value: Option<&str>) -> bool {
     match value {
-        None | Some("" | "tool" | "proof") => false,
+        None | Some("" | "tool" | "proof" | "timing") => false,
         Some("unit") => true,
-        Some(other) => panic!("{VARIABLE}={other:?}: the tiers are unit, tool and proof"),
+        Some(other) => panic!("{VARIABLE}={other:?}: the tiers are unit, tool, proof and timing"),
     }
 }
 
@@ -75,13 +78,13 @@ mod tests {
     #[test]
     fn only_the_unit_tier_skips_the_tool_tier() {
         assert!(unit_only_under(Some("unit")));
-        for value in [None, Some(""), Some("tool"), Some("proof")] {
+        for value in [None, Some(""), Some("tool"), Some("proof"), Some("timing")] {
             assert!(!unit_only_under(value), "{value:?}");
         }
     }
 
     #[test]
-    #[should_panic(expected = "the tiers are unit, tool and proof")]
+    #[should_panic(expected = "the tiers are unit, tool, proof and timing")]
     fn a_misspelt_tier_fails_the_run() {
         unit_only_under(Some("units"));
     }

@@ -557,7 +557,7 @@ COST_IMPORT = ('sys.path.append(str(Path(__file__).resolve().parents[{depth}] / 
                'from cost_tier import cost  # noqa: E402\n')
 COST_IMPORT_RX = re.compile(r'sys\.path\.append\(str\(Path\(__file__\)\.resolve\(\)\.parents\[\d+\] / "lib/tools"\)\)\n'
                             r'from cost_tier import cost  # noqa: E402\n')
-_RANK = (None, "tool", "pending", "proof")
+_RANK = (None, "tool", "pending", "proof", "timing")
 
 
 def _lines(src: str) -> list[str]:
@@ -567,11 +567,13 @@ def _lines(src: str) -> list[str]:
 
 
 def wanted_cost_tag(row: dict | None) -> str | None:
-    """The `@cost` tag a Python test's inventory row asks for: `pending` for `retier: pending`, `proof` for a test
-    the default run skips as proof tier, `tool` for the tool tier, None for the unit tier (and a test the inventory
-    doesn't list)."""
+    """The `@cost` tag a Python test's inventory row asks for: `timing` for a timing/load-sensitive test, `proof` for
+    a test the default run skips as proof tier, `pending` for `retier: pending`, `tool` for the tool tier, None for
+    the unit tier (and a test the inventory doesn't list)."""
     if row is None or row["tier"] == "unit":
         return None
+    if row["tier"] == "timing":
+        return "timing"
     if row.get("ignored") is not None:
         return "proof"
     return "pending" if row.get("retier") == "pending" else "tool"
