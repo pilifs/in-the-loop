@@ -12,25 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T02:58:48.982Z",
-  "duration_seconds": 1385,
+  "ended": "2026-12-24T04:08:08.611Z",
+  "duration_seconds": 5545,
   "stats": {
     "turns": 1,
-    "api_calls": 51,
-    "tool_calls": 106,
-    "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 468424,
+    "api_calls": 160,
+    "tool_calls": 259,
+    "tool_errors": 2,
+    "compactions": 1,
+    "peak_context_tokens": 560500,
     "usage": {
-      "input_tokens": 102,
-      "output_tokens": 108067,
-      "cache_read_input_tokens": 13639470,
-      "cache_creation_input_tokens": 454307
+      "input_tokens": 322,
+      "output_tokens": 330266,
+      "cache_read_input_tokens": 51080346,
+      "cache_creation_input_tokens": 1037708
     }
   },
   "tools": {
-    "Bash": 104,
+    "Bash": 255,
     "Read": 1,
+    "TaskStop": 1,
+    "ToolSearch": 1,
     "Write": 1
   },
   "files_touched": [
@@ -40,24 +42,38 @@
     {
       "index": 0,
       "started": "2026-12-24T02:35:44.105Z",
-      "ended": "2026-12-24T02:58:48.982Z",
+      "ended": "2026-12-24T03:09:04.932Z",
       "turns": 1,
-      "api_calls": 51,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 102,
-        "output_tokens": 108067,
-        "cache_read_input_tokens": 13639470,
-        "cache_creation_input_tokens": 454307
+        "input_tokens": 136,
+        "output_tokens": 157903,
+        "cache_read_input_tokens": 22505406,
+        "cache_creation_input_tokens": 546383
       },
-      "peak_context_tokens": 468424
+      "peak_context_tokens": 560500
+    },
+    {
+      "index": 1,
+      "started": "2026-12-24T03:12:13.715Z",
+      "ended": "2026-12-24T04:08:08.611Z",
+      "turns": 0,
+      "api_calls": 92,
+      "usage": {
+        "input_tokens": 186,
+        "output_tokens": 172363,
+        "cache_read_input_tokens": 28574940,
+        "cache_creation_input_tokens": 491325
+      },
+      "peak_context_tokens": 505442
     }
   ],
   "log": {
-    "sha256": "73c42872adc18c5309dca99f30399dced05a0de28067b186316814532e3be289",
-    "bytes": 1172254,
-    "lines": 636,
+    "sha256": "d682004315d10e9f097765eecfccf17a82339b799488e374edafe458c24f842f",
+    "bytes": 2625079,
+    "lines": 1701,
     "gzip_bytes": null,
-    "cutId": "8b6528b2c91afb172d346e374cb13cdf273e453a630f162016e5db4d61a19ee1",
+    "cutId": "ccb77f3ff5b301385eae64c3be89044126aa685e4aecfb262c3cad871ceca4cf",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -78,6 +94,14 @@
       "summary": "Queue the baseline of the arithmetic claims (verification pending)",
       "body": "The first of two measurements for proof-01-arithmetic: every registered claim on the checker as it stands at the registration, lib tree 78fdb2b27942. The batch is proof-01-baseline, fifteen jobs that share the seven cases out so that they run side by side. Its map is verification/batches/proof-01-baseline.json.\n\nA probe of case A1 ran first, to try the driver. The JVM tables came out as predicted on both pins. The checker stopped at Long.numberOfTrailingZeros or Integer.numberOfTrailingZeros in every obligation that calls one, and refuted the one control that calls neither. The other six cases have not been measured.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "73c42872adc18c5309dca99f30399dced05a0de28067b186316814532e3be289"
+    },
+    {
+      "change_id": "pyktqovvyqoukxnnzrqswtuumuztytlu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Decide integer JDK calls and reciprocal divisions exactly",
+      "body": "The strict native checker stopped at the first JDK helper it had no circuit for: Long.numberOfTrailingZeros in Commons Lang's BitField, String.valueOf(int) in the class initializer of Jackson's NumberOutput. One table now gives each integer method its circuit by owner, name and descriptor, and the gap scan reads the same table. Any other static JDK method over integers runs from the selected image's bytecode when nothing it reaches is a gap.\n\nA product by a constant shifted right by a constant is taken for the division it stands for, where the path proves the operand inside the exact range on which the two agree. Jackson's n * 274877907L >>> 38 against n / 1000 takes 0.04 s over every non-negative int. The baseline did not decide it in 120 s. Wrong constants, shifts and a missing guard are still refuted.\n\nA new test holds the interpreter and the checker to the JVM and proves each integer circuit equal to the JDK's own bytecode on every operand, but for multiplyExact on a long. It showed wrong values in some thirty of the interpreter's models, which are corrected. The interpreter now refuses letters outside the Unicode blocks where its tables and the JDK's agree.\n\nA pair of versions whose parameters are named like the generated claim's variables compiles again (Jackson's outputInt(int, byte[] b, int)).\n\nChecked with test_costs.py run --changed (14 of 14), and with the new test on JDK 25.0.5 and 21.0.13. The registered cases are measured next, on the pipeline.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d682004315d10e9f097765eecfccf17a82339b799488e374edafe458c24f842f"
     }
   ],
   "logs": {
@@ -96,6 +120,15 @@
       "lines": 636,
       "gzip_bytes": null,
       "cutId": "8b6528b2c91afb172d346e374cb13cdf273e453a630f162016e5db4d61a19ee1",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "d682004315d10e9f097765eecfccf17a82339b799488e374edafe458c24f842f": {
+      "url": null,
+      "bytes": 2625079,
+      "lines": 1701,
+      "gzip_bytes": null,
+      "cutId": "ccb77f3ff5b301385eae64c3be89044126aa685e4aecfb262c3cad871ceca4cf",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

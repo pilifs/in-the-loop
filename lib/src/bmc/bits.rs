@@ -264,6 +264,11 @@ pub struct Blaster {
     lazy: Vec<Lazy>,
     divisions: HashMap<(Bits, Bits), usize>,
     products: HashMap<(Bits, Bits), usize>,
+    /// The products by a constant, each with its other factor and the constant: what a right shift of one may be a
+    /// division by ([`super::reciprocal`]).
+    scaled: HashMap<Bits, (Bits, i64)>,
+    /// The products of a quotient and its divisor, by the division: a dividend less one of them is its remainder.
+    aligned: HashMap<Bits, usize>,
     /// How many functional-consistency lemmas have been added ([`Blaster::inconsistent_pair`]).
     pub congruences: u64,
     /// How many clauses have been added, for reporting.
@@ -379,7 +384,7 @@ impl Blaster {
         let words = solver.terms().is_some();
         assert!(!(words && transcript.is_some()), "a transcript records clauses, and this solver is given terms");
         let call_boundary = transcript.as_ref().map(|_| String::new());
-        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
+        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), scaled: HashMap::new(), aligned: HashMap::new(), congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
         b.clause(&[TRUE]);
         b
     }
@@ -913,6 +918,10 @@ impl Blaster {
     }
 
     pub fn sub(&mut self, a: &Bits, b: &Bits) -> Bits {
+        // a - (a - a % d) is a % d, whatever a and d are.
+        if let Some(l) = self.aligned.get(b).map(|&i| &self.lazy[i]).filter(|l| l.a == *a) {
+            return l.r.clone();
+        }
         if self.words {
             return if is_zero_const(b) { a.clone() } else { self.encoding(|s| s.word(WordOp::Sub, &[a, b])) };
         }
@@ -927,10 +936,24 @@ impl Blaster {
 
     /// Two's-complement multiplication, modulo the width (as `imul` and `lmul` are).
     pub fn mul(&mut self, a: &Bits, b: &Bits) -> Bits {
-        if self.words {
-            return self.mul_word(a, b);
+        let product = if self.words { self.mul_word(a, b) } else { self.encoding(|s| s.mul_built(a, b)) };
+        // Of an int or a long alone. A double-width product has no value a constant could hold.
+        if matches!(a.len(), 32 | 64) {
+            let factor = match (self.constant_value(a), self.constant_value(b)) {
+                (None, Some(c)) => Some((a, c)),
+                (Some(c), None) => Some((b, c)),
+                _ => None,
+            };
+            if let Some((x, c)) = factor {
+                self.scaled.insert(product.clone(), (x.clone(), c));
+            }
         }
-        self.encoding(|s| s.mul_built(a, b))
+        product
+    }
+
+    /// The factor and the constant a word is the product of, where it was built as one.
+    pub fn scaled(&self, product: &Bits) -> Option<(Bits, i64)> {
+        self.scaled.get(product).cloned()
     }
 
     /// A product for a solver that takes terms: a factor of zero or one folds, any other is one word-level operation.
@@ -1084,12 +1107,14 @@ impl Blaster {
         if self.words {
             return self.mul_word(a, b);
         }
+        if let Some(i) = self.lazy.iter().position(|l| l.op == Op::DivRem && ((l.q == *a && l.b == *b) || (l.q == *b && l.b == *a))) {
+            let (dividend, remainder) = (self.lazy[i].a.clone(), self.lazy[i].r.clone());
+            let product = self.sub(&dividend, &remainder);
+            self.aligned.insert(product.clone(), i);
+            return product;
+        }
         if a.iter().all(|&l| is_const(l)) || b.iter().all(|&l| is_const(l)) {
             return self.mul(a, b);
-        }
-        if let Some(l) = self.lazy.iter().find(|l| l.op == Op::DivRem && ((l.q == *a && l.b == *b) || (l.q == *b && l.b == *a))) {
-            let (dividend, remainder) = (l.a.clone(), l.r.clone());
-            return self.sub(&dividend, &remainder);
         }
         let key = if a <= b { (a.clone(), b.clone()) } else { (b.clone(), a.clone()) };
         if let Some(&i) = self.products.get(&key) {

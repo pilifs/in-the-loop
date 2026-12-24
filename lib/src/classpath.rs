@@ -422,6 +422,8 @@ pub struct ClassPath {
     /// Whether the own checker runs each class initializer asked about ([`crate::bmc::gaps::runs_initializer`]): a
     /// function of the class path alone.
     pub(crate) initializer_runs: RefCell<HashMap<String, bool>>,
+    /// Whether a static JDK method runs from the image, decided once ([`crate::bmc::gaps::runs_from_image`]).
+    pub(crate) image_runs: RefCell<HashMap<(String, String, String), bool>>,
     plain_buffer_formatter: std::cell::OnceCell<bool>,
     string_unit_replacement: std::cell::OnceCell<bool>,
     legacy_text: std::cell::OnceCell<bool>,
@@ -467,7 +469,7 @@ impl ClassPath {
     /// An empty class path with no JDK. Add entries with [`add`](Self::add) and a JDK with
     /// [`with_default_jdk`](Self::with_default_jdk).
     pub fn new() -> ClassPath {
-        ClassPath { entries: Vec::new(), previous: None, jar_release: configured_jar_release(), observations: configured_observations(), jdk: None, legacy_boot: None, hierarchy: Default::default(), methods: Default::default(), fields: Default::default(), models: true, cache: RefCell::new(HashMap::new()), classes: RefCell::new(None), initializer_runs: Default::default(), plain_buffer_formatter: Default::default(), string_unit_replacement: Default::default(), legacy_text: Default::default(), reflection_copies: Default::default(), thread_local_keys: Default::default(), class_table_image: Default::default(), jar_resource_image: Default::default(), properties_reader_image: Default::default(), system_properties_image: Default::default(), linked_map_image: Default::default(), soft_queue_image: Default::default(), generic_interface_image: Default::default(), byte_array_view_image: Default::default(), reference_array_handle_image: Default::default(), wildcard_type_image: Default::default(), method_return_image: Default::default(), explicit_utc: Default::default(), string_buffer_layout: Default::default(), basic_base64: Default::default(), heap_buffer_copy: Default::default(), concurrent_table_layout: Default::default(), decimal_tables_image: Default::default(), observed_initializers: Default::default(), requested_models: Default::default(), loading: Default::default(), refusals: Default::default(), jdk_packages: Default::default() }
+        ClassPath { entries: Vec::new(), previous: None, jar_release: configured_jar_release(), observations: configured_observations(), jdk: None, legacy_boot: None, hierarchy: Default::default(), methods: Default::default(), fields: Default::default(), models: true, cache: RefCell::new(HashMap::new()), classes: RefCell::new(None), initializer_runs: Default::default(), image_runs: Default::default(), plain_buffer_formatter: Default::default(), string_unit_replacement: Default::default(), legacy_text: Default::default(), reflection_copies: Default::default(), thread_local_keys: Default::default(), class_table_image: Default::default(), jar_resource_image: Default::default(), properties_reader_image: Default::default(), system_properties_image: Default::default(), linked_map_image: Default::default(), soft_queue_image: Default::default(), generic_interface_image: Default::default(), byte_array_view_image: Default::default(), reference_array_handle_image: Default::default(), wildcard_type_image: Default::default(), method_return_image: Default::default(), explicit_utc: Default::default(), string_buffer_layout: Default::default(), basic_base64: Default::default(), heap_buffer_copy: Default::default(), concurrent_table_layout: Default::default(), decimal_tables_image: Default::default(), observed_initializers: Default::default(), requested_models: Default::default(), loading: Default::default(), refusals: Default::default(), jdk_packages: Default::default() }
     }
 
     pub(crate) fn with_previous(mut self, previous: Option<std::sync::Arc<crate::relocate::Previous>>) -> Self {
@@ -2129,11 +2131,12 @@ impl ClassPath {
         self.state_image_class(implementation).is_some_and(|c| c.method("charsToString", "()Ljava/lang/String;").is_some())
     }
 
-    /// Numeric code executed from the selected JDK image. Factories follow their actual
+    /// Numeric code executed from the selected JDK image: the methods listed, and any static function of integers
+    /// whose bytecode the engine reproduces ([`crate::bmc::gaps::runs_from_image`]). Factories follow their actual
     /// allocation and cache branches. The hypot implementation includes the FdLibm helpers
     /// the selected image calls. An additional helper can produce a named refusal.
     pub(crate) fn numeric_image_method(&self, owner: &str, name: &str, descriptor: &str) -> Option<(Rc<ClassFile>, Method)> {
-        if !Self::surrogate_arithmetic(owner, name, descriptor) && !matches!((owner, name, descriptor),
+        let listed = Self::surrogate_arithmetic(owner, name, descriptor) || matches!((owner, name, descriptor),
             ("java/lang/Math" | "java/lang/StrictMath", "hypot", "(DD)D")
             | ("java/lang/String", "valueOf", "(J)Ljava/lang/String;")
             | ("java/lang/Byte" | "java/lang/Short" | "java/lang/Integer" | "java/lang/Long" | "java/lang/Float" | "java/lang/Double",
@@ -2200,15 +2203,15 @@ impl ClassPath {
             | ("java/lang/Long" | "java/lang/Integer", "longValue", "()J")
             | ("java/lang/Byte", "<init>", "(B)V") | ("java/lang/Short", "<init>", "(S)V")
             | ("java/lang/Long", "<init>", "(J)V") | ("java/lang/Float", "<init>", "(F)V")
-            | ("java/lang/Double", "<init>", "(D)V") | ("java/lang/Number", "<init>", "()V"))
-        {
+            | ("java/lang/Double", "<init>", "(D)V") | ("java/lang/Number", "<init>", "()V"));
+        if !listed && !crate::bmc::gaps::runs_from_image(self, owner, name, descriptor) {
             return None;
         }
         let Loaded { class, origin: Origin::Jdk } = self.load(owner).ok()?? else { return None };
         let method = class.method(name, descriptor)?.clone();
         method.code.as_ref()?;
-        // multiplyHigh specifies the exact high word of the signed 128-bit product.
-        if name != "multiplyHigh" && matches!(owner, "java/lang/Math" | "java/lang/StrictMath" | "java/lang/FdLibm" | "java/lang/FdLibm$Hypot")
+        // multiplyHigh specifies the exact high word of the signed 128-bit product, as every function of integers does its result.
+        if listed && name != "multiplyHigh" && matches!(owner, "java/lang/Math" | "java/lang/StrictMath" | "java/lang/FdLibm" | "java/lang/FdLibm$Hypot")
             && method.annotations(&class.pool).ok()?.iter().any(|a| matches!(a.type_name.rsplit('/').next(), Some("IntrinsicCandidate" | "HotSpotIntrinsicCandidate"))) {
             return None;
         }

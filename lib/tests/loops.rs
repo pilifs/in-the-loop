@@ -170,7 +170,7 @@ fn an_exhausted_unwinding_is_the_first_stop_with_its_trip_count_and_a_covering_b
     assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
     let problem = o.problem.clone().expect("a reason");
     assert!(problem.starts_with("the unwinding of 1 loop was exhausted at --unwind 32, and that is the first stop: loops.Table.fill (line 13, pc 3), which goes round 65 times: --unwind 65 covers it. "), "{problem}");
-    let gap_at = problem.find("jdk-static-method:java.lang.Integer.numberOfTrailingZeros(I)I").expect("the gap is still named");
+    let gap_at = problem.find("jdk-static-method:java.lang.Character.getNumericValue(I)I").expect("the gap is still named");
     assert!(problem.find("loops.Table.fill").unwrap() < gap_at, "{problem}");
     assert!(problem.ends_with("Run it again with --unwind 65 before closing anything else: with every iteration unwound, what follows may not be reached"), "{problem}");
     let search = o.search.as_ref().expect("a run");

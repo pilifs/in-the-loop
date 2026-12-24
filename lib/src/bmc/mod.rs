@@ -64,7 +64,8 @@
 //! | class initialization (JVMS §5.5), at the first `new`, `getstatic`, `putstatic` or `invokestatic` of an application class | implemented ([`Engine::initialise`]): the class's superclass, then the superinterfaces that declare a default method ([`gaps::initialization_supers`]), then its `<clinit>`, run as bytecode; a use from inside its own initialization goes on; an exception that leaves a `<clinit>` is thrown as an `ExceptionInInitializerError` (an `Error` as it is), and a later use of the class, or of one that waited on it, throws `NoClassDefFoundError`. A JDK class is taken to be initialized already |
 //! | a `<clinit>` outside the fragment ([`gaps::runs_initializer`]: one that reaches what the engine refuses, or reads or writes a static of a class whose `<clinit>` is outside; a gap inside one it runs is met there) | gap: `class-initializer`, met where the JVM would run it; under assume, or closed by a contract that it throws nothing, taken to have run, its static fields then known only as constants |
 //! | the `<clinit>` of a class named by `--observed-initializer` ([`Options::observed`], [`crate::observed`]) | not run and no gap: the path takes the static state the initializer left on a JVM, as far as the observation holds it (a field it holds no value of is refused where it is read), and the run states what that rests on ([`Outcome::assumed`]) |
-//! | `invokestatic` of `Math`/`StrictMath`/`Integer`/`Long`/`Boolean` operations ([`models_jdk_static`]) | modelled in [`Engine::call_jdk_static`], each as its Javadoc specifies, exceptions included |
+//! | `invokestatic` of `Math`/`StrictMath`/`Integer`/`Long`/`Boolean` operations ([`models_jdk_static`]) | modelled in [`Engine::call_jdk_static`] by the circuits of [`integers`], exceptions included |
+//! | `invokestatic` of any other JDK method that takes integers and gives one or a `String`, when nothing its bytecode reaches is a gap or refused ([`gaps::runs_from_image`]) | runs the selected image's bytecode |
 //! | `invokestatic` of `Objects.requireNonNull(Object)` and `(Object, String)`, and of `Pattern.compile(String)` ([`models_jdk_reference_static`]) | modelled in [`Engine::call_jdk_static`]: `requireNonNull` returns its argument or throws `NullPointerException`; `compile` throws it for null, returns a new `Pattern` with no content (its methods the JDK calls they name) for a constant regular expression of the plain form ([`crate::jdk_facts::plain_regex`]), which the JDK compiles whatever it is, and is the gap `jdk-static-method` for any other |
 //! | `invokestatic` of `String.valueOf(Object)` | the argument itself for a String, the interned `"null"` for null; for any other object the gap `jdk-static-method` (the object's `toString()`), which the scan names wherever the call is |
 //! | `Math.hypot(double, double)` and `StrictMath.hypot` on a JDK image | runs the selected image's bytecode, including the FdLibm scaling and high-word helpers. Its synthetic assertion flags cover both settings. Floor and ceiling use bounded operand coverage. `atan2` is exact on nonzero axes, preserving signed zero and quadrant. |
@@ -130,6 +131,7 @@ mod reference_queues;
 pub(crate) mod reference_inputs;
 pub(crate) mod row_jbmc;
 mod generic_interfaces;
+mod integers;
 mod map_views;
 mod enum_universe;
 pub mod bits;
@@ -146,6 +148,7 @@ pub use loops::{covering_unwind, exhausted_text, Exhausted};
 mod observed;
 pub(crate) mod regex;
 pub(crate) use regex::compiles_constant;
+mod reciprocal;
 mod reflection;
 mod thread_locals;
 pub mod runtime;
@@ -389,6 +392,10 @@ pub struct Outcome {
     pub refined: u64,
     pub multiplications: u64,
     pub refined_multiplications: u64,
+    /// How many right shifts were of a product by a reciprocal, and how many of those the path proved within its
+    /// limit, so that they were taken for the division ([`reciprocal`]).
+    pub reciprocals: u64,
+    pub reciprocals_proved: u64,
     /// How many word-level operations the solver was given as terms, when it takes terms ([`sat::Terms`]); zero
     /// when it is given clauses.
     pub word_operations: u64,
@@ -483,6 +490,8 @@ impl Outcome {
             divisions_built: self.refined,
             multiplications: self.multiplications,
             multiplications_built: self.refined_multiplications,
+            reciprocals: self.reciprocals,
+            reciprocals_proved: self.reciprocals_proved,
             word_operations: self.word_operations,
             finite_queries: self.finite_queries,
             variables: self.variables,
@@ -546,6 +555,11 @@ pub struct Stats {
     pub divisions_built: u64,
     pub multiplications: u64,
     pub multiplications_built: u64,
+    /// Shifts of a product by a reciprocal, and those taken for a division. Absent where there is none.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub reciprocals: u64,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub reciprocals_proved: u64,
     /// Absent for a solver given clauses.
     #[serde(skip_serializing_if = "is_zero")]
     pub word_operations: u64,
@@ -1523,6 +1537,9 @@ struct Engine<'a> {
     assumed: std::collections::BTreeSet<String>,
     /// Mathematical brackets are reusable. Each invocation still gets its own rounding choice.
     trig_brackets: HashMap<(trig::Function, u64), (u64, u64)>,
+    /// See [`Outcome::reciprocals`].
+    reciprocals: u64,
+    reciprocals_proved: u64,
     assumption_ids: BTreeMap<String, String>,
     /// The loops an invariant covered past the bound ([`loops`]), for the outcome.
     loops: std::collections::BTreeSet<String>,
@@ -1673,6 +1690,8 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         object_arrays: Vec::new(),
         assumed: Default::default(),
         trig_brackets: HashMap::new(),
+        reciprocals: 0,
+        reciprocals_proved: 0,
         assumption_ids: Default::default(),
         loops: Default::default(),
         exhausted: Default::default(),
@@ -1736,6 +1755,8 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         refined: engine.b.divisions().1,
         multiplications: engine.b.multiplications().0,
         refined_multiplications: engine.b.multiplications().1,
+        reciprocals: engine.reciprocals,
+        reciprocals_proved: engine.reciprocals_proved,
         word_operations: engine.b.word_operations() as u64,
         finite_queries: engine.b.finite_queries(),
         seconds: started.elapsed().as_secs_f64(),
@@ -2315,6 +2336,20 @@ impl<'a> Engine<'a> {
             Some(false) if model_takes_then => Ok(Sides::Then),
             _ => Ok(Sides::Else),
         }
+    }
+
+    /// Whether every input of the path makes `c` true, asked within a branch probe's budget. No answer in it is no,
+    /// so that a rule resting on `c` is left out. The path keeps its models.
+    fn implied(&mut self, path: &mut Path, c: Lit) -> Result<bool, Stop> {
+        if c == TRUE || path.cond.contains(&c) {
+            return Ok(true);
+        }
+        if c == FALSE || path.cond.contains(&-c) || path.models.iter_mut().any(|model| !self.b.holds(model, c)) {
+            return Ok(false);
+        }
+        let mut assumptions = path.cond.clone();
+        assumptions.push(-c);
+        Ok(self.probe(&assumptions)? == Some(false))
     }
 
     /// Splits the path on `c` when both sides are feasible: the twin returned takes the then side when
@@ -6767,8 +6802,11 @@ impl<'a> Engine<'a> {
                 return self.branch_throw(path, zero, "java/lang/ArithmeticException", value);
             }
             ArithOp::Shl => self.b.shl(&x, &y),
-            ArithOp::Shr => self.b.shr(&x, &y),
-            ArithOp::Ushr => self.b.ushr(&x, &y),
+            ArithOp::Shr | ArithOp::Ushr => match self.reciprocal_quotient(path, &x, &y, op == ArithOp::Shr)? {
+                Some(quotient) => quotient,
+                None if op == ArithOp::Shr => self.b.shr(&x, &y),
+                None => self.b.ushr(&x, &y),
+            },
             ArithOp::And => self.b.and_bits(&x, &y),
             ArithOp::Or => self.b.or_bits(&x, &y),
             ArithOp::Xor => self.b.xor_bits(&x, &y),
@@ -6779,8 +6817,8 @@ impl<'a> Engine<'a> {
         Ok(None)
     }
 
-    /// The JDK's static methods the engine models: the exact and floor arithmetic of `Math`, the comparisons
-    /// of the integer wrappers, and their `numberOfLeadingZeros`. [`models_jdk_static`] lists the same arms, for the gap scan.
+    /// The JDK's static methods the engine models: the arithmetic of `Math` and the integer wrappers from their one
+    /// table ([`integers`]), which the gap scan reads too, and the models over references, strings and the runtime.
     fn call_jdk_static(&mut self, path: &mut Path, owner: &str, name: &str, descriptor: &str, parsed: &MethodDescriptor, args: Vec<Val>) -> Step {
         if floating::models_static(owner, name, descriptor) {
             return self.floating_static(path, owner, name, &args);
@@ -6862,152 +6900,14 @@ impl<'a> Engine<'a> {
             None => return unsupported(format!("{}.{name}{descriptor}", owner.replace('/', "."))),
         };
         let wrap = |b: Bits| if b.len() == 64 { Val::J(b) } else { Val::I(b) };
-        let result = match (owner, name) {
-            ("java/lang/Math" | "java/lang/StrictMath", "addExact" | "subtractExact" | "multiplyExact" | "negateExact" | "incrementExact" | "decrementExact" | "toIntExact" | "absExact") => {
-                let (value, overflow) = match name {
-                    "addExact" => {
-                        let r = self.b.add(&a[0], &a[1]);
-                        // Overflow if the operands agree in sign and the result does not.
-                        let same = -self.b.xor(self.b.negative(&a[0]), self.b.negative(&a[1]));
-                        let differs = self.b.xor(self.b.negative(&a[0]), self.b.negative(&r));
-                        let o = self.b.and(same, differs);
-                        (r, o)
-                    }
-                    "subtractExact" => {
-                        let r = self.b.sub(&a[0], &a[1]);
-                        let differ = self.b.xor(self.b.negative(&a[0]), self.b.negative(&a[1]));
-                        let changed = self.b.xor(self.b.negative(&a[0]), self.b.negative(&r));
-                        let o = self.b.and(differ, changed);
-                        (r, o)
-                    }
-                    "multiplyExact" => {
-                        // (JI)J widens the int; the product is exact iff it fits in the width, checked on the
-                        // double-width product.
-                        let width = a[0].len();
-                        let x = self.b.sext(&a[0], 2 * width);
-                        let y = if a[1].len() == width { self.b.sext(&a[1], 2 * width) } else { self.b.sext(&a[1], 2 * width) };
-                        let wide = self.b.mul(&x, &y);
-                        let r = self.b.trunc(&wide, width);
-                        let back = self.b.sext(&r, 2 * width);
-                        let o = -self.b.eq(&wide, &back);
-                        (r, o)
-                    }
-                    "negateExact" => {
-                        let r = self.b.neg(&a[0]);
-                        let min = self.b.constant(if a[0].len() == 64 { i64::MIN } else { i64::from(i32::MIN) }, a[0].len());
-                        let o = self.b.eq(&a[0], &min);
-                        (r, o)
-                    }
-                    "incrementExact" | "decrementExact" => {
-                        let one = self.b.constant(1, a[0].len());
-                        let r = if name == "incrementExact" { self.b.add(&a[0], &one) } else { self.b.sub(&a[0], &one) };
-                        let limit = self.b.constant(if name == "incrementExact" { if a[0].len() == 64 { i64::MAX } else { i64::from(i32::MAX) } } else if a[0].len() == 64 { i64::MIN } else { i64::from(i32::MIN) }, a[0].len());
-                        let o = self.b.eq(&a[0], &limit);
-                        (r, o)
-                    }
-                    "toIntExact" => {
-                        let r = self.b.trunc(&a[0], 32);
-                        let back = self.b.sext(&r, 64);
-                        let o = -self.b.eq(&a[0], &back);
-                        (r, o)
-                    }
-                    "absExact" => {
-                        let neg = self.b.neg(&a[0]);
-                        let r = self.b.ite_bits(self.b.negative(&a[0]), &neg, &a[0]);
-                        let min = self.b.constant(if a[0].len() == 64 { i64::MIN } else { i64::from(i32::MIN) }, a[0].len());
-                        let o = self.b.eq(&a[0], &min);
-                        (r, o)
-                    }
-                    _ => unreachable!(),
-                };
-                return self.branch_throw(path, overflow, "java/lang/ArithmeticException", wrap(value));
-            }
-            ("java/lang/Math" | "java/lang/StrictMath", "abs") => {
-                let neg = self.b.neg(&a[0]);
-                wrap(self.b.ite_bits(self.b.negative(&a[0]), &neg, &a[0]))
-            }
-            ("java/lang/Math" | "java/lang/StrictMath" | "java/lang/Integer" | "java/lang/Long", "max" | "min") => {
-                let lt = self.b.slt(&a[0], &a[1]);
-                let (x, y) = if name == "max" { (&a[1], &a[0]) } else { (&a[0], &a[1]) };
-                wrap(self.b.ite_bits(lt, x, y))
-            }
-            ("java/lang/Integer" | "java/lang/Long", "sum") => wrap(self.b.add(&a[0], &a[1])),
-            ("java/lang/Math" | "java/lang/StrictMath", "floorDiv" | "floorMod") => {
-                // floorDiv(x, y) = x / y, less one when the signs differ and the division is inexact;
-                // floorMod(x, y) = x - floorDiv(x, y) * y. A second operand narrower than the first is widened.
-                let width = a[0].len();
-                let y = if a[1].len() == width { a[1].clone() } else { self.b.sext(&a[1], width) };
-                let zero = self.b.is_zero(&y);
-                let (q, r) = self.b.sdivrem_lazy(&a[0], &y);
-                let inexact = -self.b.is_zero(&r);
-                let differ = self.b.xor(self.b.negative(&a[0]), self.b.negative(&y));
-                let adjust = self.b.and(inexact, differ);
-                let one = self.b.constant(1, width);
-                let q_less = self.b.sub(&q, &one);
-                let fq = self.b.ite_bits(adjust, &q_less, &q);
-                let value = if name == "floorDiv" {
-                    fq
-                } else {
-                    let r_plus = self.b.add(&r, &y);
-                    let fm = self.b.ite_bits(adjust, &r_plus, &r);
-                    if parsed.ret == Type::Int && width == 64 { self.b.trunc(&fm, 32) } else { fm }
-                };
-                return self.branch_throw(path, zero, "java/lang/ArithmeticException", wrap(value));
-            }
-            ("java/lang/Integer" | "java/lang/Long", "compare") => {
-                let lt = self.b.slt(&a[0], &a[1]);
-                let eq = self.b.eq(&a[0], &a[1]);
-                let minus_one = self.b.constant(-1, 32);
-                let zero = self.b.constant(0, 32);
-                let one = self.b.constant(1, 32);
-                let tail = self.b.ite_bits(eq, &zero, &one);
-                Val::I(self.b.ite_bits(lt, &minus_one, &tail))
-            }
-            ("java/lang/Integer" | "java/lang/Long", "signum") => {
-                let zero = self.b.constant(0, a[0].len());
-                let lt = self.b.slt(&a[0], &zero);
-                let eq = self.b.eq(&a[0], &zero);
-                let minus_one = self.b.constant(-1, 32);
-                let z = self.b.constant(0, 32);
-                let one = self.b.constant(1, 32);
-                let tail = self.b.ite_bits(eq, &z, &one);
-                Val::I(self.b.ite_bits(lt, &minus_one, &tail))
-            }
-            ("java/lang/Integer", "toUnsignedLong") => Val::J(self.b.zext(&a[0], 64)),
-            ("java/lang/Integer" | "java/lang/Long", "rotateLeft" | "rotateRight") => {
-                let negative = self.b.neg(&a[1]);
-                let (left, right) = if name == "rotateLeft" { (&a[1], &negative) } else { (&negative, &a[1]) };
-                let upper = self.b.shl(&a[0], left);
-                let lower = self.b.ushr(&a[0], right);
-                wrap(self.b.or_bits(&upper, &lower))
-            }
-            ("java/lang/Integer" | "java/lang/Long", "highestOneBit") => {
-                let mut result = a[0].clone();
-                let mut above = FALSE;
-                for bit in result.iter_mut().rev() {
-                    let original = *bit;
-                    *bit = self.b.and(original, -above);
-                    above = self.b.or(above, original);
-                }
-                wrap(result)
-            }
-            ("java/lang/Integer" | "java/lang/Long", "numberOfLeadingZeros") => {
-                // A priority encoder: the zeros above the highest one bit, the width for zero. Each bit, from the
-                // lowest up, overrides the count the bits below it gave.
-                let width = a[0].len();
-                let mut count = self.b.constant(width as i64, 32);
-                for (i, &bit) in a[0].iter().enumerate() {
-                    let here = self.b.constant((width - 1 - i) as i64, 32);
-                    count = self.b.ite_bits(bit, &here, &count);
-                }
-                Val::I(count)
-            }
-            ("java/lang/Boolean", "logicalAnd") => Val::I(self.b.and_bits(&a[0], &a[1])),
-            ("java/lang/Boolean", "logicalOr") => Val::I(self.b.or_bits(&a[0], &a[1])),
-            ("java/lang/Boolean", "logicalXor") => Val::I(self.b.xor_bits(&a[0], &a[1])),
-            _ => return unsupported(format!("{}.{name}{descriptor}", owner.replace('/', "."))),
+        let Some(method) = integers::method(owner, name, descriptor) else {
+            return unsupported(format!("{}.{name}{descriptor}", owner.replace('/', ".")));
         };
-        self.push(path, result);
+        let (value, overflow) = method.circuit(&mut self.b, &a, parsed.ret != Type::Long);
+        if overflow != FALSE {
+            return self.branch_throw(path, overflow, "java/lang/ArithmeticException", wrap(value));
+        }
+        self.push(path, wrap(value));
         self.advance(path);
         Ok(None)
     }
@@ -7019,17 +6919,10 @@ pub fn models_string_method(owner: &str, name: &str, descriptor: &str) -> bool {
     owner == STRING && (matches!((name, descriptor), ("length", "()I") | ("isEmpty", "()Z") | ("charAt", "(I)C") | ("equals", "(Ljava/lang/Object;)Z") | ("hashCode", "()I") | ("startsWith", "(Ljava/lang/String;)Z") | ("toString", "()Ljava/lang/String;")) || strings::models(name, descriptor) || locale::models_string(name, descriptor) || regex::models_string(name, descriptor) || bytes::models_string(name, descriptor) || crate::models::entry(STRING, name, descriptor).is_some())
 }
 
-/// Whether [`Engine::call_jdk_static`] models `owner.name`: the arms of its match, for [`gaps::scan`], which counts
-/// such a call as reproduced exactly rather than a gap.
-pub fn models_jdk_static(owner: &str, name: &str) -> bool {
-    matches!(
-        (owner, name),
-        ("java/lang/Math" | "java/lang/StrictMath", "addExact" | "subtractExact" | "multiplyExact" | "negateExact" | "incrementExact" | "decrementExact" | "toIntExact" | "absExact" | "abs" | "max" | "min" | "floorDiv" | "floorMod")
-            | ("java/lang/Integer" | "java/lang/Long", "max" | "min" | "sum" | "compare" | "signum")
-            | ("java/lang/Integer", "toUnsignedLong")
-            | ("java/lang/Integer" | "java/lang/Long", "numberOfLeadingZeros" | "highestOneBit" | "rotateLeft" | "rotateRight")
-            | ("java/lang/Boolean", "logicalAnd" | "logicalOr" | "logicalXor")
-    )
+/// Whether [`Engine::call_jdk_static`] models the static call `owner.name(descriptor)` over integers and booleans, by
+/// the table the engine runs it from ([`integers`]): such a call is reproduced exactly, and no gap.
+pub fn models_jdk_static(owner: &str, name: &str, descriptor: &str) -> bool {
+    integers::method(owner, name, descriptor).is_some()
 }
 
 /// Whether [`Engine::call_jdk_static`] models the static call `owner.name(descriptor)` over references:

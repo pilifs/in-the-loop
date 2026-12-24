@@ -24,7 +24,7 @@ public final class Table {
         if (PRINTABLE[b]) {
             return b;
         }
-        return Integer.numberOfTrailingZeros(b | 0x100);
+        return Character.getNumericValue(b | 0x100);
     }
 
     /** The same with nothing of the JDK's on the other way: itself where it is printable, else -1. */
@@ -46,7 +46,7 @@ public final class Table {
         if (cells[n - 1]) {
             return n;
         }
-        return Integer.numberOfTrailingZeros(n | 0x100);
+        return Character.getNumericValue(n | 0x100);
     }
 
     private static int input;

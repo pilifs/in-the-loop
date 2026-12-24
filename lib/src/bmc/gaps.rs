@@ -10,7 +10,7 @@
 //! | `string-conversion` | makes a new string without converting its arguments | calls `toString` on an object argument, which may throw (bytecode of javac 9 to 18: from 19 on, javac calls `String.valueOf` first, which the engine refuses) | yes |
 //! | `class-initializer` | takes the class's `<clinit>` to have run already, and thrown nothing (an initializer it does not run, [`runs_initializer`]: one outside its fragment; it runs any other, an enum's included) | runs it at the class's first `new`, `getstatic`, `putstatic` or `invokestatic` (JVMS §5.5), after its superclasses' and those of its superinterfaces that declare a default method, and it may throw (`ExceptionInInitializerError`) or set state | yes |
 //! | `jdk-primitive-method` | nothing: refused as under strict | runs it, and returns a value the engine could only make up (`Random.nextInt(bound)`), or throws | yes |
-//! | `jdk-static-method` | nothing: refused as under strict | runs a static JDK method the engine does not model (`Integer.numberOfTrailingZeros`, `Arrays.fill`), which may return any value, change an argument array, or throw | yes |
+//! | `jdk-static-method` | nothing: refused as under strict | runs a static JDK method the engine neither models nor runs from its bytecode (`HexFormat.isHexDigit`), which may return any value, change an argument array, or throw | yes |
 //! | `missing-body` | (JBMC's stub, [`crate::jbmc_gaps`]) returns any value of its type, or `null` or a new object, and does nothing else | runs a method JBMC has no bytecode for (its class is not on JBMC's class path, or it is abstract or native), which may throw or change its arguments | no: JBMC only |
 //! | `monitor` | (JBMC, [`crate::jbmc_gaps`]) drops `monitorenter` and `monitorexit`: a null monitor throws nothing (this engine implements them: NPE on null) | throws `NullPointerException` at a null monitor | no: JBMC only |
 //! | `invokedynamic` | (JBMC, [`crate::jbmc_gaps`]) takes the call site's value to be zero, `false` or `null`, and runs nothing | links the call site by its bootstrap method and runs what it links: a string concatenation, a record's `equals`, `hashCode` or `toString`, a lambda for a JDK interface | no: JBMC only |
@@ -79,7 +79,7 @@ use std::sync::OnceLock;
 
 use serde::Serialize;
 
-use crate::classfile::{Insn, MemberRef, MethodDescriptor, Type};
+use crate::classfile::{ClassFile, Insn, MemberRef, MethodDescriptor, Type};
 use crate::classpath::ClassPath;
 use crate::Error;
 
@@ -602,7 +602,7 @@ pub fn jdk_static_call(owner: &str, name: &str, descriptor: &str) -> JdkCall {
     if d.params.iter().any(floating) || matches!(d.ret, Type::Float | Type::Double | Type::Array(_)) {
         return JdkCall::Refused;
     }
-    if super::models_jdk_reference_static(owner, name, descriptor) || super::models_jdk_static(owner, name) {
+    if super::models_jdk_reference_static(owner, name, descriptor) || super::models_jdk_static(owner, name, descriptor) {
         return JdkCall::Exact;
     }
     JdkCall::Gap(GapKind::JdkStaticMethod)
@@ -856,6 +856,52 @@ pub fn runs_initializer(cp: &ClassPath, class: &str) -> bool {
             false
         }
     }
+}
+
+/// Whether a method with this descriptor takes integers (a `boolean` and a `char` among them), one at least, and
+/// gives one or a `String`.
+pub(crate) fn over_integers(descriptor: &str) -> bool {
+    let integer = |b: u8| matches!(b, b'Z' | b'B' | b'C' | b'S' | b'I' | b'J');
+    descriptor.strip_prefix('(').and_then(|d| d.split_once(')')).is_some_and(|(params, ret)| !params.is_empty() && params.bytes().all(integer)
+        && (ret == "Ljava/lang/String;" || ret.len() == 1 && ret.bytes().all(integer)))
+}
+
+/// Whether the engine runs the static JDK method `owner.name(descriptor)` from the selected image, rather than
+/// meeting a `jdk-static-method` gap: it is a function of integers, no model stands in for it, and nothing in its
+/// bytecode or in what it calls is a gap or outside the engine's fragment. Reading a static field that is no constant
+/// is outside, so such a method depends on its arguments alone, and its own bytecode is all there is to know of it.
+/// HotSpot puts an instruction in place of a few of them (`Integer.reverse`); Java specifies their results exactly,
+/// which it does not for a floating-point one, and those are left out. The engine and the scan share this through
+/// [`ClassPath::numeric_image_method`], which gives the body.
+pub fn runs_from_image(cp: &ClassPath, owner: &str, name: &str, descriptor: &str) -> bool {
+    if !over_integers(descriptor) {
+        return false;
+    }
+    let key = (owner.to_string(), name.to_string(), descriptor.to_string());
+    if let Some(&runs) = cp.image_runs.borrow().get(&key) {
+        return runs;
+    }
+    // One that reaches itself finds this answer, and stays the gap it was.
+    cp.image_runs.borrow_mut().insert(key.clone(), false);
+    let runs = jdk_static_call(owner, name, descriptor) == JdkCall::Gap(GapKind::JdkStaticMethod) && (|| {
+        let loaded = cp.load(owner).ok()??;
+        let method = loaded.class.method(name, descriptor)?.clone();
+        if loaded.origin != crate::classpath::Origin::Jdk || !method.is_static() || method.access & crate::classfile::flags::SYNCHRONIZED != 0 {
+            return None;
+        }
+        let clean = |w: &Walker| (w.scan.refused.is_empty() && w.scan.gaps.is_empty() && w.deciding_with.is_empty()).then_some(());
+        let mut w = Walker::new(cp, true);
+        w.walk_body(&loaded.class, &method).ok()?;
+        clean(&w)?;
+        while let Some((owner, name, descriptor)) = w.queue.pop_front() {
+            w.walk(&owner, &name, &descriptor).ok()?;
+            clean(&w)?;
+        }
+        w.settle();
+        clean(&w)
+    })().is_some();
+    cp.image_runs.borrow_mut().insert(key, runs);
+    runs
 }
 
 /// The shape of an application class's `<clinit>`, by which Phase 4b of `llm-dlc/loops/engine-priorities.md` counts
@@ -1218,6 +1264,11 @@ impl<'a> Walker<'a> {
         let Some((cf, m)) = self.cp.checker_method(owner, name, descriptor)
             .or_else(|| self.cp.numeric_image_method(owner, name, descriptor))
             .or_else(|| self.cp.library_image_method(owner, name, descriptor)) else { return Ok(()) };
+        self.walk_body(&cf, &m)
+    }
+
+    fn walk_body(&mut self, cf: &ClassFile, m: &crate::classfile::Method) -> Result<(), Error> {
+        let (name, descriptor) = (m.name.as_str(), m.descriptor.as_str());
         let label = format!("{}.{name}{descriptor}", cf.name.replace('/', "."));
         if !self.scan.methods.insert(label) {
             return Ok(());
@@ -1393,7 +1444,9 @@ mod tests {
     /// has the bytecode of is one `--engine auto` asks it about.
     #[test]
     fn a_call_whose_value_the_proof_reads_is_a_gap_with_no_assume_form() {
-        assert_eq!(jdk_static_call("java/lang/Integer", "numberOfTrailingZeros", "(I)I"), JdkCall::Gap(GapKind::JdkStaticMethod));
+        assert_eq!(jdk_static_call("java/lang/Integer", "bitCount", "(I)I"), JdkCall::Gap(GapKind::JdkStaticMethod));
+        assert_eq!(jdk_static_call("java/lang/Integer", "numberOfTrailingZeros", "(I)I"), JdkCall::Exact);
+        assert_eq!(jdk_static_call("java/lang/Long", "numberOfTrailingZeros", "(J)I"), JdkCall::Exact);
         assert_eq!(jdk_static_call("java/lang/Integer", "numberOfLeadingZeros", "(I)I"), JdkCall::Exact);
         assert_eq!(jdk_static_call("java/lang/Long", "numberOfLeadingZeros", "(J)I"), JdkCall::Exact);
         assert_eq!(jdk_static_call("java/util/Arrays", "fill", "([II)V"), JdkCall::Gap(GapKind::JdkStaticMethod));
@@ -1410,13 +1463,13 @@ mod tests {
             assert_eq!(GapKind::from_name(kind.name()), Some(kind));
             assert_eq!(kind.assumable(), !matches!(kind, GapKind::JdkPrimitiveMethod | GapKind::JdkStaticMethod), "{}", kind.name());
         }
-        let ntz = Gap { kind: GapKind::JdkStaticMethod, owner: "java/lang/Integer".into(), name: "numberOfTrailingZeros".into(), descriptor: "(I)I".into() };
-        assert_eq!(ntz.id(Some("25")), "jdk-static-method:java.lang.Integer.numberOfTrailingZeros(I)I@jdk-25");
-        assert!(ntz.jbmc_implements(), "JBMC is given java.lang.Integer's bytecode");
+        let count = Gap { kind: GapKind::JdkStaticMethod, owner: "java/lang/Integer".into(), name: "bitCount".into(), descriptor: "(I)I".into() };
+        assert_eq!(count.id(Some("25")), "jdk-static-method:java.lang.Integer.bitCount(I)I@jdk-25");
+        assert!(count.jbmc_implements(), "JBMC is given java.lang.Integer's bytecode");
         let next = Gap { kind: GapKind::JdkPrimitiveMethod, owner: "java/util/Random".into(), name: "nextInt".into(), descriptor: "(I)I".into() };
         assert!(!next.jbmc_implements(), "JBMC stubs java.util.Random");
         // Under assume, a gap with no approximation is refused, and the others assumed.
-        let met: BTreeMap<Gap, BTreeSet<Site>> = [(ntz, BTreeSet::new()), (Gap { kind: GapKind::JdkConstructor, owner: "java/util/Random".into(), name: "<init>".into(), descriptor: "(J)V".into() }, BTreeSet::new())].into_iter().collect();
+        let met: BTreeMap<Gap, BTreeSet<Site>> = [(count, BTreeSet::new()), (Gap { kind: GapKind::JdkConstructor, owner: "java/util/Random".into(), name: "<init>".into(), descriptor: "(J)V".into() }, BTreeSet::new())].into_iter().collect();
         let treatments: Vec<_> = records(&met, None, Some(GapTreatment::Assumed)).into_iter().map(|r| (r.kind, r.treatment)).collect();
         assert_eq!(treatments, [(GapKind::JdkConstructor, Some(GapTreatment::Assumed)), (GapKind::JdkStaticMethod, Some(GapTreatment::Refused))]);
     }

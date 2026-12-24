@@ -760,7 +760,17 @@ impl<'a> Machine<'a> {
                 return self.invoke(&class, &method, args);
             }
         }
-        natives::invoke_static_jdk(self, owner, name, descriptor, args)
+        if !crate::bmc::gaps::over_integers(descriptor) {
+            return natives::invoke_static_jdk(self, owner, name, descriptor, args);
+        }
+        // A function of integers no native stands in for runs from the image, as the engine runs it.
+        match natives::invoke_static_jdk(self, owner, name, descriptor, args.clone()) {
+            Err(Fault::Unsupported(why)) => match self.cp.numeric_image_method(owner, name, descriptor) {
+                Some((class, method)) if method.is_static() => self.invoke(&class, &method, args),
+                _ => Err(Fault::Unsupported(why)),
+            },
+            answered => answered,
+        }
     }
 
     /// The method of a model that has code for `owner.name(descriptor)`, if the tool models the owner.

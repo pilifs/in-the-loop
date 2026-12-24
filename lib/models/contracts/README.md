@@ -41,14 +41,14 @@ would rest every verdict that used it on whoever wrote it, and `--max-trust 0` r
 
 | Class | Calls | Evidence |
 |---|---|---|
-| `java.lang.Integer` | `numberOfTrailingZeros(int)` | proved |
 | `java.lang.StringBuilder` | `<init>(int)` | tested |
 | `java.util.ArrayList` | `<init>(int)` | tested |
 | `java.util.HashSet` | `<init>(int)` | tested |
 | `java.util.Random` | `<init>(long)`, `nextInt(int)`, `nextBytes(byte[])` | tested |
 
-`Integer.numberOfLeadingZeros` and `Long.numberOfLeadingZeros` had proved contracts here until the tool's own checker
-modelled them exactly (`Engine::call_jdk_static`): a call it reproduces is no gap, and a contract for one is refused,
-so they were taken out with their records. `HashMap.<init>(int)` had a tested contract until the checker ran a
-model of the map (`lib/models/java/util/HashMap.java`): the constructor is the model's, no gap, and its contract
-and records were taken out too.
+`Integer.numberOfLeadingZeros`, `Long.numberOfLeadingZeros` and `Integer.numberOfTrailingZeros` had proved contracts
+here until the tool's own checker reproduced the calls ([one table](../../src/bmc/integers.rs)): such a call is no gap,
+so the contracts were taken out with their records. A static method over integers whose own bytecode is all there is to
+it needs none either: the checker runs it from the JDK image (`gaps::runs_from_image`). `HashMap.<init>(int)` had a
+tested contract until the checker ran a model of the map (`lib/models/java/util/HashMap.java`): the constructor is the
+model's, no gap, and its contract and records were taken out too.

@@ -1309,7 +1309,7 @@ const OUTSIDE_THE_MODELS: &[(&str, &str)] = &[
     ("localeOfAVariantTag", "jdk-static-method:java.util.Locale.forLanguageTag(Ljava/lang/String;)Ljava/util/Locale;"),
     ("defaultLocale", "jdk-static-method:java.util.Locale.getDefault()Ljava/util/Locale;"),
     ("subSequence", "jdk-reference-method:java.lang.CharSequence.subSequence(II)Ljava/lang/CharSequence;"),
-    ("valueOf", "jdk-static-method:java.lang.String.valueOf(I)Ljava/lang/String;"),
+    ("hexString", "jdk-static-method:java.lang.Integer.toHexString(I)Ljava/lang/String;"),
     ("equalLists", "jdk-primitive-method:java.util.List.equals(Ljava/lang/Object;)Z"),
     ("emptyHashCode", "jdk-primitive-method:java.util.List.hashCode()I"),
     ("hashCodeAsObject", "jdk-primitive-method:java.lang.Object.hashCode()I"),
@@ -1378,6 +1378,11 @@ fn an_operation_outside_the_values_models_is_a_named_gap_under_strict() {
         }
     }
     assert!(wrong.is_empty(), "{} operations outside the models not named as gaps:\n{}", wrong.len(), wrong.join("\n"));
+    // One the JDK's own bytecode defines by a modelled call is that call where there is an image, and a gap where not.
+    let options = Options { parameters: bounded(3), ..Options::default() };
+    assert_eq!(bmc::check(&cp, OUTSIDE, "valueOf", &options).unwrap().verdict, Verdict::Verified);
+    let gaps = bmc::check(&without_image, OUTSIDE, "valueOf", &options).unwrap().gaps;
+    assert!(gaps.iter().any(|g| g.id.starts_with("jdk-static-method:java.lang.String.valueOf(I)Ljava/lang/String;")), "{gaps:?}");
 }
 
 // The tiny bound sweep (the values brief's acceptance: "a tiny sweep over the bound finds any immediate encoding

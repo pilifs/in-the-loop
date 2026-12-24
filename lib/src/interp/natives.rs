@@ -1660,6 +1660,8 @@ fn compare_values(a: Value, b: Value, t: &Type) -> i32 {
                 bx.cmp(&by) as i32
             }
         }
+        // These three subtract, and a caller sees the difference.
+        Type::Byte | Type::Short | Type::Char => a.as_int() - b.as_int(),
         _ => as_i64(a).cmp(&as_i64(b)) as i32,
     }
 }
@@ -2720,59 +2722,39 @@ fn math(m: &mut Machine, name: &str, descriptor: &str, a: &[Value]) -> Exec<Valu
         ("toIntExact", "(J)I") => Value::Int(i32::try_from(a[0].as_long()).map_err(|_| overflow(m, "integer overflow"))?),
         ("multiplyFull", _) => Value::Long(i64::from(a[0].as_int()) * i64::from(a[1].as_int())),
         ("multiplyHigh", _) => Value::Long(((i128::from(a[0].as_long()) * i128::from(a[1].as_long())) >> 64) as i64),
-        ("floorDiv", "(II)I") => {
-            let (x, y) = (a[0].as_int(), a[1].as_int());
+        ("floorDiv" | "floorMod" | "ceilDiv" | "ceilMod", "(II)I" | "(JJ)J" | "(JI)J" | "(JI)I") => {
+            let (x, y) = (as_i64(a[0]), as_i64(a[1]));
             if y == 0 {
                 return Err(overflow(m, "/ by zero"));
             }
-            Value::Int(x.wrapping_div(y) - if (x % y != 0) && ((x < 0) != (y < 0)) { 1 } else { 0 })
+            let (quotient, remainder) = rounded_division(x, y, name.starts_with("ceil"));
+            let value = if name.ends_with("Div") { quotient } else { remainder };
+            // The quotient of the least int and minus one wraps, as the JVM's division does.
+            if descriptor.ends_with('I') { Value::Int(value as i32) } else { Value::Long(value) }
         }
-        ("floorDiv", "(JJ)J") | ("floorDiv", "(JI)J") => {
-            let x = a[0].as_long();
-            let y = if descriptor == "(JI)J" { i64::from(a[1].as_int()) } else { a[1].as_long() };
-            if y == 0 {
-                return Err(overflow(m, "/ by zero"));
+        ("clamp", "(JII)I" | "(JJJ)J") => {
+            let (low, high) = (as_i64(a[1]), as_i64(a[2]));
+            if low > high {
+                return Err(m.throw("java/lang/IllegalArgumentException", Some(&format!("{low} > {high}"))));
             }
-            Value::Long(x.wrapping_div(y) - if (x % y != 0) && ((x < 0) != (y < 0)) { 1 } else { 0 })
+            let value = a[0].as_long().clamp(low, high);
+            if descriptor.ends_with('I') { Value::Int(value as i32) } else { Value::Long(value) }
         }
-        ("floorMod", "(II)I") => {
-            let (x, y) = (a[0].as_int(), a[1].as_int());
-            if y == 0 {
-                return Err(overflow(m, "/ by zero"));
+        ("clamp", "(DDD)D" | "(FFF)F") => {
+            let single = descriptor.ends_with('F');
+            let text = |v: Value| if single { float_to_string(v.as_float()) } else { double_to_string(v.as_double()) };
+            let refused = match (as_f64(a[1]).is_nan(), as_f64(a[2]).is_nan()) {
+                (true, _) => Some("min is NaN".to_string()),
+                (_, true) => Some("max is NaN".to_string()),
+                _ if compare_values(a[1], a[2], &Type::Double) > 0 => Some(format!("{} > {}", text(a[1]), text(a[2]))),
+                _ => None,
+            };
+            if let Some(message) = refused {
+                return Err(m.throw("java/lang/IllegalArgumentException", Some(&message)));
             }
-            Value::Int(x.wrapping_rem(y).wrapping_add(y).wrapping_rem(y))
+            let value = java_min_f64(as_f64(a[2]), java_max_f64(as_f64(a[0]), as_f64(a[1])));
+            if single { Value::Float(value as f32) } else { Value::Double(value) }
         }
-        ("floorMod", "(JJ)J") | ("floorMod", "(JI)I") | ("floorMod", "(JI)J") => {
-            let x = a[0].as_long();
-            let y = if descriptor.starts_with("(JI") { i64::from(a[1].as_int()) } else { a[1].as_long() };
-            if y == 0 {
-                return Err(overflow(m, "/ by zero"));
-            }
-            let r = x.wrapping_rem(y).wrapping_add(y).wrapping_rem(y);
-            if descriptor == "(JI)I" {
-                Value::Int(r as i32)
-            } else {
-                Value::Long(r)
-            }
-        }
-        ("ceilDiv", "(II)I") => {
-            let (x, y) = (a[0].as_int(), a[1].as_int());
-            if y == 0 {
-                return Err(overflow(m, "/ by zero"));
-            }
-            Value::Int(x.wrapping_div(y) + if (x % y != 0) && ((x < 0) == (y < 0)) { 1 } else { 0 })
-        }
-        ("ceilDiv", "(JJ)J") => {
-            let (x, y) = (a[0].as_long(), a[1].as_long());
-            if y == 0 {
-                return Err(overflow(m, "/ by zero"));
-            }
-            Value::Long(x.wrapping_div(y) + if (x % y != 0) && ((x < 0) == (y < 0)) { 1 } else { 0 })
-        }
-        ("clamp", "(JII)I") => Value::Int(a[0].as_long().clamp(i64::from(a[1].as_int()), i64::from(a[2].as_int())) as i32),
-        ("clamp", "(JJJ)J") => Value::Long(a[0].as_long().clamp(a[1].as_long(), a[2].as_long())),
-        ("clamp", "(DDD)D") => Value::Double(a[0].as_double().clamp(a[1].as_double(), a[2].as_double())),
-        ("clamp", "(FFF)F") => Value::Float(a[0].as_float().clamp(a[1].as_float(), a[2].as_float())),
         ("sqrt", _) => Value::Double(a[0].as_double().sqrt()),
         ("cbrt", _) => Value::Double(a[0].as_double().cbrt()),
         ("pow", _) => Value::Double(a[0].as_double().powf(a[1].as_double())),
@@ -2781,13 +2763,14 @@ fn math(m: &mut Machine, name: &str, descriptor: &str, a: &[Value]) -> Exec<Valu
         ("log10", _) => Value::Double(a[0].as_double().log10()),
         ("floor", _) => Value::Double(a[0].as_double().floor()),
         ("ceil", _) => Value::Double(a[0].as_double().ceil()),
-        ("rint", _) => {
-            let x = a[0].as_double();
-            let r = x.round();
-            Value::Double(if (x - x.trunc()).abs() == 0.5 && r % 2.0 != 0.0 { r - x.signum() } else { r })
+        ("rint", _) => Value::Double(a[0].as_double().round_ties_even()),
+        ("round", "(D)J" | "(F)I") => {
+            // The nearest integer, a tie going up. Adding a half first would round twice: 0.49999999999999994 + 0.5 is 1.
+            let x = as_f64(a[0]);
+            let below = x.floor();
+            let nearest = if x - below >= 0.5 { below + 1.0 } else { below };
+            if descriptor.ends_with('I') { Value::Int(nearest as i32) } else { Value::Long(nearest as i64) }
         }
-        ("round", "(D)J") => Value::Long((a[0].as_double() + 0.5).floor() as i64),
-        ("round", "(F)I") => Value::Int((a[0].as_float() + 0.5).floor() as i32),
         ("signum", "(D)D") => Value::Double(if a[0].as_double() == 0.0 || a[0].as_double().is_nan() { a[0].as_double() } else { a[0].as_double().signum() }),
         ("signum", "(F)F") => Value::Float(if a[0].as_float() == 0.0 || a[0].as_float().is_nan() { a[0].as_float() } else { a[0].as_float().signum() }),
         ("hypot", _) => Value::Double(a[0].as_double().hypot(a[1].as_double())),
@@ -2801,6 +2784,19 @@ fn math(m: &mut Machine, name: &str, descriptor: &str, a: &[Value]) -> Exec<Valu
         ("random", _) => return unsupported("Math.random is nondeterministic"),
         _ => return unsupported(format!("Math.{name}{descriptor}")),
     })
+}
+
+/// A quotient rounded down, or up, and what it leaves of `x`, for a `y` that is not zero. The remainder of the
+/// truncated division tells whether to move by one. Nothing is added to it before that, since a remainder and a
+/// divisor can each be near the limit of their type.
+fn rounded_division(x: i64, y: i64, up: bool) -> (i64, i64) {
+    let (q, r) = (x.wrapping_div(y), x.wrapping_rem(y));
+    let same_sign = (r < 0) == (y < 0);
+    match (r != 0, up, same_sign) {
+        (true, false, false) => (q - 1, r + y),
+        (true, true, true) => (q + 1, r - y),
+        _ => (q, r),
+    }
 }
 
 fn java_max_f64(x: f64, y: f64) -> f64 {
@@ -2898,6 +2894,9 @@ fn integral(m: &mut Machine, owner: &str, name: &str, descriptor: &str, a: &[Val
         _ => (i64::from(i32::MIN), i64::from(i32::MAX), false),
     };
     let wrap = |v: i64| if is_long { Value::Long(v) } else { Value::Int(v as i32) };
+    // An argument of a type narrower than an int comes with its sign, and its unsigned value is these bits of it.
+    let unsigned = |v: Value| v.as_int() & match owner { "java/lang/Byte" => 0xff, "java/lang/Short" => 0xffff, _ => -1 };
+    let narrow = matches!(owner, "java/lang/Byte" | "java/lang/Short");
     Ok(match name {
         "valueOf" if descriptor.starts_with("(Ljava/lang/String;") => {
             let radix = if descriptor.contains("I)") { a[1].as_int() } else { 10 };
@@ -2919,7 +2918,8 @@ fn integral(m: &mut Machine, owner: &str, name: &str, descriptor: &str, a: &[Val
         "toHexString" => m.new_string(if is_long { format!("{:x}", a[0].as_long()) } else { format!("{:x}", a[0].as_int()) }),
         "toBinaryString" => m.new_string(if is_long { format!("{:b}", a[0].as_long()) } else { format!("{:b}", a[0].as_int()) }),
         "toOctalString" => m.new_string(if is_long { format!("{:o}", a[0].as_long()) } else { format!("{:o}", a[0].as_int()) }),
-        "compare" => Value::Int(as_i64(a[0]).cmp(&as_i64(a[1])) as i32),
+        "compare" => Value::Int(compare_values(a[0], a[1], &boxed_type(owner))),
+        "compareUnsigned" if narrow => Value::Int(unsigned(a[0]) - unsigned(a[1])),
         "compareUnsigned" => Value::Int(if is_long { (a[0].as_long() as u64).cmp(&(a[1].as_long() as u64)) as i32 } else { (a[0].as_int() as u32).cmp(&(a[1].as_int() as u32)) as i32 }),
         "max" => wrap(as_i64(a[0]).max(as_i64(a[1]))),
         "min" => wrap(as_i64(a[0]).min(as_i64(a[1]))),
@@ -2938,6 +2938,7 @@ fn integral(m: &mut Machine, owner: &str, name: &str, descriptor: &str, a: &[Val
         }),
         "lowestOneBit" => wrap(if is_long { a[0].as_long() & a[0].as_long().wrapping_neg() } else { i64::from(a[0].as_int() & a[0].as_int().wrapping_neg()) }),
         "reverse" => wrap(if is_long { a[0].as_long().reverse_bits() } else { i64::from(a[0].as_int().reverse_bits()) }),
+        "reverseBytes" if narrow => Value::Int(i32::from((a[0].as_int() as i16).swap_bytes())),
         "reverseBytes" => wrap(if is_long { a[0].as_long().swap_bytes() } else { i64::from(a[0].as_int().swap_bytes()) }),
         "rotateLeft" => wrap(if is_long { a[0].as_long().rotate_left(a[1].as_int() as u32 & 63) } else { i64::from(a[0].as_int().rotate_left(a[1].as_int() as u32 & 31)) }),
         "rotateRight" => wrap(if is_long { a[0].as_long().rotate_right(a[1].as_int() as u32 & 63) } else { i64::from(a[0].as_int().rotate_right(a[1].as_int() as u32 & 31)) }),
@@ -2953,8 +2954,8 @@ fn integral(m: &mut Machine, owner: &str, name: &str, descriptor: &str, a: &[Val
             }
             wrap(if is_long { ((a[0].as_long() as u64) % (a[1].as_long() as u64)) as i64 } else { i64::from(((a[0].as_int() as u32) % (a[1].as_int() as u32)) as i32) })
         }
-        "toUnsignedLong" => Value::Long(i64::from(a[0].as_int() as u32)),
-        "toUnsignedInt" => Value::Int(as_i64(a[0]) as i32 & if owner == "java/lang/Byte" { 0xff } else { 0xffff }),
+        "toUnsignedLong" => Value::Long(i64::from(unsigned(a[0]) as u32)),
+        "toUnsignedInt" => Value::Int(unsigned(a[0])),
         "toUnsignedString" => m.new_string(if is_long { (a[0].as_long() as u64).to_string() } else { (a[0].as_int() as u32).to_string() }),
         _ => return unsupported(format!("{}.{name}{descriptor}", owner.replace('/', "."))),
     })
@@ -2978,30 +2979,67 @@ fn to_radix(v: i64, radix: u32) -> String {
     s
 }
 
+/// Whether a code point is in a block where Rust's Unicode tables and those of JDK 21 and 25 agree on what a letter is
+/// and on its other case: Latin up to Extended-A, Greek and Cyrillic, punctuation, kana, the unified ideographs and
+/// Hangul, and what has no property at all. Elsewhere Rust counts a combining vowel sign as alphabetic, where Java's
+/// `isLetter` doesn't, and the versions of Unicode differ.
+fn settled_letters(point: i32) -> bool {
+    matches!(point, i32::MIN..=0x17f | 0x386..=0x481 | 0x2000..=0x206f | 0x3041..=0x3096 | 0x30a1..=0x30fa | 0x4e00..=0x9fff | 0xac00..=0xd7a3 | 0xd800..=0xf8ff | 0x11_0000..=i32::MAX)
+}
+
+/// `Character`'s static methods, by the Unicode tables Rust has. What they leave open is refused: letters and cases
+/// outside [`settled_letters`], and which numeric characters of another script are its decimal digits.
 fn character(m: &mut Machine, name: &str, descriptor: &str, a: &[Value]) -> Exec<Value> {
-    let c = |v: Value| char::from_u32(v.as_int() as u32).unwrap_or('\u{FFFD}');
+    let point = a[0].as_int();
+    // A surrogate and a number past the last code point have no property, and map to themselves.
+    let x = char::from_u32(point as u32);
+    let is = |holds: fn(char) -> bool| Value::bool(x.is_some_and(holds));
+    let beyond_latin1 = point > 0xff;
+    let foreign_number = beyond_latin1 && x.is_some_and(char::is_numeric);
+    let full_width_letter = (0xff21..=0xff3a).contains(&point) || (0xff41..=0xff5a).contains(&point);
+    let digit = |radix: u32| x.and_then(|x| x.to_digit(radix)).map_or(-1, |d| d as i32);
+    let refused = || unsupported(format!("Character.{name}{descriptor} of U+{point:04X}"));
     Ok(match name {
         "toChars" if descriptor == "(I)[C" => {
-            let units = checked_code_point(m, a[0].as_int())?;
+            let units = checked_code_point(m, point)?;
             m.new_array_of(Type::Char, units.units().iter().map(|u| Value::Int(i32::from(*u))).collect())
         }
         "valueOf" => box_value(m, "java/lang/Character", a[0]),
-        "toString" => m.new_string(JStr::from_units(vec![a[0].as_int() as u16])),
-        "isDigit" => Value::bool(c(a[0]).is_numeric()),
-        "isLetter" => Value::bool(c(a[0]).is_alphabetic()),
-        "isLetterOrDigit" => Value::bool(c(a[0]).is_alphanumeric()),
-        "isAlphabetic" => Value::bool(c(a[0]).is_alphabetic()),
-        "isWhitespace" | "isSpaceChar" => Value::bool(c(a[0]).is_whitespace()),
-        "isUpperCase" => Value::bool(c(a[0]).is_uppercase()),
-        "isLowerCase" => Value::bool(c(a[0]).is_lowercase()),
-        "toUpperCase" => Value::Int(c(a[0]).to_uppercase().next().map(|x| x as i32).unwrap_or(a[0].as_int())),
-        "toLowerCase" => Value::Int(c(a[0]).to_lowercase().next().map(|x| x as i32).unwrap_or(a[0].as_int())),
-        "getNumericValue" => Value::Int(c(a[0]).to_digit(36).map(|d| d as i32).unwrap_or(-1)),
-        "digit" => Value::Int(c(a[0]).to_digit(a[1].as_int() as u32).map(|d| d as i32).unwrap_or(-1)),
-        "forDigit" => Value::Int(std::char::from_digit(a[0].as_int() as u32, a[1].as_int() as u32).map(|x| x as i32).unwrap_or(0)),
-        "compare" => Value::Int(a[0].as_int() - a[1].as_int()),
-        "hashCode" => Value::Int(a[0].as_int()),
-        "isSurrogate" => Value::bool((0xD800..=0xDFFF).contains(&a[0].as_int())),
+        "toString" => m.new_string(JStr::from_units(vec![point as u16])),
+        "isLetter" | "isLetterOrDigit" | "isAlphabetic" | "isUpperCase" | "isLowerCase" | "toUpperCase" | "toLowerCase" | "getNumericValue"
+            if !settled_letters(point) => return refused(),
+        "isDigit" if foreign_number => return refused(),
+        "isDigit" => is(|x| x.is_ascii_digit()),
+        "isLetter" => is(char::is_alphabetic),
+        "isLetterOrDigit" if foreign_number => return refused(),
+        "isLetterOrDigit" => is(|x| x.is_alphabetic() || x.is_ascii_digit()),
+        "isAlphabetic" => is(char::is_alphabetic),
+        // Java leaves the spaces that don't break a line out of the first, and the controls out of the second.
+        "isWhitespace" => is(|x| matches!(x, '\u{1C}'..='\u{1F}') || x.is_whitespace() && !matches!(x, '\u{85}' | '\u{A0}' | '\u{2007}' | '\u{202F}')),
+        "isSpaceChar" => is(|x| x.is_whitespace() && !matches!(x, '\t'..='\r' | '\u{85}')),
+        "isUpperCase" => is(char::is_uppercase),
+        "isLowerCase" => is(char::is_lowercase),
+        // A mapping to one character, where Rust gives the one to a text: a character whose capital is a text, as
+        // the German sharp s has, keeps itself.
+        "toUpperCase" => Value::Int(match x.map(char::to_uppercase) {
+            Some(mut capital) if capital.len() == 1 => capital.next().map_or(point, |x| x as i32),
+            _ => point,
+        }),
+        "toLowerCase" => Value::Int(x.and_then(|x| x.to_lowercase().next()).map_or(point, |x| x as i32)),
+        "getNumericValue" if foreign_number => return refused(),
+        "getNumericValue" => Value::Int(match point {
+            0xb9 => 1,
+            0xb2 | 0xb3 => point - 0xb0,
+            0xbc..=0xbe => -2,
+            _ => digit(36),
+        }),
+        "digit" | "forDigit" if !(2..=36).contains(&a[1].as_int()) => Value::Int(if name == "digit" { -1 } else { 0 }),
+        "digit" if foreign_number || full_width_letter => return refused(),
+        "digit" => Value::Int(digit(a[1].as_int() as u32)),
+        "forDigit" => Value::Int(char::from_digit(point as u32, a[1].as_int() as u32).map_or(0, |x| x as i32)),
+        "compare" => Value::Int(point - a[1].as_int()),
+        "hashCode" => Value::Int(point),
+        "isSurrogate" => Value::bool((0xD800..=0xDFFF).contains(&point)),
         _ => return unsupported(format!("Character.{name}{descriptor}")),
     })
 }
