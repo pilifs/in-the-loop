@@ -11,8 +11,9 @@ ends up in that agent's log.
 
 These are a person's, at their own terminal. An agent stops a case with `python3 factory result hold CASE --why TEXT`.
 
-A push also waits for an answer to each new finding. An experiment has no review that could hold one, and its results are on the
-line hours before its author's files. So its answers are kept here too (`python3 factory result answer`).
+A push also waits for an answer to each new finding, and to each claim that a job found false on the current code. Such a result is
+on the line hours before its author's files, and an experiment has no review that could hold the answer. So these answers are
+kept here too (`python3 factory result answer`), and a judgment gives its own.
 """
 from __future__ import annotations
 
@@ -38,6 +39,7 @@ from factory.base import person  # noqa: E402
 from factory.base.problem import Problem  # noqa: E402
 from cache_files import atomic_write  # noqa: E402
 import experiment_results  # noqa: E402
+import git_objects  # noqa: E402
 
 SCHEMA = "held-result/v1"
 JUDGMENT_SCHEMA = "judgments/v1"
@@ -234,24 +236,50 @@ def before_a_push(root, places, contents, leaving, public) -> list[str]:
         for (_, path), data in zip(judged, contents(judged) if judged else (), strict=True):
             if silent := [str(item.get("name")) for item in json.loads(data).get("noticed") or [] if not answered(item.get("attack"))]:
                 missing.setdefault(path, []).extend(silent)
-        unsaid = _in_experiments(root, places, contents)
+        unsaid = _from_jobs(root, places, contents)
     except (ValueError, KeyError, TypeError, AttributeError):
         return ["could not read an outgoing job result, a review or its answers. Check them before trying again"]
     return [f"{path}: nobody has answered for {', '.join(claims)}. Record a judgment with its answer first "
             f"(llm-dlc/finding-confirmation.md). {ASK}" for path, claims in missing.items()] + [
-        f"{experiment_results.FOLDER}{name}: nobody has answered for {' '.join(map(shlex.quote, claims))}. {THINK} If not, say so for each: "
-        f'{ANSWER} {name} CLAIM... --why "no: REASON". {DOUBT}' for name, claims in unsaid.items()]
+        f"{folder}: nobody has answered for {' '.join(map(shlex.quote, claims))}. {THINK} If not, "
+        f"{'judge the case or ' if folder.startswith('verification/projects/') else ''}say so for each: "
+        f'{ANSWER} {folder.removeprefix(experiment_results.FOLDER)} CLAIM... --why "no: REASON". {DOUBT}' for folder, claims in unsaid.items()]
 
 
-def _in_experiments(root, places, contents) -> dict[str, list[str]]:
-    """What the results of experiments say is false, and nobody has answered for."""
+def _from_jobs(root, places, contents) -> dict[str, list[str]]:
+    """What the results of experiments, cases and examples say is false, and nobody has answered for."""
     inside = [place for place in places if experiment_results.PLACE.fullmatch(place[1])]
     if not inside:
         return {}
     text = [place for place in inside if place[1].endswith((".json", ".jsonl"))]
     files = [(path, b"") for _, path in inside] + list(zip((path for _, path in text), contents(text), strict=True))
     jobs = [json.loads(data) for data in contents([place for place in places if experiment_results.RECORD.fullmatch(place[1])])]
-    return experiment_results.unanswered(files, jobs, answers(root))
+    return experiment_results.unanswered(files, jobs, answers(root), _same_claim(root))
+
+
+def _same_claim(root):
+    """Whether a claim says at one commit what it said at another: its entry in the folder's plan or registration is the same, and
+    so is all the Java code that was there. Of a claim without an entry nobody knows."""
+    git = functools.partial(git_objects.git, Path(repository(root)))
+
+    @functools.cache
+    def at(commit, folder) -> tuple[list, set]:
+        rows = git("ls-tree", "-r", "-z", commit, "--", folder).stdout.decode(errors="replace").split("\0")
+        files, plans = {path: about.split()[2] for about, _, path in (row.partition("\t") for row in rows if row)}, []
+        for name in ("plan.json", "registration.json"):
+            with contextlib.suppress(KeyError, ValueError):
+                plans.append(json.loads(git_objects.read(git, "blob", files[f"{folder}/{name}"]).stdout))
+        return plans, {(path, oid) for path, oid in files.items() if path.endswith(".java")}
+
+    @functools.cache
+    def entry(commit, folder, claim) -> list:
+        return experiment_results.stated(at(commit, folder)[0], claim)
+
+    def same(folder, name, then, now) -> bool:
+        claim = name.rsplit("/", 1)[-1]
+        said = entry(then, folder, claim)
+        return bool(said) and said == entry(now, folder, claim) and at(then, folder)[1] <= at(now, folder)[1]
+    return same
 
 
 def _in_record(rows, data: bytes) -> list[str]:
@@ -289,9 +317,9 @@ def before_an_upload(root, session) -> list[str]:
             [f"this session's log stays on this machine ({_named(kept)})"] if kept else [])
 
 
-def answers(root) -> dict[str, set[str]]:
-    """The claims of each experiment for which somebody said that nobody can use them. A line that can't be read counts for
-    nothing, so its claims are asked about again."""
+def answers(root) -> dict[str, dict[str, set[str]]]:
+    """The claims in each folder for which somebody said that nobody can use them, with the commits whose results were there. A
+    line that can't be read counts for nothing, so its claims are asked about again."""
     found, mine = {}, repository(root)
     try:
         lines = (home() / "answers.jsonl").read_text(errors="replace").splitlines()
@@ -300,41 +328,51 @@ def answers(root) -> dict[str, set[str]]:
     for line in lines:
         try:
             row = json.loads(line)
+            folder, claims, commits = row["folder"], row["claims"], set(row["commits"])
             if row["repository"] == mine:
-                found.setdefault(row["experiment"], set()).update(row["claims"])
+                for claim in claims:
+                    found.setdefault(folder, {}).setdefault(claim, set()).update(commits)
         except (ValueError, TypeError, KeyError):
             continue
     return found
 
 
-def experiment_name(text) -> str:
-    name = text.rstrip("/").removeprefix(experiment_results.FOLDER)
-    if not name or "/" in name:
-        raise Problem(f"name the experiment by its folder in {experiment_results.FOLDER}")
-    return name
+def folder_of(text) -> str:
+    """The folder that an experiment's name or a path stands for."""
+    folder = text.rstrip("/") if "/" in text.rstrip("/") else experiment_results.FOLDER + text.rstrip("/")
+    place = experiment_results.PLACE.fullmatch(f"{folder}/runs/00000000-000000-job/file")
+    if not place or place[1] != folder:
+        raise Problem(f"name an experiment by its folder in {experiment_results.FOLDER}, or give the whole folder of a case or an example")
+    return folder
 
 
-def asked(root, experiment) -> list[str] | None:
-    """What a push would ask about an EXPERIMENT now, from its results here and in the main checkout. None if it has none."""
-    name, main, files, jobs = experiment_name(experiment), Path(repository(root)), [], []
-    inside = experiment_results.FOLDER + name
-    for top in {Path(root).resolve(), main}:
-        for folder in (top / inside, *top.glob(f"verification/results/*/*/*/*/outputs/{inside}")):
-            files += [(path.relative_to(top).as_posix(), path.read_bytes() if path.suffix in (".json", ".jsonl") else b"")
-                      for path in folder.rglob("*") if path.is_file()]
-    for path in main.glob("verification/results/*/*/*/*/result.json"):
-        if f"{inside}/".encode() in (data := path.read_bytes()):
+def _returned(root, folder) -> list[dict]:
+    """The records of the jobs that brought something into FOLDER. The main checkout has them."""
+    found = []
+    for path in Path(repository(root)).glob("verification/results/*/*/*/*/result.json"):
+        if f"{folder}/".encode() in (data := path.read_bytes()):
             with contextlib.suppress(ValueError):  # the push reads the whole one in Git
-                jobs.append(json.loads(data))
-    return experiment_results.unanswered(files, jobs, answers(root)).get(name, []) if files else None
+                found.append(json.loads(data))
+    return found
 
 
-def answer(root, experiment, claims, why, *, by=None) -> dict:
-    """Say WHY nobody can use these false CLAIMS of an EXPERIMENT to harm people. It holds for every job that repeats them."""
+def asked(root, folder) -> list[str] | None:
+    """What a push would ask about FOLDER now, from its results here and in the main checkout. None if it has none."""
+    files = []
+    for top in {Path(root).resolve(), Path(repository(root))}:
+        for place in (top / folder, *top.glob(f"verification/results/*/*/*/*/outputs/{folder}")):
+            files += [(path.relative_to(top).as_posix(), path.read_bytes() if path.suffix in (".json", ".jsonl") else b"")
+                      for path in place.rglob("*") if path.is_file()]
+    return experiment_results.unanswered(files, _returned(root, folder), answers(root), _same_claim(root)).get(folder, []) if files else None
+
+
+def answer(root, folder, claims, why, *, by=None) -> dict:
+    """Say WHY nobody can use these false CLAIMS in FOLDER to harm people. It holds for every job that repeats them unchanged."""
     if not answered(why):
         raise Problem(f'say no and why, as in --why "no: the caller gets its own data back". {THINK} {DOUBT}')
-    row = {"repository": repository(root), "experiment": experiment_name(experiment), "claims": sorted(set(claims)), "why": why.strip(),
-           "by": by or person.session(), "at": now()}
+    folder = folder_of(folder)
+    row = {"repository": repository(root), "folder": folder, "claims": sorted(set(claims)), "why": why.strip(),
+           "commits": sorted({experiment_results.source(job) for job in _returned(root, folder)}), "by": by or person.session(), "at": now()}
     try:
         home().mkdir(mode=0o700, parents=True, exist_ok=True)
         with open(os.open(home() / "answers.jsonl", os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600), "a") as file:
@@ -343,6 +381,14 @@ def answer(root, experiment, claims, why, *, by=None) -> dict:
     except OSError:
         raise Problem("cannot note the answer on this machine") from None
     return row
+
+
+def judged(root, folder, said) -> None:
+    """A judgment answers for its claim, so no push asks a second time. SAID has the answer for each judged claim. Where it can't be
+    noted, the push asks after all."""
+    with contextlib.suppress(Problem):
+        for claim in sorted(set(asked(root, folder) or ()) & set(said)):
+            answer(root, folder, [claim], said[claim])
 
 
 def now() -> str:

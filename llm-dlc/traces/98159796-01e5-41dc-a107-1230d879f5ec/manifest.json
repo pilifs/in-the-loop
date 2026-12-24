@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-24T18:14:18.527Z",
-  "duration_seconds": 250475,
+  "ended": "2026-12-24T18:46:49.489Z",
+  "duration_seconds": 252426,
   "stats": {
-    "turns": 84,
-    "api_calls": 2247,
-    "tool_calls": 3744,
-    "tool_errors": 58,
-    "compactions": 33,
+    "turns": 85,
+    "api_calls": 2294,
+    "tool_calls": 3804,
+    "tool_errors": 59,
+    "compactions": 34,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 4644,
-      "output_tokens": 5318169,
-      "cache_read_input_tokens": 755960730,
-      "cache_creation_input_tokens": 16013383
+      "input_tokens": 4742,
+      "output_tokens": 5457856,
+      "cache_read_input_tokens": 770072880,
+      "cache_creation_input_tokens": 16373327
     }
   },
   "tools": {
-    "Bash": 3621,
+    "Bash": 3680,
     "Read": 28,
     "Write": 28,
-    "Agent": 20,
+    "Agent": 21,
     "ToolSearch": 17,
     "WebSearch": 10,
     "TaskStop": 7,
@@ -534,24 +534,38 @@
     {
       "index": 33,
       "started": "2026-12-24T16:45:18.735Z",
-      "ended": "2026-12-24T18:14:18.527Z",
-      "turns": 4,
-      "api_calls": 93,
+      "ended": "2026-12-24T18:24:02.923Z",
+      "turns": 5,
+      "api_calls": 98,
       "usage": {
-        "input_tokens": 198,
-        "output_tokens": 181099,
-        "cache_read_input_tokens": 36965351,
-        "cache_creation_input_tokens": 519950
+        "input_tokens": 210,
+        "output_tokens": 194849,
+        "cache_read_input_tokens": 39722010,
+        "cache_creation_input_tokens": 543111
       },
-      "peak_context_tokens": 541501
+      "peak_context_tokens": 564662
+    },
+    {
+      "index": 34,
+      "started": "2026-12-24T18:24:04.391Z",
+      "ended": "2026-12-24T18:46:49.489Z",
+      "turns": 0,
+      "api_calls": 42,
+      "usage": {
+        "input_tokens": 86,
+        "output_tokens": 125937,
+        "cache_read_input_tokens": 11355491,
+        "cache_creation_input_tokens": 336783
+      },
+      "peak_context_tokens": 358334
     }
   ],
   "log": {
-    "sha256": "0fc1009dcc10c82e2e17c5b8fb8bd9c90fb59f68651d24b3d157adf668ada170",
-    "bytes": 34701862,
-    "lines": 26082,
+    "sha256": "e25e951f86286f2620a926e0a15cb459efbd6064dd0c8dacc27e3dcd4918b274",
+    "bytes": 35298735,
+    "lines": 26539,
     "gzip_bytes": null,
-    "cutId": "328a1941d8082ad393dee1cd5a8b86381491fb84618089d3f2dc790e20b7940e",
+    "cutId": "e17c05ad8ffe9a0f76a1e9c4b6d228f003b50f5c9ce744315e62bb484ae368c1",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -728,6 +742,35 @@
         "cutId": "b478c70baa01d3b88d20a478cf29ae7e7c5706059f296469cb9203d330ca22a6",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a4ffadc7f9eb1cca6"
+      }
+    },
+    {
+      "agent": "agent-a51f340125194654d",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 7,
+        "tool_calls": 15,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 101714,
+        "usage": {
+          "input_tokens": 14,
+          "output_tokens": 3275,
+          "cache_read_input_tokens": 422118,
+          "cache_creation_input_tokens": 101712
+        }
+      },
+      "log": {
+        "sha256": "02847c0b5a3f03df31c27e9ba5a86bcc945e5631d615cf5d8e0d8cc82f5522ba",
+        "bytes": 188485,
+        "lines": 84,
+        "gzip_bytes": null,
+        "cutId": "3441a4af33ac4ab8c875a8c8f67dda5875ccf0472e7ef93c5cad7263c89e59d4",
+        "generation": 1,
+        "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a51f340125194654d"
       }
     },
     {
@@ -2193,6 +2236,14 @@
       "summary": "Job results · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1: failed: 1 failed step(s) in 0.8s, peak 49.9 MiB (estimated 15m00s, 1.0 GiB); not fulfilled: 0 test(s) failed and 1 ended in an error (and 1 more) Collected by the shared verification keeper.",
       "log_sha256": "0fc1009dcc10c82e2e17c5b8fb8bd9c90fb59f68651d24b3d157adf668ada170"
+    },
+    {
+      "change_id": "tnsslkokvnrnotvzxysuqkxnxpvrmtvz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask about false results of cases and examples before a push",
+      "body": "What a job returned for a case or an example is on the line as soon as it has finished. Until now a push only asked about it once a review existed, so a surprise could be public before anyone had looked at it. Now a push waits for an answer to each claim that a job found false on the current code, or not as predicted. This was the user's decision, and so is the next point.\n\nAn answer holds in later jobs only while the claim is the same: its entry in registration.json or plan.json, and the Java code that was there. Without an entry it holds for the jobs of the same commit. A judgment gives its answer by itself, also while the release check is still running, so nobody answers twice.\n\nOver all of December this would have asked about 11 jobs of cases and 3 of examples. In the two running briefs none of the 105 answers would have been asked for again. 623 recorded runs replay as expected and 5 differ for a known reason. 149 quick test targets pass.\n\nAnswers given before this need carrying over once, because they don't name their commits.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e25e951f86286f2620a926e0a15cb459efbd6064dd0c8dacc27e3dcd4918b274"
     }
   ],
   "logs": {
@@ -3274,6 +3325,24 @@
       "url": null,
       "cutId": "f528b3ae249fc5d1284a90eb994d65f213b901a79b737aab9f62c5230245a03f",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "e25e951f86286f2620a926e0a15cb459efbd6064dd0c8dacc27e3dcd4918b274": {
+      "url": null,
+      "bytes": 35298735,
+      "lines": 26539,
+      "gzip_bytes": null,
+      "cutId": "e17c05ad8ffe9a0f76a1e9c4b6d228f003b50f5c9ce744315e62bb484ae368c1",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "02847c0b5a3f03df31c27e9ba5a86bcc945e5631d615cf5d8e0d8cc82f5522ba": {
+      "url": null,
+      "bytes": 188485,
+      "lines": 84,
+      "gzip_bytes": null,
+      "cutId": "3441a4af33ac4ab8c875a8c8f67dda5875ccf0472e7ef93c5cad7263c89e59d4",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a51f340125194654d",
       "generation": 1
     }
   },

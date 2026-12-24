@@ -1,6 +1,7 @@
-"""Which claims an experiment's results say are false on the current code, so that a push asks somebody about them.
+"""Which claims the results of jobs say are false on the current code, so that a push asks somebody about them.
 
-The two briefs that first kept results like these read them in their own way. That is what counts as recorded here."""
+The two briefs that first kept such results in an experiment read them in their own way, and that counts as recorded. For a case
+it is what its observations said about the plan."""
 import json
 from pathlib import Path
 
@@ -13,6 +14,7 @@ ROOT = Path(__file__).parents[2]
 def history():
     from replay_inputs import Tree
 
+    yield from cases(Tree(ROOT, "verification/projects"))
     tree = Tree(ROOT, *(f"{experiment_results.FOLDER}{name}" for name in ("proof-01-arithmetic", "proof-03-stateful-io")))
     folders = {}
     for path in tree.files:
@@ -21,6 +23,23 @@ def history():
     for (folder, _), files in zip(folders.items(), tree.groups(folders.values()), strict=True):
         found = set().union(*(own(data) for path, data in files.items() if path.endswith(("/summary.json", "/result.json"))))
         yield folder.removeprefix(experiment_results.FOLDER), {path: cut(data) for path, data in files.items()}, sorted(found)
+
+
+def cases(tree):
+    jobs = {}
+    for path in tree.files:
+        # One file of the first run was cut off at half a megabyte.
+        if path.endswith(".json") and (place := experiment_results.PLACE.fullmatch(path)) and "/20261201-015531-pr-eclipse-collect-1-" not in path:
+            jobs.setdefault((place[1], place[2].split("/")[1]), []).append(path)
+    for (folder, job), files in zip(jobs, tree.groups(jobs.values()), strict=True):
+        found = {name for path, data in files.items() if path.endswith("/observations.json") for name in missed(data)}
+        yield f"{folder.removeprefix('verification/projects/')}/{job}", {path: cut(data) for path, data in files.items()}, sorted(found)
+
+
+def missed(data):
+    """The claims that an observation of the current code missed."""
+    return [row["id"] for deployment in (data.get("deployments") or {}).values() for row in deployment.get("observations") or []
+            if row.get("side") != "parent" and row.get("prediction") not in ("matched", "observed only", "unassessed", None)]
 
 
 def own(data):
@@ -32,7 +51,7 @@ def own(data):
 
 
 def matters(key, item) -> bool:
-    return bool(key in (*experiment_results.NAMES, "side", "role") or key in experiment_results.HOLDS or experiment_results.FALSE.fullmatch(str(item))
+    return bool(key in (*experiment_results.NAMES, "side", "role", "prediction") or key in experiment_results.HOLDS or experiment_results.FALSE.fullmatch(str(item))
                 or experiment_results.SAYS.search(key) or experiment_results.FALSE.fullmatch(key))
 
 
@@ -45,5 +64,6 @@ def cut(value):
 
 
 def answer(files):
-    found = experiment_results.unanswered([(path, json.dumps(data).encode()) for path, data in files.items()], [], {})
+    job = {"id": "-", "outputs": [{"path": path} for path in files if not path.startswith(experiment_results.FOLDER)]}
+    found = experiment_results.unanswered([(path, json.dumps(data).encode()) for path, data in files.items()], [job], {})
     return next(iter(found.values()), [])

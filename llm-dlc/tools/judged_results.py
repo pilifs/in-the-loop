@@ -635,7 +635,7 @@ def judge(root: Path, case: str, *, by: str, on: str) -> dict:
     lacking = {row["claim"]: row["needs"] for row in beside if row["needs"]}
     if alone:
         return {"case": case, "file": f"{case}/{FILE}", "rows": [], "records": [], "needs": lacking, "newest": {}, "settled": {}, "questions": [],
-                "runnable": False, "noticed": beside}
+                "runnable": False, "noticed": beside, "attacks": {}}
     plan = load(root / case / "plan.json")
     asset = (plan.get("route") or {}).get("asset")
     extra = [p.relative_to(root).as_posix() for p in (root / asset).rglob("*") if p.is_file()] if asset else []
@@ -667,8 +667,11 @@ def judge(root: Path, case: str, *, by: str, on: str) -> dict:
         if file.is_symlink() or file.read_bytes() != original:
             raise ValueError(f"{FILE} changed during review. Check it again")
         atomic_write(file, json.dumps(judged, ensure_ascii=False, indent=1) + "\n")
+    claims, said = {c["id"]: c for c in plan["claims"]}, {j["claim"]: j for j in judged["results"]}
+    attacks = {row["claim"]: own_answers(row, claims.get(row["claim"], {}), said[row["claim"]]).get("attack") for row in rows if row["claim"] in said}
     return {"case": case, "file": f"{case}/{FILE}", "rows": rows, "records": records, "needs": {**needs, **lacking}, "newest": newest_says, "settled": settled,
-            "questions": plan.get("questions") or [], "runnable": release_check.runnable(plan), "noticed": beside}
+            "questions": plan.get("questions") or [], "runnable": release_check.runnable(plan), "noticed": beside,
+            "attacks": {claim: attack for claim, attack in attacks.items() if held_results.answered(attack)}}
 
 
 def told(answer: dict) -> list[str]:

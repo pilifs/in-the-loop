@@ -23,25 +23,27 @@ def hold(case, *, why):
 
 
 @command("result answer", CHANGE)
-def answer(experiment, *claim: "CLAIM", why=""):
-    """Say why nobody can use an experiment's false claims to harm people, or list the open ones.
+def answer(folder, *claim: "CLAIM", why=""):
+    """Say why nobody can use what jobs found false to harm people, or list what is open.
 
-    EXPERIMENT is its folder in verification/experiments, CLAIM a name as it is listed without one. No push goes out before
-    each claim that is false on a project's current code has its answer, one that is false on purpose too. WHY is
-    "no: REASON". If you can't rule it out, write nothing about it and use `result hold`. Exit code 1 while one is open.
+    FOLDER is an experiment by its name, or the whole folder of a case or an example. CLAIM is a name as it is listed without
+    one. No push goes out before each claim that is false on a project's current code has its answer, one that is false on
+    purpose too. It holds until the claim changes. WHY is "no: REASON". If you can't rule it out, write nothing about it and use
+    `result hold`. Exit code 1 while one is open.
     """
     held = load("held_results")
-    name, before = held.experiment_name(experiment), held.asked(ROOT, experiment)
+    folder = held.folder_of(folder)
+    before = held.asked(ROOT, folder)
     if before is None and not claim:
-        raise Refused(f"there is no result of {name} here or in the main checkout", NO)
-    known = {*(before or ()), *held.answers(ROOT).get(name, ())}
-    row = held.answer(ROOT, name, claim, why) if claim else {}
+        raise Refused(f"there is no result of {folder} here or in the main checkout", NO)
+    known = {*(before or ()), *held.answers(ROOT).get(folder, ())}
+    row = held.answer(ROOT, folder, claim, why) if claim else {}
     # A push also asks about versions that somebody has replaced since, so an unknown name is taken all the same.
     left, strange = [one for one in before or () if one not in claim], [one for one in claim if one not in known]
     return Answer([*([f"answered for {len(row['claims'])}"] if row else []),
                    *([f"no result here calls these false, so check their names: {' '.join(strange)}"] if strange else []),
                    f"open: {shlex.join(left)}" if left else "nothing is open"],
-                  {"open": left, "unknown": strange, **{key: row[key] for key in ("experiment", "claims", "at") if row}}, code=NO if left else 0)
+                  {"open": left, "unknown": strange, **{key: row[key] for key in ("folder", "claims", "at") if row}}, code=NO if left else 0)
 
 
 def waiting():
@@ -64,6 +66,7 @@ def judge(case):
         answer = judged.judge(ROOT, case, by=load("factory.base.person").session(), on=date.today().isoformat())
     except (ValueError, OSError) as error:
         raise Refused(str(error), NO) from None
+    load("held_results").judged(ROOT, answer["case"], answer["attacks"])
     return Answer(judged.told(answer) + load("upstream_results").left(ROOT, answer), {key: answer[key] for key in ("case", "file", "records", "needs")}, code=NO if answer["needs"] else 0)
 
 
