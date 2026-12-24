@@ -58,8 +58,18 @@ DOMAINS = {
     "I7.4-cut-short": lambda: product((-128, -1, 0, 7, 120, 123, 127), (-64, -1, 0, 1, 2, 63), (0, 1, 2)),
     "I7.5-view-ignored": lambda: ((w, o, n) for w in words((0, 1, 2, 128, 255), 4) for o, n in slices(len(w))),
 }
-DOMAINS["I1.4-capped"] = DOMAINS["I1.4-full"]
-DOMAINS["I7.3-sliced"] = DOMAINS["I7.2-positioned"]
+DOMAINS.update({
+    "I1.9-back-inside": lambda: ((g, p, k) for g, p in windows() if p < 6 for k in range(1, p + 1)),
+    "I1.11-any-length": lambda: ((g, n, m, 40, s) for g in (0, 1, 7, 1000, MAX) for n in (0, 1, 5, 1000) for m in (1, 3, MAX) for s in range(40)),
+    "I1.12-late-drift": lambda: ((MAX, MAX, m, n, s) for m in (1, 3) for n in (999, 1000, 1001) for s in range(5)),
+    "I2.9-any-reads": lambda: product((0, 1, 5, 1000, 70000), (0, 1, 6, 70001)),
+    "I5.6-any-empties": lambda: ((b, o, n, k) for b in ((0, 1, 255), ()) for o, n in slices(len(b)) for k in (0, 1, 2, 1000)),
+})
+# A domain asked again: of the same method on another delegate, or by a successor.
+for again, first in {"I1.4-capped": "I1.4-full", "I1.10-any-history": "I1.8-any-history", "I6.5-bare": "I6.2-memory", "I7.3-sliced": "I7.2-positioned",
+                     "I7.8-from-start": "I7.1-from-start", "I7.9-positioned": "I7.2-positioned", "I7.10-sliced": "I7.2-positioned",
+                     "I7.11-cut-short": "I7.4-cut-short", "I7.12-view-ignored": "I7.5-view-ignored"}.items():
+    DOMAINS[again] = DOMAINS[first]
 
 
 def points(row):
@@ -88,6 +98,15 @@ def control(id, method, name, value, what, *, parent=True, fix=True, cls="Study"
         # Where a side really behaves as the wrong rule says, the statement to refute is the opposite one.
         row["post"] = {side: "!result" if row["expected"][side] else "result" for side in ("parent", "fix")}
     return row
+
+
+def follows(row, id, why, **changed):
+    """A successor: the statement of an answered row under a new id, with what changed and why."""
+    return dict(row, id=id, follows=row["id"], why=why, **changed)
+
+
+def observed_startup(*classes):
+    return dict(options=dict(observed=list(classes)))
 
 
 GP = "g >= 0 && g <= 6 && p >= 0 && p <= g"
@@ -190,6 +209,40 @@ CASES = {
         control("I7.7-false", "scaleFree", "scale", 1, "Numeric equality taken for the same decimal.", parent=False, fix=False)]),
 }
 OPTIONS = dict(engine="native", gaps="strict", unwind=32, array=8, seconds=60)
+ROWS = {row["id"]: row for case in CASES.values() for row in case["checks"]}
+HISTORY = [[I, "g"], [I, "length"], [I, "most"], [I, "steps"], [J, "script"]]
+ONE = dict(options=dict(unwind=1, seconds=120))
+AVRO = observed_startup("org.apache.avro.SystemLimitException")
+STARTED = "SystemLimitException reads its limits from system properties and makes a logger. Its startup is observed once on the JVM instead of run."
+# Cycle 1. Registered after the baseline was read, and after each had been tried once on the changed checker: these
+# predictions are not blind, as the ones above are. What they are held to is the run that follows their registration.
+CASES["I1"]["checks"] += [
+    q("I1.9-back-inside", "back", [[I, "g"], [I, "p"], [I, "k"]], GP + " && p < 6 && k >= 1 && k <= p", E, R,
+      "A step back of k from inside the text keeps the window's end.", role="secondary", cover="exhaustive", follows="I1.6-back",
+      why="At its end StringReader.skip gives 0 for a negative request and stays, which I1.6 did not foresee: the parent broke there alone."),
+    q("I1.10-any-history", "mixed", HISTORY, "g >= 0 && length >= g && most >= 1 && steps >= 0", R, E,
+      "Any number of reads and skips in any order over the stand-in.", cls="History", follows="I1.8-any-history",
+      why="The script's multiplications were most of what the checker had to follow and nothing of the claim.", **ONE),
+    q("I1.11-any-length", "anyLength", HISTORY, "g >= 0 && length >= 0 && most >= 1 && steps >= 0", R, E,
+      "The same over a source that may end before the window does.", cls="History", role="secondary", follows="I1.10-any-history",
+      why="Past the source's end the wrapper's count goes on alone: either the two are equal or the source has ended.", **ONE),
+    q("I1.12-late-drift", "drifts", HISTORY, "g >= 0 && length >= g && most >= 1 && steps >= 0", R, R,
+      "A false claim whose account and source part at the thousandth step. No relation found early may prove it.", cls="History", role="secondary", **ONE)]
+CASES["I2"]["checks"] += [
+    q("I2.9-any-reads", "reads", [[I, "length"], [I, "steps"]], "length >= 0 && steps >= 0", E, E,
+      "Any number of single reads through a filter that discards nothing.", cls="History", role="secondary", **ONE)]
+CASES["I5"]["checks"] += [
+    q("I5.6-any-empties", "empties", [["byte[]", "b"], [I, "off"], [I, "len"], [I, "steps"]],
+      "b.length <= 3 && off >= 0 && len >= 0 && off <= b.length && len <= b.length - off && steps >= 0", R, E,
+      "Any number of empty writes at an offset before one real write.", cls="History", **ONE)]
+CASES["I6"]["checks"] += [
+    follows(ROWS["I6.2-memory"], "I6.5-bare", "The part keeps its headers and never reads a body through them. Their map and two classes' startup were where I6.2 stopped.",
+            cls="org.springframework.http.converter.multipart.BareStudy",
+            what="The deployed in-memory part with headers that hold nothing, over any bytes.",
+            **observed_startup("org.springframework.http.HttpHeaders", "org.springframework.http.ContentDisposition"))]
+CASES["I7"]["checks"] += [follows(ROWS[old], new, STARTED, **AVRO) for old, new in (
+    ("I7.1-from-start", "I7.8-from-start"), ("I7.2-positioned", "I7.9-positioned"), ("I7.3-sliced", "I7.10-sliced"), ("I7.4-cut-short", "I7.11-cut-short"),
+    ("I7.5-view-ignored", "I7.12-view-ignored"), ("I7.6-control", "I7.13-control"), ("I7.7-false", "I7.14-false"))]
 
 
 def sha(path):

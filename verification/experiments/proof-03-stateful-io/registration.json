@@ -309,6 +309,184 @@
      },
      "points": 1,
      "pointsSha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+    },
+    {
+     "id": "I1.9-back-inside",
+     "cls": "Study",
+     "method": "back",
+     "params": [
+      [
+       "int",
+       "g"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ]
+     ],
+     "guard": "g >= 0 && g <= 6 && p >= 0 && p <= g && p < 6 && k >= 1 && k <= p",
+     "role": "secondary",
+     "what": "A step back of k from inside the text keeps the window's end.",
+     "strict": true,
+     "cover": "exhaustive",
+     "prediction": {
+      "parent": "establish",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "follows": "I1.6-back",
+     "why": "At its end StringReader.skip gives 0 for a negative request and stays, which I1.6 did not foresee: the parent broke there alone.",
+     "points": 50,
+     "pointsSha256": "be693e0907479c9d0cd703d44128d3a237e32dc35bfa1c14068a41fd0dc27098"
+    },
+    {
+     "id": "I1.10-any-history",
+     "cls": "History",
+     "method": "mixed",
+     "params": [
+      [
+       "int",
+       "g"
+      ],
+      [
+       "int",
+       "length"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "long",
+       "script"
+      ]
+     ],
+     "guard": "g >= 0 && length >= g && most >= 1 && steps >= 0",
+     "role": "primary",
+     "what": "Any number of reads and skips in any order over the stand-in.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "refute",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "follows": "I1.8-any-history",
+     "why": "The script's multiplications were most of what the checker had to follow and nothing of the claim.",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 1080,
+     "pointsSha256": "679e289d8610b9e32a2fead91f3711bb8408d0af06a545422b48fdaf3c7c1923"
+    },
+    {
+     "id": "I1.11-any-length",
+     "cls": "History",
+     "method": "anyLength",
+     "params": [
+      [
+       "int",
+       "g"
+      ],
+      [
+       "int",
+       "length"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "long",
+       "script"
+      ]
+     ],
+     "guard": "g >= 0 && length >= 0 && most >= 1 && steps >= 0",
+     "role": "secondary",
+     "what": "The same over a source that may end before the window does.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "refute",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "follows": "I1.10-any-history",
+     "why": "Past the source's end the wrapper's count goes on alone: either the two are equal or the source has ended.",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 2400,
+     "pointsSha256": "7f2f261de37e209d9f05750ef386efc752bca4d66b8b1f4bfb6105a7408fa1b3"
+    },
+    {
+     "id": "I1.12-late-drift",
+     "cls": "History",
+     "method": "drifts",
+     "params": [
+      [
+       "int",
+       "g"
+      ],
+      [
+       "int",
+       "length"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "long",
+       "script"
+      ]
+     ],
+     "guard": "g >= 0 && length >= g && most >= 1 && steps >= 0",
+     "role": "secondary",
+     "what": "A false claim whose account and source part at the thousandth step. No relation found early may prove it.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 30,
+     "pointsSha256": "d7e408b815faa2cfaee6201bd100401bf09cbe18af89b56c5251c284d752b0e9"
     }
    ],
    "receipt": "52cff5ff93e426ea57a3c642fd781807655ad01be4a062b4b92d9941deeb3bdb",
@@ -317,6 +495,7 @@
     "fix": "e806e6b5926993ec6348a78542b1e1377a765e88"
    },
    "sources": {
+    "cases/I1/History.java": "19ab95441c266c1e8370eb8097f31974320ccaa18f2b236f8260ee498011eead",
     "cases/I1/Study.java": "bc0beb921bc1211788601c8cfc68e28204adbfb576e8983188d1f78c30b31320",
     "shared/Cursor.java": "406ad00bfe2fb054e229136d29908e207abe0ba322df1e0937df356422e004e8",
     "shared/Positions.java": "2acf80ef8dc69fafc04c479087521581d164324f0461aa31a2c596b887c64f64",
@@ -595,6 +774,40 @@
      },
      "points": 1,
      "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+     "id": "I2.9-any-reads",
+     "cls": "History",
+     "method": "reads",
+     "params": [
+      [
+       "int",
+       "length"
+      ],
+      [
+       "int",
+       "steps"
+      ]
+     ],
+     "guard": "length >= 0 && steps >= 0",
+     "role": "secondary",
+     "what": "Any number of single reads through a filter that discards nothing.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 20,
+     "pointsSha256": "3adefe57cafa60d0a349c6f74e4b92aeb21d87718181cc61892d379ecc05ee61"
     }
    ],
    "receipt": "58095a19813963af3316ba90f2d12d0828cfb7b1aa2f7488aaa665c937ff69de",
@@ -603,6 +816,7 @@
     "fix": "1af75d36371fb56603cccca8bfd8083f5c97d6f2"
    },
    "sources": {
+    "cases/I2/History.java": "953bb3bdb9bc4a6620e32583c145d78b41916af02703d9f420c8a98162cc3eb8",
     "cases/I2/Study.java": "79d9d25047774e3167b5adebb5b84b3ae803615633618f9c3a1602062c21ac60",
     "shared/Cursor.java": "406ad00bfe2fb054e229136d29908e207abe0ba322df1e0937df356422e004e8",
     "shared/Positions.java": "2acf80ef8dc69fafc04c479087521581d164324f0461aa31a2c596b887c64f64",
@@ -1188,6 +1402,48 @@
      },
      "points": 1,
      "pointsSha256": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
+    },
+    {
+     "id": "I5.6-any-empties",
+     "cls": "History",
+     "method": "empties",
+     "params": [
+      [
+       "byte[]",
+       "b"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "steps"
+      ]
+     ],
+     "guard": "b.length <= 3 && off >= 0 && len >= 0 && off <= b.length && len <= b.length - off && steps >= 0",
+     "role": "primary",
+     "what": "Any number of empty writes at an offset before one real write.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "refute",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 44,
+     "pointsSha256": "78187d466494a257e5aef3baefceb9115e77e457fee1c443e49e4db87e597114"
     }
    ],
    "receipt": "45c35ca1e42dba7597e56f2ecbe06b842f2e2c7e6834a89ad9aaef070aeeeb27",
@@ -1196,6 +1452,7 @@
     "fix": "979ccd4e9ff5d5a34f2552ff5973a2254dcebc4f"
    },
    "sources": {
+    "cases/I5/History.java": "bde5a7b53726297fab22186539d07a2353d7b54af90ed9cd99fa3443e21b6e2b",
     "cases/I5/Study.java": "bd89a48176fa6d38f21bca76501c888449f1af42d78044f4be8479cdb8165745",
     "cases/I5/Tar.java": "170c9bfedec1e0773f606cf2e854843f0ae97a35d06f2ada5ab55e40faf57f29",
     "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
@@ -1342,6 +1599,44 @@
      },
      "points": 1,
      "pointsSha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+    },
+    {
+     "id": "I6.5-bare",
+     "cls": "org.springframework.http.converter.multipart.BareStudy",
+     "method": "independent",
+     "params": [
+      [
+       "byte[]",
+       "body"
+      ],
+      [
+       "int",
+       "prefix"
+      ]
+     ],
+     "guard": "body.length <= 4 && prefix >= 0 && prefix <= body.length",
+     "role": "primary",
+     "what": "The deployed in-memory part with headers that hold nothing, over any bytes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "refute",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "follows": "I6.2-memory",
+     "why": "The part keeps its headers and never reads a body through them. Their map and two classes' startup were where I6.2 stopped.",
+     "options": {
+      "observed": [
+       "org.springframework.http.HttpHeaders",
+       "org.springframework.http.ContentDisposition"
+      ]
+     },
+     "points": 547,
+     "pointsSha256": "b25bfa2be206ee97d972f9b81a32fae1aaaf6642e979809c2d08ea804ed56447"
     }
    ],
    "receipt": "cba08a608b53e2cde72da84bba1cfc1d5cde8a5eb19dc5d83f29078edcbd96a2",
@@ -1352,6 +1647,7 @@
    "sources": {
     "cases/I6/Study.java": "fc375c1169ded7c39abdddb6db0bffd2bf4b44a056cef47afc6dfc46824ce5a7",
     "cases/I6/fix/org/springframework/http/converter/multipart/Parts.java": "fe0381f4a645b57d2fa9c1baa7a12c4a1964c7040576795339852507ebf022bf",
+    "cases/I6/org/springframework/http/converter/multipart/BareStudy.java": "b95a08214512462900d75563f133e3427ea4aacc991b3f981d57699c1c6a00b5",
     "cases/I6/org/springframework/http/converter/multipart/MemoryStudy.java": "0b92137abe93de69a896aca4ee9cf918609ee2e03bc489a2f8451caf592bd7ae",
     "cases/I6/parent/org/springframework/http/converter/multipart/Parts.java": "233db55e0e319167827736ca84f0afd63edcc2d268dd01079e9294c8a21c93cb",
     "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
@@ -1600,6 +1896,291 @@
      "expected": {
       "parent": false,
       "fix": false
+     },
+     "points": 1,
+     "pointsSha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+     "id": "I7.8-from-start",
+     "cls": "Study",
+     "method": "fromStart",
+     "params": [
+      [
+       "int",
+       "unscaled"
+      ],
+      [
+       "int",
+       "scale"
+      ],
+      [
+       "byte[]",
+       "behind"
+      ]
+     ],
+     "guard": "unscaled >= -128 && unscaled <= 127 && scale >= -64 && scale <= 63 && behind.length <= 3",
+     "role": "primary",
+     "what": "The safe region: a view that starts at its array's first byte, whatever follows the value.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "follows": "I7.1-from-start",
+     "why": "SystemLimitException reads its limits from system properties and makes a logger. Its startup is observed once on the JVM instead of run.",
+     "options": {
+      "observed": [
+       "org.apache.avro.SystemLimitException"
+      ]
+     },
+     "points": 168,
+     "pointsSha256": "4f3a4ed79f403220071b052380c2e8307411822feb34b4d2ba459eb6fef93f77"
+    },
+    {
+     "id": "I7.9-positioned",
+     "cls": "Study",
+     "method": "positioned",
+     "params": [
+      [
+       "byte[]",
+       "front"
+      ],
+      [
+       "int",
+       "unscaled"
+      ],
+      [
+       "int",
+       "scale"
+      ]
+     ],
+     "guard": "front.length <= 3 && unscaled >= -128 && unscaled <= 127 && scale >= -64 && scale <= 63",
+     "role": "primary",
+     "what": "The same visible bytes behind a position.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "follows": "I7.2-positioned",
+     "why": "SystemLimitException reads its limits from system properties and makes a logger. Its startup is observed once on the JVM instead of run.",
+     "options": {
+      "observed": [
+       "org.apache.avro.SystemLimitException"
+      ]
+     },
+     "points": 168,
+     "pointsSha256": "fc427e474cac9e14884bed8a2d0279a06882d4dfebb93c9d21a4dc01efdccac7"
+    },
+    {
+     "id": "I7.10-sliced",
+     "cls": "Study",
+     "method": "sliced",
+     "params": [
+      [
+       "byte[]",
+       "front"
+      ],
+      [
+       "int",
+       "unscaled"
+      ],
+      [
+       "int",
+       "scale"
+      ]
+     ],
+     "guard": "front.length <= 3 && unscaled >= -128 && unscaled <= 127 && scale >= -64 && scale <= 63",
+     "role": "primary",
+     "what": "The same visible bytes in a slice.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "follows": "I7.3-sliced",
+     "why": "SystemLimitException reads its limits from system properties and makes a logger. Its startup is observed once on the JVM instead of run.",
+     "options": {
+      "observed": [
+       "org.apache.avro.SystemLimitException"
+      ]
+     },
+     "points": 168,
+     "pointsSha256": "fc427e474cac9e14884bed8a2d0279a06882d4dfebb93c9d21a4dc01efdccac7"
+    },
+    {
+     "id": "I7.11-cut-short",
+     "cls": "Study",
+     "method": "cutShort",
+     "params": [
+      [
+       "int",
+       "unscaled"
+      ],
+      [
+       "int",
+       "scale"
+      ],
+      [
+       "int",
+       "visible"
+      ]
+     ],
+     "guard": "unscaled >= -128 && unscaled <= 127 && scale >= -64 && scale <= 63 && visible >= 0 && visible <= 2",
+     "role": "secondary",
+     "what": "A view that ends before the value does not decode to it.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "follows": "I7.4-cut-short",
+     "why": "SystemLimitException reads its limits from system properties and makes a logger. Its startup is observed once on the JVM instead of run.",
+     "options": {
+      "observed": [
+       "org.apache.avro.SystemLimitException"
+      ]
+     },
+     "points": 126,
+     "pointsSha256": "28fc03412f19accfa628f975e295f5bff05e61af0d1031cc238df59910eadad5"
+    },
+    {
+     "id": "I7.12-view-ignored",
+     "cls": "Study",
+     "method": "viewIgnored",
+     "params": [
+      [
+       "byte[]",
+       "all"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ]
+     ],
+     "guard": "all.length <= 4 && off >= 0 && len >= 0 && off <= all.length && len <= all.length - off",
+     "role": "secondary",
+     "what": "The mechanism: a view decodes to what its whole backing array decodes to.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "follows": "I7.5-view-ignored",
+     "why": "SystemLimitException reads its limits from system properties and makes a logger. Its startup is observed once on the JVM instead of run.",
+     "options": {
+      "observed": [
+       "org.apache.avro.SystemLimitException"
+      ]
+     },
+     "points": 10791,
+     "pointsSha256": "ab312af9d1f88bb4b8f51375fa0413bcb2c75d4bcf10be3c235014764b469c48"
+    },
+    {
+     "id": "I7.13-control",
+     "cls": "Study",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "scale"
+      ]
+     ],
+     "guard": "scale == 2",
+     "role": "positive",
+     "what": "12.30 keeps its scale.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      2
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "follows": "I7.6-control",
+     "why": "SystemLimitException reads its limits from system properties and makes a logger. Its startup is observed once on the JVM instead of run.",
+     "options": {
+      "observed": [
+       "org.apache.avro.SystemLimitException"
+      ]
+     },
+     "points": 1,
+     "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+     "id": "I7.14-false",
+     "cls": "Study",
+     "method": "scaleFree",
+     "params": [
+      [
+       "int",
+       "scale"
+      ]
+     ],
+     "guard": "scale == 1",
+     "role": "negative",
+     "what": "Numeric equality taken for the same decimal.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      1
+     ],
+     "expected": {
+      "parent": false,
+      "fix": false
+     },
+     "follows": "I7.7-false",
+     "why": "SystemLimitException reads its limits from system properties and makes a logger. Its startup is observed once on the JVM instead of run.",
+     "options": {
+      "observed": [
+       "org.apache.avro.SystemLimitException"
+      ]
      },
      "points": 1,
      "pointsSha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"

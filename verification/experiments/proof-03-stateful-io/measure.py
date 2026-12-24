@@ -130,10 +130,10 @@ def strict(name, case, row, side, sides, out, checker):
     here = sides[side]
     descriptor = ", ".join(p[0] for p in row["params"])
     target = f"{row['cls']}#{row['method']}({descriptor})"
-    o = registry.OPTIONS
+    o = dict(registry.OPTIONS, **row.get("options", {}))
     args = [checker, "prove", target, "--classes", str(here.classes), "--classpath", here.cp, "--engine", o["engine"], "--gaps", o["gaps"],
             "--assume", row["guard"], "--assert", row["post"][side], "--unwind", str(o["unwind"]), "--max-array-length", str(o["array"]),
-            "--timeout", str(o["seconds"]), "--json"]
+            "--timeout", str(o["seconds"]), "--json", *(a for c in o.get("observed", []) for a in ("--observed-initializer", c))]
     began, raw = time.monotonic(), out / f"{row['id']}.{side}.json"
     with tempfile.TemporaryDirectory(dir=here.work) as cwd:
         try:
@@ -149,7 +149,7 @@ def strict(name, case, row, side, sides, out, checker):
     outcome, = decoded.outcomes
     facts = wire.facts(outcome)
     native = wire.at(outcome, "search", "native") or {}
-    result.update({k: native[k] for k in ("paths", "loops", "exhausted_unwinding", "solver_calls") if native.get(k)})
+    result.update({k: native[k] for k in ("paths", "merges", "loops", "relations", "exhausted_unwinding", "solver_calls") if native.get(k)})
     if facts["verdict"] == "verified":
         sound = facts["complete"] and facts["proof"] and facts["vacuity"] == "non-vacuous" and not facts["assumedGaps"] and not facts["contractGaps"]
         if sound and row["guard"] == outcome.get("assume"):
