@@ -1537,8 +1537,10 @@ def turn(url: str):
     def slot_file(n: int) -> Path:
         return path.with_name(f"{path.name}.{host_digest}" + ("" if n == 1 else f".{n}"))
 
-    def clock(finish: bool = False, reserve: float | None = None) -> float:
+    def clock(finish: bool = False, reserve: float | None = None, begin: float | None = None) -> float:
         # Keep the existing shared clock readable by older runners. Its lock never spans network I/O.
+        # They look up hosts only, so the time of the last actual start has a name that no host can have.
+        begun = host + "#begun"
         with open(path, "a+") as held:
             fcntl.flock(held, fcntl.LOCK_EX)
             held.seek(0)
@@ -1559,6 +1561,16 @@ def turn(url: str):
                 held.truncate()
                 held.write(json.dumps(last))
                 return start - now_ts
+            if begin is not None:
+                before = float(last.get(begun) or 0)
+                # A start in the future means that the machine's clock was set back: nothing to wait for.
+                if before <= now_ts and (left := before + begin - now_ts) > 0:
+                    return left
+                last[begun] = now_ts
+                held.seek(0)
+                held.truncate()
+                held.write(json.dumps(last))
+                return 0.0
             if finish:
                 last[host] = max(prev, now_ts)
                 held.seek(0)
@@ -1595,6 +1607,9 @@ def turn(url: str):
             wait = (clock() + gap - time.time()) if limit <= 1 else clock(reserve=gap)
             if 0 < wait <= 60:
                 time.sleep(wait)
+            # A reservation is a plan. The one before may have woken late, so keep the gap to its actual start.
+            while (left := clock(begin=gap)) > 0:
+                time.sleep(left)
         yield
     finally:
         try:

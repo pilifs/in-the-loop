@@ -148,6 +148,9 @@ class Advance(unittest.TestCase):
         worked = q.read(self.root)["sessions"]["fixture-" + run]["worked"]
         self.assertEqual([row["run"] for row in worked], [run])
         self.assertFalse(self.budget.active)
+        self.budget.jobs_by_run[run] = {"outstanding": ["pin-job"], "outstandingWhy": {"pin-job": {"state": "finished", "why": "finished (passed)"}}}
+        with self.assertRaisesRegex(q.Problem, r"1 only to collect \(python3 jobs/pipeline.py collect\): pin-job"):
+            early_dispatch.accept(q, self.root, run)
         self.budget.jobs_by_run[run] = {"outstanding": [], "returnedSince": ["job"]}
         self.poll()
         self.assertIn("start "+run, self.entry("one")["preparation"]["attention"])
