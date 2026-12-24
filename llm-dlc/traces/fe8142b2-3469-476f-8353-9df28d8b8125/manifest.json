@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T08:51:33.383Z",
-  "duration_seconds": 22549,
+  "ended": "2026-12-24T08:53:02.244Z",
+  "duration_seconds": 22638,
   "stats": {
     "turns": 1,
-    "api_calls": 500,
-    "tool_calls": 657,
+    "api_calls": 505,
+    "tool_calls": 662,
     "tool_errors": 5,
     "compactions": 4,
     "peak_context_tokens": 566631,
     "usage": {
-      "input_tokens": 1004,
-      "output_tokens": 1061789,
-      "cache_read_input_tokens": 156549729,
-      "cache_creation_input_tokens": 2619960
+      "input_tokens": 1014,
+      "output_tokens": 1065667,
+      "cache_read_input_tokens": 158757201,
+      "cache_creation_input_tokens": 2641898
     }
   },
   "tools": {
-    "Bash": 651,
+    "Bash": 655,
+    "Read": 2,
     "TaskStop": 2,
     "ToolSearch": 2,
-    "Read": 1,
     "Write": 1
   },
   "files_touched": [
@@ -98,24 +98,24 @@
     {
       "index": 4,
       "started": "2026-12-24T07:45:09.421Z",
-      "ended": "2026-12-24T08:51:33.383Z",
+      "ended": "2026-12-24T08:53:02.244Z",
       "turns": 0,
-      "api_calls": 93,
+      "api_calls": 98,
       "usage": {
-        "input_tokens": 186,
-        "output_tokens": 197246,
-        "cache_read_input_tokens": 24613427,
-        "cache_creation_input_tokens": 422097
+        "input_tokens": 196,
+        "output_tokens": 201124,
+        "cache_read_input_tokens": 26820899,
+        "cache_creation_input_tokens": 444035
       },
-      "peak_context_tokens": 436214
+      "peak_context_tokens": 458152
     }
   ],
   "log": {
-    "sha256": "bd56e6532d36939eee806fbe6c1c7b71321006d334d3370efef3e92a684e47d9",
-    "bytes": 6132869,
-    "lines": 4350,
+    "sha256": "571ac98ed88be8f36e5550c76b0f1c49297a6d31c84c64fc2dd2ca4d42c6c3b5",
+    "bytes": 6192946,
+    "lines": 4377,
     "gzip_bytes": null,
-    "cutId": "28f291bfd76ba7a37731f854266ae8cc96a067e41acc44a92a0b98064e4f1991",
+    "cutId": "c88e557fcecc121f4bbc4357c4ceead8b51a5faa5bb4d042434b7e3fbe54d57d",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -256,6 +256,14 @@
       "summary": "Decide a claim about few inputs by trying them all",
       "body": "A guard often leaves a few hundred or thousand inputs, and the checker still searched for a counterexample through circuits that a solver may not get through. It now lists the inputs where there are at most 4,096, evaluates every gate at all of them at once, 64 to a machine word, and answers each question about a path from these values. The time depends on the size of the circuits and no longer on how hard they are to search.\n\nWhat the JVM is free to choose stays open beside the inputs. A few bits that conditions tie to the inputs are tried in every combination, and conditions that have nothing to do with the inputs are asked of the solver on their own, once. Paths are kept apart, as no two take one input. A run that records a proof for a separate checker asks the solver throughout.\n\nThe barrier was found on Commons Lang #1865, whose 1,024 pairs of fractions were merged into large choices and stayed open at 120 s. They take 2 to 5 s in local probes. The same change was then tried on ThreeTen-Extra #433, whose 425 pairs of dates went from about 13 s to 0.5 s. All 108 registered rows that were decided before come out the same.\n\nEvery row is compared with real arithmetic at each input, 400 random calls with the solver's own answer, and broken versions of the module fail these tests. A comparison of two longs with the branch on it is now one comparison. The quick tests passed (1,055 tests, 70 replays).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "bd56e6532d36939eee806fbe6c1c7b71321006d334d3370efef3e92a684e47d9"
+    },
+    {
+      "change_id": "kozxovxzwwzzkptqupsokwuzxmzkvvwl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Settle both versions of pow, queue fractions (verification pending)",
+      "body": "The queued comparison of Commons Numbers #223 has passed: the two versions of pow(long, int) agree for every base and every nonnegative exponent but (-2, 63), where the claim without that exception is refuted, and the int overloads agree but for (-2, 31). With it 110 of the 116 registered rows are settled as registered. The results page follows, with the two new shared steps, where each refuses, and one more rule that was too broad.\n\nThe rows of Commons Lang #1865 and ThreeTen-Extra #433 are queued again on the commit that tries every input.\n\nJobs: 20261224-085143-proof-01-inputs-a3-free-240ed6e8 20261224-085143-proof-01-inputs-a3-grid-f223c09e 20261224-085143-proof-01-inputs-a5-grid-21ed456d 20261224-085143-proof-01-inputs-a5-wide-33c37eb2\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "571ac98ed88be8f36e5550c76b0f1c49297a6d31c84c64fc2dd2ca4d42c6c3b5"
     }
   ],
   "logs": {
@@ -409,6 +417,15 @@
       "lines": 4350,
       "gzip_bytes": null,
       "cutId": "28f291bfd76ba7a37731f854266ae8cc96a067e41acc44a92a0b98064e4f1991",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "571ac98ed88be8f36e5550c76b0f1c49297a6d31c84c64fc2dd2ca4d42c6c3b5": {
+      "url": null,
+      "bytes": 6192946,
+      "lines": 4377,
+      "gzip_bytes": null,
+      "cutId": "c88e557fcecc121f4bbc4357c4ceead8b51a5faa5bb4d042434b7e3fbe54d57d",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

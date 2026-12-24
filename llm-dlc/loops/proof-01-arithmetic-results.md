@@ -1,8 +1,8 @@
 # Proof 01 · Prove the arithmetic behind an optimization
 
-**Jackson's faster division prints the same digits as the old one, for every int.** The checker proves it on the original bytecode of both versions, in under 3 s a claim. At the start of this brief it stopped at the first library call. Over all seven merges, 106 of the 116 registered rows are now settled as registered, against 43 then. Four more are settled in a local probe and queued.
+**Jackson's faster division prints the same digits as the old one, for every int.** The checker proves it on the original bytecode of both versions, in under 3 s a claim. At the start of this brief it stopped at the first library call. Over all seven merges, 110 of the 116 registered rows are now settled as registered, against 43 then. One more, all 1,024 pairs of fractions of A3, is settled in a local probe and queued.
 
-The limits: the digits are proved for a buffer of 16 and offsets 0 to 5, on the bytecode of JDK 21.0.13. Six rows stay open, and [each has its first barrier](#what-stays-open).
+The limits: the digits are proved for a buffer of 16 and offsets 0 to 5, on the bytecode of JDK 21.0.13. The rows that stay open [each have their first barrier](#what-stays-open).
 
 To inspect the evidence, run `python3 verification/experiments/proof-01-arithmetic/results.py`. It lists every row with its first and its newest answer, read from the collected jobs. Add a case, or `--open` for the open rows.
 
@@ -13,7 +13,7 @@ To inspect the evidence, run `python3 verification/experiments/proof-01-arithmet
 | [Dates with any two offsets](#a5--whole-units-in-either-direction) | Open | Proved in 14 s | The corrected `until` is right for every two offsets to the second, on days up to eight before or after 1 January 2000. The parent is refuted. |
 | [An Avro duration](#a4--three-unsigned-words-with-independent-units) | Open | Proved in 0.03 s | Three arbitrary unsigned words survive reading and writing. Swapped words and a signed read are refuted. |
 | [A NaN of any encoding](#a6--a-nan-search-without-committing-to-a-payload) | Open for a difference that is NaN | 16 of 16 | The checker answers only where every encoding the JVM may choose gives the same result. Two claims that depend on the encoding stay open, as they should. |
-| [Two versions of `pow`](#a7--confine-the-change-to-the-minimum-representable-power) | Out of time | Proved in 52 s, local probe | The change is confined to (−2, 63), for every base and every nonnegative exponent. |
+| [Two versions of `pow`](#a7--confine-the-change-to-the-minimum-representable-power) | Out of time | Proved in 53 s | The change is confined to (−2, 63), for every base and every nonnegative exponent. |
 
 ## What changed in the checker, and which merges it served
 
@@ -30,10 +30,12 @@ Each change is a shared step. None names a library, and none adds an assumption:
 | **`java.time` runs from the image**, with one symbolic offset for seconds that are no constant. `f88a8906bd91` | A5 | `now()`, the text of such an offset, offsets on JDK 25. |
 | **Byte buffers over an array** read and write words in either order. `c74220af2abc` | A4 | Bulk copies of a view, a claim on the machine's own byte order. |
 | **Overflow from the leading bits** of the factors, and circuits no wider than their operands. `2a47645bfade` | A7. The narrow divider also cut the measured claims of A2 and A5 to between a tenth and a half of their time. | A product of three free words can still stay open. |
+| **A sum divided by a constant** gives its parts back without a divider: `(d * u + s) / d` is `u` and what is left of `s`. `e9965a1e54fc` | A5, whose dates divide such sums six times each | A sum that may wrap, or one with no multiple of the divisor. A negative sum is rounded the way the JVM does. |
+| **Few inputs are tried, not searched.** Where a guard leaves at most 4,096 inputs, every circuit is evaluated at all of them, 64 at a time. `0ef083c7dc64` | A3 for its 1,024 pairs, then A5 unchanged for its 425 pairs. Both are local probes, [queued](../../verification/batches/proof-01-inputs.json). | More inputs, a parameter the guard does not compare with constants. The solver answers as before. |
 
-The step that made A2 possible was tried next on A4, unchanged, and settled the address arithmetic there. The overflow rule was built for A7 and then also proved the last two circuits equal to the JDK's bytecode, which the test had to leave out before.
+The step that made A2 possible was tried next on A4, unchanged, and settled the address arithmetic there. The overflow rule was built for A7 and then also proved the last two circuits equal to the JDK's bytecode, which the test had to leave out before. Trying every input was built for A3, where 1,024 inputs had become large merged choices, and then cut the date grids of A5 from about 13 s to half a second.
 
-**Rules that were too broad, and what caught them.** A first model of zone offsets took a constant offset beside a symbolic one for a different object, and the interpreter refuted the resulting counterexample. A first overflow rule judged int products apart from the long product the program computes itself, and two easy claims became hard. A check for overflow by `c / a != b` alone looks complete and misses −1 times the least int. The checker finds that pair in 0.02 s.
+**Rules that were too broad, and what caught them.** A first model of zone offsets took a constant offset beside a symbolic one for a different object, and the interpreter refuted the resulting counterexample. A first overflow rule judged int products apart from the long product the program computes itself, and two easy claims became hard. A check for overflow by `c / a != b` alone looks complete and misses −1 times the least int. The checker finds that pair in 0.02 s. The identity `(s * 1000 + ms) / 1000 == s` looks safe for seconds and milliseconds. It fails for second −1 with 1 millisecond, because the JVM rounds toward zero, and for second 9,223,372,036,854,775 from 808 milliseconds on, where the sum wraps. Both are found in 0.03 s, and up to one second less it is proved.
 
 ## What it costs
 
@@ -60,7 +62,7 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 | A6.1 fix | baseline | proved | 9.31 s | 9.22 s | 104 MB | 4,475 | 205,297 | 0 of 0 |
 | A6.1 fix | newest | proved | 10.92 s | 10.28 s | 101 MB | 4,475 | 205,297 | 0 of 0 |
 | A7.6 pair | baseline | open | 121.03 s | 115.70 s | 151 MB | 14 | 281,963 | 0 of 0 |
-| A7.6 pair | newest | open | 121.03 s | 115.70 s | 151 MB | 14 | 281,963 | 0 of 0 |
+| A7.6 pair | newest | proved | 53.01 s | 53.37 s | 546 MB | 857 | 2,384,437 | 41 of 62 |
 
 29 rows that the baseline decided were asked again, 0 came out differently. They took 25.1 s before and 32.3 s now. Slower by half or more: A6.floats fix 3.78 to 5.91 s.
 
@@ -249,7 +251,7 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 
 [Commons Numbers #223](https://github.com/apache/commons-numbers/pull/223) · `e7c172d2f4c7` → `8cfc04e8719d`
 
-**The points are settled, the comparison is queued.** The landing returns the least long for (−2, 63), where the parent throws. Special bases, negative exponents and exponents past 63 are proved the same. The comparison over every base and exponent is proved in a local probe on the newest checker, and the two claims that leave out no input are refuted at (−2, 63) and (−2, 31). [Both jobs](../../verification/batches/proof-01-powers.json) are queued.
+**Settled.** The landing returns the least long for (−2, 63), where the parent throws. For every other base and every nonnegative exponent the two versions agree, in value and in exception, and so do the int overloads but for (−2, 31). The claims that leave out no input are refuted at exactly these two pairs. Special bases, negative exponents and exponents past 63 are proved on each side alone.
 
 **The direct-JAR regression (G01).** The checker on the baseline already compared the two JARs. The failure was in this experiment: its first replay program ran `pow(long, int)` for a witness of `pow(int, int)` and could not confirm it. A [linked registration](../../verification/experiments/proof-01-arithmetic/registration.overloads.json) replays the overload that was asked. The first one is unchanged.
 
@@ -269,11 +271,11 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 | A7.4 | fix | every base at every negative exponent | establish | proved 0.05 s, 30 MB | proved 0.05 s, 30 MB | baseline |
 | A7.5 | parent | every other base past exponent 63 | establish | proved 0.04 s, 30 MB | proved 0.04 s, 30 MB | baseline |
 | A7.5 | fix | every other base past exponent 63 | establish | proved 0.04 s, 30 MB | proved 0.04 s, 30 MB | baseline |
-| A7.6 | pair | every base and every nonnegative exponent but (-2, 63) | equivalent | open 121.03 s, 151 MB | open 121.03 s, 151 MB | baseline |
-| A7.n-everywhere | pair | the same with (-2, 63), the only input that may differ | different | open 121.85 s, 155 MB | open 121.85 s, 155 MB | baseline |
-| A7.int | pair | the int overload but (-2, 31) | equivalent | not asked | not asked |  |
-| A7.int-everywhere | pair | the int overload with (-2, 31) | different | not asked | not asked |  |
-| A7.jar | pair | the G01 route, the JARs given as they are | different | not asked | refuted 2.58 s, 87 MB | encodings |
+| A7.6 | pair | every base and every nonnegative exponent but (-2, 63) | equivalent | open 121.03 s, 151 MB | proved 53.01 s, 546 MB | powers |
+| A7.n-everywhere | pair | the same with (-2, 63), the only input that may differ | different | open 121.85 s, 155 MB | refuted 32.82 s, 549 MB | powers |
+| A7.int | pair | the int overload but (-2, 31) | equivalent | not asked | proved 5.66 s, 146 MB | powers |
+| A7.int-everywhere | pair | the int overload with (-2, 31) | different | not asked | refuted 2.71 s, 149 MB | powers |
+| A7.jar | pair | the G01 route, the JARs given as they are | different | not asked | refuted 0.56 s, 87 MB | powers |
 
 <!-- end -->
 
@@ -281,7 +283,7 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 
 | Row | First barrier |
 |---|---|
-| A3.1, landing | The loop for the greatest common divisor splits on every step. After 40 s a probe was past 1,300 paths and 1,600 solver calls, for 1,024 inputs. |
+| A3.1, landing | Settled in a local probe in 2 to 5 s, queued. The loop for the greatest common divisor splits on every step. Past 512 paths the checker merged paths of plain constants into large choices, and the solver searched through those. |
 | A3.6 on both sides, A3.7, landing | The same loop with a free 32-bit numerator. Its steps depend on every bit of it. |
 | A5.6 on both sides | `LocalDate.ofEpochDay(d).toEpochDay()` is `d`. For the years 1970 to 2069 that takes 12 s, for any date the solver does not see it. Both revisions rest on it. |
 

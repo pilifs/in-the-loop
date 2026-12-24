@@ -1,0 +1,148 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "proof-01-inputs",
+ "created": "2026-12-24T08:51:43+00:00",
+ "title": "proof-01-arithmetic · Fractions and offset dates by trying every input",
+ "submitted": {
+  "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md"
+ },
+ "template": {
+  "purpose": "verify",
+  "workload": "verification",
+  "description": "The registered obligations of A3 and A5 again, on the same deployments, studies, bounds and time limits as the batch proof-01-baseline. The checker is the one of this commit. Where a guard leaves at most 4,096 inputs it evaluates its circuits at every one of them and does not ask the solver, and it takes a sum divided by a constant apart. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "labels": {
+   "capability": [
+    "jvmcontract:prove",
+    "jvmcontract:equivalence",
+    "public:jvm"
+   ]
+  },
+  "requires": [
+   "java",
+   "javac",
+   "jvmcontract"
+  ],
+  "environment": {
+   "network": "none"
+  }
+ },
+ "rows": [
+  {
+   "row": "A3-grid",
+   "override": {
+    "title": "A3 grid · Reduce the quotient before narrowing",
+    "case": "A3",
+    "needs": [
+     {
+      "readiness": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A3 inputs --part grid --only A3.1,A3.2,A3.3,A3.4,A3.5,A3.n-returns"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/inputs/A3-grid"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "5m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A3-free",
+   "override": {
+    "title": "A3 free · Reduce the quotient before narrowing",
+    "case": "A3",
+    "needs": [
+     {
+      "readiness": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A3 inputs --part free --only A3.6,A3.7 --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/inputs/A3-free"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "10m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A5-grid",
+   "override": {
+    "title": "A5 grid · Whole units in either direction",
+    "case": "A5",
+    "needs": [
+     {
+      "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 inputs --part grid --only A5.1,A5.2,A5.3,A5.4,A5.n-floor"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/inputs/A5-grid"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "5m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A5-wide",
+   "override": {
+    "title": "A5 wide · Whole units in either direction",
+    "case": "A5",
+    "needs": [
+     {
+      "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 inputs --part wide --only A5.5,A5.6 --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/inputs/A5-wide"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "8m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  }
+ ]
+}
