@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-032000-proof-01-baseline-a7-points-00d17dcb",
+  "title": "A7 points · Confine the change to the minimum representable power",
+  "description": "One share of a registered case on both original deployments, with the checker as it stands at the registration (lib tree 78fdb2b27942). The JVM tables run first, then each strict native check at 120 s, then every witness on the JVM again. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A7",
+  "batch": {
+    "id": "proof-01-baseline",
+    "row": "A7-points",
+    "work": "00d17dcb353f972dc7289b5215b6ae4bf47a27f65f0b6aa92cc621c8899b9af0"
+  },
+  "submitted": {
+    "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md",
+    "at": "2026-12-24T03:20:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "10m",
+    "timeout": "60m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A7 baseline --part points --only A7.1,A7.1-throws,A7.2,A7.3,A7.4,A7.5"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/baseline/A7-points"
+  ]
+}

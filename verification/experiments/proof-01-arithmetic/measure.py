@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Measure one registered case on both pins: the JVM first, then the checker, then every witness on the JVM again.
 
-    python3 measure.py CASE LABEL [--only ID,ID] [--seconds N] [--registration FILE]
+    python3 measure.py CASE LABEL [--part NAME --only ID,ID] [--no-table] [--seconds N] [--runs DIR] [--registration FILE]
+
+A part is one independent share of a case with its own folder, so that several jobs can measure a case side by side.
 
 It runs as a job's step on prepared inputs (`needs` the case's readiness receipt), or outside one as a probe, which
 reads the same retained archives through the receipt. The verdict of a side needs that side's own evidence:
@@ -10,7 +12,7 @@ reads the same retained archives through the receipt. The verdict of a side need
     refuted       a violation whose input fails again on the JVM, on the original classes of that side
     undecided     anything else, with the first blocker in the checker's own words
 
-Results go to runs/LABEL/CASE: summary.json, and the checker's raw output, one file an obligation and side.
+Results go to runs/LABEL/CASE[-PART]: summary.json, and the checker's raw output, one file an obligation and side.
 """
 from pathlib import Path
 import argparse
@@ -133,25 +135,11 @@ def call(exe, args, env, out, limit):
 
 
 def statistics(row):
-    """What the checker says of its own work, for a comparison at one budget."""
-    search = wire.at(row, "search") or {}
-    phases = search.get("phases") or search.get("runs") or []
-    keep = {}
-    def walk(value):
-        if isinstance(value, dict):
-            for k, v in value.items():
-                if k in ("paths", "merged", "solves", "solver_calls", "clauses", "variables", "conflicts", "divisions", "divisions_built",
-                         "multiplications", "multiplications_built", "congruences", "solving", "encoding", "reciprocals", "reciprocals_proved",
-                         "products_bounded") and isinstance(v, (int, float)):
-                    keep[k] = v
-                else:
-                    walk(v)
-        elif isinstance(value, list):
-            for v in value:
-                walk(v)
-    walk(search)
-    walk(phases)
-    return keep
+    """What the checker says of its own work: the native run's counters, and how each run ended."""
+    native = wire.at(row, "search", "native")
+    runs = wire.at(row, "search", "runs")
+    return {**(native if isinstance(native, dict) else {}),
+            "runs": [{k: r.get(k) for k in ("checker", "purpose", "ended", "ending", "seconds")} for r in runs or []]}
 
 
 def integers(row):
@@ -201,18 +189,21 @@ def judge(check, side, status, row, pair, base):
     return dict(base, outcome="undecided", blocker=(row.get("problem") or "no verdict"))
 
 
-def run(name, label, only, seconds, registration):
+def run(name, label, only, seconds, registration, part=None, tables=True, runs=HERE / "runs"):
     reg = json.loads(registration.read_text())
     case = reg["cases"][name]
     options = {**reg["options"], **{k: case[k] for k in ("unwind", "array", "seconds") if k in case}}
     if seconds:
         options["seconds"] = seconds
-    out = HERE / "runs" / label / name
+    unknown = (only or set()) - {c["id"] for c in case["checks"]}
+    if unknown:
+        raise SystemExit(f"{name} has no obligation {sorted(unknown)}")
+    out = runs / label / (f"{name}-{part}" if part else name)
     if out.exists():
         shutil.rmtree(out)
     (out / "raw").mkdir(parents=True)
     exe = os.environ["JVMCONTRACT"]
-    log = {"case": name, "label": label, "registration": {"file": registration.name, "sha256": sha(registration)},
+    log = {"case": name, "part": part, "label": label, "registration": {"file": registration.name, "sha256": sha(registration)},
            "options": options, "checker": {"sha256": sha(exe), "libTree": os.environ.get("JVMCONTRACT_LIB_TREE"),
                                             "settings": {k: v for k, v in os.environ.items() if k.startswith("JVMCONTRACT_") and k != "JVMCONTRACT_LIB_TREE"}},
            "job": os.environ.get("VERIFY_JOB_ID"), "source": os.environ.get("VERIFY_SOURCE_COMMIT"), "sides": {}, "checks": []}
@@ -243,7 +234,7 @@ def run(name, label, only, seconds, registration):
                 own = laid[side]["files"][0]["file"]
                 require(all(o.split(" ")[1].endswith("/" + own) for o in origins), f"a subject is not loaded from {own}: {origins}")
                 table = {}
-                if case["table"]:
+                if case["table"] and tables:
                     for line in jvm(env, "Table"):
                         key, calls, wrong, first, *rest = line.split(" ")
                         expected = case["table"][key][side]
@@ -296,10 +287,13 @@ def main():
     parser.add_argument("case")
     parser.add_argument("label")
     parser.add_argument("--only", default="")
+    parser.add_argument("--part")
+    parser.add_argument("--runs", type=Path, default=HERE / "runs", help="a folder outside the checkout, for a probe")
+    parser.add_argument("--no-table", action="store_true")
     parser.add_argument("--seconds", type=int)
     parser.add_argument("--registration", type=Path, default=HERE / "registration.json")
     a = parser.parse_args()
-    return run(a.case, a.label, set(filter(None, a.only.split(","))), a.seconds, a.registration.resolve())
+    return run(a.case, a.label, set(filter(None, a.only.split(","))), a.seconds, a.registration.resolve(), a.part, not a.no_table, a.runs.expanduser().resolve())
 
 
 if __name__ == "__main__":

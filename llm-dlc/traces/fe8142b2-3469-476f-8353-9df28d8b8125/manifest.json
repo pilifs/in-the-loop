@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T02:57:22.080Z",
-  "duration_seconds": 1298,
+  "ended": "2026-12-24T02:58:48.982Z",
+  "duration_seconds": 1385,
   "stats": {
     "turns": 1,
-    "api_calls": 47,
-    "tool_calls": 101,
+    "api_calls": 51,
+    "tool_calls": 106,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 455882,
+    "peak_context_tokens": 468424,
     "usage": {
-      "input_tokens": 94,
-      "output_tokens": 101684,
-      "cache_read_input_tokens": 11797150,
-      "cache_creation_input_tokens": 441765
+      "input_tokens": 102,
+      "output_tokens": 108067,
+      "cache_read_input_tokens": 13639470,
+      "cache_creation_input_tokens": 454307
     }
   },
   "tools": {
-    "Bash": 99,
+    "Bash": 104,
     "Read": 1,
     "Write": 1
   },
@@ -40,24 +40,24 @@
     {
       "index": 0,
       "started": "2026-12-24T02:35:44.105Z",
-      "ended": "2026-12-24T02:57:22.080Z",
+      "ended": "2026-12-24T02:58:48.982Z",
       "turns": 1,
-      "api_calls": 47,
+      "api_calls": 51,
       "usage": {
-        "input_tokens": 94,
-        "output_tokens": 101684,
-        "cache_read_input_tokens": 11797150,
-        "cache_creation_input_tokens": 441765
+        "input_tokens": 102,
+        "output_tokens": 108067,
+        "cache_read_input_tokens": 13639470,
+        "cache_creation_input_tokens": 454307
       },
-      "peak_context_tokens": 455882
+      "peak_context_tokens": 468424
     }
   ],
   "log": {
-    "sha256": "2bc6c64e46be10bb93b2d2d4e9c41dfe960f1dad2335d2dcb926dadc769051fe",
-    "bytes": 1133129,
-    "lines": 600,
+    "sha256": "73c42872adc18c5309dca99f30399dced05a0de28067b186316814532e3be289",
+    "bytes": 1172254,
+    "lines": 636,
     "gzip_bytes": null,
-    "cutId": "415f7238f6035703efbf0ae75bf6f3ea27edce26ea1c8f86b8ec18b06fa23139",
+    "cutId": "8b6528b2c91afb172d346e374cb13cdf273e453a630f162016e5db4d61a19ee1",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -70,6 +70,14 @@
       "summary": "Register the arithmetic claims before measuring them",
       "body": "The brief proof-01-arithmetic asks for proofs of seven merged pull requests, and for a checker that can give them. This registers 77 obligations with 116 predicted outcomes, one for each side that has the code, before any checker or JVM result of the experiment exists. Each has its caller, domain, oracle and controls in verification/experiments/proof-01-arithmetic/registration.json, which pins the studies by digest.\n\nThe baseline checker is the one at fa694bb5b603, whose lib tree is 78fdb2b27942. Two obligations of A6 must stay undecided, because they observe the encoding of a NaN that Java leaves open. One of A2 is a form on which a rule about reciprocals should gain nothing.\n\nmeasure.py runs one case on both pins. It holds every archive to the setup receipt's digest, runs the JVM tables first, and counts a refutation only when the original classes fail again at the witness. The studies compile against both JARs of each case. No claim has been checked yet.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "2bc6c64e46be10bb93b2d2d4e9c41dfe960f1dad2335d2dcb926dadc769051fe"
+    },
+    {
+      "change_id": "rnxmrouopwsswvvlktutmwwslxupkroy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the baseline of the arithmetic claims (verification pending)",
+      "body": "The first of two measurements for proof-01-arithmetic: every registered claim on the checker as it stands at the registration, lib tree 78fdb2b27942. The batch is proof-01-baseline, fifteen jobs that share the seven cases out so that they run side by side. Its map is verification/batches/proof-01-baseline.json.\n\nA probe of case A1 ran first, to try the driver. The JVM tables came out as predicted on both pins. The checker stopped at Long.numberOfTrailingZeros or Integer.numberOfTrailingZeros in every obligation that calls one, and refuted the one control that calls neither. The other six cases have not been measured.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "73c42872adc18c5309dca99f30399dced05a0de28067b186316814532e3be289"
     }
   ],
   "logs": {
@@ -79,6 +87,15 @@
       "lines": 600,
       "gzip_bytes": null,
       "cutId": "415f7238f6035703efbf0ae75bf6f3ea27edce26ea1c8f86b8ec18b06fa23139",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "73c42872adc18c5309dca99f30399dced05a0de28067b186316814532e3be289": {
+      "url": null,
+      "bytes": 1172254,
+      "lines": 636,
+      "gzip_bytes": null,
+      "cutId": "8b6528b2c91afb172d346e374cb13cdf273e453a630f162016e5db4d61a19ee1",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }
