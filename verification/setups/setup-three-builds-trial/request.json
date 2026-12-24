@@ -1,0 +1,890 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "setup-three-builds-trial",
+  "created": "2026-12-23T23:30:00+00:00",
+  "title": "Trial of the shorter setup (three builds a case instead of seven) on five Spring Boot pull requests whose setups are on record: MongoDB connection strings, MVC resource customizers, configuration properties behind a proxy and two of the logging system",
+  "askedBy": "LAB, for step 3 of the plan for the setup of briefs (2026-12-23)",
+  "pinResources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "30m"
+  },
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign, as in spring-03-boot and the Boot U batches before this one: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and the Gradle distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "TRIAL_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "sources": [
+    {
+      "name": "spring-boot",
+      "url": "https://github.com/spring-projects/spring-boot.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-boot.git"
+    }
+  ],
+  "tools": [
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    },
+    {
+      "id": "gradle-9.9.2",
+      "kind": "gradle-distribution",
+      "version": "9.9.2",
+      "wrapperOf": {
+        "source": "spring-boot",
+        "revision": "e27cc0d10a1d2ae929429e8c0b690a74c4229078"
+      },
+      "as": "downloads/gradle-9.9.2-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.9.2-bin.zip.sha256"
+    },
+    {
+      "id": "jdk-17.0.21-9",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+    },
+    {
+      "id": "gradle-8.14.4",
+      "kind": "gradle-distribution",
+      "version": "8.14.4",
+      "wrapperOf": {
+        "source": "spring-boot",
+        "revision": "328c65daeaeaa3e821bf0264433fa078325d9922"
+      },
+      "as": "downloads/gradle-8.14.4-bin.zip",
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/dl/gradle/gradle-8.14.4-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/merged-pr-links-r01-r50/dl/gradle/gradle-8.14.4-bin.zip.sha256"
+    },
+    {
+      "id": "gradle-9.6.1",
+      "kind": "gradle-distribution",
+      "version": "9.6.1",
+      "wrapperOf": {
+        "source": "spring-boot",
+        "revision": "2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d"
+      },
+      "as": "downloads/gradle-9.6.1-bin.zip",
+      "path": "~/.cache/in-the-loop/merged-pr-links/dl/gradle/gradle-9.6.1-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/merged-pr-links/dl/gradle/gradle-9.6.1-bin.zip.sha256"
+    },
+    {
+      "id": "gradle-9.8.1",
+      "kind": "gradle-distribution",
+      "version": "9.8.1",
+      "wrapperOf": {
+        "source": "spring-boot",
+        "revision": "8ae250cb6798ef6ebd18f71d14a10fd86a48080b"
+      },
+      "as": "downloads/gradle-9.8.1-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.8.1-bin.zip.sha256"
+    }
+  ],
+  "cases": [
+    {
+      "case": "V03",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/53003",
+      "revisions": {
+        "parent": "e27cc0d10a1d2ae929429e8c0b690a74c4229078",
+        "fix": "aaae5bb09c4f38c0038c9390c1f51727cbd9ee04"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "module/spring-boot-mongodb"
+        ],
+        "fetch": "resolve"
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ],
+          "names": [
+            "https://plugins.gradle.org/m2/",
+            "https://repo.maven.apache.org/maven2/",
+            "https://repo.spring.io/milestone/",
+            "https://repo.spring.io/snapshot/"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.9.2"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "V03: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/V03.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/V03.json parent \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "transplant",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/V03.json transplant \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "fetchSteps": [
+            {
+              "name": "resolve-fix",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/V03.json resolve-fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "resolve-parent",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/V03.json resolve-parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/fix/**/TEST-*.xml",
+              "reports/parent/**/TEST-*.xml"
+            ],
+            "min": 1,
+            "setAside": [
+              "tests-fix.json"
+            ]
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "tests-transplant.json"
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "2be26064fb8f1350992670907f0b1d915fb9aa02553760aef8dacc3fb2c06ff6",
+            "spec": {
+              "path": "verification/setups/setup-three-builds-trial/cases/V03.json",
+              "sha256": "d4365377c263d2f3ef1571b98e88659abef1a74924d74232633ab9aad925a934"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of module/spring-boot-mongodb is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "purpose": "build",
+            "steps": [
+              {
+                "name": "verify-kept",
+                "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/V03.json verify verification/setups/setup-three-builds-trial/out/V03/landed-tests",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/setup-three-builds-trial/out/V03/landed-tests/tests-fix.json",
+              "verification/setups/setup-three-builds-trial/out/V03/landed-tests/artifacts-fix.json",
+              "verification/setups/setup-three-builds-trial/out/V03/landed-tests/tests-parent.json",
+              "verification/setups/setup-three-builds-trial/out/V03/landed-tests/artifacts-parent.json",
+              "verification/setups/setup-three-builds-trial/out/V03/landed-tests/tests-transplant.json",
+              "verification/setups/setup-three-builds-trial/out/V03/landed-tests/kept.json"
+            ],
+            "resources": {
+              "cpus": 1,
+              "memory": "1G",
+              "duration": "2m"
+            },
+            "expected": "the archives that the resolution built with no network are here, each as its inventory names it"
+          },
+          "expandedFor": "ab3c2a0db6519795f1613c2e6965bbaab49da5b78db50a9d5fa458c10259c89d"
+        }
+      ]
+    },
+    {
+      "case": "V10",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52871",
+      "revisions": {
+        "parent": "8fd61afa69e2559a86390f01aff2c17c45f21f52",
+        "fix": "a0d427d4b53e22dacc61b99efcdedc5243b19366"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "module/spring-boot-webmvc"
+        ],
+        "fetch": "resolve"
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ],
+          "names": [
+            "https://plugins.gradle.org/m2/",
+            "https://repo.maven.apache.org/maven2/",
+            "https://repo.spring.io/milestone/",
+            "https://repo.spring.io/snapshot/"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.9.2"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "V10: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/V10.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/V10.json parent \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "transplant",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/V10.json transplant \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "fetchSteps": [
+            {
+              "name": "resolve-fix",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/V10.json resolve-fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "resolve-parent",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/V10.json resolve-parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/fix/**/TEST-*.xml",
+              "reports/parent/**/TEST-*.xml"
+            ],
+            "min": 1,
+            "setAside": [
+              "tests-fix.json"
+            ]
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "tests-transplant.json"
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "2be26064fb8f1350992670907f0b1d915fb9aa02553760aef8dacc3fb2c06ff6",
+            "spec": {
+              "path": "verification/setups/setup-three-builds-trial/cases/V10.json",
+              "sha256": "537e12269cf84bfaad0c13ac05ee3996969d556acb0e5db5ce39b3db83dbc56e"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of module/spring-boot-webmvc is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "purpose": "build",
+            "steps": [
+              {
+                "name": "verify-kept",
+                "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/V10.json verify verification/setups/setup-three-builds-trial/out/V10/landed-tests",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/setup-three-builds-trial/out/V10/landed-tests/tests-fix.json",
+              "verification/setups/setup-three-builds-trial/out/V10/landed-tests/artifacts-fix.json",
+              "verification/setups/setup-three-builds-trial/out/V10/landed-tests/tests-parent.json",
+              "verification/setups/setup-three-builds-trial/out/V10/landed-tests/artifacts-parent.json",
+              "verification/setups/setup-three-builds-trial/out/V10/landed-tests/tests-transplant.json",
+              "verification/setups/setup-three-builds-trial/out/V10/landed-tests/kept.json"
+            ],
+            "resources": {
+              "cpus": 1,
+              "memory": "1G",
+              "duration": "2m"
+            },
+            "expected": "the archives that the resolution built with no network are here, each as its inventory names it"
+          },
+          "expandedFor": "d40ee3effa22da8b2312a5e877a59b86e0745380f6a2b1380ff0a2630c29339a"
+        }
+      ]
+    },
+    {
+      "case": "U33",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/50273",
+      "revisions": {
+        "parent": "328c65daeaeaa3e821bf0264433fa078325d9922",
+        "fix": "c66ea4136776e91022faf8f0e9e1ac3b1b71f474"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "spring-boot-project/spring-boot-actuator"
+        ],
+        "fetch": "resolve"
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ],
+          "names": [
+            "https://plugins.gradle.org/m2/",
+            "https://repo.maven.apache.org/maven2/",
+            "https://repo.spring.io/milestone/",
+            "https://repo.spring.io/snapshot/"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "jdk": "jdk-17.0.21-9",
+      "tools": [
+        "jdk-17.0.21-9",
+        "gradle-8.14.4"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "U33: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U33.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U33.json parent \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "transplant",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U33.json transplant \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "fetchSteps": [
+            {
+              "name": "resolve-fix",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U33.json resolve-fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "resolve-parent",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U33.json resolve-parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/fix/**/TEST-*.xml",
+              "reports/parent/**/TEST-*.xml"
+            ],
+            "min": 1,
+            "setAside": [
+              "tests-fix.json"
+            ]
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "tests-transplant.json"
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "2be26064fb8f1350992670907f0b1d915fb9aa02553760aef8dacc3fb2c06ff6",
+            "spec": {
+              "path": "verification/setups/setup-three-builds-trial/cases/U33.json",
+              "sha256": "57dc67b37321c6a8391e699f0cbceabf05403a3cec96abff8970b6ce0e64a5df"
+            },
+            "build": "gradle on JDK 17",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of spring-boot-project/spring-boot-actuator is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "purpose": "build",
+            "steps": [
+              {
+                "name": "verify-kept",
+                "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U33.json verify verification/setups/setup-three-builds-trial/out/U33/landed-tests",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/setup-three-builds-trial/out/U33/landed-tests/tests-fix.json",
+              "verification/setups/setup-three-builds-trial/out/U33/landed-tests/artifacts-fix.json",
+              "verification/setups/setup-three-builds-trial/out/U33/landed-tests/tests-parent.json",
+              "verification/setups/setup-three-builds-trial/out/U33/landed-tests/artifacts-parent.json",
+              "verification/setups/setup-three-builds-trial/out/U33/landed-tests/tests-transplant.json",
+              "verification/setups/setup-three-builds-trial/out/U33/landed-tests/kept.json"
+            ],
+            "resources": {
+              "cpus": 1,
+              "memory": "1G",
+              "duration": "2m"
+            },
+            "expected": "the archives that the resolution built with no network are here, each as its inventory names it"
+          },
+          "expandedFor": "a6b2bb6c7dd6be04ccb8020a7dac22384709fd88e793be9a38dc214aca8c6f5b"
+        }
+      ]
+    },
+    {
+      "case": "U16",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/50779",
+      "revisions": {
+        "parent": "2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d",
+        "fix": "b75932f259ccabfa8d2c628e82c8f0ce854fb225"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "core/spring-boot"
+        ],
+        "fetch": "resolve"
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ],
+          "names": [
+            "https://plugins.gradle.org/m2/",
+            "https://repo.maven.apache.org/maven2/",
+            "https://repo.spring.io/milestone/",
+            "https://repo.spring.io/snapshot/"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.6.1"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "U16: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U16.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U16.json parent \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "transplant",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U16.json transplant \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "fetchSteps": [
+            {
+              "name": "resolve-fix",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U16.json resolve-fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "resolve-parent",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U16.json resolve-parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/fix/**/TEST-*.xml",
+              "reports/parent/**/TEST-*.xml"
+            ],
+            "min": 1,
+            "setAside": [
+              "tests-fix.json"
+            ]
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "tests-transplant.json"
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "2be26064fb8f1350992670907f0b1d915fb9aa02553760aef8dacc3fb2c06ff6",
+            "spec": {
+              "path": "verification/setups/setup-three-builds-trial/cases/U16.json",
+              "sha256": "7061f4b5a9ff29551b2c75842b1427bab857274fa26291a607e9e2c410537c38"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of core/spring-boot is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "purpose": "build",
+            "steps": [
+              {
+                "name": "verify-kept",
+                "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U16.json verify verification/setups/setup-three-builds-trial/out/U16/landed-tests",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/setup-three-builds-trial/out/U16/landed-tests/tests-fix.json",
+              "verification/setups/setup-three-builds-trial/out/U16/landed-tests/artifacts-fix.json",
+              "verification/setups/setup-three-builds-trial/out/U16/landed-tests/tests-parent.json",
+              "verification/setups/setup-three-builds-trial/out/U16/landed-tests/artifacts-parent.json",
+              "verification/setups/setup-three-builds-trial/out/U16/landed-tests/tests-transplant.json",
+              "verification/setups/setup-three-builds-trial/out/U16/landed-tests/kept.json"
+            ],
+            "resources": {
+              "cpus": 1,
+              "memory": "1G",
+              "duration": "2m"
+            },
+            "expected": "the archives that the resolution built with no network are here, each as its inventory names it"
+          },
+          "expandedFor": "257acfa3a9c5f06fa8807b1576656b631f973749a07417a5000f443ac3393260"
+        }
+      ]
+    },
+    {
+      "case": "U18",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52434",
+      "revisions": {
+        "parent": "8ae250cb6798ef6ebd18f71d14a10fd86a48080b",
+        "fix": "e0b90288665c06d4bead5624c61a32c2fa495895"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "core/spring-boot"
+        ],
+        "fetch": "resolve"
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ],
+          "names": [
+            "https://plugins.gradle.org/m2/",
+            "https://repo.maven.apache.org/maven2/",
+            "https://repo.spring.io/milestone/",
+            "https://repo.spring.io/snapshot/"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.8.1"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "U18: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U18.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U18.json parent \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "transplant",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U18.json transplant \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "fetchSteps": [
+            {
+              "name": "resolve-fix",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U18.json resolve-fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "resolve-parent",
+              "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U18.json resolve-parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/fix/**/TEST-*.xml",
+              "reports/parent/**/TEST-*.xml"
+            ],
+            "min": 1,
+            "setAside": [
+              "tests-fix.json"
+            ]
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "tests-transplant.json"
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "2be26064fb8f1350992670907f0b1d915fb9aa02553760aef8dacc3fb2c06ff6",
+            "spec": {
+              "path": "verification/setups/setup-three-builds-trial/cases/U18.json",
+              "sha256": "c477fd9cac43fd6504ead25fcc9f027a5423d668deb3eea6e215bb9c2ed970ca"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of core/spring-boot is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "purpose": "build",
+            "steps": [
+              {
+                "name": "verify-kept",
+                "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U18.json verify verification/setups/setup-three-builds-trial/out/U18/landed-tests",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/setup-three-builds-trial/out/U18/landed-tests/tests-fix.json",
+              "verification/setups/setup-three-builds-trial/out/U18/landed-tests/artifacts-fix.json",
+              "verification/setups/setup-three-builds-trial/out/U18/landed-tests/tests-parent.json",
+              "verification/setups/setup-three-builds-trial/out/U18/landed-tests/artifacts-parent.json",
+              "verification/setups/setup-three-builds-trial/out/U18/landed-tests/tests-transplant.json",
+              "verification/setups/setup-three-builds-trial/out/U18/landed-tests/kept.json"
+            ],
+            "resources": {
+              "cpus": 1,
+              "memory": "1G",
+              "duration": "2m"
+            },
+            "expected": "the archives that the resolution built with no network are here, each as its inventory names it"
+          },
+          "expandedFor": "048a549b64880ba5d44abbaf398ce24343e541678e58ecd1bc3d9093dad27941"
+        }
+      ]
+    }
+  ]
+}

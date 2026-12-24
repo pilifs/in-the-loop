@@ -260,7 +260,7 @@ class OnMadeUpRepositories(test_setup.Fixture):
         self.assertEqual((spec["schema"], spec["lock"], spec["inputs"]), ("itl-rebuild/v1", f"{FOLDER}/input-lock.json", [
             {"source": "input", "mirror": str(self.input_mirror), "version": "3.4.0-SNAPSHOT", "branch": "3.x", "provides": ["g:base"]}]))
         # The profile's pins, a prepared file the build also asks a repository for, and its Ivy repository are the door's.
-        self.assertEqual(asked["cases"][0]["operation"]["door"], {"tools": ["maven"], "pins": [
+        self.assertEqual(asked["cases"][0]["operation"]["door"], {"tools": ["maven"], "names": [template.CENTRAL], "pins": [
             {"path": "com/x/r8/8.1/r8-8.1.pom", "sha256": "ab" * 32}, {"path": "g/app/1.0/app-1.0.jar", "sha256": hashlib.sha256(RELEASED).hexdigest()}], "ivy": ["https://dist.example.org/"]})
         lock = self.lock_of(asked)
         by_name = {t["name"]: t for t in asked["cases"][0]["tasks"]}

@@ -37,6 +37,19 @@ setup made, and each is now a default that is recorded where a domain agent read
   setting does turn verification off or change a file of the pin, the step records it and the review that uses
   the setup says so.
 
+**One command does steps 1a to 4 and writes the record.** Write the request (step 1), then run
+
+```sh
+python3 jobs/setup.py prepare REQUEST --into PAGE
+```
+
+It expands, pins, submits, commits, waits, composes the lock and writes the record. On exit 3 jobs are still under way:
+run it again, it goes on from there. On exit 1 it names what to correct in the request. Then run it again too. When it
+exits 0, read `exceptions`. An empty list needs only your judgment calls (step 5) and one last run, which puts them into
+the record. The steps below are for the exceptions, and for a case that has tasks of its own. A case with `repaired`
+was asked for a second time already, with the JDK its first reason named or from its own sources. That counts as one of
+its two retries.
+
 1. **Write the request.** One file, committed beside the batch (`verification/setups/BATCH/request.json` unless
    its `folder` says otherwise), in the form the top of `jobs/setup.py` describes:
    - **the case:** its `source` (a repository, and the bare mirror of it this machine keeps under
@@ -131,6 +144,10 @@ setup made, and each is now a default that is recorded where a domain agent read
      none of them or its copies run no test. A landing that changed no test class is a task at the level `builds`,
      unless the case names the class to run (`"tests": ["MODULE:CLASS"]`). Byte Buddy's agent is loaded at the
      start of a test JVM whose class path holds it. Each of these is in `tests-STEP.json` under `decisions`, and the setup record repeats them.
+
+     **Don't name tests one by one to leave out those that need a network.** The step sets them aside and the receipt
+     names them. A case withheld as `needs-network` changed such a test itself: record it as waiting for the user, with
+     the test and what it lacks ([the rule](../../../jobs/README.md#tests-that-need-a-network)).
 
    `expand` changes the request's tools, so pin (again) after it. A case the template does not fit (no Maven or
    Gradle build, more than one build) keeps a task you write, as before.

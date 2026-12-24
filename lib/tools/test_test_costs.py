@@ -246,6 +246,9 @@ class RunningATier(unittest.TestCase):
             self.assertEqual(given, {"ITL_UNDER_TEST": "1", "XDG_STATE_HOME": os.path.join(own, "state"),
                                      "CODEX_HOME": os.path.join(own, "codex"), "CLAUDE_CONFIG_DIR":os.path.join(own,"claude"),
                                      "ITL_TRANSFERS_HOME":os.path.join(own,"transfers"), "ITL_TEST_RUNS":os.path.join(own,"run-evidence"), "PATH": f"{tc.GUARDS}{os.pathsep}/usr/bin"})
+            # Nor with the permit or the routing of the setup run whose agent started them.
+            of_a_setup = {"PATH": "/usr/bin", "ITL_EARLY_SETUP": "{}", "ITL_SETUP_ROUTING_INDEX": "{}"}
+            self.assertEqual(tc.tests_own(own, of_a_setup), {**given, "ITL_EARLY_SETUP": "", "ITL_SETUP_ROUTING_INDEX": ""})
             for label, argv, env, cwd in tc.tier_runs("default", self.DOC, self.root, own=own):
                 with self.subTest(run=label):
                     self.assertEqual({k: env.get(k) for k in ("ITL_UNDER_TEST", "XDG_STATE_HOME", "CODEX_HOME")},

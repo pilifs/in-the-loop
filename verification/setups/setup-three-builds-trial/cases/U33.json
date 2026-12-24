@@ -1,0 +1,46 @@
+{
+  "schema": "itl-case-task/v1",
+  "case": "U33",
+  "repository": "spring-projects/spring-boot",
+  "mirror": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+  "revisions": {
+    "parent": "328c65daeaeaa3e821bf0264433fa078325d9922",
+    "fix": "c66ea4136776e91022faf8f0e9e1ac3b1b71f474"
+  },
+  "tool": "gradle",
+  "jdk": "jdk-17.0.21-9",
+  "jdks": [
+    {
+      "id": "jdk-17.0.21-9",
+      "feature": 17,
+      "version": "17.0.21+9",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+    }
+  ],
+  "settings": [
+    {
+      "id": "skip-buildsrc-tests",
+      "set": {
+        "gradleFlags": [
+          "-x",
+          ":buildSrc:test"
+        ]
+      },
+      "when": {
+        "pathExists": [
+          "buildSrc/build.gradle"
+        ]
+      },
+      "reason": "buildSrc/build.gradle says `jar.dependsOn check`, so buildSrc's own tests run before the build's plugins exist. Offline, 52 of their 297 failed (ArchitectureCheckTests and TestFailuresPluginIntegrationTests start nested Gradle builds through TestKit, readiness e3f6720513d7) and nothing of the case was built. They test the build's plugins, not the modules a case reads; buildSrc's checkstyle and format checks still run. From Gradle 8 on buildSrc is an included build, which -x can name.",
+      "seenAt": [
+        "b4e4837b73228444f6437f50349ea873c1d80b92",
+        "215ec656c80b8d24852b9b9489226d2bc205b0f3"
+      ],
+      "judgment": "verification-intake-fast-follow-10 J16 (receipt 97b9de7146fe); spring-boot-t01-t10 J20 found the same on Gradle 8"
+    }
+  ],
+  "viewEnv": "TRIAL_VIEW",
+  "runtime": [
+    "spring-boot-project/spring-boot-actuator"
+  ]
+}

@@ -143,6 +143,8 @@ def _emit_turn_steps(conv_id: str, mode: str, now_iso: str, meta: dict, conv_fil
         cmd_text = 'jj commit -m "Stand-in agy work"'
         r = subprocess.run(["jj", "commit", "-m", "Stand-in agy work"], capture_output=True, text=True)
         cmd_out = f"Command exited with code {r.returncode}.\n\nCommand output:\n{r.stdout}{r.stderr}"
+        if r.returncode:      # a test that then misses the commit has to say why
+            log_record({"commitFailed": r.stderr})
 
     if mode != "idle":
         say({"event": "step_update", "step_update": {

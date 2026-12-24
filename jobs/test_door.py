@@ -29,6 +29,7 @@ sys.path.insert(0, str(HERE))
 import door  # noqa: E402
 import readiness  # noqa: E402
 import sandbox  # noqa: E402
+import template  # noqa: E402
 import test_readiness as fixture  # noqa: E402
 
 sys.path.append(str(HERE.parent / "lib/tools"))
@@ -169,6 +170,28 @@ NESTED = ["m2/g/nested-tool/2.0/nested-tool-2.0.jar", "m2/g/nested-tool/2.0/nest
 
 
 class Paths(unittest.TestCase):
+    def test_the_runner_prepares_trust_stores_with_its_own_keytool(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        jdk = root / "input"
+        (jdk / "bin").mkdir(parents=True)
+        (jdk / "bin/keytool").touch()
+        store = jdk / "lib/security/cacerts"
+        store.parent.mkdir(parents=True)
+        store.write_bytes(b"original")
+        operation = {"reads": [str(jdk)], "door": {"names": ["https://repo.example.org/"]}}
+        self.enterContext(unittest.mock.patch.object(door, "certify", return_value={"ca": "test-ca"}))
+        which = self.enterContext(unittest.mock.patch.object(shutil, "which", return_value="/runner/bin/keytool"))
+        run = self.enterContext(unittest.mock.patch.object(readiness.subprocess, "run"))
+        run.return_value.returncode = 0
+        readiness.own_names(["--unshare-net", "--"], root, [operation])
+        command = run.call_args.args[0]
+        self.assertEqual(command[0], "/runner/bin/keytool")
+        self.assertEqual(command[command.index("-keystore") + 1], str(root / "cacerts-0"))
+        which.return_value = None
+        with self.assertRaisesRegex(ValueError, "runner needs keytool"):
+            readiness.own_names(["--unshare-net", "--"], root, [operation])
+        run.assert_called_once()
+
     def test_local_hits_and_another_path_progress_while_a_download_is_blocked(self):
         from concurrent.futures import ThreadPoolExecutor
         started, release = threading.Event(), threading.Event()
@@ -349,6 +372,45 @@ class BehindADoor(fixture.NestedBuild):
         self.assertFalse((self.store.root / "bundles").exists())
         self.assertEqual(self.store.check(receipt["key"])["state"], "failed")
 
+    def test_a_test_that_asks_a_repository_from_its_own_jvm_is_answered_by_the_door_in_both_runs(self):
+        """Spring Boot's class path overrides fetch from Maven Central in the test's JVM, past the build tool: U16 and U18
+        of boot-u16-u20-logging ran none of theirs."""
+        jdk = next((Path(row["path"]).expanduser() for row in template.machine_jdks() if row["feature"] >= 17), None)
+        if jdk is None:
+            self.skipTest("no JDK 17 or later on this machine")
+        (self.cwd / "Ask.java").write_text('''
+            class Ask {
+                public static void main(String[] a) throws Exception {
+                    for (String at : a) {
+                        var c = (java.net.HttpURLConnection) new java.net.URL(at).openConnection();
+                        System.out.println(c.getResponseCode() + " " + at + " " + (c.getResponseCode() == 200 ? new String(c.getInputStream().readAllBytes()).trim() : ""));
+                    }
+                    try {
+                        new java.net.URL("https://example.org/").openStream();
+                        System.out.println("another name answered");
+                    } catch (java.net.UnknownHostException e) { System.out.println("no other name"); }
+                }
+            }''')
+        central = "https://repo.maven.apache.org/maven2/"
+        asks = [central + NESTED[0][3:], central + NESTED[0][3:] + ".sha1", central + "g/none/1.0/none-1.0.pom", "https://repo.maven.apache.org/elsewhere/x"]
+        operation = self.operation(door={"names": [central]}, reads=[str(jdk)], outputs=[],
+                                   task={"steps": [{"name": "test", "run": f"{jdk}/bin/java Ask.java {' '.join(asks)}"}]})
+        self.assertEqual(readiness.problems(operation), [])
+        cacerts = (jdk / "lib/security/cacerts").read_bytes()
+        receipt = self.resolve(operation)
+        self.assertEqual((receipt["state"], receipt["starts"]), ("ready", {"fetchRun": 1, "offline": 1}), receipt.get("why"))
+        said = f"200 {asks[0]} the nested tool's classes"
+        for log in ("consumer-fetch.log", "consumer-1.log"):
+            text = (self.dir / "work-1" / log).read_text()
+            self.assertIn(said, text)
+            self.assertEqual([line.split()[0] for line in text.splitlines() if central[:20] in line], ["200", "200", "404", "404"])
+            self.assertIn("no other name", text)
+        self.assertIn(NESTED[0], [f["path"] for f in receipt["bundle"]["files"]])
+        # Both doors were seen to answer under the name too, and the JDK of the machine trusts nobody new.
+        self.assertEqual([seen["door"]["probe"]["names"] for seen in (receipt["fetchRun"]["network"], receipt["offline"]["network"])],
+                         [{central: "open"}, {central: "closed"}])
+        self.assertEqual((receipt["offline"]["network"]["door"]["probe"]["interfaces"], (jdk / "lib/security/cacerts").read_bytes() == cacerts), (["lo"], True))
+
     def test_the_nested_build_is_ready_after_one_fetch_run_and_one_offline_run_where_rounds_take_three(self):
         before = self.base_bytes()
         receipt = self.resolve(self.operation(door={}, task=self.task()))
@@ -387,6 +449,21 @@ class BehindADoor(fixture.NestedBuild):
         # The same tool with no door reads what its view lays, and a resolution learns what it lacks a start at a time.
         by_rounds = self.resolve(self.operation(task=self.task()), n=2)
         self.assertEqual((by_rounds["state"], by_rounds["starts"]), ("ready", {"fetchRun": 0, "offline": 3}), by_rounds.get("why"))
+
+    def test_a_fetch_run_that_only_asks_for_the_declared_inputs_is_made_whole_once_a_step_lacked_more(self):
+        """A build's own tasks can ask for what none of them declared (a test, in its JVM). Then the step that lacked it
+        runs behind the open door, and no other."""
+        ask = lambda path: {"name": "ask", "run": f"python3 -c \"import os,urllib.request as r; r.urlopen(os.environ['ITL_READINESS_DOOR'] + '{path}').read()\""}  # noqa: E731
+        task = {"steps": [{"name": "easy", "run": ask(NESTED[3][3:])["run"]}, *self.task()["steps"]], "fetchSteps": [{"name": "ask", "run": ask(NESTED[3][3:])["run"] + "; true"}], "independent": True}
+        operation = self.operation(door={}, task=task)
+        self.assertEqual(readiness.problems(operation), [])
+        self.assertIn("fetchSteps", " ".join(readiness.problems({**operation, "task": {**task, "fetchSteps": []}})))
+        with unittest.mock.patch.object(readiness, "run_consumer", wraps=readiness.run_consumer) as run:
+            receipt = self.resolve(operation)
+        self.assertEqual({readiness.key(call.args[0]) for call in run.call_args_list}, {readiness.key(operation)})
+        self.assertEqual((receipt["state"], [r["result"] for r in receipt["rounds"]]), ("ready", ["failed", "passed"]), receipt.get("why"))
+        self.assertEqual(([s["name"] for s in receipt["fetchRun"]["steps"]], [s["name"] for s in receipt["rounds"][1]["fetchRun"]["steps"]],
+                          [s["name"] for s in receipt["offline"]["steps"]]), (["ask"], ["build"], ["easy", "build"]))
 
     def test_a_tool_that_names_one_artifact_a_failure_is_ready_in_two_starts_where_rounds_take_twenty_one(self):
         for n in range(1, 21):

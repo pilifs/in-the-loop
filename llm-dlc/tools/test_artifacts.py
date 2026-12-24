@@ -19,6 +19,7 @@ from pathlib import Path
 from unittest import mock
 
 import artifacts
+from factory.base import person  # noqa: E402
 from artifacts import Archive, DirStore, Reader, StoreError, Unavailable
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -1055,7 +1056,7 @@ class Withdrawals(Case):
                     mock.patch.object(artifacts, "kick") as kick, mock.patch("builtins.input", return_value=typed), \
                     mock.patch.object(artifacts.sys, "stdin", mock.Mock(isatty=lambda: terminal)), \
                     mock.patch.object(out, "isatty", lambda: terminal, create=True):
-                for mark in ("CLAUDECODE", "CODEX_THREAD_ID", "CODEX_SESSION_ID", "ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID"):
+                for mark, _ in person.MARKS:      # the check's own list, whichever client runs this test
                     if mark not in env:
                         os.environ.pop(mark, None)
                 code = artifacts.main(["withdraw", *argv])
