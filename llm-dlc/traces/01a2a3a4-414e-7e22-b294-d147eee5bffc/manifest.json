@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T16:07:42.189Z",
-  "ended": "2026-12-24T15:18:56.869Z",
-  "duration_seconds": 83475,
+  "ended": "2026-12-24T16:32:59.116Z",
+  "duration_seconds": 87917,
   "stats": {
-    "turns": 11,
-    "api_calls": 184,
-    "tool_calls": 321,
+    "turns": 14,
+    "api_calls": 213,
+    "tool_calls": 369,
     "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 295537,
+    "peak_context_tokens": 335898,
     "usage": {
-      "input_tokens": 464571,
-      "output_tokens": 106596,
-      "cache_read_input_tokens": 31461206,
+      "input_tokens": 507884,
+      "output_tokens": 130101,
+      "cache_read_input_tokens": 40549618,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 171,
-    "Bash": 148,
+    "exec": 198,
+    "Bash": 169,
     "request_user_input_async": 2
   },
   "files_touched": [],
@@ -38,24 +38,24 @@
     {
       "index": 0,
       "started": "2026-12-23T16:07:42.189Z",
-      "ended": "2026-12-24T15:18:56.869Z",
-      "turns": 11,
-      "api_calls": 184,
+      "ended": "2026-12-24T16:32:59.116Z",
+      "turns": 14,
+      "api_calls": 213,
       "usage": {
-        "input_tokens": 464571,
-        "output_tokens": 106596,
-        "cache_read_input_tokens": 31461206,
+        "input_tokens": 507884,
+        "output_tokens": 130101,
+        "cache_read_input_tokens": 40549618,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 295537
+      "peak_context_tokens": 335898
     }
   ],
   "log": {
-    "sha256": "f8006fa6105d5f7216a64101be29a0d7246d0e227b68614a34441107d594e682",
-    "bytes": 1921465,
-    "lines": 1515,
+    "sha256": "0aeef0d10fb7327e63cfbfc1ca8937dbbe9df796030ae1c04e07b8fc5b601c22",
+    "bytes": 2196392,
+    "lines": 1792,
     "gzip_bytes": null,
-    "cutId": "a704f5c12f393268063e8bf439f12bd58568fc2274fdba882247d842de5f7a3f",
+    "cutId": "a3be2d79f300a6a12c3c91225c3d66ef7bab24215bcd17a56e63f10b0b04c769",
     "generation": 1,
     "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc"
   },
@@ -140,6 +140,14 @@
       "summary": "Name the cause of the memory growth and a Surefire bug",
       "body": "AXE's reviewer found which change made the script grow without end: two jobs that supersede each other, listed again and again once the check for visited jobs is gone. The rules themselves are not affected.\n\nThe maintainers list gets one more row: Maven Surefire 3.6.0 runs no test when a part of the package name starts with java. The setup of brief 04 met it at JavaParser and got past it. The entry on shallow mirrors names the commit that fixes it.\n\nText only. The guide links and the quick tests that the change reaches pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f8006fa6105d5f7216a64101be29a0d7246d0e227b68614a34441107d594e682"
+    },
+    {
+      "change_id": "zopnqzltnwtvykpnkmqkpuuyzrpoqnor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261224-163404-resolve-14cae864d1c6-newest-releases-for. Each resolves a waiting request. 14cae864d1c6 for 20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb. Admitted by the watcher of the proof-03-stateful-io run.",
+      "log_sha256": "0aeef0d10fb7327e63cfbfc1ca8937dbbe9df796030ae1c04e07b8fc5b601c22"
     }
   ],
   "logs": {
@@ -212,6 +220,15 @@
       "lines": 1515,
       "gzip_bytes": null,
       "cutId": "a704f5c12f393268063e8bf439f12bd58568fc2274fdba882247d842de5f7a3f",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "0aeef0d10fb7327e63cfbfc1ca8937dbbe9df796030ae1c04e07b8fc5b601c22": {
+      "url": null,
+      "bytes": 2196392,
+      "lines": 1792,
+      "gzip_bytes": null,
+      "cutId": "a3be2d79f300a6a12c3c91225c3d66ef7bab24215bcd17a56e63f10b0b04c769",
       "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
       "generation": 1
     }

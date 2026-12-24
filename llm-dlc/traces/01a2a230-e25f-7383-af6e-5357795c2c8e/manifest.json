@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-24T15:17:19.788Z",
-  "duration_seconds": 107939,
+  "ended": "2026-12-24T16:24:10.692Z",
+  "duration_seconds": 111950,
   "stats": {
-    "turns": 9,
-    "api_calls": 3140,
-    "tool_calls": 6660,
-    "tool_errors": 84,
+    "turns": 10,
+    "api_calls": 3183,
+    "tool_calls": 6749,
+    "tool_errors": 85,
     "compactions": 6,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 3395849,
-      "output_tokens": 952387,
-      "cache_read_input_tokens": 872375090,
+      "input_tokens": 3405761,
+      "output_tokens": 957479,
+      "cache_read_input_tokens": 885414452,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3288,
-    "exec": 2969,
+    "Bash": 3335,
+    "exec": 2997,
     "apply_patch": 246,
-    "sleep": 151,
-    "send_message_to_user_async": 5,
+    "sleep": 164,
+    "send_message_to_user_async": 6,
     "request_user_input_async": 1
   },
   "files_touched": [
@@ -325,24 +325,24 @@
     {
       "index": 6,
       "started": "2026-12-24T03:25:00.558Z",
-      "ended": "2026-12-24T15:17:19.788Z",
-      "turns": 1,
-      "api_calls": 544,
+      "ended": "2026-12-24T16:24:10.692Z",
+      "turns": 2,
+      "api_calls": 587,
       "usage": {
-        "input_tokens": 296712,
-        "output_tokens": 102286,
-        "cache_read_input_tokens": 101362323,
+        "input_tokens": 306624,
+        "output_tokens": 107378,
+        "cache_read_input_tokens": 114401685,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 297422
+      "peak_context_tokens": 307157
     }
   ],
   "log": {
-    "sha256": "42f01c1d84076552b59799eae3b9e5d00112ceef2362dd015740babe9cc9defd",
-    "bytes": 30655239,
-    "lines": 25577,
+    "sha256": "471814313399ed723f9b728654b61e1b1480a57e382764dd5ed9d42c4dfe0eb2",
+    "bytes": 30831874,
+    "lines": 25889,
     "gzip_bytes": null,
-    "cutId": "b3155cb6d8ffb748586eddd727ffe80b01dcce5be1741b7028293591e7147dc0",
+    "cutId": "474eef0f6c40808d019e601c3cbbfaa90d4edea2c7ad2ebfd1c7db20797c7ce7",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -739,6 +739,14 @@
       "summary": "Stop the supersession cycle test when a job is expanded twice",
       "body": "A mutation that forced the visited check to succeed made the termination test grow a list without bound. Watch traversal of the two successor lists and fail on the first repeat. The real scheduler and its decision order are unchanged.\n\nWith the assertion the 772-change rehearsal completed without a timeout, peaked at 51 MiB and reported the same 109 gaps. The 36 affected tests and all 77 saved replays passed. The separate judgment history warning for RC-d45a747ada comes from shortening plausible impact and a hold to a harmless outcome.",
       "log_sha256": "42f01c1d84076552b59799eae3b9e5d00112ceef2362dd015740babe9cc9defd"
+    },
+    {
+      "change_id": "zopnqzltnwtvykpnkmqkpuuyzrpoqnor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261224-163404-resolve-14cae864d1c6-newest-releases-for. Each resolves a waiting request. 14cae864d1c6 for 20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb. Admitted by the watcher of the proof-03-stateful-io run.",
+      "log_sha256": "471814313399ed723f9b728654b61e1b1480a57e382764dd5ed9d42c4dfe0eb2"
     }
   ],
   "logs": {
@@ -1180,6 +1188,15 @@
       "lines": 25577,
       "gzip_bytes": null,
       "cutId": "b3155cb6d8ffb748586eddd727ffe80b01dcce5be1741b7028293591e7147dc0",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "471814313399ed723f9b728654b61e1b1480a57e382764dd5ed9d42c4dfe0eb2": {
+      "url": null,
+      "bytes": 30831874,
+      "lines": 25889,
+      "gzip_bytes": null,
+      "cutId": "474eef0f6c40808d019e601c3cbbfaa90d4edea2c7ad2ebfd1c7db20797c7ce7",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
