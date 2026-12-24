@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T07:19:05.031Z",
-  "duration_seconds": 17001,
+  "ended": "2026-12-24T07:20:11.192Z",
+  "duration_seconds": 17067,
   "stats": {
     "turns": 1,
-    "api_calls": 381,
-    "tool_calls": 523,
+    "api_calls": 383,
+    "tool_calls": 525,
     "tool_errors": 4,
     "compactions": 3,
     "peak_context_tokens": 566631,
     "usage": {
-      "input_tokens": 766,
-      "output_tokens": 773001,
-      "cache_read_input_tokens": 118824571,
-      "cache_creation_input_tokens": 2061066
+      "input_tokens": 770,
+      "output_tokens": 774594,
+      "cache_read_input_tokens": 119683438,
+      "cache_creation_input_tokens": 2064203
     }
   },
   "tools": {
-    "Bash": 517,
+    "Bash": 519,
     "TaskStop": 2,
     "ToolSearch": 2,
     "Read": 1,
@@ -84,24 +84,24 @@
     {
       "index": 3,
       "started": "2026-12-24T06:09:45.015Z",
-      "ended": "2026-12-24T07:19:05.031Z",
+      "ended": "2026-12-24T07:20:11.192Z",
       "turns": 0,
-      "api_calls": 90,
+      "api_calls": 92,
       "usage": {
-        "input_tokens": 182,
-        "output_tokens": 178005,
-        "cache_read_input_tokens": 21880271,
-        "cache_creation_input_tokens": 414441
+        "input_tokens": 186,
+        "output_tokens": 179598,
+        "cache_read_input_tokens": 22739138,
+        "cache_creation_input_tokens": 417578
       },
-      "peak_context_tokens": 428558
+      "peak_context_tokens": 431695
     }
   ],
   "log": {
-    "sha256": "d1323e69501cceec62ea71064d31ee7b99867ccd4422e26cef9eec90f0fb9fd8",
-    "bytes": 4949840,
-    "lines": 3481,
+    "sha256": "7c60549ab93f7e9d554203e1ad3049ecb867ea99eccb856256f2dee4c2de52e3",
+    "bytes": 4961488,
+    "lines": 3494,
     "gzip_bytes": null,
-    "cutId": "6c36c1c06f402d9c1372f080542256be2714ad889d9582a443cd302bb92ec69b",
+    "cutId": "ef95fbf0b4271ed7d62e83ca6c0b4d93228005d9776b0567dbe77f2576baebc7",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -210,6 +210,14 @@
       "summary": "Decide whether a long product overflows from its leading bits",
       "body": "Math.multiplyExact of two longs was a multiplier of 128 bits in the native checker, one for each call. A chain of them, as in a power by squaring, never finished.\n\nThe leading bits of the two factors show most overflows by themselves. Where they do not, the ordinary 64-bit product shows the rest by its sign or by being zero. The same leading bits bound the size of a product that fits. The solver gets those bounds as clauses, so it follows a chain of products without searching the multipliers. Each part was needed: with the wide product all three measured pairs stayed open at 60 s, and without the size bounds the long one did.\n\nTwo more facts come with it. A product divided by one of its factors is the other factor exactly where the product did not wrap, except for the least value times minus one, which wraps back. This is how the JDK and much older code look for an overflow. And the product of two ints is the low half of their product as longs. Multipliers and dividers are now only as wide as their operands' own bits, and a square takes half the rows.\n\nEvery rule is compared with plain multiplication on every input of small widths. The test that proves each integer circuit equal to the JDK's bytecode no longer has exceptions: multiplyExact of longs was the last. A first version that judged int products separately lost two easy claims, so ints keep their long product.\n\nLocal probes on Commons Numbers 223: pow(long, int) is the same in both versions for every base and every nonnegative exponent but (-2, 63), in 52 s. The int overload takes 5 s. The two claims that leave out no input are refuted at (-2, 63) and (-2, 31). The changed-files suite passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d1323e69501cceec62ea71064d31ee7b99867ccd4422e26cef9eec90f0fb9fd8"
+    },
+    {
+      "change_id": "zywupwutwmvonluoxuoponomlkoymmxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure both versions of pow on the overflow rule (verification pending)",
+      "body": "The registered pair claims of Commons Numbers 223 run again, for the long and the int overload and for the JARs as they are. The registration is the linked successor with the typed replay. On the baseline the four claims over free inputs ran out of time.\n\nJobs: 20261224-071916-proof-01-powers-a7-pairs-626973f6, 20261224-071916-proof-01-powers-a7-int-3fb8e59e\n\nThe two batches before it are collected. All ten obligations of Avro 2520 came out as registered in 0.2 s at most. Of the 14 rows of ThreeTen-Extra 433, twelve did, and the claim over every two dates stays open on both sides.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7c60549ab93f7e9d554203e1ad3049ecb867ea99eccb856256f2dee4c2de52e3"
     }
   ],
   "logs": {
@@ -327,6 +335,15 @@
       "lines": 3481,
       "gzip_bytes": null,
       "cutId": "6c36c1c06f402d9c1372f080542256be2714ad889d9582a443cd302bb92ec69b",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "7c60549ab93f7e9d554203e1ad3049ecb867ea99eccb856256f2dee4c2de52e3": {
+      "url": null,
+      "bytes": 4961488,
+      "lines": 3494,
+      "gzip_bytes": null,
+      "cutId": "ef95fbf0b4271ed7d62e83ca6c0b4d93228005d9776b0567dbe77f2576baebc7",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }
