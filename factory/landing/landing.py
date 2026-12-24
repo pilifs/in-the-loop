@@ -46,6 +46,7 @@ import sys
 from pathlib import Path
 
 from queue_lock import writer
+from factory.base import repository_lock
 from factory.landing import landing_timing as timing
 from session_table import INDEX_BEGIN, INDEX_END, outside_table
 from run_common import Problem, Run, head_change, jj, loops_in, store, working_parents, workspaces
@@ -102,16 +103,12 @@ def sync_lock_path(root: Path) -> Path:
 def sync_lock(root: Path):
     """Hold sync.py's lock on the repository across jj steps that rewrite the default working copy, so that no
     sync.py commit (the watcher's own session's, a loop's) runs between them. Never across a call of sync.py,
-    which takes the lock itself and would wait for this one."""
-    path = sync_lock_path(root)
-    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
-    try:
+    which takes the lock itself and would wait for this one. Asked for twice by the same thread, it is an error."""
+    def take(fd):
         with timing.stage(timing.WAITS, "sync-lock"):  # another session's sync.py command holds it meanwhile
             fcntl.flock(fd, fcntl.LOCK_EX)
+    with repository_lock.held(sync_lock_path(root), take):
         yield
-    finally:
-        os.close(fd)
 
 
 def check_logs(root: Path, rev: str = "@-") -> dict | None:

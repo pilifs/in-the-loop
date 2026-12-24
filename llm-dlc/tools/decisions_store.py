@@ -5,6 +5,7 @@ from collections import Counter
 import json
 from pathlib import Path
 import re
+import shlex
 import sys
 
 from factory.base.person import at_terminal as person_at_terminal, in_agent_session  # noqa: F401
@@ -191,6 +192,17 @@ def commit_decision(summary, body, path: str, *, jj_commits, cmd_commit) -> int:
     # Another session can add work after a clean diff or before the writer
     # retries. Keep the path selection fixed through every snapshot.
     return cmd_commit(["--only", path, "-m", summary, "-m", body])
+
+
+def commit_line(path: str, summary: str) -> str:
+    """The command that commits one decision file by itself."""
+    return shlex.join(["python3", "llm-dlc/tools/sync.py", "commit", "--only", path, "-m", summary])
+
+
+def not_finished(path: str, summary: str) -> str:
+    """What to say of a written decision when its commit fails or is stopped. A stop can come just after the commit is made."""
+    return (f"The decision is written in {path}, but its commit did not finish. This commits it, unless it went through after all:\n"
+            f"  {commit_line(path, summary)}")
 
 
 def scanned_findings(redact: Redactor, everything: bool, *, scan_targets, load_findings_cache, remember_findings) -> dict[str, dict]:

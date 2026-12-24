@@ -2343,7 +2343,7 @@ class PublicationGate(unittest.TestCase):
                 return 0
             svc.traces.publish.side_effect = remote
             flags = ["--bookmark", "main", "--remote", "stand-in"]
-            with mock.patch.object(sync, "services", return_value=svc), mock.patch.object(sync, "Operation", return_value=contextlib.nullcontext()) as lock, \
+            with mock.patch.object(sync, "services", return_value=svc), mock.patch.object(sync, "Operation", return_value=mock.MagicMock(decisions=[])) as lock, \
                     mock.patch.object(sync, "save_perf"), mock.patch.object(sync, "rehearsal_problem", return_value=None), \
                     contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(sync.main(["push", "--help"]), 0)
@@ -3359,6 +3359,19 @@ class Coordinator(unittest.TestCase):
         with sync.Operation("push") as outer, sync.Operation("sync", wait=0.1) as inner:
             self.assertIs(inner, outer)
         self.assertIsNone(sync.operation)
+
+    def test_a_command_that_cannot_start_gives_the_lock_back_and_keeps_the_journal_of_an_earlier_one(self):
+        with sync.Operation("push") as first:
+            first.begin("publish", stage="sync")
+        for name in ("atomic_write", "recover_step"):  # the note of who holds the lock, and the earlier command's step
+            with (mock.patch.object(sync, name, side_effect=OSError("made up")), self.assertRaisesRegex(OSError, "made up"),
+                  mock.patch.object(sync, "log"), sync.Operation("allow")):
+                self.fail("it started")
+            self.assertIsNone(sync.operation)
+        with (mock.patch.object(sync, "recover_step", return_value="recovered") as again, mock.patch.object(sync, "log"),
+              mock.patch("sys.stderr", io.StringIO()), sync.Operation("review", wait=0)):
+            again.assert_called_once_with({"kind": "publish", "stage": "sync"})
+            self.assertFalse(first.journal_path.exists())
 
     def test_the_journal_is_empty_when_nothing_is_under_way(self):
         self.assertIsNone(sync.journal("sync"))  # outside an operation there is none
