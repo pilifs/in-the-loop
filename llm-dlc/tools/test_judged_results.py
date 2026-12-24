@@ -132,7 +132,7 @@ class Published(sample.Checkout):
         self.publish(sample.review(sample.REGRESSED, sample.CONTROL))
         self.write(sample.RECEIPT, {"result": "fixture"})
         self.claims = [{"id": c["id"], "role": c["role"], "statement": c["statement"]} for c in (sample.REGRESSED, sample.CONTROL)]
-        self.write("plan.json", {"claims": self.claims})
+        self.write("plan.json", {"claims": self.claims, "questions": ["Is a widget meant to count twice?"]})
         self.write("comparison.json", {"url": "https://github.com/acme/widgets/pull/7"})
         self.enterContext(mock.patch.object(finding_workflow, "prepared", lambda root, *_, **__: nullcontext(root)))
 
@@ -150,6 +150,7 @@ class ACase(Published):
         first = self.judge()
         self.assertEqual((list(first["needs"]), first["records"]), (["q6"], []))
         self.assertIn('"outcome": report (', "\n".join(judged.told(first)))
+        self.assertIn("The plan asked: Is a widget meant to count twice?", judged.told(first))
         self.write(judged.FILE, {"schema": judged.SCHEMA, "results": [judgment("report", **FULL, release="It was not asked."), {"claim": "q99"}]})
         self.assertEqual(self.judge()["needs"], {"q99": ["no result of this case has this claim"]})
         kept = json.loads((self.root / CASE / judged.FILE).read_text())

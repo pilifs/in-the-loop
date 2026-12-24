@@ -64,6 +64,7 @@ A maintainer first wants to know whether it still happens. Run the case's own pr
 
 ```sh
 python3 factory result check "$case"          # one job. Several cases can share it
+python3 factory result check OWNER/NAME       # all cases of a project that wait for it
 ```
 
 Ask once the case's own job has returned. A held case stops the request before it creates a job. Repeated

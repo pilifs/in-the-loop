@@ -49,9 +49,13 @@ def check(case, *more: "CASE", dry_run=False):
     """Run a case's program on the newest release, to see whether what it found still happens there.
 
     One job for all the cases named, after their own jobs have returned. It starts once you have committed it. It also runs
-    the programs that judgments.json names. Each case then has runs/JOB/release.json."""
-    release = load("release_check")
-    spec, inputs = release.job(ROOT, [case, *more])
+    the programs that judgments.json names. Each case then has runs/JOB/release.json. OWNER/NAME stands for all cases of
+    that project that wait for it."""
+    try:
+        cases = load("upstream_results").cases_of(ROOT, [case, *more])
+    except ValueError as error:
+        raise Refused(str(error), NO, next="upstream") from None
+    spec, inputs = load("release_check").job(ROOT, cases)
     with tempfile.TemporaryDirectory(dir=cache("factory")) as folder:
         file = Path(folder) / "job.json"
         file.write_text(json.dumps(spec))

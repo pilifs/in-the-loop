@@ -464,7 +464,8 @@ def judge(root: Path, case: str, *, by: str, on: str) -> dict:
     original = file.read_bytes() if file.is_file() else None
     judged = checked(json.loads(original)) if original is not None else {}
     judged = {"schema": SCHEMA, "by": judged.get("by") or by, "on": judged.get("on") or on, "results": judged.get("results") or []}
-    asset = (load(root / case / "plan.json").get("route") or {}).get("asset")
+    plan = load(root / case / "plan.json")
+    asset = (plan.get("route") or {}).get("asset")
     extra = [p.relative_to(root).as_posix() for p in (root / asset).rglob("*") if p.is_file()] if asset else []
     with finding_workflow.prepared(root, case, extra=extra) as tree:
         rows = results_of(tree, case)
@@ -487,7 +488,8 @@ def judge(root: Path, case: str, *, by: str, on: str) -> dict:
         if file.is_symlink() or file.read_bytes() != original:
             raise ValueError(f"{FILE} changed during review. Check it again")
         atomic_write(file, json.dumps(judged, ensure_ascii=False, indent=1) + "\n")
-    return {"case": case, "file": f"{case}/{FILE}", "rows": rows, "records": records, "needs": needs, "newest": newest_says, "settled": settled}
+    return {"case": case, "file": f"{case}/{FILE}", "rows": rows, "records": records, "needs": needs, "newest": newest_says, "settled": settled,
+            "questions": plan.get("questions") or []}
 
 
 def told(answer: dict) -> list[str]:
@@ -504,6 +506,7 @@ def told(answer: dict) -> list[str]:
             state, sentence = answer["newest"][row["claim"]]
             lines.append(f"  {sentence}" + (f" First: python3 factory result check {answer['case']}" if state == "not-run" else ""))
         lines += [] if needs == [CHOOSE] else [f"  needs {ask}" for ask in needs]
+    lines += [f"The plan asked: {question}" for question in answer["questions"] if open_]
     lines += [f"{claim}: {ask}" for claim, asks in answer["needs"].items() if claim not in {r["claim"] for r in answer["rows"]} for ask in asks]
     if any(answer["needs"][row["claim"]] == [CHOOSE] for row in open_):
         lines += ["", f'Write {answer["file"]} and ask again: {{"schema": "{SCHEMA}", "results": [{{"claim": ..., "outcome": ..., ...}}]}}', f"  {CHOOSE}",

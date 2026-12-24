@@ -158,10 +158,28 @@ def report(root: Path, ready: dict) -> dict:
             "notice": answers["notice"]}
 
 
+def project(row: dict) -> str:
+    return "/".join(row["url"].split("/")[3:5])
+
+
 def by_project(rows: list[dict]) -> list[tuple[str, Counter]]:
     """How many results wait for an agent at which step, the project with the most first."""
     out = defaultdict(Counter)
     for row in rows:
         if row["step"] in FOR_AN_AGENT:
-            out["/".join(row["url"].split("/")[3:5])][row["step"]] += 1
+            out[project(row)][row["step"]] += 1
     return sorted(out.items(), key=lambda item: (-item[1].total(), item[0]))
+
+
+def cases_of(root: Path, names: list[str]) -> list[str]:
+    """NAMES with each project, written OWNER/NAME, replaced by its cases that wait for the newest release."""
+    projects = {name.lower() for name in names if re.fullmatch(r"[\w.-]+/[\w.-]+", name) and not (root / name).exists()}
+    rows = [row for row in results(root) if row["step"] == CHECK] if projects else []
+    if none := projects - {project(row).lower() for row in rows}:
+        raise ValueError(f"no result of {', '.join(sorted(none))} waits for the newest release")
+    return list(dict.fromkeys(case for name in names for case in ([row["case"] for row in rows if project(row).lower() == name.lower()] if name.lower() in projects else [name])))
+
+
+def older(root: Path) -> int:
+    """How many entries of the older register are no result of a case, so that they are missing here."""
+    return sum(not review_candidates.ID.search(text) for text in review_candidates.register_entries(root).values())

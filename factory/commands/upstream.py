@@ -36,20 +36,26 @@ def upstream(project=""):
 
     PROJECT, such as spring-boot, shows its results one by one, each with what it needs next.
     """
-    waiting = load("upstream_results").FOR_AN_AGENT
-    rows = [row for row in view() if project.lower() in "/".join(row["url"].split("/")[3:5]).lower()]
+    tool = load("upstream_results")
+    rows = [row for row in view() if project.lower() in tool.project(row).lower()]
     if not rows:
         raise Refused(f"no result of a project called {project}", next="upstream")
     ready, steps = [row for row in rows if row["step"] == "file"], Counter(row["step"] for row in rows)
     lines = [*cases.said(cases.waiting()), f"{len(ready) or 'nothing'} ready for you" + (", the strongest first" if len(ready) > 1 else ""),
-             *(f"  {line(row)}" for row in ready), f"{sum(steps[step] for step in waiting)} for an agent" + ("" if project else ". One project at a time: python3 factory upstream PROJECT")]
+             *(f"  {line(row)}" for row in ready)]
     if project:
-        for row in rows:
-            lines += [f"  {line(row)}", f"    {waiting[row['step']]}. {row['needs']}"] if row["step"] in waiting else []
+        for step, words in tool.FOR_AN_AGENT.items():
+            group = [row for row in rows if row["step"] == step]
+            together = f": python3 factory result check {' '.join(dict.fromkeys(map(tool.project, group)))}" if step == "check" else ""
+            lines += [f"{len(group)} {words}{together}"] if group else []
+            for row in group:
+                lines += [f"  {line(row)}"] + ([] if together else [f"    {row['needs']}"])
     else:
-        lines += [f"  {name:42} " + ", ".join(f"{many[step]} {words}" for step, words in waiting.items() if many[step])
-                  for name, many in load("upstream_results").by_project(rows)]
+        lines.append(f"{sum(steps[step] for step in tool.FOR_AN_AGENT)} for an agent. One project at a time: python3 factory upstream PROJECT")
+        lines += [f"  {name:42} " + ", ".join(f"{many[step]} {words}" for step, words in tool.FOR_AN_AGENT.items() if many[step]) for name, many in tool.by_project(rows)]
     lines.append(f"{steps['told']} reported, {steps['done']} settled, {steps['open']} open until something else is known")
+    if not project and (more := tool.older(ROOT)):
+        lines.append(f"{more} older ones are only in VF-065: python3 factory finding show 65")
     return Answer(lines, plain(rows), next=f"upstream show {ready[0]['id']}" if ready else "")
 
 

@@ -79,6 +79,9 @@ class ACheckout(sample.Published):
         self.write("judgments.json", {"schema": sample.judged.SCHEMA, "by": "a session", "on": "2026-12-23", "results": [SHORT]})
         first, = upstream.results(self.root)
         self.assertEqual((first["step"], first["outcome"], first["alike"]), ("check", "report", 0))
+        self.assertEqual(upstream.cases_of(self.root, ["Acme/widgets", "verification/projects/other", sample.CASE]), [sample.CASE, "verification/projects/other"])
+        with self.assertRaisesRegex(ValueError, "no result of acme/gears"):
+            upstream.cases_of(self.root, ["acme/gears"])
         answer = self.judge()
         self.assertEqual((answer["records"], upstream.left(self.root, answer)), ([], []), "nothing is worth telling before a release has run")
         self.write("runs/check/release.json", release({"of": run}, sha256="another program"))
