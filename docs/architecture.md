@@ -28,6 +28,10 @@ Order matters when two classpath entries supply the same class, or when a worker
 A missing link in the [run history](../loops/README.md#review-a-run) leaves attribution open.
 It cannot establish that no work happened.
 
+A [trimmed proof export](../jobs/storage.md#moving-trimmed-folders) records where its files belonged.
+A copy changes directory identities. Only a verified volume switch can bind that original record to
+the new directory. Trusting a path alone could restore files into a different attempt.
+
 ## A result answers the question that was checked
 
 State the claim, domain, observations and independent controls before judging an answer.

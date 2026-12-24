@@ -46,8 +46,9 @@ import attempts
 import capture
 import pipeline
 import storage
+import storage_copy
 
-NOTE = "repository-copy.json"
+NOTE = storage_copy.NOTE
 WORKERS = 8   # mostly waiting for the disk, at the lowest priority
 SPOT_CHECK = 50
 READERS = 4   # for a whole folder: one took 107 to 125 s, four took 40 s (a busy drive, 24 December 2026)
@@ -74,10 +75,7 @@ def blocks(length: int) -> int:
 
 
 def note_of(folder) -> dict:
-    try:
-        return json.loads((Path(folder) / NOTE).read_text())
-    except FileNotFoundError:
-        return {}
+    return storage_copy.read_note(folder)[0]
 
 
 def folders(router, state_dir, *, target=None, automatic=False) -> tuple[list[dict], collections.Counter]:
@@ -181,7 +179,7 @@ def check_lease(db, attempt):
         raise ValueError("work allocation now in use")
 
 
-def checked_work(router, attempt, generation, work_id, review=None):
+def checked_work(router, attempt, generation, work_id, review=None, *, restore_note=None):
     """The queue may have taken a lease or the allocation may have moved since the initial inventory."""
     with router.reader() as db:
         row = db.execute("SELECT * FROM allocations WHERE id=? AND kind='work' AND state='live'", (attempt,)).fetchone()
@@ -190,6 +188,8 @@ def checked_work(router, attempt, generation, work_id, review=None):
         folder = router.live(row)
         router.check_inode(row, folder)
         work = folder / "work"
+        if restore_note is not None:
+            work_id = storage_copy.verify_export(db, router, row, folder, *restore_note)
         if storage.identity(work) != work_id or work_id[0] != row["dev"] or any(p.is_relative_to(work) for p in storage.mounts()):
             raise ValueError("work folder replaced or contains a mount")
         if review:
@@ -421,13 +421,11 @@ def restore(router, name: str) -> int:
             if row["access"] != storage.ORDINARY or not note_of(router.live(row)):
                 continue
             with router.edit_export(row["id"], row["generation"]) as folder:
-                note = note_of(folder)
+                note, digest = storage_copy.read_note(folder)
                 if note.get("state") not in ("trimming", "trimmed"):
                     continue
                 found = True
-                if note["schema"] != "repository-copy/v2" or note["attempt"] != row["id"]:
-                    raise ValueError("unknown trim record or different attempt")
-                work = checked_work(router, row["id"], note["generation"], note["work"])
+                work = checked_work(router, row["id"], row["generation"], None, restore_note=(note, digest))
                 put_back(work, note)
                 # Without this the durable note can say "restored" while the new files are only in memory, and a crash empties them.
                 subprocess.run(["sync", "-f", work], check=True)

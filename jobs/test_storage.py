@@ -1,6 +1,8 @@
 """Cheap regression controls for the last-copy and interrupted-purge decisions."""
 import hashlib
+import json
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -10,6 +12,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import storage
 import storage_capacity
+import storage_copy
 
 
 class ProjectOccupancy(unittest.TestCase):
@@ -75,7 +78,6 @@ class Release(unittest.TestCase):
             self.assertEqual(other.wait_reason(), "proof storage: wrong mount")
 
     def test_binding_copy_verifies_links_across_areas_and_preserves_the_old_writer_on_failure(self):
-        import shutil
         old = self.router
         one = old.root / "inputs" / "member"
         one.write_bytes(b"shared input")
@@ -97,6 +99,76 @@ class Release(unittest.TestCase):
         self.assertEqual(receipt["areas"]["scratch"]["hardLinks"], 1)
         with self.assertRaises(storage.Held):
             old.allocate("scratch", "old", "stale write")
+
+    def test_a_cut_after_commit_requires_the_exact_copy_and_preserves_rollback(self):
+        old = self.router
+        a = old.allocate("work", "trial", "copy")
+        folder = Path(a["path"])
+        (folder / "work").mkdir()
+        note = {"schema": "repository-copy/v2", "state": "trimmed", "attempt": a["id"], "generation": a["generation"],
+                "work": storage.identity(folder / "work"), "source": "a" * 40, "kept": ["deleted"]}
+        (folder / storage_copy.NOTE).write_text(json.dumps(note))
+        new = storage.Router(old.root.with_name("copy"), old.control)
+        shutil.copytree(old.root, new.root)
+        other = new.root / folder.relative_to(old.root)
+        original = os.replace
+
+        def cut(src, dst):
+            if dst == new.binding:
+                raise InterruptedError()
+            original(src, dst)
+
+        with patch.object(storage.os, "replace", cut), self.assertRaises(InterruptedError):
+            new.bind_copy(old.root)
+        for router in (new, old):
+            self.assertRaises(storage.Held, router.verify)
+        for path in (folder, other):
+            (path / "extra").touch()
+        with self.assertRaisesRegex(storage.Held, "journal does not match"):
+            new.bind_copy(old.root)
+        for path in (folder, other):
+            (path / "extra").unlink()
+        self.assertEqual(new.bind_copy(old.root)["trimmedExports"], 1)
+
+        def check(router, path):
+            with router.reader() as db:
+                row = router.get(db, a["id"])
+                return storage_copy.verify_export(db, router, row, path, *storage_copy.read_note(path))
+
+        self.assertEqual(check(new, other), storage.identity(other / "work"))
+        copied = other / storage_copy.NOTE
+        copied.write_text(json.dumps({**note, "kept": []}))
+        self.assertRaises(storage.Held, check, new, other)
+        copied.write_text(json.dumps(note))
+        (other / "work").rename(other / "saved")
+        (other / "work").mkdir()
+        self.assertRaises(storage.Held, check, new, other)
+        (other / "work").rmdir()
+        (other / "saved").rename(other / "work")
+        self.assertEqual(old.bind_copy(new.root)["trimmedExports"], 1)
+        self.assertEqual(check(old, folder), note["work"])
+        with old.reader() as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM events WHERE action='bind verified copy'").fetchone()[0], 2)
+
+    def test_a_switch_holds_unfinished_mismatched_and_busy_exports(self):
+        old = self.router
+        a = old.allocate("work", "job", "trial")
+        folder = Path(a["path"])
+        (folder / "work").mkdir()
+        new = storage.Router(old.root.with_name("copy"), old.control)
+        shutil.copytree(old.root, new.root)
+        lease = old.lease(a["id"], "busy")
+        with self.assertRaisesRegex(storage.Held, "holders"):
+            new.bind_copy(old.root)
+        old.finish(lease)
+        note = {"schema": "repository-copy/v2", "attempt": a["id"], "state": "trimmed", "generation": a["generation"],
+                "source": "a" * 40, "work": storage.identity(folder / "work"), "kept": []}
+        for wrong in ({"state": "trimming"}, {"generation": "previous"}, {"work": [0, 1]}, {"schema": "unknown"}):
+            for root in (old.root, new.root):
+                (root / folder.relative_to(old.root) / storage_copy.NOTE).write_text(json.dumps({**note, **wrong}))
+            with self.assertRaises(storage.Held):
+                new.bind_copy(old.root)
+            old.verify()
 
     def test_changed_input_is_pinned_even_with_a_clean_release_plan(self):
         r = self.router

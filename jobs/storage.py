@@ -359,20 +359,17 @@ class Router:
                 for area in AREAS:
                     if actual[area] != expected[area]:
                         raise Held(f"copied {area} differs from the bound volume")
-                next_areas = {area: identity(self.root / area) for area in AREAS}
-                for row in db.execute("SELECT * FROM allocations WHERE state!='purged'").fetchall():
-                    path = self.live(row) if row["state"] == "live" else self.bin(row)
-                    dev, ino = identity(path)
-                    db.execute("UPDATE allocations SET dev=?,ino=? WHERE id=?", (dev, ino, row["id"]))
-                db.execute("INSERT OR REPLACE INTO settings VALUES('bound-root',?)", (json.dumps(identity(self.root)),))
-                self.event(db, "bind verified copy", binding["volume"])
+                destination = {**binding, "identity": identity(self.root),
+                               "areas": {area: identity(self.root / area) for area in AREAS}}
+                exports = storage_copy.rebind_allocations(db, old, self, binding, destination, actual)
                 db.commit()
+                self.backup(db)
                 next_binding = self.binding.with_name("copy-" + secrets.token_hex(8))
-                immutable.publish(next_binding, immutable.encoded({**binding, "identity": identity(self.root), "areas": next_areas}))
+                immutable.publish(next_binding, immutable.encoded(destination))
                 os.replace(next_binding, self.binding)
                 sync_dir(self.control)
-                self.backup(db)
-                return {"volume": binding["volume"], "previous": binding["identity"], "bound": identity(self.root), "areas": actual}
+                return {"volume": binding["volume"], "previous": binding["identity"], "bound": destination["identity"],
+                        "areas": actual, "trimmedExports": exports}
 
     def backup(self, db):
         # A second failure domain for the inventory file. This contains machine-private names and leases.

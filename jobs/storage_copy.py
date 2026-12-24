@@ -6,12 +6,104 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import stat
 import subprocess
 
 import immutable
 import storage
+
+NOTE = "repository-copy.json"
+
+
+def read_note(folder):
+    """Read and identify the same bytes. A missing note is normal for an untrimmed job."""
+    path = Path(folder) / NOTE
+    try:
+        mode = path.lstat().st_mode
+    except FileNotFoundError:
+        return {}, None
+    if not stat.S_ISREG(mode):
+        raise storage.Held("invalid repository copy note")
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as stream:
+        raw = stream.read()
+    try:
+        note = json.loads(raw)
+    except ValueError as exc:
+        raise storage.Held("unreadable repository copy note") from exc
+    if not isinstance(note, dict) or not note:
+        raise storage.Held("invalid repository copy note")
+    return note, immutable.digest(raw)
+
+
+def export_binding(root, volume, row, folder, note, digest):
+    return {"volume": volume, "root": storage.identity(root), "work": storage.identity(folder / "work"),
+            "attempt": row["id"], "generation": row["generation"], "source": note["source"], "sha256": digest}
+
+
+def verify_export(db, router, row, folder, note, digest):
+    """Only a verified volume switch can replace the note's original directory identity."""
+    if (note.get("schema") != "repository-copy/v2" or note.get("attempt") != row["id"]
+            or note.get("generation") != row["generation"] or not isinstance(note.get("source"), str)
+            or not re.fullmatch("[0-9a-f]{40}", note["source"]) or not isinstance(note.get("kept"), list)
+            or not all(isinstance(p, str) for p in note["kept"])):
+        raise storage.Held("trim note does not match its allocation")
+    volume = db.execute("SELECT value FROM settings WHERE key='volume'").fetchone()[0]
+    current = export_binding(router.root, volume, row, folder, note, digest)
+    saved = db.execute("SELECT value FROM settings WHERE key=?", ("export-copy/" + row["id"],)).fetchone()
+    if saved:
+        if saved[0] != immutable.encoded(current).decode():
+            raise storage.Held("trim note or copied work directory changed")
+    elif current["work"] != note.get("work"):
+        raise storage.Held("original work directory changed or its copy binding is missing")
+    return current["work"]
+
+
+def rebind_allocations(db, old, new, binding, destination, inventory):
+    """Bind all allocations and nested work directories in one journal transaction.
+
+    A cut after commit leaves the old binding file and the new inventory. Only
+    complete that same switch, after comparing both volumes again.
+    """
+    proof = immutable.digest(immutable.encoded([binding, destination, inventory]))
+    settings = dict(db.execute("SELECT key,value FROM settings WHERE key IN ('volume','bound-root','verified-copy')"))
+    if settings.get("volume") != binding["volume"]:
+        raise storage.Held("inventory belongs to another volume")
+    retry = settings.get("bound-root") != json.dumps(binding["identity"])
+    if retry and (settings.get("bound-root") != json.dumps(destination["identity"]) or settings.get("verified-copy") != proof):
+        raise storage.Held("journal does not match the requested volume switch")
+    current = new if retry else old
+    count = 0
+    for row in db.execute("SELECT * FROM allocations WHERE state!='purged'").fetchall():
+        live = row["state"] == "live"
+        here = current.live(row) if live else current.bin(row)
+        there = new.live(row) if live else new.bin(row)
+        current.check_inode(row, here)
+        if row["kind"] == "work" and row["access"] == storage.ORDINARY:
+            note, digest = read_note(here)
+            key = "export-copy/" + row["id"]
+            if not note:
+                if db.execute("SELECT 1 FROM settings WHERE key=?", (key,)).fetchone():
+                    raise storage.Held("missing copied trim note")
+            elif note.get("state") == "trimmed":
+                verify_export(db, current, row, here, note, digest)
+                if read_note(there)[1] != digest:
+                    raise storage.Held("copied trim note differs")
+                saved = export_binding(new.root, binding["volume"], row, there, note, digest)
+                db.execute("INSERT OR REPLACE INTO settings VALUES(?,?)", (key, immutable.encoded(saved).decode()))
+                count += 1
+            elif note.get("state") == "restored":
+                db.execute("DELETE FROM settings WHERE key=?", (key,))
+            else:
+                raise storage.Held("unfinished or unknown repository trim")
+        dev, ino = storage.identity(there)
+        db.execute("UPDATE allocations SET dev=?,ino=? WHERE id=?", (dev, ino, row["id"]))
+    db.execute("INSERT OR REPLACE INTO settings VALUES('bound-root',?)", (json.dumps(destination["identity"]),))
+    db.execute("INSERT OR REPLACE INTO settings VALUES('verified-copy',?)", (proof,))
+    if not retry:
+        new.event(db, "bind verified copy", binding["volume"])
+    return count
 
 
 def visible_mount(mount):

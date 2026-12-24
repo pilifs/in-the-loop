@@ -3,6 +3,7 @@ import contextlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -130,6 +131,63 @@ class Export(unittest.TestCase):
 
     def run_cleanup(self, mode="published", **options):
         return cleanup.run_pass(self.router, self.state, mode, **options)
+
+    @cost("tool")
+    def test_restore_after_moving_trimmed_exports_and_rebuilding_the_journal(self):
+        for name in ("deleted", "edited", "executable"):
+            (self.repo / name).write_text(name)
+        (self.repo / "executable").chmod(0o755)
+        (self.repo / "link").symlink_to("original")
+        self.source = self.revision("-p", self.source)
+        self.git("update-ref", repository_source.PUBLISHED, self.source)
+        public = self.make("public")
+        (self.repo / "original").write_bytes(b"unpublished")
+        self.source = self.revision("-p", self.source)
+        private = self.make("private", "failed")
+        backup = {"commit": self.source, "occurrence": "stand-in"}
+        self.admit()
+        before = {}
+        for a in (public, private):
+            (a.work_dir / "deleted").unlink()
+            (a.work_dir / "edited").write_text("amended")
+            before[a.id] = attempts.fingerprint(a.work_dir)
+            self.router.collected(a.job, a.id)
+        self.mode("protected")
+        with mock.patch.object(repository_source, "protect", return_value=backup):
+            result = self.run_cleanup("protected")
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(len(result["trimmed"]), 2)
+        old = self.router
+        new = storage.Router(old.root.with_name("copy"), old.control)
+        shutil.copytree(old.root, new.root, symlinks=True)
+        receipt = new.bind_copy(old.root)
+        self.assertEqual(receipt["trimmedExports"], 2)
+        new.dbfile.rename(new.dbfile.with_suffix(".lost"))
+        new.reconcile([])
+        invoke = subprocess.run
+
+        def local(command, **kw):
+            return None if command[0] == "sync" else invoke(command, **kw)
+
+        with contextlib.redirect_stdout(None), mock.patch.object(copies.subprocess, "run", local):
+            for a in (public, private):
+                folder = new.root / a.bulk.relative_to(old.root)
+                work = folder / "work"
+                self.assertNotEqual(storage.identity(work), storage.identity(a.work_dir))
+                self.assertEqual((folder / copies.NOTE).read_bytes(), (a.bulk / copies.NOTE).read_bytes())
+                self.assertEqual(copies.note_of(folder).get("sourceBackup"), backup if a == private else None)
+                self.assertFalse((work / "original").exists())
+                self.assertEqual((work / "named").read_bytes(), b"keep")
+                self.assertEqual(copies.restore(new, a.id), 0)
+                self.assertEqual(attempts.fingerprint(work), before[a.id])
+                self.assertEqual((work / "original").read_bytes(), b"unpublished" if a == private else b"source")
+                self.assertEqual((work / "edited").read_text(), "amended")
+                self.assertFalse((work / "deleted").exists())
+                self.assertTrue(os.access(work / "executable", os.X_OK))
+                self.assertEqual(os.readlink(work / "link"), "original")
+                self.assertFalse((a.work_dir / "original").exists())
+        with self.assertRaisesRegex(storage.Held, "copied work differs"):
+            old.bind_copy(new.root)
 
     @cost("tool")
     def test_wait_for_exact_admission_and_remote_originals_then_trim_a_failed_export(self):
