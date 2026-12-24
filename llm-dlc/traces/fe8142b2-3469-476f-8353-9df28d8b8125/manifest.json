@@ -1,0 +1,89 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "fe8142b2-3469-476f-8353-9df28d8b8125",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review and implement `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/7a046b04be429de8a77ab0ad51892fbd7988cf6598940bdea19c774add88af43`. Be aspirational with how you approach the work to maximize qua",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.357"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-24T02:35:44.105Z",
+  "ended": "2026-12-24T02:57:22.080Z",
+  "duration_seconds": 1298,
+  "stats": {
+    "turns": 1,
+    "api_calls": 47,
+    "tool_calls": 101,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 455882,
+    "usage": {
+      "input_tokens": 94,
+      "output_tokens": 101684,
+      "cache_read_input_tokens": 11797150,
+      "cache_creation_input_tokens": 441765
+    }
+  },
+  "tools": {
+    "Bash": 99,
+    "Read": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "verification/experiments/proof-01-arithmetic/measure.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-24T02:35:44.105Z",
+      "ended": "2026-12-24T02:57:22.080Z",
+      "turns": 1,
+      "api_calls": 47,
+      "usage": {
+        "input_tokens": 94,
+        "output_tokens": 101684,
+        "cache_read_input_tokens": 11797150,
+        "cache_creation_input_tokens": 441765
+      },
+      "peak_context_tokens": 455882
+    }
+  ],
+  "log": {
+    "sha256": "2bc6c64e46be10bb93b2d2d4e9c41dfe960f1dad2335d2dcb926dadc769051fe",
+    "bytes": 1133129,
+    "lines": 600,
+    "gzip_bytes": null,
+    "cutId": "415f7238f6035703efbf0ae75bf6f3ea27edce26ea1c8f86b8ec18b06fa23139",
+    "generation": 1,
+    "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "lssrzouxuxqymrmzsukukokkxsqrpmvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the arithmetic claims before measuring them",
+      "body": "The brief proof-01-arithmetic asks for proofs of seven merged pull requests, and for a checker that can give them. This registers 77 obligations with 116 predicted outcomes, one for each side that has the code, before any checker or JVM result of the experiment exists. Each has its caller, domain, oracle and controls in verification/experiments/proof-01-arithmetic/registration.json, which pins the studies by digest.\n\nThe baseline checker is the one at fa694bb5b603, whose lib tree is 78fdb2b27942. Two obligations of A6 must stay undecided, because they observe the encoding of a NaN that Java leaves open. One of A2 is a form on which a rule about reciprocals should gain nothing.\n\nmeasure.py runs one case on both pins. It holds every archive to the setup receipt's digest, runs the JVM tables first, and counts a refutation only when the original classes fail again at the witness. The studies compile against both JARs of each case. No claim has been checked yet.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2bc6c64e46be10bb93b2d2d4e9c41dfe960f1dad2335d2dcb926dadc769051fe"
+    }
+  ],
+  "logs": {
+    "2bc6c64e46be10bb93b2d2d4e9c41dfe960f1dad2335d2dcb926dadc769051fe": {
+      "url": null,
+      "bytes": 1133129,
+      "lines": 600,
+      "gzip_bytes": null,
+      "cutId": "415f7238f6035703efbf0ae75bf6f3ea27edce26ea1c8f86b8ec18b06fa23139",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-stream-2"
+}
