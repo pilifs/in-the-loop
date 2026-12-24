@@ -440,7 +440,7 @@ fn thrown_name(i: usize) -> String {
     format!("thrown{i}")
 }
 
-fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::replay::ScalarPair<'_>>, prepared: Option<&crate::batch::Prepared<'_>>) -> Result<Outcome, Error> {
+fn run_check(options: &Options, mut original_pair: Option<&mut crate::pairing::replay::ScalarPair<'_>>, prepared: Option<&crate::batch::Prepared<'_>>) -> Result<Outcome, Error> {
     let work = match &options.work {
         Some(w) => w.clone(),
         None => crate::tla::tempfile_path("jvmcontract-property"),
@@ -1507,7 +1507,7 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
                 let calls = if over_objects { Vec::new() } else { vec![crate::jvm_witness::DirectCall { owner: class_internal.clone(), name: method_name.clone(), descriptor: method.descriptor.clone(), ret: descriptor.ret.clone() }] };
                 let rendered = render(&found).0;
                 let physical = match resource_pair {
-                    Some(versions) => original_pair.ok_or_else(|| "this paired observation needs an original-graph witness".to_string())
+                    Some(versions) => original_pair.as_deref_mut().ok_or_else(|| "this paired observation needs an original-graph witness".to_string())
                         .and_then(|pair| pair.replay(&work.join("original-jvm-witness"), versions, &layout, &harness, &found)),
                     None => crate::jvm_witness::run_with_charset(&work.join("jvm-witness"), harness::PROPERTY_CLASS, &entry_types, &entry_slots, &found, &calls, &entries, witness_charset),
                 };
@@ -1591,6 +1591,9 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
             }
             let shrunk = arguments != found;
             let replayed = if shrunk { replay_on(&arguments) } else { replayed };
+            if let (Some(pair), Some(versions)) = (original_pair, previous.as_deref()) {
+                pair.observe(&work.join("original-jvm-witness"), versions, &layout, &harness, &arguments);
+            }
             // A witness over objects is run on a JVM too (step H4 of `llm-dlc/loops/foundations-heap.md`): the
             // harness, which makes the objects from the same leaves with the same identities, the application's
             // classes opened so that it may read their fields. The JVM is the reference: where its harness holds on

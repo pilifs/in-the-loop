@@ -172,6 +172,38 @@ fn what_a_property_of_the_pair_does_not_take_is_refused_by_name() {
     assert_eq!(declared.verdict, Verdict::Verified, "{}", declared.output);
 }
 
+/// A difference over integers comes with the input as values and with what each original version did on it, run on a
+/// JVM: a result against another, and an exception against a result. Its parameters are named like the variables of the
+/// claim that calls both versions, which takes other names then.
+#[test]
+fn a_difference_over_integers_names_the_input_and_what_each_version_did_on_a_jvm() {
+    jvmcontract::tool_tier!();
+    let half = |body: &str| format!("package app;\npublic final class Half {{\n    public static int half(int b, long t) {{\n        {body}\n    }}\n}}\n");
+    let before = compile("half-1", &[("app/Half.java", half("if (b == 7) throw new ArithmeticException(\"seven\"); return b / 2;"))], &[]);
+    let after = compile("half-2", &[("app/Half.java", half("return b >> 1;"))], &[]);
+    let check = |assume: &str, work: &str| {
+        let mut o = equivalence::Options::new(&before, &after, "app.Half#half");
+        o.engine = Engine::Native;
+        o.jbmc = NO_JBMC.into();
+        o.assume = Some(assume.into());
+        o.work = Some(tmp("work").join(work));
+        equivalence::run(&o).unwrap()
+    };
+    for (assume, input, was, is, differs) in [
+        ("b == -3 && t == 5L", ["-3", "5"], "-1", "-2", "result"),
+        ("b >= 0 && b < 100 && t == 1L", ["7", "1"], "throws ArithmeticException", "3", "exception"),
+    ] {
+        let o = check(assume, differs);
+        assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);
+        let c = o.counterexample.as_ref().expect("the input");
+        assert_eq!((c.input.as_str(), c.values.iter().map(String::as_str).collect::<Vec<_>>()), (format!("half(b={}, t={})", input[0], input[1]).as_str(), input.to_vec()), "{}", o.output);
+        assert!(c.before.contains(was) && c.after.contains(is) && c.differs == [differs] && c.jvm.is_some(), "{c:?}");
+        assert!(o.replay.as_ref().is_some_and(|r| r.by == "jvm" && r.reproduced), "{:?}", o.replay);
+    }
+    let o = check("b >= 0 && b < 7", "same");
+    assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
+}
+
 /// A checked exception participates in the actual outcome, including a different concrete subclass.
 #[test]
 fn a_declared_checked_exception_is_compared_on_its_throwing_and_returning_paths() {

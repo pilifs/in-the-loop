@@ -25,6 +25,36 @@ fn nan(b: &mut Blaster, bits: &Bits) -> Lit {
     b.and(exponent_ones, nonzero_fraction)
 }
 
+/// Whether an operation gives a NaN: an operand is one, or the operation is invalid on them (IEEE 754-2019 §7.2, which
+/// Java's operators follow). It depends on the operands' classes alone, so it holds or fails for all of a class at once.
+fn gives_nan(b: &mut Blaster, op: ArithOp, x: &Bits, y: &Bits) -> Lit {
+    let classes = |b: &mut Blaster, word: &Bits| {
+        let split = fraction_width(word);
+        let (ones, no_fraction) = (b.all(&word[split..word.len() - 1]), b.is_zero(&b.trunc(word, split)));
+        (nan(b, word), b.and(ones, no_fraction), b.is_zero(&b.trunc(word, word.len() - 1)))
+    };
+    let ((x_nan, x_infinite, x_zero), (y_nan, y_infinite, y_zero)) = (classes(b, x), classes(b, y));
+    let infinities = b.and(x_infinite, y_infinite);
+    let invalid = match op {
+        ArithOp::Add | ArithOp::Sub => {
+            let signs_differ = b.xor(b.negative(x), b.negative(y));
+            b.and(infinities, if op == ArithOp::Add { signs_differ } else { -signs_differ })
+        }
+        ArithOp::Mul => {
+            let (left, right) = (b.and(x_infinite, y_zero), b.and(x_zero, y_infinite));
+            b.or(left, right)
+        }
+        ArithOp::Div => {
+            let zeros = b.and(x_zero, y_zero);
+            b.or(infinities, zeros)
+        }
+        ArithOp::Rem => b.or(x_infinite, y_zero),
+        _ => unreachable!("a binary floating-point opcode"),
+    };
+    let operand = b.or(x_nan, y_nan);
+    b.or(operand, invalid)
+}
+
 /// Signed magnitude order, including -0 before +0. The caller deals with NaNs.
 fn ordered_less(b: &mut Blaster, x: &Bits, y: &Bits) -> Lit {
     let (sx, sy) = (b.negative(x), b.negative(y));
@@ -67,7 +97,33 @@ pub(super) fn models_static(owner: &str, name: &str, descriptor: &str) -> bool {
         | ("java/lang/Math" | "java/lang/StrictMath", "atan2", "(DD)D"))
 }
 
+/// What a run that met an [`Engine::unspecified_nan`] names as the choice its counterexample must not depend on.
+const NAN_ENCODING: &str = "an unspecified NaN encoding";
+
 impl Engine<'_> {
+    /// A NaN whose encoding Java leaves to the platform: either sign and any fraction but zero, the signaling ones
+    /// included, since processors differ in which of them are quiet. A proof holds for each encoding, and a failure
+    /// counts only on an input that fails for every one ([`Engine::qualify_platform_failure`]).
+    fn unspecified_nan(&mut self, width: usize) -> Bits {
+        let mut word = self.b.fresh(if width == 64 { 52 } else { 23 });
+        let empty = self.b.is_zero(&word);
+        word[0] = self.b.or(word[0], empty);
+        word.resize(width - 1, TRUE);
+        word.push(self.b.var());
+        word
+    }
+
+    /// `word`, but for the inputs on which `unspecified` holds, where it is a NaN of any encoding.
+    fn or_unspecified_nan(&mut self, path: &mut Path, unspecified: Lit, word: Bits) -> Result<Bits, Stop> {
+        if unspecified == FALSE { return Ok(word); }
+        let mut assumptions = path.cond.clone();
+        assumptions.push(unspecified);
+        if unspecified != TRUE && !self.solve(&assumptions)? { return Ok(word); }
+        path.unbound_platform_value = Some(NAN_ENCODING);
+        let any = self.unspecified_nan(word.len());
+        Ok(self.b.ite_bits(unspecified, &any, &word))
+    }
+
     pub(super) fn floating_cmp(&mut self, path: &mut Path, kind: Kind, unordered: i32) -> Result<Bits, Stop> {
         let (y, x) = if kind == Kind::Double {
             (self.pop_long(path)?, self.pop_long(path)?)
@@ -77,8 +133,7 @@ impl Engine<'_> {
         Ok(cmp(&mut self.b, &x, &y, unordered))
     }
 
-    /// A raw conversion of a signaling NaN or an unspecified NaN sign may have
-    /// platform-specific bits. Refuse when such an observation is reachable.
+    /// Refuses the operation when an input of the path reaches a case it has no exact model for.
     fn exclude_float_case(&mut self, path: &Path, condition: Lit, why: &str) -> Result<(), Stop> {
         if condition != FALSE {
             let mut assumptions = path.cond.clone();
@@ -113,12 +168,16 @@ impl Engine<'_> {
                 self.b.zext(&vec![truth], 32)
             }
             "abs" => {
-                self.exclude_float_case(path, x_nan, "floating point absolute value with an unspecified NaN sign")?;
                 let mut bits = x.clone();
                 *bits.last_mut().expect("a sign bit") = FALSE;
-                bits
+                self.or_unspecified_nan(path, x_nan, bits)?
             }
-            "sqrt" | "floor" | "ceil" => self.finite_operation(path, name, [x], 64, |[raw]| {
+            "sqrt" | "floor" | "ceil" => self.finite_operation(path, name, [x], 64, |b, [x]| {
+                // The square root of a negative number is invalid, of the negative zero itself.
+                let zero = b.is_zero(&b.trunc(x, 63));
+                let below_zero = b.and(b.negative(x), -zero);
+                if name == "sqrt" { b.or(x_nan, below_zero) } else { x_nan }
+            }, |[raw]| {
                 let value = f64::from_bits(raw as u64);
                 let result = match name { "floor" => value.floor(), "ceil" => value.ceil(), _ => value.sqrt() };
                 result_bits(Value::Double(result))
@@ -128,9 +187,9 @@ impl Engine<'_> {
                 self.b.ite_bits(x_nan, &self.b.constant(value, x.len()), x)
             }
             "doubleToRawLongBits" | "floatToRawIntBits" | "longBitsToDouble" | "intBitsToFloat" => {
+                // A processor may quiet a signaling NaN it copies, so that what comes out is some NaN.
                 let signaling = self.b.and(x_nan, -x[fraction_width(x) - 1]);
-                self.exclude_float_case(path, signaling, "raw floating-point conversion of a possible signaling NaN")?;
-                x.clone()
+                self.or_unspecified_nan(path, signaling, x.clone())?
             }
             "sin" | "cos" => {
                 let function = if name == "sin" { super::trig::Function::Sin } else { super::trig::Function::Cos };
@@ -181,15 +240,8 @@ impl Engine<'_> {
                 let less = ordered_less(&mut self.b, x, y);
                 let ordered = if name == "min" { self.b.ite_bits(less, x, y) } else { self.b.ite_bits(less, y, x) };
                 if either_nan == FALSE { ordered } else {
-                    // Math specifies NaN without specifying a raw payload. Cover both
-                    // signs and every nonzero fraction, including signaling encodings.
-                    let width = fraction_width(x);
-                    let mut word = self.b.fresh(width);
-                    let empty = self.b.is_zero(&word);
-                    word[0] = self.b.or(word[0], empty);
-                    word.resize(x.len() - 1, TRUE);
-                    word.push(self.b.var());
-                    path.unbound_platform_value = Some("an unspecified NaN payload");
+                    path.unbound_platform_value = Some(NAN_ENCODING);
+                    let word = self.unspecified_nan(x.len());
                     self.b.ite_bits(either_nan, &word, &ordered)
                 }
             }
@@ -370,20 +422,35 @@ impl Engine<'_> {
 
     /// Compute the operation on every reachable operand tuple and prove their complement
     /// unsatisfiable before using the result. The limit bounds cost and never truncates the domain.
-    fn finite_operation<const N: usize>(&mut self, path: &Path, operation: &str, operands: [&Bits; N], width: usize,
-        evaluate: impl Fn([i64; N]) -> Option<i64>) -> Result<Bits, Stop> {
-        self.finite_words(path, operation, operands, width, |engine, values| {
-            let value = evaluate(values).ok_or_else(|| Stop::Unsupported(format!("{operation} with an unspecified NaN result encoding")))?;
-            Ok(engine.b.constant(value, width))
-        })
+    /// `evaluate` gives nothing for a NaN, whose encoding is the platform's: one case covers every
+    /// operand on which `gives_nan` holds, however many there are.
+    fn finite_operation<const N: usize>(&mut self, path: &mut Path, operation: &str, operands: [&Bits; N], width: usize,
+        gives_nan: impl Fn(&mut Blaster, [&Bits; N]) -> Lit, evaluate: impl Fn([i64; N]) -> Option<i64>) -> Result<Bits, Stop> {
+        let mut unspecified = false;
+        let bits = self.finite_cases(path, operation, operands, width, |engine, values, tuple| match evaluate(values) {
+            Some(value) => Ok((tuple, engine.b.constant(value, width))),
+            None => {
+                unspecified = true;
+                Ok((gives_nan(&mut engine.b, operands), engine.unspecified_nan(width)))
+            }
+        })?;
+        if unspecified { path.unbound_platform_value = Some(NAN_ENCODING); }
+        Ok(bits)
     }
 
     pub(super) fn finite_words<const N: usize>(&mut self, path: &Path, operation: &str, operands: [&Bits; N], width: usize,
         mut evaluate: impl FnMut(&mut Self, [i64; N]) -> Result<Bits, Stop>) -> Result<Bits, Stop> {
+        self.finite_cases(path, operation, operands, width, |engine, values, tuple| Ok((tuple, evaluate(engine, values)?)))
+    }
+
+    /// Covers every reachable operand tuple. `evaluate` is given one, with the condition that the operands are it, and
+    /// gives the value and the condition under which that is the value, which holds of this tuple at least.
+    fn finite_cases<const N: usize>(&mut self, path: &Path, operation: &str, operands: [&Bits; N], width: usize,
+        mut evaluate: impl FnMut(&mut Self, [i64; N], Lit) -> Result<(Lit, Bits), Stop>) -> Result<Bits, Stop> {
         const MAX_TUPLES: usize = 64;
         if operands.iter().all(|word| self.b.constant_value(word).is_some()) {
             let raw = operands.map(|word| self.b.constant_value(word).expect("constant"));
-            return evaluate(self, raw);
+            return Ok(evaluate(self, raw, TRUE)?.1);
         }
         let mut remaining = path.cond.clone();
         let mut result = self.b.constant(0, width);
@@ -399,9 +466,9 @@ impl Engine<'_> {
                 let equal = self.b.eq(word, &self.b.constant(value, word.len()));
                 selected = self.b.and(selected, equal);
             }
-            let value = evaluate(self, values)?;
-            result = if count == 0 { value } else { self.b.ite_bits(selected, &value, &result) };
-            remaining.push(-selected);
+            let (covered, value) = evaluate(self, values, selected)?;
+            result = if count == 0 { value } else { self.b.ite_bits(covered, &value, &result) };
+            remaining.push(-covered);
             count += 1;
         }
         Ok(result)
@@ -412,28 +479,27 @@ impl Engine<'_> {
         self.convert_word(path, x, from, to)
     }
 
-    pub(super) fn convert_word(&mut self, path: &Path, x: Bits, from: Kind, to: Kind) -> Result<Val, Stop> {
+    pub(super) fn convert_word(&mut self, path: &mut Path, x: Bits, from: Kind, to: Kind) -> Result<Val, Stop> {
         if matches!(from, Kind::Int | Kind::Long) && matches!(to, Kind::Float | Kind::Double) {
             let wide = to == Kind::Double;
             let bits = integral_to_floating(&mut self.b, &x, if wide { 64 } else { 32 });
             return Ok(if wide { Val::J(bits) } else { Val::I(bits) });
         }
         if from == Kind::Double && to == Kind::Float {
-            let is_nan = nan(&mut self.b, &x);
-            self.exclude_float_case(path, is_nan, "Double to Float with an unspecified NaN result encoding")?;
-            return Ok(Val::I(double_to_float(&mut self.b, &x)));
+            let (is_nan, narrowed) = (nan(&mut self.b, &x), double_to_float(&mut self.b, &x));
+            return Ok(Val::I(self.or_unspecified_nan(path, is_nan, narrowed)?));
         }
         if from == Kind::Float && to == Kind::Double {
-            let is_nan = nan(&mut self.b, &x);
-            self.exclude_float_case(path, is_nan, "Float to Double with an unspecified NaN result encoding")?;
-            return Ok(Val::J(float_to_double(&mut self.b, &x)));
+            let (is_nan, widened) = (nan(&mut self.b, &x), float_to_double(&mut self.b, &x));
+            return Ok(Val::J(self.or_unspecified_nan(path, is_nan, widened)?));
         }
         if matches!(from, Kind::Float | Kind::Double) && matches!(to, Kind::Int | Kind::Long) {
             return Ok(if to == Kind::Long { Val::J(float_to_integral(&mut self.b, &x, 64)) }
                       else { Val::I(float_to_integral(&mut self.b, &x, 32)) });
         }
         let wide = matches!(to, Kind::Long | Kind::Double);
-        let result = self.finite_operation(path, &format!("{from:?} to {to:?}"), [&x], if wide { 64 } else { 32 }, |[raw]| {
+        let is_nan = if matches!(from, Kind::Float | Kind::Double) { nan(&mut self.b, &x) } else { FALSE };
+        let result = self.finite_operation(path, &format!("{from:?} to {to:?}"), [&x], if wide { 64 } else { 32 }, |_, _| is_nan, |[raw]| {
             result_bits(crate::interp::convert(value_of(from, raw), Narrow::To(to)))
         })?;
         Ok(if wide { Val::J(result) } else { Val::I(result) })
@@ -443,11 +509,10 @@ impl Engine<'_> {
         let y = self.pop_word(path, kind)?;
         let result = if op == ArithOp::Neg {
             let is_nan = nan(&mut self.b, &y);
-            self.exclude_float_case(path, is_nan, "floating point negation with an unspecified NaN sign")?;
             let mut bits = y;
             let sign = bits.last_mut().expect("a floating-point word");
             *sign = -*sign;
-            bits
+            self.or_unspecified_nan(path, is_nan, bits)?
         } else {
             let x = self.pop_word(path, kind)?;
             if matches!(op, ArithOp::Add | ArithOp::Sub) {
@@ -483,7 +548,7 @@ impl Engine<'_> {
                     return Ok(None);
                 }
             }
-            self.finite_operation(path, &format!("{kind:?} {op:?}"), [&x, &y], x.len(), |[left, right]| {
+            self.finite_operation(path, &format!("{kind:?} {op:?}"), [&x, &y], x.len(), |b, [x, y]| gives_nan(b, op, x, y), |[left, right]| {
                 let value = match kind {
                     Kind::Float => Value::Float(crate::interp::ieee_binary(op, f32::from_bits(left as u32), f32::from_bits(right as u32))),
                     Kind::Double => Value::Double(crate::interp::ieee_binary(op, f64::from_bits(left as u64), f64::from_bits(right as u64))),
@@ -501,6 +566,24 @@ impl Engine<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The condition for a NaN against the operation itself, on every pair of a value of each class and sign.
+    #[test]
+    fn an_operation_gives_a_nan_exactly_where_its_operands_say_so() {
+        let values = [0.0, 1.5, f64::MIN_POSITIVE, 5e-324, f64::MAX, f64::INFINITY, f64::NAN, f64::from_bits(0x7ff0_0000_0000_0001)];
+        let mut b = Blaster::new();
+        for op in [ArithOp::Add, ArithOp::Sub, ArithOp::Mul, ArithOp::Div, ArithOp::Rem] {
+            for x in values.iter().flat_map(|&v| [v, -v]) {
+                for y in values.iter().flat_map(|&v| [v, -v]) {
+                    let (wide, narrow) = (crate::interp::ieee_binary(op, x, y).is_nan(), crate::interp::ieee_binary(op, x as f32, y as f32).is_nan());
+                    let words = [(b.constant(x.to_bits() as i64, 64), b.constant(y.to_bits() as i64, 64)),
+                                 (b.constant(i64::from((x as f32).to_bits()), 32), b.constant(i64::from((y as f32).to_bits()), 32))];
+                    let given = words.map(|(x, y)| gives_nan(&mut b, op, &x, &y));
+                    assert_eq!(given, [wide, narrow].map(|n| if n { TRUE } else { FALSE }), "{x:e} {op:?} {y:e}");
+                }
+            }
+        }
+    }
 
     #[test]
     fn conversion_circuits_cover_ties_subnormals_and_both_saturation_limits() {

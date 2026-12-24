@@ -39,10 +39,23 @@ pub(crate) fn regression_holds(harness: &harness::Harness, arguments: &[Argument
     boolean(&relation.expr, &locals)
 }
 
+/// Whether two runs of the original versions gave one answer: the same value, or not the same where one of them throws.
+/// `None` where both throw a class of one name, which may still be two answers to the pair (by the classes above it or
+/// their interfaces), and where a value is not at hand.
+fn same_answer(old: &Replayed, new: &Replayed) -> Option<bool> {
+    match (&old.thrown, &new.thrown) {
+        (None, None) => Some(old.returned? == new.returned?),
+        (Some(before), Some(after)) => (before != after).then_some(false),
+        _ => Some(false),
+    }
+}
+
 pub(crate) struct ScalarPair<'a> {
     call: DirectCall,
     scope: Option<&'a str>,
     pub witness: Option<Counterexample>,
+    /// The JDK on which both versions gave one answer on the input the checker found to separate them.
+    pub agreed: Option<String>,
 }
 
 impl<'a> ScalarPair<'a> {
@@ -53,7 +66,17 @@ impl<'a> ScalarPair<'a> {
             return None;
         }
         Some(Self { call: DirectCall { owner: class.name.clone(), name: method.name.clone(), descriptor: method.descriptor.clone(), ret: signature.ret },
-                    scope, witness: None })
+                    scope, witness: None, agreed: None })
+    }
+
+    /// Runs both versions on a witness that is confirmed already, for what each of them does on it: the pair's own
+    /// answer is only that they differ. Where the runs cannot be made or compared, the witness stays without them.
+    pub fn observe(&mut self, dir: &Path, original: &Previous, layout: &Layout, harness: &PropertyHarness, arguments: &[Argument]) {
+        if self.witness.is_none() {
+            if let Ok(run) = self.replay(dir, original, layout, harness, arguments) {
+                self.agreed = (run.check == Check::Holds).then_some(run.jdk);
+            }
+        }
     }
 
     pub fn replay(&mut self, dir: &Path, original: &Previous, layout: &Layout, harness: &PropertyHarness,
@@ -77,7 +100,7 @@ impl<'a> ScalarPair<'a> {
         let mut agrees = None;
         let run = jvm_witness::original_pair(dir, &types, &slots, arguments,
             [(&self.call, &original.classpath), (&self.call, &original.current_classpath)], |old, new| {
-                let result = exempt || old.returned? == new.returned?;
+                let result = exempt || same_answer(old, new)?;
                 agrees = Some(result);
                 locals.push(Value::Int(i32::from(result)));
                 Some(!admitted || boolean(&harness.assertion, &locals)?)
@@ -92,7 +115,7 @@ impl<'a> ScalarPair<'a> {
                 shrink_runs: 0, inputs: witness::typed_inputs(&layout.params, arguments), found_inputs: None,
                 call: witness::typed_call(&target, layout, arguments, false, &[]),
                 previous_call: Some(witness::typed_call(&witness::Target { classes: "before", ..target }, layout, arguments, true, &[])),
-                differs: vec!["result".into()], replay_observations: Vec::new(), jvm: Some(run.jdk.clone()),
+                differs: vec![if run.calls.iter().any(|c| c.thrown.is_some()) { "exception" } else { "result" }.into()], replay_observations: Vec::new(), jvm: Some(run.jdk.clone()),
             });
         }
         // The nested property is about RegressionPair.agree; the outer witness above carries both public calls.
@@ -105,6 +128,19 @@ impl<'a> ScalarPair<'a> {
 mod tests {
     use super::*;
     use harness::{Harness, Param, Relation};
+
+    /// A value against an exception is two answers, two exceptions of one name are not settled by their name.
+    #[test]
+    fn two_runs_are_one_answer_by_value_and_two_by_an_exception() {
+        let returned = |v| Replayed { returned: Some(Value::Long(v)), ..Default::default() };
+        let thrown = |c: &str| Replayed { thrown: Some(c.into()), ..Default::default() };
+        assert_eq!(same_answer(&returned(5), &returned(5)), Some(true));
+        assert_eq!(same_answer(&returned(5), &returned(6)), Some(false));
+        assert_eq!(same_answer(&thrown("java/lang/ArithmeticException"), &returned(i64::MIN)), Some(false));
+        assert_eq!(same_answer(&thrown("x/A"), &thrown("x/B")), Some(false));
+        assert_eq!(same_answer(&thrown("x/A"), &thrown("x/A")), None);
+        assert_eq!(same_answer(&Replayed::default(), &returned(5)), None);
+    }
 
     #[test]
     fn original_scalar_witness_checks_the_scope_and_wide_result_relation() {

@@ -297,19 +297,21 @@ pub fn run(options: &Options, work: &Path, relocated_dir: &Path, class: &ClassFi
             outcome.replay = Some(crate::equivalence::Replay { by: "jvm".into(), reproduced: replay.is_ok() });
             match replay {
                 Ok(witness) => target_witness = Some(witness),
-                Err(reason) => {
-                    outcome.verdict = crate::Verdict::Unverifiable;
-                    outcome.proof = None;
-                    outcome.problem = Some(reason.clone());
-                    outcome.output = format!("Solver candidate retained. JVM replay left the selected comparison unresolved: {reason}\n");
-                    outcome.findings.clear();
-                    outcome.findings.push(crate::sarif::Finding::new("unverifiable", reason, None, 1));
-                }
+                Err(reason) => unresolved(&mut outcome, format!("Solver candidate retained. JVM replay left the selected comparison unresolved: {reason}\n"), reason),
             }
         }
         let selected = options.selected_observations.iter().map(crate::spec::Observation::id).collect::<Vec<_>>().join(", ");
         let note = format!("Compared {selected} on two fresh heaps with the same length, cell, null and sharing choices ({})", statement.display());
         return Ok(Ok(Paired { outcome, statement, note, target_statement, target_witness }));
+    }
+    if outcome.verdict == crate::Verdict::Violation {
+        // Both original versions have run on the input ([`replay::ScalarPair::observe`]), and the JVM is the reference.
+        if let Some(jdk) = original.as_ref().and_then(|r| r.agreed.clone()) {
+            let reason = format!("on a JVM (JDK {jdk}) both original versions give one answer on the input the checker found, so it is no difference between them");
+            unresolved(&mut outcome, format!("✗ {} cannot be verified: {reason}\n", options.target), reason);
+        } else if original.as_ref().is_some_and(|r| r.witness.is_some()) {
+            outcome.replay = Some(crate::equivalence::Replay { by: "jvm".into(), reproduced: true });
+        }
     }
     if let (crate::Verdict::Verified, Some(change)) = (outcome.verdict, options.unchanged_unless.as_deref()) {
         compared(&mut outcome, &property, change, work)?;
@@ -326,6 +328,16 @@ pub fn run(options: &Options, work: &Path, relocated_dir: &Path, class: &ClassFi
     );
     let target_witness = original.and_then(|r| r.witness).filter(|_| outcome.verdict == crate::Verdict::Violation);
     Ok(Ok(Paired { outcome, statement, note, target_statement: None, target_witness }))
+}
+
+/// Takes the violation back: a JVM did not show the difference, for the reason given.
+fn unresolved(outcome: &mut crate::property::Outcome, output: String, reason: String) {
+    outcome.verdict = crate::Verdict::Unverifiable;
+    outcome.proof = None;
+    outcome.problem = Some(reason.clone());
+    outcome.output = output;
+    outcome.findings.clear();
+    outcome.findings.push(crate::sarif::Finding::new("unverifiable", reason, None, 1));
 }
 
 /// The binary names of the classes the previous version holds as copies whose every interface, through their

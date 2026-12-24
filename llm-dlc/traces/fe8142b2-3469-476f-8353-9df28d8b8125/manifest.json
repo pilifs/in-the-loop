@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T04:13:27.475Z",
-  "duration_seconds": 5863,
+  "ended": "2026-12-24T04:30:46.661Z",
+  "duration_seconds": 6903,
   "stats": {
     "turns": 1,
-    "api_calls": 165,
-    "tool_calls": 264,
+    "api_calls": 182,
+    "tool_calls": 291,
     "tool_errors": 2,
-    "compactions": 1,
-    "peak_context_tokens": 560500,
+    "compactions": 2,
+    "peak_context_tokens": 561845,
     "usage": {
-      "input_tokens": 332,
-      "output_tokens": 340174,
-      "cache_read_input_tokens": 53642552,
-      "cache_creation_input_tokens": 1055855
+      "input_tokens": 366,
+      "output_tokens": 377794,
+      "cache_read_input_tokens": 59559673,
+      "cache_creation_input_tokens": 1196928
     }
   },
   "tools": {
-    "Bash": 260,
+    "Bash": 287,
     "Read": 1,
     "TaskStop": 1,
     "ToolSearch": 1,
@@ -56,24 +56,38 @@
     {
       "index": 1,
       "started": "2026-12-24T03:12:13.715Z",
-      "ended": "2026-12-24T04:13:27.475Z",
+      "ended": "2026-12-24T04:24:00.618Z",
       "turns": 0,
-      "api_calls": 97,
+      "api_calls": 107,
       "usage": {
-        "input_tokens": 196,
-        "output_tokens": 182271,
-        "cache_read_input_tokens": 31137146,
-        "cache_creation_input_tokens": 509472
+        "input_tokens": 216,
+        "output_tokens": 204646,
+        "cache_read_input_tokens": 36515098,
+        "cache_creation_input_tokens": 547728
       },
-      "peak_context_tokens": 523589
+      "peak_context_tokens": 561845
+    },
+    {
+      "index": 2,
+      "started": "2026-12-24T04:26:28.467Z",
+      "ended": "2026-12-24T04:30:46.661Z",
+      "turns": 0,
+      "api_calls": 7,
+      "usage": {
+        "input_tokens": 14,
+        "output_tokens": 15245,
+        "cache_read_input_tokens": 539169,
+        "cache_creation_input_tokens": 102817
+      },
+      "peak_context_tokens": 116934
     }
   ],
   "log": {
-    "sha256": "404a08034f9adb7bd3346e11fbcdc7bd135a379f5f53c861fec5c4f0c27d2b1b",
-    "bytes": 2660666,
-    "lines": 1738,
+    "sha256": "9246f7826b25e512c512f14df3bc7380f52a11ec39eb06904c876760f1e41141",
+    "bytes": 2921497,
+    "lines": 1939,
     "gzip_bytes": null,
-    "cutId": "6f91fb2366569acd003a2955e0d50f56ea94c4493f98dd789e286cfb4f930ad3",
+    "cutId": "7ef212d0bbf4abf3993b278cc5a2ee6aca7198ceca78d5e9f338000a1dc9cf62",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -110,6 +124,14 @@
       "summary": "Measure the integer cases again on the new checker (verification pending)",
       "body": "The seven rows of A1, A2 and A3 of the batch proof-01-baseline, on the same deployments, studies, bounds and time limits. The checker is the one of the commit before this one: exact JDK integer calls, and a multiplication and shift taken for the division it stands for inside its exact range.\n\nBatch proof-01-integers. Its jobs are listed in verification/batches/proof-01-integers.json.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "404a08034f9adb7bd3346e11fbcdc7bd135a379f5f53c861fec5c4f0c27d2b1b"
+    },
+    {
+      "change_id": "ountuvlnlmouxkkpvtzlqtmwkvmqsqtu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Decide NaN results of any encoding and name pair witnesses",
+      "body": "The strict native checker stopped at every floating-point operation that can give a NaN, because the JVM leaves the sign and payload of such a result to the platform. It now takes the result's bits as a value the platform chooses: a proof holds for every encoding, a counterexample must fail for each of them, and a claim that only one encoding decides stays open. The NaN search of Commons Lang #1718 (A6) is decided on both sides this way, and the two claims that depend on an encoding stay open as registered.\n\nA regression check over integers with an assumption or an allowed change reported a difference in its text and left the machine-readable counterexample empty. Both original versions now run once on a JVM on the confirmed input, and the answer carries the input and what each version returned or threw. If the JVM shows no difference, no violation is reported. The baseline of Commons Numbers #223 (A7) found this.\n\nVerified by the unit, floating-point and pairing tests, by the change-based suite (8 of 8 targets, 1036 tests) and by local probes of A6 (16 of 16 obligations as registered).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9246f7826b25e512c512f14df3bc7380f52a11ec39eb06904c876760f1e41141"
     }
   ],
   "logs": {
@@ -146,6 +168,15 @@
       "lines": 1738,
       "gzip_bytes": null,
       "cutId": "6f91fb2366569acd003a2955e0d50f56ea94c4493f98dd789e286cfb4f930ad3",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "9246f7826b25e512c512f14df3bc7380f52a11ec39eb06904c876760f1e41141": {
+      "url": null,
+      "bytes": 2921497,
+      "lines": 1939,
+      "gzip_bytes": null,
+      "cutId": "7ef212d0bbf4abf3993b278cc5a2ee6aca7198ceca78d5e9f338000a1dc9cf62",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }
