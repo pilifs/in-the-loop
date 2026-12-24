@@ -10,11 +10,13 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 import contextlib
 import hashlib
+from http.client import HTTPException
 import json
 from pathlib import Path
 import posixpath
 import re
 from urllib.parse import urlencode
+from urllib.request import urlopen
 
 from factory.base.problem import Problem
 import held_results
@@ -149,6 +151,29 @@ def written(row: dict, answers: dict, release: dict | None, program: str | None,
     if answers.get("cause"):
         lines += [f"The line behind it: {answers['cause']}", ""]
     return "\n".join(lines)
+
+
+def page(place: str) -> list[str]:
+    """The lines of a public file on GitHub, without their spaces."""
+    with urlopen(f"https://raw.githubusercontent.com/{place}", timeout=10) as answer:
+        return ["".join(line.split()) for line in answer.read().decode("utf-8", "replace").splitlines()]
+
+
+def on_main(cause: str | None) -> str:
+    """Whether the lines around CAUSE still stand on the project's main branch. Weeks can pass between a judgment and its
+    report, and what was repaired meanwhile may not be released yet."""
+    link = re.match(r"https://github\.com/([^/]+/[^/]+)/blob/([0-9a-fA-F]{7,40})/([^#]+)#L(\d+)", cause or "")
+    if not link:
+        return ""
+    project, commit, path, number = link.groups()
+    now = f"https://github.com/{project}/blob/HEAD/{path}"
+    try:
+        then, today = (page(f"{project}/{at}/{path}") for at in (commit, "HEAD"))
+    except (OSError, HTTPException) as error:
+        return f"The main branch could not be looked up ({error}). Compare it before you send anything: {now}"
+    around = "\n".join(filter(None, then[max(0, int(number) - 4):int(number) + 3]))
+    return ("The code behind it is the same on the main branch today." if around and around in "\n".join(filter(None, today)) else
+            f"LOOK FIRST: the code behind it has changed on the main branch since it was judged: {now}")
 
 
 def address(place: str, title: str, text: str) -> str:
@@ -296,7 +321,7 @@ def report(root: Path, ready: dict) -> dict:
     jdk = load(runtime).get("jdk") if runtime and runtime.is_file() else (release or {}).get("jdk")
     text = written(row, answers, release, data.decode("utf-8") if data is not None else None, jdk)
     return {"text": text, "to": address(ready["card"]["reports"], ready["title"], text), "wants": ready["card"].get("wants"), "against": answers["against"],
-            "notice": answers["notice"]}
+            "notice": answers["notice"], "cause": answers.get("cause")}
 
 
 def project(row: dict) -> str:

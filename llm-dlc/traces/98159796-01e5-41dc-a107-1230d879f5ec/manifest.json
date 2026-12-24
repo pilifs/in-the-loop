@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-24T03:14:05.908Z",
-  "duration_seconds": 196462,
+  "ended": "2026-12-24T03:23:13.797Z",
+  "duration_seconds": 197010,
   "stats": {
     "turns": 79,
-    "api_calls": 2027,
-    "tool_calls": 3366,
+    "api_calls": 2041,
+    "tool_calls": 3383,
     "tool_errors": 53,
     "compactions": 31,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 4190,
-      "output_tokens": 4913849,
-      "cache_read_input_tokens": 674071297,
-      "cache_creation_input_tokens": 14910915
+      "input_tokens": 4218,
+      "output_tokens": 4930709,
+      "cache_read_input_tokens": 678965198,
+      "cache_creation_input_tokens": 14946214
     }
   },
   "tools": {
-    "Bash": 3253,
+    "Bash": 3270,
     "Read": 28,
     "Write": 26,
     "Agent": 19,
@@ -505,24 +505,24 @@
     {
       "index": 31,
       "started": "2026-12-24T02:50:54.146Z",
-      "ended": "2026-12-24T03:14:05.908Z",
+      "ended": "2026-12-24T03:23:13.797Z",
       "turns": 0,
-      "api_calls": 66,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 132,
-        "output_tokens": 76098,
-        "cache_read_input_tokens": 15013169,
-        "cache_creation_input_tokens": 312095
+        "input_tokens": 160,
+        "output_tokens": 92958,
+        "cache_read_input_tokens": 19907070,
+        "cache_creation_input_tokens": 347394
       },
-      "peak_context_tokens": 333646
+      "peak_context_tokens": 368945
     }
   ],
   "log": {
-    "sha256": "6c7b5d80caf7176f296a46b6a10c2fcea04e6bba9f2f748e511c7cf7c8943a7e",
-    "bytes": 31928529,
-    "lines": 23512,
+    "sha256": "82042bb5a40d3162a5e7a4aa785e4bb9a2255e2662c1459dc1cc26d887d59070",
+    "bytes": 32047599,
+    "lines": 23631,
     "gzip_bytes": null,
-    "cutId": "dd39bfff137558c0078f20af6045fc6248461456373b1bd0279ec3272c8a817a",
+    "cutId": "a3629bfefad3b20c99461b98a3affc6a6947f893a775dcd1ec4e8b4edc63a9b6",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2007,6 +2007,14 @@
       "summary": "Ask for the line on today's main branch before a report",
       "body": "Of the 39 results that looked worth telling, four had been overtaken. Jackson had repaired two of them on its main branch in December and not released them yet. Caffeine had repaired one in July. Commons IO had documented the behaviour as intended right after the merge. The search in issues and pull requests had found none of this, and for three of the four the check of the newest release would have confirmed the defect. So four reports would have been wrong or late.\n\nA report or a question now needs `cause`, the line behind it as it stands on the project's main branch that day, as a permanent link. Whoever looks it up sees a repair or a new sentence at once. Nothing is asked where the project knows the problem already, or where another result of the same cause has the line.\n\nI compared the code behind all prepared reports with today's main branches. The four are judged anew, eight reports got the line they lacked, and two point to where the code has moved. 35 remain worth telling: 33 wait for the check on the newest release, one is ready, and one is ready after the landing.\n\nFive reports quoted a sign that proved only half of what they say, such as one of two algorithms. Their signs now cover both. The review found the first of them.\n\n155 of 155 quick test targets and 77 replays passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6c7b5d80caf7176f296a46b6a10c2fcea04e6bba9f2f748e511c7cf7c8943a7e"
+    },
+    {
+      "change_id": "totslmtpozxlxozttnnkslnpmzsomwnx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Look at the main branch when a report is opened",
+      "body": "Weeks can pass between a judgment and the moment the user files it, and projects repair things meanwhile. `factory upstream show` now compares the lines around the cause with the project's main branch at that moment. It says that the code is the same, or puts LOOK FIRST with a link on top, or says that the branch could not be read. It makes two plain requests to GitHub and sends nothing.\n\nTried on real links: the rule in Spring Boot is unchanged, the line in Caffeine that was repaired in July is reported as changed, and a file that no longer exists as not found.\n\n151 of 151 quick test targets and 77 replays passed. The slow tests passed on the commit before the review's last one: 171 of 171 targets, 2,559 tests, none skipped.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "82042bb5a40d3162a5e7a4aa785e4bb9a2255e2662c1459dc1cc26d887d59070"
     }
   ],
   "logs": {
@@ -2898,6 +2906,15 @@
       "lines": 23512,
       "gzip_bytes": null,
       "cutId": "dd39bfff137558c0078f20af6045fc6248461456373b1bd0279ec3272c8a817a",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "82042bb5a40d3162a5e7a4aa785e4bb9a2255e2662c1459dc1cc26d887d59070": {
+      "url": null,
+      "bytes": 32047599,
+      "lines": 23631,
+      "gzip_bytes": null,
+      "cutId": "a3629bfefad3b20c99461b98a3affc6a6947f893a775dcd1ec4e8b4edc63a9b6",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

@@ -94,6 +94,15 @@ class Reports(unittest.TestCase):
         many = {f"org.acme:{name}:7.1.0": "ab" for name in ("aop", "beans", "widgets", "zoo")}
         self.assertIn("Seen with `org.acme:widgets:7.1.0` and `org.acme:aop:7.1.0` and 2 more of its JARs on JDK", self.written(release({"jars": many})))
 
+    def test_who_files_learns_whether_the_code_has_changed_meanwhile(self):
+        cause, then = f"https://github.com/acme/widgets/blob/{'b' * 40}/Count.java#L3", ["int", "count;", "if(full)", "drop();", "}"]
+        for today, said in ((["new;", *then], "is the same"), ([*then[:2], "while(full)", *then[3:]], "LOOK FIRST"), (OSError("no network"), "could not be looked up (no network)")):
+            read = mock.Mock(side_effect=[then, today])
+            with mock.patch.object(upstream, "page", read):
+                self.assertIn(said, upstream.on_main(cause))
+            self.assertEqual(read.call_args.args, ("acme/widgets/HEAD/Count.java",))
+        self.assertEqual(upstream.on_main(None), "")
+
     def test_a_form_is_filled_in_where_the_project_has_one(self):
         cards = {"owners": {"acme": {"security": "https://acme.org/security"}}, "projects": {"acme/gears": {"reports": "https://jira.acme.org/GEARS"}}}
         widgets, gears = (upstream.card(cards, f"https://github.com/{name}/pull/7") for name in ("Acme/Widgets", "acme/gears"))
