@@ -20,7 +20,6 @@ import sys
 import tempfile
 import threading
 import time
-import types
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -61,6 +60,19 @@ test -f "$ITL_READINESS_FETCHED_M2/g/nested-tool/2.0/nested-tool-2.0.pom" && tes
 cat "$view/m2/g/prepared/1.0/prepared-1.0.pom" "$view/m2/g/stage-one/1.0/stage-one-1.0.pom" "$view/m2/g/nested-tool/2.0/nested-tool-2.0.jar" > "$ITL_READINESS_OUT/built.txt"
 echo built
 '''
+
+
+class Clock:
+    """In place of `readiness.time`: only a wait moves it (each by LATE more than it asked for), never a busy machine."""
+
+    def __init__(self, late=0.0):
+        self.now, self.late = 1000.0, late
+
+    def time(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.now += seconds + self.late
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -825,11 +837,8 @@ class AnOperation(unittest.TestCase):
                 t.join(30)
         seen.sort()
         self.assertEqual(len(seen), 4)
-        other, = [row for row in seen if row[2] == "two.example"]
-        self.assertLess(other[0], seen[-1][0])
         one = [row for row in seen if row[2] == "one.example"]
         self.assertTrue(all(later[0] - earlier[1] >= gap - 0.02 for earlier, later in zip(one, one[1:])), one)
-        self.assertLess(seen[-1][1] - seen[0][0], 4 * 0.05 + 3 * gap + 0.5)
 
         # Hold one host's only slot. Ask the kernel which turns can start without waiting
         # instead of giving a second thread half a second to finish and release its files.
@@ -844,6 +853,21 @@ class AnOperation(unittest.TestCase):
                     pass
                 with readiness.turn("https://b.invalid/y"):
                     pass
+
+        # A busy machine can only make the distances above longer. That a turn waits no longer than its own host needs,
+        # and another host's not at all, is for a clock that only the waits themselves move.
+        clock, starts = Clock(), []
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.object(readiness, "time", clock), \
+                unittest.mock.patch.object(readiness.fcntl, "flock", try_lock), unittest.mock.patch.dict(os.environ, {
+                "ITL_FETCH_QUEUE": str(Path(d) / "queue.lock"), "ITL_FETCH_RULE": json.dumps({"gap": gap, "local": []})}):
+            for n in range(3):
+                with readiness.turn(f"http://one.example/{n}"):
+                    starts.append(clock.now)
+                    with readiness.turn(f"http://other-{n}.example/"):
+                        self.assertEqual(clock.now, starts[-1])
+                    clock.sleep(0.05)                # the request itself
+        for n, at in enumerate(starts):
+            self.assertAlmostEqual(at - starts[0], n * (0.05 + gap), places=6)
 
     def test_every_request_to_outside_takes_its_turn_whichever_file_it_is_for(self):
         """The control the review of 2026-11-28 found vacuous: a test saw that the queue's file was there, and no
@@ -1373,27 +1397,21 @@ class DynamicHostConcurrencyTest(unittest.TestCase):
         gap = 0.08
         for limit, late in ((2, 0.0), (2, 0.09), (2, 5.0), (3, 0.09)):
             with self.subTest(limit=limit, late=late), tempfile.TemporaryDirectory() as d:
-                now, starts = [1000.0], []
-
-                def sleep(seconds):
-                    now[0] += seconds + late
-
-                clock = types.SimpleNamespace(time=lambda: now[0], sleep=sleep)
+                clock, starts = Clock(late), []
                 with unittest.mock.patch.object(readiness, "fetch_queue", return_value=Path(d) / "queue"), \
                         unittest.mock.patch.object(readiness, "host_policy", return_value=(limit, gap)), \
                         unittest.mock.patch.object(readiness, "time", clock):
                     with readiness.turn("https://paced.example/a"):
-                        starts.append(now[0])
+                        starts.append(clock.now)
                     with contextlib.ExitStack() as held:
                         for n in range(limit):
                             held.enter_context(readiness.turn(f"https://paced.example/{n}"))
-                            starts.append(now[0])
+                            starts.append(clock.now)
                     self.assertTrue(all(b - a >= gap - 1e-6 for a, b in zip(starts, starts[1:])), starts)
                     # A clock that was set back holds nobody up.
-                    now[0] = 500.0
-                    clock.sleep = lambda seconds: now.__setitem__(0, now[0] + min(seconds, 60))
+                    clock.now, clock.late = 500.0, 0.0
                     with readiness.turn("https://paced.example/b"):
-                        self.assertLess(now[0], 600.0)
+                        self.assertLess(clock.now, 600.0)
 
     def test_http_429_and_503_trigger_shared_dynamic_backoff_and_clean_recovery(self):
         calls = [0]

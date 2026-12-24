@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-24T19:31:38.584Z",
-  "duration_seconds": 128092,
+  "ended": "2026-12-24T19:33:26.729Z",
+  "duration_seconds": 128200,
   "stats": {
-    "turns": 32,
-    "api_calls": 960,
-    "tool_calls": 1293,
+    "turns": 33,
+    "api_calls": 962,
+    "tool_calls": 1295,
     "tool_errors": 25,
     "compactions": 8,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 1980,
-      "output_tokens": 1550820,
-      "cache_read_input_tokens": 321631640,
-      "cache_creation_input_tokens": 4464237
+      "input_tokens": 1986,
+      "output_tokens": 1552525,
+      "cache_read_input_tokens": 322170979,
+      "cache_creation_input_tokens": 4465987
     }
   },
   "tools": {
-    "Bash": 1270,
+    "Bash": 1272,
     "TaskStop": 8,
     "ToolSearch": 5,
     "Write": 3,
@@ -160,24 +160,24 @@
     {
       "index": 8,
       "started": "2026-12-24T01:00:36.578Z",
-      "ended": "2026-12-24T19:31:38.584Z",
-      "turns": 5,
-      "api_calls": 59,
+      "ended": "2026-12-24T19:33:26.729Z",
+      "turns": 6,
+      "api_calls": 61,
       "usage": {
-        "input_tokens": 132,
-        "output_tokens": 61231,
-        "cache_read_input_tokens": 10396288,
-        "cache_creation_input_tokens": 376732
+        "input_tokens": 138,
+        "output_tokens": 62936,
+        "cache_read_input_tokens": 10935627,
+        "cache_creation_input_tokens": 378482
       },
-      "peak_context_tokens": 269421
+      "peak_context_tokens": 271171
     }
   ],
   "log": {
-    "sha256": "714643045b11963d293c50c3e57f4819a240dc89e0406d3fbd289f35688b4b9b",
-    "bytes": 10693283,
-    "lines": 9050,
+    "sha256": "b0c0c7cb167ec99a476c097059489d45325e51ce28f0f18a846ee68121bd5505",
+    "bytes": 10702593,
+    "lines": 9061,
     "gzip_bytes": null,
-    "cutId": "5d301f2e6257b67e44316f5154b638dd04ce0198433b2bc72a1fd541f499947d",
+    "cutId": "564ab3036bb848f2b4ca2da484827a24f9ce31876d3490f72a0391d2490b652b",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -566,6 +566,14 @@
       "summary": "Merge the current line into the check of independent fetch turns",
       "body": "Joins AXE-R's 6efe6f57ebe2 with c8da729c835a, so that the timing test and VF-102 can follow in one series. No file needed a decision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "714643045b11963d293c50c3e57f4819a240dc89e0406d3fbd289f35688b4b9b"
+    },
+    {
+      "change_id": "xoloxrxsqpmnloxyuzowuxkpsvsqrsmq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check on a simulated clock that a download waits no longer than needed",
+      "body": "The test of the downloads' turns allowed 1.15 s for four requests and expected the one to another host to start before the last. Both depend on how busy the machine is, and the limit failed again on 2026-12-24. The real threads now only show the least distance between two requests to one host, which load can only make longer. A clock that only the waits move checks the exact start of each request, and that another host waits for nothing. It uses AXE-R's nonblocking locks, so two hosts on one slot fail instead of hanging. The test of the late wake-up uses the same clock.\n\nVerified against four broken copies: no check of the actual start, one slot for all hosts, one clock for all hosts, and twice the gap. Each fails. 36 runs passed at a load above 100.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b0c0c7cb167ec99a476c097059489d45325e51ce28f0f18a846ee68121bd5505"
     }
   ],
   "logs": {
@@ -980,6 +988,15 @@
       "lines": 9050,
       "gzip_bytes": null,
       "cutId": "5d301f2e6257b67e44316f5154b638dd04ce0198433b2bc72a1fd541f499947d",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "b0c0c7cb167ec99a476c097059489d45325e51ce28f0f18a846ee68121bd5505": {
+      "url": null,
+      "bytes": 10702593,
+      "lines": 9061,
+      "gzip_bytes": null,
+      "cutId": "564ab3036bb848f2b4ca2da484827a24f9ce31876d3490f72a0391d2490b652b",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
