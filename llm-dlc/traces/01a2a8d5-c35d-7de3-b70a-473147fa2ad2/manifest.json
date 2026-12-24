@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-24T21:37:44.324Z",
-  "duration_seconds": 842,
+  "ended": "2026-12-24T21:40:39.685Z",
+  "duration_seconds": 1017,
   "stats": {
     "turns": 1,
-    "api_calls": 76,
-    "tool_calls": 138,
+    "api_calls": 92,
+    "tool_calls": 169,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 228025,
+    "peak_context_tokens": 254147,
     "usage": {
-      "input_tokens": 219155,
-      "output_tokens": 29475,
-      "cache_read_input_tokens": 12040543,
+      "input_tokens": 245396,
+      "output_tokens": 35602,
+      "cache_read_input_tokens": 15852964,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 75,
-    "Bash": 62,
+    "exec": 91,
+    "Bash": 77,
     "send_message_to_user_async": 1
   },
   "files_touched": [],
@@ -38,24 +38,24 @@
     {
       "index": 0,
       "started": "2026-12-24T21:23:42.211Z",
-      "ended": "2026-12-24T21:37:44.324Z",
+      "ended": "2026-12-24T21:40:39.685Z",
       "turns": 1,
-      "api_calls": 76,
+      "api_calls": 92,
       "usage": {
-        "input_tokens": 219155,
-        "output_tokens": 29475,
-        "cache_read_input_tokens": 12040543,
+        "input_tokens": 245396,
+        "output_tokens": 35602,
+        "cache_read_input_tokens": 15852964,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 228025
+      "peak_context_tokens": 254147
     }
   ],
   "log": {
-    "sha256": "8901a678a04fe5fb1f3ca26401c90e9dd65f281cd34d8702afc62fe26fa40188",
-    "bytes": 1707109,
-    "lines": 607,
+    "sha256": "169f92d2de33dc328b19c7c8619b032e20ac1d66db342b243ecac5a646204b98",
+    "bytes": 1927157,
+    "lines": 743,
     "gzip_bytes": null,
-    "cutId": "a0b32dfdc02cd5efbd158b682a077a8a88ad7a4fdf87ada3b1ec3dab119de156",
+    "cutId": "9a495b05407855cb639b655a17ed1a6a27a892a68dbaf57a4265292fb19a864d",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -84,6 +84,14 @@
       "summary": "Keep journal data past a stale end in a flagged backup",
       "body": "An acknowledged group can outlast the slot naming it. The daily backup used to cut at that slot before checking its copy. When an extra group could fit, copy the growing files under the journal lock and mark the archive for recovery. Normal copies still drop the lock before copying large files and ignore reserved zeros.\n\nIn disposable checkout and shared journals, saving both older slots after an append used to make the archive lose the group. Live reads of both extracted archives now recover the exact acknowledged heads. All 16 backup tests, the seven selected Python targets and 159 replays passed. Guide checks found no errors.",
       "log_sha256": "8901a678a04fe5fb1f3ca26401c90e9dd65f281cd34d8702afc62fe26fa40188"
+    },
+    {
+      "change_id": "vylxlqrmsppmkylrqonusqxzllsyxxmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep invalid stream input distinct from a lost reply",
+      "body": "The CLI sends an explicit null request ID with status 3 when it cannot parse the input. Keep the single-command Invalid result in that case. A wrong ID, missing status or anonymous refusal still leaves the outcome unknown. A real CLI and a stand-in both exercise the distinction. The 25 client tests, 171 selected targets and 159 replays passed.",
+      "log_sha256": "169f92d2de33dc328b19c7c8619b032e20ac1d66db342b243ecac5a646204b98"
     }
   ],
   "logs": {
@@ -111,6 +119,15 @@
       "lines": 607,
       "gzip_bytes": null,
       "cutId": "a0b32dfdc02cd5efbd158b682a077a8a88ad7a4fdf87ada3b1ec3dab119de156",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "169f92d2de33dc328b19c7c8619b032e20ac1d66db342b243ecac5a646204b98": {
+      "url": null,
+      "bytes": 1927157,
+      "lines": 743,
+      "gzip_bytes": null,
+      "cutId": "9a495b05407855cb639b655a17ed1a6a27a892a68dbaf57a4265292fb19a864d",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

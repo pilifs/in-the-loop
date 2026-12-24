@@ -214,9 +214,11 @@ class _Stream:
                 request = json.loads(text)
                 expected = request.get("id") if isinstance(request, dict) else None
                 status = answer.get("status")
-                if ("request" in answer and answer["request"] == expected and isinstance(answer["error"], str)
+                if ("request" in answer and isinstance(answer["error"], str)
                         and type(status) is int and status in (2, 3, 5, 6, 7)):
-                    return status, b"", f"itl: {answer['error']}"
+                    # Invalid JSON can stop the CLI before it reads an ID. It explicitly sends null in that case.
+                    if answer["request"] == expected or (status == 3 and answer["request"] is None):
+                        return status, b"", f"itl: {answer['error']}"
         self.stop(0)  # nobody can say what the next line would answer
         return -1, b"", "itl work apply returned an unreadable or mismatched reply"
 

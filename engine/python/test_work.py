@@ -137,10 +137,12 @@ for line in sys.stdin:
         marker.touch()
         print("not-json", flush=True)
         continue
-    if rid in ("mismatch", "partial", "refused"):
+    if rid in ("mismatch", "partial", "refused", "invalid", "unknown"):
         error = {"error": "stateMoved: retry later", "request": "another" if rid == "mismatch" else rid}
+        if rid in ("invalid", "unknown"):
+            error["request"] = None
         if rid != "partial":
-            error["status"] = 6
+            error["status"] = 3 if rid == "invalid" else 6
         print(json.dumps(error), flush=True)
         continue
     if rid == "crash":
@@ -156,7 +158,9 @@ for line in sys.stdin:
                 self.assertEqual(writer.apply(itl_work.put("name", "x" * 500000, 0), id="first")["request"], "first")
                 self.assertEqual(writer.apply(itl_work.PAUSE, id="warn")["request"], "warn")
                 self.assertEqual(writer.apply(itl_work.PAUSE, id="bad")["request"], "bad")
-                for rid in ("mismatch", "partial"):
+                with self.assertRaises(Invalid):
+                    writer.apply(itl_work.put("name", "\ud800", 0), id="invalid")
+                for rid in ("mismatch", "partial", "unknown"):
                     with self.assertRaises(Unrecorded) as caught:
                         writer.apply(itl_work.PAUSE, id=rid)
                     self.assertEqual(caught.exception.request["id"], rid)
