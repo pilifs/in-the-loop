@@ -973,6 +973,10 @@ on the other disk supplies that comparison. A failed check leaves a `.problem` a
 `python3 factory now` reports a problem with the latest copy or a delay of two days. Each disk keeps the last good copy of
 the latest 14 days with backups and the first good copy of every month.
 
+If the backup says a journal needs recovery, its last confirmed write may extend beyond both saved end markers.
+The `.problem` archive keeps the growing files in full. A live read with write access can finish recovery.
+Run `itl history` in the affected checkout or `itl work status` for a shared journal, then check the next backup.
+
 - **Look into a copy** from the checkout whose journal you want:
 
   ```sh

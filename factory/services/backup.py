@@ -144,8 +144,17 @@ def events(folder: Path) -> int:
     return (confirmed(folder) or json.loads((folder / "tip").read_bytes()))["head"]["next"]
 
 
-def pack(tar: tarfile.TarFile, itl: Path) -> None:
-    """Everything in itl's folder, each journal as it was at one moment."""
+def may_have_group(file, end: int, size: int) -> bool:
+    """A power cut can leave both slots intact but behind a confirmed write.
+    A group has a four-byte length, its content and a 64-byte digest. A zero
+    length here is space set aside for the next write. Only itl can settle the rest."""
+    room = size - end - 4 - 64
+    return room > 0 and 0 < int.from_bytes(os.pread(file.fileno(), 4, end), "little") <= room
+
+
+def pack(tar: tarfile.TarFile, itl: Path) -> list[str]:
+    """Everything in itl's folder, each journal as it was at one moment. Say which ones need recovery."""
+    problems = []
     name = lambda path: str(path.relative_to(itl.parent))
 
     def add(*paths):
@@ -156,19 +165,29 @@ def pack(tar: tarfile.TarFile, itl: Path) -> None:
     def journal(folder):
         """What itl needs of it. Writers give up after two seconds. But the journal only grows, so it is enough to see where
         it ends. A new one has neither file yet."""
-        with held(folder):
-            counts = confirmed(folder)
-            sizes = growing(counts) if counts else {}
-            # Packs never change, but itl can put several together into a new one as soon as the lock is free.
-            own = ["tip", *(sizes or ["events"]), *(f"pack-{pack['sha256']}" for pack in counts.get("packs", ()))]
-            files = [path.open("rb") for path in map(folder.joinpath, own) if path.exists()]
-            parts = [tar.gettarinfo(arcname=name(Path(file.name)), fileobj=file) for file in files]
-            # What follows the confirmed end can still be cut. And the file that says where it is changes in place.
-            for part in parts:
-                part.size = min(part.size, sizes.get(Path(part.name).name, part.size))
-            add(folder / "ends")
-        for part, file in zip(parts, files):
-            with file:
+        with contextlib.ExitStack() as opened:
+            with held(folder):
+                counts = confirmed(folder)
+                sizes = growing(counts) if counts else {}
+                # Packs never change, but itl can put several together into a new one as soon as the lock is free.
+                own = ["tip", *(sizes or ["events"]), *(f"pack-{pack['sha256']}" for pack in counts.get("packs", ()))]
+                parts = {}
+                for key in own:
+                    path = folder / key
+                    if path.exists():
+                        file = opened.enter_context(path.open("rb"))
+                        parts[key] = tar.gettarinfo(arcname=name(path), fileobj=file), file
+                # A whole group past the visible end may already have been acknowledged.
+                # In this case keep both growing files before a writer can cut them.
+                if any(key.startswith("events") and key in sizes and may_have_group(file, sizes[key], part.size)
+                       for key, (part, file) in parts.items()):
+                    problems.append(f"{folder.name[:8]}: journal needs recovery before a good backup")
+                    for key in sizes:
+                        if key in parts:
+                            tar.addfile(*parts.pop(key))
+                add(folder / "ends")
+            for key, (part, file) in parts.items():
+                part.size = min(part.size, sizes.get(key, part.size))
                 tar.addfile(part, file)
         # Left out are the rows for lookups, since itl makes them again where they are missing, and requests that wait for a writer.
         add(*(path for path in sorted(folder.iterdir()) if path.name not in ("queue", "waiting", "ends", *own) and not path.name.startswith("rows-")))
@@ -190,6 +209,7 @@ def pack(tar: tarfile.TarFile, itl: Path) -> None:
             journal(folder)
         else:
             add(folder, *sorted(folder.rglob("*")))
+    return problems
 
 
 def writer(root: Path, folder: Path) -> None:
@@ -296,7 +316,7 @@ def save(root: Path, itl: Path, places: list[Path], now: datetime) -> tuple[str,
         except Exception as no:
             problems.append(f"the old writer's store: {no}")
         with tarfile.open(new, "w:zst", options={Set.compression_level: 10, Set.checksum_flag: 1}) as tar:
-            pack(tar, itl)
+            problems += pack(tar, itl)
             tar.add(own, "writer")
         size = new.stat().st_size
         try:

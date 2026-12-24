@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-24T21:34:25.864Z",
-  "duration_seconds": 644,
+  "ended": "2026-12-24T21:37:44.324Z",
+  "duration_seconds": 842,
   "stats": {
     "turns": 1,
-    "api_calls": 58,
-    "tool_calls": 107,
+    "api_calls": 76,
+    "tool_calls": 138,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 203032,
+    "peak_context_tokens": 228025,
     "usage": {
-      "input_tokens": 193984,
-      "output_tokens": 22631,
-      "cache_read_input_tokens": 8203078,
+      "input_tokens": 219155,
+      "output_tokens": 29475,
+      "cache_read_input_tokens": 12040543,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 57,
-    "Bash": 49,
+    "exec": 75,
+    "Bash": 62,
     "send_message_to_user_async": 1
   },
   "files_touched": [],
@@ -38,24 +38,24 @@
     {
       "index": 0,
       "started": "2026-12-24T21:23:42.211Z",
-      "ended": "2026-12-24T21:34:25.864Z",
+      "ended": "2026-12-24T21:37:44.324Z",
       "turns": 1,
-      "api_calls": 58,
+      "api_calls": 76,
       "usage": {
-        "input_tokens": 193984,
-        "output_tokens": 22631,
-        "cache_read_input_tokens": 8203078,
+        "input_tokens": 219155,
+        "output_tokens": 29475,
+        "cache_read_input_tokens": 12040543,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 203032
+      "peak_context_tokens": 228025
     }
   ],
   "log": {
-    "sha256": "ab79b687bd20b1a2b8d2a5cb305355ef71979b0f615586c0884f34f2c77bc7d4",
-    "bytes": 1509058,
-    "lines": 466,
+    "sha256": "8901a678a04fe5fb1f3ca26401c90e9dd65f281cd34d8702afc62fe26fa40188",
+    "bytes": 1707109,
+    "lines": 607,
     "gzip_bytes": null,
-    "cutId": "4ffe716bdce4a2136ad96b43a9b12fb4545b7d6a22f34ad24e5071d0a467531a",
+    "cutId": "a0b32dfdc02cd5efbd158b682a077a8a88ad7a4fdf87ada3b1ec3dab119de156",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -76,6 +76,14 @@
       "summary": "Refuse a stale journal head after failed recovery",
       "body": "A power cut can leave both slots intact at the previous write. When the attempt to settle the journal failed, the next read could still answer from that earlier head. Live readers of checkout and shared journals now require recovery if events follow the visible end. Optional cleanup and rebuilding lookup tables can still wait.\n\nBoth regression checks failed before the change and passed afterward. With the ends file read-only in two throwaway journals, the CLI now reports the interruption instead of returning the previous head. After restoring write access both journals recover the acknowledged head. The changed tests passed across 22 Rust binaries, three Python files and 159 replays. Guide links are clean.",
       "log_sha256": "ab79b687bd20b1a2b8d2a5cb305355ef71979b0f615586c0884f34f2c77bc7d4"
+    },
+    {
+      "change_id": "pkptsnovmxzlpszsszlwzyvtrurzursw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep journal data past a stale end in a flagged backup",
+      "body": "An acknowledged group can outlast the slot naming it. The daily backup used to cut at that slot before checking its copy. When an extra group could fit, copy the growing files under the journal lock and mark the archive for recovery. Normal copies still drop the lock before copying large files and ignore reserved zeros.\n\nIn disposable checkout and shared journals, saving both older slots after an append used to make the archive lose the group. Live reads of both extracted archives now recover the exact acknowledged heads. All 16 backup tests, the seven selected Python targets and 159 replays passed. Guide checks found no errors.",
+      "log_sha256": "8901a678a04fe5fb1f3ca26401c90e9dd65f281cd34d8702afc62fe26fa40188"
     }
   ],
   "logs": {
@@ -94,6 +102,15 @@
       "lines": 466,
       "gzip_bytes": null,
       "cutId": "4ffe716bdce4a2136ad96b43a9b12fb4545b7d6a22f34ad24e5071d0a467531a",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "8901a678a04fe5fb1f3ca26401c90e9dd65f281cd34d8702afc62fe26fa40188": {
+      "url": null,
+      "bytes": 1707109,
+      "lines": 607,
+      "gzip_bytes": null,
+      "cutId": "a0b32dfdc02cd5efbd158b682a077a8a88ad7a4fdf87ada3b1ec3dab119de156",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
