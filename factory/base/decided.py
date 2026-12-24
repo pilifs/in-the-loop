@@ -44,14 +44,15 @@ def _revision() -> str | None:
 LOADED = _revision()    # when this program read its code. A program that watches its own files passes their digest instead
 
 
-def folder(root) -> Path:
-    """Where the rows of the repository at ROOT are: with what all its workspaces share, or beside the brief queue outside jj."""
+def folder(root, alone="llm-dlc/loop-summaries") -> Path:
+    """Where the rows of the repository at ROOT are: with what all its workspaces share. Outside jj the program that saves them has a
+    folder of its own there, ALONE."""
     repo = Path(root) / ".jj/repo"
     with suppress(OSError, ValueError, RuntimeError):
         shared = (repo.parent / repo.read_text().strip()) if repo.is_file() else repo
         if shared.is_dir():
             return shared.resolve()
-    return Path(root) / "llm-dlc/loop-summaries"
+    return Path(root) / alone
 
 
 def _private(path, flags):

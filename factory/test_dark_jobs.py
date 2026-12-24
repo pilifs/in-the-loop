@@ -99,6 +99,31 @@ class OneFactAtATime(unittest.TestCase):
                 saved = dark_jobs.relevant(look, {}, files)
                 self.assertEqual(dark_jobs.answer(look, kept={}, **saved)["jobs"], {"a": state})
 
+    def test_what_came_of_a_start(self):
+        look = LOOK | {"since": "2026-12-24T02:00:00.500+00:00", "ended": ["a.002"], "broken": []}
+        old = "2026-12-24T02:00:00.100+00:00"
+        start, earlier = ("2026-12-24T02:10:05.700Z", "rev", look["since"]), ("2026-12-24T02:00:00.200Z", "rev", old)
+        attempt = lambda number, at, **more: {"id": f"a.00{number}", "job": "a", "number": number, "startedAt": f"2026-12-24T{at}+00:00", "source": "rev",
+                                              "runnerSince": look["since"], "status": "passed", "finishedAt": "2026-12-24T02:11:00+00:00"} | more
+        passed = {"a": ("passed", 2, "2026-12-24T02:11:00+00:00")}
+        for what, begun, attempts, more, said in (
+                ("the runner says that it's over", start, [attempt(2, "02:10:05")], {}, passed),
+                ("so is a later one, although the same runner began it", start, [attempt(2, "02:10:05"), attempt(3, "02:12:00")], {}, passed),
+                ("an attempt from before the start is another one's", start, [attempt(1, "02:10:04", id="a.002"), attempt(3, "02:10:06")], {}, {}),
+                ("nor is one on another commit", start, [attempt(2, "02:10:05", source="other")], {}, {}),
+                ("its record has the end, but the runner isn't done with it", start, [attempt(1, "02:10:05")], {}, {}),
+                ("it has only begun, or not even that", start, [], {}, {}),
+                ("the runner itself failed", start, [], {"broken": ["a"]}, {"a": ("error", None, None)}),
+                ("its runner is gone, and it was stopped before", earlier, [attempt(1, "02:00:00", runnerSince=old, status="cancelled")],
+                 {}, {"a": ("cancelled", 1, passed["a"][2])}),
+                ("its runner is gone without a word", earlier, [attempt(1, "02:00:00", runnerSince=old, status=None, finishedAt=None)],
+                 {}, {"a": ("interrupted", 1, None)}),
+                ("the runner died before making an attempt", earlier, [attempt(2, "02:10:05")], {}, {"a": ("interrupted", None, None)}),
+                ("two runners in the same second", ("2026-12-24T02:00:00.600Z", "rev", look["since"]),
+                 [attempt(1, "02:00:00", runnerSince=old, status="cancelled"), attempt(2, "02:00:00")], {}, passed)):
+            with self.subTest(what):
+                self.assertEqual(dark_jobs.came_of({"a": begun}, attempts, look | more), said)
+
     def test_when_an_attempt_had_ended(self):
         look = LOOK | {"ended": ["a.001"]}
         attempt = {"id": "a.001", "job": "a", "number": 1, "status": "failed", "runnerSince": look["since"]}

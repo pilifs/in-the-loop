@@ -78,13 +78,16 @@ def said_jobs(status: dict, now: datetime) -> list[str]:
     lines += counted(queue.PART, "looks of the job runner at its queue", found)
     if status.get("last"):
         lines.append(f"itl would have started {status['starts']:,} jobs, and the runner's last look is from {when(status['last'], now)}")
+    complete = found and found["all"] and not found["waiting"] and not trouble
     lines += ["before itl may take this over",
-              "  1 history: " + ("agrees or is explained" if found and found["all"] and not found["waiting"] and not trouble else "not yet"),
+              "  1 history: " + ("agrees or is explained" if complete else "not yet"),
               f"  2 live: {status.get('live', 0)} of {queue.LOOKS} looks and {status.get('liveStarts', 0)} of {queue.STARTS} started jobs since the rules "
               f"last changed{changed(status)}",
               "  3 every path seen: not yet. `python3 lib/tools/replay.py break starts` lists what no saved case notices",
-              "  4 made-up trouble: not all of it yet. factory/test_dark_queue.py has what was tried",
-              "  5 effects, 6 switching over and back: not built. Until then itl starts nothing",
+              "  4 made-up trouble: kills, two passes at once, a lost status and journal, torn rows and commits that are gone, tried by "
+              "factory/test_dark_queue.py. A full disk and lost replies are tried with landings, in the same box",
+              f"  5 effects: the jobs at work are compared at every look too. itl saw {status.get('ended', 0):,} of the {status.get('starts', 0):,} jobs end that it would have started",
+              "  6 switching over and back: not built. Until then itl starts nothing",
               "  7 the user's approval: at the end"]
     return lines + [f"explained, {'once' if n == 1 else f'{n:,} times'}: {why}" for why, n in (found or {"explained": {}})["explained"].items()]
 

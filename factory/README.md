@@ -181,10 +181,14 @@ says which jobs start, on which commit and in which order, and where every other
   store of receipts said about a build. That's in the rows `jobs/start` [above](#what-a-decision-looked-at). The queue itself, its order and
   what each job waits for, `itl` finds in Git ([`dark_jobs.py`](services/dark_jobs.py)). Only the last few facts of a row are the runner's
   answers, and those stay outside the box.
+- **What came of a start is compared too.** `itl` follows each start to the end of its attempt, which it learns from the next look that the
+  runner saves. So it knows at every look which jobs should be at work, and the runner's own list has to say the same. After a difference
+  that list counts, so one cause shows up only once.
 - **Folder, journal and count are its own,** in `~/.local/state/in-the-loop/dark-run-jobs`. So a change to the rules for jobs doesn't start the
   count for landings again, and trouble in one part doesn't stop the other. `FORM` in `dark_queue.py` does the same as in `dark_box.py`.
 - **The rules that both sides share** are in `scheduling.py`, `setup_permits.py` and `admission_look.py` in `jobs/`. A mistake there shows up
-  on neither side, so made-up cases have to find it.
+  on neither side, so made-up cases have to find it. A change there starts the live count again. How a job file is read and checked is
+  shared as well, in `pipeline.py`, and doesn't start it again, since that file changes for many other reasons.
 - **`unread`** means that nobody looked at something that decides. For example, `itl` has a job in its queue that the runner never asked about.
   That's a difference, and never an agreement.
 - **A look whose commits are gone** can't be decided any more. It's counted as explained, and the next one goes on.

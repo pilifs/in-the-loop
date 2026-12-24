@@ -30,11 +30,12 @@ import traceback
 
 from factory.base import decided
 from factory.base.problem import Problem
+from factory.base.refs import PREFIX
 from factory.services import dark_box, dark_jobs
 from factory.services.dark_box import identity, open_journal, told
 
 KINDS = (Path(__file__).with_name("dark-jobs.toml"),)
-FORM = 1    # raise it if passes that were already decided have to be decided again, as in dark_box.py
+FORM = 2    # raise it if passes that were already decided have to be decided again, as in dark_box.py
 FEED, PART = "feed/passes", "starts"    # PART is the replay that has the reasons for differences
 LOST = "A commit that the runner read is gone, so nobody can decide this look again."
 LOOKS, STARTS = 200, 100    # that this part needs before it may switch, live and since its rules last changed
@@ -55,7 +56,7 @@ def trouble(status: dict, now: datetime) -> str:
 def saved(root: Path, place: str | None):
     """The passes that the runner of the repository at ROOT saved behind a PLACE: the place behind each, its ID and its row. Rows from
     before 24 December 2026 lack what the decision rested on, so nobody can decide them again."""
-    for behind, text, row in decided.after(decided.folder(root), place):
+    for behind, text, row in decided.after(decided.folder(root, "verification/.state"), place):
         if row["decision"] == "jobs/start" and "aside" in row["basis"]:
             yield behind, hashlib.sha256(text).hexdigest(), row
 
@@ -95,12 +96,12 @@ def recorded(root: Path):
 
 def attempts(root: Path) -> list[dict]:
     rows = (json.loads(path.read_text()) for path in (root / "verification/.state/attempts").glob("*/*/attempt.json"))
-    return [{key: one.get(key) for key in ("id", "job", "number", "status", "finishedAt", "runnerSince")} for one in rows]
+    return [{key: one.get(key) for key in ("id", "job", "number", "source", "startedAt", "status", "finishedAt", "runnerSince")} for one in rows]
 
 
 def answers(work) -> tuple[dict, float | None]:
     """What the journal says about each pass, in the form in which both sides are compared, and when it began."""
-    passes, jobs, started, began = {}, {}, [], None
+    passes, jobs, running, started, began = {}, {}, set(), [], None
     for row in work.events():
         began = began or row["recorded"]["at"] / 1000
         event, data = row["event"], row["event"]["data"]
@@ -110,13 +111,17 @@ def answers(work) -> tuple[dict, float | None]:
         elif kind == "StartJob":
             started.append([job, data["source"]])
             jobs.pop(job, None)
+        elif kind == "JobEnded":
+            running.discard(job)
         elif kind == "JobStands":
-            jobs[job] = data["state"]
-            if data["state"] == "over":
-                del jobs[job]
+            jobs.pop(job, None)
+            if data["state"] == "running":
+                running.add(job)
+            elif data["state"] != "over":
+                jobs[job] = data["state"]
         elif kind == "QueueDecided":
-            passes[event["inputs"][0]]["answer"] = {"started": started, "jobs": dict(jobs), "order": data["order"]}
-            started = []
+            passes[event["inputs"][0]]["answer"] = {"started": started, "jobs": dict(jobs), "order": data["order"], "running": sorted(running)}
+            running, started = running | {job for job, _ in started}, []
     return passes, began
 
 
@@ -134,7 +139,7 @@ def compare(work, rows: list, before: dict) -> dict:
     if [id_ for _, id_, _ in rows] != order[done:done + len(rows)]:
         raise Problem("the journal has other passes than those that the runner saved. Delete it to start again")
     for _, id_, row in rows:
-        old, new = dark_jobs.older(row), passes[id_]["answer"]
+        old, new = dark_jobs.older(row) | {"running": sorted(one[0] for one in row["basis"]["running"])}, passes[id_]["answer"]
         if new and not replay.same(old, new):
             differ.append({"id": id_, "line": row["basis"]["revs"][0], "pin": replay.agreement(old, new), "what": replay.difference(old, new)})
     compared = [passes[id_] for id_ in order[:done + len(rows)]]
@@ -142,7 +147,8 @@ def compare(work, rows: list, before: dict) -> dict:
     explained = Counter({LOST: len(compared) - len(decided_)}) + Counter(reasons[key] for one in differ if (key := (one["id"], one["pin"])) in reasons)
     fresh = dark_run.live(decided_, [importlib.import_module(name) for name in RULES], began)
     last, place = order[len(compared) - 1] if compared else None, rows[-1][0] if rows else before.get("place")
-    return {"journal": identity(began, last, place), "pass": last, "place": place, "differ": differ, "starts": starts(decided_), "live": len(fresh),
+    return {"journal": identity(began, last, place), "pass": last, "place": place, "differ": differ, "starts": starts(decided_),
+            "ended": sum(1 for _ in work.events(kind="StartJob", command_state="completed", data=False)), "live": len(fresh),
             "liveStarts": starts(fresh), "last": max((one["occurred"] for one in compared), default=None),
             "compared": {PART: {"all": len(compared), "same": len(decided_) - len(differ), "explained": dict(explained.most_common()), "waiting": 0, "ahead": [],
                                 "unexplained": [one for one in differ if (one["id"], one["pin"]) not in reasons]}}}
@@ -160,9 +166,10 @@ def one_pass(here: Path, before: dict) -> dict:
             before = {}
         rest = saved(root, before.get("place"))
         rows = list(islice(rest, SLICE))
-        if before and not rows and not before.get("problem") and not before["compared"][PART]["unexplained"]:
+        line = dark_box.git("rev-parse", PREFIX + "line").strip()    # a landing can change the rules, and then the live count starts again
+        if before and not rows and before.get("line") == line and not before.get("problem") and not before["compared"][PART]["unexplained"]:
             return status
-        status = {"at": status["at"], "form": FORM}
+        status = {"at": status["at"], "form": FORM, "line": line}
         at.mkdir(exist_ok=True)
         place = open_journal(at, "dark-run").value(FEED)[0] if (at / "repo").is_dir() else None
         due = [row for row in rows if place is None or later(row[0], place)]
@@ -200,10 +207,20 @@ def later(one: str, other: str) -> bool:
     return (name, int(at)) > (than, int(there))
 
 
-def standing(work) -> dict:
-    """Where the journal left each job: what it says about its state, unless the job has started since or is over."""
-    return {row["item"].partition("/")[2]: row["latest"]["event"]["data"] for row in work.items("job/")
-            if row["latest"] and row["latest"]["event"]["data"]["state"] != "over" and (not row["command"] or row["command"]["seq"] < row["latest"]["seq"])}
+def standing(work) -> tuple[dict, dict, bool]:
+    """Where the journal left each job: what it says about those that are open, and for those at work when they started, on which commit,
+    under which runner and by which command. Also whether the runner may have started jobs that the journal can't know of."""
+    open_, working = {}, {}
+    for row in work.items("job/"):
+        job, event = row["item"].partition("/")[2], max(filter(None, (row["command"], row["latest"])), key=lambda one: one["seq"])["event"]
+        if event["kind"] == "StartJob":
+            working[job] = event["occurred"], event["data"]["source"], event["data"]["runner"], event["id"]
+        elif event["kind"] == "JobStands" and event["data"]["state"] == "running":
+            working[job] = event["occurred"], None, event["occurred"], None
+        elif event["kind"] == "JobStands" and event["data"]["state"] != "over":
+            open_[job] = event["data"]
+    last = next((row["event"]["kind"] for row in work.events(item="queue", newest=True, limit=1, data=False)), None)
+    return open_, working, last != "QueueDecided"
 
 
 def kept(jobs: dict) -> dict:
@@ -214,9 +231,8 @@ def kept(jobs: dict) -> dict:
 
 def decide(work, facts: dict) -> int:
     """Answer each pass in one request, together with the place. So a crash loses nothing, and a second one at the same time is refused."""
-    from itl_work import issue, put, record, service, utc
-    me = service("dark-run")
-    began, count, (_, generation), jobs = time.monotonic(), 0, work.value(FEED), standing(work)
+    from itl_work import put, record, service, utc
+    began, count, (_, generation), (jobs, working, blind) = time.monotonic(), 0, work.value(FEED), standing(work)
     for one in facts["passes"]:
         if count and time.monotonic() - began > SPEND:
             break
@@ -225,28 +241,57 @@ def decide(work, facts: dict) -> int:
                        occurred=utc(datetime.fromisoformat(look["began"])), inputs=[]), put(FEED, one["place"], generation)]
         generation, count = generation + 1, count + 1
         if commit := gone(dark_box.REPO, look):
-            work.apply(*seen, record(identity("lost", cause), "QueueLost", 1, "queue", {"commit": commit}, actor=me, inputs=[cause]))
+            work.apply(*seen, record(identity("lost", cause), "QueueLost", 1, "queue", {"commit": commit}, actor=service("dark-run"), inputs=[cause]))
+            blind = True
             continue
         try:
             statuses = dark_jobs.results(look["revs"]) | dark_jobs.ended(facts["attempts"], look)
             said = dark_jobs.answer(look, statuses, kept(jobs), dark_jobs.read(look, statuses))
+            over = dark_jobs.came_of(working, facts["attempts"], look)
         except Exception as error:
             raise Problem(f"no rule could answer the pass of {look['began']}. {told(error)}") from error
-        heard = {job: [{"build": key, "asked": asked} | ({"said": word} if word else {}) for key, asked, word in read["builds"]]
-                 for job, read in look["jobs"].items() if read.get("builds")}
-        now = {job: {"state": state} | ({"builds": builds} if (builds := heard.get(job) or jobs.get(job, {}).get("builds")) else {})
-               for job, state in said["jobs"].items()}
-        stands = {job: data for job, data in now.items() if jobs.get(job) != data}
-        stands |= dict.fromkeys(sorted(jobs.keys() - now.keys() - {job for job, _ in said["started"]}), {"state": "over"})
-        changes = [*seen,
-                   *(issue(identity("start", cause, job), "StartJob", 1, "job/" + job, {"source": source}, actor=me, inputs=[cause])
-                     for job, source in said["started"]),
-                   *(record(identity("stands", cause, job), "JobStands", 1, "job/" + job, data, actor=me, inputs=[cause]) for job, data in stands.items()),
-                   record(identity("decided", cause), "QueueDecided", 1, "queue", {"order": said["order"], "open": len(now)}, actor=me, inputs=[cause])]
+        changes, jobs, working = follows(look, cause, said, over, jobs, working, blind)
         dark_box.nothing_late()
-        work.apply(*changes)
-        jobs = now
+        work.apply(*seen, *changes)
+        blind = False
     return count
+
+
+def follows(look: dict, cause: str, said: dict, over: dict, jobs: dict, working: dict, blind: bool) -> tuple[list, dict, dict]:
+    """What the journal has to hold about a pass, and where each job stands after it."""
+    from itl_work import answer, issue, record, service, utc
+    me, working, moment = service("dark-run"), dict(working), lambda text: utc(datetime.fromisoformat(text))
+    at, since = moment(look["began"]), moment(look["since"])
+
+    def about(name, kind, job, data, make=record, when=None):
+        return make(identity(name, cause, job), kind, 1, "job/" + job, data, actor=me, inputs=[cause], occurred=when)
+
+    def end(job, how, attempt=None, when=None):
+        command = working.pop(job)[3]
+        return [about("ended", "JobEnded", job, {"how": how} | ({"attempt": attempt} if attempt else {}), when=when and moment(when)),
+                *([answer(command, "completed", identity("ended", cause, job))] if command else [])]
+
+    changes = [change for job, how in over.items() for change in end(job, *how)]
+    there, started = {job for job, *_ in look["running"]}, dict(said["started"])
+    found, lost = sorted(there - working.keys()), sorted(working.keys() - there)
+    theirs = [about("found", "JobStands", job, {"state": "running"}, when=since) for job in found]
+    theirs += [change for job in lost for change in end(job, "unseen")]
+    builds = {job: [{"build": key, "asked": asked} | ({"said": word} if word else {}) for key, asked, word in read["builds"]]
+              for job, read in look["jobs"].items() if read.get("builds")}
+    now = {job: {"state": state} | ({"builds": heard} if (heard := builds.get(job) or jobs.get(job, {}).get("builds")) else {})
+           for job, state in said["jobs"].items()}
+    stands = {job: data for job, data in now.items() if jobs.get(job) != data}
+    stands |= dict.fromkeys(sorted(jobs.keys() - now.keys() - started.keys() - there), {"state": "over"})
+    # The runner's own list of jobs at work counts once both were compared, so that a difference shows only once. If itl can't know what the
+    # runner did before, it counts at once.
+    changes += [*(theirs if blind else ()),
+                *(about("start", "StartJob", job, {"source": source, "runner": since}, issue, at) for job, source in started.items()),
+                *(about("stands", "JobStands", job, data) for job, data in stands.items()),
+                record(identity("decided", cause), "QueueDecided", 1, "queue", {"order": said["order"], "open": len(now)}, actor=me, inputs=[cause])]
+    changes += () if blind else theirs
+    working |= {job: (since, None, since, None) for job in found}
+    working |= {job: (at, source, since, identity("start", cause, job)) for job, source in started.items()}
+    return changes, now, working
 
 
 def in_the_box(at: Path) -> dict:

@@ -17,7 +17,6 @@ import worker_slots
 DECISION = "jobs/start"
 SETTINGS = ("workers", "cpus", "memory", "memory_floor", "job_memory_max", "fetch_slots", "disk_mode", "disk_floor", "disk_recover")
 SAID = ("state", "why", "earlyReason", "resourceWait")
-ENDED = 50    # of the attempts that ended last. An attempt says only the second of its end, so a pass has to name those of its own second
 FIGURE = re.compile(r"\d[\d.,:]*")
 
 
@@ -31,7 +30,13 @@ class Pass:
             # Copy only the fields it changes here. Saving and reporting a gap happen after release.
             with runner.lock:
                 began = datetime.now(timezone.utc)
-                running, ended, broken = self._running(), runner.ended[-ENDED:], runner.broken.copy()
+                # An attempt says only the second of its end, so a pass names those that ended since the last one that was saved. They
+                # stay on the list until that second is over.
+                if (saved := getattr(runner, "saved_ends", None)) and saved[0] < began.replace(microsecond=0):
+                    del runner.ended[:saved[1]]
+                    runner.saved_ends = None
+                running, ended, broken = self._running(), runner.ended.copy(), runner.broken.copy()
+            self.ends = began, len(ended)
             order, last = [job["id"] for job, _, _ in queue], getattr(runner, "answered", {})
             present = set(order)
             self.basis = {"order": order, "early": sorted(early), "urgent": sorted(urgent), **read,
@@ -74,6 +79,7 @@ class Pass:
             if self.started or any(last.get(job) != shape for job, shape in shapes.items()):
                 basis = {**self.basis, "jobs": self.jobs, "left": getattr(self.runner, "held", {}), "heard": self._heard()}
                 if decided.save(self.folder, DECISION, "queue", basis, {"started": self.started, "jobs": said}, code=self.runner.code["digest"]):
+                    self.runner.saved_ends = self.ends
                     self.runner.answered = {job: shape for job, shape in {**last, **shapes}.items() if job not in self.started}
 
 

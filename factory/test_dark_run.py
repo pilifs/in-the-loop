@@ -79,6 +79,18 @@ def git(at: Path, *args, data=None) -> str:
                           input=data, capture_output=True, text=True, check=True).stdout.strip()
 
 
+def instead_of_itl(test, at: Path, does: str) -> None:
+    """Put a program in front of the real itl in the box of the journal AT. It counts its calls in $n, and `real` is what it was asked to do."""
+    at.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(dark_box.program(), at / "itl")    # the box sees nothing else that isn't bound
+    shim = test.tmp / "bin/itl"
+    shim.parent.mkdir(exist_ok=True)
+    shim.write_text(f'#!/bin/sh\nat={at}\n[ -n "$ITL" ] || exec "$at/itl" "$@"\nn=$(($(cat $at/calls 2>/dev/null || echo 0) + 1)); echo $n > $at/calls\n'
+                    f'verb=$2\nreal() {{ "$at/itl" "$@"; }}\n{does}\nexec "$at/itl" "$@"\n')
+    shim.chmod(0o755)
+    test.enterContext(mock.patch.dict(os.environ, {"PATH": f"{shim.parent}:{os.environ['PATH']}"}))
+
+
 class Repository:
     """What the commit writer leaves in Git: four landings of the time before the landing record, then the record."""
 
@@ -492,15 +504,7 @@ class Passes(unittest.TestCase):
         self.assertEqual((self.run_pass().get("problem"), did), (None, []))
 
     def instead_of_itl(self, does: str) -> None:
-        """Put a program in front of the real itl in the box. It counts its calls in $n, and `real` is what it was asked to do."""
-        self.at.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(dark_box.program(), self.at / "itl")    # the box sees nothing else that isn't bound
-        shim = self.tmp / "bin/itl"
-        shim.parent.mkdir(exist_ok=True)
-        shim.write_text(f'#!/bin/sh\nat={self.at}\n[ -n "$ITL" ] || exec "$at/itl" "$@"\nn=$(($(cat $at/calls 2>/dev/null || echo 0) + 1)); echo $n > $at/calls\n'
-                        f'verb=$2\nreal() {{ "$at/itl" "$@"; }}\n{does}\nexec "$at/itl" "$@"\n')
-        shim.chmod(0o755)
-        self.enterContext(mock.patch.dict(os.environ, {"PATH": f"{shim.parent}:{os.environ['PATH']}"}))
+        instead_of_itl(self, self.at, does)
 
     @cost("tool")
     def test_a_pass_killed_at_any_step_loses_and_doubles_nothing(self):

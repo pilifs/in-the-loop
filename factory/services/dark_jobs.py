@@ -40,6 +40,26 @@ def ended(attempts, look: dict) -> dict:
     return out
 
 
+def came_of(starts: dict, attempts: list, look: dict) -> dict:
+    """How those of these STARTS ended that were over when the pass began: how, in which attempt, and when. Each start is
+    {job: [when, on which commit, under which runner, ...]}, and one that is missing in the answer was still at work. The runner's own list
+    says which attempts are over, since an attempt's record says it earlier, before its files are safe. If another runner is at work,
+    nothing of an earlier one is."""
+    mine, out = {}, {}
+    for one in sorted(attempts, key=lambda one: one["number"]):
+        if one["job"] not in starts:
+            continue
+        at, source, since, *_ = starts[one["job"]]
+        # An attempt says only the second of its own start. The next runner can start the job again within the same one.
+        if (one.get("runnerSince") or "")[:23] == since[:23] and one["startedAt"][:19] >= at[:19] and source in (None, one["source"]):
+            mine.setdefault(one["job"], one)
+    for job, (_, _, since, *_) in starts.items():
+        one = mine.get(job, {})
+        if since[:23] != look["since"][:23] or job in look["broken"] or one.get("id") in look["ended"]:
+            out[job] = one.get("status") or ("error" if job in look["broken"] else "interrupted"), one.get("number"), one.get("finishedAt")
+    return out
+
+
 def settled(look: dict, statuses: dict) -> set:
     """The jobs that nobody has to start any more, or for now."""
     return {*(job for job, status in statuses.items() if status != "cancelled"), *(row[0] for row in look["running"]), *look["broken"], *look["stagedAway"]}

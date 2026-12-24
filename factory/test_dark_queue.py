@@ -16,7 +16,7 @@ from factory.base import decided  # noqa: E402
 from factory.base.problem import Problem  # noqa: E402
 from factory.base.refs import PREFIX  # noqa: E402
 from factory.services import dark_box, dark_jobs, dark_queue, dark_run  # noqa: E402
-from factory.test_dark_run import able  # noqa: E402
+from factory.test_dark_run import able, instead_of_itl  # noqa: E402
 import replay  # noqa: E402
 from test_formats import Repo  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
@@ -70,15 +70,19 @@ class ARunnersQueue(unittest.TestCase):
         stands = {job: self.journal().item("job/" + job) for job in (first, after, fails, blocked)}
         self.assertEqual({job for job, one in stands.items() if one["command"]}, {first, after, fails})
         self.assertEqual(stands[blocked]["latest"]["event"]["data"], {"state": "blocked"})
-        self.assertEqual(dark_queue.standing(self.journal()), {blocked: {"state": "blocked"}})
+        self.assertEqual(dark_queue.standing(self.journal())[0], {blocked: {"state": "blocked"}})
         with mock.patch.object(dark_run, "box") as box:    # nothing new
             self.assertEqual(self.follow() | {"at": ""}, status | {"at": ""})
         box.assert_not_called()
+        subprocess.run(["git", "-C", self.repo.dir, "update-ref", PREFIX + "line", self.repo.commit("lands something")], check=True)
+        with mock.patch.object(dark_run, "live", return_value=[]) as live:    # its rules can be others now
+            self.follow()
+        live.assert_called_once()
 
         again, status = self.repaired(fails), self.follow()
         found = status["compared"]["starts"]
         self.assertGreater(found["all"], passes)
-        self.assertEqual((found["all"] - found["same"], status["starts"], dark_queue.standing(self.journal())), (0, 5, {}))
+        self.assertEqual((found["all"] - found["same"], status["starts"], dark_queue.standing(self.journal())[0]), (0, 5, {}))
         self.assertEqual([one["event"]["item"] for one in self.journal().events(kind="StartJob")][-2:], ["job/" + again, "job/" + blocked])
         # A replay gives the same answers from the record of a pass alone, without Git or any other program.
         component, = replay.components(["starts"])
@@ -100,6 +104,65 @@ class ARunnersQueue(unittest.TestCase):
             self.assertEqual(same(self.follow()), same(status))
         shutil.rmtree(self.here / "journal")
         self.assertEqual(same(self.follow()), same(status))
+
+    @cost("tool")
+    def test_a_pass_that_is_killed_at_any_look_loses_and_doubles_nothing(self):
+        first = self.repo.submit2("Runs first", "build", "--run", "true")
+        self.run_jobs()
+        place = self.follow()["place"]
+        self.repo.submit2("Runs later", "build", "--needs", first, "--run", "true")
+        self.repo.submit2("Is never started", "build", "--memory", "64G", "--run", "true")
+        self.run_jobs()
+        with mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(self.tmp / "undisturbed")}):
+            dark_run.follow("jobs", dark_queue)
+            whole = [row["event"] for row in dark_box.open_journal(dark_run.folder("jobs") / "journal", "test").events()]
+        # Each pass dies when it records its first look: by turns just before that is done, and just after.
+        instead_of_itl(self, self.here / "journal", 'if [ $verb = apply ]; then [ -e $at/after ] && real "$@" > /dev/null; kill -9 $PPID; exit; fi')
+        after, deaths = self.here / "journal/after", 0
+        while "problem" in self.follow():
+            deaths += 1
+            after.unlink() if after.exists() else after.touch()
+            self.assertLess(deaths, 40)
+        self.assertEqual(deaths, 2 * len(list(dark_queue.saved(None, place))))
+        self.assertEqual([row["event"] for row in self.journal().events()], whole)
+        self.assertEqual(dark_queue.known()["compared"]["starts"]["waiting"], 0)
+
+    @cost("tool")
+    def test_the_slower_of_two_passes_at_once_is_refused(self):
+        from itl_work import Refused
+        self.repo.submit2("Runs last", "build", "--needs", self.repo.submit2("Runs first", "build", "--run", "true"), "--run", "true")
+        self.run_jobs()
+        at = self.here / "journal"
+        at.mkdir(parents=True)
+        dark_box.prepare(at, dark_queue.KINDS)
+        slow, fast = (dark_box.open_journal(at, name) for name in ("slow", "fast"))
+        facts = {"attempts": dark_queue.attempts(self.repo.dir), "passes": [
+            {"id": id_, "place": place, "look": dark_jobs.seen(row["basis"])} for place, id_, row in dark_queue.saved(None, None)]}
+        answer = dark_jobs.answer
+
+        def overtaken(*args):
+            with mock.patch.object(dark_jobs, "answer", answer):
+                self.assertEqual(dark_queue.decide(fast, facts), len(facts["passes"]))
+            return answer(*args)
+        with dark_queue.commits_of(self.repo.dir), mock.patch.object(dark_jobs, "answer", overtaken), self.assertRaises(Refused) as no:
+            dark_queue.decide(slow, facts)
+        self.assertEqual(no.exception.reason, "generationMoved")
+
+    @cost("tool")
+    def test_a_job_at_work_on_one_side_only_shows_up_once(self):
+        last = ()
+        for n in range(4):    # one after the other, so one runner has at least four looks
+            last = ("--needs", self.repo.submit2(f"Job {n}", "build", *last, "--run", "true"))
+        self.run_jobs()
+        path, = decided.files(self.tmp / "saved")
+        rows = [json.loads(line) for line in path.read_text().splitlines()][:4]
+        # One was at work when the journal began, and nobody saw it end. The other one came from nowhere, and is there to the last.
+        for row, there in zip(rows, (["early"], ["early"], ["early", "strange"], ["strange"]), strict=True):
+            row["basis"]["running"] += [[job, 0, 0] for job in there]
+        path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+        looks = [id_ for _, id_, _ in dark_queue.saved(None, None)]
+        self.assertEqual([(one["id"], one["what"]) for one in self.follow()["compared"]["starts"]["unexplained"]],
+                         [(looks[2], ["running: - strange"]), (looks[3], ["running: + early"])])
 
     @cost("tool")
     def test_a_look_whose_commit_is_gone_is_counted_and_holds_nothing_up(self):
@@ -155,7 +218,36 @@ class ARunnersQueue(unittest.TestCase):
         self.assertEqual(done.stdout.split(), seen[:1])
 
 
+class JobsAtWork(unittest.TestCase):
+    def test_the_runners_list_counts_once_it_was_compared_or_at_once_if_itl_cannot_know(self):
+        dark_box.client()
+        look = {"began": "2026-12-24T02:00:05.500+00:00", "since": "2026-12-24T02:00:00.100+00:00", "running": [["found", 1, 1]], "jobs": {}}
+        working = {"lost": ("2026-12-24T02:00:01.000Z", "1" * 40, "2026-12-24T02:00:00.100Z", "a" * 64)}
+        said = {"started": [], "jobs": {}, "order": "b" * 64}
+        theirs = [("JobStands", "job/found", {"state": "running"}), ("JobEnded", "job/lost", {"how": "unseen"})]
+        for blind in (False, True):
+            changes, _, after = dark_queue.follows(look, "c" * 64, said, {}, {}, working, blind)
+            events = [(one["kind"], one["item"], one["data"]) for change in changes if (one := change.get("record"))]
+            decided_ = events.index(("QueueDecided", "queue", {"order": "b" * 64, "open": 0}))
+            self.assertEqual((events[:decided_], events[decided_ + 1:]), (theirs, []) if blind else ([], theirs))
+            self.assertEqual((list(after), list(working)), (["found"], ["lost"]))
+
+
 class SavedRows(unittest.TestCase):
+    def test_they_are_read_where_the_runner_saves_them(self):
+        import pipeline
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"VERIFY_REPO_STORE": ""}):
+            (Path(tmp) / "store").mkdir()
+            for n, names in enumerate((None, b"../../store", b"../../gone", b"\xff")):    # outside jj, in a workspace, and in a damaged one
+                root = Path(tmp) / str(n)
+                (root / "verification/.state").mkdir(parents=True)
+                if names:
+                    (root / ".jj").mkdir()
+                    (root / ".jj/repo").write_bytes(names)
+                with self.subTest(names), mock.patch.object(pipeline, "ROOT", root):
+                    decided.save(pipeline.decision_folder(root / "verification/.state"), "jobs/start", "queue", {"aside": {}}, {"started": []}, by="a test")
+                    self.assertEqual(len(list(dark_queue.saved(root, None))), 1)
+
     def test_a_place_goes_on_in_the_next_month_and_passes_over_a_torn_row(self):
         with tempfile.TemporaryDirectory() as folder:
             row = lambda n: json.dumps({"decision": "jobs/start", "about": str(n)}).encode() + b"\n"

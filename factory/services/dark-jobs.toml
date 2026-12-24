@@ -19,8 +19,9 @@ role = "decision"
 latest = true
 says = "Where a job stands from now on, until it starts"
 [JobStands.facts]
-# `left`: the runner was told to leave it. `unread`: nobody looked at something that decides. `over`: nobody has to start it any more
-state = ["waiting", "blocked", "deferred", "held", "invalid", "unschedulable", "unread", "left", "over"]
+# `left`: the runner was told to leave it. `unread`: nobody looked at something that decides. `over`: nobody has to start it any more.
+# `running`: itl did not start it and found it at work, for example when this journal began
+state = ["waiting", "blocked", "deferred", "held", "invalid", "unschedulable", "unread", "left", "over", "running"]
 [JobStands.optional.builds.list.facts]     # what the store of receipts said about the builds that it needs, in this order
 build = "digest"
 asked = ["local", "receipt", "drive"]
@@ -30,8 +31,16 @@ said = ["satisfied", "failed", "waiting"]
 [StartJob]
 version = 1
 role = "decision"
-says = "This job starts now, on this commit"
-facts = { source = "git" }
+says = "This job starts now, on this commit. `runner` is when the job runner at work had begun. No other one has the same moment"
+facts = { source = "git", runner = "time" }
+
+[JobEnded]
+version = 1
+role = "input"
+latest = true
+says = "What came of a start. `interrupted`: the runner stopped before the end. `unseen`: it was gone, and no record says why"
+facts = { how = ["passed", "failed", "timeout", "out-of-memory", "error", "cancelled", "interrupted", "unseen"] }
+optional = { attempt = "number" }
 
 [QueueDecided]
 version = 1

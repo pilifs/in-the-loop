@@ -127,7 +127,7 @@ class Repo:
         something that the row lacks."""
         attempts = [json.loads(path.read_text()) for path in self.dir.rglob("attempts/*/*/attempt.json")]
         for folder in {path.parent for path in self.dir.rglob(decided.NAME.format(datetime.now(timezone.utc)))}:
-            kept = {}
+            kept, working = {}, {}
             for row in decided.rows(folder, admission_look.DECISION):
                 basis, answer = row["basis"], row["answer"]
                 said = {"started": answer["started"], "jobs": {job: a["state"] for job, a in answer["jobs"].items() if job in basis["order"]}}
@@ -140,6 +140,11 @@ class Repo:
                     ours = dark_jobs.answer(look, kept=kept, **dark_jobs.relevant(look, statuses, dark_jobs.read(look, statuses)))
                 assert ours == theirs, f"itl says {ours}\nand the runner {theirs}\n{json.dumps(row, indent=1)}"
                 kept |= dark_jobs.lasting(look)
+                # And it knows which jobs are at work: those that it started, without those that ended.
+                over = dark_jobs.came_of(working, attempts, look)
+                working = {job: start for job, start in working.items() if job not in over}
+                assert sorted(working) == sorted(row[0] for row in basis["running"]), f"itl has {working} at work\n{json.dumps(row, indent=1)}"
+                working |= {job: [look["began"], source, look["since"]] for job, source in ours["started"]}
 
 
 class RunnerWakeupTest(unittest.TestCase):
@@ -194,6 +199,28 @@ class RunnerWakeupTest(unittest.TestCase):
             basis = admission_look.Pass(runner, runner.state, [], [], []).basis
         self.assertEqual([job for job, *_ in basis["running"]] + basis["ended"], ["one"])
         self.assertFalse(runner.lock.locked())
+
+        # Slots may turn over several times within one pass. Keep every completion until a successful save, and through
+        # its second, since the attempt's timestamp can't say on which side of a look it finished.
+        runner.code["digest"] = "one"
+        batch = [str(index) for index in range(51)]
+        runner.ended.extend(batch)
+
+        def observe(second):
+            clock.now.return_value = datetime(2026, 12, 24, 0, 0, second, tzinfo=timezone.utc)
+            seen = admission_look.Pass(runner, runner.state, [], [], [])
+            seen.started.append("next")
+            return seen
+
+        with mock.patch.object(admission_look, "datetime") as clock, mock.patch.object(decided, "save", side_effect=[False, True]):
+            observe(1).save({})
+            seen = observe(2)
+            self.assertEqual(seen.basis["ended"], batch)
+            runner.ended.append("during")
+            seen.save({})
+            self.assertEqual(observe(2).basis["ended"], batch + ["during"])
+            self.assertEqual(observe(3).basis["ended"], ["during"])
+            self.assertEqual(observe(4).basis["ended"], ["during"])
 
     def test_early_completions_neither_repeat_nor_postpone_the_memory_check(self):
         runner = self.runner
