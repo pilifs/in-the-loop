@@ -465,6 +465,17 @@ impl<'a> Machine<'a> {
             self.statics.entry(class.into()).or_default().insert(name.into(), value);
             return Ok(value);
         }
+        // One object of the JDK's, whose `compare` is `compareToIgnoreCase` ([`natives::invoke_inherited`]).
+        if (class, name) == ("java/lang/String", "CASE_INSENSITIVE_ORDER") {
+            if let Some(value) = self.statics.get(class).and_then(|fields| fields.get(name)) {
+                return Ok(*value);
+            }
+            self.clinit_depth += 1;
+            let value = Value::Ref(self.alloc(Object::Instance { class: crate::bmc::strings::IGNORING_CASE.into(), fields: BTreeMap::new(), base: Base::Object }));
+            self.clinit_depth -= 1;
+            self.statics.entry(class.into()).or_default().insert(name.into(), value);
+            return Ok(value);
+        }
         if let Some(declaring) = self.static_declarer(class, name) {
             self.ensure_initialized(&declaring)?;
             if let Some(v) = self.statics.get(&declaring).and_then(|f| f.get(name)) {

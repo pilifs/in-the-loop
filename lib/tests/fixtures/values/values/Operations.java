@@ -131,6 +131,15 @@ public final class Operations {
         return of(n, a, b, c).equalsIgnoreCase(of(m, d, e, f));
     }
 
+    static int orderedButForCase(int n, int a, int b, int c, int m, int d, int e, int f) {
+        return of(n, a, b, c).compareToIgnoreCase(of(m, d, e, f));
+    }
+
+    /** The order a map with names of any case is made with: the same one, which takes null for neither. */
+    static int orderedByTheComparator(int n, int a, int b, int c, int m, int d, int e, int f) {
+        return String.CASE_INSENSITIVE_ORDER.compare(of(n, a, b, c), of(m, d, e, f));
+    }
+
     static boolean prefixAt(int n, int a, int b, int c, int m, int d, int e, int f, int offset) {
         return of(n, a, b, c).startsWith(of(m, d, e, f), offset);
     }

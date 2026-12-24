@@ -22,6 +22,9 @@ pub(super) enum Scalar {
     Cell(u64, usize),
     /// How long the array of this allocation is, or the text.
     Length(u64),
+    /// The first less the second, two ints or two longs, where an iteration computes it ([`Engine::computed`]): how far a
+    /// position is into the segment it is in, or what is left to read. A relation of it is one of three numbers.
+    Less(Box<Scalar>, Box<Scalar>),
 }
 
 impl Scalar {
@@ -43,6 +46,27 @@ impl Scalar {
             Place::Static(class, name) => Some(Scalar::Static(class.clone(), name.clone())),
             Place::Length(made) => Some(Scalar::Length(*made)),
             Place::Cells(_) => None,
+        }
+    }
+
+    /// Whether it is computed from two numbers of the state, and is none of its own.
+    pub(super) fn computed(&self) -> bool {
+        matches!(self, Scalar::Less(..))
+    }
+
+    /// The numbers of the state that it is made of: itself, or the two it is computed from.
+    pub(super) fn parts(&self) -> Vec<Scalar> {
+        match self {
+            Scalar::Less(one, two) => [one.parts(), two.parts()].concat(),
+            own => vec![own.clone()],
+        }
+    }
+
+    /// The number made of the ones `to` gives for its own.
+    pub(super) fn renamed(&self, to: &BTreeMap<Scalar, Scalar>) -> Option<Scalar> {
+        match self {
+            Scalar::Less(one, two) => Some(Scalar::Less(Box::new(one.renamed(to)?), Box::new(two.renamed(to)?))),
+            own => to.get(own).cloned(),
         }
     }
 }
@@ -88,13 +112,13 @@ impl Form {
         matches!(self, Form::Apart(..) | Form::Kept(..) | Form::AtMostOf(_) | Form::AtLeastOf(_) | Form::Below(_) | Form::Above(_) | Form::AtMostTimes(..) | Form::Either(..))
     }
 
-    /// The other numbers it names.
-    pub(super) fn names(&self, out: &mut Vec<Scalar>) {
+    /// The numbers of the state that it names beside its own.
+    fn names(&self, out: &mut Vec<Scalar>) {
         match self {
-            Form::Apart(other, _) | Form::Kept(other, ..) | Form::AtMostOf(other) | Form::AtLeastOf(other) | Form::Below(other) | Form::Above(other) | Form::AtMostTimes(other, _) => out.push(other.clone()),
+            Form::Apart(other, _) | Form::Kept(other, ..) | Form::AtMostOf(other) | Form::AtLeastOf(other) | Form::Below(other) | Form::Above(other) | Form::AtMostTimes(other, _) => out.extend(other.parts()),
             Form::Either(first, other, second) => {
                 first.names(out);
-                out.push(other.clone());
+                out.extend(other.parts());
                 second.names(out);
             }
             Form::AtLeast(_) | Form::AtMost(_) | Form::Low(..) | Form::Unchanged(_) | Form::Fits(_) | Form::NonNegative | Form::Index(_) => {}
@@ -104,13 +128,13 @@ impl Form {
     /// The form said of the numbers `to` gives for its own, where it says the like of any number.
     pub(super) fn renamed(&self, to: &BTreeMap<Scalar, Scalar>) -> Option<Form> {
         Some(match self {
-            Form::Apart(other, by) => Form::Apart(to.get(other)?.clone(), *by),
-            Form::AtMostOf(other) => Form::AtMostOf(to.get(other)?.clone()),
-            Form::AtLeastOf(other) => Form::AtLeastOf(to.get(other)?.clone()),
-            Form::Below(other) => Form::Below(to.get(other)?.clone()),
-            Form::Above(other) => Form::Above(to.get(other)?.clone()),
-            Form::AtMostTimes(other, power) => Form::AtMostTimes(to.get(other)?.clone(), *power),
-            Form::Either(first, other, second) => Form::Either(Box::new(first.renamed(to)?), to.get(other)?.clone(), Box::new(second.renamed(to)?)),
+            Form::Apart(other, by) => Form::Apart(other.renamed(to)?, *by),
+            Form::AtMostOf(other) => Form::AtMostOf(other.renamed(to)?),
+            Form::AtLeastOf(other) => Form::AtLeastOf(other.renamed(to)?),
+            Form::Below(other) => Form::Below(other.renamed(to)?),
+            Form::Above(other) => Form::Above(other.renamed(to)?),
+            Form::AtMostTimes(other, power) => Form::AtMostTimes(other.renamed(to)?, *power),
+            Form::Either(first, other, second) => Form::Either(Box::new(first.renamed(to)?), other.renamed(to)?, Box::new(second.renamed(to)?)),
             Form::AtLeast(_) | Form::AtMost(_) | Form::Low(..) | Form::NonNegative | Form::Unchanged(_) => self.clone(),
             Form::Kept(..) | Form::Fits(_) | Form::Index(_) => return None,
         })
@@ -144,6 +168,23 @@ impl Candidate {
     /// Whether the two say the same, whatever is shown of them.
     pub(super) fn says(&self, other: &Candidate) -> bool {
         self.of == other.of && self.form == other.form
+    }
+
+    /// Whether it says something of two numbers of the state, or more.
+    pub(super) fn relates(&self) -> bool {
+        self.of.computed() || self.form.names_another()
+    }
+
+    /// The numbers of the state that it names.
+    pub(super) fn names(&self) -> Vec<Scalar> {
+        let mut names = self.of.parts();
+        self.form.names(&mut names);
+        names
+    }
+
+    /// The same said of the numbers `to` gives for its own.
+    pub(super) fn renamed(&self, to: &BTreeMap<Scalar, Scalar>) -> Option<Candidate> {
+        Some(Candidate { of: self.of.renamed(to)?, form: self.form.renamed(to)?, shown: false })
     }
 }
 
@@ -207,7 +248,7 @@ pub(super) fn excuses(known: &[Number], of: &Scalar, form: &Form, has: &[bool]) 
     // is met by chance more often than another number is.
     let mut found: Vec<(u8, Scalar, Form)> = Vec::new();
     // The loop's own counter excuses nothing: that it has gone round is so of every state but the first.
-    for (i, u) in known.iter().enumerate().filter(|(_, u)| u.moves && !u.counts) {
+    for (i, u) in known.iter().enumerate().filter(|(_, u)| u.moves && !u.counts && !u.of.computed()) {
         if u.of != *of && flag(u) && (other.is_some() || !flag(x)) {
             for (set, excuse) in [(1, Form::AtLeast(1)), (0, Form::AtMost(0))] {
                 if broken.iter().all(|&k| u.values[k] == set) && held.iter().any(|&k| u.values[k] != set) {
@@ -253,10 +294,12 @@ pub(super) fn excuses(known: &[Number], of: &Scalar, form: &Form, has: &[bool]) 
 
 /// The least bounds that every one of `values` is within, among those of a kind and the numbers `named` in the loop's code. Of a
 /// kind are a flag, a byte and a char, and below the -1 that a read gives at the end, a signed byte and a short. What a loop
-/// keeps of a read, or of a table, has them. A mask and the last state of a machine are named.
-pub(super) fn bounds(values: &[i64], named: &[i64]) -> Vec<Form> {
-    let most = named.iter().copied().chain([1, 255, 65535]).filter(|most| values.iter().all(|value| value <= most)).min().map(Form::AtMost);
-    let least = named.iter().copied().chain([0, -1, -128, -32768]).filter(|least| values.iter().all(|value| value >= least)).max().map(Form::AtLeast);
+/// keeps of a read, or of a table, has them. A mask and the last state of a machine are named. A difference (`computed`) is
+/// of no kind.
+pub(super) fn bounds(values: &[i64], named: &[i64], computed: bool) -> Vec<Form> {
+    let (highest, lowest): (&[i64], &[i64]) = if computed { (&[], &[]) } else { (&[1, 255, 65535], &[0, -1, -128, -32768]) };
+    let most = named.iter().chain(highest).copied().filter(|most| values.iter().all(|value| value <= most)).min().map(Form::AtMost);
+    let least = named.iter().chain(lowest).copied().filter(|least| values.iter().all(|value| value >= least)).max().map(Form::AtLeast);
     most.into_iter().chain(least).collect()
 }
 
@@ -279,9 +322,9 @@ pub(super) fn has(known: &[Number], of: &Scalar, form: &Form) -> Option<Vec<bool
 /// first byte while the flag says so. Stated as that value or the flag's other one.
 pub(super) fn under_flags(known: &[Number]) -> Vec<(Scalar, Form)> {
     let mut stated = Vec::new();
-    let flags = known.iter().filter(|u| u.moves && u.values.contains(&0) && u.values.contains(&1) && u.values.iter().all(|value| matches!(value, 0 | 1)));
+    let flags = known.iter().filter(|u| u.moves && !u.of.computed() && u.values.contains(&0) && u.values.contains(&1) && u.values.iter().all(|value| matches!(value, 0 | 1)));
     for flag in flags {
-        for x in known.iter().filter(|x| x.moves && x.of != flag.of) {
+        for x in known.iter().filter(|x| x.moves && !x.of.computed() && x.of != flag.of) {
             for (set, unless) in [(1, Form::AtMost(0)), (0, Form::AtLeast(1))] {
                 let mut there = x.values.iter().zip(&flag.values).filter(|(_, is)| **is == set).map(|(value, _)| *value);
                 let Some(one) = there.next().filter(|one| there.all(|value| value == *one)) else { continue };
@@ -335,13 +378,15 @@ mod tests {
 
     #[test]
     fn a_number_has_the_least_bounds_that_hold_its_samples() {
-        assert_eq!(bounds(&[0, 1], &[]), [Form::AtMost(1), Form::AtLeast(0)]);
-        assert_eq!(bounds(&[-1, 200], &[]), [Form::AtMost(255), Form::AtLeast(-1)]);
-        assert_eq!(bounds(&[-7, 300], &[]), [Form::AtMost(65535), Form::AtLeast(-128)]);
-        assert_eq!(bounds(&[1 << 20, -40_000], &[]), []);
+        assert_eq!(bounds(&[0, 1], &[], false), [Form::AtMost(1), Form::AtLeast(0)]);
+        assert_eq!(bounds(&[-1, 200], &[], false), [Form::AtMost(255), Form::AtLeast(-1)]);
+        assert_eq!(bounds(&[-7, 300], &[], false), [Form::AtMost(65535), Form::AtLeast(-128)]);
+        assert_eq!(bounds(&[1 << 20, -40_000], &[], false), []);
         // Three states that the code sets, a mask, and one of the code's numbers that is no bound of these.
-        assert_eq!(bounds(&[2, 3], &[1, 2, 3, 63]), [Form::AtMost(3), Form::AtLeast(2)]);
-        assert_eq!(bounds(&[4, 39], &[1, 2, 3, 63]), [Form::AtMost(63), Form::AtLeast(3)]);
+        assert_eq!(bounds(&[2, 3], &[1, 2, 3, 63], false), [Form::AtMost(3), Form::AtLeast(2)]);
+        assert_eq!(bounds(&[4, 39], &[1, 2, 3, 63], false), [Form::AtMost(63), Form::AtLeast(3)]);
+        // A difference has only the ones that the code names.
+        assert_eq!(bounds(&[0, 4], &[2, 4], true), [Form::AtMost(4)]);
     }
 
     /// What is to hold of a position is said of the mark that a reset puts in its place.

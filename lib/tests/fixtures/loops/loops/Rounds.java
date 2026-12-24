@@ -87,6 +87,28 @@ public final class Rounds {
         return n < 2 || last.before != null;
     }
 
+    /** A text with one unit more after each iteration, which no invariant of numbers says anything of. */
+    public static boolean gathered(int n) {
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            text.append('x');
+        }
+        return text.length() == Math.max(n, 0);
+    }
+
+    /** The two claims as a harness states them. */
+    public static void gathers(int n) {
+        if (!gathered(n)) {
+            throw new AssertionError();
+        }
+    }
+
+    public static void chains(int n) {
+        if (!chained(n)) {
+            throw new AssertionError();
+        }
+    }
+
     /** A cell of the table the class's initializer fills in 128 iterations. */
     public static boolean table() {
         return TABLE[5] == 5 * 0x9E3779B9;

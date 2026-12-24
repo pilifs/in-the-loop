@@ -7,12 +7,14 @@ their fields (a thread local, suppressed exceptions, a builder, a stream, an arr
 a below 13 and b below 8. `Q.fN` then says that pN never returns a value it does return, and `Q.tN` that it never returns one
 it does not. claims.txt has a line for each: its name, the value and the whole table. No checker may prove an f.
 
-Two features are only used where they are named. `cursor` is a reader's state: a position and the one it is copied from, a mark, a
+Some features are only used where they are named. `cursor` is a reader's state: a position and the one it is copied from, a mark, a
 start and what is left, a buffer that is replaced by another, sometimes known by a second name. Its sets also have claims of
 order: `Q.gN` that pN is always below the greatest value it returns, which is false, and `Q.sN` that it is never above it. `late`
 is another kind of program: a loop that does the same in every round and one thing more in a late one, and a yes or no about its
 state afterwards. A search that forgets a change proves the f of such a program, where the sums the others return may be any
-number to it anyway.
+number to it anyway. `pieces` is room that grows piece by piece, with claims of order too: how far a position is from the last
+piece's start is a difference of two numbers, beside a third. `deque` uses both ends of an ArrayDeque, and `order` a TreeMap whose
+Strings are compared without their case.
 
 The value of an f is one that only a late input gives, where there is one, so that a bound of a few iterations is past it.
 """
@@ -126,6 +128,16 @@ class Program:
                         "if (cu.marked) { cu.pos = cu.mark; cu.marked = false; }", "cu.off += 1; cu.len -= 1;", "{ int g = %s & 3; cu.off += g; cu.len -= g; }" % e(), "if (cu.len <= 0) { cu.len = 5; cu.off = 0; }", "if (cu.pos >= cu.buf.length) cu.buf = new byte[] {7, 8, 9};",
                         "if (cu.pos >= cu.buf.length) cu.buf = java.util.Arrays.copyOf(cu.buf, cu.buf.length + 1);", "cu.buf = new byte[(%s & 3) + 1];" % e(), "cu.buf = java.util.Arrays.copyOf(cu.buf, 3);", "ob = cu.buf;", "if (ob == cu.buf) x++;", "cu.buf[%s & 0] = (byte) %s;" % (e(), e()),
                         "if (ob != null) ob[0]++;", "x += cu.pos;", "x ^= cu.off + cu.len;", "x += cu.buf[0];", "w += cu.marked ? 1 : 0;", "if (cu.pos > cu.buf.length) x += 2;", "{ Cur h = new Cur(); h.pos = cu.pos; h.buf = cu.buf; if (%s) cu = h; }" % self.test(scope), "y += cu.pos - cu.mark;"] * 2
+        if "pieces" in f:
+            options += ["if (pc.at - pc.start == pc.room) { pc.start += pc.room; pc.room += pc.room; }", "if (pc.at - pc.start >= pc.room) { pc.start = pc.at; pc.room = (%s & 7) + 1; }" % e(), "pc.at++;", "if (pc.at - pc.start < pc.room) pc.at++; else y++;",
+                        "pc.mark = pc.at;", "pc.at = pc.mark;", "pc.start += 5; pc.at += 5; pc.mark += 5;", "if (pc.at - pc.mark > 3) pc.mark = pc.at;", "pc.room--;", "x += pc.at - pc.start;", "if (pc.at - pc.start > pc.room) x += 2;", "pc.at += %s & 3;" % e()] * 2
+        if "deque" in f:
+            options += ["dq.addLast(new int[] {%s});" % e(), "dq.addFirst(new int[] {%s});" % e(), "{ int[] g = dq.pollFirst(); x += g == null ? 100 : g[0]; }", "{ int[] g = dq.pollLast(); x ^= g == null ? 77 : g[0]; }",
+                        "try { x += dq.getFirst()[0]; } catch (java.util.NoSuchElementException z2) { y ^= 3; }", "try { x += dq.getLast()[0]; } catch (java.util.NoSuchElementException z2) { y += 4; }", "try { w += dq.removeFirst()[0]; } catch (java.util.NoSuchElementException z2) { w++; }",
+                        "try { w ^= dq.removeLast()[0]; } catch (java.util.NoSuchElementException z2) { w--; }", "dq.clear();", "x += dq.size();", "if (dq.isEmpty()) y++;", "if (!dq.isEmpty()) dq.peekLast()[0]++;"] * 2
+        if "order" in f:
+            options += ["x += os.compareToIgnoreCase(ot);", "if (String.CASE_INSENSITIVE_ORDER.compare(os, ot) < 0) y += 2;", "os = os + (char) (%s & 127);" % e(), "ot = \"\" + (char) ((%s & 127) ^ 32);" % e(), "os = \"\";", "ot = os;", "tm.put(os, new int[] {x});", "tm.put(ot, new int[] {%s});" % e(),
+                        "{ int[] g = tm.get(os); x += g == null ? 50 : g[0]; }", "x += tm.size();", "if (tm.containsKey(ot)) y ^= 5;", "for (int[] g : tm.values()) x = 3 * x + g[0];", "for (String g : tm.keySet()) w = 5 * w + g.length();"] * 2
         if "raised" in f:
             options += ["try { x += rc[%s & 3]; } catch (ArrayIndexOutOfBoundsException z2) { y += 3; }" % e(), "try { x = %s / (%s); } catch (ArithmeticException z2) { y -= 5; }" % (e(), e()),
                         "try { x %%= (%s & 3); } catch (ArithmeticException z2) { x = 9; }" % e(), "try { rc = new char[%s]; } catch (NegativeArraySizeException z2) { y ^= 6; } " % e(),
@@ -219,6 +231,15 @@ class Program:
         if "cursor" in f:
             head.append("Cur cu = new Cur(); byte[] ob = null;")
             tail += ["3L * cu.pos", "5L * cu.buf.length + cu.buf[0]", "(ob == cu.buf ? 107 : 0)", "109L * (cu.off + cu.len)", "(cu.marked ? 113 : 0)", "(cu.pos <= cu.buf.length ? 127 : 0)", "(cu.pos >= cu.mark ? 131 : 0)", "(cu.src == cu.pos ? 137 : 0)"]
+        if "pieces" in f:
+            head.append("Pieces pc = new Pieces();")
+            tail += ["(pc.at - pc.start <= pc.room ? 139 : 0)", "(pc.at >= pc.start ? 149 : 0)", "151L * (pc.at - pc.mark)", "(pc.at - pc.mark <= 3 ? 157 : 0)", "163L * (pc.room - pc.at + pc.start)"]
+        if "deque" in f:
+            head.append("java.util.ArrayDeque<int[]> dq = new java.util.ArrayDeque<>(2);")
+            tail += ["167L * dq.size()", "(dq.isEmpty() ? 0 : 173L * dq.peekFirst()[0])", "(dq.isEmpty() ? 0 : dq.peekLast()[0])"]
+        if "order" in f:
+            head.append("String os = \"Ab\", ot = \"aB\"; java.util.TreeMap<String, int[]> tm = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);")
+            tail += ["179L * tm.size()", "181L * os.compareToIgnoreCase(ot)", "(tm.containsKey(os) ? tm.get(os)[0] : 191)"]
         if "wrapped" in f:
             head.append("RuntimeException z = null;")
             tail += ["(z == null ? 0 : z.getCause() == null ? 1 : 2)"]
@@ -270,6 +291,7 @@ def main():
     static class Box { int v; long u; Box next; static int s; static int bump(Box q, int d) { q.v += d; return q.v; } }
     static class Slot extends ThreadLocal<Integer> { @Override protected Integer initialValue() { return 7; } }
     static class Own extends RuntimeException { }
+    static class Pieces { int start, room = 1, at, mark; }
     static class Cur { int pos, mark, src, was, off, len = 5; boolean marked; byte[] buf = {1, 2, 3}; }
 %s}
 """ % "".join(programs)
@@ -313,7 +335,7 @@ def main():
         if owns[int(p)] == "late" and len(set(numbers)) == 1:
             other = 1 - numbers[0]
         said = [("f", "==", k), ("t", "==", other)]
-        if "cursor" in FEATURES:
+        if {"cursor", "pieces"} & set(FEATURES):
             said += [("g", ">=", max(numbers)), ("s", ">", max(numbers))]
         for name, test, value in said:
             checks.append("    public static void %s%s(int a, int b) throws Exception { if (a < 0 || a >= %d || b < 0 || b >= %d) return; if (F.p%s(a, b) %s %dL) throw new AssertionError(); }\n" % (name, p, A, B, p, test, value))

@@ -26,7 +26,10 @@
 //!    the same, that one is at most the other, or at most a few times the loop's counter ([`Engine::related`]): a
 //!    wrapper's count and its source's position, a start and what is left, a counter and its limit. A distance or a
 //!    flag's value that only some inputs have is stated with what the others have instead ([`excuses`]): the count
-//!    is the position, or the source has ended. An iteration is run from the state with what is written set to any
+//!    is the position, or the source has ended. A difference of two numbers that an iteration computes (`limit -
+//!    position`, before it reads) is a number too, for up to [`MOST_COMPUTED`] of them, so that a third number is
+//!    compared with it: what is left to deliver is at most what the window holds ([`Scalar::Less`]). An iteration is
+//!    run from the state with what is written set to any
 //!    value the candidates allow, and a candidate that a state back at the head may fail is dropped, until none is
 //!    (Houdini's algorithm). What is left is an invariant by induction: it holds now, and an iteration from any
 //!    state it holds of ends in one it holds of.
@@ -58,6 +61,10 @@
 //! this path summarized it since its version began ([`Path::summarized`]), so that both versions do so at the same
 //! points. For the same reason a pair has the plainer search: a loop has one structure, or stays unwound, and
 //! nothing is stated with an excuse, of what a number was, or of what two add up to.
+//!
+//! **A short loop is followed.** Where a run is one that covers loops from their entry, a loop whose code says that it
+//! goes round only a few times more than the bound is unwound all the same ([`Engine::ends_soon`]): a copy of eight
+//! units into a buffer says what each of the eight is, and an invariant of numbers does not.
 //!
 //! **What is written** leaves out the places of objects nothing reachable holds: an array a method made and
 //! dropped is never read or written again, and a loop entered once in each of many calls of its method would
@@ -98,6 +105,11 @@ const ALONE: u64 = 100_000;
 /// The most numbers a loop writes, and the most it does not write, between which relations are stated. A loop that
 /// writes more (a cipher's rounds) has more pairs than an iteration's proof is worth.
 const MOST_RELATED: usize = 12;
+
+/// The most differences an iteration computes that statements are made of ([`Scalar::Less`]), and the most that are noted
+/// to choose them from.
+const MOST_COMPUTED: usize = 4;
+const MOST_NOTED: usize = 64;
 
 /// The most numbers of a loop's code that are taken for bounds of what it computes ([`bounds`]).
 const MOST_NAMED: usize = 8;
@@ -251,6 +263,8 @@ pub(super) struct Stands {
 pub(super) struct Known {
     written: BTreeMap<Place, (usize, bool)>,
     failed: BTreeSet<(Scalar, Form)>,
+    /// The differences that an invariant says something of ([`Scalar::Less`]).
+    computed: BTreeSet<Scalar>,
     /// How many searches found one, each from the state of one path.
     times: u32,
 }
@@ -281,6 +295,16 @@ pub(super) struct Summary {
     candidates: Vec<Candidate>,
     ends: bool,
     cond: Vec<Lit>,
+}
+
+/// What running an iteration found ([`Engine::iterate`]).
+struct Ways {
+    /// The states back at the loop's head.
+    backs: Vec<Path>,
+    /// The arrays read or written at an index that is no constant, by allocation, each with the index.
+    indexed: Vec<(u64, Bits)>,
+    /// The differences computed, each by what was taken from what.
+    differed: Vec<(Bits, Bits)>,
 }
 
 /// What [`Engine::failing`] found.
@@ -364,6 +388,8 @@ impl<'a> Terms<'a> {
             Scalar::Static(class, name) => Scalar::Static(self.name(class), name.clone()),
             Scalar::Cell(made, i) => Scalar::Cell(*self.numbers.get(made)? as u64, *i),
             Scalar::Length(made) => Scalar::Length(*self.numbers.get(made)? as u64),
+            // Not stated in a pair of versions.
+            Scalar::Less(..) => return None,
         })
     }
 
@@ -419,6 +445,7 @@ impl<'a> Terms<'a> {
             Scalar::Static(class, name) => Scalar::Static(self.static_class(path, class, name)?, name.clone()),
             Scalar::Cell(n, i) => Scalar::Cell(self.object(here, *n)?.0, *i),
             Scalar::Length(n) => Scalar::Length(self.object(here, *n)?.0),
+            Scalar::Less(..) => return None,
         })
     }
 
@@ -485,6 +512,14 @@ impl Engine<'_> {
         if self.indexed.is_some() && self.b.constant_value(index).is_none() {
             let made = path.objects[o].made;
             self.indexed.as_mut().expect("some").push((made, index.clone()));
+        }
+    }
+
+    /// Notes that `two` is taken from `one`, while an iteration is run to find an invariant: a difference the loop's code
+    /// computes is a number it goes by ([`Scalar::Less`]).
+    pub(super) fn subtracted(&mut self, one: &Bits, two: &Bits) {
+        if self.indexed.is_some() && self.previous.is_none() && self.differed.len() < MOST_NOTED && !self.differed.iter().any(|(x, y)| x == one && y == two) {
+            self.differed.push((one.clone(), two.clone()));
         }
     }
 
@@ -611,7 +646,7 @@ impl Engine<'_> {
                     start.statics.insert((class.clone(), name.clone()), value);
                 }
                 Scalar::Length(made) => start.objects[there[made]].array.as_mut().expect("an array").length = was.clone(),
-                Scalar::Cell(..) => continue,
+                Scalar::Cell(..) | Scalar::Less(..) => continue,
             }
             settled.insert(candidate.of.clone());
         }
@@ -658,7 +693,7 @@ impl Engine<'_> {
                 Scalar::Static(class, name) => {
                     start.statics.insert((class.clone(), name.clone()), value);
                 }
-                Scalar::Cell(..) | Scalar::Length(_) => continue,
+                Scalar::Cell(..) | Scalar::Length(_) | Scalar::Less(..) => continue,
             }
             settled.extend([candidate.of.clone(), other.clone()]);
         }
@@ -746,6 +781,10 @@ impl Engine<'_> {
                 Some(self.b.ite_bits(inside, &cell, &zero))
             }
             Scalar::Length(made) => Some(path.objects[*there.get(made)?].array.as_ref()?.length.clone()),
+            Scalar::Less(one, two) => {
+                let (one, two) = (self.scalar(path, there, one)?, self.scalar(path, there, two)?);
+                Some(self.taken(&one, &two, false))
+            }
         }
     }
 
@@ -890,18 +929,18 @@ impl Engine<'_> {
         }
     }
 
-    /// The numbers a relation may name, and what each is in the samples of `base`: the ones the loop writes first, and
-    /// then the ones it does not ([`Engine::fixed`]). None for a loop that writes many.
-    fn numbers(&mut self, base: &Path, written: &BTreeMap<Place, (usize, bool)>) -> Vec<Number> {
+    /// The numbers a relation may name, and what each is in the samples of `base`: the differences `computed` first, the
+    /// ones the loop writes, and then the ones it does not ([`Engine::fixed`]). None for a loop that writes many.
+    fn numbers(&mut self, base: &Path, written: &BTreeMap<Place, (usize, bool)>, computed: &BTreeSet<Scalar>) -> Vec<Number> {
         let moved: Vec<Scalar> = written.keys().filter_map(Scalar::of_place).collect();
         if moved.is_empty() || moved.len() > MOST_RELATED {
             return Vec::new();
         }
-        let (there, count) = (by_allocation(base), moved.len());
+        let (there, count) = (by_allocation(base), computed.len() + moved.len());
         let counters = counters(base.frames.last().expect("a frame"));
         let mut models = self.samples(base);
         let mut out = Vec::new();
-        for (k, of) in moved.into_iter().chain(self.fixed(base, written)).enumerate() {
+        for (k, of) in computed.iter().cloned().chain(moved).chain(self.fixed(base, written)).enumerate() {
             let Some(bits) = self.scalar(base, &there, &of).filter(|bits| bits.len() >= 32) else { continue };
             let values = models.iter_mut().map(|model| self.sampled(model, &bits)).collect();
             let counts = matches!(of, Scalar::Local(slot) if counters.contains(&slot));
@@ -918,7 +957,9 @@ impl Engine<'_> {
     fn related(&mut self, base: &Path, there: &HashMap<u64, usize>, known: &[Number], failed: &BTreeSet<(Scalar, Form)>) -> Vec<Candidate> {
         let mut stated: Vec<(Scalar, Form)> = Vec::new();
         for (i, x) in known.iter().enumerate().filter(|(_, x)| x.moves) {
-            for y in &known[i + 1..] {
+            // Of a difference, what it is and its order beside a third number. The first two have relations of their own.
+            let own = !x.of.computed();
+            for y in known[i + 1..].iter().filter(|y| own || !y.of.computed() && !x.of.parts().contains(&y.of)) {
                 // To a constant that is what the number is now, or none above zero, its other candidates say as much.
                 let bound = if y.moves { None } else { y.constant };
                 let (told, below) = (bound.is_some() && bound == x.constant, bound.is_some_and(|c| c <= 0));
@@ -927,7 +968,7 @@ impl Engine<'_> {
                 // Where an iteration did not keep the distance, what is left to say of the two is their order.
                 let steady = y.moves && distances.iter().all(|by| *by == distances[0]) && !failed.contains(&(x.of.clone(), apart.shape()));
                 // What they add up to, or how far apart they are, may be the loop's own whatever number it is.
-                if y.moves && self.previous.is_none() {
+                if y.moves && own && self.previous.is_none() {
                     if let (Some(a), Some(b)) = (self.scalar(base, there, &x.of), self.scalar(base, there, &y.of)) {
                         for sum in [true, false] {
                             let was = self.taken(&a, &b, sum);
@@ -943,7 +984,7 @@ impl Engine<'_> {
                     continue;
                 }
                 for (sum, counter, order) in [(x, y, Form::AtMostOf(y.of.clone())), (y, x, Form::AtLeastOf(y.of.clone()))] {
-                    if failed.contains(&(x.of.clone(), order)) || sum.values.iter().zip(&counter.values).any(|(sum, counter)| sum > counter) {
+                    if own && failed.contains(&(x.of.clone(), order)) || own && sum.values.iter().zip(&counter.values).any(|(sum, counter)| sum > counter) {
                         stated.extend(outgrown(sum, counter, failed));
                     }
                 }
@@ -953,11 +994,11 @@ impl Engine<'_> {
                 if !told && !below && x.values.iter().zip(&y.values).all(|(x, y)| x >= y) {
                     stated.push((x.of.clone(), Form::AtLeastOf(y.of.clone())));
                 }
-                if y.moves && self.previous.is_none() && distances.contains(&0) {
+                if y.moves && own && self.previous.is_none() && distances.contains(&0) {
                     stated.extend(excuses(known, &x.of, &Form::Apart(y.of.clone(), 0), &distances.iter().map(|by| *by == 0).collect::<Vec<_>>()));
                 }
             }
-            if self.previous.is_none() && x.values.contains(&0) && x.values.contains(&1) {
+            if own && self.previous.is_none() && x.values.contains(&0) && x.values.contains(&1) {
                 stated.extend(excuses(known, &x.of, &Form::AtMost(0), &x.values.iter().map(|value| *value == 0).collect::<Vec<_>>()));
             }
         }
@@ -982,7 +1023,7 @@ impl Engine<'_> {
     /// A relation as a reader knows it: `Bounded.count = Source.at`, a local by its slot where its name is not kept.
     fn relation(&self, path: &Path, there: &HashMap<u64, usize>, candidate: &Candidate) -> Option<String> {
         let frame = path.frames.last()?;
-        let name = |scalar: &Scalar| match scalar {
+        let own = |scalar: &Scalar| match scalar {
             Scalar::Local(slot) => format!("{}'s local {slot}", frame.method),
             Scalar::Field(made, key) => {
                 let class = there.get(made).map_or("", |&o| path.objects[o].class.as_str());
@@ -998,6 +1039,11 @@ impl Engine<'_> {
                 }));
                 format!("the length of {}", local.or_else(field).unwrap_or_else(|| "an array".into()))
             }
+            Scalar::Less(..) => "a difference".into(),
+        };
+        let name = |scalar: &Scalar| match scalar {
+            Scalar::Less(one, two) => format!("{} - {}", own(one), own(two)),
+            number => own(number),
         };
         fn said(name: &dyn Fn(&Scalar) -> String, of: &Scalar, form: &Form) -> Option<String> {
             let number = name(of);
@@ -1034,7 +1080,7 @@ impl Engine<'_> {
     /// the mark. A number is taken for the copy of another of the same object, or of the same frame, that has its bits or, for
     /// this input, its value. `None` where the iteration copied none of them, or one is no copy.
     fn copied(&mut self, known: &[Number], start: &Path, back: &Path, there: &HashMap<u64, usize>, model: &mut Model, candidate: &Candidate) -> Option<Candidate> {
-        if self.previous.is_some() || !candidate.form.names_another() {
+        if self.previous.is_some() || !candidate.relates() {
             return None;
         }
         // An excuse that no state the iteration leaves behind has is none.
@@ -1048,9 +1094,7 @@ impl Engine<'_> {
         let candidate = &Candidate { of: candidate.of.clone(), form, shown: false };
         let here = by_allocation(start);
         let mut from: BTreeMap<Scalar, Scalar> = BTreeMap::new();
-        let mut names = vec![candidate.of.clone()];
-        candidate.form.names(&mut names);
-        for scalar in names {
+        for scalar in candidate.names() {
             if from.contains_key(&scalar) {
                 continue;
             }
@@ -1078,8 +1122,7 @@ impl Engine<'_> {
             };
             from.insert(scalar, source);
         }
-        let said = Candidate { of: from[&candidate.of].clone(), form: candidate.form.renamed(&from)?, shown: false };
-        (!said.says(candidate)).then_some(said)
+        candidate.renamed(&from).filter(|said| !said.says(candidate))
     }
 
     /// `candidate` as it is where every sample of the state `base` has it, or with a flag for an excuse: one that is set
@@ -1097,7 +1140,7 @@ impl Engine<'_> {
         }
         let there = by_allocation(start);
         let mut stated = Vec::new();
-        for flag in known.iter().filter(|u| u.moves && u.of != candidate.of && u.values.len() == has.len() && u.values.iter().all(|value| matches!(value, 0 | 1))) {
+        for flag in known.iter().filter(|u| u.moves && !u.of.computed() && u.of != candidate.of && u.values.len() == has.len() && u.values.iter().all(|value| matches!(value, 0 | 1))) {
             let Some(bits) = self.scalar(start, &there, &flag.of) else { continue };
             let is = self.sampled(model, &bits);
             for (set, excuse) in [(1, Form::AtLeast(1)), (0, Form::AtMost(0))] {
@@ -1159,7 +1202,7 @@ impl Engine<'_> {
         // The next bound. The loop's counter has no use for one.
         if matches!(candidate.form, Form::AtMost(_) | Form::AtLeast(_)) {
             let named = named(back.frames.last().expect("a frame"));
-            let next = find(&candidate.of).filter(|number| !number.counts).map_or(Vec::new(), |number| bounds(&number.values, &named));
+            let next = find(&candidate.of).filter(|number| !number.counts).map_or(Vec::new(), |number| bounds(&number.values, &named, number.of.computed()));
             stated.extend(next.into_iter().filter(|form| form.shape() == candidate.form.shape() && *form != candidate.form).map(|form| Candidate { of: candidate.of.clone(), form, shown: false }));
         }
         stated
@@ -1186,6 +1229,7 @@ impl Engine<'_> {
                 }
             }
         }
+        scalars.extend(known.iter().filter(|number| number.of.computed()).map(|number| number.of.clone()));
         // The arrays the frame holds: its locals, and the fields of the objects that are its locals.
         let mut arrays: Vec<u64> = Vec::new();
         let frame = base.frames.last().expect("a frame");
@@ -1218,7 +1262,9 @@ impl Engine<'_> {
             match self.b.constant_value(&value) {
                 Some(c) => {
                     forms.extend([Form::AtLeast(c), Form::AtMost(c)]);
-                    forms.extend((1..=3usize).map(|bits| Form::Low(bits, c & ((1 << bits) - 1))));
+                    if !of.computed() {
+                        forms.extend((1..=3usize).map(|bits| Form::Low(bits, c & ((1 << bits) - 1))));
+                    }
                     if c >= 0 {
                         forms.push(Form::NonNegative);
                     }
@@ -1226,10 +1272,12 @@ impl Engine<'_> {
                 None => {
                     forms.push(Form::NonNegative);
                     if self.previous.is_none() {
-                        forms.push(Form::Unchanged(value.clone()));
+                        if !of.computed() {
+                            forms.push(Form::Unchanged(value.clone()));
+                        }
                         // Any cell is of its kind.
                         if !matches!(of, Scalar::Cell(..)) {
-                            forms.extend(bounds(&models.iter_mut().map(|model| self.sampled(model, &value)).collect::<Vec<_>>(), &named));
+                            forms.extend(bounds(&models.iter_mut().map(|model| self.sampled(model, &value)).collect::<Vec<_>>(), &named, of.computed()));
                         }
                     }
                 }
@@ -1258,9 +1306,9 @@ impl Engine<'_> {
     /// Runs the path `start`, which is at the head of the loop it probes, and every path that splits off it, until
     /// each is back at the head or has left the loop: the states back at the head. `None` where a path ends in a
     /// way an iteration that is covered does not (a gap refused, a loop inside it left unwound).
-    fn iterate(&mut self, start: Path) -> Result<Option<(Vec<Path>, Vec<(u64, Bits)>)>, Stop> {
+    fn iterate(&mut self, start: Path) -> Result<Option<Ways>, Stop> {
         let outer = (std::mem::take(&mut self.pending), std::mem::take(&mut self.waiting), std::mem::take(&mut self.deferred));
-        let indexed = self.indexed.replace(Vec::new());
+        let (indexed, differed) = (self.indexed.replace(Vec::new()), std::mem::take(&mut self.differed));
         self.pending.push(start);
         let mut backs = Vec::new();
         let result = loop {
@@ -1282,7 +1330,37 @@ impl Engine<'_> {
         };
         (self.pending, self.waiting, self.deferred) = outer;
         let indexed = std::mem::replace(&mut self.indexed, indexed).unwrap_or_default();
-        Ok(result?.then_some((backs, indexed)))
+        let differed = std::mem::replace(&mut self.differed, differed);
+        Ok(result?.then_some(Ways { backs, indexed, differed }))
+    }
+
+    /// The differences among `differed` that are of two of the numbers `known` as they are in `start`, one of which the loop
+    /// writes. A number is told by its bits. Where several have them, two fields of one object are taken, or two locals:
+    /// while the numbers are one, what is said of the difference is so by either name, and once they are not it is found
+    /// by the right one.
+    fn computed(&mut self, known: &[Number], start: &Path, differed: &[(Bits, Bits)]) -> Vec<Scalar> {
+        let there = by_allocation(start);
+        let mut named: HashMap<Bits, Vec<&Number>> = HashMap::new();
+        for number in known.iter().filter(|number| !number.of.computed()) {
+            let Some(bits) = self.scalar(start, &there, &number.of) else { continue };
+            if bits.len() == 32 {
+                named.entry(self.b.sext(&bits, 64)).or_default().push(number);
+            }
+            named.entry(bits).or_default().push(number);
+        }
+        let mut found = Vec::new();
+        for (one, two) in differed {
+            let (Some(ones), Some(twos)) = (named.get(one), named.get(two)) else { continue };
+            let by = self.b.sub(one, two);
+            if self.b.constant_value(&by).is_some() {
+                continue;
+            }
+            let pairs = ones.iter().flat_map(|x| twos.iter().map(move |y| (x, y))).filter(|(x, y)| x.of != y.of && (x.moves || y.moves));
+            if let Some((x, y)) = pairs.min_by_key(|(x, y)| !x.of.beside(&y.of)) {
+                found.push(Scalar::Less(Box::new(x.of.clone()), Box::new(y.of.clone())));
+            }
+        }
+        found
     }
 
     /// The path took the back edge from `from` to the loop head `head` once more than the bound allows: finds an
@@ -1591,8 +1669,61 @@ impl Engine<'_> {
     /// to its end is then less work than to find an invariant, and nothing of what it computes is lost. Where the counter
     /// is no constant (paths of two iterations were joined), the bits of it that are say how far it can be from the limit.
     /// Nothing rests on the answer but the work: past as many iterations the loop gets an invariant after all.
-    pub(super) fn ends_soon(&self, path: &Path, head: u32, from: u32) -> bool {
-        self.invariants && self.previous.is_none() && self.trips_from(path, head, from, true).is_some_and(|(_, edges)| edges <= u64::from(self.unwind) + FEW_TRIPS)
+    ///
+    /// Where the bits do not say, the solver is asked of a loop that has one way round and calls nothing: a copy of an
+    /// array whose length the path has a bound of. An invariant of it has lost what it copied, and to follow it is one
+    /// path for each length.
+    pub(super) fn ends_soon(&mut self, path: &Path, head: u32, from: u32) -> Result<bool, Stop> {
+        if !self.invariants || self.previous.is_some() {
+            return Ok(false);
+        }
+        let most = u64::from(self.unwind) + FEW_TRIPS;
+        if self.trips_from(path, head, from, true).is_some_and(|(_, edges)| edges <= most) {
+            return Ok(true);
+        }
+        let Some((counter, by, limit, cond)) = self.plain_loop(path, head, from) else { return Ok(false) };
+        let taken = path.frames.last().and_then(|frame| frame.back_edges.get(&head)).map_or(0, |taken| u64::from(*taken));
+        let Some(left) = most.checked_sub(taken) else { return Ok(false) };
+        let on = self.b.constant(left as i64 * i64::from(by), 32);
+        let then = self.b.add(&counter, &on);
+        let leaves = self.compare(cond, &then, &limit);
+        if leaves == FALSE || path.models.iter().any(|model| !self.b.holds(&mut model.clone(), leaves)) {
+            return Ok(false);
+        }
+        let mut assumptions = path.cond.clone();
+        assumptions.push(-leaves);
+        Ok(self.within(&assumptions, PROBE_CONFLICTS)? == Some(false))
+    }
+
+    /// The counter, its step, the limit and the condition on which it leaves, of a loop tested at its head that has one way
+    /// round and calls nothing: `for (int i = ...; i < n; i++) to[i] = from[i];`, where `n` is a local or the length of an
+    /// array that a local holds, and the loop writes neither.
+    fn plain_loop(&self, path: &Path, head: u32, from: u32) -> Option<(Bits, i32, Bits, Cond)> {
+        let frame = path.frames.last()?;
+        let code = &frame.code;
+        let (first, last) = (*code.index.get(&head)?, *code.index.get(&from)?);
+        let local = |slot: u16| frame.locals.get(usize::from(slot))?.as_ref();
+        let insns = code.insns.get(first..=last)?;
+        let (counter, held, limit, cond, out, rest) = match insns {
+            [Insn::Load(Kind::Int, counter), Insn::Load(Kind::Int, n), Insn::IfICmp(cond, out), rest @ .., Insn::Goto(_)] => match local(*n)? {
+                Val::I(bits) => (*counter, *n, bits.clone(), *cond, *out, rest),
+                _ => return None,
+            },
+            [Insn::Load(Kind::Int, counter), Insn::Load(Kind::Ref, array), Insn::ArrayLength, Insn::IfICmp(cond, out), rest @ .., Insn::Goto(_)] => match local(*array)? {
+                Val::R(Some(o)) => (*counter, *array, path.objects[*o].array.as_ref()?.length.clone(), *cond, *out, rest),
+                _ => return None,
+            },
+            _ => return None,
+        };
+        let one_way = rest.iter().all(|insn| match insn {
+            Insn::InvokeStatic(_) | Insn::InvokeSpecial(_) | Insn::InvokeVirtual(_) | Insn::InvokeInterface(_) | Insn::InvokeDynamic(_) => false,
+            Insn::Store(_, slot) => *slot != counter && *slot != held,
+            insn => insn.targets().is_empty(),
+        });
+        let mut steps = rest.iter().filter_map(|insn| if let Insn::IInc(slot, by) = insn { Some((*slot, i32::from(*by))) } else { None });
+        let (Some((slot, by)), None) = (steps.next(), steps.next()) else { return None };
+        let Val::I(value) = local(counter)? else { return None };
+        (one_way && slot == counter && by != 0 && !(head..=from).contains(&out)).then(|| (value.clone(), by, limit, cond))
     }
 
     /// Whether the path is at the head of a loop that needed an invariant before in this run, entered afresh, on
@@ -1614,7 +1745,10 @@ impl Engine<'_> {
             None => self.known_loops.contains_key(&(frame.class.name.clone(), frame.method.clone(), pc)),
         };
         let Some(&(_, last)) = frame.code.loops.iter().find(|(head, _)| *head == pc) else { return Ok(false) };
-        if frame.back_edges.contains_key(&pc) || frame.summarized.contains_key(&pc) || !known || self.ends_soon(path, pc, last) {
+        if frame.back_edges.contains_key(&pc) || frame.summarized.contains_key(&pc) || !known {
+            return Ok(false);
+        }
+        if self.ends_soon(path, pc, last)? {
             return Ok(false);
         }
         if self.covered(path, pc, pc)?.is_some() {
@@ -1687,7 +1821,7 @@ impl Engine<'_> {
                 Ok(Initialising::Running) => {
                     path.probing = Some(Probe::call(depth + 1));
                     match self.iterate(path) {
-                        Ok(Some((mut backs, _))) if backs.len() == 1 => path = backs.pop().expect("one"),
+                        Ok(Some(Ways { mut backs, .. })) if backs.len() == 1 => path = backs.pop().expect("one"),
                         Ok(_) | Err(Stop::Unsupported(_)) => return Ok(None),
                         Err(stop) => return Err(stop),
                     }
@@ -1751,8 +1885,8 @@ impl Engine<'_> {
                     self.assumed.insert(unended(&what));
                 }
                 self.loops.insert(what);
-                let Known { failed, times, .. } = self.known_loops.get(&known).cloned().unwrap_or_default();
-                self.known_loops.insert(known, Known { written, failed, times });
+                let Known { failed, computed, times, .. } = self.known_loops.get(&known).cloned().unwrap_or_default();
+                self.known_loops.insert(known, Known { written, failed, computed, times });
                 *path = tied.0;
                 self.passed(path, head);
                 return Ok(None);
@@ -1762,7 +1896,7 @@ impl Engine<'_> {
         // candidate of a shape an iteration did not keep then. A place of an object nothing reachable holds (an
         // array an earlier call of the loop's method made and dropped) is one no iteration writes: it is left out,
         // and a loop entered once for each of many calls does not carry every earlier call's arrays.
-        let Known { mut written, failed, times } = self.known_loops.get(&known).cloned().unwrap_or_default();
+        let Known { mut written, failed, mut computed, times } = self.known_loops.get(&known).cloned().unwrap_or_default();
         self.write_zeros(&mut base, &written);
         let here = by_allocation(&base);
         let held = reachable(&base);
@@ -1773,8 +1907,9 @@ impl Engine<'_> {
             Place::Length(made) => held.contains(made) && here.get(made).is_some_and(|&o| base.objects[o].is_array()),
             Place::Cells(made) => held.contains(made) && here.get(made).is_some_and(|&o| base.objects[o].class.starts_with('[') && base.objects[o].array.as_ref().is_some_and(|a| cell_width(&a.element) == was.0)),
         });
+        computed.retain(|number| self.scalar(&base, &here, number).is_some());
         let mut failed = failed;
-        let mut numbers = self.numbers(&base, &written);
+        let mut numbers = self.numbers(&base, &written, &computed);
         let mut candidates = if written.is_empty() { Vec::new() } else { self.candidates(&base, &written, &numbers, &failed) };
         // The candidates of a loop summarized before are mostly kept: whether they hold now is asked first, and
         // not after an iteration from a state that takes them for granted.
@@ -1832,7 +1967,7 @@ impl Engine<'_> {
             probe.probing = Some(Probe { depth, head, last, call: false });
             probe.loose = true;
             probe.frames.last_mut().expect("a frame").summarized.insert(head, true);
-            let Some((mut backs, indexed)) = self.iterate(probe)? else {
+            let Some(Ways { mut backs, indexed, differed }) = self.iterate(probe)? else {
                 return unwound("an iteration from the states it may be in meets a gap, or a loop inside it that is not covered".into());
             };
             for back in &mut backs {
@@ -1869,9 +2004,15 @@ impl Engine<'_> {
                     Err(why) => other = Some(why),
                 }
             }
+            // A difference that the iteration computes is a number of the loop's from here on.
+            if !grew {
+                for number in self.computed(&numbers, &start, &differed) {
+                    grew |= computed.len() < MOST_COMPUTED && computed.insert(number);
+                }
+            }
             if grew {
                 self.write_zeros(&mut base, &written);
-                numbers = self.numbers(&base, &written);
+                numbers = self.numbers(&base, &written, &computed);
                 // What an iteration taught stands, beside what is stated of the places it wrote for the first time.
                 let learned = std::mem::replace(&mut candidates, self.candidates(&base, &written, &numbers, &failed));
                 // An order that was as good as said by another statement may be the one to keep now.
@@ -1971,7 +2112,7 @@ impl Engine<'_> {
             // the source once the count beside it is known to be the position. The relations dropped have another round.
             weakened.retain(|candidate| round < LEARNING_ROUNDS && !candidates.iter().any(|c| c.says(candidate)) && !told.contains(&(candidate.of.clone(), candidate.form.clone())));
             if !weakened.is_empty() {
-                weakened.extend(dropped.into_iter().filter(|candidate| candidate.form.names_another() || matches!(candidate.form, Form::Unchanged(_) | Form::Fits(_))));
+                weakened.extend(dropped.into_iter().filter(|candidate| candidate.relates() || matches!(candidate.form, Form::Unchanged(_) | Form::Fits(_))));
             }
             for candidate in weakened {
                 if !candidates.iter().any(|c| c.says(&candidate)) {
@@ -2012,8 +2153,10 @@ impl Engine<'_> {
             }
             // What is said of two numbers, or of what they were, stands or falls with what else is known of the state, and the
             // next state may have it. What a loop computes breaks a bound to a constant from any of them.
-            failed.retain(|(_, form)| self.previous.is_some() && !matches!(form, Form::Either(..)) || !form.names_another() && !matches!(form, Form::Unchanged(_) | Form::Fits(_)));
-            self.known_loops.insert(known, Known { written: written.clone(), failed, times: times + 1 });
+            failed.retain(|(of, form)| self.previous.is_some() && !matches!(form, Form::Either(..)) || !of.computed() && !form.names_another() && !matches!(form, Form::Unchanged(_) | Form::Fits(_)));
+            // One of a constant is named by any number that has it, and is another in the next state.
+            computed.retain(|number| candidates.iter().any(|candidate| candidate.of == *number) && !number.parts().iter().any(|part| self.scalar(&base, &here, part).is_none_or(|bits| self.b.constant_value(&bits).is_some())));
+            self.known_loops.insert(known, Known { written: written.clone(), failed, computed, times: times + 1 });
             if let (Some((state, numbers)), Some(previous)) = (&tie, self.previous.clone()) {
                 let terms = Terms::new(&previous, numbers);
                 let written: Option<Vec<_>> = written.iter().map(|(place, kind)| Some((terms.place_out(place)?, *kind))).collect();

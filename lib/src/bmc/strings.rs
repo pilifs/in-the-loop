@@ -28,6 +28,10 @@
 //!   ([`LOCALE_ASSUMPTION`]). A String with a unit outside ASCII is lowered by Unicode's tables, its context (a
 //!   final sigma) and the locale's rules, which the engine has not: there the call is the gap it was, as it is
 //!   under a Locale the engine knows nothing of.
+//! - `compareToIgnoreCase(String)`, on a String or through `String.CASE_INSENSITIVE_ORDER`: the first pair of units that
+//!   differ in more than the case of A to Z, each as a small letter, else the lengths. A unit from U+0080 on may be another
+//!   case of a unit below it (the Kelvin sign), so where two units differ, one of them is that wide and no earlier pair
+//!   decides, the call stays the JDK's.
 //!
 //! For ASCII units, `Character.isLetter(char)` recognizes the 52 letters and `isLetterOrDigit(char)` also recognizes
 //! the ten decimal digits. Other units need the JDK's Unicode tables.
@@ -64,8 +68,12 @@ pub(crate) const TRIM_IDENTITY: &str = "the identity of a changed String.trim re
 /// that set the default itself before it lowered anything assumes nothing ([`super::locale`]).
 pub const LOCALE_ASSUMPTION: &str = "the default locale's language is not Turkish, Azeri or Lithuanian (tr, az, lt): String.toLowerCase() reads Locale.getDefault(), and only those three change how an ASCII letter is lowered";
 
+/// The class of `String.CASE_INSENSITIVE_ORDER`.
+pub const IGNORING_CASE: &str = "java/lang/String$CaseInsensitiveComparator";
+
 /// Whether the engine models `String.name(descriptor)` here.
 pub fn models(name: &str, descriptor: &str) -> bool {
+    if (name, descriptor) == ("compareToIgnoreCase", "(Ljava/lang/String;)I") { return true; }
     if name == "compareTo" && matches!(descriptor, "(Ljava/lang/String;)I" | "(Ljava/lang/Object;)I") { return true; }
     if matches!((name, descriptor), ("startsWith", "(Ljava/lang/String;I)Z") | ("equalsIgnoreCase", "(Ljava/lang/String;)Z")) { return true; }
     matches!(
@@ -616,6 +624,53 @@ impl Engine<'_> {
         Some(Ok(None))
     }
 
+    /// `one.compareToIgnoreCase(two)`: the first pair of units that differ in more than case says by how much, each as a
+    /// small letter, and where none does the lengths. That is the JDK's rule for units below 128. A wider unit may have a
+    /// case among the others, and stays the JDK's to say where no pair before it tells the two apart.
+    pub(super) fn compare_ignoring_case(&mut self, path: &mut Path, one: Option<usize>, two: Option<usize>) -> Step {
+        const GAP: (&str, &str, &str) = (STRING, "compareToIgnoreCase", "(Ljava/lang/String;)I");
+        for of in [one, two].into_iter().flatten().filter(|of| path.objects[*of].class != STRING).collect::<Vec<_>>() {
+            if path.objects[of].assumed { return self.of_unknown_class(path, of, "a String comparison bridge cast"); }
+            return self.raise(path, "java/lang/ClassCastException");
+        }
+        let left = match self.string_argument(path, one, GAP) { Ok(content) => content, Err(step) => return step };
+        let right = match self.string_argument(path, two, GAP) { Ok(content) => content, Err(step) => return step };
+        let mut result = self.b.sub(&left.length, &right.length);
+        let mut unknown = FALSE;
+        for (i, (x, y)) in left.cells.iter().zip(&right.cells).enumerate().rev() {
+            let index = self.b.constant(i as i64, 32);
+            let within = [&left.length, &right.length].map(|length| self.b.ult(&index, length));
+            let live = self.b.and(within[0], within[1]);
+            let narrow = [x, y].map(|unit| self.b.ult(unit, &self.b.constant(128, 16)));
+            let narrow = self.b.and(narrow[0], narrow[1]);
+            let small = [x, y].map(|unit| self.small_letter(unit));
+            let same = self.b.eq(&small[0], &small[1]);
+            let told = self.b.and(narrow, -same);
+            let told = self.b.and(live, told);
+            let by = self.b.sub(&self.b.zext(&small[0], 32), &self.b.zext(&small[1], 32));
+            result = self.b.ite_bits(told, &by, &result);
+            let equal = self.b.eq(x, y);
+            let wide = self.b.and(-narrow, -equal);
+            let wide = self.b.and(live, wide);
+            let open = self.b.or(wide, unknown);
+            unknown = self.b.and(-told, open);
+        }
+        self.branch_gap_or(path, unknown, (GapKind::JdkPrimitiveMethod, GAP.0, GAP.1, GAP.2), move |engine, path| {
+            engine.push(path, Val::I(result));
+            engine.advance(path);
+        })
+    }
+
+    /// A unit with a capital letter of A to Z made the small one.
+    fn small_letter(&mut self, unit: &Bits) -> Bits {
+        let below = self.b.ult(unit, &self.b.constant(0x41, 16));
+        let above = self.b.ult(&self.b.constant(0x5A, 16), unit);
+        let mut small = unit.clone();
+        let capital = self.b.and(-below, -above);
+        small[5] = self.b.or(capital, unit[5]);
+        small
+    }
+
     /// The String methods of this module on the String `o` of content `s`: see the module's notes.
     pub(super) fn string_method_on_content(&mut self, path: &mut Path, o: usize, s: &Array, name: &str, descriptor: &str, args: &[Val]) -> Step {
         match (name, descriptor, args) {
@@ -645,6 +700,7 @@ impl Engine<'_> {
                 self.advance(path);
                 Ok(None)
             }
+            ("compareToIgnoreCase", "(Ljava/lang/String;)I", [Val::R(other)]) => self.compare_ignoring_case(path, Some(o), *other),
             ("equalsIgnoreCase", "(Ljava/lang/String;)Z", [Val::R(None)]) => {
                 self.push_truth(path, FALSE);
                 Ok(None)

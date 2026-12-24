@@ -93,6 +93,47 @@ public final class H {
     public static final class Kept {
         private Kept() {}
 
+        /** Room that grows by pieces: what is written next stands in the last one. */
+        public static void pieces(int n, int k) {
+            if (out(n, k)) return;
+            int start = 0;
+            int room = 1;
+            int count = 0;
+            for (int i = 0; i < n; i++) {
+                if (count - start == room) {
+                    start += room;
+                    room <<= 1;
+                }
+                check(count - start < room);
+                count++;
+            }
+        }
+
+        /** A window that moves with a position and a mark in it, and a position that goes back to the mark. */
+        public static void window(int n, int k) {
+            if (out(n, k)) return;
+            int start = 0;
+            int at = 0;
+            int marked = 0;
+            for (int i = 0; i < n; i++) {
+                int what = i & 3;
+                if (what == 0) {
+                    if (at - start < 4) {
+                        at++;
+                    }
+                } else if (what == 1) {
+                    marked = at;
+                } else if (what == 2) {
+                    at = marked;
+                } else {
+                    start += 5;
+                    at += 5;
+                    marked += 5;
+                }
+            }
+            check(at - start <= 4 && at >= start);
+        }
+
         /** A buffer that is replaced by a longer one when it is full. */
         public static void grows(int n, int k) {
             if (out(n, k)) return;
@@ -270,6 +311,53 @@ public final class H {
     /** Claims that a late iteration breaks. */
     public static final class Broken {
         private Broken() {}
+
+        /** The last piece is one shorter late. */
+        public static void pieces(int n, int k) {
+            if (out(n, k)) return;
+            int start = 0;
+            int room = 1;
+            int count = 0;
+            for (int i = 0; i < n; i++) {
+                if (count - start == room) {
+                    start += room;
+                    room <<= 1;
+                }
+                check(count - start < room);
+                count++;
+                if (i == 6) {
+                    room--;
+                }
+            }
+        }
+
+        /** The mark leaves the window late, and the position follows it. */
+        public static void window(int n, int k) {
+            if (out(n, k)) return;
+            int start = 0;
+            int at = 0;
+            int marked = 0;
+            for (int i = 0; i < n; i++) {
+                int what = i & 3;
+                if (what == 0) {
+                    if (at - start < 4) {
+                        at++;
+                    }
+                } else if (what == 1) {
+                    marked = at;
+                    if (i == 9) {
+                        marked += 9;
+                    }
+                } else if (what == 2) {
+                    at = marked;
+                } else {
+                    start += 5;
+                    at += 5;
+                    marked += 5;
+                }
+            }
+            check(at - start <= 4 && at >= start);
+        }
 
         /** The buffer is replaced by a short one late. */
         public static void grows(int n, int k) {

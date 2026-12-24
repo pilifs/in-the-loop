@@ -1923,18 +1923,37 @@ fn a_wrapped_stream_gives_the_bytes_in_order_and_takes_back_what_was_marked() {
 }
 
 /// The encoder of UTF-8 runs as the JDK's own bytecode: for every character, every two and every room of up to four bytes it
-/// writes what the encoding says, and takes nothing of what it does not write.
+/// writes what the encoding says, and takes nothing of what it does not write. Of a String it writes what it does of an array.
 #[test]
 fn an_encoder_writes_the_bytes_of_every_character_and_pair_or_none_of_them() {
     jvmcontract::tool_tier!();
     let Some(classes) = classes() else { return };
     assert!(Command::new("java").arg("-cp").arg(classes).arg("claims.Encoders").status().unwrap().success());
-    for name in ["unit", "two", "room"] {
+    for name in ["unit", "two", "room", "overText"] {
         proved(classes, &format!("claims.Encoders#{name}"), 8);
     }
     for name in ["unitIsByte", "takesAnyway"] {
         let o = run(&options(classes, &format!("claims.Encoders#{name}"), 8, name));
         assert_eq!(o.verdict, Verdict::Violation, "{name}: {}", o.output);
+    }
+}
+
+/// Both ends of a deque that grows from room for one, as Spring keeps the buffers of a stream, and a map whose keys are
+/// compared without their case, as Commons IO keeps its charsets by name, run as the JDK's own bytecode. A stream compared with
+/// `System.in`, as in fastutil, is another one. A false claim beside each is refuted.
+#[test]
+fn a_deque_and_a_map_without_case_do_what_their_definitions_say() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let sampled = Command::new("java").arg("-cp").arg(classes).args(["claims.Sorted", "2000"]).output().expect("java runs");
+    assert_eq!(String::from_utf8_lossy(&sampled.stdout).trim(), "ok", "{}", String::from_utf8_lossy(&sampled.stderr));
+    proved(classes, "claims.Deques#ended", 3);
+    for (name, bound) in [("caseless", 2), ("named", 3), ("listed", 3), ("viewed", 3), ("notTheInput", 2)] {
+        proved(classes, &format!("claims.Sorted#{name}"), bound);
+    }
+    for target in ["claims.Deques#oldestFirst", "claims.Sorted#apart"] {
+        let o = run(&options(classes, target, 3, &target.replace(['.', '#'], "-")));
+        assert_eq!(o.verdict, Verdict::Violation, "{target}: {}", o.output);
     }
 }
 

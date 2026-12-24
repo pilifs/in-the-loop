@@ -133,6 +133,59 @@ public final class Cursors {
         return true;
     }
 
+    /** Room that grows piece by piece, as a stream's list of buffers does: what is written next stands in the last piece. */
+    static final class Pieces {
+        int start;
+        int room;
+        int count;
+
+        Pieces(int room) {
+            this.room = room;
+        }
+
+        void write() {
+            int at = count - start;
+            if (at == room) {
+                start += room;
+                room = Math.max(room << 1, 1);
+                at = 0;
+            }
+            if (at < 0 || at >= room) {
+                throw new IndexOutOfBoundsException();
+            }
+            count++;
+        }
+    }
+
+    /** Any number of units into pieces of growing size. That each finds room is a relation of three numbers. */
+    public static boolean inPieces(int room, int steps) {
+        Pieces out = new Pieces(room);
+        for (int i = 0; i < steps; i++) {
+            out.write();
+        }
+        return out.count == steps;
+    }
+
+    /** A copy made first of what a source has, beside the source, through any number of reads. It is one where the mask is 255. */
+    public static boolean copied(byte[] units, int mask, int steps) {
+        int[] copy = new int[units.length];
+        for (int i = 0; i < copy.length; i++) {
+            copy[i] = units[i] & mask;
+        }
+        java.io.ByteArrayInputStream in = new java.io.ByteArrayInputStream(units);
+        int at = 0;
+        for (int i = 0; i < steps; i++) {
+            int want = at < copy.length ? copy[at] : -1;
+            if (in.read() != want) {
+                return false;
+            }
+            if (want >= 0) {
+                at++;
+            }
+        }
+        return true;
+    }
+
     /** Has nothing to initialize. */
     static final class Quiet {
         static int one(int n) {

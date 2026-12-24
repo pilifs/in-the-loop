@@ -230,9 +230,9 @@ fn native_to_string(m: &mut Machine, r: Ref) -> Exec<JStr> {
         Native::String(s) => s,
         Native::Boxed { class, value } => primitive_units(value, &boxed_type(&class)),
         Native::StringBuilder(s) => s,
-        Native::List { elements, .. } | Native::Set { elements, .. } => {
+        Native::List { .. } | Native::Set { .. } => {
             let mut parts = Vec::new();
-            for e in elements {
+            for e in collection_elements(m, Value::Ref(r))? {
                 parts.push(to_java_string(m, e, &Type::object("java/lang/Object"))?);
             }
             let mut out = JStr::from("[");
@@ -240,9 +240,9 @@ fn native_to_string(m: &mut Machine, r: Ref) -> Exec<JStr> {
             out.push_str("]");
             out
         }
-        Native::Map { entries, .. } => {
+        Native::Map { entries, in_order, .. } => {
             let mut parts = Vec::new();
-            for (k, v) in entries {
+            for (k, v) in listed(entries, in_order)? {
                 let mut part = to_java_string(m, k, &Type::object("java/lang/Object"))?;
                 part.push_str("=");
                 part.push(&to_java_string(m, v, &Type::object("java/lang/Object"))?);
@@ -339,7 +339,7 @@ fn native_equals(m: &mut Machine, r: Ref, other: Value) -> Exec<bool> {
     if let (Object::Native(Native::Map { entries, .. }), Object::Instance { class, .. }) = (m.heap.get(r), m.heap.get(o)) {
         if class == "java/util/HashMap" {
             let entries = entries.clone();
-            let other = map_entries(m, other)?;
+            let other = map_entries(m, other)?.0;
             return equal_map_entries(m, &entries, &other);
         }
     }
@@ -492,8 +492,8 @@ pub fn new_jdk_object(m: &mut Machine, class: &str) -> Exec<Value> {
         // A String the program constructs: `<init>` gives it its contents (`invoke_special_jdk`).
         "java/lang/String" => Native::String(JStr::new()),
         "java/util/ArrayList" | "java/util/LinkedList" => Native::List { elements: Vec::new(), mutable: true },
-        "java/util/HashMap" | "java/util/LinkedHashMap" | "java/util/TreeMap" => Native::Map { entries: Vec::new(), mutable: true },
-        "java/util/HashSet" | "java/util/LinkedHashSet" | "java/util/TreeSet" => Native::Set { elements: Vec::new(), mutable: true },
+        "java/util/HashMap" | "java/util/LinkedHashMap" => Native::Map { entries: Vec::new(), mutable: true, in_order: class == "java/util/LinkedHashMap" },
+        "java/util/HashSet" | "java/util/LinkedHashSet" => Native::Set { elements: Vec::new(), mutable: true, in_order: class == "java/util/LinkedHashSet" },
         "java/lang/Object" | "java/util/concurrent/ConcurrentLinkedQueue" | crate::bmc::runtime::REENTRANT_LOCK => return Ok(Value::Ref(m.alloc(Object::Instance { class: class.into(), fields: Default::default(), base: Base::Object }))),
         _ if m.cp.is_subtype(class, "java/lang/Throwable") => Native::Throwable { class: class.into(), message: None, cause: None, suppressed: None },
         _ => return unsupported(format!("new {}", class.replace('/', "."))),
@@ -606,11 +606,11 @@ pub fn invoke_special_jdk(m: &mut Machine, r: Ref, owner: &str, name: &str, desc
             *m.heap.get_mut(r) = Object::Native(Native::List { elements, mutable: true });
             if owner == "java/util/ArrayList" { m.array_list_mod_count.insert(r, 0); }
         }
-        Native::Set { .. } => {
+        Native::Set { in_order, .. } => {
             let mut elements = Vec::new();
             hash_capacity(m, descriptor, &args)?;
             if descriptor == "(Ljava/util/Collection;)V" {
-                for e in collection_elements(m, args[0])? {
+                for e in if in_order { collection_elements(m, args[0])? } else { members(m, args[0])? } {
                     if !contains(m, &elements, e)? {
                         elements.push(e);
                     }
@@ -618,16 +618,19 @@ pub fn invoke_special_jdk(m: &mut Machine, r: Ref, owner: &str, name: &str, desc
             } else if !matches!(descriptor, "()V" | "(I)V" | "(IF)V") {
                 return unsupported(format!("HashSet.<init>{descriptor}"));
             }
-            *m.heap.get_mut(r) = Object::Native(Native::Set { elements, mutable: true });
+            *m.heap.get_mut(r) = Object::Native(Native::Set { elements, mutable: true, in_order });
         }
-        Native::Map { .. } => {
+        Native::Map { in_order, .. } => {
             hash_capacity(m, descriptor, &args)?;
             let entries = match descriptor {
                 "()V" | "(I)V" | "(IF)V" => Vec::new(),
-                "(Ljava/util/Map;)V" => map_entries(m, args[0])?,
+                "(Ljava/util/Map;)V" => {
+                    let (entries, known) = map_entries(m, args[0])?;
+                    if in_order { listed(entries, known)? } else { entries }
+                }
                 _ => return unsupported(format!("HashMap.<init>{descriptor}")),
             };
-            *m.heap.get_mut(r) = Object::Native(Native::Map { entries, mutable: true });
+            *m.heap.get_mut(r) = Object::Native(Native::Map { entries, mutable: true, in_order });
         }
         other => return unsupported(format!("{}.<init>", other.class_name().replace('/', "."))),
     }
@@ -712,6 +715,14 @@ pub fn invoke_inherited(m: &mut Machine, r: Ref, owner: &str, name: &str, descri
     match (name, descriptor) {
         ("getClass", "()Ljava/lang/Class;") => return Ok(Some(m.class_object(&Type::Object(class)))),
         ("equals", "(Ljava/lang/Object;)Z") => return Ok(Some(Value::bool(args[0] == Value::Ref(r)))),
+        // `String.CASE_INSENSITIVE_ORDER`. Both arguments are cast to String before either is read.
+        ("compare", "(Ljava/lang/Object;Ljava/lang/Object;)I" | "(Ljava/lang/String;Ljava/lang/String;)I") if class == crate::bmc::strings::IGNORING_CASE => {
+            if args.iter().filter_map(|arg| arg.as_ref()).any(|arg| m.class_of(arg) != "java/lang/String") {
+                return Err(m.throw("java/lang/ClassCastException", None));
+            }
+            let Some(one) = args[0].as_ref() else { return Err(m.npe()) };
+            return invoke_native_virtual(m, one, "java/lang/String", "compareToIgnoreCase", "(Ljava/lang/String;)I", vec![args[1]]);
+        }
         _ => {}
     }
     match base {
@@ -819,16 +830,34 @@ pub fn invoke_on_array(m: &mut Machine, r: Ref, name: &str, descriptor: &str, ar
 
 // Helpers over collections
 
-fn collection_elements(m: &mut Machine, v: Value) -> Exec<Vec<Value>> {
+/// `elements`, where they are in the order in which a JVM lists them. Of two or more in another order nothing is said: a
+/// replay that took the order they came in for the JVM's would confirm a counterexample that no JVM repeats.
+fn listed<T>(elements: Vec<T>, in_order: bool) -> Exec<Vec<T>> {
+    if in_order || elements.len() < 2 { return Ok(elements); }
+    unsupported("the order in which a JVM lists a HashSet, a HashMap, or what Set.of or Map.of made")
+}
+
+/// The elements of a collection, for a use that their order makes no difference to.
+fn members(m: &mut Machine, v: Value) -> Exec<Vec<Value>> {
+    match v.as_ref().map(|r| m.heap.get(r)) {
+        Some(Object::Native(Native::Set { elements, .. })) => Ok(elements.clone()),
+        _ => collection_elements(m, v),
+    }
+}
+
+/// The elements of a collection or an array in the order in which a JVM lists them.
+pub(super) fn collection_elements(m: &mut Machine, v: Value) -> Exec<Vec<Value>> {
     let Some(r) = v.as_ref() else { return Err(m.npe()) };
     match m.heap.get(r) {
-        Object::Native(Native::List { elements, .. }) | Object::Native(Native::Set { elements, .. }) => Ok(elements.clone()),
+        Object::Native(Native::List { elements, .. }) => Ok(elements.clone()),
+        Object::Native(Native::Set { elements, in_order, .. }) => listed(elements.clone(), *in_order),
         Object::Native(Native::ArrayListSubList { root, offset, length, expected_mod_count, .. }) => {
             if m.array_list_mod_count.get(root) != Some(expected_mod_count) { return Err(m.throw("java/util/ConcurrentModificationException", None)); }
             let Object::Native(Native::List { elements, .. }) = m.heap.get(*root) else { return unsupported("sublist without its root"); };
             Ok(elements[*offset..*offset + *length].to_vec())
         }
-        Object::Instance { class, .. } if matches!(class.as_str(), "java/util/HashMap$KeySet" | "java/util/HashMap$EntrySet" | "java/util/Arrays$ArrayList") => {
+        Object::Instance { class, .. } if matches!(class.as_str(), "java/util/HashMap$KeySet" | "java/util/HashMap$EntrySet" | "java/util/Arrays$ArrayList"
+            | "java/util/TreeSet" | "java/util/TreeMap$KeySet" | "java/util/TreeMap$EntrySet" | "java/util/TreeMap$Values") => {
             let it = m.call_virtual(v, "java/lang/Iterable", "iterator", "()Ljava/util/Iterator;", vec![])?.expect("iterator reference");
             let mut elements = Vec::new();
             while m.call_virtual(it, "java/util/Iterator", "hasNext", "()Z", vec![])?.expect("hasNext result").as_int() != 0 {
@@ -841,17 +870,18 @@ fn collection_elements(m: &mut Machine, v: Value) -> Exec<Vec<Value>> {
     }
 }
 
-fn map_entries(m: &mut Machine, v: Value) -> Exec<Vec<(Value, Value)>> {
+/// The entries of a map, and whether they are in the order in which a JVM lists them.
+fn map_entries(m: &mut Machine, v: Value) -> Exec<(Vec<(Value, Value)>, bool)> {
     let Some(r) = v.as_ref() else { return Err(m.npe()) };
     match m.heap.get(r) {
-        Object::Native(Native::Map { entries, .. }) => Ok(entries.clone()),
-        Object::Instance { class, .. } if class == "java/util/HashMap" => {
+        Object::Native(Native::Map { entries, in_order, .. }) => Ok((entries.clone(), *in_order)),
+        Object::Instance { class, .. } if matches!(class.as_str(), "java/util/HashMap" | "java/util/TreeMap") => {
             let set = m.call_virtual(v, "java/util/Map", "entrySet", "()Ljava/util/Set;", vec![])?.expect("entry set");
             collection_elements(m, set)?.into_iter().map(|node| {
                 let key = m.call_virtual(node, "java/util/Map$Entry", "getKey", "()Ljava/lang/Object;", vec![])?.expect("entry key");
                 let value = m.call_virtual(node, "java/util/Map$Entry", "getValue", "()Ljava/lang/Object;", vec![])?.expect("entry value");
                 Ok((key, value))
-            }).collect()
+            }).collect::<Exec<_>>().map(|entries| (entries, true))
         }
         _ => unsupported(format!("{} is not a modelled Map", m.class_of(r).replace('/', "."))),
     }
@@ -1021,8 +1051,8 @@ pub fn invoke_native_virtual(m: &mut Machine, r: Ref, _owner: &str, name: &str, 
         Native::StringBuilder(s) => string_builder_method(m, r, s, name, descriptor, &args),
         Native::Boxed { class, value } => boxed_method(m, r, &class, value, name, descriptor, &args).map(Some),
         Native::List { elements, mutable } => list_method(m, r, elements, mutable, name, descriptor, &args),
-        Native::Set { elements, mutable } => set_method(m, r, elements, mutable, name, descriptor, &args),
-        Native::Map { entries, mutable } => map_method(m, r, entries, mutable, name, descriptor, &args),
+        Native::Set { elements, mutable, in_order } => set_method(m, r, elements, mutable, in_order, name, descriptor, &args),
+        Native::Map { entries, mutable, in_order } => map_method(m, r, entries, mutable, in_order, name, descriptor, &args),
         Native::ArrayListSubList { root, offset, length, expected_mod_count, .. } => {
             if (name, descriptor) == ("subList", "(II)Ljava/util/List;") {
                 return array_sublist(m, root, Some(r), offset, length, expected_mod_count, &args).map(Some);
@@ -1466,10 +1496,6 @@ fn string_method(m: &mut Machine, r: Ref, s: &JStr, name: &str, descriptor: &str
     })
 }
 
-fn utf16_of(s: &str) -> Vec<u16> {
-    s.encode_utf16().collect()
-}
-
 /// The code units of a code point `indexOf(int)` searches for: one for a BMP code point, a surrogate included,
 /// two for a supplementary one, and `None` for a value that is no code point, which no String contains.
 fn code_point_units(c: i32) -> Option<JStr> {
@@ -1747,7 +1773,7 @@ fn list_method(m: &mut Machine, r: Ref, mut elements: Vec<Value>, mutable: bool,
         }
         ("contains", _) => Some(Value::bool(contains(m, &elements, args[0])?)),
         ("containsAll", _) => {
-            let others = collection_elements(m, args[0])?;
+            let others = members(m, args[0])?;
             for o in others {
                 if !contains(m, &elements, o)? {
                     return Ok(Some(Value::Int(0)));
@@ -1897,7 +1923,8 @@ fn list_method(m: &mut Machine, r: Ref, mut elements: Vec<Value>, mutable: bool,
     })
 }
 
-fn set_method(m: &mut Machine, r: Ref, mut elements: Vec<Value>, mutable: bool, name: &str, descriptor: &str, args: &[Value]) -> Exec<Option<Value>> {
+#[allow(clippy::too_many_arguments)]
+fn set_method(m: &mut Machine, r: Ref, mut elements: Vec<Value>, mutable: bool, in_order: bool, name: &str, descriptor: &str, args: &[Value]) -> Exec<Option<Value>> {
     let write = |m: &mut Machine| -> Exec<()> {
         if !mutable {
             return Err(immutable(m));
@@ -1909,7 +1936,7 @@ fn set_method(m: &mut Machine, r: Ref, mut elements: Vec<Value>, mutable: bool, 
         "isEmpty" => Some(Value::bool(elements.is_empty())),
         "contains" => Some(Value::bool(contains(m, &elements, args[0])?)),
         "containsAll" => {
-            let others = collection_elements(m, args[0])?;
+            let others = members(m, args[0])?;
             for o in others {
                 if !contains(m, &elements, o)? {
                     return Ok(Some(Value::Int(0)));
@@ -1917,33 +1944,36 @@ fn set_method(m: &mut Machine, r: Ref, mut elements: Vec<Value>, mutable: bool, 
             }
             Some(Value::Int(1))
         }
-        "iterator" => Some(Value::Ref(m.alloc_native(Native::Iterator { elements, position: 0, immutable: !mutable }))),
+        "iterator" => {
+            let elements = listed(elements, in_order)?;
+            Some(Value::Ref(m.alloc_native(Native::Iterator { elements, position: 0, immutable: !mutable })))
+        }
         "forEach" => {
-            for e in elements {
+            for e in listed(elements, in_order)? {
                 m.call_virtual(args[0], "java/util/function/Consumer", "accept", "(Ljava/lang/Object;)V", vec![e])?;
             }
             None
         }
-        "toArray" => Some(m.new_array_of(Type::object("java/lang/Object"), elements)),
+        "toArray" => Some(m.new_array_of(Type::object("java/lang/Object"), listed(elements, in_order)?)),
         "add" => {
             write(m)?;
             let added = !contains(m, &elements, args[0])?;
             if added {
                 elements.push(args[0]);
             }
-            *m.heap.get_mut(r) = Object::Native(Native::Set { elements, mutable });
+            *m.heap.get_mut(r) = Object::Native(Native::Set { elements, mutable, in_order });
             Some(Value::bool(added))
         }
         "addAll" => {
             write(m)?;
             let mut changed = false;
-            for o in collection_elements(m, args[0])? {
+            for o in if in_order { collection_elements(m, args[0])? } else { members(m, args[0])? } {
                 if !contains(m, &elements, o)? {
                     elements.push(o);
                     changed = true;
                 }
             }
-            *m.heap.get_mut(r) = Object::Native(Native::Set { elements, mutable });
+            *m.heap.get_mut(r) = Object::Native(Native::Set { elements, mutable, in_order });
             Some(Value::bool(changed))
         }
         "remove" => {
@@ -1952,12 +1982,12 @@ fn set_method(m: &mut Machine, r: Ref, mut elements: Vec<Value>, mutable: bool, 
             if i >= 0 {
                 elements.remove(i as usize);
             }
-            *m.heap.get_mut(r) = Object::Native(Native::Set { elements, mutable });
+            *m.heap.get_mut(r) = Object::Native(Native::Set { elements, mutable, in_order });
             Some(Value::bool(i >= 0))
         }
         "clear" => {
             write(m)?;
-            *m.heap.get_mut(r) = Object::Native(Native::Set { elements: Vec::new(), mutable });
+            *m.heap.get_mut(r) = Object::Native(Native::Set { elements: Vec::new(), mutable, in_order });
             None
         }
         "stream" => return unsupported("streams are not modelled"),
@@ -1965,7 +1995,8 @@ fn set_method(m: &mut Machine, r: Ref, mut elements: Vec<Value>, mutable: bool, 
     })
 }
 
-fn map_method(m: &mut Machine, r: Ref, mut entries: Vec<(Value, Value)>, mutable: bool, name: &str, descriptor: &str, args: &[Value]) -> Exec<Option<Value>> {
+#[allow(clippy::too_many_arguments)]
+fn map_method(m: &mut Machine, r: Ref, mut entries: Vec<(Value, Value)>, mutable: bool, in_order: bool, name: &str, descriptor: &str, args: &[Value]) -> Exec<Option<Value>> {
     let write = |m: &mut Machine| -> Exec<()> {
         if !mutable {
             return Err(immutable(m));
@@ -1998,14 +2029,14 @@ fn map_method(m: &mut Machine, r: Ref, mut entries: Vec<(Value, Value)>, mutable
         }
         "keySet" => {
             let keys = entries.iter().map(|(k, _)| *k).collect();
-            Some(Value::Ref(m.alloc_native(Native::Set { elements: keys, mutable: false })))
+            Some(Value::Ref(m.alloc_native(Native::Set { elements: keys, mutable: false, in_order })))
         }
         "values" => {
-            let values = entries.iter().map(|(_, v)| *v).collect();
+            let values = listed(entries, in_order)?.iter().map(|(_, v)| *v).collect();
             Some(new_list(m, values, false))
         }
         "forEach" => {
-            for (k, v) in entries {
+            for (k, v) in listed(entries, in_order)? {
                 m.call_virtual(args[0], "java/util/function/BiConsumer", "accept", "(Ljava/lang/Object;Ljava/lang/Object;)V", vec![k, v])?;
             }
             None
@@ -2023,7 +2054,7 @@ fn map_method(m: &mut Machine, r: Ref, mut entries: Vec<(Value, Value)>, mutable
                     Value::Null
                 }
             };
-            *m.heap.get_mut(r) = Object::Native(Native::Map { entries, mutable });
+            *m.heap.get_mut(r) = Object::Native(Native::Map { entries, mutable, in_order });
             Some(old)
         }
         "putIfAbsent" => {
@@ -2035,7 +2066,7 @@ fn map_method(m: &mut Machine, r: Ref, mut entries: Vec<(Value, Value)>, mutable
                     Value::Null
                 }
             };
-            *m.heap.get_mut(r) = Object::Native(Native::Map { entries, mutable });
+            *m.heap.get_mut(r) = Object::Native(Native::Map { entries, mutable, in_order });
             Some(old)
         }
         "remove" => {
@@ -2044,12 +2075,12 @@ fn map_method(m: &mut Machine, r: Ref, mut entries: Vec<(Value, Value)>, mutable
                 Some(i) => entries.remove(i).1,
                 None => Value::Null,
             };
-            *m.heap.get_mut(r) = Object::Native(Native::Map { entries, mutable });
+            *m.heap.get_mut(r) = Object::Native(Native::Map { entries, mutable, in_order });
             Some(old)
         }
         "clear" => {
             write(m)?;
-            *m.heap.get_mut(r) = Object::Native(Native::Map { entries: Vec::new(), mutable });
+            *m.heap.get_mut(r) = Object::Native(Native::Map { entries: Vec::new(), mutable, in_order });
             None
         }
         "entrySet" | "stream" | "compute" | "computeIfAbsent" | "merge" => return unsupported(format!("Map.{name} is not modelled")),
@@ -2575,11 +2606,11 @@ pub fn invoke_static_jdk(m: &mut Machine, owner: &str, name: &str, descriptor: &
                         }
                         unique.push(e);
                     }
-                    Value::Ref(m.alloc_native(Native::Set { elements: unique, mutable: false }))
+                    Value::Ref(m.alloc_native(Native::Set { elements: unique, mutable: false, in_order: false }))
                 }
             }
             "copyOf" => {
-                let elements = collection_elements(m, a[0])?;
+                let elements = if owner == "java/util/List" { collection_elements(m, a[0])? } else { members(m, a[0])? };
                 require_non_null_elements(m, &elements)?;
                 if owner == "java/util/List" {
                     // The list itself when List.of or copyOf made it (not a view such as subList's), as the JDK's.
@@ -2594,7 +2625,7 @@ pub fn invoke_static_jdk(m: &mut Machine, owner: &str, name: &str, descriptor: &
                             unique.push(e);
                         }
                     }
-                    Value::Ref(m.alloc_native(Native::Set { elements: unique, mutable: false }))
+                    Value::Ref(m.alloc_native(Native::Set { elements: unique, mutable: false, in_order: false }))
                 }
             }
             _ => return unsupported(format!("{}.{name}{descriptor}", owner.replace('/', "."))),
@@ -2618,11 +2649,11 @@ pub fn invoke_static_jdk(m: &mut Machine, owner: &str, name: &str, descriptor: &
                     }
                     entries.push((pair[0], pair[1]));
                 }
-                Value::Ref(m.alloc_native(Native::Map { entries, mutable: false }))
+                Value::Ref(m.alloc_native(Native::Map { entries, mutable: false, in_order: false }))
             }
             "copyOf" => {
-                let entries = map_entries(m, a[0])?;
-                Value::Ref(m.alloc_native(Native::Map { entries, mutable: false }))
+                let entries = map_entries(m, a[0])?.0;
+                Value::Ref(m.alloc_native(Native::Map { entries, mutable: false, in_order: false }))
             }
             _ => return unsupported(format!("Map.{name}{descriptor}")),
         },

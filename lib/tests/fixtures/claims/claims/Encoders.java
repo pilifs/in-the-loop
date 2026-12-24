@@ -65,6 +65,22 @@ public final class Encoders {
         return result.isOverflow() == !fits && result.isUnderflow() == fits && in.position() == (fits ? 1 : 0) && out.position() == (fits ? bytes(c).length : 0);
     }
 
+    /** A String as a buffer gives what the array of its units does, from the place it is opened at. */
+    public static boolean overText(char a, char b, int from) {
+        if (from < 0 || from > 2) return true;
+        String text = new String(new char[] {a, b});
+        CharBuffer in = CharBuffer.wrap(text, from, 2);
+        if (in.length() != 2 - from || in.position() != from || !in.isReadOnly()) return false;
+        if (from < 2 && CharBuffer.wrap(text).charAt(from) != (from == 0 ? a : b)) return false;
+        ByteBuffer out = ByteBuffer.allocate(8);
+        ByteBuffer want = ByteBuffer.allocate(8);
+        CoderResult result = StandardCharsets.UTF_8.newEncoder().encode(in, out, true);
+        CoderResult other = StandardCharsets.UTF_8.newEncoder().encode(CharBuffer.wrap(new char[] {a, b}, from, 2 - from), want, true);
+        if (result.isMalformed() != other.isMalformed() || out.position() != want.position()) return false;
+        for (int i = 0; i < out.position(); i++) if (out.get(i) != want.get(i)) return false;
+        return true;
+    }
+
     /** Wrong: a unit is a byte. */
     public static boolean unitIsByte(char c) throws CharacterCodingException {
         return high(c) || low(c) || StandardCharsets.UTF_8.newEncoder().encode(CharBuffer.wrap(new char[] {c})).limit() == 1;
@@ -82,7 +98,7 @@ public final class Encoders {
         char[] some = {0, 'a', 0x7F, 0x80, 0xE9, 0x7FF, 0x800, 0x20AC, 0xD7FF, 0xD800, 0xDBFF, 0xDC00, 0xDFFF, 0xE000, 0xFFFF};
         for (char a : some) {
             if (!unit(a)) throw new AssertionError((int) a);
-            for (char b : some) if (!two(a, b)) throw new AssertionError((int) a + " " + (int) b);
+            for (char b : some) if (!two(a, b) || !overText(a, b, 0) || !overText(a, b, 1) || !overText(a, b, 2)) throw new AssertionError((int) a + " " + (int) b);
             for (int room = 0; room < 5; room++) if (!room(a, room)) throw new AssertionError((int) a + " in " + room);
         }
         if (!unitIsByte('a') || unitIsByte('\u00E9') || !takesAnyway('\u00E9') || takesAnyway('\u20AC')) throw new AssertionError();

@@ -1402,11 +1402,13 @@ impl ClassPath {
             | ("java/util/ArrayDeque", "inc" | "dec", "(II)I")
             | ("java/util/ArrayDeque", "sub", "(III)I")
             | ("java/util/ArrayDeque", "elementAt" | "nonNullElementAt", "([Ljava/lang/Object;I)Ljava/lang/Object;")
+            | ("java/util/ArrayDeque", "circularClear", "([Ljava/lang/Object;II)V")
             | ("java/nio/ByteBuffer", "allocate", "(I)Ljava/nio/ByteBuffer;")
             | ("java/nio/ByteBuffer", "wrap", "([B)Ljava/nio/ByteBuffer;" | "([BII)Ljava/nio/ByteBuffer;")
             | ("java/nio/channels/Channels", "newChannel", "(Ljava/io/OutputStream;)Ljava/nio/channels/WritableByteChannel;")
             | ("java/nio/CharBuffer", "allocate", "(I)Ljava/nio/CharBuffer;")
             | ("java/nio/CharBuffer", "wrap", "([CII)Ljava/nio/CharBuffer;" | "([C)Ljava/nio/CharBuffer;")
+            | ("java/nio/CharBuffer", "wrap", "(Ljava/lang/CharSequence;II)Ljava/nio/CharBuffer;" | "(Ljava/lang/CharSequence;)Ljava/nio/CharBuffer;")
             | ("java/lang/String", "decodeASCII", "([BI[CII)I")
             | ("java/lang/String", "rangeCheck", "([CII)Ljava/lang/Void;")
             | ("java/lang/StringCoding", "countPositives", "([BII)I")
@@ -1423,6 +1425,7 @@ impl ClassPath {
             | ("java/util/Arrays", "spliterator", "([Ljava/lang/Object;II)Ljava/util/Spliterator;")
             | ("java/util/Collections", "unmodifiableSet", "(Ljava/util/Set;)Ljava/util/Set;")
             | ("java/util/Collections", "unmodifiableMap", "(Ljava/util/Map;)Ljava/util/Map;")
+            | ("java/util/Collections", "unmodifiableSortedMap", "(Ljava/util/SortedMap;)Ljava/util/SortedMap;")
             | ("java/util/Collections", "synchronizedMap", "(Ljava/util/Map;)Ljava/util/Map;")
             | ("java/util/Collections", "newSetFromMap", "(Ljava/util/Map;)Ljava/util/Set;")
             | ("java/util/Collections", "synchronizedSet", "(Ljava/util/Set;Ljava/lang/Object;)Ljava/util/Set;")
@@ -1754,7 +1757,7 @@ impl ClassPath {
 
     pub(crate) fn heap_buffer_owner(name: &str) -> bool {
         matches!(name, "java/nio/Buffer" | "java/nio/ByteBuffer" | "java/nio/CharBuffer"
-            | "java/nio/HeapByteBuffer" | "java/nio/HeapByteBufferR" | "java/nio/HeapCharBuffer")
+            | "java/nio/HeapByteBuffer" | "java/nio/HeapByteBufferR" | "java/nio/HeapCharBuffer" | "java/nio/StringCharBuffer")
     }
 
     pub(crate) fn platform_native(&self, member: &crate::classfile::MemberRef) -> bool {
@@ -1811,7 +1814,7 @@ impl ClassPath {
             &["9195c151584c60db712f4de7684f7d92ec5018e9a94621dd94d9512197172295"])
     }
 
-    /// Methods of an image-backed byte or char buffer with an ordinary Java heap array.
+    /// Methods of an image-backed byte or char buffer with an ordinary Java heap array, or of a char buffer over a CharSequence.
     /// Foreign segments and native memory operations keep their separate call boundaries.
     pub(crate) fn heap_buffer_method(&self, owner: &str, name: &str, desc: &str) -> Option<(Rc<ClassFile>, Method)> {
         if !Self::heap_buffer_owner(owner) || !matches!(name, "<init>" | "position" | "limit" | "capacity" | "remaining"
@@ -1820,7 +1823,7 @@ impl ClassPath {
             | "array" | "hasArray" | "arrayOffset" | "ix" | "isReadOnly" | "isDirect" | "nextGetIndex" | "nextPutIndex"
             | "get" | "put" | "checkIndex" | "createLimitException" | "createPositionException" | "mark" | "reset" | "order")
             // A char buffer is a CharSequence: the characters from its position to its limit.
-            && !(matches!(owner, "java/nio/CharBuffer" | "java/nio/HeapCharBuffer") && matches!(name, "toString" | "length" | "charAt" | "isEmpty")) { return None; }
+            && !(matches!(owner, "java/nio/CharBuffer" | "java/nio/HeapCharBuffer" | "java/nio/StringCharBuffer") && matches!(name, "toString" | "length" | "charAt" | "isEmpty")) { return None; }
         let Loaded { class, origin: Origin::Jdk } = self.load(owner).ok()?? else { return None };
         let method = class.method(name, desc)?.clone();
         if method.is_static() || method.code.is_none() { return None; }
@@ -1877,7 +1880,10 @@ impl ClassPath {
                 | ("java/util/ArrayDeque" | "java/util/Deque", "addFirst" | "addLast", "(Ljava/lang/Object;)V")
                 | ("java/util/ArrayDeque" | "java/util/Collection" | "java/util/Deque", "add", "(Ljava/lang/Object;)Z")
                 | ("java/util/ArrayDeque", "delete", "(I)Z")
-                | ("java/util/ArrayDeque" | "java/util/Deque", "pollLast" | "peekFirst" | "peekLast", "()Ljava/lang/Object;")
+                | ("java/util/ArrayDeque", "grow", "(I)V") | ("java/util/ArrayDeque", "newCapacity", "(II)I")
+                | ("java/util/ArrayDeque" | "java/util/Deque", "pollFirst" | "pollLast" | "peekFirst" | "peekLast" | "getFirst" | "getLast"
+                    | "removeFirst" | "removeLast", "()Ljava/lang/Object;")
+                | ("java/util/ArrayDeque" | "java/util/Deque" | "java/util/Collection", "clear", "()V")
                 | ("java/util/ArrayDeque" | "java/util/Deque" | "java/util/Collection" | "java/lang/Iterable", "iterator", "()Ljava/util/Iterator;")),
             "java/util/ArrayDeque$DeqIterator" => matches!((owner, name, desc),
                 ("java/util/ArrayDeque$DeqIterator", "<init>", "(Ljava/util/ArrayDeque;)V")
@@ -2396,6 +2402,9 @@ impl ClassPath {
             | "java/nio/charset/MalformedInputException" | "java/nio/charset/UnmappableCharacterException"
             | "java/util/Comparator" | "java/util/Comparators$NaturalOrderComparator"
             | "java/util/TimSort" | "java/util/ComparableTimSort" | "java/util/BitSet"
+            | "java/util/TreeMap" | "java/util/TreeMap$Entry" | "java/util/TreeMap$EntrySet" | "java/util/TreeMap$KeySet" | "java/util/TreeMap$Values"
+            | "java/util/TreeMap$PrivateEntryIterator" | "java/util/TreeMap$EntryIterator" | "java/util/TreeMap$KeyIterator" | "java/util/TreeMap$ValueIterator"
+            | "java/util/TreeSet" | "java/util/Collections$UnmodifiableSortedMap"
             | "java/util/Stack" | "java/util/Vector" | "java/util/Collections$SingletonList" | "java/util/Collections$SingletonSet" | "java/util/Collections$1"
             | "java/util/Collections$UnmodifiableList" | "java/util/Collections$UnmodifiableRandomAccessList"
             | "java/util/Collections$UnmodifiableCollection$1"

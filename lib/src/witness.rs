@@ -855,7 +855,7 @@ fn replay_in_untimed(cp: &ClassPath, layout: &Layout, prefix: Option<&str>, clas
             let text = match (&array, ret) {
                 (Some(data), Type::Array(element)) => self::array(data, element),
                 (_, Type::Object(_)) if result_fields_of.is_some() => object_fields(&m, v, result_fields_of.as_ref().expect("checked")),
-                _ => render::value(&mut m, v, ret).unwrap_or_else(|f| render::fault(&m, &f)),
+                _ => render::compared(&mut m, v, ret).unwrap_or_else(|f| render::fault(&m, &f)),
             };
             let returned = (ret.is_primitive() || array.is_some()).then_some(v);
             Replayed { outcome: text, returned, result_array: array, result_fields: fields, arrays_after: after, objects_after: Vec::new(), thrown: None, references: Vec::new(), views: Vec::new(), category: None, result_paths: BTreeMap::new(), object_paths: Vec::new() }

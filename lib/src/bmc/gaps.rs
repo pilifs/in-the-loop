@@ -1215,6 +1215,7 @@ impl<'a> Walker<'a> {
         if !put && (self.cp.numeric_assertion_flag(&declaring, name, descriptor)
             || (declaring.as_str(), name, descriptor) == ("java/io/File", "separatorChar", "C")
             || (declaring.as_str(), name, descriptor) == ("java/util/Arrays$LegacyMergeSort", "userRequested", "Z")
+            || (declaring.as_str(), name, descriptor) == ("java/lang/String", "CASE_INSENSITIVE_ORDER", "Ljava/util/Comparator;")
             || (name == "TYPE" && descriptor == "Ljava/lang/Class;" && Type::for_wrapper(&declaring).is_some())
             || ((declaring.as_str(), name, descriptor) == ("java/util/Collections", "EMPTY_LIST", "Ljava/util/List;") && self.cp.collections_empty_singleton("emptyList"))) { return; }
         let what = format!("{}.{name}", declaring.replace('/', "."));

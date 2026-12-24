@@ -1157,6 +1157,8 @@ enum Literal {
     /// The private Character cache as read by valueOf on its ASCII branch.
     AsciiBoxes,
     LineSeparator,
+    /// `String.CASE_INSENSITIVE_ORDER` ([`strings::IGNORING_CASE`]).
+    IgnoringCase,
     /// `Boolean.TRUE` or `Boolean.FALSE` ([`runtime::truth_constant`]).
     Truth(bool),
     /// A wrapper's mandated cache entry, distinct for each class and small value.
@@ -1630,6 +1632,8 @@ struct Engine<'a> {
     /// While an iteration is run to find a loop's invariant: the arrays read or written at an index that is no
     /// constant, by allocation, each with the index ([`loops`]).
     indexed: Option<Vec<(u64, Bits)>>,
+    /// The differences computed in that iteration, each by what was taken from what ([`Engine::subtracted`]).
+    differed: Vec<(Bits, Bits)>,
     /// The same loops by class, method and head, for [`Engine::summarize_at_entry`].
     known_loops: HashMap<(String, String, u32), loops::Known>,
     /// Of each loop whose head has had states of several structures, the locals that every iteration run so far leaves greater
@@ -1787,6 +1791,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         field_handles: Vec::new(),
         ties: Default::default(),
         indexed: None,
+        differed: Vec::new(),
         choices: Vec::new(),
         max_array_length: options.max_array_length,
         stage_lits: vec![None; STAGES.len()],
@@ -2867,6 +2872,7 @@ impl<'a> Engine<'a> {
                         Literal::JavaLangAccess(provider) => provider.as_str(),
                         Literal::AsciiBoxes => "[Ljava/lang/Character;",
                         Literal::LineSeparator => STRING,
+                        Literal::IgnoringCase => strings::IGNORING_CASE,
                         Literal::Truth(_) => runtime::BOOLEAN,
                         Literal::CachedIntegral(class, _) => class,
                         Literal::SmallInteger(_) => runtime::BIG_INTEGER,
@@ -4068,7 +4074,7 @@ impl<'a> Engine<'a> {
                 }
                 // Past the bound a loop that its code says goes round a few more times is followed to its end. Any other gets
                 // an invariant of the further iterations, or is left unwound ([`loops`]).
-                if !self.ends_soon(path, target, from) {
+                if !self.ends_soon(path, target, from)? {
                     return self.summarize(path, target, from);
                 }
             }
@@ -4618,6 +4624,15 @@ impl<'a> Engine<'a> {
                     return Ok(None);
                 }
                 let frame = path.frames.last().expect("a frame");
+                // `in == System.in`: a stream may read its source in another way where that is the terminal. No reference of a run
+                // is that object, since a read of the field for any other use is refused. That it is none is as the JVM starts.
+                if (member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()) == ("java/lang/System", "in", "Ljava/io/InputStream;")
+                    && matches!(frame.code.insns.get(frame.at + 1), Some(Insn::IfACmp(..))) {
+                    let input = self.alloc(path, "java/io/InputStream");
+                    self.push(path, Val::R(Some(input)));
+                    self.advance(path);
+                    return Ok(None);
+                }
                 if self.cp.properties_store_fence(&class, &member, frame.code.insns.get(frame.at + 1)) {
                     path.frames.last_mut().expect("a frame").at += 2;
                     return Ok(None);
@@ -4695,6 +4710,12 @@ impl<'a> Engine<'a> {
                     }).clone();
                     path.unbound_platform_value = Some(reason);
                     self.push(path, value);
+                    self.advance(path);
+                    return Ok(None);
+                }
+                if (declaring.as_str(), member.name.as_str(), member.descriptor.as_str()) == (STRING, "CASE_INSENSITIVE_ORDER", "Ljava/util/Comparator;") {
+                    let order = self.literal(path, Literal::IgnoringCase, strings::IGNORING_CASE);
+                    self.push(path, Val::R(Some(order)));
                     self.advance(path);
                     return Ok(None);
                 }
@@ -5667,7 +5688,7 @@ impl<'a> Engine<'a> {
                 path.objects[o].fields.insert("value".into(), Val::I(self.b.constant(i64::from(*truth), 32)));
                 o
             }
-            Literal::CollectionsEmptyList | Literal::CollectionsEmptySet | Literal::HashSetPresent | Literal::JavaLangAccess(_) | Literal::BasicBase64Decoder | Literal::BasicBase64Encoder | Literal::Unsafe | Literal::LookupOf(_) | Literal::Runtime => self.alloc(path, class),
+            Literal::CollectionsEmptyList | Literal::CollectionsEmptySet | Literal::HashSetPresent | Literal::JavaLangAccess(_) | Literal::BasicBase64Decoder | Literal::BasicBase64Encoder | Literal::Unsafe | Literal::LookupOf(_) | Literal::Runtime | Literal::IgnoringCase => self.alloc(path, class),
             Literal::LineSeparator => {
                 let o = self.alloc(path, STRING);
                 path.objects[o].limit = Some(runtime::LINE_SEPARATOR.into());
@@ -6395,6 +6416,10 @@ impl<'a> Engine<'a> {
             self.advance(path);
             return Ok(None);
         }
+        // What `String.CASE_INSENSITIVE_ORDER` says of two Strings is what `compareToIgnoreCase` does.
+        if let (false, strings::IGNORING_CASE, "compare", [Val::R(one), Val::R(two)]) = (special, path.objects[o].class.as_str(), member.name.as_str(), args.as_slice()) {
+            return self.compare_ignoring_case(path, *one, *two);
+        }
         // A String method the engine models on the content it holds, whichever type the call names: a
         // String's `equals` and `hashCode` are its own when a map calls them on a key it holds as an Object.
         if !special && path.objects[o].class == STRING {
@@ -6506,7 +6531,7 @@ impl<'a> Engine<'a> {
                     return self.enter_method(path, &member.owner, cf, method, full);
                 }
             }
-            if matches!(path.objects[o].class.as_str(), "java/nio/HeapByteBuffer" | "java/nio/HeapByteBufferR" | "java/nio/HeapCharBuffer")
+            if matches!(path.objects[o].class.as_str(), "java/nio/HeapByteBuffer" | "java/nio/HeapByteBufferR" | "java/nio/HeapCharBuffer" | "java/nio/StringCharBuffer")
                 && !path.objects[o].assumed && !path.objects[o].given && ClassPath::heap_buffer_owner(&member.owner) {
                 let target = if special { member.owner.clone() } else {
                     self.cp.find_method(&path.objects[o].class, &member.name, &member.descriptor)
@@ -7167,7 +7192,10 @@ impl<'a> Engine<'a> {
         let x = if width == 64 { self.pop_long(path)? } else { self.pop_int(path)? };
         let r = match op {
             ArithOp::Add => self.b.add(&x, &y),
-            ArithOp::Sub => self.b.sub(&x, &y),
+            ArithOp::Sub => {
+                self.subtracted(&x, &y);
+                self.b.sub(&x, &y)
+            }
             ArithOp::Mul => self.b.mul_lazy(&x, &y),
             ArithOp::Div | ArithOp::Rem => {
                 let zero = self.b.is_zero(&y);

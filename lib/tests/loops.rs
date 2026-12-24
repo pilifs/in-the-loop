@@ -10,8 +10,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
 
+use jvmcontract::classpath::ClassPath;
 use jvmcontract::property::{self, Outcome};
-use jvmcontract::{Engine, Verdict};
+use jvmcontract::{bmc, Engine, Verdict};
 
 const NO_JBMC: &str = "/nonexistent/jbmc";
 
@@ -139,19 +140,24 @@ fn what_only_the_invariant_admits_is_no_verdict_and_names_the_loop() {
     assert!(!o.output.contains("beyond the bound"), "{}", o.output);
 }
 
-/// A loop whose head is in another structure after every iteration stays the unwound loop it was, with why; and a loop in
-/// which no local grows is proved of the runs in which it ends, which the statement says.
+/// A loop that no invariant covers stays the unwound loop it was, with why: one that fills a text, and one whose head is in
+/// another structure after every iteration. And a loop in which no local grows is proved of the runs in which it ends, which
+/// the statement says.
 #[test]
 fn a_loop_that_is_not_covered_says_why_and_one_not_shown_to_end_is_stated() {
     jvmcontract::tool_tier!();
     let Some(classes) = classes() else { return };
-    // The bound is raised for as long as the time allows.
-    let mut o = options(classes, "chained", "result", "chained");
-    o.timeout_seconds = 4;
-    let o = run(&o);
-    assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
-    assert!(o.output.contains("a loop was not fully unwound with --unwind 3 (loops.Rounds.chained at pc 4; no invariant was found that covers its further iterations: an iteration changes "), "{}", o.output);
-    assert_eq!(attempts(&o).last(), Some(&(PAST, 3, false)));
+    // One attempt of the engine, since the ones a claim gets take turns by the clock.
+    let mut cp = ClassPath::new();
+    cp.add(classes).unwrap();
+    let cp = cp.with_default_jdk();
+    for (claim, at) in [("gathers", "gathered"), ("chains", "chained")] {
+        let out = bmc::check(&cp, "loops/Rounds", claim, &bmc::Options { unwind: 3, past: bmc::Past::Covered, ..Default::default() }).unwrap();
+        let problem = out.problem.unwrap_or_default();
+        assert_eq!(out.verdict, Verdict::Unverifiable, "{claim}: {problem}");
+        assert!(problem.starts_with(&format!("a loop was not fully unwound with --unwind 3 (loops.Rounds.{at} at pc ")), "{problem}");
+        assert!(problem.contains("no invariant was found that covers its further iterations: an iteration changes "), "{problem}");
+    }
     // An array that takes the place of another like it is no such change.
     let o = run(&options(classes, "renewed", "result == 1", "renewed"));
     assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
@@ -330,6 +336,31 @@ fn two_numbers_that_move_together_are_related_through_any_number_of_iterations()
     assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);
     let witness = o.counterexample.as_ref().expect("a witness");
     assert!(witness.input.contains("steps=0") && witness.input.contains("n=2"), "the least request that is not met: {}", witness.input);
+}
+
+/// A loop that copies an array is followed to its end where the solver says that the array is short, whatever becomes of the
+/// others: what it copied is known in the loop after it, which goes round any number of times and is covered.
+#[test]
+fn a_short_copy_is_known_in_the_loop_after_it() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let o = cursors(classes, "copied", "mask == 255 && steps >= 0");
+    assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
+    assert_eq!(attempts(&o), [(UP, 1, false), (ENTRY, 1, true)]);
+    let o = cursors(classes, "copied", "mask == 127 && steps >= 0");
+    assert_eq!(o.verdict, Verdict::Violation, "a negative byte is another number: {}", o.output);
+}
+
+/// How far a position is into the last of many pieces is a difference that the code computes. It stays within the piece's room
+/// through any number of steps, which no relation of two of the three numbers says.
+#[test]
+fn a_difference_is_related_to_a_third_number() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let o = cursors(classes, "inPieces", "room >= 0 && room <= 1024 && steps >= 0 && steps <= 1000000");
+    assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
+    let native = o.search.as_ref().and_then(|s| s.native.as_ref()).expect("the own checker's search");
+    assert!(native.relations.iter().any(|r| r == "loops.Cursors.inPieces at pc 11: Pieces.count - Pieces.start <= Pieces.room"), "{:?}", native.relations);
 }
 
 /// A wrapper that goes on counting once its source has ended keeps its relation with what holds instead: the count is

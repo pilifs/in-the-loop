@@ -890,6 +890,12 @@ pub const OPERATIONS: &[OperationEvidence] = &[
         level: EvidenceLevel::Tested, sampled_by: &["sameButForCase"], calls: &["equalsIgnoreCase(Ljava/lang/String;)Z"],
     },
     OperationEvidence {
+        operation: "java.lang.String.compareToIgnoreCase(Ljava/lang/String;)I", family: Family::String, source: STRINGS_SOURCE,
+        admits: "two Strings with content, by the small forms of A to Z, called on one of them or through String.CASE_INSENSITIVE_ORDER",
+        throws: &[NPE], leaves_out: &["a unit from U+0080 on beside another one, where no earlier place tells the two Strings apart"],
+        level: EvidenceLevel::Tested, sampled_by: &["orderedButForCase", "orderedByTheComparator"], calls: &["compareToIgnoreCase(Ljava/lang/String;)I"],
+    },
+    OperationEvidence {
         operation: "java.lang.String.startsWith(Ljava/lang/String;I)Z", family: Family::String, source: STRINGS_SOURCE,
         admits: "two UTF-16 strings and any signed offset, including the empty prefix at the end",
         throws: &[NPE], leaves_out: &["negative offset with a null prefix without the selected JDK's early false return"],
@@ -1420,7 +1426,7 @@ mod tests {
             assert_eq!(json["level"], "tested");
             assert!(json["sampled_by"].as_array().is_some_and(|c| !c.is_empty()), "{}", record.operation);
         }
-        assert_eq!(OPERATIONS.iter().filter(|r| r.family == Family::String).count(), 38);
+        assert_eq!(OPERATIONS.iter().filter(|r| r.family == Family::String).count(), 39);
         assert!(OPERATIONS.iter().any(|r| r.family == Family::List && r.throws.contains(&"java.lang.ArrayIndexOutOfBoundsException")));
     }
 

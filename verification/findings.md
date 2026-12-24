@@ -2900,6 +2900,18 @@ that did not execute can also cause refusal.
 - **Fixed by**: the interpreter leaves both to a JVM where it can't know the answer: arrays over 2^24 elements, and characters from U+0100 on. Below that it gives the JDK's answers. If the statement assumes that there is enough memory, a JVM that runs out of it during a replay shows nothing. Tests in [`claims.rs`](../lib/tests/claims.rs) compare with a JVM.
 - **Not checked**: whether an older derived contract covers characters from U+0100 on. Deriving it again now says so by stopping there.
 
+### VF-NEW-proof-03-listed-order: the checker's own interpreter could confirm a false counterexample about a set or a sorted map
+
+- **Status**: closed 2026-12-24 by the commit that adds this entry. No recorded answer rests on it.
+- **Raised**: 2026-12-24 on `claude-vm` by the brief [`proof-03-stateful-io`](../llm-dlc/loops/proof-03-stateful-io-results.md), while it admitted the JDK's own `TreeMap`.
+- **Found**: two versions can be equal and yet be reported as changed, "replayed in the interpreter". Both causes are in the checker from before the brief, `0dad3736c209`.
+  - **Listing.** The interpreter kept a `HashSet`, a `TreeSet`, a `TreeMap` and what `Set.of` and `Map.of` make in the order in which the elements came, and listed them so. A JVM lists the first by hash, sorts the next two, and orders the last two by a number it draws at its start. One version put `c + 2`, `c + 1` and `c` into a `TreeSet` and returned the first, the other returned `c`. The answer was "before 2, after 0". A JVM gives 0 for both.
+  - **Comparing.** The results of two versions are compared as text. Two equal `HashSet`s that were filled in another order had different texts, `[0, 1]` and `[1, 0]`.
+- **When it could happen**: for a counterexample found by JBMC, whose stubs return anything, or past an invariant. The checker's own engine refuses these collections or runs the JDK's code. It proves the two `HashSet` pairs equal, so the two engines contradicted each other.
+- **What rests on it**: nothing that is recorded. Where a result names such a collection beside a replay, the strict checker had refused the call, or the counterexample is about numbers alone. All 70 saved replays give the same answer after the fix.
+- **Fixed by**: `TreeSet` and `TreeMap` run as the JDK's own bytecode, as `HashMap` already did. Of the others the interpreter refuses to list two or more elements, and a JVM is asked instead. What doesn't depend on the order is still answered. For the comparison, a set's elements are put in one order. [`values.rs`](../lib/tests/values.rs) compares 18 calls with a JVM, and the texts of equal sets. The four pairs that were reported as changed no longer are.
+- **Not covered**: a behaviour contract still shows a returned `HashSet` in the order its elements came. It would report a change if only that order changes.
+
 ### VF-NEW-proof-03-shrunk-input: a counterexample made smaller could be an input on which the claim holds
 
 - **Status**: closed 2026-12-24 by the commit that adds this entry. No recorded input is affected.

@@ -62,6 +62,7 @@ see that a claim notices.
 | a state back at the head is compared with the ones that stand there (`stand`): what it wrote | `leftOnce` |
 | the same: what is said of the numbers | `left` |
 | a guess is shown of every input before the loop (`shown`) | `rare` |
+| what is said of a difference is checked of every way round, as what is said of a number is (`Scalar::Less`) | `pieces`, `window`, `moved` |
 | a class is initialized before the loop only where it reads nothing that a program can change (`reads`) | `reads`, `readsFar` |
 | an initialized class is part of the structure | `reads`, `registers`, `scribbles` |
 

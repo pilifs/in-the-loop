@@ -14,8 +14,9 @@
 //! 4. **Past the bound.** The loops are unwound to the bound, and given an invariant from the state they are in then. A
 //!    loop whose first iterations differ from the others (one that makes a buffer at the first read) has a simpler one there.
 //!
-//! The first answer ends it. Where there is none, the last attempt's account is the one given. Each run is recorded with
-//! what it did and its bound ([`Attempt`]), and none goes past the check's deadline.
+//! The first answer ends it. Where there is none, the last attempt's account is the one given. Where that attempt ran out
+//! of time the second's is, if it did not: it says which loop stopped the proof and why, and the time limit does not. Each
+//! run is recorded with what it did and its bound ([`Attempt`]), and none goes past the check's deadline.
 
 use crate::bmc::{LoopAt, Past};
 use crate::deadline::{Attempt, Run};
@@ -30,6 +31,9 @@ const FURTHER: Duration = Duration::from_secs(5);
 
 /// The greatest bound that is tried unless a greater one was asked for.
 const MOST_UNWIND: u32 = 1 << 10;
+
+/// What the second attempt's account ends with where the last one was cut short.
+const NO_TIME_LEFT: &str = "The last attempt, to cover the loops past the bound, ran out of time (--timeout)";
 
 /// Asks one question ([`crate::attempts`]). `run` runs the checker once, and `settled` says whether what it found answers
 /// the question: a counterexample of a state no run reaches does not. Gives the answer, and the bound it was found under.
@@ -61,7 +65,7 @@ pub fn ask(
     }
     runs.push(record);
     let began = Instant::now();
-    let (entry, answered, record) = asked(Past::FromEntry(Arc::new(loops)), unwind, left() / 2)?;
+    let (mut entry, answered, record) = asked(Past::FromEntry(Arc::new(loops)), unwind, left() / 2)?;
     runs.push(record);
     if answered {
         return Ok((entry, unwind));
@@ -83,8 +87,15 @@ pub fn ask(
             break;
         }
     }
-    let (past, _, record) = asked(Past::Covered, unwind, left())?;
+    let (past, answered, record) = asked(Past::Covered, unwind, left())?;
     runs.push(record);
+    if !answered && past.out_of_time() && !entry.out_of_time() {
+        if let Some(problem) = &mut entry.problem {
+            problem.push_str(". ");
+            problem.push_str(NO_TIME_LEFT);
+            return Ok((entry, unwind));
+        }
+    }
     Ok((past, unwind))
 }
 
@@ -168,6 +179,32 @@ mod tests {
         let (verdict, bound, runs) = asked(64, -1, 2);
         assert_eq!((verdict, bound), (Verdict::Verified, 2), "{runs:?}");
         assert_eq!(runs, [Some((UP, 2, false)), Some((ENTRY, 2, true))]);
+    }
+
+    /// The last attempt is cut short by the clock, which says nothing of the claim. The second said what stopped it.
+    #[test]
+    fn a_reason_found_earlier_is_told_where_the_last_attempt_ran_out_of_time() {
+        const WHY: &str = "a loop was not fully unwound: an iteration changes a list";
+        let cp = never(6);
+        let given_up = check(&cp, "Check", "check", &Options { past: Past::GivenUp, unwind: 2, ..Options::default() }).unwrap().into_jbmc_result("bmc.log".into());
+        let ask = |why: &str| {
+            let run = |past: Past, _: u32, _: Duration| {
+                let problem = match past {
+                    Past::GivenUp => return Ok(given_up.clone()),
+                    Past::FromEntry(_) => why.to_string(),
+                    Past::Covered => "the engine did not finish within the time limit".to_string(),
+                };
+                Ok(JbmcResult { ending: crate::jbmc::Ending::of_native(Verdict::Unverifiable, Some(&problem)), problem: Some(problem), ..given_up.clone() })
+            };
+            let mut runs = Vec::new();
+            let (result, bound) = super::ask(run, |_| Ok(false), 2, Duration::from_secs(60), &mut runs).unwrap();
+            assert_eq!((bound, runs.last().unwrap().attempt.as_ref().map(|a| a.loops)), (2, Some("covered past the bound")));
+            (result.out_of_time(), result.problem.unwrap())
+        };
+        assert_eq!(ask(WHY), (false, format!("{WHY}. {NO_TIME_LEFT}")));
+        // Where both ran out of time, that is the account.
+        let late = "the solver did not finish within the time limit";
+        assert_eq!(ask(late), (true, "the engine did not finish within the time limit".to_string()));
     }
 
     #[test]

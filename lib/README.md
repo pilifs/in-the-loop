@@ -471,6 +471,8 @@ before [qualifying a refutation](#when-a-replay-cannot-run).
 ### When a replay cannot run
 
 If the interpreter cannot run one version, its outcome is unknown. Keep the candidate and the blocker.
+It also leaves to a JVM what it does not know of one, such as the order in which a `HashSet` or `Set.of`
+lists two or more elements.
 Check [the JVM fallback](src/equivalence.rs) and the replay required by the [registered observations](../examples/tools/targets/qualification.py).
 If the required replay fails or finds agreement, leave this attempt open.
 The [witness test](src/witness.rs) `a_replay_that_could_not_run_one_version_differs_in_nothing`
@@ -1104,8 +1106,16 @@ The [JVM differential test](tests/legacy_text.rs) covers all 2,048 sequences at 
 
 A `CharsetEncoder` or `CharsetDecoder` of `StandardCharsets.UTF_8` runs as the JDK's own bytecode, over
 a buffer of any room. [`claims.Encoders`](tests/fixtures/claims/claims/Encoders.java) states what an
-encoder writes for every character and pair. On JDK 17 its `encode(CharBuffer)` stops at
-`ByteBuffer.putBuffer`, since the copy between buffers is known only for images whose class was read.
+encoder writes for every character and pair. A `CharBuffer` over a String or another `CharSequence` is
+read in the same way. On JDK 17 the encoder's `encode(CharBuffer)` stops at `ByteBuffer.putBuffer`, since
+the copy between buffers is known only for images whose class was read.
+
+An `ArrayDeque` runs as the JDK's own bytecode too, at both ends and as it grows, and so do a `TreeSet`
+and a `TreeMap` with its views of keys, values and entries. `String.compareToIgnoreCase` and
+`String.CASE_INSENSITIVE_ORDER` are answered for units below 128, and are the JDK's to say where a wider
+one decides. That is enough to run an initializer that sorts the standard charsets by name.
+[`claims.Sorted`](tests/fixtures/claims/claims/Sorted.java) and `claims.Deques` state what each does.
+`in == System.in` is false for every stream a run makes. Any other read of `System.in` is refused.
 
 On the checked Temurin 8u512 image, [literal text operations](src/legacy_text.rs) accept concrete ASCII
 Strings for nonempty literal replacement and UTF-8 form conversion. A replacement with no match and
@@ -1178,6 +1188,10 @@ When the observed class declares a static Calendar or TimeZone, its JVM also che
 **A loop that changes its objects** ([`heaps`](src/bmc/loops/heaps.rs)). A stream that makes a larger buffer and drops the old one is in the state it was in, with another length and other cells: once nothing holds the old array, no instruction can tell the two apart. The two states are walked in step from what the path can still read, and one object never stands for two. An iteration that changes what refers to what, as a buffer made at the first read does, leaves a state of another structure. Each structure the loop's head is met in has an invariant of its own, up to 32 of them. A class that an iteration is the first to use is initialized before the loop where nothing it reads or writes could tell the difference.
 
 **Numbers that move together.** A reader's wrapper counts what it takes, its source keeps a position, and a claim may keep an account of its own: three numbers that say one thing. Bounds on each alone prove nothing of what the wrapper hands out next. `Engine::related` states the relations every sample input has where the loop is met: a constant distance between two numbers the loop writes, or an order between one of them and another number the loop's frame holds, its own or a field of an object it holds. An int beside a long is widened as the JVM widens it, so a distance is lost where the int could wrap. A relation is a guess like any other candidate and is dropped by the first iteration that breaks it. The ones a proof kept are in `--json` as `search.native.relations`, for example `BoundedReader.charsRead = Positions.at`. No relation is stated between the cells of arrays, or in a loop that writes more than 12 numbers.
+
+**A difference beside a third number.** A stream that keeps a list of buffers writes at `count - filledBufferSum` in the last one, and has to stay within that buffer's length. A mark is good while `pos - markpos` is within its limit. No relation of two of the three numbers says so. A difference of two of the loop's numbers that an iteration computes is therefore a number of its own, for up to four of them: it is stated to be not negative, to be within a bound that the loop's code names, and to be at most, at least or a constant distance from another number. It reads `ByteArrayOutputStream.count - ByteArrayOutputStream.filledBufferSum <= the length of ByteArrayOutputStream.currentBuffer`. With it, Commons IO's `ByteArrayOutputStream` is shown to count up to a million bytes right, whatever its first buffer was. Pairs of versions state none.
+
+**A short loop beside a long one.** What a loop copies is lost to an invariant of it. A loop with one way round that calls nothing (`for (int i = 0; i < n; i++) to[i] = from[i];`) is therefore followed to its end where the solver says at once that it goes round at most eight times more than the bound, even where the loops are covered from their entry. The text that a claim copies to compare with is then known in the loop that reads a stream over it any number of times.
 
 **A relation that ends with its source.** A wrapper may go on counting once its source has ended, and a stream may remember the end in a flag. The count is then the position, or the position is the source's length. Where a sample input lacks a distance that others have, or a flag's value, the checker states the relation again with what that sample has instead: a flag that is set, or a number that has met another. The least accidental excuses are tried first, eight for each relation. The result reads `BoundedReader.charsRead = Cursor.at or Cursor.at >= Positions.length`, or `JimfsInputStream.finished <= 0 or at >= RegularFile.size`. Each is a candidate like the others and is dropped by the first iteration that breaks it. A relation dropped in a round that stated a new one gets another round, since an iteration that takes more for granted may keep it. A relation that a reset breaks is also stated of what the reset copied: where a position goes back to its mark, what is to hold of the position has to hold of the mark. Pairs of versions state none of these.
 

@@ -12,7 +12,8 @@
 //! RANDOM_PROGRAMS=100..140 RANDOM_COUNT=40 RANDOM_FEATURES=reader,stream,slot cargo test --release --test random_programs -- --nocapture
 //! ```
 //!
-//! Two features are in a set only by name. `cursor` moves a reader's numbers about. `late` asks a yes or no after a loop that does one
+//! Some features are in a set only by name. `cursor` moves a reader's numbers about, `pieces` the start and the room of a buffer
+//! among many, `deque` and `order` use an `ArrayDeque` and a `TreeMap` without case. `late` asks a yes or no after a loop that does one
 //! thing more in a late round, which is what a loop's invariant can forget: with a guard of `bmc/loops.rs` taken out, its few programs
 //! prove a false claim where many sets of the others, whose sums may be any number to a summary, notice nothing.
 
