@@ -114,6 +114,24 @@ change `vnnrlxmvvmrw` · [log `0c3795a3a9a5`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 1 job(s). 20261224-211917-resolve-29d026f31691-u33-build-the-jars: passed: 1 passed step(s) in 12m12s, peak 8.0 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.
 
+### Document both passing offline stock client trials
+
+change `squqyvumnuuv` · [log `f5d7b9a86963`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/f5d7b9a86963dc7273716e586d783504b025b5cb23ef2d5db0d84f2add2ee8d5.jsonl.gz)
+
+Keep the original synthetic reports from OpenCode 2.6.7 on c087cb38d98b and Pi 1.11.0 on ecd6c3cadd6e. The first queued jobs predate the fixture corrections. The recorded passes cover offline continuity only.
+
+Verified archive and fixture digests, prompt, receipt and scope joins, counts, recovery and refusal lists. Guide links, 28 quick tests and 163 saved cases passed.
+
+### Run OpenCode and Pi offline through the factory client adapter
+
+change `xsuxnvwpwoku` · [log `f9142ccc0802`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/f9142ccc0802d90e23f3079ceb92f1e8d430df84ef82da6bab1a218bc7dbe3fd.jsonl.gz)
+
+Expose the fixture profile through plan, preflight, run, compact and resume. Give each conversation a private store and an opaque handle. Check the worktree instructions, executable, delivery and native checkpoint before accepting progress. Leave ambiguous attempts pending so a retry cannot duplicate work.
+
+Use a local provider with one fixed instruction check. Preserve the queue restrictions and keep journal access outside the worker. Match HTTP and RPC prompt digests at the host observer. Both pinned releases completed a fresh turn, manual compaction and resume during development.
+
+All eight focused tests passed. The final changed run passed 1,627 quick tests and 163 replays. Test inventory lint and documentation links passed. The broader slow suite was left to the operator.
+
 ### setup-three-builds-trial U33-landed-tests · 1 job passed
 
 change `ykuxqkmwozuu` · [log `5cd9bb7e94f3`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/5cd9bb7e94f32affcb80edd5bba9e2356760f31582a6c5f2a31e628b625bc41e.jsonl.gz)
