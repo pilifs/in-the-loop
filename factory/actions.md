@@ -186,6 +186,8 @@ An action changes something: a file, a store, a process or something outside thi
 | Tell a person to sign in | `factory/briefs/single_run.py` `tell_person` | nowhere | missing |
 | Record the end of a leg | `factory/briefs/single_run.py` `cmd_loop` | ledger | itself |
 | Start a turn | `llm-dlc/tools/claude_events.py` `launch` | run folder | itself |
+| Run an isolated OpenCode or Pi turn | `factory/clients/managed_worker.py` `run` | private session binding | in part |
+| Compact an isolated OpenCode or Pi session | `factory/clients/managed_worker.py` `run` | private session binding | missing |
 | Write the closing summary | `llm-dlc/tools/feature-loop.sh` `summarize` | run folder | itself |
 | Stop a turn | `llm-dlc/tools/feature-loop.sh` `interrupted` | nowhere | in part |
 | Compact a session | `llm-dlc/tools/feature-loop.sh` `compact_session` | run folder | itself |

@@ -12,64 +12,86 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-24T21:41:09.362Z",
-  "duration_seconds": 11234,
+  "ended": "2026-12-24T22:05:43.166Z",
+  "duration_seconds": 12708,
   "stats": {
     "turns": 9,
-    "api_calls": 422,
-    "tool_calls": 764,
-    "tool_errors": 18,
-    "compactions": 0,
-    "peak_context_tokens": 457212,
+    "api_calls": 526,
+    "tool_calls": 962,
+    "tool_errors": 25,
+    "compactions": 1,
+    "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 713573,
-      "output_tokens": 130842,
-      "cache_read_input_tokens": 109151866,
+      "input_tokens": 888826,
+      "output_tokens": 184163,
+      "cache_read_input_tokens": 147151752,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 412,
-    "Bash": 328,
-    "apply_patch": 22,
+    "exec": 515,
+    "Bash": 407,
+    "apply_patch": 38,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
   },
   "files_touched": [
+    "~/code/in-the-loop-opencode-pi/factory/README.md",
+    "~/code/in-the-loop-opencode-pi/factory/actions.md",
+    "~/code/in-the-loop-opencode-pi/factory/briefs/queue_settings.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/README.md",
+    "~/code/in-the-loop-opencode-pi/factory/clients/agent_client.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/continuity.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/harness_standin.py",
+    "~/code/in-the-loop-opencode-pi/factory/clients/managed_worker.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/opencode_client.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/opencode_messages.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/pi_client.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/trial_transport.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_fixture.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_trial.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/factory-events.md",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/client_events.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_client_continuity.py",
-    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_harness_trial.py"
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_harness_trial.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_managed_worker.py"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-24T18:33:55.359Z",
-      "ended": "2026-12-24T21:41:09.362Z",
+      "ended": "2026-12-24T22:01:07.017Z",
       "turns": 9,
-      "api_calls": 422,
+      "api_calls": 492,
       "usage": {
-        "input_tokens": 713573,
-        "output_tokens": 130842,
-        "cache_read_input_tokens": 109151866,
+        "input_tokens": 806121,
+        "output_tokens": 176590,
+        "cache_read_input_tokens": 144885598,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 457212
+      "peak_context_tokens": 550633
+    },
+    {
+      "index": 1,
+      "started": "2026-12-24T22:01:07.025Z",
+      "ended": "2026-12-24T22:05:43.166Z",
+      "turns": 0,
+      "api_calls": 34,
+      "usage": {
+        "input_tokens": 82705,
+        "output_tokens": 7573,
+        "cache_read_input_tokens": 2266154,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 87560
     }
   ],
   "log": {
-    "sha256": "f5d7b9a86963dc7273716e586d783504b025b5cb23ef2d5db0d84f2add2ee8d5",
-    "bytes": 4342251,
-    "lines": 3481,
+    "sha256": "f9142ccc0802d90e23f3079ceb92f1e8d430df84ef82da6bab1a218bc7dbe3fd",
+    "bytes": 5916655,
+    "lines": 4308,
     "gzip_bytes": null,
-    "cutId": "3cefb5442e69f343eeb916a89c743339a1d24ac63164424ea15c01f9ffe9113a",
+    "cutId": "55fe2e402ba0d5af2467d027eeb3ca30c899de66519940c9a4fc2716118832f2",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -194,6 +216,14 @@
       "summary": "Document both passing offline stock client trials",
       "body": "Keep the original synthetic reports from OpenCode 2.6.7 on c087cb38d98b and Pi 1.11.0 on ecd6c3cadd6e. The first queued jobs predate the fixture corrections. The recorded passes cover offline continuity only.\n\nVerified archive and fixture digests, prompt, receipt and scope joins, counts, recovery and refusal lists. Guide links, 28 quick tests and 163 saved cases passed.",
       "log_sha256": "f5d7b9a86963dc7273716e586d783504b025b5cb23ef2d5db0d84f2add2ee8d5"
+    },
+    {
+      "change_id": "xsuxnvwpwokuqxkynmmpvykoxskokowo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run OpenCode and Pi offline through the factory client adapter",
+      "body": "Expose the fixture profile through plan, preflight, run, compact and resume. Give each conversation a private store and an opaque handle. Check the worktree instructions, executable, delivery and native checkpoint before accepting progress. Leave ambiguous attempts pending so a retry cannot duplicate work.\n\nUse a local provider with one fixed instruction check. Preserve the queue restrictions and keep journal access outside the worker. Match HTTP and RPC prompt digests at the host observer. Both pinned releases completed a fresh turn, manual compaction and resume during development.\n\nAll eight focused tests passed. The final changed run passed 1,627 quick tests and 163 replays. Test inventory lint and documentation links passed. The broader slow suite was left to the operator.",
+      "log_sha256": "f9142ccc0802d90e23f3079ceb92f1e8d430df84ef82da6bab1a218bc7dbe3fd"
     }
   ],
   "logs": {
@@ -293,6 +323,15 @@
       "lines": 3481,
       "gzip_bytes": null,
       "cutId": "3cefb5442e69f343eeb916a89c743339a1d24ac63164424ea15c01f9ffe9113a",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "f9142ccc0802d90e23f3079ceb92f1e8d430df84ef82da6bab1a218bc7dbe3fd": {
+      "url": null,
+      "bytes": 5916655,
+      "lines": 4308,
+      "gzip_bytes": null,
+      "cutId": "55fe2e402ba0d5af2467d027eeb3ca30c899de66519940c9a4fc2716118832f2",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

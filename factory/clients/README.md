@@ -1,8 +1,57 @@
-# OpenCode and Pi offline trials
+# OpenCode and Pi offline workers and trials
 
 Only Claude Code, Codex and Antigravity are available for queue dispatch. The
-OpenCode and Pi modules check evidence for the offline trial. They have no live
+OpenCode and Pi workers use a local fixture provider. They have no live
 billing profiles and cannot replace a missing client in an existing binding.
+
+## Run an isolated worker
+
+From the checkout root on Linux with Bubblewrap, Git and Python 3.12 or newer,
+choose `pi` or `opencode` and use a new session UUID. The following commands
+check the instructions, start a conversation, compact it and resume it.
+
+```sh
+adapter=llm-dlc/tools/agent_client.py
+client=pi
+session=$(python3 -c 'import uuid; print(uuid.uuid4())')
+python3 "$adapter" plan --client "$client" --model fixture/local --effort low
+python3 "$adapter" instructions --client "$client"
+python3 "$adapter" run --client "$client" --session "$session" --model fixture/local --effort low "Check the instructions."
+python3 "$adapter" compact --client "$client" --session "$session"
+python3 "$adapter" run --client "$client" --session "$session" --model fixture/local --effort low --require-thread "Check again."
+python3 "$adapter" binding --session "$session"
+```
+
+Each command uses the scripted client by default. To try an already available
+[pinned release](#qualification-status), pass the same `--archive FILE` on
+every `run` and `compact`. Each invocation checks the archive and version.
+Both paths accept only `fixture/local` at low effort. Pi uses thinking off
+and OpenCode uses its default variant. Both `--sandbox auto` and
+`--sandbox read-only` select the read-only fixture. Queue roles, workspace
+writes, automatic compaction and delegated work are unavailable.
+
+The prompt goes to a local model with a fixed response. The only tool it
+requests checks the SHA-256 digest of the worktree's read-only `CLAUDE.md`.
+The worker has a private home, a disposable Git repository and loopback
+networking. It receives no project skills, account settings or journal access.
+`instructions` checks the source and rejects shadowing files. On the first
+prompt the fixture also checks that the instructions reached the model.
+After manual compaction it checks that the next prompt carries the summary.
+
+Each attempt emits the usual progress stream and a single closing result.
+The adapter leaves usage and cost unknown. `thread --session ID` prints an
+opaque handle. `exists --client CLIENT --session ID` checks the local binding
+and private checkpoint without launching a client. Dispatch also verifies the
+build, instructions and native history under lock. An interrupted attempt can
+leave a pending binding. Keep its files for reconciliation. The worker refuses
+to resend the prompt or create a replacement conversation.
+
+During development both [OpenCode](../../verification/experiments/harness-continuity/opencode-worker.json)
+and [Pi](../../verification/experiments/harness-continuity/pi-worker.json)
+completed these three operations with the pinned releases on the full checkout's
+instructions. The summaries cover the successful path before final changes to
+error handling and progress logging. The scripted [adapter tests](../../llm-dlc/tools/test_managed_worker.py)
+also check interrupted delivery, conflicting requests and changed instructions.
 
 ## What survives a restart
 

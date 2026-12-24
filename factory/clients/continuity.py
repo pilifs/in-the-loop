@@ -24,6 +24,26 @@ def require(condition, reason):
         raise Problem(reason)
 
 
+class ClientFailure(Problem):
+    """Only client-owned diagnostics can classify a failed request. Keep the raw payload private."""
+    def __init__(self, subtype, message):
+        self.subtype = subtype
+        super().__init__(message)
+
+
+def failed_request(error):
+    status = error.get("status") if isinstance(error, dict) else None
+    text = (error.get("message") if isinstance(error, dict) else error) or ""
+    text = text.lower() if isinstance(text, str) else ""
+    if status == 429 or any(k in text for k in ("quota", "rate limit", "too many requests")):
+        raise ClientFailure("error_quota", "provider quota or rate limit reached")
+    if status == 401 or any(k in text for k in ("401 unauthorized", "not logged in", "authentication required",
+                                                "invalid api key", "no api key", "token expired")):
+        raise ClientFailure("error_authentication", "client authentication required")
+    suffix = f" (HTTP {status})" if type(status) is int and 100 <= status <= 599 else ""
+    raise ClientFailure("error_provider", "provider request failed" + suffix)
+
+
 def digest(value):
     return sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode())
 

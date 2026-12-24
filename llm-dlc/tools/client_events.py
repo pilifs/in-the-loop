@@ -16,6 +16,11 @@ AGY = "agent-client/agy"
 CLAUDE = "agent-client/claude"
 STREAM = "claude-stream"
 CLIENTS = {SOURCE: "codex", AGY: "agy", CLAUDE: "claude"}
+# Offline fixture events can be read as turns without qualifying as
+# selections for a real job, claim, or controller leg.
+OFFLINE = {"agent-client/opencode": "http", "agent-client/pi": "rpc"}
+OFFLINE_CLIENTS = {s: s.split("/")[-1] for s in OFFLINE}
+OBSERVED = {**CLIENTS, **OFFLINE_CLIENTS}
 TOOLS = ("command_execution", "mcp_tool_call", "collab_tool_call", "web_search", "file_change")
 AGY_TOOLS = {
     "run_command": "command_execution",
@@ -66,7 +71,9 @@ _APPROVALS = ("never", "on-request", "on-failure", "untrusted", "always-proceed"
 def launch_policy(client, argv, requested, opted_in, journal):
     """Only settings actually passed by this adapter. Never inspect a prompt for flags."""
     import tomllib
-    if client == "agy":
+    if "agent-client/" + client in OFFLINE:
+        mode, approval, granted = "read-only", "never", False
+    elif client == "agy":
         settings = json.loads(argv[argv.index("--settings", 3) + 1])
         mode = requested if settings["enableTerminalSandbox"] else "danger-full-access"
         approval = settings["toolPermission"]
@@ -139,6 +146,8 @@ class Recording:
     def __init__(self, env, cwd, session, number, given):
         client = given.get("client", "codex")
         self.source = "agent-client/" + client
+        if self.source in OFFLINE and env.get("ITL_EVENT_LEG"):
+            raise ValueError("offline workers cannot join a controller leg")
         attempt = env.get("ITL_EVENT_INVOCATION") if self.source == CLAUDE else uuid.uuid4().hex
         roster_error = None
         if env.get("ITL_EVENT_LEG") and env.get("ITL_EVENT_ATTEMPT_ROSTER"):
@@ -151,7 +160,7 @@ class Recording:
                 roster_error = factory_launch.roster_error(exc)
                 print("ITL client attempt roster gap", file=sys.stderr)
         self.history, invocation = Events.launched(cwd, timeout=factory_launch.OBSERVER_TIMEOUT)
-        if self.source not in CLIENTS:
+        if self.source not in OBSERVED:
             raise ValueError("unknown client")
         # A step can name the conversation before the first binding.
         # Only the launcher's own successful bind establishes ThreadBound.
@@ -227,8 +236,10 @@ class Recording:
         # Batch with ContextSupplied or LaunchFailed, without another CLI round trip.
         self.add("policy", "LaunchPolicy", launch_policy(client, argv, requested, opted_in, journal), self.selection)
 
-    def supplied(self):
-        self.delivery = self.add("argv", "ContextSupplied", dict(promptSha256=self.prompt, via="argv"), self.selection)
+    def supplied(self, via="argv", prompt_digest=None):
+        if via != OFFLINE.get(self.source, "argv") or (via != "argv" and prompt_digest != self.prompt):
+            raise ValueError("unconfirmed prompt delivery")
+        self.delivery = self.add(via, "ContextSupplied", dict(promptSha256=self.prompt, via=via), self.selection)
         self.flush()
 
     def failed(self):
@@ -394,12 +405,15 @@ def _valid_attempt(data):
 def valid_selection(row):
     data = row["data"]
     binding = data.get("legBinding")
+    if row["source"] in OFFLINE and (binding is not None or data.get("model") != "fixture/local"
+                                    or data.get("effort") != "low" or not _conversation_id(data.get("session"))):
+        return False
     if "rosterError" in data and data["rosterError"] not in ("denied", "unconfirmed"):
         return False
     if not _valid_attempt(data) or not isinstance(data.get("session"), str) or not data["session"]:
         return False
     if data.get("invocation") is None:
-        return (row["source"] in (SOURCE, AGY) and data.get("launch") == "unconfirmed"
+        return (row["source"] in (SOURCE, AGY, *OFFLINE) and data.get("launch") == "unconfirmed"
                 and "invocation" in data and not row["inputs"] and binding is None
                 and row["key"] == f'{data["attempt"]}/selection')
     return ("launch" not in data and isinstance(data["invocation"], str) and row["inputs"][:1] == [data["invocation"]]
@@ -416,7 +430,11 @@ def _readable(row):
     if kind == "LaunchPolicy":
         if row["source"] == CLAUDE:
             return valid_claude_policy(row)
-        return (row["source"] in (SOURCE, AGY) and len(row["inputs"]) == 1
+        if row["source"] in OFFLINE:
+            policy = launch_policy(OBSERVED[row["source"]], [], data.get("requested"), False, None)
+            if data.get("requested") not in ("read-only", "auto") or data != dict(attempt=data["attempt"], **policy):
+                return False
+        return (row["source"] in (SOURCE, AGY, *OFFLINE) and len(row["inputs"]) == 1
                 and row["key"] == f'{data["attempt"]}/policy'
                 and data.get("sandbox") in _SANDBOXES and data.get("requested") in (*_SANDBOXES, "auto")
                 and data.get("approval") in _APPROVALS and type(data.get("journalGranted")) is bool
@@ -441,7 +459,7 @@ def _readable(row):
     return True
 
 
-TURN_SOURCES = (*CLIENTS, STREAM, "agent", "agent-client", "jobs/batch", "jobs/direct", "capture")
+TURN_SOURCES = (*OBSERVED, STREAM, "agent", "agent-client", "jobs/batch", "jobs/direct", "capture")
 
 
 def turns(rows, *, on_gap=None):
@@ -476,7 +494,8 @@ def turns(rows, *, on_gap=None):
         if (source, kind) in (("jobs/direct", "JobSubmitted"), ("jobs/batch", "BatchSubmitted")):
             for ref in row["inputs"]:
                 # One request can cite both selection and delivery of the same context.
-                if ref in owners and owners[ref]["submissions"][-1:] != [ident]:
+                if (ref in owners and owners[ref].get("client") not in OFFLINE_CLIENTS.values()
+                        and owners[ref]["submissions"][-1:] != [ident]):
                     owners[ref]["submissions"].append(ident)
             continue
         if source == "capture" and kind == "SessionCaptured":
@@ -551,7 +570,7 @@ def turns(rows, *, on_gap=None):
             elif (report := owners.get(row["inputs"][0])) and not _progress(row, report):
                 gap(row)
             continue
-        if (source not in CLIENTS or kind not in (
+        if (source not in OBSERVED or kind not in (
                 "ContextSelected", "ContextSupplied", "ThreadBound", "ToolStarted", "ToolFinished",
                 "LaunchFailed", "ClientAttempt", "TurnObservationInterrupted", "LaunchPolicy")):
             continue
@@ -563,14 +582,14 @@ def turns(rows, *, on_gap=None):
             names = ("attempt", "invocation", "launch", "session", "number", "model", "effort", "resume",
                      "promptSha256", "run", "phase", "purpose", "legBinding", "itlSession", "cycle", "rosterError")
             selected = {k: v for k, v in data.items() if k in names}
-            report = dict(selected, client=CLIENTS[source], selection=ident, inputs=row["inputs"][1:],
+            report = dict(selected, client=OBSERVED[source], selection=ident, inputs=row["inputs"][1:],
                           supplied=None, thread=None, result=None, binding=None, tools=[],
                           submissions=[], captures=[], captureDetails=[])
             reports.append(report)
             owners[ident] = report
             continue
         report = owners.get(row["inputs"][0])
-        if not report or report.get("client") != CLIENTS[source] or report.get("attempt") != attempt:
+        if not report or report.get("client") != OBSERVED[source] or report.get("attempt") != attempt:
             continue
         parent = row["inputs"][0]
         if kind == "LaunchPolicy":
@@ -596,6 +615,12 @@ def turns(rows, *, on_gap=None):
             gap(row)
             continue
         if kind == "ContextSupplied":
+            if source in OFFLINE:
+                if (data.get("via") != OFFLINE[source] or not data.get("promptSha256")
+                        or data["promptSha256"] != report.get("promptSha256")):
+                    gap(row)
+                    continue
+                report["via"] = data["via"]
             if source == CLAUDE:
                 stream = streams.get(row["inputs"][1])
                 if (not stream or stream[0] != report["invocation"] or attempt != stream[0]
@@ -607,6 +632,10 @@ def turns(rows, *, on_gap=None):
             report["supplied"] = ident
             owners[ident] = report
         elif kind == "ThreadBound" and parent == report["supplied"]:
+            if source in OFFLINE and (not _conversation_id(data["thread"])
+                                      or report.get("resume") not in (None, data["thread"])):
+                gap(row)
+                continue
             if source == CLAUDE and data["thread"] != report["session"]:
                 continue
             report["thread"] = data["thread"]
@@ -632,7 +661,8 @@ def turns(rows, *, on_gap=None):
                 # provider results still belong to one selection and attempt.
                 if "stream" in report and (parts := streams[report["stream"]][2]):
                     report["result"]["providerTurns"] = parts
-            results[ident] = report
+            if source not in OFFLINE:
+                results[ident] = report
     for report in reports:
         if report.get("client") == "claude":
             report["streamStatus"] = _stream_status(report, streams, failures)
