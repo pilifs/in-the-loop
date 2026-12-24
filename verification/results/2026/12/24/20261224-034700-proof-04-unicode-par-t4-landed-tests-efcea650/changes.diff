@@ -1,0 +1,388 @@
+--- /dev/null
++++ b/verification/setups/proof-04-unicode-parsing/out/T4/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "T4", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [], "runtime": {".": {"entries": 5, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["tools.jackson.dataformat.xml.misc.XmlNameEscapeTest"], "reports": 1, "revision": "c3584c7120d6a11e3d417a081d8600be47103fe9", "skipped": 0, "step": "fix", "tests": 15}
+--- /dev/null
++++ b/verification/setups/proof-04-unicode-parsing/out/T4/landed-tests/artifacts-fix.json
+@@ -0,0 +1,185 @@
++{
++ "bindingControl": {
++  "archive": "jackson-dataformat-xml-3.3.0-SNAPSHOT.jar",
++  "changed": null,
++  "differences": {
++   "added": [],
++   "changed": [
++    "tools/jackson/dataformat/xml/XmlNameProcessors$AlwaysOnBase64NameProcessor.class"
++   ],
++   "removed": []
++  },
++  "entry": "tools/jackson/dataformat/xml/XmlNameProcessors$AlwaysOnBase64NameProcessor.class",
++  "holds": true,
++  "repacked": "entries"
++ },
++ "case": "T4",
++ "changedSources": [
++  "tools/jackson/dataformat/xml/XmlNameProcessors"
++ ],
++ "how": "maven on 21.0.13+9-LTS",
++ "jars": [
++  {
++   "bytes": 163585,
++   "changedClasses": {
++    "tools/jackson/dataformat/xml/XmlNameProcessors$AlwaysOnBase64NameProcessor.class": "d3acd75bad80b363c89b27c5d19a5a64906b1e9889d98b45f1ec0672bddb6864",
++    "tools/jackson/dataformat/xml/XmlNameProcessors$Base64NameProcessor.class": "3ecd5f5b909224ad8cca287e32abe2d24115fdf2916a9b00e45549c1ccc4c5dc",
++    "tools/jackson/dataformat/xml/XmlNameProcessors$PassthroughProcessor.class": "6cfe2354ebef00979ad08e84ba5a747f7d84fd3a55ffe3396c5f81c941deee1a",
++    "tools/jackson/dataformat/xml/XmlNameProcessors$ReplaceNameProcessor.class": "edfac222331b6209002da167de8834d580bcfcf35d0336f3a406a44512c6d5ee",
++    "tools/jackson/dataformat/xml/XmlNameProcessors.class": "d5dbcc736c5284f79da964e56ca56b4e8dd87595a1623d03b447249199d32a81"
++   },
++   "entries": {
++    "count": 103,
++    "sha256": "466bd209d1436fddcbc5fc8f58e5abfc87d69e71e20d7efeeb829f3fa0f7a897"
++   },
++   "members": {
++    "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
++    "META-INF/MANIFEST.MF": "e662df35ba5948f0c4fd08c60ddacf79f4455524cfbaf72b0457007e825f018c",
++    "META-INF/NOTICE": "5828ffe74ea0ee4bf896654026f05fed1ead1d22acd577cc1eec9be0bc0de1ed",
++    "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/tools.jackson.dataformat/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/tools.jackson.dataformat/jackson-dataformat-xml/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/tools.jackson.dataformat/jackson-dataformat-xml/pom.properties": "0e600f66713c613fca0e61410ef909d1c9a8c20ab69a4f8f16a4948d76319649",
++    "META-INF/maven/tools.jackson.dataformat/jackson-dataformat-xml/pom.xml": "1c1286ee3a74837e202f00afeb40efea076abddf103e1f199f90e13ccab5b9b1",
++    "META-INF/services/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/services/tools.jackson.core.TokenStreamFactory": "a85bf6ba1624c0406619cf725046ec2b38a1dadbd6e8145068e304513590e587",
++    "META-INF/services/tools.jackson.databind.ObjectMapper": "45b8ac6d8e24deea73fd4ab59402b2210a722f231bf087410554b74cb765fbd3",
++    "module-info.class": "dee020b5c3b3efe8e354d755d81542a64ea387ea974ce7908d6ed457ae05d178",
++    "tools/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/xml/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/xml/DefaultingXmlTypeResolverBuilder$1.class": "35b24a1378fc90d022c049a6cb3bd042b2ebe5452ff3c42e9a46df7c33408bdb",
++    "tools/jackson/dataformat/xml/DefaultingXmlTypeResolverBuilder.class": "8d19c9426b8e14269e6cc208f921335cfa5254ddee2866694cc11cb925ce1e22",
++    "tools/jackson/dataformat/xml/JacksonXmlAnnotationIntrospector.class": "f4dda49ce2b7e96da6e6b9b9666354cfd3810b8688f0e6ecbce1d5199713399d",
++    "tools/jackson/dataformat/xml/PackageVersion.class": "0f44465ab86c567a1f8793d27e1d2b7ace8b232f92ae986677d854e320ad8f61",
++    "tools/jackson/dataformat/xml/XmlAnnotationIntrospector$Pair.class": "7ce6fa68cc6c5d6e865dab374d246f6960587906f64164a1ffd42b4bef6ed6ff",
++    "tools/jackson/dataformat/xml/XmlAnnotationIntrospector.class": "8f26572136562de1b1ca069074087e030857d373de40ea0095a04efa49b77f2d",
++    "tools/jackson/dataformat/xml/XmlFactory.class": "59bc5490effb2540abc91ef4a8305e341587edb88d659b2392f402ecc2e9b166",
++    "tools/jackson/dataformat/xml/XmlFactoryBuilder.class": "c96cbed508424a20b2d6ebeac5529d4278cf72aa3d2feaa21f6d8a56426c22eb",
++    "tools/jackson/dataformat/xml/XmlMapper$Builder.class": "c00aebf94101f074f2e59d578405a76f74e23b1f2dd7583a6556f06d21945bbc",
++    "tools/jackson/dataformat/xml/XmlMapper$SharedWrapper.class": "bf3a9a935eb7bdf704a929fcab62234ea5bd40a60e0534fd7be6279192e9c663",
++    "tools/jackson/dataformat/xml/XmlMapper$XmlBuilderState.class": "1dcc242ce69d7b2f62aeeccecc9b1bb779b275e63ba38817af3d2996296f1fdc",
++    "tools/jackson/dataformat/xml/XmlMapper.class": "bf78a64b2f83e807dccb385590638a46b5740d05db4d65ddcdd9a607b0cca217",
++    "tools/jackson/dataformat/xml/XmlModule.class": "1bb6a0cb7a892e35b26a86776e8d91ca341ffd1ce8bb1c811a45c009b37d8d34",
++    "tools/jackson/dataformat/xml/XmlNameProcessor$XmlName.class": "81b402e1da3930394a586ccb7b4cd0376bdd638edc58b7b9ee9101be4a0639da",
++    "tools/jackson/dataformat/xml/XmlNameProcessor.class": "894e0d6733ed240c678da3b34facfb5943aff28efc0c81b11b21e962db9d9086",
++    "tools/jackson/dataformat/xml/XmlNameProcessors$AlwaysOnBase64NameProcessor.class": "d3acd75bad80b363c89b27c5d19a5a64906b1e9889d98b45f1ec0672bddb6864",
++    "tools/jackson/dataformat/xml/XmlNameProcessors$Base64NameProcessor.class": "3ecd5f5b909224ad8cca287e32abe2d24115fdf2916a9b00e45549c1ccc4c5dc",
++    "tools/jackson/dataformat/xml/XmlNameProcessors$PassthroughProcessor.class": "6cfe2354ebef00979ad08e84ba5a747f7d84fd3a55ffe3396c5f81c941deee1a",
++    "tools/jackson/dataformat/xml/XmlNameProcessors$ReplaceNameProcessor.class": "edfac222331b6209002da167de8834d580bcfcf35d0336f3a406a44512c6d5ee",
++    "tools/jackson/dataformat/xml/XmlNameProcessors.class": "d5dbcc736c5284f79da964e56ca56b4e8dd87595a1623d03b447249199d32a81",
++    "tools/jackson/dataformat/xml/XmlPrettyPrinter.class": "c479eddcf25a922bf7dc542a2045a18106492591f2b9dfc70ec5bd0b84c985b9",
++    "tools/jackson/dataformat/xml/XmlReadFeature.class": "7899cc25fbc140bd288a5b4eeb95d0fe7481f12968ac2f9aadd4f15a9328212b",
++    "tools/jackson/dataformat/xml/XmlTypeResolverBuilder$1.class": "b74088cc95a5742141984adeaa68b2b3e9a8e46f1a128d282a5022a964373244",
++    "tools/jackson/dataformat/xml/XmlTypeResolverBuilder$XmlClassNameIdResolver.class": "b7285df4416b167526bb1a06022fad138b063f7eb7b2f175aed32907a598b422",
++    "tools/jackson/dataformat/xml/XmlTypeResolverBuilder$XmlMinimalClassNameIdResolver.class": "1265f2b7b75bb0e48808c4b103336c0a214962d815e2b17324e2cee37abb61f7",
++    "tools/jackson/dataformat/xml/XmlTypeResolverBuilder.class": "9859cee6c53b497459a813d65cbe70b33c51245f8501cd479b1a61b4c1173f0e",
++    "tools/jackson/dataformat/xml/XmlTypeResolverProvider.class": "96b410dbb9baaf2381422bea3a56ca527a28e39b4866b3c79f4f0cb6b50c4e65",
++    "tools/jackson/dataformat/xml/XmlWriteFeature.class": "20c1a3d2c12b11f6331ff0f7209e01334b17f2366812ab5042fd66abd99cc34e",
++    "tools/jackson/dataformat/xml/annotation/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/xml/annotation/JacksonXmlCData.class": "be91d143dfb775652d0e1ef2d73462d650c9433fd264dd6ee1458944521c7804",
++    "tools/jackson/dataformat/xml/annotation/JacksonXmlElementWrapper.class": "b047e1df11b5241c166c2e94391da64d6b9d410829b799927192edc6fa0491d3",
++    "tools/jackson/dataformat/xml/annotation/JacksonXmlProperty.class": "63f622982272419ebece1f010cc38e441dbf124c914660e2142ad73ac63971be",
++    "tools/jackson/dataformat/xml/annotation/JacksonXmlRootElement.class": "12bfd20d19a7bb19a75faba0c503f1e92784fe5de9b7139eb9b1a9bc5f212fca",
++    "tools/jackson/dataformat/xml/annotation/JacksonXmlText.class": "ee4c48b9a301a797641ce1b77a124d082cb2a8f7e8c6f8be7fc57893c75c2a09",
++    "tools/jackson/dataformat/xml/annotation/package-info.class": "704c132c62d38525565c525f3e47a88760202fba872864a7a571062a0ed5b579",
++    "tools/jackson/dataformat/xml/deser/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/xml/deser/ElementWrappable.class": "cb18620d5f6ee49620f9663e98d2c065c891e9f403ced8cbd4b5233ae6ca9d58",
++    "tools/jackson/dataformat/xml/deser/ElementWrapper.class": "d612e34581ae78c3024756f6b44c4e77e95dbe83e0fbf2a52a6a7d39ba4dce69",
++    "tools/jackson/dataformat/xml/deser/FromXmlParser$1.class": "4bdc12c0e204b7772f3ce1159f50e2a654459ccf374a364d5d4f77ea9eade29e",
++    "tools/jackson/dataformat/xml/deser/FromXmlParser.class": "a72e7669701f43a96d4376ce804822fc21d32bdb2d48f79a33c9a85626fb7ce9",
++    "tools/jackson/dataformat/xml/deser/WrapperHandlingDeserializer.class": "57456d46a76e93024fceb9cc615f5cf6b8ead5d87f43104a9c0fbffa75d9a138",
++    "tools/jackson/dataformat/xml/deser/XmlBeanDeserializerModifier.class": "ad90a86425c470fcc60f07afe884dea51c7174d1615a9b00a740bd8fccd1b8ea",
++    "tools/jackson/dataformat/xml/deser/XmlDeserializationContext.class": "a4d2069b0ca37b59c604454db76baf114372e3d4f18126ebc5130a4ffd2d2106",
++    "tools/jackson/dataformat/xml/deser/XmlDeserializationContexts.class": "0622bf68cec6f43e444fefd3f08399069ef1c50620ead69a4134c206408bd9d6",
++    "tools/jackson/dataformat/xml/deser/XmlReadContext.class": "27cf69009215fd0908451f114b87ab678cf9131d52fdcc92ee339e211b42729e",
++    "tools/jackson/dataformat/xml/deser/XmlTextDeserializer.class": "3081b389e6f78fe78480e43cf3e6c99db955792d2999ca86727a5c8618f5f3f6",
++    "tools/jackson/dataformat/xml/deser/XmlTokenBuffer$ElementWrappableParser.class": "ce0f4659db9b1236128ded2fb375d849a8c47dc19d7bcb3e742ec63e3f48ae66",
++    "tools/jackson/dataformat/xml/deser/XmlTokenBuffer.class": "ade66bf1a5b17b921ae535b149178319ad5d83988c920344c9fc0b362448e424",
++    "tools/jackson/dataformat/xml/deser/XmlTokenStream.class": "fdd9e77796bd1dc8e7647469cb3517b3c75fb52e8c8cb4d0eb2351f795eed225",
++    "tools/jackson/dataformat/xml/deser/XmlValueInstantiators$XmlDelegatingInstantiator.class": "d3fe7c17cbba398a5841faee3948b54c26435cb691ee42a550eee32eba7f1da1",
++    "tools/jackson/dataformat/xml/deser/XmlValueInstantiators.class": "4e51d206e6e48c0032639d8ad81bf17034f483ce313fc62258925d08bed97763",
++    "tools/jackson/dataformat/xml/package-info.class": "4d3f65f528771084b49224160cffcb82ab5761b2a09afe2027d005265037dfdb",
++    "tools/jackson/dataformat/xml/ser/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/xml/ser/DTD.class": "2ceb27438b99754f8ae60434972a4d7f885f95c1f1b5ec78c3b0cef001a2e210",
++    "tools/jackson/dataformat/xml/ser/NamespaceBinding.class": "f93b253b35379a6b85188a5be98bbb2ce22b65e17db2eecb6543e6cad09b0e98",
++    "tools/jackson/dataformat/xml/ser/PrologComment.class": "1e4b7eb5190127845be2290c2bd39cbc3dc36510bd413fab281d008b83283bbb",
++    "tools/jackson/dataformat/xml/ser/PrologDirective.class": "c3b279395c1ede81ebc72c9e6b6ba2e761b99256205025d9529f36d4e1889adb",
++    "tools/jackson/dataformat/xml/ser/PrologPI.class": "9c0d8e5a11122653b0049396d55f74fea40021403c9372d52ebdd0bb489b5a92",
++    "tools/jackson/dataformat/xml/ser/RootAttribute.class": "93dd3e206c51e7c605ba77cc0f59d89805c85c5f150af6e057ea206451c438ee",
++    "tools/jackson/dataformat/xml/ser/ToXmlGenerator.class": "201935c5485b8e0ef64c195731cd19c1975285177f7fda45cd53a234538ec2cc",
++    "tools/jackson/dataformat/xml/ser/UnwrappingXmlBeanSerializer.class": "04f556d1074f2fe9d60c17ef8d06a618682644784efc1d41bf97c64f29c96afe",
++    "tools/jackson/dataformat/xml/ser/XmlBeanPropertyWriter.class": "9239dce67e0d7c8d8bb6f0fcd30757a8845c21ac7e841bc20ddd24868cbe1d2f",
++    "tools/jackson/dataformat/xml/ser/XmlBeanSerializer.class": "6eb5723620bd8d95f9eba54640e39a972ca302fd00bd00e994c5bc951d25f983",
++    "tools/jackson/dataformat/xml/ser/XmlBeanSerializerBase.class": "fb36cbc792b318ffeb56e5e8b68d6200bd28a25c729055d5bc1b778c3daa020d",
++    "tools/jackson/dataformat/xml/ser/XmlBeanSerializerModifier.class": "66b9f44786014f36f359cf6c40b5f5c8a6d37406cd1efffb99fcda05a85a2641",
++    "tools/jackson/dataformat/xml/ser/XmlDeclaration.class": "8e61abc30f28a6fb9fd78ffae5086ebc513878d3c69b3588825bac72a14ece2d",
++    "tools/jackson/dataformat/xml/ser/XmlGeneratorInitializer.class": "b049621407b9318341bdecd277cb1ab4b7d840ca4b9912c0297bfd8d2c81fde2",
++    "tools/jackson/dataformat/xml/ser/XmlGeneratorWritable.class": "f46359a854636935b1f6772811c77a6110acdc0fae35f5b0691287940861ff1e",
++    "tools/jackson/dataformat/xml/ser/XmlNullSuppressingBeanPropertyWriter.class": "0f63d751b381af93bfb9da2a1c289cc571b66daaacf72de219fb414523487823",
++    "tools/jackson/dataformat/xml/ser/XmlSerializationContext.class": "1f2b3accf415f4aae0be93c77797b39b3a91285b8bba0c8440c29e21d831f6b8",
++    "tools/jackson/dataformat/xml/ser/XmlSerializationContexts.class": "fd777922a750930f1426482df96e29a122786f2f8ae137cbe322dee79a069326",
++    "tools/jackson/dataformat/xml/util/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/xml/util/AnnotationUtil.class": "9700a783f698f27d0ccf893b5fed34ef10e19495f467c7618a0b08a55afd9a16",
++    "tools/jackson/dataformat/xml/util/ArgUtil.class": "2fcb32e7afa3bf52efe33fe00c1ffacd25ecafdd3986e38ad7d566dcc4de1f47",
++    "tools/jackson/dataformat/xml/util/CaseInsensitiveNameSet.class": "053ebeb6edc72db19079f59c4b4dfe07100a5882fe00ec2ee7f689b29c5007c0",
++    "tools/jackson/dataformat/xml/util/DefaultXmlPrettyPrinter$FixedSpaceIndenter.class": "1bee707ff134038c309a63066f9b9c52c02cfa73c91e3ccb7ff6c82c9d8fdba1",
++    "tools/jackson/dataformat/xml/util/DefaultXmlPrettyPrinter$Indenter.class": "96a70b5bdd29afa660b6a80941c6f742e00400528f582034ce273584eb602d04",
++    "tools/jackson/dataformat/xml/util/DefaultXmlPrettyPrinter$Lf2SpacesIndenter.class": "fc37b44b2d3cf5ae42c595a8840817b924d6ffb15922772cea3e62ee61d7657c",
++    "tools/jackson/dataformat/xml/util/DefaultXmlPrettyPrinter$NopIndenter.class": "48deb0bf628f2da8874f055d76961e943bc4a82b9815389b2181db8692489025",
++    "tools/jackson/dataformat/xml/util/DefaultXmlPrettyPrinter.class": "0a79bc090405431f567e2bd96b847935e3b5eccefba220539e04a308adb071cd",
++    "tools/jackson/dataformat/xml/util/Stax2JacksonReaderAdapter.class": "1799069231f4ef563ac76734d3f971f47bccb5b629d9c07c719f16054fcf7e2b",
++    "tools/jackson/dataformat/xml/util/StaxUtil$Base64Mapper.class": "c065a415aa2d0cfad1d500fe0017670a00f8ca3a4722ccd8671371646cb31211",
++    "tools/jackson/dataformat/xml/util/StaxUtil.class": "bca3d2d178fa9ebddd8a662c00a1e6e7f9de70ecfff63d204a6b12dd82f20a30",
++    "tools/jackson/dataformat/xml/util/TypeUtil.class": "5973918fddd67c8e1d58e49dcc6c25f7d57ff63cbb12645d101198b320dec3c1",
++    "tools/jackson/dataformat/xml/util/XmlInfo.class": "d1cd21253ecc03653b058789a144a1ab40b3831e430f548aa445555c11759fd7",
++    "tools/jackson/dataformat/xml/util/XmlRootNameLookup.class": "5af75cd46d9eea18db55d0d400c90987f38403cadb924ca98b49f8788e48ed20"
++   },
++   "name": "jackson-dataformat-xml-3.3.0-SNAPSHOT.jar",
++   "sha256": "aee2e2136995599a459e42306546c62df51816e9273f07e08bfab644223f0e95"
++  }
++ ],
++ "revision": "c3584c7120d6a11e3d417a081d8600be47103fe9",
++ "runtime": {
++  ".": {
++   "entries": [
++    {
++     "coordinates": "tools.jackson.core:jackson-core:3.3.0-SNAPSHOT",
++     "file": "jackson-core-3.3.0-SNAPSHOT.jar",
++     "kind": "module",
++     "sha256": "5290fcb8074ac5068cbd7003c93f3fc152914cbddf80a05ad7051d3f612572fe"
++    },
++    {
++     "coordinates": "com.fasterxml.jackson.core:jackson-annotations:2.23-SNAPSHOT",
++     "file": "jackson-annotations-2.23-SNAPSHOT.jar",
++     "kind": "module",
++     "sha256": "b72c279023c37a44b03495223a29fb68d5fe06e0fb40f515c9010414fb9362e2"
++    },
++    {
++     "coordinates": "tools.jackson.core:jackson-databind:3.3.0-SNAPSHOT",
++     "file": "jackson-databind-3.3.0-SNAPSHOT.jar",
++     "kind": "module",
++     "sha256": "bb8e1cfef66adc24400deff42a70da32be19010071e14c309cf89df2495fe731"
++    },
++    {
++     "coordinates": "org.codehaus.woodstox:stax2-api:4.3.0",
++     "file": "stax2-api-4.3.0.jar",
++     "kind": "module",
++     "sha256": "7c805f36129ea9fa42b696093b7ae1eb20bb6ccec65c8280d6f33db5609ca5e1"
++    },
++    {
++     "coordinates": "com.fasterxml.woodstox:woodstox-core:7.2.2",
++     "file": "woodstox-core-7.2.2.jar",
++     "kind": "module",
++     "sha256": "3bd35f778fb15cd517fae51961ba7a9388eae8e4a836fac1166c7f70740e55cd"
++    }
++   ],
++   "own": [
++    "jackson-dataformat-xml-3.3.0-SNAPSHOT.jar"
++   ]
++  }
++ },
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/proof-04-unicode-parsing/out/T4/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "T4", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "parentSide": {"mode": "tests", "ran": 11}, "profile": [], "runtime": {".": {"entries": 5, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["tools.jackson.dataformat.xml.misc.XmlNameEscapeTest"], "reports": 1, "revision": "f560daa9ecb75c50de084c5a57559f84134554b3", "skipped": 0, "step": "parent", "tests": 11}
+--- /dev/null
++++ b/verification/setups/proof-04-unicode-parsing/out/T4/landed-tests/artifacts-parent.json
+@@ -0,0 +1,185 @@
++{
++ "bindingControl": {
++  "archive": "jackson-dataformat-xml-3.3.0-SNAPSHOT.jar",
++  "changed": null,
++  "differences": {
++   "added": [],
++   "changed": [
++    "tools/jackson/dataformat/xml/XmlNameProcessors$AlwaysOnBase64NameProcessor.class"
++   ],
++   "removed": []
++  },
++  "entry": "tools/jackson/dataformat/xml/XmlNameProcessors$AlwaysOnBase64NameProcessor.class",
++  "holds": true,
++  "repacked": "entries"
++ },
++ "case": "T4",
++ "changedSources": [
++  "tools/jackson/dataformat/xml/XmlNameProcessors"
++ ],
++ "how": "maven on 21.0.13+9-LTS",
++ "jars": [
++  {
++   "bytes": 163131,
++   "changedClasses": {
++    "tools/jackson/dataformat/xml/XmlNameProcessors$AlwaysOnBase64NameProcessor.class": "bef5872b5bb6e66627193815d5b5c420fd75857c5314108b567ed61c7a181189",
++    "tools/jackson/dataformat/xml/XmlNameProcessors$Base64NameProcessor.class": "b7acd09693e3f0fb3d870957c360c2fa8a32c3c3509d76f5fc2ac899d8a54f38",
++    "tools/jackson/dataformat/xml/XmlNameProcessors$PassthroughProcessor.class": "f7421ae5a7877e13616d65ef58e6a7d14d667d56f3b56b2185df79d22a76ea02",
++    "tools/jackson/dataformat/xml/XmlNameProcessors$ReplaceNameProcessor.class": "620ff2ffca3fdb68d856c99c51a099c4696923650a8fd8c27335e3e949dd57e5",
++    "tools/jackson/dataformat/xml/XmlNameProcessors.class": "1bc5bf167d845e429c161de86a6feb82a5ce3a66710be2ae81096a7822230ad6"
++   },
++   "entries": {
++    "count": 103,
++    "sha256": "799e1d81bba3b9c55a2518fea8710522e0449f5364db87e3854effb8a8f3a9a4"
++   },
++   "members": {
++    "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
++    "META-INF/MANIFEST.MF": "e662df35ba5948f0c4fd08c60ddacf79f4455524cfbaf72b0457007e825f018c",
++    "META-INF/NOTICE": "5828ffe74ea0ee4bf896654026f05fed1ead1d22acd577cc1eec9be0bc0de1ed",
++    "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/tools.jackson.dataformat/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/tools.jackson.dataformat/jackson-dataformat-xml/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/tools.jackson.dataformat/jackson-dataformat-xml/pom.properties": "0e600f66713c613fca0e61410ef909d1c9a8c20ab69a4f8f16a4948d76319649",
++    "META-INF/maven/tools.jackson.dataformat/jackson-dataformat-xml/pom.xml": "1c1286ee3a74837e202f00afeb40efea076abddf103e1f199f90e13ccab5b9b1",
++    "META-INF/services/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/services/tools.jackson.core.TokenStreamFactory": "a85bf6ba1624c0406619cf725046ec2b38a1dadbd6e8145068e304513590e587",
++    "META-INF/services/tools.jackson.databind.ObjectMapper": "45b8ac6d8e24deea73fd4ab59402b2210a722f231bf087410554b74cb765fbd3",
++    "module-info.class": "dee020b5c3b3efe8e354d755d81542a64ea387ea974ce7908d6ed457ae05d178",
++    "tools/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/xml/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/xml/DefaultingXmlTypeResolverBuilder$1.class": "35b24a1378fc90d022c049a6cb3bd042b2ebe5452ff3c42e9a46df7c33408bdb",
++    "tools/jackson/dataformat/xml/DefaultingXmlTypeResolverBuilder.class": "8d19c9426b8e14269e6cc208f921335cfa5254ddee2866694cc11cb925ce1e22",
++    "tools/jackson/dataformat/xml/JacksonXmlAnnotationIntrospector.class": "f4dda49ce2b7e96da6e6b9b9666354cfd3810b8688f0e6ecbce1d5199713399d",
++    "tools/jackson/dataformat/xml/PackageVersion.class": "0f44465ab86c567a1f8793d27e1d2b7ace8b232f92ae986677d854e320ad8f61",
++    "tools/jackson/dataformat/xml/XmlAnnotationIntrospector$Pair.class": "7ce6fa68cc6c5d6e865dab374d246f6960587906f64164a1ffd42b4bef6ed6ff",
++    "tools/jackson/dataformat/xml/XmlAnnotationIntrospector.class": "8f26572136562de1b1ca069074087e030857d373de40ea0095a04efa49b77f2d",
++    "tools/jackson/dataformat/xml/XmlFactory.class": "59bc5490effb2540abc91ef4a8305e341587edb88d659b2392f402ecc2e9b166",
++    "tools/jackson/dataformat/xml/XmlFactoryBuilder.class": "c96cbed508424a20b2d6ebeac5529d4278cf72aa3d2feaa21f6d8a56426c22eb",
++    "tools/jackson/dataformat/xml/XmlMapper$Builder.class": "c00aebf94101f074f2e59d578405a76f74e23b1f2dd7583a6556f06d21945bbc",
++    "tools/jackson/dataformat/xml/XmlMapper$SharedWrapper.class": "bf3a9a935eb7bdf704a929fcab62234ea5bd40a60e0534fd7be6279192e9c663",
++    "tools/jackson/dataformat/xml/XmlMapper$XmlBuilderState.class": "1dcc242ce69d7b2f62aeeccecc9b1bb779b275e63ba38817af3d2996296f1fdc",
++    "tools/jackson/dataformat/xml/XmlMapper.class": "bf78a64b2f83e807dccb385590638a46b5740d05db4d65ddcdd9a607b0cca217",
++    "tools/jackson/dataformat/xml/XmlModule.class": "1bb6a0cb7a892e35b26a86776e8d91ca341ffd1ce8bb1c811a45c009b37d8d34",
++    "tools/jackson/dataformat/xml/XmlNameProcessor$XmlName.class": "81b402e1da3930394a586ccb7b4cd0376bdd638edc58b7b9ee9101be4a0639da",
++    "tools/jackson/dataformat/xml/XmlNameProcessor.class": "894e0d6733ed240c678da3b34facfb5943aff28efc0c81b11b21e962db9d9086",
++    "tools/jackson/dataformat/xml/XmlNameProcessors$AlwaysOnBase64NameProcessor.class": "bef5872b5bb6e66627193815d5b5c420fd75857c5314108b567ed61c7a181189",
++    "tools/jackson/dataformat/xml/XmlNameProcessors$Base64NameProcessor.class": "b7acd09693e3f0fb3d870957c360c2fa8a32c3c3509d76f5fc2ac899d8a54f38",
++    "tools/jackson/dataformat/xml/XmlNameProcessors$PassthroughProcessor.class": "f7421ae5a7877e13616d65ef58e6a7d14d667d56f3b56b2185df79d22a76ea02",
++    "tools/jackson/dataformat/xml/XmlNameProcessors$ReplaceNameProcessor.class": "620ff2ffca3fdb68d856c99c51a099c4696923650a8fd8c27335e3e949dd57e5",
++    "tools/jackson/dataformat/xml/XmlNameProcessors.class": "1bc5bf167d845e429c161de86a6feb82a5ce3a66710be2ae81096a7822230ad6",
++    "tools/jackson/dataformat/xml/XmlPrettyPrinter.class": "c479eddcf25a922bf7dc542a2045a18106492591f2b9dfc70ec5bd0b84c985b9",
++    "tools/jackson/dataformat/xml/XmlReadFeature.class": "7899cc25fbc140bd288a5b4eeb95d0fe7481f12968ac2f9aadd4f15a9328212b",
++    "tools/jackson/dataformat/xml/XmlTypeResolverBuilder$1.class": "b74088cc95a5742141984adeaa68b2b3e9a8e46f1a128d282a5022a964373244",
++    "tools/jackson/dataformat/xml/XmlTypeResolverBuilder$XmlClassNameIdResolver.class": "b7285df4416b167526bb1a06022fad138b063f7eb7b2f175aed32907a598b422",
++    "tools/jackson/dataformat/xml/XmlTypeResolverBuilder$XmlMinimalClassNameIdResolver.class": "1265f2b7b75bb0e48808c4b103336c0a214962d815e2b17324e2cee37abb61f7",
++    "tools/jackson/dataformat/xml/XmlTypeResolverBuilder.class": "9859cee6c53b497459a813d65cbe70b33c51245f8501cd479b1a61b4c1173f0e",
++    "tools/jackson/dataformat/xml/XmlTypeResolverProvider.class": "96b410dbb9baaf2381422bea3a56ca527a28e39b4866b3c79f4f0cb6b50c4e65",
++    "tools/jackson/dataformat/xml/XmlWriteFeature.class": "20c1a3d2c12b11f6331ff0f7209e01334b17f2366812ab5042fd66abd99cc34e",
++    "tools/jackson/dataformat/xml/annotation/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/xml/annotation/JacksonXmlCData.class": "be91d143dfb775652d0e1ef2d73462d650c9433fd264dd6ee1458944521c7804",
++    "tools/jackson/dataformat/xml/annotation/JacksonXmlElementWrapper.class": "b047e1df11b5241c166c2e94391da64d6b9d410829b799927192edc6fa0491d3",
++    "tools/jackson/dataformat/xml/annotation/JacksonXmlProperty.class": "63f622982272419ebece1f010cc38e441dbf124c914660e2142ad73ac63971be",
++    "tools/jackson/dataformat/xml/annotation/JacksonXmlRootElement.class": "12bfd20d19a7bb19a75faba0c503f1e92784fe5de9b7139eb9b1a9bc5f212fca",
++    "tools/jackson/dataformat/xml/annotation/JacksonXmlText.class": "ee4c48b9a301a797641ce1b77a124d082cb2a8f7e8c6f8be7fc57893c75c2a09",
++    "tools/jackson/dataformat/xml/annotation/package-info.class": "704c132c62d38525565c525f3e47a88760202fba872864a7a571062a0ed5b579",
++    "tools/jackson/dataformat/xml/deser/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/xml/deser/ElementWrappable.class": "cb18620d5f6ee49620f9663e98d2c065c891e9f403ced8cbd4b5233ae6ca9d58",
++    "tools/jackson/dataformat/xml/deser/ElementWrapper.class": "d612e34581ae78c3024756f6b44c4e77e95dbe83e0fbf2a52a6a7d39ba4dce69",
++    "tools/jackson/dataformat/xml/deser/FromXmlParser$1.class": "4bdc12c0e204b7772f3ce1159f50e2a654459ccf374a364d5d4f77ea9eade29e",
++    "tools/jackson/dataformat/xml/deser/FromXmlParser.class": "a72e7669701f43a96d4376ce804822fc21d32bdb2d48f79a33c9a85626fb7ce9",
++    "tools/jackson/dataformat/xml/deser/WrapperHandlingDeserializer.class": "57456d46a76e93024fceb9cc615f5cf6b8ead5d87f43104a9c0fbffa75d9a138",
++    "tools/jackson/dataformat/xml/deser/XmlBeanDeserializerModifier.class": "ad90a86425c470fcc60f07afe884dea51c7174d1615a9b00a740bd8fccd1b8ea",
++    "tools/jackson/dataformat/xml/deser/XmlDeserializationContext.class": "a4d2069b0ca37b59c604454db76baf114372e3d4f18126ebc5130a4ffd2d2106",
++    "tools/jackson/dataformat/xml/deser/XmlDeserializationContexts.class": "0622bf68cec6f43e444fefd3f08399069ef1c50620ead69a4134c206408bd9d6",
++    "tools/jackson/dataformat/xml/deser/XmlReadContext.class": "27cf69009215fd0908451f114b87ab678cf9131d52fdcc92ee339e211b42729e",
++    "tools/jackson/dataformat/xml/deser/XmlTextDeserializer.class": "3081b389e6f78fe78480e43cf3e6c99db955792d2999ca86727a5c8618f5f3f6",
++    "tools/jackson/dataformat/xml/deser/XmlTokenBuffer$ElementWrappableParser.class": "ce0f4659db9b1236128ded2fb375d849a8c47dc19d7bcb3e742ec63e3f48ae66",
++    "tools/jackson/dataformat/xml/deser/XmlTokenBuffer.class": "ade66bf1a5b17b921ae535b149178319ad5d83988c920344c9fc0b362448e424",
++    "tools/jackson/dataformat/xml/deser/XmlTokenStream.class": "fdd9e77796bd1dc8e7647469cb3517b3c75fb52e8c8cb4d0eb2351f795eed225",
++    "tools/jackson/dataformat/xml/deser/XmlValueInstantiators$XmlDelegatingInstantiator.class": "d3fe7c17cbba398a5841faee3948b54c26435cb691ee42a550eee32eba7f1da1",
++    "tools/jackson/dataformat/xml/deser/XmlValueInstantiators.class": "4e51d206e6e48c0032639d8ad81bf17034f483ce313fc62258925d08bed97763",
++    "tools/jackson/dataformat/xml/package-info.class": "4d3f65f528771084b49224160cffcb82ab5761b2a09afe2027d005265037dfdb",
++    "tools/jackson/dataformat/xml/ser/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/xml/ser/DTD.class": "2ceb27438b99754f8ae60434972a4d7f885f95c1f1b5ec78c3b0cef001a2e210",
++    "tools/jackson/dataformat/xml/ser/NamespaceBinding.class": "f93b253b35379a6b85188a5be98bbb2ce22b65e17db2eecb6543e6cad09b0e98",
++    "tools/jackson/dataformat/xml/ser/PrologComment.class": "1e4b7eb5190127845be2290c2bd39cbc3dc36510bd413fab281d008b83283bbb",
++    "tools/jackson/dataformat/xml/ser/PrologDirective.class": "c3b279395c1ede81ebc72c9e6b6ba2e761b99256205025d9529f36d4e1889adb",
++    "tools/jackson/dataformat/xml/ser/PrologPI.class": "9c0d8e5a11122653b0049396d55f74fea40021403c9372d52ebdd0bb489b5a92",
++    "tools/jackson/dataformat/xml/ser/RootAttribute.class": "93dd3e206c51e7c605ba77cc0f59d89805c85c5f150af6e057ea206451c438ee",
++    "tools/jackson/dataformat/xml/ser/ToXmlGenerator.class": "201935c5485b8e0ef64c195731cd19c1975285177f7fda45cd53a234538ec2cc",
++    "tools/jackson/dataformat/xml/ser/UnwrappingXmlBeanSerializer.class": "04f556d1074f2fe9d60c17ef8d06a618682644784efc1d41bf97c64f29c96afe",
++    "tools/jackson/dataformat/xml/ser/XmlBeanPropertyWriter.class": "9239dce67e0d7c8d8bb6f0fcd30757a8845c21ac7e841bc20ddd24868cbe1d2f",
++    "tools/jackson/dataformat/xml/ser/XmlBeanSerializer.class": "6eb5723620bd8d95f9eba54640e39a972ca302fd00bd00e994c5bc951d25f983",
++    "tools/jackson/dataformat/xml/ser/XmlBeanSerializerBase.class": "fb36cbc792b318ffeb56e5e8b68d6200bd28a25c729055d5bc1b778c3daa020d",
++    "tools/jackson/dataformat/xml/ser/XmlBeanSerializerModifier.class": "66b9f44786014f36f359cf6c40b5f5c8a6d37406cd1efffb99fcda05a85a2641",
++    "tools/jackson/dataformat/xml/ser/XmlDeclaration.class": "8e61abc30f28a6fb9fd78ffae5086ebc513878d3c69b3588825bac72a14ece2d",
++    "tools/jackson/dataformat/xml/ser/XmlGeneratorInitializer.class": "b049621407b9318341bdecd277cb1ab4b7d840ca4b9912c0297bfd8d2c81fde2",
++    "tools/jackson/dataformat/xml/ser/XmlGeneratorWritable.class": "f46359a854636935b1f6772811c77a6110acdc0fae35f5b0691287940861ff1e",
++    "tools/jackson/dataformat/xml/ser/XmlNullSuppressingBeanPropertyWriter.class": "0f63d751b381af93bfb9da2a1c289cc571b66daaacf72de219fb414523487823",
++    "tools/jackson/dataformat/xml/ser/XmlSerializationContext.class": "1f2b3accf415f4aae0be93c77797b39b3a91285b8bba0c8440c29e21d831f6b8",
++    "tools/jackson/dataformat/xml/ser/XmlSerializationContexts.class": "fd777922a750930f1426482df96e29a122786f2f8ae137cbe322dee79a069326",
++    "tools/jackson/dataformat/xml/util/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "tools/jackson/dataformat/xml/util/AnnotationUtil.class": "9700a783f698f27d0ccf893b5fed34ef10e19495f467c7618a0b08a55afd9a16",
++    "tools/jackson/dataformat/xml/util/ArgUtil.class": "2fcb32e7afa3bf52efe33fe00c1ffacd25ecafdd3986e38ad7d566dcc4de1f47",
++    "tools/jackson/dataformat/xml/util/CaseInsensitiveNameSet.class": "053ebeb6edc72db19079f59c4b4dfe07100a5882fe00ec2ee7f689b29c5007c0",
++    "tools/jackson/dataformat/xml/util/DefaultXmlPrettyPrinter$FixedSpaceIndenter.class": "1bee707ff134038c309a63066f9b9c52c02cfa73c91e3ccb7ff6c82c9d8fdba1",
++    "tools/jackson/dataformat/xml/util/DefaultXmlPrettyPrinter$Indenter.class": "96a70b5bdd29afa660b6a80941c6f742e00400528f582034ce273584eb602d04",
++    "tools/jackson/dataformat/xml/util/DefaultXmlPrettyPrinter$Lf2SpacesIndenter.class": "fc37b44b2d3cf5ae42c595a8840817b924d6ffb15922772cea3e62ee61d7657c",
++    "tools/jackson/dataformat/xml/util/DefaultXmlPrettyPrinter$NopIndenter.class": "48deb0bf628f2da8874f055d76961e943bc4a82b9815389b2181db8692489025",
++    "tools/jackson/dataformat/xml/util/DefaultXmlPrettyPrinter.class": "0a79bc090405431f567e2bd96b847935e3b5eccefba220539e04a308adb071cd",
++    "tools/jackson/dataformat/xml/util/Stax2JacksonReaderAdapter.class": "1799069231f4ef563ac76734d3f971f47bccb5b629d9c07c719f16054fcf7e2b",
++    "tools/jackson/dataformat/xml/util/StaxUtil$Base64Mapper.class": "c065a415aa2d0cfad1d500fe0017670a00f8ca3a4722ccd8671371646cb31211",
++    "tools/jackson/dataformat/xml/util/StaxUtil.class": "bca3d2d178fa9ebddd8a662c00a1e6e7f9de70ecfff63d204a6b12dd82f20a30",
++    "tools/jackson/dataformat/xml/util/TypeUtil.class": "5973918fddd67c8e1d58e49dcc6c25f7d57ff63cbb12645d101198b320dec3c1",
++    "tools/jackson/dataformat/xml/util/XmlInfo.class": "d1cd21253ecc03653b058789a144a1ab40b3831e430f548aa445555c11759fd7",
++    "tools/jackson/dataformat/xml/util/XmlRootNameLookup.class": "5af75cd46d9eea18db55d0d400c90987f38403cadb924ca98b49f8788e48ed20"
++   },
++   "name": "jackson-dataformat-xml-3.3.0-SNAPSHOT.jar",
++   "sha256": "42baceda6ad6a045e027b094ae451086babec84f4698057a2cb3d6284c46aa22"
++  }
++ ],
++ "revision": "f560daa9ecb75c50de084c5a57559f84134554b3",
++ "runtime": {
++  ".": {
++   "entries": [
++    {
++     "coordinates": "tools.jackson.core:jackson-core:3.3.0-SNAPSHOT",
++     "file": "jackson-core-3.3.0-SNAPSHOT.jar",
++     "kind": "module",
++     "sha256": "5290fcb8074ac5068cbd7003c93f3fc152914cbddf80a05ad7051d3f612572fe"
++    },
++    {
++     "coordinates": "com.fasterxml.jackson.core:jackson-annotations:2.23-SNAPSHOT",
++     "file": "jackson-annotations-2.23-SNAPSHOT.jar",
++     "kind": "module",
++     "sha256": "b72c279023c37a44b03495223a29fb68d5fe06e0fb40f515c9010414fb9362e2"
++    },
++    {
++     "coordinates": "tools.jackson.core:jackson-databind:3.3.0-SNAPSHOT",
++     "file": "jackson-databind-3.3.0-SNAPSHOT.jar",
++     "kind": "module",
++     "sha256": "bb8e1cfef66adc24400deff42a70da32be19010071e14c309cf89df2495fe731"
++    },
++    {
++     "coordinates": "org.codehaus.woodstox:stax2-api:4.3.0",
++     "file": "stax2-api-4.3.0.jar",
++     "kind": "module",
++     "sha256": "7c805f36129ea9fa42b696093b7ae1eb20bb6ccec65c8280d6f33db5609ca5e1"
++    },
++    {
++     "coordinates": "com.fasterxml.woodstox:woodstox-core:7.2.2",
++     "file": "woodstox-core-7.2.2.jar",
++     "kind": "module",
++     "sha256": "3bd35f778fb15cd517fae51961ba7a9388eae8e4a836fac1166c7f70740e55cd"
++    }
++   ],
++   "own": [
++    "jackson-dataformat-xml-3.3.0-SNAPSHOT.jar"
++   ]
++  }
++ },
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/proof-04-unicode-parsing/out/T4/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "T4", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 0, "failing": ["tools.jackson.dataformat.xml.misc.XmlNameEscapeTest.testAlwaysOnBase64AttributeNameRoundTrip", "tools.jackson.dataformat.xml.misc.XmlNameEscapeTest.testAlwaysOnBase64NameInvariants", "tools.jackson.dataformat.xml.misc.XmlNameEscapeTest.testAlwaysOnBase64NameStartBoundary", "tools.jackson.dataformat.xml.misc.XmlNameEscapeTest.testAlwaysOnBase64NonAsciiKeysRoundTrip"], "failures": 4, "landedClasses": ["tools.jackson.dataformat.xml.misc.XmlNameEscapeTest"], "reports": 1, "revision": "f560daa9ecb75c50de084c5a57559f84134554b3", "skipped": 0, "step": "transplant", "tests": 15, "verdict": "fails"}
