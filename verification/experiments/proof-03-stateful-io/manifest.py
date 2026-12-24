@@ -1,0 +1,33 @@
+"""Print the job manifest that measures the registered questions, one job a case: python3 manifest.py LABEL CREATED [CASE ...]"""
+import json
+import sys
+
+from registry import CASES, ROOT
+
+HERE = "verification/experiments/proof-03-stateful-io"
+NAMES = {"I1": "BoundedReader", "I2": "character filter", "I3": "Jimfs empty read", "I4": "CPIO checksum",
+         "I5": "InspectedContent size", "I6": "multipart readers", "I7": "Avro big-decimal view"}
+
+
+def key(prefix):
+    path, = (ROOT / "verification/readiness/receipts").glob(prefix + "*.json")
+    return {"readiness": path.stem}
+
+
+label, created, *cases = sys.argv[1:]
+rows = [dict(row=name, vars=dict(what=NAMES[name]), override=dict(needs=[key(CASES[name][k]) for k in ("readiness", "held") if k in CASES[name]]))
+        for name in (cases or CASES)]
+print(json.dumps(dict(
+    schema="itl-job-batch/v1", batch=f"proof-03-{label}", created=created, title=f"Stateful I/O questions, {label}",
+    template=dict(
+        title=f"{{row}} · {{what}}: registered questions on both sides, {label}",
+        description="Ask a fresh JVM every registered point of each question on the parent and the landing, then ask the strict native checker for the "
+                    "same statement. A refutation counts only when the JVM repeats its input. A stopped claim keeps the first operation it stopped at. "
+                    "The job passes when every question was asked: a contradicted prediction is a result, not a failure.",
+        purpose="verify", workload="verification", case="proof-03-stateful-io",
+        labels=dict(capability=["jvmcontract:prove", "public:jvm"]), requires=["java", "javac", "jvmcontract"],
+        resources=dict(cpus=4, memory="6G", duration="4m", timeout="25m", disk="2G"), environment=dict(network="none"),
+        steps=[dict(name="Every JVM point, then the strict claims and replays", phase="proof",
+                    run=f"python3 {HERE}/measure.py {label} --case {{row}} --workers 4")],
+        outputs=[f"{HERE}/runs/{label}/{{row}}"]),
+    rows=rows), indent=1))

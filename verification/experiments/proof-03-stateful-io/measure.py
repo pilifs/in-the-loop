@@ -3,12 +3,12 @@
     python3 measure.py LABEL [--case I1 ...] [--only ID ...] [--no-strict | --no-jvm] [--workers N]
 
 Both sides run on the archives their readiness receipt names, in its order, each held to its digest. A finite domain is
-asked point by point in a fresh JVM. A refutation counts only when that JVM repeats it. Writes runs/LABEL/CASE.json.
+asked point by point in a fresh JVM. A refutation counts only when that JVM repeats it. Writes runs/LABEL/CASE/result.json, with the checker's own output beside it in raw.tar.gz.
 """
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import argparse
-import hashlib
+import gzip
 import json
 import os
 import re
@@ -16,6 +16,7 @@ import resource
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 
@@ -166,6 +167,21 @@ def strict(name, case, row, side, sides, out, checker):
     return dict(result, verdict="open", blocker=(outcome.get("problem") or "no verdict")[:900])
 
 
+def pack(folder):
+    """One archive of the checker's outputs, the same bytes for the same files."""
+    files = sorted(folder.iterdir())
+    if files:
+        with open(folder.with_name("raw.tar.gz"), "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0, filename="") as zipped, \
+                tarfile.open(fileobj=zipped, mode="w") as tar:
+            for f in files:
+                info = tar.gettarinfo(f, f.name)
+                info.uid = info.gid = info.mtime = 0
+                info.uname = info.gname = ""
+                with open(f, "rb") as content:
+                    tar.addfile(info, content)
+    shutil.rmtree(folder)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("label")
@@ -182,8 +198,9 @@ def main():
         sys.exit("the registration does not match registry.py and the sources: freeze and commit it before measuring")
     checker = shutil.which(a.checker) or a.checker
     out = a.out / a.label
-    shutil.rmtree(out, ignore_errors=True)
-    out.mkdir(parents=True)
+    for name in a.case:
+        shutil.rmtree(out / name, ignore_errors=True)
+        (out / name / "raw").mkdir(parents=True)
     began = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="proof-03-") as tmp, ThreadPoolExecutor(a.workers) as pool:
         tmp = Path(tmp)
@@ -204,7 +221,7 @@ def main():
                     if not a.no_jvm:
                         asked.append((name, row["id"], side, "jvm", pool.submit(lambda r=row, s=side, t=at: observed(r, s, t.sweep(r, points(r))))))
                     if row["strict"] and not a.no_strict:
-                        asked.append((name, row["id"], side, "strict", pool.submit(strict, name, frozen["cases"][name], row, side, sides[name], out, checker)))
+                        asked.append((name, row["id"], side, "strict", pool.submit(strict, name, frozen["cases"][name], row, side, sides[name], out / name / "raw", checker)))
         for name, id, side, kind, future in asked:
             answers.setdefault(name, {}).setdefault(id, {}).setdefault(side, {})[kind] = future.result()
         digest = sha(checker) if not a.no_strict else None
@@ -215,7 +232,8 @@ def main():
                             checkerSha256=digest, job=os.environ.get("VERIFY_JOB_ID"), source=os.environ.get("VERIFY_SOURCE_COMMIT"),
                             deployments={s: dict(archives=at.archives(), subjectFrom=at.origin(case, positive)) for s, at in sides[name].items()},
                             answers=answers.get(name, {}))
-            (out / f"{name}.json").write_text(json.dumps(document, indent=1) + "\n")
+            (out / name / "result.json").write_text(json.dumps(document, indent=1) + "\n")
+            pack(out / name / "raw")
     for name in a.case:
         for id, by_side in answers.get(name, {}).items():
             row = next(r for r in frozen["cases"][name]["checks"] if r["id"] == id)
