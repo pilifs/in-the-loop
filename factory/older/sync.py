@@ -1914,6 +1914,25 @@ class Operation:
             os.close(self.fd)  # and with it the lock
             self.fd = None
 
+    @contextlib.contextmanager
+    def released(self):
+        """Give the lock back for a step that takes it by itself, and take it again after. The commit writer does
+        (landing.sync_lock), so inside this operation it would wait for its own process. Holding on to the lock and
+        letting the writer pass would not do either: a landing takes the writer's locks first and this one after."""
+        import fcntl
+        global operation
+        self.owner_path.unlink(missing_ok=True)
+        operation = None  # the step keeps no journal under a lock that this process doesn't hold
+        fcntl.flock(self.fd, fcntl.LOCK_UN)
+        try:
+            yield
+        finally:
+            fcntl.flock(self.fd, fcntl.LOCK_EX if self.exclusive else fcntl.LOCK_SH)
+            operation = self
+            if self.exclusive:
+                atomic_write(self.owner_path, json.dumps({"command": self.command, "pid": os.getpid(),
+                                                          "started": self.started}), private=True)
+
     def save(self) -> None:
         if self.steps:
             atomic_write(self.journal_path, json.dumps({"command": self.command, "pid": os.getpid(),
@@ -2698,6 +2717,8 @@ def rekey_reviewed(args: list[str]) -> int:
     count = len(decisions_store.load_reviewed(REVIEWED))
     if decisions_store.allowlist_ids(REVIEWED):
         print("the reviewed findings are already named under a key: nothing to do")
+        if has_jj() and (name := str(REVIEWED.relative_to(REPO))) in uncommitted_work():
+            print(f"the file is not committed yet: python3 llm-dlc/tools/sync.py commit --only {name} -m \"Name the reviewed findings under a key\"")
         return 0
     print(f"{count} reviewed finding(s) to name under this machine's key; every decision stays as it is")
     if dry:
@@ -3124,8 +3145,12 @@ def commit_allowlist_file(summary: str, body: str) -> int:
 
 
 def commit_decision(summary: str, body: str, path: Path) -> int:
-    return decisions_store.commit_decision(summary, body, str(path.relative_to(REPO)),
-                                           jj_commits=jj_commits, cmd_commit=cmd_commit)
+    """The decision is written by now. `allow`, `review` and `delegate` hold this repository's lock, which the commit
+    writer takes itself, so they give it back for the commit. `sync.py commit` never holds it there (main)."""
+    from factory.landing.writer_workspace import configured
+    with operation.released() if operation and configured(REPO) else contextlib.nullcontext():
+        return decisions_store.commit_decision(summary, body, str(path.relative_to(REPO)),
+                                               jj_commits=jj_commits, cmd_commit=cmd_commit)
 
 
 def allowlist_problems(redact: Redactor) -> tuple[list[str], list[str]]:
