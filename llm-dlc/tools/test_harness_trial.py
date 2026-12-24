@@ -42,17 +42,18 @@ class Trial(unittest.TestCase):
     @cost("tool")
     def test_opencode(self):
         report = self.check_trial("opencode")
+        self.assertEqual(report["evidence"], "session messages and outcome")
         self.assertEqual(report["recovered"], "inbox ID")
         self.assertIn("missing session", report["refused"])
+        self.assertIn("moved location", report["refused"])
         if ARCHIVE:
             Path("opencode.json").write_text(json.dumps(report, indent=2) + "\n")
-        else:
-            self.assertIn("moved location", report["refused"])
 
     @cost("tool")
     def test_pi(self):
         report = self.check_trial("pi")
         self.assertEqual(report["recovered"], "entries and active branch")
+        self.assertIn("sibling branch", report["refused"])
         self.assertTrue({"missing file", "empty file", "changed prefix", "stale cursor"} <= set(report["refused"]))
         if ARCHIVE:
             Path("pi.json").write_text(json.dumps(report, indent=2) + "\n")

@@ -8,11 +8,13 @@ import threading
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from factory.clients.continuity import require
+from cache_files import atomic_write
 from factory.clients.trial_transport import COMMAND, LAB, MODEL, TREE, isolated
 
 
@@ -97,7 +99,7 @@ def pi():
                 leaf = entries[0]["id"]
             data = dict(entries=entries, leafId=leaf)
         elif kind == "compact":
-            messages = [e["message"] for e in entries if e["type"] == "message"]
+            messages = [e["message"] for e in entries if e["type"] == "message"][:-1]  # the newest stays as it is
             data = dict(summary=model(messages)["content"])
             add("compaction", **data)
         elif kind == "prompt":
@@ -110,54 +112,62 @@ def pi():
 
 
 STORE = LAB / "profile/session.json"
-LOG = LAB / "profile/events.jsonl"
 
 
-def emit(kind, **data):
-    seq = len(LOG.read_bytes().splitlines()) if LOG.is_file() else 0
-    event = dict(id=f"evt_{seq}", type="session."+kind, data=dict(sessionID="ses_fixture", **data),
-                 durable=dict(aggregateID="ses_fixture", version=1, seq=seq))
-    with LOG.open("a") as out:
-        print(json.dumps(event), file=out)
+def snapshot():
+    return json.loads(STORE.read_bytes())
+
+
+def save(session):
+    atomic_write(STORE, json.dumps(session), private=True)
 
 
 def execute(request, compact):
-    history = [json.loads(line) for line in LOG.read_bytes().splitlines()]
+    session = snapshot()
     mid = request["id"]
-    item = dict(type="compaction" if compact else "user", payload={} if compact else dict(text=request["text"]))
-    emit("inbox.enqueued", inboxID=mid, item=item)
-    emit("execution.started")
-    emit("inbox.delivered", inboxID=mid)
+    info, history = session["info"], session["messages"]
+    started = info["time"].get("idle", 123) + 1
+    info["time"]["busy"] = started
+    session["inbox"] = []
     if compact:
-        emit("compaction.started", inputID=mid, reason="manual")
-        context = [dict(role="assistant", content=e["data"]["text"]) for e in history
-                   if e["type"] == "session.text.ended"]
-        emit("compaction.ended", reason="manual", text=model(context)["content"])
+        context = [dict(role="user", content=history.copy())]
+        row = dict(id=mid, type="compaction", reason="manual", time=dict(created=started), status="running", summary="")
+        history.append(row)
+        save(session)
+        row.update(status="completed", summary=model(context)["content"], model=info["model"])
     else:
-        step = dict(assistantMessageID=mid+"a")
-        emit("step.started", **step, model=MODEL)
-        messages = [dict(role="system", content=e["data"]["text"]) for e in history
-                    if e["type"] == "session.compaction.ended"]
+        messages = [dict(role="system", content=e["summary"]) for e in history if e["type"] == "compaction"]
         messages.append(dict(role="user", content=request["text"]))
+        history.append(dict(id=mid, type="user", text=request["text"], time=dict(created=started)))
+        save(session)
         answer = model(messages)
         if "tool_calls" in answer:
             call, = answer["tool_calls"]
             args = json.loads(call["function"]["arguments"])
-            key = dict(step, id=call["id"])
-            emit("tool.input.started", name=call["function"]["name"], **key)
-            emit("tool.called", **key, input=args)
-            output = shell(args, OPENCODE_SESSION_ID="ses_fixture")
-            emit("tool.success", **key, metadata=dict(status="completed", exit=0))
-            emit("step.ended", **step, finish="tool-calls")
-            step = dict(assistantMessageID=mid+"b")
-            emit("step.started", **step, model=MODEL)
+            state = dict(status="running", input=args, metadata={})
+            part = dict(type="tool", name=call["function"]["name"], id=call["id"], state=state)
+            step = dict(id=mid+"a", type="assistant", agent="build", model=info["model"], content=[part],
+                        time=dict(created=started))
+            history.append(step)
+            save(session)
+            output = shell(args, OPENCODE_SESSION_ID=info["id"])
+            state.update(status="completed", content=[dict(type="text", text=output["content"])],
+                         metadata=dict(status="completed", exit=0))
+            save(session)  # the tool can settle before the model step does
+            step.update(finish="tool-calls", time=dict(created=started, completed=started+1))
             answer = model(messages+[output])
-        emit("text.ended", **step, text=answer["content"])
-        emit("step.ended", **step, finish="stop")
-    emit("execution.succeeded")
+        history.append(dict(id=mid+"b", type="assistant", agent="build", model=info["model"],
+                            content=[dict(type="text", text=answer["content"])], finish="stop",
+                            time=dict(created=started+2, completed=started+3)))
+    history.append(dict(id=mid+"i", type="idle", outcome="succeeded", time=dict(created=started+4)))
+    info["time"]["idle"] = started+4
+    info["outcome"] = "succeeded"
+    save(session)
 
 
 class Server(BaseHTTPRequestHandler):
+    starting = True
+
     def parse_request(self):
         if not super().parse_request():
             return False
@@ -177,30 +187,58 @@ class Server(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        if self.path == "/api/info":  # as the real server: the port is open before it can work
+            self.send_response(503 if Server.starting else 200)
+            Server.starting = False
+            return self.end_headers()
         if not STORE.exists():
             return self.send_error(404)
         self.send_response(200)
         self.end_headers()
-        if self.path == "/api/experimental/session/ses_fixture/log":
-            for row in LOG.read_bytes().splitlines():
-                self.wfile.write(b"data: " + row + b"\n\n")
+        session = snapshot()
+        url = urlsplit(self.path)
+        if url.path == "/api/session/ses_fixture/message":
+            query = parse_qs(url.query)
+            if query == {"order": ["asc"]}:
+                offset = 0
+            else:
+                require(set(query) == {"cursor"}, "expected an opaque cursor alone")
+                offset = int(query["cursor"][0].removeprefix("after/+"))
+            rows = session["messages"]
+            cursor = {"next": f"after/+{offset+2}"} if len(rows) > offset+2 else {}
+            response = dict(data=rows[offset:offset+2], cursor=cursor)
+        elif self.path == "/api/session/ses_fixture/inbox":
+            response = dict(data=session["inbox"])
         elif self.path == "/api/session/ses_fixture":
-            self.wfile.write(STORE.read_bytes())
+            response = dict(data=session["info"])
         else:
             raise ValueError("wrong OpenCode lookup")
+        self.wfile.write(json.dumps(response).encode())
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        require(not Server.starting, "request before the server was ready")
         if self.path == "/api/session":
             require(not STORE.exists(), "duplicate session")
-            data = dict(id="ses_fixture", projectID="p", time=dict(created=123), model=body["model"],
+            data = dict(id="ses_fixture", projectID="p", time=dict(created=123), model=dict(body["model"], variant="default"),
                         location=dict(directory=str(TREE)))
-            STORE.write_text(json.dumps(dict(data=data)))
-            emit("created", projectID="p", location=data["location"])
+            save(dict(info=data, messages=[], inbox=[]))
+        elif self.path == "/api/session/ses_fixture/move":
+            require(body == {"directory": str(LAB / "b")}, "unexpected move destination")
+            session = snapshot()
+            session["info"]["location"] = body
+            save(session)
+            self.send_response(204)
+            self.end_headers()
+            return
         else:
             require(self.path in ("/api/session/ses_fixture/prompt", "/api/session/ses_fixture/compact"), "bad path")
-            data = dict(id=body["id"], sessionID="ses_fixture")
-            threading.Thread(target=execute, args=(body, self.path.endswith("/compact")), daemon=True).start()
+            compact = self.path.endswith("/compact")
+            data = dict(id=body["id"], sessionID="ses_fixture", type="compaction" if compact else "user")
+            session = snapshot()
+            session["inbox"] = [data]
+            save(session)
+            threading.Thread(target=execute, args=(body, compact), daemon=True).start()
         self.send_response(200)
         self.end_headers()
         self.wfile.write(json.dumps(dict(data=data)).encode())

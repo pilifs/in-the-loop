@@ -17,7 +17,7 @@ from http.client import HTTPConnection
 from pathlib import Path
 
 from factory.base.problem import Problem
-from factory.clients import opencode_client as oc, pi_client as pi
+from factory.clients import opencode_client as oc, opencode_messages, pi_client as pi
 from factory.clients.continuity import digest, locked, persist, require
 
 # Both the direct launcher and the isolated pipeline step give this process
@@ -57,6 +57,10 @@ def reconcile(folder, trace, attempt, **selection):
             pi.history(native, record["cwd"], evidence["cut"], live=live)
             checkpoint, added = pi.history(native, record["cwd"], record["checkpoint"], live=live)
             result = pi.observe(added, record["pending"], evidence["events"])
+        elif record["checkpoint"].get("source") == "messages":
+            checkpoint, result = opencode_messages.observe(
+                native, record["checkpoint"], record["pending"], info=evidence["info"],
+                messages=evidence["messages"], inbox=evidence["inbox"], cut=evidence["cut"])
         else:
             require(oc.identity(evidence["info"], record["cwd"]) == native, "wrong saved OpenCode session")
             events = evidence["events"]
@@ -217,27 +221,67 @@ class OpenCode:
         self.auth = "Basic " + base64.b64encode(("opencode:"+password).encode()).decode()
         self.binding = binding
 
-    def http(self, path, body=None, *, discard=False, method=None):
+    def http(self, path, body=None, *, discard=False, method=None, page=False):
         conn = HTTPConnection("127.0.0.1", self.port, timeout=10)
         try:
             conn.request(method or ("GET" if body is None else "POST"), "/api/" + path,
                          None if body is None else json.dumps(body),
                          headers={"Authorization": self.auth, "Content-Type": "application/json"})
             response = conn.getresponse()
-            require(response.status == (204 if method == "DELETE" else 200), f"OpenCode HTTP {response.status}")
+            empty = method == "DELETE" or path.endswith("/move")
+            require(response.status == (204 if empty else 200), f"OpenCode HTTP {response.status}")
             raw = response.read(8 << 20)
             require(len(raw) < 8 << 20, "oversized OpenCode response")
-            if discard:
+            if empty or discard:
                 return
-            if path.endswith("/log"):
-                rows = [json.loads(line[5:]) for line in raw.split(b"\n") if line.startswith(b"data:")]
-                return [r for r in rows if "durable" in r]
-            return json.loads(raw)["data"]
+            document = json.loads(raw)
+            return document if page else document["data"]
         finally:
             conn.close()
 
-    def log(self, native):
-        return self.http("experimental/session/" + native["id"] + "/log")
+    def ready(self):
+        """The server opens its port first and answers 503 to everything until it can work."""
+        conn = HTTPConnection("127.0.0.1", self.port, timeout=10)
+        try:
+            conn.request("GET", "/api/info", headers={"Authorization": self.auth})
+            status = conn.getresponse().status
+        except ConnectionError:
+            return False
+        finally:
+            conn.close()
+        require(status in (200, 503), f"OpenCode HTTP {status}")
+        return status == 200
+
+    def snapshot(self, native):
+        path = "session/" + native["id"]
+        # Read the session last. Its outcome can refer to the previous
+        # execution until the server projects the new idle marker.
+        messages = opencode_messages.pages(self.http, path + "/message")
+        inbox = self.http(path + "/inbox")
+        return dict(messages=messages, inbox=inbox, info=self.http(path))
+
+    def move_fixture(self):
+        """A move may be queued. Verify the actual session location before attempting a resume."""
+        self.verify()
+        native = self.binding.record["native"]
+        path = "session/" + native["id"]
+        destination = str(LAB / "b")
+        self.http(path + "/move", {"directory": destination})
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            info = self.http(path)
+            if info["location"]["directory"] == destination:
+                moved = oc.identity(info, destination)
+                require(moved["id"] == native["id"] and moved["created"] == native["created"],
+                        "OpenCode replaced the session during the move")
+                return moved
+            time.sleep(.05)
+        raise Problem("OpenCode did not complete the move")
+
+    def delete_fixture(self, moved):
+        path = "session/" + self.binding.record["native"]["id"]
+        require(oc.identity(self.http(path), LAB / "b") == moved, "wrong disposable session after the move")
+        self.http(path, method="DELETE")
 
     def verify(self):
         record = self.binding.record
@@ -245,14 +289,13 @@ class OpenCode:
             data = self.http("session", dict(title="Offline fixture", model=MODEL,
                                              location=dict(directory=record["cwd"])))
             native = oc.identity(data, record["cwd"])
-            checkpoint, _ = oc.history(native, self.log(native))
+            checkpoint = opencode_messages.verify(native, **self.snapshot(native))
             self.binding.identify(native, checkpoint)
         else:
             native = record["native"]
             info = self.http("session/" + native["id"])
             require(oc.identity(info, record["cwd"]) == native, "changed OpenCode identity")
-            _, new = oc.history(native, self.log(native), record["checkpoint"])
-            require(not new, "unexpected OpenCode activity")
+            opencode_messages.verify(native, previous=record["checkpoint"], **self.snapshot(native))
 
     def run(self, operation, text, capture=None):
         self.verify()
@@ -269,16 +312,15 @@ class OpenCode:
         deadline = time.monotonic() + 30
         cut = None
         while time.monotonic() < deadline:
-            events = self.log(native)
-            checkpoint, added = oc.history(native, events, record["checkpoint"])
-            observed = oc.observe(added, pending)
+            snapshot = self.snapshot(native)
+            checkpoint, observed = opencode_messages.observe(native, record["checkpoint"], pending, cut=cut, **snapshot)
             if observed.call and not cut:
                 require(capture and not observed.finished, "unexpected or missed OpenCode shell")
                 capture(checkpoint, observed)
                 cut = checkpoint
             if observed.reply or observed.compacted:
                 if capture:
-                    keep_terminal(self.binding, cut, info=self.http("session/" + native["id"]), events=events)
+                    keep_terminal(self.binding, cut, **snapshot)
                     return  # same crash point as the Pi trial
                 self.binding.finish(checkpoint, observed)
                 return observed
@@ -288,6 +330,11 @@ class OpenCode:
 
 @contextmanager
 def opencode_worker(command, binding, env):
+    # Server startup itself can continue an interrupted execution. Only
+    # offline reconciliation may open an unresolved binding.
+    record = binding.record
+    require(record["state"] in ("creating", "ready") and not record.get("pending"),
+            "cannot start OpenCode during reconciliation")
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -296,11 +343,9 @@ def opencode_worker(command, binding, env):
     env = dict(env, OPENCODE_SERVER_PASSWORD=password, OPENCODE_DISABLE_MODELS_FETCH="1",
                OPENCODE_DISABLE_PROJECT_CONFIG="1", OPENCODE_DISABLE_FILEWATCHER="1")
     with process([*command, *args], binding.record["cwd"], env) as child:
+        client = OpenCode(port, password, binding)
         deadline = time.monotonic() + 20
-        while True:
+        while not client.ready():
             require(child.poll() is None and time.monotonic() < deadline, "OpenCode server failed to start")
-            with socket.socket() as sock:
-                if sock.connect_ex(("127.0.0.1", port)) == 0:
-                    break
             time.sleep(.04)
-        yield OpenCode(port, password, binding)
+        yield client

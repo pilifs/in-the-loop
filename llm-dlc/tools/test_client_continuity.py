@@ -1,4 +1,4 @@
-"""Offline replays of synthetic OpenCode durable events and Pi v3/RPC records."""
+"""Offline replays of synthetic OpenCode messages, durable events and Pi v3/RPC records."""
 import json
 import tempfile
 import unittest
@@ -7,9 +7,117 @@ from pathlib import Path
 from unittest.mock import patch
 
 from factory.base.problem import Problem
-from factory.clients import continuity, opencode_client as oc, pi_client as pi
-from factory.clients.trial_transport import Pi, reconcile
+from factory.clients import continuity, opencode_client as oc, opencode_messages as pages, pi_client as pi
+from factory.clients.trial_transport import Pi, opencode_worker, reconcile
 from cache_files import sha256
+
+
+class MessageReplay(unittest.TestCase):
+    def setUp(self):
+        self.model = dict(id="local", providerID="fixture", variant="default")
+        self.info = dict(id="ses_trial", projectID="p", location=dict(directory="/a"), agent="build",
+                         time=dict(created=1), model=self.model)
+        self.native = oc.identity(self.info, "/a")
+        self.base = pages.verify(self.native, self.info, [], [])
+        self.pending = dict(operation="prompt", message="msg_u", promptSha256=sha256(b"task"))
+        self.info["time"]["busy"] = 2
+        self.user = dict(id="msg_u", type="user", text="task")
+        self.state = dict(status="running", input=dict(command="true"), metadata={})
+        self.tool = dict(type="tool", name="shell", id="call", state=self.state)
+        self.step = dict(type="assistant", id="msg_call", agent="build", model=self.model,
+                         content=[self.tool], time=dict(created=3))
+        self.reply = dict(type="assistant", id="msg_a", agent="build", model=self.model, finish="stop",
+                          time=dict(created=5, completed=6), content=[dict(type="text", text="Done")])
+        self.idle = dict(id="msg_end", type="idle", outcome="succeeded", time=dict(created=7))
+
+    def read(self, *messages, **options):
+        args = dict(info=self.info, messages=list(messages), inbox=[])
+        return pages.observe(self.native, self.base, self.pending, **{**args, **options})
+
+    def finish(self):
+        self.info.update(outcome="succeeded", time=dict(created=1, busy=2, idle=7))
+
+    def test_mutable_tool_extends_the_cut_but_cannot_replace_it(self):
+        cut, running = self.read(self.user, self.step)
+        self.assertEqual((cut["count"], running.call, running.command, running.finished), (1, "call", "true", False))
+        self.state["metadata"] = {"shellID": "assigned later"}
+        self.assertEqual(self.read(self.user, self.step, cut=cut)[0], cut)
+        self.state.update(status="completed", metadata=dict(status="completed", exit=0))
+        self.assertIsNone(self.read(self.user, self.step, cut=cut)[0])
+        self.step.update(finish="tool-calls", time=dict(created=3, completed=4))
+        self.assertIsNone(self.read(self.user, self.step, self.reply, cut=cut)[1].reply)
+        self.finish()
+        settled = [self.user, self.step, self.reply, self.idle]
+        checkpoint, observation = self.read(*settled, cut=cut)
+        self.assertEqual(observation, continuity.Observation("call", True, "Done", command="true"))
+        self.assertEqual(checkpoint, pages.verify(self.native, self.info, settled, [], checkpoint))
+        for item, change in [(self.tool, {"id": "other"}), (self.state, {"input": dict(command="false")}),
+                             (self.step, {"id": "msg_other"}), (self.user, {"text": "different"}),
+                             (self.state, {"metadata": dict(status="completed", exit=1)}),
+                             (self.info["time"], {"busy": 3})]:
+            with patch.dict(item, change), self.assertRaises(Problem):
+                self.read(*settled, cut=cut)
+        with self.assertRaisesRegex(Problem, "lost"):
+            self.read(self.user, self.reply, self.idle, cut=cut)
+        with self.assertRaisesRegex(Problem, "activity"):
+            pages.verify(self.native, self.info, [self.user, self.reply, self.idle], [], checkpoint)
+
+    def test_a_new_day_and_a_staged_revert_before_the_prompt(self):
+        day = dict(id="msg_day", type="system", text="Today's date is now: Fri Dec 25 2026",
+                   metadata=dict(notice="instructions"))
+        queued = dict(id="msg_u", type="user", sessionID="ses_trial")
+        self.assertEqual(self.read(day, inbox=[queued]), (None, continuity.Observation()))
+        self.assertEqual(self.read(day, self.user, self.step)[0]["count"], 2)
+        self.finish()
+        self.assertEqual(self.read(day, self.user, self.reply, self.idle)[1].reply, "Done")
+        with self.assertRaisesRegex(Problem, "delivery"):
+            self.read(dict(day, metadata={}), self.user, self.reply, self.idle)
+        with self.assertRaisesRegex(Problem, "drop messages"):
+            pages.verify(self.native, dict(self.info, revert=dict(messageID="msg_u")), [], [])
+
+    def test_quiescence_is_not_a_reply_or_a_delivery(self):
+        queued = dict(id="msg_u", type="user", sessionID="ses_trial")
+        self.assertEqual(self.read(inbox=[queued]), (None, continuity.Observation()))
+        with self.assertRaises(Problem):
+            self.read(inbox=[dict(queued, id="msg_other")])
+        self.finish()
+        good = [self.user, self.reply, self.idle]
+        for invalid in (good[1:], [self.user, self.idle], good+good, [*good, self.reply],
+                        [self.user, dict(self.reply, finish="length"), self.idle],
+                        [self.user, self.reply, dict(self.idle, outcome="interrupted")],
+                        [self.user, dict(self.reply, model=dict(self.model, variant="other")), self.idle]):
+            with self.assertRaises(Problem):
+                self.read(*invalid)
+        for kind in ("skill", "shell", "synthetic", "location-switched", "user", "model-switched", "agent-switched"):
+            with self.assertRaises(Problem):
+                self.read(self.user, dict(type=kind, id="msg_extra"), self.reply, self.idle)
+        with self.assertRaises(Problem):
+            self.read(*good, inbox=[queued])
+        for change in (dict(outcome="failed"), dict(time=dict(created=1, busy=2, idle=3))):
+            with self.assertRaises(Problem):
+                self.read(*good, info=dict(self.info, **change))
+
+    def test_compaction_has_its_own_message_and_terminal_marker(self):
+        self.pending["operation"] = "compact"
+        summary = dict(id="msg_u", type="compaction", reason="manual", status="completed", summary="Done")
+        self.assertFalse(self.read(summary)[1].compacted)
+        self.finish()
+        self.assertTrue(self.read(summary, self.idle)[1].compacted)
+        for change in (dict(reason="auto"), dict(id="msg_other"), dict(status="failed"), dict(summary="")):
+            with self.assertRaises(Problem):
+                self.read(dict(summary, **change), self.idle)
+
+    def test_cursor_is_opaque_and_a_loop_is_an_error(self):
+        calls = []
+
+        def read(path, *, page):
+            calls.append(path)
+            return dict(data=[self.user], cursor={"next": "a/+"} if len(calls) == 1 else {})
+
+        self.assertEqual(pages.pages(read, "message"), [self.user, self.user])
+        self.assertEqual(calls, ["message?order=asc", "message?cursor=a%2F%2B"])
+        with self.assertRaisesRegex(Problem, "pagination"):
+            pages.pages(lambda *a, **kw: dict(data=[self.user], cursor={"next": "same"}), "message")
 
 
 class Continuity(unittest.TestCase):
@@ -63,6 +171,9 @@ class Continuity(unittest.TestCase):
                 bound.finish({"seq": 9}, continuity.Observation(call="call", reply="done"))
         with self.assertRaisesRegex(Problem, "reconciliation"), self.lock():
             self.fail()
+        with self.lock(recover=second["attempt"]) as recovering:
+            with self.assertRaisesRegex(Problem, "cannot start OpenCode"), opencode_worker([], recovering, {}):
+                self.fail()
         settings = dict(client="opencode", cwd=self.root, profile=self.root, build="synthetic")
         with self.assertRaisesRegex(Problem, "wrong pending"):
             reconcile(self.root, self.trace, first["attempt"], **settings)
@@ -95,6 +206,8 @@ class Continuity(unittest.TestCase):
                 pi.history(native, self.root, checkpoint, live=wrong)
         sibling = dict(id="c", parentId="a")
         path.write_bytes(raw + json.dumps(sibling).encode() + b"\n")
+        with self.assertRaisesRegex(Problem, "changed branch before resume"):
+            pi.history(native, self.root, checkpoint)
         with self.assertRaisesRegex(Problem, "branch"):
             pi.history(native, self.root, checkpoint, live=dict(entries=entries+[sibling], leafId="c"))
         path.unlink()
@@ -140,6 +253,10 @@ class Continuity(unittest.TestCase):
         info = dict(id="ses_one", location=dict(directory=str(self.root)), projectID="project", time=dict(created=42),
                     model=dict(providerID="fixture", id="local"))
         original = oc.identity(info, self.root)
+        named = dict(info["model"], variant="default")
+        self.assertEqual(oc.identity(dict(info, model=named), self.root), original)
+        with self.assertRaisesRegex(Problem, "model"):
+            oc.identity(dict(info, model=dict(named, variant="high")), self.root)
         for changed in (dict(projectID="another"), dict(time=dict(created=43))):
             self.assertNotEqual(oc.identity(dict(info, **changed), self.root), original)
         for wrong in (dict(parentID="ses_other"), dict(model=dict(providerID="other", id="local"))):

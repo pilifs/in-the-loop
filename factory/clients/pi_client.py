@@ -53,6 +53,8 @@ def history(native, cwd, previous=None, *, live=None):
         require(0 < count <= len(entries) and entries[count-1]["id"] == previous["cursor"]
                 and sha256(raw[:previous["bytes"]]) == previous["sha256"], "changed Pi prefix")
     if live is None:
+        if previous and len(entries) > count:
+            require(entries[count]["parentId"] == previous["leaf"], "Pi changed branch before resume")
         require(previous and len(raw) == previous["bytes"], "unexpected Pi append before resume")
         return
     require(live.get("entries") == entries and live.get("leafId") in parents, "Pi disk and RPC disagree")

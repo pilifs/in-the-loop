@@ -12,32 +12,35 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-24T20:22:29.425Z",
-  "duration_seconds": 6514,
+  "ended": "2026-12-24T20:45:29.507Z",
+  "duration_seconds": 7894,
   "stats": {
     "turns": 4,
-    "api_calls": 235,
-    "tool_calls": 399,
-    "tool_errors": 16,
+    "api_calls": 367,
+    "tool_calls": 660,
+    "tool_errors": 18,
     "compactions": 0,
-    "peak_context_tokens": 278873,
+    "peak_context_tokens": 397421,
     "usage": {
-      "input_tokens": 532959,
-      "output_tokens": 75198,
-      "cache_read_input_tokens": 40963755,
+      "input_tokens": 653165,
+      "output_tokens": 111547,
+      "cache_read_input_tokens": 86055133,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 232,
-    "Bash": 154,
-    "apply_patch": 13
+    "exec": 362,
+    "Bash": 276,
+    "apply_patch": 20,
+    "request_user_input_async": 1,
+    "send_message_to_user_async": 1
   },
   "files_touched": [
     "~/code/in-the-loop-opencode-pi/factory/clients/README.md",
     "~/code/in-the-loop-opencode-pi/factory/clients/continuity.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/harness_standin.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/opencode_client.py",
+    "~/code/in-the-loop-opencode-pi/factory/clients/opencode_messages.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/pi_client.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/trial_transport.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_fixture.py",
@@ -49,24 +52,24 @@
     {
       "index": 0,
       "started": "2026-12-24T18:33:55.359Z",
-      "ended": "2026-12-24T20:22:29.425Z",
+      "ended": "2026-12-24T20:45:29.507Z",
       "turns": 4,
-      "api_calls": 235,
+      "api_calls": 367,
       "usage": {
-        "input_tokens": 532959,
-        "output_tokens": 75198,
-        "cache_read_input_tokens": 40963755,
+        "input_tokens": 653165,
+        "output_tokens": 111547,
+        "cache_read_input_tokens": 86055133,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 278873
+      "peak_context_tokens": 397421
     }
   ],
   "log": {
-    "sha256": "72902d35bfda2921948b437870e797190686895256034ddf915cf32b452a3551",
-    "bytes": 2340832,
-    "lines": 1889,
+    "sha256": "a55f890f7dc06e90b25ac1fc5fd263064204d3ab6c156989875fd9d17f0099da",
+    "bytes": 3623650,
+    "lines": 2990,
     "gzip_bytes": null,
-    "cutId": "154c1717eee0b7cda8d9ebfebb3aa2f730b3c8ea7f941fbaf176c12b9bbdab32",
+    "cutId": "b38c56b17ffbe131d4b0ab693a5444f53079620c0744846fee21068bd81142ec",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -103,6 +106,14 @@
       "summary": "proof-01-corrected random-calendar · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-calendar-db7ae825: failed: 1 failed step(s) in 0.2s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-calendar is not there (missing) Collected by the shared verification keeper.",
       "log_sha256": "72902d35bfda2921948b437870e797190686895256034ddf915cf32b452a3551"
+    },
+    {
+      "change_id": "xqmmozouxtlrpsnznvzlpvooumzwpzxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify OpenCode message history across an in-flight shell call",
+      "body": "Read the public inbox, session and paginated message history instead of depending on a persisted event stream. Bind completed messages separately from the running shell, require the same call and successful outcome at settlement, and replay the saved evidence without dispatch. Check instruction notices, staged reverts, session moves and Pi sibling branches.\n\nCarry the reviewed startup, model and Pi compaction corrections from 7ab98e0ab769 and the refusal checks from 597b4fe80cbc onto the integrated client work. The original trial landed separately, leaving the previous private merge with two common bases.\n\nAll 44 quick tests passed, including 14 continuity cases and both scripted trials. The mainline numbering replay for VF-131 still differs. Guide links and test inventory lint passed. Slow checks and stock qualification of this revision have not run.",
+      "log_sha256": "a55f890f7dc06e90b25ac1fc5fd263064204d3ab6c156989875fd9d17f0099da"
     }
   ],
   "logs": {
@@ -139,6 +150,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "af48cc7a0d05a272c3a1a9375fce2b4c0ad3e92e059b3b8e46475892d00516d7",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "a55f890f7dc06e90b25ac1fc5fd263064204d3ab6c156989875fd9d17f0099da": {
+      "url": null,
+      "bytes": 3623650,
+      "lines": 2990,
+      "gzip_bytes": null,
+      "cutId": "b38c56b17ffbe131d4b0ab693a5444f53079620c0744846fee21068bd81142ec",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }
