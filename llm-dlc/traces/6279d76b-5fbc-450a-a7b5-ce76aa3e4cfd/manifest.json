@@ -12,39 +12,42 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T23:20:32.502Z",
-  "duration_seconds": 82691,
+  "ended": "2026-12-24T02:05:36.076Z",
+  "duration_seconds": 92595,
   "stats": {
-    "turns": 46,
-    "api_calls": 1590,
-    "tool_calls": 2655,
-    "tool_errors": 41,
-    "compactions": 21,
+    "turns": 47,
+    "api_calls": 1918,
+    "tool_calls": 3131,
+    "tool_errors": 45,
+    "compactions": 23,
     "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 3278,
-      "output_tokens": 2856805,
-      "cache_read_input_tokens": 541320497,
-      "cache_creation_input_tokens": 10736934
+      "input_tokens": 3946,
+      "output_tokens": 3444009,
+      "cache_read_input_tokens": 660473605,
+      "cache_creation_input_tokens": 12201992
     }
   },
   "tools": {
-    "Bash": 2561,
-    "Read": 21,
-    "Write": 18,
-    "ToolSearch": 14,
+    "Bash": 3020,
+    "Read": 22,
+    "Write": 20,
+    "ToolSearch": 16,
     "Agent": 12,
-    "TaskStop": 9,
-    "ListAgents": 5,
-    "SendMessage": 5,
+    "TaskStop": 12,
+    "SendMessage": 10,
+    "ListAgents": 6,
+    "Monitor": 5,
     "AskUserQuestion": 4,
-    "Monitor": 3,
-    "mcp__easel__chart": 3
+    "mcp__easel__chart": 3,
+    "Edit": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/phase0-2026-12-23/landing-note-draft.md",
     "~/.cache/in-the-loop/reports/itl-parity-2026-12-23/next-work.md",
+    "~/.cache/in-the-loop/reports/itl-parity-jobs-design-2026-12-24.md",
     "~/.cache/in-the-loop/reports/itl-parity-plan-2026-12-23.md",
+    "~/.cache/in-the-loop/reports/itl-parity-second-landing-2026-12-24.md",
     "~/.cache/in-the-loop/reports/phase-0-agent-interface-plan-2026-12-23.md",
     "~/.cache/in-the-loop/reports/phase-0-landing-2026-12-23.md",
     "~/.cache/in-the-loop/reports/phase-0-step-4-landing-2026-12-23.md",
@@ -353,24 +356,52 @@
     {
       "index": 21,
       "started": "2026-12-23T23:12:07.081Z",
-      "ended": "2026-12-23T23:20:32.502Z",
+      "ended": "2026-12-24T00:15:18.797Z",
       "turns": 0,
-      "api_calls": 13,
+      "api_calls": 119,
       "usage": {
-        "input_tokens": 28,
-        "output_tokens": 12861,
-        "cache_read_input_tokens": 1855541,
-        "cache_creation_input_tokens": 148363
+        "input_tokens": 244,
+        "output_tokens": 197511,
+        "cache_read_input_tokens": 40873660,
+        "cache_creation_input_tokens": 543202
       },
-      "peak_context_tokens": 169914
+      "peak_context_tokens": 564753
+    },
+    {
+      "index": 22,
+      "started": "2026-12-24T00:15:19.754Z",
+      "ended": "2026-12-24T01:13:22.768Z",
+      "turns": 0,
+      "api_calls": 112,
+      "usage": {
+        "input_tokens": 228,
+        "output_tokens": 217814,
+        "cache_read_input_tokens": 40385588,
+        "cache_creation_input_tokens": 544067
+      },
+      "peak_context_tokens": 565618
+    },
+    {
+      "index": 23,
+      "started": "2026-12-24T01:13:23.630Z",
+      "ended": "2026-12-24T02:05:36.076Z",
+      "turns": 1,
+      "api_calls": 110,
+      "usage": {
+        "input_tokens": 224,
+        "output_tokens": 184740,
+        "cache_read_input_tokens": 39749401,
+        "cache_creation_input_tokens": 526152
+      },
+      "peak_context_tokens": 549245
     }
   ],
   "log": {
-    "sha256": "d82ef6bb7d32087223fff3fa2b45503805b1329ca1c55a3846753ae2dd3f2d3c",
-    "bytes": 25050915,
-    "lines": 18146,
+    "sha256": "c86ab6ea10a98b74fa40dd3395aa463f0a5c788177f84919184e8ed589838eca",
+    "bytes": 28766084,
+    "lines": 21279,
     "gzip_bytes": null,
-    "cutId": "95a699f2ca649f1bf79ac4716e76a0cc917e93dfa01061adabc3ae70a0e3c3f7",
+    "cutId": "52c0fa6209b0b3854d670d3c4f9a633d310abbb7e644900797ba9b6b0da0f93e",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1348,6 +1379,14 @@
       "summary": "Merge the review of the saved decisions",
       "body": "AXE-R reviewed the code that saves what a decision looks at. This brings its fixes and mine together: saving a record can no longer change an answer, hold up a launch, a job or a landing, or hide the next question of a run. What only the record needs is now read behind one guard, decided.recording, and a failure there is counted as a gap.\n\nIt also takes in AXE-R's follow-up. A program that has been running since before the landing can load the new modules, because the lookup of who asks waits until it is needed. A second reservation of the same controller gets its old answer even without a policy, and a failed save leaves a finished step of the queue alone.\n\nNames of processes that aren't text, closed streams and refusals with odd file names no longer raise an error. The list of actions now points at the code that decides about a job, not at its replay.\n\nVerified: 157 quick test files and all 70 replays on this state. AXE-R ran all 181 affected test files with their slow tests on the same code before the follow-up: 2,726 tests, one failure in a test that depended on the machine's speed, which is fixed here. A running job runner and a running loop finished and handed over in a throwaway repository.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d82ef6bb7d32087223fff3fa2b45503805b1329ca1c55a3846753ae2dd3f2d3c"
+    },
+    {
+      "change_id": "opsnnyyssuuuouwosuzpzowxlykwwqnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261224-013841-resolve-de41a5bddab2-c7-jgrapht-1379-bui: passed: 1 passed step(s) in 2m41s, peak 1.6 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "c86ab6ea10a98b74fa40dd3395aa463f0a5c788177f84919184e8ed589838eca"
     }
   ],
   "logs": {
@@ -2230,6 +2269,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d6a95dffa90efca50a89ce092e3698940e2d9485dc9f40710aabfbf3299da3dc",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "c86ab6ea10a98b74fa40dd3395aa463f0a5c788177f84919184e8ed589838eca": {
+      "url": null,
+      "bytes": 28766084,
+      "lines": 21279,
+      "gzip_bytes": null,
+      "cutId": "52c0fa6209b0b3854d670d3c4f9a633d310abbb7e644900797ba9b6b0da0f93e",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
