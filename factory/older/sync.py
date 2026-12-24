@@ -160,7 +160,7 @@ Commands:
   sync.py delegate mask ID... --reason TEXT                (a person: sync.py review mask ...)
                                 add a value to this machine's redactions; withhold the unpublished logs with it
   sync.py review escalate ID... --reason TEXT [--contained TEXT]
-                                one masked record for a person to decide; `review close ID --reason TEXT` ends it
+                                one record for a person to decide; `review close ID --reason TEXT` ends it
   sync.py decisions [--at REV]  the decisions in the allow list and the reviewed findings that no person is
                                 recorded as having taken, here or in a commit (status 1 when there is one)
   sync.py stamp [--full]        after a change to redaction_rules.py: rescan everything, then

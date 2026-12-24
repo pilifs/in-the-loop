@@ -26,7 +26,8 @@ the reason and the evidence:
 A person does the last two with `sync.py review withhold` and `sync.py review mask`, from their terminal. And:
 
   sync.py review escalate ID... --reason TEXT        (anyone)
-        one masked record for a person: what is affected, what was contained, what remains to decide.
+        one record for a person: what is affected, what was contained, what remains to decide. It names each finding by
+        its id and kind.
   sync.py review close ESCALATION --reason TEXT      (a person)
 
 Authority is bound to the watcher's launch: the client process (Claude Code's or Codex's) that asked, by its pid,
@@ -467,7 +468,7 @@ def approve(s: Services, who: dict, args: list[str]) -> int:
                 raise Refused(problem)
             evidence = evidence_of(s, e["kind"], f["value"], options["--evidence"])
         except Refused as r:
-            print(f"refused {fid[:8]} ({e['kind']}, {e.get('masked', '')}): {r}", file=sys.stderr)
+            print(f"refused {fid[:8]} ({e['kind']}): {r}", file=sys.stderr)
             return 1
         keyed = s.state.finding_id(e["kind"], f["value"])  # the approved entry is named under this machine's key
         renamed[keyed] = fid
@@ -602,7 +603,7 @@ def mask(s: Services, who: dict | None, by: str, ids: list[str], reason: str) ->
         if who:
             append(s, who, file="redact.txt", finding=fid, action="mask", kind=f["kind"], destination="every later log",
                    scope="this machine's redactions", policy=s.state.REDACTION_POLICY, rationale=reason)
-        print(f"masked {fid[:8]}  {f['kind']}  {s.state.mask(f['value'])}: every log made from now on omits it")
+        print(f"masked {fid[:8]}  {f['kind']}: every log made from now on omits it")
     for line in withheld:
         print(line)
     if published:
@@ -619,10 +620,12 @@ def mask(s: Services, who: dict | None, by: str, ids: list[str], reason: str) ->
 
 
 def escalate(s: Services, ids: list[str], reason: str, contained: str, where: list[str] | None = None, by: str | None = None) -> int:
-    """One masked record for a person: what is affected, what was contained, what remains to decide."""
+    """One record for a person: what is affected, what was contained, what remains to decide. An agent's session is
+    published, so neither this nor any other command here shows even a masked value: its ends and its length narrow
+    what it can be (VF-115). A person sees the mask at their terminal, with `sync.py review`."""
     cache = s.decisions.load_findings_cache()
     done, _ = s.decisions.resolve(ids, cache)
-    found = [{"id": fid[:8], "kind": cache[fid]["kind"], "masked": s.state.mask(cache[fid]["value"]), "where": cache[fid].get("where", [])}
+    found = [{"id": fid[:8], "kind": cache[fid]["kind"], "where": cache[fid].get("where", [])}
              for fid in done.values()] or [{"id": i[:8]} for i in ids]
     who = actor(s)
     record = {"id": secrets.token_hex(3), "at": utc(), "by": by or (f"the watcher of {who['run']}" if who else "an agent" if s.state.in_agent_session() else "a person"),
@@ -653,7 +656,7 @@ def open_escalations(s: Services) -> list[str]:
     closed = {e["closes"] for e in _escalations(s) if e.get("closes")}
     return [f"escalation {e['id']} ({e['at']}, {e['by']}) awaits a person: {e['choice']}"
             + (f"; contained: {e['contained']}" if e.get("contained") else "")
-            + ("; findings " + ", ".join(f"{f['id']} {f.get('kind', '')} {f.get('masked', '')}".strip() for f in e["findings"]))
+            + ("; findings " + ", ".join(f"{f['id']} {f.get('kind', '')}".strip() for f in e["findings"]))
             + (f"; in {', '.join(e['where'][:6])}" if e.get("where") else "")
             + f". Close it with: python3 llm-dlc/tools/sync.py review close {e['id']} --reason ..."
             for e in _escalations(s) if e.get("open") and e["id"] not in closed]
