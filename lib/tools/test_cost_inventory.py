@@ -190,7 +190,6 @@ class Calls(unittest.TestCase):
         suite = self.root / "lib/tests/made_up.rs"
         suite.write_text("""
             mod fixture;
-            mod unrelated { pub fn act() { run_tlc(); } }
             mod tools { pub fn launch() { run_tlc(); } }
             use tools::launch;
             struct Other;
@@ -199,7 +198,7 @@ class Calls(unittest.TestCase):
             #[test] fn act() { fixture::act::<u8>(); }
             #[test] fn idle() { /* fixture::act(); */ let _ = "fixture::act()"; }
             mod nested {
-                #[test] fn act() { if false { act(); } }
+                #[test] fn again() { if false { again(); } }
                 #[test] fn via_parent() { super::act(); }
             }
         """)
@@ -213,8 +212,24 @@ class Calls(unittest.TestCase):
         self.assertEqual(rows["act"]["helpers"], ["act", "start"])
         self.assertEqual(rows["imported"]["calls"], ["tlc"])
         self.assertEqual(rows["nested::via_parent"]["calls"], ["process"])
-        for name in ("idle", "nested::act"):
+        for name in ("idle", "nested::again"):
             self.assertEqual((rows[name]["calls"], rows[name]["helpers"]), ([], []))
+
+    def test_rust_follows_every_function_of_a_called_name_since_imports_and_impls_are_not_read(self):
+        (self.root / "lib/tests/fixture/mod.rs").write_text('''
+            pub fn act() { Command::new("tool"); }
+            impl Act for Tool { fn act() { Command::new("tool"); } }
+        ''')
+        suite = self.root / "lib/tests/made_up.rs"
+        for beside, call in (
+                ("use fixture::act; impl Own { fn act(&self) {} }", "act();"),
+                ("fn act() {}", "use fixture::act; act();"),
+                ("fn act() {}", "fixture::Tool::<u8>::act();"),
+                ("fn act() {}", "<fixture::Tool as Act>::act();")):
+            with self.subTest(beside=beside, call=call):
+                suite.write_text(f"mod fixture; {beside}\n#[test] fn starts_a_tool() {{ {call} }}\n")
+                row = next(t for t in ci.rust_tests(self.root) if t["name"] == "starts_a_tool")
+                self.assertEqual(row["calls"], ["process"])
 
     def test_what_each_rust_test_calls(self):
         tests = {t["name"]: t for t in ci.rust_tests(self.root)}

@@ -159,10 +159,7 @@ def rust_items(src: str, prefix: tuple[str, ...] = ()) -> list[dict]:
     Cached, so the list is shared: don't change it."""
     code = blank(src)
     items, i, stack = [], 0, []  # stack: (module name, index of its closing brace)
-    depth, counted = 0, 0
     while m := ITEM.search(code, i):
-        depth += code.count("{", counted, m.start()) - code.count("}", counted, m.start())
-        counted = m.start()
         while stack and m.start() > stack[-1][1]:
             stack.pop()
         path = prefix + tuple(s[0] for s in stack)
@@ -185,7 +182,6 @@ def rust_items(src: str, prefix: tuple[str, ...] = ()) -> list[dict]:
         end = _match(code, j, "{", "}")
         attrs = _attributes(src, code, m.start())
         items.append({"name": "::".join(path + (m[3],)), "fn": m[3], "attrs": attrs, "start": m.start(),
-                      "module_level": depth == len(stack),
                       "body": (j, end + 1), "line": src.count("\n", 0, m.start()) + 1,
                       "test": any(re.fullmatch(r"#\[\s*test\s*\]", a) for a in attrs),
                       "ignore": next((_ignore_reason(a) for a in attrs if re.match(r"#\[\s*ignore\b", a)), None)})
@@ -255,22 +251,9 @@ def _kinds(text: str) -> frozenset[str]:
                               if re.search(rx, text)})
 
 
-def _calls(body: str) -> set[tuple[str, ...]]:
-    """Paths called in a function body, with comments and literals blanked."""
-    paths = re.findall(r"(?<![.\w])((?:\w+\s*::\s*)*\w+)\s*(?:::<[^>]*>)?\s*\(", body)
-    return {tuple(re.split(r"\s*::\s*", path)) for path in paths}
-
-
-def _callee(caller, path):
-    """Resolve the module paths that the source reader can see."""
-    if path[0] == "crate":
-        return path[1:]
-    scope = caller[:-1]
-    if path[0] == "self":
-        path = path[1:]
-    while path and path[0] == "super":
-        scope, path = scope[:-1], path[1:]
-    return scope + path
+def _calls(body: str) -> set[str]:
+    """The names called in a function's body, with comments and literals blanked. Its signature is no call."""
+    return set(re.findall(r"(?<![.\w])(\w+)\s*(?:::<[^>]*>)?\s*\(", body))
 
 
 def rust_tests(root: Path = ROOT, *, targets=None, read=Path.read_text) -> list[dict]:
@@ -284,25 +267,18 @@ def rust_tests(root: Path = ROOT, *, targets=None, read=Path.read_text) -> list[
         sources = [(src, rust_items(src, prefix))] + [(text, rust_items(text)) for text in map(read, mods)]
         if not any(it.get("test") for it in sources[0][1]):
             continue
-        # Several definitions can have the same short name, even the test and a helper it calls.
+        # Several definitions can have the same name, even the test and a helper it calls.
         # Identify each by source and offset. Equal source files can share cached rust_items.
-        definitions, by_name, by_path, edges = {}, {}, {}, {}
+        # A call reaches every fn of its name. Its path alone can point to the wrong one, since imports
+        # and impls are not read, and a helper missed that way would hide what the test runs.
+        definitions, by_name, edges = {}, {}, {}
         for file, (s, items) in enumerate(sources):
             nc, code = blank(s, strings=False), blank(s)
-            module = ()
-            if file:
-                helper = mods[file - 1]
-                module = (helper.parent.name if helper.name == "mod.rs" else helper.stem,)
             for it in items:
                 if "fn" in it:
                     key = file, it["start"]
-                    name = module + tuple(it["name"].split("::"))
-                    definitions[key] = name, nc[it["start"]:it["body"][1]], code[slice(*it["body"])]
+                    definitions[key] = it["fn"], nc[it["start"]:it["body"][1]], code[slice(*it["body"])]
                     by_name.setdefault(it["fn"], []).append(key)
-                    # An impl method is not a module-level definition. It cannot
-                    # resolve a free call and hide an imported helper of that name.
-                    if it["module_level"]:
-                        by_path.setdefault(name, []).append(key)
         for it in sources[0][1]:
             if not it.get("test"):
                 continue
@@ -310,17 +286,13 @@ def rust_tests(root: Path = ROOT, *, targets=None, read=Path.read_text) -> list[
             seen, todo, found = {start}, [start], set()
             while todo:
                 key = todo.pop()
-                caller, text, body = definitions[key]
+                _, text, body = definitions[key]
                 found.update(_kinds(text))
                 if key not in edges:
-                    edges[key] = set()
-                    for call in _calls(body):
-                        if call[-1] not in NOT_FOLLOWED:
-                            # Keep the conservative short-name fallback for imports and impls.
-                            edges[key].update(by_path.get(_callee(caller, call), by_name.get(call[-1], ())))
+                    edges[key] = {k for name in _calls(body) - NOT_FOLLOWED for k in by_name.get(name, ())}
                 todo.extend(edges[key] - seen)
                 seen.update(edges[key])
-            helpers = {definitions[k][0][-1] for k in seen - {start}}
+            helpers = {definitions[k][0] for k in seen - {start}}
             calls = found - {"default jbmc", "native"}
             if "default jbmc" in found and "native" not in found:
                 calls.add("jbmc")

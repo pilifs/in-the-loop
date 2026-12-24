@@ -12,28 +12,28 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-24T20:53:49.047Z",
-  "duration_seconds": 13480,
+  "ended": "2026-12-24T21:20:27.665Z",
+  "duration_seconds": 15078,
   "stats": {
-    "turns": 20,
-    "api_calls": 147,
-    "tool_calls": 215,
-    "tool_errors": 2,
-    "compactions": 0,
-    "peak_context_tokens": 476731,
+    "turns": 29,
+    "api_calls": 211,
+    "tool_calls": 298,
+    "tool_errors": 3,
+    "compactions": 1,
+    "peak_context_tokens": 481469,
     "usage": {
-      "input_tokens": 342,
-      "output_tokens": 160914,
-      "cache_read_input_tokens": 46364885,
-      "cache_creation_input_tokens": 455178
+      "input_tokens": 484,
+      "output_tokens": 225795,
+      "cache_read_input_tokens": 58567403,
+      "cache_creation_input_tokens": 695964
     }
   },
   "tools": {
-    "Bash": 195,
-    "SendMessage": 6,
-    "TaskStop": 6,
-    "Monitor": 5,
-    "ToolSearch": 2,
+    "Bash": 273,
+    "Monitor": 7,
+    "SendMessage": 7,
+    "TaskStop": 7,
+    "ToolSearch": 3,
     "Write": 1
   },
   "files_touched": [
@@ -43,24 +43,38 @@
     {
       "index": 0,
       "started": "2026-12-24T17:09:09.187Z",
-      "ended": "2026-12-24T20:53:49.047Z",
-      "turns": 20,
-      "api_calls": 147,
+      "ended": "2026-12-24T20:57:44.296Z",
+      "turns": 21,
+      "api_calls": 151,
       "usage": {
-        "input_tokens": 342,
-        "output_tokens": 160914,
-        "cache_read_input_tokens": 46364885,
-        "cache_creation_input_tokens": 455178
+        "input_tokens": 352,
+        "output_tokens": 164140,
+        "cache_read_input_tokens": 48278158,
+        "cache_creation_input_tokens": 459918
       },
-      "peak_context_tokens": 476731
+      "peak_context_tokens": 481469
+    },
+    {
+      "index": 1,
+      "started": "2026-12-24T20:57:44.264Z",
+      "ended": "2026-12-24T21:20:27.665Z",
+      "turns": 8,
+      "api_calls": 60,
+      "usage": {
+        "input_tokens": 132,
+        "output_tokens": 61655,
+        "cache_read_input_tokens": 10289245,
+        "cache_creation_input_tokens": 236046
+      },
+      "peak_context_tokens": 257597
     }
   ],
   "log": {
-    "sha256": "7a713431126af9ab6602f654e44dca3421ab88cab4e6bf5e0d4ab3dedd03fa91",
-    "bytes": 1445805,
-    "lines": 1562,
+    "sha256": "adf4b64e7f7d8a57cafc35050ede63cc9cd2b420a2328aea126d64f381b0b78d",
+    "bytes": 2136829,
+    "lines": 2208,
     "gzip_bytes": null,
-    "cutId": "ed273e329604aaad617842f05504d86001685f96189af56dea96bd399ec9789c",
+    "cutId": "efbea243428d69d01da33a04c8f53714a3485faa023e4cbdf21c97ea126a72b7",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -209,6 +223,22 @@
       "summary": "Set proof-04-unicode-parsing aside",
       "body": "proof-04-unicode-parsing leaves its turn on the brief queue with its runs and its place: The user holds the queue after proof-01 and proof-03 are done. The setup stays ready.. `brief_queue.py release proof-04-unicode-parsing` returns it.",
       "log_sha256": "7a713431126af9ab6602f654e44dca3421ab88cab4e6bf5e0d4ab3dedd03fa91"
+    },
+    {
+      "change_id": "plpolmkowvkxxrytlvkrzzpuoorwoypt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow every Rust function of a called name",
+      "body": "MAT-V's fix for a test that shares its name with a helper looked a call up by its module path. The reader does not know imports or impls, so the path could lead to the wrong function: with fn act beside the test, an import of fixture::act inside the test's body, fixture::Tool::<u8>::act() and <fixture::Tool as Act>::act() all ended at the empty local act, and the process the helper starts was no longer seen. The landed code saw it in all three.\n\nA call now reaches every function of that name in the test file and its modules, as before this series. What stays of the fix is that each function is known by its file and position and that only bodies are read for calls, which is what the bug needed. A test that shares names can be counted too high, never too low for that reason.\n\nAll 1,352 Rust tests of the repository give the same rows as on the landed line, helpers included. In 82,000 random tests nothing that the landed reader finds is lost. The new test fails on MAT-V's first commit in four cases. 1,611 quick tests, 159 replays, lint and the guide links pass. No slow tests were run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "94a005c58f79d7e153faeea1a62b2f2828dda6ce5ca448ab25ceb76194823f29"
+    },
+    {
+      "change_id": "mlxyuuvunwyxrqypyoxrszlloqsvppyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the faster job report and the Rust helper fix",
+      "body": "Joins 377e1a98c37a, in which factory now shares Git reads within one report, and c0f2edc62cb4, in which a Rust test's call reaches every function of the called name. Both start from 8bacbbcbefff and merge without a conflict.\n\nOn the merged code the test inventory equals a fresh estimate. 453 questions about random repositories get the same jobs, order, sources and warnings as from the landed code. 1,646 quick tests, 159 replays, lint and the guide links pass. No slow tests were run on any commit of this series.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "adf4b64e7f7d8a57cafc35050ede63cc9cd2b420a2328aea126d64f381b0b78d"
     }
   ],
   "logs": {
@@ -317,6 +347,24 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "73af139339fbedc67f63ac9feae63595f3a71ec45141903911252783115781a4",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "94a005c58f79d7e153faeea1a62b2f2828dda6ce5ca448ab25ceb76194823f29": {
+      "url": null,
+      "bytes": 1785597,
+      "lines": 1880,
+      "gzip_bytes": null,
+      "cutId": "983bf0295eabe5229d9b0b61e0dbba0a008444877e00bedbd3ac447c652e3190",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "adf4b64e7f7d8a57cafc35050ede63cc9cd2b420a2328aea126d64f381b0b78d": {
+      "url": null,
+      "bytes": 2136829,
+      "lines": 2208,
+      "gzip_bytes": null,
+      "cutId": "efbea243428d69d01da33a04c8f53714a3485faa023e4cbdf21c97ea126a72b7",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }
