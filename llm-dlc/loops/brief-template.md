@@ -66,10 +66,10 @@ Say in the brief which of the two modes it runs in:
 
 Every loop works by CLAUDE.md's Tests section, inline: a cycle runs the quick tests that its change reaches before its
 commit (`python3 lib/tools/test_costs.py run --changed`). The slower tests run
-[once, when the work is ready to land](../operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
+[only when the user says so](../operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays), on the integrated line.
 The whole default run (`python3 lib/tools/test_costs.py run`)
 is owed at a promotion to `main` and at a release, which run it themselves when no passed run covers the commit
-(`lib/tools/default_run.py`); a loop runs it only when it answers a question the changed tests cannot. A default
+(`lib/tools/default_run.py`); a loop runs it otherwise only when the user asks for it. A default
 run that fails is the first thing its owner takes up, before new work. Bookkeeping commits (Progress, a status
 line, a result recorded) run no tests. The watcher checkpoints the line to `develop` as streams land
 (`sync.py checkpoint`), which runs no test.
