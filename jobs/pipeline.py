@@ -632,11 +632,28 @@ def schema_ref(path, name, v2=False):
     return os.path.relpath(ROOT / ("jobs" if v2 else HERE) / "schema" / name, Path(path).parent)
 
 
-def write_json(path, document):
+def replace_file(path, data, mode=None):
+    """Write the file whole or not at all, and never through a link: the temporary file beside it is always a new one."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n")
-    tmp.replace(path)
+    tmp = path.with_name(f"{path.name}.{os.urandom(6).hex()}.tmp")
+    new = tmp.open("xb")    # fails if anything has this name, and leaves that alone
+    try:
+        with new:
+            new.write(data)
+        if mode is not None:
+            tmp.chmod(mode)
+        tmp.replace(path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+
+
+def json_bytes(document):
+    return (json.dumps(document, indent=2, ensure_ascii=False) + "\n").encode()
+
+
+def write_json(path, document):
+    replace_file(path, json_bytes(document))
 
 
 # Configuration
@@ -5889,9 +5906,7 @@ def note_collected(state_dir, job_id):
     except (OSError, ValueError, TypeError):
         noted = []
     if job_id not in noted:
-        partial = path.with_name(path.name + ".partial")
-        partial.write_text(json.dumps([*noted, job_id]) + "\n")
-        os.replace(partial, path)
+        replace_file(path, (json.dumps([*noted, job_id]) + "\n").encode())
 
 
 def collected_not_committed(state_dir, forget=False):
@@ -5911,7 +5926,7 @@ def collected_not_committed(state_dir, forget=False):
     owed = [job for job in files if job not in committed]
     if forget and owed != noted:
         if owed:
-            path.write_text(json.dumps(owed) + "\n")
+            replace_file(path, (json.dumps(owed) + "\n").encode())
         else:
             path.unlink(missing_ok=True)
     return owed

@@ -67,7 +67,7 @@ SUSPICIOUS = [("jbmc:no-verdict", "JBMC gave no verdict"), ("memory:out-of-memor
               ("example:unexpected", "an example's verdict differs from its expectation")]
 # What a commit of collected results holds besides the results and the outputs applied: the examples table that
 # the hook after a collect regenerates.
-COLLECTORS_OWN = ("examples/README.md", "examples/index.json")
+COLLECTORS_OWN = ("examples/README.md", "examples/index.json", "examples/gap-inventory.md")
 
 
 # The machine: which checkers are here

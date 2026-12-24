@@ -25,7 +25,9 @@ import records
 layout = records.layout
 TOOLS = Path(__file__).resolve().parents[1] / "llm-dlc/tools"
 MARKS = (".collected", ".awaiting-admission")    # the pipeline's own, in a staged copy
-UNFINISHED = "taking-out.json"    # in the state: the jobs whose results were on their way out of the checkout, and their outputs
+# In the state while results are on their way out of the checkout: `jobs` and their `outputs`, and in `restored` the jobs whose outputs
+# are back as they were, so that only their folders and marks are left to remove.
+UNFINISHED = "taking-out.json"
 
 
 def _holds():
@@ -76,10 +78,14 @@ def numbers(root: Path) -> str:
     return " and ".join(row["id"] for row in held.holds(root) if row["state"] != held.CLEARED) if held else ""
 
 
+def _spool(root: Path, view: dict) -> Path:
+    return Path((view.get("snapshot") or {}).get("stateDir") or root / "verification/.state")
+
+
 def resting(root: Path, view: dict) -> set[str]:
     """The finished jobs of a queue VIEW that nobody collects now. Such a job is no work, and nobody waits for it. One that lies in the
     checkout has to come out first, so it isn't among them, not even if somebody deleted its folder by hand."""
-    spool = Path((view.get("snapshot") or {}).get("stateDir") or root / "verification/.state")
+    spool = _spool(root, view)
     back = {row["id"] for row in view["jobs"] if row["state"] == "finished" and (row.get("result") or {}).get("where") != "staged-elsewhere"}
     try:
         held = jobs(root, spool, back.union(view.get("stagedForRelease") or []).difference(view.get("collectedNotCommitted") or []))
@@ -90,7 +96,11 @@ def resting(root: Path, view: dict) -> set[str]:
 
 def mark(root: Path, view: dict) -> dict:
     """The queue VIEW as its keeper needs it, with `heldBack` on each `resting` job. Never print the mark."""
-    held, release = resting(root, view), view.get("stagedForRelease") or []
+    held, release, owed = resting(root, view), view.get("stagedForRelease") or [], view.get("collectedNotCommitted") or []
+    unfinished = _spool(root, view) / UNFINISHED
+    if unfinished.exists():    # only a collect finishes a way out that was cut off, so one has to come
+        begun = {row["id"] for row in view["jobs"]}.intersection(json.loads(unfinished.read_bytes())["jobs"]).difference(owed)
+        view = {**view, "collectedNotCommitted": [*owed, *sorted(begun)]}
     if not held:
         return view
     view = {**view, "jobs": [{**row, "heldBack": True} if row["id"] in held else row for row in view["jobs"]]}
@@ -134,7 +144,7 @@ def _complete(p, staged: Path, folder: Path, job: str, known: dict) -> bool:
             # A collect interrupted before its last step has no fingerprint yet.
             return all(receipt.get(k) == v for k, v in result.items() if k not in ("$schema", "attention", "changesDiff"))
         if name == "pipeline-error.json":
-            return json.loads(data) == result.get("pipelineError")
+            return bool(result.get("pipelineError")) and data == p.json_bytes(result["pipelineError"])
         if name == "changes.stat":
             with tempfile.TemporaryDirectory() as again:
                 p.keep_diff(staged / "changes.diff", Path(again), {})
@@ -158,11 +168,11 @@ def _direct(root: Path, path: Path) -> bool:
             and (not path.exists() or path.is_file() and path.stat().st_nlink == 1))
 
 
-def _put(path: Path, data: bytes | None) -> None:
+def _put(p, path: Path, data: bytes | None) -> None:
     if data is None:
         path.unlink(missing_ok=True)
     else:
-        path.write_bytes(data)
+        p.replace_file(path, data, path.stat().st_mode if path.exists() else None)
 
 
 def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
@@ -181,14 +191,18 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
     held = jobs(root, spool, staged.union(noted))
     if not held and not (everything and noted) and not unfinished.exists():
         return held
-    folders = {job: layout.new_result(root, job) for job in held.union(noted)}
+    record = json.loads(unfinished.read_bytes()) if unfinished.exists() else {"jobs": [], "outputs": [], "restored": []}
+    restored = set(record["restored"])
+    folders = {job: layout.new_result(root, job) for job in held.union(noted, restored)}
     landed = p.admitted_receipts({job: folder / "result.json" for job, folder in folders.items() if (folder / "result.json").is_file()})
     # Somebody may have deleted its folder by hand. Then the pipeline's mark still tells that its outputs and its row in the index are here.
     here = {job for job in held.difference(landed) if folders[job].exists() or (results / job / p.COLLECTED_MARK).is_file()}
     parent = p.default_rev() if here or noted or unfinished.exists() else None
     earlier = {job for job in here if p.show(parent, (folders[job] / "result.json").relative_to(root).as_posix()) is not None}
     here -= {job for job in earlier if not folders[job].exists()}
-    leaving = here.union(noted) if everything else here
+    # What a way out that was cut off has begun to remove. A part of the folder can be gone, or only a mark is left.
+    begun = {job for job in restored if folders[job].exists() or any((results / job / name).exists() for name in MARKS[:2 if job in held else 1])}
+    leaving = here.union(begun, noted if everything else ())
     if not leaving and not unfinished.exists():
         return held
 
@@ -198,7 +212,7 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
     last = spool / "last-collect.json"
     previous = json.loads(last.read_bytes()) if last.exists() else {}
     known, matched = previous.get("generated", {}), set(previous.get("matchedLocal", ()))
-    out = [job for job in [*noted, *sorted(here.difference(noted))] if _complete(p, results / job, folders[job], job, known)]
+    out = [job for job in [*noted, *sorted((here | begun).difference(noted))] if _complete(p, results / job, folders[job], job, known)]
     if (leaving | staged.intersection(noted)).difference(out):
         stop("its staged copy isn't complete")
     if here.intersection(earlier):
@@ -210,6 +224,8 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
     for job in out:
         result = json.loads((results / job / "result.json").read_bytes())
         new, done = _outputs(result), content(folders[job] / "result.json")
+        if not done and job in restored:
+            continue
         if not done and new and result["status"] == "passed":
             finished = (results / job / p.COLLECTED_MARK).is_file()
             tracked = (folders[job] / "result.json").relative_to(root).as_posix() in known and "matchedLocal" in previous
@@ -235,8 +251,6 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
             if sha256(now) not in one["new"]:
                 stop("one of its outputs has changed since")
             back[name] = old
-    # A way out that was cut off has written down whose files it removes, and which outputs they had.
-    record = json.loads(unfinished.read_bytes()) if unfinished.exists() else {"jobs": [], "outputs": []}
     removed, again = sorted({*out, *record["jobs"]}), sorted({*wrote, *record["outputs"]})
     # Everything below is checked before anything is written. First where it goes: the hooks write in place, so a link would change
     # another file. What they made may differ, because they make it again from the checkout with everybody's changes, as after each collect.
@@ -249,14 +263,16 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
     unsaved = {name: data for name, data in unsaved.items() if data is None or sha256(data) != known.get(name)}
     expected = p.result_indexes() if unsaved else {}
     for name, data in unsaved.items():
-        written = name in expected and data == (json.dumps(expected[name], indent=2, ensure_ascii=False) + "\n").encode()
+        written = name in expected and data == p.json_bytes(expected[name])
         if data is None or not written and data != p.show(parent, name):
             stop("an index has changed since collection")
-    p.write_json(unfinished, {"jobs": removed, "outputs": again})    # if this is cut off, the next collect goes on from here
+    # If this is cut off anywhere, the next collect goes on from here.
+    p.write_json(unfinished, {"jobs": removed, "outputs": again, "restored": sorted(restored)})
     for name in indexes:
-        _put(root / name, p.show(parent, name))
+        _put(p, root / name, p.show(parent, name))
     for name, old in back.items():
-        _put(root / name, old)
+        _put(p, root / name, old)
+    p.write_json(unfinished, {"jobs": removed, "outputs": again, "restored": removed})
     for job in out:
         if folders[job].exists():
             shutil.rmtree(folders[job])

@@ -63,7 +63,7 @@ class WhichWorkload(unittest.TestCase):
 
     def test_a_missing_tool_is_named_and_the_collectors_own_paths_are_known(self):
         self.assertEqual(pipeline.workload("verification").missing(["no-such-tool-anywhere"]), ["no-such-tool-anywhere"])
-        self.assertEqual(pipeline.collectors_own(), ("verification", "examples/README.md", "examples/index.json"))
+        self.assertEqual(pipeline.collectors_own(), ("verification", "examples/README.md", "examples/index.json", "examples/gap-inventory.md"))
 
 
 class TheGenericWorkload(unittest.TestCase):

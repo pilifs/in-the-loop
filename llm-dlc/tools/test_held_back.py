@@ -34,11 +34,13 @@ SHARED = "made/shared.txt"
 KEY = "ab" * 32
 RESOLUTION = "verification/jobs/2026/12/24/20261224-000009-resolve.json", f"verification/readiness/{KEY}.json"
 TABLE = """import json, pathlib
-json.dump({p.name: p.read_text() for p in sorted(pathlib.Path("made").glob("*"))}, open("examples/index.json", "w"))
+made = {p.name: p.read_text() for p in sorted(pathlib.Path("made").glob("*"))}
+for name, text in {"index.json": json.dumps(made), "README.md": " ".join(made), "gap-inventory.md": str(made)}.items():
+    pathlib.Path("examples", name).write_text(text)
 """
 COSTS = """import json, pathlib
 found = pathlib.Path("verification/test-costs/observations").glob("*")
-json.dump(sorted(p.read_text() for p in found), open("lib/tests/costs.json", "w"))
+pathlib.Path("lib/tests/costs.json").write_text(json.dumps(sorted(p.read_text() for p in found)))
 """
 
 
@@ -51,11 +53,13 @@ class Checkout(unittest.TestCase):
             **{f"GIT_{who}_{what}": "t@example.invalid" for who in ("AUTHOR", "COMMITTER") for what in ("NAME", "EMAIL")}}))
         for name, text in {
                 ".gitignore": "verification/.state/\nllm-dlc/loop-summaries/\n.jj/\n", "examples/tools/build.py": TABLE, "lib/tools/test_costs.py": COSTS,
-                "examples/index.json": json.dumps({"shared.txt": "as it was"}), "lib/tests/costs.json": "[]", SHARED: "as it was", "verification/results/index.json": "",
+                "examples/index.json": json.dumps({"shared.txt": "as it was"}), "examples/README.md": "shared.txt",
+                "examples/gap-inventory.md": str({"shared.txt": "as it was"}), "lib/tests/costs.json": "[]", SHARED: "as it was", "verification/results/index.json": "",
                 "verification/pipeline.toml": '[runner]\nisolation = "none"\ndisk_mode = "off"\nafter_collect = ["python3 examples/tools/build.py --index-only"]\n',
                 **{f"verification/jobs/2026/12/24/{job}.json": "{}" for job in (HELD, SECOND, THIRD)}}.items():
             self.write(name, text)
         (self.root / ".jj").mkdir()
+        (self.root / SHARED).chmod(0o755)
         self.enterContext(mock.patch.object(pipeline, "ROOT", self.root))
         self.git("init", "-q")
         pipeline.write_index()
@@ -370,9 +374,11 @@ class TakenOut(Checkout):
         output.unlink()
         other.unlink()
         output.write_text("SECRET output")
-        note.write_text("only here")
-        refused("its staged copy isn't complete")
-        note.unlink()
+        for name, text in (("note.md", "only here"), ("pipeline-error.json", "null")):
+            note = note.with_name(name)
+            note.write_text(text)
+            refused("its staged copy isn't complete")
+            note.unlink()
         kept = (staged / "logs/1-run.log").read_bytes()
         (staged / "logs/1-run.log").write_text("another run")
         refused("its staged copy isn't complete")
@@ -418,7 +424,7 @@ class TakenOut(Checkout):
         subprocess.run([sys.executable, "examples/tools/build.py"], cwd=self.root, check=True)
         self.assertIsInstance(self.collect(), dict)
         self.assertEqual(json.loads((self.root / "examples/index.json").read_text()), {"local.txt": "theirs", "shared.txt": "as it was"})
-        self.assertEqual(sorted(self.changed()), ["examples/index.json", "made/local.txt"])
+        self.assertEqual(sorted(self.changed()), ["examples/README.md", "examples/gap-inventory.md", "examples/index.json", "made/local.txt"])
 
     @cost("tool")
     def test_nothing_is_written_through_a_link(self):
@@ -426,7 +432,8 @@ class TakenOut(Checkout):
         self.collect()
         self.hold()
         other = self.root / "other.json"
-        for name in ("examples/index.json", "lib/tests/costs.json", "verification/results/index.json", f"{DAY}/index.json"):
+        for name in ("examples/index.json", "examples/README.md", "examples/gap-inventory.md", "lib/tests/costs.json",
+                     "verification/results/index.json", f"{DAY}/index.json"):
             path = self.root / name
             made = path.read_bytes()
             for link in ("hard", "symbolic"):
@@ -445,6 +452,122 @@ class TakenOut(Checkout):
                     other.unlink()
         self.assertIsInstance(self.collect(), dict)
         self.assertEqual(self.git("status", "--porcelain"), "")
+
+    @cost("tool")
+    def test_no_note_in_the_state_folder_is_written_through_a_link(self):
+        self.finished(HELD, **{SHARED: "SECRET change"})
+        self.finished(SECOND)
+        self.collect()
+        self.hold()
+        pipeline.shutil.rmtree(self.spool / "results" / SECOND)    # it stays, so the list of pending results is written again
+        others = {}
+        for name in ("collected-not-committed.json", "last-collect.json"):
+            other = self.root / f"other-{name}"
+            os.link(self.spool / name, other)
+            others[other] = other.read_bytes()
+        self.collect()
+        self.assertEqual({other: other.read_bytes() for other in others}, others)
+        self.assertEqual(json.loads((self.spool / "collected-not-committed.json").read_text()), [SECOND])
+        # Even a link with the name of the temporary file stays as it is.
+        path, other = self.spool / "note.json", next(iter(others))
+        (link := path.with_name(f"note.json.{bytes(6).hex()}.tmp")).symlink_to(other)
+        with mock.patch.object(pipeline.os, "urandom", bytes), self.assertRaises(FileExistsError):
+            pipeline.write_json(path, "text")
+        self.assertEqual((link.is_symlink(), path.exists(), other.read_bytes()), (True, False, others[other]))
+
+    @cost("tool")
+    def test_all_come_out_and_a_cut_anywhere_changes_nothing_in_the_end(self):
+        self.cut_off_anywhere("all come out")
+
+    @cost("tool")
+    def test_a_held_one_comes_out_and_a_cut_anywhere_changes_nothing_in_the_end(self):
+        self.cut_off_anywhere("one is held")
+
+    @cost("tool")
+    def test_another_one_stays_and_a_cut_anywhere_changes_nothing_in_the_end(self):
+        self.cut_off_anywhere("another one stays")
+
+    @cost("tool")
+    def test_one_without_its_folder_comes_out_and_a_cut_anywhere_changes_nothing_in_the_end(self):
+        self.cut_off_anywhere("its folder was deleted")
+
+    def cut_off_anywhere(self, case):
+        """Cut a way out off before each of its steps, and let the next one go on: every file has to be as after a whole one."""
+        self.write("made/there.txt", "since the job's commit")
+        self.git("add", "made")
+        self.git("commit", "-qm", "the same output from somebody else")
+        deleted = case == "its folder was deleted"
+        self.finished(HELD, **{"made/new.txt": "SECRET output", SHARED: "SECRET change", f"{OBSERVED}/held.json": "SECRET cost",
+                               **({} if deleted else {"made/there.txt": "since the job's commit"})})
+        self.finished(SECOND, **{"made/second.txt": "plain output"})
+        self.collect()
+        if deleted:
+            pipeline.shutil.rmtree(self.root / DAY / HELD)
+        start = self.root.with_name("start")
+        pipeline.shutil.copytree(self.root, start, ignore=pipeline.shutil.ignore_patterns(".git"))
+
+        def way_out(everything, cut=0):
+            """Every step that changes a file counts, and the one with number CUT doesn't happen any more."""
+            steps, config = [], pipeline.load_config()
+
+            def step(name):
+                steps.append(name)
+                if len(steps) == cut:
+                    raise KeyboardInterrupt
+            remove, replace, unlink = pipeline.shutil.rmtree, pipeline.replace_file, Path.unlink
+
+            def again(*_):
+                step("make again")
+                with contextlib.chdir(self.root):    # the hooks, without a process for each
+                    exec(TABLE, {})
+                    exec(COSTS, {})
+                return []
+
+            def folder(path):
+                for file in sorted(path.rglob("*"), reverse=everything):    # its receipt goes early or late
+                    if file.is_file():
+                        step(f"remove {file.name}")
+                        unlink(file)
+                step("remove a folder")
+                remove(path)
+            with (mock.patch.object(held_back.shutil, "rmtree", folder),
+                  mock.patch.object(pipeline, "replace_file", lambda path, *more: (step(f"write {path.name}"), replace(path, *more))),
+                  mock.patch.object(Path, "unlink", lambda path, **more: (step(f"unlink {path.name}"), unlink(path, **more))),
+                  mock.patch.object(pipeline, "regenerate", again),
+                  contextlib.suppress(KeyboardInterrupt)):
+                held_back.take_out(pipeline, config, everything=everything)
+            return steps
+        everything, whole, steps, cut = case == "all come out", None, [], 0
+        if not everything:
+            self.hold()
+        if case == "another one stays":    # a plain collect has released its staged copy
+            pipeline.shutil.rmtree(start / "verification/.state/results" / SECOND)
+        while cut <= len(steps):
+            for path in self.root.iterdir():
+                if path.name != ".git":    # nothing here changes it
+                    pipeline.shutil.rmtree(path) if path.is_dir() else path.unlink()
+            pipeline.shutil.copytree(start, self.root, dirs_exist_ok=True)
+            if cut:
+                way_out(everything, cut)
+                way_out(everything)
+                self.assertEqual(self.files(), whole, f"cut off before: {steps[cut - 1]}")
+            else:
+                steps, whole, held = way_out(everything), self.files(), self.spool / "results" / HELD
+                self.assertGreater(len(steps), 15)
+                left = [self.spool / held_back.UNFINISHED, self.root / DAY / HELD, held / held_back.MARKS[0], *([] if everything else [held / held_back.MARKS[1]])]
+                self.assertEqual([path for path in left if path.exists()], [])
+            cut += 1
+
+    @cost("tool")
+    def test_the_keeper_finishes_a_way_out_that_was_cut_off_though_nothing_else_is_due(self):
+        self.finished(HELD, at=pipeline.iso(pipeline.now()), **{SHARED: "SECRET change"})
+        self.collect()
+        self.hold()
+        with mock.patch.object(pipeline, "regenerate", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            self.collect()
+        self.assertIn("SECRET", (self.root / "examples/index.json").read_text())
+        self.assertEqual([self.keep()[1] for _ in range(3)], [1, 0, 0])
+        self.on_the_line()
 
     @cost("tool")
     def test_an_index_that_somebody_deleted_is_not_brought_back(self):
@@ -652,6 +775,22 @@ class LineMovedOn(Checkout):
         for _ in range(3):
             self.assertEqual(self.keep("resolve")[0]["outcomes"][0]["state"], "uncertain")
         self.assertEqual(self.asked, ["stale"])
+
+
+class WhatTheHookWrites(unittest.TestCase):
+    def test_every_file_of_the_real_examples_hook_belongs_to_a_collection(self):
+        with (mock.patch.object(sys, "path", [str(Path(pipeline.__file__).parents[1] / "examples/tools"), *sys.path]),
+              tempfile.TemporaryDirectory() as folder):
+            import build
+            examples = Path(folder)
+            (examples / "tags.json").write_bytes((build.EXAMPLES / "tags.json").read_bytes())
+            (examples / "README.md").write_text("".join(f"<!-- {name}:{end} -->\n" for name in ("examples", "tags") for end in ("begin", "end")))
+            for file in examples.iterdir():
+                os.utime(file, (0, 0))
+            with mock.patch.object(build, "EXAMPLES", examples):
+                build.render_index([])
+            self.assertEqual({f"examples/{file.name}" for file in examples.iterdir() if file.stat().st_mtime},
+                             set(pipeline.hook_outputs(["python3 examples/tools/build.py --index-only"])))
 
 
 class WhatACaseStops(Checkout):
