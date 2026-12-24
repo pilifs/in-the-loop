@@ -551,9 +551,14 @@ fn a_fraction_is_brought_to_lowest_terms_whatever_its_numerator_is() {
     for (method, wrong) in [
         ("reduced", None),
         ("sizeDivided", None),
+        ("withKnown", None),
+        ("endsWith", None),
+        ("ofAnyHasTheSize", None),
+        ("ofAnyIsAboveZero", Some(&(|n: i64| n < 0) as &dyn Fn(i64) -> bool)),
         ("byFew", None),
+        ("leftDivided", None),
         ("hashed", None),
-        ("sameLeft", Some(&(|n: i64| n % 7 < 0) as &dyn Fn(i64) -> bool)),
+        ("sameLeft", Some(&|n| n % 7 < 0)),
         ("thirdOfSize", Some(&|n| n == -2_147_483_648)),
         ("firstOfTwo", Some(&|n| n < 2_147_483_647)),
     ] {
@@ -564,6 +569,8 @@ fn a_fraction_is_brought_to_lowest_terms_whatever_its_numerator_is() {
         }
         let search = answer.search.unwrap().native.unwrap();
         assert!(search.cycles.is_empty() && (method != "hashed" || search.paths == 1), "{method}: {search:?}");
+        let at_once = ["reduced", "withKnown", "endsWith"].contains(&method);
+        assert_eq!(search.common_divisors > 0, at_once, "{method}: a loop with a negative number is unwound");
     }
 }
 

@@ -28,6 +28,8 @@ trait Known {
     fn b(&mut self) -> &mut Blaster;
     /// Whether every one of those inputs makes `c` true. No answer at little cost is no.
     fn always(&mut self, c: Lit) -> Result<bool, Stop>;
+    /// What is said of a literal in so many words.
+    fn said(&self, c: Lit) -> Option<bool>;
     /// The least and the greatest value of each word among those inputs, as far as is known without a search.
     fn limits(&mut self, words: &[Bits]) -> Vec<(i128, i128)>;
     /// Why to start again with an input as cycles of a size, where what comes from it counts from `zero`.
@@ -53,6 +55,10 @@ impl Known for OnPath<'_, '_> {
         Ok(holds)
     }
 
+    fn said(&self, c: Lit) -> Option<bool> {
+        said_by(&self.path.cond, c)
+    }
+
     fn limits(&mut self, words: &[Bits]) -> Vec<(i128, i128)> {
         let bounds = self.engine.b.bounds(&self.path.cond);
         words.iter().map(|word| self.engine.b.limits_under(&bounds, word)).collect()
@@ -61,6 +67,14 @@ impl Known for OnPath<'_, '_> {
     fn as_cycles(&self, of: Source, size: i64, zero: i128) -> Option<Stop> {
         self.engine.again_with_cycles(of, size, zero)
     }
+}
+
+/// Whether some conditions say a literal, or its opposite, as they stand.
+fn said_by(conditions: &[Lit], c: Lit) -> Option<bool> {
+    if c == TRUE || conditions.contains(&c) {
+        return Some(true);
+    }
+    (c == -TRUE || conditions.contains(&-c)).then_some(false)
 }
 
 impl Engine<'_> {
@@ -74,12 +88,22 @@ impl Engine<'_> {
     /// The same by a divisor that the path leaves only a few values, such as the common divisor of a small number and any
     /// other. Its value may be zero as well, which throws.
     pub(super) fn divided_by_few(&mut self, path: &mut Path, x: &Bits, y: &Bits) -> Result<Option<(Bits, Bits)>, Stop> {
-        let bounds = self.b.bounds(&path.cond);
-        let (low, high) = self.b.limits_under(&bounds, y);
-        if self.b.takes_terms() || high - low >= DIVISORS {
-            return Ok(None);
-        }
-        let Some(made) = by_each(&mut OnPath { engine: self, path }, x, y, (low, high))? else { return Ok(None) };
+        let values = match self.one_of.get(y) {
+            Some(values) => values.clone(),
+            None => {
+                let bounds = self.b.bounds(&path.cond);
+                let (low, high) = self.b.limits_under(&bounds, y);
+                if self.b.takes_terms() || high - low >= DIVISORS {
+                    return Ok(None);
+                }
+                let each = (low as i64..=high as i64).filter(|&d| d != 0);
+                each.map(|d| (self.b.eq(y, &self.b.constant(d, y.len())), d)).collect()
+            }
+        };
+        // The path may have decided some of them by now.
+        let mut open = Vec::new();
+        values.into_iter().for_each(|(holds, d)| pick(&mut open, said_by(&path.cond, holds), holds, d));
+        let Some(made) = by_each(&mut OnPath { engine: self, path }, x, y, &open)? else { return Ok(None) };
         let parts = (made.quotient.clone(), made.left.clone());
         self.by_few.insert((made.quotient.clone(), y.clone()), made);
         Ok(Some(parts))
@@ -94,11 +118,30 @@ impl Engine<'_> {
         }
     }
 
+    /// The largest of some numbers that divides `x`: divisors of the last of them from one up, so that one of them does.
+    pub(super) fn largest_dividing(&mut self, path: &mut Path, x: &Bits, divisors: &[i64]) -> Result<Bits, Stop> {
+        let (found, values) = largest(&mut OnPath { engine: self, path }, x, divisors)?;
+        self.one_of.insert(found.clone(), values);
+        Ok(found)
+    }
+
     /// The same for `Math.floorDiv` and `Math.floorMod`.
     pub(super) fn floor_of_sum(&mut self, path: &mut Path, x: &Bits, d: i64) -> Result<Option<(Bits, Bits)>, Stop> {
         let known = divided_down(&mut OnPath { engine: self, path }, x, d, false)?;
         self.quotients += u64::from(known.is_some());
         Ok(known)
+    }
+}
+
+/// The numbers that a word can be, each with a literal: it is the last whose literal holds, and the first where none does.
+pub(super) type Picked = Vec<(Lit, i64)>;
+
+/// Adds a number after these, unless it is known not to be picked. Where it is known to hold, none before it is.
+fn pick(from: &mut Picked, said: Option<bool>, holds: Lit, d: i64) {
+    match said {
+        Some(true) => *from = vec![(TRUE, d)],
+        Some(false) => {}
+        None => from.push((holds, d)),
     }
 }
 
@@ -111,17 +154,17 @@ pub(super) struct ByFew {
     any: Lit,
 }
 
-/// The choice between the divisions by each value but zero from the least to the greatest. By another one it says nothing.
-fn by_each(on: &mut impl Known, x: &Bits, y: &Bits, (low, high): (i128, i128)) -> Result<Option<ByFew>, Stop> {
+/// The choice between the divisions by each of the numbers that `y` can be, none of them zero. By another it says nothing.
+fn by_each(on: &mut impl Known, x: &Bits, y: &Bits, values: &[(Lit, i64)]) -> Result<Option<ByFew>, Stop> {
     let mut made: Option<ByFew> = None;
-    for d in (low..=high).filter(|&d| d != 0) {
-        let (quotient, left) = divide(on, x, d as i64)?;
+    for &(picked, d) in values {
+        let (quotient, left) = divide(on, x, d)?;
         let b = on.b();
-        let this = b.eq(y, &b.constant(d as i64, y.len()));
+        let this = b.eq(y, &b.constant(d, y.len()));
         made = Some(match made {
             None => ByFew { dividend: x.clone(), quotient, left, any: this },
             Some(other) => {
-                let (quotient, left) = (b.ite_bits(this, &quotient, &other.quotient), b.ite_bits(this, &left, &other.left));
+                let (quotient, left) = (b.ite_bits(picked, &quotient, &other.quotient), b.ite_bits(picked, &left, &other.left));
                 ByFew { quotient, left, any: b.or(other.any, this), ..other }
             }
         });
@@ -132,6 +175,28 @@ fn by_each(on: &mut impl Known, x: &Bits, y: &Bits, (low, high): (i128, i128)) -
 /// The quotient times the divisor, which is the dividend less what is left wherever the divisor has one of the values.
 fn back(on: &mut impl Known, made: &ByFew) -> Result<Option<Bits>, Stop> {
     Ok(if on.always(made.any)? { Some(on.b().sub(&made.dividend, &made.left)) } else { None })
+}
+
+/// The largest of some numbers that divides `x`, and those that it can be. They go up from one, which always does.
+fn largest(on: &mut impl Known, x: &Bits, divisors: &[i64]) -> Result<(Bits, Picked), Stop> {
+    let (mut values, mut never) = (vec![(TRUE, 1)], Vec::new());
+    for &d in divisors.iter().filter(|&&d| d > 1) {
+        // What does not divide it has no multiple that does.
+        if never.iter().any(|n| d % n == 0) {
+            continue;
+        }
+        let (_, left) = divide(on, x, d)?;
+        let divides = on.b().is_zero(&left);
+        let said = on.said(divides);
+        never.extend((said == Some(false)).then_some(d));
+        pick(&mut values, said, divides, d);
+    }
+    let b = on.b();
+    let mut found = b.constant(values[0].1, x.len());
+    for &(divides, d) in &values[1..] {
+        found = b.ite_bits(divides, &b.constant(d, x.len()), &found);
+    }
+    Ok((found, values))
 }
 
 /// A division that nothing is known of.
@@ -454,6 +519,10 @@ mod tests {
             &mut self.b
         }
 
+        fn said(&self, c: Lit) -> Option<bool> {
+            said_by(&self.guard, c)
+        }
+
         fn limits(&mut self, words: &[Bits]) -> Vec<(i128, i128)> {
             let bounds = self.b.bounds(&self.guard);
             words.iter().map(|word| self.b.limits_under(&bounds, word)).collect()
@@ -654,7 +723,8 @@ mod tests {
             let (mut on, x) = weighed([1, 0, 0], 7, true);
             let y = on.b.fresh(4);
             let y = on.b.sext(&y, 8);
-            let made = by_each(&mut on, &x, &y, (-2, 3)).unwrap().unwrap();
+            let values = [-2, -1, 1, 2, 3].map(|d| (on.b.eq(&y, &on.b.constant(d, 8)), d));
+            let made = by_each(&mut on, &x, &y, &values).unwrap().unwrap();
             let [least, most] = [-2, 3].map(|n| on.b.constant(n, 8));
             let listed = [on.b.sle(&least, &y), on.b.sle(&y, &most), -on.b.is_zero(&y)];
             let listed = on.b.all(&listed);
@@ -675,9 +745,35 @@ mod tests {
                 assert!(on.always(same).unwrap());
             }
         }
-        let (mut on, x) = weighed([1, 0, 0], 7, true);
-        let zero = on.b.constant(0, 8);
-        assert!(by_each(&mut on, &x, &zero, (0, 0)).unwrap().is_none());
+    }
+
+    /// The common divisor of a number up to 127 and a known one is what the remainders of the two end at. Where one of its
+    /// divisors is said to divide the number, no smaller one is left, and where it is said not to, none of its multiples is.
+    #[test]
+    fn the_largest_divisor_is_what_the_remainders_end_at() {
+        let twelve = &[1, 2, 3, 4, 6, 12][..];
+        let cases = [(12, twelve, None, twelve), (12, twelve, Some((3, false)), &[1, 2, 4]), (12, twelve, Some((4, true)), &[4, 6, 12]),
+            (16, &[1, 2, 4, 8, 16], None, &[1, 2, 4, 8, 16]), (97, &[1, 97], None, &[1, 97]), (97, &[1, 97], Some((97, true)), &[97]), (1, &[1], None, &[1])];
+        for (known, divisors, said, open) in cases {
+            let mut b = Blaster::new();
+            let x = b.fresh(7);
+            let x = b.zext(&x, 32);
+            assert_eq!(b.list(&[], std::slice::from_ref(&x)), Some(128));
+            let mut on = Every { b, guard: Vec::new() };
+            if let Some((d, divides)) = said {
+                let (_, left) = divide(&mut on, &x, d).unwrap();
+                let none = on.b.is_zero(&left);
+                on.guard.push(if divides { none } else { -none });
+            }
+            let (found, values) = largest(&mut on, &x, divisors).unwrap();
+            assert_eq!((values[0].0, values.iter().map(|&(_, d)| d).collect::<Vec<_>>()), (TRUE, open.to_vec()));
+            for n in (0..128).filter(|n| said.is_none_or(|(d, divides)| (n % d == 0) == divides)) {
+                let this = on.b.eq(&x, &on.b.constant(n, 32));
+                assert_eq!(on.b.tried(&[this]), Some(true));
+                let value = (0..32).filter(|&k| on.b.value(found[k])).map(|k| 1i64 << k).sum::<i64>();
+                assert_eq!(i128::from(value), gcd(n.into(), known), "{n} and {known}");
+            }
+        }
     }
 
     /// 10 * 13 is -126 as a byte, a tenth of which is not 13.

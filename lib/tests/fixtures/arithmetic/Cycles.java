@@ -55,7 +55,7 @@ public class Cycles {
         return (x == y || x.equals(y)) && day != first(year(day, 3) / 4 * 4) + 99;
     }
 
-    /** Five and another number are boxed, in one order and the other, and then one of these numbers twice again. A small one
+    /** Five and another number are boxed, in one order and the other, and then both of these numbers twice again. A small one
      * has one box, which is the one of the path that was taken. */
     public static boolean boxedAgain(long day, int n, int m) {
         Integer five, before = null, after = null;
@@ -66,9 +66,9 @@ public class Cycles {
             after = m;
             five = 5;
         }
-        Integer again = n, more = n, either = day < 0 ? before : after;
+        Integer again = n, more = n, other = m, same = m, either = day < 0 ? before : after;
         boolean small = n >= -128 && n <= 127;
-        return inItsYear(day) && either.hashCode() == (day < 0 ? n : m)
+        return inItsYear(day) && either.hashCode() == (day < 0 ? n : m) && (m < -128 || m > 127 || other == same)
             && (!small || again == more && (again == five) == (n == 5) && (again == either) == (day < 0 || n == m));
     }
 

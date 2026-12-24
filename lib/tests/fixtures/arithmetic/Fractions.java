@@ -36,6 +36,56 @@ public class Fractions {
         }
     }
 
+    /** The same for ints, with the numbers moved on in the other order. */
+    static int commonInts(int a, int b) {
+        while (b != 0) {
+            int last = b;
+            b = a % b;
+            a = last;
+        }
+        return a;
+    }
+
+    /** Any int and a known number, which comes first or second. For a power of two the last bits say it. */
+    public static boolean withKnown(int n, int which) {
+        long size = Math.abs((long) n);
+        switch (which) {
+            case 0: return common(n, 1L << 31) == (n == 0 ? 1L << 31 : Long.lowestOneBit(size));
+            case 1: return common(n, 12) == largest(n, 12);
+            case 2: return common(97, size) == (n % 97 == 0 ? 97 : 1);
+            case 3: return n < 0 || commonInts(n, 12) == largest(n, 12) && commonInts(12, n) == largest(n, 12);
+            default: return common(n, 1L << 31) % 3 != 0;
+        }
+    }
+
+    /** The last remainder is zero, unless there was none. The last divisor is what is left in the end, unless there was none. */
+    public static boolean endsWith(int n) {
+        int a = 12, b = n & 1023, left = 7;
+        while (b != 0) {
+            left = a % b;
+            a = b;
+            b = left;
+        }
+        int c = 12, d = n & 1023, last = 7;
+        while (d != 0) {
+            last = d;
+            d = c % d;
+            c = last;
+        }
+        return a == c && b == 0 && d == 0 && left == ((n & 1023) == 0 ? 7 : 0) && last == ((n & 1023) == 0 ? 7 : a);
+    }
+
+    /** Below zero the remainders are negative as well, and so can be what the loop ends at. */
+    public static boolean ofAnyIsAboveZero(int n) { return commonInts(n, 6) > 0; }
+
+    /** Its size is right all the same, also where the known number is below zero. */
+    public static boolean ofAnyHasTheSize(int n) {
+        return Math.abs(commonInts(n, 6)) == largest(n, 6) && Math.abs(commonInts(n & 63, -6)) == largest(n & 63, 6);
+    }
+
+    /** What is left of a number is a small one, and dividing it again needs nothing of the number. */
+    public static boolean leftDivided(int n) { return Math.abs(5L * n % 1000 / 7) <= 142; }
+
     /** What the remainders of two numbers have in common says nothing of their signs, so this is false below zero. */
     public static boolean sameLeft(int n) { return Math.abs((long) n) % 7 == n % 7; }
 
@@ -77,9 +127,13 @@ public class Fractions {
         for (int i = 0; i < 40_000; i++) {
             int n = i < ends.length ? ends[i] : random.nextInt() >> random.nextInt(31);
             for (int which = 0; which < 5; which++) check(reduced(n, which), "reduced", n);
+            for (int which = 0; which < 5; which++) check(withKnown(n, which) && withKnown(i - 20_000, which), "withKnown", n);
+            check(endsWith(n) && endsWith(i) && ofAnyHasTheSize(n), "ends", n);
             check(sizeDivided(n) && byFew(n, i) && byFew(n, -i) && hashed(n, i) && hashed(i, n), "divided", n);
             check(sameLeft(n) == (n % 7 >= 0) && thirdOfSize(n) == (n != Integer.MIN_VALUE), "size", n);
+            check((ofAnyIsAboveZero(n) || n < 0) && leftDivided(n), "above zero", n);
             check(firstOfTwo(n, i) == (n >= i), "first", n);
         }
+        check(!ofAnyIsAboveZero(-2), "above zero", -2);
     }
 }

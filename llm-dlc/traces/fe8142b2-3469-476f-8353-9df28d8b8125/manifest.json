@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T18:39:47.308Z",
-  "duration_seconds": 57843,
+  "ended": "2026-12-24T18:50:01.069Z",
+  "duration_seconds": 58457,
   "stats": {
     "turns": 1,
-    "api_calls": 1135,
-    "tool_calls": 1428,
+    "api_calls": 1143,
+    "tool_calls": 1440,
     "tool_errors": 12,
     "compactions": 9,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 2276,
-      "output_tokens": 2186590,
-      "cache_read_input_tokens": 364446389,
-      "cache_creation_input_tokens": 5331655
+      "input_tokens": 2292,
+      "output_tokens": 2198144,
+      "cache_read_input_tokens": 367674288,
+      "cache_creation_input_tokens": 5351507
     }
   },
   "tools": {
-    "Bash": 1418,
+    "Bash": 1430,
     "TaskStop": 3,
     "ToolSearch": 3,
     "Read": 2,
@@ -169,24 +169,24 @@
     {
       "index": 9,
       "started": "2026-12-24T17:29:31.372Z",
-      "ended": "2026-12-24T18:39:47.308Z",
+      "ended": "2026-12-24T18:50:01.069Z",
       "turns": 0,
-      "api_calls": 97,
+      "api_calls": 105,
       "usage": {
-        "input_tokens": 194,
-        "output_tokens": 144598,
-        "cache_read_input_tokens": 22756025,
-        "cache_creation_input_tokens": 379794
+        "input_tokens": 210,
+        "output_tokens": 156152,
+        "cache_read_input_tokens": 25983924,
+        "cache_creation_input_tokens": 399646
       },
-      "peak_context_tokens": 393911
+      "peak_context_tokens": 413763
     }
   ],
   "log": {
-    "sha256": "002ad0af31f6b42362b6683a44c3d2258ff5a0be81e0185b1ac72badf36be211",
-    "bytes": 12612179,
-    "lines": 9087,
+    "sha256": "1351444dd676713ce08330c2bbe0284651265b93a86f20b895b6b2c61637df99",
+    "bytes": 12670457,
+    "lines": 9161,
     "gzip_bytes": null,
-    "cutId": "e62937be39c3169bac9f4e3ee05db59314df4f943c60aa778c448cb2eae9d7aa",
+    "cutId": "a5da0823b948c8d278ad5c40497c7655f0588b342056061a2c897eb63cdec16b",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -391,6 +391,14 @@
       "summary": "Keep a floor division from wrapping at the range's end",
       "body": "The native checker could prove a false claim. Math.floorDiv(b - 400, 146097) with b near Long.MAX_VALUE got a wrong value where the path, and not the circuit, showed that the sum does not wrap. The rule then divided what is left of the sum, whose constant it had made positive: b + 145697, which does wrap. It now takes that rest only where it fits as well, and leaves its constant negative where there is no room. A new unit test compares the rule with the divider on every byte near both ends of the range, and three broken versions of the fix fail it. That unit test's words now know the guard's limits, as those of a path do.\n\nA comparison with a JVM on random methods found this. It is kept as lib/tools/random_arithmetic.py: the JVM tries every pair of values of a small method, so it is known which claims about it are true, and a wrong answer of the checker fails the command. The checker before the fix gives one in 600 methods of the profile that looks at the ends of the ranges, and the fixed one none in 1,400 methods of all five profiles.\n\nThe defect came with this brief's own rules, which have not landed. It is in the checkers of the batches since proof-01-sums, so their proofs were held back until checked. A build that notes the step was asked every registered row that these checkers decide, but for the two about pow, which divide nothing by a constant. None reached it, and the searches are the same to the last conflict. A complete batch asks all of them again next.\n\nQuick tests: 7 of 7. Two JBMC tests with time limits needed a second try at a machine load of 150.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "002ad0af31f6b42362b6683a44c3d2258ff5a0be81e0185b1ac72badf36be211"
+    },
+    {
+      "change_id": "vvtlrspklkuqrlywrqlsvzyvlvzxrxrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find a common divisor with a known number without its loop",
+      "body": "while (b != 0) { t = a % b; a = b; b = t; } divides by what the last step left. With one free number that is any number, up to some 45 times, and the claim about Fraction.divideBy by the least int stayed open for that reason. No step changes which numbers divide both, so the loop ends at the largest number that does. Where one of the two is a constant, that is one of its divisors, and the checker now takes it from a division by each. For a power of two the last bits say it. The loop is recognised by what one step does with its three locals, for int and long, in either order.\n\nThe other number has to be proved not negative, because the remainders of -2 and 6 end at -2. Such a loop is unwound as before, and so is one with two free numbers, with a negative constant or with more than 64 divisors. A division by the result is a choice between a few known ones. The path leaves out those that it has ruled out. The statistics count these loops as common_divisors.\n\nA local probe proves A3.7 on the landing, every int numerator over the least int, in 0.7 s. It was open after 120 s. A3.6 on the landing takes 5 s in place of 6. The other registered rows keep their answers and their number of conflicts. New tests: the divisors against a list, a loop that is not one of these in six ways, the result at each of 128 numbers against the definition, and five claims of a fixture that also runs on a JVM. The 113 faults kept for this work are caught, two of them only since this commit.\n\nQuick tests: 7 of 7.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1351444dd676713ce08330c2bbe0284651265b93a86f20b895b6b2c61637df99"
     }
   ],
   "logs": {
@@ -616,6 +624,15 @@
       "lines": 9087,
       "gzip_bytes": null,
       "cutId": "e62937be39c3169bac9f4e3ee05db59314df4f943c60aa778c448cb2eae9d7aa",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "1351444dd676713ce08330c2bbe0284651265b93a86f20b895b6b2c61637df99": {
+      "url": null,
+      "bytes": 12670457,
+      "lines": 9161,
+      "gzip_bytes": null,
+      "cutId": "a5da0823b948c8d278ad5c40497c7655f0588b342056061a2c897eb63cdec16b",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

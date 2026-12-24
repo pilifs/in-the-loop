@@ -12,7 +12,8 @@
 //! less the remainder, with no product. Whether a product overflows is read from the leading bits of its factors and
 //! the product itself (`bits::products`). Two words that are one sum of the same words are one word (`sums`), the
 //! multiples of a constant in a sum are divided by it without a divider (`quotients`), and a word read back from the
-//! cells of a constant table is the table's index where every cell says so (`lookups`).
+//! cells of a constant table is the table's index where every cell says so (`lookups`). A loop of remainders ends at the
+//! greatest common divisor, one of the divisors of the number that is known (`divisors`).
 //! Where the harness's guard leaves few inputs, every one of them is tried, and the solver is not asked (`bits::trials`).
 //! A day that a calendar takes apart is written as cycles and a position in one, which has few values again (`cycles`).
 //! Loops are unwound up to a bound, as JBMC's are, and a path that needs more is no verdict. Once more paths have
@@ -153,6 +154,7 @@ pub mod locale;
 mod cycles;
 mod lookups;
 mod loops;
+mod divisors;
 pub use loops::{covering_unwind, exhausted_text, Exhausted};
 mod observed;
 pub(crate) mod regex;
@@ -420,6 +422,8 @@ pub struct Outcome {
     /// How many divisions by a constant were of a sum with a multiple of it, so that part of the quotient was known
     /// ([`quotients`]).
     pub quotients: u64,
+    /// How many loops that take a common divisor by remainders were done at once ([`divisors`]).
+    pub common_divisors: u64,
     /// How many words computed from what a constant table holds were the table's index at the index's value in the
     /// path's model, and how many of those the path proved to be it ([`lookups`]).
     pub read_backs: u64,
@@ -527,6 +531,7 @@ impl Outcome {
             reciprocals: self.reciprocals,
             reciprocals_proved: self.reciprocals_proved,
             quotients: self.quotients,
+            common_divisors: self.common_divisors,
             read_backs: self.read_backs,
             read_backs_proved: self.read_backs_proved,
             word_operations: self.word_operations,
@@ -613,6 +618,9 @@ pub struct Stats {
     /// Divisions by a constant of a sum with a multiple of it. Absent where there is none.
     #[serde(skip_serializing_if = "is_zero")]
     pub quotients: u64,
+    /// Loops of remainders done at once, since one of the two numbers was known. Absent where there is none.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub common_divisors: u64,
     /// Words read back through a constant table, and those taken for its index. Absent where there is none.
     #[serde(skip_serializing_if = "is_zero")]
     pub read_backs: u64,
@@ -1612,8 +1620,12 @@ struct Engine<'a> {
     reciprocals_proved: u64,
     /// See [`Outcome::quotients`].
     quotients: u64,
+    /// See [`Outcome::common_divisors`].
+    common_divisors: u64,
     /// The quotients by a divisor of few values, by the quotient and the divisor.
     by_few: HashMap<(Bits, Bits), quotients::ByFew>,
+    /// The numbers that a word was built as one of ([`divisors`]).
+    one_of: HashMap<Bits, quotients::Picked>,
     /// See [`Outcome::read_backs`].
     read_backs: u64,
     read_backs_proved: u64,
@@ -1782,7 +1794,9 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         reciprocals: 0,
         reciprocals_proved: 0,
         quotients: 0,
+        common_divisors: 0,
         by_few: HashMap::new(),
+        one_of: HashMap::new(),
         read_backs: 0,
         read_backs_proved: 0,
         assumption_ids: Default::default(),
@@ -1856,6 +1870,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         reciprocals: engine.reciprocals,
         reciprocals_proved: engine.reciprocals_proved,
         quotients: engine.quotients,
+        common_divisors: engine.common_divisors,
         read_backs: engine.read_backs,
         read_backs_proved: engine.read_backs_proved,
         word_operations: engine.b.word_operations() as u64,
@@ -4201,6 +4216,9 @@ impl<'a> Engine<'a> {
         }
         if matches!(insn, Insn::Load(Kind::Int, _)) {
             if let Some(step) = self.fill_loop(path) { return step; }
+        }
+        if matches!(insn, Insn::Load(Kind::Int | Kind::Long, _)) {
+            if let Some(step) = self.common_divisor(path) { return step; }
         }
         if let Insn::ANewArray(element) = insn {
             if let Some(step) = self.integer_diagnostic(path, element) { return step; }
