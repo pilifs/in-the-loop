@@ -1,6 +1,6 @@
 """Print the job manifest that measures the registered questions, one job a case: python3 manifest.py LABEL CREATED [CASE ...]
 
-The label `unmodified` asks the checker as it was before this brief, for the strict answers alone.
+The labels `unmodified` and `unmodified-laws` ask the checker as it was before this brief, for the strict answers alone.
 """
 import json
 import sys
@@ -11,7 +11,8 @@ HERE = "verification/experiments/proof-03-stateful-io"
 NAMES = {"I1": "BoundedReader", "I2": "character filter", "I3": "Jimfs empty read", "I4": "CPIO checksum",
          "I5": "InspectedContent size", "I6": "multipart readers", "I7": "Avro big-decimal view",
          "T1": "text reader skip", "T2": "hidden mark after a reset", "T3": "read counts told", "T4": "repeated byte", "T5": "overwriting output",
-         "T6": "CSV byte positions"}
+         "T6": "CSV byte positions",
+         "L1": "Commons IO against the law of java.io", "L2": "fastutil against the law", "L3": "Avro against the law", "L4": "Spring against the law"}
 
 
 def key(prefix):
@@ -22,7 +23,7 @@ def key(prefix):
 # A claim that stays open uses its whole time, and the slices of I4 take minutes. Every claim gets at least this many seconds,
 # so that a busy machine decides none of them.
 SECONDS = 240
-LONGER = {"I1": "9m", "I2": "6m", "I4": "10m"}
+LONGER = {"I1": "9m", "I2": "6m", "I4": "10m", "L1": "15m"}
 # The measured peaks are 0.2 to 1.7 GiB. The settled and held-back batches still asked for 10 and waited for the room.
 MEMORY = "10G" if sys.argv[1] in ("settled", "held-back") else "3G"
 
@@ -31,7 +32,7 @@ MEMORY = "10G" if sys.argv[1] in ("settled", "held-back") else "3G"
 UNMODIFIED = "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
 # What a case's own setup leaves out. The earlier setup of T5 names JDK 17, and its questions are asked on 21. This operation is
 # another case's, and nothing but the JDK is read from it.
-BESIDE = {"T5": ["2bf8e5b101a7"]}
+BESIDE = {"T5": ["2bf8e5b101a7"], "L2": ["2bf8e5b101a7"]}
 
 
 def unmodified():
@@ -40,7 +41,7 @@ def unmodified():
 
 
 label, created, *cases = sys.argv[1:]
-old = label == "unmodified"
+old, one = label.startswith("unmodified"), label.endswith("laws")
 rows = [dict(row=name, vars=dict(what=NAMES[name]),
              override=dict(needs=[key(CASES[name][k]) for k in ("readiness", "held") if k in CASES[name]] + [key(k) for k in BESIDE.get(name, [])]
                            + [{"readiness": UNMODIFIED}] * old,
@@ -49,8 +50,8 @@ rows = [dict(row=name, vars=dict(what=NAMES[name]),
 print(json.dumps(dict(
     schema="itl-job-batch/v1", batch=f"proof-03-{label}", created=created, title=f"Stateful I/O questions, {label}",
     template=dict(
-        title=f"{{row}} · {{what}}: registered questions on both sides, {label}",
-        description="Ask a fresh JVM every registered point of each question on the parent and the landing, then ask the strict native checker for the "
+        title=f"{{row}} · {{what}}: registered questions on {'one side' if one else 'both sides'}, {label}",
+        description=f"Ask a fresh JVM every registered point of each question on {'the landing' if one else 'the parent and the landing'}, then ask the strict native checker for the "
                     "same statement. A refutation counts only when the JVM repeats its input. A stopped claim keeps the first operation it stopped at. "
                     "The job passes when every question was asked: a contradicted prediction is a result, not a failure.",
         purpose="verify", workload="verification", case="proof-03-stateful-io",

@@ -358,6 +358,114 @@ CASES.update({
         control("T6.5-false", "countsUnits", "asked", 2, "A unit counts for a byte.", cls="org.apache.commons.csv.ReaderStudy", parent=False, fix=False)]),
 })
 
+# The third set: one law and many classes. What java.io promises of a skip, of a read of none and of a reset is asked of streams and
+# readers that no change of the checker was made for, at the landing's revision of a build that a case above has. No pull request
+# of this brief touches them. The predictions come from reading their code, and the rows were committed before a JVM or a checker
+# was asked any of them.
+TEXTS = [*words((0, 97, 255), 3), (1, 2, 3, 4)]
+CLAIMED = {
+    "skips": "After any reads a skip goes as far as it says, and that is no further than asked or than there is.",
+    "empties": "A read of none gives none and moves nothing, at every cursor and after the end.",
+    "resets": "After a mark, more reads and a skip, a reset refuses or brings back everything behind the mark.",
+    "unmarked": "With no mark set, a reset refuses or starts over.",
+    "history": "The same through any number of reads, skips, marks and resets in any order.",
+}
+
+
+def law(name, stream, laws, broken="", *, unit="byte[]", size=False, end=1, extra=None, cls="Streams"):
+    """The rows of one class: the laws asked of it, and the ones it is predicted to break. A stream that must not be read again after its
+    end has been reported is given end=0. `extra` is one more argument of the opener: its name, its guard and its values for a length."""
+    n = "size" if size else "text.length"
+    lead = [[I, "size"]] if size else [[unit, "text"]]
+    guard = "size >= 0 && size <= 4" if size else "text.length <= 4"
+    if extra:
+        lead, guard = [*lead, [I, extra[0]]], f"{guard} && {extra[1]}"
+    asks = {
+        "skips": ([[I, "p"], [J, "n"]], f"p >= 0 && p <= {n} && n >= 0", lambda k: ((p, a) for p in range(k + 1) for a in ASKED)),
+        "empties": ([[I, "p"]], f"p >= 0 && p <= {n} + {end}", lambda k: ((p,) for p in range(k + end + 1))),
+        "resets": ([[I, "p"], [I, "limit"], [I, "q"], [J, "n"]], f"p >= 0 && p <= {n} && limit >= 0 && q >= 0 && q <= {n} - p + {end} && n >= 0",
+                   lambda k: ((p, m, q, a) for p in range(k + 1) for m in (0, 1, 2, 9, MAX) for q in range(k - p + end + 1) for a in (0, 1, 2, 9, MAX + 1))),
+        "unmarked": ([[I, "p"]], f"p >= 0 && p <= {n} + {end}", lambda k: ((p,) for p in range(k + end + 1))),
+        "history": ([[I, "steps"], [I, "script"], [J, "asked"]], "steps >= 0 && asked >= 0", lambda k: product((0, 1, 5, 12), range(40), (0, 1, MAX, LONG))),
+    }
+    rows = []
+    for kind in laws.split():
+        params, more, points_of = asks[kind]
+        id = f"{name}-{kind}"
+
+        def domain(points_of=points_of):
+            for text in (range(5) if size else TEXTS):
+                k = text if size else len(text)
+                for value in (extra[2](k) if extra else (None,)):
+                    for rest in points_of(k):
+                        yield (text, *(() if value is None else (value,)), *rest)
+        DOMAINS[id] = domain
+        rows.append(q(id, name.split(".")[1] + kind.capitalize(), [*lead, *params], f"{guard} && {more}", U, R if kind in broken.split() else E, CLAIMED[kind],
+                      cls=cls, stream=stream, law=kind, **(ONE if kind == "history" else {})))
+    return rows
+
+
+def controls(case):
+    return [dict(control(f"{case}.control", "control", "asked", 2, "Two of four bytes after one was read.", cls="Streams"), stream="controls", law="skips"),
+            dict(control(f"{case}.false", "goesAllTheWay", "asked", 9, "A skip that goes as far as it is asked to.", parent=False, fix=False, cls="Streams"),
+                 stream="controls", law="skips")]
+
+
+FOUR = "skips empties resets unmarked"
+MOST = ("most", "most >= 0 && most <= 5", lambda k: (0, 1, 2, 3, 5))
+CUT = ("cut", "cut >= 0 && cut <= text.length", lambda k: range(k + 1))
+LAW = dict(role="law", absent=["parent"], shared=["Law"], jdk="21.0.13.0+9-tem", module=".")
+CASES.update({
+    "L1": dict(LAW, pr=CASES["T1"]["pr"], readiness=CASES["T1"]["readiness"], subject="org.apache.commons.io.input.UnsynchronizedByteArrayInputStream", checks=[
+        *law("L1.jdk", "java.io.BufferedInputStream, for comparison", FOUR),
+        *law("L1.array", "UnsynchronizedByteArrayInputStream", FOUR + " history"),
+        *law("L1.buffered", "UnsynchronizedBufferedInputStream", FOUR + " history", "resets history"),
+        *law("L1.lines", "UnsynchronizedBufferedReader", FOUR, "skips", unit="char[]"),
+        *law("L1.circular", "CircularBufferInputStream", FOUR, "skips resets unmarked"),
+        *law("L1.bounded", "BoundedInputStream", FOUR + " history", "empties", extra=MOST),
+        *law("L1.zeros", "NullInputStream", FOUR, "skips", size=True, end=0),
+        *law("L1.nulls", "NullReader", "skips empties", "skips", size=True, end=0),
+        *law("L1.encoded", "CharSequenceInputStream", FOUR, "unmarked", unit="char[]"),
+        *law("L1.joined", "SequenceReader", "skips empties", unit="char[]", extra=CUT),
+        *controls("L1")]),
+    "L2": dict(LAW, pr=CASES["T5"]["pr"], readiness=CASES["T5"]["readiness"], reads=CASES["T5"]["reads"], subject="it.unimi.dsi.fastutil.io.FastByteArrayInputStream", checks=[
+        *law("L2.array", "FastByteArrayInputStream", FOUR + " history"),
+        *law("L2.buffered", "FastBufferedInputStream", "skips empties"),
+        q("L2.buffered-positions", "bufferedPositions", [["byte[]", "text"], [I, "p"], [J, "n"], [I, "to"]],
+          "text.length <= 4 && p >= 0 && p <= text.length && n >= 0 && to >= 0 && to <= text.length", U, R,
+          "After any reads and a skip the stream is put at any place of the text and goes on from there, as RepositionableStream says.",
+          cls="Streams", stream="FastBufferedInputStream", law="position"),
+        *controls("L2")]),
+    "L3": dict(LAW, pr=CASES["I7"]["pr"], readiness=CASES["I7"]["readiness"], module=CASES["I7"]["module"], subject="org.apache.avro.util.ReusableByteBufferInputStream", checks=[
+        *law("L3.reusable", "ReusableByteBufferInputStream", FOUR + " history", "empties"),
+        *law("L3.pieces", "ByteBufferInputStream", "skips empties", extra=CUT),
+        q("L3.seekable-positions", "seeks", [["byte[]", "text"], [I, "p"], [I, "mark"], [I, "to"]],
+          "text.length <= 4 && p >= 0 && p <= text.length && mark >= 0 && mark <= 1 && to >= 0 && to <= text.length", U, R,
+          "A seek to any place of the text goes on from there, as SeekableInput says, also after a mark.",
+          cls="Streams", stream="SeekableByteArrayInput", law="position"),
+        *controls("L3")]),
+    "L4": dict(LAW, pr=CASES["I6"]["pr"], readiness=CASES["I6"]["readiness"], module=CASES["I6"]["module"], jdk=CASES["I6"]["jdk"],
+               subject="org.springframework.util.FastByteArrayOutputStream", checks=[
+        *law("L4.block", "FastByteArrayOutputStream.getInputStream()", "skips empties", "skips"),
+        *controls("L4")]),
+})
+DOMAINS.update({
+    "L2.buffered-positions": lambda: ((t, p, a, to) for t in TEXTS for p in range(len(t) + 1) for a in ASKED for to in range(len(t) + 1)),
+    "L3.seekable-positions": lambda: ((t, p, m, to) for t in TEXTS for p in range(len(t) + 1) for m in (0, 1) for to in range(len(t) + 1)),
+})
+# Asked again without the one thing that is predicted to break the law, so that the reason is seen to be the only one.
+CASES["L1"]["checks"] += [
+    follows(next(r for r in CASES["L1"]["checks"] if r["id"] == "L1.buffered-resets"), "L1.buffered-rereads", "The same with no skip between the mark and the reset.",
+            guard="text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n == 0", prediction=dict(parent=U, fix=E),
+            what="After a mark and more reads, a reset refuses or brings back everything behind the mark.", law="resets, no skip")]
+CASES["L4"]["checks"] += [
+    follows(next(r for r in CASES["L4"]["checks"] if r["id"] == "L4.block-skips"), "L4.block-skips-int", "The same for what an int can ask.",
+            guard="text.length <= 4 && p >= 0 && p <= text.length && n >= 0 && n <= 2147483647", prediction=dict(parent=U, fix=E),
+            what="After any reads a skip of no more than an int can ask goes as far as it says.", law="skips, up to an int")]
+DOMAINS["L1.buffered-rereads"] = lambda: (x for x in DOMAINS["L1.buffered-resets"]() if x[-1] == 0)
+DOMAINS["L4.block-skips-int"] = lambda: (x for x in DOMAINS["L4.block-skips"]() if x[-1] <= MAX)
+
+
 
 def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()

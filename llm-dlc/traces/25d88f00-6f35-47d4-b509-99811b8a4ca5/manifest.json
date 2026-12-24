@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-24T13:49:18.499Z",
-  "duration_seconds": 41126,
+  "ended": "2026-12-24T13:50:45.155Z",
+  "duration_seconds": 41213,
   "stats": {
     "turns": 1,
-    "api_calls": 1205,
-    "tool_calls": 1592,
-    "tool_errors": 19,
+    "api_calls": 1210,
+    "tool_calls": 1597,
+    "tool_errors": 20,
     "compactions": 10,
     "peak_context_tokens": 566781,
     "usage": {
-      "input_tokens": 2414,
-      "output_tokens": 1925575,
-      "cache_read_input_tokens": 399328138,
-      "cache_creation_input_tokens": 5983325
+      "input_tokens": 2424,
+      "output_tokens": 1933931,
+      "cache_read_input_tokens": 401961799,
+      "cache_creation_input_tokens": 5997032
     }
   },
   "tools": {
-    "Bash": 1581,
+    "Bash": 1586,
     "Read": 5,
     "TaskStop": 3,
     "ToolSearch": 2,
@@ -180,24 +180,24 @@
     {
       "index": 10,
       "started": "2026-12-24T13:18:32.216Z",
-      "ended": "2026-12-24T13:49:18.499Z",
+      "ended": "2026-12-24T13:50:45.155Z",
       "turns": 0,
-      "api_calls": 74,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 148,
-        "output_tokens": 132621,
-        "cache_read_input_tokens": 21690707,
-        "cache_creation_input_tokens": 506593
+        "input_tokens": 158,
+        "output_tokens": 140977,
+        "cache_read_input_tokens": 24324368,
+        "cache_creation_input_tokens": 520300
       },
-      "peak_context_tokens": 520710
+      "peak_context_tokens": 534417
     }
   ],
   "log": {
-    "sha256": "84a3b8e04156b472843b8e432663c856296b222907677a1187828f1faec274a7",
-    "bytes": 15196171,
-    "lines": 9805,
+    "sha256": "859aa00b2d1aba0150200893ad04f216a17ee926922bf02d2b96ed747f1a6a5d",
+    "bytes": 15233627,
+    "lines": 9842,
     "gzip_bytes": null,
-    "cutId": "64c2cf5da4493a3b9114b6ebfb43a21148214d7001891991cfafb9cd7105ca88",
+    "cutId": "5712feff8aac324b51ba32e4f3ea7426be028bd4f0ceb59ea56632f6b152e80d",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -402,6 +402,14 @@
       "summary": "Run the JDK's UTF-8 encoder in the checker",
       "body": "All ten questions about Commons CSV #613 stopped at Charset.newEncoder(). An encoder of StandardCharsets.UTF_8 now runs as the JDK's own bytecode, as the decoder already did: CharsetEncoder, UTF_8's encoder, the parser of surrogate pairs and the two exceptions they throw.\n\nclaims.Encoders states what the encoding says, from its own ranges: for every character, for every two characters after an earlier use, and for every room of up to four bytes. Two false claims beside them are refuted. A JVM runs the same claims on samples. They were also tried on JDK 11, 21 and 25. On JDK 17 encode(CharBuffer) stops at ByteBuffer.putBuffer, and the guide says so.\n\nVerified: the tests that the change reaches pass, 957 over 70 targets, and all 70 replays agree. Tried one at a time, all ten CSV questions are now decided and agree with a JVM's count. That set was held back, so this is a second measurement and no transfer.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "84a3b8e04156b472843b8e432663c856296b222907677a1187828f1faec274a7"
+    },
+    {
+      "change_id": "zzzonswsvzspswxttwyylzntkvlqlzyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask one law of twelve streams, and all cases again (verification pending)",
+      "body": "The brief prefers a relation that shows both an earlier defect and one that is still there. The documentation of InputStream and Reader has one: a skip goes as far as it says, a read of none gives none, and a reset refuses or brings back what was read. cases/L1 to L4 ask it of twelve streams and readers of Commons IO, fastutil, Avro and Spring, and of the JDK's BufferedInputStream beside them. No pull request of the brief touches these classes, and the checker was not changed for them. The 67 questions and their predictions come from reading the code. They are committed here before a JVM or a checker was asked any of them.\n\nThe predictions name nine classes that break the law somewhere. UnsynchronizedBufferedReader.skip is expected to give the reader's position instead of what was skipped, and NullReader to have the overflow that #932 took out of CharSequenceReader.\n\nThe batch proof-03-renewed asks the 93 earlier questions again with the checker of f8bd4df22e31. Of the held-back cases this is a second measurement: the checker has been worked on with them in view. The batch proof-03-unmodified-laws asks the checker as it was before the brief. None of the 13 earlier cases changed in the registration.\n\nJobs:\n- 20261224-135000-proof-03-laws-l1-be8974e8\n- 20261224-135000-proof-03-laws-l2-a74ce5f3\n- 20261224-135000-proof-03-laws-l3-a6b4f612\n- 20261224-135000-proof-03-laws-l4-6024f27b\n- 20261224-135000-proof-03-renewed-i1-b7701e97\n- 20261224-135000-proof-03-renewed-i2-b2711cdd\n- 20261224-135000-proof-03-renewed-i3-bed60398\n- 20261224-135000-proof-03-renewed-i4-7844140b\n- 20261224-135000-proof-03-renewed-i5-36a71305\n- 20261224-135000-proof-03-renewed-i6-fe84e96c\n- 20261224-135000-proof-03-renewed-i7-bf944bb4\n- 20261224-135000-proof-03-renewed-t1-2acb0334\n- 20261224-135000-proof-03-renewed-t2-5a6bde47\n- 20261224-135000-proof-03-renewed-t3-c911a554\n- 20261224-135000-proof-03-renewed-t4-b32b3cfe\n- 20261224-135000-proof-03-renewed-t5-176364c6\n- 20261224-135000-proof-03-renewed-t6-a9ddd5b2\n- 20261224-135000-proof-03-unmodified-l1-f8b56869\n- 20261224-135000-proof-03-unmodified-l2-079487ba\n- 20261224-135000-proof-03-unmodified-l3-bd4d4441\n- 20261224-135000-proof-03-unmodified-l4-592c7366\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "859aa00b2d1aba0150200893ad04f216a17ee926922bf02d2b96ed747f1a6a5d"
     }
   ],
   "logs": {
@@ -627,6 +635,15 @@
       "lines": 9805,
       "gzip_bytes": null,
       "cutId": "64c2cf5da4493a3b9114b6ebfb43a21148214d7001891991cfafb9cd7105ca88",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "859aa00b2d1aba0150200893ad04f216a17ee926922bf02d2b96ed747f1a6a5d": {
+      "url": null,
+      "bytes": 15233627,
+      "lines": 9842,
+      "gzip_bytes": null,
+      "cutId": "5712feff8aac324b51ba32e4f3ea7426be028bd4f0ceb59ea56632f6b152e80d",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }
