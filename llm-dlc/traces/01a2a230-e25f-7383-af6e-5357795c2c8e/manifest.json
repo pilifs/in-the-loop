@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-24T18:16:09.721Z",
-  "duration_seconds": 118669,
+  "ended": "2026-12-24T20:22:08.672Z",
+  "duration_seconds": 126228,
   "stats": {
     "turns": 11,
-    "api_calls": 3538,
-    "tool_calls": 7580,
-    "tool_errors": 91,
+    "api_calls": 3781,
+    "tool_calls": 8158,
+    "tool_errors": 99,
     "compactions": 7,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 3750293,
-      "output_tokens": 1073226,
-      "cache_read_input_tokens": 1013638376,
+      "input_tokens": 3919531,
+      "output_tokens": 1131662,
+      "cache_read_input_tokens": 1057719202,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3800,
-    "exec": 3351,
-    "apply_patch": 258,
-    "sleep": 164,
+    "Bash": 4131,
+    "exec": 3576,
+    "apply_patch": 262,
+    "sleep": 182,
     "send_message_to_user_async": 6,
     "request_user_input_async": 1
   },
@@ -156,6 +156,7 @@
     "~/code/in-the-loop-axe-domains-review/verification/experiments/event-driven-commits/rehearse.py",
     "~/code/in-the-loop-axe-metrics-review/factory/older/sync.py",
     "~/code/in-the-loop-axe-metrics-review/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop-axe-metrics-review/llm-dlc/tools/trace_publisher.py",
     "~/code/in-the-loop-axe-parity-review/factory/README.md",
     "~/code/in-the-loop-axe-parity-review/factory/base/decided.py",
     "~/code/in-the-loop-axe-parity-review/factory/base/person.py",
@@ -351,24 +352,24 @@
     {
       "index": 7,
       "started": "2026-12-24T18:06:52.632Z",
-      "ended": "2026-12-24T18:16:09.721Z",
+      "ended": "2026-12-24T20:22:08.672Z",
       "turns": 0,
-      "api_calls": 66,
+      "api_calls": 309,
       "usage": {
-        "input_tokens": 98903,
-        "output_tokens": 13968,
-        "cache_read_input_tokens": 4308154,
+        "input_tokens": 268141,
+        "output_tokens": 72404,
+        "cache_read_input_tokens": 48388980,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 101782
+      "peak_context_tokens": 270404
     }
   ],
   "log": {
-    "sha256": "8447da6376980c2021477102e99d85cb03dd4ebf6e026ee3481bd9f80b9fe43a",
-    "bytes": 33949936,
-    "lines": 28934,
+    "sha256": "f6f34775c393b676d0358e619f7efd2aef15e808cc1cde1936eb99a85d751a2c",
+    "bytes": 35828912,
+    "lines": 30905,
     "gzip_bytes": null,
-    "cutId": "d194e80a01ea73424bd6022f13a6d4213c9689c17d5ca22cff75eb9161620430",
+    "cutId": "59a2dd18f0bb7d2c0f911ad12ee53102b0e2526a49703c5394c2ea3c258440da",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -829,6 +830,14 @@
       "summary": "Check independent fetch turns without a half-second deadline",
       "body": "A delayed worker could fail the readiness check and then write into a queue its test had already removed. Keep the real four-request spacing check and use nonblocking kernel locks to probe a busy host and a free one while the first slot stays held. Production scheduling is unchanged.\n\nThe test passed with a 700 ms delay on both the migration candidate and the current implementation, and failed when the two hosts shared a lock. All 137 quick tests, 284 affected tests including slower ones, 77 saved cases and 187 guide checks passed. The existing history warning for judgment RC-d45a747ada is unrelated.",
       "log_sha256": "8447da6376980c2021477102e99d85cb03dd4ebf6e026ee3481bd9f80b9fe43a"
+    },
+    {
+      "change_id": "tonnyttkusnmlzvtxuzxvnvnxopkrrmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck log access before writing the two session pages",
+      "body": "A withdrawal while a session was being measured left a closed child linked from its summary or replaced the pages of a closed parent. Recheck access before writing either page. Keep the parent’s existing pair or measure once again without a newly closed contributor. Another change leaves the pair untouched and signals a stale render for retry. Release decoded entries before reading the next session.\n\nBoth closure cases failed before the change. The fixed cases and repeated closures passed with invented logs, along with 1,378 quick tests in 151 suites, the cost checks and 187 guides. One of 153 saved replays differs because eaddbb3e60 rewrote a provisional ID inside the finding-number fixture. That issue is independent of the renderer.",
+      "log_sha256": "f6f34775c393b676d0358e619f7efd2aef15e808cc1cde1936eb99a85d751a2c"
     }
   ],
   "logs": {
@@ -1342,6 +1351,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "8c1bf3db7901b3b97f7deaa336bd44cba37b9f12fe1502ce82c5410d0326cdb7",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "f6f34775c393b676d0358e619f7efd2aef15e808cc1cde1936eb99a85d751a2c": {
+      "url": null,
+      "bytes": 35828912,
+      "lines": 30905,
+      "gzip_bytes": null,
+      "cutId": "59a2dd18f0bb7d2c0f911ad12ee53102b0e2526a49703c5394c2ea3c258440da",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

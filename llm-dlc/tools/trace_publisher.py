@@ -378,20 +378,38 @@ def render_sessions(services: Services, sessions: set[str] | None) -> None:
         if m.get("schema") != services.traces.SCHEMA:
             continue
         m = readable(services, sid, measured_manifest(services, sid, m, reader=reader), reader)
-        log = m["log"]
-        sha = log["sha256"]
+        sha = m["log"]["sha256"]
         if current_withheld(m) or reader.blocked(sid, sha, m["logs"]) is True:
             continue
-        data, size = reader.read(sid, sha, m["logs"], "metrics rendering")
-        entries = services.traces.log_entries(data)
-        if log.get("gzip_bytes") is None:
-            info = {**m["logs"][sha], "gzip_bytes": size}
-            m = {**m, "log": {**log, "gzip_bytes": size}, "logs": {**m["logs"], sha: info}}
-        text = services.traces.session_metrics(sid, m, entries, redact)
-        services.state.write_if_changed(metrics_path(services, sid), text)
-        if m.get("workspace"):
-            render_summary(services, sid, m, entries, m["workspace"])
+        _render_session(services, sid, m, reader, redact)
     services.traces.write_index()
+
+
+def _render_session(services, sid, m, reader, redact):
+    """Keep the decoded entries only for this pair of pages."""
+    log = m["log"]
+    sha = log["sha256"]
+    data, size = reader.read(sid, sha, m["logs"], "metrics rendering")
+    entries = services.traces.log_entries(data)
+    del data
+    if log.get("gzip_bytes") is None:
+        info = {**m["logs"][sha], "gzip_bytes": size}
+        m = {**m, "log": {**log, "gzip_bytes": size}, "logs": {**m["logs"], sha: info}}
+    # A log can close during measurement. Leave both pages alone for a closed parent.
+    # For a newly excluded child or commit, measure once more before writing either page.
+    for _ in range(2):
+        text = services.traces.session_metrics(sid, m, entries, redact)
+        checked = readable(services, sid, m, reader)
+        if current_withheld(checked):
+            return
+        if checked == m:
+            break
+        m = checked
+    else:
+        raise TraceInputError(f"{sid}: stale metrics, more logs closed during rendering")
+    services.state.write_if_changed(metrics_path(services, sid), text)
+    if m.get("workspace"):
+        render_summary(services, sid, m, entries, m["workspace"])
 
 
 def refresh_metrics(services: Services, here: set[str], redact: Redactor, states: LocalCache, *, complete=False) -> int:
