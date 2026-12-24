@@ -29,6 +29,7 @@ FILE, SCHEMA = "judgments.json", held_results.JUDGMENT_SCHEMA
 SOURCES = ("specification", "documentation", "test", "change")
 EFFECTS = {"data": "Data is lost or wrong", "hang": "It hangs or leaks", "exception": "An exception nobody expects", "message": "A wrong message"}
 INPUTS = ("ordinary", "unusual", "contrived")
+ASK_RELEASE = "the newest release: python3 factory result check {}"
 PROMISE = ('"promise": who said that it should be otherwise? {"says": THE SENTENCE, "url": AN HTTPS LINK WITHOUT "?", "from": ' + ", ".join(SOURCES) +
            '}. If nobody did, "none: REASON", and it is a question')
 NOTICE = ('"notice": who would notice, and what? {"who": ONE SENTENCE, "effect": ' + ", ".join(EFFECTS) + ', "input": ' + ", ".join(INPUTS) + "}")
@@ -169,8 +170,13 @@ def release_missing(case: str, judgment: dict, state: str, sentence: str, *, run
         return None
     if state == "not-run" and not runnable:
         return 'This case has no public caller. Describe what is known about the release in "release"'
-    first = f"python3 factory result check {case} asks the newest release. " if state == "not-run" else f"{sentence} "
-    return first + 'If it cannot say, tell in "release" what is known about it'
+    return ASK_RELEASE.format(case) if state == "not-run" else f'{sentence} If it cannot say, tell in "release" what is known about it'
+
+
+def reported(answers: dict) -> bool:
+    """Whether the search found it upstream. Then nothing is left to report, and no release has to be asked."""
+    found = answers.get("upstream")
+    return isinstance(found, dict) and bool(found.get("issues") or found.get("fixes"))
 
 
 # -- The judgment and its record.
@@ -206,7 +212,7 @@ def missing(case: str, row: dict, claim: dict, judgment: dict, release: dict | N
         said.append('nobody promised otherwise, so the outcome is "ask", or give the promise')
     if judgment["outcome"] == "intended" and none(answers["promise"]):
         said.append('"promise": the sentence that says the project wants it so, with its link')
-    if "release" in outcome.asks and row["pullRequest"] == "landed":
+    if "release" in outcome.asks and row["pullRequest"] == "landed" and not reported(answers):
         if why := release_missing(case, judgment, *newest(row, release), runnable=runnable):
             said.append(why)
     if judgment.get("seen", row["observedSha256"][:12]) != row["observedSha256"][:12]:
@@ -449,8 +455,18 @@ def recorded(root: Path) -> dict[str, list[str]]:
 
 def results_of(root: Path, case: str) -> list[dict]:
     """The results of CASE that need a judgment: a refuted claim, or a predicted defect that did happen."""
+    return [row for row in measured(root, case) if posixpath.dirname(row["review"]) == case]
+
+
+def measured(root: Path, folder: str) -> list[dict]:
     import review_candidates
-    return [row for row in review_candidates.joined(root, folder=case)["candidates"] if row["triggered"] and posixpath.dirname(row["review"]) == case]
+    return [row for row in review_candidates.joined(root, folder=folder)["candidates"] if row["triggered"]]
+
+
+def elsewhere(root: Path, case: str, claim: str) -> str:
+    """Why CASE has no result for CLAIM: another assessment of the same comparison can have it."""
+    place = next((posixpath.dirname(row["review"]) for row in measured(root, case.split("/assessments/")[0]) if row["claim"] == claim), None)
+    return f"it is a result of {place}. Judge it there" if place else "no result of this case has this claim"
 
 
 def judge(root: Path, case: str, *, by: str, on: str) -> dict:
@@ -481,6 +497,8 @@ def judge(root: Path, case: str, *, by: str, on: str) -> dict:
         if fresh and (judged["by"], judged["on"]) != (by, on):
             judged.update(by=by, on=on)
             records, needs = proposals(tree, case, rows, judged, newest_says=newest_says)
+        for claim in named - {r["claim"] for r in rows}:
+            needs[claim] = [elsewhere(tree, case, str(claim))]
         if records:
             finding_decisions.prepare(tree, records, rows={r["id"]: r for r in rows}, repo=root, actor=by)
     fresh = [j for j in judged["results"] if j.get("claim") not in needs and "seen" not in j]
@@ -500,15 +518,18 @@ def told(answer: dict) -> list[str]:
     judged, lines, open_ = {r["id"]: r for r in answer["records"]}, [], [r for r in answer["rows"] if answer["needs"].get(r["claim"])]
     lines += [f"{claim}: recorded before, {confirmation.status(d)}" for claim, d in answer["settled"].items()]
     lines += [f"{r['claim']}: judged, {confirmation.status(judged[r['id']])}: {judged[r['id']]['title']}" for r in answer["rows"] if r["id"] in judged]
+    release, names = ASK_RELEASE.format(answer["case"]), {"parent": "before the change", "fix": "with the change"}
     for row in open_:
-        needs = answer["needs"][row["claim"]]
-        names = {"parent": "before the change", "fix": "with the change"}
+        needs, (state, sentence) = answer["needs"][row["claim"]], answer["newest"].get(row["claim"], ("", ""))
+        if needs == [release]:
+            lines.append(f"{row['claim']} ({row['id']}) is answered and waits for the newest release")
+            continue
         lines += [f"{row['claim']} ({row['id']}) is not judged yet. {row['statement'] or ''}".rstrip()]
         lines += [f"  {names[side]}: {review_findings.value(row['observed'][side])}" for side in review_findings.SIDES if side in (row.get("observed") or {})]
-        if row["claim"] in answer["newest"]:
-            state, sentence = answer["newest"][row["claim"]]
-            lines.append(f"  {sentence}" + (f" Run python3 factory result check {answer['case']}" if state == "not-run" and answer["runnable"] else ""))
-        lines += [] if needs == [CHOOSE] else [f"  needs {ask}" for ask in needs]
+        lines += [f"  {sentence}"] if state not in ("", "not-run") else []
+        lines += [f"  needs {ask}" for ask in needs if ask not in (CHOOSE, release)]
+    if answer["runnable"] and any(answer["newest"].get(row["claim"], ("",))[0] == "not-run" for row in open_):
+        lines.append(f"A report or a question needs {release}")
     lines += [f"The plan asked: {question}" for question in answer["questions"] if open_]
     lines += [f"{claim}: {ask}" for claim, asks in answer["needs"].items() if claim not in {r["claim"] for r in answer["rows"]} for ask in asks]
     if any(answer["needs"][row["claim"]] == [CHOOSE] for row in open_):

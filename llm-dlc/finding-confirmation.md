@@ -103,7 +103,8 @@ has landed, so write nothing in it that you wouldn't tell the project.
 - **Different is not wrong.** Read what was promised, and give the strongest reason why it is no bug.
 - **Follow the call outwards.** Who can supply this input through a supported call? If nobody is worse off, it is `harmless`.
 - **Search before you report.** Look through open and closed issues, pull requests and release notes for the symptom and
-  for the input. Link only what is exactly this. If the tracker can't be searched, the outcome is `open`.
+  for the input. Link only what is exactly this. If somebody was faster, no release check is needed. If the tracker
+  can't be searched, the outcome is `open`.
 - **One cause, one report.** Name the first result of a cause in `sameAs` of the others.
 - **Don't start a proof for it.** If it takes one, the outcome is `open`, and `next` says which.
 

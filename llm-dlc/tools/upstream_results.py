@@ -44,7 +44,7 @@ def step(row: dict, judgment: dict | None, release: dict | None, program: bytes 
         return (TOLD, row["decision"]["choices"][-1]["issue"]) if choice == "reported" else (DONE, choice)
     if record and not row["needsReview"] and record["action"] not in judged.reports.DRAFTS:
         return (OPEN, record["revisit"]) if record["action"] == "hold" else (DONE, record["interpretation"])
-    if row["pullRequest"] == "landed" and not judged.matches(row, release) and not judgment.get("release"):
+    if row["pullRequest"] == "landed" and not judged.matches(row, release) and not judgment.get("release") and not judged.reported(judgment):
         return CHECK, ASK[CHECK]
     if not record or row["needsReview"] or not judgment:
         return JUDGE, ASK[JUDGE]
@@ -86,7 +86,8 @@ def written(row: dict, answers: dict, release: dict, program: str, jdk: str | No
     number, name = "#" + row["url"].rsplit("/", 1)[1], Path(answers["program"]).name
     since = {"introduced": f"It came with {number}.", "pre-existing": f"It is older than {number}, where I noticed it.",
              "proposal-only": f"It is in {number}, which is still open."}.get(answers.get("origin") or judged.origin(row), f"It concerns {number}.")
-    jars, build = " and ".join(f"`{jar}`" for jar in sorted(release.get("jars", {}))), f"a build of {number} (`{row['revisions']['fix'][:12]}`)"
+    own = release.get("artifact", "").rpartition(":")[0]    # its dependencies stand in the release check
+    jars, build = " and ".join(f"`{jar}`" for jar in sorted(release.get("jars", {})) if jar.startswith(own + ":")), f"a build of {number} (`{row['revisions']['fix'][:12]}`)"
     published = shows is ran.get("release")
     version = re.match(r"[0-9]+([.][0-9]+){0,2}", jdk or "")
     environment = f" on JDK {version[0]}" if version else ""
@@ -96,7 +97,7 @@ def written(row: dict, answers: dict, release: dict, program: str, jdk: str | No
         before = "The newest release does not have the change yet. " if judged.newest(row, release)[0] == "not-yet" else ""
         lines += [f"{before}With {jars} it prints:", *fenced(older["output"] or "(nothing)")]
     if isinstance(promise := answers["promise"], dict):
-        lines += [f"Expected: {promise['says'].rstrip('.')} ([{promise['from']}]({promise['url']})).", ""]
+        lines += [f"Expected: {promise['says'].rstrip('.')} ([{'the pull request' if promise['from'] == 'change' else promise['from']}]({promise['url']})).", ""]
     if answers["outcome"] == "ask":
         lines += [f"Is this intended? {answers['against']}", ""]
     if answers.get("cause"):

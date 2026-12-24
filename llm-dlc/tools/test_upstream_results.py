@@ -16,7 +16,7 @@ EARLY = dict(standing={**sample.release("same")["standing"], "hasChange": False,
 
 
 def release(changes=(), **ran):
-    return {**sample.release("same"), "jars": {"org.acme:widgets:7.1.0": "ab"}, "programs": {
+    return {**sample.release("same"), "artifact": "org.acme:widgets", "jars": {"org.acme:widgets:7.1.0": "ab", "org.dep:lib:2.0": "cd"}, "programs": {
         "report/Lost.java": {"sha256": hashlib.sha256(PROGRAM).hexdigest(), "release": SHOWN, "merge": SHOWN, **ran}}, **dict(changes)}
 
 
@@ -79,7 +79,6 @@ class ACheckout(sample.Published):
         (self.root / upstream.release_check.CARDS).write_text('{"projects": {}}')
         (self.root / sample.CASE / "report").mkdir()
         (self.root / sample.CASE / "report/Lost.java").write_bytes(PROGRAM)
-        self.write("plan.json", {"claims": self.claims, "route": {"kind": "public-comparison"}})
         self.write(f"runs/{run}/runtime.json", {"jdk": "17.0.16-tem"})
         self.write("judgments.json", {"schema": sample.judged.SCHEMA, "by": "a session", "on": "2026-12-23", "results": [SHORT]})
         first, = upstream.results(self.root)
@@ -117,6 +116,7 @@ class ACheckout(sample.Published):
         self.assertEqual(upstream.results(self.root)[0]["step"], "judge")
 
     def test_a_case_without_a_public_comparison_needs_review_and_a_link_cannot_supply_a_program(self):
+        self.write("plan.json", {"claims": self.claims})
         (self.root / upstream.release_check.CARDS).write_text('{"projects": {}}')
         row, = upstream.results(self.root)
         self.assertEqual(row["step"], "judge")

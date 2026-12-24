@@ -1,5 +1,6 @@
 """A few answers judge a result. The case itself supplies the rest of its record."""
 import json
+import shutil
 import unittest
 from contextlib import nullcontext
 from unittest import mock
@@ -77,6 +78,7 @@ class Judgments(unittest.TestCase):
             self.assertIn(words, why)
         self.assertEqual(asked(full, found=release("as before the change", change=False)), [], "the change is still on its way")
         self.assertEqual(asked({**full, "release": "It needs a server."}, found=None), [])
+        self.assertEqual(asked({**full, "upstream": {**FOUND, "issues": ["https://example.org/issues/1"]}}, found=None), [], "somebody has reported it already")
         self.assertEqual(asked(full, row={**ROW, "pullRequest": "proposed"}, found=None), [], "nothing released to look at")
         self.assertIn("result check", judged.missing(CASE, ROW, {}, full, release("same", revisions={"fix": "c" * 40}))[0])
         self.assertEqual(asked({**full, "upstream": {**FOUND, "on": "2026-02-30"}}), ["upstream"])
@@ -132,7 +134,7 @@ class Published(sample.Checkout):
         self.publish(sample.review(sample.REGRESSED, sample.CONTROL))
         self.write(sample.RECEIPT, {"result": "fixture"})
         self.claims = [{"id": c["id"], "role": c["role"], "statement": c["statement"]} for c in (sample.REGRESSED, sample.CONTROL)]
-        self.write("plan.json", {"claims": self.claims, "questions": ["Is a widget meant to count twice?"]})
+        self.write("plan.json", {"claims": self.claims, "questions": ["Is a widget meant to count twice?"], "route": {"kind": "public-comparison"}})
         self.write("comparison.json", {"url": "https://github.com/acme/widgets/pull/7"})
         self.enterContext(mock.patch.object(finding_workflow, "prepared", lambda root, *_, **__: nullcontext(root)))
 
@@ -149,10 +151,16 @@ class ACase(Published):
     def test_a_judgment_is_marked_with_what_the_program_had_said(self):
         first = self.judge()
         self.assertEqual((list(first["needs"]), first["records"]), (["q6"], []))
+        self.write(judged.FILE, {"schema": judged.SCHEMA, "results": [judgment("report", **FULL)]})
+        self.assertEqual(judged.told(self.judge())[0], f"q6 ({first['rows'][0]['id']}) is answered and waits for the newest release")
         self.assertIn('"outcome": report (', "\n".join(judged.told(first)))
         self.assertIn("The plan asked: Is a widget meant to count twice?", judged.told(first))
         self.write(judged.FILE, {"schema": judged.SCHEMA, "results": [judgment("report", **FULL, release="It was not asked."), {"claim": "q99"}]})
         self.assertEqual(self.judge()["needs"], {"q99": ["no result of this case has this claim"]})
+        named = CASE + "/assessments/routing-1"
+        self.publish({**sample.review(sample.REGRESSED, sample.CONTROL), "assessment": "routing-1"}, named, at="2026-12-06T10:00:00+00:00")
+        self.assertEqual(self.judge()["needs"]["q6"], [f"it is a result of {named}. Judge it there"])
+        shutil.rmtree(self.root / CASE / "assessments")
         kept = json.loads((self.root / CASE / judged.FILE).read_text())
         self.assertEqual((kept["by"], len(kept["results"][0]["seen"]), "seen" in kept["results"][1]), ("a session", 12, False))
         self.assertIn("q6: judged, external: A widget goes missing", judged.told(self.judge()))

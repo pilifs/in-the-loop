@@ -12,28 +12,28 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-24T00:06:02.738Z",
-  "duration_seconds": 185179,
+  "ended": "2026-12-24T00:16:28.840Z",
+  "duration_seconds": 185805,
   "stats": {
     "turns": 79,
-    "api_calls": 1556,
-    "tool_calls": 2725,
+    "api_calls": 1584,
+    "tool_calls": 2762,
     "tool_errors": 45,
     "compactions": 26,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 3240,
-      "output_tokens": 4064609,
-      "cache_read_input_tokens": 502775269,
-      "cache_creation_input_tokens": 12217077
+      "input_tokens": 3296,
+      "output_tokens": 4110305,
+      "cache_read_input_tokens": 513754546,
+      "cache_creation_input_tokens": 12321887
     }
   },
   "tools": {
-    "Bash": 2629,
+    "Bash": 2665,
     "Write": 24,
     "Read": 22,
     "Agent": 19,
-    "ToolSearch": 11,
+    "ToolSearch": 12,
     "WebSearch": 9,
     "TaskStop": 5,
     "SendMessage": 3,
@@ -433,24 +433,24 @@
     {
       "index": 26,
       "started": "2026-12-23T23:48:58.901Z",
-      "ended": "2026-12-24T00:06:02.738Z",
+      "ended": "2026-12-24T00:16:28.840Z",
       "turns": 0,
-      "api_calls": 50,
+      "api_calls": 78,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 86044,
-        "cache_read_input_tokens": 12243313,
-        "cache_creation_input_tokens": 320930
+        "input_tokens": 156,
+        "output_tokens": 131740,
+        "cache_read_input_tokens": 23222590,
+        "cache_creation_input_tokens": 425740
       },
-      "peak_context_tokens": 342481
+      "peak_context_tokens": 447291
     }
   ],
   "log": {
-    "sha256": "09a840eea80c578284c1305c9a3b78a78acb835df2f59ae489aecb9a63753f01",
-    "bytes": 25803940,
-    "lines": 19115,
+    "sha256": "f4afa4da0981681b8d78718e91d6cbe3a8e85dcaeb4cffc59c5d9b6befd98b91",
+    "bytes": 26104247,
+    "lines": 19361,
     "gzip_bytes": null,
-    "cutId": "f605cd8827edc04ba2df7701adaebbd91e4893b3fe14fe2db2817c3e028f4d08",
+    "cutId": "2038c577772c195ce559020fde1a86c8823614d9aaeeaef28c16e04a2a8d12d7",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1799,6 +1799,14 @@
       "summary": "Check a whole project on its newest release with one command",
       "body": "python3 factory result check OWNER/NAME makes one job for every case of a project that waits for its newest release, and factory upstream PROJECT names that command once instead of once per result.\n\nresult judge shows what the plan asked the maintainers, since 25 such questions lay in a list nobody read. factory upstream also says how many older entries only the register in VF-065 has.\n\nVerified by the tests of the judgments and the list, and the quick tests with all replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "09a840eea80c578284c1305c9a3b78a78acb835df2f59ae489aecb9a63753f01"
+    },
+    {
+      "change_id": "qwrxzxkspxplvnkqklynrsuksouzzrtr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for a release only where something is left to report",
+      "body": "Judging six real cases showed what gets in the way. Three of the six defects had been reported by others, and the tool still wanted a release check for them. Now an issue or repair found upstream settles the result. The answer names the release check once instead of twice for every result, says when only that is missing, and names the assessment a claim belongs to when it is judged in the wrong folder.\n\nA report names only the project's own JARs.\n\nVerified by 17 tests of the judgments and the list, 156 quick tests, 77 replays and all 36 earlier judgments.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f4afa4da0981681b8d78718e91d6cbe3a8e85dcaeb4cffc59c5d9b6befd98b91"
     }
   ],
   "logs": {
@@ -2564,6 +2572,15 @@
       "lines": 19115,
       "gzip_bytes": null,
       "cutId": "f605cd8827edc04ba2df7701adaebbd91e4893b3fe14fe2db2817c3e028f4d08",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "f4afa4da0981681b8d78718e91d6cbe3a8e85dcaeb4cffc59c5d9b6befd98b91": {
+      "url": null,
+      "bytes": 26104247,
+      "lines": 19361,
+      "gzip_bytes": null,
+      "cutId": "2038c577772c195ce559020fde1a86c8823614d9aaeeaef28c16e04a2a8d12d7",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
