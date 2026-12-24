@@ -8,6 +8,7 @@
     python3 lib/tools/test_costs.py measure --out DIR      # writes DIR's raw files and DIR/inventory.json
     python3 lib/tools/test_costs.py inventory DIR          # rewrite lib/tests/costs.json from DIR's raw files
     python3 lib/tools/test_costs.py estimate               # write lib/tests/costs.json from past runs, running nothing
+    python3 lib/tools/test_costs.py estimate --reuse       # reuse unchanged source analysis for a working inventory
     python3 lib/tools/test_costs.py shadow REV             # compare a private view with a fresh estimate at a Git commit
     python3 lib/tools/test_costs.py tag FILE ...           # give FILE's tests the tier tag their row asks for
     python3 lib/tools/test_costs.py run --changed          # before a commit: the quick tests of what changed, and replays
@@ -615,7 +616,7 @@ def estimate_from_tests(root, rust_tests, py_tests, fetch=False, exclude=("test-
     }
 
 
-def write_estimate(root, dest, fetch=False, exclude=("test-cost",), listed=()):
+def write_estimate(root, dest, fetch=False, exclude=("test-cost",), listed=(), *, reuse=False, counts=None):
     """Refresh the inventory without running tests. CLI and programmatic writes share this path."""
     token = None
     if os.environ.get("ITL_EVENT_CLI"):
@@ -628,7 +629,14 @@ def write_estimate(root, dest, fetch=False, exclude=("test-cost",), listed=()):
     timings = [] if token else None
     dest = Path(dest)
     previous = json.loads(dest.read_bytes()) if dest.exists() else None
-    doc = estimate(root, fetch, exclude, previous, listed, timings=timings)
+    analysis = None
+    if reuse and not (fetch or listed) and tuple(exclude) == ("test-cost",) and (root / cost_observations.BASELINE).is_file():
+        import cost_view
+        analysis = cost_view.working_sources(root)
+    if analysis is None:
+        doc = estimate(root, fetch, exclude, previous, listed, timings=timings)
+    else:
+        doc = estimate_from_tests(root, analysis.tests["rust"], analysis.tests["python"], previous=previous, timings=timings)
     if listed and (root / cost_observations.BASELINE).is_file():
         cost_observations.authorize(root, doc, listed)
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -641,6 +649,10 @@ def write_estimate(root, dest, fetch=False, exclude=("test-cost",), listed=()):
             cost_events.completed(history, token, timings, doc, content)
         except Exception as exc:
             print(f"ITL estimate result gap ({type(exc).__name__}). The inventory was written.", file=sys.stderr)
+    if analysis is not None:
+        analysis.save()
+        if counts is not None:
+            counts.update(analysis.counts)
     return doc
 
 
@@ -1837,6 +1849,8 @@ def main(argv=None):
     o.add_argument("--source", required=True)
     e = sub.add_parser("estimate", help="write the inventory from past runs and what each test calls, running nothing")
     e.add_argument("--path", default=str(INVENTORY))
+    e.add_argument("--reuse", action="store_true", help="reuse unchanged test sources from a private cache. "
+                   "Alternate evidence and exception changes always use fresh analysis")
     e.add_argument("--fetch", action="store_true", help="download published session logs not stored here")
     e.add_argument("--exclude", action="append", default=None, metavar="LOOP",
                    help="leave a loop's sessions out (default: test-cost, whose log changes with every commit)")
@@ -1906,7 +1920,11 @@ def main(argv=None):
             cost_events.describe(rows)
         return 0
     if a.command == "estimate":
-        doc = write_estimate(ROOT, a.path, a.fetch, tuple(a.exclude) if a.exclude is not None else ("test-cost",), a.list)
+        counts = {}
+        doc = write_estimate(ROOT, a.path, a.fetch, tuple(a.exclude) if a.exclude is not None else ("test-cost",), a.list,
+                             reuse=a.reuse, counts=counts)
+        for lang, values in counts.items():
+            print(f"{lang}  {values['reused']} files reused, {values['parsed']} parsed")
         for key in ("rust", "python"):
             rows = doc[key]
             tiers = {t: sum(r["tier"] == t for r in rows) for t in TIERS}

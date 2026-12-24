@@ -49,14 +49,15 @@ def can_hold_tests(file: str) -> bool:
     return path.match("test_*.py") or (path.suffix == ".rs" and path.as_posix().startswith(("lib/src/", "lib/tests/", "engine/")))
 
 
-@command("test add", CHANGE, replaces=["test_costs.py estimate", "test_costs.py tag"])
+@command("test add", CHANGE, replaces=["test_costs.py estimate --reuse", "test_costs.py tag"])
 def add(*files: "FILE"):
     """Enter new, renamed or changed tests in the register, with their cost.
 
-    Give repository-relative paths to Python test files or Rust files containing tests in lib or engine."""
+    Give repository-relative paths to Python test files or Rust files containing tests in lib or engine.
+    The estimate reuses analysis of unchanged files in the working tree. Only the named files get tagged."""
     if wrong := [f for f in files if not can_hold_tests(f)] or not files:
         raise Refused(f"not a test file: {', '.join(wrong)}" if files else "give the test files", WRONG)
-    estimated = tool(RUNNER, "estimate")
+    estimated = tool(RUNNER, "estimate", "--reuse")
     tagged = tool(RUNNER, "tag", *files) if not estimated.code else estimated
     if tagged.code:
         why = "the estimate failed" if estimated.code else "the register was updated but tagging failed. Check the files before retrying"

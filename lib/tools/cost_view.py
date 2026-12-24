@@ -1,10 +1,13 @@
-"""Private, disposable file analysis for a shadow test inventory.
+"""Private, disposable file analysis for pinned comparisons and working estimates.
 
 Only the running checkout supplies code. The pinned tree supplies data. Each
 comparison rediscovers targets and replays all timing and decision evidence.
-Publish a complete new SQLite file only after comparison with a fresh estimate.
+Shadow and working generations live separately. Only pinned comparisons check
+against a second, fresh estimate. Lint always reads the sources independently.
 """
 from contextlib import closing, contextmanager, ExitStack
+from dataclasses import dataclass
+import functools
 import hashlib
 import json
 import os
@@ -32,8 +35,9 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+@functools.cache
 def analyzer():
-    """A cache cannot outlive the discovery and reduction rules that produced it."""
+    """Keep the running tools' identity stable if another process replaces their sources."""
     sources = [Path(m.__file__).read_bytes() for m in (ci, costs, cost_observations, rust_test_run)]
     return digest(json.dumps([SCHEMA, sys.version, digest(Path(__file__).read_bytes()),
                               *map(digest, sources)]).encode())
@@ -44,6 +48,23 @@ def private(path):
     if st.st_uid != os.geteuid() or st.st_mode & 0o077:
         raise ValueError("the inventory cache must be private to this user")
     return st.st_mode
+
+
+def default_cache():
+    home = Path(os.getenv("XDG_CACHE_HOME") or Path.home() / ".cache")
+    return home / "in-the-loop/test-cost-view"
+
+
+def directory(cache, root):
+    if cache.is_symlink():
+        raise ValueError("expected a private inventory cache directory")
+    cache = cache.resolve()
+    if cache.is_relative_to(root.resolve()):
+        raise ValueError("keep the inventory cache outside the checkout")
+    cache.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if not stat.S_ISDIR(private(cache)):
+        raise ValueError("expected a private inventory cache directory")
+    return cache
 
 
 def checksum(header, records):
@@ -97,17 +118,38 @@ def publish(path, header, files):
         return size
 
 
-def discover(root, old):
+def discover(root, old, *, working=False):
     """Recompute the ordered roster. Reuse only file results with identical inputs."""
     files, tests, hashes = {}, {}, {}
     counts = {lang: dict(parsed=0, reused=0) for lang in LANGUAGES}
+    texts = {}
+
+    def source(path):
+        # A symlink can change which module supplies a class without changing
+        # its text. Leave that case to ordinary discovery.
+        if working and path.resolve() != path:
+            raise ValueError("source path is redirected")
+        return path.read_text() if path.is_file() else None
+
+    def read(path):
+        # Hash the very text passed to the parser, including failed import probes.
+        if path not in texts:
+            texts[path] = source(path)
+        return texts[path]
+
+    def required(path):
+        text = read(path)
+        if text is None:
+            raise FileNotFoundError(path)
+        return text
 
     def fingerprint(name):
         if name not in hashes:
             path = root / name
             if Path(name).is_absolute() or ".." in Path(name).parts:
                 raise ValueError("invalid dependency in inventory cache")
-            hashes[name] = digest(path.read_bytes()) if path.is_file() else None
+            text = read(path)
+            hashes[name] = digest(text.encode()) if text is not None else None
         return hashes[name]
 
     def one(lang, path, context, analyze):
@@ -130,7 +172,8 @@ def discover(root, old):
         tests[lang].extend(entry["tests"])
 
     tests["rust"] = []
-    for target in ci.rust_files(root):
+    targets = ci.rust_files(root, read=required)
+    for target in targets:
         binary, path, modules = target
         # Discovery has already resolved module paths and workspace membership.
         # Their order and the target binary affect the names in the listing.
@@ -140,14 +183,58 @@ def discover(root, old):
             probes.add(root / crate / "Cargo.toml")
             if binary.startswith("engine/"):
                 probes.add(root / "engine/Cargo.toml")
-            return ci.rust_tests(root, targets=[target])
+            return ci.rust_tests(root, targets=[target], read=required)
 
         one("rust", path, [binary, *[str(m.relative_to(root)) for m in modules]], rust)
 
     tests["python"] = []
-    for path in costs.python_test_files(root):
-        one("python", path, None, lambda probes: ci.python_tests(root, [path], probe=probes.add))
+    paths = costs.python_test_files(root)
+    for path in paths:
+        required(path)
+        one("python", path, None, lambda probes: ci.python_tests(root, [path], probe=probes.add, read=read))
+    if working:
+        # Discovery and parsing take time. Check membership and contents again
+        # without the memoized reader, before using any of the saved analysis.
+        if (paths != costs.python_test_files(root) or targets != ci.rust_files(root, read=required)
+                or any(source(path) != text for path, text in texts.items())):
+            raise ValueError("source inputs moved during discovery")
     return tests, files, counts
+
+
+@dataclass
+class Working:
+    path: Path
+    header: dict
+    tests: dict
+    files: dict
+    counts: dict
+
+    def save(self):
+        # The inventory and any recording already succeeded. Cache maintenance
+        # cannot turn that into a failed request.
+        try:
+            publish(self.path, self.header, self.files)
+        except (OSError, sqlite3.Error, ValueError) as exc:
+            print(f"Test analysis cache unavailable ({type(exc).__name__}).", file=sys.stderr)
+
+
+def working_sources(root):
+    """Only source discovery is optional. Evidence errors must reach the caller."""
+    try:
+        root = root.resolve()
+        cache = directory(default_cache(), root)
+        workspace = digest(os.fsencode(root))
+        path = directory(cache / ("working-" + workspace), root) / DATABASE
+        version = analyzer()
+        old, _ = load(path, version, False)
+        tests, files, counts = discover(root, old, working=True)
+        header = dict(schema=SCHEMA, workspace=workspace, analyzer=version)
+        return Working(path, header, tests, files, counts)
+    except (OSError, sqlite3.Error, ValueError, TypeError, KeyError, AttributeError, SyntaxError, RuntimeError) as exc:
+        print(f"Reading test sources afresh ({type(exc).__name__}).", file=sys.stderr)
+        return None
+    finally:
+        ci.clear_python_cache()
 
 
 def first_difference(want, got):
@@ -189,15 +276,7 @@ def compare(root, cache, commit, tree, *, rebuild=False, expect=None):
     root = root.resolve()
     if not (root / cost_observations.BASELINE).is_file():
         raise ValueError("shadow comparison requires the frozen test-cost baseline")
-    if cache.is_symlink():
-        raise ValueError("expected a private inventory cache directory")
-    cache = cache.resolve()
-    if cache.is_relative_to(root):
-        raise ValueError("keep the inventory cache outside the input tree")
-    cache.mkdir(mode=0o700, parents=True, exist_ok=True)
-    if not stat.S_ISDIR(private(cache)):
-        raise ValueError("expected a private inventory cache directory")
-    path = cache / DATABASE
+    path = directory(cache, root) / DATABASE
     times = {}
     version = analyzer()
     reset()
@@ -231,24 +310,24 @@ def compare(root, cache, commit, tree, *, rebuild=False, expect=None):
 
 def run(root, args):
     from cost_view_tree import pinned
-    home = Path(os.getenv("XDG_CACHE_HOME") or Path.home() / ".cache")
-    cache = args.cache or home / "in-the-loop/test-cost-view"
     try:
         if args.expect is not None and not re.fullmatch("[0-9a-f]{64}", args.expect):
             raise ValueError("expected a lowercase SHA-256 digest")
-        if cache.resolve().is_relative_to(root.resolve()):
-            raise ValueError("keep the inventory cache outside the checkout")
-        times = {}
+        cache = directory(args.cache or default_cache(), root)
+        times, inputs = {}, {}
         with ExitStack() as stack:
             with timed(times, "prepare"):
-                folder, commit, tree = stack.enter_context(pinned(root, args.revision))
+                folder, commit, tree = stack.enter_context(pinned(root, args.revision, cache=cache, stats=inputs))
             report = compare(folder, cache, commit, tree, rebuild=args.rebuild, expect=args.expect)
+        report["inputs"] = inputs
         report["times"] = {**times, **report["times"]}
         report["peakKiB"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     except (OSError, ValueError, SyntaxError, KeyError, sqlite3.Error, subprocess.SubprocessError) as exc:
         print(f"test_costs.py shadow: {exc}", file=sys.stderr)
         return 1
     ok = report["match"] and report.get("receiptMatches", True)
+    if not report["match"] and not args.rebuild:
+        report["hint"] = "Repeat with --rebuild to ignore saved analysis. The previous cache was retained."
     if args.json:
         print(json.dumps(report, sort_keys=True))
     else:
@@ -257,4 +336,6 @@ def run(root, args):
             print(f"{lang}  {counts['reused']} files reused, {counts['parsed']} parsed")
         print("  ".join(f"{key} {val['seconds']:.3f} s" for key, val in report["times"].items()))
         print("view matches fresh estimate" if ok else f"comparison failed: {report.get('difference', 'receipt digest')}")
+        if "hint" in report:
+            print(report["hint"])
     return 0 if ok else 1

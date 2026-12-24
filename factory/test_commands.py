@@ -215,13 +215,7 @@ class Checks(unittest.TestCase):
         paths = ("lib/src/module.rs", "lib/tests/case.rs", "engine/cli/src/module.rs")
         for file in paths:
             self.assertIn("test register", changes.checks([file], None))
-        ok, failed = Said(0, "", Path("/l")), Said(1, "tag failed", Path("/l"))
-        with mock.patch.object(tests, "tool", side_effect=[ok, ok, ok, failed]) as tool:
-            self.assertEqual(tests.add(*paths).data["files"], paths)
-            self.assertEqual(tool.call_args_list, [mock.call(tests.RUNNER, "estimate"), mock.call(tests.RUNNER, "tag", *paths)])
-            result = tests.add(*paths)
-            self.assertEqual(result.code, 1)
-            self.assertIn("tagging failed", result.lines[0])
+        ok = Said(0, "", Path("/l"))
         selection = mock.Mock()
         selection.changed_paths.return_value = ["jobs/test_old.py", "jobs/new.py"]
         with (mock.patch.object(changes, "load", return_value=selection),
@@ -233,6 +227,23 @@ class Checks(unittest.TestCase):
             selection.changed_paths.side_effect = SystemExit("unknown revision")
             with self.assertRaisesRegex(Refused, "unknown revision"):
                 changes.check(from_="missing")
+
+    def test_registering_tests_stops_at_the_first_failure_and_reports_the_tag_changes_on_success(self):
+        paths = ("jobs/test_view.py", "lib/tests/case.rs", "engine/cli/src/module.rs")
+        estimated = Said(0, "analysis counts", Path("/estimate"))
+        tagged = Said(0, "jobs/test_view.py: 1 tests changed", Path("/tag"))
+        with mock.patch.object(tests, "tool", side_effect=[estimated, tagged]):
+            result = tests.add(*paths)
+            self.assertEqual((result.data, result.next), ({"files": paths}, "change check"))
+            self.assertEqual(result.lines, [f"registered: {', '.join(paths)}", f"  {tagged.text}"])
+        with mock.patch.object(tests, "tool", return_value=Said(2, "bad evidence", Path("/estimate"))) as tool:
+            result = tests.add(*paths)
+            tool.assert_called_once_with(tests.RUNNER, "estimate", "--reuse")
+            self.assertEqual((result.code, result.lines[0], result.data["log"]), (1, "the estimate failed", "/estimate"))
+        with mock.patch.object(tests, "tool", side_effect=[estimated, Said(1, "tag failed", Path("/tag"))]):
+            result = tests.add(*paths)
+            self.assertEqual((result.code, result.data["log"]), (1, "/tag"))
+            self.assertIn("tagging failed", result.lines[0])
 
     def test_every_check_is_one_line_unless_it_stops_the_commit(self):
         self.assertEqual(changes.said_check("guides", Said(0, "x", Path("/l"))), ["ok    guides"])

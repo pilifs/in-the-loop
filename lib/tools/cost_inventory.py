@@ -202,7 +202,7 @@ def _module_prefix(rel: Path) -> tuple[str, ...]:
     return tuple(parts)
 
 
-def rust_files(root: Path = ROOT) -> list[tuple[str, Path, list[Path]]]:
+def rust_files(root: Path = ROOT, *, read=Path.read_text) -> list[tuple[str, Path, list[Path]]]:
     """(binary as cargo names it, file with tests, the module files it declares) for every Rust test target."""
     from rust_test_run import engine_packages
     out = []
@@ -214,7 +214,7 @@ def rust_files(root: Path = ROOT) -> list[tuple[str, Path, list[Path]]]:
         if (package / "src/main.rs").is_file():
             out.append((prefix + "src/main.rs", package / "src/main.rs", []))
         for p in sorted((package / "tests").glob("*.rs")):
-            mods = [m["mod"] for m in rust_items(p.read_text()) if "mod" in m]
+            mods = [m["mod"] for m in rust_items(read(p)) if "mod" in m]
             files = [f for m in mods for f in (p.parent / m / "mod.rs", p.parent / f"{m}.rs") if f.exists()]
             out.append((prefix + f"tests/{p.name}", p, files))
     return out
@@ -255,15 +255,15 @@ def _calls(text: str) -> set[str]:
     return set(re.findall(r"(?<![.\w])(\w+)\s*(?:::<[^>]*>)?\s*\(", text))
 
 
-def rust_tests(root: Path = ROOT, *, targets=None) -> list[dict]:
+def rust_tests(root: Path = ROOT, *, targets=None, read=Path.read_text) -> list[dict]:
     """Every Rust test: binary, name (as cargo prints it), file, line, ignore reason, and what it calls.
     Pass entries from rust_files(root) as targets to analyze only those files.
     """
     out = []
-    for binary, path, mods in targets if targets is not None else rust_files(root):
-        src = path.read_text()
+    for binary, path, mods in targets if targets is not None else rust_files(root, read=read):
+        src = read(path)
         prefix = _module_prefix(path.relative_to(root)) if "src" in Path(binary).parts else ()
-        sources = [(src, rust_items(src, prefix))] + [(m.read_text(), rust_items(m.read_text())) for m in mods]
+        sources = [(src, rust_items(src, prefix))] + [(text, rust_items(text)) for text in map(read, mods)]
         if not any(it.get("test") for it in sources[0][1]):
             continue
         texts: dict[str, list[tuple[str, str]]] = {}  # fn name: (its text with comments blanked, and strings too)
@@ -404,35 +404,36 @@ class PyModule:
             known = self._shows[id(node)] = (frozenset(k for k, rx in PY_CALLS if re.search(rx, text)), tuple(own), tuple(plain))
         return known
 
-    def module(self, dotted: str, root: Path, *, probe=None) -> "PyModule | None":
+    def module(self, dotted: str, root: Path, *, lookup=None) -> "PyModule | None":
         """The repository file DOTTED names, imported as this file's directory or an ancestor up to ROOT would
         import it (a test file puts its package's parent on sys.path), or None."""
         if self.path is None:
             return None
         rel = Path(*dotted.split("."))
-        for d in [self.path.parent, *self.path.parents]:
+        for d in self.path.parents:
             for f in (d / rel.with_suffix(".py"), d / rel / "__init__.py"):
-                if probe is not None:
-                    probe(f)
-                if f.is_file():
+                if lookup is not None:
+                    if (mod := lookup(f)) is not None:
+                        return mod
+                elif f.is_file():
                     return _py_module(f.resolve())
             if d == root:
                 break
         return None
 
-    def base(self, expr, root: Path, *, probe=None) -> "tuple[PyModule, ast.ClassDef] | None":
+    def base(self, expr, root: Path, *, lookup=None) -> "tuple[PyModule, ast.ClassDef] | None":
         """The class a base expression of a class here names, in this file or a repository file it imports."""
         if isinstance(expr, ast.Name):
             if expr.id in self.classes:
                 return self, self.classes[expr.id]
             module, attr = self.imports.get(expr.id, (None, None))
-            other = self.module(module, root, probe=probe) if attr else None
+            other = self.module(module, root, lookup=lookup) if attr else None
             return (other, other.classes[attr]) if other and attr in other.classes else None
         if isinstance(expr, ast.Attribute) and isinstance(expr.value, ast.Name):
             module, attr = self.imports.get(expr.value.id, (None, None))
             if module is None:
                 return None
-            other = self.module(f"{module}.{attr}" if attr else module, root, probe=probe)
+            other = self.module(f"{module}.{attr}" if attr else module, root, lookup=lookup)
             return (other, other.classes[expr.attr]) if other and expr.attr in other.classes else None
         return None
 
@@ -452,14 +453,14 @@ def clear_python_cache() -> None:
     _py_module_as_of.cache_clear()
 
 
-def python_cases(mod: PyModule, root: Path = ROOT, *, probe=None):
+def python_cases(mod: PyModule, root: Path = ROOT, *, lookup=None):
     """Each test method of a parsed test file, inherited ones once per TestCase that has them, bases imported from
     another repository file included: (class name, class node, method name, method node, the class's methods by name
     as {name: (module, node)})."""
     def methods(m, cls, seen=()):
         own = {n.name: (m, n) for n in cls.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
         for b in cls.bases:
-            found = m.base(b, root, probe=probe)
+            found = m.base(b, root, lookup=lookup)
             if found and (key := (id(found[0]), found[1].name)) not in seen:
                 own = {**methods(*found, seen + (key,)), **own}
         return own
@@ -469,7 +470,7 @@ def python_cases(mod: PyModule, root: Path = ROOT, *, probe=None):
             name = b.id if isinstance(b, ast.Name) else b.attr if isinstance(b, ast.Attribute) else None
             if name in ("TestCase", "IsolatedAsyncioTestCase"):
                 return True
-            found = m.base(b, root, probe=probe)
+            found = m.base(b, root, lookup=lookup)
             if found and (key := (id(found[0]), found[1].name)) not in seen and is_case(*found, seen + (key,)):
                 return True
         return False
@@ -516,20 +517,29 @@ def unconditional_skip(node) -> str | None:
     return None
 
 
-def python_tests(root: Path = ROOT, files=None, *, probe=None) -> list[dict]:
+def python_tests(root: Path = ROOT, files=None, *, probe=None, read=None) -> list[dict]:
     """Every Python test method: file, name (Class.method), line, what it calls, and its `@cost` tag.
 
     probe(path) sees every import candidate checked for inherited cases, including misses.
     A newly created file can shadow a base class found farther up the directory tree.
+    A view supplies the exact text it hashed with read(path), including None for missing candidates.
     """
     if files is None:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from test_costs import python_test_files
         files = python_test_files(root)
+    def lookup(path):
+        if probe is not None:
+            probe(path)
+        if read is None:
+            return _py_module(path.resolve()) if path.is_file() else None
+        text = read(path)
+        return _py_module_as_of(path, text) if text is not None else None
+
     out = []
     for path in files:
-        mod = _py_module(Path(path).resolve())
-        for cname, cls, mname, node, ms in python_cases(mod, root, probe=probe):
+        mod = _py_module(Path(path).resolve()) if read is None else _py_module_as_of(path, read(path))
+        for cname, cls, mname, node, ms in python_cases(mod, root, lookup=lookup):
             setup = [ms[k] for k in ("setUp", "setUpClass", "tearDown", "asyncSetUp") if k in ms]
             setup += [(mod, mod.funcs[k]) for k in ("setUpModule",) if k in mod.funcs]
             seen, todo, calls = set(), [(ms[mname][0], node), *setup], set()

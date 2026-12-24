@@ -49,8 +49,11 @@ If the workspace cannot refresh or list the remaining edits, the receipt include
 readable receipt, check the writer's history before retrying.
 
 `python3 factory test add FILE ...` accepts repository-relative paths to Python test files and Rust files containing
-tests in `lib` or `engine`. Check the diff after tagging. `python3 factory change check` includes the test register
-for these Rust sources because tests can live directly in a module.
+tests in `lib` or `engine`. It updates the whole register from the working tree with `test_costs.py estimate --reuse`,
+then tags only the files you named. The estimate can reuse cached analysis of unchanged files. It reads timings
+and tier decisions afresh. To rebuild the register from scratch, run `python3 lib/tools/test_costs.py estimate`.
+Check the diff after tagging. `python3 factory change check` runs the independent register lint for changed tests
+and for Rust sources that can contain tests.
 
 `python3 factory job wait ID ...` waits for admitted receipts for the exact jobs named.
 `python3 factory job wait --batch NAME` waits for the batch to settle. Exit 0 can include blocked, invalid or
