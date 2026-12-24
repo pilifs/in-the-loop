@@ -94,6 +94,9 @@
 use super::*;
 use std::collections::BTreeSet;
 
+/// Why a counterexample hangs on whether a JVM runs with assertions, for a reason ([`Path::unbound_platform_value`]).
+pub(super) const ASSERTIONS: &str = "a JVM-chosen assertion setting";
+
 /// What a run that asked for a class by name, or for a class's loader, took for granted.
 pub const CLASS_PATH_ASSUMPTION: &str = "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)";
 
@@ -873,9 +876,11 @@ impl Engine<'_> {
                     .and_then(|ops| super::gaps::assertion_prologue(&frame.class, &ops)) == Some(frame.pc());
             if !own_prologue && (self.cp.state_image_class(&frame.class.name).is_none() || !image_host) { return None; }
             let flag = path.statics.entry((class, "<VM.desiredAssertionStatus>".into())).or_insert_with(|| {
-                let bit = self.b.var(); Val::I(self.b.zext(&vec![bit], 32))
+                let bit = self.b.var();
+                self.assertions.push(bit);
+                Val::I(self.b.zext(&vec![bit], 32))
             }).clone();
-            path.unbound_platform_value = Some("a JVM-chosen assertion setting");
+            path.unbound_platform_value = Some(ASSERTIONS);
             self.push(path, flag);
             self.advance(path);
             return Some(Ok(None));

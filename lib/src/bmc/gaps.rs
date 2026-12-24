@@ -404,6 +404,8 @@ pub struct GapSetting {
     pub stand_ins: std::sync::Arc<Vec<super::StandIn>>,
     /// The previous version of a pair the check holds beside the new one ([`crate::relocate::Previous`]).
     pub previous: Option<std::sync::Arc<crate::relocate::Previous>>,
+    /// What becomes of a path that goes round a loop more often than the bound.
+    pub past: super::Past,
 }
 
 impl From<GapMode> for GapSetting {

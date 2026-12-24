@@ -980,7 +980,8 @@ struct ProveArgs {
     sources: Vec<PathBuf>,
     #[arg(long)]
     base: Option<PathBuf>,
-    /// Loop unwinding bound for JBMC.
+    /// How often a loop is unwound. The tool's own checker covers a loop that goes round more often with an invariant that it
+    /// looks for, and then tries larger bounds; JBMC does not.
     #[arg(long, default_value_t = 16)]
     unwind: u32,
     /// The longest array an array parameter is given; a quantifier's loop must fit the unwinding bound.

@@ -944,12 +944,12 @@ fn what_no_path_asked_for_yet_is_no_default_where_paths_meet() {
     for method in ["keepsSuppressed", "keepsInitial", "staysNullInLoop"] {
         proved(classes, &format!("claims.Later#{method}"), 1);
     }
-    // Past one iteration the loop is an invariant's to cover, and a binding set to null is no number.
+    // Past one iteration the loop is an invariant's to cover. A binding set to null is another structure, and not what it was.
     let mut past = options(classes, "claims.Later#keepsInitialInLoop", 1, "Later-keepsInitialInLoop");
     past.unwind = 1;
     let o = run(&past);
-    assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
-    assert!(o.output.contains("an iteration changes the field <JVM.ThreadLocal.binding>"), "{}", o.output);
+    assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);
+    assert_eq!(o.counterexample.map(|w| w.input).as_deref(), Some("keepsInitialInLoop(n=6)"));
     for method in ["losesSuppressed", "losesInitial", "losesSupplied", "keepsInitialInLoop"] {
         let o = run(&options(classes, &format!("claims.Later#{method}"), 1, &format!("Later-{method}")));
         assert_eq!(o.verdict, Verdict::Violation, "{method}: {}", o.output);

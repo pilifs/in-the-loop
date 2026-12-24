@@ -577,6 +577,11 @@ fn direct_object_array_replays_field_values_and_aliases_in_a_named_package() {
                 assert enabled = true;
                 return !enabled || longRows(a);
             }
+            public static boolean otherwise(long[][] a) {
+                boolean enabled = false;
+                assert enabled = true;
+                return enabled || longRows(a);
+            }
             public static boolean subtype(Parent[] a) { return true; }
             public static boolean edge(Edge[] a) { return true; }
             public static boolean constructor(Initialized[] a) { return true; }
@@ -610,6 +615,12 @@ fn direct_object_array_replays_field_values_and_aliases_in_a_named_package() {
     let conditional = property::run(&options).unwrap();
     assert_eq!(conditional.verdict, Verdict::Unverifiable, "{}", conditional.output);
     assert!(conditional.problem.unwrap().contains("assertion setting"));
+
+    // The other way round it fails on a JVM as it is started by default, and the one that ran it makes it a counterexample.
+    options.target = "arrayinput.Heaps#otherwise".into();
+    let otherwise = property::run(&options).unwrap();
+    assert_eq!(otherwise.verdict, Verdict::Violation, "{}", otherwise.output);
+    assert!(otherwise.output.contains("depends on the JVM's assertion setting") && otherwise.replay.is_some_and(|r| r.by == "jvm" && r.reproduced), "{}", otherwise.output);
 
     for (method, reason) in [("subtype", "final direct subclass"), ("edge", "writable"), ("constructor", "only calls Object()"), ("roots", "sharing between their heaps")] {
         options.target = format!("arrayinput.Heaps#{method}");

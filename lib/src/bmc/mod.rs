@@ -198,6 +198,8 @@ pub struct Options {
     /// Whether a loop that goes round more often than `unwind` is covered by an invariant the engine looks for
     /// ([`loops`]). Off, a path that needs another iteration ends the run with no verdict, whatever the loop.
     pub invariants: bool,
+    /// What becomes of a path that needs another iteration, where one is looked for.
+    pub past: Past,
     /// What a gap does to the path that reaches it ([`gaps::GapMode`]): ends it (strict) or is assumed.
     pub gaps: GapMode,
     /// Under advised, the contracts that close gaps (`--contracts`, [`crate::gap_contracts`]): the engine applies
@@ -253,6 +255,22 @@ pub struct Options {
     /// of both ([`ties`]). A check it leaves undecided runs again without ([`check`]).
     pub calls_as_one_function: bool,
 }
+
+/// What becomes of a path that goes round a loop more often than the bound.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub enum Past {
+    /// The loop is given an invariant of its further iterations, from the state the path is in there ([`loops`]).
+    #[default]
+    Covered,
+    /// The same, but each of these loops, by class, method and head, is given one of all its iterations where it is
+    /// entered, and is not unwound at all.
+    FromEntry(std::sync::Arc<std::collections::BTreeSet<LoopAt>>),
+    /// The path is given up and the others go on: what is found is found within the bound, and finding nothing is no answer.
+    GivenUp,
+}
+
+/// A loop: its class by internal name, its method and the pc of its head.
+pub type LoopAt = (String, String, u32);
 
 /// A static method whose calls run a method of the claim's class ([`crate::harness::expr::CLAIM_CLASS`]) of the same
 /// descriptor instead: a checked summary of it, or the induction hypothesis of the proof of one ([`crate::summary`]).
@@ -315,7 +333,7 @@ pub struct EffectWrite {
 
 impl Default for Options {
     fn default() -> Self {
-        Options { scope: Default::default(), unwind: 16, timeout: Duration::from_secs(600), max_paths: 200_000, max_array_length: 8, merge_after: 512, merge_heaps_after: 1024, invariants: true, gaps: GapMode::Strict, contracts: Default::default(), transcript: None, solver: sat::configured, parameters: Parameters::default(), summaries: Default::default(), pure: None, own_induction: false, frame: None, closed_frame: false, effects: Default::default(), stand_ins: Default::default(), observed: Default::default(), models: Default::default(), previous: None, calls_as_one_function: true }
+        Options { scope: Default::default(), unwind: 16, timeout: Duration::from_secs(600), max_paths: 200_000, max_array_length: 8, merge_after: 512, merge_heaps_after: 1024, invariants: true, past: Past::Covered, gaps: GapMode::Strict, contracts: Default::default(), transcript: None, solver: sat::configured, parameters: Parameters::default(), summaries: Default::default(), pure: None, own_induction: false, frame: None, closed_frame: false, effects: Default::default(), stand_ins: Default::default(), observed: Default::default(), models: Default::default(), previous: None, calls_as_one_function: true }
     }
 }
 
@@ -361,6 +379,9 @@ const LEAST_QUESTIONS: usize = 2048;
 #[derive(Debug, Clone)]
 pub struct Outcome {
     pub verdict: Verdict,
+    /// Whether the input is a candidate that a JVM has to decide about ([`Engine::await_jvm`]). There is no verdict then: a
+    /// run without one has no input otherwise.
+    pub needs_jvm: bool,
     /// The violating input by parameter slot, as decimal numbers (a boolean as 0 or 1, a char by its code).
     pub raw_inputs: BTreeMap<u32, String>,
     /// The violating input's array parameters by slot, their elements as `raw_inputs` spells values, or `None`
@@ -510,6 +531,7 @@ impl Outcome {
             calls_as_one_function: self.calls_as_one_function,
             calls_related: self.calls_related,
             calls_as_written: self.calls_as_written,
+            needs_jvm: self.needs_jvm,
         }
     }
 
@@ -603,6 +625,9 @@ pub struct Stats {
     /// Whether the check ran again with every call as written ([`Outcome::calls_as_written`]).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub calls_as_written: bool,
+    /// Whether the run left an input for a JVM to decide about ([`Outcome::needs_jvm`]).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub needs_jvm: bool,
 }
 
 impl Stats {
@@ -996,14 +1021,20 @@ struct Frame {
     symbolic_heads: std::collections::BTreeSet<u32>,
     /// Enclosing initializer loops that actually took a back edge past `--unwind` under the concrete allowance.
     extended_heads: std::collections::BTreeSet<u32>,
-    /// The loops, by head, that the frame is in past the bound, in the state an invariant gives ([`loops`]): a
-    /// back edge to one ends the path, and they are forgotten as the counts are.
-    summarized: std::collections::BTreeSet<u32>,
+    /// The loops, by head, that the frame is in past the bound, in the state an invariant gives ([`loops`]), each with whether
+    /// that state stands for every one an iteration leads to: a back edge to such a loop ends the path. They are forgotten
+    /// as the counts are.
+    summarized: BTreeMap<u32, bool>,
+    /// By loop head, the states an invariant was shown of where an iteration may lead to one of another structure, since the
+    /// loop was last entered afresh: a path back at the head ends where one of them stands for it ([`Engine::back_at`]).
+    stood: BTreeMap<u32, Rc<Vec<Rc<loops::Stands>>>>,
+    /// How many structures the state at each loop's head has had past the bound, counted and forgotten as the back edges are.
+    structures: BTreeMap<u32, u32>,
 }
 
 impl Frame {
     fn new(class: Rc<ClassFile>, method: String, code: Rc<Decoded>, locals: Vec<Option<Val>>) -> Frame {
-        Frame { class, method, code, at: 0, locals, stack: Vec::new(), lambda_return: LambdaReturn::Pass, thread_local_key: None, initializes: None, entered: Vec::new(), back_edges: BTreeMap::new(), in_initializer: false, symbolic_heads: Default::default(), extended_heads: Default::default(), summarized: Default::default() }
+        Frame { class, method, code, at: 0, locals, stack: Vec::new(), lambda_return: LambdaReturn::Pass, thread_local_key: None, initializes: None, entered: Vec::new(), back_edges: BTreeMap::new(), in_initializer: false, symbolic_heads: Default::default(), extended_heads: Default::default(), summarized: Default::default(), stood: Default::default(), structures: Default::default() }
     }
 
     fn pc(&self) -> u32 {
@@ -1191,9 +1222,14 @@ fn choose(b: &mut Blaster, g: Lit, x: &Val, y: &Val) -> Option<Val> {
 /// Makes every copy of `choice` in the path's state (locals, stacks, static fields, objects' fields) the known
 /// reference `target`, once the path has taken the option of `target`.
 fn substitute(path: &mut Path, choice: &Rc<Choice>, target: Option<usize>) {
+    exchange(path, choice, &Val::R(target));
+}
+
+/// Makes every copy of `choice` in the path's state `value`.
+fn exchange(path: &mut Path, choice: &Rc<Choice>, value: &Val) {
     let fix = |v: &mut Val| {
         if matches!(v, Val::C(c) if Rc::ptr_eq(c, choice) || **c == **choice) {
-            *v = Val::R(target);
+            *v = value.clone();
         }
     };
     for frame in &mut path.frames {
@@ -1548,6 +1584,8 @@ struct Engine<'a> {
     merge_heaps_after: u64,
     /// Whether a loop beyond the bound is given an invariant ([`Options::invariants`]).
     invariants: bool,
+    /// [`Options::past`].
+    past: Past,
     unwind: u32,
     deadline: Instant,
     /// Set at the first violation: the paths and the solver's work (conflicts, [`Blaster::work`]) at which the search
@@ -1555,6 +1593,13 @@ struct Engine<'a> {
     /// [`PROBE_CONFLICTS`] conflicts. Counted in work, not time, so that the witness reported is the same on every
     /// machine and every run, as the probes are (VF-010).
     witness_budget: Option<(u64, u64)>,
+    /// Whether each class met so far runs with assertions, as a JVM was told: one bit a class ([`runtime::ASSERTIONS`]).
+    assertions: Vec<Lit>,
+    /// An input that breaks the claim if a JVM shows it to ([`Engine::await_jvm`]).
+    awaiting: Option<Input>,
+    /// The classes that may not as well be initialized before a loop that is the first to use them
+    /// ([`Engine::initialise_early`]).
+    late: std::collections::HashSet<String>,
     max_paths: u64,
     paths: u64,
     /// The harness's scalar parameters: slot, type and bits, for reading the input off a model.
@@ -1587,6 +1632,9 @@ struct Engine<'a> {
     indexed: Option<Vec<(u64, Bits)>>,
     /// The same loops by class, method and head, for [`Engine::summarize_at_entry`].
     known_loops: HashMap<(String, String, u32), loops::Known>,
+    /// Of each loop whose head has had states of several structures, the locals that every iteration run so far leaves greater
+    /// or less ([`Engine::ends_throughout`]).
+    measured: HashMap<(String, String, u32), std::collections::BTreeSet<(usize, bool)>>,
     /// The instance fields a class of the image has asked for a handle of ([`field_handles`]).
     field_handles: Vec<field_handles::FieldHandle>,
     /// The values a pair of versions' two runs share where they run the same code from the same state ([`ties`]).
@@ -1711,10 +1759,14 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         merges: 0,
         merge_after: options.merge_after,
         merge_heaps_after: options.merge_heaps_after,
-        invariants: options.invariants,
+        invariants: options.invariants && options.past != Past::GivenUp,
+        past: options.past.clone(),
         unwind: options.unwind,
         deadline: started + options.timeout,
         witness_budget: None,
+        assertions: Vec::new(),
+        awaiting: None,
+        late: Default::default(),
         max_paths: options.max_paths,
         paths: 0,
         params: Vec::new(),
@@ -1731,6 +1783,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         met_exactly: Default::default(),
         ended_past: false,
         known_loops: Default::default(),
+        measured: Default::default(),
         field_handles: Vec::new(),
         ties: Default::default(),
         indexed: None,
@@ -1772,6 +1825,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
     let jdk = gaps::jdk_release();
     let outcome = |engine: &Engine, verdict: Verdict, input: Input, stage: Option<String>, problem: Option<String>| Outcome {
         verdict,
+        needs_jvm: false,
         raw_inputs: input.scalars,
         raw_arrays: input.arrays,
         raw_same: input.same,
@@ -1957,6 +2011,8 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         let mut best: Option<(usize, Input)> = None;
         let mut platform_failures = FALSE;
         let mut unqualified = None;
+        // The first path that was given up at the bound.
+        let mut given_up = None;
         // Whether every such candidate was on a path past a loop's invariant: the exhausted unwinding is then the
         // first stop ([`past_exhausted`]).
         let mut unqualified_only_past = true;
@@ -1968,7 +2024,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         loop {
             if let Some((paths, work)) = engine.witness_budget {
                 if engine.paths >= paths || engine.b.work() >= work {
-                    break 'search Ok(violation(&engine, best));
+                    break;
                 }
             }
             let path = match engine.next_path() {
@@ -1988,6 +2044,11 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                             Ok(false) => {
                                 unqualified = Some(why);
                                 unqualified_only_past &= engine.ended_past;
+                                match engine.await_jvm(&cond, why) {
+                                    Ok(true) if best.is_none() => engine.bound_the_rest(started),
+                                    Ok(_) => {}
+                                    Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop))) }),
+                                }
                                 continue;
                             }
                             Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop))) }),
@@ -2003,20 +2064,16 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                     };
                     if best.as_ref().is_none_or(|(s, _)| stage < *s) {
                         if best.is_none() {
-                            if engine.b.set_work_limit(None) {
-                                let (paths, work) = (engine.paths, engine.b.work());
-                                engine.witness_budget = Some((paths + paths.max(WITNESS_PATHS), work + work.max(PROBE_CONFLICTS)));
-                            } else {
-                                // A solver with no conflict limit is given as long again as the first took, at least a second.
-                                let elapsed = started.elapsed();
-                                engine.deadline = engine.deadline.min(Instant::now() + elapsed.max(Duration::from_secs(1)));
-                            }
+                            engine.bound_the_rest(started);
                         }
                         best = Some((stage, input));
                     }
                     if stage == 0 {
                         break 'search Ok(violation(&engine, best));
                     }
+                }
+                Ok(End::Unwound(what)) if options.past == Past::GivenUp => {
+                    given_up.get_or_insert(what);
                 }
                 Ok(End::Unwound(what)) => {
                     break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("a loop was not fully unwound with --unwind {} ({what})", options.unwind))) })
@@ -2043,11 +2100,18 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
             let problem = past_exhausted(problem, &exhausted, unqualified_only_past);
             break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(problem)));
         }
+        if let Some(what) = given_up {
+            break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("a loop was not fully unwound with --unwind {} ({what})", options.unwind))));
+        }
         Ok(outcome(&engine, Verdict::Verified, Input::default(), None, None))
     };
     // The transcript ends with how the run ended; one that could not be written fails the run, which was asked for it.
     let mut result = result;
     if let Ok(out) = &mut result {
+        if let Some(input) = engine.awaiting.take().filter(|_| out.verdict == Verdict::Unverifiable) {
+            out.needs_jvm = true;
+            (out.raw_inputs, out.raw_arrays, out.raw_same) = (input.scalars, input.arrays, input.same);
+        }
         let last = format!("{:?}{}", out.verdict, out.problem.as_deref().map(|p| format!(": {p}")).unwrap_or_default());
         if let Some(written) = engine.b.finish_transcript(&last.replace('\n', " ")) {
             let path = out.transcript.clone().unwrap_or_default();
@@ -2124,7 +2188,7 @@ pub fn run_for_proof(entries: &[std::path::PathBuf], models: bool, class: &str, 
 pub fn run_for_proof_with(entries: &[std::path::PathBuf], models: bool, class: &str, method: &str, unwind: u32, max_array_length: u32, timeout: Duration, gaps: &GapSetting, parameters: &Parameters, summaries: &[Summary], pure: Option<(String, String, String)>, own_induction: bool, frame: Option<(String, String, String)>, closed_frame: bool, effects: &[Effect], work: &std::path::Path) -> Result<crate::jbmc::JbmcResult, Error> {
     let cp = crate::witness::classpath(entries.iter().chain(&gaps.class_dir).map(std::path::PathBuf::as_path))?.with_models(models).with_previous(gaps.previous.clone());
     let paired = gaps.previous.as_ref().filter(|p| p.fresh_states).cloned();
-    let outcome = check(&cp, class, method, &Options { scope: gaps.scope.clone(), unwind, timeout, max_array_length, gaps: gaps.mode, contracts: gaps.contracts.clone(), observed: gaps.observed.clone(), models: gaps.models.clone(), stand_ins: gaps.stand_ins.clone(), previous: paired, parameters: parameters.clone(), summaries: std::sync::Arc::new(summaries.to_vec()), pure, own_induction, frame, closed_frame, effects: std::sync::Arc::new(effects.to_vec()), ..Options::default() })?;
+    let outcome = check(&cp, class, method, &Options { scope: gaps.scope.clone(), unwind, timeout, max_array_length, gaps: gaps.mode, contracts: gaps.contracts.clone(), observed: gaps.observed.clone(), models: gaps.models.clone(), stand_ins: gaps.stand_ins.clone(), previous: paired, past: gaps.past.clone(), parameters: parameters.clone(), summaries: std::sync::Arc::new(summaries.to_vec()), pure, own_induction, frame, closed_frame, effects: std::sync::Arc::new(effects.to_vec()), ..Options::default() })?;
     let log = work.join("bmc.log");
     let _ = std::fs::write(&log, format!("jvmcontract's own checker on {class}.{method}\n{}\n", outcome.summary()));
     let pass = lrat::Pass::capture(&outcome,&log)?;
@@ -2291,8 +2355,13 @@ impl<'a> Engine<'a> {
     fn run(&mut self, mut path: Path) -> Result<End, Stop> {
         let mut steps: u64 = 0;
         loop {
-            if path.probing.as_ref().is_some_and(|probe| probe.left(&path)) {
-                return Ok(End::Left);
+            if let Some(probe) = &path.probing {
+                if probe.left(&path) {
+                    return Ok(End::Left);
+                }
+                if probe.returned(&path) {
+                    return Ok(End::Back(0, Some(Box::new(path))));
+                }
             }
             if !path.resumed && path.due.is_none() && self.paths > self.merge_after {
                 let frame = path.frames.last().expect("a frame");
@@ -2309,8 +2378,8 @@ impl<'a> Engine<'a> {
                 if !path.resumed {
                     path.frames.iter_mut().for_each(Frame::forget_dead);
                     let mut key = join_key(&path, self.eager());
-                    // After the paths that wait at the same instruction and have not gone round as often.
-                    key.last_mut().expect("a frame").0.last_mut().expect("its instruction").1 = u32::MAX;
+                    // After the paths that are still in the loop's body, which may come to wait here too.
+                    *key.last_mut().expect("a frame").0.last_mut().expect("its instruction") = (due.last(&path), u32::MAX);
                     path.due = Some(due);
                     self.waiting.entry(key).or_default().push(path);
                     return Ok(End::Parked);
@@ -2865,15 +2934,20 @@ impl<'a> Engine<'a> {
     /// it yet, and the first to ask gets `initialValue()`, an empty list or any number: never null or zero because it
     /// was missing.
     fn declares(&self, class: &str, key: &str) -> bool {
+        self.declared(class, key).is_some()
+    }
+
+    /// The descriptor of the field `key` that an object of `class` has and a class whose methods this run runs declares.
+    fn declared(&self, class: &str, key: &str) -> Option<String> {
         let mut above = Some(class.to_string());
         while let Some(c) = above {
             let run = if self.cp.is_application(&c) { self.cp.application(&c).ok().flatten() } else { self.cp.checker_class(&c) };
-            if run.is_some_and(|cf| cf.fields.iter().any(|f| !f.is_static() && self.cp.field_key(class, &c, &f.name) == key)) {
-                return true;
+            if let Some(field) = run.and_then(|cf| cf.fields.iter().find(|f| !f.is_static() && self.cp.field_key(class, &c, &f.name) == key).map(|f| f.descriptor.clone())) {
+                return Some(field);
             }
             above = self.cp.load(&c).ok().flatten().and_then(|loaded| loaded.class.super_class.clone());
         }
-        false
+        None
     }
 
     /// Writes out, on each path of a join point, the default that a field holds there where another path wrote the
@@ -3074,6 +3148,15 @@ impl<'a> Engine<'a> {
                 *taken = (*taken).min(g.back_edges.get(head).copied().unwrap_or(0));
                 *taken > 0
             });
+            // A state that stands for the one path's later ones stands for the merged path's where the other's come of it too.
+            for (head, stood) in &mut f.stood {
+                let theirs = g.stood.get(head);
+                Rc::make_mut(stood).retain(|stands| theirs.is_some_and(|theirs| theirs.iter().any(|other| Rc::ptr_eq(stands, other))));
+            }
+            for (&head, &had) in &g.structures {
+                let count = f.structures.entry(head).or_insert(0);
+                *count = had.max(*count);
+            }
         }
         into.models.extend(other.models.iter().take(MOST_MODELS.saturating_sub(into.models.len())).cloned());
     }
@@ -3960,16 +4043,21 @@ impl<'a> Engine<'a> {
             frame.back_edges.retain(|&head, _| head <= target || head > from);
             frame.symbolic_heads.retain(|&head| head <= target || head > from);
             frame.extended_heads.retain(|&head| head <= target || head > from);
-            frame.summarized.retain(|&head| head <= target || head > from);
+            frame.summarized.retain(|&head, _| head <= target || head > from);
+            frame.structures.retain(|&head, _| head <= target || head > from);
+            frame.stood.retain(|&head, _| head <= target || head > from);
             // Back at the head of a loop an invariant covers: the head's state stands for this one.
-            if frame.summarized.contains(&target) {
+            if frame.summarized.get(&target) == Some(&true) {
                 return Ok(Some(End::Back(target, None)));
+            }
+            if frame.stood.contains_key(&target) {
+                return self.back_at(path, target, from);
             }
             let count = frame.back_edges.entry(target).or_insert(0);
             *count += 1;
             if *count > self.unwind {
                 if frame.in_initializer && !frame.symbolic_heads.contains(&target)
-                    && !path.loose && path.probing.is_none() && self.indexed.is_none()
+                    && self.indexed.is_none()
                 {
                     if *count > loops::INITIALIZER_EDGES {
                         return self.initializer_limit(path, target, from);
@@ -3978,8 +4066,11 @@ impl<'a> Engine<'a> {
                     frame.at = to;
                     return Ok(None);
                 }
-                // Past the bound: an invariant of the further iterations, or the loop is left unwound ([`loops`]).
-                return self.summarize(path, target, from);
+                // Past the bound a loop that its code says goes round a few more times is followed to its end. Any other gets
+                // an invariant of the further iterations, or is left unwound ([`loops`]).
+                if !self.ends_soon(path, target, from) {
+                    return self.summarize(path, target, from);
+                }
             }
         }
         path.frames.last_mut().expect("a frame").at = to;
@@ -4111,6 +4202,35 @@ impl<'a> Engine<'a> {
             Some(o) => Ok(Some(o)),
             None => Err(self.raise(path, "java/lang/NullPointerException")),
         }
+    }
+
+    /// What is left of the run once an input that breaks the claim is at hand: as much work again as it took to find, for a
+    /// smaller one or one that needs nothing of the JVM.
+    fn bound_the_rest(&mut self, started: Instant) {
+        if self.b.set_work_limit(None) {
+            let (paths, work) = (self.paths, self.b.work());
+            self.witness_budget = Some((paths + paths.max(WITNESS_PATHS), work + work.max(PROBE_CONFLICTS)));
+        } else {
+            // A solver with no conflict limit is given as long again as the first took, at least a second.
+            self.deadline = self.deadline.min(Instant::now() + started.elapsed().max(Duration::from_secs(1)));
+        }
+    }
+
+    /// The path condition `cond` breaks the claim, on a JVM that chose for `why` as the path says. Where that is an assertion
+    /// setting, keeps an input that breaks it with every assertion off, as a JVM has them unless it is told otherwise, and
+    /// says whether this is the first: a run on a JVM decides about it, and the checker gives no verdict of its own. The
+    /// other things a JVM chooses (a hash, the clock) are none that a second run would repeat.
+    fn await_jvm(&mut self, cond: &[Lit], why: &str) -> Result<bool, Stop> {
+        if why != runtime::ASSERTIONS || self.awaiting.is_some() {
+            return Ok(false);
+        }
+        let mut off = cond.to_vec();
+        off.extend(self.assertions.iter().map(|flag| -flag));
+        if !self.solve(&off)? {
+            return Ok(false);
+        }
+        self.awaiting = Some(self.staged_input(&off)?.1);
+        Ok(true)
     }
 
     /// Hold the initial input graph fixed, including row lengths, contents and aliases.
@@ -7355,7 +7475,7 @@ impl Blaster {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::classfile::flags;
     use crate::classfile::writer::{ClassWriter, CodeBuilder, MethodWriter};
@@ -7506,7 +7626,7 @@ mod tests {
 
     /// A harness-shaped class: `static void check(int a, int b)` whose body `build` writes, failing by throwing an
     /// `AssertionError` at the label `fail`.
-    pub(super) fn harness(descriptor: &str, build: impl FnOnce(&mut CodeBuilder, &mut ClassWriter, crate::classfile::writer::Label)) -> ClassPath {
+    pub(crate) fn harness(descriptor: &str, build: impl FnOnce(&mut CodeBuilder, &mut ClassWriter, crate::classfile::writer::Label)) -> ClassPath {
         let mut writer = ClassWriter::new("Check");
         writer.default_constructor();
         let mut code = CodeBuilder::new();
@@ -8033,6 +8153,38 @@ mod tests {
         assert_eq!(out.exhausted[0].covering_unwind, Some(65));
         // Counting down by 3 from 100 while it is positive: 34 times.
         assert_eq!(exhausted_at_4(&counted(100, Cond::Le, 0, -3)).0, Some(34));
+        // for (int i = 0; i < 70L; i++) {}: an int counter widened against a long.
+        let cp = harness("()V", |code, writer, _| {
+            let limit = writer.pool.long(70);
+            let (top, done) = (code.label(), code.label());
+            code.iconst(0);
+            code.store(Kind::Int, 1);
+            code.bind(top);
+            code.load(Kind::Int, 1);
+            code.op(0x85); // i2l
+            code.ldc2(limit);
+            code.op(0x94); // lcmp
+            code.if_zero(Cond::Ge, done);
+            code.iinc(1, 1);
+            code.goto(top);
+            code.bind(done);
+        });
+        assert_eq!(exhausted_at_4(&cp).0, Some(70));
+        // for (int i = 0; i < 40000; i++) {}: a limit too large for the instruction.
+        let cp = harness("()V", |code, writer, _| {
+            let limit = writer.pool.integer(40_000);
+            let (top, done) = (code.label(), code.label());
+            code.iconst(0);
+            code.store(Kind::Int, 1);
+            code.bind(top);
+            code.load(Kind::Int, 1);
+            code.ldc(limit);
+            code.if_icmp(Cond::Ge, done);
+            code.iinc(1, 1);
+            code.goto(top);
+            code.bind(done);
+        });
+        assert_eq!(exhausted_at_4(&cp).0, Some(40_000));
         // The limit is the parameter: no constant, and nothing is offered or said.
         let cp = harness("(I)V", |code, _, _| {
             let (top, done) = (code.label(), code.label());

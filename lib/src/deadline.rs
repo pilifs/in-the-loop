@@ -193,6 +193,18 @@ pub fn entry_parameters(class: &[u8], method: &str) -> Result<Vec<Type>, crate::
     Ok(m.parsed_descriptor()?.params)
 }
 
+/// One of several attempts at a claim ([`crate::attempts`]).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Attempt {
+    /// What became of the loops that go round more often than the bound: `given up at the bound`, `covered from their
+    /// entry` or `covered past the bound`.
+    pub loops: &'static str,
+    /// The bound of this attempt. One after the first may have a larger one than was asked for.
+    pub unwind: u32,
+    /// Whether its answer stood. A counterexample of a state that no run reaches does not.
+    pub answered: bool,
+}
+
 /// One checker run of a check, with its budget: what [`crate::equivalence::Search::runs`] records, so that a
 /// result shows that no run went past the check's deadline, and where the time went.
 #[derive(Debug, Clone, Serialize)]
@@ -205,6 +217,10 @@ pub struct Run {
     /// What the run was for: `proof`, `fallback` (JBMC after the own checker gave no verdict), `shared` (with the
     /// shared callees as one function), `as-written` (again, without them), or `probe` (vacuity).
     pub purpose: String,
+    /// Which attempt at a claim this was, where a loop went round more often than the bound and there were several
+    /// ([`crate::attempts`]).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub attempt: Option<Attempt>,
     /// The input interval of a preliminary JBMC stage; none for every input.
     pub stage: Option<String>,
     pub budget_seconds: f64,
@@ -234,6 +250,7 @@ impl Run {
             native_pass: result.native.as_ref().and_then(|stats| stats.pass.clone()),
             checker: if result.native.is_some() { "native" } else { "jbmc" }.into(),
             purpose: purpose.into(),
+            attempt: None,
             stage: result.stage.clone().filter(|_| result.native.is_none()),
             budget_seconds: round(budget.as_secs_f64()),
             seconds: round(result.seconds),

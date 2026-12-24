@@ -1101,6 +1101,9 @@ fn primitive_paths(m: &Machine, v: Value, fields: &crate::harness::Fields) -> BT
 /// How many smaller inputs the shrinker may try.
 pub const SHRINK_BUDGET: u32 = 4000;
 
+/// How many where each is run on a machine of its own, which initializes every class again.
+const SHRINK_BUDGET_APART: u32 = 400;
+
 /// Shrinks a counterexample with the harness as the oracle: the generated class `harness_class` on `cp`, run in
 /// the interpreter, refutes the statement on an input exactly when it throws `AssertionError` on it (the scope or
 /// assumption is part of the harness, so an input outside it passes). An input the interpreter cannot run is not
@@ -1122,23 +1125,32 @@ pub fn shrink_in_harness_keeping(cp: &ClassPath, harness_class: &str, types: &[T
 }
 
 fn shrink_in_harness_untimed(cp: &ClassPath, harness_class: &str, types: &[Type], found: Vec<Argument>, kept: &[usize], mut same: impl FnMut(&[Argument]) -> bool) -> Shrunk {
-    let mut m = Machine::new(cp);
-    m.monitor = false;
-    let original = found.clone();
-    let mut fails = |arguments: &[Argument]| {
-        if kept.iter().any(|&i| arguments.get(i) != original.get(i)) {
+    let mut fails_on = |m: &mut Machine, arguments: &[Argument]| {
+        if kept.iter().any(|&i| arguments.get(i) != found.get(i)) {
             return Some(false);
         }
-        match fails_in(&mut m, harness_class, types, arguments) {
+        match fails_in(m, harness_class, types, arguments) {
             Some(true) => Some(same(arguments)),
             other => other,
         }
     };
+    let machine = || {
+        let mut m = Machine::new(cp);
+        m.monitor = false;
+        m
+    };
+    // One machine for every input: the classes it has initialized stay so.
+    let mut m = machine();
     // The interpreter must agree that the input found is a counterexample before it is trusted on smaller ones.
-    if fails(&found) != Some(true) {
+    if fails_on(&mut m, &found) != Some(true) {
         return Shrunk { arguments: found, runs: 0 };
     }
-    shrink::shrink(types, found, SHRINK_BUDGET, fails)
+    let shrunk = shrink::shrink(types, found.clone(), SHRINK_BUDGET, |arguments| fails_on(&mut m, arguments));
+    if shrunk.arguments == found || fails_on(&mut machine(), &shrunk.arguments) == Some(true) {
+        return shrunk;
+    }
+    // It fails only after the inputs before it: they left something in a static field. Each input then has a machine of its own.
+    shrink::shrink(types, found.clone(), SHRINK_BUDGET_APART, |arguments| fails_on(&mut machine(), arguments))
 }
 
 /// Whether the harness `harness_class` on `cp`, run in the interpreter, refutes the statement on `arguments`

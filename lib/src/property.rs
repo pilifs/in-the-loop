@@ -1074,7 +1074,7 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
             .chain(effects.iter().map(|(declaration, _, _, bound, _)| crate::statement::Assumption { kind: crate::statement::AssumptionKind::Summary, text: effect_text(declaration, *bound), basis: crate::statement::Basis::Proved, id: None }))
             .collect(),
         observations: observations.clone(),
-        bounds: crate::construction::stated_bounds(&layout, crate::statement::bounds(Some(options.unwind), &stated_domain, options.max_array_length, complete), options.max_array_length),
+        bounds: crate::construction::stated_bounds(&layout, crate::statement::bounds(Some(search.map_or(options.unwind, |s| s.unwind)), &stated_domain, options.max_array_length, complete), options.max_array_length),
         models: crate::statement::Models { values: strings.iter().map(|a| a.domain().model.clone()).collect(), ..crate::statement::models(options.models) },
         checker: crate::statement::checker(search, crate::jbmc::solver_of(last, options.sat_solver.as_deref()), || crate::jbmc::sat_of(last, &options.jbmc, options.sat_solver.as_deref(), options.refine_strings)),
         gap_mode: last.and_then(|l| l.gap_mode),
@@ -1098,6 +1098,8 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
     // One deadline for the whole check, each run a budget out of it ([`crate::deadline`]).
     let deadline = Deadline::starting_now(Duration::from_secs(options.timeout_seconds));
     let mut runs = Vec::new();
+    // The bound the own checker answered under, which may be a greater one ([`crate::attempts`]).
+    let mut unwound = options.unwind;
     let mut last = None;
     // The tool's own checker first, when asked: its verdict stands, and where it has none, JBMC's turn (under
     // `auto`), or that is the answer (under `native`). JBMC's interval stages run only where they bound an input,
@@ -1180,8 +1182,75 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
             }
         }
         let budget = crate::equivalence::own_budget(&deadline, options.engine);
-        let mut result = crate::bmc::run_for_proof_with(&entries, options.models, harness::PROPERTY_CLASS, harness::METHOD, options.unwind, options.max_array_length, budget, &gap_setting, &parameters, &summaries, pure.clone(), own_induction, options.writes.as_ref().map(|_| (class_internal.clone(), method_name.clone(), method.descriptor.clone())), options.effect, &stubs, &work)?;
-        runs.push(Run::of(&result, "proof", budget));
+        let frame = options.writes.as_ref().map(|_| (class_internal.clone(), method_name.clone(), method.descriptor.clone()));
+        let mut attempts = 0;
+        let mut run = |past: crate::bmc::Past, unwind: u32, budget: Duration| {
+            let setting = crate::bmc::gaps::GapSetting { past, ..gap_setting.clone() };
+            // Each attempt has a log of its own.
+            attempts += 1;
+            let folder = if attempts == 1 { work.clone() } else { work.join(format!("attempt-{attempts}")) };
+            if attempts > 1 {
+                std::fs::create_dir_all(&folder).map_err(|e| Error::new(format!("cannot create {}: {e}", folder.display())))?;
+            }
+            crate::bmc::run_for_proof_with(&entries, options.models, harness::PROPERTY_CLASS, harness::METHOD, unwind, options.max_array_length, budget, &setting, &parameters, &summaries, pure.clone(), own_induction, frame.clone(), options.effect, &stubs, &folder)
+        };
+        let mut result = if previous.is_some() {
+            let result = run(crate::bmc::Past::Covered, options.unwind, budget)?;
+            runs.push(Run::of(&result, "proof", budget));
+            result
+        } else {
+            let harness_cp = witness::classpath(std::iter::once(harness_dir.as_path()).chain(options.classes.iter().chain(&options.classpath).map(PathBuf::as_path)))?.with_models(options.models);
+            let mut candidates = 0;
+            let settled = |result: &mut JbmcResult| -> Result<bool, Error> {
+                let refuted = result.verdict == Verdict::Violation;
+                let (past, needs_jvm) = result.native.as_ref().map_or((false, false), |native| (!native.loops.is_empty(), native.needs_jvm));
+                if result.verdict == Verdict::Verified || refuted && !past {
+                    return Ok(true);
+                }
+                if !refuted && !needs_jvm {
+                    return Ok(false);
+                }
+                let found = result.arguments(&entry_types)?;
+                // Past a loop's invariant an input may be of a state that no run reaches. The interpreter says so where it can run it.
+                if refuted && witness_charset.is_none() {
+                    if let Some(fails) = witness::fails_in_harness(&harness_cp, harness::PROPERTY_CLASS, &entry_types, &found) {
+                        return Ok(fails);
+                    }
+                }
+                if options.observed_runtime.live_properties {
+                    return Ok(false);
+                }
+                // A JVM says it of the others, and of an input that breaks the claim where a JVM has its assertions off, as it has
+                // them unless told otherwise.
+                let rendered = render(&found).0;
+                let entries: Vec<_> = std::iter::once(harness_dir.clone()).chain(options.classes.iter().chain(&options.classpath).cloned()).collect();
+                let calls = if over_objects { Vec::new() } else { vec![crate::jvm_witness::DirectCall { owner: class_internal.clone(), name: method_name.clone(), descriptor: method.descriptor.clone(), ret: descriptor.ret.clone() }] };
+                let conditions = crate::jvm_witness::Conditions { charset: witness_charset, memory: result.native.as_ref().is_some_and(crate::bmc::Stats::assumes_memory) };
+                candidates += 1;
+                let said = match crate::jvm_witness::run_under(&work.join(format!("jvm-candidate-{candidates}")), harness::PROPERTY_CLASS, &entry_types, &entry_slots, &found, &calls, &entries, conditions) {
+                    Ok(run) if run.check == crate::jvm_witness::Check::Refuted => {
+                        if !refuted {
+                            let _ = writeln!(out, "note: the checker's candidate {rendered} depends on the JVM's assertion setting; a JVM (JDK {}) was run on it, and the property fails there", run.jdk);
+                            result.verdict = Verdict::Violation;
+                            result.problem = None;
+                            result.ending = crate::jbmc::Ending::of_native(Verdict::Violation, None);
+                        }
+                        startup_replay = run.calls.into_iter().next().map(|call| (call, run.jdk));
+                        return Ok(true);
+                    }
+                    Ok(run) if run.check == crate::jvm_witness::Check::Holds => format!("on a JVM (JDK {}) the property holds on it", run.jdk),
+                    Ok(run) => format!("on a JVM (JDK {}) it gave no answer", run.jdk),
+                    Err(e) => format!("it could not be run on a JVM: {e}"),
+                };
+                if !refuted {
+                    result.problem = Some(format!("{}. The candidate was {rendered}, and {said}", result.problem.take().unwrap_or_default()));
+                }
+                Ok(false)
+            };
+            let (result, bound) = crate::attempts::ask(run, settled, options.unwind, budget, &mut runs)?;
+            unwound = bound;
+            result
+        };
         if options.search_startup_witness && result.verdict == Verdict::Unverifiable
             && method.is_static() && method.is_public() && descriptor.ret.is_primitive()
             && !over_objects && !harness.assertion.is_compiled() && pure.is_none() && summaries.is_empty()
@@ -1341,6 +1410,7 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
         checker: last.version.clone(),
         seconds,
         properties: last.properties,
+        // The bound asked for, which the statement has too. An attempt with a larger one says so ([`crate::attempts`]).
         unwind: options.unwind,
         max_array_length: options.max_array_length,
         stage: last.stage.clone(),
@@ -1407,7 +1477,7 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
     }
     match last.verdict {
         Verdict::Verified => {
-            let how = format!("{}: {} properties proved over {domain} in {seconds:.1} s; loops unwound {} times with unwinding assertions{}", last.version, last.properties, options.unwind, last.native.as_ref().map(crate::bmc::Stats::covered_loops).unwrap_or_default());
+            let how = format!("{}: {} properties proved over {domain} in {seconds:.1} s; loops unwound {} times with unwinding assertions{}", last.version, last.properties, unwound, last.native.as_ref().map(crate::bmc::Stats::covered_loops).unwrap_or_default());
             let (assuming, assumed) = crate::equivalence::assumed_gaps(&last);
             let (relying, relied) = crate::equivalence::relied_contracts(&last);
             let _ = writeln!(out, "✓ {} {claim} on {every}{where_}{and_throws}{assuming}{relying} ({how})", options.target);

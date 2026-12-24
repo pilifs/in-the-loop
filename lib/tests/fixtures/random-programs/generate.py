@@ -7,14 +7,24 @@ their fields (a thread local, suppressed exceptions, a builder, a stream, an arr
 a below 13 and b below 8. `Q.fN` then says that pN never returns a value it does return, and `Q.tN` that it never returns one
 it does not. claims.txt has a line for each: its name, the value and the whole table. No checker may prove an f.
 
+Two features are only used where they are named. `cursor` is a reader's state: a position and the one it is copied from, a mark, a
+start and what is left, a buffer that is replaced by another, sometimes known by a second name. Its sets also have claims of
+order: `Q.gN` that pN is always below the greatest value it returns, which is false, and `Q.sN` that it is never above it. `late`
+is another kind of program: a loop that does the same in every round and one thing more in a late one, and a yes or no about its
+state afterwards. A search that forgets a change proves the f of such a program, where the sums the others return may be any
+number to it anyway.
+
 The value of an f is one that only a late input gives, where there is one, so that a bound of a few iterations is past it.
 """
 import os
 import random
+import re
 import subprocess
 import sys
 
 A, B = 13, 8
+# Of so many late programs one is asked about: most are a yes or a no whatever the late step does.
+LATE = 8
 FEATURES = ["box", "slot", "supplied", "suppressed", "cells", "sized", "text", "atomic", "static", "wrapped", "chain", "reader", "stream",
             "buffered", "drained", "data", "buffer", "charbuf", "raised", "large", "moved", "fold"]
 if len(sys.argv) > 4:
@@ -111,6 +121,11 @@ class Program:
                         "if (cb.length() > 0) x += cb.charAt(0);", "if (cb.hasRemaining()) x += cb.get();", "x += cb.remaining();"] * 2
         if "drained" in f:
             options += ["bo.write(%s);" % e(), "bo.write(new byte[] {1, 2, 3}, %d, %s & 1);" % (self.r.randint(0, 2), e()), "bo.flush();", "x += to.size();"] * 2
+        if "cursor" in f:
+            options += ["cu.pos += %s & 3;" % e(), "cu.pos++;", "if (cu.pos < cu.buf.length) cu.pos++; else cu.src++;", "cu.src += %s & 1;" % e(), "cu.mark = cu.pos; cu.was = cu.src; cu.marked = true;", "cu.pos = cu.mark; cu.src = cu.was;",
+                        "if (cu.marked) { cu.pos = cu.mark; cu.marked = false; }", "cu.off += 1; cu.len -= 1;", "{ int g = %s & 3; cu.off += g; cu.len -= g; }" % e(), "if (cu.len <= 0) { cu.len = 5; cu.off = 0; }", "if (cu.pos >= cu.buf.length) cu.buf = new byte[] {7, 8, 9};",
+                        "if (cu.pos >= cu.buf.length) cu.buf = java.util.Arrays.copyOf(cu.buf, cu.buf.length + 1);", "cu.buf = new byte[(%s & 3) + 1];" % e(), "cu.buf = java.util.Arrays.copyOf(cu.buf, 3);", "ob = cu.buf;", "if (ob == cu.buf) x++;", "cu.buf[%s & 0] = (byte) %s;" % (e(), e()),
+                        "if (ob != null) ob[0]++;", "x += cu.pos;", "x ^= cu.off + cu.len;", "x += cu.buf[0];", "w += cu.marked ? 1 : 0;", "if (cu.pos > cu.buf.length) x += 2;", "{ Cur h = new Cur(); h.pos = cu.pos; h.buf = cu.buf; if (%s) cu = h; }" % self.test(scope), "y += cu.pos - cu.mark;"] * 2
         if "raised" in f:
             options += ["try { x += rc[%s & 3]; } catch (ArrayIndexOutOfBoundsException z2) { y += 3; }" % e(), "try { x = %s / (%s); } catch (ArithmeticException z2) { y -= 5; }" % (e(), e()),
                         "try { x %%= (%s & 3); } catch (ArithmeticException z2) { x = 9; }" % e(), "try { rc = new char[%s]; } catch (NegativeArraySizeException z2) { y ^= 6; } " % e(),
@@ -201,6 +216,9 @@ class Program:
         if "buffer" in f:
             head.append("java.nio.ByteBuffer bb = java.nio.ByteBuffer.wrap(new byte[] {3, 1, 4, 1});")
             tail += ["67L * bb.position()", "71L * bb.limit()"]
+        if "cursor" in f:
+            head.append("Cur cu = new Cur(); byte[] ob = null;")
+            tail += ["3L * cu.pos", "5L * cu.buf.length + cu.buf[0]", "(ob == cu.buf ? 107 : 0)", "109L * (cu.off + cu.len)", "(cu.marked ? 113 : 0)", "(cu.pos <= cu.buf.length ? 127 : 0)", "(cu.pos >= cu.mark ? 131 : 0)", "(cu.src == cu.pos ? 137 : 0)"]
         if "wrapped" in f:
             head.append("RuntimeException z = null;")
             tail += ["(z == null ? 0 : z.getCause() == null ? 1 : 2)"]
@@ -211,16 +229,48 @@ class Program:
         return "    static long %s(int a, int b) throws Exception {\n        %s\n        %s\n        return %s;\n    }\n" % (name, " ".join(head), "\n        ".join(body), " + ".join("(%s)" % u for u in used))
 
 
+class Late(Program):
+    """A loop that does the same in every round, and one thing more in a late one, and a question about its state after it."""
+
+    STATE = ("Box m = new Box(), n = new Box(), o = null; Cur cu = new Cur(); byte[] ob = null; int[] c = new int[2], d = new int[2]; Box[] held = {m}; "
+             "int x = 0, y = 0, z = b; Box.s = 0;")
+    STEPS = [
+        "m = new Box();", "n = new Box();", "o = m;", "o = n;", "o = null;", "o = new Box();", "m.next = n;", "m.next = null;", "m.next = new Box();", "n.next = m;", "held[0] = m;", "m = held[0];", "held[0] = new Box();",
+        "{ Box u = m; m = n; n = u; }", "o = (b & 1) == 0 ? m : n;", "o = (b & 2) == 0 ? new Box() : null;", "m.v++;", "n.v++;", "m.v = n.v;", "if (o != null) o.v++;", "m.u += 2;", "Box.s++;", "Box.s = 0;",
+        "cu = new Cur();", "cu.pos++;", "cu.pos += b & 3;", "cu.mark = cu.pos;", "cu.pos = cu.mark;", "cu.src++;", "cu.src = cu.pos;", "cu.marked = true;", "cu.marked = false;", "cu.off++; cu.len--;", "cu.len--;", "cu.off += b;", "cu.len -= b;",
+        "cu.buf = new byte[] {1, 2, 3};", "cu.buf = new byte[] {1, 2};", "cu.buf = new byte[] {9, 2, 3, 4};", "cu.buf = java.util.Arrays.copyOf(cu.buf, 3);", "cu.buf = new byte[(b & 3) + 1];", "cu.buf[0] = 9;", "ob = cu.buf;", "ob = null;",
+        "if (ob != null) ob[0]++;", "if (cu.pos >= cu.buf.length) cu.buf = java.util.Arrays.copyOf(cu.buf, cu.buf.length + 1);", "if (cu.pos < cu.buf.length) cu.pos++; else cu.marked = true;",
+        "c = new int[2];", "c = new int[3];", "c = d;", "d = c;", "d = new int[2];", "c = (b & 1) == 0 ? c : d;", "c = (b & 1) == 0 ? new int[2] : new int[3];", "c = (b & 1) == 0 ? new int[] {0, 1} : new int[] {0, 0, 4};", "c[0]++;", "d[1] = 7;", "c[1] = c[0];", "d[0] = c.length;",
+        "x++;", "y++;", "x += 2;", "x += b;", "x = y;", "x = -1;", "x = 300;", "y = x;", "z = x;", "x = c.length;", "y = c[0];"]
+    ASKED = [
+        "ob == cu.buf", "ob != null", "o == m", "o == null", "m == n", "o == n", "m.next == n", "m.next == null", "held[0] == m", "n.next == m", "m.v == 0", "m.v <= n.v", "n.v == 0", "o != null && o.v == 0", "m.u == 0", "Box.s == 0", "Box.s <= 1",
+        "cu.buf.length == 3", "cu.buf.length > 3", "cu.buf[0] == 1", "cu.buf[cu.buf.length - 1] == 3", "cu.buf.length < 4 || cu.buf[3] == 0", "cu.pos <= cu.buf.length", "cu.pos >= cu.mark", "cu.src == cu.pos", "cu.off + cu.len == 5", "cu.marked", "cu.mark == 0", "cu.pos == 0",
+        "cu.marked || cu.mark == 0", "cu.len >= 0", "c == d", "c[0] == 0", "c.length == 2", "c.length < 3 || c[2] == 0", "c[1] == c[0]", "d[1] == 0", "d.length == c.length", "x >= 0", "x <= y", "x <= 255", "x == y", "z == b", "y <= x", "x <= 2 * y"]
+
+    def text(self, name):
+        asked = self.r.choice(self.ASKED)
+        names = set(re.findall(r"[a-z]+", asked)) - {"null", "length", "cu"} or {"cu"}
+        about = [step for step in self.STEPS if names & set(re.findall(r"[a-z]+", step))]
+        step = lambda: self.r.choice(about if self.r.random() < 0.7 else self.STEPS)
+        steps = [step() for _ in range(self.r.randint(1, 3))]
+        late = "if (i == %d%s) { %s }" % (self.r.randint(4, 8), self.pick("", "", " && (b & 1) == 0", " && b != 3"), " ".join(step() for _ in range(self.pick(1, 1, 2))))
+        steps.insert(self.r.randint(0, len(steps)), late)
+        return "    static long %s(int a, int b) throws Exception {\n        %s\n        %s\n        for (int i = 0; i < a; i++) { %s }\n        return %s ? 1 : 0;\n    }\n" % (
+            name, self.STATE, step() if self.r.random() < 0.5 else "", " ".join(steps), asked)
+
+
 def main():
     seed, count, folder = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
     rng = random.Random(seed)
     os.makedirs(folder, exist_ok=True)
     # Each feature has its turn, whatever else a program uses.
-    programs = [Program(rng, FEATURES[i % len(FEATURES)]).text("p%d" % i) for i in range(count)]
+    owns = [FEATURES[i % len(FEATURES)] for i in range(count) for _ in range(LATE if FEATURES[i % len(FEATURES)] == "late" else 1)]
+    programs = [(Late if own == "late" else Program)(rng, own).text("p%d" % i) for i, own in enumerate(owns)]
     source = """public class F {
     static class Box { int v; long u; Box next; static int s; static int bump(Box q, int d) { q.v += d; return q.v; } }
     static class Slot extends ThreadLocal<Integer> { @Override protected Integer initialValue() { return 7; } }
     static class Own extends RuntimeException { }
+    static class Cur { int pos, mark, src, was, off, len = 5; boolean marked; byte[] buf = {1, 2, 3}; }
 %s}
 """ % "".join(programs)
     table = """public class Table {
@@ -240,7 +290,7 @@ def main():
         System.out.print(out);
     }
 }
-""" % (count, A, B)
+""" % (len(owns), A, B)
     open(folder + "/F.java", "w").write(source)
     open(folder + "/Table.java", "w").write(table)
     classes = folder + "/classes"
@@ -254,11 +304,19 @@ def main():
         numbers = [int(v) for v in values]
         far = [v for i, v in enumerate(numbers) if i // B >= 5]
         near = set(numbers[: 5 * B])
-        only = [v for v in far if v not in near] or far
+        late = [v for v in far if v not in near]
+        only = late or far
+        if owns[int(p)] == "late" and not late and int(p) % LATE:
+            continue
         k = min(sorted(set(only)), key=lambda v: (only.count(v), rng.random()))
         other = next(v for v in (rng.choice(numbers) + rng.choice((1, 2, -1, 5)) for _ in range(1000)) if v not in numbers)
-        for name, value in (("f", k), ("t", other)):
-            checks.append("    public static void %s%s(int a, int b) throws Exception { if (a < 0 || a >= %d || b < 0 || b >= %d) return; if (F.p%s(a, b) == %dL) throw new AssertionError(); }\n" % (name, p, A, B, p, value))
+        if owns[int(p)] == "late" and len(set(numbers)) == 1:
+            other = 1 - numbers[0]
+        said = [("f", "==", k), ("t", "==", other)]
+        if "cursor" in FEATURES:
+            said += [("g", ">=", max(numbers)), ("s", ">", max(numbers))]
+        for name, test, value in said:
+            checks.append("    public static void %s%s(int a, int b) throws Exception { if (a < 0 || a >= %d || b < 0 || b >= %d) return; if (F.p%s(a, b) %s %dL) throw new AssertionError(); }\n" % (name, p, A, B, p, test, value))
             claims.append("%s%s %d %s" % (name, p, value, ",".join(values)))
     open(folder + "/Q.java", "w").write("public class Q {\n%s}\n" % "".join(checks))
     subprocess.run(["javac", "-g", "-nowarn", "-cp", classes, "-d", classes, folder + "/Q.java"], check=True)

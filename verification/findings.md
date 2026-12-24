@@ -2900,6 +2900,15 @@ that did not execute can also cause refusal.
 - **Fixed by**: the interpreter leaves both to a JVM where it can't know the answer: arrays over 2^24 elements, and characters from U+0100 on. Below that it gives the JDK's answers. If the statement assumes that there is enough memory, a JVM that runs out of it during a replay shows nothing. Tests in [`claims.rs`](../lib/tests/claims.rs) compare with a JVM.
 - **Not checked**: whether an older derived contract covers characters from U+0100 on. Deriving it again now says so by stopping there.
 
+### VF-NEW-proof-03-shrunk-input: a counterexample made smaller could be an input on which the claim holds
+
+- **Status**: closed 2026-12-24 by the commit that adds this entry. No recorded input is affected.
+- **Raised**: 2026-12-24 on `claude-vm` by the brief [`proof-03-stateful-io`](../llm-dlc/loops/proof-03-stateful-io-results.md), from a test of its own.
+- **Found**: `prove` and the regression check make a counterexample smaller by running smaller inputs in the interpreter. All of them ran on one machine, whose static fields kept what the runs before had written. `lo.L.callee(n)` calls a method that sets a static field on its seventh call. The claim `result == 0` was refuted at `n=7`, and then `callee(n=0)` was reported, with the outcome 0 that the claim asks for. The checker from before the brief, `0dad3736c209`, does the same.
+- **What it could affect**: only which input is shown. The verdict was right, because the input found first was run on a new machine.
+- **What rests on it**: nothing that is recorded. 825 recorded counterexamples were made smaller. Of the 729 that keep an outcome, each breaks its claim or tells the two versions apart. The other 96 are of contracts and keep none.
+- **Fixed by**: the smaller input is run once more on a new machine. If the claim holds there, the search is repeated with a new machine for each input. [`loop_countermodels.rs`](../lib/tests/loop_countermodels.rs) asks for the least input of 15 such programs.
+
 ### VF-142: copying the commit ledger inside the maintenance service can destroy it
 
 - **Status**: closed 2026-12-24 by the check this entry asked for.

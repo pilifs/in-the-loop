@@ -12,8 +12,11 @@
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
+use std::time::Duration;
 
+use jvmcontract::bmc::{self, Options, Past};
+use jvmcontract::classpath::ClassPath;
 use jvmcontract::property::{self, Outcome};
 use jvmcontract::{Engine, Verdict};
 
@@ -30,10 +33,10 @@ fn classes() -> Option<&'static Path> {
         if !has("javac") || !has("java") {
             return None;
         }
-        let source = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/loop-countermodels/lo/L.java");
+        let sources = ["L", "H"].map(|name| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("tests/fixtures/loop-countermodels/lo/{name}.java")));
         let out = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("loop-countermodels-classes");
         let _ = std::fs::remove_dir_all(&out);
-        let status = Command::new("javac").args(["-g", "-proc:none", "-d"]).arg(&out).arg(source).status().expect("javac runs");
+        let status = Command::new("javac").args(["-g", "-proc:none", "-d"]).arg(&out).args(sources).status().expect("javac runs");
         assert!(status.success(), "the fixture compiles");
         Some(out)
     })
@@ -62,44 +65,129 @@ fn check(target: &str, assume: &str, assert: &str, unwind: u32) -> Outcome {
     property::run(&o).unwrap()
 }
 
-/// At `--unwind 2` every loop goes past the bound before its late iteration, and the checker proves none of the
-/// false properties: the invariant leaves what the loop writes any value, the path past it reaches a state no run
-/// reaches, its witness does not reproduce, and that is no verdict, with the loop named.
+/// At `--unwind 2` every loop goes past the bound before its late iteration, and no invariant proves any of the false properties:
+/// what the loop writes is left any value, and the path past it reaches a state no run reaches, whose witness does not
+/// reproduce. The bound is then raised until the late iteration is within it, and the least input that breaks the property is
+/// found: the one a JVM says it is.
 #[test]
 fn no_invariant_keeps_what_a_later_iteration_breaks() {
     jvmcontract::tool_tier!();
     if classes().is_none() {
         return;
     }
-    for (target, assume, assert) in [
-        ("late", "n >= 0", "result == 0"),
-        ("callee", "n >= 0", "result == 0"),
-        ("aliased", "n >= 0", "result == 0"),
-        ("twoCells", "n >= 0", "result < 100"),
-        ("boxed", "n >= 0", "result == 0"),
-        ("nested", "n >= 0 && m >= 0", "result == 0"),
-        ("large", "n >= 0", "result <= 3"),
-        ("apart", "n >= 0", "result == 0"),
-        ("overtakes", "n >= 0", "result == 0"),
-        ("excused", "n >= 0 && end >= 0", "result == 0"),
-        ("latched", "n >= 0 && end >= 0", "result == 0"),
-        ("joined", "n >= 0 && k >= 0", "result <= 1"),
-        ("written", "n >= 0 && k >= 0", "result <= 1"),
+    for (target, assume, assert, least) in [
+        ("late", "n >= 0", "result == 0", "n=6"),
+        ("callee", "n >= 0", "result == 0", "n=7"),
+        ("aliased", "n >= 0", "result == 0", "n=5"),
+        ("twoCells", "n >= 0", "result < 100", "n=4"),
+        ("boxed", "n >= 0", "result == 0", "n=6"),
+        ("nested", "n >= 0 && m >= 0", "result == 0", "n=5, m=5"),
+        ("large", "n >= 0", "result <= 3", "n=4"),
+        ("apart", "n >= 0", "result == 0", "n=6"),
+        ("wraps", "n >= 0", "result == 0", "n=4"),
+        ("overtakes", "n >= 0", "result == 0", "n=6"),
+        ("excused", "n >= 0 && end >= 0", "result == 0", "n=7"),
+        ("latched", "n >= 0 && end >= 0", "result == 0", "n=7"),
+        ("joined", "n >= 0 && k >= 0", "result <= 1", "n=5"),
+        ("written", "n >= 0 && k >= 0", "result <= 1", "n=6"),
+        ("initialized", "n >= 0", "result == 0", "n=7"),
     ] {
         let o = check(target, assume, assert, 2);
-        assert_eq!(o.verdict, Verdict::Unverifiable, "{target}: {}", o.output);
-        assert!(o.output.contains("does not reproduce") && o.output.contains(&format!("covers by an invariant (lo.L.{target} at pc")), "{target}: {}", o.output);
+        assert_eq!(o.verdict, Verdict::Violation, "{target}: {}", o.output);
+        assert!(o.counterexample.as_ref().is_some_and(|w| w.input.contains(least)), "{target}: {}", o.output);
+        let runs = &o.search.as_ref().unwrap().runs;
+        eprintln!("{target}: {:?}", runs.iter().map(|run| (run.attempt.clone(), run.ended.clone(), run.seconds)).collect::<Vec<_>>());
     }
-    // Each of these two counts with the loop's own counter, so nothing of them is lost past the bound: the least
-    // number of steps after which the int has wrapped is found there, and is what a JVM says.
-    let o = check("wraps", "n >= 0", "result == 0", 2);
-    assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);
-    assert!(o.counterexample.as_ref().is_some_and(|w| w.input.contains("n=4")), "{}", o.output);
-    // An initializer that runs in a late iteration may write anything: the loop is left unwound, and says why.
-    let o = check("initialized", "n >= 0", "result == 0", 2);
-    assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
-    assert!(o.output.contains("an iteration initializes a class: lo.L$Loud"), "{}", o.output);
-    // A bound that reaches the late iteration refutes it.
-    let o = check("late", "n >= 0", "result == 0", 7);
-    assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);
+}
+
+/// The claims of `lo.H.Kept`, or of `lo.H.Broken`: a JVM breaks none of the first, and each of the second.
+fn claims(broken: bool) -> Vec<String> {
+    let out = Command::new("java").arg("-cp").arg(classes().unwrap()).arg("lo.H").output().expect("java runs");
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let side = if broken { "Broken." } else { "Kept." };
+    let said = String::from_utf8_lossy(&out.stdout).into_owned();
+    let found: Vec<String> = said.lines().filter_map(|line| line.strip_prefix(side)).map(|line| {
+        let (name, says) = line.split_once(' ').expect("a claim and what a JVM says of it");
+        assert_eq!(says != "holds", broken, "{side}{name} {says}");
+        name.to_string()
+    }).collect();
+    assert!(found.len() > 10, "{said}");
+    found
+}
+
+/// What becomes of a claim of `lo.H` whose loops go round more than twice: given up at the bound, covered by an invariant from
+/// their entry, and by one past the bound. With `merged` the paths that meet are one from the start, and what they hold a choice.
+fn covered(cp: &ClassPath, side: &str, name: &str, merged: bool) -> Vec<(&'static str, bmc::Outcome)> {
+    let paths = if merged { 0 } else { u64::MAX };
+    let ask = |past: Past| bmc::check(cp, &format!("lo/H${side}"), name, &Options { unwind: 2, past, merge_after: paths, merge_heaps_after: paths, timeout: Duration::from_secs(20), ..Options::default() }).unwrap();
+    let within = ask(Past::GivenUp);
+    let loops = within.exhausted.iter().map(|it| (it.class.replace('.', "/"), it.method.clone(), it.pc)).collect();
+    let mut out = vec![("within the bound", within), ("from the entry", ask(Past::FromEntry(Arc::new(loops))))];
+    if !merged {
+        out.push(("past the bound", ask(Past::Covered)));
+    }
+    out
+}
+
+fn class_path() -> ClassPath {
+    let mut cp = ClassPath::new().with_default_jdk();
+    cp.add(classes().unwrap()).unwrap();
+    cp
+}
+
+/// Each claim that holds is proved by an invariant, wherever it is looked for, and no claim that a late iteration breaks is.
+/// Nor is either where the loop was given up.
+fn hold_the_claims(broken: bool, merged: bool) {
+    if classes().is_none() {
+        return;
+    }
+    let cp = class_path();
+    let mut wrong = Vec::new();
+    for name in claims(broken) {
+        for (how, out) in covered(&cp, if broken { "Broken" } else { "Kept" }, &name, merged) {
+            let proved = out.verdict == Verdict::Verified;
+            if proved != (!broken && how != "within the bound") {
+                wrong.push(format!("{name} {how}: {:?} {}", out.verdict, out.problem.unwrap_or_default()));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn what_every_iteration_keeps_is_proved() {
+    jvmcontract::tool_tier!();
+    hold_the_claims(false, false);
+}
+
+#[test]
+fn what_every_iteration_keeps_is_proved_of_merged_paths() {
+    jvmcontract::tool_tier!();
+    hold_the_claims(false, true);
+}
+
+#[test]
+fn what_a_late_iteration_breaks_is_not_proved() {
+    jvmcontract::tool_tier!();
+    hold_the_claims(true, false);
+}
+
+#[test]
+fn what_a_late_iteration_breaks_is_not_proved_of_merged_paths() {
+    jvmcontract::tool_tier!();
+    hold_the_claims(true, true);
+}
+
+/// Each round leaves the counter greater while the loop's head has one structure, and less while it has the other: neither shows
+/// that the loop ends, and a proof says that it takes it for granted.
+#[test]
+fn a_loop_that_turns_back_is_not_shown_to_end() {
+    jvmcontract::tool_tier!();
+    if classes().is_none() {
+        return;
+    }
+    for (how, out) in covered(&class_path(), "Endless", "turns", false).into_iter().skip(1) {
+        assert_eq!(out.verdict, Verdict::Verified, "{how}: {:?}", out.problem);
+        assert!(out.assumed.iter().any(|said| said.contains("lo.H$Endless.turns") && said.contains("ends")), "{how}: {:?}", out.assumed);
+    }
 }

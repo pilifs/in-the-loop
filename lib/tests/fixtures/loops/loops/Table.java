@@ -15,6 +15,15 @@ public final class Table {
         }
     }
 
+    /** More cells than the checker raises the bound for by itself. */
+    private static final boolean[] WIDE = new boolean[4096];
+
+    private static void fillWide() {
+        for (int i = 0; i < 1500; i++) {
+            WIDE[i] = true;
+        }
+    }
+
     private Table() {
     }
 
@@ -36,10 +45,28 @@ public final class Table {
         return -1;
     }
 
+    /** As written, with the wide table. */
+    public static int writtenWide(int b) {
+        fillWide();
+        if (WIDE[b]) {
+            return b;
+        }
+        return Integer.numberOfTrailingZeros(b | 0x100);
+    }
+
+    /** As plain, with the wide table. */
+    public static int plainWide(int b) {
+        fillWide();
+        if (WIDE[b]) {
+            return b;
+        }
+        return -1;
+    }
+
     /** The cells a loop marks whose end is the caller's: its trip count is no constant. */
     public static int marked(int n) {
-        fill();
-        boolean[] cells = new boolean[256];
+        fillWide();
+        boolean[] cells = new boolean[4096];
         for (int i = 0; i < n; i++) {
             cells[i] = true;
         }
@@ -74,8 +101,15 @@ public final class Table {
         }
     }
 
+    /** A number that every iteration has a part in, as no invariant says it. */
+    private static int mixed(int n) {
+        int mixed = 1;
+        for (int i = 0; i < n; i++) mixed = mixed * 31 + i;
+        return mixed;
+    }
+
     static class Long {
-        static int total = count(1025);
+        static int total = mixed(1025);
     }
 
     static class Broken {
@@ -87,6 +121,8 @@ public final class Table {
     public static int variable(int n) { input = n; return Variable.total; }
     public static int late(int n) { input = n; return Late.total; }
     public static int longLoop(int n) { return Long.total; }
+    /** What longLoop gives. */
+    static final int LONG = -763575777;
     public static int ordinary(int n) { return count(128); }
     public static boolean failed(int n) {
         try {
@@ -135,6 +171,7 @@ public final class Table {
     }
 
     public static void main(String[] args) {
+        if (longLoop(0) != LONG) throw new AssertionError(longLoop(0));
         if (known(0) != 128 || !failed(0) || !name(0) || ordinary(0) != 128 || afterLoose(5) != 133) throw new AssertionError();
         if (!reported(Integer.MIN_VALUE) || !reported(Integer.MAX_VALUE)) throw new AssertionError();
         try {
