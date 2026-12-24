@@ -560,6 +560,30 @@
       "log_sha256": "839b36b5f962dddc7f3319ecea3583ce01835c348326e01e34cb0ff733d4f128"
     },
     {
+      "change_id": "uwovsvsvwwtskvulwwknzuzklskvntrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the current line into the check of independent fetch turns",
+      "body": "Joins AXE-R's 6efe6f57ebe2 with c8da729c835a, so that the timing test and VF-102 can follow in one series. No file needed a decision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "714643045b11963d293c50c3e57f4819a240dc89e0406d3fbd289f35688b4b9b"
+    },
+    {
+      "change_id": "xoloxrxsqpmnloxyuzowuxkpsvsqrsmq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check on a simulated clock that a download waits no longer than needed",
+      "body": "The test of the downloads' turns allowed 1.15 s for four requests and expected the one to another host to start before the last. Both depend on how busy the machine is, and the limit failed again on 2026-12-24. The real threads now only show the least distance between two requests to one host, which load can only make longer. A clock that only the waits move checks the exact start of each request, and that another host waits for nothing. It uses AXE-R's nonblocking locks, so two hosts on one slot fail instead of hanging. The test of the late wake-up uses the same clock.\n\nVerified against four broken copies: no check of the actual start, one slot for all hosts, one clock for all hosts, and twice the gap. Each fails. 36 runs passed at a load above 100.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b0c0c7cb167ec99a476c097059489d45325e51ce28f0f18a846ee68121bd5505"
+    },
+    {
+      "change_id": "sstylptupnxwwntpxksnowosmunvlntt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close VF-102: all its sources are answered",
+      "body": "The user allowed xerial, grpc, gradle, netty and micronaut-projects on 2026-12-24 at 18:30 UTC, and javaparser and jgrapht beside them. The sources command lists all seven and proposes none. The second pin job has kept unanswered sources since c2cfb292f9a7 of 2026-12-13, and the test for it passes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b0c0c7cb167ec99a476c097059489d45325e51ce28f0f18a846ee68121bd5505"
+    },
+    {
       "change_id": "xxsplrmszxxyurwxoytytkxuosnzlvym",
       "commit_id": null,
       "immutable": false,
@@ -629,6 +653,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "9d4e4164b8be041f22fbdf678f3b32517cf4d3a93e1fe72cf751ecabafd9f4b2",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "1ab6adde2b88060de818359780570ab54afb12d5193e555f7850c38e59a0c1a4": {
+      "bytes": 10754723,
+      "lines": 9139,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4c8837b7bf0262923b079d97237bdc10fb55c47d4ce87a707ed66104b1af96b0",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -767,6 +800,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "714643045b11963d293c50c3e57f4819a240dc89e0406d3fbd289f35688b4b9b": {
+      "bytes": 10693283,
+      "lines": 9050,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5d301f2e6257b67e44316f5154b638dd04ce0198433b2bc72a1fd541f499947d",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "773d31b825b06b33e3f19b141f2d9725d94c157c370b45fde968a0d0a785aa6a": {
       "bytes": 4104401,
       "lines": 3398,
@@ -893,6 +935,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "b0c0c7cb167ec99a476c097059489d45325e51ce28f0f18a846ee68121bd5505": {
+      "bytes": 10702593,
+      "lines": 9061,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "564ab3036bb848f2b4ca2da484827a24f9ce31876d3490f72a0391d2490b652b",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "b0dc2a2d1974047aff9f12e1a8c21ddf06e1d0616ce1ff213a202fad0cef2afe": {
       "bytes": 5829675,
       "lines": 5246,
@@ -971,15 +1022,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "e131ba3c09b41a7a3815c5b0b5c179aec5aa68dcf30c7cc334bb161eb9e2a9be",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "1ab6adde2b88060de818359780570ab54afb12d5193e555f7850c38e59a0c1a4": {
-      "url": null,
-      "bytes": 10754723,
-      "lines": 9139,
-      "gzip_bytes": null,
-      "cutId": "4c8837b7bf0262923b079d97237bdc10fb55c47d4ce87a707ed66104b1af96b0",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
