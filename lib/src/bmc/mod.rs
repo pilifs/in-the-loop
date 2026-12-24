@@ -1612,6 +1612,8 @@ struct Engine<'a> {
     reciprocals_proved: u64,
     /// See [`Outcome::quotients`].
     quotients: u64,
+    /// The quotients by a divisor of few values, by the quotient and the divisor.
+    by_few: HashMap<(Bits, Bits), quotients::ByFew>,
     /// See [`Outcome::read_backs`].
     read_backs: u64,
     read_backs_proved: u64,
@@ -1780,6 +1782,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         reciprocals: 0,
         reciprocals_proved: 0,
         quotients: 0,
+        by_few: HashMap::new(),
         read_backs: 0,
         read_backs_proved: 0,
         assumption_ids: Default::default(),
@@ -5729,6 +5732,7 @@ impl<'a> Engine<'a> {
     /// lambda's call of the method it stands for comes here too ([`Engine::lambda_call`]).
     fn invoke_static(&mut self, path: &mut Path, caller: &str, member: &crate::classfile::MemberRef) -> Step {
         if let Some(step) = self.boundary(path, caller, member, None) { return step; }
+        if let Some(step) = self.value_of_any_box(path, member) { return step; }
         if caller == crate::harness::expr::CLAIM_CLASS && member.owner == crate::gap_contracts::INTRINSICS
             && matches!(member.name.as_str(), "anyInt" | "anyLong" | "anyBoolean") {
             self.record_integral_summary(path);
@@ -6188,6 +6192,9 @@ impl<'a> Engine<'a> {
     /// and the arguments on the stack.
     fn invoke_instance(&mut self, path: &mut Path, caller: &str, special: bool, member: &crate::classfile::MemberRef) -> Step {
         let descriptor = MethodDescriptor::parse(&member.descriptor).map_err(|e| Stop::Unsupported(e.to_string()))?;
+        if !special {
+            if let Some(step) = self.value_of_any_box(path, member) { return step; }
+        }
         // The receiver is dispatched on, so it is known first; so are the arguments of a call that is not
         // into the application, whose models and contracts take known references.
         if let Some(step) = self.concrete_ref(path, descriptor.params.len()) {
@@ -7039,12 +7046,15 @@ impl<'a> Engine<'a> {
         let r = match op {
             ArithOp::Add => self.b.add(&x, &y),
             ArithOp::Sub => self.b.sub(&x, &y),
-            ArithOp::Mul => self.b.mul_lazy(&x, &y),
+            ArithOp::Mul => match self.multiplied_back(path, &x, &y)? {
+                Some(product) => product,
+                None => self.b.mul_lazy(&x, &y),
+            },
             ArithOp::Div | ArithOp::Rem => {
                 let zero = self.b.is_zero(&y);
                 let known = match self.b.constant_value(&y) {
-                    Some(d) => self.divided_sum(path, &x, d)?,
-                    None => None,
+                    Some(d) if d != 0 => Some(self.divided_by(path, &x, d)?),
+                    _ => self.divided_by_few(path, &x, &y)?,
                 };
                 let (q, r) = known.unwrap_or_else(|| self.b.sdivrem_lazy(&x, &y));
                 let result = if op == ArithOp::Div { q } else { r };

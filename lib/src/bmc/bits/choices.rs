@@ -176,18 +176,17 @@ impl Blaster {
     /// Which of two words does for both in a choice by some conditions, because these say that the two are equal: `b` where
     /// they are those of `a`.
     pub(in super::super) fn same_where(&mut self, conditions: &[Lit], a: &Bits, b: &Bits) -> Option<Bits> {
-        if self.positions.is_empty() {
-            return None;
-        }
+        (!self.positions.is_empty() && self.said_equal(conditions, a, b)).then(|| b.clone())
+    }
+
+    /// Whether the conditions say themselves that two words are equal.
+    pub(in super::super) fn said_equal(&mut self, conditions: &[Lit], a: &Bits, b: &Bits) -> bool {
         let same = self.eq(a, b);
-        if same == FALSE {
-            return None;
-        }
-        let mut hold = conditions.to_vec();
+        let mut hold = if same == FALSE { Vec::new() } else { conditions.to_vec() };
         for _ in 0..GATES {
-            let l = hold.pop()?;
+            let Some(l) = hold.pop() else { break };
             if l == same {
-                return Some(b.clone());
+                return true;
             }
             if let Def::And(x, y) = self.defs[l.unsigned_abs() as usize] {
                 if l > 0 {
@@ -195,7 +194,7 @@ impl Blaster {
                 }
             }
         }
-        None
+        false
     }
 
     /// The one of two words on the paths of their conditions that is the other one too, as nothing else is left there for their

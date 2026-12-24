@@ -73,8 +73,7 @@ impl Engine<'_> {
         }
         self.reciprocals_proved += 1;
         let dividend = narrow.unwrap_or(x);
-        let divisor = self.b.constant(r.divisor as i64, dividend.len());
-        let (quotient, _) = self.b.sdivrem_lazy(&dividend, &divisor);
+        let (quotient, _) = self.divided_by(path, &dividend, r.divisor as i64)?;
         Ok(Some(self.b.zext(&quotient, width)))
     }
 }

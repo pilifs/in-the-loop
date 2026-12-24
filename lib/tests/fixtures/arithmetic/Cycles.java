@@ -55,6 +55,23 @@ public class Cycles {
         return (x == y || x.equals(y)) && day != first(year(day, 3) / 4 * 4) + 99;
     }
 
+    /** Five and another number are boxed, in one order and the other, and then one of these numbers twice again. A small one
+     * has one box, which is the one of the path that was taken. */
+    public static boolean boxedAgain(long day, int n, int m) {
+        Integer five, before = null, after = null;
+        if (day < 0) {
+            five = 5;
+            before = n;
+        } else {
+            after = m;
+            five = 5;
+        }
+        Integer again = n, more = n, either = day < 0 ? before : after;
+        boolean small = n >= -128 && n <= 127;
+        return inItsYear(day) && either.hashCode() == (day < 0 ? n : m)
+            && (!small || again == more && (again == five) == (n == 5) && (again == either) == (day < 0 || n == m));
+    }
+
     /** The JDK's date of a day and back, and the day after. */
     public static boolean dateAndBack(long day) { return LocalDate.ofEpochDay(day).toEpochDay() == day; }
 
@@ -72,6 +89,7 @@ public class Cycles {
                 check(between(day, near) && between(near, day), "between", day);
                 check(yearFitsAnInt(day) == (day <= 784368402431L && day >= -784368402432L), "yearFitsAnInt", day);
                 check(boxed(day, 1000) == (Math.floorMod(day, 1461) != 99), "boxed", day);
+                check(boxedAgain(day, 5, 5) && boxedAgain(day, -128, 5) && boxedAgain(day, 1000, 7), "boxedAgain", day);
             }
             for (int hours = -48; hours <= 48; hours++) check(hoursOn(near / 100, hours), "hoursOn", hours);
         }

@@ -527,6 +527,7 @@ fn a_calendar_is_right_on_every_day_it_can_count() {
         ("hoursOn", "day >= -100000000000000000L && day <= 90000000000000000L && hours >= -48 && hours <= 48", vec![1461], None),
         ("between", "a >= -1000000000000000000L && a <= 1000000000000000000L && b >= -1000000000000000000L && b <= 1000000000000000000L", vec![1461, 1461], None),
         ("boxed", days, vec![1461], Some(&|day| day.rem_euclid(1461) == 99)),
+        ("boxedAgain", days, vec![1461], None),
         ("dateAndBack", dates, vec![146_097], None),
         ("dayAfter", dates, vec![146_097], Some(&|day| day == 365_241_780_471)),
     ] {
@@ -536,6 +537,33 @@ fn a_calendar_is_right_on_every_day_it_can_count() {
             Some(wrong) => assert!(wrong(refuted_at(&answer)), "{method} where {guard}: {}", refuted_at(&answer)),
         }
         assert_eq!(answer.search.unwrap().native.unwrap().cycles, cycles, "{method} where {guard}");
+    }
+}
+
+/// Every int over a few denominators comes to lowest terms by remainders as it does by the definition, whatever the sign and
+/// what it is multiplied by. A number and its size are one division, except for the least int, and a divisor of a few values
+/// is as many divisions. No path is split for which box a hash reads its number from.
+#[test]
+fn a_fraction_is_brought_to_lowest_terms_whatever_its_numerator_is() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = fixture("Fractions") else { return };
+    run(Command::new("java").arg("-cp").arg(&classes).arg("Fractions"));
+    for (method, wrong) in [
+        ("reduced", None),
+        ("sizeDivided", None),
+        ("byFew", None),
+        ("hashed", None),
+        ("sameLeft", Some(&(|n: i64| n % 7 < 0) as &dyn Fn(i64) -> bool)),
+        ("thirdOfSize", Some(&|n| n == -2_147_483_648)),
+        ("firstOfTwo", Some(&|n| n < 2_147_483_647)),
+    ] {
+        let answer = asked(&classes, "Fractions", method, "true");
+        match wrong {
+            None => assert_eq!(answer.verdict, Verdict::Verified, "{method}: {}", answer.output),
+            Some(wrong) => assert!(wrong(refuted_at(&answer)), "{method}: {}", refuted_at(&answer)),
+        }
+        let search = answer.search.unwrap().native.unwrap();
+        assert!(search.cycles.is_empty() && (method != "hashed" || search.paths == 1), "{method}: {search:?}");
     }
 }
 

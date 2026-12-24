@@ -104,8 +104,7 @@ impl Method {
                 (r, -b.eq(&a[0], &back))
             }
             AbsExact | Abs => {
-                let neg = b.neg(&a[0]);
-                let r = b.ite_bits(b.negative(&a[0]), &neg, &a[0]);
+                let r = b.abs(&a[0]);
                 (r, if self == AbsExact { b.eq(&a[0], &minimum) } else { FALSE })
             }
             Max | Min => {

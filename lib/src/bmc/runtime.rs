@@ -626,6 +626,8 @@ impl Engine<'_> {
     /// Materialize the cache entries a path asks for, even when the key is an arbitrary
     /// int. For each concrete assignment the oldest candidate with equal value is the
     /// cached object. Outside the single VM-wide cache interval every call allocates.
+    /// An entry that merged paths bring along is one object on each of them, and a
+    /// candidate only there.
     fn symbolic_integer(&mut self, path: &mut Path, word: &Bits) -> Option<Step> {
         const INTEGER: &str = "java/lang/Integer";
         const CACHE: &str = "java/lang/Integer$IntegerCache";
@@ -640,23 +642,27 @@ impl Engine<'_> {
             }
             path.statics.insert(marker, Val::I(self.b.constant(1, 32)));
         }
-        let mut entries = Vec::new();
+        let (mut entries, mut count) = (Vec::new(), 0);
         let candidates = path.statics.range((ENTRIES.to_string(), String::new())..);
         for (_, value) in candidates.take_while(|((owner, _), _)| owner == ENTRIES) {
-            let Val::R(Some(object)) = value else { return Some(unsupported("merged symbolic Integer cache entries")); };
-            let Some(Val::I(bits)) = path.objects[*object].fields.get("value") else { return Some(unsupported("unbound Integer cache entry")); };
-            entries.push((*object, bits.clone()));
+            count += 1;
+            for (guard, object) in value.options().unwrap_or_else(|| vec![(TRUE, None)]) {
+                let bits = object.and_then(|object| Some((object, path.objects[object].fields.get("value")?)));
+                let Some((object, Val::I(bits))) = bits else { return Some(unsupported("unbound Integer cache entry")); };
+                entries.push((guard, object, bits.clone()));
+            }
         }
         let fresh = self.alloc(path, INTEGER);
         path.objects[fresh].fields.insert("value".into(), Val::I(word.clone()));
-        if !entries.iter().any(|(_, bits)| bits == word) {
-            if entries.len() >= 512 { return Some(unsupported("more than 512 distinct Integer cache candidates on one path")); }
-            path.statics.insert((ENTRIES.into(), format!("{:08}", entries.len())), Val::R(Some(fresh)));
+        if !entries.iter().any(|(guard, _, bits)| *guard == TRUE && bits == word) {
+            if count >= 512 { return Some(unsupported("more than 512 distinct Integer cache candidates on one path")); }
+            path.statics.insert((ENTRIES.into(), format!("{count:08}")), Val::R(Some(fresh)));
         }
         let mut cached = Val::R(Some(fresh));
-        for (object, bits) in entries.iter().rev() {
+        for (guard, object, bits) in entries.iter().rev() {
             let equal = self.b.eq(word, bits);
-            if equal != FALSE { cached = choose(&mut self.b, equal, &Val::R(Some(*object)), &cached)?; }
+            let held = self.b.and(*guard, equal);
+            if held != FALSE { cached = choose(&mut self.b, held, &Val::R(Some(*object)), &cached)?; }
         }
         let high = path.statics.entry((CACHE.into(), "<qualified-high>".into())).or_insert_with(|| Val::I(self.b.fresh(32)));
         let Val::I(high) = high else { return Some(unsupported("unbound Integer cache cutoff")); };
@@ -668,6 +674,34 @@ impl Engine<'_> {
         let value = choose(&mut self.b, outside, &Val::R(Some(fresh)), &cached)?;
         path.unbound_platform_value = Some("the JVM's Integer cache limit");
         self.push(path, value);
+        self.advance(path);
+        Some(Ok(None))
+    }
+
+    /// The value of an Integer that is one of several, such as the cached one or another. Which it is makes no
+    /// difference to `intValue()` and `hashCode()`, so the path is not split for it.
+    pub(super) fn value_of_any_box(&mut self, path: &mut Path, m: &crate::classfile::MemberRef) -> Option<Step> {
+        let hash = m.owner == "java/util/Objects" && (m.name.as_str(), m.descriptor.as_str()) == ("hashCode", "(Ljava/lang/Object;)I");
+        let own = matches!((m.name.as_str(), m.descriptor.as_str()), ("intValue" | "hashCode", "()I"));
+        if !hash && !own || self.scope.active() || !self.contracts.is_empty() { return None; }
+        let Val::C(choice) = path.frames.last()?.stack.last()? else { return None };
+        let boxes = choice.0.iter().map(|&(guard, at)| {
+            let object = &path.objects[at?];
+            let known = object.class == "java/lang/Integer" && !object.assumed && !object.unknown && !object.given
+                && self.reads_field(path, at?, "java/lang/Integer", "value", "I").is_ok();
+            match object.fields.get("value")? {
+                Val::I(value) if known => Some((guard, value.clone())),
+                _ => None,
+            }
+        });
+        let mut boxes = boxes.collect::<Option<Vec<_>>>()?;
+        let (_, mut value) = boxes.pop()?;
+        for (guard, other) in boxes.into_iter().rev() {
+            // A cached box is taken where its value is the one asked for.
+            if other != value && !self.b.said_equal(&[guard], &other, &value) { value = self.b.ite_bits(guard, &other, &value); }
+        }
+        self.pop(path).ok()?;
+        self.push(path, Val::I(value));
         self.advance(path);
         Some(Ok(None))
     }

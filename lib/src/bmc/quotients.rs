@@ -18,6 +18,10 @@ use super::{Engine, Path, Stop};
 const MANY: i128 = 4096;
 /// The most values that a number of units carried over from the rest of a sum can have.
 const CARRIED: i128 = 32;
+/// The most that some times the rest of a word can count up to in [`of_multiple`].
+const REST: i128 = 1024;
+/// The most values of a divisor that are divided by one by one.
+const DIVISORS: i128 = 16;
 
 /// The circuits, and what is known of every input they are built for.
 trait Known {
@@ -60,11 +64,34 @@ impl Known for OnPath<'_, '_> {
 }
 
 impl Engine<'_> {
-    /// Quotient and remainder of `x` by `d` as `idiv` and `irem` give them, where `x` is a sum with a multiple of `d`.
-    pub(super) fn divided_sum(&mut self, path: &mut Path, x: &Bits, d: i64) -> Result<Option<(Bits, Bits)>, Stop> {
+    /// Quotient and remainder of `x` by `d`, which is not zero, as `idiv` and `irem` give them.
+    pub(super) fn divided_by(&mut self, path: &mut Path, x: &Bits, d: i64) -> Result<(Bits, Bits), Stop> {
         let known = divided(&mut OnPath { engine: self, path }, x, d)?;
         self.quotients += u64::from(known.is_some());
-        Ok(known)
+        Ok(known.unwrap_or_else(|| alone(&mut self.b, x, d)))
+    }
+
+    /// The same by a divisor that the path leaves only a few values, such as the common divisor of a small number and any
+    /// other. Its value may be zero as well, which throws.
+    pub(super) fn divided_by_few(&mut self, path: &mut Path, x: &Bits, y: &Bits) -> Result<Option<(Bits, Bits)>, Stop> {
+        let bounds = self.b.bounds(&path.cond);
+        let (low, high) = self.b.limits_under(&bounds, y);
+        if self.b.takes_terms() || high - low >= DIVISORS {
+            return Ok(None);
+        }
+        let Some(made) = by_each(&mut OnPath { engine: self, path }, x, y, (low, high))? else { return Ok(None) };
+        let parts = (made.quotient.clone(), made.left.clone());
+        self.by_few.insert((made.quotient.clone(), y.clone()), made);
+        Ok(Some(parts))
+    }
+
+    /// Such a quotient times its divisor, where the path shows that this has one of those values.
+    pub(super) fn multiplied_back(&mut self, path: &mut Path, a: &Bits, b: &Bits) -> Result<Option<Bits>, Stop> {
+        let made = [(a, b), (b, a)].into_iter().find_map(|(q, d)| self.by_few.get(&(q.clone(), d.clone())));
+        match made.cloned() {
+            Some(made) => back(&mut OnPath { engine: self, path }, &made),
+            None => Ok(None),
+        }
     }
 
     /// The same for `Math.floorDiv` and `Math.floorMod`.
@@ -75,10 +102,64 @@ impl Engine<'_> {
     }
 }
 
-/// Quotient and remainder of `x` by `d`, rounded toward zero.
+/// The quotient of a dividend by a divisor of a few values and what is left, and the literal that it has one of those.
+#[derive(Clone)]
+pub(super) struct ByFew {
+    dividend: Bits,
+    quotient: Bits,
+    left: Bits,
+    any: Lit,
+}
+
+/// The choice between the divisions by each value but zero from the least to the greatest. By another one it says nothing.
+fn by_each(on: &mut impl Known, x: &Bits, y: &Bits, (low, high): (i128, i128)) -> Result<Option<ByFew>, Stop> {
+    let mut made: Option<ByFew> = None;
+    for d in (low..=high).filter(|&d| d != 0) {
+        let (quotient, left) = divide(on, x, d as i64)?;
+        let b = on.b();
+        let this = b.eq(y, &b.constant(d as i64, y.len()));
+        made = Some(match made {
+            None => ByFew { dividend: x.clone(), quotient, left, any: this },
+            Some(other) => {
+                let (quotient, left) = (b.ite_bits(this, &quotient, &other.quotient), b.ite_bits(this, &left, &other.left));
+                ByFew { quotient, left, any: b.or(other.any, this), ..other }
+            }
+        });
+    }
+    Ok(made)
+}
+
+/// The quotient times the divisor, which is the dividend less what is left wherever the divisor has one of the values.
+fn back(on: &mut impl Known, made: &ByFew) -> Result<Option<Bits>, Stop> {
+    Ok(if on.always(made.any)? { Some(on.b().sub(&made.dividend, &made.left)) } else { None })
+}
+
+/// A division that nothing is known of.
+fn alone(b: &mut Blaster, x: &Bits, d: i64) -> (Bits, Bits) {
+    let d = b.constant(d, x.len());
+    b.sdivrem_lazy(x, &d)
+}
+
+/// Quotient and remainder of `x` by `d`, rounded toward zero, whether anything is known of them or not.
+fn divide(on: &mut impl Known, x: &Bits, d: i64) -> Result<(Bits, Bits), Stop> {
+    Ok(match divided(on, x, d)? {
+        Some(known) => known,
+        None => alone(on.b(), x, d),
+    })
+}
+
+/// Quotient and remainder of `x` by `d`, rounded toward zero, where something is known of them.
 fn divided(on: &mut impl Known, x: &Bits, d: i64) -> Result<Option<(Bits, Bits)>, Stop> {
     let Some(by) = d.checked_abs() else { return Ok(None) };
+    if by > 1 {
+        if let Some((c, y)) = on.b().turned(x) {
+            let (quotient, remainder) = divide(on, &y, d)?;
+            return Ok(Some(on.b().sign_back(x, (c, &y), d, (&quotient, &remainder))));
+        }
+    }
     let (quotient, remainder) = if let Some(known) = in_steps(on, x, by)? {
+        known
+    } else if let Some(known) = of_multiple(on, x, by)? {
         known
     } else {
         let Some((down, left)) = divided_down(on, x, by, true)? else { return Ok(None) };
@@ -124,18 +205,40 @@ fn in_steps(on: &mut impl Known, x: &Bits, by: i64) -> Result<Option<(Bits, Bits
     let Some((unit, many, few)) = in_units(on, &sum, by.into(), width)?.filter(|(unit, ..)| *unit < by) else { return Ok(None) };
     let (more, left) = toward_zero(on, x, &many, &few, unit)?;
     let Some(first) = on.b().known_sum(&many, &more).filter(|first| *first != many) else { return Ok(None) };
-    let steps = by / unit;
-    let (quotient, rest) = match divided(on, &first, steps)? {
-        Some(known) => known,
-        None => {
-            let steps = on.b().constant(steps, width);
-            on.b().sdivrem_lazy(&first, &steps)
-        }
-    };
+    let (quotient, rest) = divide(on, &first, by / unit)?;
     let b = on.b();
     let unit = b.constant(unit, width);
     let rest = b.mul(&rest, &unit);
     Ok(Some((quotient, b.add(&rest, &left))))
+}
+
+/// The same for a multiple of another word, `k * y`: as often as that is in the quotient of `y`, and what is in as many times
+/// the rest of that, which is a small number. So whatever multiples of one word are divided by a number, it is divided once.
+fn of_multiple(on: &mut impl Known, x: &Bits, by: i64) -> Result<Option<(Bits, Bits)>, Stop> {
+    let (width, d) = (x.len(), i128::from(by));
+    if by <= 1 || by & (by - 1) == 0 || on.b().takes_terms() {
+        return Ok(None);
+    }
+    let sum = on.b().sum_of(x);
+    let [(id, k)] = *sum.terms() else { return Ok(None) };
+    let (often, more) = (k / d, k % d);
+    if k == 1 || more == 0 || more.abs() * d > REST || sum.constant() != 0 || !on.b().counts(x, &sum, &[]) {
+        return Ok(None);
+    }
+    let y = on.b().word_of(id);
+    let (low, high) = on.b().limits(&y);
+    if y.len() != width || high - low < REST {
+        return Ok(None);
+    }
+    let (whole, left) = divide(on, &y, by)?;
+    let b = on.b();
+    let [often, more] = [often, more].map(|k| b.constant(k as i64, width));
+    // All of it has the sign of `x`, so that each part rounded toward zero is the whole rounded so.
+    let rest = b.mul(&left, &more);
+    let (last, remainder) = alone(b, &rest, by);
+    let (counted, times) = (b.mul(&y, &often), b.mul(&whole, &more));
+    let quotient = b.add(&counted, &times);
+    Ok(Some((b.add(&quotient, &last), remainder)))
 }
 
 /// `floor(x / d)` and what is left, from zero to `d` less one, for `d` above one. Only for a sum with multiples of `d` or of
@@ -264,6 +367,11 @@ fn range(on: &mut impl Known, sum: &Sum) -> Option<(i128, i128)> {
 /// divides by the bits.
 fn cycles_in(on: &mut impl Known, x: &Bits, sum: &Sum, rest: &Sum, by: i128) -> Option<Stop> {
     let end = 1i128 << (x.len() - 1);
+    // What is left of a division is a small number, whatever it is the sum of.
+    let (low, high) = on.limits(std::slice::from_ref(x))[0];
+    if high - low < MANY {
+        return None;
+    }
     rest.terms().iter().find_map(|&(id, k)| {
         let word = on.b().word_of(id);
         let (low, high) = on.limits(std::slice::from_ref(&word))[0];
@@ -430,13 +538,92 @@ mod tests {
             let (eighth, _) = divided(&mut on, &x, 8).unwrap().unwrap();
             let (first, _) = divided(&mut on, &x, 4).unwrap().unwrap();
             let (again, left) = divided(&mut on, &x, 8).unwrap().unwrap();
-            let [two, eight] = [2, 8].map(|n| on.b.constant(n, 8));
-            let half = divided(&mut on, &first, 2).unwrap().map_or_else(|| on.b.sdivrem_lazy(&first, &two).0, |known| known.0);
+            let eight = on.b.constant(8, 8);
+            let half = divide(&mut on, &first, 2).unwrap().0;
             assert!(again == half && again != eighth, "{c}");
             let (real, real_left) = on.b.sdivrem(&x, &eight);
             let same = [on.b.eq(&again, &real), on.b.eq(&left, &real_left), on.b.eq(&again, &eighth)];
             assert!(same.into_iter().all(|c| on.always(c).unwrap()), "{c}");
         }
+    }
+
+    /// The size of a sum is divided as the sum is, with its sign taken off, and that is one division. The least byte has no size
+    /// and is divided as it stands.
+    #[test]
+    fn a_size_is_divided_as_the_number_is() {
+        for (weights, places) in [([1, 0, 0], 7), ([1, 0, 0], 3), ([3, 1, -2], 4), ([-5, 2, 1], 3)] {
+            for d in [2, 3, 5, 10, 100, -7, 127] {
+                let (mut on, x) = weighed(weights, places, true);
+                let size = on.b.abs(&x);
+                let (quotient, left) = divided(&mut on, &size, d).unwrap().unwrap();
+                let made = on.b.divisions().0;
+                divide(&mut on, &x, d).unwrap();
+                assert_eq!(on.b.divisions().0, made, "{weights:?} by {d}, {places} places: one division");
+                let by = on.b.constant(d, 8);
+                let (real, real_left) = on.b.sdivrem(&size, &by);
+                let nothing = [&left, &real_left].map(|word| on.b.is_zero(word));
+                let same = [on.b.eq(&quotient, &real), on.b.eq(&left, &real_left), -on.b.xor(nothing[0], nothing[1])];
+                assert!(same.into_iter().all(|c| on.always(c).unwrap()), "{weights:?} by {d}, {places} places");
+            }
+        }
+    }
+
+    /// Some times a word is divided through the word's own division, at every one of its values, unless it can wrap, there is
+    /// more in it, or what is left would count up to too much.
+    #[test]
+    fn a_multiple_is_divided_through_the_word_it_is_of() {
+        let mut taken = Vec::new();
+        for (k, width, c) in [(2, 32, 0), (5, 32, 0), (-1, 32, 0), (-7, 32, 0), (1003, 32, 0), (-2001, 32, 0), (7, 16, 0), (17, 16, 0), (2, 32, 1)] {
+            for d in [3, 6, 10, 500, 8] {
+                let mut b = Blaster::new();
+                let y = b.fresh(12);
+                let y = b.sext(&y, width);
+                assert_eq!(b.list(&[], std::slice::from_ref(&y)), Some(4096), "every one is tried");
+                // The other way round for a negative one, as the code has it.
+                let size = b.constant(i64::abs(k), width);
+                let x = b.mul(&y, &size);
+                let x = if k < 0 { b.neg(&x) } else { b.add(&x, &b.constant(c, width)) };
+                let mut on = Every { b, guard: Vec::new() };
+                let Some((quotient, left)) = of_multiple(&mut on, &x, d).unwrap() else { continue };
+                taken.push((k, width, d));
+                let by = on.b.constant(d, width);
+                let (real, real_left) = on.b.sdivrem(&x, &by);
+                let same = [on.b.eq(&quotient, &real), on.b.eq(&left, &real_left)];
+                assert!(same.into_iter().all(|c| c == TRUE || on.b.tried(&[-c]) == Some(false)), "{k} times a word of {width} bits by {d}");
+            }
+        }
+        let every = |k, width| [3, 6, 10].map(|d| (k, width, d)).to_vec();
+        let few = [every(2, 32), vec![(2, 32, 500)], every(5, 32), every(-1, 32), vec![(-1, 32, 500)], every(-7, 32), every(1003, 32), vec![(-2001, 32, 6), (-2001, 32, 10), (-2001, 32, 500)], every(7, 16)];
+        assert_eq!(taken, few.concat(), "2001 is a multiple of three, and 17 times 2047 is no short");
+    }
+
+    /// Every byte by a divisor from -2 to 3 is the division by the one it has. Times that divisor it is the dividend less what
+    /// is left, but only where the divisor is known to be one of these.
+    #[test]
+    fn a_divisor_of_few_values_is_each_of_them() {
+        for within in [false, true] {
+            let (mut on, x) = weighed([1, 0, 0], 7, true);
+            let y = on.b.fresh(4);
+            let y = on.b.sext(&y, 8);
+            let made = by_each(&mut on, &x, &y, (-2, 3)).unwrap().unwrap();
+            let (real, real_left) = on.b.sdivrem(&x, &y);
+            for (word, real) in [(&made.quotient, &real), (&made.left, &real_left)] {
+                let same = on.b.eq(word, real);
+                let same = on.b.or(-made.any, same);
+                assert!(on.always(same).unwrap());
+            }
+            on.guard.extend(within.then_some(made.any));
+            let back = back(&mut on, &made).unwrap();
+            assert_eq!(back.is_some(), within);
+            if let Some(back) = back {
+                let product = on.b.mul(&real, &y);
+                let same = on.b.eq(&back, &product);
+                assert!(on.always(same).unwrap());
+            }
+        }
+        let (mut on, x) = weighed([1, 0, 0], 7, true);
+        let zero = on.b.constant(0, 8);
+        assert!(by_each(&mut on, &x, &zero, (0, 0)).unwrap().is_none());
     }
 
     /// 10 * 13 is -126 as a byte, a tenth of which is not 13.

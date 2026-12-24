@@ -240,6 +240,9 @@ impl Sums {
             return exact.clone();
         }
         let (mut low, mut high) = bounds(x);
+        if let Some(v) = value(x) {
+            return Rc::new(Exact { sum: Sum::of_constant(v), low, high });
+        }
         let made = if depth < CHAIN { self.made.get(x).cloned() } else { None };
         let sum = match made {
             Some(Made::Sum(a, k, b, l)) => {
