@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-24T22:35:16.409Z",
-  "duration_seconds": 134216,
+  "ended": "2026-12-24T22:39:42.571Z",
+  "duration_seconds": 134482,
   "stats": {
     "turns": 15,
-    "api_calls": 4065,
-    "tool_calls": 8804,
+    "api_calls": 4092,
+    "tool_calls": 8850,
     "tool_errors": 110,
     "compactions": 8,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 4314519,
-      "output_tokens": 1237757,
-      "cache_read_input_tokens": 1146023159,
+      "input_tokens": 4341552,
+      "output_tokens": 1246496,
+      "cache_read_input_tokens": 1150980708,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4488,
-    "exec": 3853,
+    "Bash": 4507,
+    "exec": 3880,
     "apply_patch": 271,
     "sleep": 184,
     "send_message_to_user_async": 7,
@@ -370,24 +370,24 @@
     {
       "index": 8,
       "started": "2026-12-24T22:23:40.097Z",
-      "ended": "2026-12-24T22:35:16.409Z",
+      "ended": "2026-12-24T22:39:42.571Z",
       "turns": 1,
-      "api_calls": 72,
+      "api_calls": 99,
       "usage": {
-        "input_tokens": 161450,
-        "output_tokens": 24141,
-        "cache_read_input_tokens": 8475116,
+        "input_tokens": 188483,
+        "output_tokens": 32880,
+        "cache_read_input_tokens": 13432665,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 170417
+      "peak_context_tokens": 197153
     }
   ],
   "log": {
-    "sha256": "d5248835e0a9dee497707528af8ce68e9b320c9bd8930a09814f12d9fa6da5c6",
-    "bytes": 39356724,
-    "lines": 33332,
+    "sha256": "f0536df75196421ec911e4bd6fbafb02be62d28c262c2390487b8e7a205733c7",
+    "bytes": 39581919,
+    "lines": 33557,
     "gzip_bytes": null,
-    "cutId": "6994d029f85a10effe3f506f57d7d14dc9c5589da6cd691eb94d2337e553f60e",
+    "cutId": "272df19eec7a1079f709c5c4423c690257576804c760abb934044d919983872d",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -888,6 +888,14 @@
       "summary": "Bound replay experiments across all worker processes",
       "body": "A per-process data limit still let workers multiply the memory needed by a deliberate change. Start bulk save and break in a temporary scope sharing 1 GiB, a minute and no swap. Provide the same launcher for scripts and require it or a capped verification job before swapping code or launching trials. Leave ordinary replays and individual saves outside the launcher.\n\nReplace replay files atomically in case the deadline interrupts a write. Verified the scope and a detached child that ignored termination, a failed launch, limits on a queued job and an interrupted write. The quick check passed 1,536 tests and 163 saved replays. Test inventory and guide checks passed. Slower suites and coverage campaigns were left out.",
       "log_sha256": "d5248835e0a9dee497707528af8ce68e9b320c9bd8930a09814f12d9fa6da5c6"
+    },
+    {
+      "change_id": "vqtqzmlzlxwuzqumvsnqpzrrxvmlmnxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check runner observations on both sides of admission limits",
+      "body": "Run one isolated pass at a fixed time. Change available memory, free disk space, the disk policy or a drain, with an independent expectation for each start and deferral. Stop before claiming work and compare the saved readings and the shadow answer with what the runner proposed.\n\nRepeat starts and deferrals with an unwritable decision path and require a visible gap without a changed action. Three focused tests and the cost lint passed. The quick selection passed 193 tests and 163 saved replays, with slower tests left out.",
+      "log_sha256": "f0536df75196421ec911e4bd6fbafb02be62d28c262c2390487b8e7a205733c7"
     }
   ],
   "logs": {
@@ -1446,6 +1454,15 @@
       "lines": 33332,
       "gzip_bytes": null,
       "cutId": "6994d029f85a10effe3f506f57d7d14dc9c5589da6cd691eb94d2337e553f60e",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "f0536df75196421ec911e4bd6fbafb02be62d28c262c2390487b8e7a205733c7": {
+      "url": null,
+      "bytes": 39581919,
+      "lines": 33557,
+      "gzip_bytes": null,
+      "cutId": "272df19eec7a1079f709c5c4423c690257576804c760abb934044d919983872d",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
