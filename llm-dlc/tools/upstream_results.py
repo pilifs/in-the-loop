@@ -136,8 +136,11 @@ def written(row: dict, answers: dict, release: dict | None, program: str | None,
     else:
         ran, shows = seen(row, answers, release)
         artifact, name = release.get("artifact", ""), Path(answers["program"]).name    # its dependencies stand in the release check
-        own = sorted((jar for jar in release.get("jars", {}) if jar.startswith(artifact.rpartition(":")[0] + ":")), key=lambda jar: (not jar.startswith(artifact + ":"), jar))
-        jars = " and ".join([f"`{jar}`" for jar in own[:2]] + ([f"{len(own) - 2} more of its JARs"] if own[2:] else []))
+        # The project's own JARs, first the one of the module that the source line stands in. Test JARs help nobody.
+        folders = (answers.get("cause") or "").partition("/blob/")[2].split("/")[1:]
+        own = [jar.split(":") for jar in release.get("jars", {}) if jar.startswith(artifact.rpartition(":")[0] + ":")]
+        own = [":".join(jar) for jar in sorted((jar for jar in own if len(jar) == 3), key=lambda jar: (jar[1] not in folders, ":".join(jar[:2]) != artifact, jar))]
+        jars = " and ".join([f"`{jar}`" for jar in own[:1 if own[2:] else 2]] + ([f"{len(own) - 1} more of its JARs"] if own[2:] else []))
         published = shows is ran.get("release")
         lines = [answers["why"], "", f"Seen with {jars if published else build}{environment}. {since}", "",
                  f"This program, run with `java -cp JARS {name}`,", *fenced(program, "java"), "prints:", *fenced(shows["output"] or "(nothing)")]

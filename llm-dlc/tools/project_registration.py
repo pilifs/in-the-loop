@@ -3,7 +3,7 @@ from assessment_evidence import original_bytes, primary_outcome
 import json
 import re
 import project_pr
-from project_evidence import JobOutput, digest, load, within
+from project_evidence import JobOutput, digest, load, registers, within
 from project_environment import qualify
 
 
@@ -187,7 +187,7 @@ def attach_registration(root, pair, review, view, record_dir):
         if (raw.get("job") != job or raw.get("revisions") != request["revisions"] or raw["registrationSha256"] != seal
                 or raw.get("url") != pair["url"] or raw["environments"] != environments
                 or raw["originalJars"] != runtime["sha256"] or digest(observed_bytes) != raw["observationsSha256"]
-                or observed["comparisonSha256"] != digest((public/"comparison.json").read_bytes())
+                or not registers((public/"comparison.json").read_bytes(), observed["comparisonSha256"])
                 or observed["runtimeSha256"] != digest((original/"public/runtime.json").read_bytes())):
             raise project_pr.Problem("the finite measurement differs from its original caller, role or deployment")
         for name, value in observed["inputs"].items():

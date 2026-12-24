@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-225600-older-example-proofs-355-839d8b77",
+  "title": "Decide 10 older tasks of example 355 again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of 355-avro-writable-buffer-limit that only an older checker has decided, with the current one, and compares each verdict and obligation with the stored receipt.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ]
+  },
+  "expected": "every verdict and every obligation is the same as in the stored receipt, and the script exits 0",
+  "case": "355",
+  "batch": {
+    "id": "older-example-proofs",
+    "row": "355",
+    "work": "839d8b779bbf66ec8d4af7273e351f2d28f1b0ea0252c69e97a95f9a53406773"
+  },
+  "submitted": {
+    "by": "the clean-up of the findings list",
+    "at": "2026-12-23T22:56:00+00:00"
+  },
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "python3",
+    "jvmcontract",
+    "maven"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "6m",
+    "timeout": "18m"
+  },
+  "steps": [
+    {
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 355 bounds-fix-lookup-startup,bounds-parent-lookup-startup,direct-limit-fix-writable-startup,direct-limit-parent-writable-startup,full-length-fix-lookup-startup,full-length-parent-lookup-startup,prefix-fix-lookup-startup,prefix-parent-lookup-startup,rejected-fix-lookup-startup,rejected-parent-lookup-startup"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/older-proofs-again/results/355.json",
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed",
+      "required": false
+    }
+  ]
+}

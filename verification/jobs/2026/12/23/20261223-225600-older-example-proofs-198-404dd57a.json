@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-225600-older-example-proofs-198-404dd57a",
+  "title": "Decide 17 older tasks of example 198 again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of 198-gradebook-final-slot that only an older checker has decided, with the current one, and compares each verdict and obligation with the stored receipt.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ]
+  },
+  "expected": "every verdict and every obligation is the same as in the stored receipt, and the script exits 0",
+  "case": "198",
+  "batch": {
+    "id": "older-example-proofs",
+    "row": "198",
+    "work": "404dd57a7d44b8bd701aba97985845bee53a50a97585379229ac6003ad9e3542"
+  },
+  "submitted": {
+    "by": "the clean-up of the findings list",
+    "at": "2026-12-23T22:56:00+00:00"
+  },
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "python3",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "5m",
+    "timeout": "15m"
+  },
+  "steps": [
+    {
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 198 full-state,interior-rule-base,interior-rule-regression,interior-rule-repair,interior-state,poststate-rule-base,poststate-rule-regression,poststate-rule-repair,preserved-state,previous-mark-base,previous-mark-regression,previous-mark-repair,repair-state,return-only,untargeted-cells-base,untargeted-cells-regression,untargeted-cells-repair"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/older-proofs-again/results/198.json",
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed",
+      "required": false
+    }
+  ]
+}

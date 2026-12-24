@@ -366,8 +366,6 @@ def originals(s: Services, commits: list[dict], rev: str, settle: bool = False, 
             out["gaps"].append(job)
     for r in sorted(known.values(), key=lambda r: r["id"]):
         state = (r.get("custody") or {}).get("state") or "unknown"
-        kinds = out["by_kind"].setdefault(r.get("kind") or "unknown", {})
-        kinds[state] = kinds.get(state, 0) + 1
         out["occurrences"].append({"id": r["id"], "kind": r.get("kind"), "job": r.get("job"), "session": r.get("session"),
                                    "state": state, "access": r.get("access"), "bytes": (r.get("raw") or {}).get("bytes")})
         if traces is not None and state == "missing_input":
@@ -380,6 +378,10 @@ def originals(s: Services, commits: list[dict], rev: str, settle: bool = False, 
                 out["unverified"].append(f"{r['id']} ({r.get('kind')}, unexplained missing input)")
         elif state not in VERIFIED:
             out["unverified"].append(f"{r['id']} ({r.get('kind')}, {state})")
+        # An output that a failed job never wrote is no loss, so it is not counted as an input that went missing (VF-130).
+        counted = "not_produced" if "absence" in out["occurrences"][-1] else state
+        kinds = out["by_kind"].setdefault(r.get("kind") or "unknown", {})
+        kinds[counted] = kinds.get(counted, 0) + 1
     return out
 
 

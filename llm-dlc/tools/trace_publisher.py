@@ -20,6 +20,7 @@ from trace_publication import merged_manifests
 from trace_store import TraceInputError
 
 INDEX_SCHEMA = "llm-trace-index/v1"
+PRIVATE_RUN = "# Feature loop: single-"  # how feature-loop.sh starts the record of a single run (single_run.py)
 RUN_HEADER = re.compile(r"^Started (?P<started>[^,\n]+), .*?\bsession (?P<sid>[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\b",
                         re.M)
 RUN_END = re.compile(r"^(?P<how>Ended|Stopped|Interrupted) (?P<when>\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)(?P<rest>.*)$", re.M)
@@ -196,12 +197,13 @@ def record_session(text: str) -> str | None:
 
 
 def run_records(services: Services) -> list[tuple[Path, str | None]]:
-    """Each record feature-loop.sh wrote in LOOP_SUMMARIES, with the session its header names (None if
-    it names none). Other files there, such as integration reports, are not runs."""
+    """Each record of LOOP_SUMMARIES that may be published, with the session its header names (None if it names none).
+    Those are the loops of before 2026-11-19. The record of a single run stays private (the user, 2026-12-24, VF-078).
+    Other files there, such as integration reports, are not runs."""
     out = []
     for path in sorted(services.traces.LOOP_SUMMARIES.glob("*.md")) if services.traces.LOOP_SUMMARIES.is_dir() else []:
         text = path.read_text(errors="replace")
-        if text.startswith("# Feature loop:"):
+        if text.startswith("# Feature loop:") and not text.startswith(PRIVATE_RUN):
             out.append((path, record_session(text)))
     return out
 

@@ -36,7 +36,7 @@ llm-dlc/publication-summary.schema.json                   checked in; what every
   It answers "which session made this commit" and "what happened in October" without opening every manifest.
   The same rows appear as a table in `llm-dlc/README.md`.
 - **Traces overview:** `llm-dlc/traces/README.md`, totals and tables over all sessions: tokens, tools, commits and logs. It is rendered from the manifests and session notes alone, when it is published or asked for (see *Rendering* under [Workflow](#workflow)), and `check --rendered` fails if it does not match them.
-- **Run record:** what `llm-dlc/tools/feature-loop.sh` wrote of one run in `llm-dlc/loop-summaries/<record>.md` (gitignored): the session it ran, the instruction, a line per commit and how the run ended. `sync` publishes a copy, each line redacted by the transcripts' rules, beside the session the record's header names, and that session's `summary.md` lists its runs under *Loop runs*. A record still being written is republished as it grows. `check` scans each copy: what the redactor would still change is an error, and what it leaves to judge a warning. Only the default workspace publishes records, and only of sessions with a trace there; the records of a run that worked in another workspace are published once they are copied into it (`run_records.py`), which no command of a run does today.
+- **Run record:** what `llm-dlc/tools/feature-loop.sh` wrote of one run in `llm-dlc/loop-summaries/<record>.md` (gitignored): the session it ran, the instruction, a line per commit and how the run ended. The record of a single run, the only kind there is now, stays private: it goes to the private archive and is never published. The records of the loops of before 2026-11-19 have a published copy, each line redacted by the transcripts' rules, beside the session the record's header names, and that session's `summary.md` lists them under *Loop runs*. `check` scans each copy: what the redactor would still change is an error, and what it leaves to judge a warning.
 - **Session note:** a correction or context that the log and commits cannot give, such as work committed to another repo. It is written by hand, and appears as *Notes* near the top of `summary.md`.
 - **Manifest:** the detailed metadata of one session, meaning one context window plus any windows after a compaction.
   It holds stats, the commits with their full messages, and every referenced log.
@@ -75,16 +75,20 @@ These are the stable part of the design. Everything else may change.
    So a pushed manifest does not know its own commit's SHA. The next commit records it.
 
 **What a trace line means** (the user's decision, 2026-11-28, VF-079). A commit's `LLM-Trace` line says that the
-session was at work when the commit was made: `sync.py` (`link_commits`) gives a session every mutable ancestor of `@`
-whose author date falls while it ran, and `@` itself while it is live. It does not say that the session's own
-command made the commit, so a commit with several lines does not say which of them wrote it, and a session's line can
-be on a commit another session made on the same line. A session rendered from another workspace's transcript is
-never given the rendering checkout's `@` (`current_here`). Tying a commit to the session whose command made it is
-product work that is not built: [VF-084](../verification/findings.md).
+session was at work when the commit was made. The writer includes the session that ran the command and can also
+include other sessions recently active in that workspace. Older commits can carry lines assigned by author date.
+Today `link_commits` needs a record that the session made an earlier mutable ancestor before adding its line there.
+
+[`itl why REV`](../engine/cli/README.md#let-a-commit-name-its-session) shows the recorded sessions named in the
+commit message and, for a merge, in the messages it brings in. There can be several or none. Those names alone
+cannot tell you whose command made the commit. On the machine that made it, `sync.py trace REV` lists the
+sessions the writer recorded for that change (`made by`). The writer attributes the change to a single session
+only when all its records agree. A damaged session on that change or an unreadable change identifier leaves the
+maker unknown. A damaged session on an identifiable different change has no effect. These records stay local.
 
 **The session that makes a commit is one of them, wherever it was started.** `sync.py commit` syncs the session
 that runs it (`ANTIGRAVITY_CONVERSATION_ID`, Codex's `CODEX_THREAD_ID`, or `CLAUDE_CODE_SESSION_ID`) even when its client keeps the transcript in
-another workspace's project folder, and writes that session's manifest alone: no other session is rendered. Until
+another workspace's project folder. Until
 2026-12-03 a sync read only the checkout's own project folder, so a session started in one workspace and committing
 from another left commits with no line of it, and `check` reported nothing (the advisor's session, 2026-12-02). The
 command, and the hook that traces a plain commit, also record which session made which change, in
@@ -459,7 +463,7 @@ Use `python3 llm-dlc/tools/sync.py review show ID` for masked context. A marker 
 
 ```bash
 python3 llm-dlc/tools/sync.py review                               # open findings, masked, with ids
-python3 llm-dlc/tools/sync.py review accept <id>... --reason "why"  # a person, at a terminal
+python3 llm-dlc/tools/sync.py review accept <id>... --reason "why"  # a person, at a terminal; --show-values prints the real values
 python3 llm-dlc/tools/sync.py review --checkpoint REV               # what a checkpoint of REV is refused for
 python3 llm-dlc/tools/sync.py review accept <id>... --checkpoint REV --reason "why"  # a person, for a checkpoint
 ```
@@ -478,7 +482,7 @@ Listing is open to anyone. Accepting is a person's decision: the command shows t
 ```bash
 python3 llm-dlc/tools/sync.py allow                                       # entries: approved values, proposals by id and kind
 python3 llm-dlc/tools/sync.py allow propose <id>... --reason "why"         # anyone, an agent included; optional; commits it (--no-commit)
-python3 llm-dlc/tools/sync.py allow approve [<id>...] [--no-commit]        # a person, at a terminal; commits it
+python3 llm-dlc/tools/sync.py allow approve [<id>...] [--show-values]      # a person, at a terminal; commits it (--no-commit)
 python3 llm-dlc/tools/sync.py allow rekey [--dry-run] [--no-commit]        # a person, at a terminal: name the entries under this machine's key
 python3 llm-dlc/tools/sync.py allow rekey --copy PATH [--dry-run]          # anyone, on a copy of the list
 python3 llm-dlc/tools/sync.py allow vouch                                   # a person, at a terminal: see below

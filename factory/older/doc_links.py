@@ -203,8 +203,11 @@ def format_section(root: Path, path: str, fragment: str, text: str) -> str:
         # A page without headings has no parts to choose from.
         return "\n".join(f"{number:4}  #{name}" for number, _, name in outline) or f"{path}:1\n{text.rstrip()}"
     if path == FINDINGS and re.fullmatch(r"vf-[0-9]+", fragment, re.I):
-        # Guides cite a finding by its number. Its heading goes on with the title.
-        fragment = next((name for _, _, name in outline if name.startswith(fragment.lower() + "-")), fragment)
+        # The command passes a number, but the register pads it (92 is
+        # VF-092). Match the whole number before the title, never a prefix.
+        digits = fragment[3:].lstrip("0") or "0"
+        entry = re.compile(rf"vf-0*{digits}(?:-|$)")
+        fragment = next((name for _, _, name in outline if entry.match(name)), fragment)
     for i, (start, level, name) in enumerate(outline):
         if name != fragment:
             continue

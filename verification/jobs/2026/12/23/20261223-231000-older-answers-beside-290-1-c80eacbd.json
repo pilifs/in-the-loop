@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-231000-older-answers-beside-290-1-c80eacbd",
+  "title": "Decide the answers of 290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules beside the route again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the steps of job 20261117-133148-example-290-the-four-answers-beside-the once more with the current checker. Its answers count for 290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules and came from an older one.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ]
+  },
+  "expected": "every step exits 0: each verdict is the one the task expects",
+  "case": "290-1",
+  "batch": {
+    "id": "older-answers-beside-the-route",
+    "row": "290-1",
+    "work": "c80eacbdcad7b2df1605a35cf12f09b46b164b887a0783d5d1dd11df25e9526e"
+  },
+  "submitted": {
+    "by": "the clean-up of the findings list",
+    "at": "2026-12-23T23:10:00+00:00"
+  },
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "python3",
+    "patch",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "4G",
+    "duration": "10m",
+    "timeout": "1h"
+  },
+  "steps": [
+    {
+      "name": "vulnerable-security at the frozen bound",
+      "run": "python3 examples/290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules/proofs/prove.py vulnerable-security --timeout 1800 --work verification/.work-290/older-answers-beside-the-route",
+      "cwd": "."
+    },
+    {
+      "name": "fixed-security at the frozen bound",
+      "run": "python3 examples/290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules/proofs/prove.py fixed-security --timeout 1800 --work verification/.work-290/older-answers-beside-the-route",
+      "cwd": "."
+    },
+    {
+      "name": "mutant-security at the frozen bound",
+      "run": "python3 examples/290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules/proofs/prove.py mutant-security --timeout 1800 --work verification/.work-290/older-answers-beside-the-route",
+      "cwd": "."
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/.work-290/older-answers-beside-the-route/vulnerable-security/outcome.json",
+    "verification/.work-290/older-answers-beside-the-route/vulnerable-security/evidence.json",
+    "verification/.work-290/older-answers-beside-the-route/vulnerable-security/work/harness",
+    "verification/.work-290/older-answers-beside-the-route/fixed-security/outcome.json",
+    "verification/.work-290/older-answers-beside-the-route/fixed-security/evidence.json",
+    "verification/.work-290/older-answers-beside-the-route/fixed-security/work/harness",
+    "verification/.work-290/older-answers-beside-the-route/mutant-security/outcome.json",
+    "verification/.work-290/older-answers-beside-the-route/mutant-security/evidence.json",
+    "verification/.work-290/older-answers-beside-the-route/mutant-security/work/harness"
+  ]
+}

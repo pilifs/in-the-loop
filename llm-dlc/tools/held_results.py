@@ -10,10 +10,14 @@ ends up in that agent's log.
     python3 llm-dlc/tools/held_results.py keep H1 --why TEXT    it stays on this machine, and so do its sessions' logs
 
 These are a person's, at their own terminal. An agent stops a case with `python3 factory result hold CASE --why TEXT`.
+
+A push also waits for an answer to each new finding. An experiment has no review that could hold one, and its results are on the
+line hours before its author's files. So its answers are kept here too (`python3 factory result answer`).
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
 from datetime import datetime, timezone
 import fcntl
 import functools
@@ -22,6 +26,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import sys
 import tempfile
@@ -32,6 +37,7 @@ if str(ROOT) not in sys.path:
 from factory.base import person  # noqa: E402
 from factory.base.problem import Problem  # noqa: E402
 from cache_files import atomic_write  # noqa: E402
+import experiment_results  # noqa: E402
 
 SCHEMA = "held-result/v1"
 JUDGMENT_SCHEMA = "judgments/v1"
@@ -39,6 +45,7 @@ WAITS, CLEARED, KEPT = "waits", "cleared", "kept"
 FIELDS = {"schema", "id", "repository", "case", "why", "by", "at", "sessions", "state", "decided"}
 TOOL = "python3 llm-dlc/tools/held_results.py"
 HOLD = "python3 factory result hold CASE --why TEXT"
+ANSWER = "python3 factory result answer"
 # Which change is compared, and nothing about what was found. So a brief can land while one of its cases waits.
 PINS = {"comparison.json", "routing.json", "handoff.json"}
 JUDGMENTS, CANDIDATES = "verification/review-candidates.json", "verification/review-candidates.md"
@@ -49,9 +56,10 @@ MEASURED = re.compile(r"(?:assessments/[^/]+/)?(?:callers/[^/]+/)?runs/[^/]+/.+"
 # Judged as our own doing, so there is nothing in the project that somebody could use.
 OURS = {"wrong-prediction": "no: our own claim was wrong, not the program", "own-setup": "no: our own setup caused it, not the program"}
 QUESTION = "Could somebody use this to harm people who use the project?"
-ASK = (f'{QUESTION} Think of input from outside that skips a check, reads or writes what it should not, mixes up users, or '
-       f'makes the program hang or run out of memory. If not, add "attack": "no: REASON" to it. If you cannot rule it '
-       f'out, write nothing about it and stop the case: {HOLD}')
+THINK = (f"{QUESTION} Think of input from outside that skips a check, reads or writes what it should not, mixes up users, or "
+         f"makes the program hang or run out of memory.")
+DOUBT = f"If you cannot rule it out, write nothing about it and stop the case: {HOLD}"
+ASK = f'{THINK} If not, add "attack": "no: REASON" to it. {DOUBT}'
 
 
 def answered(value) -> bool:
@@ -203,8 +211,9 @@ def reasons(check):
 @reasons
 def before_landing(root, paths) -> list[str]:
     """Why a commit with files at PATHS may not reach the line. It names the hold, never the case or the reason. What a job
-    measured may: the collector puts every result there at once, and refusing one would keep the others waiting."""
-    return _stopped(holds(root), paths, free=MEASURED.fullmatch)
+    measured may, and so may all of an experiment: the collector puts every result there at once, and refusing one would keep
+    the others waiting."""
+    return _stopped(holds(root), [path for path in paths if not path.startswith(experiment_results.FOLDER)], free=MEASURED.fullmatch)
 
 
 @reasons
@@ -225,10 +234,24 @@ def before_a_push(root, places, contents, leaving, public) -> list[str]:
         for (_, path), data in zip(judged, contents(judged) if judged else (), strict=True):
             if silent := [str(item.get("name")) for item in json.loads(data).get("noticed") or [] if not answered(item.get("attack"))]:
                 missing.setdefault(path, []).extend(silent)
+        unsaid = _in_experiments(root, places, contents)
     except (ValueError, KeyError, TypeError, AttributeError):
         return ["could not read an outgoing job result, a review or its answers. Check them before trying again"]
     return [f"{path}: nobody has answered for {', '.join(claims)}. Record a judgment with its answer first "
-            f"(llm-dlc/finding-confirmation.md). {ASK}" for path, claims in missing.items()]
+            f"(llm-dlc/finding-confirmation.md). {ASK}" for path, claims in missing.items()] + [
+        f"{experiment_results.FOLDER}{name}: nobody has answered for {' '.join(map(shlex.quote, claims))}. {THINK} If not, say so for each: "
+        f'{ANSWER} {name} CLAIM... --why "no: REASON". {DOUBT}' for name, claims in unsaid.items()]
+
+
+def _in_experiments(root, places, contents) -> dict[str, list[str]]:
+    """What the results of experiments say is false, and nobody has answered for."""
+    inside = [place for place in places if experiment_results.PLACE.fullmatch(place[1])]
+    if not inside:
+        return {}
+    text = [place for place in inside if place[1].endswith((".json", ".jsonl"))]
+    files = [(path, b"") for _, path in inside] + list(zip((path for _, path in text), contents(text), strict=True))
+    jobs = [json.loads(data) for data in contents([place for place in places if experiment_results.RECORD.fullmatch(place[1])])]
+    return experiment_results.unanswered(files, jobs, answers(root))
 
 
 def _in_record(rows, data: bytes) -> list[str]:
@@ -266,6 +289,62 @@ def before_an_upload(root, session) -> list[str]:
             [f"this session's log stays on this machine ({_named(kept)})"] if kept else [])
 
 
+def answers(root) -> dict[str, set[str]]:
+    """The claims of each experiment for which somebody said that nobody can use them. A line that can't be read counts for
+    nothing, so its claims are asked about again."""
+    found, mine = {}, repository(root)
+    try:
+        lines = (home() / "answers.jsonl").read_text(errors="replace").splitlines()
+    except OSError:
+        return {}
+    for line in lines:
+        try:
+            row = json.loads(line)
+            if row["repository"] == mine:
+                found.setdefault(row["experiment"], set()).update(row["claims"])
+        except (ValueError, TypeError, KeyError):
+            continue
+    return found
+
+
+def experiment_name(text) -> str:
+    name = text.rstrip("/").removeprefix(experiment_results.FOLDER)
+    if not name or "/" in name:
+        raise Problem(f"name the experiment by its folder in {experiment_results.FOLDER}")
+    return name
+
+
+def asked(root, experiment) -> list[str] | None:
+    """What a push would ask about an EXPERIMENT now, from its results here and in the main checkout. None if it has none."""
+    name, main, files, jobs = experiment_name(experiment), Path(repository(root)), [], []
+    inside = experiment_results.FOLDER + name
+    for top in {Path(root).resolve(), main}:
+        for folder in (top / inside, *top.glob(f"verification/results/*/*/*/*/outputs/{inside}")):
+            files += [(path.relative_to(top).as_posix(), path.read_bytes() if path.suffix in (".json", ".jsonl") else b"")
+                      for path in folder.rglob("*") if path.is_file()]
+    for path in main.glob("verification/results/*/*/*/*/result.json"):
+        if f"{inside}/".encode() in (data := path.read_bytes()):
+            with contextlib.suppress(ValueError):  # the push reads the whole one in Git
+                jobs.append(json.loads(data))
+    return experiment_results.unanswered(files, jobs, answers(root)).get(name, []) if files else None
+
+
+def answer(root, experiment, claims, why, *, by=None) -> dict:
+    """Say WHY nobody can use these false CLAIMS of an EXPERIMENT to harm people. It holds for every job that repeats them."""
+    if not answered(why):
+        raise Problem(f'say no and why, as in --why "no: the caller gets its own data back". {THINK} {DOUBT}')
+    row = {"repository": repository(root), "experiment": experiment_name(experiment), "claims": sorted(set(claims)), "why": why.strip(),
+           "by": by or person.session(), "at": now()}
+    try:
+        home().mkdir(mode=0o700, parents=True, exist_ok=True)
+        with open(os.open(home() / "answers.jsonl", os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600), "a") as file:
+            fcntl.flock(file, fcntl.LOCK_EX)
+            file.write("\n" + json.dumps(row, ensure_ascii=False) + "\n")  # a line that somebody broke off before it ends here
+    except OSError:
+        raise Problem("cannot note the answer on this machine") from None
+    return row
+
+
 def now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -299,8 +378,11 @@ def add(root, case, why, *, by=None, sessions=None) -> dict:
     root = Path(root).resolve()
     source = (root / case).resolve()
     name = source.relative_to(root).as_posix() if source.is_relative_to(root) else ""
+    if not source.exists():  # what a job brought back is in the main checkout first, and in its author's workspace later
+        source = Path(repository(root)) / name
     if name.count("/") < 1 or not source.exists():
-        raise Problem("name the case's folder, as it lies in this checkout")
+        raise Problem("name the case's folder, as it lies in this checkout. What a job brought back that did not pass is in the "
+                      "job's own folder, verification/results/YEAR/MONTH/DAY/JOB")
     if not why.strip():
         raise Problem("say why it might be a security problem. Only a person reads it")
     own = next((os.environ[mark] for mark, _ in person.SESSIONS if os.environ.get(mark)), None)

@@ -37,9 +37,32 @@ machine. Only the user reads it and decides, at their own terminal, with [`held_
   Check those files and their history first. Collected outputs can include claim text, arguments and source
   files. Permission covers the named paths across outgoing commits and can also release the job's result record.
 
-A push asks the same question and stops at a new finding without an answer. But what a job returned is on the line as
-soon as the job has finished, and the next push publishes it, often before anyone has judged it. So stop a case as soon
-as the question comes up.
+A push asks the same question and stops at a new finding without an answer. But what a job returned for a case is on the
+line as soon as the job has finished, and the next push publishes it, often before anyone has judged it. So stop a case as
+soon as the question comes up.
+
+### In an experiment
+
+A brief that studies the checker keeps its results in `verification/experiments/NAME`, without a plan or a judgment. There a
+push waits until somebody has answered for every claim that is false on the project's current code, and for every predicted
+defect that did happen. The first line lists them, the second one answers. Do it as soon as you see the result:
+
+```sh
+python3 factory result answer NAME
+python3 factory result answer NAME CLAIM... --why "no: the caller gets its own data back"
+```
+
+- **Claims that are false on purpose need an answer too,** such as `"no: we made this one false"`. What a brief calls
+  negative can still say something true about the project.
+- **An answer holds for that name in every later job.** If your own claim or model was wrong, say so and give the repaired
+  one a new name. Answers stay on this machine, beside the held cases.
+- **If you can't rule it out,** stop the run's folder: `python3 factory result hold verification/experiments/NAME/runs/RUN
+  --why TEXT`. If the job did not pass, stop its own folder in `verification/results/`. Once a person has let it go, answer
+  with `"no: a person looked at it, H1"`.
+- **Write results that a push can read,** in `.json` or `.jsonl` files: for each claim an `id`, the `side` (`parent` for the
+  code before the change) and a `verdict` of `established`, `refuted` or `open`. In other forms it only finds words such as
+  `refuted`, `violation` and `counterexample`, and numbers of failures. It takes the status `failed` for a job's. A file that
+  names no claim is listed as the claim it is called after or by its own name, and a proof without any verdict by its job.
 
 ## Say three things before the proof
 

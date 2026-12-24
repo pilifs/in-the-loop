@@ -575,7 +575,7 @@ def mask(s: Services, who: dict | None, by: str, ids: list[str], reason: str) ->
     if new:
         s.state.atomic_write(path, known + ("" if not known or known.endswith("\n") else "\n")
                        + "\n".join(new) + "\n", private=True)
-    withheld, published, pending = [], [], []
+    withheld, published, pending, absent = [], [], [], []
     sessions = {w for f in values.values() for w in f.get("where", [])}
     needles = [f["value"].encode() for f in values.values()]
     for sid, m in s.traces.all_manifests().items():
@@ -583,7 +583,10 @@ def mask(s: Services, who: dict | None, by: str, ids: list[str], reason: str) ->
             continue
         for sha, info in sorted((m.get("logs") or {}).items()):
             log = s.traces.log_path(sid, sha)
-            if info.get("withdrawn") or not log.exists():
+            if info.get("withdrawn"):
+                continue
+            if not log.exists():  # another workspace made it: nobody can say here whether it holds the value
+                absent.append((sid, bool(info.get("url") or s.traces.UploadRecord().state(sid, sha))))
                 continue
             data = gzip.decompress(log.read_bytes())
             if not any(n in data for n in needles):
@@ -606,6 +609,9 @@ def mask(s: Services, who: dict | None, by: str, ids: list[str], reason: str) ->
         escalate(s, list(done.values()), f"{len(published)} published log(s) hold a value that was masked ({reason}): withdraw them "
                  "(`sync.py unpublish SESSION SHA256 --reason ...`) or leave them", "masked for later logs",
                  where=published, by=by)
+    if absent:
+        print(f"not looked at: {len(absent)} log(s) of these sessions are not in this checkout, {sum(public for _, public in absent)} of them "
+              "public. Fetch them and mask again: " + ", ".join(f"`sync.py adopt-logs --session {sid}`" for sid in dict.fromkeys(sid for sid, _ in absent)))
     print("The redactions changed, so the next check scans every stored log again (minutes, once).")
     for message in pending:
         print(f"pending withdrawal {message}", file=sys.stderr)
