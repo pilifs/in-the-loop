@@ -488,6 +488,8 @@ class Cuts(unittest.TestCase):
                                  "privateExtra": "must-not-appear"}},
             {"type": "ai-title", "aiTitle": "Synthetic session title", "extraField": "dropped"},
             {"type": "progress", "timestamp": ts3, "data": {"body": "synthetic-progress-body"}},
+            {"type": "call-started", "timestamp": ts3, "toolUseId": "toolu-1", "name": "Bash", "input": {"command": "synthetic-call-input"}},
+            {"type": "continued-in", "timestamp": ts3, "continuedInSessionId": "synthetic-next-session"},
             {"type": "user", "timestamp": ts3, "isMeta": True, "message": {"role": "user", "content": "meta-private"}},
             {"type": "user", "timestamp": ts3, "isCompactSummary": True,
              "message": {"role": "user", "content": "compact-private"}},
@@ -515,10 +517,12 @@ class Cuts(unittest.TestCase):
              "compactMetadata": {"trigger": "auto", "preTokens": 500000, "postTokens": 12000, "durationMs": 900}},
             {"type": "ai-title", "aiTitle": "Synthetic session title"},
             {"type": "progress", "timestamp": ts3},
+            {"type": "call-started", "timestamp": ts3},
+            {"type": "continued-in", "timestamp": ts3},
         ]
         expected = b"".join(self.policy(trace_cut.serialize(item)) for item in expected_rows)
         self.assertEqual(plain, expected)
-        for forbidden in (b"synthetic-private-thought", b"must-not-appear", b"synthetic-progress-body",
+        for forbidden in (b"synthetic-private-thought", b"must-not-appear", b"synthetic-progress-body", b"synthetic-call-input", b"synthetic-next-session",
                           b"meta-private", b"compact-private", b"channel-private", b"synthetic-dropped-",
                           b"synthetic-future-body", b"synthetic-spaced-body", b"future-telemetry-v9"):
             self.assertNotIn(forbidden, plain)
