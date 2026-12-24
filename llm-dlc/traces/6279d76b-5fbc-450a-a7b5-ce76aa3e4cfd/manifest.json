@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-24T20:14:42.125Z",
-  "duration_seconds": 157941,
+  "ended": "2026-12-24T20:34:55.249Z",
+  "duration_seconds": 159154,
   "stats": {
-    "turns": 88,
-    "api_calls": 2436,
-    "tool_calls": 3710,
-    "tool_errors": 55,
+    "turns": 89,
+    "api_calls": 2456,
+    "tool_calls": 3732,
+    "tool_errors": 57,
     "compactions": 27,
     "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 5066,
-      "output_tokens": 4165027,
-      "cache_read_input_tokens": 827209119,
-      "cache_creation_input_tokens": 14629465
+      "input_tokens": 5110,
+      "output_tokens": 4182573,
+      "cache_read_input_tokens": 833860377,
+      "cache_creation_input_tokens": 14693304
     }
   },
   "tools": {
-    "Bash": 3580,
+    "Bash": 3602,
     "Read": 22,
     "ToolSearch": 21,
     "Write": 20,
@@ -440,24 +440,24 @@
     {
       "index": 27,
       "started": "2026-12-24T18:01:43.594Z",
-      "ended": "2026-12-24T20:14:42.125Z",
-      "turns": 35,
-      "api_calls": 125,
+      "ended": "2026-12-24T20:34:55.249Z",
+      "turns": 36,
+      "api_calls": 145,
       "usage": {
-        "input_tokens": 322,
-        "output_tokens": 75847,
-        "cache_read_input_tokens": 27454484,
-        "cache_creation_input_tokens": 278909
+        "input_tokens": 366,
+        "output_tokens": 93393,
+        "cache_read_input_tokens": 34105742,
+        "cache_creation_input_tokens": 342748
       },
-      "peak_context_tokens": 300460
+      "peak_context_tokens": 364299
     }
   ],
   "log": {
-    "sha256": "69882cb72eeb201a62991c27a22a7cda334de824faabef14d480634b32e54ce2",
-    "bytes": 33312828,
-    "lines": 25659,
+    "sha256": "34576fc260a661c5652b173227cb69a3a9f6e6cc1aa591306da59b2c899db1c5",
+    "bytes": 33506782,
+    "lines": 25815,
     "gzip_bytes": null,
-    "cutId": "408d3d755a733fe16bed0b1881c85384ce0160a494da0b82c75ea9782c0c5b1f",
+    "cutId": "735557949c01d2050c88497e9b12bfca73a4de674c815330db00721caa6c611a",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1771,6 +1771,14 @@
       "summary": "proof-01-corrected random-calendar · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-calendar-db7ae825: failed: 1 failed step(s) in 0.2s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-calendar is not there (missing) Collected by the shared verification keeper.",
       "log_sha256": "69882cb72eeb201a62991c27a22a7cda334de824faabef14d480634b32e54ce2"
+    },
+    {
+      "change_id": "towqqsynpprwvunyznzxkrvxxvposztm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave saved replay cases alone when findings get their numbers",
+      "body": "The numbering of findings writes the number into every tracked file that cites the provisional ID, and replays/ wasn't among the folders it leaves alone. So eaddbb3e60 changed VF-NEW-writer-first-live-use to VF-131 in replays/numbers/7390d201e7.json. That case holds a page as it was before the numbering, so from then on its replay differed for everyone.\n\nThe folder is on the list now. Both ways of numbering use it, the landing and the maintenance service. The case is restored byte for byte, and the test of what a numbering leaves alone has such a file too. All five saved cases of numbers agree again.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "34576fc260a661c5652b173227cb69a3a9f6e6cc1aa591306da59b2c899db1c5"
     }
   ],
   "logs": {
@@ -3013,6 +3021,15 @@
       "lines": 25659,
       "gzip_bytes": null,
       "cutId": "408d3d755a733fe16bed0b1881c85384ce0160a494da0b82c75ea9782c0c5b1f",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "34576fc260a661c5652b173227cb69a3a9f6e6cc1aa591306da59b2c899db1c5": {
+      "url": null,
+      "bytes": 33506782,
+      "lines": 25815,
+      "gzip_bytes": null,
+      "cutId": "735557949c01d2050c88497e9b12bfca73a4de674c815330db00721caa6c611a",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
