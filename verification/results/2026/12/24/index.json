@@ -3,6 +3,36 @@
   "shard": "2026/12/24",
   "results": [
     {
+      "id": "20261224-194802-resolve-ea1d5edd9a84-v10-build-the-jars",
+      "title": "Resolve readiness ea1d5edd9a84: V10: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 25m11s, peak 8.9 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed",
+      "attention": [],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "V10",
+      "links": {
+        "jobs": [
+          "20261223-233000-setup-three-builds-t-v10-landed-tests-ab8627c0"
+        ],
+        "paths": [
+          "verification/readiness/ea1d5edd9a842c610e7ad4ecb9eabec019733f0b4a8295554b965ac91b8b9112.json"
+        ]
+      },
+      "sourceCommit": "92637500a7f6928c331fe78ab4119a4d3693254c",
+      "finishedAt": "2026-12-24T20:24:55+00:00",
+      "wallSeconds": 1511.3,
+      "peakMemoryBytes": 9584971776,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/24/20261224-194802-resolve-ea1d5edd9a84-v10-build-the-jars/result.json"
+    },
+    {
       "id": "20261224-185147-proof-01-corrected-random-wide-4ca09cec",
       "title": "Random methods · Wide numbers and the divisors of calendars",
       "status": "failed",
@@ -63,6 +93,66 @@
       },
       "host": "vm-1",
       "result": "2026/12/24/20261224-185147-proof-01-corrected-random-ends-bec84ed4/result.json"
+    },
+    {
+      "id": "20261224-185456-harness-continuity-opencode-214467a3",
+      "title": "Check opencode 2.6.7 session continuity offline",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 6.3s, peak 407.4 MiB (estimated 2m00s, 2.0 GiB); not fulfilled: 0 test(s) failed and 1 ended in an error (and 1 more)",
+      "attention": [
+        "declared output opencode.json was not produced",
+        "step 1 (trial) exited 1, expected 0",
+        "step 1 (trial) did not keep its promise: 0 test(s) failed and 1 ended in an error",
+        "required output opencode.json is not there (missing): the job is not fulfilled without it"
+      ],
+      "capabilities": [
+        "clients:continuity"
+      ],
+      "purpose": "test",
+      "case": "opencode",
+      "links": {},
+      "sourceCommit": "99dc93c2330d838de944bc9a0a0a54bf86fb9f52",
+      "finishedAt": "2026-12-24T20:22:19+00:00",
+      "wallSeconds": 6.3,
+      "peakMemoryBytes": 427139072,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 2147483648,
+        "durationSeconds": 120.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/24/20261224-185456-harness-continuity-opencode-214467a3/result.json"
+    },
+    {
+      "id": "20261224-185456-harness-continuity-pi-4a0728d5",
+      "title": "Check pi 1.11.0 session continuity offline",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 5.8s, peak 295.5 MiB (estimated 2m00s, 2.0 GiB); not fulfilled: 0 test(s) failed and 1 ended in an error (and 1 more)",
+      "attention": [
+        "declared output pi.json was not produced",
+        "step 1 (trial) exited 1, expected 0",
+        "step 1 (trial) did not keep its promise: 0 test(s) failed and 1 ended in an error",
+        "required output pi.json is not there (missing): the job is not fulfilled without it"
+      ],
+      "capabilities": [
+        "clients:continuity"
+      ],
+      "purpose": "test",
+      "case": "pi",
+      "links": {},
+      "sourceCommit": "99dc93c2330d838de944bc9a0a0a54bf86fb9f52",
+      "finishedAt": "2026-12-24T20:22:18+00:00",
+      "wallSeconds": 5.8,
+      "peakMemoryBytes": 309854208,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 2147483648,
+        "durationSeconds": 120.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/24/20261224-185456-harness-continuity-pi-4a0728d5/result.json"
     },
     {
       "id": "20261224-184500-proof-03-any-length-u1-783a98a8",

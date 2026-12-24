@@ -1,0 +1,70 @@
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 43074)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/server.py", line 496, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/server.py", line 484, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/srv/in-the-loop/proof-data/work/20261224-185456-harness-continuity-pi-4a0728d5/20261224-185456-harness-continuity-pi-4a0728d5.001.2b6dc3/work/factory/harness_fixture.py", line 107, in do_POST
+    require(SUMMARY in json.dumps(body["messages"]), "compaction lost the first reply")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261224-185456-harness-continuity-pi-4a0728d5/20261224-185456-harness-continuity-pi-4a0728d5.001.2b6dc3/work/factory/clients/continuity.py", line 24, in require
+    raise Problem(reason)
+factory.base.problem.Problem: compaction lost the first reply
+----------------------------------------
+failed or unmatched Pi response to compact
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261224-185456-harness-continuity-pi-4a0728d5/20261224-185456-harness-continuity-pi-4a0728d5.001.2b6dc3/work/factory/harness_trial.py", line 260, in <module>
+    main()
+    ~~~~^^
+  File "/srv/in-the-loop/proof-data/work/20261224-185456-harness-continuity-pi-4a0728d5/20261224-185456-harness-continuity-pi-4a0728d5.001.2b6dc3/work/factory/harness_trial.py", line 254, in main
+    result = sandbox(args.client, args.archive)
+  File "/srv/in-the-loop/proof-data/work/20261224-185456-harness-continuity-pi-4a0728d5/20261224-185456-harness-continuity-pi-4a0728d5.001.2b6dc3/work/factory/harness_trial.py", line 63, in sandbox
+    return json.loads(subprocess.check_output(args, cwd=tree, timeout=100, stdin=subprocess.DEVNULL,
+                      ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        env=dict(HOME=str(home), TMPDIR=str(temp), PATH="/usr/bin:/bin", LANG="C.UTF-8")))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 473, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '-I', '/srv/in-the-loop/proof-data/work/20261224-185456-harness-continuity-pi-4a0728d5/20261224-185456-harness-continuity-pi-4a0728d5.001.2b6dc3/work/factory/harness_trial.py', 'pi', '--inside', '--archive', '/home/filip/.cache/in-the-loop/readiness/bundles/5872499d895d2ae460675af3981a6c66e449604df23b3351c865368f5a4ec663/pi-linux-x64.tar.gz']' returned non-zero exit status 1.
+E
+======================================================================
+ERROR: test_pi (__main__.Trial.test_pi)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261224-185456-harness-continuity-pi-4a0728d5/20261224-185456-harness-continuity-pi-4a0728d5.001.2b6dc3/work/llm-dlc/tools/test_harness_trial.py", line 54, in test_pi
+    report = self.check_trial("pi")
+  File "/srv/in-the-loop/proof-data/work/20261224-185456-harness-continuity-pi-4a0728d5/20261224-185456-harness-continuity-pi-4a0728d5.001.2b6dc3/work/llm-dlc/tools/test_harness_trial.py", line 26, in check_trial
+    report = json.loads(subprocess.check_output(command, timeout=110))
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 473, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '-I', '/srv/in-the-loop/proof-data/work/20261224-185456-harness-continuity-pi-4a0728d5/20261224-185456-harness-continuity-pi-4a0728d5.001.2b6dc3/work/factory/harness_trial.py', 'pi', '--archive', '/srv/in-the-loop/proof-data/work/20261224-185456-harness-continuity-pi-4a0728d5/20261224-185456-harness-continuity-pi-4a0728d5.001.2b6dc3/readiness/5872499d895d2ae4/pi-linux-x64.tar.gz']' returned non-zero exit status 1.
+
+----------------------------------------------------------------------
+Ran 1 test in 5.441s
+
+FAILED (errors=1)

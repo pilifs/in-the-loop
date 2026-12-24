@@ -1,0 +1,45 @@
+wrong OpenCode model
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261224-185456-harness-continuity-opencode-214467a3/20261224-185456-harness-continuity-opencode-214467a3.001.8d288b/work/factory/harness_trial.py", line 260, in <module>
+    main()
+    ~~~~^^
+  File "/srv/in-the-loop/proof-data/work/20261224-185456-harness-continuity-opencode-214467a3/20261224-185456-harness-continuity-opencode-214467a3.001.8d288b/work/factory/harness_trial.py", line 254, in main
+    result = sandbox(args.client, args.archive)
+  File "/srv/in-the-loop/proof-data/work/20261224-185456-harness-continuity-opencode-214467a3/20261224-185456-harness-continuity-opencode-214467a3.001.8d288b/work/factory/harness_trial.py", line 63, in sandbox
+    return json.loads(subprocess.check_output(args, cwd=tree, timeout=100, stdin=subprocess.DEVNULL,
+                      ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        env=dict(HOME=str(home), TMPDIR=str(temp), PATH="/usr/bin:/bin", LANG="C.UTF-8")))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 473, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '-I', '/srv/in-the-loop/proof-data/work/20261224-185456-harness-continuity-opencode-214467a3/20261224-185456-harness-continuity-opencode-214467a3.001.8d288b/work/factory/harness_trial.py', 'opencode', '--inside', '--archive', '/home/filip/.cache/in-the-loop/readiness/bundles/547716da2bffbb74a7235a85e395da2c48da9b38af41c7a933f1b812683cccb7/opencode-linux-x64.tar.gz']' returned non-zero exit status 1.
+E
+======================================================================
+ERROR: test_opencode (__main__.Trial.test_opencode)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261224-185456-harness-continuity-opencode-214467a3/20261224-185456-harness-continuity-opencode-214467a3.001.8d288b/work/llm-dlc/tools/test_harness_trial.py", line 44, in test_opencode
+    report = self.check_trial("opencode")
+  File "/srv/in-the-loop/proof-data/work/20261224-185456-harness-continuity-opencode-214467a3/20261224-185456-harness-continuity-opencode-214467a3.001.8d288b/work/llm-dlc/tools/test_harness_trial.py", line 26, in check_trial
+    report = json.loads(subprocess.check_output(command, timeout=110))
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 473, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '-I', '/srv/in-the-loop/proof-data/work/20261224-185456-harness-continuity-opencode-214467a3/20261224-185456-harness-continuity-opencode-214467a3.001.8d288b/work/factory/harness_trial.py', 'opencode', '--archive', '/srv/in-the-loop/proof-data/work/20261224-185456-harness-continuity-opencode-214467a3/20261224-185456-harness-continuity-opencode-214467a3.001.8d288b/readiness/547716da2bffbb74/opencode-linux-x64.tar.gz']' returned non-zero exit status 1.
+
+----------------------------------------------------------------------
+Ran 1 test in 5.866s
+
+FAILED (errors=1)
