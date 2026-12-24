@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T12:04:14.624Z",
-  "duration_seconds": 34111,
+  "ended": "2026-12-24T12:05:43.661Z",
+  "duration_seconds": 34200,
   "stats": {
     "turns": 1,
-    "api_calls": 673,
-    "tool_calls": 862,
+    "api_calls": 677,
+    "tool_calls": 867,
     "tool_errors": 9,
     "compactions": 6,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 1350,
-      "output_tokens": 1440703,
-      "cache_read_input_tokens": 212635627,
-      "cache_creation_input_tokens": 3510012
+      "input_tokens": 1358,
+      "output_tokens": 1445187,
+      "cache_read_input_tokens": 213549021,
+      "cache_creation_input_tokens": 3529630
     }
   },
   "tools": {
-    "Bash": 855,
+    "Bash": 860,
     "Read": 2,
     "TaskStop": 2,
     "ToolSearch": 2,
@@ -126,24 +126,24 @@
     {
       "index": 6,
       "started": "2026-12-24T11:38:09.639Z",
-      "ended": "2026-12-24T12:04:14.624Z",
+      "ended": "2026-12-24T12:05:43.661Z",
       "turns": 0,
-      "api_calls": 35,
+      "api_calls": 39,
       "usage": {
-        "input_tokens": 70,
-        "output_tokens": 58527,
-        "cache_read_input_tokens": 5181403,
-        "cache_creation_input_tokens": 209143
+        "input_tokens": 78,
+        "output_tokens": 63011,
+        "cache_read_input_tokens": 6094797,
+        "cache_creation_input_tokens": 228761
       },
-      "peak_context_tokens": 223260
+      "peak_context_tokens": 242878
     }
   ],
   "log": {
-    "sha256": "1fde1b551292dfd8af8568ebc0f5d648d274a17f4bfd462a0f8b2a8636e62160",
-    "bytes": 8099855,
-    "lines": 5631,
+    "sha256": "76d7b599b91caa230bbd1abdcfbdb7b3547816354f89767f4e8102f1f01d10b0",
+    "bytes": 8160374,
+    "lines": 5660,
     "gzip_bytes": null,
-    "cutId": "157c1e212ddcd64ac33ceb793246d1ea7b0c498fc874ca4e5def8046587cc256",
+    "cutId": "c2361d06c461703531154a23f7b5a7f85edc284eb2130d10abd307a7e7368b50",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -300,6 +300,14 @@
       "summary": "Decide a claim about any day by the calendar's cycle",
       "body": "java.time finds the year of a day as (400 * day + 591) / 146097. Nothing in that sum is a multiple of the divisor, so the rule for sums said nothing, and a claim about any date was a search through 64-bit dividers. Where the checker meets such a quotient of a long parameter, it now starts again with the parameter written as whole cycles and a position in one, which it is for exactly one choice of the two. The cycles cancel as sums or come back as themselves. What is left depends on the position, and is tried at each of the 146,097 there are.\n\nSeveral rules carry this through a real conversion. A word that a time zone moves by a day or two is tried beside the position. Paths merge from the start, and what two of them computed differently stays a sum. Conditions leave ranges to the words they speak of, so that most comparisons are settled by size. A comparison of two days is the sign of their difference where that cannot wrap.\n\nThreeTen-Extra #433 is decided for every two dates that LocalDate has and every two offsets, 730 billion days on each side. In local probes the landing is established in 7 s and the parent refuted in 10 s. Neither had finished after 1,200 s. The other 108 registered rows that were decided before come out the same, in the same total time.\n\nEvery deduction is compared with real arithmetic at each input of random computations, and a small calendar is proved or refuted on the last day it can count. 45 deliberately broken versions were run against these tests. All those that could give a wrong answer fail them. One of them showed that a merged path could forget a condition, which is fixed and has its own test. The quick tests passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1fde1b551292dfd8af8568ebc0f5d648d274a17f4bfd462a0f8b2a8636e62160"
+    },
+    {
+      "change_id": "vvskvptpqquoxyzpypkzwlutyzuyopsn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue every two offset dates (verification pending)",
+      "body": "The rows A5.5 and A5.6 are measured again with the checker that writes a day as cycles and a position in one. The results page now leads with that answer, marked as a local probe until the job is collected, and names the next barriers: an int day, a day computed from milliseconds, and ZoneRules.of.\n\nJob 20261224-120432-proof-01-calendar-a5-wide-f765b8fd.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "76d7b599b91caa230bbd1abdcfbdb7b3547816354f89767f4e8102f1f01d10b0"
     }
   ],
   "logs": {
@@ -471,6 +479,15 @@
       "lines": 5631,
       "gzip_bytes": null,
       "cutId": "157c1e212ddcd64ac33ceb793246d1ea7b0c498fc874ca4e5def8046587cc256",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "76d7b599b91caa230bbd1abdcfbdb7b3547816354f89767f4e8102f1f01d10b0": {
+      "url": null,
+      "bytes": 8160374,
+      "lines": 5660,
+      "gzip_bytes": null,
+      "cutId": "c2361d06c461703531154a23f7b5a7f85edc284eb2130d10abd307a7e7368b50",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

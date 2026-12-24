@@ -1,0 +1,61 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "proof-01-calendar",
+ "created": "2026-12-24T12:04:32+00:00",
+ "title": "proof-01-arithmetic · Every two offset dates by the calendar's cycle",
+ "submitted": {
+  "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md"
+ },
+ "template": {
+  "purpose": "verify",
+  "workload": "verification",
+  "description": "The registered obligations A5.5 and A5.6 again, on the same deployments, studies, bounds and time limits as the batch proof-01-baseline. The checker is the one of this commit. It writes a day as whole cycles of 146,097 days and a position in one, and tries what is left at every position. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "labels": {
+   "capability": [
+    "jvmcontract:prove",
+    "jvmcontract:equivalence",
+    "public:jvm"
+   ]
+  },
+  "requires": [
+   "java",
+   "javac",
+   "jvmcontract"
+  ],
+  "environment": {
+   "network": "none"
+  }
+ },
+ "rows": [
+  {
+   "row": "A5-wide",
+   "override": {
+    "title": "A5 wide · Whole units in either direction",
+    "case": "A5",
+    "needs": [
+     {
+      "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 calendar --part wide --only A5.5,A5.6 --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/calendar/A5-wide"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "3m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  }
+ ]
+}

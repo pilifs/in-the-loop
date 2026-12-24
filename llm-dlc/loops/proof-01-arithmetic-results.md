@@ -1,8 +1,10 @@
 # Proof 01 · Prove the arithmetic behind an optimization
 
-**Jackson's faster division prints the same digits as the old one, for every int.** The checker proves it on the original bytecode of both versions, in under 3 s a claim. At the start of this brief it stopped at the first library call. Over all seven merges, 110 of the 116 registered rows are now settled as registered, against 43 then. One more, all 1,024 pairs of fractions of A3, is settled in a local probe and queued.
+**Whole days between two offset dates are now decided for every two dates Java has.** ThreeTen-Extra corrected `OffsetDate.until`. The checker proves the corrected version for any two of the 730 billion dates of `LocalDate` with any two offsets to the second, and finds a pair on which the old version is wrong. Each side takes 7 to 10 s in a local probe, and both had been open after 1,200 s. [The official run is queued](../../verification/batches/proof-01-calendar.json).
 
-The limits: the digits are proved for a buffer of 16 and offsets 0 to 5, on the bytecode of JDK 21.0.13. The rows that stay open [each have their first barrier](#what-stays-open).
+Over all seven merges, 110 of the 116 registered rows are settled by collected jobs, against 43 at the start of this brief. With the runs that are queued it is 113. The other three [have their first barrier below](#what-stays-open).
+
+The limits: the proof is about the bytecode of the landing and of JDK 21.0.13, without the text of a date or a clock. The rule behind it needs a `long` parameter for the day.
 
 To inspect the evidence, run `python3 verification/experiments/proof-01-arithmetic/results.py`. It lists every row with its first and its newest answer, read from the collected jobs. Add a case, or `--open` for the open rows.
 
@@ -10,7 +12,7 @@ To inspect the evidence, run `python3 verification/experiments/proof-01-arithmet
 |---|---|---|---|
 | [Printed numbers of Jackson](#a2--a-faster-division-by-1000) | Open | Proved in 2 to 3 s | The helper's multiplication and shift is the division by 1,000 for every nonnegative int. A multiplier or a shift off by one is refuted. |
 | [`Long` fields of `BitField`](#a1--unsigned-fields-in-signed-holders) | 1 of 21 rows | 21 of 21, each in 0.5 s at most | The corrected `getValue` is right for every holder and every shift. The parent fails first at −1. |
-| [Dates with any two offsets](#a5--whole-units-in-either-direction) | Open | Proved in 14 s | The corrected `until` is right for every two offsets to the second, on days up to eight before or after 1 January 2000. The parent is refuted. |
+| [Any two offset dates](#a5--whole-units-in-either-direction) | Open | Proved in 7 s, in a local probe | The corrected `until` counts whole days right for every two dates and every two offsets to the second. The parent is refuted. |
 | [An Avro duration](#a4--three-unsigned-words-with-independent-units) | Open | Proved in 0.03 s | Three arbitrary unsigned words survive reading and writing. Swapped words and a signed read are refuted. |
 | [A NaN of any encoding](#a6--a-nan-search-without-committing-to-a-payload) | Open for a difference that is NaN | 16 of 16 | The checker answers only where every encoding the JVM may choose gives the same result. Two claims that depend on the encoding stay open, as they should. |
 | [Two versions of `pow`](#a7--confine-the-change-to-the-minimum-representable-power) | Out of time | Proved in 53 s | The change is confined to (−2, 63), for every base and every nonnegative exponent. |
@@ -32,10 +34,11 @@ Each change is a shared step. None names a library, and none adds an assumption:
 | **Overflow from the leading bits** of the factors, and circuits no wider than their operands. `2a47645bfade` | A7. The narrow divider also cut the measured claims of A2 and A5 to between a tenth and a half of their time. | A product of three free words can still stay open. |
 | **A sum divided by a constant** gives its parts back without a divider: `(d * u + s) / d` is `u` and what is left of `s`. `e9965a1e54fc` | A5, whose dates divide such sums six times each | A sum that may wrap, or one with no multiple of the divisor. A negative sum is rounded the way the JVM does. |
 | **Few inputs are tried, not searched.** Where a guard leaves at most 4,096 inputs, every circuit is evaluated at all of them, 64 at a time. `0ef083c7dc64` | A3 for its 1,024 pairs, then A5 unchanged for its 425 pairs. Both are local probes, [queued](../../verification/batches/proof-01-inputs.json). | More inputs, a parameter the guard does not compare with constants. The solver answers as before. |
+| **A day is whole cycles and a position in one.** The calendar repeats every 146,097 days. The cycles cancel as sums, and what is left is tried at every position. `f40a7c32079a` | A5, for every two dates. The rules it rests on also cut Avro's conversion of any `long` of milliseconds to an `Instant` and back from 37 s to 0.4 s. All of these are local probes, [A5 is queued](../../verification/batches/proof-01-calendar.json). | An `int` parameter, a day that is itself computed from seconds, more than 1,048,576 positions, a formula that is wrong at one position. |
 
 The step that made A2 possible was tried next on A4, unchanged, and settled the address arithmetic there. The overflow rule was built for A7 and then also proved the last two circuits equal to the JDK's bytecode, which the test had to leave out before. Trying every input was built for A3, where 1,024 inputs had become large merged choices, and then cut the date grids of A5 from about 13 s to half a second.
 
-**Rules that were too broad, and what caught them.** A first model of zone offsets took a constant offset beside a symbolic one for a different object, and the interpreter refuted the resulting counterexample. A first overflow rule judged int products apart from the long product the program computes itself, and two easy claims became hard. A check for overflow by `c / a != b` alone looks complete and misses −1 times the least int. The checker finds that pair in 0.02 s. The identity `(s * 1000 + ms) / 1000 == s` looks safe for seconds and milliseconds. It fails for second −1 with 1 millisecond, because the JVM rounds toward zero, and for second 9,223,372,036,854,775 from 808 milliseconds on, where the sum wraps. Both are found in 0.03 s, and up to one second less it is proved.
+**Rules that were too broad, and what caught them.** A first model of zone offsets took a constant offset beside a symbolic one for a different object, and the interpreter refuted the resulting counterexample. A first overflow rule judged int products apart from the long product the program computes itself, and two easy claims became hard. A check for overflow by `c / a != b` alone looks complete and misses −1 times the least int. The checker finds that pair in 0.02 s. The identity `(s * 1000 + ms) / 1000 == s` looks safe for seconds and milliseconds. It fails for second −1 with 1 millisecond, because the JVM rounds toward zero, and for second 9,223,372,036,854,775 from 808 milliseconds on, where the sum wraps. Both are found in 0.03 s, and up to one second less it is proved. The rule for calendars had a gap of its own: where paths meet, it could leave out a condition because others implied it that followed from nothing else. Reading the merge again for a deliberately broken version showed it. It is fixed, with a test that fails without the fix.
 
 ## What it costs
 
@@ -195,7 +198,7 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 
 [ThreeTen-Extra #433](https://github.com/ThreeTen/threeten-extra/pull/433) · `9b5e316f5fad` → `cad4ef4bdf20`
 
-**Settled but for any two dates.** The landing counts whole days and weeks toward zero on the registered grid, in both directions and at the first and last date. From 1 January 2000 to any day up to eight away, it is proved for every two offsets to the second. The parent rounds down, which is proved too, and fails at the extremes with a `DateTimeException`. The claim over every two dates Java has stays open on both sides. In 100,000 random pairs on the JVM, 28,487 differ on the parent and none on the landing.
+**Settled, the last row by a local probe.** The landing counts whole days and weeks toward zero on the registered grid, in both directions and at the first and last date. Whole days are right for every two dates of `LocalDate` and every two offsets to the second. The checker establishes that in 7 s and refutes the parent in 10 s, at epoch days 173,097,212,007 and −153,194,494,823 with offsets of 1,024 and 64,448 seconds. The parent rounds down, which is proved on the grid too, and fails at the extremes with a `DateTimeException`. The table shows the last collected jobs, in which this row was still open. In 100,000 random pairs on the JVM, 28,487 differ on the parent and none on the landing.
 
 <!-- results:A5 -->
 
@@ -285,7 +288,7 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 |---|---|
 | A3.1, landing | Settled in a local probe in 2 to 5 s, queued. The loop for the greatest common divisor splits on every step. Past 512 paths the checker merged paths of plain constants into large choices, and the solver searched through those. |
 | A3.6 on both sides, A3.7, landing | The same loop with a free 32-bit numerator. Its steps depend on every bit of it. |
-| A5.6 on both sides | `LocalDate.ofEpochDay(d).toEpochDay()` is `d`. For the years 1970 to 2069 that takes 12 s, for any date the solver does not see it. Both revisions rest on it. |
+| A5.6 on both sides | Settled in a local probe, queued. `LocalDate.ofEpochDay(d).toEpochDay()` is `d`, which the solver does not see for any date. The calendar's cycle shows it in half a second. |
 
 ## Kinds of evidence
 
@@ -304,4 +307,4 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 
 ## Next
 
-The most valuable next experiment is A5.6. The date arithmetic repeats every 146,097 days, so the round trip needs a proof for one such cycle and the fact that the rest is a multiple of it. The word sums already hold such multiples. It would make one claim out of 730 billion days, and it applies to any conversion between units, such as `(seconds * 1000 + millis) / 1000`.
+The most valuable next experiment is the calendar's cycle on another merge's project. Avro turns an `int` or a `long` into a date and back with the same JDK code. A first probe finds three barriers there. The day may be an `int`, it may be computed from milliseconds, and `ZoneRules.of` is a JDK method that the checker does not know. Without them every timestamp would be one claim, which is what most code with dates needs.
