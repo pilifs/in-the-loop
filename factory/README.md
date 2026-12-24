@@ -65,7 +65,7 @@ one file a month, `itl-decisions-YYYY-MM.jsonl`, in `.jj/repo`, which every work
 | Decision | Written by | Anything else about it |
 |---|---|---|
 | `jobs/start` | the runner, when the answer for a job is new. One row for the whole queue, with the commits that it was read from | `jobs/admission_look.py` decides again from the row |
-| `keeper/act` | the keeper of jobs, refusals included | |
+| `keeper/act` | the keeper of jobs whenever it has something to do, refusals included, with the commits that it was read from | `replays/keeper` |
 | `storage/release`, `storage/purge` | `pipeline.py storage` | |
 | `sources/lists` | the runner, once for each version of the lists | the receipt names the version under `resolvedBy` |
 | `queue/next`, `queue/wake` | each step of the queue, and each wake-up | holds, order and settings are in the queue's own log, in the same save |
@@ -174,13 +174,14 @@ session logs the private archive has to have, and which number a new finding get
 ### The job queue
 
 Jobs are a second part of the same pass ([`dark_queue.py`](services/dark_queue.py)). After each look that the runner had at its queue, `itl`
-says which jobs start, on which commit and in which order, and where every other job stands. **It starts nothing.**
-`python3 factory dark show jobs` compares that with what the runner did.
+says which jobs start, on which commit and in which order, and where every other job stands. For the keeper of jobs it says which results
+somebody has to collect, for which jobs a runner is needed, and which builds nobody makes yet. **It does nothing of that itself.**
+`python3 factory dark show jobs` compares both with what the runner and the keeper did.
 
-- **`itl` gets what the runner saw, and never what the runner made of it:** the commits, permits, limits, free memory and disk, what the
-  store of receipts said about a build. That's in the rows `jobs/start` [above](#what-a-decision-looked-at). The queue itself, its order and
-  what each job waits for, `itl` finds in Git ([`dark_jobs.py`](services/dark_jobs.py)). Only the last few facts of a row are the runner's
-  answers, and those stay outside the box.
+- **`itl` gets what they saw, and never what they made of it:** the commits, permits, limits, free memory and disk, results that lie on this
+  machine, what the store of receipts said about a build. That's in the rows `jobs/start` and `keeper/act` [above](#what-a-decision-looked-at).
+  The queue itself, its order and what each job waits for, `itl` finds in Git ([`dark_jobs.py`](services/dark_jobs.py)). The answers in a row
+  stay outside the box.
 - **What came of a start is compared too.** `itl` follows each start to the end of its attempt, which it learns from the next look that the
   runner saves. So it knows at every look which jobs should be at work, and the runner's own list has to say the same. After a difference
   that list counts, so one cause shows up only once.
@@ -192,7 +193,11 @@ says which jobs start, on which commit and in which order, and where every other
 - **`unread`** means that nobody looked at something that decides. For example, `itl` has a job in its queue that the runner never asked about.
   That's a difference, and never an agreement.
 - **A look whose commits are gone** can't be decided any more. It's counted as explained, and the next one goes on.
-- **To see what a pass rested on,** find its ID with `dark show jobs --json`. It's the SHA-256 of the row's line in `itl-decisions-YYYY-MM.jsonl`.
+- **Looks are decided together,** at the latest ten minutes after the first of them, because reading the queue takes seconds. Until then
+  they're shown as waiting.
+- **The keeper saves only looks that found something to do.** Each saved look includes all proposals for that view. If the keeper missed a
+  task and proposed nothing, the comparison can detect the omission only if the task is still due at a later saved look.
+- **To see what a look rested on,** find its ID with `dark show jobs --json`. It's the SHA-256 of the row's line in `itl-decisions-YYYY-MM.jsonl`.
 
 ### Handing work over
 

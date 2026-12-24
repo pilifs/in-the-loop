@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import datetime
 import hashlib
 import json
 from pathlib import Path
@@ -124,6 +125,8 @@ def relevant(look: dict, statuses: dict, files: dict) -> dict:
             for need in listed(specs.get(id_), "needs"):
                 if isinstance(need, dict):
                     due += [str(need["job"])] if "job" in need else makes[str(need.get("readiness"))]
+    # The keeper collects a resolution right away, even when nothing open needs it.
+    keep.update(look.get("finished", ()))
     return {"statuses": {id_: status for id_, status in statuses.items() if id_ in keep}, "files": files | {"jobs": [row for row in files["jobs"] if row[0] in keep]}}
 
 
@@ -198,3 +201,58 @@ def comparable(started: list, jobs: dict, order: list, sources: dict) -> dict:
     """Which jobs start on which commit, one after the other, where every other job stands, and a digest of the jobs whose turn comes."""
     turns = json.dumps([job for job in order if jobs.get(job) not in ASIDE])
     return {"started": [[job, sources.get(job)] for job in started], "jobs": jobs, "order": hashlib.sha256(turns.encode()).hexdigest()}
+
+
+def nearby(look: dict) -> dict:
+    """How jobs ended whose results the keeper saw on this machine, and that no commit has yet."""
+    return {job: status for job, status in {**{job: row[0] for job, row in look["finished"].items()}, **look["uncommitted"], **look["toRelease"]}.items() if status}
+
+
+def due(look: dict, statuses: dict, files: dict) -> dict:
+    """What the keeper of jobs has to do: which results to collect, for which jobs a runner is needed, and which builds somebody has to
+    make. LOOK is what the keeper saw, and the rest is as for the runner's queue."""
+    import batch
+    import pipeline
+    import scheduling
+    import setup_permits
+    # The keeper looks at each job anew. No runner may have seen it yet, or that one had other limits.
+    asked, left = queue(look, statuses, {job: {"plan": {"cannotRun": why}} for job, why in look["cannotRun"].items()}, files)
+    specs = {job.get("id") or id_: job for id_, job, _ in files["jobs"]}
+    replaced = {str(job.get("supersedes")) for job in specs.values()}
+    rows, wanted, unanswered = [], defaultdict(list), {}
+    for job in [*asked["order"], *left]:
+        read = asked["jobs"].get(job, {})
+        needs = read.get("needs") or [need for need in listed(specs[job], "needs") if isinstance(need, dict)]
+        # Somebody has to allow it first, or a newer runner has to come. Nobody has looked at its prerequisites then.
+        state = "held" if "problems" not in read or job in look["refused"] else scheduling.decide({}, read["problems"], read.get("plan", {}).get("cannotRun", []), needs)[0]
+        # The keeper checks the permit even if a runner would expedite a foreground resolution.
+        permitted = not setup_permits.held(look["permits"], specs[job])
+        rows.append({"id": job, "state": state, "needs": needs, "supersededBy": job in replaced, "permitted": permitted})
+        # The queue view opens one request per key with the first answer. A later read only adds another consumer.
+        for need in read.get("needs", ()):
+            if "readiness" in need and unanswered.setdefault(need["readiness"], need["state"] == "waiting" and not need.get("resolvers")):
+                wanted[need["readiness"]].append(rows[-1])
+    asking = {row["id"] for some in wanted.values() for row in some} | set(look["meanwhile"])
+    ready = [row["id"] for row in rows if row["state"] == "queued" and row["permitted"] and not row["supersededBy"] and row["id"] not in asking]
+    for job, (status, at, asks) in look["finished"].items():
+        rows.append({"id": job, "state": "finished", "result": {"status": status, "finishedAt": at, "attention": asks},
+                     "purpose": specs.get(job, {}).get("purpose"), "workload": pipeline.workload_name(specs.get(job, {}))})
+    settles = batch.collection_window_end({"jobs": rows, "drain": look["drain"], "collectionRequestedAt": look["asked"]}, now=datetime.fromisoformat(look["began"]))
+    collect = look["uncommitted"] or look["toRelease"] or look["finished"] and (not look["automatic"] or not settles or look["stopped"])
+    builds = [key for key, some in wanted.items() if any(row["permitted"] and not row["supersededBy"] for row in some)]
+    found = {"collect": {*look["finished"], *look["uncommitted"], *look["toRelease"]} if collect else (), "runner": () if look["drain"] or look["storage"] else ready,
+             "resolve": () if look["drain"] else builds}
+    return {action: sorted(names) for action, names in found.items() if names}
+
+
+def keeper_saw(basis: dict) -> dict:
+    """What a pass of the keeper saw, in the form of a pass of the runner that asks for nothing special."""
+    look = basis["look"]
+    return {**look, "began": look["at"], "running": [[job] for job in look["running"]], "jobs": {job: {"builds": heard} for job, heard in look["builds"].items()},
+            "ids": None, "minPriority": None, "rehearsal": None, "stagedAway": look["away"], "broken": [], "heard": None}
+
+
+def keeper_wanted(row: dict) -> dict:
+    """What the keeper wanted to do."""
+    plan = row["basis"]["proposal"]
+    return {**row["answer"]["others"], plan["action"]: plan.get("keys") or plan["jobs"]}

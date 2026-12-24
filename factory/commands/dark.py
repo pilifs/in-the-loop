@@ -21,15 +21,15 @@ def line(status: dict | None, now: datetime, jobs: dict | None = None) -> list[s
         return ([f"needs a person: itl has to do the {ours}, and there is no dark run on this machine. "
                  f"`{run.BACK}` gives everything back to the older side"] if ours else []) + wrong
     wrong = asks(run.trouble(status, now)) + wrong
-    looks = f" and {jobs['compared'][queue.PART]['all']:,} looks at the job queue" if jobs and not wrong else ""
+    looks = f" and {sum(found['all'] for found in jobs['compared'].values()):,} looks at the job queue" if jobs and not wrong else ""
     return wrong or [f"{status['compared']['landings']['all']:,} landings{looks} decided beside the older side, no unexplained difference"]
 
 
-def counted(name: str, called: str, found: dict | None) -> list[str]:
+def counted(name: str, called: str, found: dict | None, waiting="not finished there yet") -> list[str]:
     if not found:
         return []
     lines = [f"{found['all']:,} {called}: {found['same']:,} as on the older side, {sum(found['explained'].values()):,} differences explained, "
-             f"{len(found['unexplained']):,} not" + (f", {found['waiting']:,} not finished there yet" if found["waiting"] else "")]
+             f"{len(found['unexplained']):,} not" + (f", {found['waiting']:,} {waiting}" if found["waiting"] else "")]
     lines += [f"  {row['id'][:12]} at {row['line'][:12]}: {cut('; '.join(row['what']), 120)}" for row in found["unexplained"][:3]]
     if found["unexplained"]:
         lines.append(f"  `python3 factory dark explain {name} ID --why TEXT` says why one is right. `--json` has them all")
@@ -73,30 +73,31 @@ def changed(status: dict) -> str:
 
 def said_jobs(status: dict, now: datetime) -> list[str]:
     queue = load("factory.services.dark_queue")
-    found, trouble = status.get("compared", {}).get(queue.PART), queue.trouble(status, now)
+    compared, trouble = status.get("compared", {}), queue.trouble(status, now)
     lines = [f"needs a person: {trouble}"] if trouble else []
-    lines += counted(queue.PART, "looks of the job runner at its queue", found)
+    for name, called in (("starts", "looks of the job runner at its queue"), ("keeper", "looks of the keeper of jobs that found something to do")):
+        lines += counted(name, called, compared.get(name), "decided together within ten minutes")
     if status.get("last"):
-        lines.append(f"itl would have started {status['starts']:,} jobs, and the runner's last look is from {when(status['last'], now)}")
-    complete = found and found["all"] and not found["waiting"] and not trouble
+        lines.append(f"itl would have started {status['starts']:,} jobs, and the last look is from {when(status['last'], now)}")
+    complete = compared and all(found["all"] and not found["waiting"] for found in compared.values()) and not trouble
     lines += ["before itl may take this over",
               "  1 history: " + ("agrees or is explained" if complete else "not yet"),
-              f"  2 live: {status.get('live', 0)} of {queue.LOOKS} looks and {status.get('liveStarts', 0)} of {queue.STARTS} started jobs since the rules "
-              f"last changed{changed(status)}",
-              "  3 every path seen: not yet. `python3 lib/tools/replay.py break starts` lists what no saved case notices",
+              f"  2 live: {status.get('live', 0)} of {queue.LOOKS} looks of the runner with {status.get('liveStarts', 0)} of {queue.STARTS} started jobs, and "
+              f"{status.get('liveKept', 0)} of {queue.KEPT} looks of the keeper, since the rules last changed{changed(status)}",
+              "  3 every path seen: not yet. `python3 lib/tools/replay.py break starts` and `keeper` list what no saved case notices",
               "  4 made-up trouble: kills, two passes at once, a lost status and journal, torn rows and commits that are gone, tried by "
               "factory/test_dark_queue.py. A full disk and lost replies are tried with landings, in the same box",
               f"  5 effects: the jobs at work are compared at every look too. itl saw {status.get('ended', 0):,} of the {status.get('starts', 0):,} jobs end that it would have started",
               "  6 switching over and back: not built. Until then itl starts nothing",
               "  7 the user's approval: at the end"]
-    return lines + [f"explained, {'once' if n == 1 else f'{n:,} times'}: {why}" for why, n in (found or {"explained": {}})["explained"].items()]
+    return lines + [f"explained, {'once' if n == 1 else f'{n:,} times'}: {why}" for found in compared.values() for why, n in found["explained"].items()]
 
 
 @command("dark show")
 def show(part=""):
     """What itl decided in the dark run, and how that compares with the older side.
 
-    It's about landings and what follows from them, or with `jobs` as PART about the job runner's queue."""
+    It's about landings and what follows from them, or with `jobs` as PART about the job queue: its runner and its keeper."""
     if part not in ("", "jobs"):
         raise Refused(f"there is no part {part}. Leave it out for landings, or give `jobs`", WRONG)
     status = load("factory.services.dark_queue" if part else "factory.services.dark_run").known()

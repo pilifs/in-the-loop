@@ -661,12 +661,15 @@ class KeeperDecisions(unittest.TestCase):
             self.run.update(**fields)
             self.assertEqual(self.serve()["outcomes"][0]["state"], "deferred")
         kept = decided.rows(decided.folder(self.root), "keeper/act")
-        self.assertEqual([(list(r["basis"]["refused"].values()), r["basis"]["owners"]["boot"]["verification"], r["answer"]) for r in kept],
-                         [(["boot has ended or doesn't keep its jobs"], on, {"act": []}) for on in ("off", "on")])
+        self.assertEqual([(list(r["basis"]["refused"].values()), r["basis"]["owners"]["boot"]["verification"], r["answer"]["act"]) for r in kept],
+                         [(["boot has ended or doesn't keep its jobs"], on, []) for on in ("off", "on")])
         self.run.update(stopAsked=False)
         self.status["jobs"].append({"id": "other", "state": "queued"})
-        with mock.patch.object(decided, "save", side_effect=OSError("disk full")), contextlib.redirect_stderr(io.StringIO()):
+        with mock.patch.object(decided, "save", side_effect=OSError("disk full")), contextlib.redirect_stderr(io.StringIO()), \
+                mock.patch.object(queue_keeping, "datetime") as clock:
+            clock.now.side_effect = OSError("there is no collection deadline to check")
             deferred, started = self.serve()["outcomes"]
+            clock.now.assert_not_called()
         self.assertEqual((deferred["state"], deferred["jobs"]), ("deferred", ["other"]))
         self.assertEqual(started["reason"], "runner-started")
         self.assertEqual(self.spawn.call_args.args[0][-2:], ["run", "one"])

@@ -9,6 +9,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "jobs")]
 import pipeline  # noqa: E402
+import setup_permits  # noqa: E402
 from factory.base.problem import Problem  # noqa: E402
 from factory.services import dark_jobs  # noqa: E402
 
@@ -23,11 +24,20 @@ READER, MAKER = {"id": "reader", "needs": [{"readiness": KEY}]}, {"id": "maker",
 REHEARSAL = {"id": "rehearsal", "schema": pipeline.JOB_SCHEMA_V2, "workload": "release_rehearsal"}
 
 
+# What the keeper saw.
+KEEPS = {"at": "2026-12-24T02:00:05+00:00", "revs": ["rev"], "permits": None, "level": 1, "drain": None, "automatic": True, "running": [], "finished": {},
+         "builds": {}, "uncommitted": {}, "toRelease": {}, "asked": None, "stopped": False, "meanwhile": [], "storage": None, "away": {}, "refused": [],
+         "cannotRun": {}}
+
+
+def files(jobs) -> dict:
+    return {"jobs": [(job["id"], job, "rev") for job in jobs], "levels": {job["id"]: job.get("format", 1) for job in jobs}, "priorities": {}, "problems": {}}
+
+
 def asked(jobs, statuses=None, kept=None, builds=(), looked=True, **facts) -> str:
     """itl's answer in a few words, for made-up JOBS that all have room."""
     read = {job["id"]: ROOM | ({"builds": [[KEY, *one] for one in builds]} if job is READER and builds else {}) for job in jobs if looked}
-    files = {"jobs": [(job["id"], job, "rev") for job in jobs], "levels": {job["id"]: job.get("format", 1) for job in jobs}, "priorities": {}, "problems": {}}
-    said = dark_jobs.answer({**LOOK, "jobs": read, **facts}, statuses or {}, kept or {}, files)
+    said = dark_jobs.answer({**LOOK, "jobs": read, **facts}, statuses or {}, kept or {}, files(jobs))
     return ", ".join([*(f"{job} starts" for job, _ in said["started"]), *(f"{job} {state}" for job, state in said["jobs"].items())])
 
 
@@ -98,6 +108,71 @@ class OneFactAtATime(unittest.TestCase):
                          "problems": {"a": ["invalid job"]} if state == "invalid" else {}}
                 saved = dark_jobs.relevant(look, {}, files)
                 self.assertEqual(dark_jobs.answer(look, kept={}, **saved)["jobs"], {"a": state})
+
+    def test_what_the_keeper_has_to_do(self):
+        passed = lambda at="01:50:00", asks=False, status="passed": {"finished": {"a": [status, f"2026-12-24T{at}+00:00", asks]}}
+        store = lambda *said: {"builds": {"reader": [[KEY, *said]]}}
+        shared = lambda a, b: {"builds": {"reader": [[KEY, "receipt", a]], "second": [[KEY, "receipt", b]]}}
+        pair = [READER, READER | {"id": "second"}]
+        key = "d" * 64
+        command = f"python3 jobs/readiness.py resolve {pipeline.readiness.FOLDER}/{key}.json --receipt {pipeline.readiness.FOLDER}/receipts/{key}.json"
+        resolver = {"id": "resolver", "workload": "resolution", "purpose": "resolve", "schema": pipeline.JOB_SCHEMA_V2,
+                    "labels": {"readiness": [key]}, "environment": {"network": "fetch"}, "steps": [{"name": "resolve", "run": command}]}
+        setup_permits.attach(resolver, {"run": "setup-1", "generation": "e" * 32})
+        early, collect = {"id": "early", "labels": {setup_permits.EARLY: ["yes"]}}, {"collect": ["a"]}
+        for expected, jobs, facts in (
+                # A runner is needed for a job that could start now, and for no other one.
+                ({"runner": ["a"]}, [A, B], {}),
+                ({}, [A, B], {"running": ["a"]}),
+                ({}, [A], {"drain": {"by": "a person"}}),
+                ({}, [B], {}),
+                ({}, [A | {"format": 2}], {}),
+                ({}, [A], {"cannotRun": {"a": ["too big"]}}),
+                ({}, [A], {"storage": "the drive isn't mounted"}),
+                ({}, [A], {"refused": ["a"]}),
+                ({"runner": ["other"]}, [A, OTHER], {"meanwhile": ["a"]}),    # it finished after the view was made
+                ({"runner": ["other"]}, [A, OTHER], {"away": {"a": "failed"}}),
+                ({}, [REHEARSAL], {}),
+                ({}, [early], {}),
+                ({"runner": ["again"]}, [A, AGAIN], {}),
+                ({"runner": ["reader"]}, [READER], store("receipt", "satisfied")),
+                ({}, [READER], store("receipt", "failed")),
+                # Somebody has to make a build that a job waits for, unless a job does that already.
+                ({"resolve": [KEY]}, [READER], store("receipt", "waiting")),
+                ({"resolve": [KEY]}, [READER], store("drive", "waiting")),
+                ({"runner": ["maker"], "resolve": [KEY]}, [MAKER, READER], store("local", "waiting")),
+                ({"runner": ["reader"]}, pair, shared("satisfied", "waiting")),
+                ({"resolve": [KEY]}, pair, shared("waiting", "satisfied")),
+                ({}, pair, shared("failed", "waiting")),
+                ({}, [resolver, {"id": "consumer", "needs": [{"readiness": key}]}],
+                 {"permits": {"early": [], "foreground": []}, "builds": {"consumer": [[key, "local", None]]}}),
+                ({}, [READER], store("receipt", "waiting") | {"drain": {"by": "a person"}}),
+                ({}, [READER | early | {"id": "reader"}], store("receipt", "waiting")),
+                ({"runner": ["maker"]}, [MAKER, READER], store("local", None)),
+                ({"runner": ["later"]}, [READER, {"id": "later", "supersedes": "reader"}], store("receipt", "waiting")),
+                # Results that passed are collected together after half an hour. Everything else doesn't wait.
+                ({}, [A], passed()),
+                (collect, [A], passed("01:30:00")),
+                (collect, [A], passed(status="failed")),
+                (collect, [A], passed(asks=True)),
+                (collect, [A], passed() | {"automatic": False}),
+                (collect, [A], passed() | {"stopped": True}),
+                (collect, [A], passed() | {"asked": 1798077600.0}),
+                (collect, [A], passed() | {"drain": {"by": "a person"}}),
+                (collect, [A | {"purpose": "resolve"}], passed()),
+                (collect, [A | {"schema": pipeline.JOB_SCHEMA_V2, "workload": "resolution"}], passed()),
+                (collect | {"runner": ["b"]}, [A, B], passed()),
+                (collect, [A, B | {"format": 2}], passed()),
+                (collect | {"runner": ["other"]}, [A, OTHER, B | {"needs": [{"job": "a"}, {"job": "other"}]}], passed()),
+                ({"runner": ["c"]}, [A, B, {"id": "c", "supersedes": "b"}], passed()),    # nobody needs it for the job that was replaced
+                ({"collect": ["again"], "runner": ["b"]}, [A, B, AGAIN], {"finished": {"again": passed()["finished"]["a"]}}),
+                (collect, [A], {"uncommitted": {"a": "passed"}}),
+                (collect | {"runner": ["other"]}, [A, OTHER], {"toRelease": {"a": "passed"}}),
+                ({"collect": ["a", "c"]}, [A], passed() | {"uncommitted": {"c": "passed"}})):
+            with self.subTest(expected, facts=facts):
+                look = dark_jobs.keeper_saw({"look": KEEPS | facts})
+                self.assertEqual(dark_jobs.due(look, dark_jobs.nearby(look), files(jobs)), expected)
+                self.assertEqual(dark_jobs.due(look, **dark_jobs.relevant(look, dark_jobs.nearby(look), files(jobs))), expected)
 
     def test_what_came_of_a_start(self):
         look = LOOK | {"since": "2026-12-24T02:00:00.500+00:00", "ended": ["a.002"], "broken": []}

@@ -4329,8 +4329,11 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False):
                 p = None if problems else plan(job, config)
             except ValueError as e:
                 p, problems = None, [str(e)]
-            needs = scheduling.prerequisites(job, known, readiness_answer(config, known)) if job.get("needs") and not problems else []
+            builds = []
+            needs = scheduling.prerequisites(job, known, readiness_answer(config, known, builds)) if job.get("needs") and not problems else []
             verdict, why = scheduling.decide(job, problems, p["cannotRun"] if p else [], needs)
+            if builds:
+                row["builds"] = builds
             for published in (decided, decided_away):
                 notice = published.get(job_id, {})
                 if "spec" in notice and (not admission_history.matches(notice, job, source)
@@ -4386,6 +4389,8 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False):
                 verdict, why = "waiting", storage_wait
             row.update(state=verdict, why=why, needs=needs,
                        plan={k: p[k] for k in ("cpus", "memoryEstimate", "memoryLimit", "durationEstimate", "timeout")} if p else None)
+            if p and p["cannotRun"]:
+                row["plan"]["cannotRun"] = p["cannotRun"]
             if job_id in staged:   # stopped before it ended: it runs again, and the attempt is in its history
                 row["cancelled"] = result_view(staged[job_id], "staged")
         rows.append(row)
@@ -4509,6 +4514,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False):
         # of any other early setup does not start.
         "setupPermits": permits,
         **({"earlySetup": early_setup} if early_setup else {}),
+        "storageWait": storage_wait,    # why no job can start as long as the proof storage isn't usable, or null
         # The free-disk floor as this checkout's settings give it, what is free now, and what the runner at work did
         # about it since it started (null counts when none is at work here).
         "disk": disk_view(config, disk_said),

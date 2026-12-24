@@ -12,31 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-24T03:38:57.424Z",
-  "duration_seconds": 98196,
+  "ended": "2026-12-24T16:40:49.866Z",
+  "duration_seconds": 145109,
   "stats": {
-    "turns": 47,
-    "api_calls": 2107,
-    "tool_calls": 3350,
-    "tool_errors": 50,
-    "compactions": 25,
+    "turns": 49,
+    "api_calls": 2187,
+    "tool_calls": 3457,
+    "tool_errors": 53,
+    "compactions": 26,
     "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 4328,
-      "output_tokens": 3806733,
-      "cache_read_input_tokens": 725342770,
-      "cache_creation_input_tokens": 13082537
+      "input_tokens": 4486,
+      "output_tokens": 3943686,
+      "cache_read_input_tokens": 753297849,
+      "cache_creation_input_tokens": 13989828
     }
   },
   "tools": {
-    "Bash": 3234,
+    "Bash": 3339,
     "Read": 22,
     "Write": 20,
     "ToolSearch": 18,
+    "TaskStop": 13,
     "Agent": 12,
-    "TaskStop": 12,
     "SendMessage": 10,
-    "Monitor": 8,
+    "Monitor": 9,
     "ListAgents": 6,
     "AskUserQuestion": 4,
     "mcp__easel__chart": 3,
@@ -412,24 +412,38 @@
     {
       "index": 25,
       "started": "2026-12-24T03:11:53.888Z",
-      "ended": "2026-12-24T03:38:57.424Z",
-      "turns": 0,
-      "api_calls": 56,
+      "ended": "2026-12-24T16:29:39.659Z",
+      "turns": 2,
+      "api_calls": 112,
       "usage": {
-        "input_tokens": 114,
-        "output_tokens": 108877,
-        "cache_read_input_tokens": 13561394,
-        "cache_creation_input_tokens": 318773
+        "input_tokens": 224,
+        "output_tokens": 215025,
+        "cache_read_input_tokens": 37483528,
+        "cache_creation_input_tokens": 1042180
       },
-      "peak_context_tokens": 340324
+      "peak_context_tokens": 563390
+    },
+    {
+      "index": 26,
+      "started": "2026-12-24T16:29:41.233Z",
+      "ended": "2026-12-24T16:40:49.866Z",
+      "turns": 0,
+      "api_calls": 24,
+      "usage": {
+        "input_tokens": 48,
+        "output_tokens": 30805,
+        "cache_read_input_tokens": 4032945,
+        "cache_creation_input_tokens": 183884
+      },
+      "peak_context_tokens": 205435
     }
   ],
   "log": {
-    "sha256": "eee2ddf8ab3aaea5598914eaf2d8288eacb19149d36efe56775345c43dc1e9f2",
-    "bytes": 30608534,
-    "lines": 22903,
+    "sha256": "e61ed34f09466d4630bf330eb87b444b6c1ae2608126f7a5cbf7f4dc9707b037",
+    "bytes": 31480369,
+    "lines": 23662,
     "gzip_bytes": null,
-    "cutId": "0691b6ed50bb8d7f587434abc1a54036cc9c6c79cfefecd5d7ae107946df8d8e",
+    "cutId": "c42c0ce356fe6360039c238b0dd45e8d2851b02661ae514a525fa87d1fd79a75",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1503,6 +1517,14 @@
       "summary": "Follow each started job to its end in the dark run",
       "body": "Third step of area 3 of the parity plan: what comes of a start is compared too, not only the decision to start. itl keeps its own list of the jobs at work, and at every look that the runner saves, the runner's own list has to say the same. The journal records how each start ended and in which attempt. After a difference the runner's list counts, so one cause shows up only once.\n\nThe end of a job is taken from the runner's list of ended attempts, because an attempt's own record says it before its files are safe. An attempt belongs to a start only if the same runner began it, on the same commit. Otherwise a retry after a crash could be credited to the earlier start, which AXE-R found and fixed. A saved look now names every attempt that ended since the last saved one, instead of the last fifty (AXE-R's patch), which also makes the rows smaller.\n\nA landing now makes the next pass count again even if the queue is idle, because the landing can change the rules. The reader of saved decisions looks in the runner's own folder where jj's shared store can't be used. New trouble tests: a pass killed at every look, two passes at once, and jobs that are at work on one side only.\n\nChecked with all 340 tests of the runner and the dark run, in which itl has to know the jobs at work at every look of every runner, and with nine broken versions of the rule, each of which is noticed by a test. Live looks can be compared only after this has landed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "eee2ddf8ab3aaea5598914eaf2d8288eacb19149d36efe56775345c43dc1e9f2"
+    },
+    {
+      "change_id": "wszoxskqmxtzrwqxnqkxqypkwymrwtss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let itl decide in the dark run what the keeper of jobs does",
+      "body": "The keeper of jobs collects results, starts a runner when one is needed, and has missing builds made. After each look that it saves, itl now says from the same facts what was due, and python3 factory dark show jobs compares both. itl does nothing of it itself.\n\nA saved look holds what the decision itself read, also what it read beside the queue's view: when it asked, whether a phase that has ended waits for the results, and which jobs finished in between. Nothing is read a second time for the record. The keeper's decisions stay the same: 768 variants of its proposals agreed with the earlier keeper, and a record that can't be saved never stops it.\n\nAXE-R's review is in this step: a wrong clock no longer holds up later comparisons, several jobs that wait for one build count as the keeper counts them, and an early setup without a permit asks for nothing. Checked with 527 tests of runner, keeper and dark run, 3 saved cases of a real keeper, the live queue (62 jobs, no difference), and 278 deliberate changes: the 33 to the keeper's own rule that no saved case notices all fail a unit test.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e61ed34f09466d4630bf330eb87b444b6c1ae2608126f7a5cbf7f4dc9707b037"
     }
   ],
   "logs": {
@@ -2493,6 +2515,15 @@
       "lines": 22903,
       "gzip_bytes": null,
       "cutId": "0691b6ed50bb8d7f587434abc1a54036cc9c6c79cfefecd5d7ae107946df8d8e",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "e61ed34f09466d4630bf330eb87b444b6c1ae2608126f7a5cbf7f4dc9707b037": {
+      "url": null,
+      "bytes": 31480369,
+      "lines": 23662,
+      "gzip_bytes": null,
+      "cutId": "c42c0ce356fe6360039c238b0dd45e8d2851b02661ae514a525fa87d1fd79a75",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

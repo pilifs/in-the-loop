@@ -11,7 +11,7 @@ OUTSIDE_GIT = True
 
 
 def history():
-    yield from dark_queue.recorded(Path(__file__).parents[2])
+    yield from dark_queue.recorded(Path(__file__).parents[2], "starts")
 
 
 def answer(given):

@@ -1,10 +1,12 @@
-"""The dark run for jobs. After each look that the job runner had at its queue, itl decides what comes next, and starts nothing.
+"""The dark run for jobs. After each look that the job runner or the keeper of jobs had at the queue, itl decides what comes next. It does
+nothing itself.
 
     python3 -m factory.services.dark_queue JOURNAL REPOSITORY      in the box
 
-The runner saves what it saw in a pass whose answer is new (jobs/admission_look.py). One pass here takes what was saved since the last one:
+The runner saves what it saw in a pass whose answer is new (jobs/admission_look.py), and the keeper whenever it has something to do
+(factory/briefs/queue_keeping.py). One pass here takes what was saved since the last one:
 
-1. Outside the box it leaves out the runner's answers, and adds the record of all attempts.
+1. Outside the box it leaves out their answers, and adds the record of all attempts.
 2. In the box itl reads the job files from Git, asks the rules (dark_jobs.py), and writes its own answer into a journal.
 3. Outside again, both answers are compared. `python3 factory dark show` shows the result.
 
@@ -15,11 +17,11 @@ from __future__ import annotations
 
 from collections import Counter, deque
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import functools
 import hashlib
 import importlib
-from itertools import islice
+from itertools import chain, islice
 import json
 from pathlib import Path
 import shutil
@@ -35,17 +37,20 @@ from factory.services import dark_box, dark_jobs
 from factory.services.dark_box import identity, open_journal, told
 
 KINDS = (Path(__file__).with_name("dark-jobs.toml"),)
-FORM = 2    # raise it if passes that were already decided have to be decided again, as in dark_box.py
-FEED, PART = "feed/passes", "starts"    # PART is the replay that has the reasons for differences
-LOST = "A commit that the runner read is gone, so nobody can decide this look again."
-LOOKS, STARTS = 200, 100    # that this part needs before it may switch, live and since its rules last changed
-SLICE, SPEND = 100, 40    # passes and seconds for one pass here. The rest waits for the next minute
-RULES = ("factory.services.dark_jobs", "scheduling", "setup_permits", "admission_look", "assembly_capacity", "runner_capacity", "worker_slots")
+FORM = 3    # raise it if passes that were already decided have to be decided again, as in dark_box.py
+FEED = "feed/passes"
+PARTS = {"jobs/start": "starts", "keeper/act": "keeper"}    # the replay that has the reasons for differences
+LOST = "A commit that was read for it is gone, so nobody can decide this look again."
+LOOKS, STARTS, KEPT = 200, 100, 100    # that this part needs before it may switch, live and since its rules last changed
+SLICE, SPEND = 100, 40    # looks and seconds for one pass here. The rest waits for the next one
+PAUSE = timedelta(minutes=10)    # reading the queue takes seconds, so several looks are decided together
+RULES = {"starts": ("factory.services.dark_jobs", "scheduling", "setup_permits", "admission_look", "assembly_capacity", "runner_capacity", "worker_slots"),
+         "keeper": ("factory.services.dark_jobs", "scheduling", "setup_permits", "batch")}
 
 
 def known() -> dict | None:
     from factory.services import dark_run
-    return dark_run.known("jobs", FORM, (PART,))
+    return dark_run.known("jobs", FORM, PARTS.values())
 
 
 def trouble(status: dict, now: datetime) -> str:
@@ -54,11 +59,23 @@ def trouble(status: dict, now: datetime) -> str:
 
 
 def saved(root: Path, place: str | None):
-    """The passes that the runner of the repository at ROOT saved behind a PLACE: the place behind each, its ID and its row. Rows from
-    before 24 December 2026 lack what the decision rested on, so nobody can decide them again."""
+    """The looks that the runner and the keeper of the repository at ROOT saved behind a PLACE: the place behind each, its ID and its row.
+    Rows from before 24 December 2026 lack what the decision rested on, and one in which the keeper only finished something has none.
+    Outside jj the keeper has a folder of its own, and its looks are left out."""
     for behind, text, row in decided.after(decided.folder(root, "verification/.state"), place):
-        if row["decision"] == "jobs/start" and "aside" in row["basis"]:
+        if row["decision"] == "jobs/start" and "aside" in row["basis"] or row["decision"] == "keeper/act" and "look" in row["basis"] and not row["basis"]["again"]:
             yield behind, hashlib.sha256(text).hexdigest(), row
+
+
+def look_of(row: dict) -> dict:
+    return dark_jobs.seen(row["basis"]) if row["decision"] == "jobs/start" else dark_jobs.keeper_saw(row["basis"])
+
+
+def asked(part: str, look: dict, attempts: list, kept: dict) -> dict:
+    """All that the rule of this PART needs, with what the commits say."""
+    keeper = part == "keeper"
+    statuses = dark_jobs.results(look["revs"]) | (dark_jobs.nearby(look) if keeper else dark_jobs.ended(attempts, look))
+    return {"look": look, "statuses": statuses, "files": dark_jobs.read(look, statuses), **({} if keeper else {"kept": kept})}
 
 
 @contextmanager
@@ -79,19 +96,25 @@ def gone(root: Path, look: dict) -> str | None:
     return next((line.split()[0] for line in said.stdout.splitlines() if line.endswith(" missing")), None)
 
 
-def recorded(root: Path):
-    """The latest passes for the replay: all that itl's answer rests on, and the runner's. What came before was compared in the dark run."""
+def recorded(root: Path, part: str):
+    """The latest looks for the replay of this PART: all that itl's answer rests on, and the older side's. What came before was compared in
+    the dark run."""
     tries, read, latest = attempts(root), {}, deque(maxlen=SLICE)
     for _, id_, row in saved(root, None):
-        look = dark_jobs.seen(row["basis"])
-        latest.append((id_, look, {job: read[job] for job in row["basis"]["aside"] if job in read}, dark_jobs.older(row)))
-        read |= dark_jobs.lasting(look)
+        look = look_of(row)
+        if PARTS[row["decision"]] == part:
+            latest.append((id_, look, dict(read), dark_jobs.older(row) if part == "starts" else dark_jobs.keeper_wanted(row)))
+        if row["decision"] == "jobs/start":
+            read |= dark_jobs.lasting(look)
     with commits_of(root):
         for id_, look, earlier, answer in latest:
             if gone(root, look):    # the replay says how many are left
                 continue
-            statuses = dark_jobs.results(look["revs"]) | dark_jobs.ended(tries, look)
-            yield id_, {"look": look, "kept": earlier, **dark_jobs.relevant(look, statuses, dark_jobs.read(look, statuses))}, answer
+            given = asked(part, look, tries, earlier)
+            given |= dark_jobs.relevant(look, given["statuses"], given["files"])
+            if "kept" in given:
+                given["kept"] = {job: earlier[job] for job, *_ in given["files"]["jobs"] if job in earlier}
+            yield id_, given, answer
 
 
 def attempts(root: Path) -> list[dict]:
@@ -100,8 +123,8 @@ def attempts(root: Path) -> list[dict]:
 
 
 def answers(work) -> tuple[dict, float | None]:
-    """What the journal says about each pass, in the form in which both sides are compared, and when it began."""
-    passes, jobs, running, started, began = {}, {}, set(), [], None
+    """What the journal says about each look, in the form in which both sides are compared, and when it began."""
+    passes, jobs, running, started, due, began = {}, {}, set(), [], {}, None
     ends = set()    # replies to our starts. A job found at work can end too.
     for row in work.events():
         began = began or row["recorded"]["at"] / 1000
@@ -109,7 +132,7 @@ def answers(work) -> tuple[dict, float | None]:
         kind, job = event["kind"], event["item"].partition("/")[2]
         if kind == "QueueSeen":
             passes[event["id"]] = {"occurred": event["occurred"], "at": row["recorded"]["at"] / 1000, "code": row["recorded"].get("code"),
-                                   "answer": None, "ended": 0}
+                                   "part": "keeper" if event["item"] == "keeper" else "starts", "answer": None, "ended": 0}
         elif kind == "StartJob":
             started.append([job, data["source"]])
             jobs.pop(job, None)
@@ -130,43 +153,59 @@ def answers(work) -> tuple[dict, float | None]:
         elif kind == "QueueDecided":
             passes[event["inputs"][0]]["answer"] = {"started": started, "jobs": dict(jobs), "order": data["order"], "running": sorted(running)}
             running, started = running | {job for job, _ in started}, []
+        elif kind == "WorkDue":
+            due[job] = data["names"]
+        elif kind == "KeeperDecided":
+            passes[event["inputs"][0]]["answer"] = {action: names for action, names in due.items() if names}
     return passes, began
 
 
 def compare(work, rows: list, before: dict) -> dict:
-    """Both sides' answers for these ROWS, which follow the pass that was compared last BEFORE. The journal says how many there are, so
-    nothing is counted twice, and the replay knows which differences are explained."""
+    """Both sides' answers for these ROWS, which follow the look that was compared last BEFORE. The journal says how many there are, so
+    nothing is counted twice, and the replays know which differences are explained."""
     from factory.services import dark_run
     import replay
-    component, = replay.components([PART])
-    reasons = {(id_, pin): why for why, group in replay.known(component).items() for id_, pin in group.items()}
+    reasons = {(component.name, id_, pin): why for component in replay.components(PARTS.values())
+               for why, group in replay.known(component).items() for id_, pin in group.items()}
     passes, began = answers(work)
     order = list(passes)
     done = order.index(before["pass"]) + 1 if before.get("pass") else 0
     differ = list(before["differ"]) if done else []
     if [id_ for _, id_, _ in rows] != order[done:done + len(rows)]:
-        raise Problem("the journal has other passes than those that the runner saved. Delete it to start again")
+        raise Problem("the journal has other looks than those that were saved. Delete it to start again")
     for _, id_, row in rows:
-        old, new = dark_jobs.older(row) | {"running": sorted(one[0] for one in row["basis"]["running"])}, passes[id_]["answer"]
-        if new and not replay.same(old, new):
-            differ.append({"id": id_, "line": row["basis"]["revs"][0], "pin": replay.agreement(old, new), "what": replay.difference(old, new)})
+        part, new = PARTS[row["decision"]], passes[id_]["answer"]
+        old = dark_jobs.keeper_wanted(row) if part == "keeper" else dark_jobs.older(row) | {"running": sorted(one[0] for one in row["basis"]["running"])}
+        if new is not None and not replay.same(old, new):
+            differ.append({"part": part, "id": id_, "line": look_of(row)["revs"][0], "pin": replay.agreement(old, new), "what": replay.difference(old, new)})
     compared = [passes[id_] for id_ in order[:done + len(rows)]]
-    decided_, starts = [one for one in compared if one["answer"]], lambda some: sum(len(one["answer"]["started"]) for one in some)
-    explained = Counter({LOST: len(compared) - len(decided_)}) + Counter(reasons[key] for one in differ if (key := (one["id"], one["pin"])) in reasons)
-    fresh = dark_run.live(decided_, [importlib.import_module(name) for name in RULES], began)
+    found, fresh = {}, {}
+    for part in PARTS.values():
+        mine, other = [one for one in compared if one["part"] == part], [one for one in differ if one["part"] == part]
+        why = [reasons.get((part, one["id"], one["pin"])) for one in other]
+        lost = sum(one["answer"] is None for one in mine)
+        found[part] = {"all": len(mine), "same": len(mine) - lost - len(other), "waiting": 0, "ahead": [],
+                       "explained": dict((Counter({LOST: lost}) + Counter(filter(None, why))).most_common()),
+                       "unexplained": [one for one, reason in zip(other, why, strict=True) if not reason]}
+        fresh[part] = dark_run.live([one for one in mine if one["answer"] is not None], [importlib.import_module(name) for name in RULES[part]], began)
+    starts = lambda some: sum(len(one["answer"]["started"]) for one in some if one["part"] == "starts" and one["answer"])
     last, place = order[len(compared) - 1] if compared else None, rows[-1][0] if rows else before.get("place")
-    return {"journal": identity(began, last, place), "pass": last, "place": place, "differ": differ, "starts": starts(decided_),
-            "ended": sum(one["ended"] for one in decided_), "live": len(fresh),
-            "liveStarts": starts(fresh), "last": max((one["occurred"] for one in compared), default=None),
-            "compared": {PART: {"all": len(compared), "same": len(decided_) - len(differ), "explained": dict(explained.most_common()), "waiting": 0, "ahead": [],
-                                "unexplained": [one for one in differ if (one["id"], one["pin"]) not in reasons]}}}
+    return {"journal": identity(began, last, place), "pass": last, "place": place, "differ": differ, "starts": starts(compared),
+            "ended": sum(one["ended"] for one in compared), "live": len(fresh["starts"]), "liveStarts": starts(fresh["starts"]), "liveKept": len(fresh["keeper"]),
+            "last": max((one["occurred"] for one in compared), default=None), "compared": found}
 
 
 def one_pass(here: Path, before: dict) -> dict:
-    """Let itl decide the passes that the runner saved since the last time, and compare."""
+    """Let itl decide the looks that were saved since the last time, and compare."""
     from factory.services import dark_run
-    at, root = here / "journal", dark_box.REPO
-    status = {**before, "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    at, root, now = here / "journal", dark_box.REPO, datetime.now(timezone.utc)
+    status = {**before, "at": now.isoformat(timespec="seconds")}
+
+    def waits(some):
+        left = Counter(PARTS[row["decision"]] for _, _, row in some)
+        for part, found in status["compared"].items():
+            found["waiting"] = left[part]
+        return status
     try:
         if at.exists() and before.get("form") != FORM:
             shutil.rmtree(at)
@@ -175,24 +214,23 @@ def one_pass(here: Path, before: dict) -> dict:
         rest = saved(root, before.get("place"))
         rows = list(islice(rest, SLICE))
         line = dark_box.git("rev-parse", PREFIX + "line").strip()    # a landing can change the rules, and then the live count starts again
-        if before and not rows and before.get("line") == line and not before.get("problem") and not before["compared"][PART]["unexplained"]:
-            return status
+        if before and not before.get("problem") and not any(found["unexplained"] for found in before["compared"].values()) and (
+                timedelta() <= now - datetime.fromisoformat(rows[0][2]["at"]) < PAUSE if rows else before.get("line") == line):
+            return waits(chain(rows, rest))
         status = {"at": status["at"], "form": FORM, "line": line}
         at.mkdir(exist_ok=True)
         place = open_journal(at, "dark-run").value(FEED)[0] if (at / "repo").is_dir() else None
-        due = [row for row in rows if place is None or later(row[0], place)]
+        new = [row for row in rows if place is None or later(row[0], place)]
         (at / "facts.json").write_text(json.dumps({"attempts": attempts(root), "passes": [
-            {"id": id_, "place": behind, "look": dark_jobs.seen(row["basis"])} for behind, id_, row in due]}))
+            {"id": id_, "place": behind, "part": PARTS[row["decision"]], "look": look_of(row)} for behind, id_, row in new]}))
         done = subprocess.run(dark_run.box(at, sys.executable, "-m", "factory.services.dark_queue", str(at), str(root),
                                            hidden=(root / ".jj", root / "verification/.state")), capture_output=True, text=True, stdin=subprocess.DEVNULL)
         if done.returncode:
             raise Problem((done.stderr.strip().splitlines() or [f"the box ended with {done.returncode}"])[-1][:400])
         said = json.loads(done.stdout)
-        if undone := len(due) - said["decided"]:
-            rows = rows[:-undone]
-        work = open_journal(at, "dark-run", said["code"])
-        status |= {"code": said["code"], **compare(work, rows, before)}
-        status["compared"][PART]["waiting"] = undone + sum(1 for _ in rest)
+        end = len(rows) - (len(new) - said["decided"])
+        status |= {"code": said["code"], **compare(open_journal(at, "dark-run", said["code"]), rows[:end], before)}
+        waits(chain(rows[end:], rest))
     except Problem as no:
         status = {**before, **status, "problem": str(no)}
     except Exception as no:
@@ -238,31 +276,44 @@ def kept(jobs: dict) -> dict:
 
 
 def decide(work, facts: dict) -> int:
-    """Answer each pass in one request, together with the place. So a crash loses nothing, and a second one at the same time is refused."""
+    """Answer each look in one request, together with the place. So a crash loses nothing, and a second pass at the same time is refused."""
     from itl_work import put, record, service, utc
     began, count, (_, generation), (jobs, working, blind) = time.monotonic(), 0, work.value(FEED), standing(work)
+    due = {row["item"].partition("/")[2]: row["latest"]["event"]["data"]["names"] for row in work.items("keeper/")}
     for one in facts["passes"]:
         if count and time.monotonic() - began > SPEND:
             break
-        look, cause = one["look"], one["id"]
-        seen = [record(cause, "QueueSeen", 1, "queue", {"saved": {"in": "itl-decisions", "id": cause}}, actor=service("job-runner"),
+        look, cause, keeper = one["look"], one["id"], one["part"] == "keeper"
+        item, who = ("keeper", "job-keeper") if keeper else ("queue", "job-runner")
+        seen = [record(cause, "QueueSeen", 1, item, {"saved": {"in": "itl-decisions", "id": cause}}, actor=service(who),
                        occurred=utc(datetime.fromisoformat(look["began"])), inputs=[]), put(FEED, one["place"], generation)]
         generation, count = generation + 1, count + 1
         if commit := gone(dark_box.REPO, look):
-            work.apply(*seen, record(identity("lost", cause), "QueueLost", 1, "queue", {"commit": commit}, actor=service("dark-run"), inputs=[cause]))
-            blind = True
+            work.apply(*seen, record(identity("lost", cause), "QueueLost", 1, item, {"commit": commit}, actor=service("dark-run"), inputs=[cause]))
+            blind = blind or not keeper
             continue
         try:
-            statuses = dark_jobs.results(look["revs"]) | dark_jobs.ended(facts["attempts"], look)
-            said = dark_jobs.answer(look, statuses, kept(jobs), dark_jobs.read(look, statuses))
-            over = dark_jobs.came_of(working, facts["attempts"], look)
+            given = asked(one["part"], look, facts["attempts"], kept(jobs))
+            said = dark_jobs.due(**given) if keeper else dark_jobs.answer(**given)
+            over = dark_jobs.came_of(working, facts["attempts"], look) if not keeper else {}
         except Exception as error:
-            raise Problem(f"no rule could answer the pass of {look['began']}. {told(error)}") from error
-        changes, jobs, working = follows(look, cause, said, over, jobs, working, blind)
+            raise Problem(f"no rule could answer the look of {look['began']}. {told(error)}") from error
+        if keeper:
+            changes, due = to_do(cause, said, due), said
+        else:
+            changes, jobs, working = follows(look, cause, said, over, jobs, working, blind)
+            blind = False
         dark_box.nothing_late()
         work.apply(*seen, *changes)
-        blind = False
     return count
+
+
+def to_do(cause: str, said: dict, before: dict) -> list:
+    """What the journal has to hold about a look of the keeper: the lists that aren't as BEFORE, and that all of them were looked at."""
+    from itl_work import record, service
+    event = lambda name, kind, item, data: record(identity(name, cause, item), kind, 1, item, data, actor=service("dark-run"), inputs=[cause])
+    return [*(event("due", "WorkDue", "keeper/" + action, {"names": said.get(action, [])}) for action in sorted(said.keys() | before.keys())
+              if said.get(action, []) != before.get(action, [])), event("decided", "KeeperDecided", "keeper", {"due": len(said)})]
 
 
 def follows(look: dict, cause: str, said: dict, over: dict, jobs: dict, working: dict, blind: bool) -> tuple[list, dict, dict]:
@@ -304,7 +355,7 @@ def follows(look: dict, cause: str, said: dict, over: dict, jobs: dict, working:
 
 def in_the_box(at: Path) -> dict:
     import pipeline
-    for name in ("project_inputs", "result_inputs", *RULES):    # the version speaks for the code that is loaded when it's named
+    for name in ("project_inputs", "result_inputs", *chain(*RULES.values())):    # the version speaks for the code that is loaded when it's named
         importlib.import_module(name)
     pipeline.workload("release_rehearsal")
     dark_box.client()

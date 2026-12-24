@@ -1,5 +1,5 @@
 """The dark run for jobs, from the passes of a real runner in a small repository to the comparison."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -15,6 +15,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "jobs"), str(ROOT / "verification"), str(R
 from factory.base import decided  # noqa: E402
 from factory.base.problem import Problem  # noqa: E402
 from factory.base.refs import PREFIX  # noqa: E402
+from factory.briefs import queue_keeping  # noqa: E402
 from factory.services import dark_box, dark_jobs, dark_queue, dark_run  # noqa: E402
 from factory.test_dark_run import able, instead_of_itl  # noqa: E402
 import replay  # noqa: E402
@@ -33,6 +34,7 @@ class ARunnersQueue(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.repo.dir)
         self.enterContext(mock.patch.object(dark_box, "REPO", self.repo.dir))
         self.enterContext(mock.patch.object(decided, "folder", return_value=self.tmp / "saved"))
+        self.enterContext(mock.patch.object(dark_queue, "PAUSE", timedelta()))
         self.here = dark_run.folder("jobs")
 
     def run_jobs(self) -> None:
@@ -77,7 +79,7 @@ class ARunnersQueue(unittest.TestCase):
         subprocess.run(["git", "-C", self.repo.dir, "update-ref", PREFIX + "line", self.repo.commit("lands something")], check=True)
         with mock.patch.object(dark_run, "live", return_value=[]) as live:    # its rules can be others now
             self.follow()
-        live.assert_called_once()
+        self.assertTrue(live.called)
 
         again, status = self.repaired(fails), self.follow()
         found = status["compared"]["starts"]
@@ -86,7 +88,41 @@ class ARunnersQueue(unittest.TestCase):
         self.assertEqual([one["event"]["item"] for one in self.journal().events(kind="StartJob")][-2:], ["job/" + again, "job/" + blocked])
         # A replay gives the same answers from the record of a pass alone, without Git or any other program.
         component, = replay.components(["starts"])
-        recorded = list(dark_queue.recorded(self.repo.dir))
+        recorded = list(dark_queue.recorded(self.repo.dir, "starts"))
+        self.assertEqual([replay.ask(component, given) for _, given, _ in recorded], [answer for _, _, answer in recorded])
+
+    @cost("tool")
+    def keep(self) -> list:
+        """One pass of the real keeper, which carries nothing out. What it would have done."""
+        with mock.patch.object(queue_keeping, "_handle", side_effect=lambda root, operation, *_: ({}, [{"action": operation.action}])):
+            return [one["action"] for one in queue_keeping.keep(self.repo.dir)["outcomes"]]
+
+    @cost("tool")
+    def test_the_keeper_wants_the_same_on_both_sides(self):
+        self.repo.submit2("Too big even before a runner has looked", "build", "--memory", "64G", "--run", "true")
+        first = self.repo.submit2("Runs first", "build", "--run", "true")
+        after = self.repo.submit2("Needs the first", "build", "--needs", first, "--run", "true")
+        self.repo.commit("jobs")
+        self.assertEqual(self.keep(), ["runner"])
+        self.run_jobs()
+        self.assertEqual(self.keep(), [])    # both passed, and results are collected together
+        fails = self.repo.submit2("Fails", "build", "--run", "false")
+        self.repo.commit("one more")
+        self.assertEqual(self.keep(), ["runner"])
+        self.run_jobs()
+        self.assertEqual(self.keep(), ["collect"])    # at once, because one failed
+        status = self.follow()
+        self.assertEqual({part: (found["all"], found["same"]) for part, found in status["compared"].items()}["keeper"], (3, 3), status)
+        from factory.commands import dark
+        now = datetime.now(timezone.utc)
+        self.assertIn("  1 history: agrees or is explained", dark.said_jobs(status, now))
+        for part in ("keeper", "starts"):
+            with mock.patch.dict(status["compared"][part], {"waiting": 1}):
+                self.assertIn("  1 history: not yet", dark.said_jobs(status, now))
+        due = [(row["event"]["item"], row["event"]["data"]["names"]) for row in self.journal().events(kind="WorkDue")]
+        self.assertEqual(due, [("keeper/runner", [first]), ("keeper/runner", [fails]), ("keeper/collect", sorted([first, after, fails])), ("keeper/runner", [])])
+        component, = replay.components(["keeper"])
+        recorded = list(dark_queue.recorded(self.repo.dir, "keeper"))
         self.assertEqual([replay.ask(component, given) for _, given, _ in recorded], [answer for _, _, answer in recorded])
 
     @cost("tool")
@@ -137,13 +173,13 @@ class ARunnersQueue(unittest.TestCase):
         dark_box.prepare(at, dark_queue.KINDS)
         slow, fast = (dark_box.open_journal(at, name) for name in ("slow", "fast"))
         facts = {"attempts": dark_queue.attempts(self.repo.dir), "passes": [
-            {"id": id_, "place": place, "look": dark_jobs.seen(row["basis"])} for place, id_, row in dark_queue.saved(None, None)]}
+            {"id": id_, "place": place, "part": "starts", "look": dark_queue.look_of(row)} for place, id_, row in dark_queue.saved(None, None)]}
         answer = dark_jobs.answer
 
-        def overtaken(*args):
+        def overtaken(**given):
             with mock.patch.object(dark_jobs, "answer", answer):
                 self.assertEqual(dark_queue.decide(fast, facts), len(facts["passes"]))
-            return answer(*args)
+            return answer(**given)
         with dark_queue.commits_of(self.repo.dir), mock.patch.object(dark_jobs, "answer", overtaken), self.assertRaises(Refused) as no:
             dark_queue.decide(slow, facts)
         self.assertEqual(no.exception.reason, "generationMoved")
@@ -164,7 +200,7 @@ class ARunnersQueue(unittest.TestCase):
         status = self.follow()
         self.assertEqual([(one["id"], one["what"]) for one in status["compared"]["starts"]["unexplained"]],
                          [(looks[2], ["running: - strange"]), (looks[3], ["running: + early"])])
-        self.assertEqual(status["ended"], 3)    # the end of "early" answers no start of ours
+        self.assertEqual(status["ended"], len({one for row in rows for one in row["basis"]["ended"]}))    # without "early", which itl didn't start
 
     @cost("tool")
     def test_a_look_whose_commit_is_gone_is_counted_and_holds_nothing_up(self):
@@ -177,16 +213,22 @@ class ARunnersQueue(unittest.TestCase):
         found = self.follow()["compared"]["starts"]
         self.assertEqual((found["all"], found["same"], found["explained"], found["unexplained"]), (len(rows), len(rows) - 1, {dark_queue.LOST: 1}, []))
         self.assertEqual([row["event"]["data"] for row in self.journal().events(kind="QueueLost")], [{"commit": "1" * 40}])
-        self.assertEqual(len(list(dark_queue.recorded(self.repo.dir))), len(rows) - 1)
+        self.assertEqual(len(list(dark_queue.recorded(self.repo.dir, "starts"))), len(rows) - 1)
 
     @cost("tool")
     def test_a_long_backlog_is_worked_off_piece_by_piece(self):
         for n in range(3):
             self.repo.submit2(f"Job {n}", "build", "--run", "true")
             self.run_jobs()
+        # The clock was fast when the last row was saved. Don't wait for it to catch up.
+        path, = decided.files(self.tmp / "saved")
+        rows = path.read_bytes().splitlines(keepends=True)
+        last = json.loads(rows[-1]) | {"at": (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()}
+        path.write_bytes(b"".join(rows[:-1]) + json.dumps(last).encode() + b"\n")
         passes, seen = len(list(dark_queue.saved(None, None))), []
         with mock.patch.object(dark_queue, "SLICE", 2):
             while not seen or seen[-1][1]:
+                self.assertLess(len(seen), passes)
                 found = self.follow()["compared"]["starts"]
                 seen.append((found["all"], found["waiting"]))
         self.assertEqual(seen, [(min(2 * n, passes), max(passes - 2 * n, 0)) for n in range(1, len(seen) + 1)])
