@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T06:11:00.763Z",
-  "duration_seconds": 12917,
+  "ended": "2026-12-24T06:13:16.035Z",
+  "duration_seconds": 13052,
   "stats": {
     "turns": 1,
-    "api_calls": 300,
-    "tool_calls": 428,
+    "api_calls": 306,
+    "tool_calls": 437,
     "tool_errors": 3,
     "compactions": 3,
     "peak_context_tokens": 566631,
     "usage": {
-      "input_tokens": 602,
-      "output_tokens": 603415,
-      "cache_read_input_tokens": 97588233,
-      "cache_creation_input_tokens": 1739211
+      "input_tokens": 614,
+      "output_tokens": 610625,
+      "cache_read_input_tokens": 98269726,
+      "cache_creation_input_tokens": 1761232
     }
   },
   "tools": {
-    "Bash": 424,
+    "Bash": 433,
     "Read": 1,
     "TaskStop": 1,
     "ToolSearch": 1,
@@ -84,24 +84,24 @@
     {
       "index": 3,
       "started": "2026-12-24T06:09:45.015Z",
-      "ended": "2026-12-24T06:11:00.763Z",
+      "ended": "2026-12-24T06:13:16.035Z",
       "turns": 0,
-      "api_calls": 9,
+      "api_calls": 15,
       "usage": {
-        "input_tokens": 18,
-        "output_tokens": 8419,
-        "cache_read_input_tokens": 643933,
-        "cache_creation_input_tokens": 92586
+        "input_tokens": 30,
+        "output_tokens": 15629,
+        "cache_read_input_tokens": 1325426,
+        "cache_creation_input_tokens": 114607
       },
-      "peak_context_tokens": 106703
+      "peak_context_tokens": 128724
     }
   ],
   "log": {
-    "sha256": "01b8c6ad58f3ee1e1f68744a8db61820d5990937b1b775b895f8be470a3baa42",
-    "bytes": 4168393,
-    "lines": 2860,
+    "sha256": "c5a28471a65a090df111678c59694ef1f79292acdaa2a0a4c490a508e54a7896",
+    "bytes": 4225928,
+    "lines": 2911,
     "gzip_bytes": null,
-    "cutId": "8d0dc953a5e770b0acc7cbf674fd78964a3c898215e41e88601108877a0571cc",
+    "cutId": "f212e3b50e564a143c0c400c3110d50cf7ba590eb88e50a649afde393766296e",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -178,6 +178,14 @@
       "summary": "Run java.time values and offsets of any second from the image",
       "body": "The native checker now runs LocalDate, LocalTime, LocalDateTime, Instant, Period, ZoneOffset and their units from the JDK image instead of stopping at the first of their calls. The calendar arithmetic is the JDK's own bytecode. It is integer code, so nothing about it is modelled.\n\nZoneOffset.ofTotalSeconds keeps offsets of whole quarter hours in a cache, so two of them are one object and any other two are not. For seconds that are no constant the checker makes one symbolic offset and records under which condition it is an earlier one. A constant offset beside a symbolic one goes the same way: without that, comparing the two by identity gave a wrong answer in one order. The rule is bound to the class file of Temurin 21.0.13. On JDK 25 the same claims stop at the atomic array of ZoneOffset's initializer, and now() stays a named gap.\n\nDividing by a constant builds a divider only as wide as the constant. The quotient and remainder are the same, and a unit test compares it with the full divider. It cut the measured date and printing claims to between a tenth and a half of their time.\n\nLocal probes on ThreeTen-Extra 433: the fix is proved for every offset to the second in 11 s and on the two bounded day grids in 34 s and 47 s. The parent is refuted on the first grid and at the extreme dates. The claim over every pair of dates stays open. The changed-files suite passed with 1,048 tests, and the two new tests also pass on JDK 21.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "01b8c6ad58f3ee1e1f68744a8db61820d5990937b1b775b895f8be470a3baa42"
+    },
+    {
+      "change_id": "mwyloxqplslkszpvmznwlqvqzoolzxrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure the date claims on java.time bytecode (verification pending)",
+      "body": "The seven registered obligations of ThreeTen-Extra 433 run again on both sides, with the inputs, bounds and limits of the baseline. The checker is the one of the previous commit.\n\nJobs: 20261224-061117-proof-01-dates-a5-grid-0dfab17f, 20261224-061117-proof-01-dates-a5-wide-cadba1dc\n\nThe batch before it, proof-01-sums, is collected: all 22 obligations of Jackson Core 1203 came out as registered, the four long ones in 2 to 3 s. The previous checker stopped at 120 s on those.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c5a28471a65a090df111678c59694ef1f79292acdaa2a0a4c490a508e54a7896"
     }
   ],
   "logs": {
@@ -259,6 +267,15 @@
       "lines": 2860,
       "gzip_bytes": null,
       "cutId": "8d0dc953a5e770b0acc7cbf674fd78964a3c898215e41e88601108877a0571cc",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "c5a28471a65a090df111678c59694ef1f79292acdaa2a0a4c490a508e54a7896": {
+      "url": null,
+      "bytes": 4225928,
+      "lines": 2911,
+      "gzip_bytes": null,
+      "cutId": "f212e3b50e564a143c0c400c3110d50cf7ba590eb88e50a649afde393766296e",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

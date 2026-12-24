@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-061117-proof-01-dates-a5-wide-cadba1dc",
+  "title": "A5 wide · Whole units in either direction",
+  "description": "The registered obligations of A5 again, on the same deployment, study, bounds and time limits as the batch proof-01-baseline. The checker is the one of this commit. It runs the value classes of java.time from the JDK image, makes one symbolic offset for seconds that are no constant, and builds a divider by a constant only as wide as the constant. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A5",
+  "batch": {
+    "id": "proof-01-dates",
+    "row": "A5-wide",
+    "work": "cadba1dc4fb974395fa5aaa8dadfaf9700b3f8448ada0a55bdc363fa4363d398"
+  },
+  "submitted": {
+    "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md",
+    "at": "2026-12-24T06:11:17+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "8m",
+    "timeout": "60m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 dates --part wide --only A5.5,A5.6 --no-table"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/dates/A5-wide"
+  ]
+}
