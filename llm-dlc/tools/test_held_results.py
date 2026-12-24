@@ -90,6 +90,8 @@ class Holds(Store):
             self.assertEqual([bool(held.before_an_upload(self.root, s)) for s in ("s1", "reviewer", "other")], [True, True, False])
             repeated = held.add(self.root, CASE, "another observation", sessions=["second"])
             self.assertEqual((repeated["id"], repeated["state"]), ("H1", held.KEPT))
+            with mock.patch.object(results, "ROOT", self.root):
+                self.assertIn("stays private", results.hold(CASE, why="another observation").lines[0])
             self.assertTrue(held.before_an_upload(self.root, "second"))
             self.assertTrue(held.before_an_upload(self.root, "reviewer"))
             self.assertTrue(held.before_landing(self.root, [CASE + "/plan.json"]))
@@ -162,16 +164,57 @@ class Holds(Store):
         row, = held.waiting(self.root)
         self.assertEqual([text for text in texts if row["why"].count(text) != 1 or text not in row["sessions"]], [])
 
+    def test_duplicate_replies_compare_whole_notes_under_the_lock(self):
+        first = held.add(self.root, CASE, "initial note\nno policy found locally")
+        # Two callers saw the same first note before either got the lock.
+        with mock.patch.object(held, "holds", return_value=[first]):
+            one, two = [held.add(self.root, CASE, "no policy found", sessions=[session]) for session in ("s2", "s3")]
+        self.assertEqual((one["added"], two["added"]), (True, False))
+        row, = held.waiting(self.root)
+        self.assertEqual(row["sessions"], ["s1", "s2", "s3"])
+        self.assertTrue(row["why"].endswith("\nno policy found"))
+        self.assertEqual(set(row), held.FIELDS)
+        self.assertFalse(held.add(self.root, CASE, first["why"])["added"])
+
+    def test_two_first_reports_join_one_hold_even_when_both_copied_the_case(self):
+        rename = Path.rename
+
+        def late(path, target):
+            with mock.patch.object(Path, "rename", rename):
+                held.add(self.root, CASE, "from the second session", sessions=["s2"])
+            return rename(path, target)
+
+        with mock.patch.object(Path, "rename", late):
+            held.add(self.root, CASE, "from the first session")
+        row, = held.waiting(self.root)
+        self.assertEqual(row["sessions"], ["s1", "s2"])
+        self.assertIn("from the first session", row["why"])
+        self.assertIn("from the second session", row["why"])
+
+    def test_a_session_can_join_after_the_case_has_left_the_workspace(self):
+        first = held.add(self.root, CASE, "first observation")
+        case = self.root / CASE
+        for file in case.iterdir():
+            file.unlink()
+        case.rmdir()
+        joined = held.add(self.root, CASE, "later observation", sessions=["s2"])
+        self.assertEqual((joined["id"], joined["added"], joined["sessions"]), (first["id"], True, ["s1", "s2"]))
+        self.assertTrue((held.home() / first["id"] / "case/plan.json").is_file())
+        with self.assertRaisesRegex(Problem, "name the case"):
+            held.add(self.root, CASE + "-missing", "a different case")
+
     def test_the_reason_is_shown_only_after_an_answer_and_each_choice_says_what_it_does(self):
+        # An optional comparison with no URL must not prevent reading the reason.
+        (self.root / CASE / "comparison.json").write_text("[]")
         held.add(self.root, CASE, "a header skips the check", sessions=["s1", "s2"])
         said = io.StringIO()
 
-        def run(*args, answer=None):
+        def run(*args, answer=lambda: ""):
             """What is on the screen when it asks, or None if it doesn't, and all of it at the end."""
             asked = []
             said.seek(0), said.truncate()
             with (self.person(), mock.patch.object(held, "ROOT", self.root), contextlib.redirect_stdout(said),
-                  mock.patch("builtins.input", side_effect=lambda text: asked.append(said.getvalue() + text) or answer and answer())):
+                  mock.patch("builtins.input", side_effect=lambda text: asked.append(said.getvalue() + text) or answer())):
                 code = held.main(["show", *args])
             return code, asked[0] if asked else None, said.getvalue()
 
@@ -187,7 +230,9 @@ class Holds(Store):
             self.assertIn(word, all_)
         self.assertEqual(code, 0)
         code, before, all_ = run("h1", answer=stop)
-        self.assertEqual((code, "header" in all_, all_.startswith(before.partition("Enter shows")[0])), (1, False, True))
+        self.assertEqual((code, "header" in all_, all_.startswith(before.partition("Press Enter")[0])), (1, False, True))
+        code, _, all_ = run("H1", answer=lambda: "no")
+        self.assertEqual((code, "header" in all_), (1, False))
         self.assertIn("private terminal: python3 llm-dlc/tools/held_results.py show H1", results.said([{"id": "H1"}])[0])
         with contextlib.redirect_stderr(said):
             self.assertEqual((held.main(["show", "H1"]), "header" in said.getvalue()), (1, False), "an agent has no terminal")

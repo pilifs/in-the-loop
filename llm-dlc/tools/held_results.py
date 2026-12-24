@@ -439,6 +439,10 @@ def _write(folder: Path, row) -> dict:
     return row
 
 
+# The separator written by _update. A note may itself span several paragraphs.
+ADDITION = re.compile(r"\n\nAdded \d{4}-\d{2}-\d{2}T\S+ by [^\n]+:\n")
+
+
 def _update(previous, sessions, decision=None, more="", by=None):
     """Serialize decisions, new reporting sessions and what they add to the reason, so that none overwrites another. MORE goes into
     the reason itself: a workspace on older code takes a hold with a new field for damaged, and then stops everything."""
@@ -449,16 +453,19 @@ def _update(previous, sessions, decision=None, more="", by=None):
             current = _read(folder)
             if current["repository"] != previous["repository"] or current["case"] != previous["case"]:
                 raise ValueError("changed hold")
+            added = False
             if decision:
                 current.update(decision)
-            else:
-                more = more if more not in current["why"] else ""
-                if current["state"] == CLEARED or not more and set(sessions).issubset(current["sessions"]):
-                    return current
-                if more:
-                    current["why"] += f"\n\nAdded {now()} by {by}:\n{more}"
-            current["sessions"] = sorted({*current["sessions"], *sessions})
-            return _write(folder, current)
+            elif current["state"] == CLEARED:
+                return current
+            elif more and more not in ADDITION.split(current["why"]):
+                current["why"] += f"\n\nAdded {now()} by {by}:\n{more}"
+                added = True
+            if decision or added or not set(sessions).issubset(current["sessions"]):
+                current["sessions"] = sorted({*current["sessions"], *sessions})
+                _write(folder, current)
+            # Only the locked read tells which caller added it. Keep the reply flag out of the shared record.
+            return current if decision else {**current, "added": added}
     except (OSError, ValueError, TypeError):
         raise Problem(f"cannot update {previous['id']}. Ask a person to check the held results") from None
 
@@ -469,21 +476,28 @@ def add(root, case, why, *, by=None, sessions=None) -> dict:
     root = Path(root).resolve()
     source = (root / case).resolve()
     name = source.relative_to(root).as_posix() if source.is_relative_to(root) else ""
+    why, by = why.strip(), by or person.session()
+    if not why:
+        raise Problem("say why it might be a security problem. Only a person reads it")
+    own = next((os.environ[mark] for mark, _ in person.SESSIONS if os.environ.get(mark)), None)
+    sessions = sorted(set(filter(None, sessions if sessions is not None else [own])))
+
+    def join():
+        for old in holds(root):
+            if old["case"] == name and old["state"] != CLEARED:
+                updated = _update(old, sessions, more=why, by=by)
+                if updated["state"] != CLEARED:
+                    return updated
+
+    # Once the copy is held, a session can still join after the source leaves the workspace.
+    if joined := join():
+        return joined
     if not source.exists():  # what a job brought back is in the main checkout first, and in its author's workspace later
         source = Path(repository(root)) / name
     if name.count("/") < 1 or not source.exists():
         raise Problem("name the case's folder, as it lies in this checkout. What a job brought back that did not pass is in the "
                       "job's own folder, verification/results/YEAR/MONTH/DAY/JOB")
-    if not why.strip():
-        raise Problem("say why it might be a security problem. Only a person reads it")
-    own = next((os.environ[mark] for mark, _ in person.SESSIONS if os.environ.get(mark)), None)
-    sessions = sorted(set(filter(None, sessions if sessions is not None else [own])))
-    for old in holds(root):
-        if old["case"] == name and old["state"] != CLEARED:
-            updated = _update(old, sessions, more=why.strip(), by=by or person.session())
-            if updated["state"] != CLEARED:
-                return {**updated, "added": why.strip() not in old["why"]}
-    row = {"schema": SCHEMA, "repository": repository(root), "case": name, "why": why.strip(), "by": by or person.session(),
+    row = {"schema": SCHEMA, "repository": repository(root), "case": name, "why": why, "by": by,
            "at": now(), "sessions": sessions, "state": WAITS, "decided": None}
     try:
         home().mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -493,6 +507,9 @@ def add(root, case, why, *, by=None, sessions=None) -> dict:
             new.mkdir(mode=0o700)
             shutil.copytree(source, new / "case", symlinks=True) if source.is_dir() else shutil.copy2(source, new / "case")
             for number in itertools.count(max((int(p.name[1:]) for p in home().glob("H*")), default=0) + 1):
+                # Another session may have held the same case during the copy or won the previous number.
+                if joined := join():
+                    return joined
                 row["id"] = f"H{number}"
                 _write(new, row)
                 try:
@@ -542,7 +559,8 @@ def reason(row) -> list[str]:
     """Why it is held, and what each choice does. For a person's private terminal only."""
     copy = home() / row["id"] / "case"
     try:
-        url = json.loads((copy / "comparison.json").read_text()).get("url")
+        comparison = json.loads((copy / "comparison.json").read_text())
+        url = comparison.get("url") if isinstance(comparison, dict) else None
     except (OSError, ValueError):
         url = None
     lines = [*([f"  change  {url}"] if url else []), f"  copy    {copy}", f"  by      {row['by']}",
@@ -564,8 +582,10 @@ def show(row) -> int:
     print("\nThe reason comes next. Other agents can read a normal window, and what they read ends up in their logs.\n"
           "Go on only in your private terminal.")
     try:
-        input("Enter shows the reason, Ctrl+C stops. ")
+        confirmed = input("Press Enter alone to show the reason. Ctrl+C or any other answer stops. ") == ""
     except (KeyboardInterrupt, EOFError):
+        confirmed = False
+    if not confirmed:
         print("\nStopped. The reason was not shown.")
         return 1
     print("\n".join(reason(row)))
