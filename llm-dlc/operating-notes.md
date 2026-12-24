@@ -713,6 +713,11 @@ that does not yet hold are named in the bullets below, each as an exception.
   trace manifests alone, under the message given). A path that had a change the commit does not hold also exits 1.
   That happens for one reason: the change is made on top of a merge in progress whose other side changed the same
   part of the file, so it cannot stand on the line alone. It stays uncommitted, and is committed after the merge.
+  The same goes for a conflict that you settled in the merge. If the other side changed another part of the file, the
+  commit has your change without theirs. A named file with an unresolved conflict is refused, and no commit is made.
+- **To commit a merge of your own, leave out `--only`.** With it, the commit goes on the merge's first parent and the
+  other side stays out. The command says so. Until 24 December 2026 it didn't in a private workspace, and one commit
+  that was meant as a merge had a single parent.
 - **A file is taken whole.** Two sessions that both changed one file cannot be told apart by a path: the commit
   takes the file as it is on disk. Keep to files of your own, and for a shared page (`verification/findings.md`)
   commit your note as soon as it is written.

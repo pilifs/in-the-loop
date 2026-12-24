@@ -385,6 +385,102 @@ class Merges(unittest.TestCase):
         self.assertIn("VF-001", (f.root / page).read_text())
         self.assertIn("VF-002", (f.root / page).read_text())
 
+    def merge_in_progress(self, private):
+        """A workspace whose @ merges a run's work into the line. The two sides disagree about `page`."""
+        f = self.set_writer()
+        base = f.commit("Base", {"lib/a.txt": "one\n", "page": "base\n", "both": "1\n2\n3\n"})
+        theirs = f.commit("Theirs", {"lib/a.txt": "one\ntheir line\n", "lib/run.txt": "their work\n", "page": "theirs\n",
+                                     "both": "1\n2\n3\ntheir last line\n"})
+        f.jj("new", base)
+        ours = f.commit("Ours", {"lib/line.txt": "the line moved on\n", "page": "ours\n"})
+        f.send("line", ours)
+        root = f.root
+        if private:
+            root = f.root.parent / "producer"
+            f.jj("workspace", "add", "--name", "producer", "-r", ours, str(root))
+        writer_workspace.jj(root, "new", ours, theirs, snapshot=True)
+        (root / "note").write_text("somebody's note\n")
+        return f, root, ours, theirs
+
+    def commit_only(self, root, *only):
+        """The exit status or the refusal, what was printed, and whether a file on disk changed."""
+        files = lambda: {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in root.rglob("*")
+                         if p.is_file() and p.relative_to(root).parts[0] not in (".jj", ".git")}
+        before = files()
+        with (mock.patch("capture_store.active_sources", return_value={}), mock.patch.object(sync, "running_session", return_value="me"),
+              contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err):
+            try:
+                code = writer_commit.commit(sync.services(), commit_writer.Authority(root), list(only), "Mine")
+            except commit_writer.WriterError as refused:
+                code = str(refused)
+        self.assertEqual(files(), before, "a file on disk was written")
+        return code, out.getvalue(), err.getvalue()
+
+    def only_beside_a_merge(self, private):
+        # 2026-12-24: a commit meant as a merge had one parent, and nothing said that the other side was missing. A file
+        # that both had changed went in as it was on disk, with the other side's lines under this commit's message.
+        f, root, ours, theirs = self.merge_in_progress(private)
+        jj = lambda *args: writer_workspace.jj(root, *args, snapshot=True)
+        show = lambda path: f.authority.call("show", f"{mine}:{path}").decode()
+        (root / "brief").write_text("a brief\n")
+        (root / "both").write_text("our first line\n" + (root / "both").read_text())
+        (root / "lib/a.txt").write_text("one\ntheir line, changed again\n")
+        (root / "lib/run.txt").unlink()  # a file that only the other side has
+        (root / "page").write_text("theirs\n")  # the conflict, settled for the other side
+        code, out, err = self.commit_only(root, "both", "brief", "lib", "page")
+        mine, *rest = run_common.working_parents(root)
+        self.assertEqual((code, rest, jj("log", "-r", mine + "-", "--no-graph", "-T", "commit_id")), (1, [theirs], ours))
+        self.assertEqual(f.authority.changes(ours, mine), ["both", "brief"])
+        self.assertEqual(show("both"), "our first line\n1\n2\n3\n", "without the other side's last line")
+        self.assertEqual((show("lib/a.txt"), show("page")), ("one\n", "ours\n"))
+        self.assertIn(f"the other side ({theirs[:12]}) stays out", out)
+        self.assertIn("without --only", out)
+        self.assertIn("in the commit: both\nin the commit: brief\n{", out)
+        for path in ("lib/a.txt", "lib/run.txt", "page"):
+            self.assertIn(f"NOT in the commit: {path}: its change is made on top of the merge in progress", out)
+        self.assertIn("does NOT hold lib/a.txt lib/run.txt page", err)
+        receipt = json.loads(out.splitlines()[-1])
+        self.assertEqual((receipt["state"], receipt["mergeInProgress"]), ("prepared" if private else "accepted", [theirs]))
+        self.assertEqual(f.authority.ref(commit_writer.LINE), ours if private else mine)
+        self.assertEqual(jj("diff", "--name-only").split(), ["lib/a.txt", "lib/run.txt", "note", "page"], "still uncommitted")
+        self.assertEqual(merge_resolution.conflicted(root), [])
+        return root, jj
+
+    @cost("tool")
+    def test_only_beside_a_merge_takes_what_stands_on_the_line_and_says_what_stays_out(self):
+        self.only_beside_a_merge(private=True)
+
+    @cost("tool")
+    def test_only_beside_a_merge_in_the_shared_checkout_lands_and_makes_no_commit_of_held_files_alone(self):
+        root, jj = self.only_beside_a_merge(private=False)
+        at = jj("log", "-r", "@", "--no-graph", "-T", "commit_id")
+        code, out, _ = self.commit_only(root, "lib/a.txt")
+        self.assertIn("no path named after --only has a change that a commit could take", code)
+        self.assertIn("NOT in the commit: lib/a.txt: its change is made on top of the merge in progress", out)
+        self.assertEqual(jj("log", "-r", "@", "--no-graph", "-T", "commit_id"), at)
+
+    @cost("tool")
+    def test_an_unresolved_conflict_is_refused_whatever_the_number_of_parents(self):
+        f, root, ours, _ = self.merge_in_progress(True)
+        jj = lambda *args: writer_workspace.jj(root, *args, snapshot=True)
+        head = lambda: jj("log", "-r", "@", "--no-graph", "-T", "commit_id")
+        merge = head()
+
+        def refused(*only):
+            at = head()
+            self.assertRegex(str(self.commit_only(root, *only)[0]), "unresolved conflicts in page")
+            self.assertEqual(head(), at, "no commit was made")
+
+        (root / "brief").write_text("a brief\n")
+        refused("page", "brief")
+        with (root / "page").open("a") as page:
+            page.write("a sentence below the markers\n")
+        refused("page", "brief")
+        self.assertEqual(self.commit_only(root, "brief")[0], 0, "another file's conflict holds nothing up")
+        jj("new", ours)
+        jj("restore", "--from", merge)  # the merge's files, taken over into an ordinary change
+        refused("page")
+
     @cost("tool")
     def test_workspace_owner_and_head_are_checked_again_before_admission(self):
         f = self.set_writer()

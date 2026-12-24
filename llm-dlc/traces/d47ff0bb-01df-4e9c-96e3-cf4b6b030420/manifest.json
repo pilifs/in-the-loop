@@ -12,30 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-24T22:33:52.278Z",
-  "duration_seconds": 139087,
+  "ended": "2026-12-24T22:41:46.507Z",
+  "duration_seconds": 139561,
   "stats": {
     "turns": 32,
-    "api_calls": 977,
-    "tool_calls": 1373,
+    "api_calls": 992,
+    "tool_calls": 1395,
     "tool_errors": 15,
     "compactions": 10,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2044,
-      "output_tokens": 1762180,
-      "cache_read_input_tokens": 339353353,
-      "cache_creation_input_tokens": 5235877
+      "input_tokens": 2074,
+      "output_tokens": 1799967,
+      "cache_read_input_tokens": 342463213,
+      "cache_creation_input_tokens": 5323177
     }
   },
   "tools": {
-    "Bash": 1306,
+    "Bash": 1327,
     "SendMessage": 16,
     "Agent": 14,
     "Write": 12,
     "ToolSearch": 9,
+    "ListAgents": 5,
     "AskUserQuestion": 4,
-    "ListAgents": 4,
     "Read": 4,
     "TaskStop": 4
   },
@@ -196,24 +196,24 @@
     {
       "index": 10,
       "started": "2026-12-24T22:07:10.954Z",
-      "ended": "2026-12-24T22:33:52.278Z",
+      "ended": "2026-12-24T22:41:46.507Z",
       "turns": 3,
-      "api_calls": 12,
+      "api_calls": 27,
       "usage": {
-        "input_tokens": 28,
-        "output_tokens": 12204,
-        "cache_read_input_tokens": 1180170,
-        "cache_creation_input_tokens": 146589
+        "input_tokens": 58,
+        "output_tokens": 49991,
+        "cache_read_input_tokens": 4290030,
+        "cache_creation_input_tokens": 233889
       },
-      "peak_context_tokens": 168140
+      "peak_context_tokens": 255440
     }
   ],
   "log": {
-    "sha256": "53f4bb6b67e3698372032841a762ce3a50bbfc3dd849a2e6d78cecd4e6266656",
-    "bytes": 12721754,
-    "lines": 10792,
+    "sha256": "b639e81cfeb62e1d0409812f59d38441aec634972a5439ae86d45f2c3f456fe7",
+    "bytes": 12961820,
+    "lines": 10960,
     "gzip_bytes": null,
-    "cutId": "bf84d2344653d777407d00981dd67e8388b43c54e1fd455928fcd4ba0f68adca",
+    "cutId": "9ceebf17cdce2209e465a2702b05a7349e1b70fb9395b415a17af7fd8dc67442",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1193,6 +1193,14 @@
       "summary": "Stop the quick tests when jj can't say what changed",
       "body": "`test_costs.py run --changed` asks `jj log` for the parents of the working copy, and that command is also what records the files on disk. If it failed, the run took the empty answer as \"no parents\" and went on. It then missed new edits, could print \"nothing to run for what changed\" and ended with 0. In a merge it missed everything that the merge brought in. Since the slower tests only run at the user's word, these quick tests are the only ones that run before a landing.\n\nNow the run ends with the error that jj gave, as it already did for a failed `jj diff`. `factory change check`, which uses the same selection, stops with it too.\n\nA unit test covers an ordinary change, a merge, and a failure of the second call that names the parents. All three failed before the fix. A trial with a stand-in `jj` whose `log` fails ends both commands with the error and exit 1. All 170 quick test files pass. The slower tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "53f4bb6b67e3698372032841a762ce3a50bbfc3dd849a2e6d78cecd4e6266656"
+    },
+    {
+      "change_id": "mrwwtrlpkpywkvrlrzzzpqmsyqnlxsku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say what commit --only leaves out of a merge, and refuse conflicts",
+      "body": "`sync.py commit --only` in a merge makes a commit on the merge's first parent. On the path through the commit writer it didn't say so, and a commit that was meant as a merge ended up with one parent. It also took each named file as it was on disk. A file that both sides had changed went in with the other side's lines, under this commit's message. Naming a file whose conflict was settled put the conflict markers back on disk. A file with unresolved conflicts was committed as it was, because conflicts were only looked for in commits with several parents. In the shared checkout, `--only` in a merge was refused with a message about another parent, although the guide promises that it works.\n\nThe writer now follows the rule of the older path. It takes only the change that was made on top of the merge, as it stands on the first parent. A change that doesn't stand there alone is held back and named, stays uncommitted, and the command exits 1. That includes a conflict settled in the merge, which belongs to the merge. The output and the receipt name the side that stays out and say that the whole merge is committed without `--only`. `factory change commit` passes both on. A named file with an unresolved conflict is refused, whatever the number of parents.\n\nThree tests build such a merge in a throwaway repository, in a private workspace and in the shared checkout. They failed before the change, and they also check that no file on disk is written. All 165 quick test files pass. The slower tests were not run, among them the older tests of the commit writer.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b639e81cfeb62e1d0409812f59d38441aec634972a5439ae86d45f2c3f456fe7"
     }
   ],
   "logs": {
@@ -1958,6 +1966,15 @@
       "lines": 10792,
       "gzip_bytes": null,
       "cutId": "bf84d2344653d777407d00981dd67e8388b43c54e1fd455928fcd4ba0f68adca",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "b639e81cfeb62e1d0409812f59d38441aec634972a5439ae86d45f2c3f456fe7": {
+      "url": null,
+      "bytes": 12961820,
+      "lines": 10960,
+      "gzip_bytes": null,
+      "cutId": "9ceebf17cdce2209e465a2702b05a7349e1b70fb9395b415a17af7fd8dc67442",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
