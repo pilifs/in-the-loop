@@ -61,6 +61,7 @@ class Judgments(unittest.TestCase):
         javadoc = {**PROMISE, "url": "https://example.org/Collection.html#remove(java.lang.Object)"}
         self.assertEqual(asked(judgment("report", **{**FULL, "promise": javadoc}, cause="https://example.org/Count.java#L3")), [])
         self.assertEqual(asked(judgment("report", **{**FULL, "promise": {**PROMISE, "url": "http://example.org"}}, cause="Count.java")), ["promise", "cause"])
+        self.assertEqual(asked(judgment("report", **FULL, program="report/Lost.java")), ["shows"], "a program that prints the right thing shows nothing")
         self.assertEqual(asked(judgment("report", **FULL, seen="cd" * 6)), ["the program has said something else since this was judged. Look again, then take out \"seen\""])
 
     def test_the_plans_answers_count_for_the_behaviour_it_predicted_and_for_no_other(self):

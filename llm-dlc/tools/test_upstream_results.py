@@ -8,10 +8,10 @@ import test_judged_results as sample
 import upstream_results as upstream
 
 PROGRAM = b"public class Lost { }"
-SHOWN = {"exit": 0, "output": "9007199254740992"}
+SHOWN, RIGHT = {"exit": 0, "output": "9007199254740992"}, {"exit": 0, "output": "9007199254740993"}
 RECORD = {"action": "draft-issue", "review": "reviewed", "interpretation": "breach", "revisit": "Ask again after the next release."}
 ROW = {**sample.ROW, "confirmation": RECORD, "needsReview": False}
-SHORT = {**sample.judgment("report", **sample.FULL), "program": "report/Lost.java"}
+SHORT = {**sample.judgment("report", **sample.FULL), "program": "report/Lost.java", "shows": SHOWN["output"]}
 EARLY = dict(standing={**sample.release("same")["standing"], "hasChange": False, "claims": {"q6": "as before the change"}})
 
 
@@ -36,11 +36,15 @@ class Steps(unittest.TestCase):
         self.assertNotEqual(self.step(found=release({"of": "another job"}), judgment={**SHORT, "release": "Not available."})[0], "file")
 
     def test_a_program_has_to_show_it_where_it_happens(self):
-        early = release(EARLY)
+        early = release(EARLY, release=RIGHT)
         self.assertEqual(self.step(found=early)[0], "file")
         early["programs"]["report/Lost.java"].pop("merge")
         self.assertEqual(self.step(found=early), ("program", upstream.GONE), "the release alone shows nothing before it has the change")
+        self.assertEqual(self.step(found=release(release=RIGHT)), ("program", 'Its program does not print "9007199254740992"'), "the claim happens there")
+        self.assertEqual(self.step(found=release({"programs": {}, "problem": "it has no release"}), judgment={**SHORT, "release": "Not published."}),
+                         ("program", "The last check stopped: it has no release. Once that is solved: " + upstream.ASK["check"]))
         self.assertIn("does not compile", self.step(found=release(release={"problem": "it does not compile: ';' expected"}))[1])
+        self.assertEqual(self.step(found=release({"standing": {**EARLY["standing"], "comparable": False}}))[0], "file", "it can say so where the controls can't")
 
 
 class Reports(unittest.TestCase):
@@ -53,7 +57,7 @@ class Reports(unittest.TestCase):
                      "Expected: Counts every widget ([documentation](https://example.org/docs))."):
             self.assertIn(part, text)
         self.assertNotIn("Nobody has so many.", text, "what speaks against a report is for the user")
-        early = self.written(release(EARLY, release={"exit": 0, "output": "9007199254740993"}), outcome="ask", promise="none: nobody says so")
+        early = self.written(release(EARLY, release=RIGHT), outcome="ask", promise="none: nobody says so")
         for part in ("Seen with a build of #7 (`bbbbbbbbbbbb`)", "does not have the change yet. With `org.acme:widgets:7.1.0` it prints:\n\n```\n9007199254740993", "Is this intended? Nobody has so many."):
             self.assertIn(part, early)
         self.assertNotIn("Expected:", early)

@@ -62,7 +62,8 @@ OUTCOMES = {
 }
 CHOOSE = '"outcome": ' + "; ".join(f"{name} ({outcome.means})" for name, outcome in OUTCOMES.items())
 ASKED = ("promise", "notice", "attack")
-KEYS = {"claim", "outcome", "title", "why", "against", "cause", "sameAs", "upstream", "release", "program", "next", "origin", "surface", "seen", *ASKED}
+KEYS = {"claim", "outcome", "title", "why", "against", "cause", "sameAs", "upstream", "release", "program", "shows", "next", "origin", "surface", "seen", *ASKED}
+SHOWS = '"shows": a piece of the program\'s output that only the defect prints'
 OURS = held_results.OURS
 PROGRAM = release_check.PROGRAM
 
@@ -197,6 +198,8 @@ def missing(case: str, row: dict, claim: dict, judgment: dict, release: dict | N
         said.append('"sameAs": name a different claim or candidate')
     if "program" in judgment and not PROGRAM.fullmatch(str(judgment["program"])):
         said.append('"program": report/NAME.java in the case, without a package')
+    if "program" in judgment and not words(judgment.get("shows")):
+        said.append(SHOWS)
     if "release" in judgment and not words(judgment["release"]):
         said.append('"release": say what is known about the release')
     for key, choices in (("origin", reports.CHOICES["origin"]), ("surface", reports.CHOICES["surface"])):
@@ -543,5 +546,6 @@ def told(answer: dict) -> list[str]:
                   *(f"  {COMPLETE[key][1]}" for key in ("title", "why", "against", "upstream")),
                   '  For what the plan has not answered yet: ' + ", ".join(ASKED),
                   '  For a report or a question: "program", a file report/NAME.java in the case that shows it by itself with the published JARs',
+                  f"  With a program: {SHOWS}",
                   '  If it helps: "cause" (a link to the line), "sameAs" (another claim or RC with the same cause)']
     return lines or ["nothing to judge here"]

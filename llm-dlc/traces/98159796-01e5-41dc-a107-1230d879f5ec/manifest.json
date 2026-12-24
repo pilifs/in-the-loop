@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-24T01:01:46.174Z",
-  "duration_seconds": 188523,
+  "ended": "2026-12-24T01:02:06.695Z",
+  "duration_seconds": 188543,
   "stats": {
     "turns": 79,
-    "api_calls": 1721,
-    "tool_calls": 2935,
+    "api_calls": 1722,
+    "tool_calls": 2936,
     "tool_errors": 48,
     "compactions": 27,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 3576,
-      "output_tokens": 4329450,
-      "cache_read_input_tokens": 564592485,
-      "cache_creation_input_tokens": 12953064
+      "input_tokens": 3578,
+      "output_tokens": 4331226,
+      "cache_read_input_tokens": 565127641,
+      "cache_creation_input_tokens": 12959668
     }
   },
   "tools": {
-    "Bash": 2833,
+    "Bash": 2834,
     "Write": 24,
     "Read": 22,
     "Agent": 19,
@@ -447,24 +447,24 @@
     {
       "index": 27,
       "started": "2026-12-24T00:27:39.730Z",
-      "ended": "2026-12-24T01:01:46.174Z",
+      "ended": "2026-12-24T01:02:06.695Z",
       "turns": 0,
-      "api_calls": 108,
+      "api_calls": 109,
       "usage": {
-        "input_tokens": 220,
-        "output_tokens": 163681,
-        "cache_read_input_tokens": 36413297,
-        "cache_creation_input_tokens": 513607
+        "input_tokens": 222,
+        "output_tokens": 165457,
+        "cache_read_input_tokens": 36948453,
+        "cache_creation_input_tokens": 520211
       },
-      "peak_context_tokens": 535158
+      "peak_context_tokens": 541762
     }
   ],
   "log": {
-    "sha256": "4580ae8a531eeeb63f26c14cca6b47637616c0b8129c8b3ceb0279feadd195ae",
-    "bytes": 27658723,
-    "lines": 20565,
+    "sha256": "4de66af0fc2a6e3b034be99611c9222e65e97a78514799e9b63f5a84544ecb17",
+    "bytes": 27679520,
+    "lines": 20573,
     "gzip_bytes": null,
-    "cutId": "2e97fae9bddccda2cdfb2711d4ce4e0a60982715d36bb9c1a38f75f30297ca7e",
+    "cutId": "c43849af2ab332fbb66849b43be0a5b119991de4eccea8344e7177834f013928",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1845,6 +1845,14 @@
       "summary": "Keep a returned release check out of its case's review",
       "body": "A release check leaves release.json in a run folder of its case. The landing took that folder for new evidence. The case would have been reviewed and published again without anything new in it, and its recorded judgments could have been marked as outdated.\n\nA check of a single case also named itself a job of that case. The case's review and its safety answer wait for all such jobs.\n\nNow a result that only holds release.json renews the list of results and asks for no review, and a release check names no case.\n\nAll 1,501 recorded landings still get the same answer, and a new test covers both kinds of results.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4580ae8a531eeeb63f26c14cca6b47637616c0b8129c8b3ceb0279feadd195ae"
+    },
+    {
+      "change_id": "vzqvoztsrynynzsqoyorynqqtmzzxzmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Offer a report only when its program shows the defect",
+      "body": "While rehearsing the next reports, one program printed the right result, and the list still called its report ready. Nothing compared the output with the claim.\n\nA judgment with a program now has \"shows\", a piece of the output that only the defect prints. The list looks for it on the newest release where the claim still happens there, and otherwise also on the merge. So it also finds a defect on a release whose controls behave differently. The five earlier judgments have the field too.\n\nA release check that stopped as a whole is now named with its reason. Before, the list suggested the same check again.\n\n17 focused tests passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4de66af0fc2a6e3b034be99611c9222e65e97a78514799e9b63f5a84544ecb17"
     }
   ],
   "logs": {
@@ -2637,6 +2645,15 @@
       "lines": 20565,
       "gzip_bytes": null,
       "cutId": "2e97fae9bddccda2cdfb2711d4ce4e0a60982715d36bb9c1a38f75f30297ca7e",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "4de66af0fc2a6e3b034be99611c9222e65e97a78514799e9b63f5a84544ecb17": {
+      "url": null,
+      "bytes": 27679520,
+      "lines": 20573,
+      "gzip_bytes": null,
+      "cutId": "c43849af2ab332fbb66849b43be0a5b119991de4eccea8344e7177834f013928",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

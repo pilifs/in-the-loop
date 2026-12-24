@@ -29,12 +29,13 @@ LINK = 7500    # GitHub refuses a longer address, and then the text is copied by
 
 
 def seen(row: dict, judgment: dict, release: dict | None) -> tuple[dict, dict | None]:
-    """What the judgment's program printed everywhere, and the run that shows the result: on the newest release where it still
-    happens, and otherwise on the merge."""
+    """What the judgment's program printed everywhere, and the run that shows the result. Where the claim still happens in the
+    newest release, that is the only one that counts. Otherwise the merge can show it."""
     if not judged.matches(row, release):
         return {}, None
-    ran = release.get("programs", {}).get(judgment.get("program"), {})
-    return ran, ran.get("release" if judged.newest(row, release)[0] == "reproduced" else "merge")
+    ran, sign = release.get("programs", {}).get(judgment.get("program"), {}), judgment.get("shows")
+    places = ("release",) if judged.newest(row, release)[0] == "reproduced" else ("release", "merge")
+    return ran, next((ran[place] for place in places if sign and sign in ran.get(place, {}).get("output", "")), None)
 
 
 def step(row: dict, judgment: dict | None, release: dict | None, program: bytes | None) -> tuple[str, str]:
@@ -52,10 +53,14 @@ def step(row: dict, judgment: dict | None, release: dict | None, program: bytes 
         return PROGRAM, WRITE
     ran, shows = seen(row, judgment, release)
     if ran.get("sha256") != hashlib.sha256(program).hexdigest():
-        return PROGRAM, ASK[CHECK]
-    if not shows:
+        # A check that failed as a whole ran no program either. Asking again without a change would go round in circles.
+        stopped = f"The last check stopped: {release['problem'].rstrip('.')}. Once that is solved: " if "problem" in (release or {}) and not ran else ""
+        return PROGRAM, stopped + ASK[CHECK]
+    if shows:
+        return FILE, ""
+    if not (ran_there := ran.get("release" if judged.newest(row, release)[0] == "reproduced" else "merge")):
         return PROGRAM, GONE
-    return (PROGRAM, f"Its program shows nothing: {shows['problem']}") if "problem" in shows else (FILE, "")
+    return PROGRAM, "Its program " + (f"shows nothing: {ran_there['problem']}" if "problem" in ran_there else f'does not print "{judgment.get("shows")}"')
 
 
 def strength(row: dict, answers: dict) -> tuple:

@@ -122,6 +122,8 @@ If a later job or release says something else, `result judge` asks again.
 
 A maintainer wants to see it happen. Write one Java file without a package, `report/NAME.java` in the case, and name it in
 the judgment: `"program": "report/NAME.java"`. Ten lines are often enough.
+Next to it, `"shows"` quotes a piece of its output that only the defect prints. No result is offered to the user before
+the program has printed that, so make sure the right output doesn't contain it too.
 
 - **It needs the published JARs and nothing else.** Start from the case's caller and leave out what the defect doesn't need.
 - **It prints what happens.** What should happen stands in the promise.
