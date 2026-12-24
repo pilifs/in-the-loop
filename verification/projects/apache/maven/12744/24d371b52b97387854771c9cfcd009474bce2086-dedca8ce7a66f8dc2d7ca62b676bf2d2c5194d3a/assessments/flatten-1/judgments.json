@@ -1,0 +1,20 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "keep",
+   "outcome": "intended",
+   "title": "With flattening the consumer POM leaves out profiles for another packaging",
+   "why": "The description of the pull request said they would stay. A review asked to drop them, because they can never become active and keep the POM from being written as version 4.0.0.",
+   "promise": {
+    "says": "Profiles with a non-matching packaging activation are dropped entirely, since they can never activate for this artifact's fixed packaging",
+    "url": "https://github.com/apache/maven/blob/dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/impl/maven-core/src/main/java/org/apache/maven/internal/transformation/impl/DefaultConsumerPomBuilder.java#L576",
+    "from": "documentation"
+   },
+   "attack": "no: a profile that can never become active is left out",
+   "seen": "2d8cfb9dd289"
+  }
+ ]
+}

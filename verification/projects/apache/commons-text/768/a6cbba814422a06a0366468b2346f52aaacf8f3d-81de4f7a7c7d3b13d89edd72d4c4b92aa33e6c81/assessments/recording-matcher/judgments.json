@@ -1,0 +1,16 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "exterior-reads",
+   "outcome": "harmless",
+   "title": "The default isMatch reads characters outside the range it was given",
+   "why": "For a CharSequence the default copies the whole text into an array before it asks the matcher.",
+   "against": "The matcher still gets the right range. Only a text that is expensive to read makes a difference.",
+   "attack": "no: nothing outside the range reaches the result",
+   "seen": "ab1938a90bcd"
+  }
+ ]
+}

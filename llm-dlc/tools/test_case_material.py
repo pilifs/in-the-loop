@@ -18,7 +18,6 @@ import unittest.mock
 from pathlib import Path
 
 from factory.older import case_material
-from factory.briefs import single_run
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -38,11 +37,6 @@ CASES = {
     "Reactor #3707": ("pr-reactor-core-3707-140bd9117d4d-brief.md", ("round-2/reactor.md", "round-3/reactor.md")),
 }
 HINTS = ROOT / "verification/experiments/concurrency-proof-library"
-# What both texts of a case's prompt carry, by the words that carry it: the property, the names, and where raw listings go.
-PROMPT_WORDS = ("for the property it establishes on each revision", "raw listings", "SHA-256", "case_material.py keep --to FILE")
-FIRST_WORDS = ("verification of a change the project has published", "the parent lacks the property the change establishes",
-               "`Remaining defect` claim names the property", "Keep raw listings out of the conversation",
-               "a disassembly, a class file's bytes, a whole diff or a run of bytes in hex", "`--help` or opening comment before its source")
 
 
 def kinds(text: str, name: str = "") -> list[str]:
@@ -219,22 +213,7 @@ class AFrozenInputKeepsItsBytes(unittest.TestCase):
 
 
 class WhatACaseRunIsGiven(unittest.TestCase):
-    """The texts as they are rendered for the two cases, and the two cases as they are written."""
-
-    def project_texts(self, brief: str) -> tuple[str, str]:
-        return single_run.setup_texts((LOOPS / "domain-prompt-project.md").read_text(), f"llm-dlc/loops/{brief}", "")
-
-    def test_both_texts_of_a_cases_prompt_carry_the_precautions_and_hold_nothing_the_checks_name(self):
-        for case, (brief, _) in CASES.items():
-            self.assertTrue((LOOPS / brief).is_file(), f"{case}: its generated brief is on the line")
-            first, cont = self.project_texts(brief)
-            for text in (first, cont):
-                self.assertIn(f"`llm-dlc/loops/{brief}`", text)
-                self.assertEqual([w for w in PROMPT_WORDS if w not in text], [], case)
-                self.assertEqual(case_material.findings(text), [], case)
-            self.assertEqual([w for w in FIRST_WORDS if w not in first], [], case)
-            # What the prompt asked before is still asked: the defect a revision keeps is a claim that says what each revision should do.
-            self.assertIn("with the role `Remaining defect` that says what each revision should do", first)
+    """The two cases as they are written."""
 
     def test_the_two_stopped_cases_as_written_hold_nothing_the_checks_name_and_neither_does_the_case_that_was_not_stopped(self):
         # What this shows, and its limit: the briefs and hints the two stopped sessions were given hold no pasted

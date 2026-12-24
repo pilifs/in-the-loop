@@ -3,6 +3,7 @@ lines check for a person themselves."""
 from ..run import PERSON, command
 
 SYNC, JOBS, RUNS = "python3 llm-dlc/tools/sync.py", "python3 jobs/pipeline.py", "python3 llm-dlc/tools/single_run.py"
+HELD = "python3 llm-dlc/tools/held_results.py"
 
 
 @command("source allow", PERSON, person=f"{JOBS} sources allow URL --reason TEXT")
@@ -18,6 +19,16 @@ def source_replace(gone, stand_in):
 @command("run message", PERSON, person=f"{RUNS} message NAME TEXT")
 def run_message(name, text):
     """Change what a run is told when it continues."""
+
+
+@command("result clear", PERSON, person=f"{HELD} clear ID --why TEXT")
+def result_clear(id):
+    """Say that a held case is no security problem."""
+
+
+@command("result keep", PERSON, person=f"{HELD} keep ID --why TEXT")
+def result_keep(id):
+    """Keep a held case and its sessions' logs on this machine."""
 
 
 @command("redaction approve", PERSON, person=f"{SYNC} allow approve ID")

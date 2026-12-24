@@ -772,9 +772,13 @@ def session_context(folder: Path, client: str, session: str) -> dict:
     return {**unknown, "basis": "its log holds no model call's usage"}
 
 
+JUDGE = ("When a comparison refutes a claim, or confirms a defect it predicted, judge that result before you finish: "
+         "python3 factory result judge CASE.")
+
+
 def proof_guidance(queued: dict) -> str:
     """Domain ownership for this leg, delivered beside the person's first and continuation messages."""
-    guidance = ownership(queued)
+    guidance = "\n\n".join(filter(None, [ownership(queued), JUDGE if queued.get("phase") == "domain" else ""]))
     if open_domain(queued):
         return (guidance + "\n\nThis brief runs until a person holds it. Treat milestones as a foundation for "
                 "further work. Record progress and evidence in the results page without declaring completion. "

@@ -1793,6 +1793,238 @@
       "log_sha256": "9d74188c17c308f5416b745bebd6631e447a5502928d7f5acd45df338458062c"
     },
     {
+      "change_id": "yozruumrwoszyzpqlrsozztmyzmpznxl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold a result that might be a security problem for a person",
+      "body": "The repository is public, and nobody asked whether a proof result is a security problem before it left this machine. Now an agent has to answer that question, and it can stop a case at once.\n\nThe question: could somebody use this to harm people who use the project? A predicted defect needs \"attack\": \"no: REASON\" in plan.json before a job runs. A new judgment needs it in its proposal. A push stops at a new finding that has no answer. Findings that are public already are not asked again.\n\nThe stop: python3 factory result hold CASE --why TEXT. While a case waits it cannot land, what its jobs measured is not pushed, and no session log is uploaded. The reason and a copy of the case stay in ~/.local/state/in-the-loop/held. Refusals name only a number such as H1, because an agent's log can become public. Only a person at their own terminal reads the reason and decides, with llm-dlc/tools/held_results.py. factory now shows what waits.\n\nLimit: the values a job measured can still be pushed before anyone has judged them. They name neither the program nor the claim.\n\nVerified by 10 new tests, one with a real push and the check before landing in a throwaway repository, the 156 quick tests this change reaches, a dry run of the push of the real line, and a replay over the 181 reviews published since 13 December: the check would have asked about 27 findings, one or two per brief.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "93e12e82c98b845e710c2c263ad490c581e341f159cea0e4a500ffdfeac5b033"
+    },
+    {
+      "change_id": "rmurtzppnmtnlkytkzswrzzzptvzupxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run a case's own program on the newest release",
+      "body": "A maintainer first wants to know whether a defect still happens in a version people can use. Until now one of our cases was ever run on a release, by hand. python3 factory result check CASE ... submits one job that runs each case's saved program, with all its controls, on the newest published JARs and leaves runs/JOB/release.json in the case.\n\nThe published JARs take the place of what the setup built. Other JARs stay as they were tested, except snapshots, which become the newest release of their line. The controls decide whether the release can be compared at all. The pull request's own claim says whether the release has the change yet, so a defect that a change brings in can still be reported before it is released. If the newest release can't be compared, the newest one of the tested line is tried.\n\nDownloads go through the machine's one fetch queue, with its checksums and its pool, and only to Maven Central. The programs then run without a network. verification/upstream-projects.json names the Maven group of the projects whose build doesn't say it.\n\nA held case no longer stops the collector: what a job measured may reach the line, and is only kept from leaving this machine.\n\nVerified by 6 new tests, one with a real JDK, the 140 quick tests this change reaches, and an offline trial with the JARs already on this machine: of 46 open cases that could run at all, 37 were comparable, and the ones that had been checked by hand gave the same answers.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a11b4448c66fa6c2b30bc4dde6dc853a345ef6dd54b3c680c114f2340567ef5b"
+    },
+    {
+      "change_id": "yrlszzuzqlvsqvxrxpwptokzmmspmups",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let nothing of a held case leave until a person names it",
+      "body": "The review of the first version found four ways past the hold. Git lists only new contents, so a held file with the same bytes as an older one, or one that a later commit takes away, went out unseen. The check now follows every path in every outgoing commit. A record with a damaged repository or case was skipped, and now stops everything. A second session that saw the case was forgotten after a decision, and now keeps its log here too. A nested public/comparison.json counted as mere registration, although it holds the questions and their input.\n\nOne more was my own. I had let everything below runs/ go out once a person kept a case, because I took it for values only. It isn't: many of those files hold statements, inputs or program text, and a job's own record repeats what the program said. Such files may still reach the line, since the collector puts every result there at once. They leave this machine only when the person who keeps the case names them, for example with --may-go runs, and the job's record leaves with them.\n\nVerified by the 9 tests of the hold, one with a real push of a reused file that a later commit removes, by the 139 quick tests this change reaches and by 64 replays. The first commit of this series speaks of 10 new tests. There were 9.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fb265cccb9155ade6a62c415314f19c3e9fd9dc264d03b2686e228a2c7de8d71"
+    },
+    {
+      "change_id": "zpxpoptqynprlltnuoqmnnmykrlpmrtw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Judge a proof's results in a few answers instead of 27 fields",
+      "body": "Agents wrote every judgment as one long record: 13 texts, 7 choices and a list of checks, most of which only repeated what the case already says. 103 results have none, and one brief skipped the step altogether.\n\nNow a predicted defect answers three questions in plan.json before its job runs: who promised otherwise, who would notice what, and could somebody use it to harm people. After the proof the agent writes judgments.json in the case: an outcome, a title, why, the strongest reason against it and what a search upstream found. python3 factory result judge CASE says what is missing and fills in the rest from the case: revisions, observations, controls, the newest release, files and dates. The stored record keeps its format, so the viewer and the page need no change.\n\nAn outcome has to agree with its evidence. A report needs a promise with a link, a search and the newest release. If that release no longer does it, the outcome is repaired. A judgment is marked with what the program had said, so it can't be recorded for something else later.\n\nVerified by 9 new tests, 149 quick tests and a replay of all 36 judgments recorded so far: shortened to these answers, each comes back with the same status, origin and reading. The short form is stricter for six of them, which had never been searched for upstream.\n\nIncludes the review fixes of the hold and the release check that this builds on.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bf8e3591354b14af3ef281246bf402b73bd2ebe801909e950463d14bf71ec966"
+    },
+    {
+      "change_id": "olstyspqyzloozqmpyowopmnpmpvlutq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record a case's judgments when the case lands",
+      "body": "Until now an agent handed a frozen request to the watcher, who recorded it with a command of its own, so a judgment could get lost on the way. Now judgments.json lands with its case. The step that rebuilds the page of findings after a landing fills in the records and writes them in the same commit. The same files always give the same records, so asking again adds nothing. If a newer release or a later job says something else, the record gets a new revision or the judgment is asked for again. A person's word on a report stands.\n\nThe push check now also takes the security answer from judgments.json. Without that a judged case could not have left before it was recorded.\n\nThe guide is one path of three commands instead of 2,100 words, and four other pages point at it instead of repeating it. Every domain run is told one sentence about it, and staging a review names the next command. The rehearsal's disclosure question moved to the page on publication. The project prompt is retired: no waiting brief uses it, and the last ones that did are finished.\n\nVerified by a new test that lands a judgment through the real writer in a throwaway repository, repeats it and declines the report as a person, by 149 quick tests and 71 replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d6177d747f21d861157139c0985743f39e674e99849e315ff3078a8399ac05a1"
+    },
+    {
+      "change_id": "vwttultlymmnylmqrsnmrxvumrqoyxsv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Join the review fixes of the short judgments with their recording",
+      "body": "The review made the short form stricter: two answers for one claim are refused, a held case isn't shown, a release check counts only for the job and revisions it measured, and results of one cause point at the first of them. The step that records landed judgments now applies the same rules. It records the judgments that were complete and names the others, so one unfinished answer holds up nothing else.\n\nAlso corrects the change ID in the retirement entry of the project prompt.\n\nVerified by 11 tests of the judgments, the test through the real writer, 150 quick tests and 71 replays. All 36 earlier judgments still come back with the same status.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "616e02cd8bf54accfd99e5a7bfd52e9b6bfd56e396c3415e24bbd119485dfce1"
+    },
+    {
+      "change_id": "mtpplumqzkxrryopvzuorkktouquokru",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line with the saved decisions and the dark run",
+      "body": "Seven small conflicts, where both sides had added commands, lines or tests. The rule for what a landing triggers now lives in factory/rules/landings.py, so the one change to it moved there: judgments.json and release.json also ask for the page of findings. The setup permit test keeps the line's own fix for a machine with little free disk space.\n\nVerified by 180 quick tests and 77 replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b408d520373ff527aa4ff581a65b2e65df04a123ab19f799bfa2db21b4fdf9f1"
+    },
+    {
+      "change_id": "xupromswvqyyrqyrrssoukqvswnqlulk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take in the check that a safety answer fits its observation",
+      "body": "From the review: an answer in judgments.json counts for a push only when result judge marked it for what the program said in this very run. An old, doubled or unmarked answer no longer lets a new finding out, and a page without judgments is no longer scanned twice.\n\nVerified by the tests of the hold, the judgments and the release check, and by the one through the real writer.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "52872e0feb75ba173939c465b5caff7d8da8c5f3ae78e2f4a991a5285a6c06a2"
+    },
+    {
+      "change_id": "oknzyyxqqnrypwlunyvqyytnqyysvpum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "List what could be told to other projects, with the text ready",
+      "body": "139 results lay in one long page without an order, and each report had to be written by hand. python3 factory upstream now says what is ready for the user, the strongest first, and what waits for an agent: a run on the newest release, a judgment or a program. factory now shows it in one line.\n\nA report or question needs one small Java file in its case. The release check runs it on the newest release and on the JARs of the merge, because in 15 of 25 comparable trial cases no release had the change yet. The text comes from the judgment, the program and what it printed, and the project's form opens with it filled in. Nothing is sent. The user files a report or decides against it.\n\nEach project has a card with where it takes reports and security problems. A judgment accepts Javadoc links with brackets. result held is gone, because upstream and now show held cases.\n\nVerified by five new tests, 158 quick tests and 77 replays, and on two real cases in a private copy without network. Spring Boot #52826 throws on its tested JARs, and Spring Framework #37394 still loses the entry in 7.1.0. No release check has run as a real job yet.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "04a87e1881a167b6cc4374b4b3d81ebbdd834d754ed285bccb49a85043eacb98"
+    },
+    {
+      "change_id": "spkpuvqolvwvwuwprvyvnqmnossurqqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check a whole project on its newest release with one command",
+      "body": "python3 factory result check OWNER/NAME makes one job for every case of a project that waits for its newest release, and factory upstream PROJECT names that command once instead of once per result.\n\nresult judge shows what the plan asked the maintainers, since 25 such questions lay in a list nobody read. factory upstream also says how many older entries only the register in VF-065 has.\n\nVerified by the tests of the judgments and the list, and the quick tests with all replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "09a840eea80c578284c1305c9a3b78a78acb835df2f59ae489aecb9a63753f01"
+    },
+    {
+      "change_id": "qwrxzxkspxplvnkqklynrsuksouzzrtr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for a release only where something is left to report",
+      "body": "Judging six real cases showed what gets in the way. Three of the six defects had been reported by others, and the tool still wanted a release check for them. Now an issue or repair found upstream settles the result. The answer names the release check once instead of twice for every result, says when only that is missing, and names the assessment a claim belongs to when it is judged in the wrong folder.\n\nA report names only the project's own JARs.\n\nVerified by 17 tests of the judgments and the list, 156 quick tests, 77 replays and all 36 earlier judgments.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f4afa4da0981681b8d78718e91d6cbe3a8e85dcaeb4cffc59c5d9b6befd98b91"
+    },
+    {
+      "change_id": "ytzsxyltrwnttoslyrukvskuykpxrrxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Judge six results and write the programs for five reports",
+      "body": "The five strongest results from five projects, each with a program of a few lines: Logback #1051 rolls over an hour late or early when the clocks change, Spring Batch #5367 drops the exception in two copy methods, Spring Boot #52826 throws while listing loggers, jsoup #2615 sends the fields of a template with the form, and Resilience4j #2506 loses a permit when an event consumer throws.\n\nSpring Framework #37394, planned as the first report, is known upstream as #37484 since October. Three results of Resilience4j #2506 are known as #2542 and #2549. These are settled.\n\nThe programs for Logback, Spring Batch and jsoup were run on their newest releases, the one for Spring Boot on the tested JARs. Resilience4j's has not run yet, because its JARs are not on this machine. All five wait for one release check, which can only run after the landing.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f4afa4da0981681b8d78718e91d6cbe3a8e85dcaeb4cffc59c5d9b6befd98b91"
+    },
+    {
+      "change_id": "wzynrzmsywqmtwtrunzzzrsvkuunpquz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run the release check behind a readiness",
+      "body": "Every step of a job runs with an empty home. The check took its JARs from the machine's readiness store and its JDK from the home folder, so its first real job would have failed.\n\nNow the job asks for a readiness. Its task picks the newest releases and fetches their JARs from Maven Central through the resolver's door, and its operation names the JDK, the dependencies and the JARs that the case's own setup kept. The job then runs the programs on exactly those files, without a network.\n\nBehind a closed door, a download that failed looks like a JAR that was never published. One dropped connection was enough for a false statement about a release. The task therefore asks for one last, well-known file only when every request before it was answered. A round without that file fails, and the resolver asks again for what was missing.\n\nA resolution is now also given the results its requester was given with --use-result, because in a run a case's results are on the line and not in the agent's checkout. Of 1,020 real jobs with a readiness, three had such inputs.\n\nIn a job with several cases, one that can't be checked says why and the others go on. A newer release that couldn't be compared keeps the reasons in its note.\n\nChecked with a test that goes the whole way: a stand-in for Maven Central that drops one download, the resolver, the runner and the job with an empty home. Without the rule of the last file it claims something false about the newest version. The operation is valid for all 70 cases of the backlog, and all 1,461 of their dependencies are on this machine or have coordinates. 157 quick tests and 77 saved cases passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8c5f68e2cd078cdad62e30c044e37815a3483d23e59908e0e1e6e9d38d3c656d"
+    },
+    {
+      "change_id": "vqtmmumkpyzoqsttmytptpwormxvtnwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a returned release check out of its case's review",
+      "body": "A release check leaves release.json in a run folder of its case. The landing took that folder for new evidence. The case would have been reviewed and published again without anything new in it, and its recorded judgments could have been marked as outdated.\n\nA check of a single case also named itself a job of that case. The case's review and its safety answer wait for all such jobs.\n\nNow a result that only holds release.json renews the list of results and asks for no review, and a release check names no case.\n\nAll 1,501 recorded landings still get the same answer, and a new test covers both kinds of results.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4580ae8a531eeeb63f26c14cca6b47637616c0b8129c8b3ceb0279feadd195ae"
+    },
+    {
+      "change_id": "vzqvoztsrynynzsqoyorynqqtmzzxzmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Offer a report only when its program shows the defect",
+      "body": "While rehearsing the next reports, one program printed the right result, and the list still called its report ready. Nothing compared the output with the claim.\n\nA judgment with a program now has \"shows\", a piece of the output that only the defect prints. The list looks for it on the newest release where the claim still happens there, and otherwise also on the merge. So it also finds a defect on a release whose controls behave differently. The five earlier judgments have the field too.\n\nA release check that stopped as a whole is now named with its reason. Before, the list suggested the same check again.\n\n17 focused tests passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4de66af0fc2a6e3b034be99611c9222e65e97a78514799e9b63f5a84544ecb17"
+    },
+    {
+      "change_id": "smuuxwqyqxmlzuzmlzzwqnwsukuzqulv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind report drafts to the reviewed output and a complete run",
+      "body": "From the review of the change before (5e04d56e7c9a). The recorded judgment now holds the exact piece of output that shows the defect, so a weaker one is a different judgment and asks for a new look. A program that ends with an exception can show a defect. A failed build or an incomplete record can't. Two results with the same cause each name what they show.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4de66af0fc2a6e3b034be99611c9222e65e97a78514799e9b63f5a84544ecb17"
+    },
+    {
+      "change_id": "ykslunrwtqlqmwkywrpyxsnqmmzuvtvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the run that a review stands on",
+      "body": "A release check followed the last run in a case's folder. A review can cite an earlier run, and then the check never counted for it. The list would have asked for the same check for ever. That concerned ten of the 68 waiting cases. The check now follows the run that the review cites, and the last one only where there is no review yet.\n\nIf the controls can't compare a release, the program that belongs to the judgment can still show the defect there. That now counts as the release's answer. In the rehearsal this was Commons Collections 4.5.0. The record and the list decide in the same place whether a program shows its defect.\n\n41 focused tests passed, among them the one through the real writer. Both cases reach the user's list in the rehearsal.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c82860835d0495f12814d27d21c41d6c190838c115f36b60c66b2557eddf8226"
+    },
+    {
+      "change_id": "ttmnwmlpxyuykwzzunpnmkvwouqykpzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Judge eleven more results and write six programs",
+      "body": "Six results are worth a report, from five other projects than the first five: Commons Pool, Commons IO, Commons Collections, Spring Data Elasticsearch and jackson-core with two. Each has a small program. In a rehearsal on the JARs this machine already had, four of them showed their defect on a published release. The two others need the real check: one needs a newer release than this machine has, and the setup of the other named its JAR so that no release can be matched to it.\n\nFive results are settled. org.json has repaired four of them (#1083, #1090), and one of Logback is reported as #1087.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c82860835d0495f12814d27d21c41d6c190838c115f36b60c66b2557eddf8226"
+    },
+    {
+      "change_id": "wtxskwvtxnporlsksppmkwzlnuxvpoly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take every judged result to its end in the list",
+      "body": "Judging all open results at once showed three places where the list went round in circles.\n\nA case without a Java caller, for example one about Maven itself, can't have a program for the release check. Its result went back to judging for ever. The judgment of such a case now has \"steps\", which tell in Markdown what to do and what happens, and the report is made from them.\n\nA finished judgment was still listed as to run or to judge until its case had landed. It now says that it waits for the landing. That also holds where it replaces an older, longer record. An outcome that needs no release, such as harmless, no longer asks for a release check.\n\nA result that was put aside as harmless was called unresolved on the public page. It is now called explained, like the others that need nothing more. No recorded decision changes.\n\nThe guide says to read the discussion of the pull request first. It settled nine of 89 results.\n\n157 of 157 quick test targets and 77 replays passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "99502210e49840e627c3fa027490e75779f0e5b941ff1ef663e0aac0d1ba3e79"
+    },
+    {
+      "change_id": "pwnnmuvpromssxnoppxluqozovtwvyzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Judge the 89 results that nobody had looked at",
+      "body": "These results of earlier proofs waited for somebody to say what they are worth. Each one was compared with the source at the merged revision, with the discussion of its pull request and with what a search upstream found.\n\n55 harm nobody, and 6 are what the project wants. 5 are repaired upstream and 3 are known there. In 3 our own claim was wrong. 14 are worth a report or a question, and 3 more have the same cause as one of the reports.\n\n13 of the 14 have a small program. Ten of these showed their defect on real JARs in a rehearsal of the release check, and two more with the sources of the merged revision. The one for Caffeine's simulator makes the same calls as the measured claim and wasn't run by itself. The report about Maven has steps in words, because its case has no Java caller.\n\nEvery quoted sentence and every linked line was compared with the source. No report is offered before the release check has run on the line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "395ff49ccdfa5586c4533356b42d814f92336c460941e69b4cc95009dabdb459"
+    },
+    {
+      "change_id": "osvsquknrnptlnplvrronovuuyuzqskv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read the decisions once when judgments are recorded",
+      "body": "After the landing of a batch, its judgments are taken into the list of decisions. For every judged case that read the whole list again and checked the history of each decision. With 77 judged cases the projection took 8.3 seconds, and it would have grown with every batch.\n\nThe decisions are now read once and kept in memory until all cases are through. On the same input this takes 2.2 seconds, and both files and all messages are byte for byte the same as before.\n\nA report on something that existed before the pull request now says that it was the same before. \"Older than\" was wrong where the pull request had meant to repair it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "59eb2f6534ca91644d5e08397a74a10d32e23893aef7417a19264a4dd3d5caaf"
+    },
+    {
+      "change_id": "punokmswyuklunywmnolztxurkvlqutv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Settle the 17 results that earlier sessions had left open",
+      "body": "Each of these had been put on hold until a maintainer or a user says something, and nobody would ever have looked at them again.\n\n14 harm nobody. Three of them looked like a report at first: a writer in Jackson hides a write failure if the stream throws the same exception twice. Only the TOML format uses that writer, and since Jackson 3.3 it puts a stream in front that never fails on close, so nobody can run into it. One result is named in the pull request itself. The four results about lz4-java concern a proposal that was never merged.\n\nTwo are worth a question to Spring Boot. With include-overall-health=false the gRPC server goes on answering SERVING to a probe that names no service. And a channel that only a customizer maps to an in-process server can't be created. Both have a program, and both printed what they should in a rehearsal of the release check.\n\nThe 25 questions that plans had raised need nothing of their own. Each belongs to a case whose results are judged now.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5e989afcfe8c13e7c83e7fc284abab2259d0b14a015cbaf4e07919fb16f6e0a7"
+    },
+    {
+      "change_id": "nroskruqmwutunlpxorzzqnnnxnruoly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show findings by what their judgment says",
+      "body": "The generated page of findings told its readers to classify each one with a command that has five classes of its own. Since the judgments there were two ways to record the same decision, and the page went on calling judged results unclassified.\n\nThe page now has three parts: what is judged, grouped by the outcome, what is still to be judged, and what a plan asked or predicted without a result. It names the two commands that are in use. The 25 questions that plans raised no longer look like open work, because the judgments of their cases answer them.\n\nThe command `classify` and its path through the writer are gone. All 18 requests of that kind in the ledger were completed. Decisions that were recorded with it are still read, by this page and by the viewer.\n\nAn open result gets a fresh start when somebody gives it a new answer, unless its pull request never landed.\n\n152 of 152 quick test targets and 77 replays passed. The review of the earlier steps is part of this line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "abfbcefb01d07e8ff8db4913f9b6bbe27a72b581eff2d9cd87ed488b1928ca50"
+    },
+    {
+      "change_id": "vttqnurpxovnyzwvpxtrpxtyrmmnrlvl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give noticed things the same way to the user as results",
+      "body": "A proof often shows more than its claims ask. Such things went into a table in VF-065 by hand, without a check of the newest release, without a program and without the question about harm.\n\nThey now stand under `noticed` in the judgments.json of their case. They have a name in place of a claim and give the same answers. The release check runs their programs with the others, and `python3 factory upstream` lists them. The list reads the file itself, so no landing has to record anything. Once the user has decided, `told` holds the link of the report or the reason against it. A push stops at one that doesn't answer whether it could harm people.\n\nWhere no case has the JARs, verification/noticed/OWNER/REPOSITORY names a JDK and the JARs. One without a version stands for its newest release.\n\nAll 31 entries of the register without a judged result were compared with the newest sources and trackers. Nine are worth telling and have a program that shows them. Seven of those ran on published releases, one on the merged build. The other 22 are repaired, known or harmless, and verification/noticed/README.md says why. Three Spring Boot rows of the table join them. Seven open results of older examples need nothing.\n\n156 of 156 quick test targets and 77 replays passed. Four of the six folders ran as a real job, with the resolver, the door and the sandbox, and a stand-in for Maven Central. The other two need a JAR that is not on this machine.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b55143f2e2081a0d1dc23ae6e2fcc1cd897333afb4019bc0e36c51aa492e8236"
+    },
+    {
+      "change_id": "ktkkyrrlulqqzqwmyotruwonqwnqmopu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show things with one cause as one line from the start",
+      "body": "Results of one cause became one line only once a landing had recorded their group. Until then the list for the user counted four of them twice or more. A result that names another one in `sameAs` now stands behind it from the start, and a circle hides nobody.\n\nA report on a release of many JARs names two of them and counts the rest. The steps of a noticed thing no longer claim that they were seen with a build. The report on Maven #12744 says what was really run: the whole Maven built from the merge, and Maven 3.10.0 for the project that depends on the library.\n\nThe guides name one place for what an older proof or an example shows, the folder of its project. The full record is left for a statement about the old result itself.\n\nA correction to the message of 0787558e2f68: of the nine older things that are worth telling, eight ran on published releases and one on the merged build.\n\n16 of 16 quick test targets and 77 replays passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "13e0578bff176e26602e9b98379fbbfad7b271277684106bcf14c93d4b2a6153"
+    },
+    {
+      "change_id": "turnzzlumtktokmulxqnxokyrxonrswo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the JGraphT program compile without a warning",
+      "body": "A maintainer runs the program the way the report says, straight from its source. The raw type in it made Java print a warning of six lines after the result. The program now names its types and prints the same two lines.\n\nTried with JGraphT 1.5.2, the newest release kept on this machine: same output, no warning. The release check runs it on the newest one.\n\nThe complete run over the series passed on dbdd4de89db9: 192 of 192 targets, 2,840 tests, 77 replays. It skipped 26 tests of the inbox laboratory, which need a setting of their own. The review ran those too, on 73cce0ef69ff: 2,866 tests without a skip.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0ef66853b498a35b95c002be5216bf80b0bf2e634abbdce5740564b65f38558d"
+    },
+    {
+      "change_id": "rtvwtyvkvnlwkowwluwmxoqznsqqpqpq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the line on today's main branch before a report",
+      "body": "Of the 39 results that looked worth telling, four had been overtaken. Jackson had repaired two of them on its main branch in December and not released them yet. Caffeine had repaired one in July. Commons IO had documented the behaviour as intended right after the merge. The search in issues and pull requests had found none of this, and for three of the four the check of the newest release would have confirmed the defect. So four reports would have been wrong or late.\n\nA report or a question now needs `cause`, the line behind it as it stands on the project's main branch that day, as a permanent link. Whoever looks it up sees a repair or a new sentence at once. Nothing is asked where the project knows the problem already, or where another result of the same cause has the line.\n\nI compared the code behind all prepared reports with today's main branches. The four are judged anew, eight reports got the line they lacked, and two point to where the code has moved. 35 remain worth telling: 33 wait for the check on the newest release, one is ready, and one is ready after the landing.\n\nFive reports quoted a sign that proved only half of what they say, such as one of two algorithms. Their signs now cover both. The review found the first of them.\n\n155 of 155 quick test targets and 77 replays passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6c7b5d80caf7176f296a46b6a10c2fcea04e6bba9f2f748e511c7cf7c8943a7e"
+    },
+    {
+      "change_id": "totslmtpozxlxozttnnkslnpmzsomwnx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Look at the main branch when a report is opened",
+      "body": "Weeks can pass between a judgment and the moment the user files it, and projects repair things meanwhile. `factory upstream show` now compares the lines around the cause with the project's main branch at that moment. It says that the code is the same, or puts LOOK FIRST with a link on top, or says that the branch could not be read. It makes two plain requests to GitHub and sends nothing.\n\nTried on real links: the rule in Spring Boot is unchanged, the line in Caffeine that was repaired in July is reported as changed, and a file that no longer exists as not found.\n\n151 of 151 quick test targets and 77 replays passed. The slow tests passed on the commit before the review's last one: 171 of 171 targets, 2,559 tests, none skipped.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "82042bb5a40d3162a5e7a4aa785e4bb9a2255e2662c1459dc1cc26d887d59070"
+    },
+    {
+      "change_id": "lvumssyznvpmxylptrrvrxxmqyonvxry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say again what the command under a filed report is for",
+      "body": "The guide showed the command that notes a decision without the words that introduce it. Read alone, it looked as if the command sent the report.\n\nThe live comparison ran over all 35 prepared reports: every cited line is the same on its project's main branch on 24 December. The line in Caffeine that was repaired in July is reported as changed.\n\n168 of 168 test targets passed with the slow ones, 2,540 tests, none skipped.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ca1a6760463edc400bf8ef9875689c796bb30209bcd08fd85853a2af9ba71f19"
+    },
+    {
       "change_id": "vrknsutpypxzulkrouyyyrqtrlutlryy",
       "commit_id": null,
       "immutable": false,
@@ -1802,12 +2034,39 @@
     }
   ],
   "logs": {
+    "00ca5b47f5e41d5983f544cee76e497343deb975bb762712410856cebcf60c46": {
+      "bytes": 2233992,
+      "lines": 856,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d604e8464c5da439f6a79eb1dca048bd51a5689cf85949a6abb7ca5c142cf5c2",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a96f153b0d2ded70f",
+      "generation": 1
+    },
+    "04a87e1881a167b6cc4374b4b3d81ebbdd834d754ed285bccb49a85043eacb98": {
+      "bytes": 25695986,
+      "lines": 19026,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ef3aff486f87333683e3e8755f18a7c82cf62d7fe4d4e7f34765ee6d8f476cf3",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "08821b445d6a1db7327277fee338bcf1dba3a0e0fbd866ab1bdc0c2fbd113b4f": {
       "bytes": 6546563,
       "lines": 4821,
       "gzip_bytes": null,
       "url": null,
       "cutId": "673af41669ef16da84ba867411598c22e3585467bd44e24b568179cbbc99aaa6",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "09a840eea80c578284c1305c9a3b78a78acb835df2f59ae489aecb9a63753f01": {
+      "bytes": 25803940,
+      "lines": 19115,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f605cd8827edc04ba2df7701adaebbd91e4893b3fe14fe2db2817c3e028f4d08",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -1838,6 +2097,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "0ef66853b498a35b95c002be5216bf80b0bf2e634abbdce5740564b65f38558d": {
+      "bytes": 31492852,
+      "lines": 23150,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5a6028465eedf037022356b580fcc7281b696efa0e979476dd6be3e5cc07b0db",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "11938ce43d54f7cec9b075c028aa289a70334d9dade5d1a3d58b72e847b8ae52": {
       "bytes": 6817,
       "lines": 29,
@@ -1847,12 +2115,30 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-aac4c95969fe7843e",
       "generation": 1
     },
+    "13e0578bff176e26602e9b98379fbbfad7b271277684106bcf14c93d4b2a6153": {
+      "bytes": 31271866,
+      "lines": 22896,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "814be94cd27763b7927a7b342ca7d6eb2f44a1a6c0ad6c9b91ef7de769fb8d02",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "14a559e0f5346df45d4d844b3dd5c01afc666b078dacd8fafe52750fc1d6f841": {
       "bytes": 7808470,
       "lines": 5735,
       "gzip_bytes": null,
       "url": null,
       "cutId": "63ff40ef697e62132ca787f8c3193c544a9197e416b76a8a9cbfba1f8a0506e4",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "16aa2a5cbe0ce82bf0cb7808ffa37fa24f16de02faea1c5774af803e127f8e98": {
+      "bytes": 16563581,
+      "lines": 12432,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a69bdf53b09ad57a943a175b3852c3bb01a97078b24a436a03bda88d3cce9479",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -1865,6 +2151,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "1abe058ccdd68c977d35e53709d419ff7de80d791c9d52d49c8171925de764fd": {
+      "bytes": 18780686,
+      "lines": 14254,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c03fcbdf11b40cfe4fd487e75a6b71eb3d327747a7176f1fecaabc6e2973c46f",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "1acb99c3e241695883d0d5b5e97a429e6cf161d38fd9b726926e39169f45170a": {
       "bytes": 16000186,
       "lines": 11825,
@@ -1874,6 +2169,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "1c0e3b33c910efaa146c910c55e68ec671f3c78f415e551160e4f28d1248c7ac": {
+      "bytes": 2273575,
+      "lines": 1106,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ac1d45fcab61f2a5d570e5baebeed7b53a737ccdf102c37e96d23e5f3032c520",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a9edb540787e6e25d",
+      "generation": 1
+    },
     "1c469dc05bb5d5d0e49462804f936b319b11706b5302129181e8655901be0304": {
       "bytes": 4849164,
       "lines": 3240,
@@ -1881,6 +2185,15 @@
       "url": null,
       "cutId": "1fd63772c789dd39070b1c5df5b8a8c3c8aa171b630f7abe69c93752f4e9bbac",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "1cdeb2f252466936308734cc284e290e2c86556ad2489b07fbdb9bbf78b13a05": {
+      "bytes": 1821275,
+      "lines": 882,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c959e7f14da118c0839602ffd0a7cb75d9562bbea3356083dfb21b354e8d5fec",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a539a733713539782",
       "generation": 1
     },
     "1d27160568cdf80bf2ef83906a955a75192489cf782edb540e4c6938d994e87d": {
@@ -1937,12 +2250,39 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "2f8f59388fd28e9d3e027dc4aa2aee1207913711f57996912e86caa07fa23a45": {
+      "bytes": 1748400,
+      "lines": 854,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ca76625e0b12185e8f6b61bcda857ebc04398eaefb85701d78a59c71ce13c3c1",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-af170a104718a7782",
+      "generation": 1
+    },
     "37d4b21204791122844a32153fe4ca05fced84a44be11fe264bd09386f25435a": {
       "bytes": 4605822,
       "lines": 2945,
       "gzip_bytes": null,
       "url": null,
       "cutId": "e92c5d314c5981b15aab5abb0eeec5dd16497a3bb944be3356a20c9169d8cf08",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "395ff49ccdfa5586c4533356b42d814f92336c460941e69b4cc95009dabdb459": {
+      "bytes": 28835388,
+      "lines": 21336,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d5e8b82d58ffa4a001fe50bf12d783c56cca5e408591bde448f4e2dfe44b6ea1",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "401732a78fb28e2eb6fe845dec5bae8302e042e92955e424e0fcd87462036b8c": {
+      "bytes": 32134922,
+      "lines": 23745,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "88926857265a323f356608512556bee4635c9f9ee1a38fd9eedc6e493b76ad55",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -1955,6 +2295,42 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "4580ae8a531eeeb63f26c14cca6b47637616c0b8129c8b3ceb0279feadd195ae": {
+      "bytes": 27658723,
+      "lines": 20565,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2e97fae9bddccda2cdfb2711d4ce4e0a60982715d36bb9c1a38f75f30297ca7e",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "45b6cff6745810149036c3cb78e298b96199ef3833541487d097fc8651982c6f": {
+      "bytes": 1479869,
+      "lines": 753,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0d2c917a262e0ca63db32bd4ea10e55f843bab634f4d2bbf6211723e225e5dec",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-ad0544b59e7b153b1",
+      "generation": 1
+    },
+    "4be8aa468dd43ad781cb19d147a9420116d864174842c82897c52daa90a1f695": {
+      "bytes": 17084882,
+      "lines": 12914,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c30f0231a8425310340c959de4437a064e95ca91fb33fba06dc57b16d69cfdb6",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "4de66af0fc2a6e3b034be99611c9222e65e97a78514799e9b63f5a84544ecb17": {
+      "bytes": 27679520,
+      "lines": 20573,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c43849af2ab332fbb66849b43be0a5b119991de4eccea8344e7177834f013928",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "4f05363c4c3d3638e31ef2470dce976f2942566f662850aed16b2075eae7b124": {
       "bytes": 69136,
       "lines": 85,
@@ -1962,6 +2338,24 @@
       "url": null,
       "cutId": "2258ac9b94f4b4dd8e6c46ee85bd13ef7707220bc4c58e902956b10a189ff7b3",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-aea6e4ff30f004e96",
+      "generation": 1
+    },
+    "4f933eb66522fb32e18134b5c98e7d8a1f88e8d4064e16cffb6cd493c4844a0b": {
+      "bytes": 16917856,
+      "lines": 12745,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "40c3547173b5e7291f9c53d9375205d5f84bb2af39a627155afcde16f4f509bd",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "52872e0feb75ba173939c465b5caff7d8da8c5f3ae78e2f4a991a5285a6c06a2": {
+      "bytes": 25244840,
+      "lines": 18711,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5d9e9019184293171f15706555492520064537205121baacf33f36036f7a0f21",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
     "52b98d93bed4d809201f428ed028c450a7f8a7f8e52af02f4616b00a08db0f37": {
@@ -1973,12 +2367,48 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a4ed45a5949da8eb3",
       "generation": 1
     },
+    "5893193458f25c9cedcaf3c84d5e026604ca44bb1beebd38f604bdfe15bc5846": {
+      "bytes": 2660455,
+      "lines": 1218,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "dce984b6c7b9a8ed13ded9410acce34e592b9fa6fca4721d562aa8dc9b63a2b3",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-ab07da32c8e39e9cb",
+      "generation": 1
+    },
+    "59eb2f6534ca91644d5e08397a74a10d32e23893aef7417a19264a4dd3d5caaf": {
+      "bytes": 28895355,
+      "lines": 21381,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "66d4e7612d7d571144d2205ddca02a3281bf7c2f9a2908cdf502e701df643ad1",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "5aaaa413b83d357f2c412e543292b5c27a2ca75f8af3f85a07c6fccf7c591abb": {
       "bytes": 15715645,
       "lines": 11559,
       "gzip_bytes": null,
       "url": null,
       "cutId": "e4836ad27ba456cc78559e230ce290dad883e0042a9d64d86e11262c25a014d0",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "5e989afcfe8c13e7c83e7fc284abab2259d0b14a015cbaf4e07919fb16f6e0a7": {
+      "bytes": 29524440,
+      "lines": 21741,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d3be56f4f63a825eaffdea4a414bfc46fa8db9c8aa7fa157d2f16c06c62bf51e",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "616e02cd8bf54accfd99e5a7bfd52e9b6bfd56e396c3415e24bbd119485dfce1": {
+      "bytes": 24970582,
+      "lines": 18488,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "33dc1d25b8765bf4f97fa822ad0ec92f026069d792d76738709212092ed03a9c",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -1991,6 +2421,24 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "6827ae264f7bd5c80b3bb1c4fecb79a5ea14c769e25735d6be2da3c510e5bda6": {
+      "bytes": 1978006,
+      "lines": 1123,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8f78ae460da77f10a6ae72699ae1298beb11f30417c940346a4c804fbc816f30",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-ac1c765b1ee802449",
+      "generation": 1
+    },
+    "69698b1e7736ceb00dbb4f2c6940f4db3122e3e1c2f868372fe848e1d9ba6e37": {
+      "bytes": 1759769,
+      "lines": 992,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "42a9de7753829217cfdada3ab57f8bcd4acd80ee4b50449a14e1085346f9a188",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a51fc7d63fa97e519",
+      "generation": 1
+    },
     "6be490bf3bbb5273fd6e28cf5e279e53ee58d20146d20569d8b7858604324c8c": {
       "bytes": 3805942,
       "lines": 2187,
@@ -2000,12 +2448,30 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "6c7b5d80caf7176f296a46b6a10c2fcea04e6bba9f2f748e511c7cf7c8943a7e": {
+      "bytes": 31928529,
+      "lines": 23512,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "dd39bfff137558c0078f20af6045fc6248461456373b1bd0279ec3272c8a817a",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "7d38f68e5b9de1df26a11cb936ed2696850d04042b927a1ff5db56cba83d5efd": {
       "bytes": 14510487,
       "lines": 10590,
       "gzip_bytes": null,
       "url": null,
       "cutId": "561c9085a58011c7f76046660bcd8e27887f87471571293d936d65b633e7b8ce",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "82042bb5a40d3162a5e7a4aa785e4bb9a2255e2662c1459dc1cc26d887d59070": {
+      "bytes": 32047599,
+      "lines": 23631,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a3629bfefad3b20c99461b98a3affc6a6947f893a775dcd1ec4e8b4edc63a9b6",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -2054,12 +2520,48 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a8cff38626669d727",
       "generation": 1
     },
+    "8c5f68e2cd078cdad62e30c044e37815a3483d23e59908e0e1e6e9d38d3c656d": {
+      "bytes": 26965484,
+      "lines": 20052,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f0f7371011bdf65d5da34b0288a63d264d6dec3313eacbcbbb6500c09d27afce",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "8d2bd0bd01d951462b5d25ca534e58c522c5b76028d10911b6988ae3ecb22a5b": {
       "bytes": 9833539,
       "lines": 7074,
       "gzip_bytes": null,
       "url": null,
       "cutId": "6d0e9f5b8c42bf0dca84ba380f25614bf35d9c4cb9395e629a59b1325db128c5",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "92d2e8b8d5939aa6f8fe08d3c22fe8d24efbce3dca54324105da84ef771fb54f": {
+      "bytes": 110307,
+      "lines": 52,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9d2f865970972f70ae51b2b719d52eb569fbcf31257ec0379d311c069ff6bf2e",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a00d8ba0317fc9055",
+      "generation": 1
+    },
+    "93e12e82c98b845e710c2c263ad490c581e341f159cea0e4a500ffdfeac5b033": {
+      "bytes": 23433096,
+      "lines": 17526,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d08e396eb10341c5c0f63e547c91225aa9f953dc95a4ac5ce4bdc282314ca932",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "9412d943d334453babeaa3f889a3879d9777ae86a0f3a432dccb967a6eeeb98b": {
+      "bytes": 18641140,
+      "lines": 14078,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3d4159a2cf1feab02f168833a74c44ab60796fc68e089b7d57c77b08cbbd2cfc",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -2081,6 +2583,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "99502210e49840e627c3fa027490e75779f0e5b941ff1ef663e0aac0d1ba3e79": {
+      "bytes": 28800612,
+      "lines": 21299,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "bd607d6d183794b43e56fc2bf8d44762428d57fdcb674781a4a1bdbbac8c299e",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587": {
       "bytes": 6817940,
       "lines": 5071,
@@ -2099,12 +2610,39 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a20e80c05671988c7",
       "generation": 1
     },
+    "9d74188c17c308f5416b745bebd6631e447a5502928d7f5acd45df338458062c": {
+      "bytes": 21309667,
+      "lines": 16138,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "39959234f8d281b7e42d46be8cb9a70b648767491285cd420355ad2dac1e72d0",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "9f01b75a6570f33dec3fdc0e04fcf4d2bbedf2c1ea0050e7e36254fd3592ee88": {
+      "bytes": 1489266,
+      "lines": 909,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b478c70baa01d3b88d20a478cf29ae7e7c5706059f296469cb9203d330ca22a6",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a4ffadc7f9eb1cca6",
+      "generation": 1
+    },
     "9f58f7fc61b6d7e2670b941c2811a00a994d835f01a21d2877f1cdfab9e95ac9": {
       "bytes": 4760207,
       "lines": 3126,
       "gzip_bytes": null,
       "url": null,
       "cutId": "13d22cff34fc5b58a8563791b2127b47a06071cee4a8634595c6e66d88c444f0",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "a11b4448c66fa6c2b30bc4dde6dc853a345ef6dd54b3c680c114f2340567ef5b": {
+      "bytes": 23889449,
+      "lines": 17837,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e9b69f7a45b7c28755382af4d07b54f94ad205d4c5dd973e5e1e20f32c61dac4",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -2115,6 +2653,15 @@
       "url": null,
       "cutId": "24a632b853b9de0e051bb74cdb669dce776d03634e2f08771cd2ea72550c2b92",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a045fec52a78a2337",
+      "generation": 1
+    },
+    "abfbcefb01d07e8ff8db4913f9b6bbe27a72b581eff2d9cd87ed488b1928ca50": {
+      "bytes": 30074272,
+      "lines": 22074,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8591b84a2f0c074e24cc8d72fb4790e7647cb897601e15ac84af0a564bc3d3cd",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
     "af926d316819b66fcbc6c7935b0c231868ca3362ade85b0a8b64c2a081f2ec82": {
@@ -2135,6 +2682,33 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a7ecbb230ea0ffb05",
       "generation": 1
     },
+    "b408d520373ff527aa4ff581a65b2e65df04a123ab19f799bfa2db21b4fdf9f1": {
+      "bytes": 25156985,
+      "lines": 18638,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9f7d1ef8946cca93f762a8892cd003651b38bcd8ee0774b683a1a2690aad8965",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "b55143f2e2081a0d1dc23ae6e2fcc1cd897333afb4019bc0e36c51aa492e8236": {
+      "bytes": 31003605,
+      "lines": 22647,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3801ce3de2752220ca2c06cf3057473c262516673f476cd3b76ead0e28b2ecd6",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "bf8e3591354b14af3ef281246bf402b73bd2ebe801909e950463d14bf71ec966": {
+      "bytes": 24732104,
+      "lines": 18327,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6a1e8b2ca980f6cd6ae2fb70ea7519211647463847d4f36f3461ea28f8217bbb",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "c4a263b6d4c1b9eb83ce5cbc67ee58055adda8a90cf38f20ec1f427e590f6ef9": {
       "bytes": 12633652,
       "lines": 9294,
@@ -2153,6 +2727,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "c82860835d0495f12814d27d21c41d6c190838c115f36b60c66b2557eddf8226": {
+      "bytes": 27698237,
+      "lines": 20586,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e0a4eca06157e3e0180e45b3875eae5a23ab5d92ec3ebdefb3705416a913e275",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "c9ad9a7df3c49efd78d9faba5a255ab703703a455fb8870d6971a6b6cea1cf91": {
       "bytes": 4304730,
       "lines": 2715,
@@ -2162,12 +2745,30 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "ca1a6760463edc400bf8ef9875689c796bb30209bcd08fd85853a2af9ba71f19": {
+      "bytes": 32108229,
+      "lines": 23708,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "46205dccaa91cd8dcd4095a8c037b50909545afbfeaf5e918396ac2da6f85606",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "cbc32ecb0e548c16b3827a0fb8687e19b66688921a420725ba8c62a44e935b7a": {
       "bytes": 3814479,
       "lines": 2199,
       "gzip_bytes": null,
       "url": null,
       "cutId": "cdffdbfc91bcd3c0d94d683adced8f1a903e53e346b88712ed1b9c00fa07be6d",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "cd09b642c6da8221dd6f0a08b065b34492cb3651ea176be3378d9a92a9896d89": {
+      "bytes": 18468067,
+      "lines": 13939,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fcdf2ed95d6bae48e53457cb72f47e04819e4dff5bd6fa580594e463873e7b87",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -2216,6 +2817,42 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "d6177d747f21d861157139c0985743f39e674e99849e315ff3078a8399ac05a1": {
+      "bytes": 24915707,
+      "lines": 18448,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4607392c08f30ed75fb2af19907bd0033654a7036c0680d97d27b9bfedc68830",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "d7491a7239520397d9dc2ed6c606b117fc806b9a83aa594c3b2007821427bf9e": {
+      "bytes": 17708289,
+      "lines": 13512,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e785969fa8cc2fd286d61256147aeb198d694a1e31ece92d1661d27585610882",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "d94ed17890f751e27f96a7ec06f014b199c4deaadb79211c86ccabde2d89ad27": {
+      "bytes": 21014830,
+      "lines": 15817,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a9c9c8d9ebead3a06ff685b567b908f1d02f48031491500597d30fec60208394",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "dccbb3231a73820f87c11716b4b766dfa9b7ed3f5d7c078476e381f875a72e49": {
+      "bytes": 20530000,
+      "lines": 15432,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ce43c4ee1f7e295c293f4bb935a87eea355a28df3e20a7a76098e1e91ddbb1a6",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "e064a87967dc420372651b41765a3f28ccbed78a9cbefc100b096956b4d71333": {
       "bytes": 15790964,
       "lines": 11664,
@@ -2243,6 +2880,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-aadd3d0e15cbb9cda",
       "generation": 1
     },
+    "edea69fc64aae6477513ef23bb327e50f5f56aa982aa4b83ecee92600e305587": {
+      "bytes": 18535831,
+      "lines": 14013,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3df208b3dfab041a2d05354ff6177c862aff20fe1ec099a9bbb1581a8a865f87",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "ef731a54347f14e606a8b0d2223277446b12b4e8579c163c34d90f4025a80146": {
       "bytes": 7963048,
       "lines": 5844,
@@ -2258,6 +2904,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "dbef4fa08163b84e81f35d6d942fb2e26a1a998c112876fb4a87fa292e6967c0",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "f4afa4da0981681b8d78718e91d6cbe3a8e85dcaeb4cffc59c5d9b6befd98b91": {
+      "bytes": 26104247,
+      "lines": 19361,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2038c577772c195ce559020fde1a86c8823614d9aaeeaef28c16e04a2a8d12d7",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -2279,6 +2934,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a82c665ce65af2c8f",
       "generation": 1
     },
+    "fb265cccb9155ade6a62c415314f19c3e9fd9dc264d03b2686e228a2c7de8d71": {
+      "bytes": 24116805,
+      "lines": 17998,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "02bde1759c642d3a847d1b0b4066b36fe6c761428183ced0a2617de9ad746708",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "fd12c8859ea512cd291a4ac664e04bf93cf01d8767fc33abfee5cff99ceb0fa8": {
       "bytes": 14399865,
       "lines": 10464,
@@ -2286,204 +2950,6 @@
       "url": null,
       "cutId": "f528b3ae249fc5d1284a90eb994d65f213b901a79b737aab9f62c5230245a03f",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "16aa2a5cbe0ce82bf0cb7808ffa37fa24f16de02faea1c5774af803e127f8e98": {
-      "url": null,
-      "bytes": 16563581,
-      "lines": 12432,
-      "gzip_bytes": null,
-      "cutId": "a69bdf53b09ad57a943a175b3852c3bb01a97078b24a436a03bda88d3cce9479",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "4f933eb66522fb32e18134b5c98e7d8a1f88e8d4064e16cffb6cd493c4844a0b": {
-      "url": null,
-      "bytes": 16917856,
-      "lines": 12745,
-      "gzip_bytes": null,
-      "cutId": "40c3547173b5e7291f9c53d9375205d5f84bb2af39a627155afcde16f4f509bd",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "4be8aa468dd43ad781cb19d147a9420116d864174842c82897c52daa90a1f695": {
-      "url": null,
-      "bytes": 17084882,
-      "lines": 12914,
-      "gzip_bytes": null,
-      "cutId": "c30f0231a8425310340c959de4437a064e95ca91fb33fba06dc57b16d69cfdb6",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "d7491a7239520397d9dc2ed6c606b117fc806b9a83aa594c3b2007821427bf9e": {
-      "url": null,
-      "bytes": 17708289,
-      "lines": 13512,
-      "gzip_bytes": null,
-      "cutId": "e785969fa8cc2fd286d61256147aeb198d694a1e31ece92d1661d27585610882",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "cd09b642c6da8221dd6f0a08b065b34492cb3651ea176be3378d9a92a9896d89": {
-      "url": null,
-      "bytes": 18468067,
-      "lines": 13939,
-      "gzip_bytes": null,
-      "cutId": "fcdf2ed95d6bae48e53457cb72f47e04819e4dff5bd6fa580594e463873e7b87",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "edea69fc64aae6477513ef23bb327e50f5f56aa982aa4b83ecee92600e305587": {
-      "url": null,
-      "bytes": 18535831,
-      "lines": 14013,
-      "gzip_bytes": null,
-      "cutId": "3df208b3dfab041a2d05354ff6177c862aff20fe1ec099a9bbb1581a8a865f87",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "9412d943d334453babeaa3f889a3879d9777ae86a0f3a432dccb967a6eeeb98b": {
-      "url": null,
-      "bytes": 18641140,
-      "lines": 14078,
-      "gzip_bytes": null,
-      "cutId": "3d4159a2cf1feab02f168833a74c44ab60796fc68e089b7d57c77b08cbbd2cfc",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "1abe058ccdd68c977d35e53709d419ff7de80d791c9d52d49c8171925de764fd": {
-      "url": null,
-      "bytes": 18780686,
-      "lines": 14254,
-      "gzip_bytes": null,
-      "cutId": "c03fcbdf11b40cfe4fd487e75a6b71eb3d327747a7176f1fecaabc6e2973c46f",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "dccbb3231a73820f87c11716b4b766dfa9b7ed3f5d7c078476e381f875a72e49": {
-      "url": null,
-      "bytes": 20530000,
-      "lines": 15432,
-      "gzip_bytes": null,
-      "cutId": "ce43c4ee1f7e295c293f4bb935a87eea355a28df3e20a7a76098e1e91ddbb1a6",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "9f01b75a6570f33dec3fdc0e04fcf4d2bbedf2c1ea0050e7e36254fd3592ee88": {
-      "url": null,
-      "bytes": 1489266,
-      "lines": 909,
-      "gzip_bytes": null,
-      "cutId": "b478c70baa01d3b88d20a478cf29ae7e7c5706059f296469cb9203d330ca22a6",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a4ffadc7f9eb1cca6",
-      "generation": 1
-    },
-    "69698b1e7736ceb00dbb4f2c6940f4db3122e3e1c2f868372fe848e1d9ba6e37": {
-      "url": null,
-      "bytes": 1759769,
-      "lines": 992,
-      "gzip_bytes": null,
-      "cutId": "42a9de7753829217cfdada3ab57f8bcd4acd80ee4b50449a14e1085346f9a188",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a51fc7d63fa97e519",
-      "generation": 1
-    },
-    "1cdeb2f252466936308734cc284e290e2c86556ad2489b07fbdb9bbf78b13a05": {
-      "url": null,
-      "bytes": 1821275,
-      "lines": 882,
-      "gzip_bytes": null,
-      "cutId": "c959e7f14da118c0839602ffd0a7cb75d9562bbea3356083dfb21b354e8d5fec",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a539a733713539782",
-      "generation": 1
-    },
-    "00ca5b47f5e41d5983f544cee76e497343deb975bb762712410856cebcf60c46": {
-      "url": null,
-      "bytes": 2233992,
-      "lines": 856,
-      "gzip_bytes": null,
-      "cutId": "d604e8464c5da439f6a79eb1dca048bd51a5689cf85949a6abb7ca5c142cf5c2",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a96f153b0d2ded70f",
-      "generation": 1
-    },
-    "1c0e3b33c910efaa146c910c55e68ec671f3c78f415e551160e4f28d1248c7ac": {
-      "url": null,
-      "bytes": 2273575,
-      "lines": 1106,
-      "gzip_bytes": null,
-      "cutId": "ac1d45fcab61f2a5d570e5baebeed7b53a737ccdf102c37e96d23e5f3032c520",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a9edb540787e6e25d",
-      "generation": 1
-    },
-    "5893193458f25c9cedcaf3c84d5e026604ca44bb1beebd38f604bdfe15bc5846": {
-      "url": null,
-      "bytes": 2660455,
-      "lines": 1218,
-      "gzip_bytes": null,
-      "cutId": "dce984b6c7b9a8ed13ded9410acce34e592b9fa6fca4721d562aa8dc9b63a2b3",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-ab07da32c8e39e9cb",
-      "generation": 1
-    },
-    "6827ae264f7bd5c80b3bb1c4fecb79a5ea14c769e25735d6be2da3c510e5bda6": {
-      "url": null,
-      "bytes": 1978006,
-      "lines": 1123,
-      "gzip_bytes": null,
-      "cutId": "8f78ae460da77f10a6ae72699ae1298beb11f30417c940346a4c804fbc816f30",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-ac1c765b1ee802449",
-      "generation": 1
-    },
-    "45b6cff6745810149036c3cb78e298b96199ef3833541487d097fc8651982c6f": {
-      "url": null,
-      "bytes": 1479869,
-      "lines": 753,
-      "gzip_bytes": null,
-      "cutId": "0d2c917a262e0ca63db32bd4ea10e55f843bab634f4d2bbf6211723e225e5dec",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-ad0544b59e7b153b1",
-      "generation": 1
-    },
-    "2f8f59388fd28e9d3e027dc4aa2aee1207913711f57996912e86caa07fa23a45": {
-      "url": null,
-      "bytes": 1748400,
-      "lines": 854,
-      "gzip_bytes": null,
-      "cutId": "ca76625e0b12185e8f6b61bcda857ebc04398eaefb85701d78a59c71ce13c3c1",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-af170a104718a7782",
-      "generation": 1
-    },
-    "d94ed17890f751e27f96a7ec06f014b199c4deaadb79211c86ccabde2d89ad27": {
-      "url": null,
-      "bytes": 21014830,
-      "lines": 15817,
-      "gzip_bytes": null,
-      "cutId": "a9c9c8d9ebead3a06ff685b567b908f1d02f48031491500597d30fec60208394",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "9d74188c17c308f5416b745bebd6631e447a5502928d7f5acd45df338458062c": {
-      "url": null,
-      "bytes": 21309667,
-      "lines": 16138,
-      "gzip_bytes": null,
-      "cutId": "39959234f8d281b7e42d46be8cb9a70b648767491285cd420355ad2dac1e72d0",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "401732a78fb28e2eb6fe845dec5bae8302e042e92955e424e0fcd87462036b8c": {
-      "url": null,
-      "bytes": 32134922,
-      "lines": 23745,
-      "gzip_bytes": null,
-      "cutId": "88926857265a323f356608512556bee4635c9f9ee1a38fd9eedc6e493b76ad55",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "92d2e8b8d5939aa6f8fe08d3c22fe8d24efbce3dca54324105da84ef771fb54f": {
-      "url": null,
-      "bytes": 110307,
-      "lines": 52,
-      "gzip_bytes": null,
-      "cutId": "9d2f865970972f70ae51b2b719d52eb569fbcf31257ec0379d311c069ff6bf2e",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a00d8ba0317fc9055",
       "generation": 1
     }
   },

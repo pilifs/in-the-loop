@@ -3,6 +3,7 @@ import html
 from datetime import date
 import json
 import finding_confirmation as confirmation
+import held_results
 import re
 from urllib.parse import urlsplit
 
@@ -19,7 +20,7 @@ DRAFTS = {"draft-issue", "draft-question"}
 RESULTS = {"reproduced", "absent", "source-only", "blocked", "not-run", "inconclusive"}
 TEXT = "summary scope obligation title date assessor subject prediction basis reach control limits search rationale revisit".split()
 FIELDS = {"source", "id", "inputs", "public", "withdrawn", "lastTested", "primary", "members", "groupReason",
-          "repair", "affectedTargets", "discoverySession", "confirmationSession", "attempts", "effects"} | set(TEXT) | set(CHOICES) | {"checks", "issues", "fixes", "report", "exclusion", "fixed_target"}
+          "repair", "affectedTargets", "discoverySession", "confirmationSession", "attempts", "effects"} | set(TEXT) | set(CHOICES) | {"attack", "checks", "issues", "fixes", "report", "exclusion", "fixed_target"}
 PUBLIC = "summary audience setup code command expected actual comparison".split()
 LINKS = ["Contract", "Implementation", "Reproducer", "Results", "Viewer", "Related change", "Public review log"]
 
@@ -99,6 +100,8 @@ def validate(d):
         require(isinstance(members, list) and all(isinstance(m, str) and confirmation.RC.fullmatch(m) for m in members)
                 and len(set(members)) == len(members) and identity in members and d.get("primary") in members
                 and filled(d.get("groupReason")), "Name a primary, unique members and the shared obligation and remedy")
+    if "attack" in d:
+        require(held_results.answered(d["attack"]), held_results.ASK)
     if "attempts" in d:
         require(isinstance(d["attempts"], list) and all(filled(a) for a in d["attempts"]), "Describe prior attempts")
     if "effects" in d:

@@ -1,0 +1,64 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "matching",
+   "outcome": "report",
+   "title": "With default settings the consumer POM still contains profiles activated by packaging",
+   "why": "#12744 resolves these profiles when the consumer POM is written, but only in transformNonPom, which is only reached with maven.consumer.pom.flatten=true. By default a JAR project goes through transformPom, and that keeps the profiles. A review moved the call out of transformPom to protect parent POMs, and with it the default case was lost. Maven 3 doesn't know the condition, so whoever depends on the library misses the dependencies of the profile. The warning about a POM that can't be written as version 4.0.0 is not given there either.",
+   "against": "With the default settings the POM of a JAR is meant to stay mostly as it was written.",
+   "promise": {
+    "says": "the profile's relevant contents are merged directly into the main consumer POM",
+    "url": "https://github.com/apache/maven/pull/12744",
+    "from": "change"
+   },
+   "notice": {
+    "who": "Whoever uses a library built with Maven 4 from Maven 3 or Gradle, if a profile activated by packaging brings dependencies",
+    "effect": "exception",
+    "input": "unusual"
+   },
+   "attack": "no: a dependency is missing, and no other one takes its place",
+   "cause": "https://github.com/apache/maven/blob/dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/impl/maven-core/src/main/java/org/apache/maven/internal/transformation/impl/DefaultConsumerPomBuilder.java#L157",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "consumer pom packaging profile activation; inlinePackagingActivatedProfiles",
+    "issues": [],
+    "fixes": []
+   },
+   "release": "I ran the whole Maven built from the merge, and Maven 3.10.0 for the project that depends on the library. The dependencies were made-up ones in place of slf4j. No release was run. On 2026-12-24 the main branch and maven-4.0.x still called it in transformNonPom only.",
+   "steps": "Take a JAR project with this in its pom.xml (model version 4.1.0), and install it with Maven 4:\n\n```xml\n<profiles>\n  <profile>\n    <id>plain</id>\n    <activation><packaging>jar</packaging></activation>\n    <dependencies>\n      <dependency>\n        <groupId>org.slf4j</groupId>\n        <artifactId>slf4j-api</artifactId>\n        <version>2.0.17</version>\n      </dependency>\n    </dependencies>\n  </profile>\n</profiles>\n```\n\nThe installed POM still has the profile, and a Maven 3 project that depends on it doesn't get the dependency. With `-Dmaven.consumer.pom.flatten=true` the dependency stands in the main part of the POM.",
+   "seen": "ee4f3ffb9003"
+  },
+  {
+   "claim": "drop",
+   "title": "With default settings the consumer POM also keeps profiles for another packaging",
+   "why": "#12744 resolves these profiles when the consumer POM is written, but only in transformNonPom, which is only reached with maven.consumer.pom.flatten=true. By default a JAR project goes through transformPom, and that keeps the profiles. A review moved the call out of transformPom to protect parent POMs, and with it the default case was lost. Maven 3 doesn't know the condition, so whoever depends on the library misses the dependencies of the profile. The warning about a POM that can't be written as version 4.0.0 is not given there either.",
+   "against": "With the default settings the POM of a JAR is meant to stay mostly as it was written.",
+   "promise": {
+    "says": "the profile's relevant contents are merged directly into the main consumer POM",
+    "url": "https://github.com/apache/maven/pull/12744",
+    "from": "change"
+   },
+   "notice": {
+    "who": "Whoever uses a library built with Maven 4 from Maven 3 or Gradle, if a profile activated by packaging brings dependencies",
+    "effect": "exception",
+    "input": "unusual"
+   },
+   "attack": "no: a dependency is missing, and no other one takes its place",
+   "cause": "https://github.com/apache/maven/blob/dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/impl/maven-core/src/main/java/org/apache/maven/internal/transformation/impl/DefaultConsumerPomBuilder.java#L157",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "consumer pom packaging profile activation; inlinePackagingActivatedProfiles",
+    "issues": [],
+    "fixes": []
+   },
+   "release": "Not run on a release. On 2026-12-24 the main branch and maven-4.0.x still called it in transformNonPom only. The measurement used made-up artifacts and not slf4j.",
+   "steps": "Take a JAR project with this in its pom.xml (model version 4.1.0), and install it with Maven 4:\n\n```xml\n<profiles>\n  <profile>\n    <id>plain</id>\n    <activation><packaging>jar</packaging></activation>\n    <dependencies>\n      <dependency>\n        <groupId>org.slf4j</groupId>\n        <artifactId>slf4j-api</artifactId>\n        <version>2.0.17</version>\n      </dependency>\n    </dependencies>\n  </profile>\n</profiles>\n```\n\nThe installed POM still has the profile, and a Maven 3 project that depends on it doesn't get the dependency. With `-Dmaven.consumer.pom.flatten=true` the dependency stands in the main part of the POM.",
+   "outcome": "report",
+   "sameAs": "matching",
+   "seen": "7ebaf1a64759"
+  }
+ ]
+}

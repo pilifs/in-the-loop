@@ -479,6 +479,7 @@ def _attach_receipts(repo):
 
 def _finding(ident, fix, **changes):
     fields = dict(id=ident, public=True, title="The bound is lost", summary="Original returns -1",
+                  attack="no: the fixture displays a fixed number without using it as a bound",
                   scope="Original caller", obligation="Retain a valid bound", control="Zero remains zero",
                   date="2026-12-14", lastTested="2026-12-09", review="reviewed", interpretation="breach",
                   surface="public-api", impact="demonstrated", origin="introduced", upstream="unchecked",

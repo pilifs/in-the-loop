@@ -1,0 +1,16 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "harmless",
+   "title": "A syslog message with the ID of the context data loses its own field prefix",
+   "why": "Fields with the same ID are now joined in one element, and an element has a single prefix. A message with the ID of the context data gets the prefix of the context data.",
+   "against": "Before the change this combination threw an exception, and an application has little reason to use that ID.",
+   "attack": "no: it only changes the names of log fields",
+   "seen": "f782ff3b20b7"
+  }
+ ]
+}

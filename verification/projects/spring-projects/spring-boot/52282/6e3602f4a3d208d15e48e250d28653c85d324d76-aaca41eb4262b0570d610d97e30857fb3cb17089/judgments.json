@@ -1,0 +1,16 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "B08.5",
+   "outcome": "harmless",
+   "title": "A read-only view of lazily copied MIME mappings does not follow later changes",
+   "why": "The view keeps the map that the lazy copy used at that moment, and the copy uses another one after its first change.",
+   "against": "Only a program that makes the view first and changes the mappings afterwards sees it. The mappings themselves are right.",
+   "attack": "no: the application changes its own mappings",
+   "seen": "24bf443a92a7"
+  }
+ ]
+}

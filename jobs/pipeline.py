@@ -3732,9 +3732,11 @@ def cmd_resolve(args):
         if asking and not source:
             skipped.append({"key": key, "why": "the selected source does not contain this operation"})
             continue
+        # Several requesters can share a tree. Only the selected requester's --use-result pins belong to this task.
+        given = next((j.get("resultInputs") for j in consumers if j.get("source") == source), None)
         job = ordered({
             "schema": JOB_SCHEMA_V2, "id": new_id(f"resolve {key[:12]} {operation.get('title') or ''}", at), "title": title,
-            **({"source": {"revision": source}} if source else {}),
+            **({"source": {"revision": source}} if source else {}), **({"resultInputs": given} if given else {}),
             "description": f"Makes the operation in {readiness.FOLDER}/{key}.json ready on this runner (jobs/readiness.py): it runs the "
                            f"operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes "
                            f"a bundle and a receipt once the task has run through with no network. Asked for by: {', '.join(request['wantedBy'])}.",
@@ -4339,7 +4341,8 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False):
                "submitted": job.get("submitted") or {}, "supersedes": job.get("supersedes"),
                "supersededBy": sorted(known.superseders.get(job_id, [])), "source": source, "state": None, "why": None,
                "priority": priority_of(job, priorities), "priorityReason": (priorities.get(job_id) or {}).get("reason"),
-               "needs": [], "plan": None, "claim": None, "attempts": [], "result": None}
+               "needs": [], "plan": None, "claim": None, "attempts": [], "result": None,
+               **({"resultInputs": job["resultInputs"]} if job.get("resultInputs") else {})}
         if job_id in timed:
             # Before its start: `submittedAt` is the job file's own word (a batch's manifest's `created`), these are
             # the moments as they happened. `waitingSeconds` only while it has not been admitted.

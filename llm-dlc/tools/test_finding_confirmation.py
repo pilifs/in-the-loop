@@ -29,7 +29,7 @@ def proposal(ident, **fields):
                 basis="The helper accepts every nonnegative integer. The wrapper requires a positive value.",
                 exclusion="Short circuit evaluation requires n > 0 before calling the helper.",
                 rationale="A legal helper call fails", search="No upstream for a synthetic example",
-                revisit="Another entry point bypasses the guard",
+                revisit="Another entry point bypasses the guard", attack="no: the public method excludes this input",
                 checks=[dict(target="Merge", result="reproduced", detail="Zero accepted", evidence=RECEIPT)])
     return {**base, **fields}
 
@@ -69,6 +69,11 @@ class Investigation(sample.Checkout):
         d = proposal(self.a)
         saved = self.save(d)
         self.assertEqual(fc.assessment(self.one("q6"))["status"], "internal")
+        archived = dict(d, action="archive")
+        self.assertEqual(fc.status(archived), "internal")
+        with self.assertRaisesRegex(ValueError, "positive assessment"):
+            fc.inputs_for(self.root, dict(self.one("q6"), observed={}), archived)
+        self.assertEqual(fc.status(dict(archived, interpretation="ambiguous", impact="demonstrated")), "question")
         self.assertNotIn("Private note", json.dumps(fc.assessment(self.one("q6"))))
         self.assertIn("Private note", reports.assessment(d))
         with self.assertRaisesRegex(ValueError, "exclusion"):
@@ -81,7 +86,7 @@ class Investigation(sample.Checkout):
         self.assertEqual(len(fc.assessment(row)["history"]), 2)
         self.assertEqual(len(workflow.worklist(self.root)["entries"]), 1)
         self.save(dict(d, interpretation="intended", action="archive"))
-        rc.classify(self.root, [self.a], "regression", "Legacy", "agent", entry=1)
+        self.earlier(self.a, classification="regression", register={"finding": rc.REGISTER, "entry": 1})
         self.assertEqual(fc.assessment(self.one("q6"))["status"], "explained")
         self.assertFalse(fc.legacy_positive(self.one("q6")))
         # Withdrawal clears earlier public summaries if a candidate is later republished.
@@ -159,7 +164,7 @@ class Investigation(sample.Checkout):
     def test_current_registration_does_not_imply_public_eligibility(self):
         self.page(cited=self.a)
         self.assertFalse(fc.legacy_positive(self.one("q6")))
-        rc.classify(self.root, [self.a], "regression", "Old", "tester")
+        self.earlier(self.a, classification="regression")
         self.assertTrue(fc.legacy_positive(self.one("q6")))
         self.save(proposal(self.a, public=False))
         self.assertIsNone(fc.assessment(self.one("q6")))

@@ -1,0 +1,41 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "fragment-plus",
+   "outcome": "repaired",
+   "title": "A JSON pointer in a URI fragment reads a plus as a space",
+   "why": "The fragment was decoded like a web form, so a plus became a space. The project now decodes only percent escapes.",
+   "attack": "no: the program writes the pointer itself, and the project treated it as an ordinary bug",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "JSONPointer fragment; JSONPointer plus; toURIFragment",
+    "issues": [],
+    "fixes": [
+     "https://github.com/stleary/JSON-java/pull/1090"
+    ]
+   },
+   "seen": "6b84ea384e4b"
+  },
+  {
+   "claim": "fragment-roundtrip",
+   "outcome": "repaired",
+   "title": "The URI fragment of a JSON pointer with a tilde selects another member",
+   "why": "toURIFragment encoded each token without escaping the tilde first, so the pointer that came back named another member. The project now escapes it.",
+   "attack": "no: the program writes the pointer itself, and the project treated it as an ordinary bug",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "JSONPointer fragment; JSONPointer plus; toURIFragment",
+    "issues": [
+     "https://github.com/stleary/JSON-java/issues/1082"
+    ],
+    "fixes": [
+     "https://github.com/stleary/JSON-java/pull/1083"
+    ]
+   },
+   "seen": "be9c321d05c4"
+  }
+ ]
+}

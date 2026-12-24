@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 
 import finding_confirmation as fc
 import finding_reports as reports
+import held_results
 import review_candidates as candidates
 
 
@@ -29,13 +30,15 @@ def latest(old):
     return (old.get("assessments") or [{}])[-1]
 
 
-def prepare(root, proposals, *, actor=None, timestamp=None, rows=None, repo=None):
+def prepare(root, proposals, *, actor=None, timestamp=None, rows=None, repo=None, decisions=None):
+    """The request for PROPOSALS and the decisions after it. DECISIONS: those before it, if the caller has read them."""
     if rows is None:
         rows = {r["id"]: r for r in candidates.joined(root)["candidates"]}
-    decisions = candidates.decisions(root)
+    decisions = candidates.decisions(root) if decisions is None else decisions
     cache = {}
     edits = []
     for proposal in proposals:
+        reports.require("attack" in proposal, held_results.ASK)
         reports.validate(proposal)
         ident = fc.identity(proposal)
         old = decisions.get(ident, {})

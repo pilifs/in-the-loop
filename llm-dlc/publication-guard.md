@@ -1,6 +1,7 @@
 # Disclosure before publication
 
-**Local rehearsal only.** The production Factory and Viewer have not switched. Ordinary deployments retain their existing publication behavior. Do not send sensitive details to a public issue, pull request, queue entry or discussion. No new private contact address has been verified. Arrange a confidential channel with the maintainer before sharing nonpublic details.
+**Local rehearsal only.** The production Factory and Viewer have not switched. Ordinary deployments retain their existing publication behavior.
+Until then an agent [stops a case that might be a security problem](finding-confirmation.md#first-ask-whether-it-could-be-a-security-problem), and the user decides. Do not send sensitive details to a public issue, pull request, queue entry or discussion. No new private contact address has been verified. Arrange a confidential channel with the maintainer before sharing nonpublic details.
 
 ## Activation and rollback
 
@@ -42,13 +43,28 @@ The private writer's acceptance is final for work dependencies. Its job receipts
 
 [The review producer](tools/finding_disclosure.py) evaluates each claim before collapsing history. It matches the compared-side outcome of the Viewer, including a predicted remaining defect. It checks both sides, the plan, the expected receipt set, controls and the registered output bytes. References use the producer's paths. If Markdown points outside the authorized set it stays private. A current qualification plus a supported safety answer permits routine output. An unresolved question, a repaired parent failure or an unobserved claim alone requires no extra investigation. A Refuted claim also needs the existing bounded confirmation. A failed control needs its fixture checked. A defect classification, disclosure decision and filing choice are independent.
 
-[How to answer in the existing producing turn](finding-confirmation.md#answer-a-disclosure-question). An unsupported, absent or stale answer waits privately for a matching continuation. A new result, assessment or explicit answer wakes maintenance. No background classifier, extra proof run, automatic filing, watcher review or additional agent turn is scheduled. The next eligible session can see outstanding machine work. A changed member never inherits an old authorization.
+[How to answer in the existing producing turn](#answer-a-disclosure-question). An unsupported, absent or stale answer waits privately for a matching continuation. A new result, assessment or explicit answer wakes maintenance. No background classifier, extra proof run, automatic filing, watcher review or additional agent turn is scheduled. The next eligible session can see outstanding machine work. A changed member never inherits an old authorization.
 
 [Writer maintenance](../factory/landing/writer_effects.py) consumes `disclosure` then `public-projection` separately from admission. Git keeps a private line, a local public representation and its last verified remote boundary. The ledger records their mapping and delivery generations. The public representation may reuse an exact commit whose tree, metadata and sole public parent match. For a mixed or divergent history it makes a fresh commit from authorized blobs and a public parent only. It omits private headers and trailers. An uncheckpointed ancestor that lost permission is discarded before another update. After a public checkpoint, withdrawal can remove content from the current tree but cannot erase earlier copies.
 
 [Sealed packages](tools/publication_guard/vault.py) use Python `cryptography` (rehearsed with 46.0.5), a fresh AES-256-GCM data key, independent wrapping and content nonces, and authenticated unit identity. The restricted copy is separate from the private source of record. A changed or missing package invalidates verification. Only ephemeral private rendering custody is provided here. Ed25519 authorizations bind the exact output hashes, destination, policy, selected dependencies, writer generation, disclosure generation and projected commit. A separate release lock orders final visibility and decisions. Admission and queue locks never surround signing or transfer. Public writers receive no decryption key. A signature alone cannot authorize an outdated or withdrawn selection.
 
 The [Viewer](viewer-export.md#disclosure-rehearsal) can show a cleared change before its Git checkpoint. Links become eligible when their destination is public. Rebuilds start from current visibility, including at a stationary Git pin. The live lane accepts only a reproducible neutral roster and optional minute-level phase and tool type. Private leg identifiers, agent text and expired events do not become public history. The public denominator is published work.
+
+## Answer a disclosure question
+
+This step applies only when the protected writer adds a disclosure question to the prepared case worklist. It is off by default. The writer accepts completed proof work privately while publication waits.
+
+In the existing producing turn, inspect the output list and evidence, including the parent, controls and each compared claim. Could these materials, alone or with what's already public, materially expose users to harm? Use the worklist's `disclosure.answer` object as the template. Keep its schema and inputs digest. Supply a brief private reason and set `decision` to `clear`, `doubt` or `pending`. Use `doubt` for a credible disclosure concern on any outcome. Use `pending` for missing information. An ordinary confirmed bug or disputed interpretation can be safe to disclose.
+
+For each Refuted claim in `checks`, use the same vocabulary. For a failed control, check the fixture first and use `fixture-checked` if that check is complete and safe. Carry the overall doubt separately. Reuse the existing bounded investigation and its reviewed preview, or a current recorded assessment. No new investigation is needed for the other claims. Store the answer outside the checkout in a private folder. Never put its reason in a public proposal, brief or commit.
+
+```sh
+python3 llm-dlc/tools/review_candidates.py disclose --case "$case" "$answer"
+python3 llm-dlc/tools/review_candidates.py disclose --case "$case" "$answer" --confirmation "$new_local_folder/request.json"
+```
+
+Use the second form for a fresh confirmation from this turn. The private writer records this answer independently of recording a finding, deciding to file or granting publication rights. The accepted review wakes the disclosure check even if the agent has finished. When receipts arrive late or the rendering changes, reopen the scoped worklist at the next eligible continuation. Do not start a new session or wait for publication. A person at their own terminal can use `review_candidates.py worklist --disclosure` for human holds and machine waits, with `--all` for settled items. Use `disclosure.py` for exact previews and private actions.
 
 ## Private decisions
 

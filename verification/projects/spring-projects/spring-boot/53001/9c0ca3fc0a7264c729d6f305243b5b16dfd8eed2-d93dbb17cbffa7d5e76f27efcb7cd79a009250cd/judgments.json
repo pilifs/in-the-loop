@@ -1,0 +1,33 @@
+{
+ "schema": "judgments/v1",
+ "noticed": [
+  {
+   "name": "static-field",
+   "outcome": "report",
+   "origin": "introduced",
+   "title": "Configuration metadata loses description and default value if an accessor uses a static field",
+   "why": "The processor takes a property's description and default value from the field of the same name, and no longer looks at static fields. So a class whose getter and setter use a static field still has its property in the metadata, but without the two.",
+   "against": "A property in a static field is unusual, and Boot still binds it.",
+   "promise": {
+    "says": "The Javadoc on fields is used to populate the description attribute",
+    "url": "https://docs.spring.io/spring-boot/specification/configuration-metadata/annotation-processor.html",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever edits the application properties of such a class in an IDE",
+    "effect": "message",
+    "input": "contrived"
+   },
+   "attack": "no: only the text that an IDE shows for a property is missing",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "configuration processor, static field, description, default value",
+    "issues": [],
+    "fixes": []
+   },
+   "cause": "https://github.com/spring-projects/spring-boot/blob/4f153f065644f55e201867b43911c63b482cc8ea/configuration-metadata/spring-boot-configuration-processor/src/main/java/org/springframework/boot/configurationprocessor/TypeElementMembers.java#L184",
+   "program": "report/StaticField.java",
+   "shows": "static field: description false, default value false"
+  }
+ ]
+}

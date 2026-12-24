@@ -1,0 +1,20 @@
+{
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "intended",
+   "title": "ByteArraySeekableByteChannel overwrites the beginning when opened with APPEND",
+   "why": "The builder accepts APPEND and takes it only as permission to write, so the first write starts at position 0. Right after the merge the project wrote that into the documentation on its main branch.",
+   "promise": {
+    "says": "The APPEND option does not move the position to the end of the channel before writing.",
+    "url": "https://github.com/apache/commons-io/blob/b974d7902438853b4dcd2a229dc7431c84626d3e/src/main/java/org/apache/commons/io/channels/ByteArraySeekableByteChannel.java#L66",
+    "from": "documentation"
+   },
+   "attack": "no: the program chooses the option itself",
+   "seen": "781a4f6b7abb"
+  }
+ ],
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24"
+}

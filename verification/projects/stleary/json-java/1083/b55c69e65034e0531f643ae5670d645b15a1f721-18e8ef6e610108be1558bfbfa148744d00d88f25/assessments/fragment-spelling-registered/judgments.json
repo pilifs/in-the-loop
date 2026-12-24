@@ -1,0 +1,39 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "space",
+   "outcome": "repaired",
+   "title": "The URI fragment of a JSON pointer spells a space as a plus",
+   "why": "The token was encoded like a web form, where a space is a plus. The project now writes %20.",
+   "attack": "no: the program writes the pointer itself, and the project treated it as an ordinary bug",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "JSONPointer fragment; JSONPointer plus; toURIFragment",
+    "issues": [],
+    "fixes": [
+     "https://github.com/stleary/JSON-java/pull/1090"
+    ]
+   },
+   "seen": "d0f9ba0c2bc3"
+  },
+  {
+   "claim": "plus",
+   "outcome": "repaired",
+   "title": "A JSON pointer in a URI fragment reads a plus as a space",
+   "why": "The fragment was decoded like a web form, so a plus became a space. The project now decodes only percent escapes.",
+   "attack": "no: the program writes the pointer itself, and the project treated it as an ordinary bug",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "JSONPointer fragment; JSONPointer plus; toURIFragment",
+    "issues": [],
+    "fixes": [
+     "https://github.com/stleary/JSON-java/pull/1090"
+    ]
+   },
+   "seen": "96036eaf88a2"
+  }
+ ]
+}

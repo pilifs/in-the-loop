@@ -1,0 +1,22 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q1",
+   "outcome": "wrong-prediction",
+   "title": "A cancellation in a callback before BeforeEach also leaves out the AfterEach methods",
+   "why": "JUnit runs AfterEach methods only if it got as far as the BeforeEach methods. The cancellation came before that, and a failure at the same place has the same effect. Our claim expected them to run.",
+   "seen": "4611502aa04c"
+  },
+  {
+   "claim": "q2",
+   "outcome": "wrong-prediction",
+   "title": "A cancellation in a callback before BeforeEach also leaves out the AfterEach methods",
+   "why": "JUnit runs AfterEach methods only if it got as far as the BeforeEach methods. The cancellation came before that. Our claim expected them to run.",
+   "sameAs": "q1",
+   "seen": "b99067312450"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "harmless",
+   "title": "A vector scorer that doesn't extend Lucene's base class ends in a ClassCastException",
+   "why": "One way through the wrapper casts the scorer to the abstract class, although the interface only asks for a RandomVectorScorer.",
+   "against": "The scorers of Lucene itself extend that class, and one's own fails at the first use and not later.",
+   "attack": "no: the application brings the scorer itself",
+   "seen": "443533b53fd9"
+  }
+ ]
+}

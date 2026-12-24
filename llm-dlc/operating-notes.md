@@ -900,7 +900,8 @@ private archive.
 
 ## What a review found reaches the register's candidates by itself
 
-Use the [confirmation procedure](finding-confirmation.md) for a Refuted claim, including a matched prediction of a remaining defect. On initial and resumed domain turns inspect the visible case with `review_candidates.py worklist --case FOLDER --prepare --json`. A narrower follow-up may omit an earlier observation. Registration, a matched prediction and a completed investigation each answer a different question. A failed control needs diagnosis before attributing a defect. Preserve the proof, use a local preview, and include its path in the handoff. Late evidence appears on the worklist. Check every field in the frozen request for public Git before using `record`. Filing choices remain the user's.
+Judge each result in the session that ran its proof. [One page](finding-confirmation.md) says how. This section is about
+the list the results reach.
 
 Nobody carries a review's finding to the register by hand. Publication writes what a review found into its record, a
 landing renders [`verification/review-candidates.md`](../verification/review-candidates.md) from every published
@@ -908,18 +909,12 @@ review and commits it alone when it changed ("Bring the review candidates up to 
 result says `reviewCandidates`, with the ids new to the page), and the page lists every candidate until someone has
 decided what it is.
 
-- **Don't edit the page.** It is generated. What you decide about a candidate goes through
-  `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK]`, which records who
-  decided and commits the decisions and the page (`--no-commit` when the files go into your own commit).
-- **A candidate is not a confirmed defect.** A `Remaining defect` claim whose revisions differ is a candidate
-  regression: the plan predicted it as a defect, and whether the pull request intended the change is a
-  classification. Classify from evidence a reader can open, and give the link. VF-113 is the triage.
-- **The register stays VF-065, and the user's.** When a candidate is confirmed, write its entry there as before,
-  with a minimal public-API reproduction, and cite the candidate's id in it (or run `classify ID --entry N`): the
-  page then lists it with its entry. An agent prepares the report; the user files it or decides not to. Nothing
-  about a candidate goes outside the repository.
-- **A classification is for the observations it was made for.** When a later publication observes something else
-  for the same claim, the page asks again and keeps the earlier decision beside the question.
+- **Don't edit the page.** It is generated. What you decide about a result goes into the case's `judgments.json`.
+- **A result is not a confirmed defect.** The session that ran the proof [judges it](finding-confirmation.md) in the
+  case. `python3 factory upstream` says what follows. The user files a report or decides not to, and nothing about a
+  result goes outside the repository before that.
+- **A judgment is for the observations it was made for.** When a later publication observes something else for the
+  same claim, the result has to be judged again. The earlier judgment stays on record.
 - **A held batch's reviews are not rewritten.** `review_candidates.py rerender` gives a review published before
   2026-12-04 its first lines and changes nothing else of its page. It leaves the pages of every comparison of a
   batch that is held (`llm-dlc/loops/dead-letter-holds.json`), whoever runs it and whatever they forget to name;
@@ -927,12 +922,8 @@ decided what it is.
   checkout, renders the held pages for a reader. When the hold's record cannot be read (a conflict in the file, a
   queue log that is gone, a held batch the log names no comparison of), the command refuses and rewrites nothing:
   mend the record, don't work around it.
-- **The page never stops a landing.** A run that classified in its own workspace committed the page it rendered,
-  and the line renders its own: the landing keeps the line's and renders it again from the merged records. An
-  uncommitted copy of the page in the default working copy is dropped, as uncommitted trace output is, and one a
-  workspace left uncommitted (`render` by hand, `classify --no-commit`) does not count as the run's unfinished work:
-  the landing takes what is committed. The decisions file is different: it is somebody's work, an uncommitted copy
-  stops a landing as any uncommitted file does, and two lines that classified at once meet in it as text.
+- **The page never stops a landing.** The landing keeps the line's page and renders it again from the merged records.
+  An uncommitted copy of it doesn't count as anybody's work.
 - **The page is rendered from the files on disk.** A landing in a checkout where another session has an uncommitted
   review or decision renders that into the page it commits; the page is right again once that session commits.
 - When the page could not be rendered or committed, the landing stands and its result says so under
@@ -1503,9 +1494,10 @@ biggest, whoever's it was.
   ([`retired.md`](retired.md#multi-agent-brief)); the text is `FOUNDATION_PROMPT` in `brief_run.py` at the last
   commit that has it.
 - **Folders** (2026-11-15): the user plans to reorganize the folder structure; until then, move no folders.
-- **Questions for maintainers** (2026-12-23): with every proof brief, the watcher adds each question or possible report
-  for another project's maintainers to [the list in VF-065](../verification/findings.md#for-the-user-questions-and-possible-reports),
-  also when it was only read and not run. The user goes through the list later. Agents never contact maintainers.
+- **Questions for maintainers** (2026-12-23): every question or possible report for another project's maintainers goes into
+  the [`judgments.json` of its case](finding-confirmation.md#what-you-noticed-beside-the-claims), also when it was only read
+  and not run. The watcher checks with every proof brief that none is left out. The user goes through
+  `python3 factory upstream` later. Agents never contact maintainers.
 - **Workspaces at the end of work**: forgetting a workspace or removing its folder is done at the user's word.
 - **Several briefs at once** (2026-12-22): each stream of briefs keeps one workspace, with one brief at work in it at a
   time ([how to run them](../.claude/skills/orchestrate-run/queue.md#several-briefs-at-once)). Before the next brief

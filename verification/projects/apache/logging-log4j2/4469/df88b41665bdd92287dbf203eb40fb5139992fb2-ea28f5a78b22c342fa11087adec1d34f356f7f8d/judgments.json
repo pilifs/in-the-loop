@@ -1,0 +1,16 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "harmless",
+   "title": "A log file that exists but is empty gets no header",
+   "why": "The appender asks whether the file exists, and not whether something is in it.",
+   "against": "Log4j's appenders decide in this way everywhere, and normally nobody creates the file before.",
+   "attack": "no: it only concerns the first line of a log",
+   "seen": "149ce22732c8"
+  }
+ ]
+}

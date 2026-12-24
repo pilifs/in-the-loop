@@ -114,8 +114,8 @@ llm-dlc/
   tools/review_findings.py          what a Proof Workflow review found beyond its own question, and the first lines
                                     that say so, generated from the claims; test_review_findings.py tests it
   tools/review_candidates.py        the one list those findings reach (verification/review-candidates.md, rendered
-                                    by each landing) and what was decided about each (`list`, `classify`, `render`,
-                                    `rerender`); test_review_candidates.py tests it
+                                    by each landing) and what was decided about each (`list`, `render`, `rerender`);
+                                    test_review_candidates.py tests it
   tools/session_costs.py            what a turn cost, with one meaning for every client: each turn's own cost and its
                                     session's running total, recorded once for the session and once for the run
                                     (`run DIR`, `log LOOP_LOG`); test_session_costs.py tests it

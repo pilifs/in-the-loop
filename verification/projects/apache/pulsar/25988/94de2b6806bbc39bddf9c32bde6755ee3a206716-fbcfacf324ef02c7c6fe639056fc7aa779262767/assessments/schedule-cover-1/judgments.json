@@ -1,0 +1,16 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "T2.11",
+   "outcome": "harmless",
+   "title": "An insertion at the wrong moment starts no eviction job of its own",
+   "why": "The job has finished but not cleared its marker yet, so the caller gets the finished one back.",
+   "against": "The cache is at its limit and not above it, and the next insertion starts a new job.",
+   "attack": "no: the cache holds one entry more for a moment",
+   "seen": "23ba9ddad514"
+  }
+ ]
+}
