@@ -188,6 +188,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
             require(prompt.strip(), "a turn needs a text")
             require(args.sandbox in ("auto", "read-only"), "offline workers support read-only access only")
             require(args.compact_at is None, "automatic compaction is not available offline")
+        stamp = sha256(prompt.encode())  # before anything is created for a text that cannot be delivered
         timeout = args.timeout if compact else 90
         require(0 < timeout <= 900, "invalid offline deadline")
         require(shutil.which("bwrap", path=os.defpath), "offline isolation requires bubblewrap")
@@ -209,6 +210,8 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
             if before:
                 require(all(before.get(k) == v for k, v in selection.items()), "changed offline session selection")
                 require(ready(before, state, cwd, trace), "offline session needs reconciliation")
+                # The stock clients can refuse this. Asked after the attempt is pending, their answer would block the session.
+                require(not compact or before["operation"] != "compact", "already compacted, with no turn since")
                 thread = before["thread"]
             else:
                 require(not compact and not args.require_thread, "no bound offline session to resume")
@@ -218,7 +221,6 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
             number = (before or {}).get("attempts", 0) + 1
             attempt = attempt_path(trace, cwd, number)
             common.update(model=MODEL, attempt=str(attempt), thread_id=thread)
-            stamp = sha256(prompt.encode())
             given = dict(client=client, model=MODEL, effort=selected["effort"], started=now(),
                          prompt=dict(sha256=stamp, chars=len(prompt)), resumed=thread if before else None,
                          operation=operation, selection=selected, build=build, instructionsSha256=doc)

@@ -117,6 +117,15 @@ class Managed(unittest.TestCase):
             self.assertNotIn("private text", str(failure.exception))
             path.write_text(json.dumps(dict(type="result", subtype=subtype, result=str(failure.exception))))
             self.assertEqual(bool(adapter.turn_sign_in(path)), status == 401)
+        # OpenCode names the kind. Neither the status nor the wording has to give it away.
+        for kind, status, subtype in [("provider.auth", 403, "error_authentication"), ("provider.quota", 402, "error_quota"),
+                                      ("provider.go-limit", None, "error_quota"), ("compaction.unavailable", None, "error_provider"),
+                                      ("Private text", None, "error_provider")]:
+            with self.assertRaises(continuity.ClientFailure) as failure:
+                continuity.failed_request(dict(type=kind, status=status, message="private text"))
+            self.assertEqual(failure.exception.subtype, subtype)
+            self.assertNotIn("rivate text", str(failure.exception))
+            self.assertEqual("compaction.unavailable" in str(failure.exception), kind == "compaction.unavailable")
 
     def test_cancel_only_the_bound_attempt_and_decline_pi_dialogs(self):
         binding = Mock(record=dict(native=dict(id="ses_a"), pending=dict(message="msg_x")))
@@ -153,6 +162,14 @@ class Managed(unittest.TestCase):
             ends = [row for row in map(json.loads, out.getvalue().splitlines()) if row["type"] == "result"]
             self.assertEqual(len(ends), 2)
             self.assertTrue(all(row["is_error"] for row in ends))
+
+    def test_an_unencodable_prompt_leaves_the_session_unused(self):
+        command = ["run", "--client", "pi", "--session", self.sid, "--cwd", str(self.cwd), *self.plan, "bad \udcff byte"]
+        with (patch.dict(os.environ, self.env, clear=True), patch.object(worker.shutil, "which", return_value="/usr/bin/bwrap"),
+              patch.object(worker, "exchange") as launch, redirect_stdout(StringIO())):
+            self.assertEqual(adapter.main(command), 1)
+            self.assertIsNone(adapter.binding(self.sid, self.cwd))
+        launch.assert_not_called()
 
     def call(self, cmd, client=None, *args, code=0, text=None, **env):
         argv = [sys.executable, ROOT / "llm-dlc/tools/agent_client.py", cmd, "--session", self.sid, "--cwd", self.cwd]
@@ -196,6 +213,10 @@ class Managed(unittest.TestCase):
         self.assertEqual(public, json.loads(self.call("binding")))
         compact = list(map(json.loads, self.call("compact", client).splitlines()))
         self.assertEqual([r["subtype"] for r in compact], ["init", "compact_boundary", "success"])
+        # The stock clients can refuse a second compaction. It must not leave a pending attempt behind.
+        bound = json.loads(self.call("binding"))
+        self.assertIn("already compacted", self.call("compact", client, code=1))
+        self.assertEqual(json.loads(self.call("binding")), bound)
         final = list(map(json.loads, self.call("run", client, *self.plan, "--require-thread", "again").splitlines()))
         self.assertTrue(all(row["thread_id"] == handle for row in first + compact + final))
         self.assertEqual(final[-1]["subtype"], "success")

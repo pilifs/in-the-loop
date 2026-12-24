@@ -37,6 +37,7 @@ networking. It receives no project skills, account settings or journal access.
 `instructions` checks the source and rejects shadowing files. On the first
 prompt the fixture also checks that the instructions reached the model.
 After manual compaction it checks that the next prompt carries the summary.
+A second compaction with no turn in between is refused before it starts.
 
 Each attempt emits the usual progress stream and a single closing result.
 The adapter leaves usage and cost unknown. `thread --session ID` prints an
