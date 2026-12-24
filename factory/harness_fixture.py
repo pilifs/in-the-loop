@@ -104,7 +104,9 @@ class Provider(BaseHTTPRequestHandler):
             if stage == "result":
                 require("Committed one job." in json.dumps(body["messages"]), "shell did not confirm the commit")
             if stage == "compact":
-                require(SUMMARY in json.dumps(body["messages"]), "compaction lost the first reply")
+                # Pi keeps the newest reply word for word beside the summary and sends only what came before it.
+                context = json.dumps(body["messages"])
+                require(FIRST in context and "Committed one job." in context, "compaction lost the first turn")
             if stage == "resume":
                 context = json.dumps(body["messages"])
                 require(SECOND in context and COMPACTED in context, "resume lost the summary or second prompt")

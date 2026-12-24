@@ -199,8 +199,17 @@ def trial(client, provider, archive):
         saved = path.read_bytes()
         path.write_bytes(b"")
         refused("empty file", "empty or partial")
-        path.write_bytes(saved + b'{"type":"custom","id":"another","parentId":null}\n')
+        # Keep the original bytes and identity. A new child of the leaf and
+        # a sibling of that leaf are two different reasons to stop.
+        leaf = json.loads(saved.rstrip(b"\n").rsplit(b"\n", 1)[-1])
+        stamp = "2026-12-24T00:00:00.000Z"
+        child = dict(type="custom", id="c41df109", parentId=leaf["id"], timestamp=stamp, customType="fixture")
+        path.write_bytes(saved + json.dumps(child).encode() + b"\n")
         refused("stale cursor", "unexpected Pi append")
+        sibling = dict(type="branch_summary", id="b19cf072", parentId=leaf["parentId"], timestamp=stamp,
+                       fromId=leaf["id"], summary="Returned to the previous entry.")
+        path.write_bytes(saved + json.dumps(sibling).encode() + b"\n")
+        refused("sibling branch", "Pi changed branch before resume")
         path.write_bytes(saved.replace(b"fixture", b"changed", 1))
         refused("changed prefix", "changed Pi prefix")
         path.write_bytes(saved)
@@ -211,21 +220,14 @@ def trial(client, provider, archive):
         refused("missing file", "missing or moved")
         require(not path.exists(), "Pi replaced the session")
     else:
-        if build["kind"] == "stand-in":
-            path = PROFILE / "session.json"
-            saved = path.read_bytes()
-            data = json.loads(saved)
-            data["data"]["location"]["directory"] = str(LAB / "b")
-            path.write_text(json.dumps(data))
-            refused("moved location", "wrong OpenCode session location")
-            path.write_bytes(saved)
-        # Only this trial's newly-created session, in the disposable namespace.
         with bind() as other, worker(command, other, env) as candidate:
-            candidate.verify()
-            candidate.http("session/" + before["id"], method="DELETE", discard=True)
+            moved = candidate.move_fixture()
+        refused("moved location", "wrong OpenCode session location")
+        with bind() as other, worker(command, other, env) as candidate:
+            candidate.delete_fixture(moved)
         refused("missing session", "HTTP 404")
         if build["kind"] == "stand-in":
-            require(not path.exists(), "OpenCode replaced the session")
+            require(not (PROFILE / "session.json").exists(), "OpenCode replaced the session")
     require(provider.calls == ["first", "result", "compact", "resume"] and not provider.unexpected,
             "unexpected provider activity")
     require(git("rev-list", "--count", base + "..HEAD") == "1" and git("rev-parse", "HEAD") == tip
@@ -234,6 +236,7 @@ def trial(client, provider, archive):
                 fixtureSha256=sha256((ROOT / "factory/harness_fixture.py").read_bytes()), summarySeenOnResume=True,
                 provider=provider.calls, network="loopback only", prompts=2, shells=1, jobs=1, commits=1,
                 recovered="inbox ID" if client == "opencode" else "entries and active branch",
+                evidence="session messages and outcome" if client == "opencode" else "session v3 and RPC settlement",
                 scope=json.loads(committed)["submitted"], historyExtended=True, reconciledOffline=True,
                 refused=refusals, queueEligible=False)
 

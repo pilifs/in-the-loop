@@ -1,0 +1,166 @@
+"""Verify OpenCode's public message pages, including a tool that is still running.
+
+The foreground server can retain messages without persisting the experimental
+event log. A message changes in place until its step finishes. Hash the settled
+prefix and identify the open tool separately, then check both at settlement.
+"""
+from __future__ import annotations
+
+from urllib.parse import urlencode
+
+from factory.clients import opencode_client as oc
+from factory.clients.continuity import Observation, digest, require
+from cache_files import sha256
+
+
+def pages(read, path):
+    """Read the whole unfiltered session, oldest first. A cursor includes its direction."""
+    messages, cursors = [], set()
+    query = {"order": "asc"}
+    while True:
+        page = read(path + "?" + urlencode(query), page=True)
+        rows = page.get("data")
+        require(isinstance(rows, list) and isinstance(page.get("cursor"), dict), "invalid OpenCode message page")
+        messages.extend(rows)
+        cursor = page["cursor"].get("next")
+        if cursor is None:
+            return messages
+        require(rows and isinstance(cursor, str) and cursor and cursor not in cursors and len(cursors) < 63,
+                "incomplete OpenCode message pagination")
+        cursors.add(cursor)
+        query = {"cursor": cursor}
+
+
+def prefix(rows):
+    return dict(source="messages", count=len(rows), sha256=digest(rows))
+
+
+def seal(rows, info):
+    return dict(prefix(rows), idle=info["time"].get("idle"), busy=info["time"].get("busy"))
+
+
+def verify(native, info, messages, inbox, previous=None):
+    """At every dispatch, require the exact previous checkpoint and an empty inbox."""
+    require(oc.identity(info, native["directory"]) == native, "changed OpenCode identity")
+    require(not inbox and isinstance(inbox, list), "OpenCode has pending input")
+    checkpoint = seal(messages, info)
+    if previous is None:
+        require(not messages and not info["time"].get("busy") and not checkpoint["idle"],
+                "OpenCode session already in use")
+    else:
+        require(previous == checkpoint and messages and messages[-1]["type"] == "idle",
+                "unexpected OpenCode activity")
+        terminal(info, messages[-1], None)
+    return checkpoint
+
+
+def terminal(info, idle, previous):
+    """The idle message closes one execution. A prior outcome remains visible during the next one."""
+    times = info["time"]
+    end = times.get("idle")
+    start = times.get("busy")
+    require(idle.get("outcome") == info.get("outcome") == "succeeded" and not idle.get("error")
+            and end is not None and start is not None and start <= end and idle["time"]["created"] == end
+            and (previous is None or previous < start), "unmatched OpenCode execution outcome")
+
+
+def tool_cut(rows, assistant, tool):
+    # Shell metadata, output, timing of completion and the step finish
+    # change as work proceeds. The command and call identity cannot.
+    return dict(prefix(rows), assistant=assistant["id"], agent=assistant["agent"], model=assistant["model"],
+                call=tool["id"], name=tool["name"], inputSha256=digest(tool["state"]["input"]))
+
+
+def notice(row):
+    """OpenCode tells the model that the date or another instruction changed. It does so before it delivers a prompt."""
+    return row["type"] == "system" and (row.get("metadata") or {}).get("notice") == "instructions"
+
+
+def observe(native, previous, pending, *, info, messages, inbox, cut=None):
+    """Return a checkpoint and the evidence available now for one trial operation.
+
+    A pending inbox item, streaming input, completed shell or completed step
+    cannot by itself advance a binding. A running shell can supply a cut.
+    """
+    require(oc.identity(info, native["directory"]) == native, "changed OpenCode identity")
+    count = previous["count"]
+    require(previous.get("source") == "messages" and count <= len(messages)
+            and previous["sha256"] == digest(messages[:count]), "changed OpenCode message prefix")
+    ids = [row["id"] for row in messages]
+    require(all(isinstance(i, str) and i.startswith("msg_") for i in ids) and len(ids) == len(set(ids)),
+            "duplicate or invalid OpenCode message ID")
+    while count < len(messages) and notice(messages[count]):
+        count += 1
+    added = messages[count:]
+    mid = pending["message"]
+    compact = pending["operation"] == "compact"
+    require(isinstance(inbox, list) and len(inbox) <= 1 and all(
+        row["id"] == mid and row["sessionID"] == native["id"]
+        and row["type"] == ("compaction" if compact else "user") for row in inbox), "unexpected OpenCode inbox")
+    if not added:
+        require(not cut, "lost OpenCode tool cut")
+        return None, Observation()
+    require(not inbox, "OpenCode input is both queued and delivered")
+    delivered, *steps = added
+    require(delivered["id"] == mid, "wrong OpenCode delivery")
+    idle = steps.pop() if steps and steps[-1]["type"] == "idle" else None
+    if idle:
+        terminal(info, idle, previous["idle"])
+    if compact:
+        require(delivered["type"] == "compaction" and delivered["reason"] == "manual" and not steps
+                and delivered["status"] in ("running", "completed") and not cut, "unexpected OpenCode compaction")
+        if not idle:
+            return None, Observation()
+        require(delivered["status"] == "completed" and delivered["summary"].strip()
+                and ("model" not in delivered or oc.fixture_model(delivered["model"])), "incomplete OpenCode compaction")
+        return seal(messages, info), Observation(compacted=True)
+
+    require(delivered["type"] == "user" and sha256(delivered["text"].encode()) == pending["promptSha256"]
+            and not any(delivered.get(k) for k in ("agents", "skills", "files")), "wrong OpenCode prompt")
+    call = command = reply = marker = None
+    finished = False
+    for index, step in enumerate(steps):
+        if notice(step):
+            continue
+        require(step["type"] == "assistant" and not step.get("error") and not step.get("retry")
+                and oc.fixture_model(step["model"]) and not reply, "unowned or failed OpenCode step")
+        require(not native["agent"] or step["agent"] == native["agent"], "OpenCode changed agent")
+        content = step["content"]
+        tools = [part for part in content if part["type"] == "tool"]
+        require(all(part["type"] in ("text", "reasoning", "tool") for part in content),
+                "unknown OpenCode content")
+        if tools:
+            require(len(tools) == 1 and not call and tools[0]["name"] == "shell", "unexpected OpenCode tool")
+            tool = tools[0]
+            state = tool["state"]
+            status = state["status"]
+            if status == "streaming":
+                require(not idle and not cut and step is steps[-1], "incomplete OpenCode tool")
+                return None, Observation()
+            require(tool.get("id") and status in ("running", "completed"), "failed OpenCode shell")
+            call, command = tool["id"], state["input"].get("command")
+            marker = tool_cut(messages[:count+1+index], step, tool)
+            busy = info["time"].get("busy")
+            require(busy is not None and (previous["idle"] is None or busy > previous["idle"]),
+                    "no new OpenCode execution for the tool")
+            marker["busy"] = busy
+            if cut:
+                require(marker == cut, "changed OpenCode tool cut")
+            if status == "running":
+                require(not idle and step is steps[-1] and not step.get("finish"), "unfinished OpenCode shell")
+                return marker, Observation(call=call, command=command)
+            oc.check_shell(state.get("metadata"))
+            finished = True
+        finish = step.get("finish")
+        if not finish and not idle and step is steps[-1]:
+            break
+        require(step["time"].get("completed") is not None and finish == ("tool-calls" if tools else "stop"),
+                "incomplete OpenCode reply")
+        if not tools:
+            reply = "".join(part["text"] for part in content if part["type"] == "text")
+            require(reply.strip(), "empty OpenCode reply")
+    require(not cut or marker == cut, "lost OpenCode tool cut")
+    if not idle:
+        return None, Observation(call, finished, command=command)
+    require(reply, "missing final OpenCode reply")
+    return seal(messages, info), Observation(call, finished, reply, command=command)

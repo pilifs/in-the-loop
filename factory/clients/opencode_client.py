@@ -1,17 +1,30 @@
-"""OpenCode v2 session and durable log evidence for the offline worker trial."""
+"""OpenCode v2 identity, shell outcomes and replay of previously captured durable logs."""
 from __future__ import annotations
 
 from factory.clients.continuity import Observation, digest, require
 from cache_files import sha256
 
 
+def fixture_model(ref):
+    """The server reads a session's model back with the variant "default" where the request named none."""
+    return ref in ({"providerID": "fixture", "id": "local"}, {"providerID": "fixture", "id": "local", "variant": "default"})
+
+
 def identity(info, cwd):
     require(info["id"].startswith("ses_") and info.get("projectID") and info["time"]["created"]
             and info["location"]["directory"] == str(cwd) and not info.get("parentID") and not info.get("fork"),
             "wrong OpenCode session location or origin")
-    require(info.get("model") == {"providerID": "fixture", "id": "local"}, "wrong OpenCode model")
+    require(fixture_model(info.get("model")), "wrong OpenCode model")
+    require(not info.get("revert"), "OpenCode would drop messages at the next prompt")
     return dict(id=info["id"], project=info["projectID"], created=info["time"]["created"],
-                directory=info["location"]["directory"], agent=info.get("agent"))
+                directory=info["location"]["directory"], agent=info.get("agent"),
+                **({"permissions": digest(info["permissions"])} if "permissions" in info else {}))
+
+
+def check_shell(metadata):
+    # Tool completion is also reported for nonzero exits and background commands.
+    require(isinstance(metadata, dict) and metadata.get("status") == "completed"
+            and type(metadata.get("exit")) is int and metadata["exit"] == 0, "failed or unfinished OpenCode shell")
 
 
 def history(native, events, previous=None):
@@ -76,7 +89,7 @@ def observe(events, pending):
                       "step.ended"):
             require(delivered and started and not succeeded, "unowned OpenCode event")
             if kind == "step.started":
-                require(data["model"] == {"providerID": "fixture", "id": "local"}, "OpenCode changed model")
+                require(fixture_model(data["model"]), "OpenCode changed model")
                 step, reply, finish = data["assistantMessageID"], None, None
             elif kind.startswith("compaction."):
                 require(compact and data["reason"] == "manual", "unexpected OpenCode compaction")
@@ -106,9 +119,6 @@ def observe(events, pending):
                     reply = None
                 else:
                     require(not finished and call == (step, data["id"]), "unmatched OpenCode tool result")
-                    # The shell also reports success for a command that failed or still runs in the background.
-                    result = data.get("metadata") or {}
-                    require(result.get("status") == "completed" and type(result.get("exit")) is int and result["exit"] == 0,
-                            "failed or unfinished OpenCode shell")
+                    check_shell(data.get("metadata"))
                     finished = True
     return Observation(call[1] if call else None, finished, reply if succeeded else None, succeeded and compacted, command)

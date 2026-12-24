@@ -108,6 +108,14 @@
       "log_sha256": "72902d35bfda2921948b437870e797190686895256034ddf915cf32b452a3551"
     },
     {
+      "change_id": "xqmmozouxtlrpsnznvzlpvooumzwpzxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify OpenCode message history across an in-flight shell call",
+      "body": "Read the public inbox, session and paginated message history instead of depending on a persisted event stream. Bind completed messages separately from the running shell, require the same call and successful outcome at settlement, and replay the saved evidence without dispatch. Check instruction notices, staged reverts, session moves and Pi sibling branches.\n\nCarry the reviewed startup, model and Pi compaction corrections from 7ab98e0ab769 and the refusal checks from 597b4fe80cbc onto the integrated client work. The original trial landed separately, leaving the previous private merge with two common bases.\n\nAll 44 quick tests passed, including 14 continuity cases and both scripted trials. The mainline numbering replay for VF-131 still differs. Guide links and test inventory lint passed. Slow checks and stock qualification of this revision have not run.",
+      "log_sha256": "a55f890f7dc06e90b25ac1fc5fd263064204d3ab6c156989875fd9d17f0099da"
+    },
+    {
       "change_id": "zunzstnxtpvssmtotllqyyzumsowqosk",
       "commit_id": null,
       "immutable": false,
@@ -169,11 +177,20 @@
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
-    "d1414f1bdd2e8172889aab98f68e831f16757014e9b6bfaff8382e44c08e9c7b": {
+    "a55f890f7dc06e90b25ac1fc5fd263064204d3ab6c156989875fd9d17f0099da": {
+      "bytes": 3623650,
+      "lines": 2990,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "b38c56b17ffbe131d4b0ab693a5444f53079620c0744846fee21068bd81142ec",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "d1414f1bdd2e8172889aab98f68e831f16757014e9b6bfaff8382e44c08e9c7b": {
       "bytes": 3670892,
       "lines": 3031,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "397721728d3cedbafdf2beb1bd2df4b203e69ee830836db80de124d6cba81378",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1

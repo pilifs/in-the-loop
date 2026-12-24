@@ -14,14 +14,20 @@ The adapter syncs both the file and its directory before dispatch. A crash
 during creation or delivery leaves a reason to stop. Only a verified
 completion advances the checkpoint. Replaying evidence never sends a prompt.
 
-- [OpenCode](opencode_client.py) checks the project, creation time, location
-  and replayed log prefix. The execution boundary alone names a whole session.
-  Match the inbox ID, prompt, delivery, steps, tools and final reply to one
-  execution. A second delivery in the interval makes attribution ambiguous.
-  The tool event reports success even for a shell that failed or went to the
-  background, so read its status and exit code. A step that hit the output
-  limit goes on in the next step. Refuse it, because the last step has only
-  the tail of the reply.
+- [OpenCode](opencode_messages.py) reads the session, inbox and all message
+  pages in ascending order. The foreground server can return an empty
+  experimental event log. The [event reader](opencode_client.py) remains
+  available for older captures. Each checkpoint identifies its source.
+  Match the delivered user message to the submitted ID and prompt digest.
+  Check the project, creation time, location and completed history on resume.
+  Reject a staged revert before it can discard messages. An instruction
+  update can precede delivery, for example when the date changes. Include
+  the notice in the captured history without counting it as a new prompt.
+  For a running shell, hash only the messages before its assistant step.
+  Record the step, tool, input digest and execution start separately. At
+  settlement verify the same cut, completed status, zero exit, untruncated
+  reply, successful idle message and matching session outcome. A second
+  delivery in that interval makes attribution ambiguous.
 - [Pi](pi_client.py) checks a complete version 3 session file before launch.
   It checks the file against RPC entries and walks the active leaf back to
   the root. An unchanged append cursor can hide a branch change. Refuse a
@@ -76,10 +82,29 @@ interfaces there and starts its processes with a fresh home and environment.
    before a new intent or provider request. The namespace and Git history
    are disposable. The JSON report keeps the links and hashes for that trial.
 
-| Protocol under test | Scripted result | Stock test |
+The current trial moves the disposable OpenCode session through its HTTP API.
+It waits for the original ID and creation time to appear in worktree B, then
+checks that the binding for A refuses the move. The Pi trial appends a
+synthetic version 3 branch summary to the original file. Its parent is the
+parent of the saved leaf. This must stop before launch, separately from an
+unexpected append on the same branch. The Pi stand-in also changes the
+reported leaf without touching the file to exercise the RPC check.
+
+## Qualification status
+
+The initial reports and jobs below predate the message reader and sibling
+branch check. Their fixtures used the experimental OpenCode log and sent
+Pi's last reply into compaction. Stock Pi keeps that reply separately.
+The current provider checks for the original prompt and shell output in the
+compaction request and for its summary on resume.
+
+| Current protocol | Initial scripted run | Original stock job |
 |---|---|---|
-| OpenCode foreground HTTP and durable SSE | [Report](../../verification/experiments/harness-continuity/opencode-standin.json) including a moved and a missing session | [OpenCode 2.6.7 job](../../verification/jobs/2026/12/24/20261224-185456-harness-continuity-opencode-214467a3.json) |
-| Pi JSONL RPC and version 3 file | [Report](../../verification/experiments/harness-continuity/pi-standin.json) including a changed leaf in the original file | [Pi 1.11.0 job](../../verification/jobs/2026/12/24/20261224-185456-harness-continuity-pi-4a0728d5.json) |
+| OpenCode HTTP session messages and outcome | [Earlier log fixture](../../verification/experiments/harness-continuity/opencode-standin.json) | [OpenCode 2.6.7](../../verification/jobs/2026/12/24/20261224-185456-harness-continuity-opencode-214467a3.json) |
+| Pi JSONL RPC and version 3 file | [Earlier RPC fixture](../../verification/experiments/harness-continuity/pi-standin.json) | [Pi 1.11.0](../../verification/jobs/2026/12/24/20261224-185456-harness-continuity-pi-4a0728d5.json) |
+
+Stock OpenCode has not passed the full trial. A scripted pass checks the
+reader and transport. Only evidence from a particular build can qualify it.
 
 The [stock batch](../../verification/experiments/harness-continuity/manifest.json)
 asks readiness for the Linux x64 archives by their published
@@ -93,7 +118,7 @@ no stock qualification.
 
 These trials exercise explicit attribution and a disposable writer. Production
 shell discovery, trace publication, live billing checks, interactive recording
-and standalone stream import remain separate work. The scripted clients can
-simulate an OpenCode move and a Pi leaf change. The stock trials do not
-currently induce those two transitions. Keep both clients outside dispatch
-until continuity and the remaining role and billing checks are qualified.
+and standalone stream import remain separate work. A synthetic branch tests
+the Pi reader. A branch selection made inside the stock Pi process remains
+unverified. Keep both clients outside dispatch until continuity and the
+remaining role and billing checks are qualified.
