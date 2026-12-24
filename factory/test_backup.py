@@ -47,7 +47,7 @@ def record_in_one_file(journal: Path, events: str, payloads: str, *, confirmed: 
     begin = max(packs, default=0) * 65536
     (journal / (f"events-{begin}" if begin else "events")).write_text(events)
     (journal / "payloads").write_text(payloads)
-    turn = backup.known(journal).get("turn", 0) + 1
+    turn = backup.confirmed(journal).get("turn", 0) + 1
     whole = "x" * begin + events
     tip = json.dumps({"turn": turn, "head": head(whole), "events": len(whole), "payloads": len(payloads),
                       **({"packs": [{"sha256": str(n) * 64, "bytes": 1, "events": n, "payloads": 0} for n in packs]} if packs else {})})
@@ -63,13 +63,13 @@ def asked(words, where, copy) -> str:
     if words[0] != "itl" or words[1] not in ("replay", "events"):
         return ""
     folder = Path(words[-1])
-    known = backup.known(folder)
-    sizes = backup.growing(known) if known else {"events": json.loads((folder / "tip").read_bytes())["head"]["next"]}
+    ends = backup.confirmed(folder)
+    sizes = backup.growing(ends) if ends else {"events": json.loads((folder / "tip").read_bytes())["head"]["next"]}
     if any((folder / name).stat().st_size != size for name, size in sizes.items()):
         return "damaged"
-    if any(not (folder / f"pack-{pack['sha256']}").exists() for pack in known.get("packs", ())):
+    if any(not (folder / f"pack-{pack['sha256']}").exists() for pack in ends.get("packs", ())):
         return "a pack is missing"
-    begin = known["packs"][-1]["events"] * 65536 if known.get("packs") else 0
+    begin = ends["packs"][-1]["events"] * 65536 if ends.get("packs") else 0
     text = "x" * begin + (folder / next(iter(sizes))).read_text()
     return "" if words[1] == "replay" or any(head(text[:n])["sha256"] == words[4] for n in range(begin, len(text) + 1)) else "unknown"
 
@@ -158,11 +158,11 @@ class Copies(unittest.TestCase):
         self.assertEqual(self.save(1), [])
         # An older slot counts if the newest one is torn. Without the right name in its tip this is the first format again.
         with (journal / "ends").open("r+b") as file:
-            file.seek(4096 * (backup.known(journal)["turn"] % 2) + 100)
+            file.seek(4096 * (backup.confirmed(journal)["turn"] % 2) + 100)
             file.write(b"torn")
         self.assertEqual(backup.events(journal), len("first.second."))
         record(journal, "first.second.third.")
-        self.assertEqual((backup.known(journal), self.save(2)), ({}, []))
+        self.assertEqual((backup.confirmed(journal), self.save(2)), ({}, []))
 
     def test_a_compressed_journal_is_copied_with_the_packs_that_it_names(self):
         journal, held = self.itl / ONE, backup.held
@@ -262,12 +262,14 @@ class Copies(unittest.TestCase):
 
 class Names(unittest.TestCase):
     def test_an_invalid_date_or_a_folder_cannot_count_as_the_latest_copy(self):
-        with tempfile.TemporaryDirectory() as place:
-            folder = Path(place)
+        with tempfile.TemporaryDirectory() as state, mock.patch.object(backup, "state", return_value=Path(state)):
+            self.assertEqual(backup.known(), [])
+            folder = Path(state) / "itl-backups"
+            folder.mkdir()
             (folder / named(-1)).touch()
             (folder / named(0)).mkdir()
             (folder / "itl-20260229T120000Z.tar.zst").touch()
-            self.assertEqual(backup.copies_in(folder), [named(-1)])
+            self.assertEqual(backup.known(), [named(-1)])
 
     def test_two_weeks_and_the_first_copy_of_each_month_stay(self):
         early, others = named(59).replace("T12", "T11"), ["notes.txt", named(1, ".problem")]

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-24T00:52:33.035Z",
-  "duration_seconds": 61046,
+  "ended": "2026-12-24T01:01:52.415Z",
+  "duration_seconds": 61606,
   "stats": {
     "turns": 24,
-    "api_calls": 481,
-    "tool_calls": 763,
+    "api_calls": 503,
+    "tool_calls": 799,
     "tool_errors": 15,
-    "compactions": 7,
+    "compactions": 8,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 1010,
-      "output_tokens": 1253316,
-      "cache_read_input_tokens": 159257261,
-      "cache_creation_input_tokens": 3679350
+      "input_tokens": 1054,
+      "output_tokens": 1298847,
+      "cache_read_input_tokens": 167624139,
+      "cache_creation_input_tokens": 4004514
     }
   },
   "tools": {
-    "Bash": 733,
+    "Bash": 769,
     "SendMessage": 8,
     "Write": 7,
     "Read": 6,
@@ -149,24 +149,38 @@
     {
       "index": 7,
       "started": "2026-12-24T00:04:51.094Z",
-      "ended": "2026-12-24T00:52:33.035Z",
+      "ended": "2026-12-24T00:58:24.922Z",
       "turns": 0,
-      "api_calls": 66,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 132,
-        "output_tokens": 176539,
-        "cache_read_input_tokens": 23156304,
-        "cache_creation_input_tokens": 447178
+        "input_tokens": 158,
+        "output_tokens": 199803,
+        "cache_read_input_tokens": 29734019,
+        "cache_creation_input_tokens": 535175
       },
-      "peak_context_tokens": 468729
+      "peak_context_tokens": 556726
+    },
+    {
+      "index": 8,
+      "started": "2026-12-24T00:58:25.857Z",
+      "ended": "2026-12-24T01:01:52.415Z",
+      "turns": 0,
+      "api_calls": 9,
+      "usage": {
+        "input_tokens": 18,
+        "output_tokens": 22267,
+        "cache_read_input_tokens": 1789163,
+        "cache_creation_input_tokens": 237167
+      },
+      "peak_context_tokens": 258718
     }
   ],
   "log": {
-    "sha256": "567429c871281f23c789b581c15953a7cc0099fe34edc17ee8bab8a91c512d15",
-    "bytes": 8354045,
-    "lines": 5281,
+    "sha256": "cf6c98d8ea8539bae876ea9d0c114bdf36d1ff35b3c7fd0a0763359dacf2f8a7",
+    "bytes": 8883766,
+    "lines": 5525,
     "gzip_bytes": null,
-    "cutId": "98036dbe6f6560883c80f598a99fdba26ed5ab406f6e8d55534d26181a1ae50a",
+    "cutId": "34dd75f06d9d09a701f96f7acfebf2d40a2fdb4981e13cb7f86627ea3afd9599",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -281,6 +295,14 @@
       "summary": "Compress the older part of an itl history",
       "body": "The longest history here takes 131 MB on the disk, in 6,480 files. Most of that is old and repeats itself. itl history pack now compresses all but the newest part of a history in the second format, and itl history pack --free removes what that replaces. The same history then takes 14 MB in 10 files. All 92 histories of this machine go from 158 to 29 MB on private copies, in 4.5 seconds.\n\nevents is compressed in blocks of 64 KB and payloads in blocks of 4 MB. A pack holds a run of blocks and a table with their digests, and its name is the digest of that table. So a pack never changes, damage is noticed and named, and a good copy can come from any backup. The confirmed ends list the packs. The files go on under a name that says where they begin, so all offsets, heads and rows stay as they were. A write takes as long as before.\n\nPacking needs the lock of the history only at the end, for a few milliseconds. Before that it reads back what it has written and compares it. A new lock keeps two commands from changing how a history is kept at the same time. Without it, two that packed at once could leave a history that lacks a pack, which crowd.py showed with two packers.\n\nitl history check reads all of a history or of a snapshot. With --all the commands go through the histories of all worktrees, also of those that are gone. A snapshot keeps the format of its history. The daily backup copies the packs that the ends name, and now compares each history with the last good copy by its head.\n\nThe power-cut simulator now records one operation at a time, so that a kill cannot hit a second thread between a change and its record. With that it found a wrong order in an interrupted way back, which is fixed. All 47,000 simulated disks for packing are fine now, and without syncs the control loses events. 4,137 comparisons with the installed itl on copies of all 92 histories show no difference, in each of the three ways to keep them.\n\nThe compression comes from the zstd crate, which builds the C library. It is pinned to a version from November.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "567429c871281f23c789b581c15953a7cc0099fe34edc17ee8bab8a91c512d15"
+    },
+    {
+      "change_id": "xznyxlkyovpkmzlzokwvmkokroymzwzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say again when the daily backup is late",
+      "body": "The backup got a second function called known when it learned about compressed histories. That hid the one that lists the copies on this machine, so python3 factory now could only say that it cannot check the daily backup. No test noticed, since they replace that function. The newer one is now called confirmed, and a test asks for the copies through the real one.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cf6c98d8ea8539bae876ea9d0c114bdf36d1ff35b3c7fd0a0763359dacf2f8a7"
     }
   ],
   "logs": {
@@ -389,6 +411,15 @@
       "lines": 5281,
       "gzip_bytes": null,
       "cutId": "98036dbe6f6560883c80f598a99fdba26ed5ab406f6e8d55534d26181a1ae50a",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "cf6c98d8ea8539bae876ea9d0c114bdf36d1ff35b3c7fd0a0763359dacf2f8a7": {
+      "url": null,
+      "bytes": 8883766,
+      "lines": 5525,
+      "gzip_bytes": null,
+      "cutId": "34dd75f06d9d09a701f96f7acfebf2d40a2fdb4981e13cb7f86627ea3afd9599",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
       "generation": 1
     }

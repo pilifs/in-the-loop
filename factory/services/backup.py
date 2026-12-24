@@ -121,7 +121,7 @@ def ends(tip: bytes, slots: bytes) -> dict:
     return max(found, key=lambda tip: tip["turn"], default={})
 
 
-def known(folder: Path) -> dict:
+def confirmed(folder: Path) -> dict:
     """The confirmed ends of a journal's folder."""
     with contextlib.suppress(FileNotFoundError):
         return ends((folder / "tip").read_bytes(), (folder / "ends").read_bytes())
@@ -139,7 +139,7 @@ def growing(ends: dict) -> dict[str, int]:
 
 def events(folder: Path) -> int:
     """How many events a journal says it has."""
-    return (known(folder) or json.loads((folder / "tip").read_bytes()))["head"]["next"]
+    return (confirmed(folder) or json.loads((folder / "tip").read_bytes()))["head"]["next"]
 
 
 def pack(tar: tarfile.TarFile, itl: Path) -> None:
@@ -164,7 +164,7 @@ def pack(tar: tarfile.TarFile, itl: Path) -> None:
             # Writers give up after two seconds. But the journal only grows, so it is enough to see where it ends. A new
             # one has neither file yet.
             with held(folder):
-                counts = known(folder)
+                counts = confirmed(folder)
                 sizes = growing(counts) if counts else {}
                 # Packs never change, but itl can put several together into a new one as soon as the lock is free.
                 own = ["tip", *(sizes or ["events"]), *(f"pack-{pack['sha256']}" for pack in counts.get("packs", ()))]
