@@ -10,6 +10,7 @@ from contextlib import contextmanager, suppress
 from datetime import timezone
 import json
 import os
+from select import PIPE_BUF
 import selectors
 import subprocess
 import time
@@ -194,10 +195,7 @@ class _Stream:
             self.process = subprocess.Popen([*args, "--stream"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=directory)
         self.said.clear()
         try:
-            with suppress(BrokenPipeError):  # it says why on the other pipe
-                self.process.stdin.write(text + b"\n")
-                self.process.stdin.flush()
-            line = self._line(args, timeout)
+            line = self._line(args, text + b"\n", timeout)
         except BaseException:
             # After a lost reply the next one would belong to another request.
             self.stop(0)
@@ -211,23 +209,40 @@ class _Stream:
         with suppress(ValueError, RecursionError):
             answer = json.loads(line)
             if isinstance(answer, dict):
-                return (answer["status"], b"", f"itl: {answer['error']}") if "error" in answer else (0, line, "")
+                if "error" not in answer:
+                    return 0, line, ""  # send() checks success against the original request
+                request = json.loads(text)
+                expected = request.get("id") if isinstance(request, dict) else None
+                status = answer.get("status")
+                if ("request" in answer and answer["request"] == expected and isinstance(answer["error"], str)
+                        and type(status) is int and status in (2, 3, 5, 6, 7)):
+                    return status, b"", f"itl: {answer['error']}"
         self.stop(0)  # nobody can say what the next line would answer
-        return 0, line, ""
+        return -1, b"", "itl work apply returned an unreadable or mismatched reply"
 
-    def _line(self, args, timeout):
-        """The next line, or None if the program ended."""
+    def _line(self, args, text, timeout):
+        """Send one request and read the reply under one deadline. None if the program ended."""
+        sending = memoryview(text)
         end = None if timeout is None else time.monotonic() + timeout
         with selectors.DefaultSelector() as pipes:
+            pipes.register(self.process.stdin, selectors.EVENT_WRITE)
             pipes.register(self.process.stdout, selectors.EVENT_READ, self.pending)
             # itl would stop at a full pipe. A long session can bring that many warnings.
             pipes.register(self.process.stderr, selectors.EVENT_READ, self.said)
-            while b"\n" not in self.pending:
+            while sending or b"\n" not in self.pending:
                 left = None if end is None else end - time.monotonic()
                 if left is not None and left <= 0:
                     raise subprocess.TimeoutExpired(args, timeout)
                 for key, _ in pipes.select(left):
-                    if chunk := os.read(key.fd, 65536):
+                    if key.fileobj is self.process.stdin:
+                        # A writable pipe can take PIPE_BUF bytes without blocking, even if the reader stops.
+                        try:
+                            sending = sending[os.write(key.fd, sending[:PIPE_BUF]):]
+                        except BrokenPipeError:
+                            sending = b""  # the reason can still be on stderr
+                        if not sending:
+                            pipes.unregister(key.fileobj)
+                    elif chunk := os.read(key.fd, 65536):
                         key.data.extend(chunk)
                     elif key.data is self.pending:
                         return None

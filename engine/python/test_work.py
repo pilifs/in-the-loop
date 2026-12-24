@@ -119,7 +119,12 @@ class Client(unittest.TestCase):
     def test_a_streaming_writer_drains_warnings_allows_no_timeout_and_recovers_from_bad_output(self):
         import sys
         script = """
-import json, pathlib, sys
+import json, pathlib, signal, sys
+# The request and the warnings may each fill a pipe before the other side reads.
+signal.alarm(5)
+sys.stderr.write("warning" * 50000 + "\\n")
+sys.stderr.flush()
+signal.alarm(0)
 marker = pathlib.Path(sys.argv[0]).with_name("bad-once")
 for line in sys.stdin:
     req = json.loads(line)
@@ -132,6 +137,12 @@ for line in sys.stdin:
         marker.touch()
         print("not-json", flush=True)
         continue
+    if rid in ("mismatch", "partial", "refused"):
+        error = {"error": "stateMoved: retry later", "request": "another" if rid == "mismatch" else rid}
+        if rid != "partial":
+            error["status"] = 6
+        print(json.dumps(error), flush=True)
+        continue
     if rid == "crash":
         print("itl: damaged journal", file=sys.stderr)
         sys.exit(2)
@@ -142,8 +153,16 @@ for line in sys.stdin:
             program.write_text(f"#!{sys.executable}\n{script}")
             program.chmod(0o755)
             with Work(folder, program=str(program), timeout=None, attempts=2, wait=0).writer() as writer:
+                self.assertEqual(writer.apply(itl_work.put("name", "x" * 500000, 0), id="first")["request"], "first")
                 self.assertEqual(writer.apply(itl_work.PAUSE, id="warn")["request"], "warn")
                 self.assertEqual(writer.apply(itl_work.PAUSE, id="bad")["request"], "bad")
+                for rid in ("mismatch", "partial"):
+                    with self.assertRaises(Unrecorded) as caught:
+                        writer.apply(itl_work.PAUSE, id=rid)
+                    self.assertEqual(caught.exception.request["id"], rid)
+                with self.assertRaises(Refused) as caught:
+                    writer.apply(itl_work.PAUSE, id="refused")
+                self.assertEqual(caught.exception.reason, "stateMoved")
                 with self.assertRaises(Unavailable) as caught:
                     writer.apply(itl_work.PAUSE, id="crash")
                 self.assertEqual(str(caught.exception), "damaged journal")

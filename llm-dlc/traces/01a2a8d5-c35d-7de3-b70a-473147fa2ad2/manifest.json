@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+  "status": "open",
+  "title": null,
+  "first_prompt": "The agent in main:10 (\"JET\") is working on implementing a new itl feature and building the project. Review its work for any possible issues, then if high confidence / no regrets you can update code di",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-24T21:23:42.211Z",
+  "ended": "2026-12-24T21:29:54.517Z",
+  "duration_seconds": 372,
+  "stats": {
+    "turns": 1,
+    "api_calls": 37,
+    "tool_calls": 71,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 175921,
+    "usage": {
+      "input_tokens": 166660,
+      "output_tokens": 12936,
+      "cache_read_input_tokens": 4219091,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 37,
+    "Bash": 34
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-24T21:23:42.211Z",
+      "ended": "2026-12-24T21:29:54.517Z",
+      "turns": 1,
+      "api_calls": 37,
+      "usage": {
+        "input_tokens": 166660,
+        "output_tokens": 12936,
+        "cache_read_input_tokens": 4219091,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 175921
+    }
+  ],
+  "log": {
+    "sha256": "b5bb89812eab0d26c665c6b7da02b627d5385e5962098dd1e683d93637f81a51",
+    "bytes": 1308761,
+    "lines": 290,
+    "gzip_bytes": null,
+    "cutId": "5757a2593360dd3ccfe6c75f6bf50d1c171ee5143e363b6e72f77d7c5b63452a",
+    "generation": 1,
+    "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qzvvnmvltxyukwmyrzrtzolqnwuksvuq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bound streaming writes and match refusals to work requests",
+      "body": "Both Python writers blocked on a full input pipe before timing the reply. A stand-in that waited 600 ms before reading a 500 kB request succeeded with an 80 ms limit. The clients now write in pipe-sized pieces and read diagnostics and replies in the same wait. On that input both report an unknown outcome after about 84 ms.\n\nA refusal for a different work request or one without a status now preserves the request for retry. An unreadable event answer closes the stream. All 25 client tests passed, including sending and receiving more than a pipe holds at once. The changed run passed 173 targets and 159 replays, with the slower suite deferred.",
+      "log_sha256": "b5bb89812eab0d26c665c6b7da02b627d5385e5962098dd1e683d93637f81a51"
+    }
+  ],
+  "logs": {
+    "b5bb89812eab0d26c665c6b7da02b627d5385e5962098dd1e683d93637f81a51": {
+      "url": null,
+      "bytes": 1308761,
+      "lines": 290,
+      "gzip_bytes": null,
+      "cutId": "5757a2593360dd3ccfe6c75f6bf50d1c171ee5143e363b6e72f77d7c5b63452a",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-jet-followup"
+}
