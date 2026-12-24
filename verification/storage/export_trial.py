@@ -30,6 +30,7 @@ import pipeline
 import result_inputs
 import storage
 import storage_review
+from factory.base.places import scratch
 
 INPUT = "20261201-000000-prepared"
 DIRECTORY = f"verification/results/{INPUT}"
@@ -127,7 +128,7 @@ def step(work, marker):
             os.utime(path, (STAMP, STAMP))
 
 
-def handoff(folder, work, repo, source, pin, status, marker):
+def handoff(folder, work, repo, source, pin, status, marker, after_step=None):
     """Use the same view for preparation, steps and every reader after the step."""
     phases = {}
     router = storage.Router(folder / "volume", folder / "control")
@@ -144,6 +145,9 @@ def handoff(folder, work, repo, source, pin, status, marker):
             result_inputs.export(repo, source, work, [pin])
         with measure(phases, "step"):
             step(work, marker)
+        if after_step:
+            with measure(phases, "waitForPeer"):
+                after_step()
         with measure(phases, "outputs"):
             pipeline.Runner.collect_outputs(None, JOB, work, source, run, result)
         with measure(phases, "seal"):
@@ -206,6 +210,12 @@ def baseline(root, count, statuses):
     return {"schema": "proof-export-timing/v1", "syntheticFiles": count, "source": source, "trials": trials}
 
 
+def temporary(parent=None):
+    if parent is not None or os.environ.get("VERIFY_JOB_ID"):
+        return tempfile.TemporaryDirectory(dir=parent or Path.cwd())
+    return scratch("proof-export-")
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--full", action="store_true", help="queue only, 107,000 synthetic data files, about 4 GB per export")
@@ -216,7 +226,7 @@ def main():
     if args.full and not queued:
         cli.error("submit the full-size measurement to the job queue")
     statuses = ["passed", "failed"] if args.status == "both" else [args.status]
-    with tempfile.TemporaryDirectory(dir=Path.cwd() if queued else None) as directory:
+    with temporary() as directory:
         report = baseline(Path(directory).resolve(), 107_000 if args.full else 40, statuses)
     if args.output:
         with args.output.open("x") as output:
