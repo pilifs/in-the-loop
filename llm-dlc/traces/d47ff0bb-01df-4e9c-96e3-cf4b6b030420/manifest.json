@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-24T21:54:48.979Z",
-  "duration_seconds": 136744,
+  "ended": "2026-12-24T22:33:52.278Z",
+  "duration_seconds": 139087,
   "stats": {
-    "turns": 29,
-    "api_calls": 963,
-    "tool_calls": 1347,
+    "turns": 32,
+    "api_calls": 977,
+    "tool_calls": 1373,
     "tool_errors": 15,
-    "compactions": 9,
+    "compactions": 10,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2012,
-      "output_tokens": 1748427,
-      "cache_read_input_tokens": 337454519,
-      "cache_creation_input_tokens": 5086164
+      "input_tokens": 2044,
+      "output_tokens": 1762180,
+      "cache_read_input_tokens": 339353353,
+      "cache_creation_input_tokens": 5235877
     }
   },
   "tools": {
-    "Bash": 1280,
+    "Bash": 1306,
     "SendMessage": 16,
     "Agent": 14,
     "Write": 12,
@@ -182,24 +182,38 @@
     {
       "index": 9,
       "started": "2026-12-24T19:55:39.817Z",
-      "ended": "2026-12-24T21:54:48.979Z",
+      "ended": "2026-12-24T21:55:11.853Z",
       "turns": 4,
-      "api_calls": 67,
+      "api_calls": 69,
       "usage": {
-        "input_tokens": 152,
-        "output_tokens": 74556,
-        "cache_read_input_tokens": 16592620,
-        "cache_creation_input_tokens": 336840
+        "input_tokens": 156,
+        "output_tokens": 76105,
+        "cache_read_input_tokens": 17311284,
+        "cache_creation_input_tokens": 339964
       },
-      "peak_context_tokens": 358391
+      "peak_context_tokens": 361515
+    },
+    {
+      "index": 10,
+      "started": "2026-12-24T22:07:10.954Z",
+      "ended": "2026-12-24T22:33:52.278Z",
+      "turns": 3,
+      "api_calls": 12,
+      "usage": {
+        "input_tokens": 28,
+        "output_tokens": 12204,
+        "cache_read_input_tokens": 1180170,
+        "cache_creation_input_tokens": 146589
+      },
+      "peak_context_tokens": 168140
     }
   ],
   "log": {
-    "sha256": "65370a3a04ef42ae7c2959ce240126dac309d4057a49d5cbc030f9206eeea1c9",
-    "bytes": 12373246,
-    "lines": 10559,
+    "sha256": "53f4bb6b67e3698372032841a762ce3a50bbfc3dd849a2e6d78cecd4e6266656",
+    "bytes": 12721754,
+    "lines": 10792,
     "gzip_bytes": null,
-    "cutId": "84b96c4161e39a374d5278ce7f4561578a5d4a28fe36f2533ddb900654c94a66",
+    "cutId": "bf84d2344653d777407d00981dd67e8388b43c54e1fd455928fcd4ba0f68adca",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1171,6 +1185,14 @@
       "summary": "Close VF-115 and show no masked value where a watcher decides",
       "body": "Finishes what was left of VF-115. The commands with which a delegated watcher approves, masks or escalates a value printed or recorded that value masked. Its first and last characters and its length narrow what it can be, and an agent's log is published. They name each finding by its id and kind now. A person still sees the mask at their own terminal. No watcher is delegated and no escalation is open, so no existing record changes.\n\nThe rest of VF-115 is done or a stated limit, so it is closed: the user ran allow rekey, and the redaction change is on the line. VF-121 says now that the self-committing commands waited for their own lock until 2026-12-24. VF-134 says that its fix has landed and its seven reviews can be published. VF-154 has an importance, since the list showed it first with a question mark. The specification says what the key in the reviewed findings' header means if a second machine adds to them.\n\n170 of 170 quick test files pass and 163 saved cases agree. No slow tests have run on this revision, as the user wants it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "65370a3a04ef42ae7c2959ce240126dac309d4057a49d5cbc030f9206eeea1c9"
+    },
+    {
+      "change_id": "wvsyryukqtunrlnkpsnpxnunqklwyxox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop the quick tests when jj can't say what changed",
+      "body": "`test_costs.py run --changed` asks `jj log` for the parents of the working copy, and that command is also what records the files on disk. If it failed, the run took the empty answer as \"no parents\" and went on. It then missed new edits, could print \"nothing to run for what changed\" and ended with 0. In a merge it missed everything that the merge brought in. Since the slower tests only run at the user's word, these quick tests are the only ones that run before a landing.\n\nNow the run ends with the error that jj gave, as it already did for a failed `jj diff`. `factory change check`, which uses the same selection, stops with it too.\n\nA unit test covers an ordinary change, a merge, and a failure of the second call that names the parents. All three failed before the fix. A trial with a stand-in `jj` whose `log` fails ends both commands with the error and exit 1. All 170 quick test files pass. The slower tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "53f4bb6b67e3698372032841a762ce3a50bbfc3dd849a2e6d78cecd4e6266656"
     }
   ],
   "logs": {
@@ -1927,6 +1949,15 @@
       "lines": 10559,
       "gzip_bytes": null,
       "cutId": "84b96c4161e39a374d5278ce7f4561578a5d4a28fe36f2533ddb900654c94a66",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "53f4bb6b67e3698372032841a762ce3a50bbfc3dd849a2e6d78cecd4e6266656": {
+      "url": null,
+      "bytes": 12721754,
+      "lines": 10792,
+      "gzip_bytes": null,
+      "cutId": "bf84d2344653d777407d00981dd67e8388b43c54e1fd455928fcd4ba0f68adca",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
