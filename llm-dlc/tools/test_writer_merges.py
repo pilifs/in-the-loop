@@ -406,7 +406,12 @@ class Merges(unittest.TestCase):
         """The exit status or the refusal, what was printed, and whether a file on disk changed."""
         files = lambda: {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in root.rglob("*")
                          if p.is_file() and p.relative_to(root).parts[0] not in (".jj", ".git")}
-        before = files()
+
+        def other_conflicts():
+            heads = "visible_heads() & conflicts() ~ working_copies()"
+            return set(writer_workspace.jj(root, "log", "--no-graph", "-r", heads, "-T", 'commit_id ++ "\n"').split())
+
+        before, existing = files(), other_conflicts()
         with (mock.patch("capture_store.active_sources", return_value={}), mock.patch.object(sync, "running_session", return_value="me"),
               contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err):
             try:
@@ -414,6 +419,7 @@ class Merges(unittest.TestCase):
             except commit_writer.WriterError as refused:
                 code = str(refused)
         self.assertEqual(files(), before, "a file on disk was written")
+        self.assertEqual(other_conflicts(), existing, "the writer left a conflicted scratch commit behind")
         return code, out.getvalue(), err.getvalue()
 
     def only_beside_a_merge(self, private):

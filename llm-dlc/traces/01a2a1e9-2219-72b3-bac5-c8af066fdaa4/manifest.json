@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:06.723Z",
-  "ended": "2026-12-24T20:14:31.806Z",
-  "duration_seconds": 130525,
+  "ended": "2026-12-24T22:44:25.146Z",
+  "duration_seconds": 139518,
   "stats": {
-    "turns": 8,
-    "api_calls": 1743,
-    "tool_calls": 3344,
-    "tool_errors": 39,
-    "compactions": 2,
+    "turns": 9,
+    "api_calls": 1833,
+    "tool_calls": 3524,
+    "tool_errors": 42,
+    "compactions": 3,
     "peak_context_tokens": 550659,
     "usage": {
-      "input_tokens": 2404774,
-      "output_tokens": 463921,
-      "cache_read_input_tokens": 536435966,
+      "input_tokens": 2572445,
+      "output_tokens": 490382,
+      "cache_read_input_tokens": 547655985,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1666,
-    "Bash": 1503,
-    "apply_patch": 107,
+    "exec": 1754,
+    "Bash": 1591,
+    "apply_patch": 110,
     "wait": 35,
-    "sleep": 31,
+    "sleep": 32,
     "send_message_to_user_async": 2
   },
   "files_touched": [
@@ -113,6 +113,8 @@
     "~/code/in-the-loop-ink-findings-review/verification/README.md",
     "~/code/in-the-loop-ink-findings-review/verification/experiments/older-proofs-again/again.py",
     "~/code/in-the-loop-ink-findings-review/verification/schema/job.schema.json",
+    "~/code/in-the-loop-ink-monitor-review/factory/landing/writer_commit.py",
+    "~/code/in-the-loop-ink-monitor-review/llm-dlc/tools/test_writer_merges.py",
     "~/code/in-the-loop-itl-work-format-review/engine/cli/src/work.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/cli/src/work/kinds.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/cli/tests/work.rs",
@@ -164,24 +166,38 @@
     {
       "index": 2,
       "started": "2026-12-23T23:10:59.480Z",
-      "ended": "2026-12-24T20:14:31.806Z",
+      "ended": "2026-12-24T22:07:46.909Z",
       "turns": 3,
-      "api_calls": 624,
+      "api_calls": 625,
       "usage": {
-        "input_tokens": 1061714,
-        "output_tokens": 179014,
-        "cache_read_input_tokens": 181736436,
+        "input_tokens": 1061853,
+        "output_tokens": 182261,
+        "cache_read_input_tokens": 182232308,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 495566
+      "peak_context_tokens": 496011
+    },
+    {
+      "index": 3,
+      "started": "2026-12-24T22:07:46.943Z",
+      "ended": "2026-12-24T22:44:25.146Z",
+      "turns": 1,
+      "api_calls": 89,
+      "usage": {
+        "input_tokens": 167532,
+        "output_tokens": 23214,
+        "cache_read_input_tokens": 10724147,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 176227
     }
   ],
   "log": {
-    "sha256": "b4b90905ce6961f6f35308836b933149903a6664ade39b1a4dd77ccc2963f5ba",
-    "bytes": 14731096,
-    "lines": 13694,
+    "sha256": "6f309edfcd7c3b22bb1242d6be999b29c03c07e1811881e2aa6369f16cc29864",
+    "bytes": 16127369,
+    "lines": 14426,
     "gzip_bytes": null,
-    "cutId": "298132530e9dce299e3e6c8430277fc55ed15fdad98ffac39c13ec174f5ed5a0",
+    "cutId": "837f4a74de2ccb88cf58decb437a7ff650be5fac0231e2bfb2d2b00d5b453832",
     "generation": 1,
     "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4"
   },
@@ -378,6 +394,14 @@
       "summary": "proof-01-corrected random-calendar · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-calendar-db7ae825: failed: 1 failed step(s) in 0.2s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-calendar is not there (missing) Collected by the shared verification keeper.",
       "log_sha256": "b4b90905ce6961f6f35308836b933149903a6664ade39b1a4dd77ccc2963f5ba"
+    },
+    {
+      "change_id": "kzwmnmkyltxmuunoyrpkupzlunkwlmpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep conflicted scratch commits out of the visible heads",
+      "body": "The writer protects conflicted heads from general cleanup. During a scoped commit alongside a merge, its temporary rebase could therefore leave an extra conflicted head after success or refusal. Clear only the disposable preparation on refusal and restore only the blocked paths after the rebase. Preserve the producer's tree and the normal protection of all other heads.\n\nEleven disposable jj cases covered private and shared commits, unresolved files with one or two parents, independent edits, empty changes and keeper inventory. The new check in the existing merge tests compares conflict heads before and after each attempt. All 165 quick targets passed with 163 saved cases matching and the tier register clean. The slower tests await the user on the integrated line.",
+      "log_sha256": "6f309edfcd7c3b22bb1242d6be999b29c03c07e1811881e2aa6369f16cc29864"
     }
   ],
   "logs": {
@@ -587,9 +611,18 @@
       "cutId": "b5ee4105e026e598c771ee8bf19835051ee3d928768d85dd83bc09c0a1d4d2f7",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
+    },
+    "6f309edfcd7c3b22bb1242d6be999b29c03c07e1811881e2aa6369f16cc29864": {
+      "url": null,
+      "bytes": 16127369,
+      "lines": 14426,
+      "gzip_bytes": null,
+      "cutId": "837f4a74de2ccb88cf58decb437a7ff650be5fac0231e2bfb2d2b00d5b453832",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
     }
   },
-  "redaction_policy": 11,
+  "redaction_policy": 12,
   "generator": "llm-dlc/tools/sync.py",
   "workspace": "~/code/in-the-loop-itl-work-review"
 }
