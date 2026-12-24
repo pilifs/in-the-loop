@@ -4,6 +4,7 @@ import json
 import unittest
 from unittest import mock
 
+import judged_results as judged
 import test_judged_results as sample
 import upstream_results as upstream
 
@@ -46,7 +47,9 @@ class Steps(unittest.TestCase):
         other = release({"of": "an older job", "problem": "another check"})
         self.assertEqual(self.step(found=other, judgment={**SHORT, "release": "Not published."}), ("program", upstream.ASK["check"]))
         self.assertIn("does not compile", self.step(found=release(release={"problem": "it does not compile: ';' expected"}))[1])
-        self.assertEqual(self.step(found=release({"standing": {**EARLY["standing"], "comparable": False}}))[0], "file", "it can say so where the controls can't")
+        unclear = release({"standing": {**EARLY["standing"], "comparable": False}})
+        self.assertEqual((self.step(found=unclear)[0], judged.newest(ROW, unclear, SHORT)[0], judged.newest(ROW, unclear, {})[0]), ("file", "reproduced", "inconclusive"),
+                         "the program can say so where the controls can't")
         self.assertEqual(self.step(found=release(release={**SHOWN, "exit": 1}))[0], "file", "an exception can be the defect")
         for broken in (None, [], {"output": SHOWN["output"]}, {**SHOWN, "problem": "no run"}, {**SHOWN, "output": [SHOWN["output"]]}):
             stage, reason = self.step(found=release(release=broken))

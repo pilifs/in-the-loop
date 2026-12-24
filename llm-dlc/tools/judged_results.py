@@ -149,8 +149,27 @@ def matches(row: dict, release: dict | None) -> bool:
                 and str(release.get("url", row["url"])).lower() == row["url"].lower())
 
 
-def newest(row: dict, release: dict | None) -> tuple[str, str]:
-    """What the check of the newest release says about this result: a word for the record, and a sentence."""
+def printed(run) -> bool:
+    """An uncaught exception may be the defect. A failed build or incomplete record cannot show it."""
+    return isinstance(run, dict) and "problem" not in run and type(run.get("exit")) is int and isinstance(run.get("output"), str)
+
+
+def programs_run(judgment: dict, release: dict | None) -> dict:
+    """What the judgment's program did, on the `release` and on the `merge`."""
+    programs, name = (release or {}).get("programs"), judgment.get("program")
+    ran = programs.get(name) if isinstance(programs, dict) and isinstance(name, str) else None
+    return ran if isinstance(ran, dict) else {}
+
+
+def shown_by(judgment: dict, release: dict | None, place: str) -> dict | None:
+    """The run of the judgment's program at PLACE, if its output shows the defect."""
+    run, sign = programs_run(judgment, release).get(place), judgment.get("shows")
+    return run if printed(run) and words(sign) and sign in run["output"] else None
+
+
+def newest(row: dict, release: dict | None, judgment: dict) -> tuple[str, str]:
+    """What the check of the newest release says about this result: a word for the record, and a sentence. Where the controls
+    can't tell, the program of the JUDGMENT can."""
     if not matches(row, release):
         return "not-run", "The newest release was not run."
     if "problem" in release:
@@ -160,6 +179,8 @@ def newest(row: dict, release: dict | None) -> tuple[str, str]:
     state = standing["claims"].get(row["claim"]) if standing["comparable"] else None
     if state == "as before the change":
         return ("not-yet" if standing["hasChange"] is False else "absent"), sentence
+    if state != "same" and shown_by(judgment, release, "release"):
+        return "reproduced", f"In the newest release: its own program shows it in {version}."
     return {"same": "reproduced"}.get(state, "inconclusive"), sentence
 
 
@@ -216,7 +237,7 @@ def missing(case: str, row: dict, claim: dict, judgment: dict, release: dict | N
     if judgment["outcome"] == "intended" and none(answers["promise"]):
         said.append('"promise": the sentence that says the project wants it so, with its link')
     if "release" in outcome.asks and row["pullRequest"] == "landed" and not reported(answers):
-        if why := release_missing(case, judgment, *newest(row, release), runnable=runnable):
+        if why := release_missing(case, judgment, *newest(row, release, judgment), runnable=runnable):
             said.append(why)
     if judgment.get("seen", row["observedSha256"][:12]) != row["observedSha256"][:12]:
         said.append('the program has said something else since this was judged. Look again, then take out "seen"')
@@ -263,7 +284,7 @@ def record(case: str, row: dict, claim: dict, control: dict | None, judgment: di
     controlled = "It behaved as predicted." if facts["controlHeld"] else "It did not behave as predicted, so the claim shows nothing by itself."
     names = {"parent": f"Parent {row['revisions']['parent'][:12]}",
              "fix": ("Merge" if row["pullRequest"] == "landed" else "Submitted revision") + f" {row['revisions']['fix'][:12]}"}
-    fields, (state, newest_says) = decided(row, answers), newest(row, release)
+    fields, (state, newest_says) = decided(row, answers), newest(row, release, answers)
     pull = "{}/{} #{}".format(*re.fullmatch(r"https://github\.com/([^/]+)/([^/]+)/pull/(\d+)", row["url"]).groups())
     receipts, seen = confirmation.resolved_receipts(row), row.get("observed") or {}
     promise, notice, search = answers.get("promise"), answers.get("notice") or {}, answers.get("upstream") or {}
@@ -394,7 +415,7 @@ def proposals(root: Path, case: str, rows: list[dict], judged: dict, *, newest_s
         if program := judgment.get("program"):
             facts["files"] = sorted({*facts["files"], f"{case}/{program}"})
         if newest_says is not None and row["pullRequest"] == "landed":
-            newest_says[name] = newest(row, release)
+            newest_says[name] = newest(row, release, judgment)
         if not (lacking := missing(case, row, claim, judgment, release, runnable=release_check.runnable(plan))):
             full = record(case, row, claim, claims.get(claim.get("control")), judgment, release, facts)
             try:

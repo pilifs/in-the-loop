@@ -134,6 +134,10 @@ class OnAMachine(unittest.TestCase):
         with mock.patch.object(rc, "JDKS", self.root):
             spec, operation, inputs = rc.job(self.root, [CASE, "./" + CASE])
         self.assertEqual((inputs, spec["outputs"], [Path(read).name for read in operation["reads"]]), ([], [CASE + "/runs"], ["17"]))
+        # A later run repeated the measurement, and the review still stands on the earlier one.
+        self.write(CASE + "/review.json", {"claims": [{"evidence": {"fix": "runs/second/observations.json"}}]})
+        self.assertTrue(rc.job(self.root, [CASE])[0]["steps"][0]["run"].endswith("@second"))
+        (self.root / CASE / "review.json").unlink()
         other = CASE + "-another"
         self.write(other + "/plan.json", rc.load(self.root / CASE / "plan.json"))
         self.write(other + "/handoff.json", {"jdk": {"path": "~/jdks/21"}})

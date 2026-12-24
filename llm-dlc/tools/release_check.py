@@ -12,7 +12,7 @@ comparison holds, and the pull request's own claim says whether the release has 
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import contextlib
 from datetime import datetime, timezone
@@ -168,8 +168,12 @@ def card_of(root: Path, url: str) -> dict:
     return load(root / CARDS)["projects"].get(f"{owner}/{name}".lower(), {})
 
 
-def last_job(root: Path, case: str, plan: dict) -> str:
-    """The job that measured CASE last: from its folder, or from its batch while its result is on another line."""
+def measuring_job(root: Path, case: str, plan: dict) -> str:
+    """The job whose measurements count for CASE: the one its review cites. Before there is a review it is the last one,
+    from its folder, or from its batch while its result is on another line."""
+    review = root / case / "review.json"
+    if cited := re.findall(r'"runs/([^/"]+)/observations[.]json"', review.read_text() if review.is_file() else ""):
+        return Counter(cited).most_common(1)[0][0]
     if runs := sorted((root / case / "runs").glob("*/observations.json")):
         return runs[-1].parent.name
     batch = plan.get("verificationBatch") or {}
@@ -610,7 +614,7 @@ def job(root: Path, cases: list[str]) -> tuple[dict, dict, list[str]]:
     for case, plan in plans.items():
         if not runnable(plan):
             raise Problem(f"{case}: it has no program of its own that could run on a release")
-    jobs = {case: last_job(root, case, plan) for case, plan in plans.items()}
+    jobs = {case: measuring_job(root, case, plan) for case, plan in plans.items()}
     named = shlex.join(f"{case}@{jobs[case]}" for case in cases)
     many = len(cases) > 1
     # It does not name itself a job of the case. The case's review would wait for it and list it as an attempt.
