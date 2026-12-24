@@ -175,7 +175,7 @@ class JobInputs(unittest.TestCase):
             finally:
                 active.pop()
 
-        def locked(args, config, pins):
+        def locked(args, config, pins, apart):
             self.assertEqual(len(active), 2)
             pins.extend(job_events.pin_collection(root, report, pipeline.layout))
             if args.changed:

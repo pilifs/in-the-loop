@@ -7,6 +7,7 @@ limits. A host without limits reserves nothing.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import importlib
 import json
 from pathlib import Path
 import sys
@@ -54,14 +55,16 @@ def stamp_epoch(stamp):
     return (when if when.tzinfo else when.replace(tzinfo=timezone.utc)).timestamp()
 
 
-def jobs_of(mine, since, outstanding=OUTSTANDING):
+def jobs_of(mine, since, outstanding=OUTSTANDING, resting=frozenset()):
     """From the view's rows of a run's own jobs: which are outstanding, and which returned after SINCE (epoch
     seconds: when the run's last leg ended), by the end of their last attempt. A superseded job is neither
-    outstanding nor stuck, so a replaced failure never holds a phase up for good."""
+    outstanding nor stuck, so a replaced failure never holds a phase up for good. RESTING ones have returned, and nobody collects
+    them now (held_back.py)."""
     active = [j for j in mine if not j.get("supersededBy")]
-    out = [j["id"] for j in active if j.get("state") in outstanding]
-    said = {j["id"]: {"state": j["state"], "why": j.get("why")} for j in active if j.get("state") in outstanding}
-    back = [j["id"] for j in mine if j.get("state") not in outstanding and since is not None and any(
+    moves = lambda j: j.get("state") in outstanding and j["id"] not in resting
+    out = [j["id"] for j in active if moves(j)]
+    said = {j["id"]: {"state": j["state"], "why": j.get("why")} for j in active if moves(j)}
+    back = [j["id"] for j in mine if not moves(j) and since is not None and any(
         (stamp_epoch(a.get("finishedAt")) or 0) > since for a in j.get("attempts") or [])]
     # A job that will not start as things are, and has never run: nothing came back for the run to read, and nothing will.
     stuck = [f"{j['id']} ({j.get('state')})" for j in active if j.get("state") in STUCK and not j.get("attempts")]
@@ -94,13 +97,16 @@ def outstanding_work(jobs, most=3):
     return ". ".join(parts)
 
 
-def _pipeline():
-    """The runner's modules, which live beside the tools and are loaded only when a budget is used."""
+def _module(name):
+    """One of the runner's modules, which live beside the tools and are loaded only when a budget is used."""
     modules = str(Path(__file__).resolve().parents[2] / "jobs")
     if modules not in sys.path:
         sys.path.append(modules)
-    import pipeline
-    return pipeline
+    return importlib.import_module(name)
+
+
+def _pipeline():
+    return _module("pipeline")
 
 
 def collector_observations(root):
@@ -195,7 +201,7 @@ class HostBudget:
                                      "its jobs cannot be told from none")
         try:
             mine = [j for j in view["jobs"] if (j.get("labels") or {}).get("proof-producer") == [run]]
-            result = jobs_of(mine, since)
+            result = jobs_of(mine, since, resting=_module("held_back").resting(self.root, view))
             running = {row["id"]: row["attempts"] for row in mine if row.get("attempts") and not row.get("supersededBy")}
         except (TypeError, KeyError, AttributeError) as exc:
             raise QueueReadError(f"invalid job in the verification queue view: {exc}") from None

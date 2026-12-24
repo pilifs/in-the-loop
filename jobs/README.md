@@ -1674,6 +1674,32 @@ Both `single_run.py wait` and `brief_queue.py watch` ask the same keeper. Under 
 
 When a reply is lost, inspect `python3 jobs/pipeline.py status JOB`, `python3 jobs/pipeline.py report JOB` and the specific admission with `python3 llm-dlc/tools/sync.py writer receipt SUBMISSION`. A failed post-commit check can coexist with a verified admission. The keeper compares the immutable inventory before releasing. An uncertain submission or launch stays visible until matching evidence exists. A missing observation cannot resolve a decision. Check the setup marker's generation, leg and batch before continuing a stopped setup. Follow its resubmissions and distinguish held, missing, withheld and staged results from admission. Other active jobs can continue.
 
+A [held result](../llm-dlc/finding-confirmation.md#first-ask-whether-it-could-be-a-security-problem) doesn't stop the others ([`held_back.py`](held_back.py)).
+The keeper doesn't choose a job that would bring a held file, and each collect leaves it out. Agents often see a result only once it
+is in the checkout, so a hold can come at any time up to the commit:
+
+- **It is in the checkout already.** The next collect takes it out, with its outputs, its row in the index and what was generated from
+  them. Every other result that no commit has yet comes out too and is collected anew, because it can rest on what the held one
+  wrote. First the staged copy is compared with the checkout byte for byte. If anything can't be put back exactly, nothing is
+  changed and the collect stops.
+- **The keeper has its files together.** It asks the writer's question once more before the commit, and starts over without the job.
+- **The writer has refused.** If each attempt of a submission was refused for a held result, nothing of it has landed, and the
+  keeper starts over as well. The writer's own refusal stays the last barrier.
+
+The staged copy is never released while its job is held. After `clear` the job is collected like any other. After `keep` it rests, and
+neither the keeper nor a run waits for it. `pipeline.py view` still calls it finished: which job is held is never printed, because
+agents read it.
+
+If somebody else lands while the keeper commits, the writer calls the commit stale. Nothing of it has landed, so the keeper asks
+again on the new tip, up to three times in one look and again at the next:
+
+- **The line changed other files.** It asks for the same files again.
+- **The line changed one of these files too,** often a shared index. The old bytes would undo the other commit. So the results come out
+  of the checkout (`collect --take-out`) and are collected anew.
+- **Another commit has brought exactly these files.** There is nothing left to ask for.
+- **A written resolution was edited since.** It stays uncertain, as does any other refusal and an answer that was lost, until somebody
+  has looked at it.
+
 The watcher uses `collect --json --keep-staged`. The report lists `stagedKept` and the view lists
 `stagedForRelease`, even after a stop just after admission. A later plain collect respects the hold.
 After committing, the keeper runs `collect --json --release-staged JOB...`. It compares the collected

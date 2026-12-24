@@ -1,0 +1,540 @@
+"""While one result is held, the results of the other jobs go on, and nothing of the held one gets out with them.
+
+The collector, the keeper and the writer's journal are the real ones, on a small repository of made-up jobs. Only the commit is made
+here, and it asks what the writer asks, where the writer asks it."""
+import contextlib
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest import mock
+
+from factory.briefs import keeper_receipts, machine_budget, queue_keeping
+from factory.landing import commit_writer
+from factory.services import dark_jobs
+import held_results
+import run_common
+sys.path += [str(Path(__file__).resolve().parents[2] / name) for name in ("jobs", "lib/tools")]
+import held_back  # noqa: E402
+import pipeline  # noqa: E402
+from cost_tier import cost  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+DAY = "verification/results/2026/12/24"
+HELD, SECOND, THIRD = (f"20261224-00000{n}-{name}" for n, name in enumerate(("secretive", "second", "third")))
+# Whatever a commit says of the held job has one of these.
+TRACES = (HELD, "SECRET")
+SHARED = "made/shared.txt"
+KEY = "ab" * 32
+RESOLUTION = "verification/jobs/2026/12/24/20261224-000009-resolve.json", f"verification/readiness/{KEY}.json"
+TABLE = """import json, pathlib
+json.dump({p.name: p.read_text() for p in sorted(pathlib.Path("made").glob("*"))}, open("examples/index.json", "w"))
+"""
+COSTS = """import json, pathlib
+found = pathlib.Path("verification/test-costs/observations").glob("*")
+json.dump(sorted(p.read_text() for p in found), open("lib/tests/costs.json", "w"))
+"""
+
+
+class Checkout(unittest.TestCase):
+    def setUp(self):
+        base = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.root, self.spool = base / "checkout", base / "checkout/verification/.state"
+        self.enterContext(mock.patch.dict(os.environ, {
+            "XDG_STATE_HOME": str(base / "state"), "VERIFY_MACHINE_CONFIG": "", "ITL_ORIGINALS_OFF": "1", "ITL_EVENT_CLI": "",
+            **{f"GIT_{who}_{what}": "t@example.invalid" for who in ("AUTHOR", "COMMITTER") for what in ("NAME", "EMAIL")}}))
+        for name, text in {
+                ".gitignore": "verification/.state/\nllm-dlc/loop-summaries/\n.jj/\n", "examples/tools/build.py": TABLE, "lib/tools/test_costs.py": COSTS,
+                "examples/index.json": json.dumps({"shared.txt": "as it was"}), "lib/tests/costs.json": "[]", SHARED: "as it was", "verification/results/index.json": "",
+                "verification/pipeline.toml": '[runner]\nisolation = "none"\ndisk_mode = "off"\nafter_collect = ["python3 examples/tools/build.py --index-only"]\n',
+                **{f"verification/jobs/2026/12/24/{job}.json": "{}" for job in (HELD, SECOND, THIRD)}}.items():
+            self.write(name, text)
+        (self.root / ".jj").mkdir()
+        self.enterContext(mock.patch.object(pipeline, "ROOT", self.root))
+        self.git("init", "-q")
+        pipeline.write_index()
+        self.git("add", "-A")
+        self.git("commit", "-qm", "start")
+        self.source = self.git("rev-parse", "HEAD")
+        self.writer = commit_writer.Authority(self.root)
+        self.writer.directory.mkdir()
+        self.writer.initialize(self.source, "made-up")
+        self.asks = False    # whether a job waits for a resolution
+        self.said = []    # each command of the pipeline
+        self.asked = []    # how the writer answered each request
+        self.then = {}    # what happens once: right after a collect, before a request, or when the writer has it
+        self.enterContext(mock.patch.object(keeper_receipts.writer_workspace, "refresh", side_effect=lambda authority: self.refresh()))
+        self.enterContext(mock.patch.object(run_common, "working_parents", side_effect=lambda root: [self.git("rev-parse", "HEAD")]))
+        for where, name, stand_in in ((queue_keeping, "pipeline", self.pipeline), (run_common, "view", lambda root: self.view()),
+                                      (keeper_receipts.queue_state, "watcher_root", lambda root: self.root),
+                                      (keeper_receipts, "subprocess", SimpleNamespace(run=self.commit, DEVNULL=None))):
+            self.enterContext(mock.patch.object(where, name, side_effect=stand_in) if name != "subprocess" else mock.patch.object(where, name, stand_in))
+
+    def write(self, name, text):
+        (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / name).write_text(text)
+
+    def git(self, *args, **env):
+        return subprocess.run(["git", *args], cwd=self.root, env={**os.environ, **env}, check=True, capture_output=True, text=True).stdout.strip()
+
+    def finished(self, job, status="passed", at="2026-12-24T00:00:00+00:00", **outputs):
+        """The staged result of a JOB, with OUTPUTS by path. What the held one says has a word that must not get out."""
+        word = "SECRET" if job == HELD else "plain"
+        folder = self.spool / "results" / job
+        for name, text in {"logs/1-run.log": f"{word} log", "changes.diff": f"{word} diff", **{f"outputs/{path}": text for path, text in outputs.items()}}.items():
+            (folder / name).parent.mkdir(parents=True, exist_ok=True)
+            (folder / name).write_text(text)
+        spec = {"id": job, "title": f"{word} title", "purpose": "verify"}
+        (folder / "result.json").write_text(json.dumps({
+            "id": job, "status": status, "summary": f"{word} summary", "title": spec["title"], "job": {"spec": spec}, "sourceCommit": self.source,
+            "finishedAt": at, "attention": [], "steps": [],
+            "outputs": [{"path": path, "change": "added", "sha256": pipeline.sha256(text.encode())} for path, text in outputs.items()]}))
+
+    def resolve(self):
+        """`pipeline.py resolve`: a job for the request, unless one is written already."""
+        job, operation = (self.root / name for name in RESOLUTION)
+        if job.exists():
+            return {"written": [], "skipped": [{"key": KEY, "why": "a resolution job for it is written and not committed yet"}]}
+        for path in (job, operation):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("{}")
+        return {"written": [{"key": KEY, "job": job.stem, "path": RESOLUTION[0], "operation": RESOLUTION[1], "wantedBy": ["asks"]}], "skipped": []}
+
+    def view(self):
+        """The two lists are the pipeline's own. The jobs are listed here, because the made-up ones have no real specification."""
+        back = {path.name: json.loads((path / "result.json").read_text()) for path in sorted((self.spool / "results").glob("*"))}
+        lying = pipeline.layout.results(self.root)
+        open_ = not self.git("ls-tree", "-r", "--name-only", self.writer.ref(commit_writer.LINE), "--", RESOLUTION[0])
+        return {"readiness": [{"key": KEY, "unanswered": open_, "wantedBy": ["asks"]}] if self.asks else [],
+                "jobs": [{"id": "asks", "state": "waiting"}] * self.asks + [{"id": job, "state": "collected" if job in lying else "finished", "labels": {"proof-producer": ["a-run"]},
+                          "result": {"where": "staged", "status": row["status"], "finishedAt": row["finishedAt"]}} for job, row in back.items()],
+                "collectedNotCommitted": pipeline.collected_not_committed(self.spool), "snapshot": {"stateDir": str(self.spool)},
+                "stagedForRelease": sorted(job for job in back if (self.spool / "results" / job / pipeline.AWAITING_ADMISSION).is_file())}
+
+    def pipeline(self, root, *args):
+        self.said.append(args)
+        if args[0] == "resolve":
+            return subprocess.CompletedProcess(args, 0, json.dumps(self.resolve()), "")
+        out, code, err = io.StringIO(), 1, ""
+        with contextlib.redirect_stdout(out):
+            try:
+                code = pipeline.main(list(args)) or 0
+            except (ValueError, held_results.Problem) as error:
+                err = str(error)
+        if "--keep-staged" in args and code == 0:
+            self.then.pop("collected", lambda: None)()
+        return subprocess.CompletedProcess(args, code, out.getvalue(), err)
+
+    def refresh(self):
+        """The checkout moves to the line's tip and keeps its uncommitted files, or refuses as the real one does."""
+        before, tip = self.git("rev-parse", "HEAD"), self.writer.ref(commit_writer.LINE)
+        landed = self.git("diff", "--name-only", before, tip).splitlines()
+        for name in set(landed).intersection(self.changed()):
+            if not (self.root / name).is_file() or self.git("hash-object", name) != self.git("rev-parse", f"{tip}:{name}"):
+                raise commit_writer.WriterError("integration workspace has overlapping uncommitted edits")
+        self.git("reset", "-q", tip)
+        self.git("checkout", "-q", tip, "--", *landed)
+
+    def changed(self):
+        return [*self.git("diff", "--name-only", "HEAD").splitlines(), *self.git("ls-files", "--others", "--exclude-standard").splitlines()]
+
+    def somebody_lands(self, *names, **files):
+        """Another commit reaches the line, from another workspace: with NAMES as they are here, and FILES as given."""
+        tip = self.writer.ref(commit_writer.LINE)
+        index = {"GIT_INDEX_FILE": str(self.root / ".git/other")}
+        self.git("read-tree", tip, **index)
+        for name, text in (files or {} if names else {f"other-{len(self.asked)}": "", **files}).items():
+            (self.root / ".git/text").write_text(text)
+            self.git("update-index", "--add", "--cacheinfo", f"100644,{self.git('hash-object', '-w', '.git/text')},{name}", **index)
+        if names:
+            self.git("add", "--", *names, **index)
+        other = self.git("commit-tree", self.git("write-tree", **index), "-p", tip, "-m", "other work")
+        self.assertEqual(self.writer.admit(self.writer.request(f"other/{other}", tip, other)["attempt"], lambda *_: {})["state"], "accepted")
+
+    def commit(self, command, **_):
+        """`sync.py commit` for the keeper: one candidate of exactly these files, and the writer's journal decides."""
+        submission, expected = command[command.index("--submission") + 1], command[command.index("--expected") + 1]
+        self.then.pop("early", lambda: None)()
+        if expected != self.writer.ref(commit_writer.LINE):
+            self.asked.append("turned away")
+            return subprocess.CompletedProcess(command, 1, "", "stale integration parent")
+        paths, (title, body) = command[command.index("--only") + 1:command.index("-m")], [command[n + 1] for n, word in enumerate(command) if word == "-m"]
+        index = {"GIT_INDEX_FILE": str(self.root / ".git/candidate")}
+        parent = self.git("rev-parse", "HEAD")
+        self.git("read-tree", parent, **index)
+        self.git("add", "--", *paths, **index)
+        if not self.git("diff", "--cached", "--name-only", parent, **index):
+            return subprocess.CompletedProcess(command, 1, "", "no path named after --only has a change that a commit could take")
+        candidate = self.git("commit-tree", self.git("write-tree", **index), "-p", parent, "-m", title, "-m", body)
+        request = self.writer.request(submission, expected, candidate, paths=paths)
+        self.then.pop("asked", lambda: None)()
+
+        def evaluate(request, satisfied):
+            if why := self.then.pop("refused", None) or held_results.before_landing(self.root, request["paths"]):
+                raise commit_writer.WriterError("candidate refused: " + " | ".join(why))
+            return {}
+        result = self.writer.admit(request["attempt"], evaluate)
+        self.asked.append(result["state"])
+        if landed := result["state"] == "accepted":
+            self.git("reset", "-q", candidate)
+        self.then.pop("answered", lambda: None)()
+        return subprocess.CompletedProcess(command, int(not landed), json.dumps(result), "")
+
+    def hold(self, case=f"{DAY}/{HELD}"):
+        held_results.add(self.root, case, "a made-up reason", sessions=["s1"])
+
+    def decide(self, state, **more):
+        with mock.patch.object(held_results.person, "at_terminal", return_value=True):
+            held_results.decide(self.root, "H1", state, "looked at it", **more)
+
+    def keep(self, action="collect"):
+        """One look of the keeper, and how many commands it gave the pipeline."""
+        before = len(self.said)
+        return queue_keeping.keep(self.root, actions=(action,)), len(self.said) - before
+
+    def line(self):
+        """Every file on the line, with what it holds."""
+        tip = self.writer.ref(commit_writer.LINE)
+        return {name: self.git("show", f"{tip}:{name}") for name in self.git("ls-tree", "-r", "--name-only", tip).splitlines()}
+
+    def on_the_line(self, *jobs):
+        """These jobs have landed, each with its row in the index, and nothing that has landed or waits here tells of the held one."""
+        files = self.line()
+        self.assertEqual({job for job in (HELD, SECOND, THIRD) if f"{DAY}/{job}/result.json" in files}, set(jobs))
+        if jobs:
+            self.assertEqual({row["id"] for row in json.loads(files[f"{DAY}/index.json"])["results"]}, set(jobs))
+        if HELD in jobs:
+            return files
+        said = self.git("log", "--format=%B", f"{self.source}..{self.writer.ref(commit_writer.LINE)}")
+        here = {path.relative_to(self.root).as_posix(): path.read_text() for top in ("made", "examples", "lib", "verification") for path in (self.root / top).rglob("*")
+                if path.is_file() and self.spool not in path.parents}
+        for where in ({"the message": said}, files, here):
+            for name, text in where.items():
+                if not name.startswith("verification/jobs/"):
+                    self.assertFalse([word for word in TRACES if word in name or word in text], name)
+        self.assertEqual(self.git("status", "--porcelain"), "", "nothing is left that another commit could take")
+        return files
+
+
+OBSERVED = "verification/test-costs/observations"
+
+
+@cost("tool")
+class OthersGoOn(Checkout):
+    def setUp(self):
+        super().setUp()
+        # The held job passed, and what it wrote is in the way of the second one's.
+        self.finished(HELD, **{"made/new.txt": "SECRET output", SHARED: "SECRET change", f"{OBSERVED}/held.json": "SECRET cost"})
+        self.finished(SECOND, **{"made/second.txt": "plain output", SHARED: "plain change", f"{OBSERVED}/second.json": "plain cost"})
+        self.finished(THIRD, status="failed", **{"made/third.txt": "kept"})
+
+    def others_landed(self, report):
+        self.assertEqual(report["collected"], sorted([SECOND, THIRD]))
+        self.assertNotIn("collectionError", report)
+        files = self.on_the_line(SECOND, THIRD)
+        self.assertEqual(files[SHARED], "plain change", "as if the held job had never been there")
+        self.assertEqual(json.loads(files[f"{DAY}/{SECOND}/result.json"])["collected"]["conflicts"], [])
+        self.assertEqual(json.loads(files["examples/index.json"]), {"second.txt": "plain output", "shared.txt": "plain change"})
+        self.assertEqual(json.loads(files["lib/tests/costs.json"]), ["plain cost"])
+        self.assertIn("1 passed, 1 failed", self.git("log", "-1", "--format=%s", self.writer.ref(commit_writer.LINE)))
+        self.assertEqual({path.name for path in (self.spool / "results").iterdir()}, {HELD}, "only its staged copy is left")
+
+    def quiet(self):
+        for _ in range(2):
+            self.assertEqual(self.keep(), ({"outcomes": []}, 0))
+        self.assertFalse(queue_keeping.keeper_pending(self.root) or queue_keeping.keeper_issues(self.root))
+        queue_keeping.require_clear_keeper(self.root)
+
+    @cost("tool")
+    def test_held_before_the_results_are_chosen_and_cleared_later(self):
+        self.hold()    # it is only staged by then
+        self.assertTrue((held_results.home() / "H1/case/logs/1-run.log").is_file())
+        report, commands = self.keep()
+        self.others_landed(report)
+        self.assertEqual(commands, 2, "one collect and one release")
+        self.assertFalse(any(HELD in args for args in self.said))
+        self.quiet()
+        self.hold()    # a second session can still join it
+        self.decide(held_results.CLEARED)
+        self.assertEqual(self.keep()[0]["collected"], [HELD])
+        files = self.on_the_line(HELD, SECOND, THIRD)
+        self.assertEqual((files["made/new.txt"], files[SHARED]), ("SECRET output", "plain change"))
+        self.assertEqual(json.loads(files[f"{DAY}/{HELD}/result.json"])["collected"]["conflicts"], [SHARED])
+        self.quiet()
+
+    @cost("tool")
+    def test_held_once_the_collect_has_written_it_and_kept_for_good(self):
+        self.then["collected"] = self.hold
+        self.others_landed(self.keep()[0])
+        self.assertEqual(self.asked, ["accepted"], "the keeper asked before it handed anything over")
+        self.quiet()
+        self.decide(held_results.KEPT)
+        self.quiet()
+        self.decide(held_results.KEPT, may_go=["logs"])
+        self.quiet()
+        self.on_the_line(SECOND, THIRD)
+        self.decide(held_results.KEPT, may_go=["result.json", "logs", "changes.diff", "outputs"])
+        self.assertEqual(self.keep()[0]["collected"], [HELD], "the person let all of it go")
+
+    @cost("tool")
+    def test_held_while_the_writer_checks(self):
+        self.then["asked"] = self.hold
+        self.others_landed(self.keep()[0])
+        self.assertEqual(self.asked, ["blocked", "accepted"])
+        self.quiet()
+
+    @cost("tool")
+    def test_a_keeper_that_was_stopped_after_the_refusal_starts_over_and_other_refusals_stay_uncertain(self):
+        def cut():
+            raise KeyboardInterrupt
+        self.then.update(asked=self.hold, answered=cut)
+        with self.assertRaises(KeyboardInterrupt):
+            self.keep()
+        pending = keeper_receipts.read(self.root)["pending"]["collect"]
+        self.assertEqual([one["state"] for one in self.writer.pending_receipt(pending["submission"])["attempts"]], ["blocked"])
+        self.assertTrue(keeper_receipts.over(self.root, pending))
+        for other in ({"state": "blocked", "reason": "candidate refused: something else"}, {"state": "recorded"}):
+            with mock.patch.object(commit_writer.Authority, "pending_receipt", return_value={
+                    "attempts": [{"state": "blocked", "reason": f"candidate refused: {held_results.STOPPED} (H1)"}, other]}):
+                self.assertFalse(keeper_receipts.over(self.root, pending))
+                self.assertEqual(self.keep()[0]["outcomes"][0]["state"], "uncertain")
+        with mock.patch.object(commit_writer.Authority, "pending_receipt", return_value={"attempts": []}):
+            self.assertFalse(keeper_receipts.over(self.root, {**pending, "before": "0" * 40}), "its command may still be at work")
+        self.assertEqual(self.writer.ref(commit_writer.LINE), self.source)
+        self.others_landed(self.keep()[0])
+        self.quiet()
+
+    def test_a_refusal_for_another_reason_stops_and_so_do_holds_that_nobody_can_read(self):
+        self.then["refused"] = ["something else"]
+        self.assertIn("something else", self.keep()[0]["collectionError"])
+        for _ in range(2):
+            report, commands = self.keep()
+            self.assertEqual((report["outcomes"][0]["state"], commands), ("uncertain", 0))
+        with self.assertRaisesRegex(queue_keeping.Problem, "unresolved collect"):
+            queue_keeping.require_clear_keeper(self.root)
+        state = keeper_receipts.read(self.root)
+        state["pending"] = {}
+        keeper_receipts.save(self.root, state)
+        self.hold()
+        (held_results.home() / "H1/hold.json").write_text("{")
+        self.assertIn("cannot read the held results", self.keep()[0]["collectionError"])
+        self.assertEqual(self.writer.ref(commit_writer.LINE), self.source)
+
+    @cost("tool")
+    def test_all_results_are_held(self):
+        for job in (SECOND, THIRD):
+            pipeline.shutil.rmtree(self.spool / "results" / job)
+        self.then["collected"] = self.hold
+        self.keep()
+        self.on_the_line()
+        self.quiet()
+
+
+@cost("tool")
+class TakenOut(Checkout):
+    def collect(self, *args):
+        done = self.pipeline(self.root, "collect", "--json", *(args or ("--keep-staged",)))
+        return json.loads(done.stdout) if done.returncode == 0 else done.stderr
+
+    def files(self):
+        return {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file() and not {".git", "publication.lock"}.intersection(path.parts)}
+
+    @cost("tool")
+    def test_nothing_changes_if_it_cannot_be_put_back_exactly(self):
+        self.finished(HELD, **{"made/new.txt": "SECRET output"})
+        self.collect()
+        self.hold()
+        staged, output, note = self.spool / "results" / HELD, self.root / "made/new.txt", self.root / DAY / HELD / "note.md"
+
+        def refused(why):
+            before = self.files()
+            said = self.collect()
+            self.assertIn(why, said)
+            self.assertIn("(H1)", said)
+            self.assertFalse([word for word in (*TRACES, "made") if word in said])
+            self.assertEqual(self.files(), before)
+        output.write_text("edited since")
+        refused("one of its outputs has changed since")
+        output.write_text("SECRET output")
+        note.write_text("only here")
+        refused("its staged copy isn't complete")
+        note.unlink()
+        kept = (staged / "logs/1-run.log").read_bytes()
+        (staged / "logs/1-run.log").write_text("another run")
+        refused("its staged copy isn't complete")
+        (staged / "logs/1-run.log").write_bytes(kept)
+        self.collect()
+        self.assertFalse(output.exists() or (self.root / DAY / HELD).exists())
+        self.assertEqual(self.git("status", "--porcelain"), "")
+
+    @cost("tool")
+    def test_what_somebody_deleted_by_hand_leaves_nothing_behind(self):
+        now = pipeline.iso(pipeline.now())    # so recent that a passed job would still wait for others
+        self.finished(HELD, at=now, **{"made/new.txt": "SECRET output", SHARED: "SECRET change"})
+        self.collect()
+        self.hold()
+        pipeline.shutil.rmtree(self.root / DAY / HELD)
+        self.assertEqual([self.keep()[1] for _ in range(3)], [1, 0, 0])
+        self.on_the_line()
+
+    @cost("tool")
+    def test_a_collect_that_is_cut_off_on_the_way_is_finished_by_the_next(self):
+        self.finished(HELD, **{"made/new.txt": "SECRET output", SHARED: "SECRET change"})
+        self.collect()
+        self.hold()
+        for step in ("regenerate", "write_json", "uncommitted_indexes"):
+            with mock.patch.object(pipeline, step, side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+                self.collect()
+        self.collect()
+        self.on_the_line()
+
+    @cost("tool")
+    def test_one_that_was_half_written_comes_out_too_and_one_that_has_landed_stays(self):
+        self.finished(HELD, **{"made/new.txt": "SECRET output"})
+        with mock.patch.object(pipeline, "note_collected", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            self.collect()
+        (self.root / DAY / HELD / "result.json").unlink()
+        self.hold()
+        self.collect()
+        self.assertFalse((self.root / "made/new.txt").exists() or (self.root / DAY / HELD).exists())
+        self.decide(held_results.CLEARED)
+        self.assertEqual(self.keep()[0]["collected"], [HELD])
+        self.finished(HELD)
+        (self.spool / "results" / HELD / pipeline.COLLECTED_MARK).touch()
+        self.decide(held_results.KEPT)
+        before = self.files()
+        self.assertEqual([row["released"] for row in self.collect("--release-staged", HELD)["released"]], [False])
+        self.assertEqual(self.files(), before)
+
+    @cost("tool")
+    def test_a_plain_collect_leaves_it_out_and_says_only_the_number(self):
+        self.finished(HELD, **{"made/new.txt": "SECRET output"})
+        self.finished(SECOND)
+        self.hold()
+        said = self.pipeline(self.root, "collect").stdout
+        self.assertIn("left out (H1)", said)
+        self.assertFalse([word for word in TRACES if word in said])
+        self.assertEqual({path.name for path in (self.spool / "results").iterdir()}, {HELD})
+        self.assertFalse((self.root / DAY / HELD).exists())
+
+
+@cost("tool")
+class LineMovedOn(Checkout):
+    """Somebody else lands while the keeper's commit is made. The writer calls it stale, and nothing of it has landed."""
+
+    @cost("tool")
+    def test_the_same_results_are_asked_for_again_at_once(self):
+        for job, when, first in ((SECOND, "asked", "stale"), (THIRD, "early", "turned away")):
+            self.finished(job)
+            self.then[when], self.asked = self.somebody_lands, []
+            self.assertEqual(self.keep()[0]["collected"], [job])
+            self.assertEqual(self.asked, [first, "accepted"])
+        self.on_the_line(SECOND, THIRD)
+
+    @cost("tool")
+    def test_what_stays_stale_goes_on_at_the_next_look_and_a_written_resolution_is_not_written_twice(self):
+        self.asks = True
+        self.finished(SECOND)
+        for action in ("resolve", "collect"):
+            self.asked = []
+            with mock.patch.dict(self.then), mock.patch.object(self.writer, "request", side_effect=self.writer.request) as request:
+                request.side_effect = lambda *args, real=type(self.writer).request, **more: (
+                    real(self.writer, *args, **more), args[0].startswith("keeper/") and self.somebody_lands())[0]
+                report = self.keep(action)[0]
+            self.assertEqual((self.asked, report["outcomes"][0]["state"]), (["stale"] * 3, "uncertain"), "there is a limit")
+            self.asked = []
+            report, commands = self.keep(action)
+            self.assertEqual((self.asked, report["outcomes"][0]["state"]), (["accepted"], "confirmed"))
+            self.assertEqual(queue_keeping.keeper_issues(self.root), [])
+        self.assertEqual([args[0] for args in self.said].count("resolve"), 1)
+        files = self.on_the_line(SECOND)
+        self.assertTrue(set(RESOLUTION) <= set(files))
+        self.assertIn(f"{KEY[:12]} for asks", self.git("log", "--format=%B", self.writer.ref(commit_writer.LINE)))
+
+
+    @cost("tool")
+    def test_a_file_that_the_line_changed_is_made_again_on_the_new_tip(self):
+        self.finished(SECOND, **{"made/second.txt": "plain output", SHARED: "plain change"})
+        theirs = json.dumps({"shared.txt": "theirs", "theirs.txt": "1"})
+        self.then["asked"] = lambda: self.somebody_lands(**{SHARED: "theirs", "made/theirs.txt": "1", "examples/index.json": theirs})
+        self.assertEqual(self.keep()[0]["collected"], [SECOND])
+        self.assertEqual(self.asked, ["stale", "accepted"])
+        files = self.on_the_line(SECOND)
+        self.assertEqual(files[SHARED], "theirs", "nothing of the other commit is undone")
+        self.assertEqual(json.loads(files[f"{DAY}/{SECOND}/result.json"])["collected"]["conflicts"], [SHARED])
+        self.assertEqual(json.loads(files["examples/index.json"]), {"second.txt": "plain output", "shared.txt": "theirs", "theirs.txt": "1"})
+        self.assertEqual(self.keep(), ({"outcomes": []}, 0))
+
+    @cost("tool")
+    def test_files_that_another_commit_has_brought_are_settled_and_changed_ones_stop(self):
+        self.asks = True
+        self.finished(SECOND)
+        for action in ("resolve", "collect"):
+            self.then["asked"] = lambda: self.somebody_lands(*self.changed())
+            self.keep(action)
+            self.keep(action)
+            self.assertEqual((self.keep(action), keeper_receipts.read(self.root)["pending"]), (({"outcomes": []}, 0), {}))
+        self.on_the_line(SECOND)
+
+    @cost("tool")
+    def test_a_written_resolution_that_somebody_changed_is_not_asked_for_again(self):
+        self.asks = True
+
+        def changed():
+            self.somebody_lands()
+            self.write(RESOLUTION[0], "edited")
+        self.then["asked"] = changed
+        for _ in range(3):
+            self.assertEqual(self.keep("resolve")[0]["outcomes"][0]["state"], "uncertain")
+        self.assertEqual(self.asked, ["stale"])
+
+
+class WhatACaseStops(Checkout):
+    @cost("tool")
+    def test_a_job_is_kept_back_for_what_it_changes_in_a_held_case_but_not_for_what_it_measured_there(self):
+        case = "verification/projects/acme/tool/7/before-after"
+        self.write(f"{case}/plan.json", "{}")
+        self.finished(HELD, **{f"{case}/review.json": "{}"})
+        self.finished(SECOND, **{f"{case}/runs/{SECOND}/observations.json": "{}"})
+        self.finished(THIRD, status="failed", **{f"{case}/review.json": "{}"})
+        ids = {HELD, SECOND, THIRD}
+        self.assertEqual(held_back.jobs(self.root, self.spool, ids), set())
+        self.hold(case)
+        self.assertEqual(held_back.jobs(self.root, self.spool, ids), {HELD})
+        view = held_back.mark(self.root, self.view())
+        self.assertEqual([row["id"] for row in view["jobs"] if queue_keeping._local_finish(row)], [SECOND, THIRD])
+        self.assertEqual(queue_keeping.left(view), 2)
+        # The dark run knows how it ended, so it neither starts nor collects it.
+        look = queue_keeping._look(view, True, {})
+        self.assertEqual(([*look["finished"]], look["away"], look["resting"], dark_jobs.nearby(look)[HELD]), ([SECOND, THIRD], {}, {HELD: "passed"}, "passed"))
+
+    @cost("tool")
+    def test_no_run_waits_for_a_result_that_a_person_keeps(self):
+        self.finished(HELD)
+        view = self.view()
+        for row in view["jobs"]:
+            row["attempts"] = [{"finishedAt": "2026-12-24T00:00:00+00:00"}]
+        self.assertEqual(machine_budget.jobs_of(view["jobs"], 0)["outstanding"], [HELD])
+        self.hold()
+        said = machine_budget.jobs_of(view["jobs"], 0, resting=held_back.resting(self.root, view))
+        self.assertEqual((said["outstanding"], said["returnedSince"]), ([], [HELD]))
+
+    @cost("tool")
+    def test_a_file_in_a_jobs_folder_holds_the_whole_folder_and_a_staged_job_is_held_under_its_later_name_only(self):
+        self.finished(HELD)
+        for name in (f"verification/results/{HELD}", f"verification/results/2026/12/23/{HELD}", f"{DAY}/{THIRD}"):
+            with self.assertRaisesRegex(held_results.Problem, "job's own folder"):
+                self.hold(name)
+        self.write(f"{DAY}/{SECOND}/logs/1.log", "")
+        self.hold(f"{DAY}/{SECOND}/logs/1.log")
+        self.assertEqual(held_results.waiting(self.root)[0]["case"], f"{DAY}/{SECOND}")
+
+
+if __name__ == "__main__":
+    unittest.main()

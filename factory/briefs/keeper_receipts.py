@@ -14,6 +14,7 @@ import time
 
 from factory.landing.commit_writer import Authority, LINE, WriterError, key, path_scope
 from git_objects import git_blob_id
+import held_results
 from factory.briefs import queue_state
 import run_common
 from factory.landing import writer_workspace
@@ -106,6 +107,57 @@ def accepted(root, pending):
     return tip
 
 
+def over(root, pending, *, asked=False):
+    """Whether no attempt of this submission has landed, and it can be made anew: the line had moved on each time, or the writer turned
+    it away for a held result. Every other outcome stays uncertain. ASKED: the commit command has just ended, so if the line moved
+    before there was any attempt, that counts too."""
+    if not pending or not pending.get("submission") or not pending.get("canonical"):
+        return False
+    try:
+        authority = writer_workspace.configured(root)
+        if not authority or authority.receipt(pending["submission"]):
+            return False
+        attempts = authority.pending_receipt(pending["submission"])["attempts"]
+        moved = authority.ref(LINE) != pending["before"]
+    except (WriterError, OSError):    # an outcome that can't be read is no proof
+        return False
+    return (bool(attempts) or asked and moved) and all(
+        one["state"] == "stale" or one["state"] == "blocked" and held_results.turned_away(one.get("reason")) for one in attempts)
+
+
+def left_here(root, pending):
+    """Whether the checkout still has exactly the files of this submission."""
+    try:
+        return key(inventory(root, pending["paths"], len(pending["before"]))) == pending["submission"].split("/")[-1]
+    except (WriterError, OSError):
+        return False
+
+
+def on_the_line(root, pending):
+    """Whether the line's tip has exactly these files, though the submission never landed: another commit brought them."""
+    authority = writer_workspace.configured(root)
+    try:
+        verify_tree(authority, authority.ref(LINE), pending["paths"], pending["submission"].split("/")[-1])
+        return True
+    except WriterError:
+        return False
+
+
+def follow(root):
+    """Move the checkout to the line's tip, if somebody has landed since. Its uncommitted files stay. If the line has changed one of
+    them too, nothing is moved and this is an error."""
+    authority = writer_workspace.configured(root)
+    if authority and run_common.working_parents(root)[0] != authority.ref(LINE):
+        from factory.landing import landing
+
+        with landing.sync_lock(root):
+            writer_workspace.refresh(authority)
+
+
+class Overtaken(WriterError):
+    """Enough tries for one look."""
+
+
 class Operation:
     """Serialize only public identifiers, allowed reason codes and receipt identities."""
 
@@ -125,15 +177,28 @@ class Operation:
         save(self.root, self.state)
 
     def admit(self, paths, title, body, ids):
+        """Somebody else can land while this commit is made, and the writer then calls it stale. The same files are asked for again on
+        the new tip, as `sync.py commit` does by itself. If the line has changed one of them, `follow` refuses: these bytes would undo
+        the other commit."""
         root = self.root
         authority = writer_workspace.configured(root)
         if authority and queue_state.watcher_root(root) != root.resolve():
             raise WriterError("keeper admission requires the default workspace")
-        before = authority.ref(LINE) if authority else run_common.working_parents(root)[0]
-        entries = inventory(root, paths, len(before))
-        submission = "keeper/" + self.action + "/" + key(entries)
-        self.update(submission=submission, before=before, paths=sorted(entries), effects=ids, canonical=bool(authority))
-        return self.submit(title, body)
+        first = None
+        for _ in range(3):
+            follow(root)
+            before = authority.ref(LINE) if authority else run_common.working_parents(root)[0]
+            entries = inventory(root, paths, len(before))
+            submission = "keeper/" + self.action + "/" + key(entries)
+            if submission != (first := first or submission):
+                raise WriterError("keeper output changed before admission")
+            self.update(submission=submission, before=before, paths=sorted(entries), effects=ids, canonical=bool(authority))
+            try:
+                return self.submit(title, body)
+            except WriterError:
+                if not (authority and authority.ref(LINE) != before and over(root, self.pending, asked=True)):
+                    raise
+        raise Overtaken("somebody else landed during each of three tries. Nothing of this has landed, and the next look asks again")
 
     def submit(self, title, body):
         """The same logical key can only pay for this frozen set of blobs."""

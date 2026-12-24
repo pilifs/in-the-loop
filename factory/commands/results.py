@@ -19,7 +19,9 @@ def hold(case, *, why):
     row = load("held_results").add(ROOT, case, why)
     joined = {True: ["Your reason was added to the one that is there."], False: ["The reason says this already."]}.get(row.get("added"), [])
     return Answer([f"{row['id']} waits for a person. Go on with the other cases.", *joined,
-                   f"Take this one's files out of the workspace, or leave them uncommitted. A copy is kept.",
+                   "Leave its files where they are. The next collect takes them out of the main checkout and keeps a copy."
+                   if row["case"].startswith("verification/results/") else
+                   "Take this one's files out of the workspace, or leave them uncommitted. A copy is kept.",
                    f"Commits, notes and messages say no more about it than {row['id']}."], {"id": row["id"], "at": row["at"]})
 
 

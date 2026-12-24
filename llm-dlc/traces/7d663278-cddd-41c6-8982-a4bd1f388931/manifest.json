@@ -12,31 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-24T21:42:02.748Z",
-  "duration_seconds": 258693,
+  "ended": "2026-12-24T22:01:40.971Z",
+  "duration_seconds": 259872,
   "stats": {
     "turns": 69,
-    "api_calls": 1766,
-    "tool_calls": 2927,
+    "api_calls": 1799,
+    "tool_calls": 2973,
     "tool_errors": 38,
-    "compactions": 29,
+    "compactions": 30,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 3650,
-      "output_tokens": 3363864,
-      "cache_read_input_tokens": 523315239,
-      "cache_creation_input_tokens": 14017182
+      "input_tokens": 3722,
+      "output_tokens": 3475662,
+      "cache_read_input_tokens": 535629147,
+      "cache_creation_input_tokens": 14339328
     }
   },
   "tools": {
-    "Bash": 2847,
+    "Bash": 2889,
     "Read": 26,
-    "Write": 15,
+    "Write": 16,
     "TaskStop": 10,
-    "ToolSearch": 9,
+    "ToolSearch": 10,
+    "ListAgents": 6,
+    "SendMessage": 6,
     "Agent": 5,
-    "ListAgents": 5,
-    "SendMessage": 5,
     "Skill": 2,
     "AskUserQuestion": 1,
     "Edit": 1,
@@ -53,6 +53,7 @@
     "~/.cache/in-the-loop/reports/replay-foundation-landing-2026-12-23.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/multi-brief-orchestration.md",
     "~/.claude/settings.json",
+    "~/code/in-the-loop-held-results/llm-dlc/tools/test_held_back.py",
     "~/code/in-the-loop-replay-foundation/jobs/job_copies_until_itl.py",
     "~/code/in-the-loop-replay-foundation/lib/tools/replay.py",
     "~/code/in-the-loop-replay-foundation/llm-dlc/tools/raw_logs_until_itl.py",
@@ -468,24 +469,38 @@
     {
       "index": 29,
       "started": "2026-12-24T21:11:33.362Z",
-      "ended": "2026-12-24T21:42:02.748Z",
+      "ended": "2026-12-24T21:55:40.293Z",
       "turns": 4,
-      "api_calls": 35,
+      "api_calls": 55,
       "usage": {
-        "input_tokens": 72,
-        "output_tokens": 83704,
-        "cache_read_input_tokens": 8212564,
-        "cache_creation_input_tokens": 414226
+        "input_tokens": 116,
+        "output_tokens": 165161,
+        "cache_read_input_tokens": 18314703,
+        "cache_creation_input_tokens": 541545
       },
-      "peak_context_tokens": 435777
+      "peak_context_tokens": 563096
+    },
+    {
+      "index": 30,
+      "started": "2026-12-24T21:55:41.346Z",
+      "ended": "2026-12-24T22:01:40.971Z",
+      "turns": 0,
+      "api_calls": 13,
+      "usage": {
+        "input_tokens": 28,
+        "output_tokens": 30341,
+        "cache_read_input_tokens": 2211769,
+        "cache_creation_input_tokens": 194827
+      },
+      "peak_context_tokens": 216378
     }
   ],
   "log": {
-    "sha256": "8d338369b5e75384c3413373cae4e0861d472aaf630b4c3fa60e7b489ebef994",
-    "bytes": 30752978,
-    "lines": 22419,
+    "sha256": "3ff26546d29d05aabae10be72e6836f3ff2012a26b64be34e37c4b501c79441a",
+    "bytes": 31276684,
+    "lines": 22818,
     "gzip_bytes": null,
-    "cutId": "f06d70db9f18babbfc1b2c1a1a708e7164078000fb4d5a25594e8cc2fc0419a9",
+    "cutId": "d05ee70816c393bca835b13216e5ee38f696376832e1c6dc58510d07bbdee2af",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1308,6 +1323,14 @@
       "summary": "Ask before showing why a result is held",
       "body": "`held_results.py show H1` printed the reason at once, in any terminal, and `factory now` suggests that command. Agents read normal windows, and what they read ends up in their logs.\n\nIt now first prints the number, the time, the sessions that saw the case and what waits. Then it says that the reason comes next and belongs in a private terminal. Enter shows it, and Ctrl+C stops without it. After the reason it says what `clear` and `keep` do to the case and to the sessions' logs. Without a number, `show` lists only numbers, times and cases. `factory now` and the guide name the private terminal. Everything still needs a person's own terminal.\n\nVerified with a new test: nothing of the reason is on the screen before the answer or after Ctrl+C, and the sessions and both consequences are shown. test_costs.py run --changed passes, 168 of 168 targets. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8d338369b5e75384c3413373cae4e0861d472aaf630b4c3fa60e7b489ebef994"
+    },
+    {
+      "change_id": "lsrwpwlpslulmxvkpwvsrskvozzoxpto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let other jobs' results land while one is held",
+      "body": "While a person looks at a held result, the writer refuses every commit with a file of it. The keeper collected all finished jobs into one commit, so one held result stopped the results of all others, and its refused request then stayed uncertain until somebody repaired it by hand.\n\nA collect now leaves out each job that would bring a held file (jobs/held_back.py). If such a result is in the checkout already, it comes out again with its outputs, its row in the day's index and what was generated from them. Every other result that no commit has yet comes out too and is collected anew, because it can rest on what the held one wrote. The staged copy is first compared byte for byte, is never released while the job is held, and nothing is changed if something can't be put back exactly. The keeper asks the writer's question before it hands anything over, and starts over when the writer refused only for a held result. The writer's own check is unchanged. After clear the result is collected like any other. After keep it rests, and neither the keeper nor a run waits for it. hold.json has no new field.\n\nA commit that went stale is asked for again as well. That is why a resolution was stuck on 24 December from 20:09 to about 21:30 UTC: somebody else landed while the keeper's commit was made. The keeper asks up to three times in one look, on the new tip. If the line changed one of the same files, the results are taken out and collected anew, so that nothing of the other commit is undone. If another commit has brought exactly these files, the request is settled. A resolution that was edited since, any other refusal and a lost answer stay uncertain, as before.\n\nVerified with 19 new tests on made-up jobs, with the real collector, keeper and writer's journal in a small repository, and with 28 faults built in on purpose, each of which a test notices. The quick tests pass (173 targets, 163 replays agree). 1,292 slower tests have not run. Of these only test_collector_reopens_only_the_pinned_readiness_output_after_unlock ran by name, because its stand-in needed the collector's new argument.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3ff26546d29d05aabae10be72e6836f3ff2012a26b64be34e37c4b501c79441a"
     }
   ],
   "logs": {
@@ -1857,6 +1880,15 @@
       "lines": 22419,
       "gzip_bytes": null,
       "cutId": "f06d70db9f18babbfc1b2c1a1a708e7164078000fb4d5a25594e8cc2fc0419a9",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "3ff26546d29d05aabae10be72e6836f3ff2012a26b64be34e37c4b501c79441a": {
+      "url": null,
+      "bytes": 31276684,
+      "lines": 22818,
+      "gzip_bytes": null,
+      "cutId": "d05ee70816c393bca835b13216e5ee38f696376832e1c6dc58510d07bbdee2af",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

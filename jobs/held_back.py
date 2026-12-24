@@ -1,0 +1,201 @@
+"""Which finished jobs a held result keeps back, and how their results leave the checkout again.
+
+A held result (llm-dlc/tools/held_results.py) stays on this machine until a person has looked at it, and the writer refuses each
+commit that has a file of it. So that the other jobs' results go on, a collect leaves out a job that brings such a file. Often a
+result is held only once a collect has written it into the checkout, because agents see it there. Then it comes out again, and only
+its staged copy stays, which nothing releases before the person has decided.
+
+Nothing here says which job is held: what an agent reads ends up in its log.
+"""
+from __future__ import annotations
+
+import contextlib
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import sys
+
+from factory.base.problem import Problem
+import records
+
+layout = records.layout
+TOOLS = Path(__file__).resolve().parents[1] / "llm-dlc/tools"
+MARKS = (".collected", ".awaiting-admission")    # the pipeline's own, in a staged copy
+UNFINISHED = "taking-out.json"    # in the state: the outputs of results that were on their way out of the checkout
+
+
+def _holds():
+    """The module that keeps the holds, or None in a checkout without it, such as a test's: nobody can hold anything there."""
+    if not (TOOLS / "held_results.py").is_file():
+        return None
+    if str(TOOLS) not in sys.path:
+        sys.path.append(str(TOOLS))
+    import held_results
+    return held_results
+
+
+def sha256(data: bytes | None) -> str | None:
+    return None if data is None else hashlib.sha256(data).hexdigest()
+
+
+def content(path: Path) -> bytes | None:
+    return path.read_bytes() if path.exists() else None
+
+
+def _outputs(result: dict) -> dict[str, str]:
+    return {out["path"]: out.get("sha256") for out in result.get("outputs") or [] if out.get("change") != "deleted"}
+
+
+def brings(root: Path, spool: Path, job: str) -> list[str]:
+    """The paths that JOB's result has in a checkout, or would have: its own folder, and the outputs of a job that passed."""
+    folder, staged = layout.new_result(root, job), spool / "results" / job
+    own = folder.relative_to(root).as_posix()
+    paths = {f"{own}/result.json"}
+    for place in (staged, folder):
+        paths |= {f"{own}/{path.relative_to(place).as_posix()}" for path in place.rglob("*") if path.is_file() and path.name not in MARKS}
+        with contextlib.suppress(OSError, ValueError):
+            result = json.loads((place / "result.json").read_bytes())
+            paths |= set(_outputs(result)) if result.get("status") == "passed" else set()
+    return sorted(paths)
+
+
+def jobs(root: Path, spool: Path, ids) -> set[str]:
+    """Which of these jobs can't land now. The writer's own check decides. Holds that nobody can read are an error."""
+    held = _holds()
+    if not held or not any(row["state"] != held.CLEARED for row in held.holds(root)):
+        return set()
+    return {job for job in ids if held.before_landing(root, brings(root, spool, job))}
+
+
+def numbers(root: Path) -> str:
+    held = _holds()
+    return " and ".join(row["id"] for row in held.holds(root) if row["state"] != held.CLEARED) if held else ""
+
+
+def resting(root: Path, view: dict) -> set[str]:
+    """The finished jobs of a queue VIEW that nobody collects now. Such a job is no work, and nobody waits for it. One that lies in the
+    checkout has to come out first, so it isn't among them, not even if somebody deleted its folder by hand."""
+    spool = Path((view.get("snapshot") or {}).get("stateDir") or root / "verification/.state")
+    back = {row["id"] for row in view["jobs"] if row["state"] == "finished" and (row.get("result") or {}).get("where") != "staged-elsewhere"}
+    try:
+        held = jobs(root, spool, back.union(view.get("stagedForRelease") or []).difference(view.get("collectedNotCommitted") or []))
+    except (Problem, OSError):    # the collect stops and says it. Everything else goes on
+        return set()
+    return {job for job in held if not (spool / "results" / job / MARKS[0]).is_file() or layout.new_result(root, job).exists()}
+
+
+def mark(root: Path, view: dict) -> dict:
+    """The queue VIEW as its keeper needs it, with `heldBack` on each `resting` job. Never print the mark."""
+    held, release = resting(root, view), view.get("stagedForRelease") or []
+    for row in view["jobs"]:
+        if row["id"] in held:
+            row["heldBack"] = True
+    if held.intersection(release):
+        view["stagedForRelease"] = [job for job in release if job not in held]
+    return view
+
+
+def _complete(staged: Path, folder: Path, job: str) -> bool:
+    """Whether the staged copy has all that the checkout has of this result, so that nothing is lost with the checkout's."""
+    def same(path: Path) -> bool:
+        name, data = path.relative_to(folder).as_posix(), path.read_bytes()
+        if name == "result.json":
+            return (json.loads(data).get("collected") or {}).get("staged") == sha256(raw)
+        if name == "pipeline-error.json":
+            return json.loads(data) == result.get("pipelineError")
+        if name in ("changes.diff.gz", "changes.stat"):
+            diff = (staged / "changes.diff").read_bytes()
+            return name == "changes.stat" or gzip.decompress(data) == diff
+        return (staged / name).read_bytes() == data
+    try:
+        raw = (staged / "result.json").read_bytes()
+        result = json.loads(raw)
+        return (result.get("id") == job and all(sha256((staged / "outputs" / name).read_bytes()) == digest for name, digest in _outputs(result).items())
+                and all(same(path) for path in folder.rglob("*") if path.is_file()))
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def _put(path: Path, data: bytes | None) -> None:
+    if data is None:
+        path.unlink(missing_ok=True)
+    else:
+        path.write_bytes(data)
+
+
+def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
+    """Take each held result that no commit has yet out of the checkout, and return all the jobs that are held. P is the pipeline, and
+    the caller has its locks.
+
+    Another result can rest on what a held one wrote: an output that both change is a conflict in the second. So whatever else no
+    commit has comes out as well, and the collect that follows writes it anew, as if the held job had never been there. What was made
+    from the outputs is made again too. If something can't be put back exactly, nothing is changed and the collect stops.
+
+    With EVERYTHING, all that no commit has comes out, held or not: the line has changed a file that one of them changes too."""
+    root, spool = p.ROOT, config["runner"]["state_dir"]
+    results, unfinished = spool / "results", spool / UNFINISHED
+    noted = p.collected_not_committed(spool)    # in the order in which they were collected
+    staged = {path.parent.name for path in results.glob("*/result.json")}
+    held = jobs(root, spool, staged.union(noted))
+    folders = {job: layout.new_result(root, job) for job in held.union(noted)}
+    landed = p.admitted_receipts({job: folder / "result.json" for job, folder in folders.items() if (folder / "result.json").is_file()})
+    # Somebody may have deleted its folder by hand. Then the pipeline's mark still tells that its outputs and its row in the index are here.
+    here = {job for job in held.difference(landed) if folders[job].exists() or (results / job / p.COLLECTED_MARK).is_file()}
+    parent = p.default_rev() if here or noted or unfinished.exists() else None
+    earlier = {job for job in here if p.show(parent, (folders[job] / "result.json").relative_to(root).as_posix()) is not None}
+    here -= {job for job in earlier if not folders[job].exists()}
+    leaving = here.union(noted) if everything else here
+    if not leaving and not unfinished.exists():
+        return held
+
+    def stop(why):
+        raise ValueError(f"{f'a held result ({numbers(root)})' if here else 'a result'} can't be taken out of the checkout: {why}. Nothing was changed. "
+                         "Nothing is collected until a person has looked at it")
+    out = [job for job in [*noted, *sorted(here.difference(noted))] if _complete(results / job, folders[job], job)]
+    if leaving.difference(out):
+        stop("its staged copy isn't complete")
+    if here.intersection(earlier):
+        stop("a commit has an earlier result of the same job")
+    wrote, stays = {}, set()
+    for job in noted:
+        if job not in out:
+            stays.update((json.loads((folders[job] / "result.json").read_bytes()).get("collected") or {}).get("applied") or [])
+    for job in out:
+        result = json.loads((results / job / "result.json").read_bytes())
+        new, done = _outputs(result), content(folders[job] / "result.json")
+        collected = json.loads(done)["collected"] if done else {}
+        # Without its record a collect was cut off, or somebody deleted it. What had been applied by then has the output's bytes.
+        applied = collected["applied"] if done else [name for name in new if result["status"] == "passed" and sha256(content(root / name)) == new[name]]
+        for name in applied:
+            wrote.setdefault(name, {"source": result["sourceCommit"], "before": collected.get("before", {}).get(name, ""), "new": set()})["new"].add(new[name])
+    back = {}
+    for name in wrote.keys() - stays:
+        one, now = wrote[name], content(root / name)
+        versions = p.show(one["source"], name), p.show(parent, name)
+        # Bytes that were there before the collect are from one that was cut off, unless a commit has them.
+        old = next((data for data in versions if sha256(data) == one["before"]), versions[1])
+        if now not in (old, versions[1]):
+            if sha256(now) not in one["new"]:
+                stop("one of its outputs has changed since")
+            back[name] = old
+    again = sorted({*wrote, *(json.loads(unfinished.read_bytes()) if unfinished.exists() else ())})
+    p.write_json(unfinished, again)    # if this is cut off, the next collect goes on from here
+    for name, old in back.items():
+        _put(root / name, old)
+    for job in out:
+        if folders[job].exists():
+            shutil.rmtree(folders[job])
+        (results / job / p.COLLECTED_MARK).unlink(missing_ok=True)
+        if job in held:
+            (results / job / p.AWAITING_ADMISSION).unlink(missing_ok=True)
+    left = p.collected_not_committed(spool, forget=True)
+    for name in p.uncommitted_indexes():
+        _put(root / name, p.show(parent, name))
+    if left:
+        p.write_index()
+    if again and any(row["exitCode"] for row in p.regenerate(config, again)):
+        raise ValueError("what was made from the outputs of a result that came out of the checkout can't be made again. Nothing is collected until it can")
+    unfinished.unlink()
+    return held

@@ -45,6 +45,11 @@ machine. Only the user reads it and decides, in their private terminal, with [`h
 - **A hold covers all that lies below the case,** its assessments and the caller's input included, in every commit that
   would go out, even if a later one takes the file away. Only its registration can go on with the brief:
   its own `comparison.json`, `routing.json` and `handoff.json`.
+- **The results of other jobs go on.** A collect leaves out each job that would bring a held file, together with its row in the
+  day's index and its line in the commit message. If its files are in the main checkout already, the next collect takes them out
+  again and keeps a copy, so leave them there. Once the user clears the case, its result is collected like any other.
+- **A job's own folder goes only as a whole.** Whoever holds a file in it holds the folder. If the user keeps it, `--may-go` has to
+  name everything in it before its result is collected.
 - **A case the user keeps stays private.** They can name parts that may be published all the same, such as `runs`.
   Check those files and their history first. Collected outputs can include claim text, arguments and source
   files. Permission covers the named paths across outgoing commits and can also release the job's result record.
