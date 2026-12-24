@@ -354,12 +354,18 @@ class Change:
     def __init__(self, function, code, line, what, module):
         self.function, self.code, self.line, self.what, self.module = function, code, line, what, module
         self.file = Path(function.__code__.co_filename)
+        self.restores = []
 
     def __enter__(self):
-        self.old, self.function.__code__ = self.function.__code__, self.code
+        # Saving a replay and stand-alone checks also use Change without going through unnoticed().
+        with contextlib.ExitStack() as restore:
+            restore.enter_context(little_room())
+            restore.callback(setattr, self.function, "__code__", self.function.__code__)
+            self.function.__code__ = self.code
+            self.restores.append(restore.pop_all())
 
     def __exit__(self, *_):
-        self.function.__code__ = self.old
+        self.restores.pop().close()
 
 
 def _put(holder, key, new):
@@ -640,7 +646,7 @@ def explain(component, why, pins):
 
 @contextlib.contextmanager
 def little_room():
-    """This process and those it starts get ROOM and no more. A stricter limit stays."""
+    """Limit the data segment of this process and its children. Keep stricter limits."""
     before = resource.getrlimit(resource.RLIMIT_DATA)
     resource.setrlimit(resource.RLIMIT_DATA, (min([ROOM, *(n for n in before if n != resource.RLIM_INFINITY)]), before[1]))
     try:
@@ -649,7 +655,6 @@ def little_room():
         resource.setrlimit(resource.RLIMIT_DATA, before)
 
 
-@little_room()
 def unnoticed(component, also=()):
     """How many deliberate changes there are, and those that no saved case notices."""
     saved = list(cases(component).values())

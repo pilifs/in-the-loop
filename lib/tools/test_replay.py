@@ -15,8 +15,6 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import replay
 from cost_tier import cost  # noqa: E402
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 SHOP = '''
 def price(order):
@@ -226,13 +224,22 @@ class Replays(unittest.TestCase):
         self.assertEqual(replay.ask(self.shop, {"count": 1, "each": float("inf")})["raises"], "TimeoutError")
 
     def test_changed_code_that_grows_without_end_gets_only_so_much_memory(self):
-        limits, forever = lambda: replay.resource.getrlimit(replay.resource.RLIMIT_DATA), iter(int, 1)
-        before, grows = limits(), SimpleNamespace(answer=lambda _: [bytes(2**26) for _ in forever])
-        with mock.patch.multiple(replay, PATIENCE=30, ROOM=2**29), replay.little_room():
+        limits = lambda: replay.resource.getrlimit(replay.resource.RLIMIT_DATA)
+        before, size = limits(), 128 << 20
+        limit = min(size, before[0]) if before[0] != replay.resource.RLIM_INFINITY else size
+        replay.save(self.shop)
+        change = next(replay.changes(self.shop, list(replay.cases(self.shop).values())))
+        original = change.function.__code__
+        # One bounded request, even if the guard itself is missing.
+        with mock.patch.object(replay, "ROOM", size), self.assertRaisesRegex(RuntimeError, "leave the change"), change:
+            self.assertEqual(limits(), (limit, before[1]))
+            with mock.patch.object(replay, "ROOM", 2**40), change:
+                self.assertEqual(limits()[0], limit, "a stricter limit stays")
+            grows = SimpleNamespace(answer=lambda _: bytes(size + 4096))
             self.assertEqual(replay.ask(grows, {})["raises"], "MemoryError")
-            with mock.patch.object(replay, "ROOM", 2**40), replay.little_room():
-                self.assertEqual(limits()[0], 2**29, "a stricter limit stays")
+            raise RuntimeError("leave the change")
         self.assertEqual(limits(), before)
+        self.assertIs(change.function.__code__, original)
 
     def test_no_history_and_code_that_does_not_load_are_not_run_rather_than_fine(self):
         lines, loaded = replay.run()

@@ -12,28 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-24T03:42:20.250Z",
-  "duration_seconds": 66240,
+  "ended": "2026-12-24T16:45:53.010Z",
+  "duration_seconds": 113252,
   "stats": {
-    "turns": 8,
-    "api_calls": 2688,
-    "tool_calls": 5803,
-    "tool_errors": 77,
+    "turns": 11,
+    "api_calls": 3225,
+    "tool_calls": 6841,
+    "tool_errors": 86,
     "compactions": 6,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 3201189,
-      "output_tokens": 872726,
-      "cache_read_input_tokens": 777428929,
+      "input_tokens": 3444018,
+      "output_tokens": 971331,
+      "cache_read_input_tokens": 899234657,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2893,
-    "exec": 2645,
-    "apply_patch": 235,
-    "sleep": 26,
-    "send_message_to_user_async": 4
+    "Bash": 3382,
+    "exec": 3039,
+    "apply_patch": 249,
+    "sleep": 164,
+    "send_message_to_user_async": 6,
+    "request_user_input_async": 1
   },
   "files_touched": [
     "factory/README.md",
@@ -57,6 +58,9 @@
     "~/.cache/in-the-loop/axe-r-dark/trial/lib/tools/replay.py",
     "~/.cache/in-the-loop/axe-r-dark/trial/lib/tools/test_replay.py",
     "~/.cache/in-the-loop/axe-r-parity/alias-fix.py",
+    "~/.cache/in-the-loop/axe-r-parity/axe31/lib/README.md",
+    "~/.cache/in-the-loop/axe-r-parity/axe31/lib/tools/replay.py",
+    "~/.cache/in-the-loop/axe-r-parity/axe31/lib/tools/test_replay.py",
     "~/.cache/in-the-loop/axe-r-parity/check-archive/factory/landing/writer_effects.py",
     "~/.cache/in-the-loop/axe-r-parity/check-archive/factory/services/effects.py",
     "~/.cache/in-the-loop/axe-r-parity/check-archive/factory/test_dark_run.py",
@@ -110,6 +114,7 @@
     "~/.cache/in-the-loop/codex-main8/followup/merged-tests/llm-dlc/tools/session_costs.py",
     "~/.cache/in-the-loop/codex-main8/followup/merged-tests/llm-dlc/tools/test_turn_split.py",
     "~/.cache/in-the-loop/codex-main8/followup/report.md",
+    "~/code/in-the-loop-axe-cycle-review/jobs/test_scheduling.py",
     "~/code/in-the-loop-axe-dark-review/factory/README.md",
     "~/code/in-the-loop-axe-dark-review/factory/briefs/preparation_upgrade.py",
     "~/code/in-the-loop-axe-dark-review/factory/commands/dark.py",
@@ -323,24 +328,24 @@
     {
       "index": 6,
       "started": "2026-12-24T03:25:00.558Z",
-      "ended": "2026-12-24T03:42:20.250Z",
-      "turns": 0,
-      "api_calls": 92,
+      "ended": "2026-12-24T16:45:53.010Z",
+      "turns": 3,
+      "api_calls": 629,
       "usage": {
-        "input_tokens": 102052,
-        "output_tokens": 22625,
-        "cache_read_input_tokens": 6416162,
+        "input_tokens": 344881,
+        "output_tokens": 121230,
+        "cache_read_input_tokens": 128221890,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 105168
+      "peak_context_tokens": 345022
     }
   ],
   "log": {
-    "sha256": "8f943aa1564594ad301f5356eb08a4173f775999ca781607f258e2dc29e4d872",
-    "bytes": 28392431,
-    "lines": 22366,
+    "sha256": "9f97a988a51b48afca8b84eb528117a08e37dfe0a99be217f8fc8a24c34f623f",
+    "bytes": 31153836,
+    "lines": 26247,
     "gzip_bytes": null,
-    "cutId": "2c2b094cd7ea062e10127e12ad124274c3940b97c7f1cfaede006999556c5492",
+    "cutId": "d9da93f3cef47b38928498ef6ddb9cdebe5fd2bad3c170d28675b74ecd315e60",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -769,6 +774,14 @@
       "summary": "Count job ends through the last compared queue pass",
       "body": "After a status restore, the journal can already hold several later batches. Counting all completed commands reported four ends for one start in a five-job queue. Match each start to its reply during the existing journal scan and charge the end to the pass that saw it. Jobs already running when the journal began have no start to count here.\n\nThe regression failed with two ends at the first of three looks. The queue suite and a separate five-job recovery passed after the fix. The quick run passed 42 tests in five suites and all 134 saved cases. The guide check passed for 188 guides.",
       "log_sha256": "8f943aa1564594ad301f5356eb08a4173f775999ca781607f258e2dc29e4d872"
+    },
+    {
+      "change_id": "ymuzwulktsurzpnuvlqwmvnysvryuqxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Limit replay memory at every deliberate code change",
+      "body": "Saving replay cases runs changed functions without going through the break command. Direct experiments use the same code swap. Apply the data limit at the swap, restore the previous code and limit even for nested changes and exceptions, and keep the process limit for subprocess trials. A single finite allocation now tests the limit safely even if the guard regresses.\n\nOn the shop fixture all 16 save-time changes, 15 break-time changes and a direct mutation had the test limit. All 12 replay tests passed, including a separate repeat with a stricter 96 MiB limit. The quick run passed 1,488 tests and all 137 saved cases. The inventory and 188 guide checks passed.",
+      "log_sha256": "9f97a988a51b48afca8b84eb528117a08e37dfe0a99be217f8fc8a24c34f623f"
     }
   ],
   "logs": {
@@ -1246,6 +1259,15 @@
       "lines": 22366,
       "gzip_bytes": null,
       "cutId": "2c2b094cd7ea062e10127e12ad124274c3940b97c7f1cfaede006999556c5492",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "9f97a988a51b48afca8b84eb528117a08e37dfe0a99be217f8fc8a24c34f623f": {
+      "url": null,
+      "bytes": 31153836,
+      "lines": 26247,
+      "gzip_bytes": null,
+      "cutId": "d9da93f3cef47b38928498ef6ddb9cdebe5fd2bad3c170d28675b74ecd315e60",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
