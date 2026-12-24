@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf",
+  "title": "A2: rebuilt-inputs on the prepared inputs",
+  "description": "A task of the setup proof-01-arithmetic (request verification/setups/proof-01-arithmetic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d353a3d44d15fa3373a39d04165d3b13d1b8e7f4bfd2ce23be299a8decb1c814.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "proof-01-arithmetic"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "A2",
+  "batch": {
+    "id": "proof-01-arithmetic",
+    "row": "A2-rebuilt-inputs",
+    "work": "76dc1aafafd52bfd68ccad9b06242296d84be7991881d198893a8058426eb202"
+  },
+  "submitted": {
+    "by": "the setup agent of briefs/accepted/proof-01-arithmetic.md, following the /run-setup skill",
+    "at": "2026-12-23T22:42:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "d353a3d44d15fa3373a39d04165d3b13d1b8e7f4bfd2ce23be299a8decb1c814"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "verify-rebuilt",
+      "run": "python3 jobs/rebuild.py --verify verification/setups/proof-01-arithmetic/out/A2/rebuilt-inputs",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/proof-01-arithmetic/out/A2/rebuilt-inputs/rebuilt.json"
+  ],
+  "supersedes": "20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-3a8b9242"
+}

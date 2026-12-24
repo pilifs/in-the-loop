@@ -12,24 +12,24 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-23T22:38:16Z",
-  "ended": "2026-12-24T01:38:43Z",
-  "duration_seconds": 10827,
+  "ended": "2026-12-24T01:41:56Z",
+  "duration_seconds": 11020,
   "stats": {
     "turns": 3,
-    "api_calls": 110,
-    "tool_calls": 135,
+    "api_calls": 116,
+    "tool_calls": 138,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 339560,
+    "peak_context_tokens": 347796,
     "usage": {
-      "input_tokens": 751631,
-      "output_tokens": 56134,
-      "cache_read_input_tokens": 22856208,
+      "input_tokens": 769875,
+      "output_tokens": 57427,
+      "cache_read_input_tokens": 24897711,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 73,
+    "Bash": 76,
     "Read": 34,
     "manage_task": 25,
     "Write": 2,
@@ -43,24 +43,24 @@
     {
       "index": 0,
       "started": "2026-12-23T22:38:16Z",
-      "ended": "2026-12-24T01:38:43Z",
+      "ended": "2026-12-24T01:41:56Z",
       "turns": 3,
-      "api_calls": 110,
+      "api_calls": 116,
       "usage": {
-        "input_tokens": 751631,
-        "output_tokens": 56134,
-        "cache_read_input_tokens": 22856208,
+        "input_tokens": 769875,
+        "output_tokens": 57427,
+        "cache_read_input_tokens": 24897711,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 339560
+      "peak_context_tokens": 347796
     }
   ],
   "log": {
-    "sha256": "0e1e0979ea213aeaa093c5084c36099506a5ae89a1baa501d4f6d921fc2c2df8",
-    "bytes": 900464,
-    "lines": 268,
+    "sha256": "05123a94b89721d888528a59cc72356686b6cf71fa9a5317e497b2d9ced49711",
+    "bytes": 910886,
+    "lines": 280,
     "gzip_bytes": null,
-    "cutId": "6061fda665b0f4c15e4fe2f7c7b67339af5f93f3794cbca6d0a7ea033f544e3b",
+    "cutId": "f3e48e9db61e4a6683d76f1778e3bd225335c67fc7d1c4c546ad78ec96d8afe1",
     "generation": 1,
     "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6"
   },
@@ -97,6 +97,14 @@
       "summary": "Add jackson-parent rebuild for A2, skip remote-resources for A4, and re-pin (verification pending)",
       "body": "Prepend FasterXML/jackson-parent (branch 2.x, 2.17-rc1-SNAPSHOT) before jackson-bom in A2.rebuild (J3, retry 1 of 2) after readiness 0bd3e7ddd419 was withheld for missing jackson-parent:2.17-rc1-SNAPSHOT; add -Dremoteresources.skip=true to A4 template.set (J4, retry 1 of 2) after readiness 18d1c9086a4a was withheld on Maven Central's mismatched 2007 .sha1 for org.apache:apache-resource-bundles:2; submit updated pin job 20261223-224200-proof-01-arithmetic-pin-ce26855e in batch proof-01-arithmetic-pin. Verified with setup.py expand and setup.py check.",
       "log_sha256": "0e1e0979ea213aeaa093c5084c36099506a5ae89a1baa501d4f6d921fc2c2df8"
+    },
+    {
+      "change_id": "nylltsrlspunqztkuqkttnvysrttzlrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock jackson-parent and submit A2 rebuild and A4 retry jobs (verification pending)",
+      "body": "Compose updated verification/setups/proof-01-arithmetic/input-lock.json (29 entries, pinned from job 20261223-224200-proof-01-arithmetic-pin-ce26855e) and submit 2 updated task jobs in batch proof-01-arithmetic: A2-rebuilt-inputs (76dc1aaf, readiness d353a3d44d15, rebuilding jackson-parent 2.17-rc1-SNAPSHOT then jackson-bom 2.17.0-rc1-SNAPSHOT) and A4-landed-tests (b119a25c, readiness 3baeeda700f6, skipping maven-remote-resources-plugin). A1, A3, A5, A6, A7 remain ready with unchanged work.",
+      "log_sha256": "05123a94b89721d888528a59cc72356686b6cf71fa9a5317e497b2d9ced49711"
     }
   ],
   "logs": {
@@ -133,6 +141,15 @@
       "lines": 268,
       "gzip_bytes": null,
       "cutId": "6061fda665b0f4c15e4fe2f7c7b67339af5f93f3794cbca6d0a7ea033f544e3b",
+      "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6",
+      "generation": 1
+    },
+    "05123a94b89721d888528a59cc72356686b6cf71fa9a5317e497b2d9ced49711": {
+      "url": null,
+      "bytes": 910886,
+      "lines": 280,
+      "gzip_bytes": null,
+      "cutId": "f3e48e9db61e4a6683d76f1778e3bd225335c67fc7d1c4c546ad78ec96d8afe1",
       "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6",
       "generation": 1
     }
