@@ -1511,8 +1511,9 @@ from that revision, including the Python helpers for client turns and verdicts. 
 - **You did:** `replay.py accept COMPONENT --why "..."` keeps the new answer beside the recorded one, with the reason.
 - **A real run went wrong:** `replay.py save COMPONENT ID --why "..." --answer FILE` keeps its record with the right
   answer. It differs until the code is fixed. Then save it once more without `--answer`, which trims it.
-- **No real run has taken a path yet:** `replay.py save COMPONENT NAME --made-up FILE --why "..."` keeps an input that you
-  made up, with today's answer. No record confirms that answer, so read it, and say in `--why` what makes it right.
+- **No real run has taken a path yet.** Use `replay.py save COMPONENT NAME --made-up FILE --why "..."` to keep a made-up input.
+  Give the case a single file name. No record confirms the answer, so read it and say in `--why` what makes it right.
+  Use `--answer FILE` to supply the expected answer yourself.
 - **A decision has no replay yet:** see which function makes it. If it also reads files, starts processes or writes, split off
   the part that decides, and give that part plain data. Then add `replays/NAME/component.py`, some 30 lines that say
   where the records are and how to ask, and run `replay.py save NAME`. The tool chooses a few small records that take every

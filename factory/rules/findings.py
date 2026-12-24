@@ -6,8 +6,13 @@ from factory.landing.finding_numbers import MAP, PAGE, PREFIX, entries, numbers_
 
 def landed(files, revision) -> tuple[str, dict[str, str]]:
     """The page of findings at this revision, and the numbers given so far."""
-    page, given = (files.command("cat-file", "blob", f"{revision}:{name}") for name in (PAGE, MAP))
-    return "" if page.returncode else page.stdout.decode(), {} if given.returncode else json.loads(given.stdout)["numbered"]
+    from factory.rules.reviews import entries as tree_entries
+
+    # Only a successful listing can show that a file was absent. Failed reads must stop the comparison.
+    blobs = {path: oid for path, (_, _, oid) in tree_entries(files, revision, (PAGE, MAP))}
+    page = files.call("cat-file", "blob", blobs[PAGE]).decode() if PAGE in blobs else ""
+    given = json.loads(files.call("cat-file", "blob", blobs[MAP]))["numbered"] if MAP in blobs else {}
+    return page, given
 
 
 def numbers(files, revision) -> dict[str, str]:

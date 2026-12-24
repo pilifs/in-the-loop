@@ -222,15 +222,14 @@ def one_pass(here: Path, before: dict) -> dict:
     """Look whether anything is new or still open. If so, let the box catch up, and compare."""
     at = here / "journal"
     refs = git("for-each-ref", "--format=%(objectname)", *(PREFIX + name for name in ("line", "journal", "record"))).split()
-    maker = dark_box.maker()
-    status = {**before, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "refs": refs, "maker": maker}
+    status = {**before, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "refs": refs, "form": dark_box.FORM}
     open_ = before.get("problem") or any(found["waiting"] or found["unexplained"] for found in before.get("compared", {}).values())
     # A rebuild can stop just after recreating the directory, before the new status is saved.
-    if at.is_dir() and before.get("journalModified") == at.stat().st_mtime_ns and (before.get("refs"), before.get("maker")) == (refs, maker) and not open_:
+    if at.is_dir() and before.get("journalModified") == at.stat().st_mtime_ns and (before.get("refs"), before.get("form")) == (refs, dark_box.FORM) and not open_:
         return status
     status.pop("problem", None)
     try:
-        if at.exists() and before.get("maker") != maker:
+        if at.exists() and before.get("form") != dark_box.FORM:
             shutil.rmtree(at)
         at.mkdir(exist_ok=True)
         older = older_side()

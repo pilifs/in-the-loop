@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T23:58:42.971Z",
-  "duration_seconds": 84982,
+  "ended": "2026-12-24T00:02:15.329Z",
+  "duration_seconds": 85194,
   "stats": {
     "turns": 46,
-    "api_calls": 1663,
-    "tool_calls": 2788,
+    "api_calls": 1670,
+    "tool_calls": 2799,
     "tool_errors": 43,
     "compactions": 21,
     "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 3428,
-      "output_tokens": 2963042,
-      "cache_read_input_tokens": 563674506,
-      "cache_creation_input_tokens": 11007341
+      "input_tokens": 3442,
+      "output_tokens": 2974558,
+      "cache_read_input_tokens": 566861559,
+      "cache_creation_input_tokens": 11037187
     }
   },
   "tools": {
-    "Bash": 2689,
+    "Bash": 2700,
     "Read": 21,
     "Write": 18,
     "ToolSearch": 14,
@@ -353,24 +353,24 @@
     {
       "index": 21,
       "started": "2026-12-23T23:12:07.081Z",
-      "ended": "2026-12-23T23:58:42.971Z",
+      "ended": "2026-12-24T00:02:15.329Z",
       "turns": 0,
-      "api_calls": 86,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 178,
-        "output_tokens": 119098,
-        "cache_read_input_tokens": 24209550,
-        "cache_creation_input_tokens": 418770
+        "input_tokens": 192,
+        "output_tokens": 130614,
+        "cache_read_input_tokens": 27396603,
+        "cache_creation_input_tokens": 448616
       },
-      "peak_context_tokens": 440321
+      "peak_context_tokens": 470167
     }
   ],
   "log": {
-    "sha256": "d47e944fcea7eb4e79bde9d41fccae1ae45805076fb1daaf6ec988301c2e2a4c",
-    "bytes": 25931510,
-    "lines": 18932,
+    "sha256": "7dabf776567c2ae5a010256b2207dc451024311d62b1bd6436bd9e4f6f7b7877",
+    "bytes": 26023014,
+    "lines": 18998,
     "gzip_bytes": null,
-    "cutId": "100ba186e5369844d983972c36e5d9e180c3d564df506efa0f82101486f9488f",
+    "cutId": "5eae37811510b4af73b17ee6d31094d7ab36ee32a10d1068edd818bb303b942d",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1356,6 +1356,14 @@
       "summary": "Compare what follows from a landing, not only the decisions",
       "body": "The dark run now also says which session logs the private archive has to have because of a landing, and which number each new finding gets. Both are compared: the logs with those that the archive confirmed at least once, and the numbers with those that the findings have on the main line. On the whole history that is 1,546 and 59 landings without a difference, and 4 that a person settled by hand. Generated pages stay out until it is decided whether they stay in Git.\n\nWhat runs in the box is now a file of its own, dark_box.py. A change to it, to the rules or to the kinds of events starts a new journal with the next pass. Before, the answers of older rules would have stayed in it, and each would have looked like a difference.\n\nCases for the replays can be made up for paths that no real run has taken, with the reason why their answer is right. 35 of them and fuller answers for the real ones cover every path through the rules for landings, reviews, uploads and finding numbers. What still goes unnoticed can't change an answer for a landing.\n\nVerified: 151 quick test files, 107 saved cases, all tests of the dark run, the replays, the finding numbers and the landing, and one pass over the whole real history in a throwaway folder.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d47e944fcea7eb4e79bde9d41fccae1ae45805076fb1daaf6ec988301c2e2a4c"
+    },
+    {
+      "change_id": "unxpxulpupmxnznunsqpqqtyukuuzxyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a failed read stop the dark run, and name its version last",
+      "body": "AXE-R's review of the previous commit. A Git error looked like a page without findings, so both sides could have agreed on a read that failed. Now only a successful listing shows that a file isn't there.\n\nThe rule for finding numbers was loaded after the box had named the version of its code, so a changed rule could have run under the name of the landed one. The box now loads what the rules need first, and stops if anything of ours is loaded later.\n\nA new journal starts once FORM was raised in dark_box.py, no longer with every change to a rule. A journal keeps the answers of the code of their time, as the older side does, and the count of live landings isn't thrown away.\n\nreplay.py save --made-up refuses to go on without a name for the case. Before, it would have chosen all cases afresh.\n\nVerified: all tests of the dark run, the replays, the finding numbers and the commands, and 107 saved cases. AXE-R compared the old and the new numbering on 480 made-up pages.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7dabf776567c2ae5a010256b2207dc451024311d62b1bd6436bd9e4f6f7b7877"
     }
   ],
   "logs": {
@@ -2247,6 +2255,15 @@
       "lines": 18932,
       "gzip_bytes": null,
       "cutId": "100ba186e5369844d983972c36e5d9e180c3d564df506efa0f82101486f9488f",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "7dabf776567c2ae5a010256b2207dc451024311d62b1bd6436bd9e4f6f7b7877": {
+      "url": null,
+      "bytes": 26023014,
+      "lines": 18998,
+      "gzip_bytes": null,
+      "cutId": "5eae37811510b4af73b17ee6d31094d7ab36ee32a10d1068edd818bb303b942d",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

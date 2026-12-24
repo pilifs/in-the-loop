@@ -153,8 +153,9 @@ has to have, and which number a new finding gets. **It records that and acts on 
   the latest change to the rules. To count briefs, the comparison looks up the run and leg in the completed controller
   commands. Setup and domain work for one brief count once. A leg without a unique match adds no brief.
 - **Its journal can go at any time.** Delete `~/.local/state/in-the-loop/dark-run/journal`, and the next pass fills a new one from Git in
-  under a minute. The live landings of condition 2 then count from zero again. After a change to the rules, to the kinds in `.itl/events`
-  or to `dark_box.py`, the next pass does that by itself.
+  under a minute. The live landings of condition 2 then count from zero again. The next pass does that by
+  itself once `FORM` in `dark_box.py` was raised. That's needed if a rule says something new about landings that were already decided,
+  or if a kind in `.itl/events` changed without a new version. Without it, the comparison shows the old answers as differences.
 - **Switch it on** from the default checkout, and off with `systemctl --user disable --now itl-dark-run.timer`.
 
   ```sh

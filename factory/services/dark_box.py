@@ -2,7 +2,8 @@
 
     python3 -m factory.services.dark_box JOURNAL REPOSITORY
 
-The kinds of events, the rules and this file make the journal. A change to any of them starts a new one with the next pass.
+A journal keeps the answers of the code of their time, like the older side does. If landings that were already decided have to be
+decided again, for example because a rule says something new about each, raise FORM. The next pass then starts a new journal.
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ from factory.base.problem import Problem
 from factory.base.refs import PREFIX
 
 KINDS = ROOT / ".itl/events/landings.toml", Path(__file__).with_name("dark-run.toml")    # the second has what only this journal has
+FORM = 2
 WORKER, FEED = "follow-up", "feed/landings"
 BATCH = 60    # entries of the feed in one request
 OLDER, NEWER = "itl-commit-writer/v1", "itl-landing-record/v1"    # the formats that the feed can read
@@ -31,12 +33,6 @@ WORDS = {"unexpected registration inside a named caller": "inside-caller", "comp
          "caller receipt disagrees with its registered assessment": "caller-disagrees"}
 SENTENCES = {word: sentence for sentence, word in WORDS.items()}
 REPO = ROOT    # whose landings are followed. A test has its own
-
-
-def maker() -> str:
-    """The kinds of events and the code that a journal is made by. Others say something else about the same landings."""
-    files = [*KINDS, Path(__file__), *sorted((ROOT / "factory/rules").glob("*.py"))]
-    return hashlib.sha256(b"\0".join(file.read_bytes() for file in files)).hexdigest()[:16]
 
 
 def told(error: Exception) -> str:
@@ -84,13 +80,17 @@ def prepare(at: Path) -> None:
             raise Problem(f"`{Path(words[0]).name} {' '.join(words[1:4])}` says: {' '.join((done.stdout + done.stderr).split())[:300]}")
 
 
+def loaded() -> set[Path]:
+    """The files of our code that this process uses."""
+    return {Path(m.__file__) for m in list(sys.modules.values()) if getattr(m, "__file__", None) and Path(m.__file__).is_relative_to(ROOT)}
+
+
 def version() -> str:
-    """The main line's revision, if all our code that is loaded here is the landed one."""
+    """The main line's revision, if our code here and the kinds of events are the landed ones."""
     from factory.rules import files, reviews
     from git_objects import git_blob_id
     line = git("rev-parse", PREFIX + "line")
-    loaded = [Path(m.__file__) for m in list(sys.modules.values()) if getattr(m, "__file__", None) and Path(m.__file__).is_relative_to(ROOT)]
-    mine = {path.relative_to(ROOT).as_posix(): git_blob_id(path.read_bytes(), len(line)) for path in loaded}
+    mine = {path.relative_to(ROOT).as_posix(): git_blob_id(path.read_bytes(), len(line)) for path in loaded().union(KINDS)}
     landed = {name: blob for name, (_, _, blob) in reviews.entries(files.Files(REPO), line, mine)}
     return line[:12] + ("" if landed == mine else "-changed")
 
@@ -262,12 +262,17 @@ def decide(work, files) -> int:
 
 
 def in_the_box(at: Path) -> dict:
-    from factory.rules import files, landings  # noqa: F401  the version is that of what is loaded
+    # The version speaks for the code that is loaded, so whatever a rule can need is loaded before.
+    from factory.rules import files, findings, landings  # noqa: F401
+    import job_attention, promotion_records  # noqa: E401, F401
     prepare(at)
     code = version()
     work = open_journal(at, "dark-run", code)
-    fed = feed(work)
-    return {"code": code, "fed": fed, "decided": decide(work, files.Files(REPO))}
+    before = loaded()
+    done = {"code": code, "fed": feed(work), "decided": decide(work, files.Files(REPO))}
+    if late := sorted(path.name for path in loaded() - before):
+        raise Problem(f"a rule loaded {', '.join(late)} after the version was named. Load it in dark_box.in_the_box")
+    return done
 
 
 if __name__ == "__main__":

@@ -326,19 +326,31 @@ class Passes(unittest.TestCase):
         self.assertEqual(self.counts(self.run_pass())[1], (5, 5, 0, 0, 0))
 
     @cost("tool")
-    def test_other_rules_start_a_journal_of_their_own(self):
-        """Otherwise the answers of older rules would stay in it, and every one would differ."""
+    def test_another_form_starts_a_journal_of_its_own(self):
+        """Otherwise older landings would lack what the rules now say about each, and all of them would differ."""
         self.run_pass()
         (self.at / "older").touch()
         self.run_pass()
         self.assertTrue((self.at / "older").exists())
-        with mock.patch.object(dark_box, "maker", return_value="other rules"):
+        with mock.patch.object(dark_box, "FORM", 0):
             self.assertNotIn("problem", self.run_pass())
             self.assertEqual(((self.at / "older").exists(), len(self.events()) > 0), (False, True))
 
     @cost("tool")
+    def test_the_version_speaks_for_all_code_that_a_rule_uses(self):
+        """A rule that loads something of ours later could otherwise run changed code under the name of the landed one."""
+        late = "import sys\nfrom pathlib import Path\nfrom factory.services import dark_box\ndark_box.REPO = Path(sys.argv[2])\n" \
+               "def decide(work, files): import retired; return 0\ndark_box.decide = decide\n" \
+               "try: dark_box.in_the_box(Path(sys.argv[1]))\nexcept Exception as no: print(no)"
+        self.at.mkdir(parents=True)
+        done = subprocess.run(dark_run.box(self.at, sys.executable, "-c", late, str(self.at), str(self.repo.root)), capture_output=True, text=True)
+        self.assertRegex(done.stdout, "a rule loaded .*retired.py.* after the version was named", done.stderr)
+
+    @cost("tool")
     def test_the_effects_of_a_landing_are_compared_too(self):
         """Which logs went to the private archive, and which number a new finding got."""
+        with self.assertRaises(commit_writer.WriterError):
+            findings.landed(Files(self.repo.root), "a" * 40)
         self.repo.land({"notes.md": "e", "verification/findings.md": "## VF-NEW-slow-start: Slow start\n"}, logs=[("one", "a" * 64), ("two", "b" * 64)])
         self.older_side()
         self.older_side()    # and once more for the landing that wrote the number

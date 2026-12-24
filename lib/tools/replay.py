@@ -597,6 +597,8 @@ def save_one(component, key, why, answer=_TODAY):
 
 def save_made_up(component, name, why, given, answer=_TODAY):
     """A case for a path that no real run has taken. No record confirms its answer, so it says why the answer is right."""
+    if not name.strip() or Path(name).name != name:
+        raise SystemExit("a made-up case needs a single file name")
     case = {"id": "made-up/" + name, "why": why, "input": given, "answer": ask(component, given) if answer is _TODAY else answer}
     return f"{write(component, case, 'made-up-' + name).relative_to(ROOT)}: is this answer right? {json.dumps(case['answer'], ensure_ascii=False)}"
 
@@ -798,7 +800,7 @@ def main(argv=None):
     p.add_argument("id", nargs="?")
     p.add_argument("--why", help="with ID: what went wrong, or why another answer is right")
     p.add_argument("--answer", type=Path, metavar="FILE", help="with ID: the right answer as JSON (default: today's)")
-    p.add_argument("--made-up", type=Path, metavar="FILE", help="ID is a new name for this input, which no real run has shown")
+    p.add_argument("--made-up", type=Path, metavar="FILE", help="requires a case name as ID for this input, which no real run has shown")
     p.add_argument("--again", action="store_true", help="choose all cases afresh, but for those with a reason")
     p = sub.add_parser("accept", help="keep today's answers beside the recorded ones")
     p.add_argument("component")
@@ -814,6 +816,8 @@ def main(argv=None):
     p = sub.add_parser("review", help="what a reviewer should look at")
     p.add_argument("--from", dest="base", required=True, metavar="REV")
     a = parser.parse_args(argv)
+    if a.command == "save" and a.made_up and not a.id:
+        parser.error("save --made-up needs a case name")
     if a.command == "run":
         with code_of(a.code) if a.code else contextlib.nullcontext(ROOT) as code:
             lines, loaded = run(a.components, code)
