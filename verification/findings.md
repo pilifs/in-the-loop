@@ -18,6 +18,18 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-agy-setup-leaves-no-wait-marker: a setup agent on Codex or Antigravity leaves no mark of the jobs it waits for
+
+- **Status**: open. The watcher works around it, so nothing is blocked. For whoever next changes [`jobs/setup.py`](../jobs/setup.py) or [`agent_client.py`](../factory/clients/agent_client.py). Not while a setup is running.
+- **Raised**: 2026-12-24 on `claude-vm` by the queue's watcher (session `6c5c7798…`), from the setups of `proof-01-arithmetic`, `proof-02-collections` and `proof-03-stateful-io`, the first ones on Antigravity.
+- **Found**: `setup.py wait` writes down which batch the agent waits for, in `verification/.state/setup-waits/`. It does so only if `FEATURE_LOOP_RECORD_AS` and `FEATURE_LOOP_LEG` are set. The wrapper that starts Codex and Antigravity removes all `FEATURE_LOOP_` variables on purpose (`child_env`), so that a worker doesn't take its own commands for the run's. All three agents ran `setup.py wait`, and none of their workspaces has the file. Every earlier setup ran on Claude Code, which keeps the variables.
+- **Effect**, once such a setup has stopped to wait for its jobs:
+  - `single_run.py jobs RUN` waits for the whole queue and not for this batch. With jobs on hold, that can take for ever.
+  - `single_run.py start RUN` doesn't notice that jobs are still out, and would continue the agent too early.
+  - The list of upcoming work doesn't show what the setup waits for.
+- **Needs**: another way to tell `setup.py wait` its run, for example from the run's record for the workspace it is called in. Passing the variables on would undo the wrapper's protection.
+- **Closes when**: a setup on Antigravity or Codex stops with jobs out, and `single_run.py jobs RUN` returns when its own batch has settled.
+
 ### VF-150: a pin job that completes a shallow mirror writes a word the input lock refuses
 
 - **Status**: open. The setups get past it by pinning again, so nothing is blocked. For whoever next changes [`jobs/setup.py`](../jobs/setup.py). Not while a setup is running.
@@ -142,19 +154,6 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - Point 3: a note in the guide that these statuses are unknown, or the retirement of the old hooks.
   - Point 4: the cheaper write that [`engine/local/README.md`](../engine/local/README.md#the-queue-for-agents) already asks for, before this repository moves to the new hooks.
 - **Closes when**: a test shows that a session whose hooks were disabled after its first event is no longer reported as fully recorded. Another drops events for two different causes and finds the marker in `itl agents` and a gap in the history. The old hooks are retired or their guide carries the note, and the cost of a write no longer grows with the whole history.
-
-### VF-142: copying the commit ledger inside the maintenance service can destroy it
-
-- **Status**: open, until the maintenance service runs the fix. For the watcher.
-- **Raised**: 2026-12-23 on `claude-vm`, from the damage to the live ledger on 21 December (22:52 to 22:55Z) and 22 December (16:04Z).
-- **Found**:
-  - Since 21 December the service has copied `events.sqlite` for ITL, at most every 30 seconds (`snapshot` in [`writer_ledger.py`](../llm-dlc/tools/writer_ledger.py)). It opened and closed the file itself, in the process that also had the ledger open through SQLite. When a process closes any descriptor of a file, Linux drops all its POSIX locks on that file ([SQLite's own warning](https://sqlite.org/howtocorrupt.html)). The next command to close the ledger then takes itself for the last user and deletes the write-ahead log that the service is still writing to.
-  - Reproduced with the real code on made-up ledgers, 25 seconds each. With the copy, 16 of 1,981 commits were lost and "database disk image is malformed" appeared, the message of both days. Without the copy, or with another process making it, none of 2,694 and 2,706 were lost.
-  - This probably caused both live cases: the first came on the day the copying began, and the message and the missing log match. It can't be proven afterwards.
-  - The first suspect was SQLite's WAL-reset bug. The installed 3.46.1-9ubuntu0.3 does have it. Ubuntu fixed it in 3.46.1-9ubuntu0.4.
-- **Fixed by**: a separate process makes the copy. [`test_a_copy_of_the_ledger_leaves_it_in_use_here`](../llm-dlc/tools/test_commit_writer.py) fails on the old code. Under the same stress, 4,699 commits lost nothing.
-- **Needs**: a restart of the maintenance service once this has landed. Until then every copy still carries the risk. Installing Ubuntu's SQLite update is the user's choice.
-- **Closes when**: the restarted service has run for a day and the live ledger passes `PRAGMA integrity_check`.
 
 ### VF-140: setup agents work around tests that need the network, where stopping early and asking would be simpler
 
@@ -2876,6 +2875,18 @@ that did not execute can also cause refusal.
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-142: copying the commit ledger inside the maintenance service can destroy it
+
+- **Status**: closed 2026-12-24 by the check this entry asked for.
+- **Raised**: 2026-12-23 on `claude-vm`, from the damage to the live ledger on 21 December (22:52 to 22:55Z) and 22 December (16:04Z).
+- **Found**:
+  - Since 21 December the service has copied `events.sqlite` for ITL, at most every 30 seconds (`snapshot` in [`writer_ledger.py`](../llm-dlc/tools/writer_ledger.py)). It opened and closed the file itself, in the process that also had the ledger open through SQLite. When a process closes any descriptor of a file, Linux drops all its POSIX locks on that file ([SQLite's own warning](https://sqlite.org/howtocorrupt.html)). The next command to close the ledger then takes itself for the last user and deletes the write-ahead log that the service is still writing to.
+  - Reproduced with the real code on made-up ledgers, 25 seconds each. With the copy, 16 of 1,981 commits were lost and "database disk image is malformed" appeared, the message of both days. Without the copy, or with another process making it, none of 2,694 and 2,706 were lost.
+  - This probably caused both live cases: the first came on the day the copying began, and the message and the missing log match. It can't be proven afterwards.
+  - The first suspect was SQLite's WAL-reset bug. The installed 3.46.1-9ubuntu0.3 does have it. Ubuntu fixed it in 3.46.1-9ubuntu0.4.
+- **Fixed by**: a separate process makes the copy. [`test_a_copy_of_the_ledger_leaves_it_in_use_here`](../llm-dlc/tools/test_commit_writer.py) fails on the old code. Under the same stress, 4,699 commits lost nothing.
+- **Checked 2026-12-24 01:47Z**: the service has run the fix since 2026-12-23 01:34Z. It was restarted many times in that day, for landings and once after the machine ran out of memory. The live ledger passes `PRAGMA integrity_check` with 14,920 events and no gap in their numbers. "database disk image is malformed" is in the service's log twice, both times before the fix (21 December 22:52Z, 22 December 16:01Z). Ubuntu's SQLite update has been installed since 2026-12-23 01:39Z too.
 
 ### VF-144: a hard kill in the middle of a landing could block every later one
 

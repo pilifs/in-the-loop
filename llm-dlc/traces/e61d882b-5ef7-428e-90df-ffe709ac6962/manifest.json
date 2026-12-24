@@ -46594,6 +46594,14 @@
       "summary": "Record advance setup activity",
       "body": "Record only the selected preparations. The ordinary queue retains its turn.",
       "log_sha256": "7e179120b8d32f14595e9f34638f5e880714bb4c79031536b328ebb060d5b38e"
+    },
+    {
+      "change_id": "vyqktwttxwlsorpxnunqrwunxqzryzqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close the ledger finding, record missing setup marks",
+      "body": "VF-142 asked for a day of the maintenance service on the fix and an intact ledger. Both hold: the fix has run since 2026-12-23 01:34Z, PRAGMA integrity_check passes with no gap in the event numbers, and the service's log has the damage message only from before the fix.\n\nThe new finding: a setup agent on Codex or Antigravity leaves no mark of the batch it waits for, because the client wrapper removes the variables that setup.py wait reads. The watcher's wait then covers the whole queue. Checked in the three workspaces of the current setups. Text only: links and the quick tests pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7e179120b8d32f14595e9f34638f5e880714bb4c79031536b328ebb060d5b38e"
     }
   ],
   "logs": {
