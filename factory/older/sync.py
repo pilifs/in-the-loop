@@ -141,7 +141,8 @@ Commands:
   sync.py allow rekey [--dry-run] [--no-commit] | --copy PATH
                                 name the list's entries under this machine's key in place of the plain
                                 hash of their value; a person at a terminal only, anyone with --dry-run
-                                or on a copy; says which proposals it could not rename
+                                or on a copy; says which proposals it could not rename. Then the same
+                                for the reviewed findings
   sync.py allow add VALUE --kind KIND --reason TEXT [--no-commit]
                                 allow a value before it is found; a person at a terminal only
   sync.py allow drop ID...      remove entries, proposed or approved
@@ -473,8 +474,35 @@ def finding_id(kind: str, value: str) -> str:
     return decisions_store.finding_id(kind, value, finding_key())
 
 
+REVIEWED_NAMES = "reviewed-names.json"  # in STATE: the name a reviewed finding has in the published file -> its id
+
+
+def reviewed_names() -> dict[str, str]:
+    """This machine's record of what each name in the reviewed findings stands for. The file is published, and an id of
+    a kind the redactor removes is a plain hash: a user name or an address could be found from it by hashing
+    candidates. So since `allow rekey` the file names each finding by a keyed hash of its id (reviewed_name), which
+    says nothing without this machine's key, and only this record leads back (VF-115)."""
+    try:
+        found = json.loads((STATE / REVIEWED_NAMES).read_text())
+    except (OSError, ValueError):
+        found = {}
+    return found if isinstance(found, dict) else {}
+
+
+def reviewed_name(fid: str) -> str:
+    """The name the published file gives a reviewed finding once `allow rekey` has renamed them."""
+    return hmac.new(finding_key(), f"reviewed finding\0{fid}".encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def _own_ids(findings: dict[str, dict]) -> dict[str, dict]:
+    """Reviewed findings as a file holds them, by their own ids. A name this machine has no record of stays, and waives
+    nothing: its finding is raised again."""
+    names = reviewed_names()
+    return {names.get(fid, fid): e for fid, e in findings.items()}
+
+
 def load_reviewed() -> dict[str, dict]:
-    return decisions_store.load_reviewed(REVIEWED)
+    return _own_ids(decisions_store.load_reviewed(REVIEWED))
 
 
 def load_allowlist() -> dict[str, dict]:
@@ -2518,7 +2546,7 @@ def _decisions(name: str, doc: dict) -> dict[str, dict]:
     """The decisions a file's document holds: the allow list's approved entries, every reviewed finding."""
     if name == ALLOWLIST.name:
         return {fid: e for fid, e in (doc.get("entries") or {}).items() if isinstance(e, dict) and e.get("status") == "approved"}
-    return {fid: e for fid, e in (doc.get("findings") or {}).items() if isinstance(e, dict)}
+    return _own_ids({fid: e for fid, e in (doc.get("findings") or {}).items() if isinstance(e, dict)})
 
 
 def decision_files(rev: str | None = None) -> dict[Path, bytes]:
@@ -2620,8 +2648,54 @@ def decision_problems(rev: str | None = None) -> list[str]:
     return decisions_store.decision_problems(rev, delegation_errors(), ALLOWLIST.name, unrecorded_decisions=unrecorded_decisions)
 
 
-def save_reviewed(findings: dict[str, dict]) -> None:
-    return decisions_store.save_reviewed(findings, REVIEWED)
+def save_reviewed(findings: dict[str, dict], ids: dict | None = None) -> dict[str, str]:
+    """Write the reviewed findings, given by their own ids, and return the name each has in the file. IDS, from `allow
+    rekey`, says that the file names them under this machine's key from now on. The record of the names comes first, so
+    that a stop in between leaves no name without one."""
+    held = decisions_store.allowlist_ids(REVIEWED)
+    named = {fid: fid for fid in findings}
+    if ids or held:
+        names = reviewed_names()
+        # A name with no record here was given under another machine's key, and is kept.
+        foreign = set(decisions_store.load_reviewed(REVIEWED)) - set(names) if held else set()
+        named = {fid: fid if fid in foreign else reviewed_name(fid) for fid in findings}
+        names |= {name: fid for fid, name in named.items() if name != fid}
+        atomic_write(STATE / REVIEWED_NAMES, json.dumps(names, indent=1, sort_keys=True) + "\n", private=True)
+    decisions_store.save_reviewed({named[fid]: e for fid, e in findings.items()}, REVIEWED, ids or held)
+    return named
+
+
+def rekey_reviewed(args: list[str]) -> int:
+    """The second part of `sync.py allow rekey`: name the reviewed findings under this machine's key too (reviewed_names).
+    No decision changes, so none is recorded again. With --copy, which is for the allow list, nothing is done."""
+    dry, no_commit = "--dry-run" in args, "--no-commit" in args
+    if "--copy" in args or not REVIEWED.exists():
+        return 0
+    count = len(decisions_store.load_reviewed(REVIEWED))
+    if decisions_store.allowlist_ids(REVIEWED):
+        print("the reviewed findings are already named under a key: nothing to do")
+        return 0
+    print(f"{count} reviewed finding(s) to name under this machine's key; every decision stays as it is")
+    if dry:
+        print("dry run: nothing was written")
+        return 0
+    if not person_at_terminal() or not finding_key_kept():
+        print("refused: a person runs this from their own terminal, on a machine that keeps its key", file=sys.stderr)
+        return 1
+    if input(f"Type \"{CONFIRMATION}\" to name the reviewed findings under this machine's key: ").strip() != CONFIRMATION:
+        print("nothing written")
+        return 1
+    save_reviewed(load_reviewed(), {"scheme": "hmac-sha256", "key": finding_key_id()})
+    print(f"wrote {REVIEWED.relative_to(REPO)}")
+    if no_commit or not has_jj():
+        print("commit it to publish the new names")
+        return 0
+    who = _cmd("git", "config", "--get", "user.name") or "maintainer"
+    return commit_decision(
+        f"Reviewed findings: {who} named them under this machine's key",
+        f"{who} ran `sync.py allow rekey` at their terminal. {count} reviewed finding(s) are now named by a keyed hash in place "
+        "of the plain hash of the kind and the value, which could be matched to a value by hashing candidates. Every decision "
+        "is as it was. The command committed the file itself.", REVIEWED)
 
 
 def show_finding(prefix: str, limit: int = 4) -> int:
@@ -4771,7 +4845,7 @@ def services() -> sync_interfaces.Services:
             decision_problems=decision_problems, decisions_at=decisions_at, delegated_review=delegated_review,
             load_allowlist=load_allowlist, load_findings_cache=load_findings_cache, load_reviewed=load_reviewed,
             open_escalations=open_escalations, open_findings=open_findings, record_decisions=record_decisions,
-            record_scan_decisions=record_scan_decisions, rekey_allowlist=rekey_allowlist,
+            record_scan_decisions=record_scan_decisions, rekey_allowlist=rekey_allowlist, rekey_reviewed=rekey_reviewed,
             reviewed_problems=reviewed_problems, save_allowlist=save_allowlist, save_reviewed=save_reviewed,
             show_finding=show_finding, shown_mask=shown_mask, stamp_equivalent=stamp_equivalent,
             unrecorded_decisions=unrecorded_decisions,

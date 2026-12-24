@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-24T17:33:22.428Z",
-  "duration_seconds": 121057,
+  "ended": "2026-12-24T17:42:06.535Z",
+  "duration_seconds": 121581,
   "stats": {
     "turns": 24,
-    "api_calls": 854,
-    "tool_calls": 1211,
+    "api_calls": 868,
+    "tool_calls": 1228,
     "tool_errors": 14,
     "compactions": 8,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 1772,
-      "output_tokens": 1623096,
-      "cache_read_input_tokens": 300447048,
-      "cache_creation_input_tokens": 4601684
+      "input_tokens": 1800,
+      "output_tokens": 1647408,
+      "cache_read_input_tokens": 306586006,
+      "cache_creation_input_tokens": 4663815
     }
   },
   "tools": {
-    "Bash": 1153,
+    "Bash": 1170,
     "Agent": 14,
     "Write": 12,
     "SendMessage": 11,
@@ -168,24 +168,24 @@
     {
       "index": 8,
       "started": "2026-12-24T00:51:31.660Z",
-      "ended": "2026-12-24T17:33:22.428Z",
+      "ended": "2026-12-24T17:42:06.535Z",
       "turns": 1,
-      "api_calls": 53,
+      "api_calls": 67,
       "usage": {
-        "input_tokens": 108,
-        "output_tokens": 77737,
-        "cache_read_input_tokens": 13694351,
-        "cache_creation_input_tokens": 387224
+        "input_tokens": 136,
+        "output_tokens": 102049,
+        "cache_read_input_tokens": 19833309,
+        "cache_creation_input_tokens": 449355
       },
-      "peak_context_tokens": 408775
+      "peak_context_tokens": 470906
     }
   ],
   "log": {
-    "sha256": "58bc28c6d9dcf094de145256dd6ac918dfb0d363f9d73e5ee72cb56201481242",
-    "bytes": 11117830,
-    "lines": 8565,
+    "sha256": "35d230b008dbc2dfc2481f918975a3c39f2f2392b8d65da6f8da62de92b4a912",
+    "bytes": 11287640,
+    "lines": 8674,
     "gzip_bytes": null,
-    "cutId": "68c872782067db9059b5d61e311d9ff15392e24ffc04b0e73dce22ac25820c48",
+    "cutId": "ee8e84ed4fc321628a7a4d9081a1243df839102c29e00d3774385ee732f7ca69",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1021,6 +1021,14 @@
       "summary": "Merge the line into the clean-up of the findings list",
       "body": "Takes in 6347ee50a364. VF-153 keeps the line's new text and its importance.\n\nThe series up to 460fc620a16f passed every test it reaches, the slow ones included: 227 of 227 files, without a retry. The line has only added a job's result and this text since, and the quick tests pass on the merged files.\n\nNothing here changes redaction_rules.py, redactor.py or trace_cut.py against the line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "58bc28c6d9dcf094de145256dd6ac918dfb0d363f9d73e5ee72cb56201481242"
+    },
+    {
+      "change_id": "xlyvqnmwvwrvxmowtxmzmozruxvoqppw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the reviewed findings under the machine's key too",
+      "body": "The file of reviewed findings is published and named each finding by the plain hash of its kind and value. For a user name or an address, hashing candidates leads back from there to the value (VF-115, item 3). The user decided on 2026-12-24 to close that.\n\nThe command that already renames the allow list now does the same for this file. It stays a person's command, and every client's rules already keep agents from it, so no new permission is needed. A name is a keyed hash of the finding's id. A private record in the state folder leads back from it, so every decision counts as before, a decision published under its old name is still recognized, and no log is processed again. A later acceptance gets such a name by itself, in the file and in its commit message.\n\nA new test takes a finding through the renaming, a later acceptance and a machine without the record, where a name waives nothing. The rehearsal of a release copies the record along. 142 of 142 quick test files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "35d230b008dbc2dfc2481f918975a3c39f2f2392b8d65da6f8da62de92b4a912"
     }
   ],
   "logs": {
@@ -1669,6 +1677,15 @@
       "lines": 8565,
       "gzip_bytes": null,
       "cutId": "68c872782067db9059b5d61e311d9ff15392e24ffc04b0e73dce22ac25820c48",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "35d230b008dbc2dfc2481f918975a3c39f2f2392b8d65da6f8da62de92b4a912": {
+      "url": null,
+      "bytes": 11287640,
+      "lines": 8674,
+      "gzip_bytes": null,
+      "cutId": "ee8e84ed4fc321628a7a4d9081a1243df839102c29e00d3774385ee732f7ca69",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

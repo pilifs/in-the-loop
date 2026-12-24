@@ -561,6 +561,36 @@ class AllowList(unittest.TestCase):
         self.assertEqual(set(json.loads(sync.ALLOWLIST.read_text())["entries"]),
                          {sync.finding_id("public-ip", IP), sync.finding_id("other-home-dir", HOME)})
 
+    def test_the_reviewed_findings_are_named_under_the_key_and_every_decision_stays(self):
+        mail = "someone" + "@" + "corp.test"
+        fid, other = sync.finding_id("email", mail), sync.finding_id("email", "x" + mail)
+        entry = {"kind": "email", "masked": "som…", "reason": "made up", "authorized_by": "A Person", "date": "2026-11-21"}
+        self.write()
+        sync.save_reviewed({fid: entry})
+        before = sync.REVIEWED.read_text()
+        self.assertIn(fid, before)  # the plain hash, which a list of addresses leads back from
+        self.assertEqual(self.run_allow("rekey", "--dry-run")[0], 0)
+        self.assertEqual((self.run_allow("rekey")[0], sync.REVIEWED.read_text()), (1, before))  # an agent
+        with mock.patch.object(sync, "person_at_terminal", return_value=True), mock.patch("builtins.input", return_value=sync.CONFIRMATION):
+            self.assertEqual(self.run_allow("rekey", agent=False)[0], 0)
+            self.assertIn("already named under a key", self.run_allow("rekey", agent=False)[1])
+        self.assertNotIn(fid, sync.REVIEWED.read_text())
+        self.assertEqual((sync.load_reviewed(), sync.reviewed_problems()), ({fid: entry}, []))
+        self.assertEqual(sync.decisions_at(None)[sync.REVIEWED.name], {fid: entry})  # so the published plain names still answer for it
+        self.assertEqual(sync.Redactor().leaks(line(text=mail)), [])
+
+        names = sync.save_reviewed({fid: entry, other: entry})  # a later acceptance
+        self.assertEqual(sync.load_reviewed(), {fid: entry, other: entry})
+        self.assertNotIn(other, sync.REVIEWED.read_text())
+        self.assertEqual((sync.STATE / sync.REVIEWED_NAMES).stat().st_mode & 0o777, 0o600)
+        (sync.STATE / sync.REVIEWED_NAMES).unlink()  # another machine: the names say nothing and waive nothing there
+        self.assertEqual(set(sync.load_reviewed()), set(names.values()))
+        self.assertEqual(sync.Redactor().leaks(line(text=mail)), ["email"])
+        third = sync.finding_id("email", "y" + mail)
+        sync.save_reviewed({**sync.load_reviewed(), third: entry})
+        self.assertLess(set(names.values()), set(json.loads(sync.REVIEWED.read_text())["findings"]))  # they are kept as they are
+        self.assertIn(third, sync.load_reviewed())
+
     def test_two_approved_entries_of_one_value_are_not_folded_into_one(self):
         first = self.approved("public-ip", IP)
         second = self.approved("public-ip", IP, fid=sync.finding_id("public-ip", IP), reason="another reason")

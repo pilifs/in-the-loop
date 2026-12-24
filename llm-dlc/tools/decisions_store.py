@@ -35,7 +35,7 @@ def load_reviewed(path: Path) -> dict[str, dict]:
 
 
 def allowlist_ids(path: Path) -> dict | None:
-    """What the allow list says its entries are named under (`ids`: the scheme, and which key by finding_key_id),
+    """What the allow list, or the reviewed findings, says its entries are named under (`ids`: the scheme, and which key by finding_key_id),
     once `allow rekey` has named them all under a key; None for a list that says nothing."""
     try:
         ids = json.loads(path.read_text()).get("ids")
@@ -51,9 +51,9 @@ def save_allowlist(entries: dict[str, dict], ids, path: Path) -> None:
     path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
 
 
-def save_reviewed(findings: dict[str, dict], path: Path) -> None:
-    path.write_text(json.dumps({"schema": REVIEWED_SCHEMA, "findings": dict(sorted(findings.items()))},
-                               indent=2, ensure_ascii=False) + "\n")
+def save_reviewed(findings: dict[str, dict], path: Path, ids: dict | None = None) -> None:
+    doc = {"schema": REVIEWED_SCHEMA, **({"ids": ids} if ids else {}), "findings": dict(sorted(findings.items()))}
+    path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
 
 
 def session_word(where: str) -> str:

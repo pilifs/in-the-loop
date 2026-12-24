@@ -66,7 +66,7 @@ FACTS = ("bindings.jsonl", "publications.jsonl", "decisions.jsonl")
 # Which redaction decisions a person, or the watcher a person delegated to, is recorded as having taken on this
 # machine (sync.unrecorded_decisions, delegation.py): without them every decision not yet on `main` would look
 # like nobody's, and the rehearsal would be blocked where the promotion is not.
-DECIDED = ("person-decisions.json", "delegation.json", "watcher-decisions.jsonl", "escalations.jsonl")
+DECIDED = ("person-decisions.json", "reviewed-names.json", "delegation.json", "watcher-decisions.jsonl", "escalations.jsonl")
 ROOM = 6 << 30  # a clean checkout of this repository is about 2.5 GB
 
 
