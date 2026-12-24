@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-24T23:02:00.797Z",
-  "duration_seconds": 140775,
+  "ended": "2026-12-24T23:03:13.521Z",
+  "duration_seconds": 140848,
   "stats": {
     "turns": 33,
-    "api_calls": 1022,
-    "tool_calls": 1432,
+    "api_calls": 1024,
+    "tool_calls": 1434,
     "tool_errors": 15,
     "compactions": 10,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2136,
-      "output_tokens": 1850929,
-      "cache_read_input_tokens": 351953186,
-      "cache_creation_input_tokens": 5439404
+      "input_tokens": 2140,
+      "output_tokens": 1854858,
+      "cache_read_input_tokens": 352701041,
+      "cache_creation_input_tokens": 5447201
     }
   },
   "tools": {
-    "Bash": 1362,
+    "Bash": 1364,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -196,24 +196,24 @@
     {
       "index": 10,
       "started": "2026-12-24T22:07:10.954Z",
-      "ended": "2026-12-24T23:02:00.797Z",
+      "ended": "2026-12-24T23:03:13.521Z",
       "turns": 4,
-      "api_calls": 57,
+      "api_calls": 59,
       "usage": {
-        "input_tokens": 120,
-        "output_tokens": 100953,
-        "cache_read_input_tokens": 13780003,
-        "cache_creation_input_tokens": 350116
+        "input_tokens": 124,
+        "output_tokens": 104882,
+        "cache_read_input_tokens": 14527858,
+        "cache_creation_input_tokens": 357913
       },
-      "peak_context_tokens": 371667
+      "peak_context_tokens": 379464
     }
   ],
   "log": {
-    "sha256": "a055f2d60de0c90cb6feb05462acb7a654eff90c6563381fac64ef250a3905d1",
-    "bytes": 13291453,
-    "lines": 11245,
+    "sha256": "3162c1252afdfcb9c7b22eb3e10cb6f58528b59a22112c369885d2cf7b8e23aa",
+    "bytes": 13314597,
+    "lines": 11265,
     "gzip_bytes": null,
-    "cutId": "79ec853be0018e97aee72f6ae75827dade4cd24a60b1ee57f1be18d4fcf588aa",
+    "cutId": "3342cda9a85994cf66df457ed31b7dd0be72af7dd4327c78aa8dc03480a0f87b",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1233,6 +1233,14 @@
       "summary": "Merge in-r's two review fixes and the closing of VF-131",
       "body": "Brings together the four fixes of the monitor review, two fixes that the reviewer in-r built on them, and the closing of VF-131.\n\n3e0f59f33d0b: a partial or refused commit in a merge left a conflicted commit behind among the visible heads. The cleanup protects such heads on purpose. A trial left one behind each time for a partial commit, a refused file and a refused whole merge. With the fix there is none.\n\n8585a8b61c49: if the whole queue was set aside and a new brief was added meanwhile, the new one could end up before the returning ones. In 12,000 random runs with short queues 949 ended in a wrong order. With the fix none does. On a copy of the live queue the five briefs that are set aside still return to their stored places.\n\nNo source file was in conflict. All quick test files pass. The slower tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a055f2d60de0c90cb6feb05462acb7a654eff90c6563381fac64ef250a3905d1"
+    },
+    {
+      "change_id": "twnvwprtyznsutvpmwnposrxpvtuxtlv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record two limits that the monitor review left open",
+      "body": "The reviewer in-r left two concerns as notes. Both are now findings, each repeated before it was written down.\n\nA move beside a merge: with `commit --only` in a merge, a file moved away from the other side goes in at its new place, and the deletion of the old one stays out. While repeating it I found a second step. The next commit of the whole merge brings the old file back, without a word. The writer on the line did the same before these fixes.\n\nOld marks: two briefs that were set aside before the order fix can both remember the same brief before them and still come back swapped. None of the five briefs that are set aside now is affected.\n\nThe link check and the check of the finding ids pass. The slower tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3162c1252afdfcb9c7b22eb3e10cb6f58528b59a22112c369885d2cf7b8e23aa"
     }
   ],
   "logs": {
@@ -2043,6 +2051,15 @@
       "lines": 11245,
       "gzip_bytes": null,
       "cutId": "79ec853be0018e97aee72f6ae75827dade4cd24a60b1ee57f1be18d4fcf588aa",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "3162c1252afdfcb9c7b22eb3e10cb6f58528b59a22112c369885d2cf7b8e23aa": {
+      "url": null,
+      "bytes": 13314597,
+      "lines": 11265,
+      "gzip_bytes": null,
+      "cutId": "3342cda9a85994cf66df457ed31b7dd0be72af7dd4327c78aa8dc03480a0f87b",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

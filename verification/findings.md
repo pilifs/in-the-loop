@@ -21,6 +21,31 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-commit-only-move-in-a-merge: after a partial commit in a merge, a file you moved away can come back
+
+- **Importance**: 3
+- **Status**: open. Rare, and the first step says that something stays out. Until it is fixed: if you moved a file that the other side of a merge added or changed, commit the whole merge without `--only`.
+- **Raised**: 2026-12-24 by in-r in the review of the monitor fixes. INK (session `d47ff0bb…`) repeated it in a throwaway repository and found the second step below.
+- **Found**: the working copy is a merge in progress, and the other side has added `lib/run.txt`. You move it to `lib/moved.txt` and run `sync.py commit --only lib`.
+  1. **The commit takes half of the move.** It holds the new file with the other side's text, under your commit's message. The old file's deletion can't stand on the line alone, so it is held back and named, and the command exits 1. The same happens if you move a file that both sides have and the other side had edited (seen by in-r).
+  2. **The next commit of the whole merge brings the old file back.** It is in the commit and on disk again. The command exits 0 and says nothing.
+- **Cause**: the commit writer treats the two ends of a move as two separate files, so that `--only` can take one of them ([writer_commit.py](../factory/landing/writer_commit.py), `changed_in`). After the first step, jj sees the missing file as moved to a file that is already committed. No `jj diff` names the deletion any more, and the writer takes its list of changed files from there.
+- **Not new**: the writer before the monitor fixes does the same, and exits 0 in the first step too. The older `--only` (`beside` in [sync.py](../factory/older/sync.py)) takes the moved file with the other side's text as well. Its second step wasn't tried. Without a partial commit before it, a commit of the whole merge gets the move right.
+- **Needs**:
+  - A decision: should `--only` keep the two ends of a move together in a merge, so that both are held back? Then also say what happens to a copy whose original is deleted later.
+  - Independently of that, the writer has to see a deletion that jj hides behind a move.
+- **Closes when**: a test makes both steps, and the old file stays deleted.
+
+### VF-NEW-set-aside-marks-before-the-order-fix: two briefs set aside before the order fix can still come back swapped
+
+- **Importance**: 4
+- **Status**: open until the last of these old marks is gone. No brief is affected at the moment.
+- **Raised**: 2026-12-24 by in-r in the review of the monitor fixes. INK repeated it with made-up entries.
+- **Found**: a brief that is set aside remembers the briefs before and after it. Before the fix (`af107e432c44`) only the briefs still on the queue counted. If B and then C were set aside from A B C D, both remember A. The fix changes how new places are written, not the stored ones. Released in the order B, C, such a pair still ends up as A C B D.
+- **Checked on 2026-12-24**: of the 20 briefs that are set aside, 15 are archived. The other five each remember a different brief before them, so they come back in the right order: `boot-u01-u05-archives`, `boot-v01-v10-organic`, `boot-u36-u40-loading-tests-rerun`, `proof-02-collections` and `proof-04-unicode-parsing`. Until the fix lands, the old code can still write such a pair.
+- **Needs**: nothing to build. The stored places don't say which of the two stood first, once other briefs have moved. If two briefs remember the same one before them, release the one that stood further back first: C and then B gives A B C D. `brief_queue.py move` corrects a wrong order afterwards.
+- **Closes when**: no brief is left that was set aside before the fix landed, apart from archived ones.
+
 ### VF-154: `itl why` and the backup miss some of what the shared history knows
 
 - **Importance**: 3
