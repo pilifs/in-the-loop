@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-013841-resolve-134aa8bf91e4-c5-agrona-202-build",
+  "title": "Resolve readiness 134aa8bf91e4: c5-agrona-202: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc"
+    ],
+    "download-admission": [
+      "on-miss"
+    ],
+    "proof-producer": [
+      "prep-proof-02-collections-72de22a80f52"
+    ],
+    "early-setup": [
+      "72de22a80f5245fabbdc54e54cef1821"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47"
+    ],
+    "paths": [
+      "verification/readiness/134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "c5-agrona-202",
+  "submitted": {
+    "at": "2026-12-24T01:38:41+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the prep-proof-02-collections-72de22a80f52 run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "93509a3d40ce7adee2ef3f12b07d9e5f39c10464"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc.json --receipt verification/readiness/receipts/134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ],
+  "format": 9
+}
