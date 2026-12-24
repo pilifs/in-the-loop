@@ -1,32 +1,23 @@
 {
- "schema": "judgments/v1",
  "results": [
   {
    "claim": "q7",
-   "outcome": "report",
+   "outcome": "repaired",
    "title": "getLongValue returns 9223372036854775807 for 9223372036854775808.0",
-   "why": "The number is one larger than the largest long. The check compares it with Long.MAX_VALUE as a double, and that rounds up to the same number, so it passes and the cast returns one less. Without the .0 the same number is refused, and so is the next larger double.",
-   "against": "Numbers with a fraction are read as double, and there the difference between the two numbers is not visible.",
-   "promise": {
-    "says": "Current number value as long (if numeric token within Java 32-bit signed long range); otherwise exception thrown",
-    "url": "https://github.com/FasterXML/jackson-core/blob/dfd3a5f6f09810759836313530d3fcf2d36e0789/src/main/java/com/fasterxml/jackson/core/JsonParser.java#L1938",
-    "from": "documentation"
-   },
-   "notice": {
-    "who": "Whoever reads large numbers written with a fraction as long",
-    "effect": "data",
-    "input": "unusual"
-   },
+   "why": "The number is one larger than the largest long. The check compared it as a double, and that rounds to the same number, so it passed and the cast returned one less. The main branch now compares the exact value there, for 3.4.0. That is not released yet.",
    "attack": "no: whoever sends the number could send 9223372036854775807 as well",
-   "cause": "https://github.com/FasterXML/jackson-core/blob/dfd3a5f6f09810759836313530d3fcf2d36e0789/src/main/java/com/fasterxml/jackson/core/base/ParserBase.java#L1123",
    "upstream": {
     "on": "2026-12-24",
-    "for": "getLongValue overflow",
+    "for": "convertNumberToLong in ParserBase.java on the main branch",
     "issues": [],
-    "fixes": []
+    "fixes": [
+     "https://github.com/FasterXML/jackson-core/commit/b7929af19cd065c6b5af355926e6d0b264a6878c"
+    ]
    },
-   "program": "report/LongBoundary.java",
-   "shows": "9223372036854775808.0 read as 9223372036854775807"
+   "seen": "11c0dc381cee"
   }
- ]
+ ],
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24"
 }

@@ -1,31 +1,20 @@
 {
- "schema": "judgments/v1",
  "results": [
   {
    "claim": "q5",
-   "outcome": "report",
+   "outcome": "intended",
    "title": "ByteArraySeekableByteChannel overwrites the beginning when opened with APPEND",
-   "why": "The builder accepts APPEND and takes it only as permission to write. The first write starts at position 0 and overwrites the existing bytes.",
-   "against": "The channel always starts at position 0 and says so for wrap. A caller can move to the end first.",
+   "why": "The builder accepts APPEND and takes it only as permission to write, so the first write starts at position 0. Right after the merge the project wrote that into the documentation on its main branch.",
    "promise": {
-    "says": "If the file is opened for WRITE access then bytes will be written to the end of the file rather than the beginning",
-    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/StandardOpenOption.html#APPEND",
+    "says": "The APPEND option does not move the position to the end of the channel before writing.",
+    "url": "https://github.com/apache/commons-io/blob/b974d7902438853b4dcd2a229dc7431c84626d3e/src/main/java/org/apache/commons/io/channels/ByteArraySeekableByteChannel.java#L66",
     "from": "documentation"
    },
-   "notice": {
-    "who": "Whoever opens existing bytes with APPEND to add something",
-    "effect": "data",
-    "input": "ordinary"
-   },
    "attack": "no: the program chooses the option itself",
-   "upstream": {
-    "on": "2026-12-24",
-    "for": "ByteArraySeekableByteChannel APPEND; setOpenOptions APPEND",
-    "issues": [],
-    "fixes": []
-   },
-   "shows": ", moreline",
-   "program": "report/AppendOverwrites.java"
+   "seen": "781a4f6b7abb"
   }
- ]
+ ],
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24"
 }

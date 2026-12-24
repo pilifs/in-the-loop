@@ -99,6 +99,7 @@ has landed, so write nothing in it that you wouldn't tell the project.
   "title": "Listing the loggers throws NullPointerException after one was garbage collected",
   "why": "The list looks up every name and no longer expects a null. Before the change the lookup created a missing logger.",
   "against": "The change was about the single lookup, and there a null is what the issue asked for.",
+  "cause": "https://github.com/OWNER/NAME/blob/COMMIT/PATH/JavaLoggingSystem.java#L144",
   "upstream": {"on": "2026-12-22", "for": "getLoggerConfigurations, garbage collected", "issues": [], "fixes": []}
 }]}
 ```
@@ -111,6 +112,9 @@ has landed, so write nothing in it that you wouldn't tell the project.
 - **Search before you report.** Look through open and closed issues, pull requests and release notes for the symptom and
   for the input. Link only what is exactly this. If somebody was faster, no release check is needed. If the tracker
   can't be searched, the outcome is `open`.
+- **Then open the file on the project's main branch.** A repair that isn't released yet, or a new sentence that explains
+  the behaviour, shows up neither in a search nor in the release check. Of the first 39 results that looked worth
+  telling, this took out four. `cause` is the line as it stands there today, as a permanent link.
 - **One cause, one report.** Name the first result of a cause in `sameAs` of the others.
 - **Don't start a proof for it.** If it takes one, the outcome is `open`, and `next` says which.
 

@@ -18,6 +18,7 @@ PROMISE = {"says": "Counts every widget", "url": "https://example.org/docs", "fr
 NOTICE = {"who": "Whoever counts more than 2^53 widgets", "effect": "data", "input": "unusual"}
 NO = "no: a caller only gets a wrong number"
 FOUND = {"on": "2026-12-23", "for": "widget count", "issues": [], "fixes": []}
+LINE = "https://example.org/widgets/blob/0123abc/Count.java#L3"
 ROW = {"id": "RC-0123456789", "claim": "q6", "kind": "remaining-defect", "shape": "changed", "statement": "The merge loses a widget.", "pullRequest": "landed",
        "url": "https://github.com/acme/widgets/pull/7", "revisions": {"parent": "a" * 40, "fix": "b" * 40}, "review": CASE + "/review.json", "assessment": None,
        "observed": {"parent": {"return": "9007199254740993"}, "fix": {"return": "List<Widget> at /home/me"}}, "standing": {"parent": "held", "fix": "held"},
@@ -38,7 +39,7 @@ def asked(judgment, claim=None, row=ROW, found=release("same")):
     return [line.split(":")[0].removeprefix('"').removesuffix('"') if line[0] == '"' else line.split(":")[0] for line in judged.missing(CASE, row, claim or {}, judgment, found)]
 
 
-FULL = dict(against="Nobody has so many.", promise=PROMISE, notice=NOTICE, attack=NO, upstream=FOUND)
+FULL = dict(against="Nobody has so many.", promise=PROMISE, notice=NOTICE, attack=NO, upstream=FOUND, cause=LINE)
 
 
 class Judgments(unittest.TestCase):
@@ -59,14 +60,14 @@ class Judgments(unittest.TestCase):
         self.assertEqual(asked(judgment("repaired", attack=NO, upstream=FOUND)), ["upstream"])
         self.assertEqual(asked(judgment("intended", attack=NO, promise="none: a guess")), ["promise"])
         javadoc = {**PROMISE, "url": "https://example.org/Collection.html#remove(java.lang.Object)"}
-        self.assertEqual(asked(judgment("report", **{**FULL, "promise": javadoc}, cause="https://example.org/Count.java#L3")), [])
-        self.assertEqual(asked(judgment("report", **{**FULL, "promise": {**PROMISE, "url": "http://example.org"}}, cause="Count.java")), ["promise", "cause"])
+        self.assertEqual(asked(judgment("report", **{**FULL, "promise": javadoc})), [])
+        self.assertEqual(asked(judgment("report", **{**FULL, "promise": {**PROMISE, "url": "http://example.org"}, "cause": "Count.java"})), ["promise", "cause"])
         self.assertEqual(asked(judgment("report", **FULL, program="report/Lost.java")), ["shows"], "a program that prints the right thing shows nothing")
         self.assertEqual(asked(judgment("report", **FULL, seen="cd" * 6)), ["the program has said something else since this was judged. Look again, then take out \"seen\""])
 
     def test_the_plans_answers_count_for_the_behaviour_it_predicted_and_for_no_other(self):
         claim = {"promise": PROMISE, "notice": NOTICE, "attack": NO}
-        short = judgment("report", against="Nobody has so many.", upstream=FOUND)
+        short = judgment("report", against="Nobody has so many.", upstream=FOUND, cause=LINE)
         self.assertEqual(asked(short, claim), [])
         for other in ({"shape": "not-as-predicted"}, {"kind": "unpredicted"}):
             self.assertEqual(len(asked(short, claim, {**ROW, **other})), 3)
@@ -86,6 +87,15 @@ class Judgments(unittest.TestCase):
         self.assertEqual(asked({**full, "notice": {"effect": [], "input": "ordinary", "who": "users"}}), ["notice"])
 
 
+    def test_who_reports_has_looked_at_todays_main_branch(self):
+        """Three reports would have repeated a repair that was not released yet, and one what the project had just documented."""
+        unread = {key: value for key, value in FULL.items() if key != "cause"}
+        self.assertEqual((asked(judgment("report", **unread)), asked(judgment("ask", **unread))), (["cause"], ["cause"]))
+        self.assertEqual(asked(judgment("report", **unread, sameAs="q9")), [], "the first one of its cause has the line")
+        self.assertEqual(asked(judgment("report", **{**unread, "upstream": {**FOUND, "issues": [LINE]}})), [], "nobody reports it again")
+        self.assertEqual(asked(judgment("report", **unread), row={**ROW, "pullRequest": "proposed"}), [], "it is on no main branch yet")
+
+
 class Records(unittest.TestCase):
     def record(self, short, row=ROW, found=release("same"), held=True):
         facts = {"by": "a session", "on": "2026-12-23", "jdk": "25", "tested": "2026-12-22", "files": [CASE + "/plan.json"],
@@ -95,7 +105,7 @@ class Records(unittest.TestCase):
         return full
 
     def test_the_rest_of_the_record_comes_from_the_case(self):
-        full = self.record(judgment("report", **FULL, cause="https://example.org/Count.java#L3"))
+        full = self.record(judgment("report", **FULL))
         self.assertEqual([(c["target"], c["result"]) for c in full["checks"]], [
             ("Parent " + "a" * 12, "absent"), ("Merge " + "b" * 12, "reproduced"), ("Control q2", "absent"), ("Release 7.1.0", "reproduced"),
             ("Promised by the documentation", "source-only"), ("Cause in the source", "source-only")])

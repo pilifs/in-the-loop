@@ -1,7 +1,4 @@
 {
- "schema": "judgments/v1",
- "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
- "on": "2026-12-24",
  "results": [
   {
    "claim": "q6",
@@ -18,29 +15,22 @@
   },
   {
    "claim": "q7",
-   "outcome": "report",
+   "outcome": "repaired",
    "title": "The non-blocking parser garbles an unknown token with letters beyond ASCII in its message",
-   "why": "For a token like trué the message shows two wrong characters instead of the last letter. Each byte is turned into a character by itself, and with its sign. The other parsers show the token as it was sent.",
-   "against": "The input is refused in both cases, only the message is wrong.",
-   "promise": {
-    "says": "Maximum length of token to include in error messages",
-    "url": "https://github.com/FasterXML/jackson-core/blob/211cf2c5d91abbec38067f37efc1363cd4e88ee3/src/main/java/com/fasterxml/jackson/core/ErrorReportConfiguration.java#L11",
-    "from": "documentation"
-   },
-   "notice": {
-    "who": "Whoever looks for a broken document with the help of the message",
-    "effect": "message",
-    "input": "unusual"
-   },
+   "why": "Each byte was turned into a character by itself, so for a token like trué the message showed two wrong characters in place of the last letter. Now it ends the token before the first byte beyond ASCII. That is on the main branch for 3.4.0 and not released yet.",
    "attack": "no: the wrong characters stand for the same bytes that were sent",
    "upstream": {
     "on": "2026-12-24",
-    "for": "Unrecognized token non-blocking UTF-8",
+    "for": "_finishErrorToken in NonBlockingUtf8JsonParserBase.java on the main branch",
     "issues": [],
-    "fixes": []
+    "fixes": [
+     "https://github.com/FasterXML/jackson-core/commit/c5e2707d08144a3653bc464a47d858f193803110"
+    ]
    },
-   "program": "report/GarbledToken.java",
-   "shows": "\\uffc3"
+   "seen": "d8a1b009b11e"
   }
- ]
+ ],
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24"
 }

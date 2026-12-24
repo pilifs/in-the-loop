@@ -70,6 +70,8 @@ KEYS = {"claim", "outcome", "title", "why", "against", "cause", "sameAs", "upstr
 NOTICED = "noticed"
 BESIDE = ("name", "url", "told")    # what a noticed thing says beyond the answers of a judgment
 SHOWS = '"shows": a piece of the program\'s output that only the defect prints'
+CAUSE = ('"cause": the line behind it on the project\'s main branch today, as a permanent link. Is it repaired there, or explained by now? '
+         'Neither a search nor the newest release would say so')
 STEPS = '"steps": this case has no Java caller, so tell in Markdown what to do and what happens then'
 OURS = held_results.OURS
 PROGRAM = release_check.PROGRAM
@@ -276,6 +278,8 @@ def missing(case: str, row: dict, claim: dict, judgment: dict, release: dict | N
     if judgment["outcome"] == "intended" and none(answers["promise"]):
         said.append('"promise": the sentence that says the project wants it so, with its link')
     if "release" in outcome.asks and row["pullRequest"] == "landed" and not reported(answers):
+        if "cause" not in answers and "sameAs" not in judgment:
+            said.append(CAUSE)
         if why := release_missing(case, judgment, *newest(row, release, judgment), runnable=runnable):
             said.append(why)
         if not runnable and "steps" not in judgment:

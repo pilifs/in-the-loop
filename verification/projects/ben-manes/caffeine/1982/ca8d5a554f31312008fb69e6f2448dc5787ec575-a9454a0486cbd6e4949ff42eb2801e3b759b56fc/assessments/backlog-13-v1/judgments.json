@@ -1,32 +1,23 @@
 {
- "schema": "judgments/v1",
  "results": [
   {
    "claim": "q5",
-   "outcome": "report",
+   "outcome": "repaired",
    "title": "The simulator's CAMP policy evicts only one entry when a hit makes an entry heavier",
-   "why": "After a hit with a new weight, record calls evict once if the cache is too full. A miss does it in a loop. If one entry isn't enough, the cache stays too full, and finished() ends the run with an IllegalStateException.",
-   "against": "It takes a trace in which the weight of an entry changes, and only the simulator is concerned.",
-   "promise": {
-    "says": "This is also a weighted policy, meaning it supports non-uniform entry sizes.",
-    "url": "https://github.com/ben-manes/caffeine/blob/a9454a0486cbd6e4949ff42eb2801e3b759b56fc/simulator/src/main/java/com/github/benmanes/caffeine/cache/simulator/policy/greedy_dual/CampPolicy.java#L47",
-    "from": "documentation"
-   },
-   "notice": {
-    "who": "Whoever simulates CAMP with a trace in which weights change",
-    "effect": "exception",
-    "input": "unusual"
-   },
+   "why": "After a hit with a new weight, record evicted only once if the cache was too full. If one entry wasn't enough, the cache stayed too full, and finished() ended the run with an exception. Since 30 July 2026 it evicts in a loop, and 3.3.1 has that.",
    "attack": "no: it is a tool for research, and the trace comes from its user",
-   "cause": "https://github.com/ben-manes/caffeine/blob/a9454a0486cbd6e4949ff42eb2801e3b759b56fc/simulator/src/main/java/com/github/benmanes/caffeine/cache/simulator/policy/greedy_dual/CampPolicy.java#L91",
    "upstream": {
     "on": "2026-12-24",
-    "for": "CampPolicy; simulator CAMP weight evict",
+    "for": "CampPolicy.java on the main branch",
     "issues": [],
-    "fixes": []
+    "fixes": [
+     "https://github.com/ben-manes/caffeine/commit/fec17608580e57480918f889dbe090981a655e4f"
+    ]
    },
-   "program": "report/WeightedHit.java",
-   "shows": "evicted: 1"
+   "seen": "a90bac8ffb0b"
   }
- ]
+ ],
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24"
 }
