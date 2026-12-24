@@ -910,13 +910,11 @@ result says `reviewCandidates`, with the ids new to the page), and the page list
 decided what it is.
 
 - **Don't edit the page.** It is generated. What you decide about a result goes into the case's `judgments.json`.
-- **A candidate is not a confirmed defect.** Whether the pull request intended the change is a judgment. VF-113 is the triage.
-- **The register stays VF-065, and the user's.** When a candidate is confirmed, write its entry there as before,
-  with a minimal public-API reproduction, and cite the candidate's id in it (or run `classify ID --entry N`): the
-  page then lists it with its entry. An agent prepares the report; the user files it or decides not to. Nothing
-  about a candidate goes outside the repository.
-- **A classification is for the observations it was made for.** When a later publication observes something else
-  for the same claim, the page asks again and keeps the earlier decision beside the question.
+- **A result is not a confirmed defect.** The session that ran the proof [judges it](finding-confirmation.md) in the
+  case. `python3 factory upstream` says what follows. The user files a report or decides not to, and nothing about a
+  result goes outside the repository before that.
+- **A judgment is for the observations it was made for.** When a later publication observes something else for the
+  same claim, the result has to be judged again. The earlier judgment stays on record.
 - **A held batch's reviews are not rewritten.** `review_candidates.py rerender` gives a review published before
   2026-12-04 its first lines and changes nothing else of its page. It leaves the pages of every comparison of a
   batch that is held (`llm-dlc/loops/dead-letter-holds.json`), whoever runs it and whatever they forget to name;
@@ -924,12 +922,8 @@ decided what it is.
   checkout, renders the held pages for a reader. When the hold's record cannot be read (a conflict in the file, a
   queue log that is gone, a held batch the log names no comparison of), the command refuses and rewrites nothing:
   mend the record, don't work around it.
-- **The page never stops a landing.** A run that classified in its own workspace committed the page it rendered,
-  and the line renders its own: the landing keeps the line's and renders it again from the merged records. An
-  uncommitted copy of the page in the default working copy is dropped, as uncommitted trace output is, and one a
-  workspace left uncommitted (`render` by hand, `classify --no-commit`) does not count as the run's unfinished work:
-  the landing takes what is committed. The decisions file is different: it is somebody's work, an uncommitted copy
-  stops a landing as any uncommitted file does, and two lines that classified at once meet in it as text.
+- **The page never stops a landing.** The landing keeps the line's page and renders it again from the merged records.
+  An uncommitted copy of it doesn't count as anybody's work.
 - **The page is rendered from the files on disk.** A landing in a checkout where another session has an uncommitted
   review or decision renders that into the page it commits; the page is right again once that session commits.
 - When the page could not be rendered or committed, the landing stands and its result says so under

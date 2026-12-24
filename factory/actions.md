@@ -37,7 +37,7 @@ An action changes something: a file, a store, a process or something outside thi
 
 | Action | Carried out by | Kept today | In itl |
 |---|---|---|---|
-| Record what people decided about findings | `llm-dlc/tools/writer_projections.py` `classify` | ledger | copied |
+| Record what people decided about findings | `llm-dlc/tools/writer_projections.py` `choose` | ledger | copied |
 | Record the judgments that landed with a case | `llm-dlc/tools/judged_results.py` `recorded` | decisions file | copied |
 | Mark a judgment as complete | `llm-dlc/tools/judged_results.py` `judge` | the case's file | missing |
 | Hold a possible security problem | `llm-dlc/tools/held_results.py` `add` | private file | missing |

@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""The one list of what the Proof Workflow's reviews found wrong: candidates for the register of upstream defects.
+"""The one list of what the Proof Workflow's reviews found beyond their own question.
 
 A review's findings (review_findings.py: a `Remaining defect` claim, a claim the fix side did not bear out, a
 question for the maintainers) are in its own `review.json`, written by its publication. This tool reads every
-published review under verification/projects/ and makes one page of them, verification/review-candidates.md, which
-the register of upstream defects (VF-065 in verification/findings.md) points at. Nobody has to look for a finding:
-a landing renders the page again (landing.py), and so does every command here that changes what it shows.
+published review under verification/projects/ and makes one page of them, verification/review-candidates.md. Nobody
+has to look for a finding: every landing renders the page again.
 
     python3 llm-dlc/tools/review_candidates.py list [--json] [--open] [--since DATE]
     python3 llm-dlc/tools/review_candidates.py show ID
@@ -16,20 +15,15 @@ a landing renders the page again (landing.py), and so does every command here th
     python3 llm-dlc/tools/review_candidates.py preview FILE [--drafts FILE] [--output DIR] [--prepare FOLDER]
     python3 llm-dlc/tools/review_candidates.py record REQUEST
     python3 llm-dlc/tools/review_candidates.py choice ID reported|declined|handled|pending --why TEXT [--issue URL]
-    python3 llm-dlc/tools/review_candidates.py classify ID [ID ...] --as KIND --why TEXT [--evidence LINK] [--entry N]
     python3 llm-dlc/tools/review_candidates.py render [--check]
     python3 llm-dlc/tools/review_candidates.py rerender [--write] [--except FILE] [--scratch DIR]
 
 A candidate is the same candidate however often its review is published, and in a later assessment of the same pair
 of revisions that keeps the claim: its id is made from the pull request, the two revisions, the kind of finding and
-the claim. The page is generated and never edited. What somebody decided about a candidate is kept apart, in
-verification/review-candidates.json, which no publication writes: its classification (KIND is one of `regression`,
-`left-in-place`, `artefact`, `intended`, `question`), who made it, why, the evidence, and the observations it was
-made for. A candidate whose observations have changed since is asked again. A candidate the register already holds
-is recognised, by `--entry N` or by an entry of VF-065 that cites its id, and listed with that entry, not again.
-
-`classify` commits the decisions and the page itself (`--no-commit` leaves both for the caller's commit). Nothing
-here goes outside the repository: an agent prepares, and the user files or decides not to.
+the claim. What somebody decided about it is kept apart, in verification/review-candidates.json, which no publication
+writes. The judgment of a case (`python3 factory result judge CASE`) gets there when the case lands, and
+`python3 factory upstream` says what follows from it. Records from before that have a classification instead.
+Nothing here goes outside the repository: an agent prepares, and the user files or decides not to.
 
 `rerender` is for the reviews published before a review's first lines said what it found: it puts those lines into
 each published page and changes nothing else of it. Without `--write` it only reports. The comparisons of a batch that is held
@@ -40,7 +34,7 @@ records are not to be rewritten (a JSON list of their folders, or a batch's reco
 from __future__ import annotations
 
 import argparse
-import datetime
+from collections import defaultdict
 import json
 import os
 import posixpath
@@ -61,13 +55,10 @@ PAGE = "verification/" + review_findings.PAGE
 DECISIONS = confirmation.DECISIONS
 REGISTER_PAGE, REGISTER = "verification/findings.md", "VF-065"
 SCHEMA = "review-candidates/v1"
-CLASSES = {
-    "regression": "a regression introduced by the change",
-    "left-in-place": "a defect the pull request left in place",
-    "artefact": "a harness or fixture artefact",
-    "intended": "intended behaviour",
-    "question": "a question for the maintainers",
-}
+# What became of a judged result (finding_confirmation.status), in the order of the page.
+JUDGED = {"external": "A caller can see it go wrong", "question": "Only the maintainers can say what is right",
+          "internal": "Wrong, but only inside the project", "fixed": "Repaired since", "proposal": "In a change that has not landed",
+          "unresolved": "Not settled yet", "explained": "Nothing to report", "withdrawn": "Withheld from display"}
 ID = re.compile(r"RC-[0-9a-f]{10}")
 SHAPES = {(REMAINING, CHANGED): "registered as a defect; the two revisions differ",
           (REMAINING, BOTH): "registered as a defect; the same on both revisions",
@@ -231,10 +222,9 @@ def register_entries(root: Path) -> dict[int, str]:
 
 
 def joined(root: Path, since: str | None = None, *, folder=None) -> dict:
-    """The candidates with what was decided about each: `state` is `registered` (the register holds it), `classified`,
-    `to-classify` (nobody has decided, or the observations changed since somebody did) or `not-observed` (a
-    registered prediction nothing has observed: nothing to classify yet). Also the decisions no candidate answers
-    to any more, and whatever is wrong with the record."""
+    """The candidates with what was decided about each. `confirmation` is the judgment. `state` is what the records from
+    before the judgments say: `registered` (the register holds it), `classified`, `not-observed` or `to-classify`. Also the
+    decisions no candidate answers to any more, and whatever is wrong with the record."""
     made, entries, problems = decisions(root), register_entries(root), []
     cited = {}
     for number, text in sorted(entries.items()):
@@ -253,10 +243,6 @@ def joined(root: Path, since: str | None = None, *, folder=None) -> dict:
             entry = None
         if entry is None:
             entry = cited.get(row["id"])        # an entry that cites the id, whatever a record says
-        if decision.get("classification") is not None and (not isinstance(decision["classification"], str)
-                                                           or decision["classification"] not in CLASSES):
-            problems.append(f"{row['id']} is recorded as {decision['classification']!r}, which is no classification: it is asked again")
-            decision = {k: v for k, v in decision.items() if k != "classification"}
         stale = bool(decision.get("classification")) and decision.get("observedSha256") not in (None, row["observedSha256"])
         row["decision"] = decision or None
         row["entry"] = entry
@@ -285,22 +271,12 @@ def counts(view: dict) -> dict:
                                    for shape in (CHANGED, BOTH, ONE_SIDE, CONTRADICTED, UNOBSERVED)}},
             "unpredicted": {shape: sum(r["kind"] == UNPREDICTED and r["shape"] == shape for r in rows) for shape in (MERGE_ONLY, BOTH)},
             "questions": sum(r["kind"] == QUESTION for r in rows), "states": by("state", rows),
-            "classified": by("classification", [{"classification": r["decision"]["classification"]} for r in rows
-                                                if r["state"] == "classified"]),
-            "toClassify": sum(r["state"] == "to-classify" for r in rows),
-            "regressionCandidatesOnAMergedRevision": len(called_out(rows))}
+            "results": sum(r["triggered"] for r in rows), "toJudge": sum(map(to_judge, rows))}
 
 
-def called_out(rows: list[dict]) -> list[dict]:
-    """The candidates said above the rest: on a merged revision, either classified a regression and not yet in the
-    register, or changed by the merge with nobody having decided what it is."""
-    def regression(row):
-        if row["pullRequest"] != "landed" or row["state"] in ("registered", "not-observed"):
-            return False
-        if row["state"] == "classified":
-            return row["decision"]["classification"] == "regression"
-        return row["shape"] in (CHANGED, MERGE_ONLY)
-    return [row for row in rows if regression(row)]
+def to_judge(row: dict) -> bool:
+    """Whether a run showed this and nobody has said what it is worth, or only for other observations."""
+    return row["triggered"] and (row.get("needsReview", False) or not row.get("confirmation"))
 
 
 # -- the page
@@ -345,16 +321,6 @@ def _item(row: dict) -> list[str]:
         links.append(("revisited under a later claim" if row.get("supersededBy") else "not revisited") +
                      f", not in the [newest review]({_here(posixpath.dirname(row['newestReview']) + '/review.md')}) of this pair of revisions")
     lines.append("  " + " · ".join(links))
-    decision = row.get("decision") or {}
-    if decision.get("classification"):
-        text = (f"  Classified **{CLASSES[decision['classification']]}** by {decision.get('by') or 'someone'}"
-                f"{', ' + decision['at'] if decision.get('at') else ''}: {decision.get('why') or 'no reason recorded'}")
-        if decision.get("evidence"):
-            link = decision["evidence"]
-            text += f" [Evidence]({link if re.match(r'[a-z]+://', link) else _here(link)})"
-        if row.get("stale"):
-            text += " **Its observations have changed since: classify it again.**"
-        lines.append(text)
     if row.get("entry") is not None:
         lines.append(f"  In the register: [{REGISTER}]({_here(REGISTER_PAGE)}), entry {row['entry']}.")
     if d := row.get("confirmation"):
@@ -366,35 +332,18 @@ def _item(row: dict) -> list[str]:
 
 def render(root: Path, view: dict | None = None) -> str:
     view = view or joined(root)
-    rows = view["candidates"]
-    n = counts(view)
-    assessed = [r for r in rows if r.get("confirmation")]
-    legacy = [r for r in rows if not r.get("confirmation")]
-    first = called_out(legacy)
-    ahead = {row["id"] for row in first + assessed}
-    todo = [r for r in rows if r["state"] == "to-classify" and r["id"] not in ahead]
-    done = [r for r in rows if r["state"] == "classified" and r["id"] not in ahead]
-    listed = [r for r in legacy if r["state"] == "registered"]
-    unseen = [r for r in legacy if r["state"] == "not-observed"]
+    rows, n = view["candidates"], counts(view)
     lines = [
-        "# Review candidates for the register of upstream defects", "",
+        "# What the reviews found beyond their own question", "",
         "Generated by `python3 llm-dlc/tools/review_candidates.py render` from every published Proof Workflow review "
         f"under `{PROJECTS}/`, and by every landing. Don't edit it: a change here is lost at the next rendering.", "",
-        "A candidate is something a review found beyond the pull request's own question: a claim the plan registered as "
-        "a `Remaining defect`, a claim the fix side did not bear out, or a question for the maintainers. Each is listed "
-        "here whether or not anyone has looked at it, with what the original JVM observed on each revision. It is a "
-        "candidate. "
-        f"[{REGISTER}]({_here(REGISTER_PAGE)}#vf-065-real-world-bugs-the-runs-found-in-other-projects-to-confirm-and-report) "
-        "preserves the history of the investigation. Registration alone establishes no defect. "
-        "Use `review_candidates.py worklist` for confirmation coverage. The user decides whether to file.", "",
-        "To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT "
-        "[--evidence LINK] [--entry N]`, where KIND is one of " + ", ".join(f"`{k}` ({v})" for k, v in CLASSES.items())
-        + f", and `--entry N` names the entry of {REGISTER} that holds it. An entry of {REGISTER} that cites a candidate's id is "
-        "recognised without the command.", "",
-        f"**{n['candidates']} candidates** from {n['reviews']} reviews of {n['pullRequests']} pull requests: "
-        f"{len(first)} regression candidate(s) on a merged revision, {len(todo)} more to classify, {len(done)} classified, "
-        f"{len(listed)} in the register, {len(unseen)} registered prediction(s) that nothing observed.", ""]
-    lines += [confirmation.coverage_text(rows), ""]
+        "Here is each claim that a plan registered as a `Remaining defect`, and each one that the merged side did not bear out. "
+        "Being listed says nothing yet. The session that ran the proof judges each result in its case "
+        "(`python3 factory result judge CASE`), and `python3 factory upstream` says what is ready to be told. Only the user "
+        f"files a report. [{REGISTER}]({_here(REGISTER_PAGE)}#vf-065-real-world-bugs-the-runs-found-in-other-projects-to-confirm-and-report) "
+        "holds the older investigations.", "",
+        f"**{n['results']} results** from {n['reviews']} reviews of {n['pullRequests']} pull requests: "
+        f"{n['results'] - n['toJudge']} judged, {n['toJudge']} to judge.", ""]
     for problem in view["problems"]:
         lines += [f"**Needs attention:** {problem}.", ""]
 
@@ -402,40 +351,26 @@ def render(root: Path, view: dict | None = None) -> str:
         if not among:
             return
         lines.extend([f"## {title}", "", note, ""])
-        for name, part in (groups(among) if groups else [(None, among)]):
-            if not part:
-                continue
+        for name, part in groups or [(None, among)]:
             if name:
                 lines.extend([f"### {name} ({len(part)})", ""])
             for row in part:
                 lines.extend(_item(row))
             lines.append("")
 
-    section("Assessed candidates", "Each decision names its scope. A review may leave impact open.", assessed)
-    section("Regression candidates on a merged revision",
-            "The merge changed each of these. One classified a regression is ready to be confirmed and written up for the "
-            "register; one nobody has classified may be a regression or the change the pull request intended.", first,
-            lambda among: [("Classified a regression, not yet in the register", [r for r in among if r["state"] == "classified"]),
-                           ("Changed by the merge, not yet classified", [r for r in among if r["state"] != "classified"])])
-    # Every candidate nobody has decided is in exactly one of these: the last takes what no other names.
-    titles = {(REMAINING, BOTH): "The same on both revisions", (REMAINING, ONE_SIDE): "Registered as a defect, observed on one revision only",
-              (REMAINING, CONTRADICTED): "Registered as a defect, not observed as predicted",
-              (REMAINING, CHANGED): "Changed by a submitted revision that has not landed",
-              (UNPREDICTED, MERGE_ONLY): "Changed by a submitted revision that has not landed",
-              (UNPREDICTED, BOTH): "Neither revision behaved as predicted", (QUESTION, QUESTION): "Questions for the maintainers"}
-    order = list(dict.fromkeys(titles.values())) + ["Of another shape"]
-    section("To classify", "Nobody has decided what these are.", todo,
-            lambda among: [(title, [r for r in among if titles.get((r["kind"], r["shape"]), "Of another shape") == title]) for title in order])
-    section("Classified", "Somebody has decided what these are, and none is in the register.", done,
-            lambda among: [(CLASSES[kind][0].upper() + CLASSES[kind][1:], [r for r in among if r["decision"]["classification"] == kind])
-                           for kind in CLASSES])
-    section("In the register", f"{REGISTER} holds these already.", sorted(listed, key=lambda r: r["entry"]))
-    section("Registered predictions that nothing observed",
-            "The plan registered each as a `Remaining defect` and no JVM observation was made: nothing to classify until one is.", unseen)
+    judged, asked = defaultdict(list), [r for r in rows if r["kind"] == QUESTION and not r.get("confirmation")]
+    for row in rows:
+        if (d := row.get("confirmation")) and not to_judge(row):
+            judged[confirmation.status(d) if d["public"] else "withdrawn"].append(row)
+    section("Judged", "Each judgment names its scope.", judged, [(name, judged[key]) for key, name in JUDGED.items() if key in judged])
+    section("To judge", "A run showed each of these, and nobody has said yet what it is worth.", [r for r in rows if to_judge(r)])
+    section("Questions that plans raised", "The judgments of the same case say what became of them.", asked)
+    section("Predicted and not seen", "The plan registered each as a `Remaining defect`, and no run showed it.",
+            [r for r in rows if not (r["triggered"] or r.get("confirmation") or r in asked)])
     if view["orphans"]:
         lines += ["## Decisions with no candidate", "",
                   "No published review holds these any more (a plan dropped the claim, or a review was withdrawn). The decisions are kept.", ""]
-        lines += [f"- `{ident}` · {CLASSES.get(d.get('classification') if isinstance(d.get('classification'), str) else None, 'in the register')} · {d.get('why') or ''}".rstrip(" ·")
+        lines += [f"- `{ident}` · {d.get('why') or ''}".rstrip(" ·")
                   for ident, d in sorted(view["orphans"].items())]
         lines.append("")
     return "\n".join(lines).rstrip("\n") + "\n"
@@ -515,65 +450,6 @@ def at_landing(root: Path, record=commit, dirty=uncommitted) -> dict | None:
     except Exception as exc:  # whatever a record holds: the landing has landed, and says what is still due
         return {"changed": None, "problem": f"the list of review candidates is still due ({type(exc).__name__}: {exc}); "
                                             f"`review_candidates.py render` says what is wrong"}
-
-
-# -- decisions
-
-
-def classify(root: Path, ids: list[str], kind: str | None, why: str | None, by: str, evidence: str | None = None,
-             entry: int | None = None, at: str | None = None) -> list[dict]:
-    """Record what the candidates IDS are: their classification, with who made it, why and the evidence, and the
-    entry of the register that holds them, where one does. Each record names the observations it was made for."""
-    if kind is not None and kind not in CLASSES:
-        raise Problem(f"no classification {kind!r}: one of {', '.join(CLASSES)}")
-    if kind is None and entry is None:
-        raise Problem("say what it is (--as KIND), or which entry of the register holds it (--entry N), or both")
-    if kind is None and ((why or "").strip() or evidence):
-        raise Problem("a reason and its evidence go with a classification (--as KIND): an entry of the register alone "
-                      "records neither")
-    if kind is not None and not (why or "").strip():
-        raise Problem("a classification says why (--why TEXT): the next reader has only that to judge it by")
-    if entry is not None and entry not in register_entries(root):
-        raise Problem(f"{REGISTER} in {REGISTER_PAGE} has no entry {entry}")
-    if at is not None:
-        try:
-            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", at):
-                raise ValueError(at)
-            datetime.date.fromisoformat(at)
-        except ValueError:
-            raise Problem(f"the day it was decided is a day of the calendar written YYYY-MM-DD, not {at!r}") from None
-    why = " ".join((why or "").split())             # one line: the page puts it in a list item
-    if evidence is not None:
-        evidence = evidence.strip()
-        there = (root / evidence.split("#", 1)[0]).resolve()
-        if not re.match(r"https://", evidence) and not (there.exists() and root.resolve() in there.parents):
-            raise Problem(f"the evidence is a link a reader can open: an https address, or a path in the repository, which "
-                          f"{evidence.split('#', 1)[0]!r} is not")
-    known = {row["id"]: row for row in candidates(root)}
-    missing = [ident for ident in ids if ident not in known]
-    if missing:
-        raise Problem(f"no candidate {', '.join(missing)}: `list` shows the ids")
-    unseen = [ident for ident in ids if known[ident]["shape"] == UNOBSERVED and kind is not None]
-    if unseen:
-        raise Problem(f"{', '.join(unseen)}: a prediction nothing observed has nothing to classify yet")
-    made = decisions(root)
-    at = at or datetime.date.today().isoformat()
-    written = []
-    for ident in ids:
-        record = dict(made.get(ident) or {})
-        if kind is not None:
-            record.update(classification=kind, why=why, by=by, at=at, observedSha256=known[ident]["observedSha256"])
-            if evidence:
-                record["evidence"] = evidence
-            else:
-                record.pop("evidence", None)
-        if entry is not None:
-            record["register"] = {"finding": REGISTER, "entry": entry}
-        made[ident] = record
-        written.append({"id": ident, **record})
-    write_text(root / DECISIONS, encoded(root, made))
-    write_text(root / PAGE, render(root))
-    return written
 
 
 def who() -> str:
@@ -696,18 +572,9 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     investigative = finding_workflow.commands(sub)
     p = sub.add_parser("list", help="the candidates and their counts")
     p.add_argument("--json", action="store_true")
-    p.add_argument("--open", action="store_true", help="only those nobody has classified")
+    p.add_argument("--open", action="store_true", help="only those that nobody has judged")
     p.add_argument("--since", help="only reviews of comparisons submitted on or after this date (YYYY-MM-DD)")
     sub.add_parser("show", help="one candidate, whole").add_argument("id")
-    p = sub.add_parser("classify", help="record what candidates are, and which entry of the register holds them")
-    p.add_argument("ids", nargs="+", metavar="ID")
-    p.add_argument("--as", dest="kind", choices=sorted(CLASSES))
-    p.add_argument("--why")
-    p.add_argument("--evidence")
-    p.add_argument("--entry", type=int)
-    p.add_argument("--by", help="who decided (default: the session or person running the command)")
-    p.add_argument("--at", help="the day it was decided, YYYY-MM-DD (default: today)")
-    p.add_argument("--no-commit", action="store_true")
     sub.add_parser("render", help="write the page").add_argument("--check", action="store_true", help="exit 1 when the page is out of date; write nothing")
     p = sub.add_parser("rerender", help="give earlier reviews the first lines, where nothing else would change")
     p.add_argument("--write", action="store_true")
@@ -720,14 +587,13 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             return finding_workflow.run(root, a)
         if a.command == "list":
             view = joined(root, a.since)
-            rows = [r for r in view["candidates"] if not a.open or r["state"] == "to-classify"]
+            rows = [r for r in view["candidates"] if not a.open or to_judge(r)]
             if a.json:
                 print(json.dumps({"counts": counts(view), "candidates": rows, "problems": view["problems"]}, indent=1, ensure_ascii=False))
                 return 0
             for row in rows:
                 what = row.get("claim") or "question"
-                state = row["state"] + (f" ({row['decision']['classification']})" if row["state"] == "classified" else
-                                        f" (entry {row['entry']})" if row["state"] == "registered" else "")
+                state = "to judge" if to_judge(row) else confirmation.status(row["confirmation"]) if row.get("confirmation") else row["state"]
                 print(f"{row['id']}  {_name(row)} {what}: {SHAPES[row['kind'], row['shape']]}; {state}")
             print(json.dumps(counts(view), indent=1))
             return 0
@@ -737,25 +603,6 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                 raise Problem(f"no candidate {a.id}")
             print(json.dumps(row, indent=1, ensure_ascii=False))
             return 0
-        if a.command == "classify":
-            from factory.landing.writer_workspace import configured
-            if not a.no_commit and (authority := configured(root)):
-                from factory.older import sync
-                import writer_projections
-                rows = writer_projections.classify(sync.services(), authority, a)
-                print(json.dumps({"written": rows, "commit": authority.ref("refs/itl/writer/v1/line")}, indent=1))
-                return 0
-            written = classify(root, a.ids, a.kind, a.why, a.by or who(), a.evidence, a.entry, a.at)
-            said = None
-            if not a.no_commit:
-                said = commit(root, [DECISIONS, PAGE], f"Record what {len(written)} review candidate(s) are",
-                              "; ".join(f"{w['id']}: {w.get('classification') or 'in the register'}"
-                                        + (f", entry {w['register']['entry']} of {REGISTER}" if w.get("register") else "")
-                                        for w in written) + f". Recorded with review_candidates.py classify, in {DECISIONS}; "
-                              f"{PAGE} is rendered from it.")
-            print(json.dumps({"recorded": written, "committed": not a.no_commit and said is None,
-                              **({"problem": said} if said else {})}, indent=1, ensure_ascii=False))
-            return 1 if said else 0
         if a.command == "render":
             text = due(root)
             if a.check:

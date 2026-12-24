@@ -290,45 +290,6 @@ class PublishedReviews(unittest.TestCase):
         self.assertEqual(host.authority.call("ls-tree", "-r", visible[0]["revision"], "--", "verification/jobs"), b"")
 
     @cost("tool")
-    def test_independent_classifications_merge_and_a_stale_row_preserves_the_attempt(self):
-        import review_candidates
-        import test_review_candidates as sample
-
-        fixture = sample.Checkout()
-        fixture.setUp()
-        self.addCleanup(fixture.doCleanups)
-        fixture.publish(sample.review(sample.INTENT, sample.REGRESSED, sample.LEFT))
-        run = Outage(self, baseline_files=widget_baseline(fixture.root))
-        before = run.authority.ref(LINE)
-        ids = [r["id"] for r in review_candidates.candidates(fixture.root)]
-        self.assertEqual(len(ids), 2)
-        # The renderer must bind its input to the admitted revision even while another reader edits the checkout.
-        dirty = run.root / sample.CASE / "review.json"
-        dirty.write_text("{}")
-
-        def classify(ident, reason):
-            args = SimpleNamespace(
-                ids=[ident],
-                kind="left-in-place",
-                why=reason,
-                by="fixture operator",
-                evidence=None,
-                entry=None,
-                at="2026-12-09",
-            )
-            return writer_projections.classify(sync.services(), run.authority, args, expected=before)
-
-        classify(ids[0], "First independent decision")
-        classify(ids[1], "Second independent decision")
-        visible = run.authority.ref(LINE)
-        raw = subprocess.check_output(["git", "-C", str(run.root), "show", visible + ":" + review_candidates.DECISIONS])
-        self.assertEqual(set(json.loads(raw)["decisions"]), set(ids))
-        self.assertEqual(dirty.read_text(), "{}")
-        with self.assertRaisesRegex(review_candidates.Problem, "conflicting classification"):
-            classify(ids[0], "A competing decision on the old row")
-        self.assertEqual(run.authority.ref(LINE), visible)
-
-    @cost("tool")
     def test_confirmation_redelivery_recovers_the_original_receipt_and_preserves_parallel_work(self):
         import finding_decisions
         import review_candidates

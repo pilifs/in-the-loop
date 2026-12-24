@@ -167,7 +167,7 @@ KNOWN = {(user, name) for line in """
     publication_guard.gates: factory.landing.writer_publication
     publication_guard.projection: finding_disclosure
     result_inputs: writer_staging
-    review_candidates: factory.briefs.queue_state factory.older.sync
+    review_candidates: factory.briefs.queue_state
     trace_uploader: factory.landing.writer_workspace
     viewer_export.disclosure: factory.older.sync
     viewer_export.readers: factory.older.sync

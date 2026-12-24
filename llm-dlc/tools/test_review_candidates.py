@@ -80,6 +80,13 @@ class Checkout(unittest.TestCase):
     def ids(self, **where):
         return [r["id"] for r in register.joined(self.root)["candidates"] if all(r[k] == v for k, v in where.items())]
 
+    def earlier(self, ident, **record):
+        """What was recorded about a candidate before there were judgments."""
+        path = self.root / register.DECISIONS
+        made = json.loads(path.read_text())["decisions"] if path.is_file() else {}
+        made[ident] = {**made.get(ident, {}), "observedSha256": next(r["observedSha256"] for r in register.candidates(self.root) if r["id"] == ident), "why": "The merge rounds it.", **record}
+        path.write_text(json.dumps({"schema": register.SCHEMA, "decisions": made}))
+
     def one(self, claim_id):
         return next(r for r in register.joined(self.root)["candidates"] if r.get("claim") == claim_id)
 
@@ -164,85 +171,30 @@ class OneListOfWhatTheReviewsFound(Checkout):
 
 
 class WhatSomebodyDecided(Checkout):
-    def test_a_classification_is_recorded_with_who_why_and_the_evidence_and_republication_keeps_it(self):
+    def test_an_earlier_classification_is_still_read_for_the_observations_it_was_made_for(self):
         subject = self.publish(review(INTENT, CONTROL, LEFT, REGRESSED))
-        q6, q5 = self.one("q6")["id"], self.one("q5")["id"]
-        written = register.classify(self.root, [q6], "regression", "The parent kept the exact long; the merge rounds it.", "a made-up reader",
-                                    evidence=CASE + "/review.md", at="2026-12-05")
-        self.assertEqual(written, [{"id": q6, "classification": "regression", "why": "The parent kept the exact long; the merge rounds it.",
-                                    "by": "a made-up reader", "at": "2026-12-05", "observedSha256": self.one("q6")["observedSha256"],
-                                    "evidence": CASE + "/review.md"}])
+        q6 = self.one("q6")["id"]
+        self.earlier(q6, classification="regression")
         self.assertEqual((self.one("q6")["state"], self.one("q5")["state"]), ("classified", "to-classify"))
-        self.assertEqual((self.root / register.PAGE).read_text(), register.render(self.root))     # the page is written with the decision
-        register.classify(self.root, [q6], "regression", "The parent kept the exact long;\n  the merge rounds it.", "a made-up reader", at="2026-12-05")
-        self.assertEqual(self.one("q6")["decision"]["why"], "The parent kept the exact long; the merge rounds it.")   # one line, for the page
-        self.assertNotIn("evidence", self.one("q6")["decision"])                                    # no evidence given: none kept from before
-        register.classify(self.root, [q6], "regression", "The parent kept the exact long; the merge rounds it.", "a made-up reader",
-                          evidence=CASE + "/review.md#remaining-defect--q6", at="2026-12-05")
-        kept = (self.root / register.DECISIONS).read_bytes()
-        self.publish(subject)                                                      # published again: the decisions are no publication's file
         self.publish({**subject, "assessment": "routing-1"}, CASE + "/assessments/routing-1", at="2026-12-06T10:00:00+00:00")
-        self.assertEqual((self.root / register.DECISIONS).read_bytes(), kept)
         self.assertEqual((self.one("q6")["state"], self.one("q6")["decision"]["classification"]), ("classified", "regression"))
-        page = register.render(self.root)
-        self.assertIn("Classified **a regression introduced by the change** by a made-up reader, 2026-12-05: The parent kept the exact long; "
-                      f"the merge rounds it. [Evidence](projects/acme/widgets/7/{PAIR}/review.md#remaining-defect--q6)", page)
-        self.assertEqual(self.ids(state="to-classify"), [q5])
-
-    def test_a_classification_made_for_other_observations_is_asked_again(self):
-        subject = self.publish(review(INTENT, REGRESSED))
-        ident = self.one("q6")["id"]
-        register.classify(self.root, [ident], "intended", "The pull request says it rounds.", "a made-up reader")
         changed = copy.deepcopy(subject)
-        changed["claims"][1]["sides"]["fix"]["observation"] = {"return": "something else again"}
-        self.publish(changed)
-        row = self.one("q6")
-        self.assertEqual((row["id"], row["state"], row["stale"], row["decision"]["classification"]), (ident, "to-classify", True, "intended"))
-        self.assertIn("**Its observations have changed since: classify it again.**", register.render(self.root))
-
-    def test_what_cannot_be_recorded_is_refused_with_its_reason_and_writes_nothing(self):
-        self.publish(review(INTENT, REGRESSED, UNSEEN))
-        q6, q8 = self.one("q6")["id"], self.one("q8")["id"]
-        for arguments, said in (((["RC-ffffffffff"], "regression", "why", "me"), "no candidate RC-ffffffffff"),
-                                (([q6], "regression", "  ", "me"), "says why"),
-                                (([q6], "a hunch", "why", "me"), "no classification 'a hunch'"),
-                                (([q6], None, None, "me"), "say what it is"),
-                                (([q8], "artefact", "why", "me"), "nothing observed has nothing to classify"),
-                                (([q6], "regression", "why", "me", None, 5), "has no entry 5"),
-                                (([q6], "regression", "why", "me", None, 3), "has no entry 3"),      # a numbered note is no entry
-                                (([q6], "regression", "why", "me", "no/such/file.md"), "a link a reader can open"),
-                                (([q6], "regression", "why", "me", "../outside.md"), "a link a reader can open"),
-                                (([q6], "regression", "why", "me", "http://example.org/x"), "a link a reader can open"),
-                                (([q6], None, "why", "me", None, 30), "go with a classification"),
-                                (([q6], "regression", "why", "me", None, None, "2026-13-45"), "a day of the calendar"),
-                                (([q6], "regression", "why", "me", None, None, "yesterday"), "YYYY-MM-DD")):
-            with self.assertRaisesRegex(register.Problem, said):
-                register.classify(self.root, *arguments)
-        self.assertFalse((self.root / register.DECISIONS).exists())
-        self.assertFalse((self.root.parent / "outside.md").write_text("") or (self.root / register.DECISIONS).exists())
+        changed["claims"][3]["sides"]["fix"]["observation"] = {"return": "something else again"}
+        self.publish({**changed, "assessment": "routing-2"}, CASE + "/assessments/routing-2", at="2026-12-07T10:00:00+00:00")
+        self.assertEqual((self.one("q6")["id"], self.one("q6")["state"], self.one("q6")["stale"]), (q6, "to-classify", True))
         (self.root / register.DECISIONS).write_text("{ not json")
         with self.assertRaisesRegex(register.Problem, "cannot be read"):
-            register.classify(self.root, [q6], "regression", "why", "me")
-        self.assertEqual((self.root / register.DECISIONS).read_text(), "{ not json")
+            register.joined(self.root)
 
-    def test_a_candidate_the_register_already_holds_is_recognised_and_not_listed_again(self):
+    def test_a_candidate_that_the_register_holds_says_so(self):
         self.publish(review(INTENT, CONTROL, LEFT, REGRESSED))
         q6, q5 = self.one("q6")["id"], self.one("q5")["id"]
         self.assertEqual(sorted(register.register_entries(self.root)), [1, 2])          # the entries of VF-065 and of nothing else
-        register.classify(self.root, [q6], "regression", "Entry 2 says so.", "a made-up reader", entry=2)
-        self.assertEqual((self.one("q6")["state"], self.one("q6")["entry"]), ("registered", 2))
-        self.page(cited=f" Candidate `{q5}`.")                                          # an entry that cites the id, with no command
-        self.assertEqual((self.one("q5")["state"], self.one("q5")["entry"]), ("registered", 2))
-        page = register.render(self.root)
-        listed = page.split("## In the register")[1]
-        self.assertIn(q6, listed)
-        self.assertIn(q5, listed)
-        self.assertIn("In the register: [VF-065](findings.md), entry 2.", listed)
-        self.assertNotIn(q6, page.split("## In the register")[0].split("**2 candidates**")[1])
-        self.assertEqual(register.counts(register.joined(self.root))["toClassify"], 0)
-        register.classify(self.root, [q5], None, None, "a made-up reader", entry=1)     # the entry alone, with no classification
-        self.assertEqual(self.one("q5")["entry"], 1)
-        # An entry that is gone is said, and the candidate is asked again; one that cites the id still holds it.
+        self.earlier(q6, classification="regression", register={"finding": register.REGISTER, "entry": 2})
+        self.page(cited=f" Candidate `{q5}`.")                                          # an entry that cites the id
+        self.assertEqual([(self.one(q)["state"], self.one(q)["entry"]) for q in ("q6", "q5")], [("registered", 2)] * 2)
+        self.assertEqual(register.render(self.root).count("In the register: [VF-065](findings.md), entry 2."), 2)
+        # An entry that is gone is said. One that cites the id still holds it.
         (self.root / register.REGISTER_PAGE).write_text(FINDINGS.format(cited="").replace("**2. ", "**22. "))
         view = register.joined(self.root)
         self.assertEqual(view["problems"], [f"{q6} is recorded as entry 2 of VF-065, which has no such entry"])
@@ -269,70 +221,54 @@ class WhatSomebodyDecided(Checkout):
             register.write_text(record, "half of")
         self.assertEqual(record.read_text(), "as it was\n")
 
-    def test_a_record_that_names_no_classification_the_tool_knows_is_said_and_asked_again(self):
+    def test_a_record_that_cannot_be_read_is_said_and_the_candidate_stays_on_the_page(self):
         self.publish(review(INTENT, REGRESSED))
         ident = self.one("q6")["id"]
-        (self.root / register.DECISIONS).write_text(json.dumps({"schema": register.SCHEMA, "decisions": {ident: {"classification": "a hunch", "why": "?"}}}))
-        view = register.joined(self.root)
-        self.assertEqual((self.one("q6")["state"], view["problems"]),
-                         ("to-classify", [f"{ident} is recorded as 'a hunch', which is no classification: it is asked again"]))
-        self.assertIn(ident, register.render(self.root).split("## Regression candidates on a merged revision")[1])   # still on the page
-        for odd, said in (({"classification": ["regression"], "why": "?"}, "which is no classification"),
-                          ({"register": 30}, "record of its register entry cannot be read"),
-                          ({"register": {"entry": "30"}}, "record of its register entry cannot be read")):
+        for odd in ({"register": 30}, {"register": {"entry": "30"}}):
             (self.root / register.DECISIONS).write_text(json.dumps({"schema": register.SCHEMA, "decisions": {ident: odd, "RC-0000000000": odd}}))
-            self.assertIn(said, register.joined(self.root)["problems"][0])
-            self.assertEqual(self.one("q6")["state"], "to-classify")
-            self.assertIn("RC-0000000000", register.render(self.root))
+            self.assertIn("record of its register entry cannot be read", register.joined(self.root)["problems"][0])
+            page = register.render(self.root)
+            self.assertIn(ident, page.split("## To judge")[1])
+            self.assertIn("RC-0000000000", page)
 
     def test_a_decision_whose_candidate_no_review_holds_any_more_is_kept_and_shown(self):
         self.publish(review(INTENT, REGRESSED, LEFT))
         ident = self.one("q5")["id"]
-        register.classify(self.root, [ident], "artefact", "The fixture closes the stream twice.", "a made-up reader")
+        self.earlier(ident, classification="artefact", why="The fixture closes the stream twice.")
         self.publish(review(INTENT, REGRESSED))                                         # the plan dropped the claim
-        view = register.joined(self.root)
-        self.assertEqual(list(view["orphans"]), [ident])
-        self.assertIn(f"- `{ident}` · a harness or fixture artefact · The fixture closes the stream twice.", register.render(self.root))
+        self.assertEqual(list(register.joined(self.root)["orphans"]), [ident])
+        self.assertIn(f"- `{ident}` · The fixture closes the stream twice.", register.render(self.root))
 
 
 class ThePage(Checkout):
-    def test_a_regression_candidate_on_a_merged_revision_is_called_out_above_the_rest_and_nothing_unclassified_is_hidden(self):
+    def test_every_result_is_on_the_page_once_and_its_judgment_decides_where(self):
         half = claim("q9", "Remaining defect", ("wrong", "matched"), None, ("wrong", "wrong"))
         gone = claim("q10", "Remaining defect", ("wrong", "matched"), ("right", "unexpected difference"), ("wrong", "wrong"))
         self.publish(review(INTENT, CONTROL, LEFT, REGRESSED, UNSEEN, half, gone, questions=["Is reuse of the builder supported?"]))
         missed = claim("q1", "Intent", ("old", "matched"), ("odd", "unexpected difference"), ("old", "new"))
         open_pr = {**review(missed, REGRESSED, kind="proposed"), "url": "https://github.com/acme/widgets/pull/12"}
         self.publish(open_pr, "verification/projects/acme/widgets/12/" + PAIR)
-        page = register.render(self.root)
-        titles = [line for line in page.splitlines() if line.startswith("#")]
-        self.assertEqual(titles, ["# Review candidates for the register of upstream defects", "## Regression candidates on a merged revision",
-                                  "### Changed by the merge, not yet classified (1)", "## To classify", "### The same on both revisions (1)",
-                                  "### Registered as a defect, observed on one revision only (1)",
-                                  "### Registered as a defect, not observed as predicted (1)",
-                                  "### Changed by a submitted revision that has not landed (2)", "### Questions for the maintainers (1)",
-                                  "## Registered predictions that nothing observed"])
-        todo = [r for r in register.joined(self.root)["candidates"] if r["state"] == "to-classify"]
-        self.assertEqual(sum(page.count(f'<a id="{r["id"].lower()}">') for r in todo), len(todo))   # each on the page, once
-        self.assertIn("**8 candidates** from 2 reviews of 2 pull requests: 1 regression candidate(s) on a merged revision, 6 more to classify, "
-                      "0 classified, 0 in the register, 1 registered prediction(s) that nothing observed.", page)
-        q6 = next(r["id"] for r in register.joined(self.root)["candidates"] if r["claim"] == "q6" and r["pullRequest"] == "landed")
-        first = page.split("## To classify")[0]
-        self.assertIn(f"- <a id=\"{q6.lower()}\"></a>**`{q6}`** · [acme/widgets #7](https://github.com/acme/widgets/pull/7) · `q6` (Remaining defect) · "
-                      "registered as a defect; the two revisions differ", first)
-        self.assertIn("  Parent `aaaaaaaaaaaa` returned `9007199254740993`. Merge `bbbbbbbbbbbb` returned `9007199254740992`.", first)
-        self.assertIn(f"  [Review](projects/acme/widgets/7/{PAIR}/review.md#remaining-defect--q6) · "
-                      f"[Evidence](projects/acme/widgets/7/{PAIR}/runs/20261205-made-up/observations.json)", first)
-        self.assertIn("Submitted revision `bbbbbbbbbbbb` returned `odd`, predicted to return `new`.", page)
-        # Classified a regression, it stays above the rest until the register holds it; classified something else, it leaves.
-        register.classify(self.root, [q6], "regression", "The merge rounds it.", "a made-up reader")
-        first = register.render(self.root).split("## To classify")[0]
-        self.assertIn("### Classified a regression, not yet in the register (1)", first)
-        register.classify(self.root, [q6], "intended", "The pull request says it rounds.", "a made-up reader")
-        page = register.render(self.root)
-        self.assertNotIn("## Regression candidates on a merged revision", page)
-        self.assertIn("## Classified", page)
-        self.assertIn("### Intended behaviour (1)", page)
-        self.assertEqual(register.render(self.root), page)                                    # the same page from the same records
+        page, rows = register.render(self.root), register.joined(self.root)["candidates"]
+        sections = lambda page: [line for line in page.splitlines() if line.startswith("#")]
+        self.assertEqual(sections(page), ["# What the reviews found beyond their own question", "## To judge", "## Questions that plans raised", "## Predicted and not seen"])
+        self.assertEqual([page.count(f'<a id="{r["id"].lower()}">') for r in rows], [1] * 8)
+        waiting = [r for r in rows if register.to_judge(r)]
+        self.assertIn(f"**{len(waiting)} results** from 2 reviews of 2 pull requests: 0 judged, {len(waiting)} to judge.", page)
+        q6 = next(r for r in rows if r.get("claim") == "q6" and r["pullRequest"] == "landed")
+        for line in (f"- <a id=\"{q6['id'].lower()}\"></a>**`{q6['id']}`** · [acme/widgets #7](https://github.com/acme/widgets/pull/7) · `q6` (Remaining defect) · "
+                     "registered as a defect; the two revisions differ", "  Parent `aaaaaaaaaaaa` returned `9007199254740993`. Merge `bbbbbbbbbbbb` returned `9007199254740992`.",
+                     f"  [Review](projects/acme/widgets/7/{PAIR}/review.md#remaining-defect--q6) · [Evidence](projects/acme/widgets/7/{PAIR}/runs/20261205-made-up/observations.json)",
+                     "Submitted revision `bbbbbbbbbbbb` returned `odd`, predicted to return `new`."):
+            self.assertIn(line, page.split("## Questions that plans raised")[0])
+        judged = {"date": "2026-12-24", "summary": "The merge rounds it.", "scope": "One program.", "public": True, "review": "reviewed", "origin": "introduced",
+                  "interpretation": "breach", "impact": "demonstrated", "upstream": "no-match", "surface": "public-api", "action": "draft-issue"}
+        for changes, stale, heading in (({}, False, "### A caller can see it go wrong (1)"), ({"interpretation": "intended"}, False, "### Nothing to report (1)"),
+                                        ({"public": False}, False, "### Withheld from display (1)"), ({}, True, None)):
+            q6.update(confirmation={**judged, **changes}, needsReview=stale)
+            page = register.render(self.root, {"candidates": rows, "orphans": {}, "problems": []})
+            self.assertEqual([line for line in sections(page) if line.startswith("###")], [heading] if heading else [])
+            self.assertIn(q6["id"], page.split("## To judge")[0 if heading else 1])
+            self.assertEqual("Decision withheld from display." in page, changes.get("public") is False)
 
     def test_a_landing_renders_the_page_and_commits_it_only_when_what_the_reviews_found_changed(self):
         recorded, left = [], []
@@ -396,7 +332,7 @@ class ThePage(Checkout):
         # The sentence is the one `sync.py commit` says, word for word.
         self.assertIn(f'print("{register.NOTHING_TO_COMMIT}"', (Path(register.__file__).parents[2] / "factory/older/sync_commands/commit.py").read_text())
 
-    def test_the_commands_list_show_classify_and_check_the_page(self):
+    def test_the_commands_list_show_and_check_the_page(self):
         self.publish(review(INTENT, REGRESSED, LEFT))
         def run(*argv):
             out, err = io.StringIO(), io.StringIO()
@@ -410,19 +346,11 @@ class ThePage(Checkout):
         self.assertEqual(run("render", "--check")[0], 1)                                      # no page yet
         self.assertEqual(run("render")[0], 0)
         self.assertEqual(run("render", "--check")[:2], (0, "up to date\n"))
-        code, out, _ = run("classify", q5, "--as", "left-in-place", "--why", "Both revisions throw.", "--by", "a made-up reader",
-                           "--at", "2026-12-01", "--no-commit")
-        self.assertEqual((code, json.loads(out)["committed"], json.loads(out)["recorded"][0]["at"]), (0, False, "2026-12-01"))
-        self.assertEqual(run("render", "--check")[0], 0)                                      # classify wrote the page with the decision
-        code, out, _ = run("list", "--open")
-        self.assertIn(q6, out)
-        self.assertNotIn(q5, out)
+        self.earlier(q5, classification="left-in-place")
+        self.assertIn(q6, run("list", "--open")[1])
         self.assertEqual(json.loads(run("show", q5)[1])["decision"]["classification"], "left-in-place")
         code, _, err = run("show", "RC-ffffffffff")
         self.assertEqual((code, err), (1, "review_candidates: no candidate RC-ffffffffff\n"))
-        code, _, err = run("classify", q6, "--as", "regression", "--no-commit")
-        self.assertEqual(code, 1)
-        self.assertIn("says why", err)
 
 
 class PublicationWritesTheCandidates(Checkout):

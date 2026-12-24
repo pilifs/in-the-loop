@@ -302,13 +302,6 @@ def coverage(rows):
             "legacyPending": sum(legacy_positive(r) for r in rows)}
 
 
-def coverage_text(rows):
-    n = coverage(rows)
-    return (f"**Confirmation coverage** · {n['progress'].get('reviewed', 0)} of {n['eligible']} eligible candidates reviewed"
-            f" · {n['externalGroups']} confirmed external findings from {n['externalWitnesses']} witnesses"
-            f" · {n['legacyPending']} legacy classifications awaiting review · {n['excluded']} outside the default scope.")
-
-
 def inputs_for(root, row, proposal, *, cache=None):
     bound = evidence(root, row, proposal, cache=cache)
     missing = [p for p, value in bound["files"].items() if value is None]

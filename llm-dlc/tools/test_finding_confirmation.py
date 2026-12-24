@@ -86,7 +86,7 @@ class Investigation(sample.Checkout):
         self.assertEqual(len(fc.assessment(row)["history"]), 2)
         self.assertEqual(len(workflow.worklist(self.root)["entries"]), 1)
         self.save(dict(d, interpretation="intended", action="archive"))
-        rc.classify(self.root, [self.a], "regression", "Legacy", "agent", entry=1)
+        self.earlier(self.a, classification="regression", register={"finding": rc.REGISTER, "entry": 1})
         self.assertEqual(fc.assessment(self.one("q6"))["status"], "explained")
         self.assertFalse(fc.legacy_positive(self.one("q6")))
         # Withdrawal clears earlier public summaries if a candidate is later republished.
@@ -164,7 +164,7 @@ class Investigation(sample.Checkout):
     def test_current_registration_does_not_imply_public_eligibility(self):
         self.page(cited=self.a)
         self.assertFalse(fc.legacy_positive(self.one("q6")))
-        rc.classify(self.root, [self.a], "regression", "Old", "tester")
+        self.earlier(self.a, classification="regression")
         self.assertTrue(fc.legacy_positive(self.one("q6")))
         self.save(proposal(self.a, public=False))
         self.assertIsNone(fc.assessment(self.one("q6")))

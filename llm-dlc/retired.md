@@ -426,3 +426,14 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Names:** `domain-prompt-project.md`
 - **Files:** `llm-dlc/loops/domain-prompt-project.md`
 - **Removed in:** change `olstyspqyzlo` (2026-12-23)
+
+### classify-command
+
+- **Status:** retired
+- **What it was:** the command `classify` of `review_candidates.py`. It recorded what a finding of a review is, as one
+  of five kinds.
+- **Replaced by:** the [judgment](finding-confirmation.md) of a case, checked by `python3 factory result judge CASE`.
+  What was classified before is still read.
+- **Names:** `review_candidates.classify`
+- **Files:** none of its own
+- **Removed in:** change `mtnlqptomozv` (2026-12-24)

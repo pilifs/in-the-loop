@@ -34,7 +34,7 @@ class Steps(unittest.TestCase):
                               ("judge", dict(row={"needsReview": True})), ("program", dict(program=None)), ("program", dict(program=b"changed since")), ("file", {}),
                               ("told", dict(row={"choice": "reported", "decision": {"choices": [{"issue": "https://example.org/1"}]}})), ("done", dict(row={"choice": "declined"})),
                               ("done", dict(row={"confirmation": {**RECORD, "action": "archive"}})),
-                              ("open", dict(row={"confirmation": {**RECORD, "action": "hold"}}))):
+                              ("open", dict(row={"confirmation": {**RECORD, "action": "hold"}}, judgment=None))):
             self.assertEqual(self.step(**given)[0], wanted, given)
         self.assertEqual(self.step(found={"of": "another job"}, judgment={**SHORT, "release": "It was never published."})[0], "program", "why no release can say it")
         self.assertNotEqual(self.step(found=release({"of": "another job"}), judgment={**SHORT, "release": "Not available."})[0], "file")
