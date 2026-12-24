@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-24T02:59:05Z",
-  "duration_seconds": 1224116,
+  "ended": "2026-12-24T03:10:31Z",
+  "duration_seconds": 1224802,
   "stats": {
     "turns": 71,
-    "api_calls": 3132,
-    "tool_calls": 6190,
+    "api_calls": 3140,
+    "tool_calls": 6226,
     "tool_errors": 177,
     "compactions": 37,
     "peak_context_tokens": 513739,
     "usage": {
-      "input_tokens": 33119088,
-      "output_tokens": 5860446,
-      "cache_read_input_tokens": 859426100,
+      "input_tokens": 33610787,
+      "output_tokens": 5883478,
+      "cache_read_input_tokens": 862095686,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3663,
-    "Read": 1636,
-    "Edit": 666,
+    "Bash": 3693,
+    "Read": 1640,
+    "Edit": 668,
     "manage_task": 82,
     "update_steps": 74,
     "Write": 38,
@@ -761,24 +761,24 @@
     {
       "index": 37,
       "started": "2026-12-24T01:31:01Z",
-      "ended": "2026-12-24T02:59:05Z",
+      "ended": "2026-12-24T03:10:31Z",
       "turns": 0,
-      "api_calls": 39,
+      "api_calls": 47,
       "usage": {
-        "input_tokens": 375101,
-        "output_tokens": 109975,
-        "cache_read_input_tokens": 7362859,
+        "input_tokens": 866800,
+        "output_tokens": 133007,
+        "cache_read_input_tokens": 10032445,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 357238
+      "peak_context_tokens": 426641
     }
   ],
   "log": {
-    "sha256": "bde9783b3426109fe57e9ebf29681e3c35382bbec11fc7274eedc6b5db6c1757",
-    "bytes": 51195344,
-    "lines": 10010,
+    "sha256": "a7062a4b57c9c329bc5fe13631fc5fe56e217fbdddb4e3f3bb82547dfb08cb31",
+    "bytes": 51411944,
+    "lines": 10055,
     "gzip_bytes": null,
-    "cutId": "88763a1b2acaf8a5bf5ecfc57338d71f70d6f869c6540a1dcd3c41105cb5658f",
+    "cutId": "b955301b189d256d5a13b94da6bfb5540a586a5f0d037f71336485fc3f19c326",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -3974,6 +3974,14 @@
       "summary": "Record advance setup activity",
       "body": "Record only the selected preparations. The ordinary queue retains its turn.",
       "log_sha256": "bde9783b3426109fe57e9ebf29681e3c35382bbec11fc7274eedc6b5db6c1757"
+    },
+    {
+      "change_id": "wxsqupzvsmmprzuoznvtsvpqtrtzxosq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Unpack a job's tree without holding it in memory",
+      "body": "For every job the runner read the whole git archive of the job's commit into its own memory and then gave it to tar. The archive of this repository is 3.8 GB, and joining the pieces briefly took twice that. On 2026-12-24 at 03:00Z eight proof jobs of proof-01-arithmetic started in the same second, and the runner grew to 45 GB. The machine has 105 GB, the memory budget hands out up to 68 GiB of it to jobs, and it doesn't know about this. The runner may start 13 jobs at once.\n\nNow git writes straight into tar. For the same commit the runner stays at 31 MB, and all 106,352 files equal the commit. A failure of git or of tar is still reported as before.\n\nTested: three new tests, of which the one on memory fails on the old code. All 167 affected test targets pass, the slow ones too. test_readiness.py (parallel downloads, timing) needed its automatic second try on the busy machine and passes alone.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a7062a4b57c9c329bc5fe13631fc5fe56e217fbdddb4e3f3bb82547dfb08cb31"
     }
   ],
   "logs": {
@@ -5681,6 +5689,15 @@
       "lines": 10010,
       "gzip_bytes": null,
       "cutId": "88763a1b2acaf8a5bf5ecfc57338d71f70d6f869c6540a1dcd3c41105cb5658f",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "a7062a4b57c9c329bc5fe13631fc5fe56e217fbdddb4e3f3bb82547dfb08cb31": {
+      "url": null,
+      "bytes": 51411944,
+      "lines": 10055,
+      "gzip_bytes": null,
+      "cutId": "b955301b189d256d5a13b94da6bfb5540a586a5f0d037f71336485fc3f19c326",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }

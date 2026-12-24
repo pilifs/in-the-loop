@@ -830,6 +830,19 @@ def conflicted(source: str, root: Path | None = None) -> bool:
     return r.returncode == 0
 
 
+def unpack(source: str, into: Path) -> None:
+    """Lay the tree of commit SOURCE in a folder, straight from `git archive` into `tar`. The runner never holds the
+    archive: this repository's is 3.8 GB, and eight jobs that started together took 45 GB (2026-12-24)."""
+    with tempfile.TemporaryFile() as said:
+        with subprocess.Popen(["git", "archive", "--format=tar", source], cwd=ROOT, stdout=subprocess.PIPE, stderr=said) as archive:
+            tar = subprocess.run(["tar", "-x", "-C", str(into)], stdin=archive.stdout)
+        if tar.returncode and archive.returncode in (0, -signal.SIGPIPE):      # git was only cut off by the end of tar
+            tar.check_returncode()
+        if archive.returncode:
+            said.seek(0)
+            raise RuntimeError(f"git archive {source}: {said.read().decode(errors='replace').strip()}")
+
+
 def git(*args, check=True, binary=False):
     proc = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=not binary)
     if check and proc.returncode != 0:
@@ -2544,10 +2557,7 @@ class Runner:
             # Start with an empty output tree. No submitted code or links enter the host step.
             entry["rehearsal"] = workload_of(job).launch(self, job, source, work, entry["attempt"])
             return
-        archive = subprocess.run(["git", "archive", "--format=tar", source], cwd=ROOT, capture_output=True)
-        if archive.returncode != 0:
-            raise RuntimeError(f"git archive {source}: {archive.stderr.decode().strip()}")
-        subprocess.run(["tar", "-x", "-C", str(work)], input=archive.stdout, check=True)
+        unpack(source, work)
         if job.get("resultInputs"):
             import result_inputs
             entry["stage"] = "prepare collected result inputs"
