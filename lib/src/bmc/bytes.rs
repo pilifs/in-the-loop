@@ -496,8 +496,13 @@ impl Engine<'_> {
                         assumptions.push(beyond);
                         match self.solve(&assumptions) {
                             Ok(false) => held + 1,
-                            Ok(true) => match self.new_array_cells(path, length) {
+                            Ok(true) if holds_references(&from.element) => match self.new_array_cells(path, length) {
                                 Ok(cells) => cells,
+                                Err(stop) => return Some(Err(stop)),
+                            },
+                            Ok(true) => match self.array_cells(path, length) {
+                                Ok(Some(cells)) => cells,
+                                Ok(None) => return Some(self.new_large_copy(path, original, length, held)),
                                 Err(stop) => return Some(Err(stop)),
                             },
                             Err(stop) => return Some(Err(stop)),

@@ -1,5 +1,6 @@
 package claims;
 
+import java.io.IOException;
 import java.util.UnknownFormatConversionException;
 
 /**
@@ -70,6 +71,66 @@ public class Thrown {
                 && plain.getClass() == IllegalStateException.class && caused.getClass().getName().equals("java.lang.IllegalArgumentException");
     }
 
+    /** As a library that has no use for a checked exception: it wraps the cause alone. */
+    static class Wrapping extends IllegalStateException {
+        Wrapping(Throwable cause) {
+            super(cause);
+        }
+    }
+
+    /** {@code Throwable(Throwable)}: the message is the cause's {@code toString()}, null for no cause. */
+    public static boolean wrapped(String m) {
+        IOException first = new IOException(m);
+        RuntimeException second = new RuntimeException(first);
+        IllegalStateException third = new Wrapping(second);
+        IllegalArgumentException bare = new IllegalArgumentException(new IllegalStateException());
+        UnsupportedOperationException none = new UnsupportedOperationException((Throwable) null);
+        return second.getCause() == first && second.getMessage().equals("java.io.IOException: " + m) && second.getMessage() == second.getMessage()
+                && third.getCause() == second && third.getMessage().equals("java.lang.RuntimeException: java.io.IOException: " + m)
+                && bare.getMessage().equals("java.lang.IllegalStateException") && none.getMessage() == null && none.getCause() == null
+                && new Error(first).toString().equals("java.lang.Error: java.io.IOException: " + m);
+    }
+
+    /** An exception the JVM made is a cause like any other: what it wraps is known where its text is not. */
+    public static boolean wrapsTheJvms(int[] cells, int i) {
+        try {
+            try {
+                return cells[i] == cells[i];
+            } catch (RuntimeException e) {
+                throw new IllegalStateException(e);
+            }
+        } catch (IllegalStateException e) {
+            return cells == null ? e.getCause() instanceof NullPointerException : e.getCause() instanceof ArrayIndexOutOfBoundsException && (i < 0 || i >= cells.length);
+        }
+    }
+
+    /** False on a JVM, whose message names the index. */
+    public static boolean wrappedText(int[] cells) {
+        try {
+            return cells[cells.length] == 0;
+        } catch (ArrayIndexOutOfBoundsException e) {
+            return new RuntimeException(e).getMessage().equals("java.lang.ArrayIndexOutOfBoundsException");
+        }
+    }
+
+    static int asked;
+
+    /** Its text counts how often it is asked for. */
+    static class Asked extends IllegalStateException {
+        @Override
+        public String getMessage() {
+            asked++;
+            return "asked";
+        }
+    }
+
+    /** False on a JVM: the constructor asks the cause for its text. */
+    public static boolean wrapsSilently() {
+        asked = 0;
+        new RuntimeException(new Asked());
+        return asked == 0;
+    }
+
     /** {@code toString()}: the class's name, then {@code ": "} and the message where there is one. */
     public static boolean shown(String m) {
         return new IllegalStateException().toString().equals("java.lang.IllegalStateException")
@@ -137,6 +198,8 @@ public class Thrown {
     public static void main(String[] args) {
         if (!reentrantAppend(true) || !reentrantAppend(false)) throw new AssertionError("callback order");
         System.out.println("kept=" + kept("m") + " " + kept("") + " shown=" + shown("m") + " " + shown("") + " nested=" + nested("m") + " appended=" + appended("ab")
+                + " wrapped=" + (wrapped("m") && wrapped("")) + " wrapsTheJvms=" + (wrapsTheJvms(null, 0) && wrapsTheJvms(new int[2], 2) && wrapsTheJvms(new int[2], 1))
+                + " wrappedText=" + wrappedText(new int[1]) + " wrapsSilently=" + wrapsSilently()
                 + " countsNothing=" + countsNothing() + " nullConversion=" + nullConversion() + " shownAppended=" + shownAppended() + " nestedShown=" + nestedShown());
     }
 }

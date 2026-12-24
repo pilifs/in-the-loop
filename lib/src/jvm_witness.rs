@@ -70,14 +70,25 @@ pub struct Run {
 /// `entries` is the class path: the harness's directory and the application's classes, never the tool's JDK
 /// models or extracted JDK classes, which the JVM has of its own.
 pub fn run(dir: &Path, harness_class: &str, types: &[Type], slots: &[u16], arguments: &[Argument], calls: &[DirectCall], entries: &[PathBuf]) -> Result<Run, String> {
-    run_with_charset(dir, harness_class, types, slots, arguments, calls, entries, None)
+    run_under(dir, harness_class, types, slots, arguments, calls, entries, Conditions::default())
 }
 
-pub(crate) fn run_with_charset(dir: &Path, harness_class: &str, types: &[Type], slots: &[u16], arguments: &[Argument],
-    calls: &[DirectCall], entries: &[PathBuf], charset: Option<(crate::observed::CharsetLocale, &str)>) -> Result<Run, String> {
+/// What the statement a witness refutes assumes of the JVM that runs it.
+#[derive(Default, Clone, Copy)]
+pub(crate) struct Conditions<'a> {
+    /// The locale it starts under and the default charset it has there.
+    pub charset: Option<(crate::observed::CharsetLocale, &'a str)>,
+    /// That it has the memory for every array it is asked for ([`crate::bmc::Stats::assumes_memory`]). This JVM's heap
+    /// is small, so a run that needs more ends there and says nothing.
+    pub memory: bool,
+}
+
+pub(crate) fn run_under(dir: &Path, harness_class: &str, types: &[Type], slots: &[u16], arguments: &[Argument],
+    calls: &[DirectCall], entries: &[PathBuf], conditions: Conditions) -> Result<Run, String> {
     crate::phases::timed(crate::phases::Step::Jvm, || {
-        let (jdk, check, calls) = run_untimed(dir, Some(harness_class), types, slots, arguments, calls, entries, charset)?;
-        Ok(Run { jdk, check: check.ok_or("the JVM run printed no outcome of the harness")?, calls })
+        let opts = DirectOptions { memory: conditions.memory, ..DirectOptions::default() };
+        let run = run_untimed_opts(dir, Some(harness_class), types, slots, arguments, calls, entries, conditions.charset, opts)?;
+        Ok(Run { jdk: run.jdk, check: run.check.ok_or("the JVM run printed no outcome of the harness")?, calls: run.calls })
     })
 }
 
@@ -107,6 +118,7 @@ type Execution = (String, Option<Check>, Vec<Replayed>);
 struct DirectOptions {
     record_origins: bool,
     xlog_class_load: bool,
+    memory: bool,
 }
 
 struct DirectExecution {
@@ -470,6 +482,9 @@ fn run_untimed_opts(dir: &Path, harness_class: Option<&str>, types: &[Type], slo
         command.arg("-Dfile.encoding=COMPAT");
     }
     command.args(["-Xmx256m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-XX:-UsePerfData"]);
+    if opts.memory {
+        command.arg("-XX:+ExitOnOutOfMemoryError");
+    }
     if opts.xlog_class_load {
         command.arg("-Xlog:class+load=info:file=class-loads.log");
     }
@@ -506,6 +521,9 @@ fn run_untimed_opts(dir: &Path, harness_class: Option<&str>, types: &[Type], slo
         }
     }
     if !text.lines().any(|l| l == "@end") {
+        if opts.memory && std::fs::read_to_string(dir.join("stdout")).is_ok_and(|s| s.contains("Terminating due to java.lang.OutOfMemoryError")) {
+            return Err("it asks for more memory than that run has, 256 MB, which the statement assumes a JVM has".into());
+        }
         let err = std::fs::read_to_string(dir.join("stderr")).unwrap_or_default();
         let tail: Vec<&str> = err.lines().rev().take(3).collect();
         return Err(format!("the JVM run stopped before its end{}", if tail.is_empty() { String::new() } else { format!(": {}", tail.into_iter().rev().collect::<Vec<_>>().join(" / ")) }));
@@ -1159,6 +1177,7 @@ pub fn replay_predicate(
     let opts = DirectOptions {
         record_origins: true,
         xlog_class_load: use_xlog,
+        memory: false,
     };
 
     let mut calls = Vec::with_capacity(inputs.len());

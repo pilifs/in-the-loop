@@ -1368,9 +1368,9 @@ impl ClassPath {
             && get.descriptor == "()Ljdk/internal/access/JavaLangAccess;").then(|| provider.to_owned())
     }
 
-    /// The Java 25 DataInputStream initializer caches the VM's existing provider for readUTF.
-    pub(crate) fn data_input_access(&self, caller: &str, method: &str, member: &crate::classfile::MemberRef) -> Option<String> {
-        if caller != "java/io/DataInputStream" || method != "<clinit>" || member.owner != "jdk/internal/access/SharedSecrets"
+    /// The Java 25 initializers of DataInputStream and DataOutputStream cache the VM's existing provider for a text's bytes.
+    pub(crate) fn data_stream_access(&self, caller: &str, method: &str, member: &crate::classfile::MemberRef) -> Option<String> {
+        if !matches!(caller, "java/io/DataInputStream" | "java/io/DataOutputStream") || method != "<clinit>" || member.owner != "jdk/internal/access/SharedSecrets"
             || member.name != "getJavaLangAccess" || member.descriptor != "()Ljdk/internal/access/JavaLangAccess;" { return None; }
         self.language_access_provider(caller)
     }
@@ -1405,6 +1405,7 @@ impl ClassPath {
             | ("java/nio/ByteBuffer", "allocate", "(I)Ljava/nio/ByteBuffer;")
             | ("java/nio/ByteBuffer", "wrap", "([B)Ljava/nio/ByteBuffer;" | "([BII)Ljava/nio/ByteBuffer;")
             | ("java/nio/channels/Channels", "newChannel", "(Ljava/io/OutputStream;)Ljava/nio/channels/WritableByteChannel;")
+            | ("java/nio/CharBuffer", "allocate", "(I)Ljava/nio/CharBuffer;")
             | ("java/nio/CharBuffer", "wrap", "([CII)Ljava/nio/CharBuffer;" | "([C)Ljava/nio/CharBuffer;")
             | ("java/lang/String", "decodeASCII", "([BI[CII)I")
             | ("java/lang/String", "rangeCheck", "([CII)Ljava/lang/Void;")
@@ -1559,7 +1560,8 @@ impl ClassPath {
               "java/lang/invoke/VarHandleByteArrayAsDoubles", "java/lang/invoke/VarHandleByteArrayAsDoubles$ArrayHandle",
             ];
         *self.byte_array_view_image.get_or_init(|| names.iter().all(|name| !self.is_application(name))
-            && self.matches_jdk_classes(&names, &["c3e8ff6b32aa29978abfaefd40f227bfbe05c5060014744eed6d7fc1f6482ef9"])) // Temurin 21.0.13
+            && self.matches_jdk_classes(&names, &["c3e8ff6b32aa29978abfaefd40f227bfbe05c5060014744eed6d7fc1f6482ef9", // Temurin 21.0.13
+                "fc6217df9e547b04c474eecb6aaca93e35b9a1989ac0ba99c437cfb104357ec2"])) // Temurin 25.0.5
     }
 
     /// Factory, reference-array accessors, type and bounds checks on the admitted Temurin 21.0.13 image.
@@ -1815,7 +1817,9 @@ impl ClassPath {
             | "hasRemaining" | "flip" | "rewind" | "clear" | "compact" | "discardMark" | "checkScope"
             | "duplicate" | "slice" | "asReadOnlyBuffer" | "markValue" | "checkSession" | "session"
             | "array" | "hasArray" | "arrayOffset" | "ix" | "isReadOnly" | "isDirect" | "nextGetIndex" | "nextPutIndex"
-            | "get" | "put" | "checkIndex" | "createLimitException" | "createPositionException" | "mark" | "reset") { return None; }
+            | "get" | "put" | "checkIndex" | "createLimitException" | "createPositionException" | "mark" | "reset" | "order")
+            // A char buffer is a CharSequence: the characters from its position to its limit.
+            && !(matches!(owner, "java/nio/CharBuffer" | "java/nio/HeapCharBuffer") && matches!(name, "toString" | "length" | "charAt" | "isEmpty")) { return None; }
         let Loaded { class, origin: Origin::Jdk } = self.load(owner).ok()?? else { return None };
         let method = class.method(name, desc)?.clone();
         if method.is_static() || method.code.is_none() { return None; }
@@ -2333,14 +2337,16 @@ impl ClassPath {
         self.state_image_class(above).is_some().then_some(class)
     }
 
-    /// The atomic numbers and the read-write lock of the image, with what the lock is built of. Their bytecode is plain but
-    /// for the raw operations on one of their own fields, which have one meaning where one thread executes.
+    /// The atomic numbers and the read-write lock of the image, with what the lock is built of, and the buffered input
+    /// stream, which swaps its buffer. Their bytecode is plain but for the raw operations on one of their own fields, which
+    /// have one meaning where one thread executes.
     pub(crate) fn one_thread_class(&self, name: &str) -> bool {
-        matches!(name.strip_prefix("java/util/concurrent/"), Some("atomic/AtomicBoolean" | "atomic/AtomicInteger" | "atomic/AtomicLong"
+        (matches!(name.strip_prefix("java/util/concurrent/"), Some("atomic/AtomicBoolean" | "atomic/AtomicInteger" | "atomic/AtomicLong"
             | "locks/AbstractOwnableSynchronizer" | "locks/AbstractQueuedSynchronizer" | "locks/AbstractQueuedLongSynchronizer" | "locks/ReentrantReadWriteLock"
             | "locks/ReentrantReadWriteLock$ReadLock" | "locks/ReentrantReadWriteLock$WriteLock" | "locks/ReentrantReadWriteLock$Sync"
             | "locks/ReentrantReadWriteLock$NonfairSync" | "locks/ReentrantReadWriteLock$FairSync"
             | "locks/ReentrantReadWriteLock$Sync$HoldCounter" | "locks/ReentrantReadWriteLock$Sync$ThreadLocalHoldCounter"))
+            || name == "java/io/BufferedInputStream")
             && !self.runs_model(name) && self.exists("jdk/internal/misc/Unsafe")
     }
 
@@ -2380,7 +2386,8 @@ impl ClassPath {
             | "java/io/Writer" | "java/io/StringWriter" | "java/io/PrintWriter" | "java/lang/StringBuffer"
             | "java/lang/CharacterData" | "java/lang/CharacterDataLatin1"
             | "java/io/InputStream" | "java/io/ByteArrayInputStream" | "java/io/FilterInputStream" | "java/io/DataInputStream"
-            | "java/io/OutputStream" | "java/io/ByteArrayOutputStream" | "java/io/FilterOutputStream"
+            | "java/io/OutputStream" | "java/io/ByteArrayOutputStream" | "java/io/FilterOutputStream" | "java/io/DataOutputStream"
+            | "jdk/internal/util/ByteArray" | "jdk/internal/util/ByteArrayLittleEndian"
             | "java/io/InputStreamReader" | "sun/nio/cs/StreamDecoder" | "jdk/internal/misc/InternalLock" | "java/nio/charset/CodingErrorAction" | "java/nio/ByteOrder"
             | "java/nio/charset/CharsetDecoder" | "java/nio/charset/CoderResult" | "sun/nio/cs/UTF_8$Decoder"
             | "java/util/Comparator" | "java/util/Comparators$NaturalOrderComparator"

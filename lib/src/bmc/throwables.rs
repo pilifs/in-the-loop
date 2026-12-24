@@ -12,6 +12,10 @@
 //!   class between it and `Throwable`, is only the call of its superclass's constructor of the same descriptor with
 //!   its own arguments ([`plain_constructor`]). An application class's constructor runs as bytecode, and reaches
 //!   these when it calls `super`.
+//! - `Throwable(Throwable)`, which wraps an exception, takes the cause's `toString()` for the message, and null for
+//!   no cause ([`wraps_cause`]). The text is kept where the engine kept the cause's own message. Where the JVM or a
+//!   JDK call made the cause, the class and the cause are kept and the message is not known: reading it is a gap. An
+//!   application's `toString()` or message method would run inside the constructor, which is refused by name.
 //! - `Throwable`'s constructors call `fillInStackTrace()` on the object, virtually. Where an application class
 //!   overrides it, the JVM runs that override inside the constructor, which the engine does not: the constructor
 //!   is refused by name.
@@ -58,6 +62,11 @@ const MODEL_DETAILS: &str = "java/lang/Throwable#modelDetails";
 const CONFIGURED: &str = "(Ljava/lang/String;Ljava/lang/Throwable;ZZ)V";
 const KEPT: [&str; 3] = ["()V", "(Ljava/lang/String;)V", "(Ljava/lang/String;Ljava/lang/Throwable;)V"];
 
+/// The constructor that takes only a cause. It calls the cause's `toString()`, which can be an application's, so it
+/// is not one of [`KEPT`], whose effect is the same on every argument.
+const OF_CAUSE: &str = "(Ljava/lang/Throwable;)V";
+
+const TO_STRING: (&str, &str) = ("toString", "()Ljava/lang/String;");
 const GET_MESSAGE: (&str, &str) = ("getMessage", "()Ljava/lang/String;");
 const GET_LOCALIZED_MESSAGE: (&str, &str) = ("getLocalizedMessage", "()Ljava/lang/String;");
 const FILL_IN: (&str, &str) = ("fillInStackTrace", "()Ljava/lang/Throwable;");
@@ -79,6 +88,19 @@ pub fn plain_constructor(cp: &ClassPath, owner: &str, descriptor: &str) -> bool 
     if !cp.has_jdk() {
         return crate::jdk_facts::plain_throwable_constructor(owner, arguments);
     }
+    passes_up(cp, owner, descriptor, arguments)
+}
+
+/// Whether the JDK's constructor `owner.<init>(descriptor)` is `Throwable(Throwable)` in the same way: its bytecode,
+/// and that of every class up to `Throwable`, only passes the cause up. `ExceptionInInitializerError(Throwable)`,
+/// which gives no message, is another constructor. Without a JDK image nothing says so.
+pub fn wraps_cause(cp: &ClassPath, owner: &str, descriptor: &str) -> bool {
+    descriptor == OF_CAUSE && passes_up(cp, owner, descriptor, 1)
+}
+
+/// The walk of both: from `owner` up to `Throwable`, each constructor of `descriptor`, which takes `arguments`
+/// arguments, is only the call of its superclass's.
+fn passes_up(cp: &ClassPath, owner: &str, descriptor: &str, arguments: usize) -> bool {
     let mut class = owner.to_string();
     for _ in 0..32 {
         if class == THROWABLE {
@@ -102,7 +124,7 @@ pub fn plain_constructor(cp: &ClassPath, owner: &str, descriptor: &str) -> bool 
         let rest: Vec<&Insn> = insns[arguments + 2..].iter().map(|(_, i)| i).collect();
         let returns = match rest.as_slice() {
             [Insn::Return(None)] => true,
-            [hook @ .., Insn::Return(None)] => traces_only(cf, hook, arguments, insns[arguments + 2..].last().map(|(pc, _)| *pc)),
+            [hook @ .., Insn::Return(None)] => traces_only(cf, hook, arguments > 0 && descriptor != OF_CAUSE, insns[arguments + 2..].last().map(|(pc, _)| *pc)),
             _ => false,
         };
         if !loads || !calls || !returns {
@@ -114,17 +136,17 @@ pub fn plain_constructor(cp: &ClassPath, owner: &str, descriptor: &str) -> bool 
 }
 
 /// Whether `hook` is exactly the flight recorder's hook of a JDK 25 `Error` constructor, which changes nothing a
-/// proof observes: `if (Throwable.jfrTracing) ThrowableTracer.traceError(getClass(), message)`, with null for no
-/// message, its `ifeq` jumping to the `return` at `end`.
-fn traces_only(cf: &ClassFile, hook: &[&Insn], arguments: usize, end: Option<u32>) -> bool {
+/// proof observes: `if (Throwable.jfrTracing) ThrowableTracer.traceError(getClass(), message)`, with null where the
+/// constructor takes no message (`!message`), its `ifeq` jumping to the `return` at `end`.
+fn traces_only(cf: &ClassFile, hook: &[&Insn], message: bool, end: Option<u32>) -> bool {
     let member = |index: &u16, owner: &str, name: &str, descriptor: &str| cf.pool.member(*index).is_ok_and(|m| m.owner == owner && m.name == name && m.descriptor == descriptor);
-    let message_ok = |insn: &Insn| if arguments == 0 { matches!(insn, Insn::AConstNull) } else { matches!(insn, Insn::Load(Kind::Ref, 1)) };
+    let message_ok = |insn: &Insn| if message { matches!(insn, Insn::Load(Kind::Ref, 1)) } else { matches!(insn, Insn::AConstNull) };
     match hook {
-        [Insn::GetStatic(flag), Insn::If(Cond::Eq, to), Insn::Load(Kind::Ref, 0), Insn::InvokeVirtual(class), message, Insn::InvokeStatic(trace)] => {
+        [Insn::GetStatic(flag), Insn::If(Cond::Eq, to), Insn::Load(Kind::Ref, 0), Insn::InvokeVirtual(class), text, Insn::InvokeStatic(trace)] => {
             member(flag, THROWABLE, "jfrTracing", "Z")
                 && Some(*to) == end
                 && member(class, "java/lang/Object", "getClass", "()Ljava/lang/Class;")
-                && message_ok(message)
+                && message_ok(text)
                 && member(trace, "jdk/internal/event/ThrowableTracer", "traceError", "(Ljava/lang/Class;Ljava/lang/String;)V")
         }
         _ => false,
@@ -242,7 +264,8 @@ impl Engine<'_> {
     pub(super) fn throwable_method(&mut self, path: &mut Path, o: usize, special: bool, member: &crate::classfile::MemberRef, args: &[Val]) -> Option<Step> {
         let class = path.objects[o].class.clone();
         if member.name == "<init>" {
-            if !special || !plain_constructor(self.cp, &member.owner, &member.descriptor) {
+            let of_cause = wraps_cause(self.cp, &member.owner, &member.descriptor);
+            if !special || !(of_cause || plain_constructor(self.cp, &member.owner, &member.descriptor)) {
                 return None;
             }
             let fills_stack = !matches!(args.get(3), Some(Val::I(writable)) if self.b.constant_value(writable) == Some(0));
@@ -253,9 +276,13 @@ impl Engine<'_> {
                 return Some(Err(stop));
             }
             let (message, cause) = match args {
-                [] => (Val::R(None), Val::R(Some(o))),
-                [m] => (m.clone(), Val::R(Some(o))),
-                [m, c] | [m, c, Val::I(_), Val::I(_)] => (m.clone(), c.clone()),
+                [] => (Some(Val::R(None)), Val::R(Some(o))),
+                [c] if of_cause => match self.message_of_cause(path, c) {
+                    Ok(message) => (message, c.clone()),
+                    Err(step) => return Some(step),
+                },
+                [m] => (Some(m.clone()), Val::R(Some(o))),
+                [m, c] | [m, c, Val::I(_), Val::I(_)] => (Some(m.clone()), c.clone()),
                 _ => return None,
             };
             if self.cp.has_models() && path.frames.iter().any(|frame| self.cp.runs_model(&frame.class.name)) {
@@ -264,7 +291,10 @@ impl Engine<'_> {
                 if let Some(flag) = args.get(2) {
                     path.objects[o].fields.insert(ENABLE_SUPPRESSION.into(), flag.clone());
                 }
-                path.objects[o].fields.insert(MESSAGE.to_string(), message);
+                // A message that is not known is left out: what reads it is the JDK call it was, a gap.
+                if let Some(message) = message {
+                    path.objects[o].fields.insert(MESSAGE.to_string(), message);
+                }
                 path.objects[o].fields.insert(CAUSE.to_string(), cause);
             }
             self.advance(path);
@@ -273,7 +303,7 @@ impl Engine<'_> {
         let from = if special { member.owner.clone() } else { class.clone() };
         let method = (member.name.as_str(), member.descriptor.as_str());
         if path.objects[o].fields.contains_key(MODEL_DETAILS)
-            && matches!(method, GET_MESSAGE | GET_LOCALIZED_MESSAGE | ("getCause", "()Ljava/lang/Throwable;") | ("toString", "()Ljava/lang/String;"))
+            && matches!(method, GET_MESSAGE | GET_LOCALIZED_MESSAGE | ("getCause", "()Ljava/lang/Throwable;") | TO_STRING)
         {
             return Some(unsupported(format!("{}.{} reads exception details supplied by a JDK model; the JDK's message and cause are unqualified", class.replace('/', "."), member.name)));
         }
@@ -339,21 +369,65 @@ impl Engine<'_> {
                 };
                 self.push(path, message);
             }
-            ("toString", "()Ljava/lang/String;") => {
+            TO_STRING => {
                 let text = match self.throwable_text(path, o)? {
                     Ok(text) => text,
                     Err(step) => return Some(step),
                 };
-                let r = match text {
-                    Text::Name(units) => self.literal(path, Literal::Str(units), STRING),
-                    Text::Joined(s) => self.new_string(path, s.length, s.cells, Vec::new()),
-                };
+                let r = self.text_object(path, text);
                 self.push(path, Val::R(Some(r)));
             }
             _ => return None,
         }
         self.advance(path);
         Some(Ok(None))
+    }
+
+    /// The message `Throwable(Throwable)` sets: the cause's `toString()`, or null for no cause. `Ok(None)` where the
+    /// text is not known, `Err` where the constructor is refused. `Throwable`'s own three methods change nothing a
+    /// proof observes, and neither does the text the JVM works out for a `NullPointerException`, so a cause that has no
+    /// other is wrapped whether or not its text is known. An override may call anything: an application's own, and
+    /// also one of the JDK's (`java.rmi.RemoteException` asks its own cause for its text).
+    fn message_of_cause(&mut self, path: &mut Path, cause: &Val) -> Result<Option<Val>, Step> {
+        let c = match cause {
+            Val::R(None) => return Ok(Some(Val::R(None))),
+            Val::R(Some(c)) => *c,
+            _ => return Err(unsupported("java.lang.Throwable(Throwable) of a cause that is one of several objects, whose toString() the JVM runs inside the constructor")),
+        };
+        let class = path.objects[c].class.clone();
+        for m in [TO_STRING, GET_LOCALIZED_MESSAGE, GET_MESSAGE] {
+            let runs = self.cp.find_method(&class, m.0, m.1).map(|(cf, _)| cf.name.clone());
+            let harmless = !path.objects[c].assumed && matches!(runs.as_deref(), Some(THROWABLE | "java/lang/NullPointerException"));
+            if !harmless {
+                return Err(unsupported(format!("java.lang.Throwable(Throwable) of a cause of class {}, whose {}() the JVM runs inside the constructor, which the engine does not", class.replace('/', "."), m.0)));
+            }
+        }
+        if let Err(stop) = self.reads_field(path, c, THROWABLE, "detailMessage", "Ljava/lang/String;") {
+            return Err(Err(stop));
+        }
+        // Text the engine holds: a message it kept, null or a String of known units.
+        let held = !path.objects[c].fields.contains_key(MODEL_DETAILS)
+            && match path.objects[c].fields.get(MESSAGE) {
+                Some(Val::R(None)) => true,
+                Some(Val::R(Some(m))) => path.objects[*m].content().is_some(),
+                _ => false,
+            };
+        if !held {
+            return Ok(None);
+        }
+        match self.throwable_text(path, c) {
+            Some(Ok(text)) => Ok(Some(Val::R(Some(self.text_object(path, text))))),
+            Some(Err(step)) => Err(step),
+            None => Ok(None),
+        }
+    }
+
+    /// The String of an exception's text.
+    fn text_object(&mut self, path: &mut Path, text: Text) -> usize {
+        match text {
+            Text::Name(units) => self.literal(path, Literal::Str(units), STRING),
+            Text::Joined(s) => self.new_string(path, s.length, s.cells, Vec::new()),
+        }
     }
 
     /// The message (`message`) or the cause the engine kept of the exception `o`, read as the JDK's method reads
@@ -379,7 +453,7 @@ impl Engine<'_> {
         if path.objects[o].fields.contains_key(MODEL_DETAILS) {
             return Some(Err(unsupported(format!("{}.toString reads exception details supplied by a JDK model; the JDK's message is unqualified", class.replace('/', ".")))));
         }
-        if !path.objects[o].fields.contains_key(CAUSE) || ![("toString", "()Ljava/lang/String;"), GET_LOCALIZED_MESSAGE, GET_MESSAGE].iter().all(|m| throwables_own(self.cp, &class, *m)) {
+        if !path.objects[o].fields.contains_key(CAUSE) || ![TO_STRING, GET_LOCALIZED_MESSAGE, GET_MESSAGE].iter().all(|m| throwables_own(self.cp, &class, *m)) {
             return None;
         }
         // A copy of a class of the previous version of a pair has that class's own name ([`super::runtime`]).
@@ -432,9 +506,15 @@ mod tests {
             assert!(plain_constructor(&cp, owner, descriptor), "{owner}.<init>{descriptor}");
             assert!(gaps::exact_jdk_call(&cp, owner, "<init>", descriptor), "{owner}.<init>{descriptor}");
         }
-        for (owner, descriptor) in [("java/util/UnknownFormatConversionException", KEPT[1]), ("java/lang/ClassNotFoundException", KEPT[1]), ("java/lang/IllegalStateException", "(Ljava/lang/Throwable;)V")] {
+        for (owner, descriptor) in [("java/util/UnknownFormatConversionException", KEPT[1]), ("java/lang/ClassNotFoundException", KEPT[1]), ("java/lang/IllegalStateException", OF_CAUSE)] {
             assert!(!plain_constructor(&cp, owner, descriptor), "{owner}.<init>{descriptor}");
             assert!(!gaps::exact_jdk_call(&cp, owner, "<init>", descriptor), "{owner}.<init>{descriptor}");
+        }
+        // The cause alone: `ExceptionInInitializerError`'s gives a null message, `AssertionError` has none.
+        for (owner, wraps) in [("java/lang/IllegalStateException", true), ("java/io/IOException", true), ("java/lang/Error", true), ("java/lang/Throwable", true),
+            ("java/lang/ExceptionInInitializerError", false), ("java/lang/AssertionError", false), ("java/lang/String", false)] {
+            assert_eq!(wraps_cause(&cp, owner, OF_CAUSE), wraps, "{owner}");
+            assert_eq!(gaps::jdk_instance_call(&cp, owner, "<init>", OF_CAUSE) == gaps::JdkCall::Exact, wraps, "{owner}");
         }
         assert!(jdk_throwable(&cp, "java/lang/IllegalStateException") && !jdk_throwable(&cp, "java/lang/String"));
         // What the built-in facts say for a run with no image is what the image's bytecode says.
@@ -444,5 +524,6 @@ mod tests {
         let bare = ClassPath::new();
         assert!(!bare.has_jdk());
         assert!(plain_constructor(&bare, "java/lang/AssertionError", KEPT[0]) && !plain_constructor(&bare, "java/util/UnknownFormatConversionException", KEPT[1]));
+        assert!(!wraps_cause(&bare, "java/lang/IllegalStateException", OF_CAUSE));
     }
 }

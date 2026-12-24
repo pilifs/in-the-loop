@@ -1194,6 +1194,20 @@ pub fn invoke_native_virtual(m: &mut Machine, r: Ref, _owner: &str, name: &str, 
     }
 }
 
+/// Why two texts compared but for their case are a JVM's to compare.
+const WIDE_LETTER_CASE: &str = "two texts compared whatever their case where a character from U+0100 on meets another";
+
+/// What the JDK compares a unit below U+0100 by when case is to say nothing: taken to upper case and from there to lower
+/// case. The micro sign becomes the Greek letter.
+fn folded(unit: u16) -> Option<i32> {
+    match unit {
+        0x41..=0x5A | 0xC0..=0xD6 | 0xD8..=0xDE => Some(i32::from(unit) + 0x20),
+        0xB5 => Some(0x3BC),
+        0..=0xFF => Some(i32::from(unit)),
+        _ => None,
+    }
+}
+
 fn string_method(m: &mut Machine, r: Ref, s: &JStr, name: &str, descriptor: &str, args: &[Value]) -> Exec<Value> {
     let units = s.units();
     let len = units.len() as i32;
@@ -1216,11 +1230,14 @@ fn string_method(m: &mut Machine, r: Ref, s: &JStr, name: &str, descriptor: &str
             Value::Int(code_points(&units[i as usize..]).first().map(|(_, c)| *c as i32).unwrap_or(0))
         }
         ("equals", _) => Value::bool(matches!(args[0], Value::Ref(o) if m.heap.string(o) == Some(s))),
-        ("equalsIgnoreCase", _) => match args[0] {
-            Value::Ref(o) => match m.heap.string(o).cloned() {
-                Some(t) => Value::bool(text_of(&t, "String.equalsIgnoreCase")?.to_lowercase() == text_of(s, "String.equalsIgnoreCase")?.to_lowercase()),
-                None => Value::bool(false),
-            },
+        ("equalsIgnoreCase", _) => match args[0].as_ref().and_then(|r| m.heap.string(r)).map(JStr::units) {
+            Some(other) if other.len() == units.len() => {
+                let agree: Vec<Option<bool>> = units.iter().zip(other).filter(|(a, b)| a != b).map(|(a, b)| Some(folded(*a)? == folded(*b)?)).collect();
+                if !agree.contains(&Some(false)) && agree.contains(&None) {
+                    return unsupported(WIDE_LETTER_CASE);
+                }
+                Value::bool(!agree.contains(&Some(false)))
+            }
             _ => Value::bool(false),
         },
         ("hashCode", _) => Value::Int(s.hash_code()),
@@ -1244,17 +1261,13 @@ fn string_method(m: &mut Machine, r: Ref, s: &JStr, name: &str, descriptor: &str
         }
         ("compareToIgnoreCase", _) => {
             let other = string_arg(m, args[0])?;
-            let a = utf16_of(&text_of(s, "String.compareToIgnoreCase")?.to_lowercase());
-            let b = utf16_of(&text_of(&other, "String.compareToIgnoreCase")?.to_lowercase());
-            let mut result = 0;
-            for (x, y) in a.iter().zip(b.iter()) {
-                if x != y {
-                    result = i32::from(*x) - i32::from(*y);
+            let mut result = len - other.units().len() as i32;
+            for (a, b) in units.iter().zip(other.units()).filter(|(a, b)| a != b) {
+                let (Some(a), Some(b)) = (folded(*a), folded(*b)) else { return unsupported(WIDE_LETTER_CASE) };
+                if a != b {
+                    result = a - b;
                     break;
                 }
-            }
-            if result == 0 {
-                result = a.len() as i32 - b.len() as i32;
             }
             Value::Int(result)
         }
@@ -2978,27 +2991,48 @@ fn to_radix(v: i64, radix: u32) -> String {
     s
 }
 
+/// `java.lang.Character`. Below U+0100 every JDK gives one answer to each of these questions. Past it the answer is in the
+/// tables of the JDK's Unicode version, which Rust's are not (of the 65,536 units JDK 25.0.5 tells 957 letters otherwise and
+/// takes 2,153 to another upper case), so it is a run the interpreter cannot do. A digit is the model's to tell
+/// (`models/java/lang/Character.java`), whose table is the JDK's.
 fn character(m: &mut Machine, name: &str, descriptor: &str, a: &[Value]) -> Exec<Value> {
-    let c = |v: Value| char::from_u32(v.as_int() as u32).unwrap_or('\u{FFFD}');
+    let c = |v: Value| match u8::try_from(v.as_int()) {
+        Ok(unit) => Ok(char::from(unit)),
+        Err(_) => unsupported(format!("Character.{name} of U+{:04X}, which the JDK's Unicode tables tell", v.as_int())),
+    };
+    let radix = |v: Value| u32::try_from(v.as_int()).ok().filter(|r| (2..=36).contains(r));
     Ok(match name {
         "toChars" if descriptor == "(I)[C" => {
             let units = checked_code_point(m, a[0].as_int())?;
             m.new_array_of(Type::Char, units.units().iter().map(|u| Value::Int(i32::from(*u))).collect())
         }
         "valueOf" => box_value(m, "java/lang/Character", a[0]),
-        "toString" => m.new_string(JStr::from_units(vec![a[0].as_int() as u16])),
-        "isDigit" => Value::bool(c(a[0]).is_numeric()),
-        "isLetter" => Value::bool(c(a[0]).is_alphabetic()),
-        "isLetterOrDigit" => Value::bool(c(a[0]).is_alphanumeric()),
-        "isAlphabetic" => Value::bool(c(a[0]).is_alphabetic()),
-        "isWhitespace" | "isSpaceChar" => Value::bool(c(a[0]).is_whitespace()),
-        "isUpperCase" => Value::bool(c(a[0]).is_uppercase()),
-        "isLowerCase" => Value::bool(c(a[0]).is_lowercase()),
-        "toUpperCase" => Value::Int(c(a[0]).to_uppercase().next().map(|x| x as i32).unwrap_or(a[0].as_int())),
-        "toLowerCase" => Value::Int(c(a[0]).to_lowercase().next().map(|x| x as i32).unwrap_or(a[0].as_int())),
-        "getNumericValue" => Value::Int(c(a[0]).to_digit(36).map(|d| d as i32).unwrap_or(-1)),
-        "digit" => Value::Int(c(a[0]).to_digit(a[1].as_int() as u32).map(|d| d as i32).unwrap_or(-1)),
-        "forDigit" => Value::Int(std::char::from_digit(a[0].as_int() as u32, a[1].as_int() as u32).map(|x| x as i32).unwrap_or(0)),
+        "toString" => {
+            let text = checked_code_point(m, a[0].as_int())?;
+            m.new_string(text)
+        }
+        "isDigit" => Value::bool(c(a[0])?.is_ascii_digit()),
+        "isLetter" | "isAlphabetic" => Value::bool(c(a[0])?.is_alphabetic()),
+        "isLetterOrDigit" => Value::bool(c(a[0])?.is_alphabetic() || c(a[0])?.is_ascii_digit()),
+        "isWhitespace" => Value::bool(java_whitespace(a[0].as_int() as u32)),
+        "isSpaceChar" => Value::bool(matches!(c(a[0])?, ' ' | '\u{A0}')),
+        "isUpperCase" => Value::bool(c(a[0])?.is_uppercase()),
+        "isLowerCase" => Value::bool(c(a[0])?.is_lowercase()),
+        // Rust writes the sharp s in upper case as two letters. A character of the JDK's stays itself.
+        "toUpperCase" => Value::Int(match c(a[0])? { 'ß' => 0xDF, unit => unit.to_uppercase().next().map_or(0, |x| x as i32) }),
+        "toLowerCase" => Value::Int(c(a[0])?.to_lowercase().next().map_or(0, |x| x as i32)),
+        "getNumericValue" => Value::Int(match c(a[0])? {
+            '¹' => 1,
+            '²' => 2,
+            '³' => 3,
+            '¼' | '½' | '¾' => -2,
+            unit => unit.to_digit(36).map_or(-1, |d| d as i32),
+        }),
+        "digit" => match radix(a[1]) {
+            Some(radix) => Value::Int(c(a[0])?.to_digit(radix).map_or(-1, |d| d as i32)),
+            None => Value::Int(-1),
+        },
+        "forDigit" => Value::Int(radix(a[1]).and_then(|radix| std::char::from_digit(u32::try_from(a[0].as_int()).ok()?, radix)).map_or(0, |x| x as i32)),
         "compare" => Value::Int(a[0].as_int() - a[1].as_int()),
         "hashCode" => Value::Int(a[0].as_int()),
         "isSurrogate" => Value::bool((0xD800..=0xDFFF).contains(&a[0].as_int())),

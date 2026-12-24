@@ -15,7 +15,7 @@ use crate::classfile::MemberRef;
 const UNSAFE: &str = "jdk/internal/misc/Unsafe";
 const LOOKUP: &str = "java/lang/invoke/MethodHandles$Lookup";
 const HANDLE: &str = byte_views::HANDLE;
-const ONE_THREAD: &str = "atomic fields and locks of java.util.concurrent are used by the one executing thread of the check";
+const ONE_THREAD: &str = "atomic fields and locks of the JDK are used by the one executing thread of the check";
 
 /// The field an offset or a handle stands for: its class, name and descriptor, and the bits given for the offset. They
 /// are any number, one for each field, as the layout is the VM's own. The classes admitted never look at it.

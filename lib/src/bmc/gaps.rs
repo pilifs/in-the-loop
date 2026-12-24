@@ -107,6 +107,9 @@ pub enum GapKind {
     Monitor,
 }
 
+/// What the scan calls a question about the JVM's memory.
+const MEMORY: &str = "Runtime's memory figures (any number above HotSpot's floor, counterexamples require reachability)";
+
 /// What the scan calls the raw operations on their own fields that the image's atomic classes and locks make.
 const RAW_FIELD: &str = "a raw operation of java.util.concurrent on its own field (one executing thread)";
 
@@ -567,7 +570,8 @@ pub fn modelled_jdk_call(owner: &str, name: &str, descriptor: &str) -> bool {
 /// How the engine treats an instance call `owner.name(descriptor)` that runs JDK code: the one classification the
 /// engine and the scan share. A call the engine models on content it holds ([`modelled_jdk_call`]) is no gap.
 pub fn jdk_instance_call(cp: &ClassPath, owner: &str, name: &str, descriptor: &str) -> JdkCall {
-    if modelled_jdk_call(owner, name, descriptor) {
+    // An exception made of its cause alone takes the cause's text ([`super::throwables::wraps_cause`]).
+    if modelled_jdk_call(owner, name, descriptor) || (name == "<init>" && super::throwables::wraps_cause(cp, owner, descriptor)) {
         return JdkCall::Exact;
     }
     unmodelled_instance_call(cp, owner, name, descriptor)
@@ -1295,6 +1299,8 @@ impl<'a> Walker<'a> {
                         *self.scan.exact.entry(RAW_FIELD.into()).or_default() += 1;
                     } else if (member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()) == ("java/time/Instant", "now", "()Ljava/time/Instant;") && self.cp.state_image_class(&member.owner).is_some() {
                         *self.scan.exact.entry("Instant.now (any instant, counterexamples require reachability)".into()).or_default() += 1;
+                    } else if super::runtime::asks_for_memory(&member) {
+                        *self.scan.exact.entry(MEMORY.into()).or_default() += 1;
                     } else if member.owner == "java/lang/Enum" && member.name == "valueOf"
                         && member.descriptor == "(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;"
                         && self.cp.enum_values_field(&cf.name).is_some() && self.cp.enum_lookup_image() {
@@ -1341,6 +1347,10 @@ impl<'a> Walker<'a> {
                     let special = matches!(insn, Insn::InvokeSpecial(_));
                     if self.cp.one_thread_class(&cf.name) && super::field_handles::answered(&member) {
                         *self.scan.exact.entry(RAW_FIELD.into()).or_default() += 1;
+                        continue;
+                    }
+                    if super::runtime::asks_for_memory(&member) {
+                        *self.scan.exact.entry(MEMORY.into()).or_default() += 1;
                         continue;
                     }
                     if special && member.name == "<init>"

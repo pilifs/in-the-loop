@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-24T07:17:16.419Z",
-  "duration_seconds": 17604,
+  "ended": "2026-12-24T07:56:19.928Z",
+  "duration_seconds": 19948,
   "stats": {
     "turns": 1,
-    "api_calls": 518,
-    "tool_calls": 699,
-    "tool_errors": 10,
-    "compactions": 4,
+    "api_calls": 628,
+    "tool_calls": 835,
+    "tool_errors": 11,
+    "compactions": 5,
     "peak_context_tokens": 566547,
     "usage": {
-      "input_tokens": 1038,
-      "output_tokens": 862653,
-      "cache_read_input_tokens": 166085219,
-      "cache_creation_input_tokens": 2574211
+      "input_tokens": 1258,
+      "output_tokens": 1010478,
+      "cache_read_input_tokens": 202017579,
+      "cache_creation_input_tokens": 3038310
     }
   },
   "tools": {
-    "Bash": 691,
+    "Bash": 825,
     "Read": 5,
-    "ToolSearch": 2,
-    "TaskStop": 1
+    "TaskStop": 3,
+    "ToolSearch": 2
   },
   "files_touched": [],
   "context_windows": [
@@ -95,24 +95,38 @@
     {
       "index": 4,
       "started": "2026-12-24T06:42:33.823Z",
-      "ended": "2026-12-24T07:17:16.419Z",
+      "ended": "2026-12-24T07:34:03.323Z",
       "turns": 0,
-      "api_calls": 81,
+      "api_calls": 128,
       "usage": {
-        "input_tokens": 162,
-        "output_tokens": 128671,
-        "cache_read_input_tokens": 20069020,
-        "cache_creation_input_tokens": 395199
+        "input_tokens": 256,
+        "output_tokens": 194975,
+        "cache_read_input_tokens": 42622427,
+        "cache_creation_input_tokens": 552422
       },
-      "peak_context_tokens": 409316
+      "peak_context_tokens": 566539
+    },
+    {
+      "index": 5,
+      "started": "2026-12-24T07:36:38.214Z",
+      "ended": "2026-12-24T07:56:19.928Z",
+      "turns": 0,
+      "api_calls": 63,
+      "usage": {
+        "input_tokens": 126,
+        "output_tokens": 81521,
+        "cache_read_input_tokens": 13378953,
+        "cache_creation_input_tokens": 306876
+      },
+      "peak_context_tokens": 320993
     }
   ],
   "log": {
-    "sha256": "cb9df2227e20bb970ed5155fcc8070b579ae8d0ee388bf9112f1b801a4d75a1a",
-    "bytes": 6681835,
-    "lines": 4322,
+    "sha256": "86a31a41d54dd764d29323f4f9c0563cc0b1b6e9342d3abacadf9dedd582eca8",
+    "bytes": 7893449,
+    "lines": 5159,
     "gzip_bytes": null,
-    "cutId": "7b7ccedb8081727e8a80dd13ab026f0b12c186076a0cda3edcc895837d24e018",
+    "cutId": "62c8a1472994215d5ca93754be6479c2d45a425901a7f60a30a67a9b6ca943cb",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -205,6 +219,14 @@
       "summary": "Keep two more kinds of unknown state apart where paths meet",
       "body": "Two unsound answers, both found by asking for others like the one the commit before this one fixed.\n\nThe search for a loop's invariant had the same mistake as the merge, from the same commit 6dde32318714. An iteration that sets a ThreadLocal's binding to null, where nothing had asked for the binding yet, was taken for one that changes nothing. Past --unwind the checker then proved that the initial value is still there. All three places now ask one question, holds_default: is every write to the object known, and does a class declare the field?\n\nThe other is older than this series. Under --gaps assume, what a JDK call returned is of its declared class or of any below it. Where that path met one that had made an object of just the declared class, the two became one object of a known class, and that a JDK's Object is no Comparable was proved although it was a String. It takes more than 1,024 paths for heaps to be joined, or a merge from the start. Two objects are now joined only if both classes are known or both are assumed.\n\nclaims.Later has the loop, tests/heap.rs the returned object, each next to what a JVM says. Without the changed lines both tests fail.\n\nA generator of random small programs then looked for more (thread locals, suppressed exceptions, aliased objects, arrays, builders, atomics, loops). Each program is run on a JVM over its whole small domain, and the checker is asked to prove that it never returns a value it does return. With the old rule nearly every seed of 60 programs gave a wrong proof within seconds. With both fixes 1,440 claims under four settings gave none.\n\nTests: the changed tests pass and all 70 replays agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "cb9df2227e20bb970ed5155fcc8070b579ae8d0ee388bf9112f1b801a4d75a1a"
+    },
+    {
+      "change_id": "xymmmsmznxrvtvknpomxltxprmsunmzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run the JDK's stream wrappers and follow arrays of any length",
+      "body": "Three of the seven stateful I/O cases stopped before the code that a pull request changed: at a wrapper of java.io, at an array made for a length read from the input, or in the startup of a library. The checker now goes on through them.\n\nBufferedInputStream, DataInputStream, DataOutputStream and the readers over them run as the JDK's own bytecode. An array longer than --max-array-length has its length and any cells: an index and a range are still inside or outside it, and a claim about its content stays open there. The statement says that the memory is assumed, but for the two lengths that HotSpot refuses whatever its memory. An exception made of its cause takes the cause's text. Runtime's memory figures are any numbers. equalsIgnoreCase follows letters below U+0100, and CharBuffer can be allocated.\n\nA replay now counts only for what a JVM would do. A witness larger than the interpreter holds goes to a JVM, and one that needs more than that JVM's heap shows nothing, where running out of memory used to pass for a violation. The interpreter answered for Character from Rust's Unicode tables, wrongly even for some ASCII controls. It now gives the JDK's answers below U+0100 and leaves the rest to a JVM.\n\nA slice of Commons Compress's CPIO checksum, Jimfs's empty read as first registered and Avro's ignored buffer view are decided by these changes in inline probes. The measurement by job follows. New claims in Allocated, Wrappers, Platform, Thrown and Characters are held to a JVM. The tests that the change reaches pass, 1,035 over 76 targets, and all 70 replays agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "86a31a41d54dd764d29323f4f9c0563cc0b1b6e9342d3abacadf9dedd582eca8"
     }
   ],
   "logs": {
@@ -304,6 +326,15 @@
       "lines": 4322,
       "gzip_bytes": null,
       "cutId": "7b7ccedb8081727e8a80dd13ab026f0b12c186076a0cda3edcc895837d24e018",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "86a31a41d54dd764d29323f4f9c0563cc0b1b6e9342d3abacadf9dedd582eca8": {
+      "url": null,
+      "bytes": 7893449,
+      "lines": 5159,
+      "gzip_bytes": null,
+      "cutId": "62c8a1472994215d5ca93754be6479c2d45a425901a7f60a30a67a9b6ca943cb",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }

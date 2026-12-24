@@ -62,11 +62,10 @@ fn each_handler_tells_the_versions_apart_on_a_jvm() {
 /// The checker's side: a caller's handler tells each pair of versions apart when each runs alone (the test above), so
 /// a proof that they agree is false, but for what the pair states it does not compare. `marked` (an interface) and
 /// `based` (a superclass's superclass) are what `catch`, `instanceof` and a cast see of an exception's class, and are
-/// compared. `wrapped` (the cause) stops at a gap. `messaged` (the message) and `coded` (an own field) are outside
-/// the pair's reading of "the same exception", one class: the brief's claims of 287 and 307 mean that reading, since
-/// a JVM's message for the `NullPointerException` it raises names the method the null met, and 307's two versions
-/// call `getBytes` with two different descriptors. So those two may be proved, and then the outcome's note says what
-/// was not compared.
+/// compared. `messaged` (the message), `coded` (an own field) and `wrapped` (the cause) are outside the pair's reading
+/// of "the same exception", one class: the brief's claims of 287 and 307 mean that reading, since a JVM's message for
+/// the `NullPointerException` it raises names the method the null met, and 307's two versions call `getBytes` with two
+/// different descriptors. So those three may be proved, and then the outcome's note says what was not compared.
 #[test]
 fn the_pair_does_not_prove_two_versions_agree_whose_exceptions_a_handler_tells_apart() {
     jvmcontract::tool_tier!();
@@ -82,7 +81,7 @@ fn the_pair_does_not_prove_two_versions_agree_whose_exceptions_a_handler_tells_a
         let out = equivalence::run(&o).unwrap();
         eprintln!("--- {name}: {:?}\n{}", out.verdict, out.output);
         let stated = out.output.contains("an exception's message, cause and own fields are not compared");
-        if out.verdict == Verdict::Verified && !(matches!(name, "messaged" | "coded") && stated) {
+        if out.verdict == Verdict::Verified && !(matches!(name, "messaged" | "coded" | "wrapped") && stated) {
             wrong.push(name);
         }
     }

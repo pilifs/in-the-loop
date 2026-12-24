@@ -619,6 +619,9 @@ pub(crate) fn unreproduced_cause(result: &JbmcResult) -> String {
         };
         return format!("The path to it goes past a loop the tool's own checker covers by an invariant ({}): the invariant says less of the loop than its iterations do, so a state past it may be one no run reaches, and nothing is proved or refuted.{first} {again}", native.loops.join(", "));
     }
+    if let Some(native) = result.native.as_ref().filter(|n| n.assumes_memory()) {
+        return format!("The path to it makes an array larger than the tool's own checker holds cells for (in {}): past the bound on array parameters only its length is known and its cells may hold any values, so a state past it may be one no run reaches, and nothing is proved or refuted. A larger --max-array-length follows larger arrays exactly", native.large_arrays.join(", "));
+    }
     "A method the target calls is probably missing from JBMC's class path (its models cover little of the JDK beyond java.lang.Math and the integer wrappers) and was treated as returning an arbitrary value".into()
 }
 
@@ -2562,6 +2565,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
         }
         Verdict::Violation => {
             let found = last.arguments(&flat_types)?;
+            let conditions = crate::jvm_witness::Conditions { charset: None, memory: last.native.as_ref().is_some_and(crate::bmc::Stats::assumes_memory) };
             let mut replays = replay_both(&found)?;
             let unreplayed = [(&replays.before, "the previous version"), (&replays.after, "the new version")].into_iter().find(|(t, _)| t.starts_with("<could not replay"));
             replay = Some(Replay { by: "interpreter".into(), reproduced: !replays.agree && unreplayed.is_none() });
@@ -2609,7 +2613,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
                         Err("this resource-dependent witness needs original-graph replay for its caller and observation".into())
                     }
                 } else {
-                    crate::jvm_witness::run(&work.join("jvm-witness"), harness::CLASS, &flat_types, &slots, &found, &calls, &entries)
+                    crate::jvm_witness::run_under(&work.join("jvm-witness"), harness::CLASS, &flat_types, &slots, &found, &calls, &entries, conditions)
                 };
                 match physical {
                     Ok(run) if run.check == crate::jvm_witness::Check::Refuted => {
@@ -2706,7 +2710,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
                 let mut entries = vec![harness_dir.clone(), options.after.clone(), before_dir.clone()];
                 entries.extend(options.classpath.iter().cloned());
                 let slots: Vec<u16> = layout.params.iter().map(|p| p.slot).collect();
-                match crate::jvm_witness::run(&work.join("jvm-witness"), harness::CLASS, &flat_types, &slots, &arguments, &[], &entries) {
+                match crate::jvm_witness::run_under(&work.join("jvm-witness"), harness::CLASS, &flat_types, &slots, &arguments, &[], &entries, conditions) {
                     Ok(run) if run.check == crate::jvm_witness::Check::Refuted => {
                         jvm_note = Some(format!("and run on a JVM (JDK {}), where the harness fails on it too", run.jdk));
                         on_jvm_too = Some(run.jdk);

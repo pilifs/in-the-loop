@@ -127,6 +127,10 @@ public final class Operations {
         return of(n, a, b, c).startsWith(of(m, d, e, f));
     }
 
+    static boolean sameButForCase(int n, int a, int b, int c, int m, int d, int e, int f) {
+        return of(n, a, b, c).equalsIgnoreCase(of(m, d, e, f));
+    }
+
     static boolean prefixAt(int n, int a, int b, int c, int m, int d, int e, int f, int offset) {
         return of(n, a, b, c).startsWith(of(m, d, e, f), offset);
     }

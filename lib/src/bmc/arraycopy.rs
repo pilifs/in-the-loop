@@ -160,6 +160,10 @@ impl Engine<'_> {
         if !path.objects[src].is_array() || !path.objects[dst].is_array() {
             return self.raise(path, "java/lang/ArrayStoreException");
         }
+        if path.objects[src].is_large() || path.objects[dst].is_large() {
+            let (from, into, n) = (src_pos.clone(), dst_pos.clone(), len.clone());
+            return self.large_copy(path, (src, from), (dst, into), n);
+        }
         for o in [src, dst] {
             if path.objects[o].unknown {
                 if !path.loose { return unsupported("arraycopy needs a loop summary for unknown cells"); }
@@ -250,6 +254,68 @@ impl Engine<'_> {
         Ok(None)
     }
 
+    /// A copy from or into an array of which only the length is known ([`Engine::new_large_array`]). Its ranges are
+    /// checked like any copy's. What it writes into such an array is lost, as every write there is, and what it takes from
+    /// one is any values.
+    fn large_copy(&mut self, path: &mut Path, (src, from): (usize, Bits), (dst, into): (usize, Bits), n: Bits) -> Step {
+        let array = |o: usize| path.objects[o].array.as_ref().expect("an array");
+        let (source, dest) = (array(src), array(dst));
+        if source.element != dest.element {
+            return self.throw_class_only(path, "java/lang/ArrayStoreException");
+        }
+        let (element, lengths) = (dest.element.clone(), [source.length.clone(), dest.length.clone()]);
+        let mut outside = self.b.negative(&n);
+        for (length, at) in lengths.iter().zip([&from, &into]) {
+            let negative = self.b.negative(at);
+            // A length and a count that is not negative differ by no more than an int holds.
+            let room = self.b.sub(length, &n);
+            let short = self.b.slt(&room, at);
+            let beyond = self.b.or(negative, short);
+            outside = self.b.or(outside, beyond);
+        }
+        if outside != FALSE && !path.cond.contains(&-outside) {
+            return self.branch_throw_or(path, outside, "java/lang/ArrayIndexOutOfBoundsException", |_, valid| valid.resumed = true);
+        }
+        if self.there_before(path, src) {
+            self.reads(path, || "arraycopy reads an array that existed before the call".into())?;
+        }
+        self.keeps(path, Some(dst), "arraycopy writes a destination that existed before the call")?;
+        path.objects[dst].content = None;
+        if !path.objects[dst].unknown {
+            let cells = path.objects[dst].array.as_ref().expect("an array").cells.clone();
+            let width = cell_width(&element);
+            let cells = cells.iter().enumerate().map(|(i, cell)| {
+                let here = self.b.constant(i as i64, 32);
+                let past = self.b.sub(&here, &into);
+                let (before, inside) = (self.b.slt(&here, &into), self.b.slt(&past, &n));
+                let written = self.b.and(-before, inside);
+                let any = self.b.fresh(width);
+                self.b.ite_bits(written, &any, cell)
+            }).collect();
+            path.objects[dst].array.as_mut().expect("an array").cells = cells;
+        }
+        let stack = &mut path.frames.last_mut().expect("a frame").stack;
+        stack.truncate(stack.len() - 5);
+        self.advance(path);
+        Ok(None)
+    }
+
+    /// How many cells a copy of `n` of the source's `cells` moves at most. Of a stream's buffer of thousands of bytes a few
+    /// are moved, and a question to the solver costs less than a comparison for each cell.
+    fn most_copied(&mut self, path: &Path, n: &Bits, cells: usize) -> Result<usize, Stop> {
+        for most in [8, 64, 512] {
+            if cells <= most * 8 {
+                break;
+            }
+            let mut beyond = path.cond.clone();
+            beyond.push(self.b.slt(&self.b.constant(most as i64, 32), n));
+            if !self.solve(&beyond)? {
+                return Ok(most);
+            }
+        }
+        Ok(cells)
+    }
+
     /// Source and destination positions and the length may all vary. Subtract
     /// the length before comparing to avoid accepting signed overflow. Shifts
     /// build a snapshot before committing any destination cells, including aliasing.
@@ -273,15 +339,21 @@ impl Engine<'_> {
             if holds_references(&source.element) {
                 return self.symbolic_reference_copy(path, src, dst, from, into, n);
             }
+            let most = self.most_copied(path, n, path.objects[src].array.as_ref().expect("an array").cells.len())?;
+            let source = path.objects[src].as_array().unwrap();
+            let dest = path.objects[dst].as_array().unwrap();
             let pad = self.b.constant(0, cell_width(&source.element));
             let mut segment = self.b.shift_cells(&source.cells, from, true, &pad);
             segment.resize(dest.cells.len(), pad.clone());
             let aligned = self.b.shift_cells(&segment, into, false, &pad);
             let end = self.b.add(into, n);
-            // From a known position the copy reaches as many cells as the source has, however long the target is.
-            let reach = self.b.constant_value(into).and_then(|at| usize::try_from(at).ok()).map_or(0..usize::MAX, |at| at..at.saturating_add(source.cells.len()));
+            // The copy reaches no further than its position and its count, however long the target is.
+            let (first, last) = match self.b.constant_value(into).and_then(|at| usize::try_from(at).ok()) {
+                Some(at) => (at, at.saturating_add(most)),
+                None => (0, usize::MAX),
+            };
             let cells = &mut path.objects[dst].array.as_mut().unwrap().cells;
-            for (i, (cell, value)) in cells.iter_mut().zip(aligned).enumerate().take(reach.end).skip(reach.start) {
+            for (i, (cell, value)) in cells.iter_mut().zip(aligned).enumerate().take(last).skip(first) {
                 let index = self.b.constant(i as i64, 32);
                 let before = self.b.ult(&index, into);
                 let inside = self.b.ult(&index, &end);

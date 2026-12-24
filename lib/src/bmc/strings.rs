@@ -67,7 +67,7 @@ pub const LOCALE_ASSUMPTION: &str = "the default locale's language is not Turkis
 /// Whether the engine models `String.name(descriptor)` here.
 pub fn models(name: &str, descriptor: &str) -> bool {
     if name == "compareTo" && matches!(descriptor, "(Ljava/lang/String;)I" | "(Ljava/lang/Object;)I") { return true; }
-    if (name, descriptor) == ("startsWith", "(Ljava/lang/String;I)Z") { return true; }
+    if matches!((name, descriptor), ("startsWith", "(Ljava/lang/String;I)Z") | ("equalsIgnoreCase", "(Ljava/lang/String;)Z")) { return true; }
     matches!(
         (name, descriptor),
         ("intern" | "trim", "()Ljava/lang/String;") | ("isBlank", "()Z") | ("toCharArray", "()[C") | ("codePointAt", "(I)I") | ("getChars", "(II[CI)V") | ("concat", "(Ljava/lang/String;)Ljava/lang/String;") | ("substring", "(I)Ljava/lang/String;" | "(II)Ljava/lang/String;") | ("indexOf", "(I)I" | "(II)I" | "(Ljava/lang/String;)I" | "(Ljava/lang/String;I)I") | ("lastIndexOf", "(I)I" | "(II)I") | ("endsWith", "(Ljava/lang/String;)Z") | ("toLowerCase", "()Ljava/lang/String;")
@@ -443,6 +443,27 @@ impl Engine<'_> {
         self.b.or(controls, separators)
     }
 
+    /// Whether two units below 256 are one letter in two cases, or in one: the same but for bit 5, which is the case of
+    /// A to Z and of the accented letters from 0xC0 to 0xDE, the multiplication sign apart.
+    fn latin1_letters_agree(&mut self, left: &Bits, right: &Bits) -> Lit {
+        let upper = |unit: &Bits| {
+            let mut unit = unit.clone();
+            unit[5] = FALSE;
+            unit
+        };
+        let (left, right) = (upper(left), upper(right));
+        let mut within = |low: i64, high: i64| {
+            let below = self.b.ult(&left, &self.b.constant(low, 16));
+            let above = self.b.ult(&self.b.constant(high, 16), &left);
+            self.b.and(-below, -above)
+        };
+        let (ascii, accented, sign) = (within(0x41, 0x5A), within(0xC0, 0xDE), within(0xD7, 0xD7));
+        let accented = self.b.and(accented, -sign);
+        let letter = self.b.or(ascii, accented);
+        let same = self.b.eq(&left, &right);
+        self.b.and(letter, same)
+    }
+
     pub(super) fn ascii_character_class(&mut self, path: &mut Path, name: &str, args: &[Val]) -> Step {
         let [Val::I(c)] = args else { return unsupported(format!("Character.{name} with arguments {args:?}")) };
         let unit = self.b.trunc(c, 16);
@@ -623,6 +644,37 @@ impl Engine<'_> {
                 self.push(path, Val::I(result));
                 self.advance(path);
                 Ok(None)
+            }
+            ("equalsIgnoreCase", "(Ljava/lang/String;)Z", [Val::R(None)]) => {
+                self.push_truth(path, FALSE);
+                Ok(None)
+            }
+            // Of two units below 256 the JDK's own rule: they are the same, or the same letter but for the bit of its
+            // case. A wider unit may have a case among the others (the Kelvin sign and k), and stays the JDK's to say,
+            // where no pair before or after it already tells the two apart.
+            ("equalsIgnoreCase", "(Ljava/lang/String;)Z", [Val::R(other)]) => {
+                let rhs = match self.string_argument(path, *other, (STRING, name, descriptor)) {
+                    Ok(content) => content, Err(step) => return step,
+                };
+                let mut agree = self.b.eq(&s.length, &rhs.length);
+                let mut wide = FALSE;
+                for (i, (left, right)) in s.cells.iter().zip(&rhs.cells).enumerate() {
+                    let live = self.b.ult(&self.b.constant(i as i64, 32), &s.length);
+                    let same = self.b.eq(left, right);
+                    let narrow = [left, right].map(|unit| self.b.ult(unit, &self.b.constant(256, 16)));
+                    let narrow = self.b.and(narrow[0], narrow[1]);
+                    let folded = self.latin1_letters_agree(left, right);
+                    let pair = self.b.or(same, folded);
+                    let told = self.b.and(narrow, -pair);
+                    let differs = self.b.and(live, told);
+                    agree = self.b.and(agree, -differs);
+                    let unknown = self.b.and(-narrow, -same);
+                    let unknown = self.b.and(live, unknown);
+                    wide = self.b.or(wide, unknown);
+                }
+                let unknown = self.b.and(agree, wide);
+                self.branch_gap_or(path, unknown, (GapKind::JdkPrimitiveMethod, STRING, name, descriptor),
+                                   move |engine, path| engine.push_truth(path, agree))
             }
             ("isBlank", "()Z", []) => {
                 let mut non_ascii = FALSE;

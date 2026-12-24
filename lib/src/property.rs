@@ -1439,6 +1439,7 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
                 return Err(Error::new("a live-table counterexample requires replay with matching table identity, membership and iteration order"));
             }
             let found = last.arguments(&entry_types)?;
+            let conditions = crate::jvm_witness::Conditions { charset: witness_charset, memory: last.native.as_ref().is_some_and(crate::bmc::Stats::assumes_memory) };
             let replay_cp = witness::classpath(replay_entries.iter().map(PathBuf::as_path)).map(replay_config)?;
             let replay_on = |arguments: &[Argument]| witness::replay_in(&replay_cp, &layout, None, &class_internal, &method_name, &method.descriptor, &descriptor, arguments);
             let (mut replayed, mut on_jvm) = match startup_replay.take() {
@@ -1509,7 +1510,7 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
                 let physical = match resource_pair {
                     Some(versions) => original_pair.ok_or_else(|| "this paired observation needs an original-graph witness".to_string())
                         .and_then(|pair| pair.replay(&work.join("original-jvm-witness"), versions, &layout, &harness, &found)),
-                    None => crate::jvm_witness::run_with_charset(&work.join("jvm-witness"), harness::PROPERTY_CLASS, &entry_types, &entry_slots, &found, &calls, &entries, witness_charset),
+                    None => crate::jvm_witness::run_under(&work.join("jvm-witness"), harness::PROPERTY_CLASS, &entry_types, &entry_slots, &found, &calls, &entries, conditions),
                 };
                 match physical {
                     Ok(run) if run.check == crate::jvm_witness::Check::Refuted => {
@@ -1601,7 +1602,7 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
                 entries.extend(options.classes.iter().cloned());
                 entries.extend(options.classpath.iter().cloned());
                 let rendered = render(&arguments).0;
-                match crate::jvm_witness::run_with_charset(&work.join("jvm-witness"), harness::PROPERTY_CLASS, &entry_types, &entry_slots, &arguments, &[], &entries, witness_charset) {
+                match crate::jvm_witness::run_under(&work.join("jvm-witness"), harness::PROPERTY_CLASS, &entry_types, &entry_slots, &arguments, &[], &entries, conditions) {
                     Ok(run) if run.check == crate::jvm_witness::Check::Refuted => jvm_note = Some((true, format!("and run on a JVM (JDK {}), where the harness fails on it too", run.jdk))),
                     Ok(run) if run.check == crate::jvm_witness::Check::Holds => {
                         let p = if compiled {

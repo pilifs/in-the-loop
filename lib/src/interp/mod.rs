@@ -25,9 +25,13 @@ use std::rc::Rc;
 use crate::classfile::{flags, ArithOp, ArrayKind, ClassFile, Cond, ExceptionHandler, Insn, Kind, Method, Narrow, Type};
 use crate::classpath::ClassPath;
 
-/// The longest array the interpreter allocates; a request for more is an `OutOfMemoryError`, as on a JVM whose heap
-/// is smaller than the array. 2^24 elements is a 64 MB `int[]` on a JVM and 256 MB of values here.
+/// The longest array the interpreter allocates: 2^24 elements, a 64 MB `int[]` on a JVM and 256 MB of values here. It
+/// cannot run a request for more, which most JVMs have the memory for.
 const MAX_ARRAY_LENGTH: usize = 1 << 24;
+/// The longest array a JVM makes however much memory it has: HotSpot 21 and 25 refuse the two lengths above with
+/// `OutOfMemoryError: Requested array size exceeds VM limit` (measured on 21.0.13 and 25.0.5). With uncompressed class
+/// pointers the limit is one less, and an array of that length is then a matter of the memory.
+pub(crate) const LONGEST_ARRAY: i32 = i32::MAX - 2;
 
 pub use value::{Base, Heap, JStr, Native, Object, Ref, Value};
 
@@ -591,16 +595,19 @@ impl<'a> Machine<'a> {
         Ok(Value::Ref(self.alloc(Object::Array { element, data })))
     }
 
-    /// The exceptions a JVM throws for an array length before it allocates anything: `NegativeArraySizeException`,
-    /// and `OutOfMemoryError` beyond what the interpreter is willing to hold. A witness replayed from JBMC may ask
-    /// for `new int[Integer.MAX_VALUE]` (an index arithmetic overflow, say), which is what a JVM reports as
-    /// `OutOfMemoryError: Java heap space`; without the limit the interpreter would try to allocate it.
+    /// The exceptions a JVM throws for an array length before it allocates anything: `NegativeArraySizeException`, and
+    /// `OutOfMemoryError` for a length no JVM gives an array (`new int[Integer.MAX_VALUE]`, from an index arithmetic
+    /// overflow, say). An array the interpreter is not willing to hold is a run it cannot do: whether a JVM has the
+    /// memory for it is that JVM's, so a witness that needs one is run there.
     fn check_array_length(&mut self, length: i32) -> Exec<()> {
         if length < 0 {
             return Err(self.throw("java/lang/NegativeArraySizeException", Some(&length.to_string())));
         }
+        if length > LONGEST_ARRAY {
+            return Err(self.throw("java/lang/OutOfMemoryError", Some("Requested array size exceeds VM limit")));
+        }
         if length as usize > MAX_ARRAY_LENGTH {
-            return Err(self.throw("java/lang/OutOfMemoryError", Some("Java heap space")));
+            return Err(Fault::Unsupported(format!("an array of {length} elements, more than the interpreter holds")));
         }
         Ok(())
     }
@@ -1236,7 +1243,7 @@ impl<'a> Machine<'a> {
                     self.statics.retain(|c, _| c == crate::pairing::CLASS);
                     self.init.retain(|c, _| c == crate::pairing::CLASS);
                     None
-                } else if let Some(provider) = self.cp.data_input_access(&class.name, &method.name, &member) {
+                } else if let Some(provider) = self.cp.data_stream_access(&class.name, &method.name, &member) {
                     let value = match self.statics.get("<JVM.languageAccess>").and_then(|fields| fields.get("object")).copied() {
                         Some(value) => value,
                         None => {
