@@ -74,6 +74,7 @@ which release, how its class path was put together, what the program said there 
 
 - **The controls decide whether it can be compared.** Stable controls have to behave as they did in the case.
   Each claim also needs its own named control to match the merged side, even when it changed between revisions.
+  The check follows the measurement cited by the review. An interrupted attempt or a later repeat can cite a different job.
 - **The pull request's own claim says whether the release has the change yet.** A defect the change brings in can still be
   stopped before it is released.
 - **Dependencies stay as they were tested,** except snapshots, which become the newest release of their line. If the
@@ -126,6 +127,8 @@ Next to it, `"shows"` quotes a piece of its output that only the defect prints. 
 the program has printed that, so make sure the right output doesn't contain it too.
 The judgment records the exact text. If the report covers several calls, include what distinguishes each one in the
 primary answer. A nonzero exit can show an expected exception. A failed build or an incomplete record cannot.
+If the controls leave the comparison inconclusive, the program can show the defect independently. Its source must
+match the copy that produced the output.
 
 - **It needs the published JARs and nothing else.** Start from the case's caller and leave out what the defect doesn't need.
 - **It prints what happens.** What should happen stands in the promise.

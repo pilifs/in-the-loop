@@ -50,6 +50,8 @@ class Steps(unittest.TestCase):
         unclear = release({"standing": {**EARLY["standing"], "comparable": False}})
         self.assertEqual((self.step(found=unclear)[0], judged.newest(ROW, unclear, SHORT)[0], judged.newest(ROW, unclear, {})[0]), ("file", "reproduced", "inconclusive"),
                          "the program can say so where the controls can't")
+        for data in (None, b"changed since"):
+            self.assertEqual(judged.newest(ROW, judged.current_output(SHORT, unclear, data), SHORT)[0], "inconclusive")
         self.assertEqual(self.step(found=release(release={**SHOWN, "exit": 1}))[0], "file", "an exception can be the defect")
         for broken in (None, [], {"output": SHOWN["output"]}, {**SHOWN, "problem": "no run"}, {**SHOWN, "output": [SHOWN["output"]]}):
             stage, reason = self.step(found=release(release=broken))
@@ -105,6 +107,11 @@ class ACheckout(sample.Published):
         self.assertEqual((answer["records"], upstream.left(self.root, answer)), ([], []), "nothing is worth telling before a release has run")
         self.write("runs/check/release.json", release({"of": run}, sha256="another program"))
         self.assertEqual(upstream.left(self.root, self.judge()), [f"  q6 is to show with a program. python3 factory result check {sample.CASE}"])
+        unclear = {"of": run, "standing": {**EARLY["standing"], "comparable": False}}
+        self.write("runs/check/release.json", release(unclear, sha256="another program"))
+        self.assertEqual(self.judge()["records"], [], "a different program cannot substitute for the controls")
+        self.write("runs/check/release.json", release(unclear))
+        self.assertEqual(len(self.judge()["records"]), 1)
         self.write("runs/check/release.json", release({"of": run}))
         self.assertEqual(upstream.left(self.root, self.judge()), [])
         self.assertEqual(sample.judged.recorded(self.root), {})

@@ -156,9 +156,18 @@ def printed(run) -> bool:
 
 def programs_run(judgment: dict, release: dict | None) -> dict:
     """What the judgment's program did, on the `release` and on the `merge`."""
-    programs, name = (release or {}).get("programs"), judgment.get("program")
+    programs = release.get("programs") if isinstance(release, dict) else None
+    name = judgment.get("program")
     ran = programs.get(name) if isinstance(programs, dict) and isinstance(name, str) else None
     return ran if isinstance(ran, dict) else {}
+
+
+def current_output(judgment: dict, release: dict | None, program: bytes | None) -> dict | None:
+    """Keep the comparison even when an edited program can no longer speak for it."""
+    ran = programs_run(judgment, release)
+    if ran and (program is None or ran.get("sha256") != release_check.digest(program)):
+        return {**release, "programs": {}}
+    return release
 
 
 def shown_by(judgment: dict, release: dict | None, place: str) -> dict | None:
@@ -414,6 +423,9 @@ def proposals(root: Path, case: str, rows: list[dict], judged: dict, *, newest_s
         release, facts = facts_of(root, case, row, plan, judged)
         if program := judgment.get("program"):
             facts["files"] = sorted({*facts["files"], f"{case}/{program}"})
+            if programs_run(judgment, release):
+                source = release_check.program_path(root, case, program)
+                release = current_output(judgment, release, source.read_bytes() if source else None)
         if newest_says is not None and row["pullRequest"] == "landed":
             newest_says[name] = newest(row, release, judgment)
         if not (lacking := missing(case, row, claim, judgment, release, runnable=release_check.runnable(plan))):

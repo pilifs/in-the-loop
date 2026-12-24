@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-24T00:45:24.196Z",
-  "duration_seconds": 182351,
+  "ended": "2026-12-24T01:06:00.653Z",
+  "duration_seconds": 183588,
   "stats": {
     "turns": 13,
-    "api_calls": 2509,
-    "tool_calls": 5049,
+    "api_calls": 2592,
+    "tool_calls": 5223,
     "tool_errors": 57,
     "compactions": 7,
     "peak_context_tokens": 550457,
     "usage": {
-      "input_tokens": 3732361,
-      "output_tokens": 840626,
-      "cache_read_input_tokens": 681150000,
+      "input_tokens": 3844619,
+      "output_tokens": 869168,
+      "cache_read_input_tokens": 694287532,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2480,
-    "Bash": 2386,
-    "apply_patch": 172,
+    "exec": 2563,
+    "Bash": 2471,
+    "apply_patch": 178,
     "sleep": 8,
     "send_message_to_user_async": 3
   },
@@ -212,7 +212,8 @@
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_viewer_export_integration.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_writer_review.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/upstream_results.py",
-    "~/code/in-the-loop-spy-proof-outcomes-review/verification/experiments/finding-confirmation/README.md"
+    "~/code/in-the-loop-spy-proof-outcomes-review/verification/experiments/finding-confirmation/README.md",
+    "~/code/in-the-loop-spy-proof-outcomes-review/verification/projects/spring-projects/spring-batch/5367/2dd83d7342fe29e37147ecde4c389dacbdde906c-c91b8ac7b34b9738b2aba93ebe28b4024062545b/judgments.json"
   ],
   "context_windows": [
     {
@@ -316,24 +317,24 @@
     {
       "index": 7,
       "started": "2026-12-24T00:37:58.515Z",
-      "ended": "2026-12-24T00:45:24.196Z",
+      "ended": "2026-12-24T01:06:00.653Z",
       "turns": 0,
-      "api_calls": 54,
+      "api_calls": 137,
       "usage": {
-        "input_tokens": 98884,
-        "output_tokens": 13139,
-        "cache_read_input_tokens": 3930923,
+        "input_tokens": 211142,
+        "output_tokens": 41681,
+        "cache_read_input_tokens": 17068455,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 101526
+      "peak_context_tokens": 212939
     }
   ],
   "log": {
-    "sha256": "4938c06a77c67c34a2acf9661b28ccc51ba717e7f9b827a142144f13814a093f",
-    "bytes": 27140264,
-    "lines": 20817,
+    "sha256": "ff29174d60e2274f8ee77e8cbed74153c757633a14931066b42b4a3eefbb93a5",
+    "bytes": 28118528,
+    "lines": 21490,
     "gzip_bytes": null,
-    "cutId": "67dc11e4e5fb2f3fbbcc8cdfef90a3f33032d8575489df46dc86ce8e5c56080f",
+    "cutId": "3a73d212b66bd66b838117fbe13a237618f8b8f3d77fa39846686c5789d35632",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -698,6 +699,14 @@
       "summary": "Release temporary downloads after each release check",
       "body": "Keep staged JARs for the comparison and discard duplicate downloads when selection finishes, including on a failed final check. Reuse one opener during the check and close error responses promptly.\n\nThe retry fixture saw the next release, retained usable JARs and refused an incomplete final response. All nine release tests including the isolated job passed. The quick run passed 1,579 tests with all 77 replays. Checked the inventory and guide links.",
       "log_sha256": "4938c06a77c67c34a2acf9661b28ccc51ba717e7f9b827a142144f13814a093f"
+    },
+    {
+      "change_id": "yruowwpntsrnumtnmkkqmyllnxzrnzqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Require current program output for an independent release verdict",
+      "body": "When controls cannot decide, check the report source against the program that actually ran before the judgment or the list uses its output. Keep the primary comparison intact. Select its job from claim and finding receipts so failed attempts cannot outvote them.\n\nSeven synthetic cases distinguish the current program from stale, absent and incomplete evidence. The selected jobs matched all 130 claims across 86 folders. The local writer projection was stable on retry. All 19 focused tests, 1,625 quick tests, 77 saved replays and the guide checks passed.",
+      "log_sha256": "ff29174d60e2274f8ee77e8cbed74153c757633a14931066b42b4a3eefbb93a5"
     }
   ],
   "logs": {
@@ -1103,6 +1112,15 @@
       "lines": 20817,
       "gzip_bytes": null,
       "cutId": "67dc11e4e5fb2f3fbbcc8cdfef90a3f33032d8575489df46dc86ce8e5c56080f",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "ff29174d60e2274f8ee77e8cbed74153c757633a14931066b42b4a3eefbb93a5": {
+      "url": null,
+      "bytes": 28118528,
+      "lines": 21490,
+      "gzip_bytes": null,
+      "cutId": "3a73d212b66bd66b838117fbe13a237618f8b8f3d77fa39846686c5789d35632",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }

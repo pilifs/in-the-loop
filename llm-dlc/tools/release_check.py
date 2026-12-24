@@ -172,8 +172,18 @@ def measuring_job(root: Path, case: str, plan: dict) -> str:
     """The job whose measurements count for CASE: the one its review cites. Before there is a review it is the last one,
     from its folder, or from its batch while its result is on another line."""
     review = root / case / "review.json"
-    if cited := re.findall(r'"runs/([^/"]+)/observations[.]json"', review.read_text() if review.is_file() else ""):
-        return Counter(cited).most_common(1)[0][0]
+    if review.is_file():
+        # Attempts can cite an operational stop more often than the claims cite the measurement.
+        doc, cited = load(review), Counter()
+        for row in itertools.chain(doc.get("findings") or (), doc.get("claims") or ()):
+            if not isinstance(row, dict):
+                continue
+            fix = (row.get("sides") or {}).get("fix") or {}
+            receipt = (row.get("evidence") or {}).get("fix") or fix.get("receipt") or (row.get("freshObservation") or {}).get("receipt")
+            if isinstance(receipt, str) and (match := re.fullmatch(r"runs/([^/]+)/observations[.]json", receipt)):
+                cited[match[1]] += 1
+        if cited:
+            return cited.most_common(1)[0][0]
     if runs := sorted((root / case / "runs").glob("*/observations.json")):
         return runs[-1].parent.name
     batch = plan.get("verificationBatch") or {}

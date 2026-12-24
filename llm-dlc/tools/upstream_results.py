@@ -172,7 +172,9 @@ def result(root: Path, case: str, row: dict, about: tuple) -> dict:
     program = None
     if record.get("action") in judged.reports.DRAFTS and not row.get("needsReview"):
         program = release_check.program_path(root, case, answers.get("program"))
-    now, needs = step(row, judgment, release, program.read_bytes() if program else None)
+    data = program.read_bytes() if program else None
+    release = judged.current_output(answers, release, data)
+    now, needs = step(row, judgment, release, data)
     if now in FOR_AN_AGENT and runnable is None:
         now, needs = JUDGE, "Check the plan, judgments and release record. " + ASK[JUDGE]
     elif now in (CHECK, PROGRAM) and not runnable:

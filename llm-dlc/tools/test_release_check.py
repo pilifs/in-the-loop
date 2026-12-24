@@ -137,6 +137,10 @@ class OnAMachine(unittest.TestCase):
         # A later run repeated the measurement, and the review still stands on the earlier one.
         self.write(CASE + "/review.json", {"claims": [{"evidence": {"fix": "runs/second/observations.json"}}]})
         self.assertTrue(rc.job(self.root, [CASE])[0]["steps"][0]["run"].endswith("@second"))
+        stopped = {"evidence": "runs/third/observations.json"}
+        self.write(CASE + "/review.json", {"claims": [{"sides": {"fix": {"receipt": "runs/second/observations.json"}}}],
+                                           "attempts": [{"operationalStops": {"parent": stopped, "fix": stopped}}]})
+        self.assertEqual(rc.measuring_job(self.root, CASE, {}), "second")
         (self.root / CASE / "review.json").unlink()
         other = CASE + "-another"
         self.write(other + "/plan.json", rc.load(self.root / CASE / "plan.json"))
