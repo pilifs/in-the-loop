@@ -1,0 +1,95 @@
+case=T6 step=parent revision=6c0b7df312e0fb1eaeecab9967e676726ce29057 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: core/spring-boot; landed test classes at this pin: org.springframework.boot.env.OriginTrackedPropertiesLoaderTests
+profile setting skip-buildsrc-tests: applied
+build: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t6-landed-tests-6ed63b51/20261224-034700-proof-04-unicode-par-t6-landed-tests-6ed63b51.001.d50d5b/work/verification/setups/proof-04-unicode-parsing/out/T6/landed-tests/.build-T6-parent-ti8sv4tv/gradle-dist-9.8.1-bin/gradle-9.8.1/bin/gradle -I /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t6-landed-tests-6ed63b51/20261224-034700-proof-04-unicode-par-t6-landed-tests-6ed63b51.001.d50d5b/readiness/28c917a81a786c66/itl-readiness.init.gradle -I /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t6-landed-tests-6ed63b51/20261224-034700-proof-04-unicode-par-t6-landed-tests-6ed63b51.001.d50d5b/work/verification/setups/proof-04-unicode-parsing/out/T6/landed-tests/.build-T6-parent-ti8sv4tv/preload.init.gradle -I /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t6-landed-tests-6ed63b51/20261224-034700-proof-04-unicode-par-t6-landed-tests-6ed63b51.001.d50d5b/work/verification/setups/proof-04-unicode-parsing/out/T6/landed-tests/.build-T6-parent-ti8sv4tv/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t6-landed-tests-6ed63b51/20261224-034700-proof-04-unicode-par-t6-landed-tests-6ed63b51.001.d50d5b/work/verification/setups/proof-04-unicode-parsing/out/T6/landed-tests/.build-T6-parent-ti8sv4tv/mavenlocal-empty -x :buildSrc:test --continue :core:spring-boot:test --tests org.springframework.boot.env.OriginTrackedPropertiesLoaderTests :core:spring-boot:jar :core:spring-boot:itlRuntimeClasspath
+
+Welcome to Gradle 9.8.1!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+> Task :buildSrc:checkFormatMain
+> Task :buildSrc:checkFormatTest
+> Task :buildSrc:checkFormat
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+
+> Task :buildSrc:compileTestJava
+Note: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t6-landed-tests-6ed63b51/20261224-034700-proof-04-unicode-par-t6-landed-tests-6ed63b51.001.d50d5b/work/verification/setups/proof-04-unicode-parsing/out/T6/landed-tests/.build-T6-parent-ti8sv4tv/tree/buildSrc/src/test/java/org/springframework/boot/build/architecture/resources/noloads/ResourceUtilsWithoutLoading.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot:syncJavaTemplates
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:extractLegalResources
+> Task :core:spring-boot:processTestFixturesResources NO-SOURCE
+> Task :core:spring-boot:processTestResources
+> Task :core:spring-boot:itlRuntimeClasspath
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 10 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 12 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot:jar
+> Task :core:spring-boot:compileTestFixturesKotlin NO-SOURCE
+> Task :core:spring-boot:compileTestFixturesJava
+> Task :core:spring-boot:testFixturesClasses
+> Task :core:spring-boot:testFixturesJar
+> Task :core:spring-boot:compileTestKotlin
+> Task :core:spring-boot:compileTestJava
+> Task :core:spring-boot:testClasses
+> Task :core:spring-boot:test
+
+[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t6-landed-tests-6ed63b51/20261224-034700-proof-04-unicode-par-t6-landed-tests-6ed63b51.001.d50d5b/work/verification/setups/proof-04-unicode-parsing/out/T6/landed-tests/.build-T6-parent-ti8sv4tv/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 4m 8s
+35 actionable tasks: 35 executed
+build-exit=0
+{"buildExit": 0, "case": "T6", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.8.jar", "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "parentSide": {"mode": "tests", "ran": 39}, "profile": [{"applied": true, "id": "skip-buildsrc-tests"}], "runtime": {"core/spring-boot": {"entries": 33, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.boot.env.OriginTrackedPropertiesLoaderTests"], "reports": 1, "revision": "6c0b7df312e0fb1eaeecab9967e676726ce29057", "skipped": 0, "step": "parent", "tests": 39}
+binding control on spring-boot-4.0.9-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/boot/env/OriginTrackedPropertiesLoader$CharacterReader.class changed it is not bound
+1 jar(s) kept; changed classes found: 3
