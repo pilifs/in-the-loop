@@ -1002,6 +1002,110 @@
      },
      "points": 1,
      "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+     "id": "I3.6-any-reads",
+     "cls": "com.google.common.jimfs.HistoryStudy",
+     "method": "reads",
+     "params": [
+      [
+       "byte[]",
+       "content"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ]
+     ],
+     "guard": "content.length <= 4 && steps >= 0",
+     "role": "primary",
+     "what": "Any number of reads in any order over any bytes, each single, empty or of up to three. Empty ones give zero and move nothing.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "refute",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 4960,
+     "pointsSha256": "2162be1726f03dde74d1201ad407c6b7d188528cbe9fbfe37ea809e9cbd63a90"
+    },
+    {
+     "id": "I3.7-control",
+     "cls": "com.google.common.jimfs.HistoryStudy",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "off"
+      ]
+     ],
+     "guard": "off == 2",
+     "role": "positive",
+     "what": "An empty read away from the end, on the memory-only stream.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      2
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "points": 1,
+     "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+     "id": "I3.8-false",
+     "cls": "com.google.common.jimfs.HistoryStudy",
+     "method": "endFirst",
+     "params": [
+      [
+       "int",
+       "off"
+      ]
+     ],
+     "guard": "off == 2",
+     "role": "negative",
+     "what": "Reporting the end before looking at the request, there.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "!result",
+      "fix": "result"
+     },
+     "point": [
+      2
+     ],
+     "expected": {
+      "parent": true,
+      "fix": false
+     },
+     "points": 1,
+     "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
     }
    ],
    "receipt": "8f003236ff2411113813180fa6a6b0b2be07ba4fc836b26f227905a1b32773ee",
@@ -1011,6 +1115,7 @@
    },
    "sources": {
     "cases/I3/Study.java": "2531711703aba9e2e664d2aa112d593f0022788da3bc156a247dd4bca94fd627",
+    "cases/I3/com/google/common/jimfs/HistoryStudy.java": "97748cb5a55f2a3a9343cff0e332733e2cc29d9b9e021b3ae8b04c456d4a8dcb",
     "cases/I3/com/google/common/jimfs/MemoryStudy.java": "3b5ba7f809ad12afe0b04fff93349a99e66d01e38b72d2d5b52bb09a2c6eaf2d",
     "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
    }
@@ -1199,6 +1304,242 @@
      },
      "points": 1,
      "pointsSha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+     "id": "I4.6-slice",
+     "cls": "Named",
+     "method": "slice",
+     "params": [
+      [
+       "byte[]",
+       "given"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "first"
+      ],
+      [
+       "int",
+       "second"
+      ],
+      [
+       "int",
+       "sentinel"
+      ]
+     ],
+     "guard": "given.length >= 1 && given.length <= 4 && off >= 0 && off <= 3 && first >= 1 && first <= 4 && second >= 1 && second <= 4 && sentinel >= 0 && sentinel <= 255",
+     "role": "primary",
+     "what": "Exact data, intact neighbours, a quiet end and a readable second entry. Strict over every byte, JVM over {0, 1, 128, 255}.",
+     "strict": true,
+     "cover": "exhaustive",
+     "prediction": {
+      "parent": "refute",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "follows": "I4.1-slice",
+     "why": "US-ASCII is found among the aliases of UTF-8 through a stream, and Charsets reads the JVM's default. The caller names UTF-8 and the startup is observed once.",
+     "options": {
+      "observed": [
+       "org.apache.commons.io.Charsets"
+      ],
+      "runtime": {
+       "charsetLocale": "C.UTF-8"
+      },
+      "unwind": 16,
+      "seconds": 900
+     },
+     "points": 65280,
+     "pointsSha256": "5470a136444baf00312deb2dc1bdc26db9f1446b34ee4a16a7cbd5a3c19253ac"
+    },
+    {
+     "id": "I4.7-corrupt",
+     "cls": "Named",
+     "method": "corrupt",
+     "params": [
+      [
+       "byte[]",
+       "given"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "sentinel"
+      ]
+     ],
+     "guard": "given.length >= 1 && given.length <= 4 && off >= 0 && off <= 3 && sentinel >= 0 && sentinel <= 255",
+     "role": "primary",
+     "what": "A checksum that is off by one is rejected whatever the caller's array held before.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "refute",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "follows": "I4.2-corrupt",
+     "why": "US-ASCII is found among the aliases of UTF-8 through a stream, and Charsets reads the JVM's default. The caller names UTF-8 and the startup is observed once.",
+     "options": {
+      "observed": [
+       "org.apache.commons.io.Charsets"
+      ],
+      "runtime": {
+       "charsetLocale": "C.UTF-8"
+      },
+      "unwind": 16,
+      "seconds": 900
+     },
+     "points": 6800,
+     "pointsSha256": "22cc3a6674c24152635d39fd455ffcb7789dc0efd30267d705722f10c1f8d9b5"
+    },
+    {
+     "id": "I4.8-caller-bytes",
+     "cls": "Named",
+     "method": "callerBytesDecide",
+     "params": [
+      [
+       "byte[]",
+       "given"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "sentinel"
+      ]
+     ],
+     "guard": "given.length >= 1 && given.length <= 4 && off >= 0 && off <= 3 && sentinel >= 0 && sentinel <= 255",
+     "role": "secondary",
+     "what": "The verdict is the sum of the array's first cells, the caller's own among them.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "establish",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "follows": "I4.3-caller-bytes",
+     "why": "US-ASCII is found among the aliases of UTF-8 through a stream, and Charsets reads the JVM's default. The caller names UTF-8 and the startup is observed once.",
+     "options": {
+      "observed": [
+       "org.apache.commons.io.Charsets"
+      ],
+      "runtime": {
+       "charsetLocale": "C.UTF-8"
+      },
+      "unwind": 16,
+      "seconds": 900
+     },
+     "points": 6800,
+     "pointsSha256": "22cc3a6674c24152635d39fd455ffcb7789dc0efd30267d705722f10c1f8d9b5"
+    },
+    {
+     "id": "I4.9-control",
+     "cls": "Named",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "off"
+      ]
+     ],
+     "guard": "off == 0",
+     "role": "positive",
+     "what": "The recorded payload at offset zero.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      0
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "follows": "I4.4-control",
+     "why": "US-ASCII is found among the aliases of UTF-8 through a stream, and Charsets reads the JVM's default. The caller names UTF-8 and the startup is observed once.",
+     "options": {
+      "observed": [
+       "org.apache.commons.io.Charsets"
+      ],
+      "runtime": {
+       "charsetLocale": "C.UTF-8"
+      },
+      "unwind": 16,
+      "seconds": 900
+     },
+     "points": 1,
+     "pointsSha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+     "id": "I4.10-false",
+     "cls": "Named",
+     "method": "acceptsCorrupt",
+     "params": [
+      [
+       "int",
+       "off"
+      ]
+     ],
+     "guard": "off == 0",
+     "role": "negative",
+     "what": "Right bytes alone taken for validation.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      0
+     ],
+     "expected": {
+      "parent": false,
+      "fix": false
+     },
+     "follows": "I4.5-false",
+     "why": "US-ASCII is found among the aliases of UTF-8 through a stream, and Charsets reads the JVM's default. The caller names UTF-8 and the startup is observed once.",
+     "options": {
+      "observed": [
+       "org.apache.commons.io.Charsets"
+      ],
+      "runtime": {
+       "charsetLocale": "C.UTF-8"
+      },
+      "unwind": 16,
+      "seconds": 900
+     },
+     "points": 1,
+     "pointsSha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
     }
    ],
    "receipt": "255da4bf33d480e9e991c6adb1136aa0941865971b1b4174f76c9fcb96d69606",
@@ -1207,6 +1548,7 @@
     "fix": "befbfe070270f61c29e032b51363dfc8c8ef51f1"
    },
    "sources": {
+    "cases/I4/Named.java": "1ed7301e203b31d257ecbce191abb074556b76e6e3854b30c40b8cd1e3f1927b",
     "cases/I4/Study.java": "fddaefd2b91ce5a281ee60dccb6e4ce6f75ed3907beb6c64ea1d0be533261bf9",
     "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
    }

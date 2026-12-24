@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-24T06:40:00.445Z",
-  "duration_seconds": 15368,
+  "ended": "2026-12-24T06:40:12.604Z",
+  "duration_seconds": 15380,
   "stats": {
     "turns": 1,
-    "api_calls": 435,
-    "tool_calls": 597,
+    "api_calls": 436,
+    "tool_calls": 598,
     "tool_errors": 7,
     "compactions": 3,
     "peak_context_tokens": 566547,
     "usage": {
-      "input_tokens": 872,
-      "output_tokens": 732696,
-      "cache_read_input_tokens": 144907783,
-      "cache_creation_input_tokens": 2176221
+      "input_tokens": 874,
+      "output_tokens": 733603,
+      "cache_read_input_tokens": 145461367,
+      "cache_creation_input_tokens": 2177469
     }
   },
   "tools": {
-    "Bash": 589,
+    "Bash": 590,
     "Read": 5,
     "ToolSearch": 2,
     "TaskStop": 1
@@ -81,24 +81,24 @@
     {
       "index": 3,
       "started": "2026-12-24T05:26:45.050Z",
-      "ended": "2026-12-24T06:40:00.445Z",
+      "ended": "2026-12-24T06:40:12.604Z",
       "turns": 0,
-      "api_calls": 117,
+      "api_calls": 118,
       "usage": {
-        "input_tokens": 236,
-        "output_tokens": 178706,
-        "cache_read_input_tokens": 37428297,
-        "cache_creation_input_tokens": 539469
+        "input_tokens": 238,
+        "output_tokens": 179613,
+        "cache_read_input_tokens": 37981881,
+        "cache_creation_input_tokens": 540717
       },
-      "peak_context_tokens": 553586
+      "peak_context_tokens": 554834
     }
   ],
   "log": {
-    "sha256": "041703242af6c9adcea863bece11bc3c9ebe133499c5f8b5ec644ec483b93755",
-    "bytes": 5671777,
-    "lines": 3681,
+    "sha256": "7fab175bca99a426a984488b9f3373f0ec0d6e4e3bdff497b25e6438ee248fde",
+    "bytes": 5677190,
+    "lines": 3687,
     "gzip_bytes": null,
-    "cutId": "c1790e74b36798e9cc2855118d402e4b942836b93eacf168178f0f39db06ed4e",
+    "cutId": "5b2707689ae520e14411f9c0ccba905f0de615ebf21ff99b8a015435fbcfdb1e",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -167,6 +167,14 @@
       "summary": "Start the solver afresh, and ask loop candidates one by one",
       "body": "Two costs kept the checker from finishing proofs with many paths or many relations.\n\nThe solver keeps the gates of every path explored so far. A question about an input that the paths share propagates through all of them, and a model gives each a value, so each path cost more than the one before it: on a reader of CPIO archives a branch on one small input took 95 ms among two million variables. The run now goes on with an empty solver once its calls have gone through as much for nothing as a new one costs. It is given what the next questions depend on, with the circuits and lemmas found for divisions and products. A solver that has worked at refutations for longer than it is large is kept, and so is the one a transcript records. The choice is made by counts, so a run takes the same course on every machine.\n\nWhether an iteration of a loop keeps its candidates was one question for all of them. Which of eleven relations between a reader's counters an input breaks got no answer in 180,000 conflicts, and the eleven one by one took a thousand. They are asked about together for 500 conflicts and then one by one. One without a quick answer waits for the others, and one that gets none for as much work as the run so far is given up.\n\nEffect on the registered questions of proof-03: I1.11 (any reads and skips over a source of any length) 50 s to 21 s, I2.2 9.7 s to 6 s, I3.6 2.3 s to 0.8 s, and I2.4's landing side is proved in 23 to 48 s where no build had finished it.\n\nVerified: python3 lib/tools/test_costs.py run --changed, a clean pass of 2,515 tests, with 70 of 70 replays agreeing. The first run found that giving up a candidate after 10,000 conflicts lost the relation of loops.Cursors.pastTheEnd, which needs 22,000.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "041703242af6c9adcea863bece11bc3c9ebe133499c5f8b5ec644ec483b93755"
+    },
+    {
+      "change_id": "tsqplypnkmzxvrqrtulyotkzzsukovkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register eight successors for Jimfs and the CPIO reader",
+      "body": "I3.6 asks for any number of single, empty and bulk reads of a Jimfs stream over any bytes. It tests whether the relation that holds until a source ends, made for BoundedReader, serves another library. I3.7 and I3.8 are its controls on the memory-only stream.\n\nI4.6 to I4.10 repeat the five questions about the CPIO checksum with two things changed. The caller names the encoding, because the reader's own default is found among the aliases of UTF-8 through a stream, and the startup of commons-io's Charsets is observed once under C.UTF-8. Entries, offsets and claims are unchanged, and the first answers stay as they were.\n\nEach was tried on the checker before it was registered, which registry.py says: the predictions are not blind, and what counts is the run that follows.\n\nmeasure.py passes the observed runtime setting on, and takes a least time for every claim, which the result records.\n\nVerified: registry.py freeze (64 questions, 269,012 JVM points a side), and one run of measure.py on I4.7 and I4.10, where a fresh JVM repeats the parent's witness -66,3,191 and the landing holds at it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7fab175bca99a426a984488b9f3373f0ec0d6e4e3bdff497b25e6438ee248fde"
     }
   ],
   "logs": {
@@ -239,6 +247,15 @@
       "lines": 3681,
       "gzip_bytes": null,
       "cutId": "c1790e74b36798e9cc2855118d402e4b942836b93eacf168178f0f39db06ed4e",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "7fab175bca99a426a984488b9f3373f0ec0d6e4e3bdff497b25e6438ee248fde": {
+      "url": null,
+      "bytes": 5677190,
+      "lines": 3687,
+      "gzip_bytes": null,
+      "cutId": "5b2707689ae520e14411f9c0ccba905f0de615ebf21ff99b8a015435fbcfdb1e",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }

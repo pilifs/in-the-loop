@@ -1,9 +1,10 @@
 """Measure the registered questions of proof-03-stateful-io: every point on a JVM, and the strict claim in the checker.
 
-    python3 measure.py LABEL [--case I1 ...] [--only ID ...] [--no-strict | --no-jvm] [--workers N]
+    python3 measure.py LABEL [--case I1 ...] [--only ID ...] [--no-strict | --no-jvm] [--workers N] [--seconds N]
 
 Both sides run on the archives their readiness receipt names, in its order, each held to its digest. A finite domain is
-asked point by point in a fresh JVM. A refutation counts only when that JVM repeats it. Writes runs/LABEL/CASE/result.json, with the checker's own output beside it in raw.tar.gz.
+asked point by point in a fresh JVM. A refutation counts only when that JVM repeats it. A claim has the time it was
+registered with, or --seconds where that is more. Writes runs/LABEL/CASE/result.json, with the checker's own output beside it in raw.tar.gz.
 """
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -126,14 +127,16 @@ def model(outcome, row):
     return None if None in cells else cells
 
 
-def strict(name, case, row, side, sides, out, checker):
+def strict(name, case, row, side, sides, out, checker, seconds):
     here = sides[side]
     descriptor = ", ".join(p[0] for p in row["params"])
     target = f"{row['cls']}#{row['method']}({descriptor})"
     o = dict(registry.OPTIONS, **row.get("options", {}))
+    o["seconds"] = max(o["seconds"], seconds)
     args = [checker, "prove", target, "--classes", str(here.classes), "--classpath", here.cp, "--engine", o["engine"], "--gaps", o["gaps"],
             "--assume", row["guard"], "--assert", row["post"][side], "--unwind", str(o["unwind"]), "--max-array-length", str(o["array"]),
-            "--timeout", str(o["seconds"]), "--json", *(a for c in o.get("observed", []) for a in ("--observed-initializer", c))]
+            "--timeout", str(o["seconds"]), "--json", *(a for c in o.get("observed", []) for a in ("--observed-initializer", c)),
+            *(("--observed-runtime", json.dumps(o["runtime"])) if "runtime" in o else ())]
     began, raw = time.monotonic(), out / f"{row['id']}.{side}.json"
     with tempfile.TemporaryDirectory(dir=here.work) as cwd:
         try:
@@ -190,6 +193,7 @@ def main():
     parser.add_argument("--no-strict", action="store_true")
     parser.add_argument("--no-jvm", action="store_true")
     parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--seconds", type=int, default=0)
     parser.add_argument("--checker", default=os.environ.get("JVMCONTRACT", str(ROOT / "lib/target/release/jvmcontract")))
     parser.add_argument("--out", type=Path, default=HERE / "runs")
     a = parser.parse_args()
@@ -221,7 +225,7 @@ def main():
                     if not a.no_jvm:
                         asked.append((name, row["id"], side, "jvm", pool.submit(lambda r=row, s=side, t=at: observed(r, s, t.sweep(r, points(r))))))
                     if row["strict"] and not a.no_strict:
-                        asked.append((name, row["id"], side, "strict", pool.submit(strict, name, frozen["cases"][name], row, side, sides[name], out / name / "raw", checker)))
+                        asked.append((name, row["id"], side, "strict", pool.submit(strict, name, frozen["cases"][name], row, side, sides[name], out / name / "raw", checker, a.seconds)))
         for name, id, side, kind, future in asked:
             answers.setdefault(name, {}).setdefault(id, {}).setdefault(side, {})[kind] = future.result()
         digest = sha(checker) if not a.no_strict else None
@@ -229,7 +233,7 @@ def main():
             case = frozen["cases"][name]
             positive = next((r for r in case["checks"] if r["role"] == "positive"), case["checks"][0])
             document = dict(schema="stateful-io-run/v1", label=a.label, case=name, registrationSha256=sha(HERE / "registration.json"),
-                            checkerSha256=digest, job=os.environ.get("VERIFY_JOB_ID"), source=os.environ.get("VERIFY_SOURCE_COMMIT"),
+                            checkerSha256=digest, leastSeconds=a.seconds, job=os.environ.get("VERIFY_JOB_ID"), source=os.environ.get("VERIFY_SOURCE_COMMIT"),
                             deployments={s: dict(archives=at.archives(), subjectFrom=at.origin(case, positive)) for s, at in sides[name].items()},
                             answers=answers.get(name, {}))
             (out / name / "result.json").write_text(json.dumps(document, indent=1) + "\n")

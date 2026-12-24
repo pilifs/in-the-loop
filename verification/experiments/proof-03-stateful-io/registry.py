@@ -64,11 +64,13 @@ DOMAINS.update({
     "I1.12-late-drift": lambda: ((MAX, MAX, m, n, s) for m in (1, 3) for n in (999, 1000, 1001) for s in range(5)),
     "I2.9-any-reads": lambda: product((0, 1, 5, 1000, 70000), (0, 1, 6, 70001)),
     "I5.6-any-empties": lambda: ((b, o, n, k) for b in ((0, 1, 255), ()) for o, n in slices(len(b)) for k in (0, 1, 2, 1000)),
+    "I3.6-any-reads": lambda: ((w, n, s) for w in words((0, 255), 4) for n in (0, 1, 5, 40) for s in range(40)),
 })
 # A domain asked again: of the same method on another delegate, or by a successor.
 for again, first in {"I1.4-capped": "I1.4-full", "I1.10-any-history": "I1.8-any-history", "I6.5-bare": "I6.2-memory", "I7.3-sliced": "I7.2-positioned",
                      "I7.8-from-start": "I7.1-from-start", "I7.9-positioned": "I7.2-positioned", "I7.10-sliced": "I7.2-positioned",
-                     "I7.11-cut-short": "I7.4-cut-short", "I7.12-view-ignored": "I7.5-view-ignored"}.items():
+                     "I7.11-cut-short": "I7.4-cut-short", "I7.12-view-ignored": "I7.5-view-ignored", "I4.6-slice": "I4.1-slice", "I4.7-corrupt": "I4.2-corrupt",
+                     "I4.8-caller-bytes": "I4.3-caller-bytes"}.items():
     DOMAINS[again] = DOMAINS[first]
 
 
@@ -243,6 +245,27 @@ CASES["I6"]["checks"] += [
 CASES["I7"]["checks"] += [follows(ROWS[old], new, STARTED, **AVRO) for old, new in (
     ("I7.1-from-start", "I7.8-from-start"), ("I7.2-positioned", "I7.9-positioned"), ("I7.3-sliced", "I7.10-sliced"), ("I7.4-cut-short", "I7.11-cut-short"),
     ("I7.5-view-ignored", "I7.12-view-ignored"), ("I7.6-control", "I7.13-control"), ("I7.7-false", "I7.14-false"))]
+# Later in cycle 1, again after a try of each on the checker as it then was. The histories of I3 ask whether the relation that
+# holds until a source ends, made for I1, serves another library.
+JIMFS = "com.google.common.jimfs.HistoryStudy"
+CASES["I3"]["checks"] += [
+    q("I3.6-any-reads", "reads", [["byte[]", "content"], [I, "steps"], [I, "script"]], "content.length <= 4 && steps >= 0", R, E,
+      "Any number of reads in any order over any bytes, each single, empty or of up to three. Empty ones give zero and move nothing.",
+      cls=JIMFS, **ONE),
+    control("I3.7-control", "control", "off", 2, "An empty read away from the end, on the memory-only stream.", cls=JIMFS),
+    control("I3.8-false", "endFirst", "off", 2, "Reporting the end before looking at the request, there.", cls=JIMFS, parent=True, fix=False)]
+# The reader looks its default encoding up among the aliases of UTF-8 through a stream. Named gives the encoding, and Charsets,
+# which reads the JVM's default one, is observed once under C.UTF-8. The entries, offsets and claims are the same.
+NAMED = dict(cls="Named", options=dict(observed=["org.apache.commons.io.Charsets"], runtime=dict(charsetLocale="C.UTF-8"), unwind=16, seconds=900),
+             why="US-ASCII is found among the aliases of UTF-8 through a stream, and Charsets reads the JVM's default. The caller names UTF-8 and the startup is observed once.")
+GIVEN = "given.length >= 1 && given.length <= 4 && off >= 0 && off <= 3 && sentinel >= 0 && sentinel <= 255"
+PAYLOAD = [["byte[]", "given"], [I, "off"], [I, "sentinel"]]
+CASES["I4"]["checks"] += [
+    follows(ROWS["I4.1-slice"], "I4.6-slice", params=[["byte[]", "given"], [I, "off"], [I, "first"], [I, "second"], [I, "sentinel"]],
+            guard=GIVEN.replace(" && sentinel >= 0", " && first >= 1 && first <= 4 && second >= 1 && second <= 4 && sentinel >= 0"), **NAMED),
+    follows(ROWS["I4.2-corrupt"], "I4.7-corrupt", params=PAYLOAD, guard=GIVEN, **NAMED),
+    follows(ROWS["I4.3-caller-bytes"], "I4.8-caller-bytes", params=PAYLOAD, guard=GIVEN, **NAMED),
+    follows(ROWS["I4.4-control"], "I4.9-control", **NAMED), follows(ROWS["I4.5-false"], "I4.10-false", **NAMED)]
 
 
 def sha(path):
