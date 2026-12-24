@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-24T03:12:18.714Z",
-  "duration_seconds": 3162875,
+  "ended": "2026-12-24T03:13:11.845Z",
+  "duration_seconds": 3162929,
   "stats": {
     "turns": 1135,
-    "api_calls": 13478,
-    "tool_calls": 12161,
+    "api_calls": 13480,
+    "tool_calls": 12162,
     "tool_errors": 120,
     "compactions": 59,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 132019,
-      "output_tokens": 10006001,
-      "cache_read_input_tokens": 4197075052,
-      "cache_creation_input_tokens": 29693391
+      "input_tokens": 132023,
+      "output_tokens": 10006481,
+      "cache_read_input_tokens": 4197791925,
+      "cache_creation_input_tokens": 29694753
     }
   },
   "tools": {
-    "Bash": 11133,
+    "Bash": 11134,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 127,
@@ -1043,24 +1043,24 @@
     {
       "index": 59,
       "started": "2026-12-23T22:28:11.427Z",
-      "ended": "2026-12-24T03:12:18.714Z",
+      "ended": "2026-12-24T03:13:11.845Z",
       "turns": 0,
-      "api_calls": 129,
+      "api_calls": 131,
       "usage": {
-        "input_tokens": 324,
-        "output_tokens": 68329,
-        "cache_read_input_tokens": 34291055,
-        "cache_creation_input_tokens": 329725
+        "input_tokens": 328,
+        "output_tokens": 68809,
+        "cache_read_input_tokens": 35007928,
+        "cache_creation_input_tokens": 331087
       },
-      "peak_context_tokens": 357977
+      "peak_context_tokens": 359339
     }
   ],
   "log": {
-    "sha256": "510f1afed59973aa727c4e1c11e58af8739876bdfde8d2c4d0d679f66de3a27c",
-    "bytes": 71720766,
-    "lines": 69237,
+    "sha256": "7f0db5a166fb39d4d83fd1105561e7d540831590165f1ce503e16ccee49415e4",
+    "bytes": 71726851,
+    "lines": 69252,
     "gzip_bytes": null,
-    "cutId": "711b3a08165fa3d72c42372516bddb55f769ce879fd3fdd983db5bbbe56f8f3b",
+    "cutId": "5b3eede09cc373478129bd0754c9564777b57a28d52b13a94132a5cbdf1de253",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -46962,6 +46962,14 @@
       "summary": "Unpack a job's tree without holding it in memory",
       "body": "For every job the runner read the whole git archive of the job's commit into its own memory and then gave it to tar. The archive of this repository is 3.8 GB, and joining the pieces briefly took twice that. On 2026-12-24 at 03:00Z eight proof jobs of proof-01-arithmetic started in the same second, and the runner grew to 45 GB. The machine has 105 GB, the memory budget hands out up to 68 GiB of it to jobs, and it doesn't know about this. The runner may start 13 jobs at once.\n\nNow git writes straight into tar. For the same commit the runner stays at 31 MB, and all 106,352 files equal the commit. A failure of git or of tar is still reported as before.\n\nTested: three new tests, of which the one on memory fails on the old code. All 167 affected test targets pass, the slow ones too. test_readiness.py (parallel downloads, timing) needed its automatic second try on the busy machine and passes alone.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "510f1afed59973aa727c4e1c11e58af8739876bdfde8d2c4d0d679f66de3a27c"
+    },
+    {
+      "change_id": "omvlvpmutttuzpoklqluqkuoqpqrsmsv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "7f0db5a166fb39d4d83fd1105561e7d540831590165f1ce503e16ccee49415e4"
     }
   ],
   "logs": {
@@ -59199,6 +59207,15 @@
       "lines": 69237,
       "gzip_bytes": null,
       "cutId": "711b3a08165fa3d72c42372516bddb55f769ce879fd3fdd983db5bbbe56f8f3b",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "7f0db5a166fb39d4d83fd1105561e7d540831590165f1ce503e16ccee49415e4": {
+      "url": null,
+      "bytes": 71726851,
+      "lines": 69252,
+      "gzip_bytes": null,
+      "cutId": "5b3eede09cc373478129bd0754c9564777b57a28d52b13a94132a5cbdf1de253",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

@@ -3982,6 +3982,14 @@
       "summary": "Unpack a job's tree without holding it in memory",
       "body": "For every job the runner read the whole git archive of the job's commit into its own memory and then gave it to tar. The archive of this repository is 3.8 GB, and joining the pieces briefly took twice that. On 2026-12-24 at 03:00Z eight proof jobs of proof-01-arithmetic started in the same second, and the runner grew to 45 GB. The machine has 105 GB, the memory budget hands out up to 68 GiB of it to jobs, and it doesn't know about this. The runner may start 13 jobs at once.\n\nNow git writes straight into tar. For the same commit the runner stays at 31 MB, and all 106,352 files equal the commit. A failure of git or of tar is still reported as before.\n\nTested: three new tests, of which the one on memory fails on the old code. All 167 affected test targets pass, the slow ones too. test_readiness.py (parallel downloads, timing) needed its automatic second try on the busy machine and passes alone.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a7062a4b57c9c329bc5fe13631fc5fe56e217fbdddb4e3f3bb82547dfb08cb31"
+    },
+    {
+      "change_id": "omvlvpmutttuzpoklqluqkuoqpqrsmsv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "a7062a4b57c9c329bc5fe13631fc5fe56e217fbdddb4e3f3bb82547dfb08cb31"
     }
   ],
   "logs": {
