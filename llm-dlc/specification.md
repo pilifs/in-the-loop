@@ -213,6 +213,7 @@ python3 llm-dlc/tools/sync.py init      # once per clone: jj file-size limit and
 jj trace-commit -m "Summary line" -m "Body"   # finish @; its message and its manifest point at the same log
 jj trace-push --bookmark main          # record outstanding traces, upload, check, push; leaves @ empty
 python3 llm-dlc/tools/sync.py check     # verify hashes, trailers (in the history of @) and redaction
+python3 llm-dlc/tools/sync.py check --from REV  # only the trace lines and logs that the commits after REV bring, as a run asks at its end
 python3 llm-dlc/tools/sync.py check --rendered  # and that every generated file is what its inputs give, as a promotion asks
 python3 llm-dlc/tools/sync.py render    # bring the summaries, metrics, index and overview up to date now (the same as `sync`)
 python3 llm-dlc/tools/sync.py trace REV # what a commit's LLM-Trace line resolves to: session, summary, and the log's state
