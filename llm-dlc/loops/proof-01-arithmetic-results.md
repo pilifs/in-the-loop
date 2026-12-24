@@ -1,10 +1,12 @@
 # Proof 01 · Prove the arithmetic behind an optimization
 
-**Whole days between two offset dates are now decided for every two dates Java has.** ThreeTen-Extra corrected `OffsetDate.until`. The checker proves the corrected version for any two of the 730 billion dates of `LocalDate` with any two offsets to the second, and finds a pair on which the old version is wrong. Each side takes 7 to 10 s in a local probe, and both had been open after 1,200 s. [The official run is queued](../../verification/batches/proof-01-calendar.json).
+**A claim about any date is now decided in seconds, and one about any timestamp too.** ThreeTen-Extra corrected `OffsetDate.until`. The checker proves the corrected version for any two of the 730 billion dates of `LocalDate` with any two offsets to the second, and finds a pair on which the old version is wrong. The official runs took 6 and 9 s. Both rows had been open after 1,200 s.
 
-Over all seven merges, 110 of the 116 registered rows are settled by collected jobs, against 43 at the start of this brief. With the runs that are queued it is 113. The other three [have their first barrier below](#what-stays-open).
+The same reasoning then went to another project. Avro turns numbers into dates and timestamps and back. These conversions are right for every `int` and every `long`, checked against a reference that uses no date class. That took 0.2 to 11 s in local probes, and [the official runs are queued](../../verification/batches/proof-01-timestamps.json).
 
-The limits: the proof is about the bytecode of the landing and of JDK 21.0.13, without the text of a date or a clock. The rule behind it needs a `long` parameter for the day.
+Over all seven merges, official runs settle 113 of the 116 rows that were registered at the start, against 43 on the first checker. The other three [have their first barrier below](#what-stays-open).
+
+The limits: the proofs are about the bytecode of each merge and of JDK 21.0.13, without the text of a date or a clock. A claim that ties two dates together by more than their distance, such as the months between them, can stay open.
 
 To inspect the evidence, run `python3 verification/experiments/proof-01-arithmetic/results.py`. It lists every row with its first and its newest answer, read from the collected jobs. Add a case, or `--open` for the open rows.
 
@@ -12,7 +14,9 @@ To inspect the evidence, run `python3 verification/experiments/proof-01-arithmet
 |---|---|---|---|
 | [Printed numbers of Jackson](#a2--a-faster-division-by-1000) | Open | Proved in 2 to 3 s | The helper's multiplication and shift is the division by 1,000 for every nonnegative int. A multiplier or a shift off by one is refuted. |
 | [`Long` fields of `BitField`](#a1--unsigned-fields-in-signed-holders) | 1 of 21 rows | 21 of 21, each in 0.5 s at most | The corrected `getValue` is right for every holder and every shift. The parent fails first at −1. |
-| [Any two offset dates](#a5--whole-units-in-either-direction) | Open | Proved in 7 s, in a local probe | The corrected `until` counts whole days right for every two dates and every two offsets to the second. The parent is refuted. |
+| [Any two offset dates](#a5--whole-units-in-either-direction) | Open | Proved in 6 s | The corrected `until` counts whole days right for every two dates and every two offsets to the second. The parent is refuted. Weeks are decided too, in a local probe. |
+| [Avro's dates and timestamps](#dates-and-timestamps-for-every-value) | Open | Proved in 0.2 to 11 s, in local probes | Every number of days, milliseconds or microseconds comes back, and becomes the date and the time that an independent count gives. |
+| [A grid of 1,024 divisions](#a3--reduce-the-quotient-before-narrowing) | Open | Proved in 2 s | The corrected `Fraction.divideBy` agrees with exact arithmetic on all pairs of the 32 registered fractions. |
 | [An Avro duration](#a4--three-unsigned-words-with-independent-units) | Open | Proved in 0.03 s | Three arbitrary unsigned words survive reading and writing. Swapped words and a signed read are refuted. |
 | [A NaN of any encoding](#a6--a-nan-search-without-committing-to-a-payload) | Open for a difference that is NaN | 16 of 16 | The checker answers only where every encoding the JVM may choose gives the same result. Two claims that depend on the encoding stay open, as they should. |
 | [Two versions of `pow`](#a7--confine-the-change-to-the-minimum-representable-power) | Out of time | Proved in 53 s | The change is confined to (−2, 63), for every base and every nonnegative exponent. |
@@ -33,18 +37,21 @@ Each change is a shared step. None names a library, and none adds an assumption:
 | **Byte buffers over an array** read and write words in either order. `c74220af2abc` | A4 | Bulk copies of a view, a claim on the machine's own byte order. |
 | **Overflow from the leading bits** of the factors, and circuits no wider than their operands. `2a47645bfade` | A7. The narrow divider also cut the measured claims of A2 and A5 to between a tenth and a half of their time. | A product of three free words can still stay open. |
 | **A sum divided by a constant** gives its parts back without a divider: `(d * u + s) / d` is `u` and what is left of `s`. `e9965a1e54fc` | A5, whose dates divide such sums six times each | A sum that may wrap, or one with no multiple of the divisor. A negative sum is rounded the way the JVM does. |
-| **Few inputs are tried, not searched.** Where a guard leaves at most 4,096 inputs, every circuit is evaluated at all of them, 64 at a time. `0ef083c7dc64` | A3 for its 1,024 pairs, then A5 unchanged for its 425 pairs. Both are local probes, [queued](../../verification/batches/proof-01-inputs.json). | More inputs, a parameter the guard does not compare with constants. The solver answers as before. |
-| **A day is whole cycles and a position in one.** The calendar repeats every 146,097 days. The cycles cancel as sums, and what is left is tried at every position. `f40a7c32079a` | A5, for every two dates. The rules it rests on also cut Avro's conversion of any `long` of milliseconds to an `Instant` and back from 37 s to 0.4 s. All of these are local probes, [A5 is queued](../../verification/batches/proof-01-calendar.json). | An `int` parameter, a day that is itself computed from seconds, more than 1,048,576 positions, a formula that is wrong at one position. |
+| **Few inputs are tried, not searched.** Where a guard leaves at most 4,096 inputs, every circuit is evaluated at all of them, 64 at a time. `0ef083c7dc64` | A3 for its 1,024 pairs, then A5 unchanged for its 425 pairs, from about a minute to half a second at most. | More inputs, a parameter the guard does not compare with constants. The solver answers as before. |
+| **A day is whole cycles and a position in one.** The calendar repeats every 146,097 days. The cycles cancel as sums, and what is left is tried at every position. `f40a7c32079a` | A5, for every two dates. | More than 1,048,576 positions, a formula that is wrong at one position. |
+| **An input in its own units.** Where the day is computed from seconds or milliseconds, in any time zone, the input is written as days, seconds and what is left. An `int` is written as the `long` it widens to. Weeks follow from days that the code has counted already. `ea71bf131bc2` | A4, for all of Avro's date and timestamp conversions. A5, for weeks between every two dates. Both are local probes, [queued](../../verification/batches/proof-01-timestamps.json). | An input with fewer than 4,096 days, what depends on the positions of two dates at once. |
 
-The step that made A2 possible was tried next on A4, unchanged, and settled the address arithmetic there. The overflow rule was built for A7 and then also proved the last two circuits equal to the JDK's bytecode, which the test had to leave out before. Trying every input was built for A3, where 1,024 inputs had become large merged choices, and then cut the date grids of A5 from about 13 s to half a second.
+The step that made A2 possible was tried next on A4, unchanged, and settled the address arithmetic there. The overflow rule was built for A7 and then also proved the last two circuits equal to the JDK's bytecode, which the test had to leave out before. Trying every input was built for A3, where 1,024 inputs had become large merged choices, and then cut the date grids of A5. The rule for calendars was built for A5 and tried next on Avro's conversions, where it failed at first: the day was an `int` there, or came out of milliseconds. That is what the rule for units adds.
 
 **Rules that were too broad, and what caught them.** A first model of zone offsets took a constant offset beside a symbolic one for a different object, and the interpreter refuted the resulting counterexample. A first overflow rule judged int products apart from the long product the program computes itself, and two easy claims became hard. A check for overflow by `c / a != b` alone looks complete and misses −1 times the least int. The checker finds that pair in 0.02 s. The identity `(s * 1000 + ms) / 1000 == s` looks safe for seconds and milliseconds. It fails for second −1 with 1 millisecond, because the JVM rounds toward zero, and for second 9,223,372,036,854,775 from 808 milliseconds on, where the sum wraps. Both are found in 0.03 s, and up to one second less it is proved. The rule for calendars had a gap of its own: where paths meet, it could leave out a condition because others implied it that followed from nothing else. Reading the merge again for a deliberately broken version showed it. It is fixed, with a test that fails without the fix.
+
+**Two false twins of a calendar.** The reference for Avro's dates counts days from March and divides the day of an era by 1,460. With 1,461 it is wrong on the leap days alone, 49 of the 73,051 days around 1970. The checker refutes it in 0.8 s, on day 1,615,937,338. Dividing milliseconds by 86,400,000 gives the day, except before 1970, where the division cuts off. That is refuted in 1.1 s.
 
 ## What it costs
 
 Both checkers had the same inputs, bounds, 120 s a row and the same job limits. The baseline's early stops cost nothing, so the rows it did search are the fair comparison.
 
-<!-- costs:A2.exact/fix,A2.short-range/fix,A2.no-advantage/fix,A2.3/fix,A3.1/fix,A3.6/parent,A5.5/fix,A6.1/fix,A7.6/pair -->
+<!-- costs:A2.exact/fix,A2.short-range/fix,A2.no-advantage/fix,A2.3/fix,A3.1/fix,A3.6/parent,A5.1/fix,A5.6/fix,A6.1/fix,A7.6/pair -->
 
 | Row | Checker | Answer | Elapsed | CPU | Peak memory | Solver calls | Clauses | Circuits built |
 |---|---|---|---|---|---|---|---|---|
@@ -57,21 +64,23 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 | A2.3 fix | baseline | open | 0.03 s | 0.02 s | 30 MB | 7 | 559 | 0 of 0 |
 | A2.3 fix | newest | proved | 2.57 s | 2.56 s | 74 MB | 2,291 | 161,457 | 12 of 12 |
 | A3.1 fix | baseline | open | 120.17 s | 120.04 s | 322 MB | 1,718 | 802,212 | 4 of 4 |
-| A3.1 fix | newest | open | 120.29 s | 118.21 s | 257 MB | 1,644 | 683,526 | 4 of 4 |
+| A3.1 fix | newest | proved | 2.02 s | 2.02 s | 45 MB | 652 | 58,144 | 0 of 0 |
 | A3.6 parent | baseline | open | 120.37 s | 120.23 s | 513 MB | 2,451 | 1,892,662 | 52 of 78 |
-| A3.6 parent | newest | open | 120.42 s | 117.85 s | 348 MB | 2,188 | 1,682,696 | 46 of 69 |
-| A5.5 fix | baseline | open | 0.04 s | 0.03 s | 29 MB | 6 | 631 | 0 of 0 |
-| A5.5 fix | newest | proved | 13.65 s | 13.64 s | 193 MB | 250 | 568,701 | 34 of 59 |
+| A3.6 parent | newest | open | 120.24 s | 120.23 s | 322 MB | 4,034 | 1,321,993 | 88 of 132 |
+| A5.1 fix | baseline | open | 0.03 s | 0.03 s | 29 MB | 30 | 1,123 | 0 of 0 |
+| A5.1 fix | newest | proved | 0.27 s | 0.27 s | 38 MB | 101 | 5,008 | 0 of 84 |
+| A5.6 fix | baseline | open | 0.05 s | 0.04 s | 29 MB | 8 | 2,127 | 0 of 0 |
+| A5.6 fix | newest | proved | 6.00 s | 5.99 s | 82 MB | 83 | 153,381 | 28 of 42 |
 | A6.1 fix | baseline | proved | 9.31 s | 9.22 s | 104 MB | 4,475 | 205,297 | 0 of 0 |
 | A6.1 fix | newest | proved | 10.92 s | 10.28 s | 101 MB | 4,475 | 205,297 | 0 of 0 |
 | A7.6 pair | baseline | open | 121.03 s | 115.70 s | 151 MB | 14 | 281,963 | 0 of 0 |
 | A7.6 pair | newest | proved | 53.01 s | 53.37 s | 546 MB | 857 | 2,384,437 | 41 of 62 |
 
-29 rows that the baseline decided were asked again, 0 came out differently. They took 25.1 s before and 32.3 s now. Slower by half or more: A6.floats fix 3.78 to 5.91 s.
+29 rows that the baseline decided were asked again, 0 came out differently. They took 25.1 s before and 31.2 s now. Slower by half or more: A6.floats fix 3.78 to 5.91 s.
 
 <!-- end -->
 
-`A2.no-advantage` was registered as the hard case where the reciprocal rule does not help: the multiplier is split in two halves. The word sums now settle it, so it no longer is one. The identity `(a + b) * (a - b) == a * a - b * b` over ints is open on both checkers in a local probe and will be registered in its place.
+`A2.no-advantage` was registered as the hard case where the reciprocal rule does not help: the multiplier is split in two halves. The word sums now settle it, so it no longer is one. Two others are registered in its place, and both are open after 60 s on the first checker and on this one. `A2.no-advantage-2` is `(a + b) * (a - b) == a * a - b * b` for every two ints. `A5.no-advantage` adds the months between two dates to the earlier one, for every two dates. It depends on both days of the cycle at once, and trying all pairs of these is out of reach.
 
 ## A1 · Unsigned fields in signed holders
 
@@ -139,6 +148,7 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 | A2.n-tail | parent | the cell after the text | refute | open 0.03 s, 30 MB | refuted 0.15 s, 37 MB | sums |
 | A2.n-tail | fix | the cell after the text | refute | open 0.03 s, 30 MB | refuted 0.21 s, 39 MB | sums |
 | A2.no-advantage | fix | every nonnegative int, with the multiplier split in two | establish | open 120.07 s, 62 MB | proved 0.03 s, 30 MB | sums |
+| A2.no-advantage-2 | fix | every two ints | undecided | not asked | not asked |  |
 
 <!-- end -->
 
@@ -146,28 +156,28 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 
 [Commons Lang #1865](https://github.com/apache/commons-lang/pull/1865) · `ef7586831c78` → `355f246760ca`
 
-**Partly settled.** The parent is refuted on the grid, at the two least divisors and for a free numerator over the least int. The landing is proved for those two divisors, for zero dividends and divisors, and for a quotient no int pair can hold. Open are its 1,024 pairs as one claim and the claims with a free numerator. The JVM ran all 1,024 pairs on both sides: 54 differ from exact arithmetic on the parent and none on the landing.
+**Settled but for a free numerator.** On all 1,024 pairs of the 32 registered fractions, the landing gives the exact quotient or the overflow that is due, and the parent is refuted. The landing is also proved for the two least divisors, for zero dividends and divisors, and for a quotient no int pair can hold. Open are the claims in which the numerator is any int. The JVM ran all 1,024 pairs on both sides: 54 differ from exact arithmetic on the parent and none on the landing.
 
 <!-- results:A3 -->
 
 | ID | Side | Domain | Registered | Baseline | Newest | Job label |
 |---|---|---|---|---|---|---|
-| A3.1 | parent | all 1,024 pairs of the 32 registered fractions | refute | refuted 0.25 s, 37 MB | refuted 0.43 s, 37 MB | integers |
-| A3.1 | fix | all 1,024 pairs of the 32 registered fractions | establish | open 120.17 s, 322 MB | open 120.29 s, 257 MB | integers |
-| A3.2 | parent | 32 dividends, divisors MIN/2 and -1073741824/1 | refute | refuted 0.14 s, 37 MB | refuted 0.15 s, 37 MB | integers |
-| A3.2 | fix | 32 dividends, divisors MIN/2 and -1073741824/1 | establish | proved 0.11 s, 30 MB | proved 0.17 s, 30 MB | integers |
-| A3.3 | parent | 0 / (MIN/1) | refute | refuted 0.14 s, 36 MB | refuted 0.15 s, 37 MB | integers |
-| A3.3 | fix | 0 / (MIN/1) | establish | proved 0.05 s, 30 MB | proved 0.06 s, 30 MB | integers |
-| A3.4 | parent | 1 / (MIN/1), which no int pair represents | establish | proved 0.04 s, 30 MB | proved 0.05 s, 30 MB | integers |
-| A3.4 | fix | 1 / (MIN/1), which no int pair represents | establish | proved 0.04 s, 30 MB | proved 0.04 s, 30 MB | integers |
-| A3.5 | parent | every zero divisor of the grid | establish | proved 0.29 s, 30 MB | proved 0.28 s, 30 MB | integers |
-| A3.5 | fix | every zero divisor of the grid | establish | proved 0.30 s, 30 MB | proved 0.28 s, 30 MB | integers |
-| A3.6 | parent | every int numerator, 48 choices of the other three terms with \|b*c\| at most 6 | establish | open 120.37 s, 513 MB | open 120.42 s, 348 MB | integers |
-| A3.6 | fix | every int numerator, 48 choices of the other three terms with \|b*c\| at most 6 | establish | open 120.09 s, 104 MB | open 120.08 s, 102 MB | integers |
-| A3.7 | parent | every int numerator over 1, divided by MIN/1 | refute | refuted 0.14 s, 37 MB | refuted 0.17 s, 37 MB | integers |
-| A3.7 | fix | every int numerator over 1, divided by MIN/1 | establish | open 0.03 s, 30 MB | open 120.16 s, 209 MB | integers |
-| A3.n-returns | parent | a checker that always returns a value | refute | refuted 0.15 s, 36 MB | refuted 0.17 s, 37 MB | integers |
-| A3.n-returns | fix | a checker that always returns a value | refute | refuted 0.19 s, 37 MB | refuted 0.17 s, 37 MB | integers |
+| A3.1 | parent | all 1,024 pairs of the 32 registered fractions | refute | refuted 0.25 s, 37 MB | refuted 0.14 s, 37 MB | inputs |
+| A3.1 | fix | all 1,024 pairs of the 32 registered fractions | establish | open 120.17 s, 322 MB | proved 2.02 s, 45 MB | inputs |
+| A3.2 | parent | 32 dividends, divisors MIN/2 and -1073741824/1 | refute | refuted 0.14 s, 37 MB | refuted 0.09 s, 37 MB | inputs |
+| A3.2 | fix | 32 dividends, divisors MIN/2 and -1073741824/1 | establish | proved 0.11 s, 30 MB | proved 0.06 s, 30 MB | inputs |
+| A3.3 | parent | 0 / (MIN/1) | refute | refuted 0.14 s, 36 MB | refuted 0.07 s, 37 MB | inputs |
+| A3.3 | fix | 0 / (MIN/1) | establish | proved 0.05 s, 30 MB | proved 0.03 s, 30 MB | inputs |
+| A3.4 | parent | 1 / (MIN/1), which no int pair represents | establish | proved 0.04 s, 30 MB | proved 0.03 s, 30 MB | inputs |
+| A3.4 | fix | 1 / (MIN/1), which no int pair represents | establish | proved 0.04 s, 30 MB | proved 0.03 s, 30 MB | inputs |
+| A3.5 | parent | every zero divisor of the grid | establish | proved 0.29 s, 30 MB | proved 0.13 s, 30 MB | inputs |
+| A3.5 | fix | every zero divisor of the grid | establish | proved 0.30 s, 30 MB | proved 0.13 s, 30 MB | inputs |
+| A3.6 | parent | every int numerator, 48 choices of the other three terms with \|b*c\| at most 6 | establish | open 120.37 s, 513 MB | open 120.24 s, 322 MB | inputs |
+| A3.6 | fix | every int numerator, 48 choices of the other three terms with \|b*c\| at most 6 | establish | open 120.09 s, 104 MB | open 120.05 s, 116 MB | inputs |
+| A3.7 | parent | every int numerator over 1, divided by MIN/1 | refute | refuted 0.14 s, 37 MB | refuted 0.10 s, 37 MB | inputs |
+| A3.7 | fix | every int numerator over 1, divided by MIN/1 | establish | open 0.03 s, 30 MB | open 120.04 s, 130 MB | inputs |
+| A3.n-returns | parent | a checker that always returns a value | refute | refuted 0.15 s, 36 MB | refuted 0.09 s, 37 MB | inputs |
+| A3.n-returns | fix | a checker that always returns a value | refute | refuted 0.19 s, 37 MB | refuted 0.08 s, 37 MB | inputs |
 
 <!-- end -->
 
@@ -176,6 +186,16 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 [Avro #2520](https://github.com/apache/avro/pull/2520) · `119c3fc99203` → `abe6d421e82f`
 
 **Settled.** Every three words together are read and written unchanged, each in its own field, on a machine of either byte order. The parent has no such class, so only the twelve physical bytes are asked of both sides. That is a missing API and no behavior.
+
+### Dates and timestamps for every value
+
+These rows were [registered later](../../verification/experiments/proof-01-arithmetic/registration.calendar.json), after local probes had answered them. They ask whether the rule for calendars carries over to a project it was not made for. The pull request does not touch this code, and both of its versions have it.
+
+- **Out and back.** Every `int` of days, and every `long` of milliseconds or microseconds, comes back from the date, the instant or the local time it is turned into. The slowest of these takes 11 s.
+- **Against an independent count.** The date has the year, month and day that counting from March in eras of 400 years gives, for every `int`, in 0.2 s. The local time has that date and the hour, minute, second and nanosecond left of the day, for every `long`, in 1.5 s.
+- **Before.** The first checker stops at the first call of `java.time`. The checker of the last commit, which runs those classes and knows whole days only, left eight of the nine questions open after 60 s.
+
+On the JVM, 3 million sampled values agree on both versions.
 
 <!-- results:A4 -->
 
@@ -191,6 +211,24 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 | A4.3 | fix | every three words, written | establish | open 0.03 s, 36 MB | proved 0.04 s, 37 MB | words |
 | A4.n-swapped | fix | months and days exchanged | refute | open 0.03 s, 36 MB | refuted 0.18 s, 91 MB | words |
 | A4.n-signed | fix | a word read with its sign | refute | open 0.03 s, 36 MB | refuted 0.17 s, 91 MB | words |
+| A4.4 | parent | every int as a day, and back | establish | not asked | not asked |  |
+| A4.4 | fix | every int as a day, and back | establish | not asked | not asked |  |
+| A4.5 | parent | every int as a day, against the count from March | establish | not asked | not asked |  |
+| A4.5 | fix | every int as a day, against the count from March | establish | not asked | not asked |  |
+| A4.6 | parent | every long of milliseconds, and back | establish | not asked | not asked |  |
+| A4.6 | fix | every long of milliseconds, and back | establish | not asked | not asked |  |
+| A4.7 | parent | every long of microseconds, and back | establish | not asked | not asked |  |
+| A4.7 | fix | every long of microseconds, and back | establish | not asked | not asked |  |
+| A4.8 | parent | every long of local milliseconds, and back | establish | not asked | not asked |  |
+| A4.8 | fix | every long of local milliseconds, and back | establish | not asked | not asked |  |
+| A4.9 | parent | every long of local microseconds, and back | establish | not asked | not asked |  |
+| A4.9 | fix | every long of local microseconds, and back | establish | not asked | not asked |  |
+| A4.10 | parent | every long of local milliseconds: date, hour, minute, second and nanosecond | establish | not asked | not asked |  |
+| A4.10 | fix | every long of local milliseconds: date, hour, minute, second and nanosecond | establish | not asked | not asked |  |
+| A4.n-slip | parent | the same count with 1,461 in place of 1,460 | refute | not asked | not asked |  |
+| A4.n-slip | fix | the same count with 1,461 in place of 1,460 | refute | not asked | not asked |  |
+| A4.n-cut | parent | the day by a division, which cuts off before 1970 | refute | not asked | not asked |  |
+| A4.n-cut | fix | the day by a division, which cuts off before 1970 | refute | not asked | not asked |  |
 
 <!-- end -->
 
@@ -198,26 +236,32 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 
 [ThreeTen-Extra #433](https://github.com/ThreeTen/threeten-extra/pull/433) · `9b5e316f5fad` → `cad4ef4bdf20`
 
-**Settled, the last row by a local probe.** The landing counts whole days and weeks toward zero on the registered grid, in both directions and at the first and last date. Whole days are right for every two dates of `LocalDate` and every two offsets to the second. The checker establishes that in 7 s and refutes the parent in 10 s, at epoch days 173,097,212,007 and −153,194,494,823 with offsets of 1,024 and 64,448 seconds. The parent rounds down, which is proved on the grid too, and fails at the extremes with a `DateTimeException`. The table shows the last collected jobs, in which this row was still open. In 100,000 random pairs on the JVM, 28,487 differ on the parent and none on the landing.
+**Settled.** The landing counts whole days and weeks toward zero on the registered grid, in both directions and at the first and last date. Whole days are right for every two dates of `LocalDate` and every two offsets to the second. The parent rounds down, which is proved on the grid too, and fails at the extremes with a `DateTimeException`. In 100,000 random pairs on the JVM, 28,487 differ on the parent and none on the landing.
+
+Whole weeks between every two dates were asked later. Local probes prove them on the landing in 9 s and refute the parent in 13 s. Rounding down in place of toward zero is refuted on the landing.
 
 <!-- results:A5 -->
 
 | ID | Side | Domain | Registered | Baseline | Newest | Job label |
 |---|---|---|---|---|---|---|
-| A5.1 | parent | epoch day 10957, deltas -8 to 8, five offsets on each date, DAYS | refute | open 0.03 s, 29 MB | refuted 2.43 s, 108 MB | dates |
-| A5.1 | fix | epoch day 10957, deltas -8 to 8, five offsets on each date, DAYS | establish | open 0.03 s, 29 MB | proved 59.08 s, 286 MB | dates |
-| A5.2 | parent | the same 425 pairs, WEEKS | refute | open 0.03 s, 29 MB | refuted 4.87 s, 110 MB | dates |
-| A5.2 | fix | the same 425 pairs, WEEKS | establish | open 0.04 s, 29 MB | proved 72.28 s, 309 MB | dates |
-| A5.3 | parent | OffsetDate.MIN and MAX, both directions, DAYS and WEEKS | refute | open 0.04 s, 29 MB | refuted 0.15 s, 37 MB | dates |
-| A5.3 | fix | OffsetDate.MIN and MAX, both directions, DAYS and WEEKS | establish | open 0.04 s, 29 MB | proved 0.07 s, 29 MB | dates |
-| A5.4 | parent | the same 425 pairs, both units, both directions | refute | open 0.04 s, 29 MB | refuted 2.30 s, 73 MB | dates |
-| A5.4 | fix | the same 425 pairs, both units, both directions | establish | open 0.05 s, 29 MB | proved 65.32 s, 270 MB | dates |
-| A5.5 | parent | deltas -8 to 8, every offset to the second | refute | open 0.03 s, 29 MB | refuted 3.16 s, 107 MB | dates |
-| A5.5 | fix | deltas -8 to 8, every offset to the second | establish | open 0.04 s, 29 MB | proved 13.65 s, 193 MB | dates |
-| A5.6 | parent | every two dates LocalDate has and every two offsets | refute | open 0.03 s, 29 MB | open 120.08 s, 146 MB | dates |
-| A5.6 | fix | every two dates LocalDate has and every two offsets | establish | open 0.05 s, 29 MB | open 120.14 s, 165 MB | dates |
-| A5.n-floor | parent | rounding down, which is what the parent does | establish | open 0.03 s, 29 MB | proved 22.90 s, 146 MB | dates |
-| A5.n-floor | fix | rounding down, which is what the parent does | refute | open 0.03 s, 29 MB | refuted 20.96 s, 201 MB | dates |
+| A5.1 | parent | epoch day 10957, deltas -8 to 8, five offsets on each date, DAYS | refute | open 0.03 s, 29 MB | refuted 0.28 s, 49 MB | inputs |
+| A5.1 | fix | epoch day 10957, deltas -8 to 8, five offsets on each date, DAYS | establish | open 0.03 s, 29 MB | proved 0.27 s, 38 MB | inputs |
+| A5.2 | parent | the same 425 pairs, WEEKS | refute | open 0.03 s, 29 MB | refuted 0.41 s, 48 MB | inputs |
+| A5.2 | fix | the same 425 pairs, WEEKS | establish | open 0.04 s, 29 MB | proved 0.30 s, 38 MB | inputs |
+| A5.3 | parent | OffsetDate.MIN and MAX, both directions, DAYS and WEEKS | refute | open 0.04 s, 29 MB | refuted 0.10 s, 37 MB | inputs |
+| A5.3 | fix | OffsetDate.MIN and MAX, both directions, DAYS and WEEKS | establish | open 0.04 s, 29 MB | proved 0.04 s, 29 MB | inputs |
+| A5.4 | parent | the same 425 pairs, both units, both directions | refute | open 0.04 s, 29 MB | refuted 0.11 s, 37 MB | inputs |
+| A5.4 | fix | the same 425 pairs, both units, both directions | establish | open 0.05 s, 29 MB | proved 0.46 s, 38 MB | inputs |
+| A5.5 | parent | deltas -8 to 8, every offset to the second | refute | open 0.03 s, 29 MB | refuted 1.13 s, 64 MB | calendar |
+| A5.5 | fix | deltas -8 to 8, every offset to the second | establish | open 0.04 s, 29 MB | proved 5.75 s, 113 MB | calendar |
+| A5.6 | parent | every two dates LocalDate has and every two offsets | refute | open 0.03 s, 29 MB | refuted 8.88 s, 101 MB | calendar |
+| A5.6 | fix | every two dates LocalDate has and every two offsets | establish | open 0.05 s, 29 MB | proved 6.00 s, 82 MB | calendar |
+| A5.n-floor | parent | rounding down, which is what the parent does | establish | open 0.03 s, 29 MB | proved 0.28 s, 32 MB | inputs |
+| A5.n-floor | fix | rounding down, which is what the parent does | refute | open 0.03 s, 29 MB | refuted 1.25 s, 87 MB | inputs |
+| A5.7 | parent | every two dates LocalDate has and every two offsets, WEEKS | refute | not asked | not asked |  |
+| A5.7 | fix | every two dates LocalDate has and every two offsets, WEEKS | establish | not asked | not asked |  |
+| A5.n-down | fix | the same, DAYS rounded down | refute | not asked | not asked |  |
+| A5.no-advantage | fix | every two dates in order, and the MONTHS between them added to the first | undecided | not asked | not asked |  |
 
 <!-- end -->
 
@@ -286,15 +330,14 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 
 | Row | First barrier |
 |---|---|
-| A3.1, landing | Settled in a local probe in 2 to 5 s, queued. The loop for the greatest common divisor splits on every step. Past 512 paths the checker merged paths of plain constants into large choices, and the solver searched through those. |
-| A3.6 on both sides, A3.7, landing | The same loop with a free 32-bit numerator. Its steps depend on every bit of it. |
-| A5.6 on both sides | Settled in a local probe, queued. `LocalDate.ofEpochDay(d).toEpochDay()` is `d`, which the solver does not see for any date. The calendar's cycle shows it in half a second. |
+| A3.6 on both sides, A3.7, landing | The loop for the greatest common divisor splits on every step, and with a free 32-bit numerator its steps depend on every bit of it. After 120 s the checker is still merging paths and searching through their choices. |
+| A2.no-advantage-2 and A5.no-advantage | Registered to stay open. A product of two free factors has no sum, cycle or short list of inputs. The months between two dates depend on both days of the cycle at once. |
 
 ## Kinds of evidence
 
 - **Symbolic proof under bounds:** every row marked proved, except the ones whose domain is a single input. Bounds: loops 32 times (A3: 128), arrays up to 16.
 - **Exhaustive on a finite domain:** the 1,024 pairs of A3 and the 850 calls of A5, run on the JVM on both sides.
-- **Sampled on the JVM:** 40,000 to 360,000 calls a table in A1, A2, A3, A5 and A7, against `BigInteger`, `Integer.toString` or a longer calculation. They compare both revisions and carry no verdict.
+- **Sampled on the JVM:** 40,000 to 3 million calls a table in A1 to A5 and A7, against `BigInteger`, `Integer.toString`, a longer calculation or the way back. They compare both revisions and carry no verdict.
 - **Refuted and run again:** every row marked refuted. The witness failed again on the original classes of its side.
 - **No verdict:** an open row, a missing API and a claim that must stay open.
 
@@ -307,4 +350,4 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 
 ## Next
 
-The most valuable next experiment is the calendar's cycle on another merge's project. Avro turns an `int` or a `long` into a date and back with the same JDK code. A first probe finds three barriers there. The day may be an `int`, it may be computed from milliseconds, and `ZoneRules.of` is a JDK method that the checker does not know. Without them every timestamp would be one claim, which is what most code with dates needs.
+The most valuable next experiment is the free numerator of A3.7: every int over 1, divided by the least int over 1. The proof stops at the loop for the greatest common divisor. The domain is finite, though. 4.3 billion calls of the landing against exact arithmetic would settle the row by running it, which is another kind of evidence than a proof and has to be shown as such. A3.6 has 48 times as many.

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T15:20:25.957Z",
-  "duration_seconds": 45882,
+  "ended": "2026-12-24T15:23:31.705Z",
+  "duration_seconds": 46068,
   "stats": {
     "turns": 1,
-    "api_calls": 857,
-    "tool_calls": 1073,
+    "api_calls": 864,
+    "tool_calls": 1081,
     "tool_errors": 11,
     "compactions": 7,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 1720,
-      "output_tokens": 1770824,
-      "cache_read_input_tokens": 274487487,
-      "cache_creation_input_tokens": 4300821
+      "input_tokens": 1734,
+      "output_tokens": 1783510,
+      "cache_read_input_tokens": 277835465,
+      "cache_creation_input_tokens": 4335496
     }
   },
   "tools": {
-    "Bash": 1064,
+    "Bash": 1072,
     "TaskStop": 3,
     "ToolSearch": 3,
     "Read": 2,
@@ -140,24 +140,24 @@
     {
       "index": 7,
       "started": "2026-12-24T13:36:46.780Z",
-      "ended": "2026-12-24T15:20:25.957Z",
+      "ended": "2026-12-24T15:23:31.705Z",
       "turns": 0,
-      "api_calls": 104,
+      "api_calls": 111,
       "usage": {
-        "input_tokens": 208,
-        "output_tokens": 162440,
-        "cache_read_input_tokens": 28818241,
-        "cache_creation_input_tokens": 452569
+        "input_tokens": 222,
+        "output_tokens": 175126,
+        "cache_read_input_tokens": 32166219,
+        "cache_creation_input_tokens": 487244
       },
-      "peak_context_tokens": 466686
+      "peak_context_tokens": 501361
     }
   ],
   "log": {
-    "sha256": "477b489fda3ef8e842c9d550a65148aa284a32c59ac69104cdc5a40288ca0e58",
-    "bytes": 10010627,
-    "lines": 6941,
+    "sha256": "56c11e95c58f0eebe39d5d46754d033389a0478581380c706b5f260dc69d2bfc",
+    "bytes": 10099923,
+    "lines": 6991,
     "gzip_bytes": null,
-    "cutId": "acd175d22660075ed2567a9a1dae1dce5ce76695f785f39083be48d27ee9e45a",
+    "cutId": "f396a06099d1477cf7d3e2b256e882b6bf24bd535e2c9950b0c6c5a20edaca0f",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -330,6 +330,14 @@
       "summary": "Take a timestamp apart into its days and seconds",
       "body": "The rule for calendars needed a long parameter that is the day itself. Most code computes the day, from seconds or milliseconds, often in a time zone. The checker now writes such an input in all of its units: whole days as cycles and a position, and a part for each unit. What the program adds before it divides, a constant or another parameter, comes off the part again, so that the parts count from the program's own midnight. An int is written as the long it widens to.\n\nThree steps carry this through. A comparison that also depends on the number of cycles is settled at each position with the cycles anywhere in their range. A sum counted in units hands a few units more or less over before it is divided further. And a division goes on from the quotient the code already has, so weeks follow from days.\n\nAvro's date and timestamp conversions, on both versions of #2520, are decided for every value of their integers in 0.2 to 11 s in local probes, against a reference that uses no date class. The checker of the last commit left eight of nine such questions open after 60 s. For ThreeTen-Extra #433, whole weeks between any two dates and offsets are proved on the landing and refuted on the parent. A linked registration states these questions, two false twins and two claims the rules should not help. It says that local probes came first.\n\nThe 108 registered rows that were decided before come out the same, with the same solver work. 87 deliberately broken versions of the rules were run against the tests. Those that survived at first showed missing tests, which are written, and each that could give a wrong answer now fails one. The quick tests passed: 1,079 ran, none failed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "477b489fda3ef8e842c9d550a65148aa284a32c59ac69104cdc5a40288ca0e58"
+    },
+    {
+      "change_id": "otllsympryyzxpqoswtkmrwustrpsrxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue every row on one checker (verification pending)",
+      "body": "One batch asks all seven cases again on the checker of ea71bf131bc2, but for the three rows that are still open. The comparison with the first checker then rests on one revision. The same batch carries the questions that were registered later: Avro's dates and timestamps for every value of their integers, weeks between any two offset dates, two false twins, and two claims the rules should not help.\n\nThe results page has the two batches that came back. Whole days between any two offset dates are proved on the landing in 6 s and refuted on the parent in 9 s. The 1,024 divisions of A3 are proved in 2 s. That makes 113 of the 116 rows registered at the start. The later questions are marked as local probes until this batch is collected.\n\nJobs: 20261224-152108-proof-01-timestamps-a1-fields-0888f5b4 20261224-152108-proof-01-timestamps-a2-bytes-cb1b3cbe 20261224-152108-proof-01-timestamps-a2-chars-cb856d2e 20261224-152108-proof-01-timestamps-a2-formula-940cebe4 20261224-152108-proof-01-timestamps-a2-pairs-2e7f2cba 20261224-152108-proof-01-timestamps-a2-product-ecd1cee4 20261224-152108-proof-01-timestamps-a3-grid-4ecaa7e9 20261224-152108-proof-01-timestamps-a4-calendar-1472946f 20261224-152108-proof-01-timestamps-a4-words-bee61ca5 20261224-152108-proof-01-timestamps-a5-any-db2c726d 20261224-152108-proof-01-timestamps-a5-grid-d3204d9e 20261224-152108-proof-01-timestamps-a5-wide-ae553b84 20261224-152108-proof-01-timestamps-a6-payload-cc923441 20261224-152108-proof-01-timestamps-a6-search-bdab3f6a 20261224-152108-proof-01-timestamps-a7-int-93274d95 20261224-152108-proof-01-timestamps-a7-pairs-70da9dc8 20261224-152108-proof-01-timestamps-a7-points-81aaec44\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "56c11e95c58f0eebe39d5d46754d033389a0478581380c706b5f260dc69d2bfc"
     }
   ],
   "logs": {
@@ -519,6 +527,15 @@
       "lines": 6941,
       "gzip_bytes": null,
       "cutId": "acd175d22660075ed2567a9a1dae1dce5ce76695f785f39083be48d27ee9e45a",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "56c11e95c58f0eebe39d5d46754d033389a0478581380c706b5f260dc69d2bfc": {
+      "url": null,
+      "bytes": 10099923,
+      "lines": 6991,
+      "gzip_bytes": null,
+      "cutId": "f396a06099d1477cf7d3e2b256e882b6bf24bd535e2c9950b0c6c5a20edaca0f",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }
