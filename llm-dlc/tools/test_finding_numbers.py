@@ -134,6 +134,7 @@ class Citations(Fixture):
         self.write("llm-dlc/loops/made-up-brief-results.md", f"# Results\n\n{RUN} says why; {LATER} is another matter.\n")
         self.write("llm-dlc/tools/made_up.py", f"x = 1  # the slot is freed at once ({RUN})\n")
         self.write("verification/results/2026/made-up/result.json", json.dumps({"note": f"see {RUN}"}))
+        self.write("replays/numbers/made-up.json", json.dumps({"input": {"page": [f"### {RUN}: a title"]}}))
         self.write("verification/projects/o/r/1/a-b/runs/x/record.json", json.dumps({"finding": RUN}))
         self.tracked()
         seen = numbers.number(self.root, dry_run=True)
@@ -143,7 +144,9 @@ class Citations(Fixture):
         self.assertEqual(self.read("llm-dlc/loops/made-up-brief-results.md"), f"# Results\n\nVF-116 says why; {LATER} is another matter.\n")
         self.assertIn("(VF-116)", self.read("llm-dlc/tools/made_up.py"))
         # Collected results and a phase's published records are never rewritten: the map resolves what they say.
-        self.assertEqual(sorted(out["left"]), ["verification/projects/o/r/1/a-b/runs/x/record.json", "verification/results/2026/made-up/result.json"])
+        self.assertEqual(sorted(out["left"]), ["replays/numbers/made-up.json", "verification/projects/o/r/1/a-b/runs/x/record.json",
+                                               "verification/results/2026/made-up/result.json"])
+        self.assertIn(RUN, self.read("replays/numbers/made-up.json"))
         self.assertIn(RUN, self.read("verification/results/2026/made-up/result.json"))
         self.assertEqual((self.tool("resolve", RUN)[1].strip(), self.tool("resolve", "VF-116")[1].strip()), ("VF-116", RUN))
         self.assertEqual(self.tool("resolve", "VF-115")[0], 1)
