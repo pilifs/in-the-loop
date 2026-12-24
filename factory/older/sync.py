@@ -108,6 +108,8 @@ Commands:
                                 verify hashes, trailers and redaction (--remote: re-download uploads);
                                 a log already scanned under these rules is not scanned again, --full
                                 scans every one (LLM_TRACES_FULL=1 does that for sync, check and push)
+  sync.py check --from REV      only what the commits after REV bring: their trace lines and logs. For the end of a
+                                run. It reads nothing older and leaves the shared caches alone
   sync.py check --trace-inputs --json
                                 check trace references and their inputs at the integration parent
   sync.py scan [--all | ID...] [--full]
@@ -4941,8 +4943,9 @@ def run(cmd: str, args: list[str]) -> int:
     elif cmd == "unpublish":
         return cmd_unpublish(args)
     elif cmd == "check":
-        if args != ["--trace-inputs", "--json"] and set(args) - {"--remote", "--full", "--rendered"}:
-            print("usage: sync.py check [--remote] [--full] [--rendered] | --trace-inputs --json", file=sys.stderr)
+        if (args != ["--trace-inputs", "--json"] and not (len(args) == 2 and args[0] == "--from" and args[1])
+                and set(args) - {"--remote", "--full", "--rendered"}):
+            print("usage: sync.py check [--remote] [--full] [--rendered] | --from REV | --trace-inputs --json", file=sys.stderr)
             return 2
         return cmd_check(args)
     elif cmd == "scan":

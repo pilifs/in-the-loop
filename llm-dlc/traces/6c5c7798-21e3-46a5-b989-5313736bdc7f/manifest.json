@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-24T17:58:33.885Z",
-  "duration_seconds": 3371467,
+  "ended": "2026-12-24T18:13:51.318Z",
+  "duration_seconds": 3372385,
   "stats": {
-    "turns": 4857,
-    "api_calls": 22988,
-    "tool_calls": 21111,
+    "turns": 4860,
+    "api_calls": 22997,
+    "tool_calls": 21119,
     "tool_errors": 221,
     "compactions": 67,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 56218,
-      "output_tokens": 10656550,
-      "cache_read_input_tokens": 7144477268,
-      "cache_creation_input_tokens": 42289699
+      "input_tokens": 56242,
+      "output_tokens": 10662884,
+      "cache_read_input_tokens": 7147040337,
+      "cache_creation_input_tokens": 42301391
     }
   },
   "tools": {
-    "Bash": 20321,
+    "Bash": 20329,
     "SendMessage": 321,
     "Edit": 119,
     "ToolSearch": 73,
@@ -1077,24 +1077,24 @@
     {
       "index": 67,
       "started": "2026-12-24T17:31:54.233Z",
-      "ended": "2026-12-24T17:58:33.885Z",
-      "turns": 3,
-      "api_calls": 37,
+      "ended": "2026-12-24T18:13:51.318Z",
+      "turns": 6,
+      "api_calls": 46,
       "usage": {
-        "input_tokens": 82,
-        "output_tokens": 37871,
-        "cache_read_input_tokens": 8312557,
-        "cache_creation_input_tokens": 265773
+        "input_tokens": 106,
+        "output_tokens": 44205,
+        "cache_read_input_tokens": 10875626,
+        "cache_creation_input_tokens": 277465
       },
-      "peak_context_tokens": 279825
+      "peak_context_tokens": 291517
     }
   ],
   "log": {
-    "sha256": "b25316cade65238173d24f18f3bbcd6afba9a3c03e0f3908b10cb70bb770e90e",
-    "bytes": 97328362,
-    "lines": 122456,
+    "sha256": "64d2265b2b5d29522cf58c92b8821281f167a08937a3d0ddf9f8ed6bdea54a04",
+    "bytes": 97374075,
+    "lines": 122525,
     "gzip_bytes": null,
-    "cutId": "0f2373d8bf66acec73c92ffcd97eb912e7a719cdb62cc0d0c977c160a068d28c",
+    "cutId": "4aaf58bfaa8f46a7fd2bae6a3012290e130980d69c89f61941308a3f236c05e8",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -59174,6 +59174,14 @@
       "summary": "Job results · 2 collected",
       "body": "Collected by the shared verification keeper. Submitted again, because another commit had moved the line during the first attempt.",
       "log_sha256": "b25316cade65238173d24f18f3bbcd6afba9a3c03e0f3908b10cb70bb770e90e"
+    },
+    {
+      "change_id": "wvvlznrznvkknpywpnuvosswnmmolpqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check a run's own commits at its end and count a turn once",
+      "body": "The closing summary of every run asked for the warnings of a full `sync.py check`. That reads every session there ever was. In five runs that ended together on 2026-12-23 it took 21 to 39 minutes. The newest 45 closing summaries, from 21 to 24 December, name no error or warning that came from the run's own work. Nine repeat one warning about the folder `replays/`, which is meant to be there.\n\n`sync.py check --from REV` reads only what the commits after REV bring: that each trace line's log is in its session's manifest, and those logs. On the 30 commits of a run under way it took 12.5 seconds. It writes nothing to the caches that all workspaces share, because saving drops every entry the saver did not use. The closing summary now asks for this check and says why not the full one. The writer still checks the same commits again when they land.\n\nThe loop's display recorded a turn with several results with the time since the turn's start each time, so 900 seconds became 1,500. The clock now starts again after each recorded result. A command that still runs in the background goes on into the next part. Rows recorded before keep their figures.\n\nVerified with a turn of two results in the clock and in the real display, with a private workspace and its prepared log, and with the request that a stand-in client really received. Breaking the clock and the display on purpose is noticed. All 131 affected quick test targets pass. The workflow baseline changes in one line, the usage text of the command.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "64d2265b2b5d29522cf58c92b8821281f167a08937a3d0ddf9f8ed6bdea54a04"
     }
   ],
   "logs": {
@@ -83846,6 +83854,15 @@
       "lines": 122456,
       "gzip_bytes": null,
       "cutId": "0f2373d8bf66acec73c92ffcd97eb912e7a719cdb62cc0d0c977c160a068d28c",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "64d2265b2b5d29522cf58c92b8821281f167a08937a3d0ddf9f8ed6bdea54a04": {
+      "url": null,
+      "bytes": 97374075,
+      "lines": 122525,
+      "gzip_bytes": null,
+      "cutId": "4aaf58bfaa8f46a7fd2bae6a3012290e130980d69c89f61941308a3f236c05e8",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

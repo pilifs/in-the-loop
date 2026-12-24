@@ -183,6 +183,28 @@ class TheDisplaysClock(unittest.TestCase):
         self.assertEqual((split["jobWaitSeconds"], split["restSeconds"]), (300.0, 100.0))
         self.assertEqual(split["inBackground"]["jobWaitSeconds"], 300.0)
 
+    def test_a_second_result_counts_only_what_came_after_the_first(self):
+        # A turn of 900 s with results after 600 s and at its end was recorded as 600 + 900 = 1,500 s until 2026-12-24.
+        clock = Clock()
+        watch = costs.TurnClock(clock)
+        watch.see(use("t1", "Bash", "python3 lib/tools/test_costs.py run --changed"))
+        watch.see(use("b1", "Bash", "until [ -f verification/results/x/result.json ]; do sleep 20; done", run_in_background=True))
+        watch.see(result("b1", "Command running in background with ID: bash_7"))
+        clock.after(400)
+        watch.see(result("t1"))
+        clock.after(200)
+        first = watch.split()
+        watch.restart()
+        clock.after(100)
+        watch.see({"type": "system", "subtype": "task_notification", "task_id": "bash_7", "status": "completed"})
+        clock.after(200)
+        second = watch.split()
+        keys = ("turnSeconds", "testsSeconds", "jobWaitSeconds", "restSeconds")
+        self.assertEqual([first[key] for key in keys], [600.0, 400.0, 200.0, 0.0])
+        self.assertEqual([second[key] for key in keys], [300.0, 0.0, 100.0, 200.0])      # the wait went on, and nothing twice
+        self.assertEqual(second["calls"], {"tests": 0, "jobWaits": 1})
+        self.assertEqual(costs.split_total([{"split": first}, {"split": second}])["turnSeconds"], 900.0)
+
     def test_what_the_clock_cannot_read_changes_nothing(self):
         watch = costs.TurnClock(Clock())
         for event in ({"type": "assistant"}, {"type": "user", "message": {"content": "a plain text"}}, {"type": "system"}, {},
@@ -261,7 +283,9 @@ class TheDisplayMeasuresATurn(unittest.TestCase):
         events = [use("t1", "Bash", "python3 lib/tools/test_costs.py run --changed"), 0.6, result("t1"),
                   use("w1", "Bash", "python3 jobs/pipeline.py wait --batch b"), 0.4, result("w1"), 0.3,
                   {"type": "result", "subtype": "success", "session_id": "made-up-display-session", "num_turns": 2, "duration_ms": 1300,
-                   "total_cost_usd": 0.75}]
+                   "total_cost_usd": 0.75, "uuid": "one"}, 0.4,
+                  {"type": "result", "subtype": "success", "session_id": "made-up-display-session", "num_turns": 1, "duration_ms": 400,
+                   "total_cost_usd": 1.0, "uuid": "two"}]
         env = {k: v for k, v in os.environ.items() if not k.startswith(("LOOP_", "FEATURE_LOOP_"))}
         env.update(LOOP_CONDUCTOR=str(run), LOOP_TURN_SESSION="made-up-display-session", LOOP_TURN_CLIENT="claude", LOOP_TURN_FRESH="1",
                    LOOP_TURN_KIND="cycle", LOOP_WATCH_CYCLE="1", AGENT_CLIENT_STATE=str(tmp / "sessions"), CLAUDE_CONFIG_DIR=str(tmp / "claude"))
@@ -285,7 +309,10 @@ class TheDisplayMeasuresATurn(unittest.TestCase):
         self.assertIn("turn done: success, 2 steps", shown)
         self.assertIn("$0.75 this turn", shown)
         rows = costs.rows_of(costs.journal_path(run))
-        self.assertEqual(len(rows), 1)
+        self.assertEqual(len(rows), 2)
+        # The second result is a row of its own, and its clock starts where the first row ends.
+        self.assertEqual((rows[1]["split"]["testsSeconds"], rows[1]["split"]["calls"]["tests"]), (0.0, 0))
+        self.assertLess(rows[1]["split"]["turnSeconds"], rows[0]["split"]["turnSeconds"])
         split = rows[0]["split"]
         self.assertGreaterEqual(split["testsSeconds"], 0.5)
         self.assertGreaterEqual(split["jobWaitSeconds"], 0.3)

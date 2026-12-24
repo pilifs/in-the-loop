@@ -437,6 +437,9 @@ class SingleRunTest(unittest.TestCase):
         self.assertEqual(len(ended["state"]["commits"]), 2)
         self.assertEqual(self.prompts()[:4], [PROMPT, "/compact", CONTINUE, "/compact"])
         self.assertTrue(self.prompts()[4].startswith("The feature loop is ending after 2 cycle(s)"))
+        # It asks for the check of the run's own commits. The full one took 21 to 39 minutes in five runs at once (2026-12-23).
+        self.assertRegex(self.prompts()[4], r"`python3 llm-dlc/tools/sync.py check --from [k-z]{32}`")
+        self.assertNotIn("sync.py check`", self.prompts()[4])
         session = started["session"]
         self.assertIn("--session-id", self.calls()[0]["args"])
         self.assertEqual([c["args"][c["args"].index("--resume") + 1] for c in self.calls()[1:]], [session] * 4)

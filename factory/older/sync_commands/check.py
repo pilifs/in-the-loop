@@ -9,6 +9,7 @@ import redaction_rules
 from pathlib import Path
 import json
 import subprocess
+import sys
 
 ALLOWED_ROOT_DIRS = frozenset({"briefs", "docs", "engine", "examples", "factory", "itl", "jobs", "lib", "llm-dlc", "loops", "replays", "verification"})
 
@@ -34,7 +35,55 @@ def stray_root_folders(repo: Path) -> list[str]:
             for name in candidates if name not in ignored]
 
 
+def own(services: Services, base: str) -> int:
+    """What the commits after BASE bring, and nothing else: that each trace line's log is in its session's manifest, and
+    those logs themselves. A run asks this at its end. The full check reads every session there ever was, which took 21 to 39
+    minutes when five runs ended together (2026-12-23), and it found nothing wrong with the work of any of them.
+
+    It keeps nothing in the shared caches: saving drops every entry the saver did not use, so that a look at one session
+    would cost everybody else theirs."""
+    from factory.base.refs import WriterError
+    import promotion
+    try:
+        commits = services.repo.jj_commits(f"({base})..@- & ~empty()", must=True)
+        start, = services.repo.jj_commits(base, must=True)
+    except (RuntimeError, ValueError) as error:
+        print(f"check --from {base}: {error}", file=sys.stderr)
+        return 2
+    errors, warnings, brought = [], stray_root_folders(services.repo.REPO), {}
+    lines = [(commit, sid, sha) for commit in commits for sid, sha in services.repo.session_trailers(commit["description"]) if sha]
+    manifests = {sid: services.traces.load_manifest(sid) for sid in sorted({sid for _, sid, _ in lines})}
+    for commit, sid, sha in lines:
+        if sha in manifests[sid].get("logs", {}):
+            brought.setdefault(sid, set()).add(sha)
+        else:
+            errors.append(f"commit {commit['change_id'][:12]}: its log {sha[:12]} is not in the manifest of {sid}")
+    then, _ = promotion.manifests_in(services, start["commit_id"], sorted(brought))
+    mine = {commit["change_id"] for commit in commits}
+    for sid, named in list(brought.items()):
+        whole = manifests[sid]
+        logs = (set(whole["logs"]) - set(then.get(sid, {}).get("logs", {}))) | named | {whole["log"]["sha256"]}
+        brought[sid] = {**whole, "logs": {sha: row for sha, row in whole["logs"].items() if sha in logs},
+                        "subagents": [row for row in whole.get("subagents", []) if row["log"]["sha256"] in logs],
+                        "commits": [row for row in whole.get("commits", []) if row.get("change_id") in mine]}
+    redact = services.state.Redactor()
+    try:
+        found = services.operations.check_sessions(brought, redact, False, rendered=False, bound=services, inputs_only=True)
+    except WriterError as error:
+        found = [str(error)], [], [], 0
+    errors, warnings = errors + found[0], warnings + found[1]
+    for kind, lines in (("note ", found[2]), ("warn ", warnings), ("ERROR", errors)):
+        for line in lines:
+            print(kind, line)
+    logs = sum(len(manifest["logs"]) for manifest in brought.values())
+    print(f"{len(commits)} commit(s) since {base[:12]}, {len(brought)} session(s) and {logs} log(s) of theirs: {len(errors)} error(s), "
+          f"{len(warnings)} warning(s) for a person to judge. Nothing older was looked at")
+    return 1 if errors else 0
+
+
 def run(services: Services, args: list[str]=(), redact=None, notes_listed: bool=True) -> int:
+    if "--from" in args:
+        return own(services, args[args.index("--from") + 1])
     if "--trace-inputs" in args and "--json" in args:
         at = "@-"
         if "--at" in args:
