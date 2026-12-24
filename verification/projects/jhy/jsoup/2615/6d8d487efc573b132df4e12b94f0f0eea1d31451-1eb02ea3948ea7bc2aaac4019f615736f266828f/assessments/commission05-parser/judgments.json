@@ -1,0 +1,57 @@
+{
+ "schema": "judgments/v1",
+ "results": [
+  {
+   "claim": "q11",
+   "outcome": "report",
+   "title": "The data of a form contains the fields of a template inside it",
+   "why": "The parser connects every field it meets to the open form, also inside a template. A browser doesn't: what stands in a template is not part of the page. So a form with a template for further rows also sends the placeholder row.",
+   "against": "jsoup keeps the contents of a template as ordinary children, so that select() finds them, and the form follows that.",
+   "promise": {
+    "says": "The parser associates a field with the open form only if it is not parsing template contents and has no fragment context element",
+    "url": "https://html.spec.whatwg.org/multipage/parsing.html#create-an-element-for-the-token",
+    "from": "specification"
+   },
+   "notice": {
+    "who": "Whoever fills in and submits a page's form that has a template in it",
+    "effect": "data",
+    "input": "ordinary"
+   },
+   "attack": "no: the form sends a field too many, which the page itself supplied",
+   "cause": "https://github.com/jhy/jsoup/blob/jsoup-1.23.2/src/main/java/org/jsoup/parser/HtmlTreeBuilder.java#L462",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "template form elements; FormElement formData fragment",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/TemplateField.java"
+  },
+  {
+   "claim": "q12",
+   "outcome": "report",
+   "title": "A parsed fragment connects a field outside a form to that form",
+   "why": "The parser connects every field it meets to the open form, also inside a template. A browser doesn't: what stands in a template is not part of the page. So a form with a template for further rows also sends the placeholder row.",
+   "against": "jsoup keeps the contents of a template as ordinary children, so that select() finds them, and the form follows that.",
+   "promise": {
+    "says": "The parser associates a field with the open form only if it is not parsing template contents and has no fragment context element",
+    "url": "https://html.spec.whatwg.org/multipage/parsing.html#create-an-element-for-the-token",
+    "from": "specification"
+   },
+   "notice": {
+    "who": "Whoever fills in and submits a page's form that has a template in it",
+    "effect": "data",
+    "input": "ordinary"
+   },
+   "attack": "no: the form sends a field too many, which the page itself supplied",
+   "cause": "https://github.com/jhy/jsoup/blob/jsoup-1.23.2/src/main/java/org/jsoup/parser/HtmlTreeBuilder.java#L462",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "template form elements; FormElement formData fragment",
+    "issues": [],
+    "fixes": []
+   },
+   "sameAs": "q11"
+  }
+ ]
+}

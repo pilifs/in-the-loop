@@ -1,0 +1,30 @@
+{
+ "schema": "judgments/v1",
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "report",
+   "title": "The AM/PM rollover comes an hour late or early on the days when the clocks change",
+   "why": "With a pattern such as %d{yyyy-MM-dd-a}, the next rollover is counted as twelve hours after the start of the half day. On the day the clocks go forward, twelve hours after midnight is 13:00, so an hour of PM events lands in the AM file. In autumn the rollover comes at 11:00.",
+   "against": "It concerns two days a year, and nothing is lost: the events stand in the neighbouring file.",
+   "promise": {
+    "says": "A date pattern that carries the AM/PM token rotates at both 00:00 and 12:00",
+    "url": "https://github.com/qos-ch/logback/pull/1051",
+    "from": "change"
+   },
+   "notice": {
+    "who": "Whoever rolls log files at noon and midnight in a time zone with daylight saving time",
+    "effect": "data",
+    "input": "ordinary"
+   },
+   "attack": "no: a few log lines land in the neighbouring file, and nobody outside can cause it",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "RollingCalendar half day; HALF_DAY; rollover daylight saving; TimeBasedRollingPolicy DST",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/NoonRollover.java"
+  }
+ ]
+}

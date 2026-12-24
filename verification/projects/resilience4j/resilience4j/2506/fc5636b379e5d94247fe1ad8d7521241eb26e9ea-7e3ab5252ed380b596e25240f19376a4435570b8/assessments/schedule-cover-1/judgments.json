@@ -1,0 +1,144 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "X4.18",
+   "outcome": "report",
+   "title": "A bulkhead loses a permit when an event consumer throws",
+   "why": "acquirePermission() takes the permit first and then publishes the event. If a consumer throws, the exception reaches the caller and nobody gives the permit back: executeRunnable() calls onComplete() only after acquirePermission() has returned. With one permit, the bulkhead is full for good. This is not #2549, which is about asynchronous grants.",
+   "against": "A consumer shouldn't throw, and nothing says what happens if it does.",
+   "promise": {
+    "says": "Once the operation is complete, regardless of the result, client needs to call onComplete() in order to maintain integrity of internal bulkhead state",
+    "url": "https://github.com/resilience4j/resilience4j/blob/7e3ab5252ed380b596e25240f19376a4435570b8/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/Bulkhead.java",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever registers an event consumer that can fail, for example one that writes metrics",
+    "effect": "hang",
+    "input": "unusual"
+   },
+   "attack": "no: an event holds only the bulkhead's name and the time, so nobody outside can make a consumer fail",
+   "cause": "https://github.com/resilience4j/resilience4j/blob/7e3ab5252ed380b596e25240f19376a4435570b8/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead.java#L158",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "bulkhead event listener throws permission; onSuccess listener exception permit leak; bulkhead permit not released exception event consumer",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/LostPermit.java"
+  },
+  {
+   "claim": "X4.9",
+   "outcome": "report",
+   "title": "acquirePermissionAsync loses a permit when an event consumer throws",
+   "why": "acquirePermission() takes the permit first and then publishes the event. If a consumer throws, the exception reaches the caller and nobody gives the permit back: executeRunnable() calls onComplete() only after acquirePermission() has returned. With one permit, the bulkhead is full for good. This is not #2549, which is about asynchronous grants.",
+   "against": "A consumer shouldn't throw, and nothing says what happens if it does.",
+   "promise": {
+    "says": "Once the operation is complete, regardless of the result, client needs to call onComplete() in order to maintain integrity of internal bulkhead state",
+    "url": "https://github.com/resilience4j/resilience4j/blob/7e3ab5252ed380b596e25240f19376a4435570b8/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/Bulkhead.java",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever registers an event consumer that can fail, for example one that writes metrics",
+    "effect": "hang",
+    "input": "unusual"
+   },
+   "attack": "no: an event holds only the bulkhead's name and the time, so nobody outside can make a consumer fail",
+   "cause": "https://github.com/resilience4j/resilience4j/blob/7e3ab5252ed380b596e25240f19376a4435570b8/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead.java#L188",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "bulkhead event listener throws permission; onSuccess listener exception permit leak; bulkhead permit not released exception event consumer",
+    "issues": [],
+    "fixes": []
+   },
+   "sameAs": "X4.18"
+  },
+  {
+   "claim": "X4.10",
+   "outcome": "report",
+   "title": "A consumer that throws the same exception twice makes the release fail with another one",
+   "why": "The loop that grants waiting calls adds the second exception to the first as suppressed. Java refuses to add an exception to itself.",
+   "against": "A consumer shouldn't throw.",
+   "promise": {
+    "says": "Once the operation is complete, regardless of the result, client needs to call onComplete() in order to maintain integrity of internal bulkhead state",
+    "url": "https://github.com/resilience4j/resilience4j/blob/7e3ab5252ed380b596e25240f19376a4435570b8/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/Bulkhead.java",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever registers an event consumer that can fail, for example one that writes metrics",
+    "effect": "hang",
+    "input": "unusual"
+   },
+   "attack": "no: an event holds only the bulkhead's name and the time, so nobody outside can make a consumer fail",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "bulkhead permit not released exception event consumer",
+    "issues": [
+     "https://github.com/resilience4j/resilience4j/issues/2542"
+    ],
+    "fixes": [
+     "https://github.com/resilience4j/resilience4j/pull/2543"
+    ]
+   },
+   "seen": "1fb344521116"
+  },
+  {
+   "claim": "X4.12",
+   "outcome": "report",
+   "title": "Waiting calls are never served again after a consumer threw the same exception twice",
+   "why": "The refused exception leaves the loop before its counter is reset, so every later grant returns at once.",
+   "against": "A consumer shouldn't throw.",
+   "promise": {
+    "says": "Once the operation is complete, regardless of the result, client needs to call onComplete() in order to maintain integrity of internal bulkhead state",
+    "url": "https://github.com/resilience4j/resilience4j/blob/7e3ab5252ed380b596e25240f19376a4435570b8/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/Bulkhead.java",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever registers an event consumer that can fail, for example one that writes metrics",
+    "effect": "hang",
+    "input": "unusual"
+   },
+   "attack": "no: an event holds only the bulkhead's name and the time, so nobody outside can make a consumer fail",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "bulkhead permit not released exception event consumer",
+    "issues": [
+     "https://github.com/resilience4j/resilience4j/issues/2542"
+    ],
+    "fixes": [
+     "https://github.com/resilience4j/resilience4j/pull/2543"
+    ]
+   },
+   "seen": "219f86ac4e49"
+  },
+  {
+   "claim": "X4.14",
+   "outcome": "report",
+   "title": "Waiting calls are never served again after a consumer threw an Error",
+   "why": "The loop that grants waiting calls catches only RuntimeException, so an Error leaves it before its counter is reset.",
+   "against": "A consumer shouldn't throw.",
+   "promise": {
+    "says": "Once the operation is complete, regardless of the result, client needs to call onComplete() in order to maintain integrity of internal bulkhead state",
+    "url": "https://github.com/resilience4j/resilience4j/blob/7e3ab5252ed380b596e25240f19376a4435570b8/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/Bulkhead.java",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever registers an event consumer that can fail, for example one that writes metrics",
+    "effect": "hang",
+    "input": "unusual"
+   },
+   "attack": "no: an event holds only the bulkhead's name and the time, so nobody outside can make a consumer fail",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "bulkhead permit not released exception event consumer",
+    "issues": [
+     "https://github.com/resilience4j/resilience4j/issues/2549"
+    ],
+    "fixes": []
+   },
+   "seen": "9b28c855f5c9"
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "schema": "judgments/v1",
+ "results": [
+  {
+   "claim": "U17.8",
+   "outcome": "report",
+   "title": "Listing the loggers with JavaLoggingSystem throws NullPointerException after one was garbage collected",
+   "why": "JavaLoggingSystem.getLoggerConfigurations() looks up every registered name and doesn't expect that a logger is gone by then. The JDK keeps loggers only weakly, so a name can outlive its logger. Before #52826 the lookup created a missing logger.",
+   "against": "The next call works again, and few applications use java.util.logging.",
+   "promise": {
+    "says": "Returns a collection of the current configuration for all a LoggingSystem's loggers",
+    "url": "https://github.com/spring-projects/spring-boot/blob/5367599f12c19caa933e79ccaf1a6dd296219aa0/core/spring-boot/src/main/java/org/springframework/boot/logging/LoggingSystem.java",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever lists the loggers, for example through the loggers endpoint",
+    "effect": "exception",
+    "input": "unusual"
+   },
+   "attack": "no: the caller only gets an exception, and nothing from outside reaches this call",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "JavaLoggingSystem getLoggerConfigurations; JavaLoggingSystem NullPointerException",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/ListLoggers.java"
+  }
+ ]
+}

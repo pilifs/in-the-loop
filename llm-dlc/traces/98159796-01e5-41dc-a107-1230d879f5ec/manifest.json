@@ -1807,6 +1807,14 @@
       "summary": "Ask for a release only where something is left to report",
       "body": "Judging six real cases showed what gets in the way. Three of the six defects had been reported by others, and the tool still wanted a release check for them. Now an issue or repair found upstream settles the result. The answer names the release check once instead of twice for every result, says when only that is missing, and names the assessment a claim belongs to when it is judged in the wrong folder.\n\nA report names only the project's own JARs.\n\nVerified by 17 tests of the judgments and the list, 156 quick tests, 77 replays and all 36 earlier judgments.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f4afa4da0981681b8d78718e91d6cbe3a8e85dcaeb4cffc59c5d9b6befd98b91"
+    },
+    {
+      "change_id": "ytzsxyltrwnttoslyrukvskuykpxrrxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Judge six results and write the programs for five reports",
+      "body": "The five strongest results from five projects, each with a program of a few lines: Logback #1051 rolls over an hour late or early when the clocks change, Spring Batch #5367 drops the exception in two copy methods, Spring Boot #52826 throws while listing loggers, jsoup #2615 sends the fields of a template with the form, and Resilience4j #2506 loses a permit when an event consumer throws.\n\nSpring Framework #37394, planned as the first report, is known upstream as #37484 since October. Three results of Resilience4j #2506 are known as #2542 and #2549. These are settled.\n\nThe programs for Logback, Spring Batch and jsoup were run on their newest releases, the one for Spring Boot on the tested JARs. Resilience4j's has not run yet, because its JARs are not on this machine. All five wait for one release check, which can only run after the landing.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f4afa4da0981681b8d78718e91d6cbe3a8e85dcaeb4cffc59c5d9b6befd98b91"
     }
   ],
   "logs": {
