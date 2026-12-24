@@ -104,10 +104,13 @@ def written(row: dict, answers: dict, release: dict | None, program: str | None,
     since = {"introduced": f"It came with {number}.", "pre-existing": f"It was the same before {number}, where I noticed it.",
              "proposal-only": f"It is in {number}, which is still open."}.get(answers.get("origin") or judged.origin(row), f"It concerns {number}.")
     build = f"a build of {number} (`{row['revisions']['fix'][:12]}`)"
-    version = re.match(r"[0-9]+([.][0-9]+){0,2}", jdk or "")
+    version = re.match(r"[0-9]+([.][0-9]+){0,2}", jdk) if isinstance(jdk, str) else None
     environment = f" on JDK {version[0]}" if version else ""
     if program is None:
-        lines = [answers["why"], "", f"Seen with {build}{environment}. {since}", "", answers["steps"], ""]
+        lines = [answers["why"], "", f"Seen with {build}{environment}. {since}", ""]
+        if note := answers.get("release"):
+            lines += [note, ""]
+        lines += [answers["steps"], ""]
     else:
         ran, shows = seen(row, answers, release)
         own, name = release.get("artifact", "").rpartition(":")[0], Path(answers["program"]).name    # its dependencies stand in the release check
@@ -161,9 +164,8 @@ def of_case(root: Path, case: str, rows=()):
         claims = {c["id"]: c for c in plan.get("claims", [])}
         runnable = release_check.runnable(plan)
         release = release_check.latest(root, case)
-        if any((r.get("confirmation") or {}).get("action") in judged.reports.DRAFTS and not r.get("needsReview")
-               and r["claim"] in answers for r in rows):
-            checked = [r for r in rows if "seen" in answers.get(r["claim"], {})]
+        checked = [r for r in rows if r.get("choice", "pending") == "pending" and "seen" in answers.get(r["claim"], {})]
+        if checked and judged.words(doc.get("by")) and judged.words(doc.get("on")):
             proposals, _ = judged.proposals(root, case, checked, doc)
             decisions = {proposal["id"]: proposal for proposal in proposals}
         return answers, claims, release, decisions, runnable
@@ -186,14 +188,19 @@ def result(root: Path, case: str, row: dict, about: tuple) -> dict:
     now, needs = step(row, judgment, release, data)
     if now in FOR_AN_AGENT and runnable is None:
         now, needs = JUDGE, "Check the plan, judgments and release record. " + ASK[JUDGE]
-    elif now == PROGRAM and not runnable and judged.words(answers.get("steps")):
+    elif now == PROGRAM and not runnable and "program" not in answers and judged.words(answers.get("steps")):
         now, needs = FILE, ""
     elif now in (CHECK, PROGRAM) and not runnable:
         now, needs = JUDGE, "It has no Java caller. " + ASK[JUDGE]
-    if decisions is not None and now not in (TOLD, DONE) and (now == FILE or row["id"] in decisions) and (newer := decisions.get(row["id"])) != record:
-        now, needs = (LAND, RECORDED) if newer else (JUDGE, ASK[JUDGE])
+    if decisions is not None and now not in (TOLD, DONE):
+        newer = decisions.get(row["id"])
+        if newer and newer != record:
+            now, needs = LAND, RECORDED
+        elif now == LAND or (now == FILE and not newer):
+            now, needs = JUDGE, ASK[JUDGE]
+    title = answers.get("title")
     return {"id": row["id"], "case": case, "claim": row["claim"], "url": row["url"], "of": record.get("primary", row["id"]),
-            "title": answers.get("title") or record.get("title") or row["statement"], "step": now, "needs": needs.replace("CASE", case), "outcome": answers.get("outcome"),
+            "title": title if judged.a_title(title) else record.get("title") or row["statement"], "step": now, "needs": needs.replace("CASE", case), "outcome": answers.get("outcome"),
             "newest": judged.newest(row, release, answers)[1], "strength": strength(row, answers), "parts": (row, answers, release, program)}
 
 
@@ -230,9 +237,10 @@ def report(root: Path, ready: dict) -> dict:
     data = program.read_bytes() if program else None
     if listed and step(row, answers, release, data)[0] != FILE:
         raise Problem("The program changed. Check it again before reporting")
-    runtime = root / posixpath.dirname(judged.confirmation.resolved_receipts(row)["fix"]) / "runtime.json"
-    jdk = load(runtime).get("jdk") if runtime.is_file() else None
-    text = written(row, answers, release, data.decode("utf-8") if data else None, jdk)
+    fix = judged.confirmation.resolved_receipts(row)["fix"]
+    runtime = (root / fix).with_name("runtime.json") if fix else None
+    jdk = load(runtime).get("jdk") if runtime and runtime.is_file() else None
+    text = written(row, answers, release, data.decode("utf-8") if data is not None else None, jdk)
     return {"text": text, "to": address(ready["card"]["reports"], ready["title"], text), "wants": ready["card"].get("wants"), "against": answers["against"],
             "notice": answers["notice"]}
 

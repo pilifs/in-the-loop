@@ -104,17 +104,31 @@ class ACheckout(sample.Published):
             self.write("judgments.json", {"schema": sample.judged.SCHEMA, "by": "a session", "on": "2026-12-23", "results": [{**told, **more}]})
             return self.judge()
         self.assertEqual(judged_with(release="Not run.")["needs"]["q6"], [sample.judged.STEPS])
+        self.assertIn("q6", judged_with(release="Not run.", steps="Install it twice.", program="report/Lost.java", shows="lost")["needs"])
         self.assertEqual(len(judged_with(release="Not run.", steps="Install it twice.")["records"]), 1)
+        original = json.loads((self.root / sample.CASE / "judgments.json").read_text())
+        self.assertEqual(upstream.results(self.root)[0]["step"], "land")
+        self.write("judgments.json", {**original, "by": ""})
+        self.assertEqual(upstream.results(self.root)[0]["step"], "judge", "the writer needs an assessor")
+        self.write("judgments.json", {**original, "results": [{**original["results"][0], "steps": ""}]})
+        self.assertEqual(upstream.results(self.root)[0]["step"], "judge", "a mark alone cannot complete a judgment")
+        self.write("judgments.json", original)
         self.assertEqual(sample.judged.recorded(self.root), {})
         ready, = upstream.results(self.root)
         text = upstream.report(self.root, ready)["text"]
         self.assertEqual(ready["step"], "file")
         self.assertIn("Seen with a build of #7 (`bbbbbbbbbbbb`)", text)
-        self.assertIn("\n\nInstall it twice.\n\nExpected: Counts every widget", text)
+        self.assertIn("\n\nNot run.\n\nInstall it twice.\n\nExpected: Counts every widget", text)
         judged_steps = json.loads((self.root / sample.CASE / "judgments.json").read_text())
         judged_steps["results"][0]["steps"] = "Install it once."
         self.write("judgments.json", judged_steps)
         self.assertEqual(upstream.results(self.root)[0]["step"], "land", "other steps are another judgment")
+        self.assertEqual(len(judged_with(release="Not run.", steps="Use <one/> in the build.")["records"]), 1)
+        self.assertEqual(sample.judged.recorded(self.root), {})
+        self.assertEqual(upstream.results(self.root)[0]["step"], "file")
+        judged_steps["results"][0]["steps"] = "Use <two/> in the build."
+        self.write("judgments.json", judged_steps)
+        self.assertEqual(upstream.results(self.root)[0]["step"], "land", "the public summaries drop the tags")
 
     def test_the_strongest_result_comes_with_its_text_and_its_address(self):
         run = json.loads((self.root / sample.CASE / "review.json").read_text())["findings"][0]["evidence"]["fix"].split("/")[1]
