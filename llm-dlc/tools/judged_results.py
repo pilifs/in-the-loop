@@ -21,6 +21,7 @@ from pathlib import Path
 import posixpath
 import re
 from typing import NamedTuple
+from urllib.parse import urlsplit
 
 from cache_files import atomic_write
 import finding_confirmation as confirmation
@@ -97,6 +98,16 @@ def a_link(value) -> bool:
         return not reports.link(value)
     except ValueError:
         return False
+
+
+def source_line(link: str, project: str) -> bool:
+    """The link has already passed a_link. A moving branch or issue is not a GitHub source permalink."""
+    source = urlsplit(link)
+    if source.hostname != "github.com":
+        return bool(source.path.strip("/") and source.fragment)
+    path = re.fullmatch(r"/([^/]+/[^/]+)/blob/[0-9a-fA-F]{7,40}/.+", source.path)
+    return bool(path and path[1].lower() == "/".join(project.split("/")[3:5]).lower()
+                and re.fullmatch(r"L[1-9]\d*(?:C\d+)?(?:-L[1-9]\d*(?:C\d+)?)?", source.fragment))
 
 
 def search_complete(value) -> bool:
@@ -278,7 +289,7 @@ def missing(case: str, row: dict, claim: dict, judgment: dict, release: dict | N
     if judgment["outcome"] == "intended" and none(answers["promise"]):
         said.append('"promise": the sentence that says the project wants it so, with its link')
     if "release" in outcome.asks and row["pullRequest"] == "landed" and not reported(answers):
-        if "cause" not in answers and "sameAs" not in judgment:
+        if ("cause" not in answers and "sameAs" not in judgment) or ("cause" in answers and not source_line(answers["cause"], row["url"])):
             said.append(CAUSE)
         if why := release_missing(case, judgment, *newest(row, release, judgment), runnable=runnable):
             said.append(why)
@@ -493,6 +504,10 @@ def noticed(root: Path, case: str, document: dict) -> list[dict]:
     if not document.get(NOTICED):
         return []
     plan, release, out = release_check.plan_of(root, case), release_check.latest(root, case), []
+    primary = {item["claim"] for item in document.get("results", []) if not item.get("sameAs")}
+    for item in document[NOTICED]:
+        if not item.get("sameAs"):
+            primary.update((item["name"], "NT-" + confirmation.digest([case, item["name"]])[:10]))
     for item in document[NOTICED]:
         answers = linked({key: value for key, value in item.items() if key not in BESIDE})
         where = item.get("url", plan["url"])
@@ -514,6 +529,9 @@ def noticed(root: Path, case: str, document: dict) -> list[dict]:
         if problem:
             needs.append(problem)
         worth = answers.get("outcome") in ("report", "ask") and not reported(answers)
+        same = answers.get("sameAs")
+        if worth and words(same) and same not in primary and not confirmation.RC.fullmatch(same):
+            needs.append('"sameAs": name the primary result or noticed item directly')
         if not known:
             needs.append('"url": the pull request where it was noticed')
         if worth and not source and "steps" not in answers:

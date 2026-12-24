@@ -94,6 +94,12 @@ class Judgments(unittest.TestCase):
         self.assertEqual(asked(judgment("report", **unread, sameAs="q9")), [], "the first one of its cause has the line")
         self.assertEqual(asked(judgment("report", **{**unread, "upstream": {**FOUND, "issues": [LINE]}})), [], "nobody reports it again")
         self.assertEqual(asked(judgment("report", **unread), row={**ROW, "pullRequest": "proposed"}), [], "it is on no main branch yet")
+        project = "https://github.com/acme/widgets"
+        path = "/blob/" + "b" * 40 + "/Count.java"
+        for link in (project + "/issues/7", project + "/blob/main/Count.java#L3", project + path,
+                     "https://github.com/acme/other" + path + "#L3"):
+            self.assertEqual(asked(judgment("report", **unread, cause=link)), ["cause"], link)
+        self.assertEqual(asked(judgment("ask", **unread, cause=project + path + "#L3-L9")), [])
 
 
 class Records(unittest.TestCase):

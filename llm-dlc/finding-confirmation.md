@@ -115,6 +115,8 @@ has landed, so write nothing in it that you wouldn't tell the project.
 - **Then open the file on the project's main branch.** A repair that isn't released yet, or a new sentence that explains
   the behaviour, shows up neither in a search nor in the release check. Of the first 39 results that looked worth
   telling, this took out four. `cause` is the line as it stands there today, as a permanent link.
+  For GitHub, copy a link to the line in the project's file at a commit. The check can recognize a commit link.
+  Only reading the current source tells you whether the line still applies.
 - **One cause, one report.** Name the first result of a cause in `sameAs` of the others.
 - **Don't start a proof for it.** If it takes one, the outcome is `open`, and `next` says which.
 

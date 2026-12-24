@@ -229,6 +229,10 @@ class ACheckout(sample.Published):
                 self.assertEqual(beside(case)[1]["step"], step)
             needs, row = beside(case, origin="pre-existing")
             text = upstream.report(self.root, row)["text"]
+            missing, orphan = beside(case, cause=None, sameAs="not-here")
+            self.assertEqual(orphan["step"], "judge")
+            self.assertIn('"sameAs"', " ".join(missing))
+            beside(case, origin="pre-existing")
             self.assertIn("Seen with `org.acme:widgets:7.1.0` on JDK 21.0.13. It was the same before #9, where I noticed it.", text)
             self.assertIn(judged.told(judged.judge(self.root, case, by="", on=""))[0], "small: noticed, external: A widget goes missing")
             with mock.patch.object(upstream, "withheld", return_value={case}):
