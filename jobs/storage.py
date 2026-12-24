@@ -347,6 +347,8 @@ class Router:
                 if db.execute("SELECT 1 FROM leases LIMIT 1").fetchone() or db.execute(
                         "SELECT 1 FROM allocations WHERE state NOT IN ('live','quarantined','purged')").fetchone():
                     raise Held("volume has holders or an unfinished transition")
+                # Before hours of hashing and copying. A trim finished after its files were copied would leave the copy different.
+                storage_copy.allocations(db, storage_copy.bound(db, old, self, binding))
                 expected = storage_copy.inventory(old.root)
                 if copy:
                     storage_copy.transfer(old.root, self.root, binding["volume"])

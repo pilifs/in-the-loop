@@ -122,6 +122,10 @@ class Release(unittest.TestCase):
             new.bind_copy(old.root)
         for router in (new, old):
             self.assertRaises(storage.Held, router.verify)
+        third = storage.Router(old.root.with_name("third"), old.control)
+        with self.assertRaisesRegex(storage.Held, "journal does not match"):
+            third.bind_copy(old.root, copy=True)
+        self.assertFalse(third.root.exists())
         for path in (folder, other):
             (path / "extra").touch()
         with self.assertRaisesRegex(storage.Held, "journal does not match"):
@@ -166,8 +170,9 @@ class Release(unittest.TestCase):
         for wrong in ({"state": "trimming"}, {"generation": "previous"}, {"work": [0, 1]}, {"schema": "unknown"}):
             for root in (old.root, new.root):
                 (root / folder.relative_to(old.root) / storage_copy.NOTE).write_text(json.dumps({**note, **wrong}))
-            with self.assertRaises(storage.Held):
-                new.bind_copy(old.root)
+            with patch.object(storage_copy, "inventory", side_effect=AssertionError("hashed first")):
+                with self.assertRaisesRegex(storage.Held, a["id"]):
+                    new.bind_copy(old.root, copy=True)
             old.verify()
 
     def test_changed_input_is_pinned_even_with_a_clean_release_plan(self):
