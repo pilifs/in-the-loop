@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-24T18:12:57.167Z",
-  "duration_seconds": 2481,
+  "ended": "2026-12-24T18:14:43.922Z",
+  "duration_seconds": 2588,
   "stats": {
     "turns": 3,
-    "api_calls": 176,
-    "tool_calls": 309,
+    "api_calls": 190,
+    "tool_calls": 334,
     "tool_errors": 9,
     "compactions": 0,
-    "peak_context_tokens": 209367,
+    "peak_context_tokens": 216309,
     "usage": {
-      "input_tokens": 200916,
-      "output_tokens": 56393,
-      "cache_read_input_tokens": 24040816,
+      "input_tokens": 208029,
+      "output_tokens": 59107,
+      "cache_read_input_tokens": 27012014,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 168,
-    "Bash": 124,
+    "exec": 182,
+    "Bash": 135,
     "apply_patch": 11,
     "wait": 5,
     "request_user_input_async": 1
@@ -48,24 +48,24 @@
     {
       "index": 0,
       "started": "2026-12-24T17:31:35.909Z",
-      "ended": "2026-12-24T18:12:57.167Z",
+      "ended": "2026-12-24T18:14:43.922Z",
       "turns": 3,
-      "api_calls": 176,
+      "api_calls": 190,
       "usage": {
-        "input_tokens": 200916,
-        "output_tokens": 56393,
-        "cache_read_input_tokens": 24040816,
+        "input_tokens": 208029,
+        "output_tokens": 59107,
+        "cache_read_input_tokens": 27012014,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 209367
+      "peak_context_tokens": 216309
     }
   ],
   "log": {
-    "sha256": "8a3b4a15bbf86d89bf0a5f01272c44c68452bbef34e8372c2c41e7c23666f11d",
-    "bytes": 1800356,
-    "lines": 1399,
+    "sha256": "3fc80e7662df7c2976804d54a6f1f447754cdc028b1c078fd1d797c71499dafc",
+    "bytes": 1875559,
+    "lines": 1508,
     "gzip_bytes": null,
-    "cutId": "014d400bff4dd829038fcbb54eff2a61bedd8cef1ced582a0c05c61c7f7cae03",
+    "cutId": "075a7d5c571cb6ac18b52ad7bd71f35b5b6a92ae8868c0eae3579fdd5975eb3e",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -94,6 +94,14 @@
       "summary": "Protect unpublished proof sources with verified private bundles",
       "body": "An operator can separately enable pre-publication cleanup. A source needs an exact local Git pin, a published recovery base and a restricted archive receipt for its incremental bundle. Each attempt rechecks that binding before removing a file. Local pin retirement checks publication atomically.\n\nTwo disposable jobs shared a single archive transfer. The test rejected a wrong digest, an inconsistent pin and recovery without the base. Both exports were recovered from a new repository containing just the base and the bundle. All 133 quick targets and 77 replays passed, along with inventory lint and the guide checks.",
       "log_sha256": "8a3b4a15bbf86d89bf0a5f01272c44c68452bbef34e8372c2c41e7c23666f11d"
+    },
+    {
+      "change_id": "urnunstnkoyzuqyusyzyqzpvsnyntluv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse full proof export recovery (verification pending)",
+      "body": "Job 20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1 measures an automatic pass over a disposable 107,000-file export. It exercises streaming preparation, the real storage journal and recovery with independent file inventories, under a 12 GiB reservation. It never targets existing work allocations.\n\nThe small rehearsal restored 43 files with matching inventories. The four cleanup tests, 28 quick tests, 77 replays, guide checks and tier lint passed. Full-size timing and block counts are pending.",
+      "log_sha256": "3fc80e7662df7c2976804d54a6f1f447754cdc028b1c078fd1d797c71499dafc"
     }
   ],
   "logs": {
@@ -121,6 +129,15 @@
       "lines": 1399,
       "gzip_bytes": null,
       "cutId": "014d400bff4dd829038fcbb54eff2a61bedd8cef1ced582a0c05c61c7f7cae03",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "3fc80e7662df7c2976804d54a6f1f447754cdc028b1c078fd1d797c71499dafc": {
+      "url": null,
+      "bytes": 1875559,
+      "lines": 1508,
+      "gzip_bytes": null,
+      "cutId": "075a7d5c571cb6ac18b52ad7bd71f35b5b6a92ae8868c0eae3579fdd5975eb3e",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

@@ -59,6 +59,8 @@ class Watching(unittest.TestCase):
 
 
 class Export(unittest.TestCase):
+    durable = False   # The queued storage trial exercises real fsync and journal backup.
+
     def git(self, *args):
         return subprocess.check_output(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
                                        cwd=self.repo, text=True).strip()
@@ -79,13 +81,14 @@ class Export(unittest.TestCase):
         self.git("update-ref", "refs/remotes/origin/develop", self.source)
         self.git("update-ref", "HEAD", self.source)
         self.router = storage.Router(base / "volume", base / "journal")
-        stack.enter_context(mock.patch.object(self.router, "backup"))
+        if not self.durable:
+            stack.enter_context(mock.patch.object(self.router, "backup"))
+            stack.enter_context(mock.patch.object(attempts.os, "fsync", lambda _: None))
         self.archive = mock.Mock()
         self.originals = {}
         self.archive.occurrence_states.return_value = self.originals
         for module, attr, value in [(copies, "ROOT", self.repo), (pipeline, "ROOT", self.repo),
                                     (pipeline, "open_archive", lambda: self.archive),
-                                    (attempts.os, "fsync", lambda _: None),
                                     (pipeline, "machine_config", lambda: base / "machine")]:
             stack.enter_context(mock.patch.object(module, attr, value))
         self.router.initialize()
@@ -100,8 +103,7 @@ class Export(unittest.TestCase):
         a.save(storage={**allocated, "access": storage.ORDINARY})
         a._bulk = Path(allocated["path"])
         a.work_dir.mkdir()
-        export = subprocess.check_output(["git", "archive", self.source], cwd=self.repo)
-        subprocess.run(["tar", "-x", "-C", a.work_dir], input=export, check=True)
+        pipeline.unpack(self.source, a.work_dir)
         (a.work_dir / "mine").write_bytes(b"new")
         review = storage_review.handoff(self.router, a, {"id": job}, copies.capture, self.repo)
         originals = {name: job + name for name in ("logs", "workdir", "outputs") if name != "workdir" or status != "passed"}

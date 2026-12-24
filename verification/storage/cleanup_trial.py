@@ -1,0 +1,102 @@
+"""Disposable trim and recovery trial. Queue --full on the proof data volume.
+
+    python3 verification/storage/cleanup_trial.py --full --output verification/storage/cleanup-trial.json
+
+The small default exercises the same control flow. No host allocations, commits
+or archives are used. The source fixture uses repeated blobs to bound Git pack
+cost. Each file in the runner's export still has independent bytes and an inode.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import stat
+import sys
+import time
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "jobs"))
+import job_copies_until_itl as copies
+import test_repository_cleanup as fixture
+
+
+def inventory(root):
+    """Independent comparison of every path, including empty directories."""
+    digest = hashlib.sha256()
+    count = size = disk = 0
+    for path in sorted(root.rglob("*")):
+        info = path.lstat()
+        disk += info.st_blocks * 512
+        row = [str(path.relative_to(root)), stat.S_IFMT(info.st_mode)]
+        if path.is_symlink():
+            row.append(os.readlink(path))
+        elif path.is_file():
+            with path.open("rb") as data:
+                row.extend([info.st_mtime_ns, info.st_mode, info.st_size, hashlib.file_digest(data, "sha256").hexdigest()])
+            count += 1
+            size += info.st_size
+        digest.update(json.dumps(row).encode() + b"\n")
+    return {"sha256": digest.hexdigest(), "files": count, "bytes": size, "blocksBytes": disk}
+
+
+class Rehearsal(fixture.Export):
+    durable = True
+
+    def runTest(self):
+        n = self.count
+        for i in range(n):
+            directory = self.repo / f"part-{i // 100:04}"
+            if i % 100 == 0:
+                directory.mkdir()
+            dest = directory / f"member-{i:06}"
+            if i < 32:
+                dest.write_bytes(bytes([i]) * 38_000)
+            else:
+                os.link(self.repo / "part-0000" / f"member-{i % 32:06}", dest)
+        self.source = self.revision("-p", self.source)
+        self.git("update-ref", "refs/remotes/origin/develop", self.source)
+        job = self.make("trial", "failed")
+        self.router.collected(job.job, job.id)
+        self.admit()
+        before = inventory(job.work_dir)
+        self.assertEqual(before["files"], n + 3)
+        start = time.monotonic()
+        self.assertEqual(self.run_cleanup("report")["eligible"], 1)
+        report = time.monotonic() - start
+        self.assertFalse(copies.note_of(job.bulk))
+        start = time.monotonic()
+        result = self.run_cleanup()
+        seconds = time.monotonic() - start
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(result["trimmed"][0]["files"], n + 1)
+        left = inventory(job.work_dir)
+        self.assertEqual(left["files"], 2)
+        self.assertEqual((job.work_dir / "mine").read_bytes(), b"new")
+        self.assertEqual((job.work_dir / "named").read_bytes(), b"keep")
+        start = time.monotonic()
+        self.assertEqual(copies.restore(self.router, job.id), 0)
+        restored = time.monotonic() - start
+        after = inventory(job.work_dir)
+        for key in ("sha256", "bytes", "files"):
+            self.assertEqual(before[key], after[key], key)
+        self.assertEqual(self.run_cleanup()["eligible"], 0)
+        record = {"schema": "repository-cleanup-trial/v1", "syntheticFiles": n, "before": before, "trimmed": left,
+                  "after": after, "reportSeconds": report, "trimSeconds": seconds, "restoreSeconds": restored,
+                  "reclaimedBlocksBytes": before["blocksBytes"] - left["blocksBytes"],
+                  "fullSize": self.full, "singlePassJobsPerHour": 3600 / seconds if self.full else None}
+        print(json.dumps(record))
+        if self.output:
+            self.output.write_text(json.dumps(record, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--full", action="store_true", help="107,000 synthetic files, about 4 GB. Queue this size")
+    cli.add_argument("--output", type=Path)
+    args = cli.parse_args()
+    trial = Rehearsal()
+    trial.full, trial.count, trial.output = args.full, 107_000 if args.full else 40, args.output
+    sys.exit(0 if unittest.TextTestRunner().run(trial).wasSuccessful() else 1)
