@@ -21,7 +21,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-commit-only-move-in-a-merge: after a partial commit in a merge, a file you moved away can come back
+### VF-156: after a partial commit in a merge, a file you moved away can come back
 
 - **Importance**: 3
 - **Status**: open. Rare, and the first step says that something stays out. Until it is fixed: if you moved a file that the other side of a merge added or changed, commit the whole merge without `--only`.
@@ -36,7 +36,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - Independently of that, the writer has to see a deletion that jj hides behind a move.
 - **Closes when**: a test makes both steps, and the old file stays deleted.
 
-### VF-NEW-set-aside-marks-before-the-order-fix: two briefs set aside before the order fix can still come back swapped
+### VF-155: two briefs set aside before the order fix can still come back swapped
 
 - **Importance**: 4
 - **Status**: open until the last of these old marks is gone. No brief is affected at the moment.
