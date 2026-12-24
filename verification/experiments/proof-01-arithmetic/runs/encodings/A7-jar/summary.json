@@ -1,0 +1,125 @@
+{
+ "case": "A7",
+ "part": "jar",
+ "label": "encodings",
+ "registration": {
+  "file": "registration.overloads.json",
+  "sha256": "22114f765e5fec58086f497338640afc86060679bf905f2aa98135b8e8ad1ca0"
+ },
+ "options": {
+  "engine": "native",
+  "gaps": "strict",
+  "unwind": 32,
+  "array": 16,
+  "seconds": 120
+ },
+ "checker": {
+  "sha256": "814f765a7824d8d198c4984891634df36efdb9322a28337915208d5dfd6751ab",
+  "libTree": "decff4e149acd1422435644d7b71154dd99cbe1b",
+  "settings": {
+   "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
+   "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m"
+  }
+ },
+ "job": "20261224-043250-proof-01-encodings-a7-jar-6d63e89d",
+ "source": "5267897d270fbd43ad98feea1274d0dc6ad93c3b",
+ "sides": {
+  "parent": {
+   "classPath": [
+    {
+     "file": "parent/commons-numbers-core-1.4-SNAPSHOT.jar",
+     "sha256": "6f893872a5c0110eef7a7777b0cff42823a0538f45f51b59067860ec47f8e90d"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-ub4bhk83/deployment/parent/commons-numbers-core-1.4-SNAPSHOT.jar b16a93b2024e533613579918b6bdcb0df6cdea1594c7bf5183b9b0ac8033d88d"
+   ],
+   "table": {},
+   "studies": {
+    "Study.class": "5926cf38b5ffa4ecb8f89d8fd5c4f3bbc8e8babb097c0fe7ce0a9de6cec81ffe",
+    "Table.class": "b07a9d64774f23d7a55e988f0c37624dea6a225eec98818ac06c2ee803756980"
+   }
+  },
+  "fix": {
+   "classPath": [
+    {
+     "file": "fix/commons-numbers-core-1.4-SNAPSHOT.jar",
+     "sha256": "1621a84e75306f852ed194f9c06c828c44b09ff932ca78e359ab72fd83521b90"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-ub4bhk83/deployment/fix/commons-numbers-core-1.4-SNAPSHOT.jar 8e7a73082bfa343736cf3df89fd783710ad05fdbb4da65ffe48c7b573e04a4c2"
+   ],
+   "table": {},
+   "studies": {
+    "Study.class": "5926cf38b5ffa4ecb8f89d8fd5c4f3bbc8e8babb097c0fe7ce0a9de6cec81ffe",
+    "Table.class": "b07a9d64774f23d7a55e988f0c37624dea6a225eec98818ac06c2ee803756980"
+   }
+  }
+ },
+ "checks": [
+  {
+   "id": "A7.jar",
+   "side": "pair",
+   "role": "route",
+   "predicted": "refuted",
+   "seconds": 2.585,
+   "cpuSeconds": 2.105,
+   "peakBytes": 86724608,
+   "exit": 1,
+   "raw": "A7.jar-pair.json",
+   "rawSha256": "fd1e87557861282e86b8b503fce54bad5ee000cfb219eb5ee7b06379b54a9dcb",
+   "facts": {
+    "verdict": "violation",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": true,
+    "replayedBy": "jvm"
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 3,
+    "merges": 0,
+    "solver_calls": 29,
+    "solving_seconds": 0.259913715,
+    "gates_evaluated": 77542,
+    "evaluating_seconds": 0.001457893,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 77808,
+    "clauses": 262650,
+    "seconds": 0.386355054,
+    "loading_seconds": 0.00179756,
+    "decoding_seconds": 0.000117059,
+    "encoding_seconds": 0.113816146,
+    "witness_seconds": 0.000705083,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.386
+     }
+    ]
+   },
+   "witness": [
+    -2,
+    31
+   ],
+   "replay": {
+    "parent": "throws java.lang.ArithmeticException",
+    "fix": "return -2147483648"
+   },
+   "outcome": "refuted",
+   "asPredicted": true
+  }
+ ]
+}

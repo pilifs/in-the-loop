@@ -1,0 +1,581 @@
+Binary file verification/experiments/proof-03-stateful-io/runs/renewed/I7/raw.tar.gz changed
+--- /dev/null
++++ b/verification/experiments/proof-03-stateful-io/runs/renewed/I7/result.json
+@@ -0,0 +1,577 @@
++{
++ "schema": "stateful-io-run/v1",
++ "label": "renewed",
++ "case": "I7",
++ "registrationSha256": "335f3d1e0a101c7c1f67c4fea514302645a90ed3140bf62862ce3cf33789c854",
++ "checkerSha256": "e1aba7baad63d03c87da958104e37c60bb9eaafa651330f59657757851933ee9",
++ "leastSeconds": 240,
++ "job": "20261224-135000-proof-03-renewed-i7-bf944bb4",
++ "source": "defefa71778807bef92cb9040145a9bff2025e5c",
++ "deployments": {
++  "fix": {
++   "archives": [
++    {
++     "file": "avro-1.12.0-SNAPSHOT.jar",
++     "sha256": "429cb5bd9d15a544ee1d212c6d7bc077ee16b79f06f22f48bc448f2309eb3d64"
++    },
++    {
++     "file": "jackson-core-2.15.2.jar",
++     "sha256": "303c99e82b1faa91a0bae5d8fbeb56f7e2adf9b526a900dd723bf140d62bd4b4"
++    },
++    {
++     "file": "jackson-databind-2.15.2.jar",
++     "sha256": "0eb2fdad6e40ab8832a78c9b22f58196dd970594e8d3d5a26ead87847c4f3a96"
++    },
++    {
++     "file": "jackson-annotations-2.15.2.jar",
++     "sha256": "04e21f94dcfee4b078fa5a5f53047b785aaba69d19de392f616e7a7fe5d3882f"
++    },
++    {
++     "file": "commons-compress-1.22.jar",
++     "sha256": "53d04a0efc7223baecaa303bd5d298eb0600e6b82b4076f9cecd558b97ba760b"
++    },
++    {
++     "file": "snappy-java-1.1.10.4.jar",
++     "sha256": "55b30c94e5c4cc2d4b6976916098d0678a8a6cc7427fa8c875621bd94e731ac8"
++    },
++    {
++     "file": "xz-1.9.jar",
++     "sha256": "211b306cfc44f8f96df3a0a3ddaf75ba8c5289eed77d60d72f889bb855f535e5"
++    },
++    {
++     "file": "zstd-jni-1.5.5-5.jar",
++     "sha256": "c78d4e139894f555d956d12fbfcf3d45af751d4b2f183880ed5f99b69b284416"
++    },
++    {
++     "file": "slf4j-api-1.7.36.jar",
++     "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0"
++    }
++   ],
++   "subjectFrom": "avro-1.12.0-SNAPSHOT.jar"
++  }
++ },
++ "answers": {
++  "I7.1-from-start": {
++   "fix": {
++    "jvm": {
++     "points": 168,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.038,
++     "output": "I7.1-from-start.fix.json",
++     "sha256": "f35bfae85a5bb51c3dfd6057e2d959c76f67f54fd5fcb9ca84fe5822cbf489e6",
++     "paths": 9,
++     "solver_calls": 139,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.avro.SystemLimitException.<clinit>()V (org.apache.avro.SystemLimitException.<clinit>() at org.apache.avro.io.BinaryDecoder.readBytes:308). With --gaps assume it assumes instead that org.apache.avro.SystemLimitException.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "I7.2-positioned": {
++   "fix": {
++    "jvm": {
++     "points": 168,
++     "false": 82,
++     "threw": 42,
++     "first": [
++      "[0] -128 -64 -> throws java.lang.NullPointerException",
++      "[0] -128 -1 -> throws java.lang.NullPointerException",
++      "[0] -128 0 -> throws java.lang.NullPointerException",
++      "[0] -128 1 -> throws java.lang.NullPointerException",
++      "[0] -128 2 -> throws java.lang.NullPointerException"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.049,
++     "output": "I7.2-positioned.fix.json",
++     "sha256": "9f5231f88ea08a59799f1e700c4c2a487dab034f06ba8bdd0c291f568c036b81",
++     "paths": 15,
++     "solver_calls": 178,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.avro.SystemLimitException.<clinit>()V (org.apache.avro.SystemLimitException.<clinit>() at org.apache.avro.io.BinaryDecoder.readBytes:308). With --gaps assume it assumes instead that org.apache.avro.SystemLimitException.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "I7.3-sliced": {
++   "fix": {
++    "jvm": {
++     "points": 168,
++     "false": 82,
++     "threw": 42,
++     "first": [
++      "[0] -128 -64 -> throws java.lang.NullPointerException",
++      "[0] -128 -1 -> throws java.lang.NullPointerException",
++      "[0] -128 0 -> throws java.lang.NullPointerException",
++      "[0] -128 1 -> throws java.lang.NullPointerException",
++      "[0] -128 2 -> throws java.lang.NullPointerException"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.052,
++     "output": "I7.3-sliced.fix.json",
++     "sha256": "c0ebd734925afb1d4c16fb421e49c5ebceb6617f52b27f972a3ae5a067c6c57f",
++     "paths": 15,
++     "solver_calls": 186,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.avro.SystemLimitException.<clinit>()V (org.apache.avro.SystemLimitException.<clinit>() at org.apache.avro.io.BinaryDecoder.readBytes:308). With --gaps assume it assumes instead that org.apache.avro.SystemLimitException.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "I7.4-cut-short": {
++   "fix": {
++    "jvm": {
++     "points": 126,
++     "false": 126,
++     "threw": 0,
++     "first": [
++      "-128 -64 0 -> false",
++      "-128 -64 1 -> false",
++      "-128 -64 2 -> false",
++      "-128 -1 0 -> false",
++      "-128 -1 1 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.028,
++     "output": "I7.4-cut-short.fix.json",
++     "sha256": "f84d0e94e933745858edece9c4e9f3fa391ad9986a8b455f10d7ef860e9ba1b5",
++     "paths": 7,
++     "solver_calls": 8,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.avro.SystemLimitException.<clinit>()V (org.apache.avro.SystemLimitException.<clinit>() at org.apache.avro.io.BinaryDecoder.readBytes:308). With --gaps assume it assumes instead that org.apache.avro.SystemLimitException.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "I7.5-view-ignored": {
++   "fix": {
++    "jvm": {
++     "points": 10791,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.029,
++     "output": "I7.5-view-ignored.fix.json",
++     "sha256": "f159d101531f234a66b41eabbeb20c729001d67f8ce688edd2664750122a2d12",
++     "paths": 14,
++     "solver_calls": 74,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.avro.SystemLimitException.<clinit>()V (org.apache.avro.SystemLimitException.<clinit>() at org.apache.avro.io.BinaryDecoder.readBytes:308). With --gaps assume it assumes instead that org.apache.avro.SystemLimitException.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "I7.6-control": {
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.057,
++     "output": "I7.6-control.fix.json",
++     "sha256": "3b86c8d0db748187c860ccab85b06bfba2cd2cc790e9622d6ad5c340c16f7b8d",
++     "paths": 2,
++     "solver_calls": 1,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.avro.SystemLimitException.<clinit>()V (org.apache.avro.SystemLimitException.<clinit>() at org.apache.avro.io.BinaryDecoder.readBytes:308). With --gaps assume it assumes instead that org.apache.avro.SystemLimitException.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "I7.7-false": {
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 1,
++     "threw": 0,
++     "first": [
++      "1 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.033,
++     "output": "I7.7-false.fix.json",
++     "sha256": "e4d56b3040522cd90f5673c7960c7090e47215e6c58afdff83b2798f10ffb7ff",
++     "paths": 2,
++     "solver_calls": 1,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.apache.avro.SystemLimitException.<clinit>()V (org.apache.avro.SystemLimitException.<clinit>() at org.apache.avro.io.BinaryDecoder.readBytes:308). With --gaps assume it assumes instead that org.apache.avro.SystemLimitException.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
++    }
++   }
++  },
++  "I7.8-from-start": {
++   "fix": {
++    "jvm": {
++     "points": 168,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.557,
++     "output": "I7.8-from-start.fix.json",
++     "sha256": "5c0cb5e00778f13115cc6ddc66ad20f57e670f1dffd24d435c87fa53f5e58c84",
++     "paths": 145,
++     "solver_calls": 619,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "unscaled >= -128 && unscaled <= 127 && scale >= -64 && scale <= 63 && behind.length <= 3",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "the class initializer of org.apache.avro.SystemLimitException was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 edd7a3868805), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read the system properties org.apache.avro.limits.bytes.maxLength, not set; org.apache.avro.limits.collectionItems.maxLength, not set; org.apache.avro.limits.string.maxLength, not set, and the result holds where each is as it was; it initialized org.apache.avro.AvroRuntimeException besides, and left each in the state the class has initialized alone, every value of it compared (one the observation does not hold by what the observer read of it: an object's fields, a lambda's method and captured values, a collection's elements); and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
++       "basis": "engine",
++       "id": "observed-initializer:org.apache.avro.SystemLimitException:edd7a3868805763fff7ec62cb20ab7a3768af7cdbab7705a2f48c7eabe4c0fef:6a1de8e30cd469c95f154080e4215d110ad200d708ba3e78ea32c0d2bac46f7b"
++      }
++     ]
++    }
++   }
++  },
++  "I7.9-positioned": {
++   "fix": {
++    "jvm": {
++     "points": 168,
++     "false": 82,
++     "threw": 42,
++     "first": [
++      "[0] -128 -64 -> throws java.lang.NullPointerException",
++      "[0] -128 -1 -> throws java.lang.NullPointerException",
++      "[0] -128 0 -> throws java.lang.NullPointerException",
++      "[0] -128 1 -> throws java.lang.NullPointerException",
++      "[0] -128 2 -> throws java.lang.NullPointerException"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.889,
++     "output": "I7.9-positioned.fix.json",
++     "sha256": "5ba5bc259935b8e3d9db579ef01bd6597fbb9a90212c0d4447a927f718278ad7",
++     "paths": 55,
++     "solver_calls": 438,
++     "verdict": "refuted",
++     "witness": "2,16,8",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[2] 16 8 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "I7.10-sliced": {
++   "fix": {
++    "jvm": {
++     "points": 168,
++     "false": 82,
++     "threw": 42,
++     "first": [
++      "[0] -128 -64 -> throws java.lang.NullPointerException",
++      "[0] -128 -1 -> throws java.lang.NullPointerException",
++      "[0] -128 0 -> throws java.lang.NullPointerException",
++      "[0] -128 1 -> throws java.lang.NullPointerException",
++      "[0] -128 2 -> throws java.lang.NullPointerException"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.757,
++     "output": "I7.10-sliced.fix.json",
++     "sha256": "7aa81f13ca589800f92faccd0321b9a8ce4e31206236edf02e8293d984cb77ce",
++     "paths": 55,
++     "solver_calls": 442,
++     "verdict": "refuted",
++     "witness": "2,16,8",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[2] 16 8 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "I7.11-cut-short": {
++   "fix": {
++    "jvm": {
++     "points": 126,
++     "false": 126,
++     "threw": 0,
++     "first": [
++      "-128 -64 0 -> false",
++      "-128 -64 1 -> false",
++      "-128 -64 2 -> false",
++      "-128 -1 0 -> false",
++      "-128 -1 1 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.699,
++     "output": "I7.11-cut-short.fix.json",
++     "sha256": "49f9738dce6ab1267d290d2223883766d65443ae542df0b79be4ae231e347deb",
++     "paths": 41,
++     "solver_calls": 245,
++     "verdict": "refuted",
++     "witness": "80,62,1",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "80 62 1 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "I7.12-view-ignored": {
++   "fix": {
++    "jvm": {
++     "points": 10791,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 1.333,
++     "output": "I7.12-view-ignored.fix.json",
++     "sha256": "fd98377f545e0cf82af7185d7e111b7d35e44e6c9a76ed3605cc936e7005e470",
++     "paths": 113,
++     "solver_calls": 1345,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.String.valueOf(Ljava/lang/Object;)Ljava/lang/String;@jdk-21.0.13 (java.lang.String.valueOf(java.lang.Object) at Study.outcome:55). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++    }
++   }
++  },
++  "I7.13-control": {
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.49,
++     "output": "I7.13-control.fix.json",
++     "sha256": "da1c2d84774fd51cb9d453184828de11c9355ad9f91d7e02945e051de5b48b34",
++     "paths": 2,
++     "solver_calls": 3,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "scale == 2",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "the class initializer of org.apache.avro.SystemLimitException was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 edd7a3868805), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read the system properties org.apache.avro.limits.bytes.maxLength, not set; org.apache.avro.limits.collectionItems.maxLength, not set; org.apache.avro.limits.string.maxLength, not set, and the result holds where each is as it was; it initialized org.apache.avro.AvroRuntimeException besides, and left each in the state the class has initialized alone, every value of it compared (one the observation does not hold by what the observer read of it: an object's fields, a lambda's method and captured values, a collection's elements); and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
++       "basis": "engine",
++       "id": "observed-initializer:org.apache.avro.SystemLimitException:edd7a3868805763fff7ec62cb20ab7a3768af7cdbab7705a2f48c7eabe4c0fef:6a1de8e30cd469c95f154080e4215d110ad200d708ba3e78ea32c0d2bac46f7b"
++      }
++     ]
++    }
++   }
++  },
++  "I7.14-false": {
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 1,
++     "threw": 0,
++     "first": [
++      "1 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.669,
++     "output": "I7.14-false.fix.json",
++     "sha256": "21591c47058352b4805fbd91c15b3159c6c037da90de5e8d553192206aa52738",
++     "paths": 2,
++     "solver_calls": 31,
++     "verdict": "refuted",
++     "witness": "1",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "1 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "I7.15-view-ignored": {
++   "fix": {
++    "jvm": {
++     "points": 10791,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.924,
++     "output": "I7.15-view-ignored.fix.json",
++     "sha256": "4b5ba9ea7aeb18d158a518f97c21b1d47442e98af4473a878ae3e44c66365576",
++     "paths": 113,
++     "solver_calls": 1541,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "all.length <= 4 && off >= 0 && len >= 0 && off <= all.length && len <= all.length - off",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "the JVM has the memory for every array of up to 2147483645 elements that is asked for",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "the class initializer of org.apache.avro.SystemLimitException was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 edd7a3868805), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read the system properties org.apache.avro.limits.bytes.maxLength, not set; org.apache.avro.limits.collectionItems.maxLength, not set; org.apache.avro.limits.string.maxLength, not set, and the result holds where each is as it was; it initialized org.apache.avro.AvroRuntimeException besides, and left each in the state the class has initialized alone, every value of it compared (one the observation does not hold by what the observer read of it: an object's fields, a lambda's method and captured values, a collection's elements); and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
++       "basis": "engine",
++       "id": "observed-initializer:org.apache.avro.SystemLimitException:edd7a3868805763fff7ec62cb20ab7a3768af7cdbab7705a2f48c7eabe4c0fef:6a1de8e30cd469c95f154080e4215d110ad200d708ba3e78ea32c0d2bac46f7b"
++      }
++     ]
++    }
++   }
++  },
++  "I7.16-control": {
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.34,
++     "output": "I7.16-control.fix.json",
++     "sha256": "0b5f99c99372026f6f8dd9b4f292f147d3110e6e45f220f49a2f336456fec6f6",
++     "paths": 2,
++     "solver_calls": 3,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "unscaled == 123",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "the class initializer of org.apache.avro.SystemLimitException was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 edd7a3868805), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read the system properties org.apache.avro.limits.bytes.maxLength, not set; org.apache.avro.limits.collectionItems.maxLength, not set; org.apache.avro.limits.string.maxLength, not set, and the result holds where each is as it was; it initialized org.apache.avro.AvroRuntimeException besides, and left each in the state the class has initialized alone, every value of it compared (one the observation does not hold by what the observer read of it: an object's fields, a lambda's method and captured values, a collection's elements); and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
++       "basis": "engine",
++       "id": "observed-initializer:org.apache.avro.SystemLimitException:edd7a3868805763fff7ec62cb20ab7a3768af7cdbab7705a2f48c7eabe4c0fef:6a1de8e30cd469c95f154080e4215d110ad200d708ba3e78ea32c0d2bac46f7b"
++      }
++     ]
++    }
++   }
++  },
++  "I7.17-false": {
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 1,
++     "threw": 0,
++     "first": [
++      "123 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.46,
++     "output": "I7.17-false.fix.json",
++     "sha256": "2257c68d3cbb34d18415395aa096d8a52d126ca246a5de861592aac47b388ab9",
++     "paths": 2,
++     "solver_calls": 7,
++     "verdict": "refuted",
++     "witness": "123",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "123 -> false"
++       ]
++      }
++     }
++    }
++   }
++  }
++ }
++}

@@ -1,0 +1,395 @@
+--- /dev/null
++++ b/verification/readiness/receipts/14cae864d1c61f0664f785f1fe33b8038125f7a3a547db81fd570ae08e45ad7f.json
+@@ -0,0 +1,392 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "14cae864d1c61f0664f785f1fe33b8038125f7a3a547db81fd570ae08e45ad7f",
++  "operation": {
++    "schema": "itl-readiness-operation/v1",
++    "title": "Newest releases for 1 cases",
++    "level": "readable",
++    "describes": {
++      "task": "newest release",
++      "cases": [
++        "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032@20261201-142000-java-pr-project-dept-jackson-core-1619-4bd7d7c2"
++      ],
++      "on": "2026-12-24",
++      "platform": "linux-x86_64"
++    },
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "Nothing is prepared. Every published JAR comes through the door."
++    },
++    "reads": [
++      "~/.cache/in-the-loop/readiness/bundles/48dfc55d4f03bec2ce3392bea997f5a79e4094552ae641e8d52c46d76980b263",
++      "~/.sdkman/candidates/java/21.0.13.0+9-tem"
++    ],
++    "door": {
++      "tools": []
++    },
++    "repositories": [
++      "https://repo.maven.apache.org/maven2/"
++    ],
++    "task": {
++      "steps": [
++        {
++          "name": "Choose the releases",
++          "run": "python3 llm-dlc/tools/release_check.py fetch \"$ITL_READINESS_OUT\" verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032@20261201-142000-java-pr-project-dept-jackson-core-1619-4bd7d7c2"
++        }
++      ],
++      "timeout": 3600
++    },
++    "outputs": [
++      {
++        "path": "chosen.json"
++      }
++    ],
++    "resources": {
++      "cpus": 1,
++      "memory": "2G",
++      "duration": "5m"
++    }
++  },
++  "level": "readable",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/14cae864d1c61f0664f785f1fe33b8038125f7a3a547db81fd570ae08e45ad7f",
++    "digest": "05aa57f961f7ae5ec666d67ff341956a2cd4ac4d3e74abaaeee1be7db0af7e7e",
++    "files": [
++      {
++        "path": "m2/junit/junit/4.13.2/junit-4.13.2.pom",
++        "sha256": "569b6977ee4603c965c1c46c3058fa6e969291b0160eb6964dd092cd89eadd94",
++        "bytes": 27018,
++        "source": "https://repo.maven.apache.org/maven2/junit/junit/4.13.2/junit-4.13.2.pom",
++        "verifiedBy": "the repository's sha1",
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/junit/junit/4.13.2/junit-4.13.2.pom.sha1",
++        "sha256": "6bddb7e17887f63efe4dd0ea9492909b5e8af4bba3eac410592c284bb3057c37",
++        "bytes": 41
++      },
++      {
++        "path": "m2/tools/jackson/core/jackson-core/3.1.10/jackson-core-3.1.10.jar",
++        "sha256": "c1afc3d8d6407af45b1c94d251f3f2f5fa5e84326be3e51f920bdad90e9be9b0",
++        "bytes": 610254,
++        "entries": {
++          "count": 275,
++          "sha256": "2e33d16bbbc82893f3cb187f6ad97378a141ed1ea185ec3783fc61c973796620"
++        },
++        "source": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.10/jackson-core-3.1.10.jar",
++        "verifiedBy": "the repository's sha1",
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/tools/jackson/core/jackson-core/3.1.10/jackson-core-3.1.10.jar.sha1",
++        "sha256": "329c4b33fd2e79e352d9b392c501c6ebfd22be189fd346fc765990ef5376c04e",
++        "bytes": 40
++      },
++      {
++        "path": "m2/tools/jackson/core/jackson-core/3.3.1/jackson-core-3.3.1.jar",
++        "sha256": "8a5fb3771f8ead7123bde52b5cf8d704e2e528547f0a67a1cf12b459971226eb",
++        "bytes": 636640,
++        "entries": {
++          "count": 283,
++          "sha256": "2fe401c84a378eb660d75ccef05b98e29d7e214900fc7fbe73eb408508471db4"
++        },
++        "source": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.3.1/jackson-core-3.3.1.jar",
++        "verifiedBy": "the repository's sha1",
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/tools/jackson/core/jackson-core/3.3.1/jackson-core-3.3.1.jar.sha1",
++        "sha256": "a06f543036b8ac6da86d9918a6d462d748c6ed85a341dfbcfdc241ca011b9c94",
++        "bytes": 40
++      },
++      {
++        "path": "m2/tools/jackson/core/jackson-core/maven-metadata.xml",
++        "sha256": "3988bd11bda63916f9d2186c63ffcddf5c5f1121f8d81b04ee1461caf3d3c014",
++        "bytes": 1406,
++        "source": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/maven-metadata.xml",
++        "verifiedBy": "the repository's sha1",
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/tools/jackson/core/jackson-core/maven-metadata.xml.sha1",
++        "sha256": "5a25ae2b9b32d73b41a145a609c39bad56cd1225d45bea59ef57759af4afd4a6",
++        "bytes": 40
++      }
++    ]
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/14cae864d1c61f06-2855ec53",
++          "/home/filip/.cache/in-the-loop/readiness/bundles/48dfc55d4f03bec2ce3392bea997f5a79e4094552ae641e8d52c46d76980b263",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      },
++      "door": {
++        "state": "closed",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "closed",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "steps": [
++      {
++        "name": "Choose the releases",
++        "run": "python3 llm-dlc/tools/release_check.py fetch \"$ITL_READINESS_OUT\" verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032@20261201-142000-java-pr-project-dept-jackson-core-1619-4bd7d7c2",
++        "exitCode": 0,
++        "seconds": 0.3,
++        "logStart": 24,
++        "logEnd": 173
++      }
++    ],
++    "round": 1,
++    "log": "/srv/in-the-loop/proof-data/work/20261224-163404-resolve-14cae864d1c6-newest-releases-for/20261224-163404-resolve-14cae864d1c6-newest-releases-for.001.fbe852/resolution/14cae864d1c61f06-7ebc02f6/consumer-1.log",
++    "outputs": [
++      {
++        "path": "chosen.json",
++        "sha256": "270bcb8758f44759c43e8a2bb08c2e931ac5aa3e6e698e42a7279c7c2755dc5e"
++      }
++    ]
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 0.8,
++      "askedNew": 0,
++      "door": {
++        "paths": 4,
++        "held": 0,
++        "staged": 4,
++        "notFound": 0
++      }
++    }
++  ],
++  "fetch": {
++    "files": 4,
++    "bytes": 1275318,
++    "seconds": 0.755,
++    "reused": 1,
++    "reusedBytes": 27018,
++    "outside": {
++      "files": 3,
++      "bytes": 1248300
++    },
++    "doorAsked": {
++      "questions": 4,
++      "outside": 3
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [],
++    "downloadWaitSeconds": 0.176
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "Nothing is prepared. Every published JAR comes through the door."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/readiness/bundles/48dfc55d4f03bec2ce3392bea997f5a79e4094552ae641e8d52c46d76980b263",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": false
++    }
++  ],
++  "startedAt": "2026-12-24T16:35:38+00:00",
++  "at": "2026-12-24T16:35:41+00:00",
++  "resolvedBy": {
++    "job": "20261224-163404-resolve-14cae864d1c6-newest-releases-for",
++    "host": "claude-vm",
++    "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
++  },
++  "attempts": [],
++  "fetchRun": {
++    "exitedZero": true,
++    "seconds": 2.5,
++    "slot": {
++      "slot": 1,
++      "of": 10,
++      "waitedSeconds": 0.0
++    },
++    "steps": [
++      {
++        "name": "Choose the releases",
++        "run": "python3 llm-dlc/tools/release_check.py fetch \"$ITL_READINESS_OUT\" verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032@20261201-142000-java-pr-project-dept-jackson-core-1619-4bd7d7c2",
++        "exitCode": 0,
++        "seconds": 1.2,
++        "logStart": 24,
++        "logEnd": 173
++      }
++    ],
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/14cae864d1c61f06-2855ec53",
++          "/home/filip/.cache/in-the-loop/readiness/bundles/48dfc55d4f03bec2ce3392bea997f5a79e4094552ae641e8d52c46d76980b263",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem"
++        ],
++        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
++      },
++      "door": {
++        "state": "open",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "open",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "log": "/srv/in-the-loop/proof-data/work/20261224-163404-resolve-14cae864d1c6-newest-releases-for/20261224-163404-resolve-14cae864d1c6-newest-releases-for.001.fbe852/resolution/14cae864d1c61f06-7ebc02f6/consumer-fetch.log",
++    "door": {
++      "requests": 4,
++      "paths": 4,
++      "served": {
++        "held": 0,
++        "staged": 0,
++        "upstream": 4,
++        "unverified": 0
++      },
++      "unverifiable": [],
++      "refused": [],
++      "notFound": 0
++    },
++    "upstream": {
++      "asked": 4,
++      "fetched": 3,
++      "reused": 1,
++      "absent": 0,
++      "cachedAbsent": 0,
++      "outside": [
++        {
++          "url": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/maven-metadata.xml",
++          "outcome": "fetched",
++          "bytes": 1406,
++          "seconds": 0.434
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.3.1/jackson-core-3.3.1.jar",
++          "outcome": "fetched",
++          "bytes": 636640,
++          "seconds": 0.206
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.10/jackson-core-3.1.10.jar",
++          "outcome": "fetched",
++          "bytes": 610254,
++          "seconds": 0.11
++        }
++      ]
++    },
++    "fetched": [
++      {
++        "path": "m2/tools/jackson/core/jackson-core/maven-metadata.xml",
++        "source": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/maven-metadata.xml",
++        "bytes": 1406,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 0.434,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/tools/jackson/core/jackson-core/3.3.1/jackson-core-3.3.1.jar",
++        "source": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.3.1/jackson-core-3.3.1.jar",
++        "bytes": 636640,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 0.206,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/tools/jackson/core/jackson-core/3.1.10/jackson-core-3.1.10.jar",
++        "source": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.10/jackson-core-3.1.10.jar",
++        "bytes": 610254,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 0.11,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/junit/junit/4.13.2/junit-4.13.2.pom",
++        "source": "https://repo.maven.apache.org/maven2/junit/junit/4.13.2/junit-4.13.2.pom",
++        "bytes": 27018,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.005,
++        "phase": "the fetch run"
++      }
++    ]
++  },
++  "starts": {
++    "fetchRun": 1,
++    "offline": 1
++  },
++  "resolution": {
++    "rounds": 1,
++    "fetchRuns": 1,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      0
++    ],
++    "stopped": "ran-through",
++    "why": "round 1 ran through with no network and asked for nothing new"
++  },
++  "disk": {
++    "peakBytes": 1679360,
++    "endBytes": 1679360,
++    "samples": 2,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 1347584
++  }
++}

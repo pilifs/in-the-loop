@@ -1,0 +1,608 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "unseen-laws",
+ "case": "U4",
+ "registrationSha256": "abc895998f5ae77bc990d097ec13682d607d3557a8a91a71ea104df378c030c6",
+ "checkerSha256": "c569ccf840b90cfc3a2c379edaa38ab3785cfcb422f190af216240fafaf11511",
+ "leastSeconds": 240,
+ "job": "20261224-154000-proof-03-unseen-laws-u4-0acb5019",
+ "source": "62aec1ca1177b5cc7bbb3da9e4f9e50ab2f4daeb",
+ "deployments": {
+  "fix": {
+   "archives": [
+    {
+     "file": "spring-boot-buildpack-platform-4.0.10-SNAPSHOT.jar",
+     "sha256": "7d1f134db90a75167359ebc169528384cddc5207245c4196d3165287f21ddb34"
+    },
+    {
+     "file": "jna-platform-5.17.0.jar",
+     "sha256": "b7e3d46c87bad2eb409b0e704916bcd81206168e357312dfddd0e253679cd9e0"
+    },
+    {
+     "file": "commons-compress-1.27.1.jar",
+     "sha256": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16"
+    },
+    {
+     "file": "httpclient5-5.5.2.jar",
+     "sha256": "5aec3f3447ec816e593e380b59fbe3e42083318af6b215bc177386f7742f6146"
+    },
+    {
+     "file": "spring-core-7.0.11-SNAPSHOT.jar",
+     "sha256": "378ddbc7b5b3a6674d36014e6d3cf67bb91a94ab1b5b2f8ce478d7e7d60bc38b"
+    },
+    {
+     "file": "tomlj-1.0.0.jar",
+     "sha256": "32697c7567b2921c473678a820b13fc64700aa87bb14576eeb48d0ed5847cfd4"
+    },
+    {
+     "file": "jackson-core-3.1.8.jar",
+     "sha256": "762caa009970e8c35527fcc2cfbde50afed0d6a195ee4a7fac22d80fea72c471"
+    },
+    {
+     "file": "jackson-databind-3.1.8.jar",
+     "sha256": "2e7583c96f3eaf11591a727c75278b25a0f1227d29a7c5e8306f252f441bfb58"
+    },
+    {
+     "file": "jsr305-3.0.2.jar",
+     "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+    },
+    {
+     "file": "commons-codec-1.19.0.jar",
+     "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
+    },
+    {
+     "file": "commons-io-2.16.1.jar",
+     "sha256": "f41f7baacd716896447ace9758621f62c1c6b0a91d89acee488da26fc477c84f"
+    },
+    {
+     "file": "commons-lang3-3.19.0.jar",
+     "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
+    },
+    {
+     "file": "jna-5.17.0.jar",
+     "sha256": "b3a9408e7c51e08ef0e3bfcc08f443f6ec0f6191ba8cd7c18d53d2b22e5bdbc0"
+    },
+    {
+     "file": "antlr4-runtime-4.7.2.jar",
+     "sha256": "4c518b87d4bdff8b44cd8cbc1af816e944b62a3fe5b80b781501cf1f4759bbc4"
+    },
+    {
+     "file": "commons-logging-1.3.6.jar",
+     "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
+    },
+    {
+     "file": "httpcore5-h2-5.3.6.jar",
+     "sha256": "479a8aa5e6f99030a2a446a68d1f62320698932746f811fc656a1ea06b94184d"
+    },
+    {
+     "file": "httpcore5-5.3.6.jar",
+     "sha256": "8fb4528d3e970aca440523a1bd698a389fa710ecfea4c5c6096698b86d1669ce"
+    },
+    {
+     "file": "jspecify-1.0.1.jar",
+     "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+    },
+    {
+     "file": "slf4j-api-2.0.20.jar",
+     "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
+    },
+    {
+     "file": "jackson-annotations-2.21.jar",
+     "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+    }
+   ],
+   "subjectFrom": "httpcore5-5.3.6.jar"
+  }
+ },
+ "answers": {
+  "U4.content-skips": {
+   "fix": {
+    "jvm": {
+     "points": 4959,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.333,
+     "output": "U4.content-skips.fix.json",
+     "sha256": "fb28d3a9f565f9a5f263e76f7e0a91a7088644e41b6285e16ab4b80a74f61aec",
+     "paths": 63,
+     "solver_calls": 309,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && most >= 0 && most <= text.length && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U4.content-empties": {
+   "fix": {
+    "jvm": {
+     "points": 698,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.066,
+     "output": "U4.content-empties.fix.json",
+     "sha256": "033d33ca2427df42fda6da395ae800eaeed4edab5b1027291b39b7f84d930584",
+     "paths": 35,
+     "solver_calls": 77,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && most >= 0 && most <= text.length && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U4.content-slices": {
+   "fix": {
+    "jvm": {
+     "points": 17450,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.605,
+     "output": "U4.content-slices.fix.json",
+     "sha256": "4037c5ce09387e89d589f713402e8c1fa2f5ef655d8e3fffe71a39961d36fb75",
+     "paths": 120,
+     "solver_calls": 621,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && most >= 0 && most <= text.length && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U4.content-history": {
+   "fix": {
+    "jvm": {
+     "points": 94080,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 240.187,
+     "output": "U4.content-history.fix.json",
+     "sha256": "b190562bfc9aff171285061e985f7376403d1f6750939ff5336888d5e046f1c5",
+     "paths": 570,
+     "merges": 441,
+     "loops": [
+      "Promise.history at pc 33",
+      "org.apache.hc.core5.http.impl.io.ContentLengthInputStream.skip at pc 32"
+     ],
+     "relations": [
+      "Promise.history at pc 33: OfBytes.at <= ContentLengthInputStream.contentLength",
+      "Promise.history at pc 33: OfBytes.at <= OfBytes.length",
+      "Promise.history at pc 33: OfBytes.at <= history's local 1",
+      "Promise.history at pc 33: OfBytes.at <= history's local 3",
+      "Promise.history at pc 33: OfBytes.at <= the length of ByteArrayInputStream.buf",
+      "Promise.history at pc 33: OfBytes.at <= the length of history's local 7",
+      "Promise.history at pc 33: OfBytes.at >= ContentLengthInputStream.contentLength",
+      "Promise.history at pc 33: OfBytes.at >= OfBytes.length",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= ContentLengthInputStream.contentLength",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 1",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 3",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 5",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 8",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= the length of ByteArrayInputStream.buf",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= the length of history's local 7",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at >= ContentLengthInputStream.contentLength",
+      "Promise.history at pc 33: history's local 8 <= history's local 1",
+      "Promise.history at pc 33: history's local 8 >= ContentLengthInputStream.contentLength",
+      "Promise.history at pc 33: history's local 8 >= OfBytes.at",
+      "Promise.history at pc 33: history's local 8 >= OfBytes.length"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "history",
+       "pc": 33,
+       "line": 212,
+       "unwind": 1
+      },
+      {
+       "class": "org.apache.hc.core5.http.impl.io.ContentLengthInputStream",
+       "method": "skip",
+       "pc": 32,
+       "line": 218,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 2910,
+     "verdict": "open",
+     "blocker": "the engine did not finish within the time limit"
+    }
+   }
+  },
+  "U4.channel-seeks": {
+   "fix": {
+    "jvm": {
+     "points": 4510,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.094,
+     "output": "U4.channel-seeks.fix.json",
+     "sha256": "f5a9d51babd42199b0ac3ce4211fcc886be29e0212c6229a265f62984385a835",
+     "paths": 16,
+     "solver_calls": 77,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && to >= 0 && room >= 1 && room <= 4 && cell >= 0 && cell < room",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U4.channel-refuses": {
+   "fix": {
+    "jvm": {
+     "points": 752,
+     "false": 0,
+     "threw": 752,
+     "first": [
+      "[] 0 -1 -> throws java.io.IOException",
+      "[] 0 -2 -> throws java.io.IOException",
+      "[] 0 -2147483648 -> throws java.io.IOException",
+      "[] 0 -9223372036854775808 -> throws java.io.IOException",
+      "[] 1 -1 -> throws java.io.IOException"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.058,
+     "output": "U4.channel-refuses.fix.json",
+     "sha256": "8b00b5a1d42b4ba4e909b1950ad0c78bf6f2cfeecd3a6688b0d0e1e381af8bea",
+     "paths": 1,
+     "solver_calls": 4,
+     "verdict": "open",
+     "blocker": "outside the fragment: an uncaught java.io.IOException leaves the harness"
+    }
+   }
+  },
+  "U4.channel-cuts": {
+   "fix": {
+    "jvm": {
+     "points": 3157,
+     "false": 0,
+     "threw": 574,
+     "first": [
+      "[] 0 2147483648 -> throws java.lang.IllegalArgumentException",
+      "[] 0 9223372036854775807 -> throws java.lang.IllegalArgumentException",
+      "[] 1 2147483648 -> throws java.lang.IllegalArgumentException",
+      "[] 1 9223372036854775807 -> throws java.lang.IllegalArgumentException",
+      "[] 2 2147483648 -> throws java.lang.IllegalArgumentException"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.8,
+     "output": "U4.channel-cuts.fix.json",
+     "sha256": "8d712616db8189c93186329e8e65d28f5045008e16166eb5ccbcb9a1a238d7d3",
+     "paths": 18,
+     "solver_calls": 119,
+     "verdict": "refuted",
+     "witness": "96.96.96.96,0,4611686018427418976",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 1,
+       "first": [
+        "[96,96,96,96] 0 4611686018427418976 -> throws java.lang.IllegalArgumentException"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "U4.channel-writes": {
+   "fix": {
+    "jvm": {
+     "points": 10332,
+     "false": 1260,
+     "threw": 0,
+     "first": [
+      "[] 1 [] 0 -> false",
+      "[] 1 [] 1 -> false",
+      "[] 1 [] 2 -> false",
+      "[] 1 [] 3 -> false",
+      "[] 1 [] 4 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.73,
+     "output": "U4.channel-writes.fix.json",
+     "sha256": "c8b1cd716ccb8e41a9a5636906b3db6b28499f689420df0bacd0e1be93ea4fea",
+     "paths": 4,
+     "solver_calls": 43,
+     "verdict": "refuted",
+     "witness": "0.0.0,6,,3",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[0,0,0] 6 [] 3 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "U4.channel-history": {
+   "fix": {
+    "jvm": {
+     "points": 26240,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 15.18,
+     "output": "U4.channel-history.fix.json",
+     "sha256": "efb5a56d866f39c91535bf3f27b9e4e5c69b96afa07044202e86af5c99b0f0ef",
+     "paths": 491,
+     "merges": 4,
+     "loops": [
+      "Placed.history at pc 3"
+     ],
+     "relations": [
+      "Placed.history at pc 3: Placed.at - SeekableInMemoryByteChannel.position stays what it was",
+      "Placed.history at pc 3: Placed.at = SeekableInMemoryByteChannel.position",
+      "Placed.history at pc 3: Placed.size - Placed.at <= 2 * history's local 4",
+      "Placed.history at pc 3: Placed.size - Placed.at <= 4 * history's local 4",
+      "Placed.history at pc 3: Placed.size - Placed.at <= SeekableInMemoryByteChannel.size",
+      "Placed.history at pc 3: Placed.size - Placed.at <= the length of Placed.text",
+      "Placed.history at pc 3: Placed.size <= 2 * history's local 4",
+      "Placed.history at pc 3: Placed.size <= 4 * history's local 4",
+      "Placed.history at pc 3: Placed.size <= the length of Placed.text",
+      "Placed.history at pc 3: Placed.size = SeekableInMemoryByteChannel.size",
+      "Placed.history at pc 3: Placed.size is what it was or SeekableInMemoryByteChannel.size < the length of Placed.text",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size - SeekableInMemoryByteChannel.position <= 2 * history's local 4",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size - SeekableInMemoryByteChannel.position <= 4 * history's local 4",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size - SeekableInMemoryByteChannel.position <= Placed.size",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size - SeekableInMemoryByteChannel.position <= the length of Placed.text",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size <= 2 * history's local 4",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size <= 4 * history's local 4",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size <= the length of Placed.text",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size is what it was or Placed.size < the length of Placed.text",
+      "Placed.history at pc 3: history's local 4 <= history's local 1"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Placed",
+       "method": "history",
+       "pc": 3,
+       "line": 91,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 3969,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && steps >= 0 && asked >= 0 && asked <= 2147483639",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U4.channel-cuts-int": {
+   "fix": {
+    "jvm": {
+     "points": 2009,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.109,
+     "output": "U4.channel-cuts-int.fix.json",
+     "sha256": "3b8e4f7d786183fe4eabc600ed230c923386c69e7ec53926f890c7d69bb34567",
+     "paths": 18,
+     "solver_calls": 116,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= 6 && to >= 0 && to <= 2147483639",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U4.channel-writes-some": {
+   "fix": {
+    "jvm": {
+     "points": 7749,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.239,
+     "output": "U4.channel-writes-some.fix.json",
+     "sha256": "1c8c1424c7a909040211078ef243ce41f05a34d590189316497206257cc35c47",
+     "paths": 39,
+     "solver_calls": 272,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= 6 && piece.length <= 3 && cell >= 0 && cell <= 8 && piece.length >= 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U4.control": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.08,
+     "output": "U4.control.fix.json",
+     "sha256": "dfa969019233538852df726b2b1bf074b80f5babfa284eb42b430f6341308856",
+     "paths": 2,
+     "solver_calls": 35,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U4.false": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "9 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.548,
+     "output": "U4.false.fix.json",
+     "sha256": "8117a20867cb7ab81c18ea66c07b765bafced3ef6968b146b8758519c6bef8e7",
+     "paths": 1,
+     "solver_calls": 15,
+     "verdict": "refuted",
+     "witness": "9",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

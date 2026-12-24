@@ -1,0 +1,81 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/spring-projects/spring-boot/pull/53001",
+ "revisions": {
+  "parent": "9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2",
+  "fix": "d93dbb17cbffa7d5e76f27efcb7cd79a009250cd"
+ },
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "20261223-074150-boot-v03-v04-mongodb-v04-7987edbf",
+ "at": "2026-12-24",
+ "jdk": "25.0.5.0+8-tem",
+ "artifact": "org.springframework.boot:spring-boot-configuration-processor",
+ "release": "4.2.1",
+ "was": "4.0.11-SNAPSHOT",
+ "jars": {
+  "org.springframework.boot:spring-boot-configuration-processor:4.2.1": "16fa542d9020d76ac876554e71b96b335e72c45d2230e9af72d2dfbe6f1bae60",
+  "org.springframework.boot:spring-boot:4.2.1": "c1871a30b4b2ee99281e4beb1edddc429182e59991523774b3fad30f39850e7f"
+ },
+ "notes": [],
+ "observations": {
+  "V04.1": {
+   "return": "groups [data: probe.Options of probe.Options]; properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
+  },
+  "V04.2": {
+   "return": "groups [data: probe.Options of probe.Options]; properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
+  },
+  "V04.3": {
+   "return": "groups [data: probe.Options of probe.Options]; properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
+  },
+  "V04.4": {
+   "return": "Lombok's class: [getDefaults absent, getItems present, getName present]; Boot advertises [items, name]; advertised without an accessor []; accessor without an entry []"
+  },
+  "V04.5": {
+   "return": "data.items[0] bound, getItems() gives [7] | data.name bound, getName() gives 7"
+  },
+  "V04.6": {
+   "return": "groups [data: probe.Options of probe.Options]; properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
+  },
+  "V04.7": {
+   "return": "Boot first: properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options], [getDefaults absent, getItems present, getName present] | Lombok first: properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options], [getDefaults absent, getItems present, getName present]"
+  },
+  "V04.8": {
+   "return": "properties [data.attempts: java.lang.Integer of probe.Options, data.defaults: java.util.List<java.lang.String> of probe.Options]; data.attempts bound, getAttempts() gives 7 | data.defaults[0] bound, getDefaults() gives [7]"
+  },
+  "V04.9": {
+   "return": "Lombok's class: [getDefaults present and static, getItems present, getName present]; Boot advertises [items, name]; data.defaults[0] refused, left unbound [data.defaults[0]], and ignored without the strict handler"
+  }
+ },
+ "standing": {
+  "comparable": true,
+  "controls": [
+   "V04.3"
+  ],
+  "broken": [],
+  "hasChange": true,
+  "claims": {
+   "V04.1": "same",
+   "V04.2": "same",
+   "V04.3": "same",
+   "V04.4": "same",
+   "V04.5": "same",
+   "V04.6": "same",
+   "V04.7": "same",
+   "V04.8": "same",
+   "V04.9": "same"
+  }
+ },
+ "programs": {
+  "report/StaticField.java": {
+   "sha256": "749e63ee3b6595c4b44e72d579c09c23671cc69c197cfbb3a467b7b683e1f2ff",
+   "release": {
+    "exit": 0,
+    "output": "instance field: description true, default value true\nstatic field: description false, default value false"
+   },
+   "merge": {
+    "exit": 0,
+    "output": "instance field: description true, default value true\nstatic field: description false, default value false"
+   }
+  }
+ }
+}

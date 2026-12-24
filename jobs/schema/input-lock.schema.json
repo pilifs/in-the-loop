@@ -48,7 +48,7 @@
       "allOf": [
         {"if": {"properties": {"kind": {"const": "git-mirror"}}}, "then": {"required": ["name", "mirror", "how"], "properties": {
           "mirror": {"description": "The bare mirror on the runner.", "type": "string"}, "url": {"type": "string"},
-          "how": {"description": "`held`: the machine had it. `cloned` or `fetched`: the pin job took it from `url`, a source the machine allows.", "enum": ["held", "cloned", "fetched"]}}}},
+          "how": {"description": "`held`: the machine had it. `cloned` or `fetched`: the pin job took it from `url`, a source the machine allows. `unshallowed`: the machine had a shallow copy, and the pin job fetched the rest of its history.", "enum": ["held", "cloned", "fetched", "unshallowed"]}}}},
         {"if": {"properties": {"kind": {"const": "revision"}}}, "then": {"required": ["source", "commit", "inMirror", "cases"], "properties": {
           "commit": {"$ref": "#/$defs/commit"}, "tree": {"$ref": "#/$defs/commit"}, "inMirror": {"type": "boolean"}, "signature": {"$ref": "#/$defs/signature"},
           "wrapper": {"description": "The distribution the revision's own Gradle wrapper would download, whether the build pins it by a digest itself, and the tool entry of this lock that pins it (null when none does: a task that lets the wrapper run then takes what it is given, and the record says so).",

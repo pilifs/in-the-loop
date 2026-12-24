@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FLAT = "llm-dlc/tools"
 FOLDERS = {"factory/base": "base", "factory/clients": "clients", "factory/landing": "landing", "factory/briefs": "briefs",
+           "factory/rules": "proof",
            "factory": "commands", "factory/commands": "commands", "factory/older": "commands", "factory/older/sync_commands": "commands",
            "factory/services": "commands", "jobs": "jobs", "jobs/workloads": "jobs", "verification": "jobs", "lib/tools": "tests",
            f"{FLAT}/publication_guard": "publish", f"{FLAT}/viewer_export": "viewer", f"{FLAT}/viewer_snapshot": "viewer"}
@@ -21,7 +22,7 @@ AREAS = {
         queue_lock replay_inputs repo_context run_common unstale verified_bytes""",
     "publish": """
         agy_transcript artifacts capture_index capture_store checkpoint codex_rollout decisions_store delegation detections
-        disclosure metrics policy_client profile_rules promotion promotion_records redaction_rules redactor release_delivery
+        disclosure experiment_results held_results metrics policy_client profile_rules promotion promotion_records redaction_rules redactor release_delivery
         served_logs session_table sync_interfaces trace_cut trace_literals trace_publication trace_publisher trace_store
         trace_uploader transfer_budget transfers""",
     "clients": "agy_guard",    # Antigravity's hook calls it by its path
@@ -37,8 +38,8 @@ AREAS = {
         project_formal_predicate project_frame_transfer project_lean project_observations project_permission_history
         project_plan project_pr project_protocol project_qualifiers project_registration project_remote_source project_reuse
         project_review project_routing project_schedule_cover project_selector_domain project_startup_qualification
-        project_worker proof_backlog qualifier_registry receipt_observers review_candidates review_conditions
-        review_findings review_preparation writer_projections writer_review_inputs writer_reviews writer_staging""",
+        project_worker proof_backlog qualifier_registry receipt_observers release_check judged_results upstream_results review_candidates review_conditions
+        review_findings review_preparation writer_projections writer_reviews writer_staging""",
     "briefs": "",
     "tests": "",
     "viewer": """
@@ -166,7 +167,7 @@ KNOWN = {(user, name) for line in """
     publication_guard.gates: factory.landing.writer_publication
     publication_guard.projection: finding_disclosure
     result_inputs: writer_staging
-    review_candidates: factory.briefs.queue_state factory.older.sync
+    review_candidates: factory.briefs.queue_state
     trace_uploader: factory.landing.writer_workspace
     viewer_export.disclosure: factory.older.sync
     viewer_export.readers: factory.older.sync

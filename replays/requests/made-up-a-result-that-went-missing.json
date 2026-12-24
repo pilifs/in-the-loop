@@ -1,0 +1,27 @@
+{
+ "id": "made-up/a-result-that-went-missing",
+ "why": "With the same plan, a job result that was collected before can't be gone. The request is refused and names what is missing.",
+ "input": {
+  "prior": {
+   "plan": "p1",
+   "receipts": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  "now": {
+   "plan": "p1",
+   "receipts": [
+    "b",
+    "d"
+   ]
+  }
+ },
+ "answer": {
+  "lost": [
+   "a",
+   "c"
+  ]
+ }
+}

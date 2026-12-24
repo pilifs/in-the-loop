@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest import mock
@@ -23,7 +24,7 @@ from factory.landing import writer_commit
 from factory.landing import writer_effects
 from factory.briefs import writer_polls
 from factory.briefs import writer_runs
-from factory.base import places
+from factory.base import decided, places
 from factory.landing import writer_workspace
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -31,6 +32,53 @@ from cost_tier import cost
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+
+
+class WhoMadeACommit(unittest.TestCase):
+    def test_an_unreadable_maker_record_cannot_leave_a_sole_producer(self):
+        from factory.landing.writer_trace import makers
+        from factory.older.sync_commands.writer import attributed
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "commits-made.jsonl"
+            services = mock.Mock()
+            services.state.STATE = root
+            services.repo.jj.return_value = SimpleNamespace(returncode=0, stdout="one")
+            first = json.dumps({"change": "one", "session": "first"}) + "\n"
+            path.write_text(first * 2)
+            self.assertEqual(attributed(services, "candidate"), "first")
+            path.write_text(first + json.dumps({"change": "one", "session": "other"}))
+            self.assertEqual(makers(root, "one"), ["first", "other"])
+            self.assertIsNone(attributed(services, "candidate"))
+            damaged = [json.dumps({"change": "one", "session": s}) for s in (None, 7, [], "", " ", "bad id")]
+            for tail in ["{", "null", "[]", "{}", json.dumps({"change": "one"}), *damaged]:
+                with self.subTest(tail=tail):
+                    for text in (first + tail, tail + "\n" + first):
+                        path.write_text(text)
+                        self.assertEqual(makers(root, "one"), [])
+                        self.assertIsNone(attributed(services, "candidate"))
+
+    def test_the_session_that_ran_the_command_is_named_apart_from_one_that_was_at_work_beside_it(self):
+        from factory.landing import writer_trace
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / ".jj").mkdir()
+            rows = (("one", "maker"), ("two", "beside"), ("two", 7))
+            (root / "commits-made.jsonl").write_text("".join(json.dumps({"change": c, "session": s}) + "\n" for c, s in rows))
+            services = mock.Mock()
+            services.repo.REPO, services.state.STATE = root, root
+            services.repo.session_trailers.return_value = [("maker", ""), ("beside", "")]
+            with (mock.patch("checkpoint.resolve", return_value={"commit": "c" * 40, "change": "one", "description": "x"}),
+                  mock.patch.object(writer_trace, "configured", return_value=None), mock.patch.object(writer_trace, "Authority"),
+                  mock.patch.object(writer_trace, "Evidence"), mock.patch.object(writer_trace, "promotion"),
+                  contextlib.redirect_stdout(io.StringIO()) as out):
+                doc = writer_trace.lookup(services, "@-")
+                writer_trace.run(services, ["@-"], False)
+            self.assertEqual((doc["madeBy"], [row["session"] for row in doc["bindings"]]), (["maker"], ["maker", "beside"]))
+            self.assertIn("  made by maker\n", out.getvalue())
+            self.assertEqual(writer_trace.makers(root, None) + writer_trace.makers(root / "none", "one"), [])
 
 
 class Cutover(unittest.TestCase):
@@ -249,8 +297,28 @@ class Cutover(unittest.TestCase):
         args.start_revision = None
         replacement = writer_runs.register(host.authority, sync.services(), run, args)
         self.assertNotEqual(replacement["id"], original["id"])
+        # A failed check stays a failed check, even if a second read would permit the launch.
+        for start in (lambda: writer_runs.reserve(host.authority, run, replacement),
+                      lambda: writer_runs._drive(sync.services(), host.authority, replacement)):
+            with mock.patch.object(queue_state, "read", side_effect=[queue_state.Problem("first read"), {"entries": []}]) as read:
+                with self.assertRaisesRegex(queue_state.Problem, "first read"):
+                    start()
+                read.assert_called_once()
         self.assertTrue(writer_runs.reserve(host.authority, run, replacement))
+        # Each answer is kept with what it rests on, a refusal too.
+        kept = [r for r in decided.rows(decided.folder(host.root), "runs/start")
+                if r["basis"]["asked"]["step"] == "reserve"]
+        self.assertEqual([r["answer"] for r in kept], [{"refused": "member generation or selected parent changed"}, {"reserved": True}])
+        chosen = [r["basis"]["selected"]["parent/" + run.name]["command"] for r in kept]
+        self.assertEqual((chosen[0], bool(chosen[0])), (chosen[1], True))
         self.assertFalse(writer_runs.reserve(host.authority, run, replacement))
+        # A queue that can't be read gives no other answer to a launch that is refused or done before anyone asks the queue.
+        with mock.patch.object(queue_state, "read", side_effect=queue_state.Problem("cannot read the existing queue")) as read:
+            self.assertFalse(writer_runs.reserve(host.authority, run, replacement))
+            with host.authority.ledger() as ledger:
+                self.assertEqual(writer_runs.blocked(host.authority, ledger, run, original), "run or writer generation superseded")
+            read.assert_not_called()
+        self.assertFalse(decided.gaps(decided.folder(host.root)))
         self.assertEqual(
             subprocess.check_output(["git", "-C", str(host.root), "rev-parse", LINE], text=True).strip(), later
         )

@@ -544,14 +544,14 @@ class TheReviewCandidates(Fixture):
         self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only"), "", "and nothing is left uncommitted")
         page = (self.root / review_candidates.PAGE).read_text()
         self.assertIn(f"**`{ident}`** · [acme/widgets #7](https://github.com/acme/widgets/pull/7) · `q6` (Remaining defect)", page)
-        self.assertIn("## Regression candidates on a merged revision", page)
+        self.assertIn("## To judge", page)
         self.assertNotIn("reviewCandidates", landing.land(self.run, "ws", MESSAGE))     # landing again: the page is up to date
 
     @cost("tool")
     def test_a_page_of_candidates_that_both_lines_rendered_does_not_stop_the_landing(self):
-        """A run that classifies a candidate in its own workspace commits the page it rendered (review_candidates.py
-        classify), and the line renders its own at each landing. Two renderings of one generated page are nobody's
-        work: the landing merges, and renders the page from the merged records."""
+        """A run can commit the page it rendered in its own workspace (review_candidates.py render), and the line renders
+        its own at each landing. Two renderings of one generated page are nobody's work: the landing merges, and
+        renders the page from the merged records."""
         import json
         import review_candidates
         from test_review_findings import INTENT, LEFT, REGRESSED, review
@@ -559,7 +559,7 @@ class TheReviewCandidates(Fixture):
         self.write(record, json.dumps(review(INTENT, REGRESSED)))
         self.write(review_candidates.PAGE, review_candidates.render(self.root), message="A review, and the page of its one candidate")
         folder = self.work()
-        self.write(review_candidates.PAGE, "# The page as the run rendered it\n\n1 candidate, classified.\n", folder, "Classify a candidate")
+        self.write(review_candidates.PAGE, "# The page as the run rendered it\n", folder, "Render the page")
         self.write(record, json.dumps(review(INTENT, REGRESSED, LEFT)))                  # the line moved on: another finding landed
         self.write(review_candidates.PAGE, review_candidates.render(self.root), message="Bring the review candidates up to the landed reviews")
         out = landing.land(self.run, "ws", MESSAGE)
@@ -576,7 +576,7 @@ class TheReviewCandidates(Fixture):
 
     @cost("tool")
     def test_a_page_of_candidates_a_workspace_rendered_and_did_not_commit_does_not_stop_its_landing(self):
-        """`render` by hand, or `classify --no-commit`, leaves the generated page uncommitted in a workspace. The
+        """`render` by hand leaves the generated page uncommitted in a workspace. The
         run is told it has nothing uncommitted (single_run.uncommitted leaves generated files out), so the landing
         must not refuse it for that file: it lands what is committed and renders the page itself. Decisions that
         are not committed are somebody's work, and still stop it."""

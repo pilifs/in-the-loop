@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 BUILD = ROOT / "examples/tools/build.py"
 CAMPAIGN = ROOT / "verification/next-proof-campaign-results.json"
+sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
 
 
 def read(path):
@@ -195,18 +196,22 @@ def read_results():
     return batches
 
 
-def sealed_round(number, seal):
-    sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
-    import rounds
+def value_digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
 
+
+def sealed_round(number, seal):
+    """A round's report, checked against its declared plan and its seal as rounds.py wrote them (retired 2026-12-22)."""
     folder = ROOT / "llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library" / number
     report = read(folder / "results" / (seal + ".json"))
     plan = read(folder / "declaration.json")
     outcomes = {m["slot"]: m["outcome"] for m in report["members"]}
-    if ([m["slot"] for m in rounds.memberships(plan)] != [m["slot"] for m in report["members"]]
+    slots = [m["slot"] for p in plan["positions"] for m in p["members"]]
+    rows = [[s, *(outcomes.get(s, {}).get(k) for k in ("state", "evidence", "why"))] for s in slots]
+    if (slots != [m["slot"] for m in report["members"]]
             or plan["planSha256"] != report["planSha256"] or report["round"] != number
-            or rounds.digest({k: v for k, v in plan.items() if k != "planSha256"}) != plan["planSha256"]
-            or rounds.seal_of(plan, outcomes) != seal or report["sealSha256"] != seal):
+            or value_digest({k: v for k, v in plan.items() if k != "planSha256"}) != plan["planSha256"]
+            or value_digest({"planSha256": plan["planSha256"], "outcomes": rows}) != seal or report["sealSha256"] != seal):
         raise ValueError(f"round {number} differs from the declared plan and sealed outcomes")
     return report
 

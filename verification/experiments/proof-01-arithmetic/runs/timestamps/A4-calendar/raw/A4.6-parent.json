@@ -1,0 +1,175 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "verified",
+    "target": "Calendar#millisBack(long)",
+    "domain": "millis: long",
+    "assume": "true",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": null,
+    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over millis: long in 0.4 s; loops unwound 32 times with unwinding assertions",
+    "problem": null,
+    "statement": "/tmp/proof-01-wcbiz7rb/parent/tmp/jvmcontract-property-168-1798126718718132339-0/harness/PropertyHarness.java",
+    "findings": [],
+    "output": "✓ Calendar#millisBack(long) satisfies `result` on every input where true (jvmcontract's own checker (CaDiCaL): 1 properties proved over millis: long in 0.4 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: millisBack(millis=15) reaches the calls\n",
+    "work": "/tmp/proof-01-wcbiz7rb/parent/tmp/jvmcontract-property-168-1798126718718132339-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.371692473,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 16,
+      "stage": null,
+      "native": {
+        "paths": 259,
+        "merges": 0,
+        "solver_calls": 289,
+        "conflicts": 3483,
+        "solving_seconds": 0.188269916,
+        "gates_evaluated": 13141,
+        "evaluating_seconds": 0.00055166,
+        "divisions": 1,
+        "divisions_built": 1,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "quotients": 1551,
+        "variables": 23078,
+        "clauses": 72049,
+        "seconds": 0.36483873,
+        "loading_seconds": 0.000802296,
+        "decoding_seconds": 0.000142525,
+        "encoding_seconds": 0.045925425,
+        "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 120.0,
+          "seconds": 0.365,
+          "ended": "verified",
+          "ending": "verified",
+          "phases": {
+            "loading": 0.001,
+            "lowering": 0.0,
+            "symbolic": 0.13,
+            "encoding": 0.046,
+            "solving": 0.188,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 23078,
+            "clauses": 72049
+          }
+        },
+        {
+          "checker": "native",
+          "purpose": "probe",
+          "stage": null,
+          "budget_seconds": 119.628,
+          "seconds": 0.006,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.0,
+            "lowering": 0.0,
+            "symbolic": 0.006,
+            "encoding": 0.0,
+            "solving": 0.0,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 132,
+            "clauses": 202
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 0.395,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.371,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.024
+      }
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "millis",
+            "type": "long",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "millis: long"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "true",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": true
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null,
+      "vacuity": {
+        "status": "non-vacuous",
+        "basis": "probe",
+        "text": "Some input in the domain reaches the calls: the tool's own checker found millisBack(millis=15).",
+        "witness": "millisBack(millis=15)"
+      }
+    }
+  }
+]

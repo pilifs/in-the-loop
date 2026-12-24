@@ -12,6 +12,7 @@ import json
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
@@ -21,6 +22,7 @@ from factory.briefs import conductor
 from factory.briefs import keeper_receipts
 import managed_recording
 from factory.briefs import queue_state
+from factory.base import decided
 from factory.landing.commit_writer import key
 from queue_lock import writer
 from run_common import OUTSTANDING, Problem, Run, alive, detached, in_state, nudge, pipeline_path
@@ -156,13 +158,24 @@ def closing_phase(root, jobs):
     return False
 
 
-def collection_due(root, status, *, automatic=True):
+def collection_due(root, status, *, automatic=True, looked=None):
+    """LOOKED takes when this was asked, and whether a phase that has ended waits for the results."""
     if not status:
         return False
     if status.get("collectedNotCommitted") or status.get("stagedForRelease"):
         return True
-    return any(_local_finish(row) for row in status["jobs"]) and (
-        not automatic or not batch_settling(status) or closing_phase(root, status["jobs"]))
+    finished = any(_local_finish(row) for row in status["jobs"])
+    if not finished or not automatic:
+        return finished
+    now = datetime.now(timezone.utc)
+    if looked is not None:
+        looked["at"] = now
+    if not batch_settling(status, now=now):
+        return True
+    stopped = closing_phase(root, status["jobs"])
+    if looked is not None:
+        looked["stopped"] = stopped
+    return stopped
 
 
 def _inventory(root, report, ids):
@@ -267,10 +280,11 @@ def _write_watch_runner(root: Path, data: dict) -> None:
     path.write_text(json.dumps(data, indent=1) + "\n")
 
 
-def runnable_jobs(status: dict) -> list[str]:
+def runnable_jobs(status: dict, looked=None) -> list[str]:
     """A runner can finish between the queue snapshot and the check for a live
     runner. Recheck just the proposed jobs in the spool that supplied this view.
     Cancelled attempts can run again. A waiting consumer needs its resolver.
+    LOOKED takes the jobs that had finished in between.
     """
     unanswered = {job for request in status.get("readiness") or [] if request.get("unanswered")
                   for job in request.get("wantedBy") or []}
@@ -289,6 +303,8 @@ def runnable_jobs(status: dict) -> list[str]:
                 receipt = None
             if (isinstance(receipt, dict) and receipt.get("id") == ident and receipt.get("status")
                     and receipt["status"] != "cancelled"):
+                if looked is not None:
+                    looked.setdefault("meanwhile", []).append(ident)
                 continue
         waiting.append(ident)
     return waiting
@@ -379,19 +395,20 @@ def _proposal(action, rows, jobs, keys=()):
             **({"keys": sorted(keys)} if keys else {})}
 
 
-def proposals(root, status, *, automatic=True):
-    """Mechanical candidates only. Never reserve work, acknowledge delivery or consult a display cache."""
+def proposals(root, status, *, automatic=True, looked=None):
+    """Mechanical candidates only. Never reserve work, acknowledge delivery or consult a display cache. LOOKED takes what was read for
+    them beside STATUS."""
     if not status:
         return []
     rows = {r["id"]: r for r in status["jobs"]}
     plans = []
-    if collection_due(root, status, automatic=automatic):
+    if collection_due(root, status, automatic=automatic, looked=looked):
         jobs = [i for i, row in rows.items() if _local_finish(row)]
         jobs.extend(status.get("stagedForRelease") or [])
         jobs.extend(status.get("collectedNotCommitted") or [])
         plans.append(_proposal("collect", rows, jobs))
     if not status.get("drain"):
-        waiting = runnable_jobs(status)
+        waiting = runnable_jobs(status, looked)
         if waiting:
             plans.append(_proposal("runner", rows, waiting))
         asks = {}
@@ -408,6 +425,26 @@ def proposals(root, status, *, automatic=True):
             plan["requests"] = hashlib.sha256(json.dumps(asks, sort_keys=True).encode()).hexdigest()
             plans.append(plan)
     return plans
+
+
+def _look(status, automatic, looked):
+    """What the proposals of this moment rest on that nobody can look up later. The jobs themselves are in these commits."""
+    rows = {row["id"]: row for row in status["jobs"]}
+    results = {job: row.get("result") or {} for job, row in rows.items()}
+    ended = lambda jobs: {job: results.get(job, {}).get("status") for job in jobs or ()}
+    finished = {job: results[job] for job, row in rows.items() if _local_finish(row)}
+    reads = (status.get("runner") or {}).get("reads") or {}
+    at = looked["at"].isoformat() if "at" in looked else status.get("generatedAt")
+    return {"stopped": False, "meanwhile": [], **looked, "at": at, "automatic": automatic,
+            "revs": (status.get("snapshot") or {}).get("queueHeads"), "permits": status.get("setupPermits"), "drain": status.get("drain"),
+            "storage": status.get("storageWait"), "level": reads.get("landedLevel" if reads.get("handsOver") else "level"),
+            "running": [job for job, row in rows.items() if row["state"] == "running"],
+            "finished": {job: [r.get("status"), r.get("finishedAt"), bool(r.get("attention") or r.get("pipelineError"))] for job, r in finished.items()},
+            "away": ended(job for job, row in rows.items() if row["state"] == "finished" and job not in finished),
+            "uncommitted": ended(status.get("collectedNotCommitted")), "toRelease": ended(status.get("stagedForRelease")),
+            "asked": status.get("collectionRequestedAt"), "refused": [job for job, row in rows.items() if row.get("lastAdmission")],
+            "cannotRun": {job: why for job, row in rows.items() if (why := (row.get("plan") or {}).get("cannotRun"))},
+            "builds": {job: row["builds"] for job, row in rows.items() if row.get("builds")}}
 
 
 def require_clear_keeper(root):
@@ -524,29 +561,37 @@ def _reconcile(operation, status, done):
 
 
 def _owner_allowed(root, plan, run, service, rows):
+    return _owner_refusal(root, plan, run, service, rows) is None
+
+
+def _owner_refusal(root, plan, run, service, rows, seen=None):
+    """Why this keeper may not act on the plan's jobs, or None. SEEN takes what this read of their owners."""
     from factory.briefs import run_record
 
+    seen = {} if seen is None else seen
     if run and (run.read().get("verification") or "on") != "on":
-        return False
+        return f"{run.name} doesn't keep its own jobs"
     if service:
         if not plan["jobs"] or any(not _identity(rows.get(i, {}))[0] for i in plan["jobs"]):
-            return False
+            return "a job names no owner"
         records = {}
         for name in plan["owners"]:
             if not run_record.NAME.fullmatch(name):
-                return False
+                return f"{name} is no run"
             record = run_record.Run(root, name).read()
+            seen[name] = {k: record.get(k) for k in ("name", "verification", "landed", "stopAsked", "abandoned", "memberGeneration", "queue")}
             if (record.get("verification") != "on" or record.get("landed") or record.get("stopAsked")
                     or record.get("abandoned") or record.get("name", name) != name):
-                return False
+                return f"{name} has ended or doesn't keep its jobs"
             owner = record.get("queue") or {}
             if entry_name := owner.get("entry"):
                 entries = queue_state.read(root)["entries"]
                 entry = next((e for e in entries if e["name"] == entry_name), None)
+                seen[name]["entry"] = entry and {k: entry.get(k) for k in ("name", "state", "generation", "runs", "preparation")}
                 if (not entry or (entry.get("generation") or 0) != record.get("memberGeneration")
                         or (name not in (entry.get("runs") or {}).values()
                             and (entry.get("preparation") or {}).get("run") != name)):
-                    return False
+                    return f"{name} no longer belongs to {entry_name}"
                 if ticket := owner.get("earlySetup"):
                     from factory.briefs import early_setup
 
@@ -556,28 +601,32 @@ def _owner_allowed(root, plan, run, service, rows):
                     adopted = prep.get("state") == "consumed" and (entry.get("runs") or {}).get("setup") == name
                     if (ticket.get("run") != name or not early_setup.owns(ticket, prep)
                             or (prep.get("state") not in early_setup.OPEN and not adopted)):
-                        return False
+                        return f"the early setup of {name} is over"
             elif owner.get("earlySetup"):
-                return False
+                return f"the early setup of {name} names no brief"
             records[name] = record
         for job in plan["jobs"]:
             row = rows.get(job)
             record = row and records.get(_identity(row)[0])
             if not record:
-                return False
+                return f"{job} is no job of these runs"
             ticket = (record.get("queue") or {}).get("earlySetup")
             if ticket or job_batch.setup_permits.tagged(row):
                 from factory.briefs import early_setup
                 if not early_setup.owns(ticket, job_batch.setup_permits.owner(row)):
-                    return False
-    return True
+                    return f"{job} belongs to another early setup"
+    return None
 
 
-def delegated(root, plan, rows, status):
-    """Split independent jobs. Every consumer of one resolution key must qualify."""
-    action = plan["action"]
-    allowed = {i for i in plan["jobs"] if _owner_allowed(
-        root, _proposal(action, rows, [i]), None, True, rows)}
+def delegated(root, plan, rows, status, looked=None):
+    """Split independent jobs. Every consumer of one resolution key must qualify. LOOKED takes the owners read and each refusal."""
+    action, looked = plan["action"], {"owners": {}, "refused": {}} if looked is None else looked
+    allowed = set()
+    for i in plan["jobs"]:
+        if why := _owner_refusal(root, _proposal(action, rows, [i]), None, True, rows, looked["owners"]):
+            looked["refused"][i] = why
+        else:
+            allowed.add(i)
     if not allowed or len(allowed) == len(plan["jobs"]):
         return plan if allowed else None
     if action == "resolve":
@@ -828,7 +877,8 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
             for token in notices.keys() & state["issues"].keys():
                 state["issues"][token]["reported"] = True
         rows = {row["id"]: row for row in status["jobs"]}
-        plans = {p["action"]: p for p in proposals(root, status, automatic=automatic)}
+        beside = {}
+        plans = {p["action"]: p for p in proposals(root, status, automatic=automatic, looked=beside)}
         refresh = False
         for action in (("collect", "resolve", "runner") if service else ("collect", "runner", "resolve")):
             if action not in actions:
@@ -845,7 +895,8 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
                         report["queueError"] = "Verification queue unavailable. Inspect jobs/pipeline.py status."
                     break
                 rows = {row["id"]: row for row in status["jobs"]}
-                plans = {p["action"]: p for p in proposals(root, status, automatic=automatic)}
+                beside = {}
+                plans = {p["action"]: p for p in proposals(root, status, automatic=automatic, looked=beside)}
                 refresh = False
             plan = plans.get(action)
             pending = state["pending"].get(action)
@@ -862,12 +913,22 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
                     keeper_receipts.observe(root, state, action, [], audience=False)
                 continue
 
+            looked = {"proposal": plan, "service": service, "again": reconciling, "owners": {}, "refused": {}}
+
+            def kept(jobs):
+                folder, about = decided.folder(root), f"{action} for {run.name if run else 'the queue'}"
+                with decided.recording(folder, "keeper/act", about):
+                    looked["look"] = _look(status, automatic, beside)
+                    others = {p["action"]: p.get("keys") or p["jobs"] for p in plans.values() if p["action"] != action}
+                    decided.save(folder, "keeper/act", about, looked, {"act": sorted(jobs), "others": others})
+
             if service and not reconciling:
-                scoped = delegated(root, plan, rows, status)
+                scoped = delegated(root, plan, rows, status, looked)
                 if scoped != plan:
                     excluded = set(plan["jobs"]) - set(scoped["jobs"] if scoped else ())
                     report["outcomes"].append(_outcome(_proposal(action, rows, excluded), "deferred", "outside-grant"))
                     if not scoped:
+                        kept([])
                         continue
                     plan = scoped
 
@@ -875,7 +936,10 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
                 if not _owner_allowed(root, plan, run, service, rows) or (service and not authorize(plan)):
                     raise Problem("keeper authority changed")
 
-            if not _owner_allowed(root, plan, run, service, rows) or (service and not authorize(plan)):
+            why = _owner_refusal(root, plan, run, service, rows, looked["owners"]) or ("outside the grant" if service and not authorize(plan) else None)
+            looked["refused"].update({"all": why} if why else {})
+            kept([] if why else plan["jobs"])
+            if why:
                 report["outcomes"].append(_outcome(plan, "deferred", "outside-grant"))
                 continue
             owner = ("the maintenance service" if service else f"the watcher of the {run.name} run" if run

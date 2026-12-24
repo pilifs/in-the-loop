@@ -1,0 +1,682 @@
+{
+ "case": "A5",
+ "part": "grid",
+ "label": "baseline",
+ "registration": {
+  "file": "registration.json",
+  "sha256": "f4fe192b2742e8186f9ec7cff55307bb20ac44a00ab3f5d1701c134b7d959961"
+ },
+ "options": {
+  "engine": "native",
+  "gaps": "strict",
+  "unwind": 32,
+  "array": 16,
+  "seconds": 120
+ },
+ "checker": {
+  "sha256": "013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8",
+  "libTree": "78fdb2b27942d02d392ad46089860f0f530a357d",
+  "settings": {
+   "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
+   "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m"
+  }
+ },
+ "job": "20261224-032000-proof-01-baseline-a5-grid-6567b433",
+ "source": "1958cd5abefac0ee5ea2c70a36e8275bf8f06fc3",
+ "sides": {
+  "parent": {
+   "classPath": [
+    {
+     "file": "parent/threeten-extra-1.11.1-SNAPSHOT.jar",
+     "sha256": "efe2f891dc12ef5b7415165034c27cd4307da6498e3762491874d22b79c43948"
+    },
+    {
+     "file": "dependencies/jspecify-1.0.1.jar",
+     "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+    },
+    {
+     "file": "dependencies/joda-convert-2.2.4.jar",
+     "sha256": "c5ddb12bbfe57a69280114ec1c4da08db8c95070c478c6f495fa2cc081d62373"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-y3kj1oau/deployment/parent/threeten-extra-1.11.1-SNAPSHOT.jar 79a4a789a9649cc24b159c72a94b0326fc91ce3fa6a61263d120d7cd3836ab87"
+   ],
+   "table": {
+    "grid": {
+     "calls": 850,
+     "mismatches": 190,
+     "first": "10957,10949,-64800,-18000,Days",
+     "predicted": "some",
+     "asPredicted": true
+    },
+    "extremes": {
+     "calls": 200,
+     "mismatches": 64,
+     "first": "365241780471,-365243219162,-64800,-18000,Days",
+     "predicted": "some",
+     "asPredicted": true
+    },
+    "random": {
+     "calls": 100000,
+     "mismatches": 28487,
+     "first": "-49510442732,-179586865034,45547,-58791,Days",
+     "predicted": "some",
+     "asPredicted": true
+    }
+   },
+   "studies": {
+    "Study.class": "3b5cf80f785cfb99c459efdeff1b7a8e80a2ceb0bf5806f715cc888fbf3bb507",
+    "Table.class": "49bc6c6b8c34b842d40f0782df41a704b339a784036dedd95263d4a6630f0496"
+   }
+  },
+  "fix": {
+   "classPath": [
+    {
+     "file": "fix/threeten-extra-1.11.1-SNAPSHOT.jar",
+     "sha256": "5bdb01cee419bdc80efefdae332b86d50c09cc1f5a778ef8ef07698d1ed6fa26"
+    },
+    {
+     "file": "dependencies/jspecify-1.0.1.jar",
+     "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+    },
+    {
+     "file": "dependencies/joda-convert-2.2.4.jar",
+     "sha256": "c5ddb12bbfe57a69280114ec1c4da08db8c95070c478c6f495fa2cc081d62373"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-y3kj1oau/deployment/fix/threeten-extra-1.11.1-SNAPSHOT.jar e9cdb834a7bf5133f8b1cfb038fbfd23e58077743d8e2c9c85785a321c33fa92"
+   ],
+   "table": {
+    "grid": {
+     "calls": 850,
+     "mismatches": 0,
+     "first": "-",
+     "predicted": 0,
+     "asPredicted": true
+    },
+    "extremes": {
+     "calls": 200,
+     "mismatches": 0,
+     "first": "-",
+     "predicted": 0,
+     "asPredicted": true
+    },
+    "random": {
+     "calls": 100000,
+     "mismatches": 0,
+     "first": "-",
+     "predicted": 0,
+     "asPredicted": true
+    }
+   },
+   "studies": {
+    "Study.class": "3b5cf80f785cfb99c459efdeff1b7a8e80a2ceb0bf5806f715cc888fbf3bb507",
+    "Table.class": "49bc6c6b8c34b842d40f0782df41a704b339a784036dedd95263d4a6630f0496"
+   }
+  }
+ },
+ "checks": [
+  {
+   "id": "A5.1",
+   "side": "parent",
+   "role": "primary",
+   "predicted": "refuted",
+   "seconds": 0.026,
+   "cpuSeconds": 0.023,
+   "peakBytes": 29245440,
+   "exit": 1,
+   "raw": "A5.1-parent.json",
+   "rawSha256": "f5d096d014ef16c65d138cddbd0a1dec7fdab7f9c1e7426d784df7d61a0a9cbe",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 31,
+    "merges": 0,
+    "solver_calls": 30,
+    "solving_seconds": 0.000205788,
+    "gates_evaluated": 931,
+    "evaluating_seconds": 2.4748e-05,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 471,
+    "clauses": 1123,
+    "seconds": 0.006834251,
+    "loading_seconds": 0.000189825,
+    "decoding_seconds": 7.4932e-05,
+    "encoding_seconds": 0.000337051,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.007
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.LocalDate.ofEpochDay(J)Ljava/time/LocalDate;@jdk-21.0.13 (java.time.LocalDate.ofEpochDay(long) at Study.date:22). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+   "asPredicted": false
+  },
+  {
+   "id": "A5.1",
+   "side": "fix",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 0.032,
+   "cpuSeconds": 0.028,
+   "peakBytes": 29245440,
+   "exit": 1,
+   "raw": "A5.1-fix.json",
+   "rawSha256": "0650354882e301f163e714314ca2e0b1eb17e184abbc6a8daccb552df1650701",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 31,
+    "merges": 0,
+    "solver_calls": 30,
+    "solving_seconds": 0.000300759,
+    "gates_evaluated": 931,
+    "evaluating_seconds": 3.3064e-05,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 471,
+    "clauses": 1123,
+    "seconds": 0.007805593,
+    "loading_seconds": 0.000237434,
+    "decoding_seconds": 8.2584e-05,
+    "encoding_seconds": 0.000448052,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.008
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.LocalDate.ofEpochDay(J)Ljava/time/LocalDate;@jdk-21.0.13 (java.time.LocalDate.ofEpochDay(long) at Study.date:22). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+   "asPredicted": false
+  },
+  {
+   "id": "A5.2",
+   "side": "parent",
+   "role": "primary",
+   "predicted": "refuted",
+   "seconds": 0.034,
+   "cpuSeconds": 0.026,
+   "peakBytes": 29245440,
+   "exit": 1,
+   "raw": "A5.2-parent.json",
+   "rawSha256": "56c069ff418ec02323afe1a8c545dc004e6238c434624d9a0b25b3853374b2b7",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 31,
+    "merges": 0,
+    "solver_calls": 30,
+    "solving_seconds": 0.000217317,
+    "gates_evaluated": 931,
+    "evaluating_seconds": 2.6428e-05,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 471,
+    "clauses": 1123,
+    "seconds": 0.007605448,
+    "loading_seconds": 0.000301316,
+    "decoding_seconds": 6.7045e-05,
+    "encoding_seconds": 0.000380202,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.008
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.LocalDate.ofEpochDay(J)Ljava/time/LocalDate;@jdk-21.0.13 (java.time.LocalDate.ofEpochDay(long) at Study.date:22). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+   "asPredicted": false
+  },
+  {
+   "id": "A5.2",
+   "side": "fix",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 0.044,
+   "cpuSeconds": 0.032,
+   "peakBytes": 29245440,
+   "exit": 1,
+   "raw": "A5.2-fix.json",
+   "rawSha256": "2f51e1a9991af2dd02a8f7161cb22a21c3446cb3792df3406896a43dc2be03f7",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 31,
+    "merges": 0,
+    "solver_calls": 30,
+    "solving_seconds": 0.000300462,
+    "gates_evaluated": 931,
+    "evaluating_seconds": 3.726e-05,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 471,
+    "clauses": 1123,
+    "seconds": 0.01267653,
+    "loading_seconds": 0.000283882,
+    "decoding_seconds": 9.3687e-05,
+    "encoding_seconds": 0.000579403,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.013
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.LocalDate.ofEpochDay(J)Ljava/time/LocalDate;@jdk-21.0.13 (java.time.LocalDate.ofEpochDay(long) at Study.date:22). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+   "asPredicted": false
+  },
+  {
+   "id": "A5.3",
+   "side": "parent",
+   "role": "primary",
+   "predicted": "refuted",
+   "seconds": 0.042,
+   "cpuSeconds": 0.031,
+   "peakBytes": 29245440,
+   "exit": 1,
+   "raw": "A5.3-parent.json",
+   "rawSha256": "49b88cdf925c080336daf31791b0fd547f087dbe864f803862db07cb28fbf08e",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 1,
+    "merges": 0,
+    "solver_calls": 2,
+    "solving_seconds": 2.662e-05,
+    "gates_evaluated": 60,
+    "evaluating_seconds": 4.158e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 61,
+    "clauses": 91,
+    "seconds": 0.007877648,
+    "loading_seconds": 0.000272342,
+    "decoding_seconds": 9.9087e-05,
+    "encoding_seconds": 6.8147e-05,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.008
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "outside the fragment: reads static field java.time.LocalDate.MAX",
+   "asPredicted": false
+  },
+  {
+   "id": "A5.3",
+   "side": "fix",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 0.042,
+   "cpuSeconds": 0.029,
+   "peakBytes": 29245440,
+   "exit": 1,
+   "raw": "A5.3-fix.json",
+   "rawSha256": "0d8ba2662f76d991257a03d80ddf74dba418b924a7878da74ed596bbea763260",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 1,
+    "merges": 0,
+    "solver_calls": 2,
+    "solving_seconds": 2.3504e-05,
+    "gates_evaluated": 60,
+    "evaluating_seconds": 4.157e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 61,
+    "clauses": 91,
+    "seconds": 0.007456217,
+    "loading_seconds": 0.00029824,
+    "decoding_seconds": 8.3667e-05,
+    "encoding_seconds": 0.000189838,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.007
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "outside the fragment: reads static field java.time.LocalDate.MAX",
+   "asPredicted": false
+  },
+  {
+   "id": "A5.4",
+   "side": "parent",
+   "role": "primary",
+   "predicted": "refuted",
+   "seconds": 0.043,
+   "cpuSeconds": 0.033,
+   "peakBytes": 29245440,
+   "exit": 1,
+   "raw": "A5.4-parent.json",
+   "rawSha256": "a7a8a0485bd9f1b154133ceedca4332f527d6a45f57229ee73bae73f686f5582",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 31,
+    "merges": 0,
+    "solver_calls": 30,
+    "solving_seconds": 0.000306054,
+    "gates_evaluated": 931,
+    "evaluating_seconds": 3.8838e-05,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 471,
+    "clauses": 1123,
+    "seconds": 0.010169588,
+    "loading_seconds": 0.000264696,
+    "decoding_seconds": 0.000107763,
+    "encoding_seconds": 0.001303566,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.01
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.LocalDate.ofEpochDay(J)Ljava/time/LocalDate;@jdk-21.0.13 (java.time.LocalDate.ofEpochDay(long) at Study.date:22). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+   "asPredicted": false
+  },
+  {
+   "id": "A5.4",
+   "side": "fix",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 0.053,
+   "cpuSeconds": 0.032,
+   "peakBytes": 29245440,
+   "exit": 1,
+   "raw": "A5.4-fix.json",
+   "rawSha256": "46cbdccd3f2fc683175720819ec211b5b587659edc2efce22111844dac1f5129",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 31,
+    "merges": 0,
+    "solver_calls": 30,
+    "solving_seconds": 0.000295576,
+    "gates_evaluated": 931,
+    "evaluating_seconds": 4.278e-05,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 471,
+    "clauses": 1123,
+    "seconds": 0.010276298,
+    "loading_seconds": 0.00028211,
+    "decoding_seconds": 0.000105958,
+    "encoding_seconds": 0.000610129,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.01
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.LocalDate.ofEpochDay(J)Ljava/time/LocalDate;@jdk-21.0.13 (java.time.LocalDate.ofEpochDay(long) at Study.date:22). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+   "asPredicted": false
+  },
+  {
+   "id": "A5.n-floor",
+   "side": "parent",
+   "role": "negative",
+   "predicted": "established",
+   "seconds": 0.032,
+   "cpuSeconds": 0.027,
+   "peakBytes": 29245440,
+   "exit": 1,
+   "raw": "A5.n-floor-parent.json",
+   "rawSha256": "083841f83c4c607db4c8b80c6ef4f16d161f6620ad11555940f606074c1b67b3",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 31,
+    "merges": 0,
+    "solver_calls": 30,
+    "solving_seconds": 0.000249703,
+    "gates_evaluated": 931,
+    "evaluating_seconds": 3.4276e-05,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 471,
+    "clauses": 1123,
+    "seconds": 0.00876863,
+    "loading_seconds": 0.000375784,
+    "decoding_seconds": 9.6642e-05,
+    "encoding_seconds": 0.000514539,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.009
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.LocalDate.ofEpochDay(J)Ljava/time/LocalDate;@jdk-21.0.13 (java.time.LocalDate.ofEpochDay(long) at Study.date:22). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+   "asPredicted": false
+  },
+  {
+   "id": "A5.n-floor",
+   "side": "fix",
+   "role": "negative",
+   "predicted": "refuted",
+   "seconds": 0.032,
+   "cpuSeconds": 0.03,
+   "peakBytes": 29245440,
+   "exit": 1,
+   "raw": "A5.n-floor-fix.json",
+   "rawSha256": "c201aedc72c8374a18641ac2efea024be4905bc9222a5777b4fa83181229a108",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 31,
+    "merges": 0,
+    "solver_calls": 30,
+    "solving_seconds": 0.000277127,
+    "gates_evaluated": 931,
+    "evaluating_seconds": 3.4615e-05,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 471,
+    "clauses": 1123,
+    "seconds": 0.00865683,
+    "loading_seconds": 0.000276498,
+    "decoding_seconds": 0.000103795,
+    "encoding_seconds": 0.000516354,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.009
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.LocalDate.ofEpochDay(J)Ljava/time/LocalDate;@jdk-21.0.13 (java.time.LocalDate.ofEpochDay(long) at Study.date:22). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+   "asPredicted": false
+  }
+ ]
+}

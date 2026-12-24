@@ -22,15 +22,19 @@ After a reset, which bytes can the caller of a byte-order-mark stream still read
 In [Commons IO example 338](../../examples/338-commons-io-bom-reset/README.md) the wrapper can read ahead of its delegate.
 
 1. Open the [registered question](../../examples/338-commons-io-bom-reset/claims/bytes.json).
-   Its 36 histories vary the payload, mark, inclusion policy and reset mode.
+   Its 36 histories vary the payload, mark, inclusion policy and reset mode
+   (`none`, `implicit` for a reset without a mark, `explicit` with one).
+   `result == 1` means that every byte and the end of stream matched, as [the adapter](../../examples/338-commons-io-bom-reset/adapter/bom/Projection.java) decides.
    Compare the [independent expectations](../../examples/338-commons-io-bom-reset/controls/table.json)
-   with the caller's observations, including the read at end of stream.
+   with the caller's observations on the [parent](../../examples/338-commons-io-bom-reset/receipts/bytes-parent/20261120T195050Z-e78d3bc3/records/control-parent-jdk21.stdout)
+   and the [fix](../../examples/338-commons-io-bom-reset/receipts/bytes-fix/20261120T195057Z-abe53116/records/control-fix-jdk21.stdout), including the read at end of stream.
 2. Check which revisions, classes, JDK and ordered dependencies actually ran.
    A [setup receipt](../../llm-dlc/project-proof.md) can identify several JARs without establishing their launch order.
 3. On the [parent](../../examples/338-commons-io-bom-reset/receipts/bytes-parent/20261120T195050Z-e78d3bc3/result.json)
-   the checker found `code=13`. Replay on the JVM confirmed the violation.
+   the checker found `code=13`: one byte, 65, no byte-order mark, reset without a mark. The original JVM returned it twice.
    The [fix](../../examples/338-commons-io-bom-reset/receipts/bytes-fix/20261120T195057Z-abe53116/result.json)
    establishes the projected claim for all 36 selectors, under the registered bounds.
+   In both files read `conclusion` first.
 4. Check [qualification](../../examples/tools/targets/qualification.py) before reporting the outcome.
    A wrong binding, a weaker adapter or failed controls can leave the original claim open.
    Preserve a stopped attempt. Retry the frozen claim after repairing preparation.

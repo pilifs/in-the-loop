@@ -1,0 +1,1048 @@
+Binary file verification/experiments/proof-03-stateful-io/runs/unseen-laws/U1/raw.tar.gz changed
+--- /dev/null
++++ b/verification/experiments/proof-03-stateful-io/runs/unseen-laws/U1/result.json
+@@ -0,0 +1,1044 @@
++{
++ "schema": "stateful-io-run/v1",
++ "label": "unseen-laws",
++ "case": "U1",
++ "registrationSha256": "abc895998f5ae77bc990d097ec13682d607d3557a8a91a71ea104df378c030c6",
++ "checkerSha256": "c569ccf840b90cfc3a2c379edaa38ab3785cfcb422f190af216240fafaf11511",
++ "leastSeconds": 240,
++ "job": "20261224-154000-proof-03-unseen-laws-u1-42bd7c86",
++ "source": "62aec1ca1177b5cc7bbb3da9e4f9e50ab2f4daeb",
++ "deployments": {
++  "fix": {
++   "archives": [
++    {
++     "file": "jimfs-HEAD-SNAPSHOT.jar",
++     "sha256": "e1c4e0b1ee3091433d913fa2c5a1919522e07cf6a88decb7e3e0a35be318c13c"
++    },
++    {
++     "file": "guava-33.5.0-jre.jar",
++     "sha256": "1e301f0c52ac248b0b14fdc3d12283c77252d4d6f48521d572e7d8c4c2cc4ac7"
++    },
++    {
++     "file": "failureaccess-1.0.3.jar",
++     "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
++    },
++    {
++     "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
++     "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
++    },
++    {
++     "file": "error_prone_annotations-2.41.0.jar",
++     "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
++    },
++    {
++     "file": "j2objc-annotations-3.1.jar",
++     "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
++    },
++    {
++     "file": "icu4j-77.1.jar",
++     "sha256": "b3640b9f416a4411fd33c59abbeea8fd57d024c23e1819bf9673220a97499fe3"
++    },
++    {
++     "file": "auto-service-annotations-1.1.1.jar",
++     "sha256": "16a76dd00a2650568447f5d6e3a9e2c809d9a42367d56b45215cfb89731f4d24"
++    },
++    {
++     "file": "jsr305-3.0.2.jar",
++     "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
++    },
++    {
++     "file": "jspecify-1.0.0.jar",
++     "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
++    }
++   ],
++   "subjectFrom": "guava-33.5.0-jre.jar"
++  }
++ },
++ "answers": {
++  "U1.limited-skips": {
++   "fix": {
++    "jvm": {
++     "points": 6615,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.277,
++     "output": "U1.limited-skips.fix.json",
++     "sha256": "a600144fa6b944d46fe487c7d6c89e6bd82cc88bfa05f89ffd874da253ec6e6c",
++     "paths": 34,
++     "solver_calls": 166,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U1.limited-empties": {
++   "fix": {
++    "jvm": {
++     "points": 940,
++     "false": 612,
++     "threw": 0,
++     "first": [
++      "[] 0 0 -> false",
++      "[] 0 1 -> false",
++      "[] 1 0 -> false",
++      "[] 1 1 -> false",
++      "[] 2 0 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.062,
++     "output": "U1.limited-empties.fix.json",
++     "sha256": "f0537959c8df202ea17a1a5effe54e86dfaebf05ff4cbda3922e4fadacdade90",
++     "paths": 2,
++     "solver_calls": 16,
++     "verdict": "refuted",
++     "witness": ",0,0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[] 0 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "U1.limited-slices": {
++   "fix": {
++    "jvm": {
++     "points": 23500,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.457,
++     "output": "U1.limited-slices.fix.json",
++     "sha256": "29e233f33a910ef74354620cc1e41d8d0eed552097b744cac272b850f28ba3b6",
++     "paths": 117,
++     "solver_calls": 420,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U1.limited-resets": {
++   "fix": {
++    "jvm": {
++     "points": 62000,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.39,
++     "output": "U1.limited-resets.fix.json",
++     "sha256": "e13ee7d197aed6231d568e1579632913578ddad8f7de7352bfd5fc7cd8ae89d9",
++     "paths": 355,
++     "solver_calls": 1083,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U1.limited-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 940,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.155,
++     "output": "U1.limited-unmarked.fix.json",
++     "sha256": "29e5843a42ad0c7773edc72b90c20d255cb2932368fff3de695e38120111d9c1",
++     "paths": 30,
++     "solver_calls": 56,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U1.limited-history": {
++   "fix": {
++    "jvm": {
++     "points": 131200,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 69.003,
++     "output": "U1.limited-history.fix.json",
++     "sha256": "1aa6692a8a94f081887fa6b06a854f4642841a15393d2edc82c5b07a7c757723",
++     "paths": 685,
++     "merges": 156,
++     "loops": [
++      "Promise.history at pc 33"
++     ],
++     "relations": [
++      "Promise.history at pc 33: ByteArrayInputStream.mark + LimitedInputStream.mark stays what it was",
++      "Promise.history at pc 33: ByteArrayInputStream.mark <= 2 * history's local 8",
++      "Promise.history at pc 33: ByteArrayInputStream.mark <= ByteArrayInputStream.pos",
++      "Promise.history at pc 33: ByteArrayInputStream.mark <= OfBytes.at",
++      "Promise.history at pc 33: ByteArrayInputStream.mark <= OfBytes.length",
++      "Promise.history at pc 33: ByteArrayInputStream.mark <= the length of ByteArrayInputStream.buf",
++      "Promise.history at pc 33: ByteArrayInputStream.mark <= the length of history's local 7",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = ByteArrayInputStream.pos or ByteArrayInputStream.mark < OfBytes.length",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = ByteArrayInputStream.pos or ByteArrayInputStream.mark < the length of ByteArrayInputStream.buf",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = ByteArrayInputStream.pos or ByteArrayInputStream.pos >= 1",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = ByteArrayInputStream.pos or ByteArrayInputStream.pos >= history's local 5",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = ByteArrayInputStream.pos or OfBytes.at >= 1",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = OfBytes.at or ByteArrayInputStream.mark < OfBytes.length",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = OfBytes.at or ByteArrayInputStream.mark < the length of ByteArrayInputStream.buf",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = OfBytes.at or ByteArrayInputStream.pos >= 1",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = OfBytes.at or OfBytes.at >= 1",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = OfBytes.at or OfBytes.at >= history's local 5",
++      "Promise.history at pc 33: ByteArrayInputStream.pos + LimitedInputStream.left stays what it was",
++      "Promise.history at pc 33: ByteArrayInputStream.pos <= 0 or OfBytes.at >= history's local 5",
++      "Promise.history at pc 33: ByteArrayInputStream.pos <= 4 * history's local 8",
++      "Promise.history at pc 33: ByteArrayInputStream.pos <= OfBytes.length",
++      "Promise.history at pc 33: ByteArrayInputStream.pos <= the length of ByteArrayInputStream.buf",
++      "Promise.history at pc 33: ByteArrayInputStream.pos <= the length of history's local 7",
++      "Promise.history at pc 33: ByteArrayInputStream.pos = OfBytes.at",
++      "Promise.history at pc 33: LimitedInputStream.left + OfBytes.at stays what it was",
++      "Promise.history at pc 33: LimitedInputStream.left - history's local 5 <= LimitedInputStream.mark",
++      "Promise.history at pc 33: LimitedInputStream.left - history's local 5 <= the length of history's local 7",
++      "Promise.history at pc 33: LimitedInputStream.left - history's local 5 = LimitedInputStream.mark - 1 or ByteArrayInputStream.pos >= 1",
++      "Promise.history at pc 33: LimitedInputStream.left - history's local 5 = LimitedInputStream.mark - 1 or OfBytes.at >= 1",
++      "Promise.history at pc 33: LimitedInputStream.left - the length of ByteArrayInputStream.buf <= LimitedInputStream.mark",
++      "Promise.history at pc 33: LimitedInputStream.left <= LimitedInputStream.mark",
++      "Promise.history at pc 33: LimitedInputStream.left = LimitedInputStream.mark or ByteArrayInputStream.pos >= 1",
++      "Promise.history at pc 33: LimitedInputStream.left = LimitedInputStream.mark or OfBytes.at >= 1",
++      "Promise.history at pc 33: LimitedInputStream.left is what it was or ByteArrayInputStream.pos >= 1",
++      "Promise.history at pc 33: LimitedInputStream.left is what it was or ByteArrayInputStream.pos >= history's local 5",
++      "Promise.history at pc 33: LimitedInputStream.left is what it was or OfBytes.at >= 1",
++      "Promise.history at pc 33: LimitedInputStream.left is what it was or OfBytes.at >= history's local 5",
++      "Promise.history at pc 33: OfBytes.at <= 0 or ByteArrayInputStream.pos >= history's local 5",
++      "Promise.history at pc 33: OfBytes.at <= 4 * history's local 8",
++      "Promise.history at pc 33: OfBytes.at <= OfBytes.length",
++      "Promise.history at pc 33: OfBytes.at <= the length of ByteArrayInputStream.buf",
++      "Promise.history at pc 33: OfBytes.at <= the length of history's local 7",
++      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= LimitedInputStream.left",
++      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= LimitedInputStream.mark",
++      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= the length of ByteArrayInputStream.buf",
++      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= the length of history's local 7",
++      "Promise.history at pc 33: history's local 6 + LimitedInputStream.mark stays what it was",
++      "Promise.history at pc 33: history's local 6 <= 2 * history's local 8",
++      "Promise.history at pc 33: history's local 6 <= ByteArrayInputStream.pos",
++      "Promise.history at pc 33: history's local 6 <= OfBytes.at",
++      "Promise.history at pc 33: history's local 6 <= OfBytes.length",
++      "Promise.history at pc 33: history's local 6 <= the length of ByteArrayInputStream.buf",
++      "Promise.history at pc 33: history's local 6 <= the length of history's local 7",
++      "Promise.history at pc 33: history's local 6 = ByteArrayInputStream.mark",
++      "Promise.history at pc 33: history's local 6 = ByteArrayInputStream.pos or ByteArrayInputStream.pos >= 1",
++      "Promise.history at pc 33: history's local 6 = ByteArrayInputStream.pos or ByteArrayInputStream.pos >= history's local 5",
++      "Promise.history at pc 33: history's local 6 = ByteArrayInputStream.pos or OfBytes.at >= 1",
++      "Promise.history at pc 33: history's local 6 = ByteArrayInputStream.pos or history's local 6 < OfBytes.length",
++      "Promise.history at pc 33: history's local 6 = ByteArrayInputStream.pos or history's local 6 < the length of ByteArrayInputStream.buf",
++      "Promise.history at pc 33: history's local 6 = OfBytes.at or ByteArrayInputStream.pos >= 1",
++      "Promise.history at pc 33: history's local 6 = OfBytes.at or OfBytes.at >= 1",
++      "Promise.history at pc 33: history's local 6 = OfBytes.at or OfBytes.at >= history's local 5",
++      "Promise.history at pc 33: history's local 6 = OfBytes.at or history's local 6 < OfBytes.length",
++      "Promise.history at pc 33: history's local 6 = OfBytes.at or history's local 6 < the length of ByteArrayInputStream.buf",
++      "Promise.history at pc 33: history's local 8 <= history's local 1",
++      "Promise.history at pc 33: the length of ByteArrayInputStream.buf - history's local 8 <= the length of history's local 7"
++     ],
++     "solver_calls": 33250,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && most >= 0 && most <= 5 && steps >= 0 && asked >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U1.counting-skips": {
++   "fix": {
++    "jvm": {
++     "points": 1323,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.064,
++     "output": "U1.counting-skips.fix.json",
++     "sha256": "6fc5c546c9bee2ca5684757f9992161c59c329d5f66a6d8cc26e4dae75e3ae85",
++     "paths": 13,
++     "solver_calls": 42,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U1.counting-empties": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 82,
++     "threw": 0,
++     "first": [
++      "[] 0 -> false",
++      "[] 1 -> false",
++      "[0] 1 -> false",
++      "[0] 2 -> false",
++      "[97] 1 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.06,
++     "output": "U1.counting-empties.fix.json",
++     "sha256": "84709f2d071207920af445b4c6cce47f10b08757a0f7a2065e68eef441813cd0",
++     "paths": 2,
++     "solver_calls": 9,
++     "verdict": "refuted",
++     "witness": ",0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[] 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "U1.counting-slices": {
++   "fix": {
++    "jvm": {
++     "points": 4700,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.166,
++     "output": "U1.counting-slices.fix.json",
++     "sha256": "0e9dead0b65f6136c91ea055eb339748e1b35c4574c4a5e16a9fda00c2164558",
++     "paths": 63,
++     "solver_calls": 203,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U1.counting-resets": {
++   "fix": {
++    "jvm": {
++     "points": 12400,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.084,
++     "output": "U1.counting-resets.fix.json",
++     "sha256": "2a24e55e913cc5c04915031795a1e63572e919d6ce320debefda5dd1498b22d6",
++     "paths": 117,
++     "solver_calls": 242,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U1.counting-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.076,
++     "output": "U1.counting-unmarked.fix.json",
++     "sha256": "515448fa1ed0daf1cb27488b5b8700b86a97f66b4f7864973addf7abbc36c0bb",
++     "paths": 13,
++     "solver_calls": 21,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U1.counting-history": {
++   "fix": {
++    "jvm": {
++     "points": 26240,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 8.215,
++     "output": "U1.counting-history.fix.json",
++     "sha256": "8b598a8682d850b5045674d9248a9a45af9bb9213165784652cacb9c3ab38a83",
++     "paths": 474,
++     "loops": [
++      "Promise.history at pc 33"
++     ],
++     "relations": [
++      "Promise.history at pc 33: 1.at <= 0 or ByteArrayInputStream.pos >= history's local 5",
++      "Promise.history at pc 33: 1.at <= 0 or CountingInputStream.count >= history's local 5",
++      "Promise.history at pc 33: 1.at <= 1.length",
++      "Promise.history at pc 33: 1.at <= 4 * history's local 8",
++      "Promise.history at pc 33: 1.at <= the length of history's local 7",
++      "Promise.history at pc 33: 1.length - 1.at <= the length of history's local 7",
++      "Promise.history at pc 33: ByteArrayInputStream.mark <= 1.at",
++      "Promise.history at pc 33: ByteArrayInputStream.mark <= 1.length",
++      "Promise.history at pc 33: ByteArrayInputStream.mark <= 2 * history's local 8",
++      "Promise.history at pc 33: ByteArrayInputStream.mark <= ByteArrayInputStream.pos",
++      "Promise.history at pc 33: ByteArrayInputStream.mark <= the length of history's local 7",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = 1.at or 1.at >= 1",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = 1.at or 1.at >= history's local 5",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = 1.at or ByteArrayInputStream.mark < 1.length",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = 1.at or ByteArrayInputStream.pos >= 1",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = 1.at or CountingInputStream.count >= 1",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = ByteArrayInputStream.pos or 1.at >= 1",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = ByteArrayInputStream.pos or ByteArrayInputStream.mark < 1.length",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = ByteArrayInputStream.pos or ByteArrayInputStream.pos >= 1",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = ByteArrayInputStream.pos or ByteArrayInputStream.pos >= history's local 5",
++      "Promise.history at pc 33: ByteArrayInputStream.mark = ByteArrayInputStream.pos or CountingInputStream.count >= 1",
++      "Promise.history at pc 33: ByteArrayInputStream.pos <= 0 or 1.at >= history's local 5",
++      "Promise.history at pc 33: ByteArrayInputStream.pos <= 0 or CountingInputStream.count >= history's local 5",
++      "Promise.history at pc 33: ByteArrayInputStream.pos <= 1.length",
++      "Promise.history at pc 33: ByteArrayInputStream.pos <= 4 * history's local 8",
++      "Promise.history at pc 33: ByteArrayInputStream.pos <= the length of history's local 7",
++      "Promise.history at pc 33: ByteArrayInputStream.pos = 1.at",
++      "Promise.history at pc 33: CountingInputStream.count <= 0 or 1.at >= history's local 5",
++      "Promise.history at pc 33: CountingInputStream.count <= 0 or ByteArrayInputStream.pos >= history's local 5",
++      "Promise.history at pc 33: CountingInputStream.count <= 1.length",
++      "Promise.history at pc 33: CountingInputStream.count <= 4 * history's local 8",
++      "Promise.history at pc 33: CountingInputStream.count <= the length of history's local 7",
++      "Promise.history at pc 33: CountingInputStream.count = 1.at",
++      "Promise.history at pc 33: CountingInputStream.count = ByteArrayInputStream.mark or 1.at >= 1",
++      "Promise.history at pc 33: CountingInputStream.count = ByteArrayInputStream.mark or ByteArrayInputStream.pos >= 1",
++      "Promise.history at pc 33: CountingInputStream.count = ByteArrayInputStream.mark or CountingInputStream.count >= history's local 5",
++      "Promise.history at pc 33: CountingInputStream.count = ByteArrayInputStream.pos",
++      "Promise.history at pc 33: CountingInputStream.count = CountingInputStream.mark or 1.at >= 1",
++      "Promise.history at pc 33: CountingInputStream.count = CountingInputStream.mark or ByteArrayInputStream.pos >= 1",
++      "Promise.history at pc 33: CountingInputStream.count = CountingInputStream.mark or CountingInputStream.count >= history's local 5",
++      "Promise.history at pc 33: CountingInputStream.count >= ByteArrayInputStream.mark",
++      "Promise.history at pc 33: CountingInputStream.count >= CountingInputStream.mark",
++      "Promise.history at pc 33: CountingInputStream.mark <= 1.at",
++      "Promise.history at pc 33: CountingInputStream.mark <= 1.length",
++      "Promise.history at pc 33: CountingInputStream.mark <= 2 * history's local 8",
++      "Promise.history at pc 33: CountingInputStream.mark <= ByteArrayInputStream.pos",
++      "Promise.history at pc 33: CountingInputStream.mark <= the length of history's local 7",
++      "Promise.history at pc 33: CountingInputStream.mark = 1.at or 1.at >= 1",
++      "Promise.history at pc 33: CountingInputStream.mark = 1.at or 1.at >= history's local 5",
++      "Promise.history at pc 33: CountingInputStream.mark = 1.at or ByteArrayInputStream.pos >= 1",
++      "Promise.history at pc 33: CountingInputStream.mark = 1.at or CountingInputStream.count >= 1",
++      "Promise.history at pc 33: CountingInputStream.mark = 1.at or CountingInputStream.mark < 1.length",
++      "Promise.history at pc 33: CountingInputStream.mark = ByteArrayInputStream.mark",
++      "Promise.history at pc 33: CountingInputStream.mark = ByteArrayInputStream.pos or 1.at >= 1",
++      "Promise.history at pc 33: CountingInputStream.mark = ByteArrayInputStream.pos or ByteArrayInputStream.pos >= 1",
++      "Promise.history at pc 33: CountingInputStream.mark = ByteArrayInputStream.pos or ByteArrayInputStream.pos >= history's local 5",
++      "Promise.history at pc 33: CountingInputStream.mark = ByteArrayInputStream.pos or CountingInputStream.count >= 1",
++      "Promise.history at pc 33: CountingInputStream.mark = ByteArrayInputStream.pos or CountingInputStream.mark < 1.length",
++      "Promise.history at pc 33: history's local 6 <= 1.at",
++      "Promise.history at pc 33: history's local 6 <= 1.length",
++      "Promise.history at pc 33: history's local 6 <= 2 * history's local 8",
++      "Promise.history at pc 33: history's local 6 <= ByteArrayInputStream.pos",
++      "Promise.history at pc 33: history's local 6 <= CountingInputStream.count",
++      "Promise.history at pc 33: history's local 6 <= the length of history's local 7",
++      "Promise.history at pc 33: history's local 6 = 1.at or 1.at >= 1",
++      "Promise.history at pc 33: history's local 6 = 1.at or 1.at >= history's local 5",
++      "Promise.history at pc 33: history's local 6 = 1.at or ByteArrayInputStream.pos >= 1",
++      "Promise.history at pc 33: history's local 6 = 1.at or CountingInputStream.count >= 1",
++      "Promise.history at pc 33: history's local 6 = 1.at or history's local 6 < 1.length",
++      "Promise.history at pc 33: history's local 6 = ByteArrayInputStream.mark",
++      "Promise.history at pc 33: history's local 6 = ByteArrayInputStream.pos or 1.at >= 1",
++      "Promise.history at pc 33: history's local 6 = ByteArrayInputStream.pos or ByteArrayInputStream.pos >= 1",
++      "Promise.history at pc 33: history's local 6 = ByteArrayInputStream.pos or ByteArrayInputStream.pos >= history's local 5",
++      "Promise.history at pc 33: history's local 6 = ByteArrayInputStream.pos or CountingInputStream.count >= 1",
++      "Promise.history at pc 33: history's local 6 = ByteArrayInputStream.pos or history's local 6 < 1.length",
++      "Promise.history at pc 33: history's local 6 = CountingInputStream.count or 1.at >= 1",
++      "Promise.history at pc 33: history's local 6 = CountingInputStream.count or ByteArrayInputStream.pos >= 1",
++      "Promise.history at pc 33: history's local 6 = CountingInputStream.count or CountingInputStream.count >= 1",
++      "Promise.history at pc 33: history's local 6 = CountingInputStream.count or CountingInputStream.count >= history's local 5",
++      "Promise.history at pc 33: history's local 6 = CountingInputStream.count or history's local 6 < 1.length",
++      "Promise.history at pc 33: history's local 6 = CountingInputStream.mark",
++      "Promise.history at pc 33: history's local 8 <= history's local 1"
++     ],
++     "solver_calls": 7754,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && steps >= 0 && asked >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U1.joined-skips": {
++   "fix": {
++    "jvm": {
++     "points": 4959,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.379,
++     "output": "U1.joined-skips.fix.json",
++     "sha256": "73b1baddf906860b7f6a595dae1de5564cb278ffdfd1d89d4f703af9946ac119",
++     "paths": 76,
++     "solver_calls": 425,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U1.joined-empties": {
++   "fix": {
++    "jvm": {
++     "points": 698,
++     "false": 294,
++     "threw": 0,
++     "first": [
++      "[] 0 0 -> false",
++      "[] 0 1 -> false",
++      "[0] 0 1 -> false",
++      "[0] 0 2 -> false",
++      "[0] 1 1 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.153,
++     "output": "U1.joined-empties.fix.json",
++     "sha256": "85f403787f1d2afffc88c8b310b418005246eb4041f5ac323ce098ff3ba37a2a",
++     "paths": 49,
++     "solver_calls": 328,
++     "verdict": "refuted",
++     "witness": ",0,0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[] 0 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "U1.joined-slices": {
++   "fix": {
++    "jvm": {
++     "points": 17450,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 1.216,
++     "output": "U1.joined-slices.fix.json",
++     "sha256": "846c248d6b28cfa506c0d28aecff7fcd2d4123abdb8dfeb6c4b9f1b3c72ab356",
++     "paths": 201,
++     "solver_calls": 1022,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U1.joined-history": {
++   "fix": {
++    "jvm": {
++     "points": 94080,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 240.192,
++     "output": "U1.joined-history.fix.json",
++     "sha256": "5954590d75afb8a885bb9782eed0ec430141e012f478d51c07ca12b834cc9bcf",
++     "paths": 1377,
++     "merges": 1201,
++     "loops": [
++      "Promise.history at pc 33",
++      "com.google.common.io.MultiInputStream.read at pc 0",
++      "com.google.common.io.MultiInputStream.read at pc 5"
++     ],
++     "relations": [
++      "Promise.history at pc 33: OfBytes.at <= OfBytes.length",
++      "Promise.history at pc 33: OfBytes.at <= history's local 1",
++      "Promise.history at pc 33: OfBytes.at <= history's local 3",
++      "Promise.history at pc 33: OfBytes.at <= the length of history's local 7",
++      "Promise.history at pc 33: OfBytes.at >= OfBytes.length",
++      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 1",
++      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 3",
++      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 5",
++      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 8",
++      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= the length of history's local 7",
++      "Promise.history at pc 33: history's local 8 <= history's local 1",
++      "Promise.history at pc 33: history's local 8 >= OfBytes.at",
++      "Promise.history at pc 33: history's local 8 >= OfBytes.length"
++     ],
++     "exhausted_unwinding": [
++      {
++       "class": "Promise",
++       "method": "history",
++       "pc": 33,
++       "line": 212,
++       "unwind": 1
++      },
++      {
++       "class": "com.google.common.io.MultiInputStream",
++       "method": "read",
++       "pc": 0,
++       "line": 84,
++       "unwind": 1
++      },
++      {
++       "class": "com.google.common.io.MultiInputStream",
++       "method": "read",
++       "pc": 5,
++       "line": 97,
++       "unwind": 1
++      }
++     ],
++     "solver_calls": 3185,
++     "verdict": "open",
++     "blocker": "the engine did not finish within the time limit"
++    }
++   }
++  },
++  "U1.sequence-skips": {
++   "fix": {
++    "jvm": {
++     "points": 1323,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.039,
++     "output": "U1.sequence-skips.fix.json",
++     "sha256": "336f92ae7d3983edfe85abdaef9f1c2554cfcba49ca7af416227dceb14cb6e50",
++     "paths": 5,
++     "solver_calls": 5,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-21.0.13 (java.util.regex.Pattern.compile(java.lang.String) at com.google.common.base.Platform$JdkPatternCompiler.compile:106). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++    }
++   }
++  },
++  "U1.sequence-empties": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 82,
++     "threw": 0,
++     "first": [
++      "\"\" 0 -> false",
++      "\"\" 1 -> false",
++      "\"\u0000\" 1 -> false",
++      "\"\u0000\" 2 -> false",
++      "\"a\" 1 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.037,
++     "output": "U1.sequence-empties.fix.json",
++     "sha256": "0257b51330d3fe3b655700b5d3c9fef223904a19f7b0bf363b4cfcabe54197cd",
++     "paths": 4,
++     "solver_calls": 4,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-21.0.13 (java.util.regex.Pattern.compile(java.lang.String) at com.google.common.base.Platform$JdkPatternCompiler.compile:106). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++    }
++   }
++  },
++  "U1.sequence-slices": {
++   "fix": {
++    "jvm": {
++     "points": 4700,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.035,
++     "output": "U1.sequence-slices.fix.json",
++     "sha256": "732392417001db42ad4a8949781dfbe4f891449320daf601b762fee3a23b58d0",
++     "paths": 11,
++     "solver_calls": 11,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-21.0.13 (java.util.regex.Pattern.compile(java.lang.String) at com.google.common.base.Platform$JdkPatternCompiler.compile:106). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++    }
++   }
++  },
++  "U1.sequence-resets": {
++   "fix": {
++    "jvm": {
++     "points": 12400,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.071,
++     "output": "U1.sequence-resets.fix.json",
++     "sha256": "be8bca1e9ec42b87ddddf00013812de78ece89e804de18c25bf201fa557f1fe2",
++     "paths": 8,
++     "solver_calls": 8,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-21.0.13 (java.util.regex.Pattern.compile(java.lang.String) at com.google.common.base.Platform$JdkPatternCompiler.compile:106). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++    }
++   }
++  },
++  "U1.sequence-history": {
++   "fix": {
++    "jvm": {
++     "points": 26240,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.066,
++     "output": "U1.sequence-history.fix.json",
++     "sha256": "b90fabc4aecc7d82248e6b03d301f4971a40983f25f4c01ff2cfdb3d6f7d47a8",
++     "paths": 4,
++     "solver_calls": 4,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-21.0.13 (java.util.regex.Pattern.compile(java.lang.String) at com.google.common.base.Platform$JdkPatternCompiler.compile:106). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++    }
++   }
++  },
++  "U1.readers-skips": {
++   "fix": {
++    "jvm": {
++     "points": 4959,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.05,
++     "output": "U1.readers-skips.fix.json",
++     "sha256": "e454c521d0ebc6ac91c4755d53f9f5dde24ad9b8208a9f38999573814787faef",
++     "paths": 7,
++     "solver_calls": 7,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-21.0.13 (java.util.regex.Pattern.compile(java.lang.String) at com.google.common.base.Platform$JdkPatternCompiler.compile:106). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++    }
++   }
++  },
++  "U1.readers-empties": {
++   "fix": {
++    "jvm": {
++     "points": 698,
++     "false": 294,
++     "threw": 0,
++     "first": [
++      "\"\" 0 0 -> false",
++      "\"\" 0 1 -> false",
++      "\"\u0000\" 0 1 -> false",
++      "\"\u0000\" 0 2 -> false",
++      "\"\u0000\" 1 1 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.054,
++     "output": "U1.readers-empties.fix.json",
++     "sha256": "7dc0484565a12bb3ae5a41f9af988f7195c3d75aee3d313da4f7e1117e22740f",
++     "paths": 6,
++     "solver_calls": 6,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-21.0.13 (java.util.regex.Pattern.compile(java.lang.String) at com.google.common.base.Platform$JdkPatternCompiler.compile:106). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++    }
++   }
++  },
++  "U1.readers-slices": {
++   "fix": {
++    "jvm": {
++     "points": 17450,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.07,
++     "output": "U1.readers-slices.fix.json",
++     "sha256": "8fbb3d68db8ac33abcf42245793f30dea9c81a0f32fed5d7e2590fe234203edb",
++     "paths": 13,
++     "solver_calls": 13,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-21.0.13 (java.util.regex.Pattern.compile(java.lang.String) at com.google.common.base.Platform$JdkPatternCompiler.compile:106). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++    }
++   }
++  },
++  "U1.readers-history": {
++   "fix": {
++    "jvm": {
++     "points": 94080,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.053,
++     "output": "U1.readers-history.fix.json",
++     "sha256": "a8866ebe53f115c8fb983da90ab001c078ac8e2e1fe3be055fa5f5670d0984ba",
++     "paths": 6,
++     "solver_calls": 6,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-21.0.13 (java.util.regex.Pattern.compile(java.lang.String) at com.google.common.base.Platform$JdkPatternCompiler.compile:106). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++    }
++   }
++  },
++  "U1.control": {
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.053,
++     "output": "U1.control.fix.json",
++     "sha256": "27025ac8e8a40dd2d3dabcaa9d9aa1a25e34b7c2342edc56febbf217d0a997e6",
++     "paths": 2,
++     "solver_calls": 8,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "asked == 2",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U1.false": {
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 1,
++     "threw": 0,
++     "first": [
++      "9 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.051,
++     "output": "U1.false.fix.json",
++     "sha256": "50a2fbb6e376ef381bbbdf58952618fa5a5a781fd71bfeb3e55f716e4ba47be8",
++     "paths": 1,
++     "solver_calls": 6,
++     "verdict": "refuted",
++     "witness": "9",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "9 -> false"
++       ]
++      }
++     }
++    }
++   }
++  }
++ }
++}

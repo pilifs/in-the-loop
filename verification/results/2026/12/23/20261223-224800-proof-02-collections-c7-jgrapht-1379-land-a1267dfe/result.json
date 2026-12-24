@@ -1,0 +1,911 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe",
+  "title": "c7-jgrapht-1379: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 2m05s, peak 1.2 GiB (estimated 15m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe.json",
+    "sha256": "90a8c311495acd4a3dac5976aa0162d5b8b1fa627aface1e12ce6ad765ab7c96",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe",
+      "title": "c7-jgrapht-1379: landed-tests on the prepared inputs",
+      "description": "A task of the setup proof-02-collections (request verification/setups/proof-02-collections/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/de41a5bddab29e67995d3d0fe98cee2714de1fca49dddd6f5d4262798ecf4606.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "proof-02-collections"
+        ],
+        "proof-producer": [
+          "prep-proof-02-collections-72de22a80f52"
+        ],
+        "early-setup": [
+          "72de22a80f5245fabbdc54e54cef1821"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "c7-jgrapht-1379",
+      "batch": {
+        "id": "proof-02-collections",
+        "row": "c7-jgrapht-1379-landed-tests",
+        "work": "a1267dfe197684db89cbc425110af394b7afa2877641b8a19521c690d2daf9c4"
+      },
+      "submitted": {
+        "by": "the setup agent of briefs/accepted/proof-02-collections.md",
+        "run": "prep-proof-02-collections-72de22a80f52",
+        "phase": "setup",
+        "at": "2026-12-23T22:48:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "de41a5bddab29e67995d3d0fe98cee2714de1fca49dddd6f5d4262798ecf4606"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "15m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c7-jgrapht-1379.json fix verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c7-jgrapht-1379.json parent verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c7-jgrapht-1379.json transplant verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/tests-fix.json",
+        "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/artifacts-fix.json",
+        "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/tests-parent.json",
+        "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/artifacts-parent.json",
+        "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/tests-transplant.json"
+      ],
+      "format": 9
+    }
+  },
+  "sourceCommit": "93509a3d40ce7adee2ef3f12b07d9e5f39c10464",
+  "runnerRoles": {
+    "source": "93509a3d40ce7adee2ef3f12b07d9e5f39c10464",
+    "requiredLevel": 9,
+    "capabilities": [
+      "labels.early-setup"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+        "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "de41a5bddab29e67995d3d0fe98cee2714de1fca49dddd6f5d4262798ecf4606",
+          "bundleDigest": "f6e71d2b4f60dba4935b06ba42ca35df67075ae91b3e650d06a079ba2dac6fb8",
+          "resolvedBy": {
+            "job": "20261224-013841-resolve-de41a5bddab2-c7-jgrapht-1379-bui",
+            "host": "claude-vm",
+            "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+        "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-24T02:05:46+00:00",
+  "finishedAt": "2026-12-24T02:09:17+00:00",
+  "wallSeconds": 211.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d05bfe4faf004d48b510e25cffe66cc5",
+      "sequence": 30,
+      "active": [
+        20,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "early": true
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 20,
+          "cpus": 4.0,
+          "memoryBytes": 12884901888
+        },
+        {
+          "sequence": 23,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 24,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 25,
+          "cpus": 2.0,
+          "memoryBytes": 3221225472
+        },
+        {
+          "sequence": 26,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 27,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 28,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 29,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 91445256192
+        },
+        {
+          "cpus": 3.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 91435515904
+        }
+      ]
+    },
+    "code": {
+      "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+      "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 900.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1299021824,
+    "wallSeconds": 125.1,
+    "cpuSeconds": 189.7,
+    "memoryOfEstimate": 0.3,
+    "durationOfEstimate": 0.14
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c7-jgrapht-1379.json fix verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 41.942204967999714,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 42.143,
+      "cpuSeconds": 63.852,
+      "cpuThrottledSeconds": 6.959,
+      "peakMemoryBytes": 1039163392,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 205,
+        "bytes": 61132,
+        "sha256": "82a9eaae6b849b20365edae5fd68727b57798dd2dc771f28b599433f2e29974b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe.001.fb2cbe/work/verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-test",
+        "[INFO] Running org.jgrapht.alg.connectivity.ConnectivityInspectorTest",
+        "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.170 s -- in org.jgrapht.alg.connectivity.ConnectivityInspectorTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jgrapht-core ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe.001.fb2cbe/work/verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/.build-c7-jgrapht-1379",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.12.0:jar (attach-javadocs) @ jgrapht-core ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ jgrapht-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jgrapht-core ---",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe.001.fb2cbe/work/verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/.build-c7-jgra",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for JGraphT - Parent 1.6.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] JGraphT - Parent ................................... SUCCESS [  6.469 s]",
+        "[INFO] JGraphT - Core ..................................... SUCCESS [ 28.202 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  38.628 s",
+        "[INFO] Finished at: 2026-12-24T02:07:47Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"c7-jgrapht-1379\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-L",
+        "binding control on jgrapht-core-1.6.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/jgrapht/alg/connectivity/ConnectivityInspector$MyTraversalListener.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.jgrapht.alg.connectivity.ConnectivityInspectorTest"
+          ],
+          "executed": 10,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c7-jgrapht-1379.json parent verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 40.98383007999655,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 41.184,
+      "cpuSeconds": 61.557,
+      "cpuThrottledSeconds": 6.724,
+      "peakMemoryBytes": 1052151808,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 205,
+        "bytes": 61529,
+        "sha256": "38dff8b5d5c760460daae394b4cac94bc7c3c487584fd1dcc81c3f90571b9669",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe.001.fb2cbe/work/verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-test",
+        "[INFO] Running org.jgrapht.alg.connectivity.ConnectivityInspectorTest",
+        "[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.094 s -- in org.jgrapht.alg.connectivity.ConnectivityInspectorTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jgrapht-core ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe.001.fb2cbe/work/verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/.build-c7-jgrapht-1379",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.12.0:jar (attach-javadocs) @ jgrapht-core ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ jgrapht-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jgrapht-core ---",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe.001.fb2cbe/work/verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/.build-c7-jgra",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for JGraphT - Parent 1.6.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] JGraphT - Parent ................................... SUCCESS [  6.393 s]",
+        "[INFO] JGraphT - Core ..................................... SUCCESS [ 27.205 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  37.439 s",
+        "[INFO] Finished at: 2026-12-24T02:08:31Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"c7-jgrapht-1379\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-L",
+        "binding control on jgrapht-core-1.6.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/jgrapht/alg/connectivity/ConnectivityInspector$MyTraversalListener.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c7-jgrapht-1379.json transplant verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 41.58729680200486,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 41.788,
+      "cpuSeconds": 64.254,
+      "cpuThrottledSeconds": 2.958,
+      "peakMemoryBytes": 1299021824,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 329,
+        "bytes": 75765,
+        "sha256": "f5763ab3ebb3881cbebe8807e7ffad4b76cf463305f4bcdb9352dcaac6af4f9c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at org.apache.maven.plugin.surefire.SurefireHelper.throwException (SurefireHelper.java:247)",
+        "    at org.apache.maven.plugin.surefire.SurefireHelper.reportExecution (SurefireHelper.java:159)",
+        "    at org.apache.maven.plugin.surefire.SurefireMojo.handleSummary (SurefireMojo.java:556)",
+        "    at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked (AbstractSurefireMojo.java:1166)",
+        "    at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute (AbstractSurefireMojo.java:988)",
+        "    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)",
+        "    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)",
+        "    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)",
+        "    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)",
+        "    at java.lang.reflect.Method.invoke (Method.java:580)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[ERROR] ",
+        "[ERROR] Re-run Maven using the -X switch to enable full debug logging.",
+        "[ERROR] ",
+        "[ERROR] For more information about the errors and possible solutions, please read the following articles:",
+        "[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
+        "[ERROR] ",
+        "[ERROR] After correcting the problems, you can resume the build with the command",
+        "[ERROR]   mvn <args> -rf :jgrapht-core",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"c7-jgrapht-1379\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-L"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 695,
+      "sha256": "4aecb3d2bf1143646a740f9f875bd58ef436713e89869842b7676b6df7ff4dfa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 104474,
+      "sha256": "b1c1b4601532beeae55b5b19bd312fea0d1b3fbd29df3596d1b6c1870c5d7f16",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 740,
+      "sha256": "b41aae12a4ad83f55e0c1ed94b95e40f5d60c20b71b29b71214dac0c0314260c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 104477,
+      "sha256": "6cab1b33ed461c2d839f4f6b0851732cd964a502773e51fa5b33d6730d632f74",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1509,
+      "sha256": "bdebef32c342edf8f6a6278428b5c4ed743f4f18b3ca4aaeb1788b079d1fc669",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T02:14:27+00:00",
+    "applied": [
+      "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/tests-fix.json",
+      "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/artifacts-fix.json",
+      "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/tests-parent.json",
+      "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/artifacts-parent.json",
+      "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/tests-fix.json": null,
+      "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/artifacts-fix.json": null,
+      "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/tests-parent.json": null,
+      "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/artifacts-parent.json": null,
+      "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/tests-transplant.json": null
+    },
+    "why": null,
+    "staged": "77d1d415984cc2d5a866b13b02c54947cbebe552c0b12ced897ed5341891ba1e",
+    "disk": {
+      "resultBytes": 471040,
+      "retainedBytes": 4071723008
+    }
+  },
+  "attempt": {
+    "id": "20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe.001.fb2cbe",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe/001-fb2cbe",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "de41a5bddab29e67995d3d0fe98cee2714de1fca49dddd6f5d4262798ecf4606",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe.001.fb2cbe/readiness/de41a5bddab29e67",
+      "env": "P02_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe.001.fb2cbe/readiness/de41a5bddab29e67/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe.001.fb2cbe/readiness/de41a5bddab29e67/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe/20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe.001.fb2cbe/readiness/de41a5bddab29e67/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/038d3ab541f6ba54e756338cf0415cc47ca9fcecd6f4b667f59ae28753171388",
+        "ITL_RETAINED_JARS_DIGEST": "038d3ab541f6ba54e756338cf0415cc47ca9fcecd6f4b667f59ae28753171388"
+      },
+      "bundleDigest": "f6e71d2b4f60dba4935b06ba42ca35df67075ae91b3e650d06a079ba2dac6fb8",
+      "receiptAt": "2026-12-24T01:53:46+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jgrapht.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261224-013841-resolve-de41a5bddab2-c7-jgrapht-1379-bui",
+        "host": "claude-vm",
+        "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+      },
+      "downloadWaitSeconds": 0.012,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 78.7,
+  "declared": [
+    {
+      "path": "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe.001.fb2cbe"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe.001.fb2cbe"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe.001.fb2cbe"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe.001.fb2cbe"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c7-jgrapht-1379/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe.001.fb2cbe"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 11866.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 211.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 78.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 125.1,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 189.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 125.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T01:37:25+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T01:39:03+00:00",
+      "admittedAt": "2026-12-24T02:05:46+00:00",
+      "startedAt": "2026-12-24T02:05:46+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1603.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1701.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness de41a5bddab2 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-24T01:39:03+00:00"
+        },
+        {
+          "state": "deferred",
+          "why": "early setup leaves foreground capacity: waiting for shared memory capacity",
+          "at": "2026-12-24T02:05:21+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T020917Z-42435468f986ce1e",
+      "outputs": "20261224T020917Z-605757b36db75617",
+      "diff": "20261224T020917Z-735009d661bc3aaa"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-224800-proof-02-collections-c7-jgrapht-1379-land-a1267dfe.001.fb2cbe",
+    "generation": "0e925f67a31023e6ab2c6e6cf68cdefa",
+    "access": "ordinary",
+    "review": {
+      "members": 45,
+      "bytes": 306435,
+      "allocation": "3e7fdb48c7de86dbb0b5ddf40a36248a",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 264333037568,
+    "peakBytes": 4175261696,
+    "endBytes": 4071686144,
+    "retainedBytes": 4071686144,
+    "samples": 9,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4175241216,
+        "bytes": 4071665664,
+        "inodes": 152312
+      }
+    }
+  }
+}

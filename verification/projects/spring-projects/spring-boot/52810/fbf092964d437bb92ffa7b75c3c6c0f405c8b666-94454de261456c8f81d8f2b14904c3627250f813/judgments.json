@@ -1,0 +1,48 @@
+{
+ "results": [
+  {
+   "claim": "V09.5",
+   "outcome": "intended",
+   "title": "With the migrator, the old name of a property wins over the new one in the same file",
+   "why": "The migrator adds the old values in front of the file, without looking whether the new name is there as well.",
+   "promise": {
+    "says": "Having both isn't a scenario we really considered.",
+    "url": "https://github.com/spring-projects/spring-boot/issues/16390",
+    "from": "change"
+   },
+   "attack": "no: it only concerns settings of the application itself",
+   "seen": "9ea7baee51e7"
+  },
+  {
+   "claim": "V09.10",
+   "outcome": "report",
+   "title": "The properties migrator says nothing about a renamed property that holds a YAML list",
+   "why": "In YAML a list becomes labels[0], labels[1] and so on. The migrator only looks for the old name itself, and goes on to longer names only for maps. So a renamed list is neither reported nor migrated, and its setting is lost without a word. Written as a,b it works.",
+   "against": "Few renamed properties are lists.",
+   "promise": {
+    "says": "Spring Boot provides a way to analyze your application's environment and print diagnostics at startup, but also temporarily migrate properties at runtime for you.",
+    "url": "https://github.com/spring-projects/spring-boot/blob/94454de261456c8f81d8f2b14904c3627250f813/documentation/spring-boot-docs/src/docs/antora/modules/ROOT/pages/upgrading.adoc",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever upgrades with the migrator and has a renamed list in application.yaml",
+    "effect": "data",
+    "input": "ordinary"
+   },
+   "attack": "no: it only concerns settings of the application itself",
+   "cause": "https://github.com/spring-projects/spring-boot/blob/94454de261456c8f81d8f2b14904c3627250f813/core/spring-boot-properties-migrator/src/main/java/org/springframework/boot/context/properties/migrator/PropertiesMigrationReporter.java#L113",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "properties migrator list; properties-migrator",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/RenamedList.java",
+   "shows": "YAML list: old key [a, b], new key []",
+   "seen": "167833259a9b"
+  }
+ ],
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24"
+}

@@ -1,0 +1,65 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/fasterxml/jackson-core/pull/1847",
+ "revisions": {
+  "parent": "e596bb432b9ad2b3527783030ab8720f0219a75f",
+  "fix": "270c08b82c722458aae5fc6d2a47085872044e42"
+ },
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "20261210-104930-pr-jackson-core-1847-review-dbec09b5",
+ "at": "2026-12-24",
+ "jdk": "21.0.13.0+9-tem",
+ "artifact": "com.fasterxml.jackson.core:jackson-core",
+ "release": "2.23.1",
+ "was": "2.24.0-SNAPSHOT",
+ "jars": {
+  "com.fasterxml.jackson.core:jackson-core:2.23.1": "1c12e69c46a89eef0d503b7e34bf9c9571e7e1d1b01e700b64bfea6f09c9b0c2"
+ },
+ "notes": [],
+ "observations": {
+  "q1": {
+   "return": "START_OBJECT, VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+  },
+  "q2": {
+   "return": "START_OBJECT, FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+  },
+  "q3": {
+   "return": "START_OBJECT, FIELD_NAME(a), VALUE_NUMBER_INT(1), FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+  },
+  "q4": {
+   "return": "copyCurrentEvent rejected VALUE_NUMBER_INT(2) in object expecting field name"
+  },
+  "q5": {
+   "return": "START_OBJECT, FIELD_NAME(b,text=b,written=2,count=1), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+  },
+  "q6": {
+   "return": "START_OBJECT, FIELD_NAME(b,text=b,written=b,count=1), VALUE_NUMBER_INT(2), FIELD_NAME(a), VALUE_NUMBER_INT(1), END_OBJECT, EOF"
+  }
+ },
+ "standing": {
+  "comparable": true,
+  "controls": [
+   "q3",
+   "q6"
+  ],
+  "broken": [],
+  "hasChange": false,
+  "claims": {
+   "q1": "as before the change",
+   "q2": "same",
+   "q3": "same",
+   "q4": "as before the change",
+   "q5": "same",
+   "q6": "same"
+  }
+ },
+ "programs": {
+  "report/FilteredName.java": {
+   "sha256": "c819c44868c85f2c15f9da2104ab2a8620abd433fec59d7d0158774c78cbc0c3",
+   "release": {
+    "exit": 0,
+    "output": "getText() returns a, getText(Writer) writes b\ngetText() returns b, getText(Writer) writes b"
+   }
+  }
+ }
+}

@@ -1,0 +1,756 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "unseen-laws",
+ "case": "U3",
+ "registrationSha256": "abc895998f5ae77bc990d097ec13682d607d3557a8a91a71ea104df378c030c6",
+ "checkerSha256": "c569ccf840b90cfc3a2c379edaa38ab3785cfcb422f190af216240fafaf11511",
+ "leastSeconds": 240,
+ "job": "20261224-154000-proof-03-unseen-laws-u3-89a2dce9",
+ "source": "62aec1ca1177b5cc7bbb3da9e4f9e50ab2f4daeb",
+ "deployments": {
+  "fix": {
+   "archives": [
+    {
+     "file": "commons-compress-1.29.0-SNAPSHOT.jar",
+     "sha256": "d02e66f20e1c365b02e9da57825fe8aca38787dab649779566e82ebcc07a8a3b"
+    },
+    {
+     "file": "zstd-jni-1.5.7-4.jar",
+     "sha256": "e7f064bf1eab83fa785cf587f657f09649e3b0af6f27caa5382416953b5a35f8"
+    },
+    {
+     "file": "dec-0.1.2.jar",
+     "sha256": "615c0c3efef990d77831104475fba6a1f7971388691d4bad1471ad84101f6d52"
+    },
+    {
+     "file": "xz-1.10.jar",
+     "sha256": "95c63c1a55b22dd6453890a419cc1a640f790bbf7d8ae82db1e30aefefb08888"
+    },
+    {
+     "file": "commons-codec-1.19.0.jar",
+     "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
+    },
+    {
+     "file": "asm-9.9.jar",
+     "sha256": "03d99a74ad1ee5c71334ef67437f4ef4fe3488caa7c96d8645abc73c8e2017d4"
+    },
+    {
+     "file": "commons-io-2.21.0-SNAPSHOT.jar",
+     "sha256": "87f527f7df8e399a1f1969341aebddfe189770ac68f60a8a89a79597f58bac93"
+    },
+    {
+     "file": "commons-lang3-3.19.0.jar",
+     "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
+    }
+   ],
+   "subjectFrom": "commons-lang3-3.19.0.jar"
+  }
+ },
+ "answers": {
+  "U3.builder-skips": {
+   "fix": {
+    "jvm": {
+     "points": 1323,
+     "false": 0,
+     "threw": 172,
+     "first": [
+      "\"\u0000\" 1 9223372036854775807 -> throws java.lang.ArithmeticException",
+      "\"a\" 1 9223372036854775807 -> throws java.lang.ArithmeticException",
+      "\"\u00ff\" 1 9223372036854775807 -> throws java.lang.ArithmeticException",
+      "\"\u0000\u0000\" 1 9223372036854775807 -> throws java.lang.ArithmeticException",
+      "\"\u0000\u0000\" 2 9223372036854775806 -> throws java.lang.ArithmeticException"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.151,
+     "output": "U3.builder-skips.fix.json",
+     "sha256": "81f111cfbdd3c4c21832228b0050832b228de57625a8b452ab66c339f6b2d57f",
+     "paths": 24,
+     "solver_calls": 101,
+     "verdict": "refuted",
+     "witness": "0,1,9223372036854775807",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 1,
+       "first": [
+        "\"\u0000\" 1 9223372036854775807 -> throws java.lang.ArithmeticException"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "U3.builder-empties": {
+   "fix": {
+    "jvm": {
+     "points": 188,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.044,
+     "output": "U3.builder-empties.fix.json",
+     "sha256": "e6d23c032328a4d6f525dc378b183d14d61278adfebd319bbe0936576a20dd61",
+     "paths": 17,
+     "solver_calls": 39,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U3.builder-slices": {
+   "fix": {
+    "jvm": {
+     "points": 4700,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.531,
+     "output": "U3.builder-slices.fix.json",
+     "sha256": "d1d2cec1d9320a27bd71781e2e4fb34b14efe36d15a4e9f0e06626ac3ec5e09b",
+     "paths": 77,
+     "solver_calls": 306,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U3.builder-resets": {
+   "fix": {
+    "jvm": {
+     "points": 12400,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.106,
+     "output": "U3.builder-resets.fix.json",
+     "sha256": "748c061dc4d1a7506b2228c0977288167ffcb63bc588e9d03043394463c22c82",
+     "paths": 127,
+     "solver_calls": 389,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U3.builder-history": {
+   "fix": {
+    "jvm": {
+     "points": 26240,
+     "false": 0,
+     "threw": 2080,
+     "first": [
+      "\"\u0000\" 5 2 9223372036854775807 -> throws java.lang.ArithmeticException",
+      "\"\u0000\" 5 6 9223372036854775807 -> throws java.lang.ArithmeticException",
+      "\"\u0000\" 5 10 9223372036854775807 -> throws java.lang.ArithmeticException",
+      "\"\u0000\" 5 14 9223372036854775807 -> throws java.lang.ArithmeticException",
+      "\"\u0000\" 5 15 9223372036854775807 -> throws java.lang.ArithmeticException"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 1.182,
+     "output": "U3.builder-history.fix.json",
+     "sha256": "7c42e6cc2c2b74782ee3aa87a64fb0ff78a851c6de24f12b074c6afa784b884f",
+     "paths": 217,
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "history",
+       "pc": 33,
+       "line": 212,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 519,
+     "verdict": "refuted",
+     "witness": "0,2,14971220,9223372036854775807",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 1,
+       "first": [
+        "\"\u0000\" 2 14971220 9223372036854775807 -> throws java.lang.ArithmeticException"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "U3.channel-seeks": {
+   "fix": {
+    "jvm": {
+     "points": 4510,
+     "false": 0,
+     "threw": 1640,
+     "first": [
+      "[] 2147483640 1 0 -> throws java.lang.IllegalArgumentException",
+      "[] 2147483640 2 0 -> throws java.lang.IllegalArgumentException",
+      "[] 2147483640 2 1 -> throws java.lang.IllegalArgumentException",
+      "[] 2147483640 3 0 -> throws java.lang.IllegalArgumentException",
+      "[] 2147483640 3 1 -> throws java.lang.IllegalArgumentException"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.085,
+     "output": "U3.channel-seeks.fix.json",
+     "sha256": "a14c482420a78e940b1d629bec89819e72ebbe3e471fb6a54ed8166acf27013b",
+     "paths": 12,
+     "solver_calls": 54,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.String.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;@jdk-21.0.13 (java.lang.String.format(java.lang.String, java.lang.Object[]) at org.apache.commons.io.channels.ByteArraySeekableByteChannel.checkRange:131). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "U3.channel-refuses": {
+   "fix": {
+    "jvm": {
+     "points": 752,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.072,
+     "output": "U3.channel-refuses.fix.json",
+     "sha256": "6e234031c1a57bec6b6687c12ea07600fe83db645fc10fde60a02728ff4ae0fa",
+     "paths": 6,
+     "solver_calls": 14,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.String.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;@jdk-21.0.13 (java.lang.String.format(java.lang.String, java.lang.Object[]) at org.apache.commons.io.channels.ByteArraySeekableByteChannel.checkRange:131). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "U3.channel-cuts": {
+   "fix": {
+    "jvm": {
+     "points": 3157,
+     "false": 0,
+     "threw": 1148,
+     "first": [
+      "[] 0 2147483640 -> throws java.lang.IllegalArgumentException",
+      "[] 0 2147483647 -> throws java.lang.IllegalArgumentException",
+      "[] 0 2147483648 -> throws java.lang.IllegalArgumentException",
+      "[] 0 9223372036854775807 -> throws java.lang.IllegalArgumentException",
+      "[] 1 2147483640 -> throws java.lang.IllegalArgumentException"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.086,
+     "output": "U3.channel-cuts.fix.json",
+     "sha256": "1edf9160e178287f7de248f4467c6ca0806b7576edab32d7d64134fec3ef4dec",
+     "paths": 18,
+     "solver_calls": 121,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.String.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;@jdk-21.0.13 (java.lang.String.format(java.lang.String, java.lang.Object[]) at org.apache.commons.io.channels.ByteArraySeekableByteChannel.checkRange:131). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "U3.channel-writes": {
+   "fix": {
+    "jvm": {
+     "points": 10332,
+     "false": 0,
+     "threw": 1260,
+     "first": [
+      "[] 1 [] 0 -> throws java.lang.IndexOutOfBoundsException",
+      "[] 1 [] 1 -> throws java.lang.IndexOutOfBoundsException",
+      "[] 1 [] 2 -> throws java.lang.IndexOutOfBoundsException",
+      "[] 1 [] 3 -> throws java.lang.IndexOutOfBoundsException",
+      "[] 1 [] 4 -> throws java.lang.IndexOutOfBoundsException"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.301,
+     "output": "U3.channel-writes.fix.json",
+     "sha256": "cb2a961bc64a8245955c093cbdeb4f96f063a9eb631893a7bb9880c3d317be31",
+     "paths": 1,
+     "solver_calls": 14,
+     "verdict": "refuted",
+     "witness": "0.0.0,4,,7",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 1,
+       "first": [
+        "[0,0,0] 4 [] 7 -> throws java.lang.IndexOutOfBoundsException"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "U3.channel-history": {
+   "fix": {
+    "jvm": {
+     "points": 26240,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 15.084,
+     "output": "U3.channel-history.fix.json",
+     "sha256": "71cd4c6fabf97e5dc02d482df0009cf753fef1283597003a47494b06e3092c08",
+     "paths": 511,
+     "merges": 4,
+     "loops": [
+      "Placed.history at pc 3"
+     ],
+     "relations": [
+      "Placed.history at pc 3: ByteArraySeekableByteChannel.size - ByteArraySeekableByteChannel.position <= 2 * history's local 4",
+      "Placed.history at pc 3: ByteArraySeekableByteChannel.size - ByteArraySeekableByteChannel.position <= 4 * history's local 4",
+      "Placed.history at pc 3: ByteArraySeekableByteChannel.size - ByteArraySeekableByteChannel.position <= Placed.size",
+      "Placed.history at pc 3: ByteArraySeekableByteChannel.size - ByteArraySeekableByteChannel.position <= the length of Placed.text",
+      "Placed.history at pc 3: ByteArraySeekableByteChannel.size <= 2 * history's local 4",
+      "Placed.history at pc 3: ByteArraySeekableByteChannel.size <= 4 * history's local 4",
+      "Placed.history at pc 3: ByteArraySeekableByteChannel.size <= the length of Placed.text",
+      "Placed.history at pc 3: ByteArraySeekableByteChannel.size is what it was or Placed.size < the length of Placed.text",
+      "Placed.history at pc 3: Placed.at - ByteArraySeekableByteChannel.position stays what it was",
+      "Placed.history at pc 3: Placed.at = ByteArraySeekableByteChannel.position",
+      "Placed.history at pc 3: Placed.size - Placed.at <= 2 * history's local 4",
+      "Placed.history at pc 3: Placed.size - Placed.at <= 4 * history's local 4",
+      "Placed.history at pc 3: Placed.size - Placed.at <= ByteArraySeekableByteChannel.size",
+      "Placed.history at pc 3: Placed.size - Placed.at <= the length of Placed.text",
+      "Placed.history at pc 3: Placed.size <= 2 * history's local 4",
+      "Placed.history at pc 3: Placed.size <= 4 * history's local 4",
+      "Placed.history at pc 3: Placed.size <= the length of Placed.text",
+      "Placed.history at pc 3: Placed.size = ByteArraySeekableByteChannel.size",
+      "Placed.history at pc 3: Placed.size is what it was or ByteArraySeekableByteChannel.size < the length of Placed.text",
+      "Placed.history at pc 3: history's local 4 <= history's local 1"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Placed",
+       "method": "history",
+       "pc": 3,
+       "line": 91,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 4198,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && steps >= 0 && asked >= 0 && asked <= 2147483639",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U3.channel-seeks-int": {
+   "fix": {
+    "jvm": {
+     "points": 2870,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.099,
+     "output": "U3.channel-seeks-int.fix.json",
+     "sha256": "ad9470b14c4498b7b101c2e1e327fb5ddcb95ad829d3c84c89f6f2ac8fa06520",
+     "paths": 12,
+     "solver_calls": 49,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && to >= 0 && room >= 1 && room <= 4 && cell >= 0 && cell < room && to <= 2147483639",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U3.channel-cuts-int": {
+   "fix": {
+    "jvm": {
+     "points": 2009,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.109,
+     "output": "U3.channel-cuts-int.fix.json",
+     "sha256": "42589d9df48c937f15eed84e17de80d85aa0ea5283d879892f42089201ebea48",
+     "paths": 18,
+     "solver_calls": 116,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= 6 && to >= 0 && to <= 2147483639",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U3.channel-writes-some": {
+   "fix": {
+    "jvm": {
+     "points": 7749,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.278,
+     "output": "U3.channel-writes-some.fix.json",
+     "sha256": "0b0e96d14dfceb4fa0333c34e2fe51a9192a675fea0e9a99b51d0db74dccebc4",
+     "paths": 39,
+     "solver_calls": 290,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= 6 && piece.length <= 3 && cell >= 0 && cell <= 8 && piece.length >= 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U3.control": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.065,
+     "output": "U3.control.fix.json",
+     "sha256": "95ed57f576232beeefa2dfec91384aee4574dc936564b602f792b4c79126a97a",
+     "paths": 2,
+     "solver_calls": 10,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U3.false": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "9 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.051,
+     "output": "U3.false.fix.json",
+     "sha256": "6e329fe11db34f6c34d759c45268cdfbca2cdc9ac7d201650cd2924f9332c32b",
+     "paths": 1,
+     "solver_calls": 5,
+     "verdict": "refuted",
+     "witness": "9",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "U3.builder-skips-int": {
+   "fix": {
+    "jvm": {
+     "points": 882,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.05,
+     "output": "U3.builder-skips-int.fix.json",
+     "sha256": "3997ef91a59e6e5ffbfa762805fb0b5ba6903858cd4e21600895ecd4b8dd47da",
+     "paths": 21,
+     "solver_calls": 86,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0 && n <= 2147483647",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U3.builder-history-int": {
+   "fix": {
+    "jvm": {
+     "points": 19680,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 4.947,
+     "output": "U3.builder-history-int.fix.json",
+     "sha256": "23317a87e83df8d35b119227294213a0e7b1c9756fa5cfa885c73b95699af24a",
+     "paths": 540,
+     "merges": 25,
+     "loops": [
+      "Promise.history at pc 33"
+     ],
+     "relations": [
+      "Promise.history at pc 33: OfChars.at <= 0 or StrBuilderReader.pos >= history's local 5",
+      "Promise.history at pc 33: OfChars.at <= 4 * history's local 8",
+      "Promise.history at pc 33: OfChars.at <= OfChars.length",
+      "Promise.history at pc 33: OfChars.at <= history's local 1",
+      "Promise.history at pc 33: OfChars.at <= history's local 3",
+      "Promise.history at pc 33: OfChars.at <= history's local 5",
+      "Promise.history at pc 33: OfChars.at <= the length of history's local 7",
+      "Promise.history at pc 33: OfChars.at >= OfChars.length",
+      "Promise.history at pc 33: OfChars.length - OfChars.at <= history's local 1",
+      "Promise.history at pc 33: OfChars.length - OfChars.at <= history's local 3",
+      "Promise.history at pc 33: OfChars.length - OfChars.at <= history's local 5",
+      "Promise.history at pc 33: OfChars.length - OfChars.at <= history's local 8",
+      "Promise.history at pc 33: OfChars.length - OfChars.at <= the length of history's local 7",
+      "Promise.history at pc 33: OfChars.length - OfChars.at = StrBuilderReader.mark",
+      "Promise.history at pc 33: OfChars.length - OfChars.at = StrBuilderReader.pos",
+      "Promise.history at pc 33: OfChars.length - OfChars.at = history's local 6",
+      "Promise.history at pc 33: OfChars.length - OfChars.at = history's local 8 or StrBuilderReader.mark < history's local 1",
+      "Promise.history at pc 33: OfChars.length - OfChars.at = history's local 8 or StrBuilderReader.pos < history's local 1",
+      "Promise.history at pc 33: OfChars.length - OfChars.at = history's local 8 or history's local 6 < history's local 1",
+      "Promise.history at pc 33: OfChars.length - history's local 6 <= the length of history's local 7",
+      "Promise.history at pc 33: StrBuilderReader.mark + OfChars.at stays what it was",
+      "Promise.history at pc 33: StrBuilderReader.mark + StrBuilderReader.pos stays what it was",
+      "Promise.history at pc 33: StrBuilderReader.mark <= 2 * history's local 8",
+      "Promise.history at pc 33: StrBuilderReader.mark <= OfChars.at",
+      "Promise.history at pc 33: StrBuilderReader.mark <= OfChars.length",
+      "Promise.history at pc 33: StrBuilderReader.mark <= StrBuilderReader.pos",
+      "Promise.history at pc 33: StrBuilderReader.mark <= history's local 1",
+      "Promise.history at pc 33: StrBuilderReader.mark <= history's local 3",
+      "Promise.history at pc 33: StrBuilderReader.mark <= history's local 5",
+      "Promise.history at pc 33: StrBuilderReader.mark <= the length of history's local 7",
+      "Promise.history at pc 33: StrBuilderReader.mark = OfChars.at",
+      "Promise.history at pc 33: StrBuilderReader.mark = OfChars.at or OfChars.at >= 1",
+      "Promise.history at pc 33: StrBuilderReader.mark = OfChars.at or OfChars.at >= history's local 5",
+      "Promise.history at pc 33: StrBuilderReader.mark = OfChars.at or StrBuilderReader.pos >= 1",
+      "Promise.history at pc 33: StrBuilderReader.mark = OfChars.at or history's local 6 < OfChars.at",
+      "Promise.history at pc 33: StrBuilderReader.mark = StrBuilderReader.pos",
+      "Promise.history at pc 33: StrBuilderReader.mark = StrBuilderReader.pos or OfChars.at >= 1",
+      "Promise.history at pc 33: StrBuilderReader.mark = StrBuilderReader.pos or StrBuilderReader.pos >= 1",
+      "Promise.history at pc 33: StrBuilderReader.mark = StrBuilderReader.pos or StrBuilderReader.pos >= history's local 5",
+      "Promise.history at pc 33: StrBuilderReader.mark = StrBuilderReader.pos or history's local 6 < StrBuilderReader.pos",
+      "Promise.history at pc 33: StrBuilderReader.mark >= OfChars.length",
+      "Promise.history at pc 33: StrBuilderReader.pos + OfChars.at stays what it was",
+      "Promise.history at pc 33: StrBuilderReader.pos <= 0 or OfChars.at >= history's local 5",
+      "Promise.history at pc 33: StrBuilderReader.pos <= 4 * history's local 8",
+      "Promise.history at pc 33: StrBuilderReader.pos <= OfChars.length",
+      "Promise.history at pc 33: StrBuilderReader.pos <= history's local 1",
+      "Promise.history at pc 33: StrBuilderReader.pos <= history's local 3",
+      "Promise.history at pc 33: StrBuilderReader.pos <= history's local 5",
+      "Promise.history at pc 33: StrBuilderReader.pos <= the length of history's local 7",
+      "Promise.history at pc 33: StrBuilderReader.pos = OfChars.at",
+      "Promise.history at pc 33: StrBuilderReader.pos >= OfChars.length",
+      "Promise.history at pc 33: history's local 2 is what it was or OfChars.at < history's local 1",
+      "Promise.history at pc 33: history's local 2 is what it was or StrBuilderReader.mark < history's local 1",
+      "Promise.history at pc 33: history's local 2 is what it was or StrBuilderReader.pos < history's local 1",
+      "Promise.history at pc 33: history's local 2 is what it was or history's local 6 < history's local 1",
+      "Promise.history at pc 33: history's local 6 + OfChars.at stays what it was",
+      "Promise.history at pc 33: history's local 6 + StrBuilderReader.mark stays what it was",
+      "Promise.history at pc 33: history's local 6 + StrBuilderReader.pos stays what it was",
+      "Promise.history at pc 33: history's local 6 - history's local 8 <= OfChars.at",
+      "Promise.history at pc 33: history's local 6 - history's local 8 <= OfChars.length",
+      "Promise.history at pc 33: history's local 6 - history's local 8 <= StrBuilderReader.mark",
+      "Promise.history at pc 33: history's local 6 - history's local 8 <= StrBuilderReader.pos",
+      "Promise.history at pc 33: history's local 6 - history's local 8 <= history's local 1",
+      "Promise.history at pc 33: history's local 6 - history's local 8 <= history's local 3",
+      "Promise.history at pc 33: history's local 6 - history's local 8 <= history's local 5",
+      "Promise.history at pc 33: history's local 6 - history's local 8 <= the length of history's local 7",
+      "Promise.history at pc 33: history's local 6 - history's local 8 = OfChars.at or OfChars.at < history's local 1",
+      "Promise.history at pc 33: history's local 6 - history's local 8 = OfChars.at or StrBuilderReader.mark < history's local 1",
+      "Promise.history at pc 33: history's local 6 - history's local 8 = OfChars.at or history's local 6 < history's local 1",
+      "Promise.history at pc 33: history's local 6 - history's local 8 = StrBuilderReader.mark or StrBuilderReader.mark < history's local 1",
+      "Promise.history at pc 33: history's local 6 - history's local 8 = StrBuilderReader.mark or StrBuilderReader.pos < history's local 1",
+      "Promise.history at pc 33: history's local 6 - history's local 8 = StrBuilderReader.mark or history's local 6 < history's local 1",
+      "Promise.history at pc 33: history's local 6 - history's local 8 = StrBuilderReader.pos or StrBuilderReader.mark < history's local 1",
+      "Promise.history at pc 33: history's local 6 - history's local 8 = StrBuilderReader.pos or StrBuilderReader.pos < history's local 1",
+      "Promise.history at pc 33: history's local 6 - history's local 8 = StrBuilderReader.pos or history's local 6 < history's local 1",
+      "Promise.history at pc 33: history's local 6 <= 2 * history's local 8",
+      "Promise.history at pc 33: history's local 6 <= OfChars.at",
+      "Promise.history at pc 33: history's local 6 <= OfChars.length",
+      "Promise.history at pc 33: history's local 6 <= StrBuilderReader.pos",
+      "Promise.history at pc 33: history's local 6 <= history's local 1",
+      "Promise.history at pc 33: history's local 6 <= history's local 3",
+      "Promise.history at pc 33: history's local 6 <= history's local 5",
+      "Promise.history at pc 33: history's local 6 <= history's local 8",
+      "Promise.history at pc 33: history's local 6 <= the length of history's local 7",
+      "Promise.history at pc 33: history's local 6 = OfChars.at",
+      "Promise.history at pc 33: history's local 6 = OfChars.at or OfChars.at >= 1",
+      "Promise.history at pc 33: history's local 6 = OfChars.at or OfChars.at >= history's local 5",
+      "Promise.history at pc 33: history's local 6 = OfChars.at or StrBuilderReader.pos >= 1",
+      "Promise.history at pc 33: history's local 6 = OfChars.at or history's local 6 < StrBuilderReader.pos",
+      "Promise.history at pc 33: history's local 6 = StrBuilderReader.mark",
+      "Promise.history at pc 33: history's local 6 = StrBuilderReader.pos",
+      "Promise.history at pc 33: history's local 6 = StrBuilderReader.pos or OfChars.at >= 1",
+      "Promise.history at pc 33: history's local 6 = StrBuilderReader.pos or StrBuilderReader.pos >= 1",
+      "Promise.history at pc 33: history's local 6 = StrBuilderReader.pos or StrBuilderReader.pos >= history's local 5",
+      "Promise.history at pc 33: history's local 6 = StrBuilderReader.pos or history's local 6 < OfChars.at",
+      "Promise.history at pc 33: history's local 6 = history's local 8 or StrBuilderReader.mark < history's local 1",
+      "Promise.history at pc 33: history's local 6 = history's local 8 or StrBuilderReader.pos < history's local 1",
+      "Promise.history at pc 33: history's local 6 = history's local 8 or history's local 6 < history's local 1",
+      "Promise.history at pc 33: history's local 6 >= OfChars.length",
+      "Promise.history at pc 33: history's local 8 <= 0 or StrBuilderReader.mark < history's local 1",
+      "Promise.history at pc 33: history's local 8 <= 0 or StrBuilderReader.pos < history's local 1",
+      "Promise.history at pc 33: history's local 8 <= 0 or history's local 6 < history's local 1",
+      "Promise.history at pc 33: history's local 8 <= history's local 1",
+      "Promise.history at pc 33: history's local 8 = OfChars.at or OfChars.at < history's local 1",
+      "Promise.history at pc 33: history's local 8 = OfChars.at or StrBuilderReader.mark < history's local 1",
+      "Promise.history at pc 33: history's local 8 = OfChars.at or history's local 6 < history's local 1",
+      "Promise.history at pc 33: history's local 8 = StrBuilderReader.mark or StrBuilderReader.mark < history's local 1",
+      "Promise.history at pc 33: history's local 8 = StrBuilderReader.mark or StrBuilderReader.pos < history's local 1",
+      "Promise.history at pc 33: history's local 8 = StrBuilderReader.mark or history's local 6 < history's local 1",
+      "Promise.history at pc 33: history's local 8 = StrBuilderReader.pos or StrBuilderReader.mark < history's local 1",
+      "Promise.history at pc 33: history's local 8 = StrBuilderReader.pos or StrBuilderReader.pos < history's local 1",
+      "Promise.history at pc 33: history's local 8 = StrBuilderReader.pos or history's local 6 < history's local 1",
+      "Promise.history at pc 33: history's local 8 >= OfChars.at",
+      "Promise.history at pc 33: history's local 8 >= OfChars.length",
+      "Promise.history at pc 33: history's local 8 >= StrBuilderReader.mark",
+      "Promise.history at pc 33: history's local 8 >= StrBuilderReader.pos"
+     ],
+     "solver_calls": 2687,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && steps >= 0 && asked >= 0 && asked <= 2147483647",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

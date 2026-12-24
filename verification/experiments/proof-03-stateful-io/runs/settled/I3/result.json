@@ -1,0 +1,646 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "settled",
+ "case": "I3",
+ "registrationSha256": "013759b5d4fee2eb3e7632108735a3909030c1b2840c8882a55cc801d65e695d",
+ "checkerSha256": "6d0da4ffd8f8dfa6ebffaa35116cb51889c6fc69b12f070563927bcd301414b7",
+ "leastSeconds": 240,
+ "job": "20261224-080100-proof-03-settled-i3-87cee0e4",
+ "source": "f4440633f5c26375a976663f7dd6b3961d4e3683",
+ "deployments": {
+  "parent": {
+   "archives": [
+    {
+     "file": "jimfs-HEAD-SNAPSHOT.jar",
+     "sha256": "d084b5670e6b5a964cd1efffecdbeacf0552fba5bd5711783ba02a6ca517f25f"
+    },
+    {
+     "file": "guava-33.5.0-jre.jar",
+     "sha256": "1e301f0c52ac248b0b14fdc3d12283c77252d4d6f48521d572e7d8c4c2cc4ac7"
+    },
+    {
+     "file": "failureaccess-1.0.3.jar",
+     "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+    },
+    {
+     "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+     "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+    },
+    {
+     "file": "error_prone_annotations-2.41.0.jar",
+     "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
+    },
+    {
+     "file": "j2objc-annotations-3.1.jar",
+     "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
+    },
+    {
+     "file": "icu4j-77.1.jar",
+     "sha256": "b3640b9f416a4411fd33c59abbeea8fd57d024c23e1819bf9673220a97499fe3"
+    },
+    {
+     "file": "auto-service-annotations-1.1.1.jar",
+     "sha256": "16a76dd00a2650568447f5d6e3a9e2c809d9a42367d56b45215cfb89731f4d24"
+    },
+    {
+     "file": "jsr305-3.0.2.jar",
+     "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+    },
+    {
+     "file": "jspecify-1.0.0.jar",
+     "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+    }
+   ],
+   "subjectFrom": "jimfs-HEAD-SNAPSHOT.jar"
+  },
+  "fix": {
+   "archives": [
+    {
+     "file": "jimfs-HEAD-SNAPSHOT.jar",
+     "sha256": "e1c4e0b1ee3091433d913fa2c5a1919522e07cf6a88decb7e3e0a35be318c13c"
+    },
+    {
+     "file": "guava-33.5.0-jre.jar",
+     "sha256": "1e301f0c52ac248b0b14fdc3d12283c77252d4d6f48521d572e7d8c4c2cc4ac7"
+    },
+    {
+     "file": "failureaccess-1.0.3.jar",
+     "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+    },
+    {
+     "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+     "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+    },
+    {
+     "file": "error_prone_annotations-2.41.0.jar",
+     "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
+    },
+    {
+     "file": "j2objc-annotations-3.1.jar",
+     "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
+    },
+    {
+     "file": "icu4j-77.1.jar",
+     "sha256": "b3640b9f416a4411fd33c59abbeea8fd57d024c23e1819bf9673220a97499fe3"
+    },
+    {
+     "file": "auto-service-annotations-1.1.1.jar",
+     "sha256": "16a76dd00a2650568447f5d6e3a9e2c809d9a42367d56b45215cfb89731f4d24"
+    },
+    {
+     "file": "jsr305-3.0.2.jar",
+     "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+    },
+    {
+     "file": "jspecify-1.0.0.jar",
+     "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+    }
+   ],
+   "subjectFrom": "jimfs-HEAD-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "I3.1-empty": {
+   "parent": {
+    "jvm": {
+     "points": 180,
+     "false": 90,
+     "threw": 0,
+     "first": [
+      "0 0 0 -> false",
+      "0 0 1 -> false",
+      "0 0 2 -> false",
+      "0 0 3 -> false",
+      "0 0 4 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.044,
+     "output": "I3.1-empty.parent.json",
+     "sha256": "4cb86a5e21bd467dd270a56c32902c423e61a199c8866bf2014cee243ed105fc",
+     "paths": 7,
+     "solver_calls": 6,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 180,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.04,
+     "output": "I3.1-empty.fix.json",
+     "sha256": "b46ea029d4a4cc521b2e0c5a66477df15e45674eed06cf7823ff9b6998aabedb",
+     "paths": 7,
+     "solver_calls": 6,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "I3.2-memory": {
+   "parent": {
+    "jvm": {
+     "points": 1440,
+     "false": 558,
+     "threw": 0,
+     "first": [
+      "[] 0 0 -> false",
+      "[] 0 1 -> false",
+      "[] 0 2 -> false",
+      "[] 0 3 -> false",
+      "[] 0 4 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.686,
+     "output": "I3.2-memory.parent.json",
+     "sha256": "d24044dee84899f40985d688d42ac84fb80a6b45cea5c71b99a945e8118624ea",
+     "paths": 25,
+     "solver_calls": 195,
+     "verdict": "refuted",
+     "witness": "-1,1,7",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[255] 1 7 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1440,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.167,
+     "output": "I3.2-memory.fix.json",
+     "sha256": "d7d9234a0e269c47cf6bfc00183372f6212b7a3b87ff99ecf94e0ce12bba7e82",
+     "paths": 25,
+     "solver_calls": 109,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "content.length <= 4 && reads >= 0 && reads <= content.length + 1 && off >= 0 && off <= 8",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "I3.3-grown": {
+   "parent": {
+    "jvm": {
+     "points": 360,
+     "false": 90,
+     "threw": 0,
+     "first": [
+      "0 0 0 1 -> false",
+      "0 0 0 2 -> false",
+      "0 0 1 1 -> false",
+      "0 0 1 2 -> false",
+      "0 0 2 1 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.045,
+     "output": "I3.3-grown.parent.json",
+     "sha256": "361653dbb905b1f0fa93e64d2d84dcc1b8a1bfa0e15776ecb00b55f714848d7d",
+     "paths": 9,
+     "solver_calls": 8,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 360,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.052,
+     "output": "I3.3-grown.fix.json",
+     "sha256": "a9dc2698053d14f449ce696e122bfc2f14bd28857e0a2be08dce14c7b84c9943",
+     "paths": 9,
+     "solver_calls": 8,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "I3.4-control": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.046,
+     "output": "I3.4-control.parent.json",
+     "sha256": "8e2bcd8f2fa68d92ee565816f70d25ddb7c7fbffc892cbe82bb9f09f2c6e9e69",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.052,
+     "output": "I3.4-control.fix.json",
+     "sha256": "f6451726f796814a111475f489f029ea77dd27404853f5d682db1c748b8666cb",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "I3.5-false": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.048,
+     "output": "I3.5-false.parent.json",
+     "sha256": "2237a15be1f1eea948f5e39decd5c028e75981306ac683c5d1a99507b99d58b4",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "2 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.05,
+     "output": "I3.5-false.fix.json",
+     "sha256": "acf2355fde122d6ba98f4aaaf33aea68488f34e0ea59136306bc274b9c848138",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "I3.6-any-reads": {
+   "parent": {
+    "jvm": {
+     "points": 4960,
+     "false": 1473,
+     "threw": 0,
+     "first": [
+      "[] 1 8 -> false",
+      "[] 1 9 -> false",
+      "[] 1 10 -> false",
+      "[] 1 11 -> false",
+      "[] 1 12 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 2.044,
+     "output": "I3.6-any-reads.parent.json",
+     "sha256": "cb8c84a28efffebd6c0415fb187a171d8029b358641906ee9112f47deee25970",
+     "paths": 158,
+     "merges": 32,
+     "loops": [
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53"
+     ],
+     "relations": [
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= 0 or JimfsInputStream.pos >= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= 0 or reads's local 7 >= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished = JimfsInputStream.pos or JimfsInputStream.pos >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished = JimfsInputStream.pos or JimfsInputStream.pos >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished = JimfsInputStream.pos or reads's local 7 >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= JimfsInputStream.pos",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.finished or JimfsInputStream.pos >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.finished or reads's local 7 >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.pos or JimfsInputStream.finished >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.pos or reads's local 7 >= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 <= reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 >= JimfsInputStream.finished",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 >= RegularFile.blockCount"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "com.google.common.jimfs.HistoryStudy",
+       "method": "reads",
+       "pc": 53,
+       "line": 19,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 923,
+     "verdict": "refuted",
+     "witness": "0.-7,2,5736",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[0,249] 2 5736 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 4960,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 2.19,
+     "output": "I3.6-any-reads.fix.json",
+     "sha256": "fc5243baffb6a62d8c9685b22ae15a63c871a149bda0e229c03bd4e37e3025dc",
+     "paths": 165,
+     "merges": 37,
+     "loops": [
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53"
+     ],
+     "relations": [
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= 0 or JimfsInputStream.pos >= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= 0 or reads's local 7 >= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.pos >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount = JimfsInputStream.finished or JimfsInputStream.finished <= 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount = JimfsInputStream.finished or JimfsInputStream.finished <= RegularFile.deleted",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount >= JimfsInputStream.finished",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= JimfsInputStream.pos",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.pos or JimfsInputStream.finished >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.pos or reads's local 7 >= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 <= reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 >= JimfsInputStream.finished",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 >= RegularFile.blockCount"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "com.google.common.jimfs.HistoryStudy",
+       "method": "reads",
+       "pc": 53,
+       "line": 19,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 918,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "content.length <= 4 && steps >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "I3.7-control": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.051,
+     "output": "I3.7-control.parent.json",
+     "sha256": "8bb3b96c1785377d4bdcfc19d0cbcf0261bc18851cdd49715b71d02b7757a8b0",
+     "paths": 2,
+     "solver_calls": 5,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "off == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
+       "basis": "engine"
+      }
+     ]
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.077,
+     "output": "I3.7-control.fix.json",
+     "sha256": "efd9f6d96c9fa9bf47f7840bf127e4b0ac63b97904bec3582b9d063cf5e3af7c",
+     "paths": 2,
+     "solver_calls": 5,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "off == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "I3.8-false": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.397,
+     "output": "I3.8-false.parent.json",
+     "sha256": "0f313b5f358f48d5260d80f3a3aecee2163b6d851b800ff9e9c7b0ee25d0f9ff",
+     "paths": 1,
+     "solver_calls": 7,
+     "verdict": "refuted",
+     "witness": "2",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "2 -> false"
+       ]
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "2 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.416,
+     "output": "I3.8-false.fix.json",
+     "sha256": "979ab0ff3bdf574303eb27599ea5543a2c0ef6cf6bffdd6376e70a22a145be4a",
+     "paths": 1,
+     "solver_calls": 7,
+     "verdict": "refuted",
+     "witness": "2",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "2 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

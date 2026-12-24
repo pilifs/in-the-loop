@@ -1,0 +1,63 @@
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032/runs/20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb/release.json
+@@ -0,0 +1,60 @@
++{
++ "schema": "release-check/v1",
++ "url": "https://github.com/fasterxml/jackson-core/pull/1619",
++ "revisions": {
++  "parent": "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca",
++  "fix": "479765ba7abd52c283e81ed7a47aee0f09ba3032"
++ },
++ "job": "20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb",
++ "of": "20261201-142000-java-pr-project-dept-jackson-core-1619-4bd7d7c2",
++ "at": "2026-12-24",
++ "jdk": "21.0.13.0+9-tem",
++ "artifact": "tools.jackson.core:jackson-core",
++ "release": "3.3.1",
++ "was": "3.1.5-SNAPSHOT",
++ "jars": {
++  "tools.jackson.core:jackson-core:3.3.1": "8a5fb3771f8ead7123bde52b5cf8d704e2e528547f0a67a1cf12b459971226eb"
++ },
++ "notes": [],
++ "observations": {
++  "q1": {
++   "return": "[1, 2, 3]"
++  },
++  "q2": {
++   "return": "[3, 1, 2]"
++  },
++  "q3": {
++   "return": "[1, 2, 3]"
++  },
++  "q4": {
++   "return": "[1, 2, 3]"
++  },
++  "q5": {
++   "return": "[1, 2]|3"
++  }
++ },
++ "standing": {
++  "comparable": true,
++  "controls": [
++   "q3"
++  ],
++  "broken": [],
++  "hasChange": true,
++  "claims": {
++   "q1": "same",
++   "q2": "same",
++   "q3": "same",
++   "q4": "same",
++   "q5": "same"
++  }
++ },
++ "programs": {
++  "report/SequenceEndsEarly.java": {
++   "sha256": "a836d0fb33bbc5329f60c14a9f0ba870d182f5297b696196932718e719df60c7",
++   "release": {
++    "exit": 0,
++    "output": "nextToken: [1, 2, 3, 4]\nnextValue: [1, 2]"
++   }
++  }
++ }
++}

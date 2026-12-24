@@ -171,7 +171,9 @@ def rebuilt(spec: dict, out: Path, view: Path | None, scratch: Path, work: Path)
             version = stated_version((tree / "pom.xml").read_text(errors="replace"))
             if wrapper:
                 selected = {"archive":wrapper["as"],"version":wrapper["version"]}
-                maven = case_task.maven_home({"mavenBySide":{"fix":selected}}, "fix", view, scratch, work)
+                # Each input may bring a Maven of its own, and maven_home unpacks one distribution per folder.
+                unpack = Path(tempfile.mkdtemp(prefix="maven-", dir=work))
+                maven = case_task.maven_home({"mavenBySide":{"fix":selected}}, "fix", view, scratch, unpack)
             elif spec.get("maven"):
                 maven = Path(os.path.expanduser(spec["maven"]))
             else:

@@ -12,38 +12,42 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T22:04:49.571Z",
-  "duration_seconds": 78148,
+  "ended": "2026-12-24T19:46:35.666Z",
+  "duration_seconds": 156255,
   "stats": {
-    "turns": 43,
-    "api_calls": 1450,
-    "tool_calls": 2449,
-    "tool_errors": 39,
-    "compactions": 19,
-    "peak_context_tokens": 566746,
+    "turns": 79,
+    "api_calls": 2409,
+    "tool_calls": 3690,
+    "tool_errors": 55,
+    "compactions": 27,
+    "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 2988,
-      "output_tokens": 2638767,
-      "cache_read_input_tokens": 488037708,
-      "cache_creation_input_tokens": 9916927
+      "input_tokens": 4992,
+      "output_tokens": 4149840,
+      "cache_read_input_tokens": 819580314,
+      "cache_creation_input_tokens": 14597984
     }
   },
   "tools": {
-    "Bash": 2361,
-    "Read": 21,
-    "Write": 18,
+    "Bash": 3561,
+    "Read": 22,
+    "ToolSearch": 20,
+    "Write": 20,
+    "TaskStop": 16,
+    "Monitor": 15,
     "Agent": 12,
-    "ToolSearch": 12,
-    "TaskStop": 8,
-    "ListAgents": 5,
-    "SendMessage": 5,
+    "SendMessage": 10,
+    "ListAgents": 6,
     "AskUserQuestion": 4,
-    "mcp__easel__chart": 3
+    "mcp__easel__chart": 3,
+    "Edit": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/phase0-2026-12-23/landing-note-draft.md",
     "~/.cache/in-the-loop/reports/itl-parity-2026-12-23/next-work.md",
+    "~/.cache/in-the-loop/reports/itl-parity-jobs-design-2026-12-24.md",
     "~/.cache/in-the-loop/reports/itl-parity-plan-2026-12-23.md",
+    "~/.cache/in-the-loop/reports/itl-parity-second-landing-2026-12-24.md",
     "~/.cache/in-the-loop/reports/phase-0-agent-interface-plan-2026-12-23.md",
     "~/.cache/in-the-loop/reports/phase-0-landing-2026-12-23.md",
     "~/.cache/in-the-loop/reports/phase-0-step-4-landing-2026-12-23.md",
@@ -324,24 +328,136 @@
     {
       "index": 19,
       "started": "2026-12-23T21:36:31.925Z",
-      "ended": "2026-12-23T22:04:49.571Z",
-      "turns": 2,
-      "api_calls": 67,
+      "ended": "2026-12-23T22:27:06.530Z",
+      "turns": 4,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 140,
-        "output_tokens": 90700,
-        "cache_read_input_tokens": 21240024,
-        "cache_creation_input_tokens": 414048
+        "input_tokens": 202,
+        "output_tokens": 132172,
+        "cache_read_input_tokens": 35914912,
+        "cache_creation_input_tokens": 541028
       },
-      "peak_context_tokens": 436256
+      "peak_context_tokens": 564549
+    },
+    {
+      "index": 20,
+      "started": "2026-12-23T22:27:07.450Z",
+      "ended": "2026-12-23T23:12:05.284Z",
+      "turns": 1,
+      "api_calls": 98,
+      "usage": {
+        "input_tokens": 200,
+        "output_tokens": 163705,
+        "cache_read_input_tokens": 36752360,
+        "cache_creation_input_tokens": 544664
+      },
+      "peak_context_tokens": 566790
+    },
+    {
+      "index": 21,
+      "started": "2026-12-23T23:12:07.081Z",
+      "ended": "2026-12-24T00:15:18.797Z",
+      "turns": 0,
+      "api_calls": 119,
+      "usage": {
+        "input_tokens": 244,
+        "output_tokens": 197511,
+        "cache_read_input_tokens": 40873660,
+        "cache_creation_input_tokens": 543202
+      },
+      "peak_context_tokens": 564753
+    },
+    {
+      "index": 22,
+      "started": "2026-12-24T00:15:19.754Z",
+      "ended": "2026-12-24T01:13:22.768Z",
+      "turns": 0,
+      "api_calls": 112,
+      "usage": {
+        "input_tokens": 228,
+        "output_tokens": 217814,
+        "cache_read_input_tokens": 40385588,
+        "cache_creation_input_tokens": 544067
+      },
+      "peak_context_tokens": 565618
+    },
+    {
+      "index": 23,
+      "started": "2026-12-24T01:13:23.630Z",
+      "ended": "2026-12-24T02:10:32.120Z",
+      "turns": 1,
+      "api_calls": 117,
+      "usage": {
+        "input_tokens": 238,
+        "output_tokens": 194224,
+        "cache_read_input_tokens": 43651915,
+        "cache_creation_input_tokens": 543329
+      },
+      "peak_context_tokens": 566422
+    },
+    {
+      "index": 24,
+      "started": "2026-12-24T02:10:33.703Z",
+      "ended": "2026-12-24T03:11:23.398Z",
+      "turns": 0,
+      "api_calls": 126,
+      "usage": {
+        "input_tokens": 254,
+        "output_tokens": 244363,
+        "cache_read_input_tokens": 47405257,
+        "cache_creation_input_tokens": 544595
+      },
+      "peak_context_tokens": 566146
+    },
+    {
+      "index": 25,
+      "started": "2026-12-24T03:11:53.888Z",
+      "ended": "2026-12-24T16:29:39.659Z",
+      "turns": 2,
+      "api_calls": 112,
+      "usage": {
+        "input_tokens": 224,
+        "output_tokens": 215025,
+        "cache_read_input_tokens": 37483528,
+        "cache_creation_input_tokens": 1042180
+      },
+      "peak_context_tokens": 563390
+    },
+    {
+      "index": 26,
+      "started": "2026-12-24T16:29:41.233Z",
+      "ended": "2026-12-24T17:59:56.947Z",
+      "turns": 4,
+      "api_calls": 148,
+      "usage": {
+        "input_tokens": 306,
+        "output_tokens": 176299,
+        "cache_read_input_tokens": 50489731,
+        "cache_creation_input_tokens": 544612
+      },
+      "peak_context_tokens": 566163
+    },
+    {
+      "index": 27,
+      "started": "2026-12-24T18:01:43.594Z",
+      "ended": "2026-12-24T19:46:35.666Z",
+      "turns": 26,
+      "api_calls": 98,
+      "usage": {
+        "input_tokens": 248,
+        "output_tokens": 60660,
+        "cache_read_input_tokens": 19825679,
+        "cache_creation_input_tokens": 247428
+      },
+      "peak_context_tokens": 268979
     }
   ],
   "log": {
-    "sha256": "fdeae69673ec325ed94e8fe907d6baa441353d4fb20b1ae9834f6582b7687274",
-    "bytes": 23231196,
-    "lines": 16672,
+    "sha256": "fec018add4a925a29b3702cc53dccb35ab615fe950e8f4c3598c41c9b1a44ee2",
+    "bytes": 33183488,
+    "lines": 25468,
     "gzip_bytes": null,
-    "cutId": "d6a95dffa90efca50a89ce092e3698940e2d9485dc9f40710aabfbf3299da3dc",
+    "cutId": "d34ce37bda8a62d6b9100ef88b47748dcaa3a86ec95b281c316abd898e3d7d9a",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1103,6 +1219,518 @@
       "summary": "Say when the deferred measurement job can still start",
       "body": "Corrects the previous entry of VF-149. The queue also reads jobs from the commits that other workspaces stand on, so three of them still bring the deferred job in until they take in the line. And a job can be kept waiting after all: a runner started with a minimum priority skips everything below it.\n\nChecked against the queue's own answer and the runner's code. Guide links, the affected tests and the saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fdeae69673ec325ed94e8fe907d6baa441353d4fb20b1ae9834f6582b7687274"
+    },
+    {
+      "change_id": "stvpxmmpykqsqxzosluszonlkpnquumq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set boot-u36-u40-loading-tests-rerun aside",
+      "body": "boot-u36-u40-loading-tests-rerun leaves its turn on the brief queue with its runs and its place: Moved to the back at the user's word (2026-12-23): the eight proof briefs run first, in two streams. It has a workspace of its own, so its place alone would not keep it from starting beside them. Release it after proof-08.. `brief_queue.py release boot-u36-u40-loading-tests-rerun` returns it.",
+      "log_sha256": "b707571556829539e59bcd8987043f69d37bcf4b9145a60805480a54ab0e2cf3"
+    },
+    {
+      "change_id": "vpvupvllnkkmqokkorlstovxkyxrulqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261223-224200-proof-01-arithmetic-pin-d777f601: passed: 1 passed step(s) in 16.6s, peak 262.5 MiB (estimated 5m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261223-224500-proof-03-stateful-io-pin-ec36943f: passed: 1 passed step(s) in 12.2s, peak 1.1 GiB (estimated 30m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "55eef0d9968f28f07d644331f8329325dae39646a1b0feb7b97aa5bcc176b1a6"
+    },
+    {
+      "change_id": "wsrymuuytxsnxzppxwvkqrkzlqrqqvqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-02-collections-pin pin · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261223-224800-proof-02-collections-pin-d623dd91: passed: 1 passed step(s) in 20.1s, peak 949.6 MiB (estimated 1h00m, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "101c68132f4ee6e50378e7645e22d4e356efcb2bc9824eb8c37344da8c699c2d"
+    },
+    {
+      "change_id": "rvzyuoouxnzmkmzpkxpxxwznpvmuynpp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-03-stateful-io-pin · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s); 1 with outputs not applied because they changed since the job's commit. 20261223-224959-pin-the-inputs-of-the-setup-proof-03-sta: passed: 1 passed step(s) in 4.4s, peak 692.9 MiB (estimated 30m00s, 4.0 GiB); 2 output file(s) changed Applied 1 output(s). 1 output(s) not applied: changed since the job's commit. Collected by the shared verification keeper.",
+      "log_sha256": "902b42a98ab2c1faa2b840200eba8e941f01dd6d5ca4da9a242d788ab34aa57b"
+    },
+    {
+      "change_id": "mxxqqqwltpqvyvvnkvrlovmwxnznrvuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-arithmetic-pin · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s); 1 with outputs not applied because they changed since the job's commit. 20261223-224200-proof-01-arithmetic-pin-742689c0: passed: 1 passed step(s) in 7.6s, peak 652.0 MiB (estimated 5m00s, 2.0 GiB); 2 output file(s) changed Applied 1 output(s). 1 output(s) not applied: changed since the job's commit. Collected by the shared verification keeper.",
+      "log_sha256": "e8e8dcde211d7209378b79b6e8de4b5197e21732fb2e395a7830cee2d4806546"
+    },
+    {
+      "change_id": "ykntvsrvvounzrwsknpytvprtrswvtvl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 7 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261223-225455-resolve-0123a6c072d8-i7-build-the-jars-a, 20261223-225455-resolve-45c35ca1e42d-i5-build-the-jars-a, 20261223-225455-resolve-47a515cc9182-i4-rebuild-its-unre, 20261223-225455-resolve-52cff5ff93e4-i1-build-the-jars-a, 20261223-225455-resolve-58095a198139-i2-build-the-jars-a, 20261223-225455-resolve-8f003236ff24-i3-build-the-jars-a, 20261223-225455-resolve-cba08a608b53-i6-build-the-jars-a. Each resolves a waiting request. 0123a6c072d8 for 20261223-224500-proof-03-stateful-io-i7-landed-tests-ca21714e; 45c35ca1e42d for 20261223-224500-proof-03-stateful-io-i5-landed-tests-741386d3; 47a515cc9182 for 20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f; 52cff5ff93e4 for 20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d; 58095a198139 for 20261223-224500-proof-03-stateful-io-i2-landed-tests-8b39a478; 8f003236ff24 for 20261223-224500-proof-03-stateful-io-i3-landed-tests-a30ba935; cba08a608b53 for 20261223-224500-proof-03-stateful-io-i6-landed-tests-376fa34f. Admitted by the watcher of the proof-03-stateful-io-setup run.",
+      "log_sha256": "a9d277e3223da764e3e011e3f05584c1d64f49523c48d1fe52dfff44a76df139"
+    },
+    {
+      "change_id": "umuuzypzoupxupmssxwmlsrxssvzywvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 7 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261223-225553-resolve-0bd3e7ddd419-a2-rebuild-its-unre, 20261223-225553-resolve-18d1c9086a4a-a4-build-the-jars-a, 20261223-225553-resolve-56050f6e007c-a7-build-the-jars-a, 20261223-225553-resolve-7b4b79db3bee-a3-build-the-jars-a, 20261223-225553-resolve-9dfdd154e008-a1-build-the-jars-a, 20261223-225553-resolve-d9f27e6fa2ad-a5-build-the-jars-a, 20261223-225553-resolve-fa88a8bdb288-a6-build-the-jars-a. Each resolves a waiting request. 0bd3e7ddd419 for 20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-3a8b9242; 18d1c9086a4a for 20261223-224200-proof-01-arithmetic-a4-landed-tests-363816ac; 56050f6e007c for 20261223-224200-proof-01-arithmetic-a7-landed-tests-c25e66bb; 7b4b79db3bee for 20261223-224200-proof-01-arithmetic-a3-landed-tests-b5e6665f; 9dfdd154e008 for 20261223-224200-proof-01-arithmetic-a1-landed-tests-ee69d3a5; d9f27e6fa2ad for 20261223-224200-proof-01-arithmetic-a5-landed-tests-9d609ceb; fa88a8bdb288 for 20261223-224200-proof-01-arithmetic-a6-landed-tests-be4b5b37. Admitted by the watcher of the proof-01-arithmetic-setup run.",
+      "log_sha256": "a9d277e3223da764e3e011e3f05584c1d64f49523c48d1fe52dfff44a76df139"
+    },
+    {
+      "change_id": "lpyylyzotuuxvxqlyoxulowzqzqylkpu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Save what the job runner looked at with each answer",
+      "body": "Whether a job may start depends on what runs, free memory and disk, the shared budget, permits and holds. Until now only the answer was kept, as a text, so nobody could check later whether another program would have decided the same. A dark run of ITL needs exactly that.\n\nThe runner now keeps each pass over its queue that gives a job a new answer: the order, what it read of every job and the answer. jobs/admission_look.py decides again from that row alone, and every test that starts a runner compares the two when it ends. Leaving one check out of the repeated decision made a test fail, as it should.\n\nThree more decisions keep their basis. A collected result says what file each output replaced, by its digest. A release or purge of proof storage keeps what held the copy, also when the answer was no. The runner keeps each version of the lists of allowed sources once, and a receipt names the version by its digest.\n\nThe rows are private to this machine, in one file a month that all workspaces share, and the daily backup includes them. Nothing decides from them. If a row can't be saved, the decision stands and 'python3 factory now' says so. The function that names who acts moved from the landing record to factory/base, because all of these rows need it. The shared budget is now read first and judged after, with the same answers.\n\nVerified with the runner, collect, readiness, setup, storage and view tests, all passing.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "df53133e56e1442a5a00e0fcad768fa0649a7515bc36ca08b655254ee973f71a"
+    },
+    {
+      "change_id": "trllnvuktqplrpxpzooknzptnnnkvtmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Save what the queue and the run loop looked at with each answer",
+      "body": "Each step of the brief queue, each start of an agent, each wake-up and each action of the job keeper now keeps what it rested on together with its answer. Refusals count as answers. Until now a refused start was only an error text, a keeper that held back left nothing, and the settings in force at a start were not kept.\n\nThree things were lost before and are kept now. Adding, moving, removing, holding, releasing and resuming a brief, and its settings, write their row in the queue's log in the same save as the change, so a crash can't leave one without the other. Each change of state in that log names who made it. A restart of a run keeps the questions, verdicts and assessments of the leg before under its number, where it used to delete them.\n\nA stop is now recorded as a stop. The loop turned 'stop' into 'no cycles left' and later said that the count had run out. It now says that someone asked for it, the run's record says who, and 'single_run.py stop' takes a reason. A verdict names who judged and the digest of the picture the watcher was shown.\n\nThe replay of recorded queue commands differs in the one intended field, the name in a change of state, and has it as its new answer. Verified with the tests of the queue, the runs, the loop, reviews, early setup, the keeper and the writer's launches, all passing.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fcd076578133a622ef7bf8bb4529a92ffaa5337a0982d590e01e47e933fd8565"
+    },
+    {
+      "change_id": "xtunuruorunqwylsyqpkvkoyutkqnzlv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record refused landings, their words and what led to a request",
+      "body": "The landing record in Git had five holes, and a dark run of ITL would have inherited them.\n\nA landing that was refused before its request existed left nothing, for example a conflict with the line or work that is reserved for its watcher. Both ways to land now record who asked, for which commit, and one word for the refusal, with 'conflict' as a new word. A preview asks for nothing and records nothing, and neither does a commit that doesn't exist.\n\nThe words of a refusal were only in the writer's ledger, where the next try replaced them. They now go into a private file named by its digest, which the record names. Both backups include these files. A page or a review that the maintenance service lands names the landing that led to it. On today's record that works for 59 of 61 requests for pages. The other two follow from a landing before the record began. A pause of the writer says who paused it and when.\n\nA quick test compares the record's kinds with those that ITL declares, since the two lists have to stay the same.\n\nOne hole from the list needs no code any more. Private commits made in checkouts with older code were missing, 57 in total. The last one is from 14:00 UTC today, and none has come since.\n\nVerified with all tests of the landing record, both ways to land, conflicts, reviews, maintenance, recovery and the daily backup.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fd8bc852d7ba30f1111d77a687f09fbc41cdb8077b879e995512193d47548fe5"
+    },
+    {
+      "change_id": "twtnwtpqsowmywxnmuyskvzlmrwukzql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Save every row of the queue's log with its change",
+      "body": "The waiver of a review changes the queue through the queue module's own lock, so its row was still written before the change was saved. The rule now lives in that module: a row that is logged while the queue is being changed goes into the same save, whoever holds the lock.\n\nVerified with the tests of the queue, its order and kinds, reviews and early setup.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6f0764a209fa28231abd917a518c01b611c1f6e0ed212b6a9762df664c999d3a"
+    },
+    {
+      "change_id": "sunlxqkuylyorrzsowmrptlqqvronnwu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "List every action and count what itl records itself",
+      "body": "itl is meant to record every action of the factory. How far that is was only known from an audit that took nine agents a day's work, in private notes that go stale.\n\nfactory/actions.md now lists all 271 actions in the eight areas of the plan: what is done, the function that does it, where the record is kept today and what itl gets. 'python3 factory parity show' counts them: 11 are recorded by the code that acts, 38 in part, 59 as copies, and 163 not at all. 41 leave no lasting record anywhere. With the number of an area it lists what is missing there.\n\nThe rows come from the audit of 23 December. Two actions were on it twice, and two can't run on this line any more. Its line numbers became names of functions, and a quick test notices when one of them is gone or has moved. It can't notice a new action, so the guide asks for a row.\n\nThe command counts the list, not the journals. A comparison with itl's own journals has to wait until it is clear which journal the actions will go into.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c5c9d44362e3e7b719995e8711917c916fb8cefeebbe2a9f652c3eadbd36fb1b"
+    },
+    {
+      "change_id": "skrqnvwkovzlvpuxvsrtkvmryztzwlrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the rules about landings and reviews a folder of their own",
+      "body": "factory/rules/landings.py now holds what a landing asks for and what a landed job result asks of people. factory/rules/reviews.py holds when a review can be requested. The writer's modules, the backlog tool, the review observer and the replays ask them there. This is the first step of the dark run, which has to ask the same rules as the old side.\n\nThe code moved without a change: 15 functions and classes are identical apart from one module's name, and the deciding half of the review intake is identical too. It was only separated from the call that registers the command. Programs that come in through the older folders still find the job rules. The brief queue watches the new folder for new code.\n\nAll 1,509 recorded landings give the same answers as before, 45 of them different for the known reason. 1,640 affected quick tests and 64 saved replays pass, and so do the slow tests of reviews, backlog and workflows.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0781abe6f0b104aab6230fb01d366798f4d3d2b2f524cfd14f6669654f15a894"
+    },
+    {
+      "change_id": "wkpztspyzrovrvlkuuowvplrlpqkkkpn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay what job results and review requests asked for",
+      "body": "The landing replays now also ask what the job results of a landing ask of people, and a new component asks whether a review could be requested for new evidence. Both read the answers that the commit ledger recorded. The reader that keeps what a decision read moves to factory/rules/files.py, so both components use one. It also has a plain reader for Git that refuses everything but reading landed files. The dark run needs that one.\n\nAll recorded job results agree: 606 results in 1,509 landings. Of 362 review decisions, 287 agree and 75 differ for two reasons, both kept in known.json: older code took a caller's folder for a case of its own, and on 21 December a service still ran that code. Five blocked requests can't be asked again, because nobody recorded the revisions they were tried at.\n\nThe landing cases were chosen afresh for the wider question: 13 instead of 10. Reviews need 3. The affected quick tests and all 70 saved cases pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1999539ce393ffb27aa6d46a249679d6ef339e6b8c5fd25e6c1b656ddb3540bd"
+    },
+    {
+      "change_id": "vpukwyyyswmnnkssmnvszqntqtqsvwyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let itl decide about landings beside the older side",
+      "body": "This is the service of the first dark run. itl decides what follows from every landing and records it, and nothing acts on it. It is not installed.\n\nOnce a minute itl-dark-run.timer is meant to start one pass of factory/services/dark_run.py, so each pass runs the code of today and nothing has to watch itself for new code. A pass copies what is new in Git about landings into a journal of its own, together with its place there. Then it asks the older side's own rules in factory/rules about each landing and records their answers with the version of the code: which pages to make again, which reviews have new evidence, and which job results somebody has to look at.\n\nBoth steps run in a box made by bwrap. There they see no network, no other process, no home folder and nothing of the older side's store, and they can write only to their own journal. A new kind of entry, a new format or a rule that fails ends the pass with a problem in status.json. The next pass tries again.\n\nThe tests use a made-up repository with landings from before and after the landing record. One of them tries nine things inside the box and outside of it. Inside, only reading what has landed and writing to the own folder work.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "25144272d2018ece8d5ce5303f39044e11e3dd6c15365081a8451ef71b4312bb"
+    },
+    {
+      "change_id": "quootkoksnklyyqzxvvlzzwvrrrvlmwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare the dark run with what the older side did",
+      "body": "After each pass the dark run now compares its answers with those in the older side's ledger. This is a step of its own outside the box. It opens the ledger only for reading, and only compares landings that the older side has finished.\n\nThe replay of landings already knew how to read the ledger's answers, so both now use the same function. The differences explained in replays/landings/known.json count as explained here too. Any other one is a problem that asks for a person, with the landing and what differs.\n\nA pass also counts what the switching conditions need: how many landings were decided within an hour, by landed code that is no older than the last change to a rule, and how many briefs landed among them.\n\nOne difference has no case to explain it. A private commit that comes in with another landing is closed in Git's record, and the ledger still shows it as open. The pass counts these apart, because new ones keep coming.\n\nOver the whole history 1,467 of 1,516 landings agree, 45 differ for a known reason and 4 were settled by hand in the ledger. None is unexplained.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fa6749957f5fcdf49074a06d722445a7afabfe8612e9d791dde50aeace715495"
+    },
+    {
+      "change_id": "loznunvmrrxknyokoqnlrulxwqlowwqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show how far the dark run of itl is",
+      "body": "python3 factory dark show says how many landings itl decided, how often the older side answered the same, every difference with its reason, and how far each of the seven conditions is before itl may take this over. Conditions 1 and 2 are counted. The others say what is missing or where to look.\n\npython3 factory now gets a line only where the dark run is set up. It asks for a person if the dark run stopped, if nobody has explained a difference, or if there was no pass for ten minutes. now --json has the whole last status.\n\nA new section in factory/README.md says what the dark run does, what it can't do, how to explain a difference and how to switch it on and off.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9e8967a4ce148a147b856f034e5c333242ab73c1f02ab100f774798f0c0a0d38"
+    },
+    {
+      "change_id": "qwkvovtvzrovqlzpxkznwrznsqyqyutm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow a command that replaces no older one",
+      "body": "The test of the command table expected every command to name the older commands it answers for. factory dark show is the first one for something that no older command did, so the commit before this one failed that test. The test now names such commands.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1461ef594ee7b6a8365e1c0b7cc5ef1cf3c57708b9af6007bc91d0ada1c64c85"
+    },
+    {
+      "change_id": "rsxsnznuruqllxoqxtrtmyxxytlusvmt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Try the dark run of itl in made-up trouble",
+      "body": "Each test starts real passes in the box against a throwaway journal.\n\nA pass is killed at each of its calls of itl, once just before the call is carried out and once just after. The journal ends up with the same events as without a kill. The slower of two feeds is refused. A reply that gets lost is asked for again. A disk that fills up stops the feed, and it goes on from its place when there is room again. Work that a wrong clock would hold until tomorrow is taken back by the next pass. If a rule fails, everything before that landing is decided and the message names the landing.\n\nTo see that the tests notice something, 17 protections were taken out of the service one at a time in copies. All 17 were noticed. The last one, trying again after a problem, needed another check in the first test.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5b8fba5ded2e04dfc7e6f245caa0294bb96da8b8b24af7a5e28e0dd2ae024ba9"
+    },
+    {
+      "change_id": "knnkpmyrupwzvmolqlvnnllqzqtqupzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the dark run decide when a review can be requested",
+      "body": "This is the third rule of the first dark run. The older side asks it whenever new evidence for a case has landed: is the case complete, so that a review can be requested, or what does it wait for?\n\nThe dark run asks it together with the landing that brought the evidence, as the main line stood after that landing. Evidence that has to wait is asked about again with the next landing that has something for the same case. Both sides read the main line at different moments, so I first tried this order on the whole history, reading only. It gives the same answer as the ledger for all 288 pieces of evidence that both sides have, except for 5 that the older side gave up. Its journal needs nothing but Git, and it can still be filled again in one go.\n\nThe comparison now covers both rules, and python3 factory dark show has a line for each. 79 pieces of evidence exist only on the older side. They come from landings that older code answered differently, and those differences are explained.\n\nThree things around it are better too. The older side's answers are read before the pass starts, so a landing in between can't look like a difference. A landing that nobody decided is a problem. And if a kind of event changed without a new version, the message says which one.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b591638674db47e439c38967df37cf6dff7c68440dc8831155e38337da3d274d"
+    },
+    {
+      "change_id": "qtuwrklzpmtttptupyrnxwkuptmmmvyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say why live landings of the dark run may not count",
+      "body": "A landing counts as live only if landed code decided it. The dark run runs from the default checkout, so edits there stop the count. python3 factory dark show now says so beside the number.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "70dc5f844c41d35f619eac84d7735ba78d07a94933c68a5bdcc749affdbeec1e"
+    },
+    {
+      "change_id": "vvlzkvsvxtuqrvouzvorxwopvysqxtlx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the review of the dark run",
+      "body": "This brings in the fixes of a review of the dark run, bdffa854a2f5, and keeps all of them. Nothing was dropped.\n\nFor the dark run: a journal whose rebuild was interrupted is filled again. Briefs are counted by the entry that the run's controller recorded, so setup and domain work count once. In today's ledger that matches 50 of 52 legs that landed, for 35 briefs. Each landing is checked against its description in Git before a rule is asked. Evidence with different receipts for one job stays apart. Evidence that only the older side has is explained only if the difference about its landing names it.\n\nThe review also fixed three things around it. Replays of older code find the rules under their earlier names. A failed Git listing is no longer saved as a missing file. The upgrade of a stopped worker checks the client where it lies today.\n\nTwo places conflicted, in factory dark show and in its test. Both sides had added a line there, and both stay.\n\nA full pass in an empty folder on the real repository took 25 seconds. 1,516 landings and 367 pieces of evidence for reviews have no unexplained difference.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c539a06390be5c870c0a89b5238831b789207fe3e49b136a794cac1be2c484d2"
+    },
+    {
+      "change_id": "pzrzsmsonuvwwqrkuuunvynpsqxlqwyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Join the saved decisions, the landing record and the dark run",
+      "body": "The three pieces of the parity plan were built side by side. This joins them. 'python3 factory now' shows the lines of both, and the guide has both sections.\n\nTwo things follow from having them together. The job runner now watches factory/rules as part of its own code, because it loads the review rules when it exports the input of a review. It would otherwise have kept running old rules. And the list of actions names the new place of the rule about job results.\n\nA correction to the commit that added the list of actions: its message says the audit took nine agents a day's work. It took them about an hour.\n\nThe quick tests of everything that the three pieces reach pass, and all 70 saved cases agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9f41b129626bed819981ff02f63f9e628763852f64f4a193c8954089e35bcb7b"
+    },
+    {
+      "change_id": "toxxlklqsttpszprtqyrprzpktvnnupk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the main line into the three pieces of the parity plan",
+      "body": "The line had moved on with work in engine/ only. Nothing of it touches the three pieces. Just the generated pages conflicted, and they are rendered again.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f83ec4fdc61e1b1929b6f7aa58835f672cd22721f92f9adb4deb8e94fac62e2c"
+    },
+    {
+      "change_id": "mlluspuwowoknlyqxkmutxslqkwnkvsq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take in the last fix from the review of the dark run",
+      "body": "A damaged status file is now reported as damaged, also where the revision of the code in it isn't text. The merge had no conflicts.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1a19e385529061e0e994bc63c8d8399bf3fbae6845e485c30f1e6e404f8287d6"
+    },
+    {
+      "change_id": "tusnqpryysomzmppxxyzqqxzqvwllxmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep decisions independent of what they record",
+      "body": "Saving what a decision looks at had moved some reads ahead of the checks that used to come first. A launch read the queue before it knew whether the launch was still current. A step of the queue and an early setup described the whole queue without protection. The name of whoever asks could raise in a process without an input. The words of a refusal could raise on a path that is no text, and a conflict was handed to the watcher only after its refusal had been recorded. In each case trouble with the record could have replaced the answer.\n\nEach read is back in its old place, and everything that only the record needs is read behind one guard (decided.basis). What can't be described is counted as a gap, as before. The review of the job runner's part found the same fault there and is fixed separately.\n\nSeven new checks failed before the change and pass now. The code from before the saved decisions gives the same answers to the launches that they test. The quick run passed all 159 affected test files and 70 replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "19e27b496097d91c16ecf67712c750ac9a626c8bd496480a5821a21edb11b8e4"
+    },
+    {
+      "change_id": "okkrkoqqkswovrrtpvtwtmzsrvtovqnz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the review of the saved decisions",
+      "body": "AXE-R reviewed the code that saves what a decision looks at. This brings its fixes and mine together: saving a record can no longer change an answer, hold up a launch, a job or a landing, or hide the next question of a run. What only the record needs is now read behind one guard, decided.recording, and a failure there is counted as a gap.\n\nIt also takes in AXE-R's follow-up. A program that has been running since before the landing can load the new modules, because the lookup of who asks waits until it is needed. A second reservation of the same controller gets its old answer even without a policy, and a failed save leaves a finished step of the queue alone.\n\nNames of processes that aren't text, closed streams and refusals with odd file names no longer raise an error. The list of actions now points at the code that decides about a job, not at its replay.\n\nVerified: 157 quick test files and all 70 replays on this state. AXE-R ran all 181 affected test files with their slow tests on the same code before the follow-up: 2,726 tests, one failure in a test that depended on the machine's speed, which is fixed here. A running job runner and a running loop finished and handed over in a throwaway repository.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d82ef6bb7d32087223fff3fa2b45503805b1329ca1c55a3846753ae2dd3f2d3c"
+    },
+    {
+      "change_id": "opsnnyyssuuuouwosuzpzowxlykwwqnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261224-013841-resolve-de41a5bddab2-c7-jgrapht-1379-bui: passed: 1 passed step(s) in 2m41s, peak 1.6 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "c86ab6ea10a98b74fa40dd3395aa463f0a5c788177f84919184e8ed589838eca"
+    },
+    {
+      "change_id": "plkunnvqkvsqwlktmmsrpvuttozqskzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261224-013841-resolve-47d44512d33c-c4-spring-framework: passed: 1 passed step(s) in 12m53s, peak 5.1 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-013841-resolve-89b46c9c8a7b-c3-commons-collecti: passed: 1 passed step(s) in 3m05s, peak 1.9 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "f2300d42d6a4f8cbce70320a2d393c47a71665a1962bef8981dabff66ab67fcf"
+    },
+    {
+      "change_id": "mktnrppputknoxsysspqnxlnrxvxunkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "4eab8ae3bb853577f79cd6b31273247535b186053657ef64769a1cf95db3ddff"
+    },
+    {
+      "change_id": "ntstosrmqrwykmvurzrtkllxspsrnsuq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-arithmetic · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-76dc1aaf: passed: 1 passed step(s) in 0.8s, peak 45.7 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "2293edc754942a8630596a65ca815b446dfe39b1e08cf3084d2861d6de993757"
+    },
+    {
+      "change_id": "lxywpttrmttqmrxtlmmnpttsqnmlttwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261223-224500-proof-03-stateful-io-i4-landed-tests-851b3ba3: passed: 3 passed step(s) in 3m46s, peak 1.7 GiB (estimated 15m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261223-224800-proof-02-collections-c1-commons-collectio-4cf4999d: passed: 3 passed step(s) in 3m02s, peak 1.1 GiB (estimated 15m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-013841-resolve-6c73dd3126e3-c2-eclipse-collecti: passed: 1 passed step(s) in 12m21s, peak 3.7 GiB (estimated 45m00s, 8.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "9e19411a0487a9837a3a6a1162d81465a91e2b66965a21a2e8af386a713e02ce"
+    },
+    {
+      "change_id": "pkqwlwsrxytvwuomxvtyklnmynoplkrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261223-224200-proof-01-arithmetic-a4-landed-tests-b119a25c: passed: 3 passed step(s) in 2m06s, peak 899.2 MiB (estimated 15m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261223-224500-proof-03-stateful-io-i7-landed-tests-13b0a6ca: passed: 3 passed step(s) in 2m10s, peak 916.3 MiB (estimated 15m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "297f7897c88ac42c80d05e58dab25ca5dc38b18b469a49cf1d35900fdd6f86fb"
+    },
+    {
+      "change_id": "tukntpvsulksotylmyzsqmrnpknzpxyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-03-coupled I1–I7 · 7 jobs passed",
+      "body": "Outputs applied for 5 of the 5 job(s). 20261224-035500-proof-03-coupled-i1-ec09e1a7: passed: 1 passed step(s) in 1m06s, peak 549.8 MiB (estimated 4m00s, 6.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-035500-proof-03-coupled-i2-37e1b30f: passed: 1 passed step(s) in 1m06s, peak 310.4 MiB (estimated 4m00s, 6.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-035500-proof-03-coupled-i5-78f2a513: passed: 1 passed step(s) in 3.4s, peak 292.6 MiB (estimated 4m00s, 6.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-035500-proof-03-coupled-i6-3d397e52: passed: 1 passed step(s) in 12.0s, peak 1.0 GiB (estimated 4m00s, 6.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-035500-proof-03-coupled-i7-e05d28c6: passed: 1 passed step(s) in 4.3s, peak 376.3 MiB (estimated 4m00s, 6.0 GiB); 2 output file(s) changed Applied 2 output(s). 2 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261224-035500-proof-03-coupled-i3-a03abb73, 20261224-035500-proof-03-coupled-i4-4005589b. Collected by the shared verification keeper.",
+      "log_sha256": "07de3d430a9055e5cd80b52f1c9877348584f82d9a267827b0e3bcf7747d2438"
+    },
+    {
+      "change_id": "nypzswolkpxvknwktkuxmqqkkrvovkll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare what follows from a landing, not only the decisions",
+      "body": "The dark run now also says which session logs the private archive has to have because of a landing, and which number each new finding gets. Both are compared: the logs with those that the archive confirmed at least once, and the numbers with those that the findings have on the main line. On the whole history that is 1,546 and 59 landings without a difference, and 4 that a person settled by hand. Generated pages stay out until it is decided whether they stay in Git.\n\nWhat runs in the box is now a file of its own, dark_box.py. A change to it, to the rules or to the kinds of events starts a new journal with the next pass. Before, the answers of older rules would have stayed in it, and each would have looked like a difference.\n\nCases for the replays can be made up for paths that no real run has taken, with the reason why their answer is right. 35 of them and fuller answers for the real ones cover every path through the rules for landings, reviews, uploads and finding numbers. What still goes unnoticed can't change an answer for a landing.\n\nVerified: 151 quick test files, 107 saved cases, all tests of the dark run, the replays, the finding numbers and the landing, and one pass over the whole real history in a throwaway folder.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d47e944fcea7eb4e79bde9d41fccae1ae45805076fb1daaf6ec988301c2e2a4c"
+    },
+    {
+      "change_id": "unxpxulpupmxnznunsqpqqtyukuuzxyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a failed read stop the dark run, and name its version last",
+      "body": "AXE-R's review of the previous commit. A Git error looked like a page without findings, so both sides could have agreed on a read that failed. Now only a successful listing shows that a file isn't there.\n\nThe rule for finding numbers was loaded after the box had named the version of its code, so a changed rule could have run under the name of the landed one. The box now loads what the rules need first, and stops if anything of ours is loaded later.\n\nA new journal starts once FORM was raised in dark_box.py, no longer with every change to a rule. A journal keeps the answers of the code of their time, as the older side does, and the count of live landings isn't thrown away.\n\nreplay.py save --made-up refuses to go on without a name for the case. Before, it would have chosen all cases afresh.\n\nVerified: all tests of the dark run, the replays, the finding numbers and the commands, and 107 saved cases. AXE-R compared the old and the new numbering on 480 made-up pages.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7dabf776567c2ae5a010256b2207dc451024311d62b1bd6436bd9e4f6f7b7877"
+    },
+    {
+      "change_id": "wyytynylsuknuryuupwkpmsqtqsmtvlx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Request reviews in the dark run, and settle them when they land",
+      "body": "The dark run said until now that a review could be requested with new evidence. Now it also makes the request, with the rule that the older side uses (moved to factory/rules/review_inputs.py, word for word), so both give a request the same name. When a review lands, it says which request that answers and whether the case was still the one that was asked about. Several reviews can land in one batch, and an older name stands for the latest request only if exactly one name and one case are left.\n\nWhat the inputs don't allow is now an answer with a reason (Refused), on both sides with the same text as before. It is recorded and compared. A failed read or a mistake in a rule still stops the pass, now before anything is recorded for that landing, so the next pass decides it again. A new journal is only counted as started once the old one is gone.\n\nA person explains a difference with `python3 factory dark explain`. Only what the other side really lacks can be explained as missing. The reviewer found and patched the late check, the batch names, the pairs and counts in the comparison, and the failed start of a new journal.\n\nVerified on the whole history: 1,550 landings, 367 pieces of evidence and 156 requests agree or are explained. 157 quick test files, 113 replays and all 150 tests that use the review code pass. Every line of the rule that can be reached has run, over 287 past requests or in a made-up case.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "63be41eb21dae812824c6466264906fad8df033ac9f087ac498cfcc98d5bd412"
+    },
+    {
+      "change_id": "pzvqrxxnotyspmkppysoyoqosorvqoqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a person hand follow-up work over to itl, and take it back",
+      "body": "Both sides now look whether the uploads and the finding numbers after a landing have happened, and the writer's control file in Git says which of them does such work. Until now itl only decided and recorded. `sync.py writer hand-over uploads --to itl` gives it one kind of work, and `--to older` takes it back. Only a person at a terminal can do either. Nothing has been handed over.\n\nitl gets work only while its dark run agrees with the older side, has nothing open and has seen 200 live landings and two briefs. The older side can always take it back, also without itl's journal. Whoever takes over looks first, so nothing is done twice, and a withdrawn log isn't sent again. A piece that keeps failing holds nothing else up, and a person hears of it after the third try.\n\nThe rule for landings now leaves out logs that are withheld from publication, because their private copy is confirmed before they land. This changes no answer about the 1,550 landings so far. As with every rule change, the count of live landings starts again. A failed read of the findings page no longer looks like a missing page, which would have settled a request for numbers too early.\n\nPractised with the real writer on a stand-in repository: over, stopped right after an upload, back with work still open, and with a restored and a lost journal (factory/test_hand_over.py). The whole history was compared once more without an unexplained difference, and the real programs handed numbers over and back in a throwaway repository.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "929be6c15fd2a82e2e2c6d331f502bdb66d25a7c30042c05b9136218b7cfb670"
+    },
+    {
+      "change_id": "vuxrvusuxkkmywmxqtknnvnlqylrvoyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for a person where itl has work but no dark run",
+      "body": "The writer's control file says which follow-up work itl does, and the writer's backup carries it along. After a restore on a machine without a dark run, or before somebody sets one up, nobody would do that work: the older side only looks and waits. `python3 factory now` now says so and names the command that gives everything back. The older side still never takes work back by itself, because that is a person's decision.\n\nThe guide says to take the work back before switching the dark run off. AXE-R found the gap with a real backup and restore into another folder.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "911b9a9b9659675e5e29255b96df5941f935886d14780349946503bd1bf50125"
+    },
+    {
+      "change_id": "tlmzvpokowmrtzqptzvpvrtonnmvnplq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the review of the hand-over: folder owner and recovery",
+      "body": "Brings in three commits by AXE-R. The dark run's folder now names the checkout that owns it in a file of its own, so a damaged status can't let another checkout replace the journal. `python3 factory now` still answers when the writer's control file can't be read. And the specification says what to do with work that itl has when a writer is restored on another machine.\n\nThe only conflict was a generated list of session logs, which the merge tool wrote again. The 52 tests of the touched files, the inventory and all guide links pass on the merged result.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ecff168e90c2792653feff96a10e8bfd0a4ef65d7e2f3f56d23bdb9d5827bd15"
+    },
+    {
+      "change_id": "lusyuxulupptkrxsktzslltnkulumxzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Save the commits and permits that the runner's queue rests on",
+      "body": "The runner keeps what each pass looked at, so that itl can decide the same question later. The row had the jobs of the queue, but not where they came from: the commits of all workspaces at that scan, jobs named on the command line, the minimum priority, the permits for early setups, results waiting in another workspace, and jobs that this runner gave up. These exist only at that moment. Nobody could have found them again afterwards, so they should be saved before itl's own queue is built.\n\nThe runner decides nothing differently. Its tests now find the queue again from each saved row and Git alone: every job of a pass is in one of its commits, and the permits give the same early and urgent jobs. All 107 of these tests pass. The point came from AXE-R's review of the design.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "634861491f0bff11bac27b9f4bec2fac38ea65536f61db30a77cc4e5c6d447fe"
+    },
+    {
+      "change_id": "xttskynuuxmtkzyollrkkylxzxoxkomv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read what only the saved pass needs behind its guard",
+      "body": "The commit before this one read the time of the queue scan outside the guard for such records. If that had failed, the runner would have stopped before its first decision. The time of the scan isn't needed, so it's gone. Everything else that only the record needs is read behind the guard now. A failure there leaves a counted gap and changes no decision.\n\nEach saved pass also says when it began and which jobs had ended by then. The attempts only have whole seconds, and a pass usually begins in the second in which a job ends.\n\nAll 107 runner tests pass. AXE-R found the mistake, and confirmed with an injected failure that the runner now makes the same decisions.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b9c186b90c1877e8f4393aef196c0eaf582aba96dc860b7398fa8072d88d90e"
+    },
+    {
+      "change_id": "nrsxzttrolkkpumurtvsokpqtlwztxlk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let itl find the runner's queue and its answers by itself",
+      "body": "First step of jobs in the dark run (area 3 of the parity plan). `factory/services/dark_jobs.py` gets only what the runner looked at in a pass, never what it concluded. From that it finds the queue in the commits, orders it, decides what each job waits for and which ones start. Every pass of every runner test is now decided that way as well and has to agree in the starts, the order, the state of each job and the jobs that the runner was told to leave.\n\nFor that, two rules moved out of the runner's loop so that both sides use them: `pipeline.selected` (which jobs a runner takes up) and `scheduling.build` (what a build says to a job that needs it). The saved pass gained facts that can't be looked up later: each question to the store of receipts with its answer, the attempts that ended last instead of the names of their jobs, the exact start of the runner, and the state of each job that the runner had set aside since it read the commits. An attempt now names its runner by that start, because times in its record are whole seconds.\n\nThe runner decides exactly as before. The only visible change: a job that was asked for by name and is left because of its priority or a rehearsal now says so, as it already did for other reasons. AXE-R compared the runner's old and new code in 2,048 made-up queues and 600 cases of builds, and found the cases of a repeated question, a second attempt in the same second and a job that only one side has. Checked with all 243 tests that let a runner work, a table with one made-up fact at a time, and 23 deliberately broken rules, each of which a test notices except for one that changes no answer.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2c5c9193a50ca8355a60a7f94ed1a43023c791dfe292b962ae9aceda37ceaed6"
+    },
+    {
+      "change_id": "tvtnvxrswkvyxusvplwywmsklztqtwuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the runner of an attempt where it gets its other facts",
+      "body": "AXE-R's simplification of the step before. The runner adds its exact start to a new attempt with the call that already adds the job, its path and the roles. So `attempts.begin` is as it was, and a runner that starts while a landing is writing the files can't meet an unknown argument there. 171 tests of the runner, its attempts and their observer pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5aad625efe848f316ec9a4b10047c84ef226ee62109fb75da13b2058c7ece6fc"
+    },
+    {
+      "change_id": "krowyknmpwnnxnkpmqynnounqpmmzwpl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let itl decide in the dark run what the job runner does next",
+      "body": "Second step of area 3 of the parity plan. `factory/services/dark_queue.py` is a second part of the dark run, with a folder, a journal and a count of its own, so that neither part can stop the other or start its count again. The runner already saves what it saw in each look at its queue whose answer is new. Outside the box the runner's answers are left out. In the box itl finds the queue in Git, decides, and records for each job where it stands and what starts on which commit. Outside again both answers are compared, and a difference needs a reason in `replays/starts/known.json`. It starts nothing.\n\n`python3 factory dark show jobs` shows the comparison, and `factory now` counts both parts. A look whose commits are gone is counted openly and holds nothing up. The counts come from the journal, so a lost or damaged status can't count anything twice. A backlog is worked off a hundred looks a minute.\n\nThe rules that choose and order jobs moved from `pipeline.py` to `scheduling.py` and `setup_permits.py`, unchanged, where both sides use them and where the count of live decisions can watch them. The saved row also says which results the runner had read of jobs that were still at work, because a result is written before the job has left the runner's list.\n\nAXE-R found a lost count, a torn row, commits that are gone, odd job files and a part that could take the other one's turn. All of that is fixed and tested. Checked with all 318 tests of the runner and the dark run, 20 saved passes in the replays, and one pass at real size: 4,373 job files, 104 commits and 86 open jobs in 7 seconds and 142 MB, with each job where the live runner had it. Live looks can be compared only after this has landed, since older rows lack what they rested on.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fd67d95cd3938c6aa3578cd3b251684aa65c72bf1bd85cb351a355de5d00410d"
+    },
+    {
+      "change_id": "kypvywmtqsnnyuvtwmqkvumxuvwymtor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow each started job to its end in the dark run",
+      "body": "Third step of area 3 of the parity plan: what comes of a start is compared too, not only the decision to start. itl keeps its own list of the jobs at work, and at every look that the runner saves, the runner's own list has to say the same. The journal records how each start ended and in which attempt. After a difference the runner's list counts, so one cause shows up only once.\n\nThe end of a job is taken from the runner's list of ended attempts, because an attempt's own record says it before its files are safe. An attempt belongs to a start only if the same runner began it, on the same commit. Otherwise a retry after a crash could be credited to the earlier start, which AXE-R found and fixed. A saved look now names every attempt that ended since the last saved one, instead of the last fifty (AXE-R's patch), which also makes the rows smaller.\n\nA landing now makes the next pass count again even if the queue is idle, because the landing can change the rules. The reader of saved decisions looks in the runner's own folder where jj's shared store can't be used. New trouble tests: a pass killed at every look, two passes at once, and jobs that are at work on one side only.\n\nChecked with all 340 tests of the runner and the dark run, in which itl has to know the jobs at work at every look of every runner, and with nine broken versions of the rule, each of which is noticed by a test. Live looks can be compared only after this has landed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "eee2ddf8ab3aaea5598914eaf2d8288eacb19149d36efe56775345c43dc1e9f2"
+    },
+    {
+      "change_id": "wszoxskqmxtzrwqxnqkxqypkwymrwtss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let itl decide in the dark run what the keeper of jobs does",
+      "body": "The keeper of jobs collects results, starts a runner when one is needed, and has missing builds made. After each look that it saves, itl now says from the same facts what was due, and python3 factory dark show jobs compares both. itl does nothing of it itself.\n\nA saved look holds what the decision itself read, also what it read beside the queue's view: when it asked, whether a phase that has ended waits for the results, and which jobs finished in between. Nothing is read a second time for the record. The keeper's decisions stay the same: 768 variants of its proposals agreed with the earlier keeper, and a record that can't be saved never stops it.\n\nAXE-R's review is in this step: a wrong clock no longer holds up later comparisons, several jobs that wait for one build count as the keeper counts them, and an early setup without a permit asks for nothing. Checked with 527 tests of runner, keeper and dark run, 3 saved cases of a real keeper, the live queue (62 jobs, no difference), and 278 deliberate changes: the 33 to the keeper's own rule that no saved case notices all fail a unit test.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e61ed34f09466d4630bf330eb87b444b6c1ae2608126f7a5cbf7f4dc9707b037"
+    },
+    {
+      "change_id": "vvxpqlnpqwpqrsrslmqqqwxtnkrpxtpw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give code that is changed on purpose at most 2 GB of memory",
+      "body": "replay.py break changes the code in one place at a time and runs saved cases and tests against it. On 24 December a script of mine did the same outside the repository, without any limit, and used up the machine's memory: with one check removed, two jobs that supersede each other were listed again and again. The repository's own command stopped such code after some seconds, but it had no limit for memory either, and it runs twelve tests at once.\n\nNow this process and each one it starts may use 2 GB. An answer that runs out of memory counts as a noticed change. Tried with the change that caused the trouble: the test failed, and no process went above 600 MB.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "327e80dff519ecd2b3d3aea00e3ff8c1184ca078d8b36cbfe8c1b691f27eda25"
+    },
+    {
+      "change_id": "vxryouznwzmmrnqukqwllrrrsrstrkuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the main line into the parity work",
+      "body": "Four files needed a decision. factory now shows both the main line's new rows (Held, Upstream) and the dark run's line for jobs. The view of a job has the main line's resultInputs, and its priority comes from the shared rule in scheduling.py. The table test knows dark explain as a command that replaces nothing. The register of test costs is estimated again.\n\nThe main line changed a rule for landings: what a release says about a case asks for no review, and judgments and release answers renew the page of candidates. Two made-up cases show that, and the whole history of 1,709 landings still agrees or is explained. VF-152 now says what is covered by the limit for changed code.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b9bd15866996591f70bb0ec481fc61e402cfb7a8a4f716d75762280f50880ecc"
+    },
+    {
+      "change_id": "zuplmxwolsqzsqnrstmpzrykwnnspymo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare the keeper's looks without the runner's attempt files",
+      "body": "The dark run and the replays read every attempt of the runner, also when only looks of the keeper were to be compared. One damaged attempt file then stopped the keeper's comparison, which doesn't use any. Now they are read only for looks of the runner, where a damaged file still stops the comparison. The replay also keeps one copy of what earlier looks read about each job, instead of one for each look. AXE-R found both.\n\nThe keeper's test now damages an attempt file: both the pass and the replay go on, and the runner's part reports it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f2e6d854d272bced66c2cc39a3227950c20176001f1916161a8086692411b1f5"
+    },
+    {
+      "change_id": "pmyvknvzxuyzssnrqtsktlrktosysrmz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Render a session's pages without a log nobody may read",
+      "body": "The metrics pages haven't been rendered since 22:27 UTC on 23 December. The redaction rules refused the log of one subagent (1b91236f7fa3) after a rule change, which closes it to readers. The page of its session asked for it and stopped, and all other pages with it.\n\nA withdrawn or refused log now counts for nothing. The subagent is left out and named in the page. A commit shows no work and passes it on to the next one, also if its line count is known. A session whose current log is closed keeps its page. The manifest doesn't change, and a log that is simply missing still stops the render. The page check holds the named subagents against the manifest and against what this machine knows, so that a page can't excuse its own gaps, and its cache notices a later withdrawal. AXE-R found these last two, and that a page which stays as it was has to be checked as it was.\n\nChecked with nine made-up combinations of cause and known sizes, all of which stop the older renderer, and with a real render of the stuck session in a private checkout: 13 of its 14 subagents count.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f06d50a571d1748bd3d935f040d8d0b987d7ef804352d489b239c2eff857fc10"
+    },
+    {
+      "change_id": "xtmtrzxxxovypulwmovxknwnuyoutpvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the script and test-cost pages due after a failed read",
+      "body": "Both pages asked Git first whether the commit has their program. Any failure counted as \"no such file\", and the page was settled without being made. The numbering of findings had the same mistake, which is repaired already.\n\nNow the listing of the tree, which both read anyway, answers the question, and a failed read stops the page. It stays due. The test gives all three pages a tree without the file and a read that fails; before, two of the three were settled. On the main line's tree the script inventory is byte for byte what the older function makes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8b2b1f83d6c4d492ebf83d541f9a9463176a33c5e29849db423edee259188aaa"
+    },
+    {
+      "change_id": "llkxwosyxvzrlnmmqmytxouxvrvrnwxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave closed logs out of a session's own sync as well",
+      "body": "A session that syncs itself renders its first pages, and sync renders them all. That path took the manifest as it is, so it could still make a page of a closed log, or link the closed log of a subagent. Now it uses the same view as the other renderers, and makes no page if the current log is closed. A commit of a session that has its pages looks nothing up, as before. AXE-R found it.\n\nChecked with four made-up sessions: nothing closed, a closed subagent, a closed current log, and an ordinary commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c85904c0581a486b5955ae6a69389bbb4bc8e121ee2ce09f6ea9b260cad1c731"
+    },
+    {
+      "change_id": "mpyxzzzquspnkrwvlqrrwrrqqozontlt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say what is wrong in three answers that agents rely on",
+      "body": "factory job list with a misspelled state said \"0 open\" and exited with 0. Now it refuses any state that no open job can have, and names those that exist.\n\ndoc_links.py --changed passed over the reports of runs (llm-dlc/loops/*-results.md). Now it checks the links that a change adds to one. Earlier links are left alone, because a report describes its own time: 28 of 118 reports have links that lead nowhere by now, and a merge would answer for all of them.\n\nwriter upcoming called its list STALE nearly always, 62 of 72 looks on the live machine, because files like the keeper's are written again with the same text. Now it compares their content, and says STALE only if one of the listed rows has changed: it knows which rows a source can change, and asks the ledger about the listed deliveries as of now. On the live list that was none of 63 looks. An incomplete source is no old data, so that's called INCOMPLETE and named. An empty list goes by every source. --json names all sources that moved. AXE-R found several rows that depend on more than their own source, and the faster question to the ledger.\n\nAlso binds the services once in a session's own sync.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f328ec68725481dafbaccb5c2ba86173baf572146916698c29bf99a6e206cc77"
+    },
+    {
+      "change_id": "lptsukltvmptqsloyoumtpxwsrkvmkmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the list of upcoming work follow every run with open jobs",
+      "body": "The list of upcoming work compared only the runs that a live queue entry names. A run that was started without the queue can own jobs too, and it decides when their results are collected and who acts for them. Now the list follows every run whose jobs aren't archived yet. If one of them changes, each open job on the list counts as possibly changed, because jobs wait for each other's results and share requests.\n\nAfter each landing the ledger is behind for a few minutes. That alone failed the answer, although every listed row still held. Now one line above the list says that new deliveries can be missing. An empty list still fails, since it has nothing else to go by.\n\nChecked with a run that has no queue entry, on the live machine (63 looks, none stale or incomplete), and with AXE-R's made-up cases. AXE-R found the missing owners, the shared requests, and that the ledger's own row hid an empty list.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d24accd9489316fa5c8bb3c7e282723f9ea20f8a56ead799334e98a1105d4044"
+    },
+    {
+      "change_id": "qymruslqsurrsyymzmkzorrlkrrqnslo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb: passed: 1 passed step(s) in 3.6s, peak 121.3 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "83a9d6ec8a7c764681c2ad0397cce03e9ec2a44af1c1f55f78a75d22862ac6b1"
+    },
+    {
+      "change_id": "xtqsltykmqrztswlyozzstzypvmyoxwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the Daybreak application open for the user in VF-153",
+      "body": "The user will likely apply for OpenAI's Daybreak access in the days after 2026-12-24. VF-153 now lists that as their open item instead of an undecided question, says that no agent applies and nothing waits for it, and closes once they have applied or decided against it. Checked with the quick tests of the change (27 tests, 77 saved cases) and the guide link check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2796c768a09d36571e5e2f5f87a9caebc9e282743df4e063bfaf1047ab08213b"
+    },
+    {
+      "change_id": "uxnkvkqvlxlqvlusyowmspwonxvqsmqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 collected",
+      "body": "Collected by the shared verification keeper. Submitted again, because another commit had moved the line during the first attempt.",
+      "log_sha256": "9a6df4c355ab5a821820dbf9d9663532ac01455997432f706219cf63812c2d53"
+    },
+    {
+      "change_id": "wotovmwmyvuyrzqzstzszxnlrmywxtmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set proof-04-unicode-parsing aside",
+      "body": "The user holds the queue after proof-01 and proof-03 are done. The queue recorded this at 17:46 UTC, but its own commit of the log entry ran into a time limit of jj on a busy machine. `brief_queue.py release proof-04-unicode-parsing` returns the brief.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e16e2c0e1994f45f9f9858526e9324fa060cfdfb780870a278acc1ff6d3da044"
+    },
+    {
+      "change_id": "wxlusqpxmoptxzwtwtoyptrwzllxpmvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1: failed: 1 failed step(s) in 0.8s, peak 49.9 MiB (estimated 15m00s, 1.0 GiB); not fulfilled: 0 test(s) failed and 1 ended in an error (and 1 more) Collected by the shared verification keeper.",
+      "log_sha256": "051d742c1ef08e8f4c2baa016db48b19d89812a4d325d11b1cddd649812a3ef4"
+    },
+    {
+      "change_id": "topkzlslnrksxxsqopxtrtsktxxvpztn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the cleaned-up findings into the parity work",
+      "body": "Takes in the main line up to 0900dc46c241: the cleaned-up list of findings, masked values in decisions, private run records, LAB's two setup fixes and new job results.\n\nOnly generated files conflicted, and they were made again from both sides. Both sides had edited verification/findings.md in different entries; both edits are in. The six code files that both sides changed were compared by hand, and the changes don't touch each other.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d584f291a669adc43260f089f989a43341ffd903b593d970d3dcc6010d7cba14"
+    },
+    {
+      "change_id": "omotyvsmzwyrxpnlnmtzrwwkkqupkylr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the release answers into the parity work",
+      "body": "Takes in the main line up to b0d37317bce7: SPY's checks of our findings on the newest releases, and the question about an experiment's false claims before a push.\n\nBoth sides had added a command to the list of new ones in factory/test_run.py. Both are in: result answer and dark explain.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "628741a20f05ccb01531bb51de0c9bc0bff3583d5fbff092eead9831591fe750"
+    },
+    {
+      "change_id": "zwzrxpmknytuwmlktzryknnpxxlmpumv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the parity work into the metrics and small fixes",
+      "body": "Takes in 0fd098ea2138, the parity work with the main line up to b0d37317bce7, so that this series can land right after it. Only the generated record of this session conflicted.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "510f65e492684f82aa70dab91d299f7738b11cfbaa9e90e71107bb16af6397cc"
+    },
+    {
+      "change_id": "xxsplrmszxxyurwxoytytkxuosnzlvym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the build of V03 and V10 for LAB's trial (verification pending)",
+      "body": "Two landed-test jobs of the batch setup-three-builds-trial waited for a build that nobody had asked for. These two jobs make it. The user asked for them.\n\n20261224-194802-resolve-268fd9819b3a-v03-build-the-jars\n\n20261224-194802-resolve-ea1d5edd9a84-v10-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fec018add4a925a29b3702cc53dccb35ab615fe950e8f4c3598c41c9b1a44ee2"
     }
   ],
   "logs": {
@@ -1115,6 +1743,42 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
+    "051d742c1ef08e8f4c2baa016db48b19d89812a4d325d11b1cddd649812a3ef4": {
+      "bytes": 32854388,
+      "lines": 24999,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ddc3c286e8a053469fb6a40a66b6ef09de14091d4812fae31be44a6dac57cdfa",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "064aabf1733627225035974142a357ecceb1d3de022b5cbf3da19c5f2b615322": {
+      "bytes": 1547346,
+      "lines": 897,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2e47609df24e375b29af7a8856c8365305af54655cbc4f83aca8a6d24aeed8f8",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "074bb3034d670a377d69ddeacf4813ecaf9dad9ca05bfe43506cac992f7342f7": {
+      "bytes": 18227639,
+      "lines": 13316,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8864cea79b7960bbddcbf533f768e592284c1c3c20d90f728ac2ba4a9facf058",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "0781abe6f0b104aab6230fb01d366798f4d3d2b2f524cfd14f6669654f15a894": {
+      "bytes": 20731787,
+      "lines": 14985,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2ecb0fdac95a167ae5e54844e0de97510c522568494b5bfff454311547117224",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "07cb17ca414a3dff4fb847793c0d5bf983a378b9c1de2029f6eb7f73ddcac1d1": {
       "bytes": 2366597,
       "lines": 1328,
@@ -1124,12 +1788,66 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
+    "07de3d430a9055e5cd80b52f1c9877348584f82d9a267827b0e3bcf7747d2438": {
+      "bytes": 31130493,
+      "lines": 23355,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "36ee444ffa7ac66d607cdf1ebf0ba9ef8e337e53adaae381e25e4d1fc3488151",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "101c68132f4ee6e50378e7645e22d4e356efcb2bc9824eb8c37344da8c699c2d": {
+      "bytes": 24566322,
+      "lines": 17659,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "89add3df316479f60e72898d84f30d75d0e8353c418829e6b4473df1165409db",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "1461ef594ee7b6a8365e1c0b7cc5ef1cf3c57708b9af6007bc91d0ada1c64c85": {
+      "bytes": 21936445,
+      "lines": 15739,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a6863e75cf8e3b6ba57d55aa0f7061756d94197c87325ccff8989e1a3221a811",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "179ada444126b0d88e6f1766fcf524a3e4fbe1262cacee0dc0eb094279e44ad3": {
       "bytes": 9561246,
       "lines": 6569,
       "gzip_bytes": null,
       "url": null,
       "cutId": "84856cfcfe0d74f7e9497a50b448a6a027aca4b4ebdbee690dd357ba08595ba3",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "1999539ce393ffb27aa6d46a249679d6ef339e6b8c5fd25e6c1b656ddb3540bd": {
+      "bytes": 20892912,
+      "lines": 15075,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7cc53f638757077b02cb467ff5e1fb4d5055952e03746ca17ddcd533b597ecc0",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "19e27b496097d91c16ecf67712c750ac9a626c8bd496480a5821a21edb11b8e4": {
+      "bytes": 24060781,
+      "lines": 17234,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d12ca90dbf75b27b5460845d613f323aef104d3e4fcd4f632b3f0bb2c32db64b",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "1a19e385529061e0e994bc63c8d8399bf3fbae6845e485c30f1e6e404f8287d6": {
+      "bytes": 23192342,
+      "lines": 16626,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ef99039ff3e6e83dca8fe653393ff6495e105070b7f5b18af480a338ea384f30",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
@@ -1160,12 +1878,75 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-abe3e2e47874c2d9e",
       "generation": 1
     },
+    "2293edc754942a8630596a65ca815b446dfe39b1e08cf3084d2861d6de993757": {
+      "bytes": 28791765,
+      "lines": 21303,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b26d93c306ce2a42581c4747902cad1284a86e039345ded9cdbb4da2a24535ae",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "25144272d2018ece8d5ce5303f39044e11e3dd6c15365081a8451ef71b4312bb": {
+      "bytes": 21766518,
+      "lines": 15647,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5518d031b4ad5e14345bc6ad28e34c2cfb7fb25bf59071cc35b3c47770c42b3e",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "2796c768a09d36571e5e2f5f87a9caebc9e282743df4e063bfaf1047ab08213b": {
+      "bytes": 31805265,
+      "lines": 24034,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d9e30adce5f437f84d08b7f13a9fb55b302cbda832dc1d4fb5a2f224f163e603",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "297f7897c88ac42c80d05e58dab25ca5dc38b18b469a49cf1d35900fdd6f86fb": {
+      "bytes": 28915066,
+      "lines": 21425,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3e074184cd18d66724a202c7bc97738af2049a05f3e4c298a7aead0a7cc6630d",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "2bf67fd04f280e719dfb4d138ef7dd567a66fb7b91e559477bdf61017c53fc20": {
+      "bytes": 1339651,
+      "lines": 755,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "cd20ec0e07a460c7c355f121be09aed82d8749dd2a4e988254209274f307721d",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "2c5c9193a50ca8355a60a7f94ed1a43023c791dfe292b962ae9aceda37ceaed6": {
+      "bytes": 29252783,
+      "lines": 21652,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c97d83f647af310d7b496ab9f80fe4feb133bb3dc5fb93e0b0cbd918df11c14c",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "307384820887f9f18e42ef86fe81fa13ec86bb5f071927814982346e18e7df02": {
       "bytes": 14897125,
       "lines": 10289,
       "gzip_bytes": null,
       "url": null,
       "cutId": "0b72e00d2777d291329e73bd20a07da105199774360d416afc90573740a8f534",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "327e80dff519ecd2b3d3aea00e3ff8c1184ca078d8b36cbfe8c1b691f27eda25": {
+      "bytes": 31487327,
+      "lines": 23669,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0f24798f0174455ea4ed4caf3db097bede4efc8aa326e767392c3d0c89e140ba",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
@@ -1178,6 +1959,24 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
+    "344005a7e4cb2354180a3757393b4786ec33aca8224fd1e13506854288542d2c": {
+      "bytes": 15678859,
+      "lines": 11022,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d9d5f86f60ca4fc7a01138b5590d42702f49954c01e4f567067ede58bbf21719",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "3ab1c1c02d1369c66f80d232b8243af92daccd30a65d1660a611b6151b5071e7": {
+      "bytes": 415327,
+      "lines": 189,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7830d9d59e794c740c96b2fef3fc621699988e0e07f9f5ec608537dd4fa9e579",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
     "3d3a4d5a3a2842d20b5ebb5c5bc48aec244d75f11cad8312244989e3c6882bd3": {
       "bytes": 3271804,
       "lines": 921,
@@ -1185,6 +1984,15 @@
       "url": null,
       "cutId": "5b3b268316e3bd00fae658f4a7488ff7fb0557e3ad0527036303a7a14c1000fd",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a64f95fd6a76dda31",
+      "generation": 1
+    },
+    "3df9e013e6c6b7c94e3028ca85b6f4fd4cd6e4c03e86b7a1931453d259e8197e": {
+      "bytes": 1148326,
+      "lines": 607,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5c15effb00a941cc1082095b27eb126ededb0a2e83b77927caa8502d4e4c24b6",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
       "generation": 1
     },
     "3ea9a0d1bc67ed3485b60d7312fab921dd99d333b92430e7e056017c440f2843": {
@@ -1205,12 +2013,48 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
+    "4eab8ae3bb853577f79cd6b31273247535b186053657ef64769a1cf95db3ddff": {
+      "bytes": 28785151,
+      "lines": 21296,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6a384317d8d1f76caf356032a7ec0af6e446a5eb4e0f9fbfefe2e79fca40b779",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "4ef41afb289665c9f9a97de19df43ed092a01180ae0ab207c7fb6dc23dc88fdd": {
       "bytes": 10886854,
       "lines": 7363,
       "gzip_bytes": null,
       "url": null,
       "cutId": "0dfe90de2289c521d115a6063c76126a20b70632c9b90555cbffa471a922f41e",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "510f65e492684f82aa70dab91d299f7738b11cfbaa9e90e71107bb16af6397cc": {
+      "bytes": 33102364,
+      "lines": 25366,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b416f69312ad6db4ed4388e3ed210703c5fb8ced0aa1d2f32539b848e338305f",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "544e7a75856ac7ecf462af99bd500d45a46d9a660049f055ee24264dc359e62c": {
+      "bytes": 15555136,
+      "lines": 10905,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2b56947759bdee1768ecd96b992f84b217d3a5adb651fe4618d0c6e452d1f6b8",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "55eef0d9968f28f07d644331f8329325dae39646a1b0feb7b97aa5bcc176b1a6": {
+      "bytes": 24450241,
+      "lines": 17580,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "74efd8789870b6467cf6343c786145ce98e688533be2708d62294c6ee9a58f6e",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
@@ -1223,6 +2067,33 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
+    "5aad625efe848f316ec9a4b10047c84ef226ee62109fb75da13b2058c7ece6fc": {
+      "bytes": 29272482,
+      "lines": 21679,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8a036d973776320a41a5116fe3a1966b328c3f818735fe6f553d94ac96b5731f",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "5acd7704637496b4d316e024cab8a29f995e11959c21e76aad19f41ceace02e7": {
+      "bytes": 992827,
+      "lines": 510,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "359e144c38d3e54803d9e88605dc72c50395433e896b7dd6eed161a9b0dc5e9d",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "5b8fba5ded2e04dfc7e6f245caa0294bb96da8b8b24af7a5e28e0dd2ae024ba9": {
+      "bytes": 22099800,
+      "lines": 15836,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2f64b2a38f156d4ae79d989ebc83073fba621d508772d38301461482f185d63c",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "5b91624dd6cd55b03bc8b98af00ca904803d95eb8cb141b6d076174a9b3ad623": {
       "bytes": 2944642,
       "lines": 1134,
@@ -1230,6 +2101,60 @@
       "url": null,
       "cutId": "dc02b572a1a11cd8ae993c8b68d290efba8203bca19e84f1fd69409579786857",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ab1d5b43dcd17cfe9",
+      "generation": 1
+    },
+    "5dc6f9fedd39d2c6d63223fb49aa3d30bb5fdec3eec91ad4b8150bb17fbdb74e": {
+      "bytes": 18920631,
+      "lines": 13875,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "65c24e7232fa3e305d047eb60a2defbec5d23e9e3306f6a0d47f990a93537046",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "628741a20f05ccb01531bb51de0c9bc0bff3583d5fbff092eead9831591fe750": {
+      "bytes": 33027034,
+      "lines": 25234,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e6d77a2f42de7a353a382e276a2ca8b8ae333630e5321ddaea72b49de0d43ccc",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "634861491f0bff11bac27b9f4bec2fac38ea65536f61db30a77cc4e5c6d447fe": {
+      "bytes": 28460267,
+      "lines": 20918,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "05e2c2e47fce56083e70dcd9eb43a1a07011854edc940af0d4ccb626ae2720dd",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "63be41eb21dae812824c6466264906fad8df033ac9f087ac498cfcc98d5bd412": {
+      "bytes": 26802626,
+      "lines": 19620,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a2009fe2cf7efdd61fb452e467562634d52e94f1ca1ee26aff8c9b1578ddfcfb",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "656c3508f24c7811266a0729531bc43c0dedbfad64676b3c52d58b7a170c1134": {
+      "bytes": 316800,
+      "lines": 124,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c88f3a84ced11cb6306d74797c14f6c426fc0965cc6b77e2414f8284665135b4",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "6905bce0ec7b0d1f878dd0b00dafa43b62a8ba0ee9b4e9432eecb6c673235356": {
+      "bytes": 15908945,
+      "lines": 11277,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "303c922c8a2a736d5627274f2e36a7c9cab07ed45e8c7b152ece20dce817ffe2",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
     "6e34443dc9cd5b4bf624f600f075e4a84fe7abe896c88fcd3a05ed93a26ca784": {
@@ -1247,6 +2172,24 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "6b69e200e110de1d951e313cf9ec946d2ece2c9b0dce7aaf0cb97e4387d3bccb",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "6f0764a209fa28231abd917a518c01b611c1f6e0ed212b6a9762df664c999d3a": {
+      "bytes": 22318424,
+      "lines": 15988,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "05e8e542e129b99cd190df879c83e8675217fbf07e8b64572a25843b05868dee",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "70dc5f844c41d35f619eac84d7735ba78d07a94933c68a5bdcc749affdbeec1e": {
+      "bytes": 23028913,
+      "lines": 16489,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ec676648ec47d747cb0a9ddc24fc2621de2b147129fac16f3716f9f8bd7ddc7c",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
@@ -1295,6 +2238,15 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
+    "7dabf776567c2ae5a010256b2207dc451024311d62b1bd6436bd9e4f6f7b7877": {
+      "bytes": 26023014,
+      "lines": 18998,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5eae37811510b4af73b17ee6d31094d7ab36ee32a10d1068edd818bb303b942d",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "80b5183ecdc2aa145bd283451e160be3fefe6198770d5ccf874e857e8268da1b": {
       "bytes": 3393483,
       "lines": 2299,
@@ -1304,12 +2256,84 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
+    "83a9d6ec8a7c764681c2ad0397cce03e9ec2a44af1c1f55f78a75d22862ac6b1": {
+      "bytes": 31769668,
+      "lines": 23984,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0792f85fe89697e74bf97e3bfe9796737aead5643c0cc1119d151253462b74d7",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "85b6a4be10abf1a12b32016a98417b6ffa5ded1cd9dbcab03f3a1737025c688b": {
+      "bytes": 1345950,
+      "lines": 761,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a44d7787094e910919f9a9b7638cf084038628d5c752747d30732c4ef78a7059",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "86aeeefe9354f64829b5d7f4026cf0d449ffd97d8182124258a6a4b25df1fd25": {
+      "bytes": 1116339,
+      "lines": 596,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e2bd2d0fc0d082f21f80d893ee04a3efd48123687a84c78a41c2870e0a7ec744",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "87d38a8818a9e275fcd39c958fe758bc38417b5f40ce6da5f90068101be798e0": {
+      "bytes": 1057233,
+      "lines": 559,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7042ed5863888f72b958b8b4e26fa598655c96def7fe599714fbecdfd07a61bd",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
     "88b13e32637424ca797eaa948258cf14a2a110505ec874853c10bccafc916f9d": {
       "bytes": 12002612,
       "lines": 8141,
       "gzip_bytes": null,
       "url": null,
       "cutId": "94b7a098380715c710aa44c975269fa4230afe85d453e7639521b4c0ac9e865a",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "88dfe55daafc26ae74307f19bbab63df34880158ba64840eccc2f12b14fb0ff0": {
+      "bytes": 18707364,
+      "lines": 13712,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0a33297db0b59cff2c8185cdefe7903d58d9a7f558fc3602a7c62ded2e594acd",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "89abd74d2fbf20f3697c3f02d57bbf5c651f6f3dfe912d157df729cd1f3523e8": {
+      "bytes": 16285644,
+      "lines": 11639,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2951679781beef77a80287c8ea13ff3cf5cb334509c1bec5bd636351044e95a6",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "8b2b1f83d6c4d492ebf83d541f9a9463176a33c5e29849db423edee259188aaa": {
+      "bytes": 32394506,
+      "lines": 24463,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "993953daec4686ddf652ccdb1fdecf1dfa6981b12ac5557ad13ce1870d44c5b6",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "902b42a98ab2c1faa2b840200eba8e941f01dd6d5ca4da9a242d788ab34aa57b": {
+      "bytes": 24594699,
+      "lines": 17679,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "59af2d348256d3d4ad99dc2f3bc6d25aad287167cc384ac2dbaeb6eafe86bf37",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
@@ -1322,6 +2346,60 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
+    "911b9a9b9659675e5e29255b96df5941f935886d14780349946503bd1bf50125": {
+      "bytes": 28160364,
+      "lines": 20607,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "04268aa9a17657229d035e86d98e5a6ac9b790dba2b9abb47475678ae252fefd",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "916d5f4ef9ab8cc2ef437f3fff7d341fc8728b7c21ddc4bbf6cb70aa12e85d2f": {
+      "bytes": 1032000,
+      "lines": 537,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9a811729aae97304dcacbe057211c4277970acb077c4c35234e87cff438dddd3",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "929be6c15fd2a82e2e2c6d331f502bdb66d25a7c30042c05b9136218b7cfb670": {
+      "bytes": 27716418,
+      "lines": 20333,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8a722f51126932cac905d9f0dc9d583090d693a5a028d2d6ea80fba8cc9349bc",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "9a6df4c355ab5a821820dbf9d9663532ac01455997432f706219cf63812c2d53": {
+      "bytes": 32689897,
+      "lines": 24812,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4c1ee32f265e7e79ece989efe79ecfe7dbb0d6359c181fdce4eb96c89dacce2a",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "9b803a9cf9bfc451b750d62b189280d489ceb6f6fdf8a7eaa935ee615e9b2498": {
+      "bytes": 17978048,
+      "lines": 13151,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8930c121a5d642c8150f7e9ee3cade4d7c37089a24ee2524a21f0848d2b82900",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "9b9c186b90c1877e8f4393aef196c0eaf582aba96dc860b7398fa8072d88d90e": {
+      "bytes": 28525524,
+      "lines": 20999,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "29df63e748b0d1d9dcd569cbc0aafe1a7b2df8af691ea2bdde0e8ba95f995785",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "9c6d6471360cea7626b826d1640940749fe15ad8af07b6f2ab12e76cf8893d45": {
       "bytes": 7701211,
       "lines": 5377,
@@ -1329,6 +2407,51 @@
       "url": null,
       "cutId": "f233f8d1f5e6cea41c75ddb5f1268d2825020c1d7c0161d84101070b431419cb",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "9cc02b553073eed5303e97ef87377e430cfb5acbec7b09c416eb768a657ecbed": {
+      "bytes": 1009755,
+      "lines": 520,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "aba8609a0151476108c148328c53051688b6b474ec24e15ee6c3769c8a23fc64",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "9e19411a0487a9837a3a6a1162d81465a91e2b66965a21a2e8af386a713e02ce": {
+      "bytes": 28885885,
+      "lines": 21401,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "13b5df136425063e30e25b318303be20b5409713e3bf953c7ded546a01dca577",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "9e8967a4ce148a147b856f034e5c333242ab73c1f02ab100f774798f0c0a0d38": {
+      "bytes": 21913724,
+      "lines": 15727,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "476e20b0570c3bc05f9126aa5e34c6b020f9446e4a8084c857a5cb3b5870c94a",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "9f41b129626bed819981ff02f63f9e628763852f64f4a193c8954089e35bcb7b": {
+      "bytes": 23122123,
+      "lines": 16551,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c5149986ea62d21d422c74de390a4079b063d6beba8b4472fc080d64050d5cad",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "a0077b6466948bd2781f784bb66291a6878946337c873b59b764c1cd71e9c879": {
+      "bytes": 1564883,
+      "lines": 916,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "33ba2000604637719828b67d5f4c4deed62eb6cd4ba92acdd59a7d8cf59253f0",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
       "generation": 1
     },
     "a7064835b6045f3169663bb45743de623e2196c0a85b7a3d853c594fdf31039e": {
@@ -1349,6 +2472,15 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
+    "a9d277e3223da764e3e011e3f05584c1d64f49523c48d1fe52dfff44a76df139": {
+      "bytes": 24608304,
+      "lines": 17696,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8b06942667b0fad67959a756d93b31625be40f19763790b3af9d5eb49f905063",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "aa97d8a2d7683d6ecfdc8e8cbb711d86ce7aa62cfd34174ad748b9330b756e16": {
       "bytes": 76610,
       "lines": 41,
@@ -1356,6 +2488,51 @@
       "url": null,
       "cutId": "87f8c3e7e5c4f16b0159ae829675778945c0c587d386ba3ef84f7f9f92ca5f5b",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a885bbb52f30f431c",
+      "generation": 1
+    },
+    "b591638674db47e439c38967df37cf6dff7c68440dc8831155e38337da3d274d": {
+      "bytes": 22844908,
+      "lines": 16357,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "355002829a94ffa6bb01a1acade3524facee6b8b0a79871ae8ccb5ee55e8fbb5",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "b707571556829539e59bcd8987043f69d37bcf4b9145a60805480a54ab0e2cf3": {
+      "bytes": 23701971,
+      "lines": 17020,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7ae50ab0590ba79a48e35c55698e7447c0aabd69ac9780ee0a4f35ffbf576b5c",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "b98f4f14293be921469caf8f9119b51f79359a158ab3c5e8400348f8965301cc": {
+      "bytes": 972222,
+      "lines": 498,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "87cf7b21e68a3ad9c7834e1ee57c66394d2d9e968e3dfd986179ef410c751d0c",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "b9bd15866996591f70bb0ec481fc61e402cfb7a8a4f716d75762280f50880ecc": {
+      "bytes": 31683279,
+      "lines": 23890,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6a5355f10bcf0196b37727aad82d2f6963a21691207b2fbe0727c3aac0df9306",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "ba6291c235d967ca243eebb7b3376ea7009e5ba09ffdc520600caf788b8d6fbf": {
+      "bytes": 18462650,
+      "lines": 13494,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ffa864ef064a7d82e323dd68584a981aa70e97d415417ff37843ccf4fe0c303d",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
     "babd64a88f4ad9499b89fde8b3c411dc2bac87f56abd0d94f7bd7d477763ae32": {
@@ -1376,12 +2553,66 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
+    "bed247d2d065c9f2b292dacc2248abaaa17583de05540f7f7730268407c292b0": {
+      "bytes": 1396275,
+      "lines": 819,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d93daaae1028f7758719a3089ee1d5687de9e24f89723d4a9b77b74ba7c89e0a",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "c08fe48cd30190404f34d6679d95826e08aa8420a75abcd0a55f29b979fb4a0e": {
+      "bytes": 18973051,
+      "lines": 13942,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2759b123c163b8d8fcf1d53f3cd83891206bda441488df274a5e8afbbe4f89d4",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "c539a06390be5c870c0a89b5238831b789207fe3e49b136a794cac1be2c484d2": {
+      "bytes": 23073357,
+      "lines": 16515,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1dda380cb0048f14cc98a75e5944e19ac1d2e24ec25135ad5caa87f7581c8b7d",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "c5c9d44362e3e7b719995e8711917c916fb8cefeebbe2a9f652c3eadbd36fb1b": {
+      "bytes": 22804036,
+      "lines": 16317,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5c7c3c52293a8fc6ce608914e1ff6cab6c5aad5e4fad2f03a2e7896fde665bda",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "c7a510995837a3a9cff042815edd3231f49b4a54e81b12316f82d637d36c3193": {
       "bytes": 12332073,
       "lines": 8325,
       "gzip_bytes": null,
       "url": null,
       "cutId": "10dfe98685dbe74a071cedf91d46cb0b73fde61d4a700495d485055d0abac2fd",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "c85904c0581a486b5955ae6a69389bbb4bc8e121ee2ce09f6ea9b260cad1c731": {
+      "bytes": 32507286,
+      "lines": 24561,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1d369dd465ab4cc6ede3a7ad32f6a17796fc11622e2b4e8724bf5ff753e979d2",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "c86ab6ea10a98b74fa40dd3395aa463f0a5c788177f84919184e8ed589838eca": {
+      "bytes": 28766084,
+      "lines": 21279,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "52c0fa6209b0b3854d670d3c4f9a633d310abbb7e644900797ba9b6b0da0f93e",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
@@ -1403,6 +2634,42 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
+    "d24accd9489316fa5c8bb3c7e282723f9ea20f8a56ead799334e98a1105d4044": {
+      "bytes": 32881862,
+      "lines": 25032,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f77f4251cd545453433861847cb56d62a98faed018f5771adc96add6e9b23201",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "d47e944fcea7eb4e79bde9d41fccae1ae45805076fb1daaf6ec988301c2e2a4c": {
+      "bytes": 25931510,
+      "lines": 18932,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "100ba186e5369844d983972c36e5d9e180c3d564df506efa0f82101486f9488f",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "d584f291a669adc43260f089f989a43341ffd903b593d970d3dcc6010d7cba14": {
+      "bytes": 33010849,
+      "lines": 25209,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "45bf8e8387899962cc1c541f06714479d07ffd8fe357249ef8aeaccfc17d9665",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "d6ad00ec06c35b40a873728b1542c5635fa510d7cc43f8e57f38237da4c5cac5": {
+      "bytes": 15648339,
+      "lines": 10990,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1016ceb952e1fb199a29a0057cfee8f209134af890f5346ac8ac3755e758c591",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "d754faedc51af0c9bca92251ca5b789ee0e836a4dc2add9a3b1704063373abba": {
       "bytes": 13631237,
       "lines": 9318,
@@ -1412,12 +2679,39 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
+    "d82ef6bb7d32087223fff3fa2b45503805b1329ca1c55a3846753ae2dd3f2d3c": {
+      "bytes": 25050915,
+      "lines": 18146,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "95a699f2ca649f1bf79ac4716e76a0cc917e93dfa01061adabc3ae70a0e3c3f7",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "ddaf93a3bda7fb7d3ee849c0f91b657dee66fea85a3a2b98542b182e6853b17f": {
       "bytes": 3774889,
       "lines": 2605,
       "gzip_bytes": null,
       "url": null,
       "cutId": "79f4a87e7aa3977fc6f1fdc7b94c67df750f22960801e09495d78a0ec399b5d9",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "df53133e56e1442a5a00e0fcad768fa0649a7515bc36ca08b655254ee973f71a": {
+      "bytes": 21787560,
+      "lines": 15667,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "df8136b024e635c442dcba3e5604b4ac2a09fe063ad6f92d9c3ec0ea01a10194",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "e16e2c0e1994f45f9f9858526e9324fa060cfdfb780870a278acc1ff6d3da044": {
+      "bytes": 32719963,
+      "lines": 24864,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2108971b1bf45a7f38b6161468135a06bf9bdc336560e80b1f3b5f19cd227f45",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
@@ -1439,6 +2733,60 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a5ce66da9e20ea357",
       "generation": 1
     },
+    "e61ed34f09466d4630bf330eb87b444b6c1ae2608126f7a5cbf7f4dc9707b037": {
+      "bytes": 31480369,
+      "lines": 23662,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c42c0ce356fe6360039c238b0dd45e8d2851b02661ae514a525fa87d1fd79a75",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "e8e8dcde211d7209378b79b6e8de4b5197e21732fb2e395a7830cee2d4806546": {
+      "bytes": 24594897,
+      "lines": 17682,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7723967bf4a35969750be9fe56ca41b00a55c4f27aecdd4d266809499e1803e5",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "e92bb2296a21600c60801472cc35cf8a529b44538428e7e09a1c651719628d4c": {
+      "bytes": 15574336,
+      "lines": 10925,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "352974adab6db59fe8d76c84b1bb7fc4bd626e6480ca706d9e28e8c9a9e0526c",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "ecff168e90c2792653feff96a10e8bfd0a4ef65d7e2f3f56d23bdb9d5827bd15": {
+      "bytes": 28396577,
+      "lines": 20851,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "626f76fc9c14c15e2619655c36b466c94516b226b05ee857c6509e660ac21ee2",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "eee2ddf8ab3aaea5598914eaf2d8288eacb19149d36efe56775345c43dc1e9f2": {
+      "bytes": 30608534,
+      "lines": 22903,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0691b6ed50bb8d7f587434abc1a54036cc9c6c79cfefecd5d7ae107946df8d8e",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "f06d50a571d1748bd3d935f040d8d0b987d7ef804352d489b239c2eff857fc10": {
+      "bytes": 32386504,
+      "lines": 24455,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "08221218b3c0ffb751dd2862d561fcf1b29d0778d90ab450dbbd39934aeeef71",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "f10ea81023e1c68d66b735b68c163706c7b4addbe7621e602a3f52d12951c792": {
       "bytes": 2664170,
       "lines": 989,
@@ -1457,12 +2805,48 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
+    "f1f55b1e7d1f0fbf5abe9453c8db0ac8f7bb64b2c4dc7c3d66f29ebbba0cebd0": {
+      "bytes": 17062180,
+      "lines": 12406,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "42bca791dcca57008b8090ddbccf5ef6c294c512cde545064d0ebe133bc5dbaa",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "f2300d42d6a4f8cbce70320a2d393c47a71665a1962bef8981dabff66ab67fcf": {
+      "bytes": 28776152,
+      "lines": 21288,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c34a65f48ee6fa3db5a0190421c381d0d7426711a9b45fd80b9d2a3f58a37bcd",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "f2956c5088a4bbbfbdf927aedf81935f1e8acc3e770927eb2675189552bafd13": {
       "bytes": 13424076,
       "lines": 9167,
       "gzip_bytes": null,
       "url": null,
       "cutId": "3fb6d47fa0c2c3fd7cdad35fde30a0f931b68cc8da7c8618ab36652c4351e643",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "f2e6d854d272bced66c2cc39a3227950c20176001f1916161a8086692411b1f5": {
+      "bytes": 31707849,
+      "lines": 23913,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "30be9436ac4523470700ca72ce79e9adc7c435007d1ac536bd60d7518f378a83",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "f328ec68725481dafbaccb5c2ba86173baf572146916698c29bf99a6e206cc77": {
+      "bytes": 32693523,
+      "lines": 24822,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d2f3855234fbd8c8f31e3922df7bdc9e695a0df9691727610cd4c1d3a8ec2632",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
@@ -1484,6 +2868,33 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
+    "f83ec4fdc61e1b1929b6f7aa58835f672cd22721f92f9adb4deb8e94fac62e2c": {
+      "bytes": 23132896,
+      "lines": 16564,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "816869f98956ad3f693e2064a3d4187893507720c1947f5ae9913531461f26ab",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "f90b99a65ccb20f2560cdafc1ff9462e0e0f72268ad3f30295d7df36ea3625af": {
+      "bytes": 16686548,
+      "lines": 12031,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "afebe33eb927d772b313b46ef346424471bfb9ab65d0ec79c78a6190801422a0",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "fa6749957f5fcdf49074a06d722445a7afabfe8612e9d791dde50aeace715495": {
+      "bytes": 21801588,
+      "lines": 15682,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d5b89aada0c5b38f7f17e04ed83d55b5b1314732b0badd76798d25cbe2a571d6",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "fb1f3729432483708b951249a6a053a33e0944b60603f0deb0f83e3a6d2af94a": {
       "bytes": 11877302,
       "lines": 8056,
@@ -1493,148 +2904,49 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
-    "544e7a75856ac7ecf462af99bd500d45a46d9a660049f055ee24264dc359e62c": {
-      "url": null,
-      "bytes": 15555136,
-      "lines": 10905,
+    "fcd076578133a622ef7bf8bb4529a92ffaa5337a0982d590e01e47e933fd8565": {
+      "bytes": 21792000,
+      "lines": 15673,
       "gzip_bytes": null,
-      "cutId": "2b56947759bdee1768ecd96b992f84b217d3a5adb651fe4618d0c6e452d1f6b8",
+      "url": null,
+      "cutId": "9ec9ffc229a8ab7562e7e4f6bddd8dfad073429c135766da2e596684bb84a9d1",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
-    "e92bb2296a21600c60801472cc35cf8a529b44538428e7e09a1c651719628d4c": {
-      "url": null,
-      "bytes": 15574336,
-      "lines": 10925,
+    "fd67d95cd3938c6aa3578cd3b251684aa65c72bf1bd85cb351a355de5d00410d": {
+      "bytes": 29947195,
+      "lines": 22261,
       "gzip_bytes": null,
-      "cutId": "352974adab6db59fe8d76c84b1bb7fc4bd626e6480ca706d9e28e8c9a9e0526c",
+      "url": null,
+      "cutId": "ad590aebca9c13fa979cb365b2149bf2613c961f0a07b7cfc0ccbd911e76cb11",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
-    "d6ad00ec06c35b40a873728b1542c5635fa510d7cc43f8e57f38237da4c5cac5": {
-      "url": null,
-      "bytes": 15648339,
-      "lines": 10990,
+    "fd8bc852d7ba30f1111d77a687f09fbc41cdb8077b879e995512193d47548fe5": {
+      "bytes": 22203158,
+      "lines": 15924,
       "gzip_bytes": null,
-      "cutId": "1016ceb952e1fb199a29a0057cfee8f209134af890f5346ac8ac3755e758c591",
-      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
-      "generation": 1
-    },
-    "344005a7e4cb2354180a3757393b4786ec33aca8224fd1e13506854288542d2c": {
       "url": null,
-      "bytes": 15678859,
-      "lines": 11022,
-      "gzip_bytes": null,
-      "cutId": "d9d5f86f60ca4fc7a01138b5590d42702f49954c01e4f567067ede58bbf21719",
-      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
-      "generation": 1
-    },
-    "6905bce0ec7b0d1f878dd0b00dafa43b62a8ba0ee9b4e9432eecb6c673235356": {
-      "url": null,
-      "bytes": 15908945,
-      "lines": 11277,
-      "gzip_bytes": null,
-      "cutId": "303c922c8a2a736d5627274f2e36a7c9cab07ed45e8c7b152ece20dce817ffe2",
-      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
-      "generation": 1
-    },
-    "89abd74d2fbf20f3697c3f02d57bbf5c651f6f3dfe912d157df729cd1f3523e8": {
-      "url": null,
-      "bytes": 16285644,
-      "lines": 11639,
-      "gzip_bytes": null,
-      "cutId": "2951679781beef77a80287c8ea13ff3cf5cb334509c1bec5bd636351044e95a6",
-      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
-      "generation": 1
-    },
-    "f90b99a65ccb20f2560cdafc1ff9462e0e0f72268ad3f30295d7df36ea3625af": {
-      "url": null,
-      "bytes": 16686548,
-      "lines": 12031,
-      "gzip_bytes": null,
-      "cutId": "afebe33eb927d772b313b46ef346424471bfb9ab65d0ec79c78a6190801422a0",
-      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
-      "generation": 1
-    },
-    "f1f55b1e7d1f0fbf5abe9453c8db0ac8f7bb64b2c4dc7c3d66f29ebbba0cebd0": {
-      "url": null,
-      "bytes": 17062180,
-      "lines": 12406,
-      "gzip_bytes": null,
-      "cutId": "42bca791dcca57008b8090ddbccf5ef6c294c512cde545064d0ebe133bc5dbaa",
-      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
-      "generation": 1
-    },
-    "9b803a9cf9bfc451b750d62b189280d489ceb6f6fdf8a7eaa935ee615e9b2498": {
-      "url": null,
-      "bytes": 17978048,
-      "lines": 13151,
-      "gzip_bytes": null,
-      "cutId": "8930c121a5d642c8150f7e9ee3cade4d7c37089a24ee2524a21f0848d2b82900",
-      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
-      "generation": 1
-    },
-    "074bb3034d670a377d69ddeacf4813ecaf9dad9ca05bfe43506cac992f7342f7": {
-      "url": null,
-      "bytes": 18227639,
-      "lines": 13316,
-      "gzip_bytes": null,
-      "cutId": "8864cea79b7960bbddcbf533f768e592284c1c3c20d90f728ac2ba4a9facf058",
-      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
-      "generation": 1
-    },
-    "ba6291c235d967ca243eebb7b3376ea7009e5ba09ffdc520600caf788b8d6fbf": {
-      "url": null,
-      "bytes": 18462650,
-      "lines": 13494,
-      "gzip_bytes": null,
-      "cutId": "ffa864ef064a7d82e323dd68584a981aa70e97d415417ff37843ccf4fe0c303d",
-      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
-      "generation": 1
-    },
-    "88dfe55daafc26ae74307f19bbab63df34880158ba64840eccc2f12b14fb0ff0": {
-      "url": null,
-      "bytes": 18707364,
-      "lines": 13712,
-      "gzip_bytes": null,
-      "cutId": "0a33297db0b59cff2c8185cdefe7903d58d9a7f558fc3602a7c62ded2e594acd",
-      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
-      "generation": 1
-    },
-    "5dc6f9fedd39d2c6d63223fb49aa3d30bb5fdec3eec91ad4b8150bb17fbdb74e": {
-      "url": null,
-      "bytes": 18920631,
-      "lines": 13875,
-      "gzip_bytes": null,
-      "cutId": "65c24e7232fa3e305d047eb60a2defbec5d23e9e3306f6a0d47f990a93537046",
-      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
-      "generation": 1
-    },
-    "c08fe48cd30190404f34d6679d95826e08aa8420a75abcd0a55f29b979fb4a0e": {
-      "url": null,
-      "bytes": 18973051,
-      "lines": 13942,
-      "gzip_bytes": null,
-      "cutId": "2759b123c163b8d8fcf1d53f3cd83891206bda441488df274a5e8afbbe4f89d4",
+      "cutId": "8cec515f4ddca8a8d71634404f458fb22b3a7a24aa0dd17fa77e1b4aca071ae2",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
     "fdeae69673ec325ed94e8fe907d6baa441353d4fb20b1ae9834f6582b7687274": {
-      "url": null,
       "bytes": 23231196,
       "lines": 16672,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "d6a95dffa90efca50a89ce092e3698940e2d9485dc9f40710aabfbf3299da3dc",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
-    "a0077b6466948bd2781f784bb66291a6878946337c873b59b764c1cd71e9c879": {
-      "url": null,
-      "bytes": 1564883,
-      "lines": 916,
+    "fec018add4a925a29b3702cc53dccb35ab615fe950e8f4c3598c41c9b1a44ee2": {
+      "bytes": 33183488,
+      "lines": 25468,
       "gzip_bytes": null,
-      "cutId": "33ba2000604637719828b67d5f4c4deed62eb6cd4ba92acdd59a7d8cf59253f0",
-      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "url": null,
+      "cutId": "d34ce37bda8a62d6b9100ef88b47748dcaa3a86ec95b281c316abd898e3d7d9a",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
   },

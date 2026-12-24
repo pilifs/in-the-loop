@@ -760,9 +760,11 @@ def tests_own(folder, environ=os.environ):
       tests' own, also for a test that forgets to say so.
     - `CODEX_HOME`: this machine's Codex sessions are not the tests' to read as a checkout's, and a Codex started by
       mistake has no login.
+    - `ITL_EARLY_SETUP`, `ITL_SETUP_ROUTING_INDEX`: of the setup run whose agent started the tests. The repositories the
+      tests build have no such run, and refuse its permit.
     - `PATH`: GUARDS first, so a test that reaches `claude` or `codex` without a stand-in fails with the reason."""
     folder = Path(folder)
-    return {**{k: "" for k in environ if _observer_key(k)},
+    return {**{k: "" for k in environ if _observer_key(k) or k in ("ITL_EARLY_SETUP", "ITL_SETUP_ROUTING_INDEX")},
             "ITL_UNDER_TEST": "1", "XDG_STATE_HOME": str(folder / "state"), "CODEX_HOME": str(folder / "codex"),
             "CLAUDE_CONFIG_DIR": str(folder/"claude"), "ITL_TEST_RUNS": str(folder/"run-evidence"),
             "ITL_TRANSFERS_HOME": str(folder/"transfers"),
@@ -1571,7 +1573,11 @@ def run_tier(
     if not own:
         own = tempfile.mkdtemp(prefix="itl-tests-own-")
         atexit.register(shutil.rmtree, own, True)
-    runs = [(label, argv, {**env, **tests_own(own)}, cwd) for label, argv, env, cwd in runs]
+    # Their temporary files go there too. The verifier keeps the work folder of a check that names none, and a killed
+    # test keeps its own: tens of thousands filled a disk twice (VF-036; the user, 2026-12-23).
+    scratch = Path(own) / "tmp"
+    scratch.mkdir(exist_ok=True)
+    runs = [(label, argv, {**env, **tests_own(own), "TMPDIR": str(scratch)}, cwd) for label, argv, env, cwd in runs]
     cargo = [r for r in runs if r[0] in CARGO_RUNS]
     from concurrent.futures import ThreadPoolExecutor
     import default_run

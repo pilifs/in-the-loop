@@ -1,6 +1,7 @@
 """The first question of any session."""
 from datetime import datetime, timezone
 
+from .. import ROOT
 from ..areas import load
 from ..run import Answer, command
 
@@ -11,22 +12,27 @@ def now():
 
     Use `python3 llm-dlc/tools/sync.py writer upcoming` for the integration service's private forecast.
     """
-    from . import changes, jobs, queue, runs
-    backup = load("factory.services.backup")
+    from . import changes, dark, jobs, queue, results, runs, upstream
+    from ..base import decided
+    backup, at = load("factory.services.backup"), datetime.now(timezone.utc)
     briefs, work, landed, activity = queue.view(), jobs.view(), changes.line(), runs.known()
+    gaps, held, told = decided.lately(decided.folder(ROOT), at), results.waiting(), upstream.view()
     try:
-        unsaved = backup.overdue(backup.known(), datetime.now(timezone.utc))
+        unsaved = backup.overdue(backup.known(), at)
     except OSError as error:
         unsaved = f"cannot check the daily backup of itl's journals ({error.strerror or error})"
+    beside, beside_jobs = (load("factory.services." + area).known() for area in ("dark_run", "dark_queue"))
     # A run can appear in both lists. Its own message includes the action to take.
     reported = {row["name"] for row in activity if row.get("needs")}
     remaining = [row for row in briefs["needsAPerson"] if row["run"] not in reported]
     parts = [("Queue", queue.said({**briefs, "needsAPerson": remaining}, short=True)), ("Runs", runs.at_work(activity)),
              ("Jobs", jobs.said(work, groups=3)), ("Changes", changes.said_line(landed)),
-             ("Backup", [f"needs a person: {unsaved}"] if unsaved else [])]
+             ("Held", results.said(held)), ("Upstream", [upstream.short(told)]), ("Backup", [f"needs a person: {unsaved}"] if unsaved else []),
+             ("Record", [gaps] if gaps else []), ("Dark run", dark.line(beside, at, beside_jobs))]
     lines = [line for _, said in parts for line in said if line.startswith("needs a person")]
     for title, said in parts:
         rest = [line for line in said if not line.startswith("needs a person")]
         lines += [f"{title if i == 0 else '':8} {line}" for i, line in enumerate(rest)]
-    return Answer(lines, {"queue": briefs, "runs": activity, "jobs": jobs.open_jobs(work), "line": landed,
-                          "runner": work["runner"], "drain": work.get("drain"), "sources": work.get("sources"), "backup": unsaved or None})
+    return Answer(lines, {"queue": briefs, "runs": activity, "jobs": jobs.open_jobs(work), "line": landed, "held": held, "upstream": upstream.plain(told),
+                          "runner": work["runner"], "drain": work.get("drain"), "sources": work.get("sources"), "backup": unsaved or None, "record": gaps or None,
+                          "darkRun": beside, "darkRunJobs": beside_jobs})

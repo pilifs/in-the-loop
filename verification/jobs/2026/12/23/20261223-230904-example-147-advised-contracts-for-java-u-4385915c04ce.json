@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../schema/job.schema.json",
+  "schema": "verification-job/v1",
+  "id": "20261223-230904-example-147-advised-contracts-for-java-u-4385915c04ce",
+  "title": "Example 147: advised contracts for java.util.Random, for the first time to the end",
+  "description": "VF-002: this example failed before its proof since November, last because build.py looked for its contracts in the attempt's folder. With that fixed and the contract for a call the checker computes itself removed, a probe reached the expected verdict. This records the result.",
+  "kind": "example",
+  "capabilities": [
+    "B11"
+  ],
+  "links": {
+    "examples": [
+      "147"
+    ]
+  },
+  "expected": "example 147 gives its expected verdict, unverifiable: build.py prints 'as expected' and exits 0",
+  "submitted": {
+    "at": "2026-12-23T23:09:04+00:00",
+    "session": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
+  },
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "4m",
+    "timeout": "20m"
+  },
+  "steps": [
+    {
+      "name": "example 147 (B11)",
+      "run": "python3 examples/tools/build.py 147",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it"
+  ]
+}

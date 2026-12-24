@@ -11,6 +11,7 @@ from pathlib import Path
 import posixpath
 import re
 
+import held_results
 import review_findings
 
 
@@ -193,7 +194,9 @@ def status(d, *, stale=False):
         return "withdrawn"
     if stale or d["review"] != "reviewed":
         return "unresolved"
-    if d["interpretation"] in ("intended", "claim-error", "artefact", "out-of-domain"):
+    # A harmless difference is explained. Archiving a breach must not waive its evidence checks in inputs_for.
+    harmless = d["interpretation"] == "ambiguous" and d["impact"] == "not-demonstrated" and d["action"] == "archive"
+    if d["interpretation"] in ("intended", "claim-error", "artefact", "out-of-domain") or harmless:
         return "explained"
     if d["origin"] == "proposal-only":
         return "proposal"
@@ -299,13 +302,6 @@ def coverage(rows):
             "legacyPending": sum(legacy_positive(r) for r in rows)}
 
 
-def coverage_text(rows):
-    n = coverage(rows)
-    return (f"**Confirmation coverage** · {n['progress'].get('reviewed', 0)} of {n['eligible']} eligible candidates reviewed"
-            f" · {n['externalGroups']} confirmed external findings from {n['externalWitnesses']} witnesses"
-            f" · {n['legacyPending']} legacy classifications awaiting review · {n['excluded']} outside the default scope.")
-
-
 def inputs_for(root, row, proposal, *, cache=None):
     bound = evidence(root, row, proposal, cache=cache)
     missing = [p for p, value in bound["files"].items() if value is None]
@@ -326,7 +322,7 @@ def inputs_for(root, row, proposal, *, cache=None):
     return bound
 
 
-def handoff(review):
+def handoff(review, case="CASE"):
     """An advisory handoff, never a precondition of proof publication."""
     if review.get("state") != "reported":
         return {}
@@ -342,4 +338,5 @@ def handoff(review):
             continue
         kind = review_findings.REMAINING if review_findings.role(claim) == "remaining defect" else review_findings.UNPREDICTED
         triggers.append({"id": review_findings.candidate_id(review, kind, claim["id"]), "trigger": reason})
-    return {"investigations": triggers} if triggers else {}
+    return {"investigations": triggers, "first": held_results.ASK,
+            "next": f"python3 factory result judge {case}"} if triggers else {}

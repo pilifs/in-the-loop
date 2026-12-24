@@ -1,0 +1,384 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-224200-proof-01-arithmetic-pin-ce26855e",
+  "title": "Pin the inputs of the setup proof-01-arithmetic",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 4.1s, peak 487.8 MiB (estimated 5m00s, 2.0 GiB); 2 output file(s) changed",
+  "attention": [
+    "1 output(s) changed in the working copy since the job's commit and were not applied (kept under outputs/): rerun the job on the newer commit"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-224200-proof-01-arithmetic-pin-ce26855e.json",
+    "sha256": "72571c8ae35bfe996ffeb8ddee44de929fe85d88560deec65144fc093c925de2",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-224200-proof-01-arithmetic-pin-ce26855e",
+      "title": "Pin the inputs of the setup proof-01-arithmetic",
+      "description": "The pin job of the setup request verification/setups/proof-01-arithmetic/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "proof-01-arithmetic"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "proof-01-arithmetic-pin",
+        "row": "pin",
+        "work": "ce26855e7f0b214b2316eee18261ac23f89e65ceaf343d4020418a8754235cdb"
+      },
+      "submitted": {
+        "by": "the setup agent of briefs/accepted/proof-01-arithmetic.md, following the /run-setup skill",
+        "at": "2026-12-23T22:42:00+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "memoryLimit": "5G",
+        "duration": "5m",
+        "timeout": "45m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/proof-01-arithmetic/request.json --run --out verification/setups/proof-01-arithmetic/pins.json --inputs 3de38a02622e39f388ed713bd80a3ad0f2e9087f7816017d3dd0334dc3bd0443"
+        }
+      ],
+      "outputs": [
+        "verification/setups/proof-01-arithmetic/pins.json",
+        "verification/setups/proof-01-arithmetic/pin-snapshots/3de38a02622e39f388ed713bd80a3ad0f2e9087f7816017d3dd0334dc3bd0443"
+      ],
+      "supersedes": "20261223-224200-proof-01-arithmetic-pin-742689c0"
+    }
+  },
+  "sourceCommit": "7bdc552b099a2bd9ce7142350b1464c0411ffdbc",
+  "runnerRoles": {
+    "source": "7bdc552b099a2bd9ce7142350b1464c0411ffdbc",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+        "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+        "formatLevel": 11
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+        "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-24T01:39:17+00:00",
+  "finishedAt": "2026-12-24T01:40:16+00:00",
+  "wallSeconds": 59.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d05bfe4faf004d48b510e25cffe66cc5",
+      "sequence": 11,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 5368709120,
+          "availableBytes": 91972722688
+        }
+      ]
+    },
+    "code": {
+      "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+      "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 5368709120,
+    "timeoutSeconds": 2700.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 511528960,
+    "wallSeconds": 4.1,
+    "cpuSeconds": 2.4,
+    "memoryOfEstimate": 0.24,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/proof-01-arithmetic/request.json --run --out verification/setups/proof-01-arithmetic/pins.json --inputs 3de38a02622e39f388ed713bd80a3ad0f2e9087f7816017d3dd0334dc3bd0443",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 3.919773632005672,
+        "truncated": false
+      },
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 4.12,
+      "cpuSeconds": 2.412,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 511528960,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 19,
+        "sha256": "677f23be7b3c7216419ccbc1ed80d8d3063a007d9b44cf8dce28f74725c8905f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 29 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-01-arithmetic/pins.json",
+      "change": "added",
+      "bytes": 17133,
+      "sha256": "1c48686715f8a2c82c165e2feb5dfb979ccbe2513148410c6a8e77c8509fb937",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-01-arithmetic/pin-snapshots/3de38a02622e39f388ed713bd80a3ad0f2e9087f7816017d3dd0334dc3bd0443/pins-20261223-224200-proof-01-arithmetic-pin-ce26855e.json",
+      "change": "added",
+      "bytes": 17133,
+      "sha256": "1c48686715f8a2c82c165e2feb5dfb979ccbe2513148410c6a8e77c8509fb937",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T01:41:29+00:00",
+    "applied": [
+      "verification/setups/proof-01-arithmetic/pin-snapshots/3de38a02622e39f388ed713bd80a3ad0f2e9087f7816017d3dd0334dc3bd0443/pins-20261223-224200-proof-01-arithmetic-pin-ce26855e.json"
+    ],
+    "conflicts": [
+      "verification/setups/proof-01-arithmetic/pins.json"
+    ],
+    "kept": [],
+    "before": {
+      "verification/setups/proof-01-arithmetic/pins.json": "02c4451632c1a2aa0c7efe24208072fa9595fb17cd47581e156bef4b89b38338",
+      "verification/setups/proof-01-arithmetic/pin-snapshots/3de38a02622e39f388ed713bd80a3ad0f2e9087f7816017d3dd0334dc3bd0443/pins-20261223-224200-proof-01-arithmetic-pin-ce26855e.json": null
+    },
+    "why": null,
+    "staged": "0af36a63dbdea36fcef08cac014011f92bb64f81607a3a98193ff0bfb3830349",
+    "disk": {
+      "resultBytes": 98304,
+      "retainedBytes": 4054261760
+    }
+  },
+  "attempt": {
+    "id": "20261223-224200-proof-01-arithmetic-pin-ce26855e.001.15ce56",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-224200-proof-01-arithmetic-pin-ce26855e/001-15ce56",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 54.2,
+  "declared": [
+    {
+      "path": "verification/setups/proof-01-arithmetic/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224200-proof-01-arithmetic-pin-ce26855e.001.15ce56"
+    },
+    {
+      "path": "verification/setups/proof-01-arithmetic/pin-snapshots/3de38a02622e39f388ed713bd80a3ad0f2e9087f7816017d3dd0334dc3bd0443",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224200-proof-01-arithmetic-pin-ce26855e.001.15ce56"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 10637.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 59.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 54.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 4.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 4.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T01:38:19+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T01:39:17+00:00",
+      "admittedAt": "2026-12-24T01:39:17+00:00",
+      "startedAt": "2026-12-24T01:39:17+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 58.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T014016Z-2493243792fa12b4",
+      "outputs": "20261224T014016Z-324138d940a805ad",
+      "diff": "20261224T014016Z-4214823cf5ff59b1"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-224200-proof-01-arithmetic-pin-ce26855e.001.15ce56",
+    "generation": "841279de4da076c893cb47897a592aa4",
+    "access": "ordinary",
+    "review": {
+      "members": 35,
+      "bytes": 35995,
+      "allocation": "430d66a6049fbf5782d1ea2a4891a981",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 265082978304,
+    "peakBytes": 4054249472,
+    "endBytes": 4054249472,
+    "retainedBytes": 4054249472,
+    "samples": 6,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4054228992,
+        "bytes": 4054228992,
+        "inodes": 148237
+      }
+    }
+  }
+}

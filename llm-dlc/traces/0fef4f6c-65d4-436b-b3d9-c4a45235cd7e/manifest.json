@@ -12,30 +12,32 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T22:03:30.993Z",
-  "duration_seconds": 50805,
+  "ended": "2026-12-24T19:39:51.988Z",
+  "duration_seconds": 128586,
   "stats": {
-    "turns": 23,
-    "api_calls": 680,
-    "tool_calls": 917,
-    "tool_errors": 16,
-    "compactions": 5,
-    "peak_context_tokens": 566351,
+    "turns": 35,
+    "api_calls": 972,
+    "tool_calls": 1304,
+    "tool_errors": 25,
+    "compactions": 8,
+    "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 1392,
-      "output_tokens": 1218465,
-      "cache_read_input_tokens": 233493177,
-      "cache_creation_input_tokens": 3067766
+      "input_tokens": 2010,
+      "output_tokens": 1558083,
+      "cache_read_input_tokens": 324944304,
+      "cache_creation_input_tokens": 4478245
     }
   },
   "tools": {
-    "Bash": 904,
-    "TaskStop": 4,
+    "Bash": 1281,
+    "TaskStop": 8,
+    "ToolSearch": 5,
     "Write": 3,
     "ListAgents": 2,
-    "ToolSearch": 2,
+    "SendMessage": 2,
     "AskUserQuestion": 1,
-    "Read": 1
+    "Read": 1,
+    "Skill": 1
   },
   "files_touched": [
     "lib/tools/code_units.py",
@@ -116,24 +118,66 @@
     {
       "index": 5,
       "started": "2026-12-23T18:42:46.881Z",
-      "ended": "2026-12-23T22:03:30.993Z",
+      "ended": "2026-12-23T22:11:54.576Z",
       "turns": 4,
-      "api_calls": 44,
+      "api_calls": 69,
       "usage": {
-        "input_tokens": 90,
-        "output_tokens": 77580,
-        "cache_read_input_tokens": 12252568,
-        "cache_creation_input_tokens": 420441
+        "input_tokens": 146,
+        "output_tokens": 112066,
+        "cache_read_input_tokens": 24919189,
+        "cache_creation_input_tokens": 537153
       },
-      "peak_context_tokens": 442912
+      "peak_context_tokens": 559622
+    },
+    {
+      "index": 6,
+      "started": "2026-12-23T22:11:55.397Z",
+      "ended": "2026-12-23T22:54:04.133Z",
+      "turns": 0,
+      "api_calls": 96,
+      "usage": {
+        "input_tokens": 192,
+        "output_tokens": 153767,
+        "cache_read_input_tokens": 37814348,
+        "cache_creation_input_tokens": 545453
+      },
+      "peak_context_tokens": 567004
+    },
+    {
+      "index": 7,
+      "started": "2026-12-23T22:54:05.445Z",
+      "ended": "2026-12-24T00:05:58.279Z",
+      "turns": 4,
+      "api_calls": 100,
+      "usage": {
+        "input_tokens": 208,
+        "output_tokens": 82871,
+        "cache_read_input_tokens": 27261206,
+        "cache_creation_input_tokens": 357574
+      },
+      "peak_context_tokens": 380113
+    },
+    {
+      "index": 8,
+      "started": "2026-12-24T01:00:36.578Z",
+      "ended": "2026-12-24T19:39:51.988Z",
+      "turns": 8,
+      "api_calls": 71,
+      "usage": {
+        "input_tokens": 162,
+        "output_tokens": 68494,
+        "cache_read_input_tokens": 13708952,
+        "cache_creation_input_tokens": 390740
+      },
+      "peak_context_tokens": 283429
     }
   ],
   "log": {
-    "sha256": "55a641c983676bd1e3ba3722cb8631a02d3c3da33fbd8c66acf45355fd4cea5b",
-    "bytes": 7555944,
-    "lines": 6471,
+    "sha256": "1ab6adde2b88060de818359780570ab54afb12d5193e555f7850c38e59a0c1a4",
+    "bytes": 10754723,
+    "lines": 9139,
     "gzip_bytes": null,
-    "cutId": "eab69de2689c5c1d8160bdafc1a5c985fb1b553e5f77407ee5389f6ce1e94e30",
+    "cutId": "4c8837b7bf0262923b079d97237bdc10fb55c47d4ce87a707ed66104b1af96b0",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -370,6 +414,158 @@
       "summary": "Defer measuring the shadow recorder until the machine is quiet",
       "body": "The user deferred the measurement job of the shadow inbox lab, because other work would distort its timings. A queued job cannot be put on hold, and the next runner would have started this one, so its file leaves the queue. It never ran. The new finding says what is still unmeasured and how to queue the job again.\n\nChecked with a dry run that the instructions recreate the same job. The job files are valid, guide links are clean, and 27 tests and 64 saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "55a641c983676bd1e3ba3722cb8631a02d3c3da33fbd8c66acf45355fd4cea5b"
+    },
+    {
+      "change_id": "wrvxlvvyynuolmmtqpuxtlusqqkskwot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check a brief's comparison index before its setup and its domain run",
+      "body": "On 2026-12-22 the brief boot-u36-u40 went through its whole setup, a domain run and a review, and ended without a measurement: one digest of its comparison index was wrong, and only registration, inside the domain run, compared it with the pinned commits.\n\nIntake now reproduces each decision with the registration's own code and refuses a new brief or a new text that its pinned commits contradict. It warns about cases it can't judge yet. Before a domain run starts, the queue tries the whole registration on the finished setup without writing anything, and the brief waits with the reason if it would be refused. Tried on the 16 admitted briefs with an index: of 74 cases only U37 is refused, with the digest it should have. Each brief takes under two seconds.\n\nThree smaller causes of setup faults go with it. An agent's run gets a folder of its own for temporary files, where five runs in two days had none and failed a test in the sandbox. Tests no longer inherit the permit of an early setup, which failed four suites. The Spring Boot profile builds the 3.5 line on Java 17, which five setups proposed one after the other: 71 recorded Boot cases get the JDK they were built on, seven of which were set by hand.\n\nVerified with the changed suites, 1,617 quick tests and 64 replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "13063e994fdd239b45ed31a6a390cef78b7d0ac7d4c220b912844833beb6fcf7"
+    },
+    {
+      "change_id": "wsoumrquxwtxsuwvspwupuskzoytqnkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Answer tests that ask a repository themselves, and set aside those that need a network",
+      "body": "A test that needs more than the prepared inputs fails on every version of a project. Until now one such test withheld its whole case (VF-135): U16 and U18 of boot-u16-u20 ran none of their landed tests, because Spring Boot fetches its class path overrides from Maven Central inside the test's JVM, and V03 was held up by one of 18 tests, which asks a DNS server.\n\nThe repository door now also answers under the repositories' own names (door.names). It listens on port 443 of the task's own network namespace with a certificate made for that one run, which only the JDKs inside that sandbox trust. It gives the same files by the same rules, and nothing else can be reached: the probe shows it for every run.\n\nAny other test that lacks a name, a route or a container engine at the fix and at the parent is set aside by name, if the landing changed neither the test nor what its file holds beside its tests. The receipt and the setup record name it, and it counts neither as run nor as failed. A test the landing did change is the case's own evidence: the case is withheld as needs-network and a person decides. A run with a network never counts.\n\nA withheld receipt now names the failed tests with the last exception of each trace (VF-140). Before, it only gave the build tool's word that there were some.\n\nFinished setups are unchanged. Only operations that a request writes from now on carry the new words, and job format level 12 keeps an older runner from running them.\n\nVerified with a real JDK in both kinds of run, with stand-ins for Maven and Gradle on landings of each kind, and on the sources of V03, U16 and U18: in V03 four of 18 tests count as changed, the one that needs DNS doesn't. The three real cases still have to run through the job queue. One test of the setup permits no longer depends on how much disk space this machine has.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0f051d234449700ad8acb0f34fd2ba1e840e2bbf349a9791ae87f90ce6a49e4b"
+    },
+    {
+      "change_id": "tsvynmpsmkylmxpsormszzpmmmyxvopv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build a setup's case three times instead of seven",
+      "body": "A case of the setup template was built seven times: the fix and the parent in the fetch run, both again with no network, and the fix, the parent and the parent with the fix's tests in a job of its own. That job passed in all of the 169 cases that had one.\n\nThe third build is now a step of the resolution's offline run, so the receipt has its verdict. The job builds nothing: it reads back the archives that the resolution kept, against their inventory, and hands on the records.\n\nThe fetch run can do without its two builds as well. With \"fetch\": \"resolve\" a Gradle case first only asks for the files that its tasks name as inputs, with every task turned off. If an offline step then lacks something, such as a file a test asks for itself, only that step runs behind the open door. This stays off until it has been measured on real cases through the job queue.\n\nRequests that are already expanded keep their tasks: the 63 recorded operations of the Spring Boot setups have the same keys as before.\n\nVerified with a real Gradle 9.8 on a small build of three modules: it asked for the four modules that the tasks need, not for the fifth, and compiled nothing. The changed suites and the quick tests pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "486a5486d543c9ef7d95c800ae9cf8dfbefb5f90bf50d7ad314d8f1e882add8c"
+    },
+    {
+      "change_id": "ksymwtpxrlwnttutqyvxusqrprywszol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take a setup from its request to its record with one command",
+      "body": "Setting up a brief took an agent about ten commands in a fixed order, each answer read only to type the next one, and a second turn for the record. Where nothing goes wrong there is nothing to decide between them.\n\n`setup.py prepare REQUEST --into PAGE` does the steps by the commands that already have them: expand, pin, lock, tasks, record. It submits and commits what a step wrote, waits for the jobs and lists in `exceptions` what somebody has to look at. It keeps no state of its own, so the same command goes on after a timeout, a stopped session or a correction. It expands a case again only when the case's pins, options or plan changed: a finished setup is not asked for again because the template has learned more.\n\nThe skill and the setup agent's text name it as the normal way. The single commands stay for the exceptions.\n\nVerified on a made-up project with a runner of its own: a pin that can't be made, its correction, a task, its resolution, the record and a judgment added after it. The quick tests pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0c782e2c52139a7b927cd2a6aa5c6f1645084d913e8078a057e9439884e01ab3"
+    },
+    {
+      "change_id": "xryqtozvuxqrlvzkxqqnonvnrvpsrlps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Choose a JDK that a project's Gradle runs on, and repair a withheld case once",
+      "body": "Every new kind of project met the same few failures at its first attempt, and an agent then read a log and changed one word of the request.\n\nThe template now knows which Java each Gradle runs on, from Gradle's own table. Where the profile's or the default JDK doesn't fit the wrapper's Gradle, the build runs on the one the project's CI names, or on the newest long-term release that fits. All 172 recorded Gradle cases keep to the table. Of the 197 recorded template cases one gets another JDK than before, and it is the one its setup had to find by hand.\n\n`setup.py prepare` asks for a withheld case once more by itself where the reason names the change: a JDK the build looks for, a JDK it says it needs, or the build from its own sources where a SNAPSHOT parent has gone. The case says so and a judgment call has the reason. Everything else stays with the agent.\n\nThe answer also lists what earlier setups proposed for the build profile and nobody took over. Five setups had proposed the same Spring Boot rule one after the other. None is open now.\n\nVerified with the reasons that RxJava, Reactor and Spring Batch gave in December, on made-up builds, and with the quick tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fcfb9ef368ab366e212048ed68dabe7bbb1a2720be4980d9f52c2dbb87457f77"
+    },
+    {
+      "change_id": "lkzswwyvykukolxomswuxzvttztqvypp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "End a setup's short first run where a JDK is missing",
+      "body": "The first run of the shorter setup only asks Gradle for the build's inputs and builds nothing. It exits 0 whatever Gradle said, so that the other pin's inputs are asked for too. A JDK that isn't there therefore only showed in the second run. The resolver now reads the exit that the step prints and ends the setup there, only for failures that no download can mend.\n\nThe trial request holds five Spring Boot cases whose setups are on record: V03, V10, U33, U16 and U18, with the shorter first run switched on. It says nothing of the tests to leave out or the JDK, which the earlier requests had to name by hand. Nothing is submitted yet. The jobs need this code on the runner's line first.\n\nVerified with four made-up first runs, and by expanding the trial request: each case gets the JDK and the Gradle it was built with before. The quick tests passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9c099ca93a91a062ce2da643e4104517c91fe347e18fd6f0f0f5df92c2005c5b"
+    },
+    {
+      "change_id": "zmoluwxrlxloxmpvnkklrtwooynnppwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make seven tests hold on a busy machine",
+      "body": "The records of 2,400 test runs since 8 December name the tests that failed first and passed on their retry. Most of them were fixed already. These were left.\n\nVF-085, the stand-ins for JBMC, had not stopped on 8 December: it came back on 10 and 14 December. A test wrote its stand-in script and started it at once. If another test thread started a process at that moment, its child had the script open for writing, and the start failed with \"Text file busy\". A small program reproduces it in 251 of 3,000 starts, and in none of 3,000 when another process writes the script. The tests now do that, as the engine's tests already did.\n\nThree tests measured the clock where a budget or a spacing was meant. The stages of a JBMC check are now judged by the budgets they were given. The spacing of downloads is counted from the beginning, since a thread that wakes up late is nearer to the next one. An evaluation of an upgrade may take 120 seconds instead of 30.\n\nThe agy stand-in's missing commit did not come back in 48 runs. If it does, the test now shows what jj answered.\n\nVerified by the quick tests (153 targets) with a load of about 100 on the machine, and the changed tests alone.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a1bbb9562a89c16b39970178bb9ac26a3424c5dbb343dda90eb5a63b04415412"
+    },
+    {
+      "change_id": "xtklvtoyvlqplvvpqwkuwltsyrwnyrwu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mend three setup stops that today's proof briefs met",
+      "body": "The setups of proof-01 to proof-03 on 2026-12-23 brought three stops that a machine could have avoided or explained.\n\nA pin job that completes a shallow mirror writes `unshallowed` into the lock, and the lock's own schema refused the word. The setup agent had to pin a second time. The schema now knows it, and the test holds the pinned entry against the schema.\n\nTwo setups of Avro stopped at apache-resource-bundles 2, whose checksum at Maven Central is the one of an empty file. The refusal stays, since nothing vouches for the file. The reason now says that the published checksum is broken, gives the digest of what arrived, and says to check it another way before a profile pins it.\n\nA Maven build whose plugin was compiled by a newer Java said so in a long line that was cut before the version. The reason now begins with the JDK that the build needs. `setup.py prepare` can then ask for the case once more with it, as it can for Gradle's own message about its Java and for the enforcer's.\n\nVerified with the messages these tools print, on a fixture repository, and by showing that the schema test fails without the change. The quick tests passed (136 targets).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b922bb896a77dd09a4031fd2f1c9cdd3018175531f0012eeb980288eb6a09a0d"
+    },
+    {
+      "change_id": "usnxrmyyyyqxpoowwzumxklqxrnvpkzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record why a pin of a shallow mirror has to run twice",
+      "body": "Two setups hit it today. The pin job writes a word that the input lock's schema refuses. The entry names both places and what a fix needs. VF-149 now says how to give the deferred job its priority, since the command it named refuses that job.\n\nChecked in the code, the schema and both setups' reports. Guide links, the affected tests and the saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3d61cde23544f2e5a465418b6430fae3a812349aa59ed01f902c696870bbe6e3"
+    },
+    {
+      "change_id": "uoswvnoxsyyyykvlqtzsmkrmnvwrtkyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 collected",
+      "body": "Collected by the shared verification keeper. Submitted again, because another commit had moved the line during the first attempt.",
+      "log_sha256": "3d61cde23544f2e5a465418b6430fae3a812349aa59ed01f902c696870bbe6e3"
+    },
+    {
+      "change_id": "ssqqztunrnqussslzrtnpwopwvrpqlvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261223-225553-resolve-56050f6e007c-a7-build-the-jars-a: passed: 1 passed step(s) in 3m35s, peak 1.5 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "b922bb896a77dd09a4031fd2f1c9cdd3018175531f0012eeb980288eb6a09a0d"
+    },
+    {
+      "change_id": "lkqzmlxqwwwolyoyuunrosposrxmulsm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 4 passed",
+      "body": "Outputs applied for 4 of the 4 job(s). 20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d: passed: 3 passed step(s) in 3m48s, peak 1.0 GiB (estimated 15m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261223-225455-resolve-45c35ca1e42d-i5-build-the-jars-a: passed: 1 passed step(s) in 16m36s, peak 5.5 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261223-225553-resolve-7b4b79db3bee-a3-build-the-jars-a: passed: 1 passed step(s) in 4m38s, peak 2.0 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261223-225553-resolve-9dfdd154e008-a1-build-the-jars-a: passed: 1 passed step(s) in 4m34s, peak 2.1 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "172f4de028252099cf8356ce64986314e65d903c0d6ea3be178eca82a4200ea8"
+    },
+    {
+      "change_id": "uskslwvymkltmsxzpsmvztmnvvtntoon",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261223-225553-resolve-d9f27e6fa2ad-a5-build-the-jars-a: passed: 1 passed step(s) in 3m03s, peak 1.5 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261223-225553-resolve-fa88a8bdb288-a6-build-the-jars-a: passed: 1 passed step(s) in 3m35s, peak 1.9 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "5e506f3f3adce8cbc8b51676598279421d58ff347882fd0a28aa6237e8b675f5"
+    },
+    {
+      "change_id": "mupyxrtpknsznwnyxsuwzkzszqpzssrw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261223-225455-resolve-cba08a608b53-i6-build-the-jars-a: passed: 1 passed step(s) in 19m38s, peak 6.7 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "c595749e37ac5a3d00cab3ef7561b6f6b86ccf1d05e57e0e78370807b9031082"
+    },
+    {
+      "change_id": "lxuwpnqkmmopyypworxltuxpwsvllnop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let nine tests pass in any order and in any client",
+      "body": "All 324 Python test files that run by default, but for three very long ones, ran once with their tests in a shuffled order. Two files depended on it.\n\n`build.py` remembered the tags of the first examples folder it was asked about and used them for every other one. A test with a made-up folder then broke seven tests after it. The tags are now remembered by the file they come from.\n\nA test of the setup's download rules emptied the notes that the program keeps of its requests, and didn't put them back. The next test that followed a redirect then failed.\n\nOne more failed in every order when a Claude session ran it. Withdrawing archive records is a person's command, and the test takes the marks of an agent's session away to play that person. Its list lacked a mark that the check knows. It now uses the check's own list.\n\nVerified by running the three files in two to three shuffled orders, and by the quick tests (183 targets).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "65258ccbe6cc54b1f05380f9bcc020f30b4dc7fc7846bca927cd46c45de0840d"
+    },
+    {
+      "change_id": "pltkrtlyqnnzlnnyzvrrroqvrkxyvmkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the gap between downloads when one of them wakes up late",
+      "body": "With two or more slots for a host, each request reserved its time from the plan of the one before. If that one woke up late, the next started right after it: a gap of 80 ms became 0. After its wait, a request now also checks the last actual start, under the lock of the shared clock, and waits out what is left of the gap. The actual start has a name of its own in the clock file, so older runners read the file as before.\n\nVerified with a clock under the test's control for two and three slots. The new test fails on the previous code in all three late cases. The reproducer gives 0.17 s instead of 0. The 63 recorded setup operations keep their keys.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e9c398838df42d24a2268fd60336649f3c568bce854057f76006a0dcd644f20a"
+    },
+    {
+      "change_id": "lznwxtwxwtwlkmyqnlvnmnssxmlnotwl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the jobs and receipts a prepared setup still waits for",
+      "body": "Accepting an early setup only said that it had outstanding jobs or unavailable receipts. The refusal now names each job with the queue's own reason, which names a missing readiness receipt. Jobs that have finished come first, with the command that collects them, because nothing else is owed for them. At most three of each are named, and a long reason is cut.\n\nVerified with the queue's own wording for a missing receipt and an uncollected result, and through the accept command's refusal. 150 of 150 affected quick test targets pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "615f6d80153cf649ad596c1b525365df0cc04ef3f63677d47171fef8b1d211c4"
+    },
+    {
+      "change_id": "xtqsltykmqrztswlyozzstzypvmyoxwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the Daybreak application open for the user in VF-153",
+      "body": "The user will likely apply for OpenAI's Daybreak access in the days after 2026-12-24. VF-153 now lists that as their open item instead of an undecided question, says that no agent applies and nothing waits for it, and closes once they have applied or decided against it. Checked with the quick tests of the change (27 tests, 77 saved cases) and the guide link check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "839b36b5f962dddc7f3319ecea3583ce01835c348326e01e34cb0ff733d4f128"
+    },
+    {
+      "change_id": "xxsplrmszxxyurwxoytytkxuosnzlvym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the build of V03 and V10 for LAB's trial (verification pending)",
+      "body": "Two landed-test jobs of the batch setup-three-builds-trial waited for a build that nobody had asked for. These two jobs make it. The user asked for them.\n\n20261224-194802-resolve-268fd9819b3a-v03-build-the-jars\n\n20261224-194802-resolve-ea1d5edd9a84-v10-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1ab6adde2b88060de818359780570ab54afb12d5193e555f7850c38e59a0c1a4"
     }
   ],
   "logs": {
@@ -379,6 +575,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "8ac4f75a0c26171620af0b377c176cd30ce0285fc04a48214bd733126cf11104",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "0c782e2c52139a7b927cd2a6aa5c6f1645084d913e8078a057e9439884e01ab3": {
+      "bytes": 8864112,
+      "lines": 7306,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8c898861e5d4db2e36c82258fc872485374ca4f03047b787b058b8c7483e8981",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -397,6 +602,33 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "17b3b1620ff9d822f59f50fdb2805f5d812721f51d0e127809cefb2b84d76751",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "0f051d234449700ad8acb0f34fd2ba1e840e2bbf349a9791ae87f90ce6a49e4b": {
+      "bytes": 8524265,
+      "lines": 7093,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "22e443308d59b9c1fc494d67a972ef182f15b4984b30d1c4c242141fb7b8f536",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "13063e994fdd239b45ed31a6a390cef78b7d0ac7d4c220b912844833beb6fcf7": {
+      "bytes": 7907615,
+      "lines": 6737,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b9542ee3cb84c268b7a11894250a0c617b9f424de7a20225f2ca851511ca9580",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "172f4de028252099cf8356ce64986314e65d903c0d6ea3be178eca82a4200ea8": {
+      "bytes": 9801506,
+      "lines": 8154,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9d4e4164b8be041f22fbdf678f3b32517cf4d3a93e1fe72cf751ecabafd9f4b2",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -436,6 +668,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "3d61cde23544f2e5a465418b6430fae3a812349aa59ed01f902c696870bbe6e3": {
+      "bytes": 9540185,
+      "lines": 7892,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7dde80d2bfe7aca67ee26399b58daf2dccee63803ae054ec8fa9e765765c092a",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "43a80f69dc8b9870507faae1108876afae9e38ca6dad78c2d3e99da976217b2c": {
       "bytes": 2143041,
       "lines": 1610,
@@ -454,6 +695,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "486a5486d543c9ef7d95c800ae9cf8dfbefb5f90bf50d7ad314d8f1e882add8c": {
+      "bytes": 8686185,
+      "lines": 7214,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c79e1184f2ceb11e412a43a8ae0a474c76c22e6643f64fdbb657b873cab0a40d",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "5328b812e791487fc2037c8abb8fe54f2a7394db1e14e43f21c47254ccfad2b4": {
       "bytes": 2404098,
       "lines": 1867,
@@ -463,12 +713,48 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "55a641c983676bd1e3ba3722cb8631a02d3c3da33fbd8c66acf45355fd4cea5b": {
+      "bytes": 7555944,
+      "lines": 6471,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "eab69de2689c5c1d8160bdafc1a5c985fb1b553e5f77407ee5389f6ce1e94e30",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "5e506f3f3adce8cbc8b51676598279421d58ff347882fd0a28aa6237e8b675f5": {
+      "bytes": 9825642,
+      "lines": 8174,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5ce1137b3ac7262b2092b14f11b35035bba06ab78c385ec8739b341c753ac3a9",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "615f6d80153cf649ad596c1b525365df0cc04ef3f63677d47171fef8b1d211c4": {
+      "bytes": 10269724,
+      "lines": 8594,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "13dd01231dfdc0160bda5ec34ca9bc66f4cf4756116202ef835072a93f3a063c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "6475be0503e435efd547b3b61d6203bbf8991a9cb3e0609ed677ade3b4bd4460": {
       "bytes": 6235300,
       "lines": 5547,
       "gzip_bytes": null,
       "url": null,
       "cutId": "44c2a7a8241b439b41cd142a960e031cfd22ad7ef7cc745972f244f2a432c6af",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "65258ccbe6cc54b1f05380f9bcc020f30b4dc7fc7846bca927cd46c45de0840d": {
+      "bytes": 9982261,
+      "lines": 8324,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "900ed3f34f704ee2b3cf9c641239b23435873e82acae278d0694383b0af5b0d1",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -496,6 +782,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "596e7273ccbedf543bd97902069d75fa3ab1e0d7d029ca693ca2aa703e85682e",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "839b36b5f962dddc7f3319ecea3583ce01835c348326e01e34cb0ff733d4f128": {
+      "bytes": 10333056,
+      "lines": 8689,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "bd850ec1f4dbf9fa52552c0799b92fe28ccbe0a76e324f1b01f209f6dbb2cec1",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -562,6 +857,24 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "9c099ca93a91a062ce2da643e4104517c91fe347e18fd6f0f0f5df92c2005c5b": {
+      "bytes": 9570885,
+      "lines": 7915,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "72dc087ffd7340e472c5eac94344c2e818d6202d967f4fef8158f61f3d2ef0b3",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "a1bbb9562a89c16b39970178bb9ac26a3424c5dbb343dda90eb5a63b04415412": {
+      "bytes": 9576189,
+      "lines": 7921,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "13500bcb899d2b47ac29fea55665b944c121ad1cec84957cb9e245eaeb3c6ba7",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "a227fad7d1bf7d7eb9d048fbc9d4e796c458b6565a4598db5f4961be8a78ed02": {
       "bytes": 2026982,
       "lines": 1484,
@@ -589,6 +902,33 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "b922bb896a77dd09a4031fd2f1c9cdd3018175531f0012eeb980288eb6a09a0d": {
+      "bytes": 9774079,
+      "lines": 8133,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d3f87882ddcdde169334ae34d180ac4f27ba0ed3ae3b2140fafabea1888f4c52",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "c3573210cdebbde6ab884ecbd877ccb341dd1cf4cefca481b67cbc746cb9a33c": {
+      "bytes": 6253678,
+      "lines": 5566,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c613f49c567199a1ff7a91031c9b34ad650eb81e5062f59c03746874a017b92f",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "c595749e37ac5a3d00cab3ef7561b6f6b86ccf1d05e57e0e78370807b9031082": {
+      "bytes": 9847854,
+      "lines": 8198,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e7e77b83770d8bd558c99b50d2246c269a2e96caf02dff2c4e8c8199731fe311",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "c5c2e77270736d2f23d6c840f03e05820ae9acf4a94992b1e4db4fb541ddb270": {
       "bytes": 2741128,
       "lines": 2212,
@@ -607,6 +947,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "e9c398838df42d24a2268fd60336649f3c568bce854057f76006a0dcd644f20a": {
+      "bytes": 10265566,
+      "lines": 8590,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "76c365d65c90359cd060ce0a25e7ff520689ea6b9c8207f90a8e232c15a217db",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "f90e9481c01274ca7a2ed05a3f877e7bc07f19580ec70c6e16ce2a7612c12021": {
       "bytes": 2754587,
       "lines": 2226,
@@ -616,21 +965,21 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
-    "c3573210cdebbde6ab884ecbd877ccb341dd1cf4cefca481b67cbc746cb9a33c": {
-      "url": null,
-      "bytes": 6253678,
-      "lines": 5566,
+    "fcfb9ef368ab366e212048ed68dabe7bbb1a2720be4980d9f52c2dbb87457f77": {
+      "bytes": 9024132,
+      "lines": 7433,
       "gzip_bytes": null,
-      "cutId": "c613f49c567199a1ff7a91031c9b34ad650eb81e5062f59c03746874a017b92f",
+      "url": null,
+      "cutId": "e131ba3c09b41a7a3815c5b0b5c179aec5aa68dcf30c7cc334bb161eb9e2a9be",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
-    "55a641c983676bd1e3ba3722cb8631a02d3c3da33fbd8c66acf45355fd4cea5b": {
+    "1ab6adde2b88060de818359780570ab54afb12d5193e555f7850c38e59a0c1a4": {
       "url": null,
-      "bytes": 7555944,
-      "lines": 6471,
+      "bytes": 10754723,
+      "lines": 9139,
       "gzip_bytes": null,
-      "cutId": "eab69de2689c5c1d8160bdafc1a5c985fb1b553e5f77407ee5389f6ce1e94e30",
+      "cutId": "4c8837b7bf0262923b079d97237bdc10fb55c47d4ce87a707ed66104b1af96b0",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

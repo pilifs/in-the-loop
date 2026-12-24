@@ -1,0 +1,248 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "unmodified",
+ "case": "I2",
+ "registrationSha256": "09d50e5f2358dd690ea53d91a8fe6e3e735390acea23d519e65d60883a73aef9",
+ "checkerSha256": "013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8",
+ "leastSeconds": 240,
+ "job": "20261224-083600-proof-03-unmodified-i2-164691b0",
+ "source": "fe30ad7a0c8dc75e13c1018285d492d9788da35d",
+ "deployments": {
+  "parent": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "67f55911b8ba7dc98955a8ba2e7938bfb66ae5eb3231ac0e302f2fd992407b72"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  },
+  "fix": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "7c0558440527fbcbb42d9817986b25f53049f3495e17358ca9c65db3f613d5dd"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "I2.1-bulk": {
+   "parent": {
+    "strict": {
+     "seconds": 0.021,
+     "output": "I2.1-bulk.parent.json",
+     "sha256": "2953857fca2e76bdb94efaa539e98813cb6d5e98dc76bf80b37b08aed587636f",
+     "paths": 8,
+     "solver_calls": 7,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-21.0.13 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.AbstractCharacterFilterReader.<init>:57). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.026,
+     "output": "I2.1-bulk.fix.json",
+     "sha256": "05bb1d9b9877559699d3241921935760d96b79b30d85006e2de2138a3659ffb3",
+     "paths": 8,
+     "solver_calls": 7,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-21.0.13 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.AbstractCharacterFilterReader.<init>:59). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+   }
+  },
+  "I2.2-skip": {
+   "parent": {
+    "strict": {
+     "seconds": 0.026,
+     "output": "I2.2-skip.parent.json",
+     "sha256": "3a5b05a8c06ae90aafa946c567b797454a9f6e30b0b1710f0ce1f9904ab367fd",
+     "paths": 3,
+     "solver_calls": 2,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-21.0.13 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.AbstractCharacterFilterReader.<init>:57). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.021,
+     "output": "I2.2-skip.fix.json",
+     "sha256": "82959892b6bb8c080ed2f2ef30b8292ff4544266d7fc9bd87ca4396522a35655",
+     "paths": 3,
+     "solver_calls": 2,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-21.0.13 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.AbstractCharacterFilterReader.<init>:59). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+   }
+  },
+  "I2.3-none": {
+   "parent": {
+    "strict": {
+     "seconds": 0.018,
+     "output": "I2.3-none.parent.json",
+     "sha256": "311f8235ebc8eb8fde65aa99ab47ea939591d2f03a34ac730160ced14dc236fe",
+     "paths": 4,
+     "solver_calls": 3,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-21.0.13 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.AbstractCharacterFilterReader.<init>:57). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.026,
+     "output": "I2.3-none.fix.json",
+     "sha256": "166b94a988ad9f7e1cf9fe863c81c2a1bc7868a52b7d6ecc81d3d7d0c9ee64d6",
+     "paths": 4,
+     "solver_calls": 3,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-21.0.13 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.AbstractCharacterFilterReader.<init>:59). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+   }
+  },
+  "I2.4-prefix": {
+   "parent": {
+    "strict": {
+     "seconds": 0.024,
+     "output": "I2.4-prefix.parent.json",
+     "sha256": "26c342b3697a8142afae92878412a0f743cc59a4eb5a7682aba756cb8826ab62",
+     "paths": 5,
+     "solver_calls": 4,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-21.0.13 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.AbstractCharacterFilterReader.<init>:57). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.024,
+     "output": "I2.4-prefix.fix.json",
+     "sha256": "e0ae8302c5967dd2eca965b346c7cd71ed3e829f992ec3bcc00d757f46e8eca5",
+     "paths": 5,
+     "solver_calls": 4,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-21.0.13 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.AbstractCharacterFilterReader.<init>:59). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+   }
+  },
+  "I2.5-residue": {
+   "parent": {
+    "strict": {
+     "seconds": 0.024,
+     "output": "I2.5-residue.parent.json",
+     "sha256": "bbc774a01154015c4f13075d851ed2e6ca3a69c7b2b33a871f0e52e4448c7727",
+     "paths": 4,
+     "solver_calls": 3,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-21.0.13 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.AbstractCharacterFilterReader.<init>:57). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.019,
+     "output": "I2.5-residue.fix.json",
+     "sha256": "0f5704946bccc3970d5f953038c9460f813bcb8f29de8705361e9a022b7f5c19",
+     "paths": 4,
+     "solver_calls": 3,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-21.0.13 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.AbstractCharacterFilterReader.<init>:59). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+   }
+  },
+  "I2.6-any-run": {
+   "parent": {
+    "strict": {
+     "seconds": 0.029,
+     "output": "I2.6-any-run.parent.json",
+     "sha256": "c20d6970d2ccac3e006132b856ac52a9972f7a54fadef9cf3568c5bba2fd3fab",
+     "paths": 6,
+     "solver_calls": 5,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-21.0.13 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.AbstractCharacterFilterReader.<init>:57). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.029,
+     "output": "I2.6-any-run.fix.json",
+     "sha256": "1af1f39c519a1771fbbe473ab1047b11efd7b333a548991579826b76abbe7255",
+     "paths": 6,
+     "solver_calls": 5,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-21.0.13 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.AbstractCharacterFilterReader.<init>:59). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+   }
+  },
+  "I2.7-control": {
+   "parent": {
+    "strict": {
+     "seconds": 0.025,
+     "output": "I2.7-control.parent.json",
+     "sha256": "e33eafcea96e5dc28682de771bc77ebf9c6e052b188e931b9919129746cf5d9f",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-21.0.13 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.AbstractCharacterFilterReader.<init>:57). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.015,
+     "output": "I2.7-control.fix.json",
+     "sha256": "6ea50d4d7aecd242063e23a14544649a96a8a09ce435b739600df93cda70fe36",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-21.0.13 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.AbstractCharacterFilterReader.<init>:59). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+   }
+  },
+  "I2.8-false": {
+   "parent": {
+    "strict": {
+     "seconds": 0.022,
+     "output": "I2.8-false.parent.json",
+     "sha256": "cafbf2df1286c931dfdf2f5b7e0627ecfc72db82fcaa8f94cbfe1ec7a8366581",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-21.0.13 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.AbstractCharacterFilterReader.<init>:57). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.018,
+     "output": "I2.8-false.fix.json",
+     "sha256": "2593ceeac7f272b7df0e65fe99283ce362fe11b12a7f6033fc5cb4452d417170",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-21.0.13 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.AbstractCharacterFilterReader.<init>:59). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+   }
+  },
+  "I2.9-any-reads": {
+   "parent": {
+    "strict": {
+     "seconds": 0.019,
+     "output": "I2.9-any-reads.parent.json",
+     "sha256": "4748a3bf985689e6c2fe9400b6e1d53021f3b447b9672c41fbb0bc59644254d2",
+     "paths": 3,
+     "solver_calls": 2,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-21.0.13 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.AbstractCharacterFilterReader.<init>:57). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.017,
+     "output": "I2.9-any-reads.fix.json",
+     "sha256": "645fb0ee50fd7bb1bc6cf8001a3ad337e912e0b98792bf403d17643ce84b964f",
+     "paths": 3,
+     "solver_calls": 2,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-21.0.13 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.AbstractCharacterFilterReader.<init>:59). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+   }
+  }
+ }
+}

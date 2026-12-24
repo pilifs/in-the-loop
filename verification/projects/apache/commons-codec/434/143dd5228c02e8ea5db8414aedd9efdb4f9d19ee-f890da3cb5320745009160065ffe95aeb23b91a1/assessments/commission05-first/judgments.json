@@ -1,0 +1,16 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "B16.10",
+   "outcome": "harmless",
+   "title": "Base16's String methods lose bytes when the custom alphabet is not ASCII",
+   "why": "encodeToString reads the encoded bytes as UTF-8. Single bytes above 127 are no valid UTF-8, so different inputs give the same text and none can be decoded.",
+   "against": "Hexadecimal digits are ASCII in practice, and the methods that work on bytes are right with every alphabet.",
+   "attack": "no: the application chooses the alphabet itself",
+   "seen": "9b13996a2a8c"
+  }
+ ]
+}

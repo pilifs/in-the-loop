@@ -1,0 +1,33 @@
+[
+  {
+    "by": "the setup agent of briefs/accepted/proof-01-arithmetic.md",
+    "what": "Prepare all seven cases (A1-A7) uniformly with the landed-tests task template and runtime=true at level tests-run, rather than reusing the earlier Dec 1 case_task.sh receipts for A1 (299cf11ec0c3) and A6 (d620cb9ff0ba) or the builds-only core-build receipt for A7 (42ac06bf21b4)",
+    "why": "The brief asks for original artifacts, JDK, ordered runtime classpaths, loaded class origins and a working caller per available side, and requires tests-run wherever a regression or reproduction must be seen to run. The Dec 1 java-pr-fast-follow receipts for A1 and A6 predate jobs/case_task.py runtime closure capture, and backlog-23-numbered's g01 core-build receipt for A7 skipped tests (-Dmaven.test.skip=true) at level builds. Preparing A1-A7 uniformly with landed-tests and runtime=true gives every case verified tests-run evidence, class inventories, and classpath.py-compatible runtime closures on pinned JDK 21 (plus JDK 11 and 17 toolchains for Avro A4).",
+    "rely": "may",
+    "at": "2026-12-23T22:43:48+00:00"
+  },
+  {
+    "by": "the setup agent of briefs/accepted/proof-01-arithmetic.md",
+    "what": "Rebuild A2's expired parent POM com.fasterxml.jackson:jackson-base:2.17.0-rc1-SNAPSHOT (and jackson-bom) from FasterXML/jackson-bom branch 2.17 via rebuilt-inputs before running A2 landed-tests",
+    "why": "Both A2 pins (f46b4d5bedf5 and b2e382a73b48, merged 2024-02-14) declare parent com.fasterxml.jackson:jackson-base:2.17.0-rc1-SNAPSHOT, an unreleased 2024 snapshot expired from Sonatype Central snapshots. Following /run-setup step 4, rebuild jackson-bom on branch 2.17 by REBUILD_RULE so A2's landed-tests builds from pinned sources rather than falling back.",
+    "case": "A2",
+    "rely": "may",
+    "at": "2026-12-23T22:50:13+00:00"
+  },
+  {
+    "by": "the setup agent of briefs/accepted/proof-01-arithmetic.md",
+    "what": "Prepend FasterXML/jackson-parent (branch 2.x, version 2.17-rc1-SNAPSHOT) before jackson-bom in A2.rebuild (retry 1 of 2)",
+    "why": "A2-rebuilt-inputs (readiness 0bd3e7ddd419) was withheld at fetch (absent) because jackson-bom 2.17.0-rc1-SNAPSHOT inherits expired snapshot com.fasterxml.jackson:jackson-parent:2.17-rc1-SNAPSHOT. Commit 600df76b9dd6 on jackson-parent branch 2.x (2024-02-09, before A2's fix 2024-02-14) states 2.17-rc1-SNAPSHOT and inherits released com.fasterxml:oss-parent:56.",
+    "case": "A2",
+    "rely": "may",
+    "at": "2026-12-24T01:38:17+00:00"
+  },
+  {
+    "by": "the setup agent of briefs/accepted/proof-01-arithmetic.md",
+    "what": "Pass -Dremoteresources.skip=true in A4's Maven build via template.set (retry 1 of 2)",
+    "why": "A4-landed-tests (readiness 18d1c9086a4a) was withheld at fetch (digest-mismatch) on org.apache:apache-resource-bundles:2 POM from Maven Central (a known mismatched 2007 .sha1 pulled only by maven-remote-resources-plugin in org.apache:apache:29 to package ASF LICENSE/NOTICE boilerplate). Skipping remote-resources keeps checksum verification intact and leaves all compiled Java classes and tests unchanged.",
+    "case": "A4",
+    "rely": "may",
+    "at": "2026-12-24T01:38:17+00:00"
+  }
+]

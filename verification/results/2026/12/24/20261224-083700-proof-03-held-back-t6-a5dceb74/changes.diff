@@ -1,0 +1,274 @@
+Binary file verification/experiments/proof-03-stateful-io/runs/held-back/T6/raw.tar.gz changed
+--- /dev/null
++++ b/verification/experiments/proof-03-stateful-io/runs/held-back/T6/result.json
+@@ -0,0 +1,270 @@
++{
++ "schema": "stateful-io-run/v1",
++ "label": "held-back",
++ "case": "T6",
++ "registrationSha256": "09d50e5f2358dd690ea53d91a8fe6e3e735390acea23d519e65d60883a73aef9",
++ "checkerSha256": "6d0da4ffd8f8dfa6ebffaa35116cb51889c6fc69b12f070563927bcd301414b7",
++ "leastSeconds": 240,
++ "job": "20261224-083700-proof-03-held-back-t6-a5dceb74",
++ "source": "db7f4ad16d8b841ca6b1e84ab70f6a9ec1e21751",
++ "deployments": {
++  "parent": {
++   "archives": [
++    {
++     "file": "commons-csv-1.15.0-SNAPSHOT.jar",
++     "sha256": "3c034886171f488376197877d35fb27840f622bf153c9c6812d68e515a72c65a"
++    },
++    {
++     "file": "commons-io-2.22.0.jar",
++     "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
++    },
++    {
++     "file": "commons-codec-1.22.0.jar",
++     "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++    }
++   ],
++   "subjectFrom": "commons-csv-1.15.0-SNAPSHOT.jar"
++  },
++  "fix": {
++   "archives": [
++    {
++     "file": "commons-csv-1.15.0-SNAPSHOT.jar",
++     "sha256": "d7a2f6c9f7310fe301c78143d0a8f2f683ca4fa0e2a449074e232dd137fada10"
++    },
++    {
++     "file": "commons-io-2.22.0.jar",
++     "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
++    },
++    {
++     "file": "commons-codec-1.22.0.jar",
++     "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++    }
++   ],
++   "subjectFrom": "commons-csv-1.15.0-SNAPSHOT.jar"
++  }
++ },
++ "answers": {
++  "T6.1-bulk": {
++   "parent": {
++    "jvm": {
++     "points": 2256,
++     "false": 1337,
++     "threw": 103,
++     "first": [
++      "\"A\" 1 0 1 -> false",
++      "\"A\" 1 0 2 -> false",
++      "\"A\" 1 0 3 -> false",
++      "\"A\" 1 1 0 -> false",
++      "\"A\" 1 1 1 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.028,
++     "output": "T6.1-bulk.parent.json",
++     "sha256": "b757eb18f3cbbb685a49ed9c88c3f71134d3e0f4470c90cb42feb50358036677",
++     "paths": 49,
++     "solver_calls": 89,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 2256,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.023,
++     "output": "T6.1-bulk.fix.json",
++     "sha256": "5d2e9afed6ee81fd5e18ec1933c7d38cbf3bffe223ce6f4132c08b36aaef4c15",
++     "paths": 49,
++     "solver_calls": 89,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "T6.2-single": {
++   "parent": {
++    "jvm": {
++     "points": 47,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.039,
++     "output": "T6.2-single.parent.json",
++     "sha256": "76f6926b1a4e7a603fc74b98f3f0d74dcfb4263d7524735ceea465d9a2fc675a",
++     "paths": 43,
++     "solver_calls": 83,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 47,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.049,
++     "output": "T6.2-single.fix.json",
++     "sha256": "fe02c14a582f419d425aa7796ed900eec5120a55a290c7cb2e919ebf0f12d257",
++     "paths": 43,
++     "solver_calls": 83,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "T6.3-at-end": {
++   "parent": {
++    "jvm": {
++     "points": 47,
++     "false": 47,
++     "threw": 0,
++     "first": [
++      "\"\" -> false",
++      "\"A\" -> false",
++      "\"\u00e9\" -> false",
++      "\"\u20ac\" -> false",
++      "\"AA\" -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.046,
++     "output": "T6.3-at-end.parent.json",
++     "sha256": "af80e06f1d521b18b37be962ec286070db37d3fa2af4aa666fa485525ebf3d1a",
++     "paths": 43,
++     "solver_calls": 83,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 47,
++     "false": 47,
++     "threw": 0,
++     "first": [
++      "\"\" -> false",
++      "\"A\" -> false",
++      "\"\u00e9\" -> false",
++      "\"\u20ac\" -> false",
++      "\"AA\" -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.031,
++     "output": "T6.3-at-end.fix.json",
++     "sha256": "6b1ac35578eec44d04f39edc82bc14d5fd8c352c07849b62cdaf0310c32cc3f4",
++     "paths": 43,
++     "solver_calls": 83,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "T6.4-control": {
++   "parent": {
++    "jvm": {
++     "points": 1,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.039,
++     "output": "T6.4-control.parent.json",
++     "sha256": "eb6fcb015b49af80eb1a09ef7e5cd032128184185cd0c60408ca390d23b041b7",
++     "paths": 2,
++     "solver_calls": 1,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.037,
++     "output": "T6.4-control.fix.json",
++     "sha256": "398b9c528698436089ef48d5bac6c166a92d184892b2e062522e6fd90e77a420",
++     "paths": 2,
++     "solver_calls": 1,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "T6.5-false": {
++   "parent": {
++    "jvm": {
++     "points": 1,
++     "false": 1,
++     "threw": 0,
++     "first": [
++      "2 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.031,
++     "output": "T6.5-false.parent.json",
++     "sha256": "697a099c5deb1fabb0745f7f4a3c4c8e62102ac0219cb205c4033234462719b9",
++     "paths": 2,
++     "solver_calls": 1,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 1,
++     "threw": 0,
++     "first": [
++      "2 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.034,
++     "output": "T6.5-false.fix.json",
++     "sha256": "f4edb5e1a2879d9c64a4425d68357817d3121142827c0678bdbe646034ec07c3",
++     "paths": 2,
++     "solver_calls": 1,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.charset.Charset.newEncoder()Ljava/nio/charset/CharsetEncoder;@jdk-21.0.13 (java.nio.charset.Charset.newEncoder() at org.apache.commons.csv.ExtendedBufferedReader.<init>:86). With --gaps assume it assumes instead that java.nio.charset.Charset.newEncoder() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
++    }
++   }
++  }
++ }
++}

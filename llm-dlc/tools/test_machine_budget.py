@@ -34,6 +34,12 @@ class Limits(unittest.TestCase):
         host.configure(budget.configured(None, {"cpus": 3, "memoryFloorGiB": 0}))
         self.assertIsNone(host.reserve("a", "domain"))
         self.assertIsNone(host.reserve("a", "domain"), "asked again for the same run: no second charge")
+        request = host.capacity.demand(1, 1)
+        with mock.patch.object(host.capacity, "read", return_value={"controllers": {"a": request}}):
+            seen = {}
+            self.assertIsNone(host.capacity.reserve(host.state, "a", request, seen=seen))
+            self.assertNotIn("policy", seen)
+            self.assertEqual(host.capacity.reserve(host.state, "a", host.capacity.demand(2, 1)), "controller reservation identity changed")
         self.assertEqual(host.reserve("b", "domain"), "waiting for shared cpus capacity")
         host.release("a")
         self.assertIsNone(host.reserve("b", "domain"))
@@ -88,10 +94,29 @@ class JobsOfARun(unittest.TestCase):
                 {"id": "returned-since", "state": "collected", "attempts": back("09:00", "10:05")},
                 {"id": "will-not-start", "state": "blocked"}, {"id": "for-the-landed-runner", "state": "held"},
                 {"id": "replaced", "state": "blocked", "supersededBy": "returned-since", "operationalReasons": [{"reason": "job-blocked"}]}]
-        self.assertEqual(budget.jobs_of(mine, ended), {"outstanding": ["queued", "resolving", "at-work", "not-collected"], "returnedSince": ["returned-since"],
-                                                       "stuck": ["will-not-start (blocked)", "for-the-landed-runner (held)"], "all": 9})
+        said = budget.jobs_of(mine, ended)
+        self.assertEqual({k: v["state"] for k, v in said.pop("outstandingWhy").items()},
+                         {"queued": "queued", "resolving": "waiting", "at-work": "running", "not-collected": "finished"})
+        self.assertEqual(said, {"outstanding": ["queued", "resolving", "at-work", "not-collected"], "returnedSince": ["returned-since"],
+                                "stuck": ["will-not-start (blocked)", "for-the-landed-runner (held)"], "all": 9})
         mine[0]["operationalReasons"] = [{"reason": "job-waiting"}]
         self.assertEqual(budget.jobs_of(mine, None)["observations"], [{"reason": "job-waiting"}], "a replaced job says nothing")
+
+    def test_outstanding_work_names_the_job_the_receipt_and_what_needs_only_a_collect(self):
+        # The queue's own words for a job whose readiness is missing and for a result nobody collected.
+        missing = "readiness 8fe8ecbad701 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
+        back = "finished (passed) and not collected: a collect records its result"
+        mine = [{"id": "landed-tests", "state": "waiting", "why": missing}, {"id": "pin", "state": "finished", "why": back}]
+        both = budget.outstanding_work(budget.jobs_of(mine, None))
+        self.assertTrue(both.startswith("2 outstanding jobs. 1 only to collect (python3 jobs/pipeline.py collect): pin: finished (passed)"), both)
+        self.assertIn("1 not finished: landed-tests: readiness 8fe8ecbad701 has no receipt here yet", both)
+        self.assertNotIn("not finished", budget.outstanding_work(budget.jobs_of(mine[1:], None)))
+        self.assertNotIn("to collect", budget.outstanding_work(budget.jobs_of(mine[:1], None)))
+        # A long list stays short, and a job without a reason is still named.
+        many = budget.outstanding_work(budget.jobs_of([{"id": f"job-{n}", "state": "queued"} for n in range(5)], None))
+        self.assertEqual(many, "5 outstanding jobs. 5 not finished: job-0: queued; job-1: queued; job-2: queued; and 2 more")
+        self.assertEqual(budget.outstanding_work({"outstanding": ["job"]}), "1 outstanding job. 1 not finished: job: outstanding")
+
 
 
 if __name__ == "__main__":

@@ -1,0 +1,116 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "unmodified",
+ "case": "T4",
+ "registrationSha256": "09d50e5f2358dd690ea53d91a8fe6e3e735390acea23d519e65d60883a73aef9",
+ "checkerSha256": "013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8",
+ "leastSeconds": 240,
+ "job": "20261224-083600-proof-03-unmodified-t4-9293ea05",
+ "source": "fe30ad7a0c8dc75e13c1018285d492d9788da35d",
+ "deployments": {
+  "fix": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "c291a2cb101b0e27ccd313d697f9dd0e1f7f0694f90fa64c1a2c6814581b1f53"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "T4.1-repeated": {
+   "fix": {
+    "strict": {
+     "seconds": 8.392,
+     "output": "T4.1-repeated.fix.json",
+     "sha256": "4d942731f582ce987acc36dbb98f0934e3b2b74fa11279dd37067727ebf3af1b",
+     "paths": 90,
+     "solver_calls": 1538,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "front.length <= 3 && size >= 0 && size <= 3 && count >= -2 && count <= 5",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T4.2-counted": {
+   "fix": {
+    "strict": {
+     "seconds": 0.054,
+     "output": "T4.2-counted.fix.json",
+     "sha256": "256944d38c3fc87e76dda8c6f7a5debfb32bd3efe49db511b3ca68a3fe45f37e",
+     "paths": 13,
+     "exhausted_unwinding": [
+      {
+       "class": "org.apache.commons.io.output.AbstractByteArrayOutputStream",
+       "method": "writeRepeat",
+       "pc": 2,
+       "line": 371,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 42,
+     "verdict": "open",
+     "blocker": "a loop was not fully unwound with --unwind 1 (org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2; no invariant was found that covers its further iterations: an iteration changes the field currentBuffer of a org.apache.commons.io.output.ByteArrayOutputStream, which holds a reference)"
+    }
+   }
+  },
+  "T4.3-control": {
+   "fix": {
+    "strict": {
+     "seconds": 0.045,
+     "output": "T4.3-control.fix.json",
+     "sha256": "7cb7e0c6bcb6ac43305eaed8e7d34f2bac1cc1cea939ec3d56a23ca625ae34ec",
+     "paths": 2,
+     "solver_calls": 6,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "count == 3",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T4.4-false": {
+   "fix": {
+    "strict": {
+     "seconds": 0.17,
+     "output": "T4.4-false.fix.json",
+     "sha256": "a9111458a088c2b005c853b66b3fa4308d30382124b29bc1d9a2f3059d0a2ec8",
+     "paths": 1,
+     "solver_calls": 8,
+     "verdict": "refuted",
+     "witness": "2",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "2 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

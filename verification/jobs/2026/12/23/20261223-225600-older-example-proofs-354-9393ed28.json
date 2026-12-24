@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-225600-older-example-proofs-354-9393ed28",
+  "title": "Decide 9 older tasks of example 354 again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of 354-commons-lang-surrogate-cuts that only an older checker has decided, with the current one, and compares each verdict and obligation with the stored receipt.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ]
+  },
+  "expected": "every verdict and every obligation is the same as in the stored receipt, and the script exits 0",
+  "case": "354",
+  "batch": {
+    "id": "older-example-proofs",
+    "row": "354",
+    "work": "9393ed28e28654f68029288886d1dffb9ca9d2d2db9baa1a045e0755a1778e0e"
+  },
+  "submitted": {
+    "by": "the clean-up of the findings list",
+    "at": "2026-12-23T22:56:00+00:00"
+  },
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "python3",
+    "jvmcontract",
+    "maven"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "5m",
+    "timeout": "15m"
+  },
+  "steps": [
+    {
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 354 abbreviate-fix,abbreviate-parent,fixed-cut-fix,fixed-cut-parent,intact-fix,intact-parent,truncate-parent,width-five-fix,width-five-parent 30"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/older-proofs-again/results/354.json",
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed",
+      "required": false
+    }
+  ]
+}

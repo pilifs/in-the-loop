@@ -1,0 +1,16 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "U25.6",
+   "outcome": "harmless",
+   "title": "The thread dump doesn't name the owner of the monitor for a notified thread",
+   "why": "For a thread that was notified and waits to get its monitor back, the text now says waiting on instead of waiting to lock.",
+   "against": "The state line still says BLOCKED, the owner is found at its own thread, and older Java versions gave the same text.",
+   "attack": "no: it only words a diagnostic text differently",
+   "seen": "05d3ce1b9b4c"
+  }
+ ]
+}

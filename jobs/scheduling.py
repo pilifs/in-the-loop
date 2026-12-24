@@ -23,6 +23,8 @@ Standard library only.
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 STATES = ("invalid", "unschedulable", "blocked", "waiting", "deferred", "queued")
 TERMINAL = ("passed", "failed", "timeout", "out-of-memory", "error")   # `cancelled` runs again
 
@@ -130,6 +132,20 @@ def prerequisites(job: dict, known: Known, readiness=None) -> list[dict]:
     return out
 
 
+def build(key: str, known: Known, local, check) -> dict:
+    """What a readiness prerequisite says to a job that needs it. While a job that resolves it is on its way, only a build that is
+    LOCAL already counts. Otherwise CHECK says what the receipt does."""
+    resolvers = [job_id for job_id, job in known.specs.items() if key in ((job.get("labels") or {}).get("readiness") or [])]
+    if on_the_way := [r for r in resolvers if r in known.running or known.statuses.get(r) not in TERMINAL]:
+        return local() or {"state": "waiting", "why": f"resolution job {on_the_way[-1]} for readiness {key[:12]} has not finished", "resolvers": resolvers}
+    said = check()
+    if said["state"] == "waiting" and resolvers:
+        said = {"state": "failed", "why": f"resolution job {resolvers[-1]} ended {known.statuses.get(resolvers[-1])} and left no receipt for readiness {key[:12]}"}
+    elif said["state"] == "waiting":
+        said["why"] += ", and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
+    return {**said, "resolvers": resolvers}
+
+
 def decide(job: dict, problems: list, cannot_run: list, needs: list[dict]) -> tuple[str, str | None]:
     """The state of a job that has not started, and the reason, from what is true whoever looks: the problems of
     its file, why this machine can never run it, and its prerequisites. A runner adds `deferred` to this."""
@@ -144,3 +160,34 @@ def decide(job: dict, problems: list, cannot_run: list, needs: list[dict]) -> tu
     if waiting:
         return "waiting", "; ".join(n["why"] for n in waiting)
     return "queued", None
+
+
+def priority_of(job, priorities):
+    """The queue's priority for a job, if it sets one, else the job's own (0 by default). Higher runs first."""
+    entry = priorities.get(job.get("id"))
+    return entry["priority"] if entry else int(job.get("priority", 0))
+
+
+def selected(found, settled, priorities, hold, wanted=None, min_priority=None, release_job=None):
+    """Which of the jobs FOUND in the commits a runner takes up, and why it leaves the others. SETTLED ones are neither. HOLD says why a
+    job waits for a person."""
+    out, held = [], {}
+    for job, path, source in found:
+        job_id = job.get("id") or Path(path).stem
+        if settled(job_id):
+            continue
+        if wanted and job_id not in wanted:
+            held[job_id] = "this runner was started for other jobs by name"
+        elif release_job is not None and job != release_job:
+            held[job_id] = "outside the selected release rehearsal"
+        elif release_job is None and (why := hold(job)):
+            held[job_id] = why
+        elif min_priority is not None and priority_of(job, priorities) < min_priority:
+            held[job_id] = f"its priority {priority_of(job, priorities)} is under this runner's minimum of {min_priority}"
+        else:
+            out.append((job, path, source))
+    return out, held
+
+
+def queue_order(priorities):
+    return lambda t: (-priority_of(t[0], priorities), (t[0].get("submitted") or {}).get("at", ""), t[0].get("id", ""))

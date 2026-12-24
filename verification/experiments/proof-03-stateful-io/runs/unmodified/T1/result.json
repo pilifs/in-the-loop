@@ -1,0 +1,255 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "unmodified",
+ "case": "T1",
+ "registrationSha256": "09d50e5f2358dd690ea53d91a8fe6e3e735390acea23d519e65d60883a73aef9",
+ "checkerSha256": "013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8",
+ "leastSeconds": 240,
+ "job": "20261224-083600-proof-03-unmodified-t1-7f322a62",
+ "source": "fe30ad7a0c8dc75e13c1018285d492d9788da35d",
+ "deployments": {
+  "parent": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "3bbbbfb5d3eed3e5028f70b565f2ff8b619041e440ab16de906edacc7f515bc6"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  },
+  "fix": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "8c6c58147a47262680a40c4b8946050d9982a1d707bafde938512006c057b751"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "T1.1-skipped": {
+   "parent": {
+    "strict": {
+     "seconds": 0.377,
+     "output": "T1.1-skipped.parent.json",
+     "sha256": "9e3ecbbec6a2f80d44d7dd1bf1222b7deb1c664d227f854ea83e7e5d1d7a2405",
+     "paths": 12,
+     "solver_calls": 66,
+     "verdict": "refuted",
+     "witness": "0.0.0,2,3,0,9223372036854775806",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "\"\u0000\u0000\u0000\" 2 3 0 9223372036854775806 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.339,
+     "output": "T1.1-skipped.fix.json",
+     "sha256": "5bdd7d3219bc84553f71a7a17ea1e45c5eba20cbd0544594743b28e0d629a992",
+     "paths": 46,
+     "solver_calls": 115,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 6 && start >= 0 && end >= start && p >= 0 && p <= 6 && asked >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T1.2-history": {
+   "parent": {
+    "strict": {
+     "seconds": 136.832,
+     "output": "T1.2-history.parent.json",
+     "sha256": "e436c871d4c69bcdad5435050a4668b94a1723b3a91a31faf63049de7c9d0844",
+     "paths": 515,
+     "merges": 2,
+     "loops": [
+      "Study.history at pc 15"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Study",
+       "method": "history",
+       "pc": 15,
+       "line": 40,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 1209,
+     "verdict": "refuted",
+     "witness": "0.0.0.0,2,4,2,-100993,9223372036854775805",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "\"\u0000\u0000\u0000\u0000\" 2 4 2 -100993 9223372036854775805 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 8.275,
+     "output": "T1.2-history.fix.json",
+     "sha256": "b7dda801a4efc793d20a4eaaa4e8227688de745c24a7bf183b7ea789c3205028",
+     "paths": 612,
+     "merges": 89,
+     "loops": [
+      "Study.history at pc 15"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Study",
+       "method": "history",
+       "pc": 15,
+       "line": 40,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 1091,
+     "verdict": "open",
+     "blocker": "the unwinding of 1 loop was exhausted at --unwind 1, and that is the first stop: Study.history (line 40, pc 15), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path a candidate counterexample on a path with the JVM's Integer cache limit requires an independent JVM observation. A larger --unwind follows more iterations exactly, and what follows may not be reached then"
+    }
+   }
+  },
+  "T1.3-control": {
+   "parent": {
+    "strict": {
+     "seconds": 0.047,
+     "output": "T1.3-control.parent.json",
+     "sha256": "f8043ddfa89ea35b80aa293d85a54e155041fd3831476241a15eb0dce4a97251",
+     "paths": 2,
+     "solver_calls": 9,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.048,
+     "output": "T1.3-control.fix.json",
+     "sha256": "c2ab02a3f05af71dbadcc0e432176a016e26a0532e48a3baae4a3b5a0143e65f",
+     "paths": 2,
+     "solver_calls": 9,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T1.4-false": {
+   "parent": {
+    "strict": {
+     "seconds": 0.057,
+     "output": "T1.4-false.parent.json",
+     "sha256": "87aefc0c042c3ad4697d76785c9136ad38bdd412fb58b61a03e3f99e4cd5f539",
+     "paths": 2,
+     "solver_calls": 10,
+     "verdict": "refuted",
+     "witness": "9",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      }
+     }
+    }
+   },
+   "fix": {
+    "strict": {
+     "seconds": 0.067,
+     "output": "T1.4-false.fix.json",
+     "sha256": "853a24fa42ff9a3680d29432f72bfaa0671ce85568863410eb134fbb308fad5e",
+     "paths": 2,
+     "solver_calls": 10,
+     "verdict": "refuted",
+     "witness": "9",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

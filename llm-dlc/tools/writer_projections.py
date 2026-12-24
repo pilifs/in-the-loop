@@ -4,125 +4,15 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 
 from factory.landing.commit_writer import LINE, WriterError, key
-from promotion_records import layout
 from factory.base.places import scratch
-import writer_review_inputs
+from factory.rules.landings import ENGINE_COST_INPUT, SESSION_INPUT, SHARED_INPUTS, wanted
 
 
 METRICS_WINDOW = 30 * 60
-ENGINE_COST_INPUT = re.compile(r"engine/(?:(?!target/)[^/]+/)?(?:Cargo\.toml|(?:src|tests)/.+\.rs)")
-SESSION_INPUT = re.compile(
-    r"llm-dlc/(?:traces/([A-Za-z0-9_-]+)/(?:manifest\.json|runs/[^/]+\.md)|session-notes/([A-Za-z0-9_-]+)\.md)$"
-)
-SHARED_INPUTS = {
-    "llm-dlc/pricing.json", "llm-dlc/standing-sessions.json",
-    "llm-dlc/summary-template.md", "llm-dlc/traces-readme-template.md",
-    "factory/older/sync.py", "llm-dlc/tools/codex_rollout.py", "llm-dlc/tools/agy_transcript.py",
-    "llm-dlc/tools/metrics.py", "llm-dlc/tools/trace_publisher.py", "llm-dlc/tools/session_table.py",
-    "llm-dlc/tools/redaction_rules.py", "llm-dlc/tools/redactor.py",
-}
-
-
-def script_paths(authority, revisions, paths, *, limit=150):
-    """Match jobs/script_inventory.py:scripts, including the old side of a removal or mode change."""
-    eligible = {p for p in paths if p.startswith("verification/")
-                and not p.startswith(("verification/jobs/", "verification/results/"))}
-    scripts = {p for p in eligible if p.endswith((".py", ".sh"))}
-    candidates = eligible - scripts
-    for revision in filter(None, revisions):
-        for name, (mode, kind, _) in writer_review_inputs.entries(authority, revision, candidates, limit=limit):
-            if mode == b"100755" and kind == b"blob":
-                scripts.add(name)
-    return scripts
-
-
-def _is_verification_script(authority, revisions, path):
-    return path in script_paths(authority, revisions, [path])
-
-
-def wanted(authority, event):
-    """The reviews and projections that a landing asks for, and what it leaves unclear. This reads the landed files and
-    changes nothing, so a recorded landing can be asked again (`replays/landings`)."""
-    revision = event["after"]
-    paths = event["evidence"].get("changedPaths", [])
-    projection = event.get("submission", "").startswith("projection/")
-    reviews, consumers, registrations = [], set(), []
-    if not projection and script_paths(authority, (revision, event.get("before")), paths):
-        consumers.add("script-inventory")
-    for path in paths:
-        if (found := layout.result_id_of(path)) and found[1] == "result.json":
-            # An output below the receipt directory may itself be named result.json.
-            job = found[0]
-            blob = authority.command("cat-file", "blob", revision + ":" + path)
-            if blob.returncode:
-                if not authority.call("ls-tree", revision, "--", path):
-                    continue  # removed from this revision
-                raise ValueError("cannot read the landed result at " + path)
-            raw = blob.stdout
-            result = json.loads(raw)
-            if result.get("id") != job:
-                raise ValueError("collector path and receipt identify different jobs")
-            spec = (result.get("job") or {}).get("spec", {})
-            labels = spec.get("labels") or {}
-            # A policy fork reruns the pinned worker, including its original
-            # output layout. Its receipt belongs to the experiment alone.
-            capabilities = labels.get("capability") if isinstance(labels, dict) else None
-            if isinstance(capabilities, list) and "factory-policy-review" in capabilities:
-                continue
-            cases = {
-                name.split("/runs/")[0]
-                for out in result.get("outputs", ())
-                if (name := out.get("path", "")).startswith("verification/projects/") and "/runs/" in name
-            }
-            declared = labels.get("proof-case", []) if isinstance(labels, dict) else []
-            for name in [declared] if isinstance(declared, str) else declared:
-                if isinstance(name, str) and name.startswith("verification/projects/"):
-                    cases.add(name)
-            # Nested caller outputs belong to their assessment. Carry the
-            # original identity even when the receipt precedes registration.
-            receipt = hashlib.sha256(raw).hexdigest()
-            linked = {case: str(parent) for case in cases if (parent := writer_review_inputs.linked_assessment(case))}
-            for case in sorted(cases.difference(linked.values())):
-                record = {"case": linked.get(case, case), "job": job, "receipt": receipt}
-                if case in linked:
-                    record.update(caller=case, callerEntry=spec.get("case"))
-                reviews.append(record)
-        elif path.startswith("verification/projects/") and path.endswith(("/comparison.json", "/plan.json")):
-            registrations.append(path)
-        if projection:
-            # Number allocation can change VF-065 citations independently of the original landing.
-            if path == "verification/findings.md":
-                consumers.add("candidate-page")
-            continue
-        if path.startswith(("verification/test-costs/", "lib/tests/")) or ENGINE_COST_INPUT.fullmatch(path):
-            consumers.add("test-costs")
-        if (path in ("verification/review-candidates.json", "verification/findings.md")
-                or path.startswith("verification/projects/") and path.endswith(("/review.json", "/comparison.json", "/plan.json"))):
-            consumers.add("candidate-page")
-        if path == "verification/findings.md":
-            consumers.add("finding-numbers")
-        if SESSION_INPUT.fullmatch(path) or path in SHARED_INPUTS:
-            consumers.add("metrics")
-    changed, problems = writer_review_inputs.changed_cases(authority, event, registrations)
-    reviews.extend(changed)
-    # Additional caller, control and observation files are named by approved decisions.
-    # Do not reschedule the renderer for its own output or for every job collection.
-    if not projection and "candidate-page" not in consumers and any(
-            path.startswith(("verification/", "examples/", "jobs/", "llm-dlc/loops/"))
-            for path in paths):
-        content = authority.call("ls-tree", revision, "--", "verification/review-candidates.json")
-        if content and content.startswith((b"100644 blob ", b"100755 blob ")):
-            doc = json.loads(authority.call("cat-file", "blob", revision + ":verification/review-candidates.json"))
-            named = {p for d in (doc.get("decisions") or {}).values() if isinstance(d, dict)
-                     for a in (d.get("assessments") or [])[-1:] for p in a["binding"]["files"]}
-            if named.intersection(paths):
-                consumers.add("candidate-page")
-    return reviews, consumers, problems
 
 
 def schedule(authority, event):
@@ -169,6 +59,7 @@ def schedule(authority, event):
 
 
 def _materialize_candidates(authority, revision, directory):
+    import judged_results
     import review_candidates
     from factory.landing import writer_outputs
 
@@ -177,25 +68,38 @@ def _materialize_candidates(authority, revision, directory):
         .decode()
         .split("\0")
     )
+    judged = [p for p in listing if p.endswith("/" + judged_results.FILE)]
     paths = [p for p in listing if p.endswith(("/comparison.json", "/review.json", "/handoff.json", "/plan.json"))]
     writer_outputs.materialize(
-        authority, revision, [*paths, review_candidates.DECISIONS, review_candidates.REGISTER_PAGE], directory
+        authority, revision, [*paths, *judged, review_candidates.DECISIONS, review_candidates.REGISTER_PAGE], directory
+    )
+    cases = [case for path in judged if (directory / (case := path.rpartition("/")[0]) / "review.json").is_file()]
+    writer_outputs.materialize(
+        authority, revision, set().union(*(judged_results.material(directory, case, listing) for case in cases)), directory
     )
     writer_outputs.materialize(authority, revision, review_candidates.confirmation.references(directory), directory)
 
 
 def candidate_outputs(authority, revision, directory):
+    """The page of findings, and first the judgments that landed with their cases."""
+    import judged_results
     import review_candidates
 
     _materialize_candidates(authority, revision, directory)
-    return {review_candidates.PAGE: review_candidates.render(directory).encode()}
+    decisions = directory / review_candidates.DECISIONS
+    before = decisions.read_bytes() if decisions.is_file() else None
+    for case, lacking in judged_results.recorded(directory).items():
+        print(f"writer: {case} is judged and not recorded: {'; '.join(lacking)[:400]}", file=sys.stderr)
+    after = decisions.read_bytes() if decisions.is_file() else None
+    return {review_candidates.PAGE: review_candidates.render(directory).encode(), **({review_candidates.DECISIONS: after} if after != before else {})}
 
 
 def finding_outputs(authority, revision, folder):
     from factory.landing import finding_numbers
     from factory.landing import writer_outputs
 
-    if authority.command("cat-file", "-e", revision + ":" + finding_numbers.PAGE).returncode != 0:
+    # Only a successful listing can show the page is absent. A read failure must leave numbering due.
+    if not authority.call("ls-tree", "-z", revision, "--", finding_numbers.PAGE):
         return None
     # Search the pinned tree, including stale citations outside the findings page.
     excluded = [":!" + prefix.rstrip("/") for prefix in finding_numbers.KEPT]
@@ -220,6 +124,8 @@ def finding_outputs(authority, revision, folder):
 
 
 def _tree_entries(authority, revision):
+    """All paths of a commit, and those that are ordinary files. Only a listing that worked can show that one is absent. After a failed
+    read the page stays due."""
     tracked_entries, regular_paths = [], set()
     for row in filter(None, authority.call("ls-tree", "-r", "-z", revision).split(b"\0")):
         meta, raw = row.split(b"\t", 1)
@@ -234,14 +140,14 @@ def _tree_entries(authority, revision):
 def script_outputs(authority, revision, folder):
     from factory.landing import writer_outputs
 
-    if authority.command("cat-file", "-e", revision + ":jobs/script_inventory.py").returncode != 0:
+    tracked_entries, regular_paths = _tree_entries(authority, revision)
+    if "jobs/script_inventory.py" not in regular_paths:
         return None
     jobs_dir = str(Path(__file__).resolve().parents[2] / "jobs")
     if jobs_dir not in sys.path:
         sys.path.insert(0, jobs_dir)
     import script_inventory
 
-    tracked_entries, regular_paths = _tree_entries(authority, revision)
     names = script_inventory.scripts(tracked_entries)
     bases = sorted({Path(name).name for name in names})
     page_hits = {}
@@ -291,10 +197,9 @@ def script_outputs(authority, revision, folder):
 def test_costs_outputs(authority, revision, folder):
     from factory.landing import writer_outputs
 
-    for required in ("verification/test-costs/baseline.json.gz", "lib/tools/test_costs.py"):
-        if authority.command("cat-file", "-e", revision + ":" + required).returncode != 0:
-            return None
     _, regular_paths = _tree_entries(authority, revision)
+    if not {"verification/test-costs/baseline.json.gz", "lib/tools/test_costs.py"} <= regular_paths:
+        return None
     needed = []
     for path in regular_paths:
         if path in ("lib/Cargo.toml", "lib/tests/costs.json") or path.startswith("verification/test-costs/"):
@@ -366,7 +271,7 @@ def _awaiting_private_transfer(services, authority, ledger, before, sessions, *,
     return None
 
 
-def render(services, authority, event):
+def render(services, authority, event, acts=lambda: True):
     from factory.landing import writer_outputs
     from factory.landing.writer_commit import preparation
 
@@ -401,6 +306,8 @@ def render(services, authority, event):
                 files = finding_outputs(authority, before, Path(tmp))
             if files is None:
                 return {"state": "not-applicable", "revision": before}
+            if files and not acts():
+                raise WriterError("awaiting itl, which writes these numbers")
         elif name == "candidate-page":
             with scratch("writer-candidates-") as tmp:
                 files = candidate_outputs(authority, before, Path(tmp))
@@ -440,7 +347,8 @@ def render(services, authority, event):
             [name, original, before, {p: hashlib.sha256(v).hexdigest() for p, v in files.items()}]
         )
         result = writer_outputs.publish(
-            authority, services, submission, before, files, "Render " + name.replace("-", " "), projection=name
+            authority, services, submission, before, files, "Render " + name.replace("-", " "), projection=name,
+            because={original},
         )
         payload = {
             "revision": result["after"],
@@ -462,45 +370,6 @@ def render(services, authority, event):
             for identity in covered:
                 ledger.cover(identity, name, {"state": "covered", "revision": before})
         return payload
-
-
-def classify(services, authority, args, expected=None):
-    import review_candidates
-
-    before = expected or authority.ref(LINE)
-    with scratch("classify-candidate-") as tmp:
-        path = Path(tmp)
-        _materialize_candidates(authority, before, path)
-        old = review_candidates.decisions(path)
-        if args.evidence and not args.evidence.startswith("https://"):
-            from factory.landing import writer_outputs
-
-            writer_outputs.materialize(authority, before, [args.evidence.split("#", 1)[0]], path)
-        rows = review_candidates.classify(
-            path, args.ids, args.kind, args.why, args.by or review_candidates.who(), args.evidence, args.entry, args.at
-        )
-        new = review_candidates.decisions(path)
-    fields = {
-        "base": before,
-        "decisions": {row["id"]: {"expected": old.get(row["id"]), "proposed": new[row["id"]]} for row in rows},
-    }
-    repo = authority.baseline()["repository"]
-    logical = key(["ClassifyCandidates", fields])
-    with authority.ledger() as ledger:
-        cmd = ledger.issue(repo, logical, "ClassifyCandidates", "review-candidates", fields, ["classify"], select=False)
-    from factory.landing import writer_effects
-
-    event = key([repo, "ClassifyCandidates", cmd["id"]])
-    with authority.ledger() as ledger:
-        ledger.retry(event, "classify")
-    receipts = writer_effects.work(
-        authority, "classify", lambda e: apply_decisions(services, authority, e), event=event
-    )
-    with authority.ledger() as ledger:
-        settled = ledger.command(logical)
-    if settled["state"] != "completed":
-        raise review_candidates.Problem(f"classification {logical} is pending: {receipts}")
-    return rows
 
 
 def choose(services, authority, ident, choice, why, issue=None):
@@ -585,50 +454,19 @@ def _confirmed(services, authority, cmd):
 
 
 def apply_decisions(services, authority, event):
-    import review_candidates
-    from factory.landing import writer_outputs
+    """Record the assessments or the filing choice that a request asks for, once."""
+    import finding_disclosure
+    from publication_guard import protected
 
     with authority.ledger() as ledger:
         cmd = ledger.command(event["command"])
         if cmd["state"] == "completed":
             return cmd["answer"]
-        if "confirmation" in cmd["payload"]:
-            answer = _confirmed(services, authority, cmd)
-            from publication_guard import protected
-            import finding_disclosure
-            guarded = protected(authority.root)
-            with ledger.transaction():
-                if guarded:
-                    finding_disclosure.reconsider(ledger, event, cmd)
-                ledger.answer(cmd["id"], "completed", answer)
-            return answer
-        before = authority.ref(LINE)
-        with scratch("candidate-decisions-") as tmp:
-            folder = Path(tmp)
-            _materialize_candidates(authority, before, folder)
-            decision_map = review_candidates.decisions(folder)
-            for identity, update in cmd["payload"]["decisions"].items():
-                actual = decision_map.get(identity)
-                if actual != update["expected"] and actual != update["proposed"]:
-                    raise WriterError(
-                        "conflicting classification for "
-                        + identity
-                        + ". Both the existing row and command are retained"
-                    )
-                decision_map[identity] = update["proposed"]
-            doc = review_candidates.encoded(folder, decision_map).encode()
-            target = folder / review_candidates.DECISIONS
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(doc)
-            files = {
-                review_candidates.DECISIONS: doc,
-                review_candidates.PAGE: review_candidates.render(folder).encode(),
-            }
-            result = writer_outputs.publish(
-                authority, services, "classification/" + cmd["id"], before, files, "Classify review candidates"
-            )
-        answer = {"revision": result["after"], "decisions": sorted(cmd["payload"]["decisions"])}
+        answer = _confirmed(services, authority, cmd)
+        guarded = protected(authority.root)
         with ledger.transaction():
+            if guarded:
+                finding_disclosure.reconsider(ledger, event, cmd)
             ledger.answer(cmd["id"], "completed", answer)
         return answer
 

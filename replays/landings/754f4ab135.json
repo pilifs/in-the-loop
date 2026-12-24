@@ -20,6 +20,10 @@
    "blobs": {
     "6d7362b89d03bd2225cb3d221ba5e25df71b739a:verification/results/2026/12/14/20261214-014000-stripe-boundary-lz4-first-27454a7b/result.json": {
      "id": "20261214-014000-stripe-boundary-lz4-first-27454a7b",
+     "status": "passed",
+     "attention": [
+      "peak memory 3.2 GiB is 1.59× the estimate"
+     ],
      "job": {
       "spec": {
        "labels": {
@@ -30,11 +34,15 @@
        }
       }
      },
+     "finishedAt": "2026-12-14T01:43:30+00:00",
      "outputs": [
       {
        "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stripe-boundary-lz4-warm/runs/20261214-014000-stripe-boundary-lz4-first-27454a7b/query-StripeWords.lean"
       }
-     ]
+     ],
+     "collected": {
+      "conflicts": []
+     }
     },
     "6d7362b89d03bd2225cb3d221ba5e25df71b739a:verification/review-candidates.json": {
      "decisions": {
@@ -54,6 +62,42 @@
   "projections": [
    "metrics"
   ],
-  "ambiguousInputs": []
+  "ambiguousInputs": [],
+  "jobs": {
+   "20261214-014000-stripe-boundary-lz4-first-27454a7b": [
+    {
+     "job": "20261214-014000-stripe-boundary-lz4-first-27454a7b",
+     "reason": "resource-estimate",
+     "level": "info",
+     "source": "receipt",
+     "observedAt": "2026-12-14T01:43:30+00:00"
+    }
+   ]
+  },
+  "receipts": [
+   {
+    "fields": {
+     "status": "passed",
+     "finishedAt": "2026-12-14T01:43:30+00:00",
+     "attention": [
+      "peak memory 3.2 GiB is 1.59× the estimate"
+     ],
+     "collected": {
+      "conflicts": false
+     }
+    },
+    "fact": {
+     "job": "20261214-014000-stripe-boundary-lz4-first-27454a7b",
+     "receipt": "54e79d6ddbd4c819dba4e2904437aab1be793659d7eb7325431802916cfb367c",
+     "revision": "6d7362b89d03bd2225cb3d221ba5e25df71b739a",
+     "schema": "itl-writer-event/v1",
+     "id": "74b4a5b5d48975c253f06e467e95e59f228b134bdd72b94106b475c3483a6b4c",
+     "kind": "JobReceiptObserved",
+     "aggregate": "job/20261214-014000-stripe-boundary-lz4-first-27454a7b",
+     "repository": "",
+     "cause": "54e79d6ddbd4c819dba4e2904437aab1be793659d7eb7325431802916cfb367c"
+    }
+   }
+  ]
  }
 }

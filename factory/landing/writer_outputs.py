@@ -37,7 +37,8 @@ def materialize(authority, revision, paths, destination):
                 target.chmod(0o755)
 
 
-def publish(authority, services, submission, before, files, message, *, fence=None, manifest=None, reviews=None, projection=None):
+def publish(authority, services, submission, before, files, message, *, fence=None, manifest=None, reviews=None, projection=None, because=()):
+    """`because` are the commits of the line whose landing asked for these files."""
     if result := authority.receipt(submission):
         return result
     paths = path_scope(list(files))
@@ -76,7 +77,7 @@ def publish(authority, services, submission, before, files, message, *, fence=No
             jj(folder, "describe", "-m", message, snapshot=True)
             candidate = jj(folder, "log", "--no-graph", "-r", "@", "-T", "commit_id", snapshot=True)
         evidence = Evidence(authority, services)
-        request = authority.request(submission, before, candidate, paths=paths, policy=evidence.policy(candidate))
+        request = authority.request(submission, before, candidate, paths=paths, policy=evidence.policy(candidate), because=because)
 
         def evaluate(row, satisfied):
             checked = evidence.evaluate(row, satisfied)

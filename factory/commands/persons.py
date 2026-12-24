@@ -3,6 +3,7 @@ lines check for a person themselves."""
 from ..run import PERSON, command
 
 SYNC, JOBS, RUNS = "python3 llm-dlc/tools/sync.py", "python3 jobs/pipeline.py", "python3 llm-dlc/tools/single_run.py"
+HELD = "python3 llm-dlc/tools/held_results.py"
 
 
 @command("source allow", PERSON, person=f"{JOBS} sources allow URL --reason TEXT")
@@ -20,6 +21,16 @@ def run_message(name, text):
     """Change what a run is told when it continues."""
 
 
+@command("result clear", PERSON, person=f"{HELD} clear ID --why TEXT")
+def result_clear(id):
+    """Say that a held case is no security problem."""
+
+
+@command("result keep", PERSON, person=f"{HELD} keep ID --why TEXT")
+def result_keep(id):
+    """Keep a held case and its sessions' logs on this machine."""
+
+
 @command("redaction approve", PERSON, person=f"{SYNC} allow approve ID")
 def redaction_approve(id):
     """Let a value stay readable in the logs."""
@@ -33,6 +44,11 @@ def redaction_accept(id):
 @command("log withdraw", PERSON, person=f"{SYNC} unpublish SESSION SHA256 --reason TEXT")
 def log_withdraw(session, sha256):
     """Take a published log down."""
+
+
+@command("dark hand-over", PERSON, person=f"{SYNC} writer hand-over [uploads|numbers ...] --to itl|older")
+def dark_hand_over(work):
+    """Let itl carry out follow-up work after landings, or give it back to the older side."""
 
 
 @command("release promote", PERSON, person=f"{SYNC} release --rev REVISION --queue")

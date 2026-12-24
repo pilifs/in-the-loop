@@ -78,9 +78,14 @@ def turn_cost(e):
                 went = {"split": clock.split()}
             except Exception:
                 went = {}
-        return costs.account(".", e, run_dir=conductor_dir or None, seen=seen_before,
-                             client=os.environ.get("LOOP_TURN_CLIENT") or None,
-                             kind=os.environ.get("LOOP_TURN_KIND") or None, cycle=os.environ.get("LOOP_WATCH_CYCLE"), **went)
+        row = costs.account(".", e, run_dir=conductor_dir or None, seen=seen_before,
+                            client=os.environ.get("LOOP_TURN_CLIENT") or None,
+                            kind=os.environ.get("LOOP_TURN_KIND") or None, cycle=os.environ.get("LOOP_WATCH_CYCLE"), **went)
+        # The next result of this turn is a row of its own and starts here. The same result given again gives the row it
+        # had, so its time stays with the next one. An older clock cannot start again.
+        if went and row.get("split") == went["split"] and hasattr(clock, "restart"):
+            clock.restart()
+        return row
     except Exception as err:
         say("the cost of the turn could not be recorded (%s)" % err)
         return None

@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import unittest
 from unittest import mock
 
-from factory.landing.commit_writer import LINE
+from factory.landing.commit_writer import LINE, key
 import project_pr
 import project_review
 from factory.landing import review_history
@@ -18,11 +18,22 @@ from factory.older.sync_commands.writer import submit
 from test_writer_workflows import Outage
 from factory.landing import writer_effects
 from factory.landing import writer_outputs
+from factory.rules import review_inputs
 import writer_projections
 import writer_reviews
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+
+
+def widget_baseline(root):
+    """Checkpoint the two predicted defects with the plan that answered for them."""
+    import test_review_candidates as sample
+
+    claims = [{"id": claim["id"], "role": claim["role"], "attack": "no: the example only counts synthetic widgets"}
+              for claim in (sample.REGRESSED, sample.LEFT)]
+    (root / sample.CASE / "plan.json").write_text(json.dumps({"claims": claims}))
+    return {str(p.relative_to(root)): p.read_bytes() for p in root.rglob("*") if p.is_file()}
 
 
 class PublishedReviews(unittest.TestCase):
@@ -33,7 +44,7 @@ class PublishedReviews(unittest.TestCase):
         self.assertIsNone(writer_reviews.selector_version(ordinary))
         version = writer_reviews.selector_version(selector)
         self.assertEqual(version, writer_reviews.selector_version(selector))
-        with mock.patch.object(writer_reviews, "HANDLER", "another-version"):
+        with mock.patch.object(review_inputs, "HANDLER", "another-version"):
             self.assertNotEqual(version, writer_reviews.selector_version(selector))
             self.assertIsNone(writer_reviews.selector_version(ordinary))
 
@@ -138,6 +149,18 @@ class PublishedReviews(unittest.TestCase):
         host = Outage(self, baseline_files=files, checkpoint_baseline=False)
         writer = host.authority
         commands = [writer_reviews.register(writer, pair, {}) for pair in pairs]
+        # An existing command already has its digest. Only a fresh issue needs it from the snapshot.
+        read = review_inputs.read
+        def incomplete(path):
+            snapshot = read(path)
+            snapshot.pop("inputSha256", None)
+            return snapshot
+
+        with mock.patch.object(review_inputs, "read", side_effect=incomplete):
+            self.assertEqual(writer_reviews.register(writer, pairs[0], {})["id"], commands[0]["id"])
+            with mock.patch.object(writer, "mode", return_value={"mode": "paused"}), \
+                    self.assertRaisesRegex(writer_reviews.WriterError, "stale review inputs"):
+                writer_reviews.register(writer, pairs[0], {})
         original, publish = writer_reviews._prepare, writer_outputs.publish
 
         def one_bad_case(authority, ledger, event, before):
@@ -280,46 +303,6 @@ class PublishedReviews(unittest.TestCase):
         self.assertEqual(host.authority.call("ls-tree", "-r", visible[0]["revision"], "--", "verification/jobs"), b"")
 
     @cost("tool")
-    def test_independent_classifications_merge_and_a_stale_row_preserves_the_attempt(self):
-        import review_candidates
-        import test_review_candidates as sample
-
-        fixture = sample.Checkout()
-        fixture.setUp()
-        self.addCleanup(fixture.doCleanups)
-        fixture.publish(sample.review(sample.INTENT, sample.REGRESSED, sample.LEFT))
-        files = {str(p.relative_to(fixture.root)): p.read_bytes() for p in fixture.root.rglob("*") if p.is_file()}
-        run = Outage(self, baseline_files=files)
-        before = run.authority.ref(LINE)
-        ids = [r["id"] for r in review_candidates.candidates(fixture.root)]
-        self.assertEqual(len(ids), 2)
-        # The renderer must bind its input to the admitted revision even while another reader edits the checkout.
-        dirty = run.root / sample.CASE / "review.json"
-        dirty.write_text("{}")
-
-        def classify(ident, reason):
-            args = SimpleNamespace(
-                ids=[ident],
-                kind="left-in-place",
-                why=reason,
-                by="fixture operator",
-                evidence=None,
-                entry=None,
-                at="2026-12-09",
-            )
-            return writer_projections.classify(sync.services(), run.authority, args, expected=before)
-
-        classify(ids[0], "First independent decision")
-        classify(ids[1], "Second independent decision")
-        visible = run.authority.ref(LINE)
-        raw = subprocess.check_output(["git", "-C", str(run.root), "show", visible + ":" + review_candidates.DECISIONS])
-        self.assertEqual(set(json.loads(raw)["decisions"]), set(ids))
-        self.assertEqual(dirty.read_text(), "{}")
-        with self.assertRaisesRegex(review_candidates.Problem, "conflicting classification"):
-            classify(ids[0], "A competing decision on the old row")
-        self.assertEqual(run.authority.ref(LINE), visible)
-
-    @cost("tool")
     def test_confirmation_redelivery_recovers_the_original_receipt_and_preserves_parallel_work(self):
         import finding_decisions
         import review_candidates
@@ -330,8 +313,7 @@ class PublishedReviews(unittest.TestCase):
         case.setUp()
         self.addCleanup(case.doCleanups)
         root = case.root
-        host = Outage(self, baseline_files={str(p.relative_to(root)): p.read_bytes()
-                                          for p in root.rglob("*") if p.is_file()})
+        host = Outage(self, baseline_files=widget_baseline(root))
         authority = host.authority
         prepare = lambda d: finding_decisions.prepare(root, [d])[0]
         first = prepare(sample.proposal(case.a))
@@ -368,6 +350,43 @@ class PublishedReviews(unittest.TestCase):
         renumber = dict(event, id="register", submission="projection/number",
                         evidence={"changedPaths": ["verification/findings.md"]})
         self.assertEqual(writer_projections.schedule(authority, renumber)["projections"], ["candidate-page"])
+
+    @cost("tool")
+    def test_judgments_that_land_with_their_case_are_recorded_once_and_a_persons_word_stands(self):
+        import judged_results
+        import review_candidates
+        import test_judged_results as sample
+        import test_review_candidates as widgets
+
+        case = sample.ACase()
+        case.setUp()
+        self.addCleanup(case.doCleanups)
+        # A plan question has its own candidate ID, alongside the measured claim in this review.
+        case.publish(widgets.review(widgets.REGRESSED, widgets.CONTROL, questions=["Should ties round up?"]))
+        case.write(judged_results.FILE, {"schema": judged_results.SCHEMA, "results": [
+            sample.judgment("report", **sample.FULL, release="It was not asked."), {"claim": "q99", "outcome": "open"}]})
+        case.judge()
+        files = {str(p.relative_to(case.root)): p.read_bytes() for p in case.root.rglob("*") if p.is_file()}
+        run = Outage(self, baseline_files=files)
+        authority, name = run.authority, sample.CASE + "/" + judged_results.FILE
+
+        def landed():
+            event = {"repository": "example", "id": key([authority.ref(LINE)]), "after": authority.ref(LINE), "evidence": {"changedPaths": [name]}}
+            self.assertEqual(writer_projections.schedule(authority, event)["projections"], ["candidate-page"])
+            with mock.patch("sys.stderr", io.StringIO()) as said:
+                receipt, = writer_effects.consume(sync.services(), authority, "candidate-page", 1)
+            self.assertIn("is judged and not recorded: q99: not complete yet, python3 factory result judge", said.getvalue())
+            shown = lambda path: subprocess.check_output(["git", "-C", str(run.root), "show", f"{authority.ref(LINE)}:{path}"])
+            return json.loads(shown(review_candidates.DECISIONS))["decisions"], shown(review_candidates.PAGE).decode()
+
+        decisions, page = landed()
+        (ident, decision), = decisions.items()
+        self.assertEqual((len(decision["assessments"]), decision["assessments"][0]["actor"]), (1, "a session"))
+        self.assertIn("**external** · 2026-12-23", page)
+        self.assertEqual(landed()[0], decisions, "asked again, the same judgment adds nothing")
+        with mock.patch("decisions_store.person_at_terminal", return_value=True):
+            writer_projections.choose(sync.services(), authority, ident, "declined", "Not worth their time")
+        self.assertEqual(landed()[0][ident]["choices"][-1]["choice"], "declined")
 
     @cost("tool")
     def test_same_receipt_retries_on_both_sides_of_visibility(self):
@@ -495,6 +514,10 @@ class PublishedReviews(unittest.TestCase):
 
 class IntakeSignals(unittest.TestCase):
     def test_inventory_agrees_on_both_sides_of_literal_batches_and_git_failure_surfaces(self):
+        from factory.base.refs import WriterError
+        from factory.rules import landings
+        from factory.rules.files import Files, Recorded
+
         with mock.patch.object(sys, "path", [*sys.path, str(Path(__file__).resolve().parents[2] / "jobs")]):
             import script_inventory
 
@@ -516,15 +539,26 @@ class IntakeSignals(unittest.TestCase):
 
         host.call.side_effect = listing
         expected = set(script_inventory.scripts([p + ("\0x" if p in old | new | excluded else "") for p in paths]))
-        self.assertEqual(writer_projections.script_paths(host, ["old", "new"], paths), expected)
+        self.assertEqual(landings.script_paths(host, ["old", "new"], paths), expected)
         self.assertEqual(host.call.call_count, 6)
         host.call.side_effect = RuntimeError("tree missing")
         with self.assertRaisesRegex(RuntimeError, "tree missing"):
-            writer_projections.script_paths(host, ["old", "new"], paths)
+            landings.script_paths(host, ["old", "new"], paths)
+
+        # A failed listing must not become a recorded deletion. A retry can still find the file.
+        read = {"trees": {}, "blobs": {}}
+        recorded = Recorded(read, Path.cwd())
+        missing = SimpleNamespace(returncode=128, stdout=b"")
+        present = SimpleNamespace(returncode=0, stdout=b"100755 blob oid\tverification/one\0")
+        with mock.patch.object(Files, "command", side_effect=[missing, present]):
+            with self.assertRaisesRegex(WriterError, "landed files"):
+                landings.script_paths(recorded, ["old"], ["verification/one"])
+            self.assertEqual(landings.script_paths(recorded, ["old"], ["verification/one"]), {"verification/one"})
+        self.assertEqual(landings.script_paths(Recorded(read), ["old"], ["verification/one"]), {"verification/one"})
 
     @cost("tool")
     def test_registration_shapes_caller_edits_plan_first_deletion_and_replay(self):
-        import writer_review_inputs
+        from factory.rules import reviews
 
         host = Outage(self)
         writer = host.authority
@@ -571,12 +605,12 @@ class IntakeSignals(unittest.TestCase):
                 "after": current, "evidence": {"changedPaths": list(changes) + delete}})
             self.assertEqual(result["reviews"], [{"case": case}])
             previous = current
-        self.assertFalse(writer_review_inputs.registration({**pair, "schema": []}, Path(case)))
-        self.assertFalse(writer_review_inputs.registration({**pair, "url": []}, Path(case)))
+        self.assertFalse(reviews.registration({**pair, "schema": []}, Path(case)))
+        self.assertFalse(reviews.registration({**pair, "url": []}, Path(case)))
 
     @cost("tool")
     def test_linked_caller_comparison_and_receipt_belong_to_the_assessment(self):
-        import writer_review_inputs
+        from factory.rules import reviews
 
         host = Outage(self)
         pair = {"url": "https://github.com/fixture/project/pull/4", "schema": "project-pr-comparison/v1",
@@ -613,7 +647,7 @@ class IntakeSignals(unittest.TestCase):
         submit(sync.services(), host.authority, "registered", first, tip)
         self.assertEqual(schedule(tip, member)["reviews"], [{"case": case}])
         self.assertEqual(schedule(tip, path)["reviews"], [expected])
-        self.assertEqual(writer_review_inputs.classify(host.authority, tip, child + "/public")["case"], case)
+        self.assertEqual(reviews.classify(host.authority, tip, child + "/public")["case"], case)
         selected = writer_reviews.intake(host.authority, evidence)
         other = writer_reviews.intake(host.authority, {**evidence, "callerEntry": "other"})
         self.assertEqual(other["state"], "waiting")

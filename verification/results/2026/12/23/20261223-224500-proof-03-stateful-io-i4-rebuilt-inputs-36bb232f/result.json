@@ -1,0 +1,501 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f",
+  "title": "I4: rebuilt-inputs on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.5s, peak 46.7 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f.json",
+    "sha256": "d1bd711d63d84e21868d2bc50e296659f7dfef55e009e14912a4a22608a60740",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f",
+      "title": "I4: rebuilt-inputs on the prepared inputs",
+      "description": "A task of the setup proof-03-stateful-io (request verification/setups/proof-03-stateful-io/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/47a515cc9182e7d4a17896e970a343bbc50b3896fdcabf65ad74c2cbfac5f949.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "proof-03-stateful-io"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "I4",
+      "batch": {
+        "id": "proof-03-stateful-io",
+        "row": "I4-rebuilt-inputs",
+        "work": "36bb232f41574ef5b01344cd068a72698ef3a8e82a521c15a93614167f47c119"
+      },
+      "submitted": {
+        "by": "the setup agent of briefs/accepted/proof-03-stateful-io.md, following the /run-setup skill",
+        "at": "2026-12-23T22:45:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "47a515cc9182e7d4a17896e970a343bbc50b3896fdcabf65ad74c2cbfac5f949"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "2G",
+        "duration": "5m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "verify-rebuilt",
+          "run": "python3 jobs/rebuild.py --verify verification/setups/proof-03-stateful-io/out/I4/rebuilt-inputs",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/proof-03-stateful-io/out/I4/rebuilt-inputs/rebuilt.json"
+      ]
+    }
+  },
+  "sourceCommit": "1013d3098d4fd8b1173b43c4ca5ed2bc14dba641",
+  "runnerRoles": {
+    "source": "1013d3098d4fd8b1173b43c4ca5ed2bc14dba641",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "dfa775779bf441ff207ddbcd5b0ca2e452257b5c",
+        "digest": "a7666ad9a1585f3d6f9c1299a9885abb585f8c5ad27c8caa298c0a100d8a00c1",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "47a515cc9182e7d4a17896e970a343bbc50b3896fdcabf65ad74c2cbfac5f949",
+          "bundleDigest": "03e99b1bf07bbdd149f19417a2a6db4cee69ce94a10b814bdd779e48a0f92a39",
+          "resolvedBy": {
+            "job": "20261223-225455-resolve-47a515cc9182-i4-rebuild-its-unre",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "dfa775779bf441ff207ddbcd5b0ca2e452257b5c",
+        "digest": "a7666ad9a1585f3d6f9c1299a9885abb585f8c5ad27c8caa298c0a100d8a00c1",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-23T23:14:17+00:00",
+  "finishedAt": "2026-12-23T23:16:52+00:00",
+  "wallSeconds": 155.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "1c6de91d4ebd466fa78c42724110a99c",
+      "sequence": 20,
+      "active": [
+        8,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 8,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 14,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 15,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 16,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 17,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 18,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 19,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 3221225472,
+          "availableBytes": 83953348608
+        }
+      ]
+    },
+    "code": {
+      "digest": "a7666ad9a1585f3d6f9c1299a9885abb585f8c5ad27c8caa298c0a100d8a00c1",
+      "commit": "dfa775779bf441ff207ddbcd5b0ca2e452257b5c",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 49016832,
+    "wallSeconds": 0.5,
+    "cpuSeconds": 0.3,
+    "memoryOfEstimate": 0.02,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "verify-rebuilt",
+      "run": "python3 jobs/rebuild.py --verify verification/setups/proof-03-stateful-io/out/I4/rebuilt-inputs",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 0.2514248139996198,
+        "truncated": false
+      },
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 0.454,
+      "cpuSeconds": 0.322,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 49016832,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-verify-rebuilt.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-03-stateful-io/out/I4/rebuilt-inputs/rebuilt.json",
+      "change": "added",
+      "bytes": 775,
+      "sha256": "d542d2cd865274d4552987376707aa8ec7230fca09fd5ff8f4d128e3d131a132",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-23T23:23:52+00:00",
+    "applied": [
+      "verification/setups/proof-03-stateful-io/out/I4/rebuilt-inputs/rebuilt.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "ec5159179b08bc7abd0259531ed57caee5ffe24262d85f7be5ca0af16587f577",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 4089294848
+    }
+  },
+  "attempt": {
+    "id": "20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f.001.7b07a0",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f/001-7b07a0",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "47a515cc9182e7d4a17896e970a343bbc50b3896fdcabf65ad74c2cbfac5f949",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f/20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f.001.7b07a0/readiness/47a515cc9182e7d4",
+      "env": "PROOF03_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f/20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f.001.7b07a0/readiness/47a515cc9182e7d4/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f/20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f.001.7b07a0/readiness/47a515cc9182e7d4/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f/20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f.001.7b07a0/readiness/47a515cc9182e7d4/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_REBUILT_TREE": "/home/filip/.cache/in-the-loop/readiness/produced/622d33228fbfdf37ac0167ef30465f7b07a6d9262cb0971cd93c9f722a406fb3",
+        "ITL_REBUILT_DIGEST": "622d33228fbfdf37ac0167ef30465f7b07a6d9262cb0971cd93c9f722a406fb3"
+      },
+      "bundleDigest": "03e99b1bf07bbdd149f19417a2a6db4cee69ce94a10b814bdd779e48a0f92a39",
+      "receiptAt": "2026-12-23T23:00:48+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-io.git",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261223-225455-resolve-47a515cc9182-i4-rebuild-its-unre",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0.01,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 150.9,
+  "declared": [
+    {
+      "path": "verification/setups/proof-03-stateful-io/out/I4/rebuilt-inputs/rebuilt.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f.001.7b07a0"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1757.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 155.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 150.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 0.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-23T22:53:05+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-23T22:54:08+00:00",
+      "admittedAt": "2026-12-23T23:14:17+00:00",
+      "startedAt": "2026-12-23T23:14:17+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1209.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1272.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 47a515cc9182 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-23T22:54:08+00:00"
+        },
+        {
+          "state": "deferred",
+          "why": "waiting for shared memory capacity",
+          "at": "2026-12-23T23:08:44+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261223T231652Z-618373b88a212c69",
+      "outputs": "20261223T231652Z-8339476904c271e5",
+      "diff": "20261223T231653Z-1249404ee46b7004"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f.001.7b07a0",
+    "generation": "b74a10dad2e98f938c6e6c2456c2e8cf",
+    "access": "ordinary",
+    "review": {
+      "members": 45,
+      "bytes": 789833,
+      "allocation": "42ef1297311f7d6e3c665d5ca36e92a3",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 46665297920,
+    "peakBytes": 4089278464,
+    "endBytes": 4089278464,
+    "retainedBytes": 4089278464,
+    "samples": 12,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4089257984,
+        "bytes": 4089257984,
+        "inodes": 156659
+      }
+    }
+  }
+}

@@ -1,0 +1,701 @@
+{
+ "case": "A4",
+ "part": "words",
+ "label": "baseline",
+ "registration": {
+  "file": "registration.json",
+  "sha256": "f4fe192b2742e8186f9ec7cff55307bb20ac44a00ab3f5d1701c134b7d959961"
+ },
+ "options": {
+  "engine": "native",
+  "gaps": "strict",
+  "unwind": 32,
+  "array": 16,
+  "seconds": 120
+ },
+ "checker": {
+  "sha256": "013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8",
+  "libTree": "78fdb2b27942d02d392ad46089860f0f530a357d",
+  "settings": {
+   "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
+   "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m"
+  }
+ },
+ "job": "20261224-032000-proof-01-baseline-a4-words-b4e36a00",
+ "source": "1958cd5abefac0ee5ea2c70a36e8275bf8f06fc3",
+ "sides": {
+  "parent": {
+   "classPath": [
+    {
+     "file": "parent/avro-1.12.0-SNAPSHOT.jar",
+     "sha256": "6378f94cc43851002dfe957255ebde9b87f6398ad257abe2f1781810852c531a"
+    },
+    {
+     "file": "dependencies/jackson-core-2.15.2.jar",
+     "sha256": "303c99e82b1faa91a0bae5d8fbeb56f7e2adf9b526a900dd723bf140d62bd4b4"
+    },
+    {
+     "file": "dependencies/jackson-databind-2.15.2.jar",
+     "sha256": "0eb2fdad6e40ab8832a78c9b22f58196dd970594e8d3d5a26ead87847c4f3a96"
+    },
+    {
+     "file": "dependencies/jackson-annotations-2.15.2.jar",
+     "sha256": "04e21f94dcfee4b078fa5a5f53047b785aaba69d19de392f616e7a7fe5d3882f"
+    },
+    {
+     "file": "dependencies/commons-compress-1.22.jar",
+     "sha256": "53d04a0efc7223baecaa303bd5d298eb0600e6b82b4076f9cecd558b97ba760b"
+    },
+    {
+     "file": "dependencies/snappy-java-1.1.10.4.jar",
+     "sha256": "55b30c94e5c4cc2d4b6976916098d0678a8a6cc7427fa8c875621bd94e731ac8"
+    },
+    {
+     "file": "dependencies/xz-1.9.jar",
+     "sha256": "211b306cfc44f8f96df3a0a3ddaf75ba8c5289eed77d60d72f889bb855f535e5"
+    },
+    {
+     "file": "dependencies/zstd-jni-1.5.5-5.jar",
+     "sha256": "c78d4e139894f555d956d12fbfcf3d45af751d4b2f183880ed5f99b69b284416"
+    },
+    {
+     "file": "dependencies/slf4j-api-1.7.36.jar",
+     "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-888n4e4d/deployment/parent/avro-1.12.0-SNAPSHOT.jar fc799f0db3961bb0ace2245b43796fcd4097b95ca0e30ef3832d887781b943b6"
+   ],
+   "table": {},
+   "studies": {
+    "Bytes$Word.class": "b1afe33737e0556263b790b010363d04d99ec8218eb8d569e4c4a470d4452a7a",
+    "Bytes.class": "3c7a944bcbb6d6f2586a033290e5dbad745f5917aba4fa347a58258235dae85c"
+   }
+  },
+  "fix": {
+   "classPath": [
+    {
+     "file": "fix/avro-1.12.0-SNAPSHOT.jar",
+     "sha256": "6054b73964867551b5a600dd88d04bad28a15d633ac763fe45c31cef3ba11a1a"
+    },
+    {
+     "file": "dependencies/jackson-core-2.15.2.jar",
+     "sha256": "303c99e82b1faa91a0bae5d8fbeb56f7e2adf9b526a900dd723bf140d62bd4b4"
+    },
+    {
+     "file": "dependencies/jackson-databind-2.15.2.jar",
+     "sha256": "0eb2fdad6e40ab8832a78c9b22f58196dd970594e8d3d5a26ead87847c4f3a96"
+    },
+    {
+     "file": "dependencies/jackson-annotations-2.15.2.jar",
+     "sha256": "04e21f94dcfee4b078fa5a5f53047b785aaba69d19de392f616e7a7fe5d3882f"
+    },
+    {
+     "file": "dependencies/commons-compress-1.22.jar",
+     "sha256": "53d04a0efc7223baecaa303bd5d298eb0600e6b82b4076f9cecd558b97ba760b"
+    },
+    {
+     "file": "dependencies/snappy-java-1.1.10.4.jar",
+     "sha256": "55b30c94e5c4cc2d4b6976916098d0678a8a6cc7427fa8c875621bd94e731ac8"
+    },
+    {
+     "file": "dependencies/xz-1.9.jar",
+     "sha256": "211b306cfc44f8f96df3a0a3ddaf75ba8c5289eed77d60d72f889bb855f535e5"
+    },
+    {
+     "file": "dependencies/zstd-jni-1.5.5-5.jar",
+     "sha256": "c78d4e139894f555d956d12fbfcf3d45af751d4b2f183880ed5f99b69b284416"
+    },
+    {
+     "file": "dependencies/slf4j-api-1.7.36.jar",
+     "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-888n4e4d/deployment/fix/avro-1.12.0-SNAPSHOT.jar fc799f0db3961bb0ace2245b43796fcd4097b95ca0e30ef3832d887781b943b6",
+    "origin /tmp/proof-01-888n4e4d/deployment/fix/avro-1.12.0-SNAPSHOT.jar 2b0f18e873edce47260d8d40e1e1f08b7994f9b47ab9703bb4c01f7a948c8381",
+    "origin /tmp/proof-01-888n4e4d/deployment/fix/avro-1.12.0-SNAPSHOT.jar 65c9d1b7ca3ac2eb57eba356efd4ebfa4120e33fdf04df5f941b9726620b9c20"
+   ],
+   "table": {},
+   "studies": {
+    "Bytes$Word.class": "b1afe33737e0556263b790b010363d04d99ec8218eb8d569e4c4a470d4452a7a",
+    "Bytes.class": "3c7a944bcbb6d6f2586a033290e5dbad745f5917aba4fa347a58258235dae85c",
+    "Study.class": "d73cb5eaeed40d2a80056c1f9285b0edf9c816aa6ce5553154fb0240cc337626"
+   }
+  }
+ },
+ "checks": [
+  {
+   "id": "A4.physical",
+   "side": "parent",
+   "role": "positive",
+   "predicted": "established",
+   "seconds": 0.031,
+   "cpuSeconds": 0.031,
+   "peakBytes": 34787328,
+   "exit": 0,
+   "raw": "A4.physical-parent.json",
+   "rawSha256": "1d9e6e83c9494fc8ee92404b06cca3db29189a0b94ccace554ba9eb1857839a6",
+   "facts": {
+    "verdict": "verified",
+    "complete": true,
+    "vacuity": "non-vacuous",
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 1,
+    "merges": 0,
+    "solver_calls": 0,
+    "solving_seconds": 0.0,
+    "gates_evaluated": 0,
+    "evaluating_seconds": 0.0,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 1,
+    "clauses": 1,
+    "seconds": 0.004859036,
+    "loading_seconds": 0.000109998,
+    "decoding_seconds": 6.2116e-05,
+    "encoding_seconds": 3.7396e-05,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "verified",
+      "ending": "verified",
+      "seconds": 0.005
+     },
+     {
+      "checker": "native",
+      "purpose": "probe",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.004
+     }
+    ]
+   },
+   "outcome": "established",
+   "asPredicted": true
+  },
+  {
+   "id": "A4.physical",
+   "side": "fix",
+   "role": "positive",
+   "predicted": "established",
+   "seconds": 0.041,
+   "cpuSeconds": 0.031,
+   "peakBytes": 34963456,
+   "exit": 0,
+   "raw": "A4.physical-fix.json",
+   "rawSha256": "850f450e01ef61ac77c4fc0be182205a29f0e5e47356bd4a0f3c6e496662b6b4",
+   "facts": {
+    "verdict": "verified",
+    "complete": true,
+    "vacuity": "non-vacuous",
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 1,
+    "merges": 0,
+    "solver_calls": 0,
+    "solving_seconds": 0.0,
+    "gates_evaluated": 0,
+    "evaluating_seconds": 0.0,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 1,
+    "clauses": 1,
+    "seconds": 0.00590608,
+    "loading_seconds": 0.000133277,
+    "decoding_seconds": 8.3896e-05,
+    "encoding_seconds": 6.2115e-05,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "verified",
+      "ending": "verified",
+      "seconds": 0.006
+     },
+     {
+      "checker": "native",
+      "purpose": "probe",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.005
+     }
+    ]
+   },
+   "outcome": "established",
+   "asPredicted": true
+  },
+  {
+   "id": "A4.1-months",
+   "side": "fix",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 0.041,
+   "cpuSeconds": 0.031,
+   "peakBytes": 35938304,
+   "exit": 1,
+   "raw": "A4.1-months-fix.json",
+   "rawSha256": "6c90c3cbb3093542d11e56a61e33b081ee2d2e531203e2c8d01fa12740cb3114",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 2,
+    "merges": 0,
+    "solver_calls": 1,
+    "solving_seconds": 2.2021e-05,
+    "gates_evaluated": 1,
+    "evaluating_seconds": 1.222e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 2,
+    "clauses": 1,
+    "seconds": 0.006853878,
+    "loading_seconds": 0.001131772,
+    "decoding_seconds": 0.000157445,
+    "encoding_seconds": 2.8106e-05,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.007
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.ByteBuffer.order(Ljava/nio/ByteOrder;)Ljava/nio/ByteBuffer;@jdk-21.0.13 (java.nio.ByteBuffer.order(java.nio.ByteOrder) at org.apache.avro.Conversions$DurationConversion.fromFixed:172). With --gaps assume it assumes instead that java.nio.ByteBuffer.order(java.nio.ByteOrder) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption",
+   "asPredicted": false
+  },
+  {
+   "id": "A4.1-days",
+   "side": "fix",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 0.031,
+   "cpuSeconds": 0.029,
+   "peakBytes": 35651584,
+   "exit": 1,
+   "raw": "A4.1-days-fix.json",
+   "rawSha256": "ea5bbb39926af5deb0b130b5ba0a527ac0574dbbf305292fcc4259da0fb824ae",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 2,
+    "merges": 0,
+    "solver_calls": 1,
+    "solving_seconds": 1.0911e-05,
+    "gates_evaluated": 1,
+    "evaluating_seconds": 1.182e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 2,
+    "clauses": 1,
+    "seconds": 0.006729335,
+    "loading_seconds": 0.001028582,
+    "decoding_seconds": 0.000151444,
+    "encoding_seconds": 1.735e-05,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.007
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.ByteBuffer.order(Ljava/nio/ByteOrder;)Ljava/nio/ByteBuffer;@jdk-21.0.13 (java.nio.ByteBuffer.order(java.nio.ByteOrder) at org.apache.avro.Conversions$DurationConversion.fromFixed:172). With --gaps assume it assumes instead that java.nio.ByteBuffer.order(java.nio.ByteOrder) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption",
+   "asPredicted": false
+  },
+  {
+   "id": "A4.1-millis",
+   "side": "fix",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 0.041,
+   "cpuSeconds": 0.031,
+   "peakBytes": 35950592,
+   "exit": 1,
+   "raw": "A4.1-millis-fix.json",
+   "rawSha256": "b07238db16c90e59f8c6dc6fc58272a4daf79c0a599584b3d814b53e8ed91050",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 2,
+    "merges": 0,
+    "solver_calls": 1,
+    "solving_seconds": 1.616e-05,
+    "gates_evaluated": 1,
+    "evaluating_seconds": 1.232e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 2,
+    "clauses": 1,
+    "seconds": 0.007066537,
+    "loading_seconds": 0.001218958,
+    "decoding_seconds": 0.000161855,
+    "encoding_seconds": 2.8154e-05,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.007
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.ByteBuffer.order(Ljava/nio/ByteOrder;)Ljava/nio/ByteBuffer;@jdk-21.0.13 (java.nio.ByteBuffer.order(java.nio.ByteOrder) at org.apache.avro.Conversions$DurationConversion.fromFixed:172). With --gaps assume it assumes instead that java.nio.ByteBuffer.order(java.nio.ByteOrder) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption",
+   "asPredicted": false
+  },
+  {
+   "id": "A4.1-point",
+   "side": "fix",
+   "role": "positive",
+   "predicted": "established",
+   "seconds": 0.031,
+   "cpuSeconds": 0.03,
+   "peakBytes": 36003840,
+   "exit": 1,
+   "raw": "A4.1-point-fix.json",
+   "rawSha256": "5841c91c8a4b233a983e093625d156dfa848a0b0c6ccd33a829db75dbaf6d214",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 3,
+    "merges": 0,
+    "solver_calls": 2,
+    "solving_seconds": 1.9577e-05,
+    "gates_evaluated": 64,
+    "evaluating_seconds": 4.167e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 65,
+    "clauses": 94,
+    "seconds": 0.006170776,
+    "loading_seconds": 0.001119541,
+    "decoding_seconds": 0.000180319,
+    "encoding_seconds": 8.0218e-05,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.006
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.ByteBuffer.order(Ljava/nio/ByteOrder;)Ljava/nio/ByteBuffer;@jdk-21.0.13 (java.nio.ByteBuffer.order(java.nio.ByteOrder) at org.apache.avro.Conversions$DurationConversion.fromFixed:172). With --gaps assume it assumes instead that java.nio.ByteBuffer.order(java.nio.ByteOrder) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption",
+   "asPredicted": false
+  },
+  {
+   "id": "A4.2",
+   "side": "fix",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 0.031,
+   "cpuSeconds": 0.03,
+   "peakBytes": 35704832,
+   "exit": 1,
+   "raw": "A4.2-fix.json",
+   "rawSha256": "5ca7f738c5108a52019ec39fb1880380f2fbcbabe6a78944b8d1ede854fae494",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 2,
+    "merges": 0,
+    "solver_calls": 1,
+    "solving_seconds": 1.2573e-05,
+    "gates_evaluated": 1,
+    "evaluating_seconds": 1.433e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 2,
+    "clauses": 1,
+    "seconds": 0.006197526,
+    "loading_seconds": 0.000869111,
+    "decoding_seconds": 0.000113743,
+    "encoding_seconds": 1.7144e-05,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.006
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.ByteBuffer.order(Ljava/nio/ByteOrder;)Ljava/nio/ByteBuffer;@jdk-21.0.13 (java.nio.ByteBuffer.order(java.nio.ByteOrder) at org.apache.avro.Conversions$DurationConversion.fromFixed:172). With --gaps assume it assumes instead that java.nio.ByteBuffer.order(java.nio.ByteOrder) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption",
+   "asPredicted": false
+  },
+  {
+   "id": "A4.3",
+   "side": "fix",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 0.031,
+   "cpuSeconds": 0.025,
+   "peakBytes": 35958784,
+   "exit": 1,
+   "raw": "A4.3-fix.json",
+   "rawSha256": "1ce8d83fa5d446ae7a1e0f01a99aaceca03bb4d0039b535975b2c8cdf4ce289f",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 2,
+    "merges": 0,
+    "solver_calls": 1,
+    "solving_seconds": 1.4307e-05,
+    "gates_evaluated": 1,
+    "evaluating_seconds": 1.272e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 2,
+    "clauses": 1,
+    "seconds": 0.006094153,
+    "loading_seconds": 0.000855886,
+    "decoding_seconds": 0.000120477,
+    "encoding_seconds": 1.2174e-05,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.006
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.ByteBuffer.order(Ljava/nio/ByteOrder;)Ljava/nio/ByteBuffer;@jdk-21.0.13 (java.nio.ByteBuffer.order(java.nio.ByteOrder) at org.apache.avro.Conversions$DurationConversion.toFixed:181). With --gaps assume it assumes instead that java.nio.ByteBuffer.order(java.nio.ByteOrder) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption",
+   "asPredicted": false
+  },
+  {
+   "id": "A4.n-swapped",
+   "side": "fix",
+   "role": "negative",
+   "predicted": "refuted",
+   "seconds": 0.031,
+   "cpuSeconds": 0.022,
+   "peakBytes": 35774464,
+   "exit": 1,
+   "raw": "A4.n-swapped-fix.json",
+   "rawSha256": "b52484a175a3b75098ecaad2be51b91d24846e7a756cc6d765bad2d7fc4e255e",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 2,
+    "merges": 0,
+    "solver_calls": 1,
+    "solving_seconds": 1.5029e-05,
+    "gates_evaluated": 1,
+    "evaluating_seconds": 1.513e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 2,
+    "clauses": 1,
+    "seconds": 0.00505318,
+    "loading_seconds": 0.001019551,
+    "decoding_seconds": 0.000125674,
+    "encoding_seconds": 1.8209e-05,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.005
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.ByteBuffer.order(Ljava/nio/ByteOrder;)Ljava/nio/ByteBuffer;@jdk-21.0.13 (java.nio.ByteBuffer.order(java.nio.ByteOrder) at org.apache.avro.Conversions$DurationConversion.fromFixed:172). With --gaps assume it assumes instead that java.nio.ByteBuffer.order(java.nio.ByteOrder) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption",
+   "asPredicted": false
+  },
+  {
+   "id": "A4.n-signed",
+   "side": "fix",
+   "role": "negative",
+   "predicted": "refuted",
+   "seconds": 0.031,
+   "cpuSeconds": 0.03,
+   "peakBytes": 35573760,
+   "exit": 1,
+   "raw": "A4.n-signed-fix.json",
+   "rawSha256": "a85051ba31625cf085cc14d51cd78a242a2971316beb06d952ebc544d0c618b2",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 2,
+    "merges": 0,
+    "solver_calls": 1,
+    "solving_seconds": 1.4307e-05,
+    "gates_evaluated": 1,
+    "evaluating_seconds": 1.223e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 2,
+    "clauses": 1,
+    "seconds": 0.007066557,
+    "loading_seconds": 0.001045504,
+    "decoding_seconds": 0.000163155,
+    "encoding_seconds": 1.9156e-05,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.007
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.nio.ByteBuffer.order(Ljava/nio/ByteOrder;)Ljava/nio/ByteBuffer;@jdk-21.0.13 (java.nio.ByteBuffer.order(java.nio.ByteOrder) at org.apache.avro.Conversions$DurationConversion.fromFixed:172). With --gaps assume it assumes instead that java.nio.ByteBuffer.order(java.nio.ByteOrder) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption",
+   "asPredicted": false
+  }
+ ]
+}

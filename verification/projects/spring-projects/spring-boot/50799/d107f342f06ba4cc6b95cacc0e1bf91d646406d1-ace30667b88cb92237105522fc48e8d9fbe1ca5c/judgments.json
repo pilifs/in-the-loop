@@ -1,0 +1,35 @@
+{
+ "results": [
+  {
+   "claim": "U35.5",
+   "outcome": "ask",
+   "title": "With include-overall-health=false the gRPC server still answers SERVING for its overall health",
+   "why": "The property now keeps Boot from updating the overall status. The status manager of gRPC starts with SERVING for it, and nobody changes that any more. A probe that names no service, as the gRPC probe of Kubernetes does by default, gets SERVING even if everything the application needs is down.",
+   "against": "Whoever sets the property probably asks for a service by name, and gRPC itself starts with this answer.",
+   "promise": {
+    "says": "You can set spring.grpc.server.health.include-overall-health to false to disable the overall server status health if you only want to provide service-specific health",
+    "url": "https://github.com/spring-projects/spring-boot/blob/ace30667b88cb92237105522fc48e8d9fbe1ca5c/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/io/grpc.adoc#L413",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever sets the property, for example to keep a mail server from being asked every few seconds, and has a probe without a service name",
+    "effect": "message",
+    "input": "unusual"
+   },
+   "attack": "no: the operator sets the property, and it only concerns what a probe is told",
+   "cause": "https://github.com/spring-projects/spring-boot/blob/ace30667b88cb92237105522fc48e8d9fbe1ca5c/module/spring-boot-grpc-server/src/main/java/org/springframework/boot/grpc/server/autoconfigure/health/AutoConfiguredHealthCheckedGrpcComponents.java#L71",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "include-overall-health; HealthStatusManager overall; grpc health overall SERVING. Issue 50791 is still open and about the same property, but not about this answer",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/OverallHealth.java",
+   "shows": "include-overall-health=false: SERVING",
+   "seen": "1a72e5aea19e"
+  }
+ ],
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24"
+}

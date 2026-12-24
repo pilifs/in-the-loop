@@ -1,0 +1,307 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+  "status": "open",
+  "title": null,
+  "first_prompt": "The VM for this machine just crashed abruptly because its host killed it due to running out of memory. We will put in a safeguard so this cannot happen again. In the meanwhile, help me recover the age",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-23T16:07:42.189Z",
+  "ended": "2026-12-24T17:10:38.152Z",
+  "duration_seconds": 90176,
+  "stats": {
+    "turns": 18,
+    "api_calls": 313,
+    "tool_calls": 546,
+    "tool_errors": 7,
+    "compactions": 0,
+    "peak_context_tokens": 461490,
+    "usage": {
+      "input_tokens": 634124,
+      "output_tokens": 206630,
+      "cache_read_input_tokens": 80720184,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 292,
+    "Bash": 251,
+    "request_user_input_async": 3
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T16:07:42.189Z",
+      "ended": "2026-12-24T17:10:38.152Z",
+      "turns": 18,
+      "api_calls": 313,
+      "usage": {
+        "input_tokens": 634124,
+        "output_tokens": 206630,
+        "cache_read_input_tokens": 80720184,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 461490
+    }
+  ],
+  "log": {
+    "sha256": "a6b7cee0062343fa9417e7307e884d05c76ce9be03c519400cf5608a77db23de",
+    "bytes": 3204154,
+    "lines": 2681,
+    "gzip_bytes": null,
+    "cutId": "b84202e10128838c81f0b24ee76323358cead7ef85098e31c92b55858a21ee8a",
+    "generation": 1,
+    "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "mmzvnlkplzxlxynkruytxooqwuqkuxmx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 3 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261224-142610-resolve-365762edf5d8-t4-build-the-jars-a, 20261224-142610-resolve-681fb7dde5fd-t2-build-the-jars-a, 20261224-142610-resolve-69f6107fe9ef-t5-build-the-jars-a. Each resolves a waiting request. 365762edf5d8 for 20261224-034700-proof-04-unicode-par-t4-landed-tests-efcea650; 681fb7dde5fd for 20261224-034700-proof-04-unicode-par-t2-landed-tests-dd3a4732; 69f6107fe9ef for 20261224-034700-proof-04-unicode-par-t5-landed-tests-4255b5ac. Admitted by the watcher of the proof-03-stateful-io run.",
+      "log_sha256": "f1f8a922eead11ee4496ee37bac2d51d556f04c2b13f36d22ea9474bf0ff1fbb"
+    },
+    {
+      "change_id": "uuvunvswvzmmlswpppnkspsltnrunlpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 4 passed",
+      "body": "Outputs applied for 4 of the 4 job(s). 20261224-083600-proof-03-unmodified-i5-05e5dbb8: passed: 1 passed step(s) in 3.7s, peak 275.9 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-083600-proof-03-unmodified-i7-2267e5c6: passed: 1 passed step(s) in 3.6s, peak 230.2 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-083600-proof-03-unmodified-t3-b03efa0b: passed: 1 passed step(s) in 6.9s, peak 199.9 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-135000-proof-03-unmodified-l4-592c7366: passed: 1 passed step(s) in 3.5s, peak 441.2 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "f1f8a922eead11ee4496ee37bac2d51d556f04c2b13f36d22ea9474bf0ff1fbb"
+    },
+    {
+      "change_id": "owptxvwqqnxvlknvnwlxqskwwnszlnmt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261224-150554-resolve-50e092bebf33-t5-build-the-jars-a. Each resolves a waiting request. 50e092bebf33 for 20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b. Admitted by the watcher of the proof-03-stateful-io run.",
+      "log_sha256": "7d8a0963f6bd9e3914b029edc3df8a22c9b05bbbc7ca92e566d66a3ff65f47c8"
+    },
+    {
+      "change_id": "ovynolspxvlryvoxrwtyvyvkyylzpkvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261224-150554-resolve-50e092bebf33-t5-build-the-jars-a: passed: 1 passed step(s) in 2m31s, peak 1.8 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "4c8dfbc59708b09d18e66f3bc78f54c0225594dd6c21d52a840f4801656b2426"
+    },
+    {
+      "change_id": "noxvyqzpurqpspwlzvsosrqvnlzrrvrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "59bdf6fc99189883ce191aa75aff8b2a3ea1bd7e019834415435453d4e71a9b4"
+    },
+    {
+      "change_id": "twpzmkxtqonpkvkwwtmzxvrllwxtoupy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "59bdf6fc99189883ce191aa75aff8b2a3ea1bd7e019834415435453d4e71a9b4"
+    },
+    {
+      "change_id": "yxtvnymylnqsykkkvovmttmmsqmnwtqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "7254b7cacf630748e930c614093232deb76b6a480c57eac4928081fc171ac0a1"
+    },
+    {
+      "change_id": "wmwrqvroxrylnrqtltxnyqvlqmuzokpk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 collected",
+      "body": "Collected by the shared verification keeper. Submitted again, because another commit had moved the line during the first attempt.",
+      "log_sha256": "91b9b802f28201c5c57417ea949cfab2c202045a0ed1f4fcbdf278b890629dcd"
+    },
+    {
+      "change_id": "nvpxktmwvvzxxuuowsovourmzkxyxkvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Accept a private setup handoff",
+      "body": "The watcher accepted prep-proof-04-unicode-parsing-804ab4ccb529 for its brief's ordinary turn.",
+      "log_sha256": "228742edca77fda881e59e0401c2fbdcdbfe1573c00f2ac66cb331bd392e2b9a"
+    },
+    {
+      "change_id": "wxtuzxpuwxssuzvkwxywmuszpzlvvkqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the cause of the memory growth and a Surefire bug",
+      "body": "AXE's reviewer found which change made the script grow without end: two jobs that supersede each other, listed again and again once the check for visited jobs is gone. The rules themselves are not affected.\n\nThe maintainers list gets one more row: Maven Surefire 3.6.0 runs no test when a part of the package name starts with java. The setup of brief 04 met it at JavaParser and got past it. The entry on shallow mirrors names the commit that fixes it.\n\nText only. The guide links and the quick tests that the change reaches pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f8006fa6105d5f7216a64101be29a0d7246d0e227b68614a34441107d594e682"
+    },
+    {
+      "change_id": "zopnqzltnwtvykpnkmqkpuuyzrpoqnor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261224-163404-resolve-14cae864d1c6-newest-releases-for. Each resolves a waiting request. 14cae864d1c6 for 20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb. Admitted by the watcher of the proof-03-stateful-io run.",
+      "log_sha256": "0aeef0d10fb7327e63cfbfc1ca8937dbbe9df796030ae1c04e07b8fc5b601c22"
+    },
+    {
+      "change_id": "ktnpnmxpsuptpynvxxsmqknqmnxvzmxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Note that the test behind the memory crash is fixed",
+      "body": "The test that grew without end when the cycle check was removed now stops at the second round. The entry names the commit and the reviewer's measurement. It stays open for the limit on scripts that a session starts by hand.\n\nText only. The guide links pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ab4d766023537b5812190066555f32d427f98d5c04f2d45efcfbaa1b25b2c474"
+    },
+    {
+      "change_id": "squoqsxlmzopnlnrxnxzmxkmuwypnupu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261224-151200-proof-03-related-t5-6f80d806: passed: 1 passed step(s) in 47.3s, peak 1.8 GiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-154000-proof-03-unseen-laws-u5-ae49238c: passed: 1 passed step(s) in 4m05s, peak 276.1 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-163404-resolve-14cae864d1c6-newest-releases-for: passed: 1 passed step(s) in 3.8s, peak 75.0 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "ceb93fedcf290d8a47029980fd68d07a5377eb38b88f55e326cf191f61d01851"
+    },
+    {
+      "change_id": "qymruslqsurrsyymzmkzorrlkrrqnslo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb: passed: 1 passed step(s) in 3.6s, peak 121.3 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "4915955aa3c8ceda9c756089dee4cc49e44149d6b6ce451b91bf903bb1c59faf"
+    },
+    {
+      "change_id": "xtqsltykmqrztswlyozzstzypvmyoxwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the Daybreak application open for the user in VF-153",
+      "body": "The user will likely apply for OpenAI's Daybreak access in the days after 2026-12-24. VF-153 now lists that as their open item instead of an undecided question, says that no agent applies and nothing waits for it, and closes once they have applied or decided against it. Checked with the quick tests of the change (27 tests, 77 saved cases) and the guide link check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a6b7cee0062343fa9417e7307e884d05c76ce9be03c519400cf5608a77db23de"
+    }
+  ],
+  "logs": {
+    "f1f8a922eead11ee4496ee37bac2d51d556f04c2b13f36d22ea9474bf0ff1fbb": {
+      "url": null,
+      "bytes": 1502957,
+      "lines": 1091,
+      "gzip_bytes": null,
+      "cutId": "2c4037f843df07068b05a87b4b6d5c0020194960b5282dda47b6894a10aa5be0",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "7d8a0963f6bd9e3914b029edc3df8a22c9b05bbbc7ca92e566d66a3ff65f47c8": {
+      "url": null,
+      "bytes": 1546100,
+      "lines": 1170,
+      "gzip_bytes": null,
+      "cutId": "cb544fb65d36c835a6175b307b820511de2b436afd97a6e97e93dabd2b31bcde",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "4c8dfbc59708b09d18e66f3bc78f54c0225594dd6c21d52a840f4801656b2426": {
+      "url": null,
+      "bytes": 1640957,
+      "lines": 1286,
+      "gzip_bytes": null,
+      "cutId": "465a01e5d575ea4dcdd4ec2de18b78b83b1401d5458a27526fee30637d01f1e1",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "59bdf6fc99189883ce191aa75aff8b2a3ea1bd7e019834415435453d4e71a9b4": {
+      "url": null,
+      "bytes": 1657059,
+      "lines": 1310,
+      "gzip_bytes": null,
+      "cutId": "3dd6fbd004676de7899851077dd3132b87e1080371be050d2343a94db9b88ec6",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "7254b7cacf630748e930c614093232deb76b6a480c57eac4928081fc171ac0a1": {
+      "url": null,
+      "bytes": 1867921,
+      "lines": 1450,
+      "gzip_bytes": null,
+      "cutId": "73de5942a05a9aee98d26248601c0a3ed73d70a4c8cf2789007676968e0ad391",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "91b9b802f28201c5c57417ea949cfab2c202045a0ed1f4fcbdf278b890629dcd": {
+      "url": null,
+      "bytes": 1893199,
+      "lines": 1476,
+      "gzip_bytes": null,
+      "cutId": "829dc29553f3fcb836b0ac8dabbf35b20f10419b793aa1845ea3c28d19490052",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "228742edca77fda881e59e0401c2fbdcdbfe1573c00f2ac66cb331bd392e2b9a": {
+      "url": null,
+      "bytes": 1906231,
+      "lines": 1493,
+      "gzip_bytes": null,
+      "cutId": "97f45251d7eb0ef0596f148617c23e2b656c672522fd668b5f1b29a3a49a27a2",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "f8006fa6105d5f7216a64101be29a0d7246d0e227b68614a34441107d594e682": {
+      "url": null,
+      "bytes": 1921465,
+      "lines": 1515,
+      "gzip_bytes": null,
+      "cutId": "a704f5c12f393268063e8bf439f12bd58568fc2274fdba882247d842de5f7a3f",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "0aeef0d10fb7327e63cfbfc1ca8937dbbe9df796030ae1c04e07b8fc5b601c22": {
+      "url": null,
+      "bytes": 2196392,
+      "lines": 1792,
+      "gzip_bytes": null,
+      "cutId": "a3be2d79f300a6a12c3c91225c3d66ef7bab24215bcd17a56e63f10b0b04c769",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "ab4d766023537b5812190066555f32d427f98d5c04f2d45efcfbaa1b25b2c474": {
+      "url": null,
+      "bytes": 2239865,
+      "lines": 1813,
+      "gzip_bytes": null,
+      "cutId": "a18b6374b51785db5f5f86c9348c03412a55357ea00d347db34ca1799500094e",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "ceb93fedcf290d8a47029980fd68d07a5377eb38b88f55e326cf191f61d01851": {
+      "url": null,
+      "bytes": 2260317,
+      "lines": 1840,
+      "gzip_bytes": null,
+      "cutId": "5ef2a894b00014396b52ab7e9b4a49f8b18005a70cbdc38ecc074b47f2f8c333",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "4915955aa3c8ceda9c756089dee4cc49e44149d6b6ce451b91bf903bb1c59faf": {
+      "url": null,
+      "bytes": 3141015,
+      "lines": 2612,
+      "gzip_bytes": null,
+      "cutId": "6d37af8d76044b1b2fa5f79ddd1e5880971ff1cbd6daf59984d2244b8e314fa6",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    },
+    "a6b7cee0062343fa9417e7307e884d05c76ce9be03c519400cf5608a77db23de": {
+      "url": null,
+      "bytes": 3204154,
+      "lines": 2681,
+      "gzip_bytes": null,
+      "cutId": "b84202e10128838c81f0b24ee76323358cead7ef85098e31c92b55858a21ee8a",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

@@ -12,31 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-24T18:41:40.559Z",
-  "duration_seconds": 125194,
+  "ended": "2026-12-24T20:01:23.891Z",
+  "duration_seconds": 129977,
   "stats": {
-    "turns": 25,
-    "api_calls": 1031,
-    "tool_calls": 1442,
-    "tool_errors": 22,
+    "turns": 26,
+    "api_calls": 1061,
+    "tool_calls": 1479,
+    "tool_errors": 24,
     "compactions": 13,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 2118,
-      "output_tokens": 2280571,
-      "cache_read_input_tokens": 360924807,
-      "cache_creation_input_tokens": 6684820
+      "input_tokens": 2186,
+      "output_tokens": 2315174,
+      "cache_read_input_tokens": 368787418,
+      "cache_creation_input_tokens": 6746550
     }
   },
   "tools": {
-    "Bash": 1403,
+    "Bash": 1436,
+    "SendMessage": 10,
     "Read": 9,
-    "SendMessage": 8,
-    "ToolSearch": 8,
+    "ToolSearch": 9,
     "Write": 7,
     "TaskStop": 5,
-    "Agent": 1,
-    "ListAgents": 1
+    "ListAgents": 2,
+    "Agent": 1
   },
   "files_touched": [
     "llm-dlc/tools/landing_record.py",
@@ -233,24 +233,24 @@
     {
       "index": 13,
       "started": "2026-12-24T18:15:13.314Z",
-      "ended": "2026-12-24T18:41:40.559Z",
-      "turns": 0,
-      "api_calls": 37,
+      "ended": "2026-12-24T20:01:23.891Z",
+      "turns": 1,
+      "api_calls": 67,
       "usage": {
-        "input_tokens": 74,
-        "output_tokens": 46001,
-        "cache_read_input_tokens": 6670682,
-        "cache_creation_input_tokens": 211849
+        "input_tokens": 142,
+        "output_tokens": 80604,
+        "cache_read_input_tokens": 14533293,
+        "cache_creation_input_tokens": 273579
       },
-      "peak_context_tokens": 233400
+      "peak_context_tokens": 295130
     }
   ],
   "log": {
-    "sha256": "66a7f848c4150e3e03cf2a09c08d0177afd036b29c9e0ee3c147c63643b33661",
-    "bytes": 14870470,
-    "lines": 9975,
+    "sha256": "4f124711c3047cc15835de3f8d1fc06b2560384b7906eaf1003b034baed68cdd",
+    "bytes": 15081124,
+    "lines": 10231,
     "gzip_bytes": null,
-    "cutId": "2bfbc42df6b601fedda9b4612f7f7e535a1e7c9664cf4eddde744e691a929022",
+    "cutId": "2b1bcff8d715e9efedff376e1b144151033fb030db4eff10a01d281fb8e5459a",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -421,6 +421,14 @@
       "summary": "Follow each change of a history's form with a different one",
       "body": "The review had shown what the simulated power cuts missed: another command after one that failed. An ordinary write is one such command. The new scenario `one-file/forms` has the others: `upgrade`, `downgrade` and `pack`, with and without `--free`. With `--leave`, each of them is killed or fails at every point, and a different one comes next. It found nothing.\n\nOne test of the Python client gave a new program 0.3 seconds to start and answer. On a busy machine that was too short in 4 of 80 runs. It has 5 seconds now.\n\nVerified: the scenario in both ways, with 125,749 simulated disks, 484 kills and 102 failed syncs, and nothing was lost or refused. The changed test passes 80 of 80 times at the lowest priority on the same machine.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "66a7f848c4150e3e03cf2a09c08d0177afd036b29c9e0ee3c147c63643b33661"
+    },
+    {
+      "change_id": "mxnxnmwmnsznosyvxuyvossvqrlxnqkw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line into the series for faster itl writes",
+      "body": "The series is to land after AXE's, and its tests have to pass on the merged state. This brings in the line at 8be0c331b561, 402 commits since the series began.\n\nOnly two generated files clashed, the test inventory and one session's log manifest. `merge_resolution.py resolve` settled both, and the manifest lists the commits of both sides. The daily backup, its test and the operating notes were changed on both sides too. There the result is exactly this series' change on top of the line. Nobody else changed `engine/`.\n\nThe slow tests run on this revision after the commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4f124711c3047cc15835de3f8d1fc06b2560384b7906eaf1003b034baed68cdd"
     }
   ],
   "logs": {
@@ -592,6 +600,15 @@
       "lines": 9975,
       "gzip_bytes": null,
       "cutId": "2bfbc42df6b601fedda9b4612f7f7e535a1e7c9664cf4eddde744e691a929022",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "4f124711c3047cc15835de3f8d1fc06b2560384b7906eaf1003b034baed68cdd": {
+      "url": null,
+      "bytes": 15081124,
+      "lines": 10231,
+      "gzip_bytes": null,
+      "cutId": "2b1bcff8d715e9efedff376e1b144151033fb030db4eff10a01d281fb8e5459a",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
       "generation": 1
     }

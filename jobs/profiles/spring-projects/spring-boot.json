@@ -1,9 +1,17 @@
 {
   "schema": "itl-build-profile/v1",
   "repository": "spring-projects/spring-boot",
-  "note": "Spring Boot's build resolves milestone and snapshot modules from repo.spring.io, as Spring Framework's does. verification-intake-fast-follow-10 made #52368 ready at the level builds with the one setting below, which it kept in the case because its brief left jobs/ alone (its J16 names this file).",
+  "note": "Spring Boot's build resolves milestone and snapshot modules from repo.spring.io, as Spring Framework's does. verification-intake-fast-follow-10 made #52368 ready at the level builds with the one setting below, which it kept in the case because its brief left jobs/ alone (its J16 names this file). The JDK rule was proposed by five setups (first boot-u21-u25-diagnostics J4 on 2026-12-22, last boot-u46-u50-customization J3): the 3.5 line's wrapper names Gradle 8.14, which does not run on Java 25, and its .sdkmanrc names Java 17.",
   "tool": "gradle",
   "jdk": 25,
+  "jdkRules": [
+    {
+      "when": {
+        "gradleMatches": "(?m)^version=3\\.5\\."
+      },
+      "jdk": 17
+    }
+  ],
   "repositories": [
     "https://repo.spring.io/milestone/",
     "https://repo.spring.io/snapshot/"

@@ -1,0 +1,498 @@
+--- /dev/null
++++ b/verification/setups/proof-03-stateful-io/out/I3/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "I3", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [], "runtime": {"jimfs": {"entries": 9, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["com.google.common.jimfs.JimfsInputStreamTest", "com.google.common.jimfs.JimfsUnixLikeFileSystemTest"], "reports": 2, "revision": "0e5725b4d44ec51d54fba15336aa23147c1bedc7", "skipped": 0, "step": "fix", "tests": 116}
+--- /dev/null
++++ b/verification/setups/proof-03-stateful-io/out/I3/landed-tests/artifacts-fix.json
+@@ -0,0 +1,240 @@
++{
++ "bindingControl": {
++  "archive": "jimfs-HEAD-SNAPSHOT.jar",
++  "changed": null,
++  "differences": {
++   "added": [],
++   "changed": [
++    "com/google/common/jimfs/JimfsInputStream.class"
++   ],
++   "removed": []
++  },
++  "entry": "com/google/common/jimfs/JimfsInputStream.class",
++  "holds": true,
++  "repacked": "entries"
++ },
++ "case": "I3",
++ "changedSources": [
++  "com/google/common/jimfs/JimfsInputStream"
++ ],
++ "how": "maven on 21.0.13+9-LTS",
++ "jars": [
++  {
++   "bytes": 214268,
++   "changedClasses": {
++    "com/google/common/jimfs/JimfsInputStream.class": "43f11611814faa8a8597b2a9f4fece1abe8244af3ad6ac4056bf15e36e89bba9"
++   },
++   "entries": {
++    "count": 138,
++    "sha256": "dbab19494a010e9ca5b2a722f9690d968d46dac3e8617806b91ee9add29acc09"
++   },
++   "members": {
++    "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/MANIFEST.MF": "fa871b4de42bc061c541f97b0a4efe18a3f694aef99fbc946b358bc77d44ecc5",
++    "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/com.google.jimfs/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/com.google.jimfs/jimfs/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/com.google.jimfs/jimfs/pom.properties": "6fafb9a71661c1f4fb68e8879210a4af489d6649f8eb546ae084b7d2db3c1ed0",
++    "META-INF/maven/com.google.jimfs/jimfs/pom.xml": "a252897e5144f02ba6107ffeba29fc7d6c4cae05654dfd3cdac156cfaaa4ccbd",
++    "META-INF/services/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/services/java.nio.file.spi.FileSystemProvider": "e4e0b6a72883dc41c5d05a11d944cf8527d6a0ebbdf948f47037a1ba84bc6dae",
++    "com/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "com/google/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "com/google/common/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "com/google/common/jimfs/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "com/google/common/jimfs/AbstractAttributeView.class": "d31483b65e6ea7d8c5338303d7218a3946d6bdce26a2b83e19c9e4f1b48ec160",
++    "com/google/common/jimfs/AbstractWatchService$Event.class": "c2797b23862de5b429a8ae1284c5b58c704735c3296796b4f6a332d36662fd04",
++    "com/google/common/jimfs/AbstractWatchService$Key$State.class": "f2ce67814cce29cfe9b1fe204042e22f62c93cefd9f51ff569fd8b8a91633fc5",
++    "com/google/common/jimfs/AbstractWatchService$Key.class": "93e2de3f8380a22519d87f5dc4ee380561fa573a0ad7ebb965d009454e8b1d4b",
++    "com/google/common/jimfs/AbstractWatchService.class": "79ead6bf52f476559a4e0248af9f64ea7ac38bee92c3b7534431400461c2a483",
++    "com/google/common/jimfs/AclAttributeProvider$View.class": "09bb415f37f10b01298e219045640d9ecb77af52bce54f27f006e8267c42ba02",
++    "com/google/common/jimfs/AclAttributeProvider.class": "1ff1c7fb81fc601dcf576bda0d7d14e40144081ad8857f59119513ca4f66d359",
++    "com/google/common/jimfs/AttributeCopyOption.class": "99928298e27ab6c2260246cb4046565bea3317cb6feb3f35633bf576a0571b46",
++    "com/google/common/jimfs/AttributeProvider.class": "8949713014bdb1e0682ba14b73b95791dc7cb1ded19bcab692fce755b830e185",
++    "com/google/common/jimfs/AttributeService$1.class": "a9614dd9874713b1999bc66d02965f81f68326564ebea8b5f6413eca20e9cb45",
++    "com/google/common/jimfs/AttributeService$SimpleFileAttribute.class": "a6768e0177a0dd984dd7036552b64c178d09475b0a5bcab1d6218fc0adf73fdd",
++    "com/google/common/jimfs/AttributeService.class": "4ca6cf36b6864eb9c1a981b7c3e0a8b11fd99b55857f6100da9b5db8218c0f4a",
++    "com/google/common/jimfs/BasicAttributeProvider$Attributes.class": "0be426ae36cd4bad090a21fe4488a939eb39d1e409ad5a8cc8bf6acadf21ad4d",
++    "com/google/common/jimfs/BasicAttributeProvider$View.class": "83f2f60abc4a4aa4acd10a4fea7c0c86b84b3f3e2a5b9fa0c09d3fd450ce546c",
++    "com/google/common/jimfs/BasicAttributeProvider.class": "333273524d72bcccf19ee97738ea089d1ad61939b644acc03baf0001e7d040e9",
++    "com/google/common/jimfs/Configuration$1.class": "983f1e0516102acf3b5afdcb98f16a6da57c51ac292174701a7068b5b7cc7e7e",
++    "com/google/common/jimfs/Configuration$Builder.class": "fca379d63bad01bfcc7281586581177cdbafe7bb94e24283ccb9d4a8897620e0",
++    "com/google/common/jimfs/Configuration$OsxHolder.class": "6acd71fc5a89cb923d43470017830566d280fb44e4649445e50bc82ea6c09f33",
++    "com/google/common/jimfs/Configuration$UnixHolder.class": "9f33995908974ddbcc5acb66e33316f9a8fc0a10f9d25ec7ff3217e509765006",
++    "com/google/common/jimfs/Configuration$WindowsHolder.class": "2fd09ca6a9e8487d607c9d6e1b531063ad278333055b2a1d5da7acf0332a8885",
++    "com/google/common/jimfs/Configuration.class": "14ca889ed60b16f9bf91f8c4d279ac66d623bde22d350c65e741bb0ce0485101",
++    "com/google/common/jimfs/Directory$1.class": "f5ea5c4e716afdf19d911130881de6b0a7ddd8cdd8953b6e40116d144fb04c45",
++    "com/google/common/jimfs/Directory.class": "f4b42e218495752eeb01c5e284ae001c9f608c3eed16e7939d201e6e6ebbea5a",
++    "com/google/common/jimfs/DirectoryEntry.class": "c26b328fe65ad7e292f22f31546c5970be1ea490b4f188cc0b0048d894f54b82",
++    "com/google/common/jimfs/DosAttributeProvider$Attributes.class": "a5c0ff09da9fcce60af2f8cdc52cedeb73dd3f0346494d3c82fddc9314679687",
++    "com/google/common/jimfs/DosAttributeProvider$View.class": "bde27aa7779d62720235ab20ec20d05ec77dd37aa0d2a1190848994646c88cfe",
++    "com/google/common/jimfs/DosAttributeProvider.class": "a109fd64ae3856b79b1d6f5ea9c449dd704b142146159702a19cf1296fc26687",
++    "com/google/common/jimfs/DowngradedDirectoryStream.class": "891543eff97bc941d58999b12937bb1343306a15bc15b5de01d9b97c218846c5",
++    "com/google/common/jimfs/DowngradedSeekableByteChannel.class": "fd32cb564d063b68aafd377e73744f720c11df9b5f8d51a1f6755eb9af9c4707",
++    "com/google/common/jimfs/Feature.class": "dc36273434105d40b33b3809a1a6f2c04fcbce8c6118a0a8d9a1a2a66fbb7ff1",
++    "com/google/common/jimfs/File.class": "e4d4706a2f353cd4c30dbce21f778838a2878694a8260fa10ce690787ac9f45c",
++    "com/google/common/jimfs/FileFactory$1.class": "afd978af26a35753c5dc0150501380582c6f091b57d158790c6814848de133e6",
++    "com/google/common/jimfs/FileFactory$DirectorySupplier.class": "bc43847be3ba9ad831655da837aebca7fb02bd61aa1297ff283f0112c348a63b",
++    "com/google/common/jimfs/FileFactory$RegularFileSupplier.class": "2c471d35c98788a5714b8f6e51d692952c6ccd16d612c19f0a07cce35fe6d2d9",
++    "com/google/common/jimfs/FileFactory$SymbolicLinkSupplier.class": "28a9ebd5cb504d2feeaef415a83aaa002dc3d27c1ac0a4864416355b2d52eb1c",
++    "com/google/common/jimfs/FileFactory.class": "bda2371d85ca5c111ac6db317302696fb14a8916eaba2b7e968ee7643e91ab53",
++    "com/google/common/jimfs/FileLookup.class": "1af9ed629d74aa6196cc4b824c5d36ee474bb86cfc6c3d27b2f97c49c6a6cea1",
++    "com/google/common/jimfs/FileSystemState.class": "6bb81723acc4dcc60872ec04011027b72003c17ad8096feff099227566d2792d",
++    "com/google/common/jimfs/FileSystemView$1.class": "30b7ea03cb8a234002dd6fb34184c7e73bcbf5d41ad3fcb4a080c3f5ddc98051",
++    "com/google/common/jimfs/FileSystemView$DeleteMode.class": "c9fd7ae74095cd9e0f9972c7e2181d06c84309d757c7da1ca0825bcf37946977",
++    "com/google/common/jimfs/FileSystemView.class": "7d4079e6c3da73d431c5e011bd98ecd179ca1f8302d7989de8dd21c7d7f7c328",
++    "com/google/common/jimfs/FileTimeSource.class": "4244758f64d53a6adc6e11a35bf2d7e6f83ddc9e1faa1751a2d18c1567710e25",
++    "com/google/common/jimfs/FileTree.class": "5400371c728d9a754a86587ec8896b0f9d184a5d94f138537221037484def781",
++    "com/google/common/jimfs/GlobToRegex$1.class": "c5c3c953bb62a56a55509f4f3a4d4fafc0155e23aff1ebfb153175df9171dd79",
++    "com/google/common/jimfs/GlobToRegex$2.class": "39deba98dc1dde8b96280094fccd1e97e812d75c9546c80de6e6ffbf699a24aa",
++    "com/google/common/jimfs/GlobToRegex$3.class": "899168cc6bd09d80001e36a5725dd2af75018ee4cc4e0d162ebd292027d1b3aa",
++    "com/google/common/jimfs/GlobToRegex$4.class": "9014275bdfeb11279af3352cc9c96515926a8d8dcf26eed56b5445f8ea6e39e7",
++    "com/google/common/jimfs/GlobToRegex$5.class": "02a31dfd0ab5cbc4c5add1b714b89b230925e5b41f341c433ef24e58f359a0d3",
++    "com/google/common/jimfs/GlobToRegex$6.class": "7f1da6ca9348516d9825d100510a120f1614443e9e32e063a8969e631111bc67",
++    "com/google/common/jimfs/GlobToRegex$State.class": "a4f9fa81dcb05ea7037c06c58567e2ffad8e6fad7d549538363873df14f48f93",
++    "com/google/common/jimfs/GlobToRegex.class": "db72d86f6200690cd6f78ca1c436afb2547b07683b47bb9d62664325ba6c751d",
++    "com/google/common/jimfs/GuardedBy.class": "caacc6fc94d622728a252b3daf40580318f7100d071c2efbe4434d7d0fc004ef",
++    "com/google/common/jimfs/Handler.class": "f442eaf465259e92e4c839a8073df5eafdf7c5bd8e078da35453dd2e0e12797c",
++    "com/google/common/jimfs/HeapDisk.class": "f6c11bff24edade34e8a1793c349ac78ebb4d9023a064875a086eb45315ea222",
++    "com/google/common/jimfs/InternalCharMatcher.class": "74ac294c55af57ffabf6eee31f2e7cb7b8f9e12dc016db1be9f14031429a0ed4",
++    "com/google/common/jimfs/Java8Compatibility.class": "7c853bb6aba50b29bd151e620e03b015d285591329f37220038f3f2531c2cbe5",
++    "com/google/common/jimfs/Jimfs.class": "d8ea546febbfca0cf41296af0ce05871f639451075ee23e7f18e3c80fe52eec5",
++    "com/google/common/jimfs/JimfsAsynchronousFileChannel$1.class": "cc4d6038669b6cbfee6c47d1e23f082e17b21a9d85a32eb39ae63799cf1ac547",
++    "com/google/common/jimfs/JimfsAsynchronousFileChannel$2.class": "0c239e68609e330e361025f7b6299c862838a0b723f2d5ef9e7d294182689b2e",
++    "com/google/common/jimfs/JimfsAsynchronousFileChannel$3.class": "240b8030c79df685528976028610550526b2b8b13dd64b9103aed034bea38902",
++    "com/google/common/jimfs/JimfsAsynchronousFileChannel$CompletionHandlerCallback.class": "2d4eb45799d9e0b3b5e11d0f82746b33105c7e282d2b22e7a548a4d1ed98f0ab",
++    "com/google/common/jimfs/JimfsAsynchronousFileChannel.class": "37b815c2795f44667d73a178dd835ddd29c88ea204e9cfb807694fc1cda8e019",
++    "com/google/common/jimfs/JimfsFileChannel$FakeFileLock.class": "8368985dde2df5ba09b6eba1b6a2dd49290ddd5315feeae613f90d725ff017db",
++    "com/google/common/jimfs/JimfsFileChannel.class": "88363823fffae1bff79a9a0d74f2d653afed579ad63c48b4d11ff3891c9e6941",
++    "com/google/common/jimfs/JimfsFileStore.class": "8e068cd3f00bc002c8208e26ceb3d649d8a159f6b4a3cefa42ee03fecd34c847",
++    "com/google/common/jimfs/JimfsFileSystem$1.class": "dd390a2a1f44b587b880072dbb0356c84a59d63659993bd5fcbec6503f150996",
++    "com/google/common/jimfs/JimfsFileSystem.class": "ddd969b4615ec7bd5b2b5ae23591cbf00e667674e852142e4ca7a8de344e491a",
++    "com/google/common/jimfs/JimfsFileSystemProvider.class": "2db0944614d4833da0fb1253404e8ef4f359e33bedde4825c40655a3aba0d7be",
++    "com/google/common/jimfs/JimfsFileSystems$1.class": "0755633def0ee6b54fc3d079e3229fffc027e44b3ead18e8fbc2328788e5ddc8",
++    "com/google/common/jimfs/JimfsFileSystems.class": "282ee816e4ffd0689a8e56d11dad1ff4076dfcdaedabba6deee65a2e5cc57e91",
++    "com/google/common/jimfs/JimfsInputStream.class": "43f11611814faa8a8597b2a9f4fece1abe8244af3ad6ac4056bf15e36e89bba9",
++    "com/google/common/jimfs/JimfsOutputStream.class": "6fd7ebe572c07e01394fb4dc58c11cefbc007cd673c79f8f7d8e69c4f3b61461",
++    "com/google/common/jimfs/JimfsPath$1.class": "62abdc4fb84501bb054593956be0e1efbc2a8a41685aec4c54878e2aa17576f7",
++    "com/google/common/jimfs/JimfsPath.class": "8bca7fb247152ad1c584a682e5bca2508970abe1f10c0d1985d894b3da2ee835",
++    "com/google/common/jimfs/JimfsSecureDirectoryStream$1.class": "76e28fbad5b49e1807c6ce99203b5c2459d1ed6181425b7506cc37bf82e0da2a",
++    "com/google/common/jimfs/JimfsSecureDirectoryStream$2.class": "fa1183b90f12003d94e27522e3977cec18b6ca839dcb6c82383a9b06a30939e1",
++    "com/google/common/jimfs/JimfsSecureDirectoryStream$DirectoryIterator.class": "8f920724beddef2bb8341bb45f69da6bb10c1e29251d62ba0c4b53c38c0fa6b3",
++    "com/google/common/jimfs/JimfsSecureDirectoryStream.class": "2e359595cf0d7b41e1cf56ac530a29e02255901f074ca253088519c303345b95",
++    "com/google/common/jimfs/Name.class": "8ae76001bec72590af0e14deab622c52ef4df752278c15605b66d29ddaf663ce",
++    "com/google/common/jimfs/Options.class": "dde1ed92f24bdcd0eff292dfacd641dabfa996a46405cac81cebe6266674ba5c",
++    "com/google/common/jimfs/OwnerAttributeProvider$View.class": "e4e17d40589abb669861a0fa55cbfbea6880507940847ce8b1e4400194a2b37a",
++    "com/google/common/jimfs/OwnerAttributeProvider.class": "ac33e0c9ef5ca7668fbd8c4b97bc6f476c829e538c10cc62f9b1026628287e9d",
++    "com/google/common/jimfs/PathMatchers$1.class": "0952e063a3b38369b29e5108aba4afd21d033d96b4c817fe60998212387c3459",
++    "com/google/common/jimfs/PathMatchers$RegexPathMatcher.class": "18dcf45584ed1bc00890628e70d9efa0c407c2f43bbce408e38c3cbc9c85ca49",
++    "com/google/common/jimfs/PathMatchers.class": "96ef3448a8d31579852ad22a8581f0aef4e54599dfa82b833ee5c7a569d7d9ed",
++    "com/google/common/jimfs/PathNormalization$1.class": "6309b603da0a7d7cf6cfce1db21516fed416c90602cf842ba82f93c9416e90ad",
++    "com/google/common/jimfs/PathNormalization$2.class": "9ea4b1dc4b6f8877bb91a3d281ed0b33cbd090d47ed7e7e767fe51caee9202fe",
++    "com/google/common/jimfs/PathNormalization$3.class": "9474dad0c54fbc1a484d24b2d3d176f5b863a329209f531e15d7af2b488d3424",
++    "com/google/common/jimfs/PathNormalization$4.class": "d31dbfaedad56e69a597cb03e07791bc973c9486f405d75d377a3b7dd5045f62",
++    "com/google/common/jimfs/PathNormalization$5.class": "3f3877db2ff8dc0ec6826c204d2197af3cb185cf6391ff102d3a1a5a7519f2a6",
++    "com/google/common/jimfs/PathNormalization.class": "b60cc09083fc4a0c0dad735feaaa91be70805672af243b7d0ffad65ab9c1231e",
++    "com/google/common/jimfs/PathService$1.class": "1275aad48d09fece5b45a7301caa14463fd7aeb01db895cca2c9fd3ebe21775b",
++    "com/google/common/jimfs/PathService.class": "e271d6a232bbc142f6eeada965397e2c35723ea44480c4820678c446d2430f57",
++    "com/google/common/jimfs/PathType$ParseResult.class": "e73a8511339ca4f24d75504831d3a6d76555cdeb496fca7c9e2724546efd2328",
++    "com/google/common/jimfs/PathType.class": "e2d0ec5020dc8fe47a6ad3610b24310147e1aa5326ff5961fb3a22c49eb76d08",
++    "com/google/common/jimfs/PathURLConnection.class": "b360374df023e93b73d05e02b58493a1ff2fe721157ef11370ec347449282905",
++    "com/google/common/jimfs/PollingWatchService$1.class": "6dbb9eec2478233d693767643dbe28427b289d3cafb685fb1c2dea095e805d4f",
++    "com/google/common/jimfs/PollingWatchService$Snapshot.class": "c2a6fe2e6c8098c32230ba839ad9dd9b49d295fd6fb778b305d6b078f2fa905d",
++    "com/google/common/jimfs/PollingWatchService.class": "2245879b09735886fb6268d016a9212f4a92521a41ec2f2a8ceebd43bd4fc2cd",
++    "com/google/common/jimfs/PosixAttributeProvider$Attributes.class": "53a4ceb9838a15180f8f0a4f3eff3b3c613c4f5488b74d2b54b560073ce99024",
++    "com/google/common/jimfs/PosixAttributeProvider$View.class": "8e385b6e7e412137052b5efe06cd1de55cc1cec0bc7f29ec245f6f6bff2906a5",
++    "com/google/common/jimfs/PosixAttributeProvider.class": "c0970c104d9017e331864a3df4c5e193a1c7a2f74b3128a4c9e90a807ab59e65",
++    "com/google/common/jimfs/RegularFile.class": "db2c79fcd3302d658ae1e07d0795c310eaa393d8c300b1a05a9260f377c93d93",
++    "com/google/common/jimfs/StandardAttributeProviders.class": "3d0d186cf1e79b273bb7f6c3e29fa31ce20526f142c68667d49e76ccf1112355",
++    "com/google/common/jimfs/SymbolicLink.class": "0bfac7a42ca99e3aea47f9d1f97a195ccd47e47ee11e3201c7506c0ad6a26c58",
++    "com/google/common/jimfs/SystemFileTimeSource.class": "2d50d1199aff4db57422e42b47498f94759e80d7ead1eea74386b8b2b2691f16",
++    "com/google/common/jimfs/SystemJimfsFileSystemProvider$1.class": "d30174df11caa0d3471e28cfd3c13298d91cad5fcfdfb6bc2c192d7768c93cb0",
++    "com/google/common/jimfs/SystemJimfsFileSystemProvider.class": "d13f96079ff818f4a3a5e4572dfecaf0fa575b705dc610cb7f90e628cdcae22b",
++    "com/google/common/jimfs/UnixAttributeProvider$1.class": "bc01eb1dfcfc22857dbf69b88704d01e4e6a79e4a81060a8039592f76f6990aa",
++    "com/google/common/jimfs/UnixAttributeProvider.class": "4215ce1e566b980c0c52a19c833eacb1840c6b204406aae5f62fa12bb392eaf1",
++    "com/google/common/jimfs/UnixFileAttributeView.class": "0dcf12b278937307d4ae37210463cf63689d2c18e7fb752fe680f2093ffde8be",
++    "com/google/common/jimfs/UnixPathType.class": "ff65591b07a211d76a2d686ee60b9fee6839e0909b3f2662aead5a2e8b765141",
++    "com/google/common/jimfs/UserDefinedAttributeProvider$View.class": "9625bcedd4a6c1ef73b13e45bb6e0c16f018d4a4b10fd94d1cfc6d1bb7360a33",
++    "com/google/common/jimfs/UserDefinedAttributeProvider.class": "e242a338cc43c64ca4bf6cbc938bb9dac27578c0537a26c98bce88d578e8c6c4",
++    "com/google/common/jimfs/UserLookupService$1.class": "d005956c40fd0045d9257b8a8b5d303c0f48116cb795985443721a092097a8a7",
++    "com/google/common/jimfs/UserLookupService$JimfsGroupPrincipal.class": "f5e307f45078da8282a54c478463e93b2f4c385a5b78e5cf4363934461f5bf8f",
++    "com/google/common/jimfs/UserLookupService$JimfsUserPrincipal.class": "f484e0ce32c4209ee2a090d59d2aa698dbc625b004709a631772c5a62cb89b00",
++    "com/google/common/jimfs/UserLookupService$NamedPrincipal.class": "da79e9df98b65fabdcba0e0d2d7eb35fddd8ce6f43e4c46cc1377469558ab7be",
++    "com/google/common/jimfs/UserLookupService.class": "bca42af949e4638d2656f342e3f4f2ca8589bba56f4b7513f8ad70cb7ac6765b",
++    "com/google/common/jimfs/Util.class": "5f1f2b4c254d5d38671cefde9262216bb772fa46b62451f132c21becd26069db",
++    "com/google/common/jimfs/WatchServiceConfiguration$1.class": "6c6fed82fa27f2992885cf558c5b14dcdbe77a088f155af7326b455670eba392",
++    "com/google/common/jimfs/WatchServiceConfiguration$PollingConfig.class": "760b97665ffaa0dda51dfec4d2477a1a4ecf1c97c50b515a8cab4cfc469ea8ce",
++    "com/google/common/jimfs/WatchServiceConfiguration.class": "b39f7bd6cd546ee43ae8a99e883ca3a822c723018afee7bb9edf43c3732a6252",
++    "com/google/common/jimfs/WindowsPathType.class": "4e4abc8ccb32d9624a06f8b778582c496cc5ec0ca4cc190975118172ddab588e",
++    "com/google/common/jimfs/package-info.class": "9c750ef5ad6f1280a650421748144155f729df2e3b7806730f4ad017bda17da5"
++   },
++   "name": "jimfs-HEAD-SNAPSHOT.jar",
++   "sha256": "e1c4e0b1ee3091433d913fa2c5a1919522e07cf6a88decb7e3e0a35be318c13c"
++  }
++ ],
++ "revision": "0e5725b4d44ec51d54fba15336aa23147c1bedc7",
++ "runtime": {
++  "jimfs": {
++   "entries": [
++    {
++     "coordinates": "com.google.guava:guava:33.5.0-jre",
++     "file": "guava-33.5.0-jre.jar",
++     "kind": "module",
++     "sha256": "1e301f0c52ac248b0b14fdc3d12283c77252d4d6f48521d572e7d8c4c2cc4ac7"
++    },
++    {
++     "coordinates": "com.google.guava:failureaccess:1.0.3",
++     "file": "failureaccess-1.0.3.jar",
++     "kind": "module",
++     "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
++    },
++    {
++     "coordinates": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
++     "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
++     "kind": "module",
++     "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
++    },
++    {
++     "coordinates": "com.google.errorprone:error_prone_annotations:2.41.0",
++     "file": "error_prone_annotations-2.41.0.jar",
++     "kind": "module",
++     "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
++    },
++    {
++     "coordinates": "com.google.j2objc:j2objc-annotations:3.1",
++     "file": "j2objc-annotations-3.1.jar",
++     "kind": "module",
++     "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
++    },
++    {
++     "coordinates": "com.ibm.icu:icu4j:77.1",
++     "file": "icu4j-77.1.jar",
++     "kind": "module",
++     "sha256": "b3640b9f416a4411fd33c59abbeea8fd57d024c23e1819bf9673220a97499fe3"
++    },
++    {
++     "coordinates": "com.google.auto.service:auto-service-annotations:1.1.1",
++     "file": "auto-service-annotations-1.1.1.jar",
++     "kind": "module",
++     "sha256": "16a76dd00a2650568447f5d6e3a9e2c809d9a42367d56b45215cfb89731f4d24"
++    },
++    {
++     "coordinates": "com.google.code.findbugs:jsr305:3.0.2",
++     "file": "jsr305-3.0.2.jar",
++     "kind": "module",
++     "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
++    },
++    {
++     "coordinates": "org.jspecify:jspecify:1.0.0",
++     "file": "jspecify-1.0.0.jar",
++     "kind": "module",
++     "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
++    }
++   ],
++   "own": [
++    "jimfs-HEAD-SNAPSHOT.jar"
++   ]
++  }
++ },
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/proof-03-stateful-io/out/I3/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "I3", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "parentSide": {"mode": "tests", "ran": 114}, "profile": [], "runtime": {"jimfs": {"entries": 9, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["com.google.common.jimfs.JimfsInputStreamTest", "com.google.common.jimfs.JimfsUnixLikeFileSystemTest"], "reports": 2, "revision": "f0dcab50faa6626b9275d6604a89d7debfff3677", "skipped": 0, "step": "parent", "tests": 114}
+--- /dev/null
++++ b/verification/setups/proof-03-stateful-io/out/I3/landed-tests/artifacts-parent.json
+@@ -0,0 +1,240 @@
++{
++ "bindingControl": {
++  "archive": "jimfs-HEAD-SNAPSHOT.jar",
++  "changed": null,
++  "differences": {
++   "added": [],
++   "changed": [
++    "com/google/common/jimfs/JimfsInputStream.class"
++   ],
++   "removed": []
++  },
++  "entry": "com/google/common/jimfs/JimfsInputStream.class",
++  "holds": true,
++  "repacked": "entries"
++ },
++ "case": "I3",
++ "changedSources": [
++  "com/google/common/jimfs/JimfsInputStream"
++ ],
++ "how": "maven on 21.0.13+9-LTS",
++ "jars": [
++  {
++   "bytes": 214250,
++   "changedClasses": {
++    "com/google/common/jimfs/JimfsInputStream.class": "e83b147789b2370af6b78d5cf3cbb17c55539ef8bf5f14632040d46651b796e0"
++   },
++   "entries": {
++    "count": 138,
++    "sha256": "c2563d2c611ef32f8fe5838fb7e8e5ab8f5dbb7586ecb298fd36424130a89edd"
++   },
++   "members": {
++    "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/MANIFEST.MF": "fa871b4de42bc061c541f97b0a4efe18a3f694aef99fbc946b358bc77d44ecc5",
++    "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/com.google.jimfs/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/com.google.jimfs/jimfs/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/com.google.jimfs/jimfs/pom.properties": "6fafb9a71661c1f4fb68e8879210a4af489d6649f8eb546ae084b7d2db3c1ed0",
++    "META-INF/maven/com.google.jimfs/jimfs/pom.xml": "a252897e5144f02ba6107ffeba29fc7d6c4cae05654dfd3cdac156cfaaa4ccbd",
++    "META-INF/services/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/services/java.nio.file.spi.FileSystemProvider": "e4e0b6a72883dc41c5d05a11d944cf8527d6a0ebbdf948f47037a1ba84bc6dae",
++    "com/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "com/google/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "com/google/common/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "com/google/common/jimfs/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "com/google/common/jimfs/AbstractAttributeView.class": "d31483b65e6ea7d8c5338303d7218a3946d6bdce26a2b83e19c9e4f1b48ec160",
++    "com/google/common/jimfs/AbstractWatchService$Event.class": "c2797b23862de5b429a8ae1284c5b58c704735c3296796b4f6a332d36662fd04",
++    "com/google/common/jimfs/AbstractWatchService$Key$State.class": "f2ce67814cce29cfe9b1fe204042e22f62c93cefd9f51ff569fd8b8a91633fc5",
++    "com/google/common/jimfs/AbstractWatchService$Key.class": "93e2de3f8380a22519d87f5dc4ee380561fa573a0ad7ebb965d009454e8b1d4b",
++    "com/google/common/jimfs/AbstractWatchService.class": "79ead6bf52f476559a4e0248af9f64ea7ac38bee92c3b7534431400461c2a483",
++    "com/google/common/jimfs/AclAttributeProvider$View.class": "09bb415f37f10b01298e219045640d9ecb77af52bce54f27f006e8267c42ba02",
++    "com/google/common/jimfs/AclAttributeProvider.class": "1ff1c7fb81fc601dcf576bda0d7d14e40144081ad8857f59119513ca4f66d359",
++    "com/google/common/jimfs/AttributeCopyOption.class": "99928298e27ab6c2260246cb4046565bea3317cb6feb3f35633bf576a0571b46",
++    "com/google/common/jimfs/AttributeProvider.class": "8949713014bdb1e0682ba14b73b95791dc7cb1ded19bcab692fce755b830e185",
++    "com/google/common/jimfs/AttributeService$1.class": "a9614dd9874713b1999bc66d02965f81f68326564ebea8b5f6413eca20e9cb45",
++    "com/google/common/jimfs/AttributeService$SimpleFileAttribute.class": "a6768e0177a0dd984dd7036552b64c178d09475b0a5bcab1d6218fc0adf73fdd",
++    "com/google/common/jimfs/AttributeService.class": "4ca6cf36b6864eb9c1a981b7c3e0a8b11fd99b55857f6100da9b5db8218c0f4a",
++    "com/google/common/jimfs/BasicAttributeProvider$Attributes.class": "0be426ae36cd4bad090a21fe4488a939eb39d1e409ad5a8cc8bf6acadf21ad4d",
++    "com/google/common/jimfs/BasicAttributeProvider$View.class": "83f2f60abc4a4aa4acd10a4fea7c0c86b84b3f3e2a5b9fa0c09d3fd450ce546c",
++    "com/google/common/jimfs/BasicAttributeProvider.class": "333273524d72bcccf19ee97738ea089d1ad61939b644acc03baf0001e7d040e9",
++    "com/google/common/jimfs/Configuration$1.class": "983f1e0516102acf3b5afdcb98f16a6da57c51ac292174701a7068b5b7cc7e7e",
++    "com/google/common/jimfs/Configuration$Builder.class": "fca379d63bad01bfcc7281586581177cdbafe7bb94e24283ccb9d4a8897620e0",
++    "com/google/common/jimfs/Configuration$OsxHolder.class": "6acd71fc5a89cb923d43470017830566d280fb44e4649445e50bc82ea6c09f33",
++    "com/google/common/jimfs/Configuration$UnixHolder.class": "9f33995908974ddbcc5acb66e33316f9a8fc0a10f9d25ec7ff3217e509765006",
++    "com/google/common/jimfs/Configuration$WindowsHolder.class": "2fd09ca6a9e8487d607c9d6e1b531063ad278333055b2a1d5da7acf0332a8885",
++    "com/google/common/jimfs/Configuration.class": "14ca889ed60b16f9bf91f8c4d279ac66d623bde22d350c65e741bb0ce0485101",
++    "com/google/common/jimfs/Directory$1.class": "f5ea5c4e716afdf19d911130881de6b0a7ddd8cdd8953b6e40116d144fb04c45",
++    "com/google/common/jimfs/Directory.class": "f4b42e218495752eeb01c5e284ae001c9f608c3eed16e7939d201e6e6ebbea5a",
++    "com/google/common/jimfs/DirectoryEntry.class": "c26b328fe65ad7e292f22f31546c5970be1ea490b4f188cc0b0048d894f54b82",
++    "com/google/common/jimfs/DosAttributeProvider$Attributes.class": "a5c0ff09da9fcce60af2f8cdc52cedeb73dd3f0346494d3c82fddc9314679687",
++    "com/google/common/jimfs/DosAttributeProvider$View.class": "bde27aa7779d62720235ab20ec20d05ec77dd37aa0d2a1190848994646c88cfe",
++    "com/google/common/jimfs/DosAttributeProvider.class": "a109fd64ae3856b79b1d6f5ea9c449dd704b142146159702a19cf1296fc26687",
++    "com/google/common/jimfs/DowngradedDirectoryStream.class": "891543eff97bc941d58999b12937bb1343306a15bc15b5de01d9b97c218846c5",
++    "com/google/common/jimfs/DowngradedSeekableByteChannel.class": "fd32cb564d063b68aafd377e73744f720c11df9b5f8d51a1f6755eb9af9c4707",
++    "com/google/common/jimfs/Feature.class": "dc36273434105d40b33b3809a1a6f2c04fcbce8c6118a0a8d9a1a2a66fbb7ff1",
++    "com/google/common/jimfs/File.class": "e4d4706a2f353cd4c30dbce21f778838a2878694a8260fa10ce690787ac9f45c",
++    "com/google/common/jimfs/FileFactory$1.class": "afd978af26a35753c5dc0150501380582c6f091b57d158790c6814848de133e6",
++    "com/google/common/jimfs/FileFactory$DirectorySupplier.class": "bc43847be3ba9ad831655da837aebca7fb02bd61aa1297ff283f0112c348a63b",
++    "com/google/common/jimfs/FileFactory$RegularFileSupplier.class": "2c471d35c98788a5714b8f6e51d692952c6ccd16d612c19f0a07cce35fe6d2d9",
++    "com/google/common/jimfs/FileFactory$SymbolicLinkSupplier.class": "28a9ebd5cb504d2feeaef415a83aaa002dc3d27c1ac0a4864416355b2d52eb1c",
++    "com/google/common/jimfs/FileFactory.class": "bda2371d85ca5c111ac6db317302696fb14a8916eaba2b7e968ee7643e91ab53",
++    "com/google/common/jimfs/FileLookup.class": "1af9ed629d74aa6196cc4b824c5d36ee474bb86cfc6c3d27b2f97c49c6a6cea1",
++    "com/google/common/jimfs/FileSystemState.class": "6bb81723acc4dcc60872ec04011027b72003c17ad8096feff099227566d2792d",
++    "com/google/common/jimfs/FileSystemView$1.class": "30b7ea03cb8a234002dd6fb34184c7e73bcbf5d41ad3fcb4a080c3f5ddc98051",
++    "com/google/common/jimfs/FileSystemView$DeleteMode.class": "c9fd7ae74095cd9e0f9972c7e2181d06c84309d757c7da1ca0825bcf37946977",
++    "com/google/common/jimfs/FileSystemView.class": "7d4079e6c3da73d431c5e011bd98ecd179ca1f8302d7989de8dd21c7d7f7c328",
++    "com/google/common/jimfs/FileTimeSource.class": "4244758f64d53a6adc6e11a35bf2d7e6f83ddc9e1faa1751a2d18c1567710e25",
++    "com/google/common/jimfs/FileTree.class": "5400371c728d9a754a86587ec8896b0f9d184a5d94f138537221037484def781",
++    "com/google/common/jimfs/GlobToRegex$1.class": "c5c3c953bb62a56a55509f4f3a4d4fafc0155e23aff1ebfb153175df9171dd79",
++    "com/google/common/jimfs/GlobToRegex$2.class": "39deba98dc1dde8b96280094fccd1e97e812d75c9546c80de6e6ffbf699a24aa",
++    "com/google/common/jimfs/GlobToRegex$3.class": "899168cc6bd09d80001e36a5725dd2af75018ee4cc4e0d162ebd292027d1b3aa",
++    "com/google/common/jimfs/GlobToRegex$4.class": "9014275bdfeb11279af3352cc9c96515926a8d8dcf26eed56b5445f8ea6e39e7",
++    "com/google/common/jimfs/GlobToRegex$5.class": "02a31dfd0ab5cbc4c5add1b714b89b230925e5b41f341c433ef24e58f359a0d3",
++    "com/google/common/jimfs/GlobToRegex$6.class": "7f1da6ca9348516d9825d100510a120f1614443e9e32e063a8969e631111bc67",
++    "com/google/common/jimfs/GlobToRegex$State.class": "a4f9fa81dcb05ea7037c06c58567e2ffad8e6fad7d549538363873df14f48f93",
++    "com/google/common/jimfs/GlobToRegex.class": "db72d86f6200690cd6f78ca1c436afb2547b07683b47bb9d62664325ba6c751d",
++    "com/google/common/jimfs/GuardedBy.class": "caacc6fc94d622728a252b3daf40580318f7100d071c2efbe4434d7d0fc004ef",
++    "com/google/common/jimfs/Handler.class": "f442eaf465259e92e4c839a8073df5eafdf7c5bd8e078da35453dd2e0e12797c",
++    "com/google/common/jimfs/HeapDisk.class": "f6c11bff24edade34e8a1793c349ac78ebb4d9023a064875a086eb45315ea222",
++    "com/google/common/jimfs/InternalCharMatcher.class": "74ac294c55af57ffabf6eee31f2e7cb7b8f9e12dc016db1be9f14031429a0ed4",
++    "com/google/common/jimfs/Java8Compatibility.class": "7c853bb6aba50b29bd151e620e03b015d285591329f37220038f3f2531c2cbe5",
++    "com/google/common/jimfs/Jimfs.class": "d8ea546febbfca0cf41296af0ce05871f639451075ee23e7f18e3c80fe52eec5",
++    "com/google/common/jimfs/JimfsAsynchronousFileChannel$1.class": "cc4d6038669b6cbfee6c47d1e23f082e17b21a9d85a32eb39ae63799cf1ac547",
++    "com/google/common/jimfs/JimfsAsynchronousFileChannel$2.class": "0c239e68609e330e361025f7b6299c862838a0b723f2d5ef9e7d294182689b2e",
++    "com/google/common/jimfs/JimfsAsynchronousFileChannel$3.class": "240b8030c79df685528976028610550526b2b8b13dd64b9103aed034bea38902",
++    "com/google/common/jimfs/JimfsAsynchronousFileChannel$CompletionHandlerCallback.class": "2d4eb45799d9e0b3b5e11d0f82746b33105c7e282d2b22e7a548a4d1ed98f0ab",
++    "com/google/common/jimfs/JimfsAsynchronousFileChannel.class": "37b815c2795f44667d73a178dd835ddd29c88ea204e9cfb807694fc1cda8e019",
++    "com/google/common/jimfs/JimfsFileChannel$FakeFileLock.class": "8368985dde2df5ba09b6eba1b6a2dd49290ddd5315feeae613f90d725ff017db",
++    "com/google/common/jimfs/JimfsFileChannel.class": "88363823fffae1bff79a9a0d74f2d653afed579ad63c48b4d11ff3891c9e6941",
++    "com/google/common/jimfs/JimfsFileStore.class": "8e068cd3f00bc002c8208e26ceb3d649d8a159f6b4a3cefa42ee03fecd34c847",
++    "com/google/common/jimfs/JimfsFileSystem$1.class": "dd390a2a1f44b587b880072dbb0356c84a59d63659993bd5fcbec6503f150996",
++    "com/google/common/jimfs/JimfsFileSystem.class": "ddd969b4615ec7bd5b2b5ae23591cbf00e667674e852142e4ca7a8de344e491a",
++    "com/google/common/jimfs/JimfsFileSystemProvider.class": "2db0944614d4833da0fb1253404e8ef4f359e33bedde4825c40655a3aba0d7be",
++    "com/google/common/jimfs/JimfsFileSystems$1.class": "0755633def0ee6b54fc3d079e3229fffc027e44b3ead18e8fbc2328788e5ddc8",
++    "com/google/common/jimfs/JimfsFileSystems.class": "282ee816e4ffd0689a8e56d11dad1ff4076dfcdaedabba6deee65a2e5cc57e91",
++    "com/google/common/jimfs/JimfsInputStream.class": "e83b147789b2370af6b78d5cf3cbb17c55539ef8bf5f14632040d46651b796e0",
++    "com/google/common/jimfs/JimfsOutputStream.class": "6fd7ebe572c07e01394fb4dc58c11cefbc007cd673c79f8f7d8e69c4f3b61461",
++    "com/google/common/jimfs/JimfsPath$1.class": "62abdc4fb84501bb054593956be0e1efbc2a8a41685aec4c54878e2aa17576f7",
++    "com/google/common/jimfs/JimfsPath.class": "8bca7fb247152ad1c584a682e5bca2508970abe1f10c0d1985d894b3da2ee835",
++    "com/google/common/jimfs/JimfsSecureDirectoryStream$1.class": "76e28fbad5b49e1807c6ce99203b5c2459d1ed6181425b7506cc37bf82e0da2a",
++    "com/google/common/jimfs/JimfsSecureDirectoryStream$2.class": "fa1183b90f12003d94e27522e3977cec18b6ca839dcb6c82383a9b06a30939e1",
++    "com/google/common/jimfs/JimfsSecureDirectoryStream$DirectoryIterator.class": "8f920724beddef2bb8341bb45f69da6bb10c1e29251d62ba0c4b53c38c0fa6b3",
++    "com/google/common/jimfs/JimfsSecureDirectoryStream.class": "2e359595cf0d7b41e1cf56ac530a29e02255901f074ca253088519c303345b95",
++    "com/google/common/jimfs/Name.class": "8ae76001bec72590af0e14deab622c52ef4df752278c15605b66d29ddaf663ce",
++    "com/google/common/jimfs/Options.class": "dde1ed92f24bdcd0eff292dfacd641dabfa996a46405cac81cebe6266674ba5c",
++    "com/google/common/jimfs/OwnerAttributeProvider$View.class": "e4e17d40589abb669861a0fa55cbfbea6880507940847ce8b1e4400194a2b37a",
++    "com/google/common/jimfs/OwnerAttributeProvider.class": "ac33e0c9ef5ca7668fbd8c4b97bc6f476c829e538c10cc62f9b1026628287e9d",
++    "com/google/common/jimfs/PathMatchers$1.class": "0952e063a3b38369b29e5108aba4afd21d033d96b4c817fe60998212387c3459",
++    "com/google/common/jimfs/PathMatchers$RegexPathMatcher.class": "18dcf45584ed1bc00890628e70d9efa0c407c2f43bbce408e38c3cbc9c85ca49",
++    "com/google/common/jimfs/PathMatchers.class": "96ef3448a8d31579852ad22a8581f0aef4e54599dfa82b833ee5c7a569d7d9ed",
++    "com/google/common/jimfs/PathNormalization$1.class": "6309b603da0a7d7cf6cfce1db21516fed416c90602cf842ba82f93c9416e90ad",
++    "com/google/common/jimfs/PathNormalization$2.class": "9ea4b1dc4b6f8877bb91a3d281ed0b33cbd090d47ed7e7e767fe51caee9202fe",
++    "com/google/common/jimfs/PathNormalization$3.class": "9474dad0c54fbc1a484d24b2d3d176f5b863a329209f531e15d7af2b488d3424",
++    "com/google/common/jimfs/PathNormalization$4.class": "d31dbfaedad56e69a597cb03e07791bc973c9486f405d75d377a3b7dd5045f62",
++    "com/google/common/jimfs/PathNormalization$5.class": "3f3877db2ff8dc0ec6826c204d2197af3cb185cf6391ff102d3a1a5a7519f2a6",
++    "com/google/common/jimfs/PathNormalization.class": "b60cc09083fc4a0c0dad735feaaa91be70805672af243b7d0ffad65ab9c1231e",
++    "com/google/common/jimfs/PathService$1.class": "1275aad48d09fece5b45a7301caa14463fd7aeb01db895cca2c9fd3ebe21775b",
++    "com/google/common/jimfs/PathService.class": "e271d6a232bbc142f6eeada965397e2c35723ea44480c4820678c446d2430f57",
++    "com/google/common/jimfs/PathType$ParseResult.class": "e73a8511339ca4f24d75504831d3a6d76555cdeb496fca7c9e2724546efd2328",
++    "com/google/common/jimfs/PathType.class": "e2d0ec5020dc8fe47a6ad3610b24310147e1aa5326ff5961fb3a22c49eb76d08",
++    "com/google/common/jimfs/PathURLConnection.class": "b360374df023e93b73d05e02b58493a1ff2fe721157ef11370ec347449282905",
++    "com/google/common/jimfs/PollingWatchService$1.class": "6dbb9eec2478233d693767643dbe28427b289d3cafb685fb1c2dea095e805d4f",
++    "com/google/common/jimfs/PollingWatchService$Snapshot.class": "c2a6fe2e6c8098c32230ba839ad9dd9b49d295fd6fb778b305d6b078f2fa905d",
++    "com/google/common/jimfs/PollingWatchService.class": "2245879b09735886fb6268d016a9212f4a92521a41ec2f2a8ceebd43bd4fc2cd",
++    "com/google/common/jimfs/PosixAttributeProvider$Attributes.class": "53a4ceb9838a15180f8f0a4f3eff3b3c613c4f5488b74d2b54b560073ce99024",
++    "com/google/common/jimfs/PosixAttributeProvider$View.class": "8e385b6e7e412137052b5efe06cd1de55cc1cec0bc7f29ec245f6f6bff2906a5",
++    "com/google/common/jimfs/PosixAttributeProvider.class": "c0970c104d9017e331864a3df4c5e193a1c7a2f74b3128a4c9e90a807ab59e65",
++    "com/google/common/jimfs/RegularFile.class": "db2c79fcd3302d658ae1e07d0795c310eaa393d8c300b1a05a9260f377c93d93",
++    "com/google/common/jimfs/StandardAttributeProviders.class": "3d0d186cf1e79b273bb7f6c3e29fa31ce20526f142c68667d49e76ccf1112355",
++    "com/google/common/jimfs/SymbolicLink.class": "0bfac7a42ca99e3aea47f9d1f97a195ccd47e47ee11e3201c7506c0ad6a26c58",
++    "com/google/common/jimfs/SystemFileTimeSource.class": "2d50d1199aff4db57422e42b47498f94759e80d7ead1eea74386b8b2b2691f16",
++    "com/google/common/jimfs/SystemJimfsFileSystemProvider$1.class": "d30174df11caa0d3471e28cfd3c13298d91cad5fcfdfb6bc2c192d7768c93cb0",
++    "com/google/common/jimfs/SystemJimfsFileSystemProvider.class": "d13f96079ff818f4a3a5e4572dfecaf0fa575b705dc610cb7f90e628cdcae22b",
++    "com/google/common/jimfs/UnixAttributeProvider$1.class": "bc01eb1dfcfc22857dbf69b88704d01e4e6a79e4a81060a8039592f76f6990aa",
++    "com/google/common/jimfs/UnixAttributeProvider.class": "4215ce1e566b980c0c52a19c833eacb1840c6b204406aae5f62fa12bb392eaf1",
++    "com/google/common/jimfs/UnixFileAttributeView.class": "0dcf12b278937307d4ae37210463cf63689d2c18e7fb752fe680f2093ffde8be",
++    "com/google/common/jimfs/UnixPathType.class": "ff65591b07a211d76a2d686ee60b9fee6839e0909b3f2662aead5a2e8b765141",
++    "com/google/common/jimfs/UserDefinedAttributeProvider$View.class": "9625bcedd4a6c1ef73b13e45bb6e0c16f018d4a4b10fd94d1cfc6d1bb7360a33",
++    "com/google/common/jimfs/UserDefinedAttributeProvider.class": "e242a338cc43c64ca4bf6cbc938bb9dac27578c0537a26c98bce88d578e8c6c4",
++    "com/google/common/jimfs/UserLookupService$1.class": "d005956c40fd0045d9257b8a8b5d303c0f48116cb795985443721a092097a8a7",
++    "com/google/common/jimfs/UserLookupService$JimfsGroupPrincipal.class": "f5e307f45078da8282a54c478463e93b2f4c385a5b78e5cf4363934461f5bf8f",
++    "com/google/common/jimfs/UserLookupService$JimfsUserPrincipal.class": "f484e0ce32c4209ee2a090d59d2aa698dbc625b004709a631772c5a62cb89b00",
++    "com/google/common/jimfs/UserLookupService$NamedPrincipal.class": "da79e9df98b65fabdcba0e0d2d7eb35fddd8ce6f43e4c46cc1377469558ab7be",
++    "com/google/common/jimfs/UserLookupService.class": "bca42af949e4638d2656f342e3f4f2ca8589bba56f4b7513f8ad70cb7ac6765b",
++    "com/google/common/jimfs/Util.class": "5f1f2b4c254d5d38671cefde9262216bb772fa46b62451f132c21becd26069db",
++    "com/google/common/jimfs/WatchServiceConfiguration$1.class": "6c6fed82fa27f2992885cf558c5b14dcdbe77a088f155af7326b455670eba392",
++    "com/google/common/jimfs/WatchServiceConfiguration$PollingConfig.class": "760b97665ffaa0dda51dfec4d2477a1a4ecf1c97c50b515a8cab4cfc469ea8ce",
++    "com/google/common/jimfs/WatchServiceConfiguration.class": "b39f7bd6cd546ee43ae8a99e883ca3a822c723018afee7bb9edf43c3732a6252",
++    "com/google/common/jimfs/WindowsPathType.class": "4e4abc8ccb32d9624a06f8b778582c496cc5ec0ca4cc190975118172ddab588e",
++    "com/google/common/jimfs/package-info.class": "9c750ef5ad6f1280a650421748144155f729df2e3b7806730f4ad017bda17da5"
++   },
++   "name": "jimfs-HEAD-SNAPSHOT.jar",
++   "sha256": "d084b5670e6b5a964cd1efffecdbeacf0552fba5bd5711783ba02a6ca517f25f"
++  }
++ ],
++ "revision": "f0dcab50faa6626b9275d6604a89d7debfff3677",
++ "runtime": {
++  "jimfs": {
++   "entries": [
++    {
++     "coordinates": "com.google.guava:guava:33.5.0-jre",
++     "file": "guava-33.5.0-jre.jar",
++     "kind": "module",
++     "sha256": "1e301f0c52ac248b0b14fdc3d12283c77252d4d6f48521d572e7d8c4c2cc4ac7"
++    },
++    {
++     "coordinates": "com.google.guava:failureaccess:1.0.3",
++     "file": "failureaccess-1.0.3.jar",
++     "kind": "module",
++     "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
++    },
++    {
++     "coordinates": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
++     "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
++     "kind": "module",
++     "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
++    },
++    {
++     "coordinates": "com.google.errorprone:error_prone_annotations:2.41.0",
++     "file": "error_prone_annotations-2.41.0.jar",
++     "kind": "module",
++     "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
++    },
++    {
++     "coordinates": "com.google.j2objc:j2objc-annotations:3.1",
++     "file": "j2objc-annotations-3.1.jar",
++     "kind": "module",
++     "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
++    },
++    {
++     "coordinates": "com.ibm.icu:icu4j:77.1",
++     "file": "icu4j-77.1.jar",
++     "kind": "module",
++     "sha256": "b3640b9f416a4411fd33c59abbeea8fd57d024c23e1819bf9673220a97499fe3"
++    },
++    {
++     "coordinates": "com.google.auto.service:auto-service-annotations:1.1.1",
++     "file": "auto-service-annotations-1.1.1.jar",
++     "kind": "module",
++     "sha256": "16a76dd00a2650568447f5d6e3a9e2c809d9a42367d56b45215cfb89731f4d24"
++    },
++    {
++     "coordinates": "com.google.code.findbugs:jsr305:3.0.2",
++     "file": "jsr305-3.0.2.jar",
++     "kind": "module",
++     "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
++    },
++    {
++     "coordinates": "org.jspecify:jspecify:1.0.0",
++     "file": "jspecify-1.0.0.jar",
++     "kind": "module",
++     "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
++    }
++   ],
++   "own": [
++    "jimfs-HEAD-SNAPSHOT.jar"
++   ]
++  }
++ },
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/proof-03-stateful-io/out/I3/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "I3", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 0, "failing": ["com.google.common.jimfs.JimfsInputStreamTest.testRead_zeroLengthAtEof_returnsZero"], "failures": 1, "landedClasses": ["com.google.common.jimfs.JimfsInputStreamTest", "com.google.common.jimfs.JimfsUnixLikeFileSystemTest"], "reports": 2, "revision": "f0dcab50faa6626b9275d6604a89d7debfff3677", "skipped": 0, "step": "transplant", "tests": 116, "verdict": "fails"}

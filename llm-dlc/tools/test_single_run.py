@@ -8,6 +8,7 @@ temporary directory, and CLAUDE_CONFIG_DIR points beside it."""
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -163,19 +164,21 @@ class LoopEnvironment(unittest.TestCase):
             for setting, selected in (("", None), ("/failed", None), ("/chosen", ("/chosen", "new"))):
                 run.update(folder=tmp, session="test", model="model", effort="medium", memory="none",
                            verdictWait=1, legs=[{}])
-                with mock.patch.dict(os.environ, ITL_EVENT_CLI="/parent", ITL_EVENT_LEGS=setting,
+                with mock.patch.dict(os.environ, ITL_EVENT_CLI="/parent", ITL_EVENT_LEGS=setting, XDG_CACHE_HOME=tmp,
                                      ITL_EVENT_LEG="previous", ITL_EVENT_INPUT="old", ITL_EVENT_INVOCATION="old",
                                      ITL_EVENT_ATTEMPTS="1", ITL_EVENT_ATTEMPT_ROSTER="/stale"):
                     self.assertEqual(single_run._locked_loop(run, selected), 0)
                 env = launch.call_args.kwargs["env"]
                 self.assertFalse(any(k.startswith("ITL_EVENT_") for k in env))
                 self.assertEqual(env["ITL_HOOKS"], "off")
+                self.assertEqual(env["TMPDIR"], str(Path(tmp) / "in-the-loop/agent-tmp/fixture"))  # whatever the watcher has
+                self.assertTrue(Path(env["TMPDIR"]).is_dir())
                 self.assertEqual((env.get("FEATURE_LOOP_EVENT_CLI"), env.get("FEATURE_LOOP_EVENT_BINDING")),
                                  selected or (None, None))
                 self.assertNotIn("FEATURE_LOOP_EVENT_ATTEMPTS", env)
                 self.assertNotIn("FEATURE_LOOP_EVENT_ROSTER", env)
             self.assertEqual(launch.call_count, 3)
-            with mock.patch.dict(os.environ, ITL_EVENT_LEGS="/chosen", ITL_EVENT_ATTEMPTS="1",
+            with mock.patch.dict(os.environ, ITL_EVENT_LEGS="/chosen", ITL_EVENT_ATTEMPTS="1", XDG_CACHE_HOME=tmp,
                                  ITL_EVENT_ATTEMPT_ROSTER="/private", ITL_EVENT_INVOCATION=""):
                 self.assertEqual(single_run._locked_loop(run, ("/chosen", "new")), 0)
             env = launch.call_args.kwargs["env"]
@@ -249,7 +252,8 @@ class ControllerEnd(unittest.TestCase):
 
             with mock.patch.object(writer_workspace, "configured", return_value="authority"), \
                     mock.patch.object(writer_runs, "stop", side_effect=reconcile), \
-                    contextlib.redirect_stdout(io.StringIO()):
+                    mock.patch.object(single_run.decided, "save", side_effect=OSError("disk full")), \
+                    contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(single_run.cmd_stop(run, False), 0)
             self.assertEqual((run.dir / "commands").read_text(), "stop\n")
             self.assertEqual(run.read()["stopAsked"]["leg"], 1)
@@ -424,10 +428,18 @@ class SingleRunTest(unittest.TestCase):
                          "before that turn (the compaction between the two cycles is a turn of its own, and not the cycle's)")
         self.tool("answer", "thing", "stop", "--reason", "The thing works.")
         ended = self.wait(kind="ended")
+        # The verdict names what the watcher was shown, and who judged.
+        n, judged = second["event"]["n"], json.loads((self.run_dir() / f"verdict-{second['event']['n']}.json").read_text())
+        shown = (self.run_dir() / f"assessment-{n}.json").read_bytes()
+        self.assertEqual((json.loads(shown), judged["assessment"]), (second["cycle"], hashlib.sha256(shown).hexdigest()))
+        self.assertTrue(judged["by"]["kind"])
         self.assertEqual((ended["event"]["status"], ended["state"]["running"]), (0, False))
         self.assertEqual(len(ended["state"]["commits"]), 2)
         self.assertEqual(self.prompts()[:4], [PROMPT, "/compact", CONTINUE, "/compact"])
         self.assertTrue(self.prompts()[4].startswith("The feature loop is ending after 2 cycle(s)"))
+        # It asks for the check of the run's own commits. The full one took 21 to 39 minutes in five runs at once (2026-12-23).
+        self.assertRegex(self.prompts()[4], r"`python3 llm-dlc/tools/sync.py check --from [k-z]{32}`")
+        self.assertNotIn("sync.py check`", self.prompts()[4])
         session = started["session"]
         self.assertIn("--session-id", self.calls()[0]["args"])
         self.assertEqual([c["args"][c["args"].index("--resume") + 1] for c in self.calls()[1:]], [session] * 4)
@@ -592,20 +604,24 @@ class SingleRunTest(unittest.TestCase):
         self.go.write_text("go\n")
         ended = self.wait(kind="ended")  # with no question: the stop was applied before one was asked
         self.assertEqual((ended["event"]["status"], len(ended["state"]["commits"])), (0, 1))
-        self.assertEqual([e["type"] for e in conductor.read_events(self.run_dir())], ["cycle-start", "ended"])
+        events = conductor.read_events(self.run_dir())
+        self.assertEqual([e["type"] for e in events], ["cycle-start", "decided", "ended"])
+        self.assertEqual((events[1]["decision"], events[1]["basis"]), ("stop", "asked"))    # someone's word, and not the count
         # The loop took the command and its file is gone, and the status is a run's that ended by itself: that a
         # stop was asked of this leg is in the run's own state, for whoever reads how it ended.
         self.assertFalse(any((self.run_dir() / name).exists() for name in ("commands", "commands.taken")))
         applied, = self.run_dir().glob("commands.1.*.applied-0")
         self.assertEqual(applied.read_text(), "stop\n")
         asked = json.loads((self.run_dir() / "watch.json").read_text())["stopAsked"]
-        self.assertEqual((asked["now"], asked["leg"], bool(asked["at"])), (False, 1, True))
+        self.assertEqual((asked["now"], asked["leg"], bool(asked["at"]), bool(asked["by"]["kind"])), (False, 1, True, True))
         status, _, err = self.tool("start", "thing", "--session", PARENT, ok=False)
         self.assertEqual(status, 1)
         self.assertIn("has its session", err)
         again = self.start(modes="commit")
         self.assertEqual((again["session"], again["firstCycleTakes"], again["newSession"]), (started["session"], "the continue message", False))
         self.assertIsNone(json.loads((self.run_dir() / "watch.json").read_text())["stopAsked"], "asked of the leg before, not of this one")
+        aside, = self.run_dir().glob("leg-1.*.events.jsonl")
+        self.assertEqual([json.loads(line) for line in aside.read_text().splitlines()], events, "what the leg before said is kept")
         self.wait()
         self.tool("answer", "thing", "stop", "--reason", "Enough.")
         ended = self.wait(kind="ended")

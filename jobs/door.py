@@ -33,6 +33,11 @@ has it answers. An Ivy repository lays its files by a pattern of its own, so its
 build's Ivy repository is pointed at the door under a folder that names it, `.itl-ivy/SCHEME/HOST/...` (`IVY`), and
 such a path is asked of that repository alone (`ivy_address`), when the operation names it.
 
+Some tests ask a repository from their own JVM (Spring Boot's class path overrides resolve modules with Maven's
+resolver). No setting of the build tool reaches those, so the door can also stand for repositories **under their own
+names** (`names` of an operation's door): it then answers port 443 too, the task's /etc/hosts sends the names there, and
+the JDKs the task reads trust the certificate made for that one run. It gives the same files by the same rules.
+
 Standard library only, and nothing of the resolver's: what an open door asks upstream is a function it is given.
 """
 from __future__ import annotations
@@ -44,6 +49,8 @@ import json
 import os
 import re
 import socket
+import ssl
+import subprocess
 import sys
 import threading
 import time
@@ -52,6 +59,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 PORT = 18480                 # where a door listens in a task's namespace, unless the operation names another
+NAMES_PORT = 443             # where it answers under repositories' own names
 ABOUT = ".itl-door"          # a path no repository has: the door says what it is (a probe asks it)
 CHECKSUMS = {".sha1": "sha1", ".md5": "md5", ".sha256": "sha256", ".sha512": "sha512"}
 LAYOUTS = ("maven", "gradle-files")
@@ -127,6 +135,35 @@ def owns(held: dict, path: str) -> bool:
     version = (Path(held["path"]) / path).parent
     prefix = version.parent.name + "-" + version.name
     return version.is_dir() and any(p.is_file() and p.name.startswith((prefix + ".", prefix + "-")) for p in version.iterdir())
+
+
+def under_its_name(bases: list[str], host: str | None, raw: str) -> str | None:
+    """The path a request to a repository's own name asks this door for, or None where no repository of `bases` has it."""
+    path = clean(raw)
+    name = (host or "").lower().removesuffix(":443")
+    for base in sorted(bases, key=len, reverse=True):
+        at = urlsplit(base)
+        folder = at.path.strip("/") + "/" if at.path.strip("/") else ""
+        if path and at.netloc.lower() == name and path.startswith(folder) and path != folder:
+            return path[len(folder):]
+    return None
+
+
+def certify(folder: Path, hosts: list[str]) -> dict:
+    """A certificate for `hosts` from an authority made for this one run: {"ca", "cert", "key"}. The authority's own key
+    is thrown away here, and only the sandbox of the run is ever told to trust it."""
+    folder.mkdir(parents=True, exist_ok=True)
+    at = {name: folder / f"{name}.pem" for name in ("ca", "cert", "key")}
+    new = ["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes", "-days", "30"]
+    spare = folder / "authority.key"
+    try:
+        for cmd in ([*new, "-subj", "/CN=In the Loop repository door", "-addext", "keyUsage=critical,keyCertSign", "-keyout", str(spare), "-out", str(at["ca"])],
+                    [*new, "-subj", "/CN=repository door", "-CA", str(at["ca"]), "-CAkey", str(spare), "-addext", "basicConstraints=critical,CA:FALSE",
+                     "-addext", "subjectAltName=" + ",".join(f"DNS:{host}" for host in hosts), "-keyout", str(at["key"]), "-out", str(at["cert"])]):
+            subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=60)
+    finally:
+        spare.unlink(missing_ok=True)
+    return {name: str(path) for name, path in at.items()}
 
 
 class Door:
@@ -263,8 +300,10 @@ class Door:
                 "refused": [{"path": p, "outcome": r.get("outcome"), "asked": r.get("asked"), "why": r.get("why")}
                             for p, r in sorted(rows.items()) if r["status"] not in (200, 404)]}
 
-    def serve(self, listening: socket.socket) -> http.server.ThreadingHTTPServer:
-        """Answer on a socket that already listens (made in the task's namespace). `shutdown()` then `server_close()` ends it."""
+    def serve(self, listening: socket.socket, names: dict | None = None) -> http.server.ThreadingHTTPServer:
+        """Answer on a socket that already listens (made in the task's namespace). `shutdown()` then `server_close()` ends it.
+        With `names` ({"bases", "cert", "key"}) it answers as those repositories do, over TLS and under their own names:
+        for a test that asks one from its own JVM, which no setting of the build tool reaches."""
         door = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
@@ -285,7 +324,8 @@ class Door:
                 super().finish()
 
             def reply(self, body: bool) -> None:
-                status, payload = door.answer(self.path)
+                asked = under_its_name(names["bases"], self.headers.get("Host"), self.path) if names else self.path
+                status, payload = door.answer(asked) if asked else (404, b"not a path of a repository this door stands for\n")
                 size = payload.stat().st_size if isinstance(payload, Path) else len(payload)
                 self.send_response(status)
                 self.send_header("Content-Length", str(size))
@@ -308,8 +348,18 @@ class Door:
             def do_HEAD(self):
                 self.reply(False)
 
-        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler, bind_and_activate=False)
+        class Server(http.server.ThreadingHTTPServer):
+            def handle_error(self, request, client_address):
+                if not isinstance(sys.exc_info()[1], OSError):      # a client that hung up, or does not trust the door
+                    super().handle_error(request, client_address)
+
+        server = Server(("127.0.0.1", 0), Handler, bind_and_activate=False)
         server.socket.close()
+        if names:
+            context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            context.load_cert_chain(names["cert"], names["key"])
+            # (The handshake is the connection's own thread's: a client that never ends it keeps nobody else waiting.)
+            listening = context.wrap_socket(listening, server_side=True, do_handshake_on_connect=False)
         server.socket = listening
         server.daemon_threads = True
         threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True).start()
@@ -335,27 +385,33 @@ def enter(args) -> int:
     if not cmd:
         print("door.py: give the command after --", file=sys.stderr)
         return 2
-    try:
-        listening = listen(args.port)
-    except OSError as e:
-        print(f"door.py: cannot listen on 127.0.0.1:{args.port} here, so nothing was run: {e}", file=sys.stderr)
-        return REFUSED
+    names = json.loads(Path(args.names).read_text()) if args.names else None
+    listening = []
+    for port in (args.port, *([NAMES_PORT] if names else [])):
+        try:
+            listening.append(listen(port))
+        except OSError as e:
+            print(f"door.py: cannot listen on 127.0.0.1:{port} here, so nothing was run: {e}", file=sys.stderr)
+            return REFUSED
     if args.fd is not None:
-        # Open: whoever started this holds the other end, and answers from outside this namespace on the socket made in it.
+        # Open: whoever started this holds the other end, and answers from outside this namespace on the sockets made in it.
         with socket.socket(fileno=args.fd) as out:
-            socket.send_fds(out, [b"L"], [listening.fileno()])
+            socket.send_fds(out, [b"L"], [s.fileno() for s in listening])
     else:
         configs = [json.loads(Path(p).read_text()) for p in args.closed]
         task = os.getpid()
         if os.fork() == 0:
             # Closed: answered here, beside the task, for as long as the task lives.
             try:
-                closed(configs).serve(listening)
+                door = closed(configs)
+                for at, stands_for in zip(listening, (None, names)):
+                    door.serve(at, stands_for)
                 while os.getppid() == task:
                     time.sleep(0.25)
             finally:
                 os._exit(0)
-    listening.close()
+    for at in listening:
+        at.close()
     os.execvp(cmd[0], cmd)
 
 
@@ -364,6 +420,7 @@ def main(argv=None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("enter", help="listen in this namespace, then run a command")
     p.add_argument("--port", type=int, default=PORT)
+    p.add_argument("--names", metavar="FILE", help="also answer under these repositories' own names, as JSON: {bases, cert, key}")
     how = p.add_mutually_exclusive_group(required=True)
     how.add_argument("--fd", type=int, help="an inherited socket to hand the listening socket out on (an open door)")
     how.add_argument("--closed", action="append", metavar="FILE", help="what to serve here with no upstream, as JSON: {staged, held, log}; repeatable")

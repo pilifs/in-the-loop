@@ -1,0 +1,398 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261224-081200-proof-03-transfer-pi-pin-98f4b771",
+  "title": "Pin the inputs of the setup proof-03-transfer",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.6s, peak 43.9 MiB (estimated 5m00s, 2.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/24/20261224-081200-proof-03-transfer-pi-pin-98f4b771.json",
+    "sha256": "c16af1faf00e81690fd3a0d4d460dacbd4e5f2ba9ac8744fb258561f62cfea79",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261224-081200-proof-03-transfer-pi-pin-98f4b771",
+      "title": "Pin the inputs of the setup proof-03-transfer",
+      "description": "The pin job of the setup request verification/setups/proof-03-transfer/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "proof-03-transfer"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "proof-03-transfer-pin",
+        "row": "pin",
+        "work": "98f4b7716b232a2091c2e7792700367fb05b1e888c8cc040e768e2ddd4b8c6c8"
+      },
+      "submitted": {
+        "by": "the domain agent of briefs/accepted/proof-03-stateful-io.md, following the /run-setup skill",
+        "at": "2026-12-24T08:12:00+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "2G",
+        "duration": "5m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/proof-03-transfer/request.json --run --out verification/setups/proof-03-transfer/pins.json --inputs ac6dc88fb8ce0505acdadab15ccb8250f9e31bc75598043ba2c5b173a3787597"
+        }
+      ],
+      "outputs": [
+        "verification/setups/proof-03-transfer/pins.json",
+        "verification/setups/proof-03-transfer/pin-snapshots/ac6dc88fb8ce0505acdadab15ccb8250f9e31bc75598043ba2c5b173a3787597"
+      ]
+    }
+  },
+  "sourceCommit": "b70828627fd5ac1d05fbf5dbfa16b1dc11b248f8",
+  "runnerRoles": {
+    "source": "b70828627fd5ac1d05fbf5dbfa16b1dc11b248f8",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "54fa350b44ae896de3ad936036c8854296c8665a",
+        "digest": "f4adda4b06180792efb290b12e36a38dd69caf772e34eb123b6442c99f306d2c",
+        "formatLevel": 11
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "54fa350b44ae896de3ad936036c8854296c8665a",
+        "digest": "f4adda4b06180792efb290b12e36a38dd69caf772e34eb123b6442c99f306d2c",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-24T08:03:07+00:00",
+  "finishedAt": "2026-12-24T08:03:18+00:00",
+  "wallSeconds": 11.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "29b03ce6b9c04e4b8e7f40dd17c6cac7",
+      "sequence": 47,
+      "active": [
+        44,
+        45,
+        46
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 44,
+          "cpus": 4.0,
+          "memoryBytes": 16106127360
+        },
+        {
+          "sequence": 45,
+          "cpus": 4.0,
+          "memoryBytes": 16106127360
+        },
+        {
+          "sequence": 46,
+          "cpus": 4.0,
+          "memoryBytes": 16106127360
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 3221225472,
+          "availableBytes": 90413703168
+        }
+      ]
+    },
+    "code": {
+      "digest": "f4adda4b06180792efb290b12e36a38dd69caf772e34eb123b6442c99f306d2c",
+      "commit": "54fa350b44ae896de3ad936036c8854296c8665a",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 45993984,
+    "wallSeconds": 0.6,
+    "cpuSeconds": 0.6,
+    "memoryOfEstimate": 0.02,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/proof-03-transfer/request.json --run --out verification/setups/proof-03-transfer/pins.json --inputs ac6dc88fb8ce0505acdadab15ccb8250f9e31bc75598043ba2c5b173a3787597",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 0.4034269840049092,
+        "truncated": false
+      },
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 0.604,
+      "cpuSeconds": 0.571,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 45993984,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 19,
+        "sha256": "577a15c9a6c65b593287d13b3fa68e12554886f4c58945d847bf1400c5ed3954",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 14 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-03-transfer/pins.json",
+      "change": "added",
+      "bytes": 7884,
+      "sha256": "4205dc1f8523c54b27df79a86b314533403ef7b27f9d2e22fccbad5fb9089fb0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-03-transfer/pin-snapshots/ac6dc88fb8ce0505acdadab15ccb8250f9e31bc75598043ba2c5b173a3787597/pins-20261224-081200-proof-03-transfer-pi-pin-98f4b771.json",
+      "change": "added",
+      "bytes": 7884,
+      "sha256": "4205dc1f8523c54b27df79a86b314533403ef7b27f9d2e22fccbad5fb9089fb0",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T08:05:33+00:00",
+    "applied": [
+      "verification/setups/proof-03-transfer/pins.json",
+      "verification/setups/proof-03-transfer/pin-snapshots/ac6dc88fb8ce0505acdadab15ccb8250f9e31bc75598043ba2c5b173a3787597/pins-20261224-081200-proof-03-transfer-pi-pin-98f4b771.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/setups/proof-03-transfer/pins.json": null,
+      "verification/setups/proof-03-transfer/pin-snapshots/ac6dc88fb8ce0505acdadab15ccb8250f9e31bc75598043ba2c5b173a3787597/pins-20261224-081200-proof-03-transfer-pi-pin-98f4b771.json": null
+    },
+    "why": null,
+    "staged": "5ff8d57041967b778134e24ddb423addea8156e5186dedca1a00a72545e5f682",
+    "disk": {
+      "resultBytes": 45056,
+      "retainedBytes": 4096266240
+    }
+  },
+  "attempt": {
+    "id": "20261224-081200-proof-03-transfer-pi-pin-98f4b771.001.34c3c8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261224-081200-proof-03-transfer-pi-pin-98f4b771/001-34c3c8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 10.7,
+  "declared": [
+    {
+      "path": "verification/setups/proof-03-transfer/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-081200-proof-03-transfer-pi-pin-98f4b771.001.34c3c8"
+    },
+    {
+      "path": "verification/setups/proof-03-transfer/pin-snapshots/ac6dc88fb8ce0505acdadab15ccb8250f9e31bc75598043ba2c5b173a3787597",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-081200-proof-03-transfer-pi-pin-98f4b771.001.34c3c8"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": null,
+      "state": "unknown"
+    },
+    "elapsed": {
+      "seconds": 11.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 0.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T08:02:43+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T08:03:06+00:00",
+      "admittedAt": "2026-12-24T08:03:07+00:00",
+      "startedAt": "2026-12-24T08:03:07+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 24.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T080319Z-011780f59a20d270",
+      "outputs": "20261224T080319Z-0581446394f83694",
+      "diff": "20261224T080319Z-101907688a4058ea"
+    }
+  },
+  "storage": {
+    "allocation": "20261224-081200-proof-03-transfer-pi-pin-98f4b771.001.34c3c8",
+    "generation": "024e3522e6525b0ce90d18640b17c5c7",
+    "access": "ordinary",
+    "review": {
+      "members": 35,
+      "bytes": 17497,
+      "allocation": "6d99d96e43b0de94d19604ee89fe3305",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 230758641664,
+    "peakBytes": 4096253952,
+    "endBytes": 4096253952,
+    "retainedBytes": 4096253952,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4096233472,
+        "bytes": 4096233472,
+        "inodes": 148861
+      }
+    }
+  }
+}

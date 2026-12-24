@@ -731,17 +731,16 @@ def load_example(folder):
     return example  # whether build.py can run it is not_executable()'s question
 
 
-_TAGS = {}
+_TAGS = {}      # by the file they were read from, since EXAMPLES can be another folder
 
 
 def tag_vocabulary():
     """tag -> (facet, description), from examples/tags.json."""
-    if not _TAGS:
-        for facet, tags in json.loads((EXAMPLES / "tags.json").read_text()).items():
-            if not facet.startswith("$"):
-                for tag, description in tags.items():
-                    _TAGS[tag] = (facet, description)
-    return _TAGS
+    path = EXAMPLES / "tags.json"
+    if path not in _TAGS:
+        _TAGS[path] = {tag: (facet, description) for facet, tags in json.loads(path.read_text()).items() if not facet.startswith("$")
+                       for tag, description in tags.items()}
+    return _TAGS[path]
 
 
 def tag_links(tags, base="../README.md"):
@@ -888,6 +887,7 @@ def run(folder, example, out):
                 "sarif": "result.sarif",
                 "output": "verifier-output.txt",
             }
+            stage_contracts(folder, example, tmp / p["build"]["root"])  # from the example: a runner knows the attempt alone
             RUNNERS[app][p["approach"]](out, example, tmp, module, result)
             finish(result, example)
             built = tmp / (f"{BUILD_ROOT}/{module}/build/classes/java/main" if app == "boxoffice" else f"{p['build']['root']}/build/main")
@@ -2052,7 +2052,6 @@ def run_tool_equivalence(folder, example, root, module, result):
     if example["change"].get("resultsAgreeWhen"):
         command += ["--results-agree-when", example["change"]["resultsAgreeWhen"]]
     command += proof_options(example)
-    stage_contracts(folder, example, build)
     shutil.rmtree(build / PROOF_CACHE_DIR, ignore_errors=True)  # fresh: nothing a run before this one proved
     proc, output = tool(app, root, *command, "--json", setup=False)
     outcome = json_outcome(proc, root)
@@ -2414,7 +2413,6 @@ def run_tool_property(folder, example, root, module, result):
     app = app_of(example)
     build = root / TOOL_APPS[app]["root"]
     work = build / "build/property"
-    stage_contracts(folder, example, build)
     proc, output = tool(app, root, "prove", example["subject"]["symbol"], "--properties", "src/contract/properties.contract",
                         "--classes", str(build / "build/main"), "--work", str(work), "--report", str(build / "build/reports"),
                         *proof_options(example), "--json", setup=False)

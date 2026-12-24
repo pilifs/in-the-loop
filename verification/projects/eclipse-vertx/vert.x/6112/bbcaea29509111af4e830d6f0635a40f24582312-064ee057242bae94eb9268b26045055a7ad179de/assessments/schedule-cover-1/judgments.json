@@ -1,0 +1,26 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "T5.10",
+   "outcome": "harmless",
+   "title": "The statistics of a buffer pool leave out one of its four stacks",
+   "why": "A pool made for three stripes stores its buffers in four stacks, and the statistics look at the first three.",
+   "against": "The buffer is found and used again. Only numbers for diagnosis are too low.",
+   "attack": "no: it only concerns statistics",
+   "seen": "bd586ba3b194"
+  },
+  {
+   "claim": "T5.22",
+   "outcome": "harmless",
+   "title": "The statistics of the buffer pool for Java 21 leave out one of its four stacks",
+   "why": "A pool made for three stripes stores its buffers in four stacks, and the statistics look at the first three.",
+   "against": "The buffer is found and used again. Only numbers for diagnosis are too low.",
+   "attack": "no: it only concerns statistics",
+   "sameAs": "T5.10",
+   "seen": "bd586ba3b194"
+  }
+ ]
+}

@@ -103,6 +103,7 @@ class Decisions:
     approve_delegated: Callable[[dict, list[str]], int]
     checkpoint_review: Callable
     commit_allowlist: Callable
+    commit_decision: Callable
     decision_problems: Callable
     decisions_at: Callable
     delegated_review: Callable

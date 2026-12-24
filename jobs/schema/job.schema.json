@@ -185,7 +185,8 @@
                   "aggregate": {"type":"boolean","description":"Read this task's named report population produced since job start."},
                   "changed": {"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1}},
                   "reports": {"type": "array", "items": {"type": "string"}},
-                  "failing": {"type": "array", "items": {"type": "string"}}
+                  "failing": {"type": "array", "items": {"type": "string"}},
+                  "setAside": {"type": "array", "items": {"type": "string"}, "description": "Files of the task that name the tests it set aside because they can't run without a network. Each one's report must say the same."}
                 }
               }
             }

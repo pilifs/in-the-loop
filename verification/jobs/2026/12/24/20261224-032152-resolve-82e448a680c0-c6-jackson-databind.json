@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-032152-resolve-82e448a680c0-c6-jackson-databind",
+  "title": "Resolve readiness 82e448a680c0: c6-jackson-databind-6473: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/82e448a680c03af61727f645c58dcf0372770034aa3743e14325e02906430a1e.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "82e448a680c03af61727f645c58dcf0372770034aa3743e14325e02906430a1e"
+    ],
+    "download-admission": [
+      "on-miss"
+    ],
+    "proof-producer": [
+      "prep-proof-02-collections-72de22a80f52"
+    ],
+    "early-setup": [
+      "72de22a80f5245fabbdc54e54cef1821"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261223-224800-proof-02-collections-c6-jackson-databind-ef376afd"
+    ],
+    "paths": [
+      "verification/readiness/82e448a680c03af61727f645c58dcf0372770034aa3743e14325e02906430a1e.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "c6-jackson-databind-6473",
+  "submitted": {
+    "at": "2026-12-24T03:21:52+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-01-arithmetic run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "f0a844cc6a5cac2617175e3158e1b679d1942fbf"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "15m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/82e448a680c03af61727f645c58dcf0372770034aa3743e14325e02906430a1e.json --receipt verification/readiness/receipts/82e448a680c03af61727f645c58dcf0372770034aa3743e14325e02906430a1e.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/82e448a680c03af61727f645c58dcf0372770034aa3743e14325e02906430a1e.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ],
+  "format": 9
+}

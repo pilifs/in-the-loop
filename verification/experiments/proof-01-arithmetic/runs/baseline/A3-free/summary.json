@@ -1,0 +1,292 @@
+{
+ "case": "A3",
+ "part": "free",
+ "label": "baseline",
+ "registration": {
+  "file": "registration.json",
+  "sha256": "f4fe192b2742e8186f9ec7cff55307bb20ac44a00ab3f5d1701c134b7d959961"
+ },
+ "options": {
+  "engine": "native",
+  "gaps": "strict",
+  "unwind": 128,
+  "array": 16,
+  "seconds": 120
+ },
+ "checker": {
+  "sha256": "013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8",
+  "libTree": "78fdb2b27942d02d392ad46089860f0f530a357d",
+  "settings": {
+   "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
+   "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m"
+  }
+ },
+ "job": "20261224-032000-proof-01-baseline-a3-free-04f69994",
+ "source": "1958cd5abefac0ee5ea2c70a36e8275bf8f06fc3",
+ "sides": {
+  "parent": {
+   "classPath": [
+    {
+     "file": "parent/commons-lang3-3.22.1-SNAPSHOT.jar",
+     "sha256": "a0fa1fd73ac09a6df7dfcf8fc1588c38570e05469b3bfdaee9aa6a5e93a24f32"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-lx34u9ks/deployment/parent/commons-lang3-3.22.1-SNAPSHOT.jar ab48a2eb6fedf64bbf0a9df6abc10a2b32ba881dbec68e0a34e19f0de8f68922"
+   ],
+   "table": {},
+   "studies": {
+    "Study.class": "50acfed4cff0fc9a997fcab21825946db3aa03d44a036cdb268c5a5d4a7d29fe",
+    "Table.class": "03d885c7a533719ffaca1047e1548d1b745232ad54b78fe8513f7fd992ceec7e"
+   }
+  },
+  "fix": {
+   "classPath": [
+    {
+     "file": "fix/commons-lang3-3.22.1-SNAPSHOT.jar",
+     "sha256": "92e3a971f06653f19d7289e300d0c14d7d2b75b90d4e16fa72866aa8c55c21a3"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-lx34u9ks/deployment/fix/commons-lang3-3.22.1-SNAPSHOT.jar 3fa8e19a4356899c0dc92d0d16e8b619b22fe0f2939d667e92f279aff3779383"
+   ],
+   "table": {},
+   "studies": {
+    "Study.class": "50acfed4cff0fc9a997fcab21825946db3aa03d44a036cdb268c5a5d4a7d29fe",
+    "Table.class": "03d885c7a533719ffaca1047e1548d1b745232ad54b78fe8513f7fd992ceec7e"
+   }
+  }
+ },
+ "checks": [
+  {
+   "id": "A3.6",
+   "side": "parent",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 120.367,
+   "cpuSeconds": 120.23,
+   "peakBytes": 513081344,
+   "exit": 1,
+   "raw": "A3.6-parent.json",
+   "rawSha256": "37f4e52b73d82e14954d5bb24489787947b89b9cd05f0688a3937f26fce10755",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 26,
+    "merges": 0,
+    "solver_calls": 2451,
+    "solving_seconds": 111.236718711,
+    "gates_evaluated": 347001,
+    "evaluating_seconds": 0.012713247,
+    "divisions": 78,
+    "divisions_built": 52,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 547607,
+    "clauses": 1892662,
+    "seconds": 120.027086483,
+    "loading_seconds": 0.001171687,
+    "decoding_seconds": 0.000273243,
+    "encoding_seconds": 8.585802368,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "out-of-time",
+      "ending": "timeout",
+      "seconds": 120.027
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the engine did not finish within the time limit",
+   "asPredicted": false
+  },
+  {
+   "id": "A3.6",
+   "side": "fix",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 120.095,
+   "cpuSeconds": 119.459,
+   "peakBytes": 103997440,
+   "exit": 1,
+   "raw": "A3.6-fix.json",
+   "rawSha256": "3aa7a279a576a70658bacf176f236d283c3fd65761b3b53da2c29e73fb9d3d1c",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 9,
+    "merges": 0,
+    "solver_calls": 1254,
+    "solving_seconds": 119.317990503,
+    "gates_evaluated": 81976,
+    "evaluating_seconds": 0.017052094,
+    "divisions": 5,
+    "divisions_built": 4,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 124986,
+    "clauses": 412155,
+    "seconds": 120.056455238,
+    "loading_seconds": 0.001337616,
+    "decoding_seconds": 0.000268944,
+    "encoding_seconds": 0.643911655,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "out-of-time",
+      "ending": "timeout",
+      "seconds": 120.056
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the engine did not finish within the time limit",
+   "asPredicted": false
+  },
+  {
+   "id": "A3.7",
+   "side": "parent",
+   "role": "primary",
+   "predicted": "refuted",
+   "seconds": 0.135,
+   "cpuSeconds": 0.124,
+   "peakBytes": 36696064,
+   "exit": 1,
+   "raw": "A3.7-parent.json",
+   "rawSha256": "2979c718431a452c9bd04e2d03b6a46453a342033a0937f4582403199f7151c1",
+   "facts": {
+    "verdict": "violation",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": true,
+    "replayedBy": "jvm"
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 2,
+    "merges": 0,
+    "solver_calls": 5,
+    "solving_seconds": 5.0816e-05,
+    "gates_evaluated": 94,
+    "evaluating_seconds": 5.851e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 160,
+    "clauses": 382,
+    "seconds": 0.010341731,
+    "loading_seconds": 0.001260478,
+    "decoding_seconds": 0.000168748,
+    "encoding_seconds": 0.000302635,
+    "witness_seconds": 9.03e-06,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.01
+     }
+    ]
+   },
+   "witness": [
+    0
+   ],
+   "replay": {
+    "parent": "return false",
+    "fix": "return true"
+   },
+   "outcome": "refuted",
+   "asPredicted": true
+  },
+  {
+   "id": "A3.7",
+   "side": "fix",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 0.031,
+   "cpuSeconds": 0.022,
+   "peakBytes": 30359552,
+   "exit": 1,
+   "raw": "A3.7-fix.json",
+   "rawSha256": "6a117b16afaaa719188b8565743ee4db4654abf7a0a3d18dbfd47876d2cfc403",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 2,
+    "merges": 0,
+    "solver_calls": 3,
+    "solving_seconds": 2.3615e-05,
+    "gates_evaluated": 94,
+    "evaluating_seconds": 5.02e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 126,
+    "clauses": 280,
+    "seconds": 0.006164545,
+    "loading_seconds": 0.000633659,
+    "decoding_seconds": 0.000131168,
+    "encoding_seconds": 0.000154557,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.006
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Integer.numberOfTrailingZeros(I)I@jdk-21.0.13 (java.lang.Integer.numberOfTrailingZeros(int) at Study.freeOverMin:110). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+   "asPredicted": false
+  }
+ ]
+}

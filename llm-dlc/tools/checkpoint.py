@@ -45,6 +45,7 @@ import bz2
 import fcntl
 from functools import partial
 import git_objects
+import held_results
 from promotion_records import DEVELOP, MAIN, REMOTE, git, have, jq
 import hashlib
 import io
@@ -518,7 +519,7 @@ def placements(s: Services, target: str, bases: list[str]) -> list[tuple[str, st
 
 
 def scan(s: Services, redact, commits: list[str], blobs: list[tuple[str, int, str]], target: str, bases: list[str],
-         refused: list[tuple[str, str, bool, str]] | None = None) -> tuple[list[str], dict]:
+         refused: list[tuple[str, str, bool, str]] | None = None, *, landing_root: Path | None = None) -> tuple[list[str], dict]:
     """(problems, counts) for what a push would expose. `refused`, when given, gets (blob, path, strict, problem)
     for each blob refused for what it holds, as `reviewable` reads it."""
     problems: list[str] = []
@@ -531,7 +532,8 @@ def scan(s: Services, redact, commits: list[str], blobs: list[tuple[str, int, st
     first = {(oid, path) for oid, _, path in blobs}
     published = lambda path: s.repo.trace_owned(path) or path.startswith(SUMMARIES)
     by_rule = {(oid, published(path)) for oid, _, path in blobs}
-    placed = [(oid, path) for oid, path in (placements(s, target, bases) if commits else []) if (oid, path) not in first]
+    places = placements(s, target, bases) if commits else []
+    placed = [(oid, path) for oid, path in places if (oid, path) not in first]
     again = {}
     for oid, path in placed:  # one reading a blob under the trace files' rules, by the first such path it has
         if published(path) and (oid, True) not in by_rule:
@@ -618,6 +620,14 @@ def scan(s: Services, redact, commits: list[str], blobs: list[tuple[str, int, st
                             f"what git holds (`jj git import`, or `jj git fetch --remote {REMOTE}`) and ask again")
         for change in conflicted.stdout.split():
             problems.append(f"change {change}: holds an unresolved conflict")
+    # Ask after the long scan. A hold follows each path in history, even if Git already has the bytes.
+    blocked = (held_results.before_landing(landing_root, [path for _, path in places]) if landing_root is not None
+               else held_back(s, places, target, bases[0] if bases else None))
+    if blocked:
+        # Other diagnostics and proposals could identify a case that must stay private.
+        if refused is not None:
+            refused.clear()
+        return blocked, stats
     return problems, stats
 
 
@@ -774,6 +784,25 @@ def reviewable(s: Services, redact, rev: str) -> tuple[dict[str, dict], list[str
             row["count"] += 1
             row["where"].add(f"{path} (blob {oid[:12]})")
     return rows, [p for p in problems if p not in waivable]
+
+
+def held_back(s: Services, places: list[tuple[str, str]], sha: str, develop: str | None) -> list[str]:
+    """What waits for a person because it might be a security problem, and new findings nobody has answered for."""
+    def at(rev):
+        def read(path):
+            if rev is not None:
+                shown = git(s, "show", f"{rev}:{path}")
+                if not shown.returncode:
+                    return shown.stdout
+        return read
+
+    def contents(rows):
+        if rows:
+            # The batch reader checks the size from each Git object header.
+            for _, _, data in git_objects.blobs(s.repo.REPO, [(oid, None) for oid, _ in rows]):
+                yield data
+
+    return held_results.before_a_push(s.repo.REPO, places, contents, at(sha), at(develop))
 
 
 def usage() -> int:

@@ -118,6 +118,7 @@ from pathlib import Path
 from factory.clients import agent_client
 from factory.briefs import conductor
 import doctor
+from factory.base import decided, person
 from factory.landing import landing
 from factory.briefs import queue_keeping
 import managed_recording
@@ -387,7 +388,7 @@ def start_queue_record(a, data):
 
 
 def prepare_leg_files(run, new, prompt, given):
-    """Write the messages and clear the conductor files belonging to the previous leg."""
+    """Write the messages and set the conductor files of the previous leg aside, under its number."""
     run.dir.mkdir(parents=True, exist_ok=True)
     set_message(run, given or (run.message.read_text() if run.message.exists() else DEFAULT_CONTINUE + "\n"),
                 "at the start" if new else "at a restart")
@@ -399,8 +400,12 @@ def prepare_leg_files(run, new, prompt, given):
             path = run.dir / name
             if path.exists():
                 path.rename(run.dir / f"{name}.{leg}.{time.time_ns()}.unconfirmed")
-        for stale in ("events.jsonl", "ended.seen", *[p.name for p in run.dir.glob("verdict-*.json")]):
-            (run.dir / stale).unlink(missing_ok=True)
+        for path in (run.dir / "events.jsonl", run.dir / "ended.seen", *run.dir.glob("verdict-*.json"), *run.dir.glob("assessment-*.json")):
+            if path.exists():
+                try:
+                    path.rename(run.dir / f"leg-{leg}.{time.time_ns()}.{path.name}")
+                except OSError:    # no room for a longer name. A new leg must not find the old one's files
+                    path.unlink(missing_ok=True)
 
 
 def setup_wait_gate(run: Run) -> dict | None:
@@ -767,9 +772,13 @@ def session_context(folder: Path, client: str, session: str) -> dict:
     return {**unknown, "basis": "its log holds no model call's usage"}
 
 
+JUDGE = ("When a comparison refutes a claim, or confirms a defect it predicted, judge that result before you finish: "
+         "python3 factory result judge CASE.")
+
+
 def proof_guidance(queued: dict) -> str:
     """Domain ownership for this leg, delivered beside the person's first and continuation messages."""
-    guidance = ownership(queued)
+    guidance = "\n\n".join(filter(None, [ownership(queued), JUDGE if queued.get("phase") == "domain" else ""]))
     if open_domain(queued):
         return (guidance + "\n\nThis brief runs until a person holds it. Treat milestones as a foundation for "
                 "further work. Record progress and evidence in the results page without declaring completion. "
@@ -891,6 +900,11 @@ def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) 
             env["FEATURE_LOOP_EVENT_ATTEMPTS"] = "1"
             if folder_name := launch_env.get("ITL_EVENT_ATTEMPT_ROSTER"):
                 env["FEATURE_LOOP_EVENT_ROSTER"] = folder_name
+    # A folder of the run's own for temporary files. The queue often starts a run where none is set, and a test that then
+    # used /tmp failed inside the sandbox, which hides it: five runs met that on 2026-12-22.
+    scratch = agent_client.tmp_of(run.name)
+    scratch.mkdir(parents=True, exist_ok=True)
+    env["TMPDIR"] = str(scratch)
     env["ITL_HOOKS"] = "off"  # the leg has a recorder of its own, or none: it is not part of the watcher's session
     env.pop("ITL_SETUP_ROUTING_INDEX",None)
     env.pop("ITL_EARLY_SETUP", None)
@@ -1463,6 +1477,7 @@ def next_thing(run: Run, interval: float) -> dict | None:
                          f"--reason TEXT [--confidence medium]"}
         if event.get("type") == "run":
             out["cycle"] = assessment(run, event)
+            conductor.keep_assessment(run.dir, event["n"], out["cycle"])
         return out
     loop = data.get("loop") or {}
     if not loop.get("started"):
@@ -1587,12 +1602,18 @@ def queue_command(run, data, line, *, stop=None):
             from factory.briefs import writer_runs
             if writer_runs.process_identity(loop.get("pid")) != loop["processIdentity"]:
                 raise Problem("the controller process changed before the command could be sent")
+        key = decided.folder(run.root), "runs/command", run.name
+        at, by = conductor.now(), {"kind": "unknown"}
+        with decided.recording(*key):
+            by = person.actor()
         if stop is not None:
-            run.update(stopAsked={"at": conductor.now(), "leg": leg, **stop})
+            run.update(stopAsked={"at": at, "leg": leg, "by": by, **stop})
         if line is not None:
             conductor.publish_locked(run.dir, line)
         else:
             os.killpg(int(current["loop"]["pid"]), signal.SIGINT)
+    with decided.recording(*key):
+        decided.save(*key, {"asked": at, "leg": leg, "loop": loop}, {"sent": line or "interrupt", **(stop or {})}, by=by)
 
 
 def cmd_cycles(run: Run, line: str) -> int:
@@ -1609,7 +1630,7 @@ def cmd_cycles(run: Run, line: str) -> int:
     return 0
 
 
-def cmd_stop(run: Run, now: bool) -> int:
+def cmd_stop(run: Run, now: bool, reason: str | None = None) -> int:
     from factory.landing.writer_workspace import configured
     data = run.read()
     loop = data.get("loop") or {}
@@ -1635,7 +1656,7 @@ def cmd_stop(run: Run, now: bool) -> int:
         return 0
     # The dispatcher needs the fact that this leg was asked to stop even
     # when the loop has applied the command and ended with status zero.
-    queue_command(run, data, None if now else "stop", stop={"now": bool(now)})
+    queue_command(run, data, None if now else "stop", stop={"now": bool(now), **({"reason": reason} if reason else {})})
     if now:
         print(f"interrupted the run {run.name} (pid {loop['pid']}) mid-cycle: what it had not committed stays in the "
               f"working copy, and `single_run.py start {run.name}` continues the session")
@@ -1809,8 +1830,7 @@ def cmd_unhang(run: Run, min_age_minutes: float, dry_run: bool) -> int:
                     out.write(json.dumps({"time": run_common.now(), **f, "ended": f["pid"] in ended}) + "\n")
     print(json.dumps({"run": run.name, "hung": found, "ended": ended,
                       "next": ("nothing hung" if not found else "named only (--dry-run)" if dry_run else
-                               "ended; record each in VF-069's occurrences (a wait on a held batch: in VF-097's, with what "
-                               "its jobs wait for) and the next report to the user")}, indent=1))
+                               "ended; name each in the next report to the user (a wait on a held batch: with what its jobs wait for)")}, indent=1))
     return 0
 
 
@@ -2247,6 +2267,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("line")
     t = named("stop", "end the run after the cycle under way")
     t.add_argument("--now", action="store_true")
+    t.add_argument("--reason", help="why, for the run's private record")
     named("collect", "collect and commit the verification results that are back")
     j = named("jobs", "block until the verification queue is clear, keeping it meanwhile")
     j.add_argument("--timeout", type=float, default=3300)
@@ -2314,7 +2335,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
         if args.command == "cycles":
             return cmd_cycles(run, args.line)
         if args.command == "stop":
-            return cmd_stop(run, args.now)
+            return cmd_stop(run, args.now, args.reason)
         if args.command == "collect":
             return cmd_collect(run)
         if args.command == "jobs":

@@ -1,0 +1,25 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q6",
+   "outcome": "harmless",
+   "title": "An Iterable that can be read only once is written as an empty list",
+   "why": "The new check for an empty list takes the first element, and an Iterable that always returns the same iterator has nothing left for the writer.",
+   "against": "The serializer says that it reads an Iterable more than once, and before the change the same input failed as well.",
+   "attack": "no: the application brings the Iterable itself",
+   "seen": "451e360de287"
+  },
+  {
+   "claim": "q5",
+   "outcome": "harmless",
+   "title": "An error from a content filter no longer names the position in the list",
+   "why": "The list is checked for being empty first now, and an exception from the filter there carries the property but no position.",
+   "against": "The exception still names the property, and hardly any filter throws.",
+   "attack": "no: it only concerns the text of an exception",
+   "seen": "98d1a91732ef"
+  }
+ ]
+}

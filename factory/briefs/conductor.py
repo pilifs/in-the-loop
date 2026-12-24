@@ -35,7 +35,8 @@ The loop's side, for feature-loop.sh:
     conductor.py ask DIR TYPE --answers A,B --wait SECONDS [KEY=VALUE ...]
         append the question, wait for its verdict, and print `VERDICT<TAB>REASON`, or `none` after the deadline
     conductor.py note DIR TYPE [KEY=VALUE ...]
-        append an event that asks nothing: where the loop is, for whoever watches
+        append an event that asks nothing: where the loop is, for whoever watches. After each cycle a `decided` event says
+        whether the run goes on and on whose word: the watcher's, a stop that was asked for, or the loop's own rule
     conductor.py commands DIR --leg N [--ack ID REMAINING]
         print the lines the watcher sent. A loop claims one batch for its leg,
         then acknowledges the batch after applying the ordered lines.
@@ -55,15 +56,19 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 import fcntl
+import hashlib
 import json
 import os
 import re
 import sys
+import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+
+from factory.base import decided, person
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -105,8 +110,14 @@ def append_event(directory: Path, **event) -> dict:
     with open(directory / f"{EVENTS}.lock", "a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         event = {"n": len(read_events(directory)) + 1, "time": now(), **event}
-        with open(directory / EVENTS, "a") as f:
-            f.write(json.dumps(event) + "\n")
+        with open(directory / EVENTS, "a+b") as f:
+            # A failed note may have left a fragment. Keep it separate from the next question.
+            prefix = b""
+            if f.tell():
+                f.seek(-1, os.SEEK_END)
+                if f.read(1) != b"\n":
+                    prefix = b"\n"
+            f.write(prefix + json.dumps(event).encode() + b"\n")
     return event
 
 
@@ -120,6 +131,34 @@ def read_verdict(directory: Path, n: int) -> dict | None:
     except (FileNotFoundError, ValueError):
         return None
     return v if isinstance(v, dict) and v.get("verdict") in VERDICTS else None
+
+
+def assessment_path(directory: Path, n: int) -> Path:
+    return directory / f"assessment-{n}.json"
+
+
+def keep_assessment(directory: Path, n: int, assessment: dict) -> None:
+    """The picture of the cycle that the watcher is given with question N, as a file. The verdict names its digest."""
+    with decided.recording(_rows(directory), "runs/go-on", directory.name):
+        path = assessment_path(directory, n)
+        draft = tempfile.NamedTemporaryFile("w", dir=directory, delete=False)
+        try:
+            with draft:
+                draft.write(json.dumps(assessment, indent=1) + "\n")
+            os.replace(draft.name, path)
+        finally:
+            with suppress(OSError):
+                os.unlink(draft.name)
+
+
+def _rows(directory: Path) -> Path:
+    """The folder of the saved decisions, for a run directory CHECKOUT/llm-dlc/loop-summaries/NAME or one in any other place."""
+    with suppress(OSError, RuntimeError, ValueError):
+        folder = directory.resolve()
+        if folder.parent.name == "loop-summaries" and len(folder.parents) > 2:
+            return decided.folder(folder.parents[2])
+        return folder.parent
+    return directory.parent
 
 
 def pending(directory: Path) -> dict | None:
@@ -211,9 +250,18 @@ def cmd_decide(directory: Path, n: int, verdict: str, reason: str, confidence: s
         print(f"event {n} already has its verdict: {read_verdict(directory, n)['verdict']}", file=sys.stderr)
         return 2
     late = event.get("deadline", 0) <= time.time()
+    key = _rows(directory), "runs/go-on", directory.name
+    by, digest = {"kind": "unknown"}, None
+    with decided.recording(*key):
+        by = person.actor()
+        path = assessment_path(directory, n)
+        if not path.is_symlink() and path.is_file():  # a question that no `wait` has shown has no assessment
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
     tmp = verdict_path(directory, n).with_suffix(".tmp")
-    tmp.write_text(json.dumps({"verdict": verdict, "reason": " ".join(reason.split()), "time": now()}) + "\n")
+    tmp.write_text(json.dumps({"verdict": verdict, "reason": " ".join(reason.split()), "time": now(), "by": by, "assessment": digest}) + "\n")
     os.replace(tmp, verdict_path(directory, n))
+    with decided.recording(*key):
+        decided.save(*key, {"event": event, "assessment": digest}, {"verdict": verdict, "late": late}, by=by)
     print(f"event {n}: {verdict}" + (" (after its deadline: the loop was no longer waiting for it)" if late else ""))
     if not late:  # a verdict the loop no longer waited for decided nothing
         try:

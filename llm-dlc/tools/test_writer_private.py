@@ -15,6 +15,7 @@ from factory.older import sync
 from test_promotion_records import paths
 from test_writer_workflows import Outage
 from factory.landing.writer_ledger import Ledger
+import redactor
 import writer_projections
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -215,6 +216,23 @@ class Private(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()) as out:
                 self.assertEqual(check.run(sync.services(), []), 0, out.getvalue())
             self.assertIn("awaits canonical admission", out.getvalue())
+            # The end of a run asks only about its own commits, and leaves the caches that all workspaces share alone.
+            def own(base=host.base):
+                with (contextlib.redirect_stdout(io.StringIO()) as said, contextlib.redirect_stderr(said),
+                      mock.patch.object(redactor.LocalCache, "save_merged", side_effect=AssertionError("a shared cache was saved")),
+                      mock.patch.object(sync, "all_manifests", side_effect=AssertionError("every session was read"))):
+                    return check.run(sync.services(), ["--from", base]), said.getvalue()
+            code, said = own()
+            self.assertEqual((code, "1 commit(s) since" in said, "1 session(s) and 1 log(s) of theirs: 0 error(s)" in said), (0, True, True), said)
+            self.assertIn("awaits canonical admission", said)
+            with mock.patch.object(capture_store.CaptureStore, "restore", return_value=None):
+                code, said = own()
+                self.assertEqual((code, "segment custody" in said), (1, True), said)
+            with mock.patch.object(sync, "load_manifest", return_value={"logs": {}}):
+                code, said = own()
+                self.assertEqual((code, "is not in the manifest of" in said), (1, True), said)
+            self.assertEqual((own("@-")[0], "0 commit(s) since" in own("@-")[1]), (0, True))
+            self.assertEqual(own("no-such-revision")[0], 2)
             prepared = writer_checks.prepared_cuts(sync.services())
             self.assertEqual(len(prepared), 1)
             sid, = prepared
@@ -300,6 +318,9 @@ Path("llm-dlc/index.json").write_text(" ".join(sys.argv[4:]))
             self.assertEqual(ledger.db.execute("""SELECT count(*) FROM deliveries
                 WHERE consumer='metrics' AND json_extract(detail,'$.state')='covered'""").fetchone()[0], 3)
         self.assertEqual((host.root / "llm-dlc/index.json").read_text(), "s0 s1 s2 s3")
+        landings = {row["id"]: row for row in writer.record.read()["records"]}
+        asked, = [row for row in landings.values() if row["kind"] == "LandingRequested" and row["data"]["submission"].startswith("projection/")]
+        self.assertEqual([landings[i]["data"]["submission"] for i in asked["inputs"]], ["collect/0"], "the landing that made the page due")
         subjects = subprocess.check_output(["git", "log", "--format=%s", f"{host.base}..{LINE}"],
                                           cwd=host.root, text=True).splitlines()
         self.assertEqual(subjects.count("Render metrics"), 1)

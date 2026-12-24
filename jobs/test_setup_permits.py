@@ -91,6 +91,11 @@ class AnEarlySetup(unittest.TestCase):
                 with self.assertRaises(self.p.batch.Problem):
                     self.p.batch.work_identity(old)
 
+    def test_a_test_started_by_a_setup_agent_has_no_permit(self):
+        """The runner hands the variable on empty: four suites failed in the setup of boot-v01-v10 on its permit."""
+        with mock.patch.dict(os.environ, ITL_EARLY_SETUP=""):
+            self.assertIsNone(setup_permits.current())
+
     def test_pin_tasks_overrides_and_replay_retain_generation(self):
         import setup
         req = dict(batch="early", created="2026-12-01T12:00:00Z", cases=[], sources=[])
@@ -142,7 +147,7 @@ class AnEarlySetup(unittest.TestCase):
         self.assertEqual(resolver["format"], 9)
         resolver["id"] = "resolver"
         queue = [(j, "path", "source") for j in (resolver, build, proof)]
-        order = lambda: [job["id"] for job, *_ in self.p.setup_order(self.permits, queue)[0]]
+        order = lambda: [job["id"] for job, *_ in setup_permits.order(self.permits, queue, self.p.storage_service_step)[0]]
         self.assertEqual(order(), ["proof", "resolver", "build"])
         proof["needs"] = need
         for consumers in ([build, proof], [proof, build]):
@@ -150,15 +155,15 @@ class AnEarlySetup(unittest.TestCase):
             self.assertFalse(setup_permits.tagged(made))
         self.assertEqual(order(), ["resolver", "proof", "build"])
         paused = dict(self.permits, early=[])
-        self.assertEqual(self.p.setup_order(paused, queue)[2], {"resolver"})
+        self.assertEqual(setup_permits.order(paused, queue, self.p.storage_service_step)[2], {"resolver"})
         self.assertIsNotNone(setup_permits.held(paused, build))
-        self.assertEqual(self.p.setup_order(None, queue)[2], set())
+        self.assertEqual(setup_permits.order(None, queue, self.p.storage_service_step)[2], set())
         # Admission rejects retired assembly jobs. Such a consumer cannot wake a paused setup's resolver.
         proof["labels"] = {"proof-line": ["old-case"]}
         self.assertIn(self.p.RETIRED_LINE, self.p.project_problems(proof, "source"))
-        self.assertEqual(self.p.setup_order(paused, queue)[2], set())
+        self.assertEqual(setup_permits.order(paused, queue, self.p.storage_service_step)[2], set())
         proof["labels"] = True
-        self.assertEqual(self.p.setup_order(paused, queue)[2], set())
+        self.assertEqual(setup_permits.order(paused, queue, self.p.storage_service_step)[2], set())
 
     def test_a_malformed_early_job_never_becomes_an_ordinary_one(self):
         need = [{"readiness": self.p.readiness.key({"task": {"name": "offline"}})}]
@@ -168,7 +173,7 @@ class AnEarlySetup(unittest.TestCase):
         empty = dict(self.job("empty"), workload="resolution", environment={"network": "fetch"},
                      steps=[{"name": "resolve", "run": "python3 jobs/readiness.py resolve x"}])
         empty["labels"]["readiness"] = []
-        self.assertEqual(self.p.foreground_resolutions(self.permits, [empty, {"id": "plain", "needs": need}]), set())
+        self.assertEqual(setup_permits.foreground_resolutions(self.permits, [empty, {"id": "plain", "needs": need}], self.p.storage_service_step), set())
 
     def test_resource_headroom_and_delay_summary_without_a_job_limit(self):
         runner = self.p.Runner.__new__(self.p.Runner)
@@ -180,6 +185,22 @@ class AnEarlySetup(unittest.TestCase):
                       proofReserveCPUs=2, proofReserveGiB=2)
         data = dict(policy=policy, controllers={})
         req = cap.demand(1, 1)
+        # A refusal made before a machine probe does not depend on that probe being available.
+        with mock.patch.object(cap.shutil, "disk_usage", side_effect=OSError("no disk reading")):
+            seen = {}
+            self.assertIn("above the local limit", cap.reason(self.root, data, cap.demand(9, 1), seen=seen))
+            self.assertEqual(cap.judge(seen, cap.demand(9, 1)), cap.reason(self.root, data, cap.demand(9, 1)))
+            self.assertNotIn("spoolFree", seen)
+            single = dict(data, policy=dict(policy, downloads=1))
+            seen = {}
+            self.assertIn("last download", cap.early_reason(self.root, single, req, fetch=True, seen=seen))
+            self.assertIn("last download", cap.judge_early(seen, req, True))
+        with mock.patch.object(cap.shutil, "disk_usage", return_value=mock.Mock(free=0)), \
+                mock.patch.object(Path, "read_text", side_effect=OSError("no memory reading")):
+            seen = {}
+            self.assertEqual(cap.reason(self.root, data, cap.demand(1, 1, spool=1), seen=seen), "waiting for free spool space")
+            self.assertNotIn("availableBytes", seen)
+            self.assertEqual(cap.judge(seen, cap.demand(1, 1, spool=1)), "waiting for free spool space")
         self.enterContext(mock.patch.object(self.p, "mem_available", return_value=16 << 30))
         self.enterContext(mock.patch.object(cap.shutil, "disk_usage", return_value=mock.Mock(free=16 << 30)))
         for n in range(3):
@@ -279,7 +300,8 @@ with cap.on_miss(state, "work", claim["generation"]):
 """
         for operation in ("link", "replace"):
             for point in ("before", "after"):
-                run = subprocess.run([sys.executable, "-c", child, root, operation, point], cwd=HERE, timeout=5)
+                # The child imports the pipeline before reaching the selected interruption point.
+                run = subprocess.run([sys.executable, "-c", child, root, operation, point], cwd=HERE, timeout=30)
                 self.assertEqual(run.returncode, 19)
                 visible = pipeline.live_claims(path.parent)
                 if operation == "link" and point == "before":
@@ -328,7 +350,7 @@ with cap.on_miss(state, "work", claim["generation"]):
 @cost("tool", "two trivial jobs through a runner in a throwaway repository, ~3 s")
 class WhatARunnerDoesAboutIt(unittest.TestCase):
     def test_a_job_of_a_withdrawn_setup_waits_with_the_reason_and_starts_once_it_is_permitted(self):
-        repo = Repo(poll_seconds=1)
+        repo = Repo(poll_seconds=1, disk_floor="1M", disk_recover="1M")    # whatever is free on this machine
         self.addCleanup(repo.close)
         owner = {"run": "later-setup", "generation": "a" * 32}
         submit = lambda title, *labels: repo.submit2(title, "build", "--run", "true", "--memory", "64M", *labels)

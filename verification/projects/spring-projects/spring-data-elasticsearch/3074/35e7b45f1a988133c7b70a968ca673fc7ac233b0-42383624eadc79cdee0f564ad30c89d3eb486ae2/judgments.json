@@ -1,0 +1,25 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "D05.5",
+   "outcome": "repaired",
+   "title": "Sorting by a subfield of a text sorted by the text itself",
+   "why": "The path was followed into the text, which has no fields of its own, and the rest of the name was dropped.",
+   "attack": "no: it only changes the order of a result",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "nested sort; 3081",
+    "issues": [
+     "https://github.com/spring-projects/spring-data-elasticsearch/issues/3081"
+    ],
+    "fixes": [
+     "https://github.com/spring-projects/spring-data-elasticsearch/pull/3082"
+    ]
+   },
+   "seen": "54bf839cf3f5"
+  }
+ ]
+}

@@ -1,0 +1,486 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-224800-proof-02-collections-c6-jackson-databind-ea9399b2",
+  "title": "c6-jackson-databind-6473: rebuilt-inputs on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.4s, peak 46.3 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-224800-proof-02-collections-c6-jackson-databind-ea9399b2.json",
+    "sha256": "a4b6e60f6f41ee3a0e014964d2c2dd601fc2777827750fa62caf361070600931",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-224800-proof-02-collections-c6-jackson-databind-ea9399b2",
+      "title": "c6-jackson-databind-6473: rebuilt-inputs on the prepared inputs",
+      "description": "A task of the setup proof-02-collections (request verification/setups/proof-02-collections/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/0ebb17ba59ec46dde606244508b610040fe519a1bc1e5c061a5bf3bfeb3fd8d8.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "proof-02-collections"
+        ],
+        "proof-producer": [
+          "prep-proof-02-collections-72de22a80f52"
+        ],
+        "early-setup": [
+          "72de22a80f5245fabbdc54e54cef1821"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "c6-jackson-databind-6473",
+      "batch": {
+        "id": "proof-02-collections",
+        "row": "c6-jackson-databind-6473-rebuilt-inputs",
+        "work": "ea9399b2af692fe86fff1217910331bad4b57d774037a5c03e5ecd2c2142b54e"
+      },
+      "submitted": {
+        "by": "the setup agent of briefs/accepted/proof-02-collections.md",
+        "run": "prep-proof-02-collections-72de22a80f52",
+        "phase": "setup",
+        "at": "2026-12-23T22:48:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "0ebb17ba59ec46dde606244508b610040fe519a1bc1e5c061a5bf3bfeb3fd8d8"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "2G",
+        "duration": "5m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "verify-rebuilt",
+          "run": "python3 jobs/rebuild.py --verify verification/setups/proof-02-collections/out/c6-jackson-databind-6473/rebuilt-inputs",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/rebuilt-inputs/rebuilt.json"
+      ],
+      "supersedes": "20261223-224800-proof-02-collections-c6-jackson-databind-ae41bdec",
+      "format": 9
+    }
+  },
+  "sourceCommit": "1460b6fb0db24da14977858e675895cb0c97a15c",
+  "runnerRoles": {
+    "source": "1460b6fb0db24da14977858e675895cb0c97a15c",
+    "requiredLevel": 9,
+    "capabilities": [
+      "labels.early-setup"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "1249074a0670d39db179a416e25feb75fefc0845",
+        "digest": "d896d6602bc3212f6b9822429458ef25a70dcc630800b99a08cb5616dd903628",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "0ebb17ba59ec46dde606244508b610040fe519a1bc1e5c061a5bf3bfeb3fd8d8",
+          "bundleDigest": "b152deef2999f02d9e15d2ca0379adbdf7434d7fc4f9982538be879b1f9a469a",
+          "resolvedBy": {
+            "job": "20261224-024244-resolve-0ebb17ba59ec-c6-jackson-databind",
+            "host": "claude-vm",
+            "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "1249074a0670d39db179a416e25feb75fefc0845",
+        "digest": "d896d6602bc3212f6b9822429458ef25a70dcc630800b99a08cb5616dd903628",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-24T02:57:51+00:00",
+  "finishedAt": "2026-12-24T02:58:16+00:00",
+  "wallSeconds": 25.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "24b05ec0d2a049d9afe2593addbedf54",
+      "sequence": 9,
+      "active": [],
+      "early": true
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 3221225472,
+          "availableBytes": 91544633344
+        },
+        {
+          "cpus": 3.0,
+          "memoryBytes": 5368709120,
+          "availableBytes": 91545542656
+        }
+      ]
+    },
+    "code": {
+      "digest": "d896d6602bc3212f6b9822429458ef25a70dcc630800b99a08cb5616dd903628",
+      "commit": "1249074a0670d39db179a416e25feb75fefc0845",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 48508928,
+    "wallSeconds": 0.4,
+    "cpuSeconds": 0.2,
+    "memoryOfEstimate": 0.02,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "verify-rebuilt",
+      "run": "python3 jobs/rebuild.py --verify verification/setups/proof-02-collections/out/c6-jackson-databind-6473/rebuilt-inputs",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 0.20103491199552082,
+        "truncated": false
+      },
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 0.401,
+      "cpuSeconds": 0.219,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 48508928,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-verify-rebuilt.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/rebuilt-inputs/rebuilt.json",
+      "change": "added",
+      "bytes": 2058,
+      "sha256": "b05d98c7752c28b65b1cfc738a31f37e251f0a66948d0da73f443d4ad9b4c509",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T02:58:37+00:00",
+    "applied": [
+      "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/rebuilt-inputs/rebuilt.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/rebuilt-inputs/rebuilt.json": null
+    },
+    "why": null,
+    "staged": "67a83c0f128367777dbe5185dcf42b91162faba0d312ebd0846d1857ae10f6b2",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 4123856896
+    }
+  },
+  "attempt": {
+    "id": "20261223-224800-proof-02-collections-c6-jackson-databind-ea9399b2.001.2c8397",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-224800-proof-02-collections-c6-jackson-databind-ea9399b2/001-2c8397",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "0ebb17ba59ec46dde606244508b610040fe519a1bc1e5c061a5bf3bfeb3fd8d8",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ea9399b2/20261223-224800-proof-02-collections-c6-jackson-databind-ea9399b2.001.2c8397/readiness/0ebb17ba59ec46dd",
+      "env": "P02_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ea9399b2/20261223-224800-proof-02-collections-c6-jackson-databind-ea9399b2.001.2c8397/readiness/0ebb17ba59ec46dd/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ea9399b2/20261223-224800-proof-02-collections-c6-jackson-databind-ea9399b2.001.2c8397/readiness/0ebb17ba59ec46dd/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c6-jackson-databind-ea9399b2/20261223-224800-proof-02-collections-c6-jackson-databind-ea9399b2.001.2c8397/readiness/0ebb17ba59ec46dd/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_REBUILT_TREE": "/home/filip/.cache/in-the-loop/readiness/produced/032a528b3adc908f86c9f13baaecdc720b6d347a2f5bddab6f4221ea34190162",
+        "ITL_REBUILT_DIGEST": "032a528b3adc908f86c9f13baaecdc720b6d347a2f5bddab6f4221ea34190162"
+      },
+      "bundleDigest": "b152deef2999f02d9e15d2ca0379adbdf7434d7fc4f9982538be879b1f9a469a",
+      "receiptAt": "2026-12-24T02:57:36+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-parent.git",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-annotations.git",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261224-024244-resolve-0ebb17ba59ec-c6-jackson-databind",
+        "host": "claude-vm",
+        "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 24.8,
+  "declared": [
+    {
+      "path": "verification/setups/proof-02-collections/out/c6-jackson-databind-6473/rebuilt-inputs/rebuilt.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c6-jackson-databind-ea9399b2.001.2c8397"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 14991.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 25.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 24.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 0.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T02:41:24+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T02:42:32+00:00",
+      "admittedAt": "2026-12-24T02:57:51+00:00",
+      "startedAt": "2026-12-24T02:57:51+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 919.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 987.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 0ebb17ba59ec has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-24T02:42:34+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T025816Z-798098205df7854d",
+      "outputs": "20261224T025816Z-8523538bc8e20bdc",
+      "diff": "20261224T025816Z-895948cb1f9d0149"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-224800-proof-02-collections-c6-jackson-databind-ea9399b2.001.2c8397",
+    "generation": "619ec7de82aff7189ebe2bac8d847cfe",
+    "access": "ordinary",
+    "review": {
+      "members": 45,
+      "bytes": 796001,
+      "allocation": "aee6703b269f5479fcde95aee32d290b",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 257901948928,
+    "peakBytes": 4123840512,
+    "endBytes": 4123840512,
+    "retainedBytes": 4123840512,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4123820032,
+        "bytes": 4123820032,
+        "inodes": 154751
+      }
+    }
+  }
+}

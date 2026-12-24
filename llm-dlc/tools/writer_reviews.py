@@ -3,12 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import fcntl
 import hashlib
 import json
 from pathlib import Path
-import re
-import tempfile
 
 import artifacts
 from factory.landing.commit_writer import LINE, WriterError, key
@@ -19,183 +16,16 @@ import finding_confirmation
 from factory.landing import change_log
 from factory.landing import writer_effects
 from factory.landing import writer_outputs
-import writer_review_inputs
 from factory.base.places import scratch
-
-
-HANDLER = key(
-    [
-        hashlib.sha256((Path(__file__).resolve().parents[2] / name).read_bytes()).hexdigest()
-        for name in ("llm-dlc/tools/project_review.py", "llm-dlc/tools/review_preparation.py", "llm-dlc/tools/project_observations.py",
-                     "llm-dlc/tools/writer_reviews.py", "factory/landing/review_history.py", "factory/landing/change_log.py")
-    ]
-)
-JOB = re.compile(r'"(\d{8}-\d{6}-[A-Za-z0-9._-]+)"')
-
-
-def read(path):
-    return json.loads(path.read_bytes())
-
-
-def collect_inputs(authority, revision, pair, view, root, *, collected_at=None):
-    from promotion_records import layout
-
-    receipts_at = collected_at or revision
-    case = project_pr.folder(pair)
-    writer_outputs.materialize(authority, revision, [case], root)
-    plan_path = root / case / "plan.json"
-    if not plan_path.is_file():
-        raise WriterError(f"awaiting canonical case {case} at {revision}")
-    registered = read(root / case / "comparison.json")
-    for field in ("entry", "url", "before", "after", "assessment", "routingSha256"):
-        if pair.get(field) != registered.get(field):
-            raise WriterError("review registration changed at " + field)
-    plan = read(plan_path)
-    launches = [r["launch"]["path"] for r in plan.get("firstEvidence", {}).get("rules", []) if r.get("launch")]
-    writer_outputs.materialize(authority, revision, launches, root)
-    inputs = [plan, registered, *preparation.qualification_inputs(root, plan)]
-    if prior := preparation.runtime_paths(pair, plan):
-        writer_outputs.materialize(authority, revision, prior, root)
-        inputs.append(preparation.runtime_descriptor(root, pair, plan))
-    if (root / case / "handoff.json").is_file():
-        inputs.append(read(root / case / "handoff.json"))
-    selected = plan.get("verificationBatch") or {"name": pair["entry"] + "-proof", "row": "review"}
-    batch = Path("verification/batches") / (selected["name"] + ".json")
-    references = set(preparation.input_paths(inputs))
-    results = {p for p in references if p.is_relative_to("verification/results")}
-    writer_outputs.materialize(authority, revision, [batch, *(references - results)], root)
-    writer_outputs.materialize(authority, receipts_at, results, root)
-    referenced = preparation.referenced_jobs(json.dumps(inputs))
-    jobs = {row["id"] for row in view.get("jobs", []) if row["id"] in referenced}
-    # Private staging and automatic intake have no complete queue view. Include each named collector
-    # already present at the selected revision, independently of which delivery woke this review.
-    for job in referenced - jobs:
-        names = [layout.result_rel(job, shape) + "/result.json" for shape in ("flat", "shards")]
-        if authority.call("--literal-pathspecs", "ls-tree", "-z", receipts_at, "--", *names):
-            jobs.add(job)
-    for rule in plan.get("firstEvidence",{}).get("rules",[]):
-        jobs.add(rule["collector"]["job"])
-        jobs.update(r["job"] for r in rule.get("nativeRechecks",{}).values())
-        jobs.update(w["collector"]["job"] for w in rule.get("certificateDetails", {}).get("witnesses", []))
-    if retained := plan.get("retainedAttempt"):
-        jobs.add(retained["job"])
-    if (root / batch).is_file():
-        jobs.update(row["job"] for row in read(root / batch)["rows"].get(selected["row"], {}).get("history", []))
-    jobs.update(row["id"] for row in view.get("jobs", []) if row.get("case") == pair["entry"])
-    rows = {row["id"]: row for row in view.get("jobs", []) if row["id"] in jobs}
-    for job in sorted(jobs):
-        if not re.fullmatch(r"[A-Za-z0-9._-]+", job):
-            raise WriterError("invalid registered proof job")
-        names = [layout.result_rel(job, shape) for shape in ("flat", "shards")]
-        writer_outputs.materialize(authority, receipts_at, names, root)
-        found = [root / rel / "result.json" for rel in names if (root / rel / "result.json").is_file()]
-        if len(found) > 1 and preparation.sha(found[0]) != preparation.sha(found[1]):
-            raise WriterError("conflicting copies of collector receipt " + job)
-        receipt = found[0] if found else None
-        prior = rows.get(job, {"id": job, "state": "queued"})
-        if receipt:
-            result = read(receipt)
-            if result.get("id") != job:
-                raise WriterError("collector receipt identifies another job")
-            claimed = (prior.get("result") or {}).get("receiptSha256")
-            if claimed and claimed != preparation.sha(receipt):
-                raise WriterError("collector receipt differs from the canonical result")
-            rows[job] = {**prior, "state": "collected", "result": {"where": "collected", "status": result["status"]}}
-            extra = [item["path"] for item in result.get("outputs", [])
-                     if (Path(item["path"]) in references
-                         or preparation.delivered_run_member(pair, plan, job, Path(item["path"])))
-                     and not (root / item["path"]).exists()]
-            writer_outputs.materialize(authority, receipts_at, extra, root)
-        elif collected_at or prior.get("result"):
-            raise WriterError("awaiting canonical collection of " + job)
-    return {"jobs": list(rows.values())}
-
-
-def brief_path(plan):
-    """Only a repository brief explicitly identified by the pinned plan can join other cases."""
-    path = plan.get("brief")
-    if (isinstance(path, str) and re.fullmatch(r"llm-dlc/loops/[A-Za-z0-9_./-]+\.md", path)
-            and ".." not in Path(path).parts and str(Path(path)) == path):
-        return path
-    return None
-
-
-def selector_version(plan):
-    """Do not reuse a writer command issued before the Boolean qualifier was available."""
-    spec = (plan.get("route") or {}).get("formalAttempt")
-    if not spec:
-        return None
-    import project_formal_predicate as predicate
-    if not predicate.is_qualified_predicate(spec):
-        return None
-    return key(["qualified-formal/v1", HANDLER, predicate.project_first_evidence.IMPLEMENTATION,
-                *(hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
-                  for module in (predicate, predicate.native_selectors, predicate.jvmcontract_io))])
+from factory.rules import review_inputs, reviews as review_rules
+from factory.rules.review_inputs import HANDLER, brief_path, collect_inputs, read, selector_version  # noqa: F401  used by its callers
 
 
 def register(authority, pair, view, *, revision=None):
     generation = authority.mode()
     revision = revision or authority.ref(LINE)
-    case = project_pr.folder(pair)
-    aggregate = "review/" + str(case)
     home = authority.directory / "prepared-reviews"
-    home.mkdir(parents=True, mode=0o700, exist_ok=True)
-    registration = authority.command("cat-file", "blob", f"{revision}:{case}/plan.json")
-    plan = json.loads(registration.stdout) if not registration.returncode else {}
-    retained_job = (plan.get("retainedAttempt") or {}).get("job")
-    registered_jobs = set(JOB.findall(json.dumps(plan.get("firstEvidence",{}))))
-    selected = [
-        {k: row.get(k) for k in ("id", "state", "why", "result", "case")}
-        for row in view.get("jobs", [])
-        if row.get("case") == pair.get("entry") or row.get("id") == retained_job or row.get("id") in registered_jobs or row.get("id") in json.dumps(pair)
-    ]
-    address = key([revision, aggregate, selected])
-    directory = home / address
-    directory.mkdir(mode=0o700, exist_ok=True)
-    with (directory / "intake.lock").open("ab") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        frozen, source = directory / "input", directory / "source"
-        if not (frozen / "input.json").is_file():
-            source.mkdir(mode=0o700, exist_ok=True)
-            selected_view = collect_inputs(authority, revision, pair, view, source)
-            with tempfile.TemporaryDirectory(dir=directory) as tmp:
-                staged = Path(tmp) / "input"
-                preparation.freeze(source, pair, selected_view, staged)
-                staged.rename(frozen)
-                artifacts.fsync_dir(directory)
-        snap = read(frozen / "input.json")
-    basis = {
-        k: snap.get(k)
-        for k in (
-            "assessment",
-            "registration",
-            "plan",
-            "planRevision",
-            "receipts",
-            "externalInputs",
-            "batchSha256",
-            "selectedJobs",
-        )
-    }
-    basis["jobs"] = [{k: r.get(k) for k in ("id", "state", "why")} for r in snap["view"]["jobs"]]
-    basis["derivations"] = {
-        p: sha
-        for p, sha in snap["files"].items()
-        if p.startswith(("derivations/", "public/adapter/")) or p.endswith("derivation.json")
-    }
-    if plan.get("firstEvidence") or plan.get("finiteDomains"):
-        from project_first_evidence import IMPLEMENTATION
-        basis["qualifierSha256"] = (plan.get("firstEvidence") or {}).get("implementationSha256", IMPLEMENTATION)
-    if any("certificateDetails" in r for r in plan.get("firstEvidence", {}).get("rules", [])):
-        import certificate_details
-        basis["certificateDetailsSha256"] = certificate_details.IMPLEMENTATION
-    if plan.get("route", {}).get("kind") == "lean-kernel":
-        import project_lean
-        basis["leanQualifierSha256"] = hashlib.sha256(Path(project_lean.__file__).read_bytes()).hexdigest()
-    selector = selector_version(plan)
-    if selector:
-        basis["selectorQualifierSha256"] = selector
-    logical = key([aggregate, basis])
+    logical, aggregate, snap, payload = review_inputs.prepare_request(authority, revision, pair, view, home)
     repo = authority.baseline()["repository"]
     with authority.lock(), authority.ledger() as ledger:
         if authority.mode() != generation or generation["mode"] != "active" or authority.ref(LINE) != revision:
@@ -207,23 +37,10 @@ def register(authority, pair, view, *, revision=None):
             prior = ledger.command(current["command"])["payload"]
             if prior["source"] != revision and not authority.ancestor(prior["source"], revision):
                 raise WriterError("a newer assessment already owns this review")
-            if prior["plan"] == snap["plan"] and set(prior["receipts"]) - set(snap["receipts"]):
-                missing = sorted(set(prior["receipts"]) - set(snap["receipts"]))
-                raise WriterError("a previously collected receipt is missing from the proposed review: "
-                                  + ", ".join(missing))
-        payload = {
-            "source": revision,
-            "input": address,
-            "digest": snap["inputSha256"],
-            "plan": snap["plan"],
-            "registration": snap["registration"],
-            "receipts": sorted(snap["receipts"]),
-            "handler": HANDLER,
-            **({"selectorQualifierSha256": selector} if selector else {}),
-            "brief": brief_path(plan),
-        }
+            if missing := review_inputs.lost(prior, snap):
+                raise review_inputs.Refused("results-missing", *missing)
         return ledger.issue(
-            repo, logical, "PrepareReview", aggregate, payload, ["review"], expected=current["generation"]
+            repo, logical, "PrepareReview", aggregate, payload(), ["review"], expected=current["generation"]
         )
 
 
@@ -281,10 +98,8 @@ def _prepare(authority, ledger, event, before):
     if snap["inputSha256"] != cmd["payload"]["digest"]:
         raise WriterError("frozen review inputs differ from the authorized command")
     case = project_pr.folder(snap["pair"])
-    for name, expected in (("plan.json", snap["plan"]), ("comparison.json", snap["registration"])):
-        raw = authority.call("cat-file", "blob", f"{before}:{case}/{name}")
-        if expected and hashlib.sha256(raw).hexdigest() != expected:
-            raise WriterError(f"stale assessment {name} at {before}")
+    if name := review_inputs.outdated(authority, before, case, snap):
+        raise WriterError(f"stale assessment {name} at {before}")
     with scratch("writer-review-") as tmp:
         stage = Path(tmp) / "prepared"
         plan = read(frozen / "tree" / case / "plan.json")
@@ -354,11 +169,11 @@ def _publish(services, authority, ledger, before, ready):
         if any(ledger.selected(row.cmd["aggregate"])["command"] != row.cmd["id"] for row in ready):
             return "stale review generation during publication"
 
-    first = ready[0]
+    first, because = ready[0], {row.cmd["payload"]["source"] for row in ready}
     if len(ready) == 1:
         return writer_outputs.publish(
             authority, services, "review/" + first.cmd["id"], before, first.files,
-            first.subject + "\n\n" + first.body, fence=fence, manifest=key(first.manifest))
+            first.subject + "\n\n" + first.body, fence=fence, manifest=key(first.manifest), because=because)
 
     brief = first.cmd["payload"].get("brief")
     files, reviews = {}, {}
@@ -373,7 +188,7 @@ def _publish(services, authority, ledger, before, ready):
         row.subject + "\n" + row.body for row in ready)
     return writer_outputs.publish(
         authority, services, "review-batch/" + key(sorted(reviews)), before, files, message,
-        fence=fence, reviews=reviews)
+        fence=fence, reviews=reviews, because=because)
 
 
 def apply_batch(services, authority, events):
@@ -433,7 +248,7 @@ def accepted(ledger, authority, event, cmd, receipt, manifest):
         if hashlib.sha256(raw).hexdigest() != sha:
             raise WriterError("the published generation differs from its frozen manifest")
         if name == "review.json":
-            advisory = finding_confirmation.handoff(json.loads(raw))
+            advisory = finding_confirmation.handoff(json.loads(raw), manifest["case"])
     for path, sha in manifest.get("changes", {}).items():
         raw = change_log.blob(authority.call, receipt["after"], path)
         if raw is None or change_log.digest(raw) != sha:
@@ -460,36 +275,10 @@ def accepted(ledger, authority, event, cmd, receipt, manifest):
 
 def intake(authority, event):
     revision = authority.ref(LINE)
-    case = event["case"]
-    if not case.startswith("verification/projects/") or ".." in Path(case).parts:
-        raise WriterError("unexpected case path in collected evidence")
-    found = writer_review_inputs.classify(authority, revision, case)
-    if found["kind"] in ("ambiguous", "support"):
-        # Historical caller triggers require explicit reconciliation. Never repurpose a receipt.
-        return {"state": "waiting", "reason": found.get("reason", "supporting caller needs disposition"),
-                "member": "comparison.json", "revision": revision}
-    missing = ("comparison.json" if found["kind"] == "missing" else
-               "plan.json" if not authority.call("--literal-pathspecs", "ls-tree", "-z", revision,
-                                                  "--", case + "/plan.json") else None)
-    if missing:
-        return {"state": "waiting", "reason": "awaiting canonical case " + case,
-                "member": missing, "revision": revision}
-    if reason := writer_review_inputs.caller_problem(authority, revision, event):
-        return {"state": "waiting", "reason": reason, "member": "comparison.json", "revision": revision}
-    pair = found["pair"]
-    jobs = (
-        [
-            {
-                "id": event["job"],
-                "case": pair["entry"],
-                "state": "collected",
-                "result": {"where": "collected", "receiptSha256": event["receipt"]},
-            }
-        ]
-        if event.get("job")
-        else []
-    )
-    cmd = register(authority, pair, {"jobs": jobs}, revision=revision)
+    found = review_rules.ready(authority, revision, event)
+    if "state" in found:
+        return found
+    cmd = register(authority, found["pair"], {"jobs": found["jobs"]}, revision=revision)
     return {"reviewCommand": cmd["id"], "source": cmd["payload"]["source"], "generation": cmd["generation"]}
 
 
@@ -513,7 +302,7 @@ def covers(authority, cmd, evidence, tip):
     if job := evidence.get("job"):
         if not evidence.get("receipt") or answer["receipts"].get(job, {}).get("receipt") != evidence["receipt"]:
             return False
-        if "caller" in evidence and any(writer_review_inputs.caller_problem(authority, rev, evidence)
+        if "caller" in evidence and any(review_rules.caller_problem(authority, rev, evidence)
                                         for rev in {payload["source"], tip}):
             return False
     for revision in {tip} if evidence.get("job") else {tip, evidence["revision"]}:

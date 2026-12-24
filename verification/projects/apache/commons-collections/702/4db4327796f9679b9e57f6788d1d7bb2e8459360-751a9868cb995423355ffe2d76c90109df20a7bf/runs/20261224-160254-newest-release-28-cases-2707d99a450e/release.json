@@ -1,0 +1,72 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/apache/commons-collections/pull/702",
+ "revisions": {
+  "parent": "4db4327796f9679b9e57f6788d1d7bb2e8459360",
+  "fix": "751a9868cb995423355ffe2d76c90109df20a7bf"
+ },
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "20261201-074000-java-pr-fast-follow-commons-collections-592ba80c",
+ "at": "2026-12-24",
+ "jdk": "21.0.13.0+9-tem",
+ "artifact": "org.apache.commons:commons-collections4",
+ "release": "4.6.0",
+ "was": "4.6.0-SNAPSHOT",
+ "jars": {
+  "org.apache.commons:commons-collections4:4.6.0": "4e0d0896bac5356cead277bac0283f09813e14417e3e84e0c86b573b54d218a3"
+ },
+ "notes": [],
+ "observations": {
+  "q1": {
+   "return": "null,null,1,[b],[b, a]"
+  },
+  "q2": {
+   "return": "null,null,1,[b],[b, a]"
+  },
+  "q3": {
+   "return": "new,new,[a, b]"
+  },
+  "q4": {
+   "return": "null,null,1,[b],{b=B}"
+  },
+  "q5": {
+   "return": "null,null,1,[a, b]"
+  },
+  "q6": {
+   "return": "true,null,1,[b]"
+  },
+  "q7": {
+   "return": "A,[a=A, b=B]"
+  },
+  "q8": {
+   "return": "NullPointerException,null,[a, b, c]"
+  }
+ },
+ "standing": {
+  "comparable": true,
+  "controls": [
+   "q3"
+  ],
+  "broken": [],
+  "hasChange": true,
+  "claims": {
+   "q1": "same",
+   "q2": "same",
+   "q3": "same",
+   "q4": "same",
+   "q5": "same",
+   "q6": "different",
+   "q7": "same",
+   "q8": "same"
+  }
+ },
+ "programs": {
+  "report/RemovedKey.java": {
+   "sha256": "940d50ba1b66a623bd6f445df7603877dbcdfbc675a52ba7859e62a09b4e8f2a",
+   "release": {
+    "exit": 1,
+    "output": "has token: false\nkeys: [user, token]\nException in thread \"main\" java.lang.NullPointerException: Cannot invoke \"String.length()\" because \"theString\" is null\n\tat java.base/java.util.Properties.saveConvert(Properties.java:688)\n\tat java.base/java.util.Properties.store0(Properties.java:942)\n\tat java.base/java.util.Properties.store(Properties.java:861)\n\tat RemovedKey.main(RemovedKey.java:13)"
+   }
+  }
+ }
+}

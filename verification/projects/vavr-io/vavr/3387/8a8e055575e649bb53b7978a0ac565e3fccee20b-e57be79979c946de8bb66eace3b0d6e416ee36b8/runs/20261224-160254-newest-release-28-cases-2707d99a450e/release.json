@@ -1,0 +1,60 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/vavr-io/vavr/pull/3387",
+ "revisions": {
+  "parent": "8a8e055575e649bb53b7978a0ac565e3fccee20b",
+  "fix": "e57be79979c946de8bb66eace3b0d6e416ee36b8"
+ },
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "20261201-074000-java-pr-fast-follow-vavr-3387-3b9122dc",
+ "at": "2026-12-24",
+ "jdk": "21.0.13.0+9-tem",
+ "artifact": "io.vavr:vavr",
+ "release": "1.1.0",
+ "was": "2.0.0-SNAPSHOT",
+ "jars": {
+  "io.vavr:vavr:1.1.0": "54dd5dc442db1b6437d1b2923047e95c51ad1aef8745e7eecbb87c1ce1b4966b"
+ },
+ "notes": [],
+ "observations": {
+  "q1": {
+   "return": "[1, 2],false"
+  },
+  "q2": {
+   "return": "[3, 4, 1, 2],false"
+  },
+  "q3": {
+   "return": "[1, 2, 3, 4],false"
+  },
+  "q4": {
+   "return": "[2],false"
+  },
+  "q5": {
+   "return": "[],false"
+  }
+ },
+ "standing": {
+  "comparable": true,
+  "controls": [
+   "q3"
+  ],
+  "broken": [],
+  "hasChange": false,
+  "claims": {
+   "q1": "as before the change",
+   "q2": "same",
+   "q3": "same",
+   "q4": "as before the change",
+   "q5": "same"
+  }
+ },
+ "programs": {
+  "report/AppendAtTheEnd.java": {
+   "sha256": "74dba5f5fc7f3a13aaa865861c203718ce5d1e476512925b05fed51c24f33b70",
+   "release": {
+    "exit": 0,
+    "output": "1\n2\nthen 3: List()"
+   }
+  }
+ }
+}

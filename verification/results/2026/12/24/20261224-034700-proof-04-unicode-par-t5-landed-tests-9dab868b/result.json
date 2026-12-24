@@ -1,0 +1,851 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b",
+  "title": "T5: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 1m52s, peak 1.2 GiB (estimated 15m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/24/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.json",
+    "sha256": "10f1d73f39b8d4a0cfb8e4f848947c0a69ac8c8d077c340b1dc89ab7d47959b9",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b",
+      "title": "T5: landed-tests on the prepared inputs",
+      "description": "A task of the setup proof-04-unicode-parsing (request verification/setups/proof-04-unicode-parsing/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/50e092bebf33bc5e54c7be00542a8c2949513238b96f2ea7a6808cba62734b1b.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "proof-04-unicode-parsing"
+        ],
+        "proof-producer": [
+          "prep-proof-04-unicode-parsing-804ab4ccb529"
+        ],
+        "early-setup": [
+          "804ab4ccb5294a6383f3166ebf8f8b20"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "T5",
+      "batch": {
+        "id": "proof-04-unicode-parsing",
+        "row": "T5-landed-tests",
+        "work": "9dab868b6c142a362cba69ffe669c267d1b1a45fe50b2649e5a56bcb675f15dd"
+      },
+      "submitted": {
+        "by": "the setup agent of briefs/accepted/proof-04-unicode-parsing.md, following the /run-setup skill",
+        "run": "prep-proof-04-unicode-parsing-804ab4ccb529",
+        "phase": "setup",
+        "at": "2026-12-24T03:47:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "50e092bebf33bc5e54c7be00542a8c2949513238b96f2ea7a6808cba62734b1b"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "15m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-04-unicode-parsing/cases/T5.json fix verification/setups/proof-04-unicode-parsing/out/T5/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-04-unicode-parsing/cases/T5.json parent verification/setups/proof-04-unicode-parsing/out/T5/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-04-unicode-parsing/cases/T5.json transplant verification/setups/proof-04-unicode-parsing/out/T5/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/tests-fix.json",
+        "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/artifacts-fix.json",
+        "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/tests-parent.json",
+        "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/artifacts-parent.json",
+        "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261224-034700-proof-04-unicode-par-t5-landed-tests-4255b5ac",
+      "format": 9
+    }
+  },
+  "sourceCommit": "e3e8c3d6ff92e3215bf23eac7db1c586650b6638",
+  "runnerRoles": {
+    "source": "e3e8c3d6ff92e3215bf23eac7db1c586650b6638",
+    "requiredLevel": 9,
+    "capabilities": [
+      "labels.early-setup"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "1cd60455ae48d667d3f4811f11a4ad47c16e2bfe",
+        "digest": "e4c735d406c500ada00d34867fa8a44a0d69f633bac001a97cc6c2ffb493d3ed",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "50e092bebf33bc5e54c7be00542a8c2949513238b96f2ea7a6808cba62734b1b",
+          "bundleDigest": "5b1011e66be71e952698ba347df438ba2ca967f7de1323858f3f62f9e1e3c133",
+          "resolvedBy": {
+            "job": "20261224-150554-resolve-50e092bebf33-t5-build-the-jars-a",
+            "host": "claude-vm",
+            "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "1cd60455ae48d667d3f4811f11a4ad47c16e2bfe",
+        "digest": "e4c735d406c500ada00d34867fa8a44a0d69f633bac001a97cc6c2ffb493d3ed",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-24T15:09:43+00:00",
+  "finishedAt": "2026-12-24T15:11:52+00:00",
+  "wallSeconds": 129.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "aba943fa10a04836ba98f0e64260ea7b",
+      "sequence": 2,
+      "active": [],
+      "early": true
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 89904951296
+        },
+        {
+          "cpus": 3.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 89909043200
+        }
+      ]
+    },
+    "code": {
+      "digest": "e4c735d406c500ada00d34867fa8a44a0d69f633bac001a97cc6c2ffb493d3ed",
+      "commit": "1cd60455ae48d667d3f4811f11a4ad47c16e2bfe",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 900.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1241214976,
+    "wallSeconds": 112.4,
+    "cpuSeconds": 154.9,
+    "memoryOfEstimate": 0.29,
+    "durationOfEstimate": 0.12
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-04-unicode-parsing/cases/T5.json fix verification/setups/proof-04-unicode-parsing/out/T5/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 41.48108660899743,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 41.681,
+      "cpuSeconds": 57.232,
+      "cpuThrottledSeconds": 6.196,
+      "peakMemoryBytes": 971825152,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 200,
+        "bytes": 23615,
+        "sha256": "77b03d33da4f61ceac472e8f2d915e8a3613cd2445c5a650ced712447e88c90e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] com.github.javaparser.ast.expr.LiteralStringValueExprTest.lowerAndUpperBoundIntegersAreConverted -- Time elapsed: 0.003 s",
+        "[INFO] Running com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest",
+        "[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.172 s -- in com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest",
+        "[INFO] com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setInt -- Time elapsed: 0.152 s",
+        "[INFO] com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setDouble -- Time elapsed: 0.004 s",
+        "[INFO] com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setString -- Time elapsed: 0.005 s",
+        "[INFO] com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setEscapedValue -- Time elapsed: 0.003 s",
+        "[INFO] com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setChar -- Time elapsed: 0.002 s",
+        "[INFO] com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest.setLong -- Time elapsed: 0.002 s",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jacoco:0.8.15:report-aggregate (jacoco-report) @ javaparser-core-testing ---",
+        "[INFO] Skipping JaCoCo execution because property jacoco.skip is set.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ javaparser-core-testing ---",
+        "[WARNING] JAR will be empty - no content was marked for inclusion!",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-fix-yr7zigdu/tree/javaparser-co",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ javaparser-core-testing ---",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-fix-yr7zigdu/tree/javap",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for javaparser-parent 3.29.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] javaparser-parent .................................. SUCCESS [  4.107 s]",
+        "[INFO] com.github.javaparser:javaparser-core .............. SUCCESS [ 19.908 s]",
+        "[INFO] com.github.javaparser:javaparser-core-testing ...... SUCCESS [  9.040 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  35.911 s",
+        "[INFO] Finished at: 2026-12-24T15:10:40Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"T5\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.16-jdk5.jar\", \"sha256\": \"fca4030333ecb628aa66d7b645e2ef00f62113dfd47ac3b6f3da1eeb292913f1\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id fro",
+        "binding control on javaparser-core-3.29.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/github/javaparser/ast/expr/CharLiteralExpr.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 5"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 2,
+          "suites": [
+            "com.github.javaparser.ast.expr.LiteralStringValueExprTest",
+            "com.github.javaparser.printer.lexicalpreservation.LiteralValueSettersTest"
+          ],
+          "executed": 16,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-04-unicode-parsing/cases/T5.json parent verification/setups/proof-04-unicode-parsing/out/T5/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 38.57796362999943,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 38.778,
+      "cpuSeconds": 53.466,
+      "cpuThrottledSeconds": 5.265,
+      "peakMemoryBytes": 1241214976,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 190,
+        "bytes": 22561,
+        "sha256": "2d6447b2a23436e423b2495c454503eec4e0b7d8b2d517b1d319e4471978c088",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.573 s -- in com.github.javaparser.ast.expr.LiteralStringValueExprTest",
+        "[INFO] com.github.javaparser.ast.expr.LiteralStringValueExprTest.negativeLiteralValues -- Time elapsed: 0.088 s",
+        "[INFO] com.github.javaparser.ast.expr.LiteralStringValueExprTest.specialCharactersInStringsAreEscaped -- Time elapsed: 0.004 s",
+        "[INFO] com.github.javaparser.ast.expr.LiteralStringValueExprTest.trivialLiteralsAreConverted -- Time elapsed: 0.003 s",
+        "[INFO] com.github.javaparser.ast.expr.LiteralStringValueExprTest.lowerAndUpperBoundDoublesAreConverted -- Time elapsed: 0.004 s",
+        "[INFO] com.github.javaparser.ast.expr.LiteralStringValueExprTest.lowerAndUpperBoundLongsAreConverted -- Time elapsed: 0.002 s",
+        "[INFO] com.github.javaparser.ast.expr.LiteralStringValueExprTest.charLiteralsAreConverted -- Time elapsed: 0.003 s",
+        "[INFO] com.github.javaparser.ast.expr.LiteralStringValueExprTest.issue4791Test -- Time elapsed: 0.386 s",
+        "[INFO] com.github.javaparser.ast.expr.LiteralStringValueExprTest.lowerAndUpperBoundIntegersAreConverted -- Time elapsed: 0.004 s",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jacoco:0.8.15:report-aggregate (jacoco-report) @ javaparser-core-testing ---",
+        "[INFO] Skipping JaCoCo execution because property jacoco.skip is set.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ javaparser-core-testing ---",
+        "[WARNING] JAR will be empty - no content was marked for inclusion!",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/javaparser",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ javaparser-core-testing ---",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-parent-h2zpmwdk/tree/ja",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for javaparser-parent 3.29.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] javaparser-parent .................................. SUCCESS [  4.016 s]",
+        "[INFO] com.github.javaparser:javaparser-core .............. SUCCESS [ 23.224 s]",
+        "[INFO] com.github.javaparser:javaparser-core-testing ...... SUCCESS [  5.741 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  35.320 s",
+        "[INFO] Finished at: 2026-12-24T15:11:19Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"T5\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.16-jdk5.jar\", \"sha256\": \"fca4030333ecb628aa66d7b645e2ef00f62113dfd47ac3b6f3da1eeb292913f1\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id fro",
+        "binding control on javaparser-core-3.29.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/github/javaparser/ast/expr/CharLiteralExpr.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 5"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-04-unicode-parsing/cases/T5.json transplant verification/setups/proof-04-unicode-parsing/out/T5/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 31.758199582996895,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 31.958,
+      "cpuSeconds": 44.216,
+      "cpuThrottledSeconds": 6.003,
+      "peakMemoryBytes": 1205915648,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 305,
+        "bytes": 31291,
+        "sha256": "3b8d74c5a2066008a2ad90635966e54b98720c63981bd332c767663244ffab24",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    \"a\",",
+        "    \"b\\n\"",
+        ");",
+        "-> at com.github.javaparser.ast.expr.LiteralStringValueExprTest.typedSettersNotifyObservers(LiteralStringValueExprTest.java:219)",
+        "Actually, there were zero interactions with this mock.",
+        "",
+        "[ERROR]   LiteralValueSettersTest.setChar:57 expected: <class A { char c = 'b'; }> but was: <class A { char c = 'a'; }>",
+        "[ERROR]   LiteralValueSettersTest.setDouble:64 expected: <class A { double d = 2.5; }> but was: <class A { double d = 1.0; }>",
+        "[ERROR]   LiteralValueSettersTest.setEscapedValue:50 expected: <class A { String s = \"b\"; }> but was: <class A { String s = \"a\"; }>",
+        "[ERROR]   LiteralValueSettersTest.setInt:72 expected: <class A { int i = 2; }> but was: <class A { int i = 1; }>",
+        "[ERROR]   LiteralValueSettersTest.setLong:82 expected: <class A { long l = 2; }> but was: <class A { long l = 1L; }>",
+        "[ERROR]   LiteralValueSettersTest.setString:43 expected: <class A { String s = \"b\\n\"; }> but was: <class A { String s = \"a\"; }>",
+        "[INFO] ",
+        "[ERROR] Tests run: 16, Failures: 7, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[ERROR] There are test failures.",
+        "",
+        "See /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javaparser-core-testing",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jacoco:0.8.15:report-aggregate (jacoco-report) @ javaparser-core-testing ---",
+        "[INFO] Skipping JaCoCo execution because property jacoco.skip is set.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ javaparser-core-testing ---",
+        "[WARNING] JAR will be empty - no content was marked for inclusion!",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/work/verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/.build-T5-transplant-0s8urctl/tree/javapa",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for javaparser-parent 3.29.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] javaparser-parent .................................. SUCCESS [  0.001 s]",
+        "[INFO] com.github.javaparser:javaparser-core .............. SUCCESS [ 21.559 s]",
+        "[INFO] com.github.javaparser:javaparser-core-testing ...... SUCCESS [  5.706 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  28.985 s",
+        "[INFO] Finished at: 2026-12-24T15:11:52Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"T5\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.16-jdk5.jar\", \"sha256\": \"fca4030333ecb628aa66d7b645e2ef00f62113dfd47ac3b6f3da1eeb292913f1\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id fro"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 887,
+      "sha256": "9155c713d00af875b2629ee3aae184d3ffaf746485f87c53f8647c6d221dff2a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 104795,
+      "sha256": "2d8370907e81158da7671f407d93d63d65704f1933e2a92f977aba048c825af4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 932,
+      "sha256": "ec150796360964592c6b1a45d700238edfeefd99148908c56b6b664257d3b763",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 104798,
+      "sha256": "0e15ce39e4771c9abba19c9efd907130583e74f3b0b61a0d8b85a4a8e18006b7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1458,
+      "sha256": "fa8e4f03153bc2bf2383fc7be6a5c426c50e687415d41ab7628edb6cd2f81890",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T15:16:30+00:00",
+    "applied": [
+      "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/tests-fix.json",
+      "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/artifacts-fix.json",
+      "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/tests-parent.json",
+      "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/artifacts-parent.json",
+      "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/tests-fix.json": null,
+      "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/artifacts-fix.json": null,
+      "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/tests-parent.json": null,
+      "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/artifacts-parent.json": null,
+      "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/tests-transplant.json": null
+    },
+    "why": null,
+    "staged": "e4a0ccd52d13a72943ac53fefd75975f80bcdd894356eed38f8617ff0e0b2600",
+    "disk": {
+      "resultBytes": 344064,
+      "retainedBytes": 4124704768
+    }
+  },
+  "attempt": {
+    "id": "20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/001-919e12",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "50e092bebf33bc5e54c7be00542a8c2949513238b96f2ea7a6808cba62734b1b",
+      "view": "/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/readiness/50e092bebf33bc5e",
+      "env": "PROOF04_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/readiness/50e092bebf33bc5e/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/readiness/50e092bebf33bc5e/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b/20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12/readiness/50e092bebf33bc5e/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/7f3044f499cf7a16888b818867e1c2903b36edbd9c9e41c6b279d56cd02266f9",
+        "ITL_RETAINED_JARS_DIGEST": "7f3044f499cf7a16888b818867e1c2903b36edbd9c9e41c6b279d56cd02266f9"
+      },
+      "bundleDigest": "5b1011e66be71e952698ba347df438ba2ca967f7de1323858f3f62f9e1e3c133",
+      "receiptAt": "2026-12-24T15:09:23+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/javaparser.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261224-150554-resolve-50e092bebf33-t5-build-the-jars-a",
+        "host": "claude-vm",
+        "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 16.0,
+  "declared": [
+    {
+      "path": "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12"
+    },
+    {
+      "path": "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12"
+    },
+    {
+      "path": "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12"
+    },
+    {
+      "path": "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12"
+    },
+    {
+      "path": "verification/setups/proof-04-unicode-parsing/out/T5/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 40963.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 129.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 112.4,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 154.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 112.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T15:04:24+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T15:05:52+00:00",
+      "admittedAt": "2026-12-24T15:09:43+00:00",
+      "startedAt": "2026-12-24T15:09:43+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 231.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 319.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 50e092bebf33 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-24T15:05:53+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T151152Z-7791968bcad87186",
+      "outputs": "20261224T151152Z-8288420b9d2ad17c",
+      "diff": "20261224T151152Z-861170c8627f4b7d"
+    }
+  },
+  "storage": {
+    "allocation": "20261224-034700-proof-04-unicode-par-t5-landed-tests-9dab868b.001.919e12",
+    "generation": "6645484499cb42310984c629baabb164",
+    "access": "ordinary",
+    "review": {
+      "members": 47,
+      "bytes": 327419,
+      "allocation": "08052890c46ab1614b77718244e94e1d",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 199885332480,
+    "peakBytes": 4274339840,
+    "endBytes": 4124667904,
+    "retainedBytes": 4124667904,
+    "samples": 10,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4274319360,
+        "bytes": 4124647424,
+        "inodes": 153665
+      }
+    }
+  }
+}

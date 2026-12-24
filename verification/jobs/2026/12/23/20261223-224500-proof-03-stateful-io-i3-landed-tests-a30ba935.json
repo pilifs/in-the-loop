@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-224500-proof-03-stateful-io-i3-landed-tests-a30ba935",
+  "title": "I3: landed-tests on the prepared inputs",
+  "description": "A task of the setup proof-03-stateful-io (request verification/setups/proof-03-stateful-io/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8f003236ff2411113813180fa6a6b0b2be07ba4fc836b26f227905a1b32773ee.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "proof-03-stateful-io"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "I3",
+  "batch": {
+    "id": "proof-03-stateful-io",
+    "row": "I3-landed-tests",
+    "work": "a30ba9351fae998a43011d410445cb1f97e84608803d167fdc5d43ca624e4a36"
+  },
+  "submitted": {
+    "by": "the setup agent of briefs/accepted/proof-03-stateful-io.md, following the /run-setup skill",
+    "at": "2026-12-23T22:45:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "8f003236ff2411113813180fa6a6b0b2be07ba4fc836b26f227905a1b32773ee"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "15m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I3.json fix verification/setups/proof-03-stateful-io/out/I3/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/proof-03-stateful-io/out/I3/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I3.json parent verification/setups/proof-03-stateful-io/out/I3/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I3.json transplant verification/setups/proof-03-stateful-io/out/I3/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/proof-03-stateful-io/out/I3/landed-tests/tests-fix.json",
+    "verification/setups/proof-03-stateful-io/out/I3/landed-tests/artifacts-fix.json",
+    "verification/setups/proof-03-stateful-io/out/I3/landed-tests/tests-parent.json",
+    "verification/setups/proof-03-stateful-io/out/I3/landed-tests/artifacts-parent.json",
+    "verification/setups/proof-03-stateful-io/out/I3/landed-tests/tests-transplant.json"
+  ]
+}

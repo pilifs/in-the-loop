@@ -1,5 +1,6 @@
 """What the first questions say, on data in the form the areas give."""
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -9,8 +10,8 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import commands, words  # noqa: E402,F401
-from factory.areas import Said  # noqa: E402
-from factory.commands import changes, jobs, now, queue, runs, tests  # noqa: E402
+from factory.areas import ROOT, Said  # noqa: E402
+from factory.commands import changes, findings, jobs, now, parity, queue, runs, tests  # noqa: E402
 from factory.run import Refused  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -54,6 +55,21 @@ class Queue(unittest.TestCase):
                                finalNote={"status": "skipped", "at": LONG, "reason": "nothing changed"}))
         self.assertEqual(said, ["a  done", "  agent: claude a-model high, session new", "  domain run: a (stopped)  $1.50",
                                 "  last changes: skipped 2 Jan 2020: nothing changed", "  text: ~/b.md"])
+
+
+class Findings(unittest.TestCase):
+    def test_open_ones_are_listed_by_importance_and_one_that_does_not_say_comes_first(self):
+        page = ("# Findings\n\n- **Importance**: 1\n\n## Open\n\n### VF-9: slow\n\n- **Importance**: 3\n- **Status**: open\n\n"
+                "### VF-8: loses data\n\n- **Importance**: 1\n\n### VF-NEW-a-b: nobody judged it\n\n- **Status**: open\n\n"
+                "### VF-7: slow too\n\n- **Importance**: 3\n\n## Decided and closed\n\n### VF-6: done\n\n- **Importance**: 1\n")
+        self.assertEqual([(one["id"], one["importance"]) for one in findings.opened(page)],
+                         [("VF-NEW-a-b", None), ("VF-8", 1), ("VF-9", 3), ("VF-7", 3)])
+        self.assertEqual(findings.opened("# Findings\n"), [])
+        # Code blocks are evidence, even when they quote the register itself.
+        sample = ("## Open\n### VF-NEW-b: unranked\n```md\n- **Importance**: 4\n### VF-99: sample\n```\n"
+                  "~~~\n## Decided and closed\n~~~\n### VF-012: earlier\n- **Importance**: 2\n")
+        self.assertEqual([(one["id"], one["importance"]) for one in findings.opened(sample)],
+                         [("VF-NEW-b", None), ("VF-012", 2)])
 
 
 class Runs(unittest.TestCase):
@@ -103,11 +119,20 @@ class Jobs(unittest.TestCase):
         with (mock.patch.object(queue, "view", return_value=briefs), mock.patch.object(jobs, "view", return_value=view),
               mock.patch.object(changes, "line", return_value={"last": None, "maintenance": {"state": None}}),
               mock.patch("factory.services.backup.known", return_value=["itl-20200102T030405Z.tar.zst"]) as copies,
+              mock.patch("factory.services.dark_run.known", return_value=None) as beside,
+              mock.patch("factory.services.dark_run.given", return_value=[]) as given,
               mock.patch.object(runs, "known", return_value=activity) as known):
             answer = now.now()
             known.assert_called_once_with()
-            copies.side_effect = PermissionError("unreadable")
+            self.assertFalse([s for s in answer.lines if s.startswith("Dark run")])
+            given.side_effect = PermissionError("cannot read control")
+            unreadable = now.now()
+            self.assertEqual(unreadable.data["runs"], activity)
+            self.assertTrue(any("cannot check what the writer handed over" in s for s in unreadable.lines))
+            copies.side_effect, beside.return_value = PermissionError("unreadable"), {"at": LONG, "problem": "a new kind"}
             unavailable = now.now()
+        self.assertEqual(unavailable.data["darkRun"], beside.return_value)
+        self.assertIn("needs a person: the dark run stopped: a new kind. `python3 factory dark show` says more", unavailable.lines)
         self.assertIn("cannot check the daily backup", unavailable.data["backup"])
         self.assertEqual(answer.data["runs"], unavailable.data["runs"])
         self.assertEqual(answer.data["runs"], activity)
@@ -141,6 +166,10 @@ class Jobs(unittest.TestCase):
             self.assertFalse(any("log:" in line for line in answer.lines))
             jobs.listing()
             self.assertFalse(view.call_args.kwargs["with_steps"])
+        with mock.patch.object(jobs, "view", side_effect=AssertionError("an unknown state needs no look at the queue")):
+            for state in ("blokced", "collected", ""):
+                with self.assertRaisesRegex(jobs.Refused, "no state of an open job. Choose .*blocked, .*finished"):
+                    jobs.listing(state)
         self.assertIn("  receipt: unavailable", jobs.one({**row, "result": {"problem": "unavailable"}}))
 
 
@@ -182,8 +211,8 @@ class Changes(unittest.TestCase):
         self.assertEqual(changes.said(data), ["0123456789ab  Do it", "  made 2 Jan 2020, on the line", "  follow-up work: 1 done, 1 pending",
                                               "    metrics is pending"])
         self.assertEqual(changes.said({**data, "on": {"the line": False}})[1:], ["  made 2 Jan 2020, not landed"])
-        self.assertEqual(changes.said_line({"last": data, "maintenance": {"state": "active", "restart": "new code"}})[1],
-                         "maintenance is active, needs a restart: new code")
+        self.assertEqual(changes.said_line({"last": data, "maintenance": {"state": "active", "verdict": {"says": "slow but alive"}}})[1],
+                         "maintenance is slow but alive")
 
 
 def test_run(last, *suites, code=0, more=""):
@@ -277,7 +306,46 @@ class Commits(unittest.TestCase):
         self.assertEqual((answer.code, answer.data["workspace"]), (1, "watcher-merge-a"))
 
 
+class Parity(unittest.TestCase):
+    def test_every_action_on_the_list_names_a_function_that_exists(self):
+        known, texts = parity.areas(), {}
+        for title, rows in known.items():
+            self.assertEqual(len({row["action"] for row in rows}), len(rows), title)
+            for row in rows:
+                self.assertIn(row["itl"], parity.STATES)
+                if row["by"] != "a person, by hand":
+                    file, name = re.fullmatch(r"`(\S+)` `(\w+)`", row["by"]).groups()
+                    text = texts.get(file) or texts.setdefault(file, (ROOT / file).read_text())
+                    self.assertTrue(re.search(rf"^\s*(def|class|pub\(crate\) fn) {name}\b|^{name}\(\)", text, re.M), row)
+        self.assertIn(f" of {sum(map(len, known.values()))} actions", parity.show().lines[0])
+        with self.assertRaisesRegex(Refused, "there is no area 9. The areas are 1 "):
+            parity.show("9")
+
+
 class Words(unittest.TestCase):
+    def test_a_finding_can_be_listed_before_it_names_a_pull_request(self):
+        from factory.commands import upstream
+
+        row = {"id": "NT-0123456789", "title": "A lost widget", "outcome": "ask", "alike": 0}
+        url = "https://github.com/acme/widgets"
+        for suffix, target in (("", "acme/widgets"), ("/pull/7", "acme/widgets #7"), ("/issues/9", "acme/widgets #9")):
+            self.assertIn(f"{target}: A lost widget", upstream.line({**row, "url": url + suffix}))
+
+    def test_a_main_branch_warning_reaches_the_text_and_json_from_one_lookup(self):
+        from factory.commands import upstream
+
+        row = dict(id="RC-0123456789", step="file", url="https://github.com/acme/widgets/pull/7", case="a/case",
+                   claim="count", title="A lost widget", outcome="report", newest="Latest release", alike=0)
+        tool = mock.Mock()
+        tool.report.return_value = dict(text="Report", cause="a line", notice=dict(who="users", effect="data", input="ordinary"),
+                                        wants=None, against="Another reading", to="https://example.org/")
+        tool.on_main.return_value = "Check the source first"
+        with mock.patch.object(upstream, "view", return_value=[row]), mock.patch.object(upstream, "load", return_value=tool):
+            answer = upstream.show(row["id"])
+        self.assertIn(tool.on_main.return_value, answer.lines)
+        self.assertEqual(answer.data["onMain"], tool.on_main.return_value)
+        tool.on_main.assert_called_once_with("a line")
+
     def test_a_time_is_as_long_as_it_has_to_be(self):
         from datetime import datetime, timezone
         now = datetime(2026, 12, 23, 10, tzinfo=timezone.utc)

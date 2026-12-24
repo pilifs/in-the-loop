@@ -1,0 +1,31 @@
+{
+ "results": [
+  {
+   "claim": "V01.9",
+   "outcome": "ask",
+   "title": "An in-process gRPC channel can't be created for a name that only a GrpcChannelFactoryCustomizer maps",
+   "why": "A customizer can give the in-process factory its own mapping of names, for example to send every channel to the server of a test. The factory then says that it supports such a name, but createChannel throws. Boot looks for the target in the properties, finds none, and sets a load-balancing policy, which gRPC refuses for an in-process channel.",
+   "against": "A property for the channel, with the in-process target in it, avoids it.",
+   "promise": "none: the documentation of supports only says whether the factory supports the target",
+   "notice": {
+    "who": "Whoever sends the channels of an application to an in-process server with a customizer",
+    "effect": "exception",
+    "input": "unusual"
+   },
+   "attack": "no: the application maps its own names, mostly in tests",
+   "cause": "https://github.com/spring-projects/spring-boot/blob/f28642af3ed7ec3480af952a7eda2eb90e54b7e4/module/spring-boot-grpc-client/src/main/java/org/springframework/boot/grpc/client/autoconfigure/PropertiesGrpcChannelBuilderCustomizer.java#L52",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "directServerAddress; in-process with load-balancing policy; supportsLoadBalancing and setVirtualTargets, in Spring Boot and Spring gRPC",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/OwnMapping.java",
+   "shows": "forbids the use of load-balancing policy",
+   "seen": "0876170aca62"
+  }
+ ],
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24"
+}

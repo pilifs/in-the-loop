@@ -10,6 +10,8 @@ import re
 import sys
 import zlib
 
+import held_results
+import judged_results
 import project_pr
 import project_routing
 
@@ -48,10 +50,25 @@ def within(directory, name):
     return path
 
 
+def written(document):
+    return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
+
+
+def registers(raw, sha):
+    """Whether a recorded digest is of this registered document. Until 2026-12-23 the worker wrote the document again
+    before it ran and recorded that copy's digest, which differs where the registered file escapes a character (VF-134)."""
+    if digest(raw) == sha:
+        return True
+    try:
+        return digest(written(json.loads(raw)).encode()) == sha
+    except ValueError:
+        return False
+
+
 def write(path, document):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-    tmp.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n")
+    tmp.write_text(written(document))
     os.replace(tmp, path)
 
 
@@ -64,6 +81,15 @@ def registered_plan(directory, pair):
         import project_plan
         project_plan.in_force(directory)
     return validated(plan, directory, pair)
+
+
+def check_answers(root, directory, plan):
+    """No job before each predicted defect says who promised otherwise, who would notice, and that nobody can use it to
+    harm people (judged_results.py)."""
+    asks = held_results.before_a_job(root, directory, plan) + [
+        f"{claim['id']}: {ask}" for claim in held_results.predicted(plan) for ask in judged_results.unasked(claim)]
+    if asks:
+        raise project_pr.Problem("\n".join(asks))
 
 
 def check_readback_pins(root, plan):
@@ -741,6 +767,7 @@ def work_key(root, directory, *, record=None):
 def job_manifest(root, pair):
     directory = project_pr.folder(pair)
     plan = registered_plan(root / directory, pair)
+    check_answers(root, directory, plan)
     check_readback_pins(root, plan)
     if plan.get("route", {}).get("kind") == "lean-kernel":
         import lean

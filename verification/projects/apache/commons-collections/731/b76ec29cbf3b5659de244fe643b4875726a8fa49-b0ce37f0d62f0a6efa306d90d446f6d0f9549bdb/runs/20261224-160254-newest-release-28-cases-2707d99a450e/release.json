@@ -1,0 +1,70 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/apache/commons-collections/pull/731",
+ "revisions": {
+  "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+  "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+ },
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "20261203-224012-pr-commons-collect-7-review-389b922a",
+ "at": "2026-12-24",
+ "jdk": "21.0.13.0+9-tem",
+ "artifact": "org.apache.commons:commons-collections4",
+ "release": "4.6.0",
+ "was": "4.6.1-SNAPSHOT",
+ "jars": {
+  "org.apache.commons:commons-collections4:4.6.0": "4e0d0896bac5356cead277bac0283f09813e14417e3e84e0c86b573b54d218a3",
+  "org.apache.commons:commons-collections4:4.6.0:tests": "fc627acafaa29b5fa317a919d3184d7b6a9cfc1eef1b8079887d54cbbd32ca66"
+ },
+ "notes": [],
+ "observations": {
+  "q1": {
+   "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+  },
+  "q2": {
+   "return": "java.lang.NullPointerException / [seed] / [seed] / 1"
+  },
+  "q3": {
+   "return": "[true,true,true] / [seed,a,a,b] / [seed,a,a,b] / 4"
+  },
+  "q4": {
+   "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || true / [seed,field/a,field/b] / [seed,field/a,field/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3 || [true,true] / [seed,hook/a,hook/b] / [seed,hook/a,hook/b] / 3"
+  },
+  "q5": {
+   "return": "java.lang.NullPointerException / [seed] / [seed] / 1 || [true,true] / [seed,inner/a,inner/b] / [seed,inner/a,inner/b] / 3"
+  },
+  "q6": {
+   "return": "[absent,absent]"
+  },
+  "q7": {
+   "return": "test"
+  }
+ },
+ "standing": {
+  "comparable": true,
+  "controls": [
+   "q3",
+   "q7"
+  ],
+  "broken": [],
+  "hasChange": false,
+  "claims": {
+   "q1": "as before the change",
+   "q2": "as before the change",
+   "q3": "same",
+   "q4": "as before the change",
+   "q5": "as before the change",
+   "q6": "as before the change",
+   "q7": "same"
+  }
+ },
+ "programs": {
+  "report/StackedMaps.java": {
+   "sha256": "769a1fa94f2b0de0d7b9ca06065397a3cb1e26692df40295d653d1300744cc49",
+   "release": {
+    "exit": 0,
+    "output": "{k=[one, Two]}"
+   }
+  }
+ }
+}

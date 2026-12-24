@@ -1,0 +1,871 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde",
+  "title": "T4: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 2m12s, peak 912.2 MiB (estimated 15m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/24/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.json",
+    "sha256": "f81e027567ab1c6088e483edf8d8a086b5807629c1ea26443dd077dfb7a4a834",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde",
+      "title": "T4: landed-tests on the prepared inputs",
+      "description": "A task of the setup proof-03-transfer (request verification/setups/proof-03-transfer/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/76931398ce4639e29f435531d659ba7496dc62180f28b67c43e279a50530c3b1.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "proof-03-transfer"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "T4",
+      "batch": {
+        "id": "proof-03-transfer",
+        "row": "T4-landed-tests",
+        "work": "d7244dded5d24242c2d83750e61c63c9d6ce9fbf4a7e427d91fb489454d356f4"
+      },
+      "submitted": {
+        "by": "the domain agent of briefs/accepted/proof-03-stateful-io.md, following the /run-setup skill",
+        "at": "2026-12-24T08:12:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "76931398ce4639e29f435531d659ba7496dc62180f28b67c43e279a50530c3b1"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "15m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T4.json fix verification/setups/proof-03-transfer/out/T4/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/proof-03-transfer/out/T4/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T4.json parent verification/setups/proof-03-transfer/out/T4/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T4.json transplant verification/setups/proof-03-transfer/out/T4/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/proof-03-transfer/out/T4/landed-tests/tests-fix.json",
+        "verification/setups/proof-03-transfer/out/T4/landed-tests/artifacts-fix.json",
+        "verification/setups/proof-03-transfer/out/T4/landed-tests/tests-parent.json",
+        "verification/setups/proof-03-transfer/out/T4/landed-tests/artifacts-parent.json",
+        "verification/setups/proof-03-transfer/out/T4/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "025a21390e01fe2b04aedee1a0269dd19f8a7051",
+  "runnerRoles": {
+    "source": "025a21390e01fe2b04aedee1a0269dd19f8a7051",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "54fa350b44ae896de3ad936036c8854296c8665a",
+        "digest": "f4adda4b06180792efb290b12e36a38dd69caf772e34eb123b6442c99f306d2c",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "76931398ce4639e29f435531d659ba7496dc62180f28b67c43e279a50530c3b1",
+          "bundleDigest": "42fc90bc68c30caf625bb745528eb5132c6a6051ac287fc41d986d3bd6e88879",
+          "resolvedBy": {
+            "job": "20261224-080613-resolve-76931398ce46-t4-build-the-jars-a",
+            "host": "claude-vm",
+            "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "54fa350b44ae896de3ad936036c8854296c8665a",
+        "digest": "f4adda4b06180792efb290b12e36a38dd69caf772e34eb123b6442c99f306d2c",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-24T08:23:04+00:00",
+  "finishedAt": "2026-12-24T08:25:49+00:00",
+  "wallSeconds": 165.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "29b03ce6b9c04e4b8e7f40dd17c6cac7",
+      "sequence": 58,
+      "active": [
+        53,
+        55,
+        56,
+        57
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 53,
+          "cpus": 4.0,
+          "memoryBytes": 16106127360
+        },
+        {
+          "sequence": 55,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 56,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 57,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 92179214336
+        }
+      ]
+    },
+    "code": {
+      "digest": "f4adda4b06180792efb290b12e36a38dd69caf772e34eb123b6442c99f306d2c",
+      "commit": "54fa350b44ae896de3ad936036c8854296c8665a",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 900.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 956461056,
+    "wallSeconds": 132.8,
+    "cpuSeconds": 144.2,
+    "memoryOfEstimate": 0.22,
+    "durationOfEstimate": 0.15
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T4.json fix verification/setups/proof-03-transfer/out/T4/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 50.04246194600273,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 50.243,
+      "cpuSeconds": 55.473,
+      "cpuThrottledSeconds": 6.209,
+      "peakMemoryBytes": 956461056,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 128,
+        "bytes": 15798,
+        "sha256": "a1fcd8f593955ad6f1842caab3a892de55e523a81795ef515ad7b8eb043eabb2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-io ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82/work/verification/setups/proof-03-transfer/out/T4/landed-tests/.build-T4-fix-hsdd4r5j/tree/target/commons-io-2.23.0-S",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-io ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82/work/verification/setups/proof-03-transfer/out/T4/landed-tests/.build-T4-fix-hsdd4r5j/tree/target/commons-io-2.23.0-S",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-io ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-io ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.2:makeAggregateBom (build-sbom-cyclonedx) @ commons-io ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-io ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-io ---",
+        "[INFO] Running jdeps --generate-module-info /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82/work/verification/setups/proof-03-transfer/out/T4/landed-tests/.build-T4-fix-hsdd4r5j/tree/tar",
+        "writing to /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82/work/verification/setups/proof-03-transfer/out/T4/landed-tests/.build-T4-fix-hsdd4r5j/tree/target/moditect/org.apache.commons.i",
+        "[INFO] Created module descriptor at /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82/work/verification/setups/proof-03-transfer/out/T4/landed-tests/.build-T4-fix-hsdd4r5j/tree/target/modi",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-io ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ commons-io ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82/work/verification/setups/proof-03-transfer/out/T4/landed-tests/.build-T4-fix-hsdd4r5j/tree/target/itl-runtime",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  47.249 s",
+        "[INFO] Finished at: 2026-12-24T08:24:16Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"T4\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.10.jar\", \"sha256\": \"9cfa3c71c8f07bfb5f4c3c68db7715940d792801eba82d346fc343f7bd7c2401\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the",
+        "binding control on commons-io-2.23.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/io/output/AbstractByteArrayOutputStream$InputStreamConstructor.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.commons.io.output.ByteArrayOutputStreamTest"
+          ],
+          "executed": 48,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T4.json parent verification/setups/proof-03-transfer/out/T4/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 47.57868129899725,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 47.779,
+      "cpuSeconds": 49.417,
+      "cpuThrottledSeconds": 5.995,
+      "peakMemoryBytes": 942047232,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 128,
+        "bytes": 15926,
+        "sha256": "7b7ed0893e72e3fffbc2610cc9099030bd8dbaa3b957f508fa8d94876ccf29c7",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-io ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82/work/verification/setups/proof-03-transfer/out/T4/landed-tests/.build-T4-parent-js50mb00/tree/target/commons-io-2.23.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-io ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82/work/verification/setups/proof-03-transfer/out/T4/landed-tests/.build-T4-parent-js50mb00/tree/target/commons-io-2.23.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-io ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-io ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.2:makeAggregateBom (build-sbom-cyclonedx) @ commons-io ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-io ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-io ---",
+        "[INFO] Running jdeps --generate-module-info /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82/work/verification/setups/proof-03-transfer/out/T4/landed-tests/.build-T4-parent-js50mb00/tree/",
+        "writing to /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82/work/verification/setups/proof-03-transfer/out/T4/landed-tests/.build-T4-parent-js50mb00/tree/target/moditect/org.apache.common",
+        "[INFO] Created module descriptor at /srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82/work/verification/setups/proof-03-transfer/out/T4/landed-tests/.build-T4-parent-js50mb00/tree/target/m",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-io ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ commons-io ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82/work/verification/setups/proof-03-transfer/out/T4/landed-tests/.build-T4-parent-js50mb00/tree/target/itl-runt",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  45.351 s",
+        "[INFO] Finished at: 2026-12-24T08:25:07Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"T4\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.10.jar\", \"sha256\": \"9cfa3c71c8f07bfb5f4c3c68db7715940d792801eba82d346fc343f7bd7c2401\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the",
+        "binding control on commons-io-2.23.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/io/output/AbstractByteArrayOutputStream$InputStreamConstructor.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T4.json transplant verification/setups/proof-03-transfer/out/T4/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 34.621593771000335,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 34.822,
+      "cpuSeconds": 39.286,
+      "cpuThrottledSeconds": 4.731,
+      "peakMemoryBytes": 767852544,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 191,
+        "bytes": 23783,
+        "sha256": "8a98469f8227dfc83fd6bcacae973cacd7a9b14995a748bdaad7285dc0394da8",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "Caused by: org.apache.maven.plugin.compiler.CompilationFailureException: Compilation failure",
+        "    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.executeReal (AbstractCompilerMojo.java:1319)",
+        "    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.execute (AbstractCompilerMojo.java:708)",
+        "    at org.apache.maven.plugin.compiler.TestCompilerMojo.execute (TestCompilerMojo.java:208)",
+        "    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)",
+        "    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)",
+        "    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)",
+        "    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)",
+        "    at java.lang.reflect.Method.invoke (Method.java:580)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[ERROR] ",
+        "[ERROR] Re-run Maven using the -X switch to enable full debug logging.",
+        "[ERROR] ",
+        "[ERROR] For more information about the errors and possible solutions, please read the following articles:",
+        "[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"T4\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {\"featur"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-03-transfer/out/T4/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 788,
+      "sha256": "3c9b905492be2fac7a219e26a8851aae4f75457e87beeaa96843310e3121467e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-03-transfer/out/T4/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 61076,
+      "sha256": "6344e52b606d47159c43cdc1536f0d865b921e48757b6bc8e4ad941ffb5c3434",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-03-transfer/out/T4/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 835,
+      "sha256": "bb1189f0a5a179bb0f03f61efbaad69cb24770402b10a5c74b190a7f1732224e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-03-transfer/out/T4/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 61079,
+      "sha256": "9ccb28275b770bfb1c426ecedbe31568d633de6b001132550575c59620cdb985",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-03-transfer/out/T4/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 656,
+      "sha256": "ba6638ef74bceca0ffd19cbfd154b91856c8c55cdb0e32a5248b6995f1129e4b",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T08:30:18+00:00",
+    "applied": [
+      "verification/setups/proof-03-transfer/out/T4/landed-tests/tests-fix.json",
+      "verification/setups/proof-03-transfer/out/T4/landed-tests/artifacts-fix.json",
+      "verification/setups/proof-03-transfer/out/T4/landed-tests/tests-parent.json",
+      "verification/setups/proof-03-transfer/out/T4/landed-tests/artifacts-parent.json",
+      "verification/setups/proof-03-transfer/out/T4/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/setups/proof-03-transfer/out/T4/landed-tests/tests-fix.json": null,
+      "verification/setups/proof-03-transfer/out/T4/landed-tests/artifacts-fix.json": null,
+      "verification/setups/proof-03-transfer/out/T4/landed-tests/tests-parent.json": null,
+      "verification/setups/proof-03-transfer/out/T4/landed-tests/artifacts-parent.json": null,
+      "verification/setups/proof-03-transfer/out/T4/landed-tests/tests-transplant.json": null
+    },
+    "why": null,
+    "staged": "5a6e6cf677e7b97298672e578c5684db66bac9608d8390e2d9a4123fe34eac8d",
+    "disk": {
+      "resultBytes": 233472,
+      "retainedBytes": 4129910784
+    }
+  },
+  "attempt": {
+    "id": "20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde/001-36fb82",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "76931398ce4639e29f435531d659ba7496dc62180f28b67c43e279a50530c3b1",
+      "view": "/srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82/readiness/76931398ce4639e2",
+      "env": "PROOF03_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82/readiness/76931398ce4639e2/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82/readiness/76931398ce4639e2/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde/20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82/readiness/76931398ce4639e2/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/4562dafa0611c0288b8acbf0a94232db9433915acfd1d957120088e8e27abcfa",
+        "ITL_RETAINED_JARS_DIGEST": "4562dafa0611c0288b8acbf0a94232db9433915acfd1d957120088e8e27abcfa"
+      },
+      "bundleDigest": "42fc90bc68c30caf625bb745528eb5132c6a6051ac287fc41d986d3bd6e88879",
+      "receiptAt": "2026-12-24T08:13:26+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-io.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261224-080613-resolve-76931398ce46-t4-build-the-jars-a",
+        "host": "claude-vm",
+        "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 21.6,
+  "declared": [
+    {
+      "path": "verification/setups/proof-03-transfer/out/T4/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82"
+    },
+    {
+      "path": "verification/setups/proof-03-transfer/out/T4/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82"
+    },
+    {
+      "path": "verification/setups/proof-03-transfer/out/T4/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82"
+    },
+    {
+      "path": "verification/setups/proof-03-transfer/out/T4/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82"
+    },
+    {
+      "path": "verification/setups/proof-03-transfer/out/T4/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 664.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 165.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 21.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 132.8,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 144.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 132.8
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T08:05:34+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T08:06:01+00:00",
+      "admittedAt": "2026-12-24T08:23:04+00:00",
+      "startedAt": "2026-12-24T08:23:04+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1023.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1050.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 76931398ce46 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-24T08:06:02+00:00"
+        },
+        {
+          "state": "deferred",
+          "why": "waiting for shared memory capacity",
+          "at": "2026-12-24T08:18:37+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T082549Z-515115d0d5d99ffc",
+      "outputs": "20261224T082549Z-59684308e1e0bad2",
+      "diff": "20261224T082549Z-6487897fa6bb7e43"
+    }
+  },
+  "storage": {
+    "allocation": "20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde.001.36fb82",
+    "generation": "9d22ab5c4b9840879cdc806cdedcfddd",
+    "access": "ordinary",
+    "review": {
+      "members": 44,
+      "bytes": 207854,
+      "allocation": "be24066618c2e41bf909d7d34446adbb",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 229327323136,
+    "peakBytes": 4197056512,
+    "endBytes": 4129873920,
+    "retainedBytes": 4129873920,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4197036032,
+        "bytes": 4129853440,
+        "inodes": 156964
+      }
+    }
+  }
+}

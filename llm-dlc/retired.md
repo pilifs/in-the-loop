@@ -251,6 +251,17 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Files:** `llm-dlc/tools/loop_stats.py`, `llm-dlc/tools/test_loop_stats.py`
 - **Removed in:** change `msnomrpzmrwz` (2026-12-23)
 
+### copying-run-records
+
+- **Status:** retired
+- **What it was:** a command that copied a workspace's run records into the default workspace, so that `sync.py`
+  published them. Nothing had called it since 27 November 2026.
+- **Replaced by:** nothing. The records of single runs stay private, as the user decided on 24 December 2026. They are in
+  the private archive, which each commit fills.
+- **Names:** `run_records.py`
+- **Files:** `factory/briefs/run_records.py`, `llm-dlc/tools/run_records.py`
+- **Removed in:** change `kkkrnmyurrzq` (2026-12-24)
+
 ### rendering-schedules
 
 - **Status:** retired
@@ -416,3 +427,24 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Names:** `factory/install.sh`, `factory/test_install.py`, `~/.local/bin/factory`
 - **Files:** `factory/install.sh`, `factory/test_install.py`
 - **Removed in:** change `wpqmsvlrzptx` (2026-12-23)
+
+### project-prompt
+
+- **Status:** retired
+- **What it was:** the two texts of a run that proved one pull request, with their own instructions about findings.
+- **Replaced by:** the ordinary texts of a brief. The commands say what a plan and a result need, and
+  [one page](finding-confirmation.md) says how to judge a result.
+- **Names:** `domain-prompt-project.md`
+- **Files:** `llm-dlc/loops/domain-prompt-project.md`
+- **Removed in:** change `olstyspqyzlo` (2026-12-23)
+
+### classify-command
+
+- **Status:** retired
+- **What it was:** the command `classify` of `review_candidates.py`. It recorded what a finding of a review is, as one
+  of five kinds.
+- **Replaced by:** the [judgment](finding-confirmation.md) of a case, checked by `python3 factory result judge CASE`.
+  What was classified before is still read.
+- **Names:** `review_candidates.classify`
+- **Files:** none of its own
+- **Removed in:** change `mtnlqptomozv` (2026-12-24)

@@ -1,0 +1,34 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "report",
+   "title": "NaN gives an exception or zero as a BigInteger, depending on what was read before",
+   "why": "getBigIntegerValue throws for NaN. After getIntValue it returns zero instead.",
+   "against": "NaN is no integer, so either answer can be defended.",
+   "promise": {
+    "says": "integral conversions of NaN depend on access order (getBigIntegerValue() throws NumberFormatException unless getIntValue() called first)",
+    "url": "https://github.com/FasterXML/jackson-core/pull/1818",
+    "from": "change"
+   },
+   "notice": {
+    "who": "Whoever allows NaN and reads it as an integer",
+    "effect": "data",
+    "input": "contrived"
+   },
+   "attack": "no: NaN has to be allowed first, and then a caller reads it as an integer",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "the pull request itself",
+    "issues": [
+     "https://github.com/FasterXML/jackson-core/pull/1818"
+    ],
+    "fixes": []
+   },
+   "seen": "bef5c0d74085"
+  }
+ ]
+}

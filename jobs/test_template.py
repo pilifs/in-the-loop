@@ -90,6 +90,9 @@ class OnFile(unittest.TestCase):
                          [({"gradleFlags": ["-Plint=false", "-x", "downloadCaffeine"]}, {"withoutPrepared": ["caffeine-release-for-error-prone"]})])
         boot = template.profile_of("spring-projects/spring-boot")
         self.assertEqual([(s["id"], s["set"]) for s in boot["settings"]], [("skip-buildsrc-tests", {"gradleFlags": ["-x", ":buildSrc:test"]})])
+        when, = (rule["when"] for rule in boot["jdkRules"] if rule["jdk"] == 17)
+        self.assertEqual([template.matches_build(when, {"gradle.properties": f"version={v}-SNAPSHOT\n"}.get, "", 25)
+                          for v in ("3.5.15", "3.4.1", "4.0.11")], [True, False, False])
         micronaut = template.profile_of("micronaut-projects/micronaut-core")
         self.assertEqual({k: micronaut["resources"][k] for k in ("memory", "memoryLimit")}, {"memory": "12G", "memoryLimit": "16G"})
         self.assertIn("J19", micronaut["resources"]["judgment"])
@@ -349,9 +352,10 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         self.assertEqual([s["id"] for s in spec["settings"]], ["skip-x"])
         self.assertEqual((made["case"]["jdk"], made["case"]["tools"], made["case"]["operation"]),
                          ("jdk-21.0.13-9-LTS", ["jdk-21.0.13-9-LTS", "jdk-temurin-27", "maven-3.9.9"],
-                          {"door": {"tools": ["maven"]}, "repositories": [self.url, "https://snapshots.example.invalid/"]}))
+                          {"door": {"tools": ["maven"], "names": [template.CENTRAL, "https://snapshots.example.invalid/"]},
+                           "repositories": [self.url, "https://snapshots.example.invalid/"]}))
         # The task is the product's step on the case's spec, whose digest is part of what the operation is.
-        self.assertEqual([s["run"] for s in task["steps"]], [f'python3 jobs/case_task.py {FOLDER}/cases/S48.json {name} "$ITL_READINESS_OUT"' for name in ("fix", "parent")])
+        self.assertEqual([s["run"] for s in task["steps"]], [f'python3 jobs/case_task.py {FOLDER}/cases/S48.json {name} "$ITL_READINESS_OUT"' for name in ("fix", "parent", "transplant")])
         self.assertEqual(task["describes"]["spec"], {"path": f"{FOLDER}/cases/S48.json", "sha256": hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()})
         # The step's own code is part of what the operation describes: a step that changed is resolved again, and does
         # not meet the receipt of the step before (Tika #3543's replay, 2026-12-03).
@@ -363,11 +367,12 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         # Each side's inventory of archives is an output whose receipt records every archive at both levels, and
         # the built artifacts folder is optionally retained by digest so domain workers can reuse verified JARs.
         self.assertEqual(task["outputs"], [{"path": "tests-fix.json"}, {"path": "artifacts-fix.json", "archives": True},
-                                           {"path": "tests-parent.json"}, {"path": "artifacts-parent.json", "archives": True},
+                                           {"path": "tests-parent.json"}, {"path": "artifacts-parent.json", "archives": True}, {"path": "tests-transplant.json"},
                                            {"path": "artifacts", "tree": True, "optional": True}])
-        # The fix promises tests; the parent's side is the step's to decide, so nothing of the request sets it.
-        steps = {s["name"]: s for s in task["consumer"]["steps"]}
-        self.assertEqual((sorted(steps), "promises" in steps["fix"], "promises" in steps["parent"], "promises" in steps["transplant"]), (["fix", "parent", "transplant"], True, False, False))
+        # The resolution builds the three of them offline. Its fetch run leaves out the transplant, and the job builds nothing.
+        runs = lambda steps: [s["run"].split()[3] for s in steps]      # noqa: E731
+        self.assertEqual((runs(task["steps"]), runs(task["fetchSteps"]), runs(task["consumer"]["steps"])), (["fix", "parent", "transplant"], ["fix", "parent"], ["verify"]))
+        self.assertEqual(task["tests"]["reports"], ["reports/fix/**/TEST-*.xml", "reports/parent/**/TEST-*.xml"])
         self.assertNotIn("CASE_PARENT_TESTS", json.dumps(made))
         self.assertNotIn("argLine", json.dumps(made))
         # A claim that names an exact release gets that release, though the machine holds another of the version.
@@ -413,12 +418,14 @@ class ACaseOfTheTemplate(test_setup.Fixture):
     @cost("tool")
     def test_a_gradle_case_names_each_pins_own_wrapper_distribution_and_keeps_its_home(self):
         asked = self.asked(self.gradle_fix, self.gradle_parent)
+        by_asking = {**asked["cases"][0], "template": {"task": "landed-tests", "fetch": "resolve"}}
+        self.assertEqual([s["name"] for s in template.expanded(asked, by_asking, FOLDER, [], self.profiles)["task"]["fetchSteps"]], ["resolve-fix", "resolve-parent"])
         made = template.expanded(asked, asked["cases"][0], FOLDER, [], self.profiles)
         self.assertEqual([(t["id"], t["kind"]) for t in made["tools"]], [("jdk-temurin-8", "jdk-distribution"), ("jdk-temurin-26", "jdk-distribution"), ("gradle-9.9.9", "gradle-distribution")])
         self.assertEqual(made["tools"][-1], {"id": "gradle-9.9.9", "kind": "gradle-distribution", "version": "9.9.9", "wrapperOf": {"source": "made-up", "revision": self.gradle_fix},
                                             "as": "downloads/gradle-9.9.9-bin.zip"})
         self.assertEqual((made["spec"]["tool"], made["task"]["describes"]["gradleHome"], made["case"]["operation"]["door"]),
-                         ("gradle", "the step's own, kept between a resolution's rounds", {"tools": ["gradle"]}))
+                         ("gradle", "the step's own, kept between a resolution's rounds", {"tools": ["gradle"], "names": [template.CENTRAL, "https://snapshots.example.invalid/"]}))
         self.assertNotIn('"rounds":', json.dumps(made))      # how long a resolution goes on is the resolver's to decide (VF-097 item 3)
         # A landing that changed no test class, in a case that names none, promises no test: its task builds, and is
         # ready at the level builds (Guava #8921 changed two production files alone). A case that names a class runs it.
@@ -625,7 +632,18 @@ class ACaseOfTheTemplate(test_setup.Fixture):
             path.write_text(json.dumps(written))
             self.assertEqual(self.call(setup._expand, path)[1]["changed"], True)
             written = json.loads(path.read_text())
-            self.assertEqual(written["cases"][0]["operation"], {"door": {"tools": ["maven"]}, "repositories": [
+            # `prepare` expands a case again for what was asked of it, not for a profile or a template that changed since.
+            self.assertFalse(setup.unexpanded(written))
+            case = written["cases"][0]
+            for other in ({"template": {"task": "landed-tests", "runtime": True}}, {"tasks": []}, {"revisions": {**case["revisions"], "fix": "1" * 40}}):
+                self.assertTrue(setup.unexpanded({"cases": [{**case, **other}]}), other)
+            old = {**case, "tasks": [{k: v for k, v in t.items() if k != "expandedFor"} for t in case["tasks"]]}
+            self.assertFalse(setup.unexpanded({"cases": [old]}))
+            different = {**old, "revisions": {**old["revisions"], "fix": "1" * 40}}
+            self.assertTrue(setup.unexpanded({"cases": [different]}))
+            # The door answers under each repository's own name too, for a test that asks one past the build tool.
+            named = [f"https://{host}.example.invalid/" for host in ("more", "own")] + [template.CENTRAL, "https://snapshots.example.invalid/"]
+            self.assertEqual(written["cases"][0]["operation"], {"door": {"tools": ["maven"], "names": named}, "repositories": [
                 self.url, "https://snapshots.example.invalid/", "https://more.example.invalid/", "https://own.example.invalid/"]})
             written["cases"].append({**self.asked("0" * 40, self.maven_parent)["cases"][0], "case": "S49"})
             path.write_text(json.dumps(written))
@@ -722,6 +740,94 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         self.assertGreater(self.entry(pins, f"revision:made-up@{self.maven_fix}")["missingObjects"], 0)
 
     @cost("tool")
+    def test_a_gradle_build_runs_on_a_jdk_its_own_gradle_runs_on(self):
+        """Gradle says which Java it runs on. Four Spring Boot setups each found by a failure that 8.14 doesn't run on 25."""
+        for version, feature, runs in (("8.14.4", 25, False), ("8.14.4", 24, True), ("8.14.4", 17, True), ("9.0", 11, False), ("9.8.1", 25, True), ("9.0", 25, False),
+                                       ("7.6.1", 21, False), ("5.6.4", 8, True), ("9.9", 28, True), ("9.10", 26, True)):
+            self.assertEqual(template.gradle_runs_on(version, feature), runs, (version, feature))
+        self.git("checkout", "-q", "-b", "older", self.gradle_parent)
+        self.addCleanup(self.git, "checkout", "-q", "main")
+        (self.upstream / "gradle/gradle-daemon-jvm.properties").unlink(missing_ok=True)
+        self.write("gradle/wrapper/gradle-wrapper.properties", "distributionUrl=https\\://services.gradle.org/distributions/gradle-8.14.4-bin.zip\n")
+        parent = self.commit("a build on an older Gradle")
+        for hint, feature, source in (("java=17.0.18-librca\n", 17, ".sdkmanrc"), ("java=27.0.1-tem\n", 21, "the newest long-term release it runs on")):
+            self.write(".sdkmanrc", hint)
+            self.write("src/main/java/g/A.java", f"package g; class A {{}} // {feature}\n")
+            fix = self.commit("its fix")
+            self.git("fetch", "-q", str(self.upstream), "older:older", cwd=self.mirror)
+            asked = self.asked(fix, parent)
+            made = template.expanded(asked, asked["cases"][0], FOLDER, [], self.no_toolchains())
+            self.assertIn(f"gradle on JDK {feature}", made["task"]["describes"]["build"])
+            self.assertEqual(made["task"]["describes"]["jdkFrom"], f"{source}, since Gradle 8.14.4 doesn't run on JDK 25 (JDK {feature})")
+            # What the case itself names is taken as it is.
+            asked["cases"][0]["template"] = {"task": "landed-tests", "jdk": 25}
+            self.assertEqual(template.expanded(asked, asked["cases"][0], FOLDER, [], self.no_toolchains())["task"]["describes"]["build"], "gradle on JDK 25")
+
+    def no_toolchains(self):
+        folder = self.dir / "plain-profiles"
+        (folder / "made-up").mkdir(parents=True, exist_ok=True)
+        (folder / "made-up/app.json").write_text(json.dumps({"schema": template.PROFILE, "repository": "made-up/app", "tool": "gradle", "jdk": 25, "settings": []}))
+        return folder
+
+    @cost("tool")
+    def test_a_withheld_case_is_asked_for_once_more_with_the_jdk_its_reason_names(self):
+        """The reasons are the ones that RxJava, Reactor and Spring Batch gave in December."""
+        import setup_prepare
+        asked = self.asked(self.maven_fix, self.maven_parent)
+        case = asked["cases"][0]
+        withheld = lambda outcome, why, stage="consumer": {"case": "S48", "task": "landed-tests", "stage": stage, "outcome": outcome, "why": why}      # noqa: E731
+        held = [{"feature": n} for n in (17, 21, 25)]
+        with unittest.mock.patch.object(template, "machine_jdks", return_value=held):
+            for row, change in (
+                    (withheld("toolchain-missing", "step fix exited 1 offline: JDK 26 missing: the build tool found no matching Java installation"), {"jdkFeatures": [26]}),
+                    (withheld("toolchain-missing", "Cannot find a Java installation matching {languageVersion=8, vendor=any}"), {"jdkFeatures": [8]}),
+                    (withheld("maven-build", "Running NullAway in JSpecify mode requires either JDK 22+ or passing the flag"), {"jdk": 25}),
+                    (withheld("unsupported-release", "the build requires JDK 17+ to run on: error_prone has been compiled by a more recent version"), {"jdk": 17}),
+                    (withheld("gradle-build", "Dependency requires at least JVM runtime version 21. This build uses a Java 8 JVM."), {"jdk": 21}),
+                    (withheld("maven-enforcer", "Rule 1: Detected JDK version 1.8.0-512 is not in the allowed range [17,)."), {"jdk": 17}),
+                    (withheld("maven-enforcer", "Detected JDK version 11 is not in the allowed range [18,20)."), {"jdk": 18}),
+                    (withheld("maven-enforcer", "Detected JDK version 11 is not in the allowed range (17,21]."), {"jdk": 21}),
+                    (withheld("unsupported-release", "the compiler cannot build Java release 26"), {"jdk": 26})):
+                self.assertEqual(setup_prepare.repair(setup, case, row)[0], {"task": "landed-tests", **change}, row["why"])
+            self.assertEqual(setup_prepare.repair(setup, case, withheld("absent", "g:gone-parent:1.0-SNAPSHOT: no repository has it", "fetch"))[0], {})
+            for row in (withheld("tests-failed", "tests-failed fix 1 of 3: needs JDK 22"), withheld("maven-build", "COMPILATION ERROR"), withheld("absent", "g:a:1.0", "fetch")):
+                self.assertIsNone(setup_prepare.repair(setup, case, row)[0])
+            for bounds in ("[17,18),[21,)", "[17.0.5,18)", "[18,18)"):
+                row = withheld("maven-enforcer", f"Detected JDK version 11 is not in the allowed range {bounds}")
+                self.assertIsNone(setup_prepare.repair(setup, case, row)[0])
+            pinned = dict(case, planPins=[{"role": "compile", "jdkId": "ours"}])
+            self.assertIsNone(setup_prepare.repair(setup, pinned, withheld("unsupported-release", "requires JDK 21"))[0])
+            # Once for each case, with a judgment call. What the agent then finds withheld is the agent's.
+            path = self.dir / "request.json"
+            path.write_text(json.dumps(asked))
+            document = {"withheld": [withheld("toolchain-missing", "JDK 26 missing")]}
+            args = argparse.Namespace(request=str(path))
+            with unittest.mock.patch.object(setup, "ROOT", self.dir):
+                self.assertEqual([setup_prepare.repaired(setup, args, document) for _ in range(2)], [True, False])
+                call, = setup.read_judgments(setup.load(path))
+            written = json.loads(path.read_text())
+            self.assertEqual((written["cases"][0]["template"]["jdkFeatures"], written["cases"][0]["repaired"]), ([26], "its build asks for a JDK 26 beside the one it runs on"))
+            self.assertEqual((call["case"], call["rely"]), ("S48", "may"))
+            self.assertIn("toolchain-missing: JDK 26 missing", call["why"])
+            self.assertEqual(setup.problems(written), [])
+
+    @cost("tool")
+    def test_an_open_proposal_for_a_profile_is_shown_until_it_is_taken_or_declined(self):
+        folder = self.dir / "verification/setups/earlier"
+        folder.mkdir(parents=True)
+        profiles = self.no_toolchains()
+        proposal = {"schema": template.PROFILE, "repository": "made-up/app", "note": "why", "tool": "gradle", "jdk": 25, "settings": [], "jdkRules": [{"when": {"gradleMatches": "x"}, "jdk": 17}]}
+        (folder / "profile-proposal.json").write_text(json.dumps([proposal, {**proposal, "repository": "made-up/other"}]))
+        with unittest.mock.patch.object(template, "HERE", self.dir / "jobs"):
+            where = "verification/setups/earlier/profile-proposal.json"
+            self.assertEqual(template.open_proposals("made-up/app", profiles), [{"key": "jdkRules", "value": proposal["jdkRules"][0], "from": where}])
+            (profiles / "declined.json").write_text(json.dumps({where: "one pin alone"}))
+            self.assertEqual(template.open_proposals("made-up/app", profiles), [])
+            (profiles / "declined.json").unlink()
+            (profiles / "made-up/app.json").write_text(json.dumps(proposal))
+            self.assertEqual(template.open_proposals("made-up/app", profiles), [])
+
+    @cost("tool")
     def test_the_ladder_for_a_snapshot_parent_that_has_gone_is_exact_sources_first_and_released_inputs_only_after(self):
         """VF-097 item 12: jackson-core #1619's build parent, jackson-base 3.1.5-SNAPSHOT, had expired."""
         path = self.dir / "request.json"
@@ -738,6 +844,8 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         self.assertEqual((said["steps"], said["judgments"]), ([], []))
         # Step one: the module from its exact pinned sources, before any release, with the condition recorded.
         record.write_text(json.dumps({"withheld": [gone]}))
+        # Automatic repair of another case must leave this one alone, even though both were withheld.
+        self.assertEqual(self.call(setup._fallback, path, repair_cases={"S49"})[1]["steps"], [])
         code, said = self.call(setup._fallback, path)
         self.assertEqual((said["steps"], said["judgments"]), ([{"case": "S48", "step": "exact-sources", "gone": "g:gone-parent:3.1.5-SNAPSHOT"}], ["J1"]))
         self.assertIn("setup.py tasks", said["next"][0])

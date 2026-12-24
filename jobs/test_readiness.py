@@ -8,6 +8,7 @@ Nothing leaves the machine: the repository is an HTTP server on 127.0.0.1, which
 namespace, cannot reach. That it cannot is part of what the consumer checks.
 """
 
+import contextlib
 import functools
 import hashlib
 import http.server
@@ -19,6 +20,7 @@ import sys
 import tempfile
 import threading
 import time
+import types
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -154,6 +156,7 @@ class OneRequestResolvesTheWholeTask(NestedBuild):
                           ["m2/g/nested-tool/2.0/nested-tool-2.0.pom", "m2/g/nested-tool/2.0/nested-tool-2.0.module",
                            "m2/g/nested-tool/2.0/nested-tool-2.0.jar"]])
         self.assertEqual(receipt["fetch"]["files"], 5)
+        self.assertEqual(receipt["resolvedBy"]["sourceLists"], readiness.lists_in_force([self.url], readiness.fetch_rule(), {})[1])
         # The repository is this machine's own loopback: nothing left the machine, no request took a turn, nothing to warn of.
         self.assertEqual((receipt["fetch"]["outside"], "warnings" in receipt), ({"files": 0, "bytes": 0}, False))
         # What the task reads beside its base is in the receipt: a bare path is declared, and nothing vouches for it.
@@ -223,9 +226,12 @@ class OneRequestResolvesTheWholeTask(NestedBuild):
         self.assertEqual(self.store.verify(receipt["key"]), [])
 
     def test_an_identical_request_reuses_the_receipt_and_another_toolchain_is_another_request(self):
-        first = self.resolve()
-        asked = len(Quiet.seen)
-        again = self.resolve(self.operation(title="The same thing, asked by another case", consumer="T02"), n=2)
+        with unittest.mock.patch.object(readiness, "lists_in_force", side_effect=ValueError("cannot describe the sources")) as lists:
+            first = self.resolve()
+            asked = len(Quiet.seen)
+            again = self.resolve(self.operation(title="The same thing, asked by another case", consumer="T02"), n=2)
+            lists.assert_called_once()
+        self.assertNotIn("sourceLists", first["resolvedBy"])
         self.assertEqual((again.get("reused"), again["key"], len(Quiet.seen)), (True, first["key"], asked))
         other = self.operation()
         other["describes"] = {**other["describes"], "toolchain": {"tool": "4"}}
@@ -457,7 +463,10 @@ class BuildDiagnostics(unittest.TestCase):
         self.assertIn("requires Maven version 3.9.16 (running Maven 3.8.5)", mismatch.why)
         for text, outcome in [("[ERROR] Detected Maven Version: 3.10.0 is not in the allowed range [3.9.16]", "build-tool-version"),
                               ("javac: error: release version 26 not supported", "unsupported-release"),
-                              ("* What went wrong:\nAn ordinary Gradle failure", "gradle-build")]:
+                              ("* What went wrong:\nAn ordinary Gradle failure", "gradle-build"),
+                              # The step names the failed test and its cause, which the build tool's own words do not (VF-140).
+                              ("* What went wrong:\nThere were failing tests\ncase_task: tests-failed fix 1 of 18 test(s): g.ATest.a: java.io.IOException: gone", "tests-failed"),
+                              ("[ERROR] There are test failures.\ncase_task: needs-network fix 1 test(s) that the landing changed", "needs-network")]:
             self.assertEqual(readiness.consumer_failure({"name": "fix", "exitCode": 1}, text).outcome, outcome)
 
     def test_build_errors_are_named_and_public_failed_receipt_preserves_why(self):
@@ -506,6 +515,17 @@ class BuildDiagnostics(unittest.TestCase):
                              "case_task: missing-jar parent produced no JAR for ['core']"])
         self.assertEqual(readiness.consumer_failure({"name": "parent", "exitCode": 1}, gradle).outcome, "missing-jar")
 
+    def test_a_plugin_that_a_newer_java_compiled_names_the_jdk_the_build_has_to_run_on(self):
+        said = ("[ERROR] Failed to execute goal x:compile on project jimfs: Execution default-compile failed: " + "a long way of saying it, " * 40
+                + "com/google/errorprone/Plugin has been compiled by a more recent version of the Java Runtime (class file version 61.0), this version")
+        failure = readiness.consumer_failure({"name": "fix", "exitCode": 1}, said)
+        self.assertEqual(failure.outcome, "unsupported-release")
+        self.assertIn("the build requires JDK 17+ to run on", failure.why)
+        rule = "[ERROR] Rule 0: RequireJavaVersion failed with message:\n[ERROR] Detected JDK version 11 is not in the allowed range [17,18)."
+        failure = readiness.consumer_failure({"name": "fix", "exitCode": 1}, rule)
+        self.assertEqual(failure.outcome, "maven-enforcer")
+        self.assertIn("allowed range [17,18)", failure.why)
+
     def test_a_fetch_run_that_ran_out_of_time_goes_on_to_the_offline_round(self):
         # The fetch run's clock counts what its door waited for (a download slot, a host's turn): an offline round with
         # the same limit says whether the task itself is too slow. A deterministic failure still ends the resolution.
@@ -517,6 +537,19 @@ class BuildDiagnostics(unittest.TestCase):
             self.assertIsNone(readiness.fetch_run_failure(record))
             record["steps"][0]["exitCode"] = 137
             self.assertEqual(readiness.fetch_run_failure(record).outcome, "out-of-memory")
+
+    def test_a_missing_jdk_ends_the_run_that_only_asks_for_the_inputs(self):
+        # Such a step exits 0 whatever Gradle said, so that the other pin's inputs are asked for too.
+        gone = "Cannot find a Java installation on your machine matching: {languageVersion=26, vendor=any}"
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "consumer-fetch.log"
+            for text, code, outcome in ((gone, 1, "toolchain-missing"), (gone, 0, None), ("Could not find g:a:1.0.", 1, None),
+                                        ("* What went wrong:\nExecution failed for task ':itlResolve'.", 1, None)):
+                log.write_text(f"{text}\nresolve-exit={code}: nothing was built\n")
+                record = {"exitedZero": True, "door": {"refused": [], "unverifiable": 0}, "log": str(log),
+                          "steps": [{"name": "resolve-fix", "run": "ask", "exitCode": 0, "logStart": 0, "logEnd": log.stat().st_size}]}
+                failure = readiness.fetch_run_failure(record)
+                self.assertEqual(failure and failure.outcome, outcome, text)
 
 
 class WhatIsWithheld(NestedBuild):
@@ -996,9 +1029,8 @@ class TheJudgmentRule(unittest.TestCase):
     and proposed; under "refuse" it is withheld; and what no mode allows stays refused."""
 
     def setUp(self):
-        readiness.NOTICED.clear()
-        readiness.NOTICED.update(unlisted={}, redirects=[], mode="warn")
-        self.addCleanup(readiness.NOTICED.clear)
+        # Put back afterwards. Cleared alone, it broke whichever test followed a redirect next.
+        self.enterContext(unittest.mock.patch.dict(readiness.NOTICED, {"unlisted": {}, "redirects": [], "mode": "warn"}, clear=True))
 
     def test_an_unlisted_request_is_noted_by_the_folder_that_would_allow_it(self):
         allow = ["https://repo.maven.apache.org/maven2/"]
@@ -1303,7 +1335,7 @@ class DynamicHostConcurrencyTest(unittest.TestCase):
                     t.join(30)
                 self.assertEqual(peak[0], 1)
 
-                # Custom host with limit=2 and gap=0.08 keeps concurrency <= 2 and spaces starts by >= gap.
+                # Custom host with limit=2 and gap=0.08 permits two active requests and spaces reservations.
                 starts = []
                 active[0] = peak[0] = 0
 
@@ -1317,14 +1349,44 @@ class DynamicHostConcurrencyTest(unittest.TestCase):
                         with lock:
                             active[0] -= 1
 
+                began = time.monotonic()
                 threads = [threading.Thread(target=paced, args=(f"https://paced.example/f{i}",)) for i in range(4)]
                 for t in threads:
                     t.start()
                 for t in threads:
                     t.join(30)
                 starts.sort()
+                self.assertEqual(len(starts), len(threads))
                 self.assertLessEqual(peak[0], 2)
-                self.assertTrue(all(b - a >= 0.06 for a, b in zip(starts, starts[1:])), starts)
+                # Counted from the beginning: a thread that wakes up late on a busy machine is nearer to the next one.
+                self.assertTrue(all(at - began >= 0.08 * n - 0.01 for n, at in enumerate(starts)), (began, starts))
+
+    def test_a_request_that_wakes_up_late_still_keeps_its_distance_to_the_next_one(self):
+        """With two slots the next request's time was reserved from the plan of the one before, not from its start."""
+        gap = 0.08
+        for limit, late in ((2, 0.0), (2, 0.09), (2, 5.0), (3, 0.09)):
+            with self.subTest(limit=limit, late=late), tempfile.TemporaryDirectory() as d:
+                now, starts = [1000.0], []
+
+                def sleep(seconds):
+                    now[0] += seconds + late
+
+                clock = types.SimpleNamespace(time=lambda: now[0], sleep=sleep)
+                with unittest.mock.patch.object(readiness, "fetch_queue", return_value=Path(d) / "queue"), \
+                        unittest.mock.patch.object(readiness, "host_policy", return_value=(limit, gap)), \
+                        unittest.mock.patch.object(readiness, "time", clock):
+                    with readiness.turn("https://paced.example/a"):
+                        starts.append(now[0])
+                    with contextlib.ExitStack() as held:
+                        for n in range(limit):
+                            held.enter_context(readiness.turn(f"https://paced.example/{n}"))
+                            starts.append(now[0])
+                    self.assertTrue(all(b - a >= gap - 1e-6 for a, b in zip(starts, starts[1:])), starts)
+                    # A clock that was set back holds nobody up.
+                    now[0] = 500.0
+                    clock.sleep = lambda seconds: now.__setitem__(0, now[0] + min(seconds, 60))
+                    with readiness.turn("https://paced.example/b"):
+                        self.assertLess(now[0], 600.0)
 
     def test_http_429_and_503_trigger_shared_dynamic_backoff_and_clean_recovery(self):
         calls = [0]

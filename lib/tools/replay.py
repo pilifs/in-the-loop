@@ -21,6 +21,7 @@ with their recorded and accepted values. A different change needs its own explan
     replay.py run --history                    and every record on this machine
     replay.py save COMPONENT                   add the records that the saved cases don't stand for yet
     replay.py save COMPONENT ID --why TEXT     keep the record that showed a defect (--answer FILE: the right answer)
+    replay.py save COMPONENT NAME --why TEXT --made-up FILE     add a case that no real run has shown yet. Read its answer: nobody else has
     replay.py accept COMPONENT --why TEXT      today's answers are right: keep them beside the recorded ones
     replay.py break COMPONENT                  change the code on purpose and list the changes that nobody notices
     replay.py break COMPONENT --tests OLD --kept NEW [--also FUNCTION]     what only the tests OLD notice
@@ -46,6 +47,7 @@ import multiprocessing
 import os
 from pathlib import Path
 import re
+import resource
 import signal
 import subprocess
 import sys
@@ -58,6 +60,7 @@ REPLAYS = ROOT / "replays"
 CODE = ("llm-dlc/tools", "jobs", "lib/tools", "examples/tools")  # where a component imports the code it asks
 CASE_LIMIT, SET_LIMIT, HISTORY_LIMIT = 0.05, 1.0, 60.0  # seconds: one case, one component's cases, all history
 PATIENCE = 2.0  # seconds until an answer is given up: changed code may never end
+ROOM = 2 * 2**30  # bytes for each process that runs changed code: it may also grow until the machine has no memory left
 COUNTS = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop/replay-records"
 
 
@@ -351,12 +354,18 @@ class Change:
     def __init__(self, function, code, line, what, module):
         self.function, self.code, self.line, self.what, self.module = function, code, line, what, module
         self.file = Path(function.__code__.co_filename)
+        self.restores = []
 
     def __enter__(self):
-        self.old, self.function.__code__ = self.function.__code__, self.code
+        # Saving a replay and stand-alone checks also use Change without going through unnoticed().
+        with contextlib.ExitStack() as restore:
+            restore.enter_context(little_room())
+            restore.callback(setattr, self.function, "__code__", self.function.__code__)
+            self.function.__code__ = self.code
+            self.restores.append(restore.pop_all())
 
     def __exit__(self, *_):
-        self.function.__code__ = self.old
+        self.restores.pop().close()
 
 
 def _put(holder, key, new):
@@ -526,7 +535,7 @@ def all_of(name, code):
 def save(component, again=False):
     """Add small records for the branches that no saved case takes, trimmed to what the code uses."""
     saved = cases(component)
-    kept = {path: case for path, case in saved.items() if not again or "now" in case}
+    kept = {path: case for path, case in saved.items() if not again or "now" in case or "why" in case}
     retained = {case["id"] for case in kept.values()}
     smallest, held = {}, {}  # a branch's smallest record so far, and those records
     with Branches(component) as branches:
@@ -594,6 +603,14 @@ def save_one(component, key, why, answer=_TODAY):
     return str(path.relative_to(ROOT)) + ("" if done else ": today's code answers otherwise. Save it again after the fix, to trim it")
 
 
+def save_made_up(component, name, why, given, answer=_TODAY):
+    """A case for a path that no real run has taken. No record confirms its answer, so it says why the answer is right."""
+    if not name.strip() or Path(name).name != name:
+        raise SystemExit("a made-up case needs a single file name")
+    case = {"id": "made-up/" + name, "why": why, "input": given, "answer": ask(component, given) if answer is _TODAY else answer}
+    return f"{write(component, case, 'made-up-' + name).relative_to(ROOT)}: is this answer right? {json.dumps(case['answer'], ensure_ascii=False)}"
+
+
 def accept(component, why, only=()):
     """Take today's answers where they differ, or ONLY for these records. A saved case keeps the new one beside the
     recorded one. The rest of the history is listed with the reason."""
@@ -616,9 +633,26 @@ def accept(component, why, only=()):
     for path in changed:
         write(component, saved[path], path.stem)
     if more:
-        reasons.setdefault(why, {}).update(more)
-        (component.folder / "known.json").write_text(json.dumps(reasons, indent=1, ensure_ascii=False) + "\n")
+        explain(component, why, more)
     return f"{component.name}: {len(changed)} saved cases and {len(more)} other records"
+
+
+def explain(component, why, pins):
+    """Keep the reason for these differences. PINS has the `agreement` of each record, so any other difference stays open."""
+    reasons = known(component)
+    reasons.setdefault(why, {}).update(pins)
+    (component.folder / "known.json").write_text(json.dumps(reasons, indent=1, ensure_ascii=False) + "\n")
+
+
+@contextlib.contextmanager
+def little_room():
+    """Limit the data segment of this process and its children. Keep stricter limits."""
+    before = resource.getrlimit(resource.RLIMIT_DATA)
+    resource.setrlimit(resource.RLIMIT_DATA, (min([ROOM, *(n for n in before if n != resource.RLIM_INFINITY)]), before[1]))
+    try:
+        yield
+    finally:
+        resource.setrlimit(resource.RLIMIT_DATA, before)
 
 
 def unnoticed(component, also=()):
@@ -632,6 +666,7 @@ def unnoticed(component, also=()):
     return len(every), [change for change in every if not notices(component, saved, change)]
 
 
+@little_room()
 def tests_that_notice(files, missed, jobs=12):
     """The changes among MISSED that each test of FILES (FILE, or FILE::Class.test) notices. A changed module is shown to
     the tests' own sandbox (bwrap), so the checkout stays as it is. A test that fails on a change has noticed it, and so has
@@ -734,6 +769,8 @@ def review(base):
                 for why in sorted(set(case) | set(prior)):
                     if case.get(why) != prior.get(why):
                         lines.append(f"history exceptions changed, {file} ({len(case.get(why, ()))} records now): {why}")
+            elif "why" in case and (prior.get("why"), prior.get("answer")) != (case["why"], case["answer"]):
+                lines.append(f"made up, no record confirms the answer, {file}: {case['why']}")
             elif not same(prior.get("now"), case.get("now")):
                 if "now" in case:
                     lines += [f"another answer is right, {file}: {'; '.join(difference(case['answer'], right(case))[:3])}", f"  why: {case['now']['why']}"]
@@ -764,11 +801,17 @@ def code_of(revision):
 def under_todays_names(code):
     """A component asks for a module where it lies today. In an older checkout it still lay in the flat folder."""
     tools = code / "llm-dlc/tools"
+    # These rules also changed names. Keep both decisions from the requested revision.
+    renamed = {"factory/rules/landings.py": "writer_projections", "factory/rules/reviews.py": "writer_review_inputs"}
     for path in [ROOT / "llm-dlc/tools/factory/__init__.py", *(ROOT / "factory").glob("*/*.py")]:
-        new = code / path.relative_to(ROOT)
-        if path.parent.name != "commands" and not new.exists() and (path.name == "__init__.py" or (tools / path.name).is_file()):
+        relative = path.relative_to(ROOT)
+        new = code / relative
+        old = renamed.get(relative.as_posix(), path.stem)
+        # The recorded-input reader belongs to the case, just like component.py.
+        adapter = path.name == "__init__.py" or relative.as_posix() == "factory/rules/files.py"
+        if path.parent.name != "commands" and not new.exists() and (adapter or (tools / f"{old}.py").is_file()):
             new.parent.mkdir(parents=True, exist_ok=True)
-            new.write_text(path.read_text() if path.name == "__init__.py" else f"import sys\n\nimport {path.stem}\n\nsys.modules[__name__] = {path.stem}\n")
+            new.write_text(path.read_text() if adapter else f"import sys\n\nimport {old}\n\nsys.modules[__name__] = {old}\n")
 
 
 def main(argv=None):
@@ -783,6 +826,7 @@ def main(argv=None):
     p.add_argument("id", nargs="?")
     p.add_argument("--why", help="with ID: what went wrong, or why another answer is right")
     p.add_argument("--answer", type=Path, metavar="FILE", help="with ID: the right answer as JSON (default: today's)")
+    p.add_argument("--made-up", type=Path, metavar="FILE", help="requires a case name as ID for this input, which no real run has shown")
     p.add_argument("--again", action="store_true", help="choose all cases afresh, but for those with a reason")
     p = sub.add_parser("accept", help="keep today's answers beside the recorded ones")
     p.add_argument("component")
@@ -798,6 +842,8 @@ def main(argv=None):
     p = sub.add_parser("review", help="what a reviewer should look at")
     p.add_argument("--from", dest="base", required=True, metavar="REV")
     a = parser.parse_args(argv)
+    if a.command == "save" and a.made_up and not a.id:
+        parser.error("save --made-up needs a case name")
     if a.command == "run":
         with code_of(a.code) if a.code else contextlib.nullcontext(ROOT) as code:
             lines, loaded = run(a.components, code)
@@ -821,7 +867,9 @@ def main(argv=None):
     elif a.command == "save" and a.id:
         if not (a.why or "").strip():
             parser.error("save ID needs --why")
-        print(save_one(component, a.id, a.why, json.loads(a.answer.read_bytes()) if a.answer else _TODAY))
+        answer = json.loads(a.answer.read_bytes()) if a.answer else _TODAY
+        print(save_made_up(component, a.id, a.why, json.loads(a.made_up.read_bytes()), answer) if a.made_up else
+              save_one(component, a.id, a.why, answer))
     elif a.command == "save":
         print(save(component, a.again))
     else:

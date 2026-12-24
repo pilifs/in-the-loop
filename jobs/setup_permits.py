@@ -48,7 +48,7 @@ def valid(permit):
 def current():
     """Only the queue launching the setup supplies this environment record. A run started before 2026-12-22 has its
     brief's family in it as well."""
-    if "ITL_EARLY_SETUP" not in os.environ:
+    if not os.environ.get("ITL_EARLY_SETUP"):
         return None
     permit = json.loads(os.environ["ITL_EARLY_SETUP"])
     if isinstance(permit, dict):
@@ -168,3 +168,49 @@ def lane(permits, job):
 def held(permits, job) -> str | None:
     """Why the job does not start now, or None."""
     return "early setup requires a current permit for this run and generation" if lane(permits, job) == "held" else None
+
+
+def foreground_resolutions(permits, jobs, resolves):
+    """A pending proof can depend on a resolution first requested by early setup.
+
+    Recompute on every scan, including later consumers. Only expedite the canonical
+    command, with the same readiness digest.
+    """
+    if not permits or "unreadable" in permits:
+        return set()
+    candidates = {}
+    for job in jobs:
+        if (job.get("workload") != "resolution" or not owner(job)
+                or not isinstance(job.get("steps"), list) or len(job["steps"]) != 1):
+            continue
+        try:
+            if (job["environment"] == {"network": "fetch"} and resolves(job, job["steps"][0])
+                    and job["steps"][0].get("name") == "resolve"):
+                candidates.setdefault(job["labels"]["readiness"][0], set()).add(job["id"])
+        except (ValueError, KeyError, TypeError, AttributeError, IndexError):
+            continue  # malformed jobs still undergo ordinary validation
+    urgent = set()
+    if candidates:
+        for job in jobs:
+            # This pass precedes validation. A retired assembly job cannot authorize a resolver.
+            labels = job.get("labels", {})
+            if (not isinstance(labels, dict) or "proof-line" in labels or not isinstance(job.get("needs"), list)
+                    or lane(permits, job) != "normal" or job.get("supersededBy")):
+                continue
+            for need in job["needs"]:
+                key = need.get("readiness") if isinstance(need, dict) else None
+                if isinstance(key, str):
+                    urgent.update(candidates.get(key, ()))
+    return urgent
+
+
+def order(permits, queue, resolves):
+    """Stable partition of the runner's priority order, recomputed after each change of the permits: the queue, and which of its jobs are
+    early and which urgent. RESOLVES(job, step) says whether a step is the command that prepares a build."""
+    if not any(tagged(job) for job, _, _ in queue):
+        return list(queue), set(), set()
+    jobs = [job for job, _, _ in queue]
+    early = {job.get("id") for job in jobs if lane(permits, job) == "early"}
+    urgent = foreground_resolutions(permits, jobs, resolves)
+    early -= urgent
+    return sorted(queue, key=lambda row: row[0].get("id") in early), early, urgent

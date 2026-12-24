@@ -15,6 +15,7 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory.base import decided  # noqa: E402
 from factory.services import backup  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -335,6 +336,8 @@ class Writer(unittest.TestCase):
             git(repository, "update-ref", ref, "HEAD")
         ledger = repository / ".git/itl-writer-v1/events.sqlite"
         ledger.parent.mkdir()
+        decided.folder(repository).mkdir(parents=True)
+        decided.save(decided.folder(repository), "queue/next", "brief", {"hold": None}, {"stop": None})
         with contextlib.closing(sqlite3.connect(ledger)) as live:
             live.execute("PRAGMA journal_mode=WAL")
             live.execute("CREATE TABLE events AS SELECT 7 AS n")
@@ -342,6 +345,7 @@ class Writer(unittest.TestCase):
             backup.writer(repository, tmp)    # while the writer has it open
         with contextlib.closing(sqlite3.connect(tmp / "events.sqlite")) as copy:
             self.assertEqual(copy.execute("SELECT n FROM events").fetchall(), [(7,)])
+        self.assertEqual([row["about"] for row in decided.rows(tmp)], ["brief"])
         git(other, "fetch", "-q", repository, "refs/remotes/origin/develop")
         git(other, "fetch", "-q", tmp / "refs.bundle", "refs/itl/*:refs/itl/*")
         self.assertEqual(git(other, "rev-parse", "refs/itl/writer/v1/record"), git(repository, "rev-parse", "HEAD"))

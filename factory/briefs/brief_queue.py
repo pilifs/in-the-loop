@@ -126,7 +126,7 @@ import time
 from pathlib import Path
 
 from factory.briefs import conductor
-from factory.base import own_code
+from factory.base import decided, own_code
 from factory.briefs import brief_records
 from factory.briefs import brief_inbox
 from factory.briefs import brief_intake
@@ -227,7 +227,7 @@ def queue_lock(root: Path, what: str | None = None, wait: float | None = None):
 
 @contextlib.contextmanager
 def locked(root: Path, what: str | None = None):
-    with queue_lock(root, what):
+    with queue_lock(root, what), queue_state.rows_of_this_save(root) as rows:
         queue_state.recover_audit(root)
         data = read(root)
         before = copy.deepcopy(data)
@@ -239,7 +239,7 @@ def locked(root: Path, what: str | None = None):
             if preparing:
                 early_setup.reconcile(root, data)
                 revoke_before_save(root, before, data)
-            queue_state.write(root, data, before=before, events=events)
+            queue_state.write(root, data, before=before, events=events, records=rows)
             if preparing:
                 write_permits(root, data)
 
@@ -730,13 +730,16 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
     return entry
 
 
-def queued(root: Path, entry: dict, where: str | None = None, other: str | None = None, why: str = "") -> None:
-    """An entry just made, logged and its copy committed."""
-    at = "at the head" if where == "first" else f"{where} {other}" if where else "at the end"
-    over = entry["settings"]
-    log(root, "add", entry["name"], source=entry["source"], copy=entry["copy"], settings=over,
+def log_added(root: Path, entry: dict, where: str | None, other: str | None) -> None:
+    log(root, "add", entry["name"], source=entry["source"], copy=entry["copy"], settings=entry["settings"],
         **({"position": where, "other": other} if where else {}),
         **({"kind": entry.get("kind"), SETTINGS_BY: entry[SETTINGS_BY]} if entry.get(SETTINGS_BY) else {}))
+
+
+def queued(root: Path, entry: dict, where: str | None = None, other: str | None = None, why: str = "") -> None:
+    """The commit of an entry just added, with its copy."""
+    at = "at the head" if where == "first" else f"{where} {other}" if where else "at the end"
+    over = entry["settings"]
     commit(root, [entry["copy"], LOG], f"Queue the brief {entry['name']}",
            f"The brief {entry['source']} is copied unchanged to {entry['copy']} and put on the brief queue "
            f"(llm-dlc/tools/brief_queue.py), {at}" + (f", with its own settings {json.dumps(over)}" if over else "")
@@ -754,6 +757,8 @@ def add(root: Path, source: Path, name: str | None = None, where: str | None = N
         entry = make_entry(root, data, source, name, where, other, over)
         resolved_existing = entry["name"] in before_names
         took, origin = resolved(data, entry)
+        if not resolved_existing:
+            log_added(root, entry, where, other)
     if resolved_existing:
         return {**entry, "resolvedExisting": True}
     queued(root, entry, where, other)
@@ -1753,6 +1758,10 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                 return _recover_start(root, data, entry, s, run, kind)
             queue_state.bind_run(entry, kind, run)
             return None
+        if kind == "domain":
+            from factory.briefs import project_register
+            if refused := project_register.before_domain(root, entry, s):
+                return refused
         moved = onto_line(root, s["workspace"])
         # What this run is started with, and where each setting came from: kept with the entry, in the queue's log
         # and in the run's own record, so that a run names its kind and its settings long after the kinds have changed.
@@ -1907,7 +1916,7 @@ START_STEPS = ("setup-start", "domain-start", "review-start", "final-start")
 # only after a landing it made, never twice to the same code, and at most HANDOVER_LIMIT times.
 CODE_ROOT = REPO  # the checkout this code is in: a landing into it changes the code a later step should run
 # What `next` runs, its imports included: the run tools, and the pipeline's modules they load by path.
-OWN_CODE = (("factory/briefs", "queue.schema.json"), ("factory/briefs", "*.py"), ("factory/clients", "*.py"), ("factory/landing", "*.py"),
+OWN_CODE = (("factory/briefs", "queue.schema.json"), ("factory/briefs", "*.py"), ("factory/clients", "*.py"), ("factory/landing", "*.py"), ("factory/rules", "*.py"),
             ("factory/older", "*.py"), ("factory/older/sync_commands", "*.py"), ("factory/services", "*.py"), ("llm-dlc/tools", "*.py"), ("llm-dlc/tools", "*.sh"),
             ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py"), *own_code.SHARED)
 HANDOVER_ENV = "ITL_QUEUE_NEXT_CARRY"  # where the call that handed over left what it had done, for the one it became
@@ -2214,6 +2223,14 @@ def named_turn(turns: list[dict], run: str | None) -> dict:
     return began[0]
 
 
+def remember(root: Path, name: str, looked: dict | None, answer: dict) -> None:
+    """Keep what `next` looked at for one step of a brief, and what came of it. A dark run asks this again later."""
+    if looked is not None:
+        key = decided.folder(root), "queue/next", name
+        with decided.recording(*key):
+            decided.save(*key, looked, answer, code=OWN and OWN.loaded)
+
+
 def next_steps(root: Path, finished: bool | str, carried: dict | None = None, hold_before_domain: bool = False) -> dict:
     """Every step that is due, for each brief that has the turn in its workspace (queue_order.py): first for the one
     --finished speaks for. The report says where it came to a stop, and under `others` where the other briefs are."""
@@ -2269,13 +2286,19 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
                 if step_ == "domain-start" and hold_before_domain and not data.get("hold"):
                     queue_state.transition(data, "hold", "queue", "hold before a domain run", record={
                         "since": now(), "by": who(), "reason": f"the domain run of {name} was not to start (next --hold-before-domain)"})
+                looked = None
+                with decided.recording(decided.folder(root), "queue/next", name):
+                    looked = copy.deepcopy({"step": step_, "finished": finished, "queue": queue_order.standing(data), "entry": entry, "settings": s})
                 if step_ in ("setup-start", "domain-start") and data.get("hold"):
                     # Held: what had finished is landed, checkpointed and cleared above; nothing new starts.
                     stop, held = "held", step_
+                    remember(root, name, looked, {"stop": "held"})
                     break
                 try:
                     stop = step(root, data, entry, s, step_, finished)
+                    remember(root, name, looked, {"stop": stop})
                 except Problem as exc:
+                    remember(root, name, looked, {"problem": str(exc)})
                     queue_state.update_entry(entry, problem=f"{step_}: {exc}")
                     again = "next" + (f" --finished {named}" if finished and named else "")
                     out = {"failedAt": step_, "problem": str(exc),
@@ -2578,8 +2601,8 @@ def cmd_hold_entry(root: Path, name: str, reason: str, policy: str | None = None
             run = runs.get(e[dead_letter.LIST]["blocker"].get("stage")) or next(reversed(list(runs.values())), None)
             queue_state.flag_session(data, single_run.Run(root, run).read().get("session") if run else None,
                                      entry=name, why=recordable(root, reason), at=now())
-    if where == dead_letter.LIST:
-        log(root, "hold-entry", name, reason=reason, **({"policy": policy} if policy else {}))
+        if where == dead_letter.LIST:
+            log(root, "hold-entry", name, reason=reason, **({"policy": policy} if policy else {}))
     commit(root, [LOG], f"Set {name} aside",
            f"{name} leaves its turn on the brief queue with its runs and its place" + (f": {reason}" if reason else "")
            + f". `brief_queue.py release {name}` returns it.")
@@ -2616,7 +2639,7 @@ def cmd_release(root: Path, name: str) -> dict:
         report = {"name": name, "returned": "the queue", "blocker": was["blocker"], **({"holdEnded": was["hold"]} if was.get("hold") else {}),
                   "next": f"it waits behind {now_['name']}" if waits else
                           "`brief_queue.py next` takes it up where it stopped; nothing of it that landed is run again"}
-    log(root, "release", name, **{k: v for k, v in report.items() if k not in ("name", "next")})
+        log(root, "release", name, **{k: v for k, v in report.items() if k not in ("name", "next")})
     commit(root, [LOG], f"Return {name} to the brief queue",
            f"`brief_queue.py release {name}` puts it back where it was" + (f", to wait behind {now_['name']}." if waits else "."))
     return report
@@ -2826,7 +2849,7 @@ def cli_move(root: Path, args: argparse.Namespace):
         was = {"index": data["entries"].index(e), "state": e["state"], **({"parked": e["parked"]} if e.get("parked") else {})}
         queue_state.remove_entry(data, e)
         placed(data["entries"], e, w, other)
-    log(root, "move", args.name, position=w, other=other, **was)
+        log(root, "move", args.name, position=w, other=other, **was)
     at = "to the head" if w == "first" else f"{w} {other}"
     commit(root, [LOG], f"Move {args.name} on the brief queue",
            f"{args.name} ({was['state']}) is moved {at} on the brief queue (llm-dlc/tools/brief_queue.py move). Its "
@@ -2851,7 +2874,7 @@ def cli_remove(root: Path, args: argparse.Namespace):
             queue_state.history_of(e)[-1].update(action="removed-from-the-dead-letter-list")
         dead_letter.history(e, "removed", now(), by=who())
         queue_state.transition(e, "remove", actor_role(), "entry withdrawn")
-    log(root, "remove", args.name, **({"generation": e["generation"]} if e.get("generation") else {}))
+        log(root, "remove", args.name, **({"generation": e["generation"]} if e.get("generation") else {}))
     commit(root, [LOG], f"Take {args.name} off the brief queue",
            f"{e['name']} is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever "
            f"of it landed stay as they are.")
@@ -2919,8 +2942,8 @@ def cli_set(root: Path, args: argparse.Namespace):
                 from factory.briefs import writer_runs
                 queue_state.update_entry(e, approvedBrief=writer_runs.freeze_entry(authority, root, e, copy_file))
             durable_updated_copy = e["copy"]
-    log(root, "set", args.name, settings=over,
-        **({"reason": getattr(args, "reason", None)} if getattr(args, "reason", None) else {}))
+        log(root, "set", args.name, settings=over,
+            **({"reason": getattr(args, "reason", None)} if getattr(args, "reason", None) else {}))
     commit_paths = [durable_updated_copy, LOG] if durable_updated_copy else [LOG]
     commit(root, commit_paths, f"Change the settings of {args.name} on the brief queue",
            f"`brief_queue.py set {args.name}`: {json.dumps(over) if over else 'no setting'}"
@@ -2951,8 +2974,8 @@ def cli_defaults(root: Path, args: argparse.Namespace):
     if args.kind and (given_pairs or args.new):
         with locked(root):
             changed_kind = set_kind(root, args.kind, given_pairs, args.new)
-        log(root, "defaults", None, kind=args.kind, settings=given_pairs, before=changed_kind["before"],
-            **({"new": True} if args.new else {}))
+            log(root, "defaults", None, kind=args.kind, settings=given_pairs, before=changed_kind["before"],
+                **({"new": True} if args.new else {}))
         commit(root, [KINDS, LOG], f"Change the settings of the kind {args.kind}"[:72],
                f"`brief_queue.py defaults --kind {args.kind}` changed what a brief of the kind {args.kind} "
                f"is started with when nothing is given with its entry ({KINDS}): {json.dumps(given_pairs)}; before, "
@@ -2981,9 +3004,9 @@ def cli_defaults(root: Path, args: argparse.Namespace):
             if last_review:
                 review_client = getattr(args, "last_review_session_client", None) or single_run.REVIEW_CLIENT
                 queue_state.remember_review(data, {"reviewClient": review_client}, last_review)
-        log(root, "defaults", None, settings=over, **({"lastSession": args.last_session} if args.last_session else {}),
-            **({"lastSessionKind": args.kind} if args.last_session and args.kind else {}),
-            **({"lastReviewSession": last_review} if last_review else {}))
+            log(root, "defaults", None, settings=over, **({"lastSession": args.last_session} if args.last_session else {}),
+                **({"lastSessionKind": args.kind} if args.last_session and args.kind else {}),
+                **({"lastReviewSession": last_review} if last_review else {}))
     state = read(root)
     # A queue default that a kind settles reaches only the entries queued before the kinds' file: said, since
     # `defaults client=...` used to change what every brief without a client of its own ran with.
@@ -3014,8 +3037,8 @@ def cli_hold(root: Path, args: argparse.Namespace):
     with locked(root) as data:
         was = data.get("hold")
         queue_state.transition(data, "hold", actor_role(), "explicit hold", record={"since": now(), "by": who(), "reason": recordable(root, args.reason)})
-    if not was:
-        log(root, "hold", None, reason=args.reason)
+        if not was:
+            log(root, "hold", None, reason=args.reason)
     print(json.dumps({"hold": read(root)["hold"], **({"already": True} if was else {})}, indent=1))
 
 
@@ -3025,8 +3048,8 @@ def cli_resume(root: Path, args: argparse.Namespace):
     with locked(root) as data:
         was = data.get("hold")
         queue_state.transition(data, "resume", actor_role(), "operator resumed queue")
-    if was:
-        log(root, "resume", None, heldSince=was["since"])
+        if was:
+            log(root, "resume", None, heldSince=was["since"])
     print(json.dumps({"resumed": bool(was), **({"heldSince": was["since"]} if was else {}),
                       "next": "run `brief_queue.py next` (with --finished if a run has ended) to start what is due"
                       if was else "the queue was not held"}, indent=1))

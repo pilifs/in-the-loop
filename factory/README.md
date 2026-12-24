@@ -6,6 +6,7 @@ The one command for agents in this repository. It answers questions about briefs
 python3 factory                    # every command, by what it does
 python3 factory now                # what is running, what waits, and what needs somebody
 python3 factory job show ID        # one job
+python3 factory finding show 92    # opens VF-092, including after it closes
 python3 factory change check       # what would stop a commit
 python3 factory change commit -m "Summary line" -m "What changed, why, and how it was verified."
 python3 factory job show --help    # one command explained
@@ -13,7 +14,8 @@ python3 factory job show --help    # one command explained
 
 Type it from the top of a checkout. Every workspace runs its own version, and there is nothing to install.
 
-`python3 factory now --json` includes the queue, runs, open jobs, runner, drain, source requests, latest change and what is wrong with the daily backup.
+`python3 factory now --json` includes the queue, runs, open jobs, runner, drain, source requests, latest change, results held for a person,
+what could be told to other projects, what is wrong with the daily backup, which decisions could not save what they looked at, and the last pass of the [dark run](#the-dark-run).
 A stopped run that also appears in the queue asks for help once in the text answer.
 Use `python3 llm-dlc/tools/sync.py writer upcoming` for the integration service's private forecast and its freshness.
 
@@ -55,6 +57,30 @@ for these Rust sources because tests can live directly in a module.
 `python3 factory job wait --batch NAME` waits for the batch to settle. Exit 0 can include blocked, invalid or
 superseded rows and local results still awaiting collection. Check each job's status before using its outputs.
 
+## What a decision looked at
+
+The runner, the brief queue and the run loop keep what a decision rested on together with its answer, so that anyone can ask the same
+question again later. A dark run of ITL is compared with these rows. **Nothing decides from them.** They are private to this machine:
+one file a month, `itl-decisions-YYYY-MM.jsonl`, in `.jj/repo`, which every workspace shares. The daily backup includes them.
+
+| Decision | Written by | Anything else about it |
+|---|---|---|
+| `jobs/start` | the runner, when the answer for a job is new. One row for the whole queue, with the commits that it was read from | `jobs/admission_look.py` decides again from the row |
+| `keeper/act` | the keeper of jobs whenever it has something to do, refusals included, with the commits that it was read from | `replays/keeper` |
+| `storage/release`, `storage/purge` | `pipeline.py storage` | |
+| `sources/lists` | the runner, once for each version of the lists | the receipt names the version under `resolvedBy` |
+| `queue/next`, `queue/wake` | each step of the queue, and each wake-up | holds, order and settings are in the queue's own log, in the same save |
+| `runs/start`, `runs/early` | each start of an agent and of an early setup, refusals included | what stays in Git or in the writer's ledger is named by its ID |
+| `runs/go-on`, `runs/command` | the watcher's verdicts, and `stop` and `cycles` | the report is in the run's private folder as `assessment-N.json`. A restart keeps the files of the leg before as `leg-N.*` |
+
+What a job's output replaced is in the job's own result, under `collected.before`.
+
+- **Keep the rule and its reading apart** when you change one of these: read first, decide from what was read, and save exactly that.
+- **A row never stops or delays anything.** If one can't be saved, `python3 factory now` says so for two days.
+- **Every runner test decides its passes again** from the rows (`Repo.close` in `verification/test_pipeline.py`): once with the runner's
+  rules, and once as itl does it, which finds the queue itself (`factory/services/dark_jobs.py`). It fails when the runner looks at something
+  new that the row lacks.
+
 ## Add a command
 
 A command is a function in `commands/`. Its name, its first line of text and its parameters are the help.
@@ -90,7 +116,9 @@ Each area answers for one part of the work. **It may use the areas above it in t
 | commands | These commands, the older ones and the maintenance service |
 
 - **A folder here is an area:** `clients/`, `landing/` and `briefs/`. The older command lines are in `older/`, which shrinks as
-  `commands/` takes over, and the maintenance service and the [daily backup](../llm-dlc/operating-notes.md#the-daily-backup-of-itls-journals) are in `services/`. Jobs are in `jobs/` and tests in `lib/tools/`.
+  `commands/` takes over, and the maintenance service, the [daily backup](../llm-dlc/operating-notes.md#the-daily-backup-of-itls-journals) and the [dark run](#the-dark-run) are in `services/`. Jobs are in `jobs/` and tests in `lib/tools/`.
+- **`rules/` says what follows from what happened,** one file for each area. A rule is asked about an event with a reader for the
+  files of a revision, and answers. It writes nothing. So the code that acts and the replays ask the same rule.
 - **The other areas still lie in `llm-dlc/tools`:** publish, proof, viewer, recording and the older helpers of the base.
   `borders.py` says which area each file there belongs to. Give a new one its area.
 - **The old names keep working.** Where a guide, hook, job or pinned file still uses the name of a file that has moved, a short
@@ -102,3 +130,97 @@ Each area answers for one part of the work. **It may use the areas above it in t
 - **A program that watches its own code** lists it: the job runner in `CODE_PARTS` (`jobs/pipeline.py`), the brief queue in `OWN_CODE` (`briefs/brief_queue.py`). Put a new folder on both lists, or they keep running old code. The maintenance service watches all of `factory/` already.
 - **A check that walks through `llm-dlc/tools` or compares files there** has to look here too. A short file under an old name would pass such a check for the code that moved.
 - **A copy of a few tools needs this folder too.** Tests that build a small checkout call `copies.bring`.
+- **A new action gets a row in [actions.md](actions.md),** the list of everything that changes something here and of what `itl` records about it.
+  `python3 factory parity show` counts it.
+
+## The dark run
+
+`itl` is meant to take over what the older side does after a landing. In the dark run it already decides which pages to make again,
+which reviews to request and from which inputs, which request a landed review answers, which job results somebody has to look at, which
+session logs the private archive has to have, and which number a new finding gets. **It records that and acts on nothing,** until a person
+[hands work over](#handing-work-over).
+
+`python3 factory dark show` says how often both sides agree, where they differ and what is still missing before `itl` may take over.
+`python3 factory now` mentions the dark run only where it is set up, and asks for a person only if it stopped or if nobody has explained a difference.
+
+- **Every minute** `itl-dark-run.timer` starts one pass of [`dark_run.py`](services/dark_run.py). It copies what is new in Git into a journal
+  of its own, asks the rules in `rules/` about each landing and compares their answers with the ledger. A case whose files aren't
+  complete yet waits, and is asked about again with the next landing that has something for it.
+- **Every path through the rules was seen,** in a real case or a made-up one. `python3 lib/tools/replay.py break landings` changes the rules on
+  purpose and lists what no case notices: page sizes, a lookup that is skipped, and words about rows of the job queue, which never land.
+- **Requests for reviews** come from the same rule and files as on the older side, so they have the same names. A refused result is asked
+  about again with whatever lands for its case next. The older side gives up on it after 20 tries.
+- **If a difference is right, say why** with `python3 factory dark explain PART ID --why TEXT`. The reason goes into `replays/PART/known.json`,
+  which has to be committed, and holds for exactly this difference.
+- **What it does is compared too,** not only what it decides: the logs with those that the archive confirmed, and the numbers with those
+  on the main line. Generated pages are left out until it's decided whether they stay in Git.
+- **The rules run in a box** made by `bwrap`, with [`dark_box.py`](services/dark_box.py): no network, no other process, no home folder, no ledger. They can write to the journal and nowhere else.
+- **It stops at what it doesn't know,** such as a new kind of entry or a rule that fails, and tries again with the next pass.
+- **A live landing** happened after this journal started and got its decision within an hour, from landed code that includes
+  the latest change to the rules. To count briefs, the comparison looks up the run and leg in the completed controller
+  commands. Setup and domain work for one brief count once. A leg without a unique match adds no brief.
+- **Give each test or rehearsal its own `XDG_STATE_HOME`.** The dark run records which checkout owns its folder in `repository`,
+  beside the journal. That protects the journal even if the status file is lost.
+- **Its journal can go at any time.** Delete `~/.local/state/in-the-loop/dark-run/journal`, and the next passes fill a new one from Git in
+  about a minute. The live landings of condition 2 then count from zero again. The next pass does that by
+  itself once `FORM` in `dark_box.py` was raised. That's needed if a rule says something new about landings that were already decided,
+  or if a kind in `.itl/events` changed without a new version. Without it, the comparison shows the old answers as differences.
+- **Switch it on** from the default checkout, and off with `systemctl --user disable --now itl-dark-run.timer`.
+
+  ```sh
+  cp factory/services/itl-dark-run.* ~/.config/systemd/user/ && systemctl --user daemon-reload
+  systemctl --user enable --now itl-dark-run.timer
+  ```
+
+### The job queue
+
+Jobs are a second part of the same pass ([`dark_queue.py`](services/dark_queue.py)). After each look that the runner had at its queue, `itl`
+says which jobs start, on which commit and in which order, and where every other job stands. For the keeper of jobs it says which results
+somebody has to collect, for which jobs a runner is needed, and which builds nobody makes yet. **It does nothing of that itself.**
+`python3 factory dark show jobs` compares both with what the runner and the keeper did.
+
+- **`itl` gets what they saw, and never what they made of it:** the commits, permits, limits, free memory and disk, results that lie on this
+  machine, what the store of receipts said about a build. That's in the rows `jobs/start` and `keeper/act` [above](#what-a-decision-looked-at).
+  The queue itself, its order and what each job waits for, `itl` finds in Git ([`dark_jobs.py`](services/dark_jobs.py)). The answers in a row
+  stay outside the box.
+- **What came of a start is compared too.** `itl` follows each start to the end of its attempt, which it learns from the next look that the
+  runner saves. So it knows at every look which jobs should be at work, and the runner's own list has to say the same. After a difference
+  that list counts, so one cause shows up only once.
+- **Folder, journal and count are its own,** in `~/.local/state/in-the-loop/dark-run-jobs`. So a change to the rules for jobs doesn't start the
+  count for landings again, and trouble in one part doesn't stop the other. `FORM` in `dark_queue.py` does the same as in `dark_box.py`.
+- **The rules that both sides share** are in `scheduling.py`, `setup_permits.py` and `admission_look.py` in `jobs/`. A mistake there shows up
+  on neither side, so made-up cases have to find it. A change there starts the live count again. How a job file is read and checked is
+  shared as well, in `pipeline.py`, and doesn't start it again, since that file changes for many other reasons.
+- **`unread`** means that nobody looked at something that decides. For example, `itl` has a job in its queue that the runner never asked about.
+  That's a difference, and never an agreement.
+- **A look whose commits are gone** can't be decided any more. It's counted as explained, and the next one goes on.
+- **Looks are decided together,** at the latest ten minutes after the first of them, because reading the queue takes seconds. Until then
+  they're shown as waiting.
+- **The keeper saves only looks that found something to do.** Each saved look includes all proposals for that view. If the keeper missed a
+  task and proposed nothing, the comparison can detect the omission only if the task is still due at a later saved look.
+- **To see what a look rested on,** find its ID with `dark show jobs --json`. It's the SHA-256 of the row's line in `itl-decisions-YYYY-MM.jsonl`.
+
+### Handing work over
+
+Both sides decide what has to happen after a landing, and both look whether it has. Only one of them does it. A person can give two kinds of
+work to `itl`: `uploads` of session logs to the private archive, and `numbers` for new findings.
+
+```sh
+python3 llm-dlc/tools/sync.py writer hand-over uploads --to itl
+python3 llm-dlc/tools/sync.py writer hand-over --to older
+```
+
+- **`itl` gets work only while its dark run is ready:** no difference without an explanation, nothing still open, and enough live landings and
+  briefs. The command says what is missing. That alone doesn't decide it: the user approves each area first.
+- **The older side can always have it back,** also if `itl` or its journal is broken. The second line above does that for everything.
+  Do it before you switch the dark run off, and after you restored the writer on a machine without one. Otherwise nobody does this work,
+  and `python3 factory now` asks for a person.
+- **Whoever takes over looks first** ([`effects.py`](services/effects.py)). So nothing is lost or done twice, and what a person has withdrawn
+  isn't sent again.
+- **The writer's control file in Git says who acts,** beside whether the writer is paused. While it is paused, nobody does. The change waits
+  until nobody is in the middle of such work. A checkout from before 24 December 2026 drops the note when it pauses the writer. Then
+  the older side does everything again.
+- **What keeps failing holds nothing else up.** After the third try `python3 factory now` asks for a person.
+- **Its journal says who did it.** A piece that `itl` never tried was already done when it looked.
+- **It was practised** by [`test_hand_over.py`](test_hand_over.py) with the real writer on a stand-in repository: over, stopped right after an
+  upload, back with work still open, and with a restored and a lost journal.

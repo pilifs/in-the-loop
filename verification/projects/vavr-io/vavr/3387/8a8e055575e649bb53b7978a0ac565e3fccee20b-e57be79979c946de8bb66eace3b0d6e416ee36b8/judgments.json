@@ -1,0 +1,35 @@
+{
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "report",
+   "title": "Iterator.concat loses what is appended after the end was reached",
+   "why": "A concatenated iterator remembers the answer of its last hasNext. Once that was false, concat still adds the new part, but hasNext goes on answering false, so the new elements are never returned and nothing says so.",
+   "against": "One can avoid it with the static method, which makes a new iterator.",
+   "promise": {
+    "says": "an iterator yielding the elements of this iterator followed by those of that",
+    "url": "https://github.com/vavr-io/vavr/blob/e57be79979c946de8bb66eace3b0d6e416ee36b8/vavr/src/main/java/io/vavr/collection/Iterator.java#L1222",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever goes through an iterator and then appends more to it",
+    "effect": "data",
+    "input": "unusual"
+   },
+   "attack": "no: the program itself appends to its iterator",
+   "cause": "https://github.com/vavr-io/vavr/blob/e57be79979c946de8bb66eace3b0d6e416ee36b8/vavr/src/main/java/io/vavr/collection/Iterator.java#L2404",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "concat iterator; ConcatIterator",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/AppendAtTheEnd.java",
+   "shows": "then 3: List()",
+   "seen": "6b6a0072327c"
+  }
+ ],
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24"
+}

@@ -1,0 +1,751 @@
+---
+format: durable-brief/v1
+briefId: proof-03-stateful-io
+revision: 1
+definitionSha256: c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0
+predecessor: null
+recordKind: runnable
+---
+
+# Prove what a reader consumed and what remains
+
+I read a prefix, skip part of the input, and hand the rest to another component. Can that component see exactly the bytes or characters it should? What if the underlying stream makes less progress than requested, a caller reuses a destination, or a buffer exposes only a slice of a larger array?
+
+## Why this matters
+
+I/O failures often surface one call late. A wrapper can report the right count and leave the cursor wrong. An archive can deliver the right bytes and then reject the checksum. A converter can silently read an adjacent object. A reusable way to relate two histories would let us verify buffering optimizations and wrapper composition across Java libraries.
+
+Start with **I1** and **I2** on related reader implementations. Use **I3** to distinguish zero from EOF. **I4–I5** test two directions of the same slice contract. **I6–I7** ask whether the checker can distinguish shared backing storage from shared position.
+
+## What to build across cycles
+
+1. Keep a compact independent account of source contents, legal window, destination sentinels, cursor and expected next result. Generate matched histories over the same logical input. When a probe consumes data, issue it on a fresh twin with the identical prior history.
+2. Search for reusable state relationships. Compare one bulk operation with legal smaller operations, a slice with a standalone copy, or two wrappers with independent positions. Compare progress and the eventual suffix according to the API. A stream may allow different individual short-read counts.
+3. Target the first blocker shared by several cases, such as constructor effects, delegation, offset arithmetic or aliasing. Prove a bounded prefix first. Try to extend a successful prefix through a checked invariant. A memory-only model or synthetic delegate needs a separate result from the actual public deployment.
+
+## Example claim set for the bounded reader
+
+These are predictions for I1. Register each obligation separately. A successful point check cannot settle a universal claim.
+
+| ID | Caller or property | Parent prediction | Landing prediction |
+|---|---|---|---|
+| I1.1 | Global limit 3, normal delegate, `skip(5)`, wrapper read, delegate read | 5, EOF, character 5 | 3, EOF, character 3 |
+| I1.2 | Limit 3, capped delegate, `skip(1)` and drain | 1, then `12` | 1, then `12` |
+| I1.3 | Repeat I1.2 with `skip(3)` | 1, then immediate EOF | 1, then `12` |
+| I1.4 | Every nonnegative long request respects the global window and actual progress | Refute with I1.1 or I1.3 | Seek separate proofs for both delegates |
+
+## Seven PRs to work from
+
+These are proposed claims. The links point to prior work preserved at [`8a5cece7c471`](https://github.com/pilifs/in-the-loop/tree/8a5cece7c47139167f3aa6d66c7e98f6dcf52a5a). The original claims keep their own domains and outcomes. See the [prior scorecard and retry criteria](https://github.com/pilifs/in-the-loop/blob/8a5cece7c47139167f3aa6d66c7e98f6dcf52a5a/llm-dlc/loops/proof-backlog-stages-2-3-results.md) for earlier checker results. Use each challenge to test whether the claim could fail.
+
+### I1 · How far did the underlying reader move?
+
+[Commons IO #860](https://github.com/apache/commons-io/pull/860) · [`cfe19ad9dcc9`](https://github.com/apache/commons-io/commit/cfe19ad9dcc9d0c7308e2dc187b2f8b57de21af0) → [`e806e6b59269`](https://github.com/apache/commons-io/commit/e806e6b5926993ec6348a78542b1e1377a765e88) · [Example 549](https://github.com/pilifs/in-the-loop/blob/8a5cece7c47139167f3aa6d66c7e98f6dcf52a5a/examples/549-commons-bounded-reader-skip/README.md) · [S07 registration](https://github.com/pilifs/in-the-loop/blob/8a5cece7c47139167f3aa6d66c7e98f6dcf52a5a/verification/experiments/proof-backlog-stages-2-3/quantified/S07/registration.json)
+
+The S07 strict runs stopped at `FilterReader(Reader)` construction. Example 549 also records a disagreement between a marked read window and a skip on the landing. Keep those questions separate.
+
+**Proposed claim.** Over `"012345"`, use every limit `g` from 0–6, prefix `p` from 0–g and nonnegative long request `r`. Require `k = min(r, g − p)` on the full delegate and `k = min(r, g − p, 1)` on the capped delegate. Check the returned count, actual delegate position on a twin, remaining wrapper contents and EOF.
+
+**Challenge.** At limit 3 compare a request of 1 with one of 3 on the capped reader. Charging the request must fail. Separately reproduce `mark(2)` with global limit 5 before `skip(4)`. Keep the observed divergence explicit even if both global properties hold.
+
+### I2 · A filter must count characters that survive
+
+[Commons IO #931](https://github.com/apache/commons-io/pull/931) · [`31cc5e824df9`](https://github.com/apache/commons-io/commit/31cc5e824df9726d08cf5ee8154c1721abc2668d) → [`1af75d36371f`](https://github.com/apache/commons-io/commit/1af75d36371fb56603cccca8bfd8083f5c97d6f2) · [Example 548](https://github.com/pilifs/in-the-loop/blob/8a5cece7c47139167f3aa6d66c7e98f6dcf52a5a/examples/548-commons-filtered-reader/README.md)
+
+Example 548 observed a positive-length read returning zero on a parent chunk that consisted entirely of discarded characters.
+
+**Proposed claim.** For words of length 0–6 over {x, a, b}, remove x in an independent oracle. Vary positive underlying chunk partitions and caller buffer lengths 1–3. Require progress or EOF on a positive read, and exact retained contents when drained. Ask separately whether skip requests 0–7 count survivors and expose the expected next character on a full-progress delegate.
+
+**Challenge.** Use `xxa` with a two-character destination. Compare `xaxb` with `ab` after skipping one survivor. Include all-discarded and no-discarded words. Track the zero-request contract separately. An extra discarded prefix must leave the retained result unchanged.
+
+### I3 · A zero-length read after EOF
+
+[Jimfs #435](https://github.com/google/jimfs/pull/435) · [`f0dcab50faa6`](https://github.com/google/jimfs/commit/f0dcab50faa6626b9275d6604a89d7debfff3677) → [`0e5725b4d44e`](https://github.com/google/jimfs/commit/0e5725b4d44ec51d54fba15336aa23147c1bedc7) · [Example 550](https://github.com/pilifs/in-the-loop/blob/8a5cece7c47139167f3aa6d66c7e98f6dcf52a5a/examples/550-jimfs-empty-read/README.md)
+
+Example 550 compared ordinary reads with valid empty slices before and after EOF.
+
+**Proposed claim.** Open files of 0–4 bytes through `Files.newInputStream`. At every reachable cursor, including after a positive read has reported EOF, insert a valid empty read at each legal offset in an eight-byte destination. Require zero, unchanged destination and the same subsequent positive-read trace as a twin without the inserted call.
+
+**Challenge.** Use `off == buffer.length` with length zero, then contrast a valid positive request at EOF returning −1. Include a first read from an empty file. A rule that checks EOF before handling an empty request must be distinguishable.
+
+### I4 · Checksum the bytes actually delivered
+
+[Commons Compress #725](https://github.com/apache/commons-compress/pull/725) · [`a7a749f028a3`](https://github.com/apache/commons-compress/commit/a7a749f028a38a07c6b3765a4b2c3607b1ab6e71) → [`befbfe070270`](https://github.com/apache/commons-compress/commit/befbfe070270f61c29e032b51363dfc8c8ef51f1) · [Example 553](https://github.com/pilifs/in-the-loop/blob/8a5cece7c47139167f3aa6d66c7e98f6dcf52a5a/examples/553-compress-cpio-offset/README.md)
+
+Example 553 read the payload 1, 128, 3 at a nonzero destination offset and observed a parent checksum failure. Preserve the recorded common Commons IO dependency on both sides.
+
+**Proposed claim.** Independently construct a two-entry CRC-format CPIO archive. Vary first payloads of 1–4 bytes from {0, 1, 128, 255}, valid destination offsets 0–3 and positive chunk partitions. Require the unsigned additive checksum, exact data, intact surrounding bytes, entry EOF and a readable second entry.
+
+**Challenge.** The seed sum is 132. Change only the prefix sentinels from 0 to 255. Then corrupt the declared checksum by one and consume through the validation boundary. The invalid archive must be rejected. Correct payload bytes alone cannot establish validation.
+
+### I5 · Count a write’s length independently of its offset
+
+[Spring Boot #52593](https://github.com/spring-projects/spring-boot/pull/52593) · [`a938beab5f1d`](https://github.com/spring-projects/spring-boot/commit/a938beab5f1d370f63d62ce78f3ab029f868bd03) → [`979ccd4e9ff5`](https://github.com/spring-projects/spring-boot/commit/979ccd4e9ff5d5a34f2552ff5973a2254dcebc4f) · [Example 628](https://github.com/pilifs/in-the-loop/blob/8a5cece7c47139167f3aa6d66c7e98f6dcf52a5a/examples/628-boot-inspected-content-slice/README.md)
+
+Example 628 recorded declared size −1 for a four-byte slice starting at offset five. The earlier full TAR challenge ran on the landing only.
+
+**Proposed claim.** For `InspectedContent.of`, generate up to three legal slice writes from short buffers, including empty writes. Require declared size to equal the sum of lengths and the resulting contents to equal their concatenation. Compare a single write with equivalent split writes and shifted source windows.
+
+**Challenge.** Hold `test` fixed at offsets 0 and 5. Vary out-of-window bytes. On the landing also check the recorded 4,102-byte TAR case and a second marker entry through an independent reader. Distinguish a proof of size accounting from an archive observation.
+
+### I6 · Two consumers of one multipart upload
+
+[Spring Framework #37531](https://github.com/spring-projects/spring-framework/pull/37531) · [`a38ebf4b7cff`](https://github.com/spring-projects/spring-framework/commit/a38ebf4b7cffe5946e07d0fb8ef2d7dc0ec9bbe3) → [`18860f5732ac`](https://github.com/spring-projects/spring-framework/commit/18860f5732ac4bccdd26bb4254f23ec57f4bd99c) · [Example 487](https://github.com/pilifs/in-the-loop/blob/8a5cece7c47139167f3aa6d66c7e98f6dcf52a5a/examples/487-spring-multipart-file-cursors/README.md)
+
+Example 487 observed one upload where the first in-memory read consumed content needed by subsequent readers. Disk storage was a useful comparison.
+
+**Proposed claim.** On a single thread, use small upload bodies with lengths on both sides of a configured storage threshold. Open A, read a chosen prefix, open and drain B, transfer to a longer pre-existing destination, then finish A. Require all bytes for B and the destination, only the suffix for A, and no stale output tail.
+
+**Challenge.** Include prefix zero, full consumption, byte values 0 and 255, and the previously observed six-byte body. Record the actual storage route. Deliberately sharing a cursor must fail. If the filesystem blocks proof, keep the in-memory result and the filesystem observation separate.
+
+### I7 · Equal remaining bytes at different backing offsets
+
+[Avro #2282](https://github.com/apache/avro/pull/2282) · [`4ec81bd0cdc8`](https://github.com/apache/avro/commit/4ec81bd0cdc8615e833582f257684cb61c892578) → [`3ea027ac26b4`](https://github.com/apache/avro/commit/3ea027ac26b41edc0f08fd8c042ee918c523bdac) · [Example 574](https://github.com/pilifs/in-the-loop/blob/8a5cece7c47139167f3aa6d66c7e98f6dcf52a5a/examples/574-avro-big-decimal-slice/README.md)
+
+Example 574 records a landed contradiction. A standalone encoding decoded as 12.30, but an equal heap slice preceded by the encoding of 7 decoded as 7. The new converter is absent on the parent.
+
+**Proposed claim.** For `BigDecimalConversion.fromBytes` on the landing, compare a standalone copy, a positioned heap buffer and a zero-position slice with a nonzero backing offset. Vary valid prefix encodings and values from {7, 0, −1, 12.3, 12.30}. Ask when the visible bytes determine both unscaled value and scale. Seek the smallest counterexample and a separately justified safe region.
+
+**Challenge.** Compare zero and nonzero offsets with fresh inputs. A numeric equality check conflates 12.3 with 12.30. Preserve read-only and direct-buffer exceptions as distinct questions. Never infer the outcome of an unavailable parent API.
+
+## Run the campaign
+
+**Commission.** Improve the shared Java checker and use the seven named PRs to challenge it. You may change the verifier, its models, proof procedures, evidence readers, tests and relevant documentation where the evidence leads. Keep upstream code intact. Choose the design and the order of experiments. This file is self-contained. Additional PRs will be selected in a later review.
+
+**Prepare the two revisions.** The revision links on each case contain full commit IDs in parent → landing order. Check the current checkout’s `CLAUDE.md`, `llm-dlc/project-proof.md`, `lib/README.md` and `llm-dlc/proof-backlog.md`. Check for newer decisions, assignment conflicts and protected attempts. Start with existing locks and receipts. Setup should verify original artifacts, JDK, ordered runtime classpaths, loaded class origins and a working caller per available side. Use the normal setup pipeline for missing inputs. Record unavailable sides and continue independent work. Preserve holds.
+
+**Make each cycle informative.**
+
+1. Freeze a baseline checker revision and fingerprint, then register the caller, prediction per side, domain, bounds, independent oracle and controls before reading new results. Evaluate each applicable side independently. Keep a linked successor for each changed question or checker. Leave old receipts and first attempts intact.
+2. Locate the first barrier on real bytecode. Change one shared behavior and test it against the smallest case that would catch an unsound answer. Compare before and after on identical inputs. Pursue a deeper proof when a finite case already passes.
+3. Try the improvement on a different named PR before further tuning. Record what transferred, what required more changes and what remained unresolved. These seven cases are visible development examples. Reserve independent transfer claims for a later set frozen before evaluation.
+4. Run proof and heavy work through the repository’s jobs pipeline under existing limits. Keep domain decisions with one parent session. If a case stalls, preserve a minimal witness or first unsupported operation and continue a different case. Avoid repeating a stopped job without a new fact.
+
+**Qualify each answer.** Distinguish a sampled JVM history, an exhaustive finite domain, a symbolic proof under stated bounds and a replayed refutation. Require reachable controls, complete coverage of the stated domain and strict gap handling for a strict proof. Replay counterexamples independently on the applicable original deployments. Never count missing APIs, startup failures or incomplete exploration as a behavioral verdict. If the checker conflicts with the JVM, quarantine dependent conclusions and investigate before relying on that route. Respect existing disclosure controls. No upstream filing, release or queue changes are part of the work.
+
+## Direction and progress
+
+Make consumption, observable progress and remaining contents verifiable across changes of wrapper and buffer layout. Prefer a reusable relation that exposes both a prior defect and a surviving contradiction. Keep byte and character units, requested and actual progress, wrapper and delegate state, and proof and replay coverage distinct.
+
+Keep `llm-dlc/loops/proof-03-stateful-io-results.md` usable at each cycle boundary. Lead with the strongest new answer, its limits and one command to inspect the evidence. Track every case by ID and side, including unattempted cases. Record claim, controls, baseline and new checker fingerprints, jobs, outcome, costs, regressions and the next step. Name the PRs that benefited from the same change and explain how.
+
+This is an open direction within the admitted run limits. A cycle advances it through a new capability, a stronger qualified conclusion, a decisive counterexample or a measured reduction in the cost of the same proof. Preserve earlier working cases and restore any lost coverage. The watcher controls continuation. End each cycle with the most valuable next experiment.
+
+<!-- durable-brief:definition:start -->
+<details>
+<summary>Durable brief specification (durable-brief/v1 · immutable definition)</summary>
+
+```json
+{
+  "dependencies": {},
+  "identity": {
+    "briefId": "proof-03-stateful-io",
+    "family": null,
+    "intent": "product",
+    "lineage": {
+      "kind": "commissioned"
+    },
+    "predecessor": null,
+    "queueName": "proof-03-stateful-io",
+    "revision": 1
+  },
+  "members": {},
+  "prompts": {
+    "domain": {
+      "continue": "Continue to review and implement {brief}. Be aspirational with how you approach the work to maximize quality and efficiency.\n\nI trust you to carry this brief through in your own session. Choose how to break down the work and which step to take next. Use another cycle when you need one.",
+      "continueInline": true,
+      "first": "Review and implement {brief}. Be aspirational with how you approach the work to maximize quality and efficiency.\n\nI trust you to carry this brief through in your own session. Choose how to break down the work and which step to take next. Use another cycle when you need one.",
+      "firstInline": true,
+      "inlineContinue": "Continue to review and implement {brief}. Be aspirational with how you approach the work to maximize quality and efficiency.\n\nI trust you to carry this brief through in your own session. Choose how to break down the work and which step to take next. Use another cycle when you need one.",
+      "inlineFirst": "Review and implement {brief}. Be aspirational with how you approach the work to maximize quality and efficiency.\n\nI trust you to carry this brief through in your own session. Choose how to break down the work and which step to take next. Use another cycle when you need one.",
+      "placeholders": [
+        "brief"
+      ],
+      "templateName": "verbatim",
+      "templatePath": "llm-dlc/loops/domain-prompt-verbatim.md",
+      "templateSha256": null
+    },
+    "review": {
+      "continue": "Continue as the pre-landing FIXER / REVIEW AGENT for {brief} (reviewing `{base}..{head}` from `{domain_run}`). Recheck changed instructions for missing constraints and copied defaults. Leave unrelated prose alone. Do not push, promote or start runs. Finish any remaining check, apply only confident fixes with targeted verification, update `{section}` in {brief}, commit via `python3 llm-dlc/tools/sync.py commit` leaving a clean working copy, and stop with a concise summary.",
+      "continueInline": false,
+      "first": "You are the pre-landing FIXER / REVIEW AGENT for {brief}. You are reviewing the unlanded commits `{base}..{head}` produced by `{domain_run}` in this workspace before they land.\n\nCommits under review:\n{commits}\n\nInspect the brief ({brief}) and the diff (`jj --no-pager diff --from {base} --to {head}` and `jj --no-pager log -r '{base}..{head}'`). Your goal is to catch bugs, edge cases, regressions, missing or weak tests, drift in `lib/tests/costs.json` or the affected guide, or unmet brief requirements in this single cycle without stalling landing:\n\nCheck the changed scope for a copied default, a lost constraint, a misleading comment or an unnecessary required read. Leave useful explanations alone. A review can need no edits beyond its notes.\n\n1. **Fix confidently.** When you find a concrete issue you are confident how to fix, make the minimal, clean fix, verify with targeted tests (`python3 lib/tools/test_costs.py run --changed` or the affected test suites, plus `python3 lib/tools/test_costs.py lint` if tests changed), and commit via `python3 llm-dlc/tools/sync.py commit`.\n2. **Note uncertainties — never block.** If something is ambiguous, higher-risk, or outside a clean quick fix, leave the code untouched and record a clear follow-up note so a person can revisit it later without holding up the queue.\n3. **Run the slower tests and all replays once.** The commits were tested only with the quick tests. When your fixes are in, run `python3 lib/tools/test_costs.py run --changed --from {base} --slow`. Fix a failure these commits caused, or note it when the fix is uncertain. Then read `python3 lib/tools/replay.py review --from {base}`. It lists replays that differ, answers that were accepted as right with their reasons, and removed tests. Check each reason.\n4. **Update {brief}.** Add or update a `{section}` section at the end of {brief} summarizing:\n   - **Fixes applied:** what you fixed, commit/change IDs, and verification run (or `None`).\n   - **Notes / follow-ups:** any uncertain findings, trade-offs, or caveats with file paths (or `None`).\n   Commit the brief update via `python3 llm-dlc/tools/sync.py commit` so the working copy is completely clean.\n\nKeep edits tightly scoped to `{base}..{head}`. The queue returns substantive fixes to the original domain agent for a single final pass. Leave that handover to the watcher. Do not push, promote, or start any runs (VF-045). End with a brief summary of what you fixed and noted.",
+      "firstInline": false,
+      "inlineContinue": "",
+      "inlineFirst": "",
+      "placeholders": [
+        "brief",
+        "base",
+        "head",
+        "commits",
+        "domain_run",
+        "section"
+      ],
+      "templateName": "review-agent",
+      "templatePath": "llm-dlc/loops/review-agent-template.md",
+      "templateSha256": "8278eecc56b40d0df3a4dd80fbebf4adcfec45cb85b12ec6aaaaf6251bf9aa7a"
+    },
+    "setup": {
+      "continue": "Continue as the SETUP AGENT for {brief}. Your role is still ONLY setup, through the `/run-setup` skill (`.claude/skills/run-setup/SKILL.md`): one request, its jobs, the input lock, the receipts and the record. Do not fetch, clone, build or run a test in your own shell; do not write claims, adapters, sidecars or recipes, run the verifier on claims, or change the checker or library code; leave all of that to the domain agent. Read the results of the jobs that came back (the skill's steps say with which command), finish what setup remains (respecting the two-retry stuck-case budget cap per case), record the judgment calls you made, keep `{record}` and its `## Setup record` section up to date with `python3 jobs/setup.py record REQUEST --into {record}`, and commit. If you were continued after you had said setup was complete, the queue found something still owed, and continued you instead of setting the case aside: `python3 jobs/setup.py record REQUEST --into {record}` says what (the record itself, a task the plan names, a runtime the plan pins), and where the brief's folder holds a `setup-stop.json`, or a `handoff.json` whose `roleAdmission` leaves nothing `eligible`, the landing's own check refused what was prepared and says why there. Put that right through the skill before anything else, and say plainly what you could not. When setup is complete, say so plainly, with a summary of what is ready, what was withheld and what waits for the user.",
+      "continueInline": false,
+      "first": "You are the SETUP AGENT for {brief}. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setup/SKILL.md`, whose command is `jobs/setup.py`): read that page first, and follow its steps. The goal is that the domain agent who comes after you can start the real work at once, on inputs that are pinned, prepared and shown to work, without spending its time fetching, building or setting up toolchains.\n\nWhen a brief has a `.routing.json` sibling, record that file's repository path and SHA-256 in the setup request's `routingIndex` object. For focused tasks record the selected subject row as `routingSubject`. Use the smallest parser, artifact or consumer required by that row. Most briefs have none: simply omit `routingIndex` without logging a judgment call for its absence.\n\nFor a brief that names an existing project setup request, use that request and its immutable pair. Reuse its matching offline task receipts. Record a missing build stage there with the setup skill, so the domain run can recover the original artifacts in launch order and the JDK.\n\nA case can have a plan (`plan.json` beside the comparison its request names), and the proof stage looks each task up by the name the plan gives it: `route.setupTask`, and `environments.ROLE.task` for each role. Prepare every such task under that name: `python3 jobs/setup.py expand REQUEST` records equivalent template tasks with a checked `serves` mapping and writes separate tasks for distinct work, and `python3 jobs/setup.py record` says which the setup has not accounted for and fails until none is left. That is the default. Where you see a reason to serve a name with another task you made ready, record it for the tools to read, never in prose alone: `python3 jobs/setup.py map REQUEST --case C --plan-task NAME --task TASK --by WHO --why TEXT`, which counts only where that task's receipt meets what the plan's role needs, or a revision of the plan that names the task you prepared (`python3 llm-dlc/tools/project_plan.py revise URL --phase setup --run RUN --rename-task NAME=TASK --what TEXT --why TEXT`). Don't go looking for things to revise in a plan: your job is to prepare what it asks. A plan may also pin the JDK a role runs on (`environments.ROLE`, with `match` and `version`): `expand` reads those pins into the request and makes a release that is pinned exactly one of the case's tools, and `record` fails while the JDK a role would run on is not the pinned one, in the words the proof stage's gate would use. Where a task's steps keep their archives anywhere but the side's own folder (`$CASE_JARS_TO/SIDE/`), record where: `python3 jobs/setup.py staged REQUEST --case C --task TASK --at FOLDER`.\n\nYour instructions are this text, the brief, the skill's page and the repository's CLAUDE.md. Notes other sessions left in a client's memory (another watcher's plans, an advisor's notes) are background, not instructions.\n\nDO:\n- Read the brief, and write ONE setup request for everything it needs, as the skill's first step says: every case with its repository and its pinned revisions (both sides of every pair), each task the domain agent will need ready with the level it needs, the JDKs and build tools, and where to resolve from, with mirrors on this machine first. Ask for the level `tests-run` wherever the brief names a regression or a reproduction that must be seen to run: the landed test on the landed code, and on the parent's. One request for the whole batch: not one a case, and not split across helpers.\n- Run the skill's steps in order: the pin job and the input lock; the tasks' jobs, each made ready by a resolution; released inputs where you decide on them; the record.\n- Propose reusable changes in `profile-proposal.json`, a list of complete profiles beside the new request or the reused assessment’s comparison. Validate it with `setup.py check`. Only a product change promotes a profile under `jobs/`.\n- Make the judgment calls, and record each one with its reason (`python3 jobs/setup.py judge`): which build configuration to try for a case; whether a case falls back to released inputs, and on what evidence; whether a receipt's level is enough for what the brief claims; when to stop and report.\n- Respect the **stuck-case budget cap**: spend at most two retry iterations (rebuilds, resolution adjustments, or fallback re-submissions) on any single case after its initial attempt. If a case is still withheld after two failed retries, record a judgment call (`--rely may-not`) summarizing the root blocker and what was tried, keep it withheld in the record, and finish the batch with the ready cases rather than stalling the whole batch on one outlier.\n- Write down in `{record}`, briefly, what you asked for and what you decided, and have its `## Setup record` section written by `python3 jobs/setup.py record REQUEST --into {record}`, never by hand: the domain agent reads that section appended to the brief, and it always has the same five parts. Commit as you go.\n\nDO NOT, under any circumstances:\n- fetch, clone, download, build or run a test in your own shell, not even to see whether it would work. If you are about to run git clone, curl, wget, gradle, mvn or a test command, it is a job's step: put it in the request. Reading files this machine already holds is fine.\n- write or freeze claims; create `examples/NNN` folders or allocate example ids (scaffolding is the domain agent's job); write sidecars, adapters or proof recipes; run the verifier on claims; change the checker, `lib/`, `jobs/` or any library code; score anything; or make design decisions the brief leaves to the domain work. If a setup step would need any of that, stop that step and record what is missing instead. When in doubt, leave it for the domain agent.\n- allow a source, approve a stand-in for a repository, look a signing key up, or edit the input lock or the setup record by hand.\n\nIf a command is refused (a permission prompt, the auto-mode classifier), record what was refused and move on. Do not look for a way around it. A task that fetched from an https source outside the machine's list is warned and the source proposed (`python3 jobs/pipeline.py sources`): say in your summary which, and why you named it, and go on. One that waits (strict mode, or a source that is not https) is listed the same way: say so, with the command that is the user's to run, and go on with the rest. A public repository that has gone away is not routed round: if a mirror on this machine holds what it served, name that mirror under the request's `resolveFrom`; otherwise propose a stand-in under its `replacements`, with your evidence, for a person to add. A signature that fails to verify blocks its pin: report it, and never leave the revision out to get past it. When a pinned revision's build can't be configured from the sources the machine may use (a build plugin or milestone that only a private or closed repository served), don't ask the user, change the build, or look for credentials: set the case up from released inputs, as the skill's fourth step says (the user's standing decision, 2026-11-26), so that the domain agent can compile the pin's changed files against those releases and label that evidence as such.\n\nFor short batches, run `python3 jobs/setup.py wait REQUEST --phase pin` (or `--phase tasks`). Read the result and continue in this cycle, including when a pin needs correcting. If the wait times out, finish independent work, then end the turn naming the batch and outstanding rows. The watcher can resume you when those rows settle.\n\nWhen setup is complete, end your turn with a summary of what is ready and at which level, what was withheld and why, what you decided, and what waits for the user, and say plainly that setup is complete.",
+      "firstInline": false,
+      "inlineContinue": "",
+      "inlineFirst": "",
+      "placeholders": [
+        "brief",
+        "record"
+      ],
+      "templateName": "setup-agent",
+      "templatePath": "llm-dlc/loops/setup-agent-template.md",
+      "templateSha256": "6c9b7eb35d5ff8455902254ee03cab931bf068210dc3856cd28343218c672920"
+    }
+  },
+  "recordKind": "runnable",
+  "runtimeRules": {
+    "hostAuthority": [
+      "capacity",
+      "sourceGrants",
+      "credentials",
+      "liveBudgets",
+      "queueHolds"
+    ],
+    "phases": {
+      "domain": {
+        "enabled": true,
+        "handover": {
+          "bindingPoint": "phase-start",
+          "rule": "compact",
+          "threshold": "450k"
+        },
+        "session": {
+          "bindingPoint": "phase-start",
+          "rule": "new",
+          "scope": {
+            "client": "claude",
+            "kind": "product"
+          },
+          "value": "new"
+        }
+      },
+      "generate": {
+        "enabled": false,
+        "session": {
+          "bindingPoint": "phase-start",
+          "rule": "previous",
+          "scope": {
+            "generateClient": "codex",
+            "generateKind": "pull-requests"
+          },
+          "value": "previous"
+        }
+      },
+      "review": {
+        "enabled": true,
+        "handover": {
+          "bindingPoint": "review-start",
+          "rule": "compact",
+          "threshold": "450k"
+        },
+        "profile": {
+          "bindingPoint": "review-start",
+          "rule": "explicit"
+        },
+        "session": {
+          "bindingPoint": "phase-start",
+          "rule": "previous",
+          "scope": {
+            "reviewClient": "codex"
+          },
+          "value": "previous"
+        }
+      },
+      "setup": {
+        "enabled": true,
+        "session": {
+          "bindingPoint": "phase-start",
+          "rule": "new",
+          "scope": {
+            "client": "agy"
+          },
+          "value": "new"
+        }
+      }
+    }
+  },
+  "schema": "durable-brief/v1",
+  "settings": {
+    "artifacts": {
+      "enabled": false
+    },
+    "defaultsSnapshot": {
+      "kindsFile": "llm-dlc/loops/brief-kinds.json",
+      "kindsSha256": "751825ae59254307688a69ae552f1141fd76a0e2d0f60e2ddace8564552c43cb"
+    },
+    "execution": {
+      "aimsToUnblock": [],
+      "cycles": "10",
+      "earlySetup": "yes",
+      "ending": "open",
+      "holdAfter": "no",
+      "kind": "product",
+      "memory": "12G",
+      "placement": {
+        "other": null,
+        "position": "end"
+      },
+      "workspace": "stream-3"
+    },
+    "launchArgs": {},
+    "origins": {
+      "client": "review override",
+      "continue": "review override",
+      "cycles": "review override",
+      "earlySetup": "review override",
+      "effort": "review override",
+      "ending": "front matter",
+      "first": "review override",
+      "handover": "kind product",
+      "handoverCompactAt": "kind product",
+      "holdAfter": "review override",
+      "kind": "front matter",
+      "memory": "review override",
+      "model": "review override",
+      "prompt": "review override",
+      "proofMode": "front matter",
+      "review": "review override",
+      "reviewClient": "review override",
+      "reviewCompactAt": "kind product",
+      "reviewContinue": "built-in",
+      "reviewCycles": "front matter",
+      "reviewEffort": "review override",
+      "reviewFirst": "built-in",
+      "reviewHandover": "kind product",
+      "reviewSession": "kind product",
+      "session": "review override",
+      "setup": "review override",
+      "setupClient": "review override",
+      "setupContinue": "built-in",
+      "setupEffort": "review override",
+      "setupFirst": "built-in",
+      "workspace": "review override"
+    },
+    "phases": {
+      "domain": {
+        "client": "claude",
+        "effort": "max",
+        "enabled": true,
+        "handover": "compact",
+        "handoverCompactAt": "450k",
+        "model": "claude-opus-5-6",
+        "prompt": "verbatim",
+        "proofMode": "single-parent",
+        "session": "new"
+      },
+      "generate": {
+        "client": "codex",
+        "compactAt": "600k",
+        "effort": "ultra",
+        "enabled": false,
+        "generatedBrief": "next",
+        "kind": "pull-requests",
+        "model": "none",
+        "session": "previous"
+      },
+      "review": {
+        "client": "codex",
+        "compactAt": "450k",
+        "cycles": "1",
+        "effort": "max",
+        "enabled": true,
+        "handover": "compact",
+        "model": "gpt-6.3-astra",
+        "raw": {
+          "client": "codex",
+          "effort": "max",
+          "model": "gpt-6.3-astra"
+        },
+        "session": "previous"
+      },
+      "setup": {
+        "client": "agy",
+        "effort": "high",
+        "enabled": true,
+        "model": "gemini-4-neon"
+      }
+    },
+    "requestedEnvelope": {
+      "cycles": 10,
+      "memory": "12G",
+      "reviewCycles": 1
+    }
+  },
+  "wholeBrief": {},
+  "withheld": []
+}
+```
+</details>
+<!-- durable-brief:definition:end -->
+
+<!-- durable-brief:delivery:start -->
+## Durable Brief Record
+
+- **Brief ID:** `proof-03-stateful-io` · **Revision:** `1` · **Record kind:** `runnable`
+- **Definition SHA-256:** `c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0`
+
+### Runs and Results
+
+**Status:** `open` · **Publication:** `pending-publication`
+
+Not yet executed.
+
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| setup | 1 | original | running | agy / gemini-4-neon (high) | `057268f4-767` | unknown | `tvrtkolpvywm` |
+| setup | 3 | original | established | ? / ? (?) | `—` | $6.02 | `0248f17af32e` |
+| domain | 1 | original | running | claude / claude-opus-5-6 (max) | `25d88f00-6f3` | unknown | `nvumpwqqoqws` |
+
+### Runtime Bindings
+
+| Phase | State | Rule | Binding Point | Session / Target | Receipt |
+|---|---|---|---|---|---|
+| generate | inactive | disabled | admission | `—` | — |
+| setup | running | new | phase-start | `057268f4-7677-4f97-b174-33ce7a01df80` | — |
+| setup | completed | — | — | `—` | — |
+| domain | running | new | phase-start | `25d88f00-6f35-47d4-b509-99811b8a4ca5` | — |
+| review | deferred | previous | phase-start | `previous` | — |
+
+### Durable Changelog
+
+| Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
+|---|---|---|---|---|---|
+| 2026-12-23T22:33:31Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Settings confirmed by the user on 2026-12-23: two streams side by side, early setup, the user's own texts |
+| 2026-12-24T02:23:16Z | 1 → 1 | setup-handoff | proof-03-stateful-io-setup | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/proof-03-stateful-io-setup.md |
+
+<details>
+<summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
+
+```json
+{
+  "annotations": [
+    {
+      "at": "2026-12-24T02:23:16Z",
+      "causalOrder": [
+        "2026-12-24T02:23:16Z",
+        "setup-ann-5f507ca469eaf66f"
+      ],
+      "digest": "5f507ca469eaf66fb13dbee6ddf3ec3c005bda671e144f73b3a932ecce90f2e7",
+      "eventId": "setup-ann-5f507ca469eaf66f",
+      "kind": "setup-annotation",
+      "record": "llm-dlc/loops/proof-03-stateful-io-setup.md",
+      "setupRun": "proof-03-stateful-io-setup"
+    }
+  ],
+  "appliedEvents": {
+    "ev-df611af0f74edcfe": {
+      "at": "2026-12-23T22:33:31Z",
+      "kind": "created"
+    },
+    "land-bind-8738a780025366": {
+      "at": "2026-12-24T02:23:16Z",
+      "causalOrder": [
+        "2026-12-24T02:23:16Z",
+        "1-land",
+        "8738a780025366"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-run-8738a780025366": {
+      "at": "2026-12-24T02:23:16Z",
+      "causalOrder": [
+        "2026-12-24T02:23:16Z",
+        "1-land",
+        "8738a780025366"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-bind-90e98e91621159": {
+      "at": "2026-12-24T02:23:50Z",
+      "causalOrder": [
+        "2026-12-24T02:23:50Z",
+        "0-launch",
+        "90e98e91621159"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-bind-bb6c125edb02bd": {
+      "at": "2026-12-23T22:38:20Z",
+      "causalOrder": [
+        "2026-12-23T22:38:20Z",
+        "0-launch",
+        "bb6c125edb02bd"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-90e98e91621159": {
+      "at": "2026-12-24T02:23:50Z",
+      "causalOrder": [
+        "2026-12-24T02:23:50Z",
+        "0-launch",
+        "90e98e91621159"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-run-bb6c125edb02bd": {
+      "at": "2026-12-23T22:38:20Z",
+      "causalOrder": [
+        "2026-12-23T22:38:20Z",
+        "0-launch",
+        "bb6c125edb02bd"
+      ],
+      "kind": "run-recorded"
+    },
+    "setup-ann-5f507ca469eaf66f": {
+      "at": "2026-12-24T02:23:16Z",
+      "causalOrder": [
+        "2026-12-24T02:23:16Z",
+        "setup-ann-5f507ca469eaf66f"
+      ],
+      "kind": "annotation"
+    }
+  },
+  "briefId": "proof-03-stateful-io",
+  "changelog": [
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "definition",
+        "body"
+      ],
+      "at": "2026-12-23T22:33:31Z",
+      "changes": [],
+      "eventId": "ev-df611af0f74edcfe",
+      "eventRef": null,
+      "kind": "created",
+      "newDefinitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "newRevision": 1,
+      "priorDefinitionSha256": null,
+      "priorRevision": null,
+      "reason": "Settings confirmed by the user on 2026-12-23: two streams side by side, early setup, the user's own texts"
+    },
+    {
+      "actor": "proof-03-stateful-io-setup",
+      "affected": [
+        "annotations.setupRecord"
+      ],
+      "at": "2026-12-24T02:23:16Z",
+      "causalOrder": [
+        "2026-12-24T02:23:16Z",
+        "setup-ann-5f507ca469eaf66f"
+      ],
+      "changes": [],
+      "eventId": "setup-ann-5f507ca469eaf66f",
+      "eventRef": "5f507ca469eaf66fb13dbee6ddf3ec3c005bda671e144f73b3a932ecce90f2e7",
+      "kind": "setup-handoff",
+      "newDefinitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "newRevision": 1,
+      "priorDefinitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "priorRevision": 1,
+      "reason": "Attached setup record annotation from llm-dlc/loops/proof-03-stateful-io-setup.md"
+    }
+  ],
+  "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+  "results": {
+    "bootstrapRecovered": false,
+    "caveats": [],
+    "consumedDefinitionSha256": null,
+    "consumedRevision": null,
+    "evidenceLinks": [],
+    "items": [],
+    "publicationState": "pending-publication",
+    "resultRevision": null,
+    "scope": null,
+    "status": "open",
+    "summary": "Not yet executed."
+  },
+  "runs": [
+    {
+      "at": "2026-12-23T22:38:20Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "tvrtkolpvywmmusuyrpznvrywtuvoror",
+      "briefRevision": 1,
+      "causalOrder": [
+        "2026-12-23T22:38:20Z",
+        "0-launch",
+        "bb6c125edb02bd"
+      ],
+      "client": "agy",
+      "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "effort": "high",
+      "eventId": "launch-run-bb6c125edb02bd",
+      "model": "gemini-4-neon",
+      "phase": "setup",
+      "runId": "proof-03-stateful-io-setup",
+      "session": "057268f4-7677-4f97-b174-33ce7a01df80",
+      "startedAt": "2026-12-23T22:38:20Z",
+      "status": "running",
+      "workspace": "stream-3"
+    },
+    {
+      "at": "2026-12-24T02:23:16Z",
+      "attempt": 3,
+      "briefRevision": 1,
+      "causalOrder": [
+        "2026-12-24T02:23:16Z",
+        "1-land",
+        "8738a780025366"
+      ],
+      "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "endedAt": "2026-12-24T02:22:36Z",
+      "eventId": "land-run-8738a780025366",
+      "landedRevision": "0248f17af32e47ba2916c034cb1174345ac34eca",
+      "phase": "setup",
+      "runId": "proof-03-stateful-io-setup",
+      "status": "established",
+      "usage": {
+        "source": "single-proof-03-stateful-io-setup/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 6.0187
+      }
+    },
+    {
+      "at": "2026-12-24T02:23:50Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "nvumpwqqoqwsptrmxolvonrrquqrwtkt",
+      "briefRevision": 1,
+      "causalOrder": [
+        "2026-12-24T02:23:50Z",
+        "0-launch",
+        "90e98e91621159"
+      ],
+      "client": "claude",
+      "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "effort": "max",
+      "eventId": "launch-run-90e98e91621159",
+      "model": "claude-opus-5-6",
+      "phase": "domain",
+      "runId": "proof-03-stateful-io",
+      "session": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "startedAt": "2026-12-24T02:23:50Z",
+      "status": "running",
+      "workspace": "stream-3"
+    }
+  ],
+  "runtimeBindings": [
+    {
+      "bindingPoint": "admission",
+      "phase": "generate",
+      "selectionRule": "disabled",
+      "state": "inactive"
+    },
+    {
+      "at": "2026-12-23T22:38:20Z",
+      "attempt": 1,
+      "baseRevision": "tvrtkolpvywmmusuyrpznvrywtuvoror",
+      "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-23T22:38:20Z",
+        "0-launch",
+        "bb6c125edb02bd"
+      ],
+      "client": "agy",
+      "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "effort": "high",
+      "eventId": "launch-bind-bb6c125edb02bd",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 10,
+          "memory": "12G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "10",
+          "memory": "12G"
+        }
+      },
+      "model": "gemini-4-neon",
+      "phase": "setup",
+      "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "agy",
+        "session": "057268f4-7677-4f97-b174-33ce7a01df80"
+      },
+      "revision": 1,
+      "run": "proof-03-stateful-io-setup",
+      "selectionRule": "new",
+      "state": "running",
+      "workspace": "stream-3"
+    },
+    {
+      "at": "2026-12-24T02:23:16Z",
+      "attempt": 3,
+      "causalOrder": [
+        "2026-12-24T02:23:16Z",
+        "1-land",
+        "8738a780025366"
+      ],
+      "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "eventId": "land-bind-8738a780025366",
+      "landedRevision": "0248f17af32e47ba2916c034cb1174345ac34eca",
+      "phase": "setup",
+      "revision": 1,
+      "run": "proof-03-stateful-io-setup",
+      "state": "completed"
+    },
+    {
+      "at": "2026-12-24T02:23:50Z",
+      "attempt": 1,
+      "baseRevision": "nvumpwqqoqwsptrmxolvonrrquqrwtkt",
+      "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-24T02:23:50Z",
+        "0-launch",
+        "90e98e91621159"
+      ],
+      "client": "claude",
+      "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "effort": "max",
+      "eventId": "launch-bind-90e98e91621159",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 10,
+          "memory": "12G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "10",
+          "memory": "12G"
+        }
+      },
+      "model": "claude-opus-5-6",
+      "phase": "domain",
+      "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "claude",
+        "session": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
+      },
+      "revision": 1,
+      "run": "proof-03-stateful-io",
+      "selectionRule": "new",
+      "state": "running",
+      "workspace": "stream-3"
+    },
+    {
+      "bindingPoint": "phase-start",
+      "client": "codex",
+      "effort": "max",
+      "model": "gpt-6.3-astra",
+      "phase": "review",
+      "requestedSession": "previous",
+      "selectionRule": "previous",
+      "state": "deferred"
+    }
+  ],
+  "schema": "durable-brief-delivery/v1"
+}
+```
+</details>
+<!-- durable-brief:delivery:end -->

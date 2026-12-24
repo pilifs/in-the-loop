@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f",
+  "title": "I4: rebuilt-inputs on the prepared inputs",
+  "description": "A task of the setup proof-03-stateful-io (request verification/setups/proof-03-stateful-io/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/47a515cc9182e7d4a17896e970a343bbc50b3896fdcabf65ad74c2cbfac5f949.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "proof-03-stateful-io"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "I4",
+  "batch": {
+    "id": "proof-03-stateful-io",
+    "row": "I4-rebuilt-inputs",
+    "work": "36bb232f41574ef5b01344cd068a72698ef3a8e82a521c15a93614167f47c119"
+  },
+  "submitted": {
+    "by": "the setup agent of briefs/accepted/proof-03-stateful-io.md, following the /run-setup skill",
+    "at": "2026-12-23T22:45:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "47a515cc9182e7d4a17896e970a343bbc50b3896fdcabf65ad74c2cbfac5f949"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "verify-rebuilt",
+      "run": "python3 jobs/rebuild.py --verify verification/setups/proof-03-stateful-io/out/I4/rebuilt-inputs",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/proof-03-stateful-io/out/I4/rebuilt-inputs/rebuilt.json"
+  ]
+}
