@@ -8,7 +8,6 @@ import experiment_results
 
 WATCH = [experiment_results]
 ROOT = Path(__file__).parents[2]
-LEAVES = {*experiment_results.SAYS, *experiment_results.NAMES, "side"}
 
 
 def history():
@@ -32,11 +31,17 @@ def own(data):
             and (fix.get("strict", {}).get("verdict") == "refuted" or fix.get("jvm", {}).get("answer") == "broken")}
 
 
+def matters(key, item) -> bool:
+    return bool(key in (*experiment_results.NAMES, "side", "role") or key in experiment_results.HOLDS or experiment_results.FALSE.fullmatch(str(item))
+                or experiment_results.SAYS.search(key) or experiment_results.FALSE.fullmatch(key))
+
+
 def cut(value):
-    """VALUE without anything but names, sides and verdicts."""
+    """VALUE without anything but names, sides, roles and what may be a verdict."""
     if isinstance(value, list):
         return [part for item in value if isinstance(item, (dict, list)) and (part := cut(item))]
-    return {key: kept for key, item in value.items() if (kept := cut(item) if isinstance(item, (dict, list)) else key in LEAVES and item)}
+    parts = {key: cut(item) if isinstance(item, (dict, list)) else item for key, item in value.items() if isinstance(item, (dict, list)) or matters(key, item)}
+    return {key: part for key, part in parts.items() if part not in ({}, [])}
 
 
 def answer(files):

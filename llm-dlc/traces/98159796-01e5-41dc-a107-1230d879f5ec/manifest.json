@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-24T16:33:11.445Z",
-  "duration_seconds": 244408,
+  "ended": "2026-12-24T17:04:00.930Z",
+  "duration_seconds": 246257,
   "stats": {
     "turns": 80,
-    "api_calls": 2137,
-    "tool_calls": 3577,
+    "api_calls": 2188,
+    "tool_calls": 3672,
     "tool_errors": 58,
-    "compactions": 32,
+    "compactions": 33,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 4412,
-      "output_tokens": 5099801,
-      "cache_read_input_tokens": 710147859,
-      "cache_creation_input_tokens": 15450706
+      "input_tokens": 4516,
+      "output_tokens": 5241794,
+      "cache_read_input_tokens": 727694209,
+      "cache_creation_input_tokens": 15848847
     }
   },
   "tools": {
-    "Bash": 3458,
+    "Bash": 3552,
     "Read": 28,
     "Write": 28,
     "Agent": 20,
     "ToolSearch": 16,
-    "WebSearch": 9,
+    "WebSearch": 10,
     "TaskStop": 6,
     "SendMessage": 5,
     "Monitor": 3,
@@ -520,24 +520,38 @@
     {
       "index": 32,
       "started": "2026-12-24T04:39:52.293Z",
-      "ended": "2026-12-24T16:33:11.445Z",
+      "ended": "2026-12-24T16:42:37.082Z",
       "turns": 1,
-      "api_calls": 86,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 174,
-        "output_tokens": 157478,
-        "cache_read_input_tokens": 27402101,
-        "cache_creation_input_tokens": 482991
+        "input_tokens": 208,
+        "output_tokens": 194747,
+        "cache_read_input_tokens": 36249621,
+        "cache_creation_input_tokens": 525718
       },
-      "peak_context_tokens": 502012
+      "peak_context_tokens": 544971
+    },
+    {
+      "index": 33,
+      "started": "2026-12-24T16:45:18.735Z",
+      "ended": "2026-12-24T17:04:00.930Z",
+      "turns": 0,
+      "api_calls": 34,
+      "usage": {
+        "input_tokens": 70,
+        "output_tokens": 104724,
+        "cache_read_input_tokens": 8698830,
+        "cache_creation_input_tokens": 355414
+      },
+      "peak_context_tokens": 376965
     }
   ],
   "log": {
-    "sha256": "74a7279888c7d858255d77071ae3c29aa6bd85e21ab0e928bf0eccafb61d6a23",
-    "bytes": 33379973,
-    "lines": 24882,
+    "sha256": "d26773b3a40cdb6f9f4c4e6df74e59b34163fd6286b3c0826e032b7bb9934826",
+    "bytes": 34183824,
+    "lines": 25557,
     "gzip_bytes": null,
-    "cutId": "0020d22f63f59538d3ed4c9b0ebc85438d94c0912dcc2ac3fe6606e2299d2071",
+    "cutId": "9885c7a5473dfbe64932488eaac4e9ea0dfd21b99c777b61dbfb69564d5a025c",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -578,24 +592,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 37,
-        "tool_calls": 54,
-        "tool_errors": 0,
+        "api_calls": 63,
+        "tool_calls": 88,
+        "tool_errors": 1,
         "compactions": 0,
-        "peak_context_tokens": 215539,
+        "peak_context_tokens": 296857,
         "usage": {
-          "input_tokens": 74,
-          "output_tokens": 81553,
-          "cache_read_input_tokens": 5524060,
-          "cache_creation_input_tokens": 215537
+          "input_tokens": 126,
+          "output_tokens": 140350,
+          "cache_read_input_tokens": 12152230,
+          "cache_creation_input_tokens": 296855
         }
       },
       "log": {
-        "sha256": "7f60c03f46a91043710e3f2d049a92a518d9027494c40821372a0de86da2602a",
-        "bytes": 473403,
-        "lines": 303,
+        "sha256": "807bdf8b66342ff3ff6fdb0d158f101e37be669d263bac9858e779e443a51f84",
+        "bytes": 713814,
+        "lines": 490,
         "gzip_bytes": null,
-        "cutId": "45041d0900f9155f39ddd3d3abbcc00e48d849ca6a84f6085195726db10bb27a",
+        "cutId": "512a54d2ae60224e0d89fc0a1328fe3c303747cd716e8853163585adb0610770",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a02a1279862c99a56"
       }
@@ -2115,6 +2129,14 @@
       "summary": "Check Jackson Core #1619 on the newest release (verification pending)",
       "body": "The first release check could not tell which published JAR this case stands for. The project's card says it now.\n\nJob: 20261224-163302-newest-release-https-github-com-fasterxm-b5fed775e9cb\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "74a7279888c7d858255d77071ae3c29aa6bd85e21ab0e928bf0eccafb61d6a23"
+    },
+    {
+      "change_id": "morrvswvssoxnvsunqpvtuuoyyspystn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close the holes that a review found in the question before a push",
+      "body": "An independent review of the check for experiments broke it in several ways. Each of these went out without a question and is asked about now: the files of a job that did not pass, which the collector keeps beside its record (a real one from this morning), a predicted defect that did happen, results in forms that no brief had used yet, and the checker's own output if its file name only began like some other claim.\n\nAn answer now covers exactly the names it gives. Before, one for a name also covered everything below it. Names are printed so that a shell takes them as they are, a half-written line in the answers no longer stops every push, and python3 factory result answer NAME lists what is open. A hold on one run of an experiment no longer keeps the collector's next results off the line.\n\nNot asked about, on purpose: a job that brought nothing back, a claim that is false before the change and undecided after it, and anything outside .json and .jsonl files.\n\nOn all 1,856 result files on the line the two running briefs keep exactly their 23 and 82 questions, and all of history has 257 instead of 230. 143 recorded result folders replay as before. 148 quick test files pass, and the one that failed on the length of a help line passes now.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d26773b3a40cdb6f9f4c4e6df74e59b34163fd6286b3c0826e032b7bb9934826"
     }
   ],
   "logs": {
@@ -3105,6 +3127,24 @@
       "lines": 303,
       "gzip_bytes": null,
       "cutId": "45041d0900f9155f39ddd3d3abbcc00e48d849ca6a84f6085195726db10bb27a",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a02a1279862c99a56",
+      "generation": 1
+    },
+    "d26773b3a40cdb6f9f4c4e6df74e59b34163fd6286b3c0826e032b7bb9934826": {
+      "url": null,
+      "bytes": 34183824,
+      "lines": 25557,
+      "gzip_bytes": null,
+      "cutId": "9885c7a5473dfbe64932488eaac4e9ea0dfd21b99c777b61dbfb69564d5a025c",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "807bdf8b66342ff3ff6fdb0d158f101e37be669d263bac9858e779e443a51f84": {
+      "url": null,
+      "bytes": 713814,
+      "lines": 490,
+      "gzip_bytes": null,
+      "cutId": "512a54d2ae60224e0d89fc0a1328fe3c303747cd716e8853163585adb0610770",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a02a1279862c99a56",
       "generation": 1
     }

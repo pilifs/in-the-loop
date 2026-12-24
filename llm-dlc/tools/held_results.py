@@ -25,6 +25,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import sys
 import tempfile
@@ -209,8 +210,9 @@ def reasons(check):
 @reasons
 def before_landing(root, paths) -> list[str]:
     """Why a commit with files at PATHS may not reach the line. It names the hold, never the case or the reason. What a job
-    measured may: the collector puts every result there at once, and refusing one would keep the others waiting."""
-    return _stopped(holds(root), paths, free=MEASURED.fullmatch)
+    measured may, and so may all of an experiment: the collector puts every result there at once, and refusing one would keep
+    the others waiting."""
+    return _stopped(holds(root), [path for path in paths if not path.startswith(experiment_results.FOLDER)], free=MEASURED.fullmatch)
 
 
 @reasons
@@ -236,7 +238,7 @@ def before_a_push(root, places, contents, leaving, public) -> list[str]:
         return ["could not read an outgoing job result, a review or its answers. Check them before trying again"]
     return [f"{path}: nobody has answered for {', '.join(claims)}. Record a judgment with its answer first "
             f"(llm-dlc/finding-confirmation.md). {ASK}" for path, claims in missing.items()] + [
-        f"{experiment_results.FOLDER}{name}: nobody has answered for {' '.join(claims)}. {THINK} If not, say so for each: "
+        f"{experiment_results.FOLDER}{name}: nobody has answered for {' '.join(map(shlex.quote, claims))}. {THINK} If not, say so for each: "
         f'{ANSWER} {name} CLAIM... --why "no: REASON". {DOUBT}' for name, claims in unsaid.items()]
 
 
@@ -247,7 +249,7 @@ def _in_experiments(root, places, contents) -> dict[str, list[str]]:
         return {}
     text = [place for place in inside if place[1].endswith((".json", ".jsonl"))]
     files = [(path, b"") for _, path in inside] + list(zip((path for _, path in text), contents(text), strict=True))
-    jobs = [json.loads(data) for data in contents([place for place in places if RESULT.fullmatch(place[1])])]
+    jobs = [json.loads(data) for data in contents([place for place in places if experiment_results.RECORD.fullmatch(place[1])])]
     return experiment_results.unanswered(files, jobs, answers(root))
 
 
@@ -287,33 +289,54 @@ def before_an_upload(root, session) -> list[str]:
 
 
 def answers(root) -> dict[str, set[str]]:
-    """The claims of each experiment for which somebody said that nobody can use them. An unreadable one is an error."""
+    """The claims of each experiment for which somebody said that nobody can use them. A line that can't be read counts for
+    nothing, so its claims are asked about again."""
     found, mine = {}, repository(root)
     try:
-        for row in map(json.loads, (home() / "answers.jsonl").read_text().splitlines()):
+        lines = (home() / "answers.jsonl").read_text(errors="replace").splitlines()
+    except OSError:
+        return {}
+    for line in lines:
+        try:
+            row = json.loads(line)
             if row["repository"] == mine:
                 found.setdefault(row["experiment"], set()).update(row["claims"])
-    except FileNotFoundError:
-        pass
-    except (OSError, ValueError, TypeError, KeyError):
-        raise Problem("cannot read the answers for the experiments. Nothing leaves this machine until a person has repaired them") from None
+        except (ValueError, TypeError, KeyError):
+            continue
     return found
+
+
+def experiment_name(text) -> str:
+    name = text.rstrip("/").removeprefix(experiment_results.FOLDER)
+    if not name or "/" in name:
+        raise Problem(f"name the experiment by its folder in {experiment_results.FOLDER}")
+    return name
+
+
+def asked(root, experiment) -> list[str] | None:
+    """What a push would ask about an EXPERIMENT now, from its results here and in the main checkout. None if it has none."""
+    name, main, files = experiment_name(experiment), Path(repository(root)), []
+    inside = experiment_results.FOLDER + name
+    for top in {Path(root).resolve(), main}:
+        for folder in (top / inside, *top.glob(f"verification/results/*/*/*/*/outputs/{inside}")):
+            files += [(path.relative_to(top).as_posix(), path.read_bytes() if path.suffix in (".json", ".jsonl") else b"")
+                      for path in folder.rglob("*") if path.is_file()]
+    records = (path.read_bytes() for path in main.glob("verification/results/*/*/*/*/result.json"))
+    jobs = [json.loads(data) for data in records if f"{inside}/".encode() in data]
+    return experiment_results.unanswered(files, jobs, answers(root)).get(name, []) if files else None
 
 
 def answer(root, experiment, claims, why, *, by=None) -> dict:
     """Say WHY nobody can use these false CLAIMS of an EXPERIMENT to harm people. It holds for every job that repeats them."""
-    name = experiment.rstrip("/").removeprefix(experiment_results.FOLDER)
-    if not name or "/" in name:
-        raise Problem(f"name the experiment by its folder in {experiment_results.FOLDER}")
     if not answered(why):
         raise Problem(f'say no and why, as in --why "no: the caller gets its own data back". {THINK} {DOUBT}')
-    row = {"repository": repository(root), "experiment": name, "claims": sorted(set(claims)), "why": why.strip(),
+    row = {"repository": repository(root), "experiment": experiment_name(experiment), "claims": sorted(set(claims)), "why": why.strip(),
            "by": by or person.session(), "at": now()}
     try:
         home().mkdir(mode=0o700, parents=True, exist_ok=True)
         with open(os.open(home() / "answers.jsonl", os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600), "a") as file:
             fcntl.flock(file, fcntl.LOCK_EX)
-            file.write(json.dumps(row, ensure_ascii=False) + "\n")
+            file.write("\n" + json.dumps(row, ensure_ascii=False) + "\n")  # a line that somebody broke off before it ends here
     except OSError:
         raise Problem("cannot note the answer on this machine") from None
     return row

@@ -44,19 +44,23 @@ soon as the question comes up.
 ### In an experiment
 
 A brief that studies the checker keeps its results in `verification/experiments/NAME`, without a plan or a judgment. There a
-push waits until somebody has answered for every claim that is false on the project's current code. Answer as soon as you
-see the result:
+push waits until somebody has answered for every claim that is false on the project's current code, and for every predicted
+defect that did happen. The first line lists them, the second one answers. Do it as soon as you see the result:
 
 ```sh
+python3 factory result answer NAME
 python3 factory result answer NAME CLAIM... --why "no: the caller gets its own data back"
 ```
 
 - **Claims that are false on purpose need an answer too,** such as `"no: we made this one false"`. What a brief calls
   negative can still say something true about the project.
-- **One answer holds for every later job that repeats the claim,** and for whatever lies below its name. It stays on this
-  machine, beside the held cases.
-- **Write results that a push can read.** Give each claim an `id`, the `side` (`parent` for the code before the change)
-  and a `verdict` of `established`, `refuted` or `open`. Otherwise the push asks for the whole file or job.
+- **An answer holds for that name in every later job.** If your own claim or model was wrong, say so and give the repaired
+  one a new name. Answers stay on this machine, beside the held cases.
+- **If you can't rule it out,** stop the run's folder: `python3 factory result hold verification/experiments/NAME/runs/RUN
+  --why TEXT`. Once a person has let it go, answer with `"no: a person looked at it, H1"`.
+- **Write results that a push can read,** in `.json` or `.jsonl` files. Give each claim an `id`, the `side` (`parent` for the
+  code before the change) and a `verdict` of `established`, `refuted` or `open`. A file without names, and a proof whose
+  files state no verdict, are listed by the file's or the job's own name.
 
 ## Say three things before the proof
 

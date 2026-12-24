@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,7 @@ import held_results as held
 import test_checkpoint
 import trace_uploader
 from factory.base.problem import Problem
+from factory.commands import results
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -190,7 +192,7 @@ class Experiments(Store):
         """The names a push asks for. FILES lie below the experiment."""
         found = self.push({**{f"{EXPERIMENT}/{name}": text if isinstance(text, str) else json.dumps(text) for name, text in files.items()},
                            **({JOB: record} if record else {})})
-        return found[0].split("answered for ")[1].split(". Could")[0].split() if found else []
+        return shlex.split(found[0].split("answered for ")[1].split(". Could")[0]) if found else []
 
     def test_a_push_asks_for_what_is_false_on_the_current_code_in_any_form_of_results(self):
         listed = {"checks": [{"id": "A1", "side": "parent", "outcome": "refuted"}, {"id": "A1", "side": "fix", "outcome": "established", "predicted": "refuted"},
@@ -198,44 +200,68 @@ class Experiments(Store):
         keyed = {"answers": {"I1.3-late": {"parent": {"strict": {"verdict": "refuted"}}, "fix": {"jvm": {"answer": "broken"}, "strict": {"verdict": "open"}}},
                              "I1.4": {"fix": {"strict": {"verdict": "counterexample"}}}, "I1.5": {"fix": {"strict": {"verdict": "established"}}}}}
         self.assertEqual(self.asked({"runs/one/summary.json": listed}), ["A2"], "its role does not matter")
-        self.assertEqual(self.asked({"runs/two/result.json": keyed}), ["I1.3-late", "I1.4"], "a verdict nobody knows is asked for")
-        # The checker's own output names no claim. Its file is called after one, or stands for itself.
-        raw = {"runs/one/raw/A1-parent.json": {"verdict": "violation"}, "runs/one/raw/A9-fix.json": {"verdict": "violation"}}
-        self.assertEqual(self.asked({"runs/one/summary.json": listed, **raw}), ["A2", "runs/one/raw/A9-fix.json"])
-        self.assertEqual(self.asked({"runs/one/summary.json": "{", "runs/one/rows.jsonl": '{"id": "r1", "answer": "false"}\n\n{"id": "r2", "answer": "holds"}'}), ["r1", "runs/one/summary.json"])
+        self.assertEqual(self.asked({"runs/two/result.json": keyed}), ["I1.3-late", "I1.4"])
+        for form in ({"claims": {"A1": "refuted", "A2": "established"}}, {"refuted": ["A1"], "established": ["A2"]},
+                     [{"id": "A1", "parent": "refuted", "fix": "refuted"}], [{"id": "A1", "holds": False}, {"id": "A2", "holds": True}],
+                     [{"id": "A1", "status": "original jvm refutation"}], [{"id": "A1", "finalVerdict": "nobody knows this word"}],
+                     [{"id": "A1", "side": "parent", "verdict": "refuted", "again": {"side": "fix", "verdict": "refuted"}}],
+                     [{"id": "A1", "role": "Remaining defect", "verdict": "established"}, {"id": "A2", "role": "Remaining defect", "verdict": "open"}]):
+            self.assertEqual(self.asked({"a.json": form}), ["A1"], form)
+        for form in ({"A1/parent": "refuted"}, [{"id": "A1", "expected": "refuted", "ended": "violation", "verdict": "holds"}], [{"id": "A1", "status": "done"}]):
+            self.assertEqual(self.asked({"a.json": form}), [], form)
 
-    def test_a_proof_whose_files_state_no_verdict_is_asked_for_by_its_job(self):
+    def test_a_file_that_names_no_claim_stands_for_the_one_it_is_called_after_or_for_itself(self):
+        said, rows = {"verdict": "violation"}, [{"id": "A1", "side": "fix", "verdict": "established"}, {"id": "a claim in words", "verdict": "established"}]
+        raw = {f"raw/{name}.json": said for name in ("A1-fix", "A1-parent", "A10-fix", "A1.2-fix")}
+        self.assertEqual(self.asked({"summary.json": rows, **raw, "parent/own.json": said}), ["A1", "raw/A1.2-fix.json", "raw/A10-fix.json"])
+        self.assertIn("answered for A1.", self.push({"verification/experiments/new-and-parent/a.json": '{"id": "A1", "verdict": "refuted"}'})[0])
+        self.assertEqual(self.asked({"cut off.json": "{", "rows.jsonl": '{"id": "r1", "answer": "false"}\n\n{"id": "r2", "answer": "holds"}'}), ["cut off.json", "r1"])
+
+    def test_a_job_that_did_not_pass_and_one_whose_files_state_no_verdict_are_asked_for_too(self):
+        kept = f"{JOB.removesuffix('result.json')}outputs/{EXPERIMENT}/raw/A7-pair.json"
+        self.assertIn("nobody has answered for raw/A7-pair.json.", self.push({kept: '{"verdict": "violation"}', JOB: ran("raw/A7-pair.json")})[0])
         files = {"runs/one/raw.tar.gz": "", "runs/one/times.json": {"id": "A1", "status": "done"}}
-        self.assertEqual(self.asked(files, ran(*files)), ["a-job"])
-        self.assertEqual(self.asked(files, ran(*files, purpose="measure")), [])
+        self.assertEqual([self.asked(files, ran(*files, purpose=purpose)) for purpose in ("verify", None, "test")], [["a-job"], ["a-job"], []])
         self.assertEqual(self.asked({**files, "runs/one/result.json": {"verdict": "verified"}}, ran(*files, "runs/one/result.json")), [])
         self.assertEqual(self.asked({}, ran("runs/one/raw.tar.gz")), [], "everyone can read its files already")
+        self.assertEqual(self.push({f"{EXPERIMENT}/a.json": "{}", JOB.replace("result.json", "outputs/tool/result.json"): "[]"}), [], "not a job's own record")
 
-    def test_an_answer_says_no_and_why_and_holds_for_what_lies_below_the_claim(self):
-        files = {"runs/one/summary.json": [{"id": "A2", "verdict": "refuted", "seen": [{"id": "x", "outcome": "false"}]}, {"id": "A20", "verdict": "refuted"}]}
-        self.assertEqual(self.asked(files), ["A2", "A20"])
+    def test_an_answer_says_no_and_why_and_covers_only_the_names_it_gives(self):
+        files = {"summary.json": [{"id": "A2", "verdict": "refuted", "seen": [{"id": "x", "outcome": "false"}]}, {"id": "Outer$Inner", "verdict": "refuted"}]}
+        self.assertEqual(self.asked(files), ["A2", "A2/x", "Outer$Inner"])
         for name, why, said in (("numbers", "harmless", "say no and why"), ("numbers", "maybe: a header", "say no and why"), ("numbers/runs", NO, "by its folder")):
             with self.assertRaisesRegex(Problem, said):
                 held.answer(self.root, name, ["A2"], why)
         held.answer(self.root, EXPERIMENT + "/", ["A2"], NO)
-        held.answer(self.root.parent / "other", "numbers", ["A20"], NO)
-        held.answer(self.root, "letters", ["A20"], NO)
-        self.assertEqual(self.asked(files), ["A20"], "another repository and another experiment answer for themselves")
-        held.answer(self.root, "numbers", ["A20"], NO)
+        held.answer(self.root.parent / "other", "numbers", ["A2/x"], NO)
+        held.answer(self.root, "letters", ["A2/x"], NO)
+        self.assertEqual(self.asked(files), ["A2/x", "Outer$Inner"], "another repository and another experiment answer for themselves")
+        with (held.home() / "answers.jsonl").open("a") as file:
+            file.write('{"repository": ')  # somebody was stopped here
+        held.answer(self.root, "numbers", ["A2/x", "Outer$Inner"], NO)
         self.assertEqual(self.asked(files), [])
-        (held.home() / "answers.jsonl").write_text("{")
-        self.assertIn("cannot read the answers", self.push({f"{EXPERIMENT}/a.json": "{}"})[0])
 
-    def test_a_result_that_only_the_main_checkout_has_can_be_held_from_another_workspace(self):
-        second, result = self.root.parent / "second", EXPERIMENT + "/runs/one/summary.json"
+    def test_another_workspace_sees_what_is_open_and_can_hold_what_only_the_main_checkout_has(self):
+        second = self.root.parent / "second"
         (self.root / ".jj/repo").mkdir(parents=True)
         (second / ".jj").mkdir(parents=True)
         (second / ".jj/repo").write_text("../../checkout/.jj/repo")
-        (self.root / result).parent.mkdir(parents=True)
-        (self.root / result).write_text("{}")
+        for root, name, claim in ((self.root, f"{EXPERIMENT}/runs/one/a.json", "A1"), (second, f"{EXPERIMENT}/runs/two/b.json", "B1"),
+                                  (self.root, f"{JOB.removesuffix('result.json')}outputs/{EXPERIMENT}/runs/one/c.json", "C1")):
+            (root / name).parent.mkdir(parents=True)
+            (root / name).write_text(json.dumps({"id": claim, "verdict": "refuted"}))
+        with mock.patch.object(results, "ROOT", second):
+            self.assertEqual((results.answer(EXPERIMENT).lines, results.answer("numbers").code), (["open: A1 B1 C1"], 1))
+            told = results.answer("numbers", "B1", "B2", why=NO).lines
+            self.assertEqual(told, ["answered for 2", "no result here calls these false, so check their names: B2", "open: A1 C1"])
+            self.assertEqual(results.answer("numbers", "A1", "C1", why=NO).lines[-1], "nothing is open")
+            with self.assertRaisesRegex(Problem, "no result of letters"):
+                results.answer("letters")
         held.add(second, EXPERIMENT + "/runs/one", "a length skips the check")
-        self.assertTrue((held.home() / "H1/case/summary.json").is_file())
-        self.assertIn("(H1)", self.push({result: "{}"})[0])
+        self.assertTrue((held.home() / "H1/case/a.json").is_file())
+        # The collector puts the next result of the same run on the line together with those of other jobs.
+        new = f"{EXPERIMENT}/runs/one/next.json"
+        self.assertEqual((held.before_landing(self.root, [new]), "(H1)" in self.push({new: "{}"})[0]), ([], True))
 
 
 class Push(test_checkpoint.Sandbox):
