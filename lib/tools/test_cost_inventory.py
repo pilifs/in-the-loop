@@ -186,6 +186,30 @@ class Calls(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_rust_follows_a_same_named_module_helper_without_following_the_declaration(self):
+        suite = self.root / "lib/tests/made_up.rs"
+        suite.write_text("""
+            mod fixture;
+            mod unrelated { pub fn act() { run_tlc(); } }
+            #[test] fn act() { fixture::act::<u8>(); }
+            #[test] fn idle() { /* fixture::act(); */ let _ = "fixture::act()"; }
+            mod nested {
+                #[test] fn act() { if false { act(); } }
+                #[test] fn via_parent() { super::act(); }
+            }
+        """)
+        (suite.parent / "fixture/mod.rs").write_text("""
+            pub fn act<T>() { start(); }
+            fn start() { if false { self::act::<u8>(); } Command::new("tool"); }
+            pub fn idle() { Command::new("tool"); }
+        """)
+        rows = {t["name"]: t for t in ci.rust_tests(self.root) if t["file"].endswith("made_up.rs")}
+        self.assertEqual(rows["act"]["calls"], ["process"])
+        self.assertEqual(rows["act"]["helpers"], ["act", "start"])
+        self.assertEqual(rows["nested::via_parent"]["calls"], ["process"])
+        for name in ("idle", "nested::act"):
+            self.assertEqual((rows[name]["calls"], rows[name]["helpers"]), ([], []))
+
     def test_what_each_rust_test_calls(self):
         tests = {t["name"]: t for t in ci.rust_tests(self.root)}
         self.assertEqual(tests["tla::tests::models_the_spec"]["binary"], "src/lib.rs")

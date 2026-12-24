@@ -251,8 +251,22 @@ def _kinds(text: str) -> frozenset[str]:
                               if re.search(rx, text)})
 
 
-def _calls(text: str) -> set[str]:
-    return set(re.findall(r"(?<![.\w])(\w+)\s*(?:::<[^>]*>)?\s*\(", text))
+def _calls(body: str) -> set[tuple[str, ...]]:
+    """Paths called in a function body, with comments and literals blanked."""
+    paths = re.findall(r"(?<![.\w])((?:\w+\s*::\s*)*\w+)\s*(?:::<[^>]*>)?\s*\(", body)
+    return {tuple(re.split(r"\s*::\s*", path)) for path in paths}
+
+
+def _callee(caller, path):
+    """Resolve the module paths that the source reader can see."""
+    if path[0] == "crate":
+        return path[1:]
+    scope = caller[:-1]
+    if path[0] == "self":
+        path = path[1:]
+    while path and path[0] == "super":
+        scope, path = scope[:-1], path[1:]
+    return scope + path
 
 
 def rust_tests(root: Path = ROOT, *, targets=None, read=Path.read_text) -> list[dict]:
@@ -266,34 +280,47 @@ def rust_tests(root: Path = ROOT, *, targets=None, read=Path.read_text) -> list[
         sources = [(src, rust_items(src, prefix))] + [(text, rust_items(text)) for text in map(read, mods)]
         if not any(it.get("test") for it in sources[0][1]):
             continue
-        texts: dict[str, list[tuple[str, str]]] = {}  # fn name: (its text with comments blanked, and strings too)
-        for s, items in sources:
+        # Several definitions can have the same short name, even the test and a helper it calls.
+        # Identify each by source and offset. Equal source files can share cached rust_items.
+        definitions, by_name, by_path, edges = {}, {}, {}, {}
+        for file, (s, items) in enumerate(sources):
             nc, code = blank(s, strings=False), blank(s)
+            module = ()
+            if file:
+                helper = mods[file - 1]
+                module = (helper.parent.name if helper.name == "mod.rs" else helper.stem,)
             for it in items:
                 if "fn" in it:
-                    span = slice(it["start"], it["body"][1])
-                    texts.setdefault(it["fn"], []).append((nc[span], code[span]))
-        nc, code = blank(src, strings=False), blank(src)
+                    key = file, it["start"]
+                    name = module + tuple(it["name"].split("::"))
+                    definitions[key] = name, nc[it["start"]:it["body"][1]], code[slice(*it["body"])]
+                    by_name.setdefault(it["fn"], []).append(key)
+                    by_path.setdefault(name, []).append(key)
         for it in sources[0][1]:
             if not it.get("test"):
                 continue
-            span = slice(it["start"], it["body"][1])
-            seen, todo, reach = {it["fn"]}, [(nc[span], code[span])], []
+            start = 0, it["start"]
+            seen, todo, found = {start}, [start], set()
             while todo:
-                text, text_code = todo.pop()
-                reach.append(text)
-                for name in _calls(text_code) - seen - NOT_FOLLOWED:
-                    if name in texts:
-                        seen.add(name)
-                        todo += texts[name]
-            found = set().union(*(_kinds(text) for text in reach))
+                key = todo.pop()
+                caller, text, body = definitions[key]
+                found.update(_kinds(text))
+                if key not in edges:
+                    edges[key] = set()
+                    for call in _calls(body):
+                        if call[-1] not in NOT_FOLLOWED:
+                            # Keep the conservative short-name fallback for imports and impls.
+                            edges[key].update(by_path.get(_callee(caller, call), by_name.get(call[-1], ())))
+                todo.extend(edges[key] - seen)
+                seen.update(edges[key])
+            helpers = {definitions[k][0][-1] for k in seen - {start}}
             calls = found - {"default jbmc", "native"}
             if "default jbmc" in found and "native" not in found:
                 calls.add("jbmc")
             if "stand-in" in calls:
                 calls.discard("jbmc")  # the JBMC it names is the stand-in
             out.append({"binary": binary, "name": it["name"], "file": str(path.relative_to(root)), "line": it["line"],
-                        "ignore": it["ignore"], "calls": sorted(calls), "helpers": sorted(seen - {it["fn"]})})
+                        "ignore": it["ignore"], "calls": sorted(calls), "helpers": sorted(helpers)})
     return out
 
 
