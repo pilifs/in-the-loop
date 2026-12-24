@@ -1,12 +1,12 @@
 # Proof 01 · Prove the arithmetic behind an optimization
 
-**A claim about any date or timestamp is now decided in seconds.** ThreeTen-Extra corrected `OffsetDate.until`. The checker proves the corrected version for any two of the 730 billion dates of `LocalDate` with any two offsets to the second, and finds a pair on which the old version is wrong. The last official runs took 11 and 14 s. Both rows had been open after 1,200 s.
+**Every claim about the seven corrected versions now comes out as registered.** The last one was about a fraction. Commons Lang corrected `Fraction.divideBy`, and the checker proves the corrected version for every `int` numerator divided by the least `int`. That takes 0.7 s in a local probe, and [the official run is queued](../../verification/batches/proof-01-corrected.json). Every earlier checker left it open after 120 s. A JVM has also tried all 4,294,967,296 numerators in an official run. The corrected version is right for each, and the old one is wrong for half of them.
 
-The same reasoning then went to another project. Avro turns numbers into dates and timestamps and back. These conversions are right for every `int` and every `long`, checked against a reference that uses no date class. That took 0.2 to 9 s.
+Official runs settle 137 of the 139 registered rows, against 43 on the first checker. The queued one would make it 138. The last row asks about an old version, and [has its barrier below](#what-stays-open).
 
-**New since then: a fraction with any numerator.** Commons Lang corrected `Fraction.divideBy`. The checker proves the corrected version for every `int` numerator over 48 small choices of the other three terms, 206 billion divisions in all, in 6 s. This is a local probe, and [the official run is queued](../../verification/batches/proof-01-fractions.json). Every earlier checker had left it open after 120 s.
+**One rule of the checker was wrong, and is corrected.** It could prove a false claim about a floor division near the end of the `int` or `long` range. [A comparison with a JVM on random methods](#a-wrong-proof-and-how-it-was-found) found it. No registered row had reached that step, and all are queued again on the corrected checker.
 
-Over all seven merges, official runs settle 136 of the 139 registered rows, against 43 on the first checker. The other three are fractions with any numerator, and [have their first barrier below](#what-stays-open).
+The widest claims are about dates. ThreeTen-Extra corrected `OffsetDate.until`. The checker proves the corrected version for any two of the 730 billion dates of `LocalDate` with any two offsets to the second, in 11 s, and finds a pair on which the old version is wrong. Avro's conversions of numbers to dates and timestamps and back are right for every `int` and every `long`, in 0.2 to 9 s.
 
 The limits: the proofs are about the bytecode of each merge and of JDK 21.0.13, without the text of a date or a clock. A claim that ties two dates together by more than their distance, such as the months between them, can stay open.
 
@@ -19,7 +19,7 @@ To inspect the evidence, run `python3 verification/experiments/proof-01-arithmet
 | [Any two offset dates](#a5--whole-units-in-either-direction) | Open | Proved in 11 s | The corrected `until` counts whole days right for every two dates and every two offsets to the second. The parent is refuted. Weeks are decided too, in 9 s. |
 | [Avro's dates and timestamps](#dates-and-timestamps-for-every-value) | Open | Proved in 0.2 to 9 s | Every number of days, milliseconds or microseconds comes back, and becomes the date and the time that an independent count gives. |
 | [A grid of 1,024 divisions](#a3--reduce-the-quotient-before-narrowing) | Open | Proved in 2 s | The corrected `Fraction.divideBy` agrees with exact arithmetic on all pairs of the 32 registered fractions. |
-| [Any numerator](#a3--reduce-the-quotient-before-narrowing) | Open | Proved in 6 s, in a local probe | The corrected `Fraction.divideBy` reduces every `int` over a small denominator, or gives the overflow that is due. |
+| [Any numerator](#a3--reduce-the-quotient-before-narrowing) | Open | Proved in 13 s. Over the least `int` in 0.7 s, in a local probe | The corrected `Fraction.divideBy` reduces every `int` over a small denominator, or gives the overflow that is due. |
 | [An Avro duration](#a4--three-unsigned-words-with-independent-units) | Open | Proved in 0.03 s | Three arbitrary unsigned words survive reading and writing. Swapped words and a signed read are refuted. |
 | [A NaN of any encoding](#a6--a-nan-search-without-committing-to-a-payload) | Open for a difference that is NaN | 16 of 16 | The checker answers only where every encoding the JVM may choose gives the same result. Two claims that depend on the encoding stay open, as they should. |
 | [Two versions of `pow`](#a7--confine-the-change-to-the-minimum-representable-power) | Out of time | Proved in 53 s | The change is confined to (−2, 63), for every base and every nonnegative exponent. |
@@ -43,11 +43,20 @@ Each change is a shared step. None names a library, and none adds an assumption:
 | **Few inputs are tried, not searched.** Where a guard leaves at most 4,096 inputs, every circuit is evaluated at all of them, 64 at a time. `0ef083c7dc64` | A3 for its 1,024 pairs, then A5 unchanged for its 425 pairs, from about a minute to half a second at most. | More inputs, a parameter the guard does not compare with constants. The solver answers as before. |
 | **A day is whole cycles and a position in one.** The calendar repeats every 146,097 days. The cycles cancel as sums, and what is left is tried at every position. `f40a7c32079a` | A5, for every two dates. | More than 1,048,576 positions, a formula that is wrong at one position. |
 | **An input in its own units.** Where the day is computed from seconds or milliseconds, in any time zone, the input is written as days, seconds and what is left. An `int` is written as the `long` it widens to. Weeks follow from days that the code has counted already. `ea71bf131bc2` | A4, for all of Avro's date and timestamp conversions. A5, for weeks between every two dates. | An input with fewer than 4,096 days, what depends on the positions of two dates at once. |
-| **One division for a word, its multiples and its size.** `5 * n / 6` and `Math.abs(n) / 6` follow from `n / 6`. A divisor that can have up to 16 values is divided by one at a time. Which box holds a number splits no path. `69e06426fefe` | A3, for any numerator. Its 1,024 pairs, decided before, now take the solver 14 conflicts in place of 579,170. | The least `int`, which has no size of its own and is divided as it stands. Two free numbers, whose common divisor can be anything. |
+| **One division for a word, its multiples and its size.** `5 * n / 6` and `Math.abs(n) / 6` follow from `n / 6`. A divisor that can have up to 16 values is divided by one at a time. Which box holds a number splits no path. `69e06426fefe` | A3, for any numerator. Its 1,024 pairs, decided before, now take the solver 14 conflicts in place of 579,170. | The least `int`, which has no size of its own and is divided as it stands. |
+| **A common divisor without its loop.** Remainders end at the largest number that divides both. Where one number is known, that is one of its divisors, and a division by each tells which. The loop is recognised by what one step does. `69b437cf7d9d` | A3, for any numerator over the least `int`, whose 32 divisors are powers of two. No other of the seven merges takes remainders in a loop. | A number that may be negative, because the remainders of −2 and 6 end at −2. Two free numbers. More than 64 divisors. |
 
 The step that made A2 possible was tried next on A4, unchanged, and settled the address arithmetic there. The overflow rule was built for A7 and then also proved the last two circuits equal to the JDK's bytecode, which the test had to leave out before. Trying every input was built for A3, where 1,024 inputs had become large merged choices, and then cut the date grids of A5. The rule for calendars was built for A5 and tried next on Avro's conversions, where it failed at first: the day was an `int` there, or came out of milliseconds. That is what the rule for units adds.
 
 **Rules that were too broad, and what caught them.** A first model of zone offsets took a constant offset beside a symbolic one for a different object, and the interpreter refuted the resulting counterexample. A first overflow rule judged int products apart from the long product the program computes itself, and two easy claims became hard. A check for overflow by `c / a != b` alone looks complete and misses −1 times the least int. The checker finds that pair in 0.02 s. The identity `(s * 1000 + ms) / 1000 == s` looks safe for seconds and milliseconds. It fails for second −1 with 1 millisecond, because the JVM rounds toward zero, and for second 9,223,372,036,854,775 from 808 milliseconds on, where the sum wraps. Both are found in 0.03 s, and up to one second less it is proved. The rule for calendars had a gap of its own: where paths meet, it could leave out a condition because others implied it that followed from nothing else. Reading the merge again for a deliberately broken version showed it. It is fixed, with a test that fails without the fix. A first rule for signs took every negated sum for the sum it negates, and two rows of Jackson that had taken a second stayed open after 60 s: `-n - 1000000000` then had two quotients that nothing tied together. The rule now takes a number's absolute value alone. There, too, it has one exception: a third of `Math.abs(n)` looks like it is never negative, and the checker refutes that at the least `int` in 0.01 s.
+
+### A wrong proof, and how it was found
+
+`Math.floorDiv(b - 400, 146097)` is 63,131,837,319,416 for every `long` within 12 of the largest one. The checker proved that it never is. The path had shown that `b - 400` does not wrap. The rule for sums then divided `b + 145697`, the same number up to a whole divisor, and that does wrap. The rule now checks this second sum too, and leaves its constant negative where there is no room (`cc6ee80e0d9e`).
+
+The exhaustive unit tests of that rule and 107 deliberate faults had not shown it, because none of them had a word near the end of the range that only the path knows to be there. [Random methods beside a JVM](../../lib/README.md#compare-random-arithmetic) did. The JVM tries every pair of inputs of a small method, so it is known which claims about it are true, and the checker is asked for true and false ones. The version before the correction is wrong on one of 600 methods of the profile for the ends of the ranges. The corrected one gave no wrong answer to 5,071 claims about 1,400 methods in five profiles. Another 10,000 methods are queued.
+
+**What rested on it.** Every proof on this page came from a checker with that rule, so they were held back until two things were known. A build that notes the step ran every row but the three that use up their time, and none reached it. The corrected checker gives the same answers after the same number of conflicts. The refutations were never in doubt, because each was run again on the JVM.
 
 **Two false twins of a calendar.** The reference for Avro's dates counts days from March and divides the day of an era by 1,460. With 1,461 it is wrong on the leap days alone, 49 of the 73,051 days around 1970. The checker refutes it in 0.9 s, on day 1,615,937,338. Dividing milliseconds by 86,400,000 gives the day, except before 1970, where the division cuts off. That is refuted in 1.5 s.
 
@@ -68,9 +77,9 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 | A2.3 fix | baseline | open | 0.03 s | 0.02 s | 30 MB | 7 | 559 | 0 of 0 |
 | A2.3 fix | newest | proved | 0.97 s | 0.96 s | 49 MB | 1,634 | 63,163 | 12 of 12 |
 | A3.1 fix | baseline | open | 120.17 s | 120.04 s | 322 MB | 1,718 | 802,212 | 4 of 4 |
-| A3.1 fix | newest | proved | 3.22 s | 3.21 s | 47 MB | 640 | 58,144 | 0 of 0 |
+| A3.1 fix | newest | proved | 2.14 s | 1.95 s | 30 MB | 8 | 355 | 0 of 0 |
 | A3.6 parent | baseline | open | 120.37 s | 120.23 s | 513 MB | 2,451 | 1,892,662 | 52 of 78 |
-| A3.6 parent | newest | open | 120.24 s | 120.23 s | 322 MB | 4,034 | 1,321,993 | 88 of 132 |
+| A3.6 parent | newest | open | 120.30 s | 99.16 s | 246 MB | 3,581 | 903,512 | 59 of 173 |
 | A5.1 fix | baseline | open | 0.03 s | 0.03 s | 29 MB | 30 | 1,123 | 0 of 0 |
 | A5.1 fix | newest | proved | 0.98 s | 0.89 s | 38 MB | 92 | 5,008 | 0 of 84 |
 | A5.6 fix | baseline | open | 0.05 s | 0.04 s | 29 MB | 8 | 2,127 | 0 of 0 |
@@ -80,7 +89,7 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 | A7.6 pair | baseline | open | 121.03 s | 115.70 s | 151 MB | 14 | 281,963 | 0 of 0 |
 | A7.6 pair | newest | proved | 58.80 s | 59.29 s | 668 MB | 621 | 2,383,794 | 41 of 62 |
 
-41 rows that the baseline decided were asked again, 0 came out differently. They took 25.7 s before and 21.3 s now. Slower by half or more: A2.n-short-range fix 0.22 to 0.59 s.
+41 rows that the baseline decided were asked again, 0 came out differently. They took 25.7 s before and 23.0 s now. Slower by half or more: A2.n-short-range fix 0.22 to 0.59 s, A3.2 parent 0.14 to 0.41 s, A3.3 parent 0.14 to 0.80 s.
 
 <!-- end -->
 
@@ -160,30 +169,37 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 
 [Commons Lang #1865](https://github.com/apache/commons-lang/pull/1865) · `ef7586831c78` → `355f246760ca`
 
-**Settled but for one divisor.** On all 1,024 pairs of the 32 registered fractions, the landing gives the exact quotient or the overflow that is due, and the parent is refuted. The landing is also proved for the two least divisors, for zero dividends and divisors, and for a quotient no int pair can hold. The JVM ran all 1,024 pairs on both sides: 54 differ from exact arithmetic on the parent and none on the landing.
+**Settled but for one old version.** On all 1,024 pairs of the 32 registered fractions, the landing gives the exact quotient or the overflow that is due, and the parent is refuted. The landing is also proved for the two least divisors, for zero dividends and divisors, and for a quotient no int pair can hold. The JVM ran all 1,024 pairs on both sides: 54 differ from exact arithmetic on the parent and none on the landing.
 
-With any `int` as the numerator there are two claims. Over 48 small choices of the other terms (A3.6), a local probe now proves the landing in 6 s, and [the official run is queued](../../verification/batches/proof-01-fractions.json). Divided by the least `int` (A3.7), the landing is still open. That claim has finitely many inputs, so the same batch tries it on the JVM for all 4,294,967,296 of them, on both versions. That is [registered as evidence of another kind](../../verification/experiments/proof-01-arithmetic/registration.every.json) and settles no row.
+With any `int` as the numerator there are two claims. Over 48 small choices of the other terms (A3.6), the landing is proved in 13 s. Divided by the least `int` (A3.7), it is proved in 0.7 s by a local probe, and [the official run is queued](../../verification/batches/proof-01-corrected.json).
+
+These claims have finitely many inputs, so a JVM tried two of them for all 4,294,967,296 numerators, [as registered beforehand](../../verification/experiments/proof-01-arithmetic/registration.every.json). That is evidence of another kind and settles no row.
+
+| For every `int` n | Wrong on the parent | Wrong on the landing |
+|---|---|---|
+| n divided by −2,147,483,648 | 2,147,483,648 | 0 |
+| n/3 divided by −2/2,147,483,647, which needs the most reducing of the 48 choices | 0 | 0 |
 
 <!-- results:A3 -->
 
 | ID | Side | Domain | Registered | Baseline | Newest | Job label |
 |---|---|---|---|---|---|---|
-| A3.1 | parent | all 1,024 pairs of the 32 registered fractions | refute | refuted 0.25 s, 37 MB | refuted 0.18 s, 37 MB | timestamps |
-| A3.1 | fix | all 1,024 pairs of the 32 registered fractions | establish | open 120.17 s, 322 MB | proved 3.22 s, 47 MB | timestamps |
-| A3.2 | parent | 32 dividends, divisors MIN/2 and -1073741824/1 | refute | refuted 0.14 s, 37 MB | refuted 0.11 s, 37 MB | timestamps |
-| A3.2 | fix | 32 dividends, divisors MIN/2 and -1073741824/1 | establish | proved 0.11 s, 30 MB | proved 0.10 s, 30 MB | timestamps |
-| A3.3 | parent | 0 / (MIN/1) | refute | refuted 0.14 s, 36 MB | refuted 0.11 s, 37 MB | timestamps |
-| A3.3 | fix | 0 / (MIN/1) | establish | proved 0.05 s, 30 MB | proved 0.04 s, 30 MB | timestamps |
-| A3.4 | parent | 1 / (MIN/1), which no int pair represents | establish | proved 0.04 s, 30 MB | proved 0.04 s, 30 MB | timestamps |
-| A3.4 | fix | 1 / (MIN/1), which no int pair represents | establish | proved 0.04 s, 30 MB | proved 0.04 s, 30 MB | timestamps |
-| A3.5 | parent | every zero divisor of the grid | establish | proved 0.29 s, 30 MB | proved 0.17 s, 30 MB | timestamps |
-| A3.5 | fix | every zero divisor of the grid | establish | proved 0.30 s, 30 MB | proved 0.22 s, 30 MB | timestamps |
-| A3.6 | parent | every int numerator, 48 choices of the other three terms with \|b*c\| at most 6 | establish | open 120.37 s, 513 MB | open 120.24 s, 322 MB | inputs |
-| A3.6 | fix | every int numerator, 48 choices of the other three terms with \|b*c\| at most 6 | establish | open 120.09 s, 104 MB | open 120.05 s, 116 MB | inputs |
-| A3.7 | parent | every int numerator over 1, divided by MIN/1 | refute | refuted 0.14 s, 37 MB | refuted 0.10 s, 37 MB | inputs |
-| A3.7 | fix | every int numerator over 1, divided by MIN/1 | establish | open 0.03 s, 30 MB | open 120.04 s, 130 MB | inputs |
-| A3.n-returns | parent | a checker that always returns a value | refute | refuted 0.15 s, 36 MB | refuted 0.13 s, 37 MB | timestamps |
-| A3.n-returns | fix | a checker that always returns a value | refute | refuted 0.19 s, 37 MB | refuted 0.10 s, 37 MB | timestamps |
+| A3.1 | parent | all 1,024 pairs of the 32 registered fractions | refute | refuted 0.25 s, 37 MB | refuted 0.32 s, 37 MB | fractions |
+| A3.1 | fix | all 1,024 pairs of the 32 registered fractions | establish | open 120.17 s, 322 MB | proved 2.14 s, 30 MB | fractions |
+| A3.2 | parent | 32 dividends, divisors MIN/2 and -1073741824/1 | refute | refuted 0.14 s, 37 MB | refuted 0.41 s, 37 MB | fractions |
+| A3.2 | fix | 32 dividends, divisors MIN/2 and -1073741824/1 | establish | proved 0.11 s, 30 MB | proved 0.10 s, 30 MB | fractions |
+| A3.3 | parent | 0 / (MIN/1) | refute | refuted 0.14 s, 36 MB | refuted 0.80 s, 37 MB | fractions |
+| A3.3 | fix | 0 / (MIN/1) | establish | proved 0.05 s, 30 MB | proved 0.06 s, 30 MB | fractions |
+| A3.4 | parent | 1 / (MIN/1), which no int pair represents | establish | proved 0.04 s, 30 MB | proved 0.08 s, 30 MB | fractions |
+| A3.4 | fix | 1 / (MIN/1), which no int pair represents | establish | proved 0.04 s, 30 MB | proved 0.06 s, 30 MB | fractions |
+| A3.5 | parent | every zero divisor of the grid | establish | proved 0.29 s, 30 MB | proved 0.25 s, 30 MB | fractions |
+| A3.5 | fix | every zero divisor of the grid | establish | proved 0.30 s, 30 MB | proved 0.30 s, 30 MB | fractions |
+| A3.6 | parent | every int numerator, 48 choices of the other three terms with \|b*c\| at most 6 | establish | open 120.37 s, 513 MB | open 120.30 s, 246 MB | fractions |
+| A3.6 | fix | every int numerator, 48 choices of the other three terms with \|b*c\| at most 6 | establish | open 120.09 s, 104 MB | proved 12.93 s, 106 MB | fractions |
+| A3.7 | parent | every int numerator over 1, divided by MIN/1 | refute | refuted 0.14 s, 37 MB | refuted 0.16 s, 37 MB | fractions |
+| A3.7 | fix | every int numerator over 1, divided by MIN/1 | establish | open 0.03 s, 30 MB | open 120.06 s, 114 MB | fractions |
+| A3.n-returns | parent | a checker that always returns a value | refute | refuted 0.15 s, 36 MB | refuted 0.23 s, 37 MB | fractions |
+| A3.n-returns | fix | a checker that always returns a value | refute | refuted 0.19 s, 37 MB | refuted 0.28 s, 37 MB | fractions |
 
 <!-- end -->
 
@@ -336,21 +352,22 @@ Whole weeks between every two dates were asked later. They are proved on the lan
 
 | Row | First barrier |
 |---|---|
-| A3.7, landing | The common divisor of any `int` and the least one, 2^31. Each step divides by what the last one left, which can be any number, up to some 45 times. After 120 s the checker is in the first of these divisions. |
+| A3.7, landing | None any more in a local probe. The common divisor of any `int` and 2^31 took remainders of numbers that can be anything, up to some 45 times. It is one of 32 divisors, which the last bits tell. |
 | A3.6, parent | The old version finds the common divisor by subtracting and halving: up to 31 steps, each with up to 31 halvings. The paths of these are too many. It would take 20 core-hours to try all 206 billion inputs on the JVM. |
-| A3.6, landing | None any more in a local probe. An earlier version of this page blamed the loop for the common divisor. Its divisors are at most 6 here. What stopped the checker was that it took the numerator's absolute value for another number than the numerator, and split the paths for every cached box in the fraction's hash. |
 | A2.no-advantage-2 and A5.no-advantage | Registered to stay open. A product of two free factors has no sum, cycle or short list of inputs. The months between two dates depend on both days of the cycle at once. |
 
 ## Kinds of evidence
 
 - **Symbolic proof under bounds:** every row marked proved, except the ones whose domain is a single input. Bounds: loops 32 times (A3: 128), arrays up to 16.
-- **Exhaustive on a finite domain:** the 1,024 pairs of A3 and the 850 calls of A5, run on the JVM on both sides.
+- **Exhaustive on a finite domain:** the 1,024 pairs of A3, the 850 calls of A5 and every `int` for two claims of A3, run on the JVM on both sides.
+- **Random methods beside a JVM:** a test of the checker and no evidence about any merge.
 - **Sampled on the JVM:** 40,000 to 3 million calls a table in A1 to A5 and A7, against `BigInteger`, `Integer.toString`, a longer calculation or the way back. They compare both revisions and carry no verdict.
 - **Refuted and run again:** every row marked refuted. The witness failed again on the original classes of its side.
 - **No verdict:** an open row, a missing API and a claim that must stay open.
 
 ## What the runs found in our own tools
 
+- The checker proved a false claim about a floor division near the end of the range, by a rule of this work. [How it was found](#a-wrong-proof-and-how-it-was-found). Fixed in `cc6ee80e0d9e`.
 - The interpreter gave a wrong value for 29 of the 208 integer methods of the JDK it knew. A test now compares all of them with the JVM. Fixed in `c0f060839dcc`.
 - A comparison of two versions used a parameter's name from the claim in the generated code, which did not compile. Fixed in the same commit.
 - The checker's circuits are now proved equal to the JDK's bytecode for every integer method it computes, `multiplyExact` of longs included.
@@ -358,4 +375,4 @@ Whole weeks between every two dates were asked later. They are proved on the lan
 
 ## Next
 
-The most valuable next experiment is the common divisor with one known number, by a rule for the whole loop. `while (b != 0) { t = a % b; a = b; b = t; }` leaves the greatest common divisor in `a`, and with a constant among the two that is the largest of its divisors that divides the other. For 2^31 these are 32 divisors, each a question about some last bits. That would settle A3.7. The rule has to refuse a negative number, whose remainders have its sign.
+The most valuable next experiment is the same comparison with a JVM for what the checker does beyond integers. A few hundred random methods found a wrong proof that every written test had missed. Arrays, tables of constants, bytes read as words, boxed numbers and floating point have rules of their own, some of them as new as these. A wrong answer there would matter more than another proved row.

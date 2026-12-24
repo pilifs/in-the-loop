@@ -1,0 +1,679 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "proof-01-corrected",
+ "created": "2026-12-24T18:51:47+00:00",
+ "title": "proof-01-arithmetic · Every row again on the corrected checker, and random methods beside a JVM",
+ "submitted": {
+  "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md"
+ },
+ "template": {
+  "purpose": "verify",
+  "workload": "verification",
+  "description": "The registered obligations of the seven cases and the questions of registration.calendar.json again, on the same deployments, studies, bounds and time limits as the batch proof-01-timestamps. The checker is the one of this commit. It corrects a rule for floor divisions near the end of the int and long ranges, which had proved false claims. No registered row had reached that step, and this batch asks them all again. A3.6 on the parent is expected to stay open. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "labels": {
+   "capability": [
+    "jvmcontract:prove",
+    "jvmcontract:equivalence",
+    "public:jvm"
+   ]
+  },
+  "requires": [
+   "java",
+   "javac",
+   "jvmcontract"
+  ],
+  "environment": {
+   "network": "none"
+  }
+ },
+ "rows": [
+  {
+   "row": "A1-fields",
+   "override": {
+    "title": "A1 fields · Unsigned fields in signed holders",
+    "case": "A1",
+    "needs": [
+     {
+      "readiness": "9dfdd154e00871b6d379a404d6537e106ca6c3a68580a2a0bc4c0879c2a722a0"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A1 corrected --part fields"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/A1-fields"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "1m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A2-bytes",
+   "override": {
+    "title": "A2 bytes · A faster division by 1,000",
+    "case": "A2",
+    "needs": [
+     {
+      "readiness": "5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A2 corrected --part bytes --only A2.3,A2.5-bytes"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/A2-bytes"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "1m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A2-chars",
+   "override": {
+    "title": "A2 chars · A faster division by 1,000",
+    "case": "A2",
+    "needs": [
+     {
+      "readiness": "5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A2 corrected --part chars --only A2.4,A2.5-chars --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/A2-chars"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "1m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A2-pairs",
+   "override": {
+    "title": "A2 pairs · A faster division by 1,000",
+    "case": "A2",
+    "needs": [
+     {
+      "readiness": "5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A2 corrected --part pairs --only A2.6,A2.7 --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/A2-pairs"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "1m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A2-formula",
+   "override": {
+    "title": "A2 formula · A faster division by 1,000",
+    "case": "A2",
+    "needs": [
+     {
+      "readiness": "5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A2 corrected --part formula --only A2.1,A2.2,A2.2-value,A2.exact,A2.short-range,A2.n-short-range,A2.n-shift-small,A2.n-shift-large,A2.n-multiplier,A2.n-tail,A2.no-advantage --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/A2-formula"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "1m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A3-grid",
+   "override": {
+    "title": "A3 grid · Reduce the quotient before narrowing",
+    "case": "A3",
+    "needs": [
+     {
+      "readiness": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A3 corrected --part grid --only A3.1,A3.2,A3.3,A3.4,A3.5,A3.n-returns"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/A3-grid"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "1m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A3-free",
+   "override": {
+    "title": "A3 free · Every int numerator over small other terms, and over the least int",
+    "case": "A3",
+    "needs": [
+     {
+      "readiness": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A3 corrected --part free --only A3.6,A3.7 --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/A3-free"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "6m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A4-words",
+   "override": {
+    "title": "A4 words · Three unsigned words with independent units",
+    "case": "A4",
+    "needs": [
+     {
+      "readiness": "3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A4 corrected --part words --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/A4-words"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "1m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A5-grid",
+   "override": {
+    "title": "A5 grid · Whole units in either direction",
+    "case": "A5",
+    "needs": [
+     {
+      "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 corrected --part grid --only A5.1,A5.2,A5.3,A5.4,A5.n-floor"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/A5-grid"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "1m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A5-wide",
+   "override": {
+    "title": "A5 wide · Whole units in either direction",
+    "case": "A5",
+    "needs": [
+     {
+      "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 corrected --part wide --only A5.5,A5.6 --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/A5-wide"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "1m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A6-search",
+   "override": {
+    "title": "A6 search · A NaN search without committing to a payload",
+    "case": "A6",
+    "needs": [
+     {
+      "readiness": "fa88a8bdb2887fd3e4466b8dd0396bc6cb4aedb9ab13c52fc4e65caf0177b4d0"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A6 corrected --part search --only A6.1,A6.exact,A6.floats,A6.control,A6.n-first --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/A6-search"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "1m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A6-payload",
+   "override": {
+    "title": "A6 payload · A NaN search without committing to a payload",
+    "case": "A6",
+    "needs": [
+     {
+      "readiness": "fa88a8bdb2887fd3e4466b8dd0396bc6cb4aedb9ab13c52fc4e65caf0177b4d0"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A6 corrected --part payload --only A6.unordered,A6.addition,A6.classified,A6.n-finite,A6.open-kept,A6.open-canonical --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/A6-payload"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "1m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A7-points",
+   "override": {
+    "title": "A7 points · Confine the change to the minimum representable power",
+    "case": "A7",
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A7 corrected --part points --only A7.1,A7.1-throws,A7.2,A7.3,A7.4,A7.5"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/A7-points"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "1m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A7-pairs",
+   "override": {
+    "title": "A7 pairs · Confine the change to the minimum representable power",
+    "case": "A7",
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A7 corrected --part pairs --only A7.6,A7.n-everywhere --no-table --registration verification/experiments/proof-01-arithmetic/registration.overloads.json"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/A7-pairs"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "3m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A7-int",
+   "override": {
+    "title": "A7 int · Confine the change to the minimum representable power",
+    "case": "A7",
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A7 corrected --part int --only A7.int,A7.int-everywhere,A7.jar --no-table --registration verification/experiments/proof-01-arithmetic/registration.overloads.json"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/A7-int"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "2m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A4-calendar",
+   "override": {
+    "title": "A4 calendar · Dates and timestamps for every value of their integers",
+    "case": "A4",
+    "needs": [
+     {
+      "readiness": "3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A4 corrected --part calendar --registration verification/experiments/proof-01-arithmetic/registration.calendar.json"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/A4-calendar"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "3m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A5-any",
+   "override": {
+    "title": "A5 any · Weeks and rounding between any two dates",
+    "case": "A5",
+    "needs": [
+     {
+      "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 corrected --part any --no-table --registration verification/experiments/proof-01-arithmetic/registration.calendar.json"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/A5-any"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "4m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A2-product",
+   "override": {
+    "title": "A2 product · An identity that no rule here says",
+    "case": "A2",
+    "needs": [
+     {
+      "readiness": "5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A2 corrected --part product --no-table --registration verification/experiments/proof-01-arithmetic/registration.calendar.json"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/A2-product"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "3m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "random-plain",
+   "override": {
+    "title": "Random methods · Sums, divisions and choices",
+    "description": "Compares the checker of this commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect.",
+    "expected": "exits 0. summary.json has the counts for each of the 20 seeds and an empty list of wrong answers",
+    "steps": [
+     {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --profile plain --seeds 1-20 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/corrected/random-plain"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/random-plain"
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "6G",
+     "duration": "15m",
+     "timeout": "90m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "random-wide",
+   "override": {
+    "title": "Random methods · Wide numbers and the divisors of calendars",
+    "description": "Compares the checker of this commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect.",
+    "expected": "exits 0. summary.json has the counts for each of the 20 seeds and an empty list of wrong answers",
+    "steps": [
+     {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --profile wide --seeds 1-20 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/corrected/random-wide"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/random-wide"
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "6G",
+     "duration": "15m",
+     "timeout": "90m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "random-calendar",
+   "override": {
+    "title": "Random methods · Numbers taken apart as a calendar does",
+    "description": "Compares the checker of this commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect.",
+    "expected": "exits 0. summary.json has the counts for each of the 20 seeds and an empty list of wrong answers",
+    "steps": [
+     {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --profile calendar --seeds 1-20 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/corrected/random-calendar"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/random-calendar"
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "6G",
+     "duration": "15m",
+     "timeout": "90m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "random-ends",
+   "override": {
+    "title": "Random methods · Numbers at the ends of the int and long ranges",
+    "description": "Compares the checker of this commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect.",
+    "expected": "exits 0. summary.json has the counts for each of the 20 seeds and an empty list of wrong answers",
+    "steps": [
+     {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --profile ends --seeds 1-20 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/corrected/random-ends"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/random-ends"
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "6G",
+     "duration": "15m",
+     "timeout": "90m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "random-identities",
+   "override": {
+    "title": "Random methods · Pairs of formulas that agree or nearly do",
+    "description": "Compares the checker of this commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect.",
+    "expected": "exits 0. summary.json has the counts for each of the 20 seeds and an empty list of wrong answers",
+    "steps": [
+     {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --profile identities --seeds 1-20 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/corrected/random-identities"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/corrected/random-identities"
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "6G",
+     "duration": "15m",
+     "timeout": "90m",
+     "disk": "3G"
+    }
+   }
+  }
+ ]
+}

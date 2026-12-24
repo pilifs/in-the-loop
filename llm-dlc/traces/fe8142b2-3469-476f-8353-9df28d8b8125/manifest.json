@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T18:50:01.069Z",
-  "duration_seconds": 58457,
+  "ended": "2026-12-24T18:55:42.256Z",
+  "duration_seconds": 58798,
   "stats": {
     "turns": 1,
-    "api_calls": 1143,
-    "tool_calls": 1440,
+    "api_calls": 1151,
+    "tool_calls": 1450,
     "tool_errors": 12,
     "compactions": 9,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 2292,
-      "output_tokens": 2198144,
-      "cache_read_input_tokens": 367674288,
-      "cache_creation_input_tokens": 5351507
+      "input_tokens": 2308,
+      "output_tokens": 2210131,
+      "cache_read_input_tokens": 371059258,
+      "cache_creation_input_tokens": 5374285
     }
   },
   "tools": {
-    "Bash": 1430,
+    "Bash": 1440,
     "TaskStop": 3,
     "ToolSearch": 3,
     "Read": 2,
@@ -169,24 +169,24 @@
     {
       "index": 9,
       "started": "2026-12-24T17:29:31.372Z",
-      "ended": "2026-12-24T18:50:01.069Z",
+      "ended": "2026-12-24T18:55:42.256Z",
       "turns": 0,
-      "api_calls": 105,
+      "api_calls": 113,
       "usage": {
-        "input_tokens": 210,
-        "output_tokens": 156152,
-        "cache_read_input_tokens": 25983924,
-        "cache_creation_input_tokens": 399646
+        "input_tokens": 226,
+        "output_tokens": 168139,
+        "cache_read_input_tokens": 29368894,
+        "cache_creation_input_tokens": 422424
       },
-      "peak_context_tokens": 413763
+      "peak_context_tokens": 436541
     }
   ],
   "log": {
-    "sha256": "1351444dd676713ce08330c2bbe0284651265b93a86f20b895b6b2c61637df99",
-    "bytes": 12670457,
-    "lines": 9161,
+    "sha256": "0badcd9ffcdf93c4cd564028a3879165142cade8c6b1e254034c2b9deefcd9fb",
+    "bytes": 12744675,
+    "lines": 9220,
     "gzip_bytes": null,
-    "cutId": "a5da0823b948c8d278ad5c40497c7655f0588b342056061a2c897eb63cdec16b",
+    "cutId": "66f859e3b25773dc6c9111420006def02643c8f5f3b073c35071d7dd3d4d2ce8",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -399,6 +399,14 @@
       "summary": "Find a common divisor with a known number without its loop",
       "body": "while (b != 0) { t = a % b; a = b; b = t; } divides by what the last step left. With one free number that is any number, up to some 45 times, and the claim about Fraction.divideBy by the least int stayed open for that reason. No step changes which numbers divide both, so the loop ends at the largest number that does. Where one of the two is a constant, that is one of its divisors, and the checker now takes it from a division by each. For a power of two the last bits say it. The loop is recognised by what one step does with its three locals, for int and long, in either order.\n\nThe other number has to be proved not negative, because the remainders of -2 and 6 end at -2. Such a loop is unwound as before, and so is one with two free numbers, with a negative constant or with more than 64 divisors. A division by the result is a choice between a few known ones. The path leaves out those that it has ruled out. The statistics count these loops as common_divisors.\n\nA local probe proves A3.7 on the landing, every int numerator over the least int, in 0.7 s. It was open after 120 s. A3.6 on the landing takes 5 s in place of 6. The other registered rows keep their answers and their number of conflicts. New tests: the divisors against a list, a loop that is not one of these in six ways, the result at each of 128 numbers against the definition, and five claims of a fixture that also runs on a JVM. The 113 faults kept for this work are caught, two of them only since this commit.\n\nQuick tests: 7 of 7.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1351444dd676713ce08330c2bbe0284651265b93a86f20b895b6b2c61637df99"
+    },
+    {
+      "change_id": "tqvkykkoornvwunvsokqlutyqroossvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue every row on the corrected checker (verification pending)",
+      "body": "All registered rows of the seven cases again on the checker of 69b437cf7d9d, which corrects floor divisions near the end of the range and finds a common divisor with a known number without its loop. Five more jobs compare that checker with a JVM on 10,000 random methods. A wrong answer fails its job.\n\nThe results page takes in the collected batch proof-01-fractions. Every int numerator over 48 small choices of the other terms is proved on the landing of Commons Lang #1865 in 13 s. A JVM tried all 4,294,967,296 numerators for two claims on both versions: divided by the least int, the parent is wrong for 2,147,483,648 of them and the landing for none. That settles 137 of 139 rows. The page also describes the wrong proof that the random methods found, what rested on that rule and why no registered row reached it.\n\nCorrection to the message of 69b437cf7d9d: of the 113 faults kept for this work it had tried the 60 that touch the changed rules. A run of all of them is under way, and the next commit says how it ended.\n\nJobs: 20261224-185147-proof-01-corrected-a1-fields-a3afe3c5 20261224-185147-proof-01-corrected-a2-bytes-76f72b76 20261224-185147-proof-01-corrected-a2-chars-d85ec5de 20261224-185147-proof-01-corrected-a2-formula-d45076e4 20261224-185147-proof-01-corrected-a2-pairs-095aae4b 20261224-185147-proof-01-corrected-a2-product-5e07121c 20261224-185147-proof-01-corrected-a3-free-5d45e5f8 20261224-185147-proof-01-corrected-a3-grid-b273ce69 20261224-185147-proof-01-corrected-a4-calendar-2c31596f 20261224-185147-proof-01-corrected-a4-words-1589cc99 20261224-185147-proof-01-corrected-a5-any-03007226 20261224-185147-proof-01-corrected-a5-grid-f9ec4941 20261224-185147-proof-01-corrected-a5-wide-e349219a 20261224-185147-proof-01-corrected-a6-payload-41ad1a45 20261224-185147-proof-01-corrected-a6-search-62410fdd 20261224-185147-proof-01-corrected-a7-int-917fb4a2 20261224-185147-proof-01-corrected-a7-pairs-831d2c41 20261224-185147-proof-01-corrected-a7-points-dc8797ae 20261224-185147-proof-01-corrected-random-calendar-db7ae825 20261224-185147-proof-01-corrected-random-ends-bec84ed4 20261224-185147-proof-01-corrected-random-identities-29f97394 20261224-185147-proof-01-corrected-random-plain-5c9e3303 20261224-185147-proof-01-corrected-random-wide-4ca09cec\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0badcd9ffcdf93c4cd564028a3879165142cade8c6b1e254034c2b9deefcd9fb"
     }
   ],
   "logs": {
@@ -633,6 +641,15 @@
       "lines": 9161,
       "gzip_bytes": null,
       "cutId": "a5da0823b948c8d278ad5c40497c7655f0588b342056061a2c897eb63cdec16b",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "0badcd9ffcdf93c4cd564028a3879165142cade8c6b1e254034c2b9deefcd9fb": {
+      "url": null,
+      "bytes": 12744675,
+      "lines": 9220,
+      "gzip_bytes": null,
+      "cutId": "66f859e3b25773dc6c9111420006def02643c8f5f3b073c35071d7dd3d4d2ce8",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }
