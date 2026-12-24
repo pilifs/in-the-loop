@@ -130,11 +130,14 @@ def execute(request, compact):
     info["time"]["busy"] = started
     session["inbox"] = []
     if compact:
-        context = [dict(role="user", content=history.copy())]
+        context = [dict(role="user", content=history.copy()),
+                   dict(role="user", content="Summarize the conversation using this format.\n## Work State")]
         row = dict(id=mid, type="compaction", reason="manual", time=dict(created=started), status="running", summary="")
         history.append(row)
         save(session)
-        row.update(status="completed", summary=model(context)["content"], model=info["model"])
+        summary = model(context)["content"]
+        require("## Work State" in summary.splitlines(), "invalid fixture summary format")
+        row.update(status="completed", summary=summary, model=info["model"])
     else:
         messages = [dict(role="system", content=e["summary"]) for e in history if e["type"] == "compaction"]
         messages.append(dict(role="user", content=request["text"]))

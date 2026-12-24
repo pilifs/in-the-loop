@@ -21,6 +21,14 @@ COMPACTED = "A line count job was committed in the first turn."
 ANSWER = "The job counts the lines of the fixture."
 
 
+def compaction_reply(messages):
+    """Fulfil the requested summary template on the first model call."""
+    heading = "## Work State"
+    if messages and heading in json.dumps(messages[-1].get("content")):
+        return heading + "\n\n" + COMPACTED
+    return COMPACTED
+
+
 def git(*args):
     return subprocess.check_output(["git", *args], text=True, cwd=TREE, stderr=subprocess.PIPE).strip()
 
@@ -110,7 +118,8 @@ class Provider(BaseHTTPRequestHandler):
             if stage == "resume":
                 context = json.dumps(body["messages"])
                 require(SECOND in context and COMPACTED in context, "resume lost the summary or second prompt")
-            message = dict(content={"result": SUMMARY, "compact": COMPACTED, "resume": ANSWER}[stage])
+            content = compaction_reply(body["messages"]) if stage == "compact" else {"result": SUMMARY, "resume": ANSWER}[stage]
+            message = dict(content=content)
             finish = "stop"
         base = dict(id="chatcmpl-" + stage, created=1800000000, model="local")
         usage = dict(prompt_tokens=2000, completion_tokens=100, total_tokens=2100)
