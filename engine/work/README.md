@@ -191,7 +191,7 @@ The journal is in `$XDG_STATE_HOME/itl/repositories/ID`, or the same path under 
 | `writer.lock`, `upkeep.lock` | Who is next, and who is compressing. Never delete them |
 
 This is the [second format of a checkout's history](../local/README.md#the-second-format), without payloads. The [same code](../local/src/past.rs) keeps both.
-Each write takes two short syncs, first of the entries and then of the slot that confirms them. All programs that wait at that moment [share them](../local/README.md#many-programs-that-write-at-once).
+Each write waits for the disk once. All programs that wait at that moment [share this](../local/README.md#many-programs-that-write-at-once).
 
 Nobody is told of an entry before it is confirmed. If a writer was killed or a sync failed, whoever comes next writes the entry again and syncs it. Linux reports a failed sync only once, and then takes the data for saved.
 Folders that a killed `init` or `restore` left are synced in the same way.
@@ -256,7 +256,7 @@ For lookups by run, commit or command it checks the first 60 distinct values and
 - No entry is ever deleted.
 - One machine and one user. The folder must support file locks, atomic renames and syncs.
 - Killed processes are tested. A power cut is only simulated, with a command killed after each of its changes, or each regular file sync failing once, and any part of what was not synced gone.
-  The last full run killed commands 492 times and let 133 syncs fail. No confirmed entry was missing on any of the 88,898 disks. This relies on the disk keeping what it has synced.
+  The last full run killed commands 498 times and let 139 syncs fail. No confirmed entry was missing on any of the 344,959 disks. This relies on the disk keeping what it has synced.
   After a cut, the last write can be cut short or have zeros in place of what was not saved, on ext4 too. `itl` removes such a write, and its request can be sent again. Anything else that does not fit counts as damage, and a backup has to be restored.
 - A request holds at most 8 MiB and 4,096 changes, and makes at most 15 MiB to record.
 - Moving the canonical line and recording that move are still two steps.

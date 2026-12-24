@@ -13,14 +13,14 @@
 // See [super::past].
 #![allow(private_bounds)]
 
-use super::{fresh, location, past::{Open, Subject}, private, Busy, Door, Pause, Result, BRIEF, PATIENT};
+use super::{fresh, location, past::{Open, Past, Subject}, private, rows, Busy, Door, Pause, Result, BRIEF, PATIENT};
 use itl_engine::journal::{tail::{sealed, unsealed}, Head};
 use itl_standard::Archive;
-use serde::{Deserialize, Serialize};
-use serde_json::value::RawValue;
+use serde::{de::DeserializeOwned, Deserialize, Serialize};
+use serde_json::value::{to_raw_value, RawValue};
 use std::{
     fs::{self, File, TryLockError}, io::{self, Read}, os::unix::fs::{FileExt, OpenOptionsExt}, panic::{catch_unwind, AssertUnwindSafe},
-    path::{Path, PathBuf}, time::{Duration, Instant},
+    path::{Path, PathBuf}, thread::{self, JoinHandle}, time::{Duration, Instant},
 };
 
 /// What one write takes in for others. Somebody waits for the helper as well,
@@ -129,9 +129,18 @@ impl std::fmt::Display for Unsure {
 
 impl std::error::Error for Unsure {}
 
+/// A request of this process, or what somebody else has asked.
+pub enum Asked<'a, Q> { Own(&'a Q), Other(&'a [u8]) }
+
 /// A program that adds to a journal to which others may be adding as well.
 /// Between two writes it keeps what it knows, but not the lock.
-pub struct Together<S: Subject = Archive> { dir: PathBuf, waits: [Duration; 2], kept: Option<Open<S>> }
+pub struct Together<S: Subject = Archive> {
+    dir: PathBuf, waits: [Duration; 2], kept: Option<Open<S>>,
+    /// The upkeep that goes on meanwhile, which returns how long it took.
+    aside: Option<JoinHandle<rows::Result<Duration>>>,
+    /// Until when the next one can wait.
+    rest: Option<Instant>,
+}
 
 impl Together {
     /// The history of a checkout.
@@ -140,11 +149,34 @@ impl Together {
 
 impl<S: Subject> Together<S> {
     /// How long to wait if nobody can help. In the second format there is more time.
-    pub(super) fn of(dir: PathBuf, wait: Duration) -> Self { Self { dir, waits: [wait, PATIENT], kept: None } }
+    pub(super) fn of(dir: PathBuf, wait: Duration) -> Self { Self { dir, waits: [wait, PATIENT], kept: None, aside: None, rest: None } }
 
     /// Call this once the answers are out. Now and then the rows since the last table become a new one. Others can go on
     /// meanwhile, and if nobody does it, the next command has more to read.
-    pub fn upkeep(&mut self) { if let Some(kept) = &mut self.kept { kept.upkeep(); } }
+    pub fn upkeep(&mut self) {
+        self.finish();
+        if let Some(kept) = &mut self.kept { kept.upkeep(); }
+    }
+
+    /// The same for a program that goes on itself. This takes about a tenth of the time at most.
+    pub fn upkeep_aside(&mut self) {
+        if self.aside.as_ref().is_some_and(|aside| !aside.is_finished()) { return; }
+        self.finish();
+        let resting = self.rest.is_some_and(|rest| Instant::now() < rest);
+        if !self.kept.as_ref().is_some_and(|kept| kept.past.long(resting)) { return; }
+        let (dir, start) = (self.dir.clone(), Instant::now());
+        self.aside = Some(thread::spawn(move || Past::<S>::merge(&dir).map(|()| start.elapsed())));
+    }
+
+    /// Wait for the upkeep that goes on.
+    fn finish(&mut self) {
+        let Some(aside) = self.aside.take() else { return };
+        match (aside.join().expect("making a table does not panic"), &mut self.kept) {
+            (Ok(took), _) => self.rest = Some(Instant::now() + 9 * took),
+            (Err(error), Some(kept)) => kept.warning = Some(error.to_string()),
+            _ => {}
+        }
+    }
 
     /// Upkeep that failed since the last look.
     pub(super) fn warning(&mut self) -> Option<String> {
@@ -157,20 +189,24 @@ impl<S: Subject> Together<S> {
     /// else has given it. `judge` gets one request at a time, prepares its
     /// records and returns the answer. It can be a request of this process or
     /// of one that waits, so it may not depend on anything else. It returns
-    /// nothing for what it cannot read.
-    pub fn add(&mut self, asked: &[Vec<u8>], mut judge: impl FnMut(&mut Open<S>, &[u8]) -> Option<Box<RawValue>>) -> Result<Vec<Box<RawValue>>> {
+    /// nothing for what it cannot read. `text` makes a request that others can
+    /// read, which takes time and is only needed if this one has to wait.
+    pub fn add<Q, R: Serialize + DeserializeOwned>(
+        &mut self, asked: &[Q], text: impl Fn(&Q) -> Vec<u8>, mut judge: impl FnMut(&mut Open<S>, Asked<Q>) -> Option<R>,
+    ) -> Result<Vec<R>> {
         let first = asked.first().ok_or("nothing to add")?;
         let mut own = None;
+        let given = |reply: Box<RawValue>| Ok(vec![serde_json::from_str(reply.get())?]);
         for help in [true, false] {
-            let mut open = match self.next(first, &mut own)? {
-                Turn::Answered(reply) => return Ok(vec![reply]),
+            let mut open = match self.next(|| text(first), &mut own)? {
+                Turn::Answered(reply) => return given(reply),
                 Turn::Mine(open) => *open,
             };
             // It can have been answered at the last moment, or by somebody who then stopped.
             if let Some((answer, _, marked)) = own.as_ref().map(|own: &Own| own.0.answer()).transpose()?.flatten() {
-                if marked || open.confirmed(&answer.head, answer.end)? { return Ok(vec![answer.reply]); }
+                if marked || open.confirmed(&answer.head, answer.end)? { return given(answer.reply); }
             }
-            let replies = asked.iter().map(|asked| judge(&mut open, asked).ok_or("this request cannot be read")).collect::<std::result::Result<_, _>>()?;
+            let replies = asked.iter().map(|asked| judge(&mut open, Asked::Own(asked)).ok_or("this request cannot be read")).collect::<std::result::Result<_, _>>()?;
             let helped = if help { open.help(&mut judge) } else { Ok(vec![]) };
             // Whatever went wrong there must not end up in this write. So start again, for these requests alone.
             let Ok(helped) = helped else { continue };
@@ -184,7 +220,7 @@ impl<S: Subject> Together<S> {
     }
 
     /// Wait for the lock or for an answer.
-    fn next(&mut self, asked: &[u8], own: &mut Option<Own>) -> Result<Turn<S>> {
+    fn next(&mut self, asked: impl Fn() -> Vec<u8>, own: &mut Option<Own>) -> Result<Turn<S>> {
         let (start, mut door, mut pause) = (Instant::now(), Door::open(&self.dir, true)?, Pause::new());
         let [mut wait, patient] = self.waits;
         let mut taken = false;
@@ -194,7 +230,7 @@ impl<S: Subject> Together<S> {
             }
             if own.is_none() && private(&self.dir.join("ends"), false)? {
                 // If this cannot be written, waiting for the lock still works.
-                *own = Own::post(&self.dir, asked).ok();
+                *own = Own::post(&self.dir, &asked()).ok();
                 // Here everybody has a turn soon. So a long wait only means that the disk is slow.
                 if own.is_some() { wait = patient; }
             }
@@ -213,9 +249,11 @@ impl<S: Subject> Together<S> {
     }
 }
 
+impl<S: Subject> Drop for Together<S> { fn drop(&mut self) { self.finish(); } }
+
 impl<S: Subject> Open<S> {
     /// Judge the requests of all who wait, for the next write.
-    fn help(&mut self, judge: &mut impl FnMut(&mut Self, &[u8]) -> Option<Box<RawValue>>) -> Result<Vec<(Request, u64)>> {
+    fn help<Q, R: Serialize>(&mut self, judge: &mut impl FnMut(&mut Self, Asked<Q>) -> Option<R>) -> Result<Vec<(Request, u64)>> {
         let mut helped = vec![];
         let (Some(_), Ok(files)) = (&self.ends, fs::read_dir(self.past.dir.join("waiting"))) else { return Ok(helped) };
         let mut bytes = 0;
@@ -224,10 +262,10 @@ impl<S: Subject> Open<S> {
             // Whatever is wrong with a request is for its owner to find out.
             let Ok(Some(request)) = self.take(file.path()) else { continue };
             bytes += request.asked.len();
-            let reply = catch_unwind(AssertUnwindSafe(|| judge(self, &request.asked))).map_err(|_| "a request that cannot be judged")?;
+            let reply = catch_unwind(AssertUnwindSafe(|| judge(self, Asked::Other(&request.asked)))).map_err(|_| "a request that cannot be judged")?;
             // Without an answer it stays taken, and its owner does it alone.
             let Some(reply) = reply else { continue };
-            let end = request.write_answer(&Answer { head: self.past.head.clone(), end: self.past.end, reply })?;
+            let end = request.write_answer(&Answer { head: self.past.head.clone(), end: self.past.end, reply: to_raw_value(&reply)? })?;
             helped.push((request, end));
         }
         Ok(helped)

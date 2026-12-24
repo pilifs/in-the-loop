@@ -3293,8 +3293,8 @@ they read. A digest mismatch still stops the reader.
 ### Wait less for the disk
 
 At first each payload of an event has a file of its own, and a write waits for the disk five times. After
-`itl history upgrade`, all new payloads of this worktree go into one file, and a write waits for one sync of its data
-and then for a very small one. On a slow disk it takes half the time or less.
+`itl history upgrade`, all new payloads of this worktree go into one file, and a write waits only once. On a slow disk it
+takes a quarter of the time.
 
 ```sh
 itl history

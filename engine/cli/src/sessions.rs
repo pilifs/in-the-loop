@@ -238,7 +238,7 @@ pub fn link(root: &Path, mut args: &[&str]) -> Result<()> {
     } else {
         let data = serde_json::to_vec(&Detail::Link(commit))?;
         {
-            let record = store.stage_attachment(DETAIL, &data)?;
+            let record = store.stage_attachment(DETAIL, data)?;
             rows.extend(new.into_iter().map(|(id, invocation)| record(id, invocation)));
         }
         store.append(rows)?;

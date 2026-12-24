@@ -70,6 +70,7 @@ dependencies = [
  "itl-swarm",
  "itl-work",
  "libc",
+ "memchr",
  "serde",
  "serde_json",
  "tempfile",
@@ -87,6 +88,7 @@ name = "itl-bridge"
 version = "0.1.0"
 dependencies = [
  "itl-engine",
+ "itl-sha",
  "serde",
  "serde_json",
 ]
@@ -95,6 +97,7 @@ dependencies = [
 name = "itl-engine"
 version = "0.1.0"
 dependencies = [
+ "itl-sha",
  "serde",
  "serde_json",
 ]
@@ -112,6 +115,10 @@ dependencies = [
  "serde_json",
  "zstd",
 ]
+
+[[package]]
+name = "itl-sha"
+version = "0.1.0"
 
 [[package]]
 name = "itl-standard"

@@ -12,20 +12,18 @@ fn new_history() -> (Temp, PathBuf) {
 }
 
 /// Somebody asks for a record with this number, and hears if it is new and how many there are then.
-fn judge(lookup: &mut Lookup, asked: &[u8]) -> Option<Box<RawValue>> {
-    let n: u64 = serde_json::from_slice(asked).ok()?;
+fn judge(lookup: &mut Lookup, asked: Asked<Vec<u8>>) -> Option<(bool, u64)> {
+    let n: u64 = serde_json::from_slice(match asked { Asked::Own(asked) => asked, Asked::Other(asked) => asked }).ok()?;
     assert_ne!(n, 666, "a request that breaks whoever judges it");
     let new = lookup.record(id(n)).unwrap().is_none();
     if new { lookup.prepare(vec![session(n)]).unwrap(); }
-    Some(RawValue::from_string(format!("[{new},{}]", lookup.count())).unwrap())
+    Some((new, lookup.count()))
 }
 
-fn ask(dir: &Path, n: u64) -> Result<(bool, u64)> {
-    Ok(serde_json::from_str(asking(dir, &n.to_string(), WAITS)?.get())?)
-}
+fn ask(dir: &Path, n: u64) -> Result<(bool, u64)> { asking(dir, &n.to_string(), WAITS) }
 
-fn asking(dir: &Path, asked: &str, waits: [Duration; 2]) -> Result<Box<RawValue>> {
-    let mut answers = Together { dir: dir.to_owned(), waits, kept: None }.add(&[asked.into()], judge)?;
+fn asking(dir: &Path, asked: &str, waits: [Duration; 2]) -> Result<(bool, u64)> {
+    let mut answers = Together { dir: dir.to_owned(), waits, kept: None, aside: None, rest: None }.add(&[asked.into()], Vec::clone, judge)?;
     assert_eq!(answers.len(), 1);
     Ok(answers.remove(0))
 }
@@ -78,7 +76,7 @@ fn helped_until(point: &str, dir: &Path) -> (bool, u64) {
             let path = fs::read_dir(dir.join("waiting")).unwrap().next().unwrap().unwrap().path();
             assert!(helper.take(path).unwrap().is_some());
         } else {
-            judge(&mut helper, b"5").unwrap();
+            judge(&mut helper, Asked::Other(b"5")).unwrap();
             assert_eq!(helper.help(&mut judge).unwrap().len(), 1);
             if point != "answered" {
                 let point = point.to_owned();
@@ -131,10 +129,10 @@ fn a_request_gets_a_second_helper_but_not_a_third() {
 fn whoever_goes_on_after_others_knows_what_they_wrote() {
     for format in [1, 2] {
         let (_temp, dir) = if format == 2 { new_history() } else { let temp = Temp::new(); let dir = temp.dir(); (temp, dir) };
-        let mut open = Together { dir: dir.clone(), waits: WAITS, kept: None };
+        let mut open = Together { dir: dir.clone(), waits: WAITS, kept: None, aside: None, rest: None };
         let mut add = |numbers: &[u64]| -> Vec<(bool, u64)> {
             let asked: Vec<_> = numbers.iter().map(|n| n.to_string().into_bytes()).collect();
-            open.add(&asked, judge).unwrap().iter().map(|reply| serde_json::from_str(reply.get()).unwrap()).collect()
+            open.add(&asked, Vec::clone, judge).unwrap()
         };
         assert_eq!(add(&[1, 2, 1]), [(true, 1), (true, 2), (false, 2)]);
         assert_eq!(add(&[3]), [(true, 3)]);

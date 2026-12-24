@@ -1,6 +1,10 @@
 //! Sorted rows in a file that never changes. Blocks of links lead to the
 //! blocks of rows, and each link holds the digest of its block. A reader
 //! checks just the few blocks it needs.
+//!
+//! Most questions are about something new, which no table has. So each has a
+//! filter as well: a few bits for every key, in blocks of their own. If one of
+//! the bits for a key is missing, the table does not have the key.
 use super::{Result, Trouble};
 use itl_engine::{digest_hex, sha256};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
@@ -17,6 +21,9 @@ pub(crate) type Pair = (String, Cell);
 /// Bytes of rows in a block, and links in one above it.
 const BLOCK: usize = 8192;
 const LINKS: usize = 64;
+/// With these the filter wrongly expects one key in a hundred.
+const BITS: usize = 10;
+const MARKS: u64 = 7;
 
 /// A block's first key, its place in the file and its digest.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -25,7 +32,45 @@ struct Link(String, u64, usize, String);
 /// What a table's owner keeps to find and check it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct Listing { pub name: String, pub rows: u64, depth: u8, top: Link }
+pub(crate) struct Listing { pub name: String, pub rows: u64, depth: u8, top: Link, filter: Filter }
+
+/// Blocks of bits, and behind them the digest of each. The last part is the digest of those.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+struct Filter(u64, usize, usize, String);
+
+/// The same number for a key in any version of itl that reads the same rows.
+fn number(key: &str) -> u64 {
+    let n = key.bytes().fold(0xcbf2_9ce4_8422_2325, |n: u64, byte| (n ^ u64::from(byte)).wrapping_mul(0x100_0000_01b3));
+    let n = (n ^ (n >> 32)).wrapping_mul(0xd6e8_feb8_6659_fd93);
+    n ^ (n >> 32)
+}
+
+impl Filter {
+    /// Write the filter for keys with these numbers.
+    fn put(file: &mut impl Write, offset: u64, keys: &[u64]) -> Result<Self> {
+        let count = (keys.len() * BITS / 8).div_ceil(BLOCK).max(1);
+        let size = (keys.len() * BITS / 8).div_ceil(count).max(8);
+        let mut bits = vec![0; count * size];
+        let mut filter = Self(offset, count, size, String::new());
+        for key in keys {
+            let block = filter.block(*key) * size;
+            for bit in filter.bits(*key) { bits[block + bit / 8] |= 1 << (bit % 8); }
+        }
+        let digests = bits.chunks(size).map(sha256).collect::<Vec<_>>().concat();
+        filter.3 = digest_hex(sha256(&digests));
+        file.write_all(&bits)?;
+        file.write_all(&digests)?;
+        Ok(filter)
+    }
+
+    fn block(&self, key: u64) -> usize { (((key >> 32) * self.1 as u64) >> 32) as usize }
+
+    /// The bits of a key in its block.
+    fn bits(&self, key: u64) -> impl Iterator<Item = usize> + use<> {
+        let (first, step, all) = (key & 0xffff_ffff, (key.rotate_left(23) & 0xffff_ffff) | 1, 8 * self.2 as u64);
+        (0..MARKS).map(move |n| ((first + n * step) % all) as usize)
+    }
+}
 
 fn put<T: Serialize>(file: &mut impl Write, offset: &mut u64, first: String, items: &[T]) -> Result<Link> {
     let bytes = serde_json::to_vec(items).map_err(std::io::Error::from)?;
@@ -41,11 +86,11 @@ pub(super) fn write(dir: &Path, name: String, rows: impl Iterator<Item = Result<
     if rows.peek().is_none() { return Ok(None); }
     let file = File::options().write(true).create_new(true).mode(0o600).open(dir.join(&name))?;
     let (mut file, mut offset) = (BufWriter::new(file), 0);
-    let (mut links, mut count, mut block, mut size) = (Vec::new(), 0, Vec::new(), 0);
+    let (mut links, mut keys, mut block, mut size) = (Vec::new(), Vec::new(), Vec::new(), 0);
     while let Some(row) = rows.next() {
         let row: Pair = row?;
         size += row.0.len() + row.1.as_ref().map_or(4, |cell| cell.get().len()) + 6;
-        count += 1;
+        keys.push(number(&row.0));
         block.push(row);
         if size >= BLOCK || rows.peek().is_none() {
             links.push(put(&mut file, &mut offset, block[0].0.clone(), &block)?);
@@ -57,43 +102,66 @@ pub(super) fn write(dir: &Path, name: String, rows: impl Iterator<Item = Result<
         links = links.chunks(LINKS).map(|part| put(&mut file, &mut offset, part[0].0.clone(), part)).collect::<Result<_>>()?;
         depth += 1;
     }
+    let filter = Filter::put(&mut file, offset, &keys)?;
     file.into_inner().map_err(|e| e.into_error())?.sync_all()?;
-    Ok(links.pop().map(|top| Listing { name, rows: count, depth, top }))
+    Ok(links.pop().map(|top| Listing { name, rows: keys.len() as u64, depth, top, filter }))
 }
 
 type Kept<T> = RefCell<HashMap<u64, Rc<Vec<T>>>>;
 
-pub(crate) struct Table { file: File, listing: Listing, rows: Kept<Pair>, links: Kept<Link> }
+pub(crate) struct Table { file: File, listing: Listing, rows: Kept<Pair>, links: Kept<Link>, bits: Kept<u8> }
 
 impl Table {
     /// Later removal of the file does not affect an open table.
     pub fn open(dir: &Path, listing: &Listing) -> Result<Self> {
         let file = super::open(&dir.join(&listing.name), false)
             .map_err(|e| Trouble::Rows(format!("cannot open table {}: {e}", listing.name)))?;
-        Ok(Self { file, listing: listing.clone(), rows: Kept::default(), links: Kept::default() })
+        Ok(Self { file, listing: listing.clone(), rows: Kept::default(), links: Kept::default(), bits: Kept::default() })
     }
 
     pub fn listing(&self) -> &Listing { &self.listing }
 
     pub fn len(&self) -> u64 { self.listing.rows }
 
+    fn bad(&self, offset: u64, why: impl std::fmt::Display) -> Trouble { Trouble::Rows(format!("table {} at byte {offset}: {why}", self.listing.name)) }
+
+    /// Bytes with the right digest.
+    fn bytes(&self, offset: u64, length: usize, right: impl FnOnce([u8; 32]) -> bool) -> Result<Vec<u8>> {
+        let mut bytes = vec![0; length];
+        self.file.read_exact_at(&mut bytes, offset).map_err(|e| self.bad(offset, e))?;
+        if right(sha256(&bytes)) { Ok(bytes) } else { Err(self.bad(offset, "wrong digest")) }
+    }
+
     fn fetch<T: DeserializeOwned>(&self, Link(_, offset, length, digest): &Link) -> Result<Vec<T>> {
-        let bad = |why: String| Trouble::Rows(format!("table {} at byte {offset}: {why}", self.listing.name));
-        let mut bytes = vec![0; *length];
-        self.file.read_exact_at(&mut bytes, *offset).map_err(|e| bad(e.to_string()))?;
-        if digest_hex(sha256(&bytes)) != *digest { return Err(bad("wrong digest".into())); }
-        serde_json::from_slice(&bytes).map_err(|e| bad(e.to_string()))
+        let bytes = self.bytes(*offset, *length, |sha256| digest_hex(sha256) == *digest)?;
+        serde_json::from_slice(&bytes).map_err(|e| self.bad(*offset, e))
     }
 
     // A process asks for the same few blocks again and again.
-    fn keep<T: DeserializeOwned>(&self, kept: &Kept<T>, link: &Link) -> Result<Rc<Vec<T>>> {
-        if let Some(block) = kept.borrow().get(&link.1) { return Ok(block.clone()); }
-        let block = Rc::new(self.fetch(link)?);
-        kept.borrow_mut().insert(link.1, block.clone());
+    fn once<T>(kept: &Kept<T>, offset: u64, fetch: impl FnOnce() -> Result<Vec<T>>) -> Result<Rc<Vec<T>>> {
+        if let Some(block) = kept.borrow().get(&offset) { return Ok(block.clone()); }
+        let block = Rc::new(fetch()?);
+        kept.borrow_mut().insert(offset, block.clone());
         Ok(block)
     }
 
+    fn keep<T: DeserializeOwned>(&self, kept: &Kept<T>, link: &Link) -> Result<Rc<Vec<T>>> { Self::once(kept, link.1, || self.fetch(link)) }
+
+    /// Whether this table can have a key at all.
+    fn expects(&self, key: &str) -> Result<bool> {
+        let (filter, key) = (&self.listing.filter, number(key));
+        let Filter(offset, count, size, digest) = filter;
+        let block = filter.block(key);
+        let bits = Self::once(&self.bits, offset + (block * size) as u64, || {
+            let end = offset + (count * size) as u64;
+            let digests = Self::once(&self.bits, end, || self.bytes(end, 32 * count, |sha256| digest_hex(sha256) == *digest))?;
+            self.bytes(offset + (block * size) as u64, *size, |sha256| digests[32 * block..][..32] == sha256)
+        })?;
+        Ok(filter.bits(key).all(|bit| bits[bit / 8] & 1 << (bit % 8) != 0))
+    }
+
     pub fn get(&self, key: &str) -> Result<Option<Cell>> {
+        if !self.expects(key)? { return Ok(None); }
         let mut link = self.listing.top.clone();
         for _ in 0..self.listing.depth {
             let links = self.keep(&self.links, &link)?;
@@ -188,6 +256,11 @@ fn a_table_answers_like_a_sorted_map_and_notices_damage() {
     let mut expected = map.clone();
     expected.extend(newer);
     assert!(merged.into_iter().eq(expected.iter().map(|(k, c)| (k.clone(), text(c)))));
+
+    // The filter spares nearly all reads for keys that are not there, and never denies one that is.
+    assert!(map.keys().all(|key| table.expects(key).unwrap()));
+    let wrong = (0..10_000).filter(|n| table.expects(&format!("k\t{:05}é", n * 2 + 1)).unwrap()).count();
+    assert!((20..250).contains(&wrong), "{wrong} of 10,000");
 
     let path = dir.join("t");
     let bytes = std::fs::read(&path).unwrap();

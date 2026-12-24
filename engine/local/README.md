@@ -78,8 +78,9 @@ Before the first group, the folder's own name and those above it are synced too.
 ### What a write checks
 
 A view of the whole history replays all of it. A write, `itl events changes` and `itl events lookup` don't. They keep
-**rows** beside the journal, in `rows-1`: for each record the group that brought it and what became of it, and for each
-group where it ends. A command reads a few of them in [sorted tables](src/rows.rs) and a short log.
+**rows** beside the journal, in `rows-2`: for each record the group that brought it and what became of it, and for each
+group where it ends. A command reads a few of them in [sorted tables](src/rows.rs) and a short log. Most questions are
+about something new, so each table also has a [filter](src/rows/table.rs) that says what it does not have.
 
 - Every block that is read has to have the digest that leads to it. So a missing row is noticed and never taken for
   "not recorded". Then the command replays the journal and makes the rows again.
@@ -88,9 +89,11 @@ group where it ends. A command reads a few of them in [sorted tables](src/rows.r
 - A group further back is only checked if something reads it. Every full read checks all of them, and so do
   `itl replay`, `itl history check`, a snapshot and the daily backup.
 - Once the log has 512 groups or 128 KB, whoever has just written makes a new table, after its answer is out. This takes no
-  lock of the journal. The next one who writes goes on from the new table, so nobody ever waits for one.
+  lock of the journal. The next one who writes goes on from the new table, so nobody ever waits for one. A program that
+  stays open leaves this to another thread, for about a tenth of the time.
 
-The rows are never part of a snapshot. You can delete the folder at any time. The next command makes it again.
+The rows are never part of a snapshot. You can delete the folder at any time. The next command makes it again. An older
+`itl` keeps its own in `rows-1`. If no program uses it any more, that folder can go too.
 `itl run` with `--once`, `--request`, `--context-from`, `--uses` or `--input` replays the history first, and so do
 `itl pick` and `itl link`.
 
@@ -124,13 +127,21 @@ by itself. `events` stays as it is, with the same bytes and heads. What changes 
 |---|---|---|
 | payloads | a file `data-*` for each | one file `payloads`, where each has its length in front and its digest behind |
 | what is confirmed | `tip`, a new file each time | [`ends`](src/ends.rs), two slots of 4 KB that take turns |
-| syncs per write | five | `events` and `payloads` at the same time, then a slot |
+| waits for the disk per write | five | one, for all three files at the same time |
 
-The content is synced before the slot that confirms it. So a slot never counts anything that is not on the disk, and a
-torn slot leaves the one before it.
+A write puts its content behind the ends and syncs all three files. Then it fills one of the two slots and doesn't wait
+for that. The next write syncs the slot together with its own content, before it fills the other one.
 
-- **What follows the ends was never confirmed.** The next command, also a question, keeps every whole group there whose
-  payloads are there too, writes and syncs it again, and cuts the rest. Nobody was told that this was recorded.
+- **A slot never counts anything that is not on the disk,** since its content was synced before.
+- **One of the two is always on the disk.** A power cut can take the newest slot or tear it. The one before it leads to the
+  same content, which is still there. So the next command finds it and fills a slot again.
+- **Zeros are written ahead** behind small writes. Then the next ones change no file size, and the file system has nothing
+  else to save. A group begins with its length, so zeros never pass for one.
+
+What can follow the ends is therefore either confirmed or was never told to anybody:
+
+- The next command, also a question, keeps every whole group there whose payloads are there too, writes and syncs it
+  again, and cuts the rest.
 - In a private copy nobody can finish anything. If a slot is torn and something follows the ends, the copy is refused.
 - If something is missing that the slots or the rows have seen as confirmed, no command writes or cuts anything.
 - The tip only says that a newer `itl` is needed, in a way that all older versions refuse. It gets its name after
@@ -165,7 +176,7 @@ In the second format, whoever gets the lock also writes for those who wait for i
 programs wait for about as many syncs as two of them would alone, and everybody has a turn soon.
 
 - **A request** is a file in the folder `waiting`, which its owner keeps locked. If the owner is gone, nobody records it.
-- **A helper** judges each request by itself, as a group of its own, and writes all groups with the same two syncs. It takes
+- **A helper** judges each request by itself, as a group of its own, and writes all groups with the same sync. It takes
   up to 256 requests of at most 256 KB each. A refusal concerns only the request that it is about.
 - **The answer** is there before the write, with the head that it builds on, and a mark follows after the write. If the
   helper is killed in between, the owner looks whether that head was confirmed. So `added` is right in every case.
@@ -174,6 +185,8 @@ programs wait for about as many syncs as two of them would alone, and everybody 
   If a helper takes a request and then doesn't finish in time, the error says that it may be recorded or not.
 
 `Together` also keeps what a program knows about the history between two writes, as long as nobody else writes.
+If a program brings a lot at once, other threads read ahead, decode the requests, and check that every group reads back the
+same. Judging and writing stay in order, so that is what [limits the speed](../python/events.md#add-many-events-in-one-go).
 [`crowd.py`](../tools/crowd.py) lets many programs write at once, kills some of them at random and checks every answer:
 
 ```sh
@@ -205,8 +218,8 @@ In a full queue the name gets the ending `.lost`, and the losses of a session in
 There is no mark if the hook ends before it has read the project and the session, if not even an empty file can be
 created, or if a power loss takes the file as well. A file that `itl` cannot read stays, and `itl agents` counts it.
 
-This write takes a few milliseconds at any age of the history, plus the syncs: five in the first format, two in the
-[second](#the-second-format). On a slow disk the syncs are what an agent waits for at the end of a turn.
+This write takes a few milliseconds at any age of the history, and waits for the disk five times in the first format and
+once in the [second](#the-second-format). On a slow disk that is what an agent waits for at the end of a turn.
 
 The `agents` folder beside the histories has one file for each repository that is switched on. Its name hashes the
 shared Git folder's path, device and inode, so a clone or a moved repository starts switched off.

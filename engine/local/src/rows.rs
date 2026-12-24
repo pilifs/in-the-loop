@@ -143,9 +143,14 @@ pub(crate) fn table(rows: &Path, sorted: impl Iterator<Item = Result<Pair>>) -> 
 pub(crate) struct Line { pub from: u64, pub end: u64, pub head: Head, pub rows: Vec<Pair> }
 
 impl Line {
-    fn text(&self) -> String {
-        let body = serde_json::to_string(self).expect("rows always encode");
-        format!("{} {body}\n", digest_hex(sha256(body.as_bytes())))
+    /// Add this line to a text, with its digest in front.
+    pub fn put(&self, text: &mut Vec<u8>) {
+        let begin = text.len();
+        text.resize(begin + 65, b' ');
+        serde_json::to_writer(&mut *text, self).expect("rows always encode");
+        let digest = digest_hex(sha256(&text[begin + 65..]));
+        text[begin..begin + 64].copy_from_slice(digest.as_bytes());
+        text.push(b'\n');
     }
 
     pub fn read(text: &[u8]) -> Option<Self> {
@@ -163,15 +168,23 @@ impl Line {
         })
     }
 
+    /// Where the lines begin in a log that go on from this byte of the journal. Those before are not checked.
+    pub fn since(log: &[u8], end: u64) -> usize {
+        let from = |text: &[u8]| {
+            let digits = text.get(65..)?.strip_prefix(b"{\"from\":")?.split(|b| *b == b',').next()?;
+            std::str::from_utf8(digits).ok()?.parse::<u64>().ok()
+        };
+        log.split_inclusive(|b| *b == b'\n').take_while(|text| from(text).is_some_and(|from| from < end)).map(<[u8]>::len).sum()
+    }
+
     /// Add lines after the first `used` bytes of a log and return its new
     /// length. Never synced, since the journal can give them again.
-    pub fn write(path: &Path, used: u64, lines: &[Self]) -> Result<u64> {
+    pub fn write(path: &Path, used: u64, lines: &[u8]) -> Result<u64> {
         let mut file = open(path, true)?;
         file.set_len(used)?;
         file.seek(io::SeekFrom::End(0))?;
-        let text: String = lines.iter().map(Self::text).collect();
-        file.write_all(text.as_bytes())?;
-        Ok(used + text.len() as u64)
+        file.write_all(lines)?;
+        Ok(used + lines.len() as u64)
     }
 }
 
@@ -191,6 +204,15 @@ impl Layers {
     }
 
     pub fn add(&mut self, rows: impl IntoIterator<Item = Pair>) { self.recent.extend(rows); }
+
+    /// Use these tables, which have some of the recent rows too. A table that stays keeps what was read from it.
+    pub fn go_on(&mut self, tables: &[Listing]) -> Result<()> {
+        let have = |listing: &Listing| self.tables.iter().position(|table| table.listing() == listing);
+        let mut new = tables.iter().filter(|listing| have(listing).is_none()).map(|listing| Table::open(&self.dir, listing)).collect::<Result<Vec<_>>>()?;
+        new.append(&mut self.tables);
+        self.tables = tables.iter().filter_map(|listing| new.iter().position(|table| table.listing() == listing).map(|at| new.swap_remove(at))).collect();
+        Ok(())
+    }
 
     pub fn get(&self, key: &str) -> Result<Option<Box<RawValue>>> {
         if let Some(cell) = self.recent.get(key) { return Ok(cell.clone()); }

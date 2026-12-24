@@ -27,7 +27,7 @@ use payload::Payloads;
 pub use payload::{DETAIL, APPLICATION, MissingPayload, PAYLOAD_LIMIT};
 pub mod upkeep;
 mod waiting;
-pub use waiting::Together;
+pub use waiting::{Asked, Together};
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -230,7 +230,7 @@ pub trait Known {
     fn payload(&self, digest: [u8; 32]) -> Result<Vec<u8>>;
     /// Stage shared bytes once. Each record in this group has its own ID
     /// and cause, even when it shares the payload with another record.
-    fn stage_attachment(&self, topic: u32, bytes: &[u8]) -> Result<impl Fn(Id, Id) -> Record + use<Self>>;
+    fn stage_attachment(&self, topic: u32, bytes: Vec<u8>) -> Result<impl Fn(Id, Id) -> Record + use<Self>>;
     /// Return the committed head. A speculative view never escapes, so this consumes the handle even on error.
     fn append_with_head(self, rows: Vec<Record>) -> Result<Head> where Self: Sized;
 }
@@ -238,13 +238,19 @@ pub trait Known {
 /// Every group has to fit in a frame. Check the product limit before persisting any intent. Half a v1
 /// frame leaves ample room for offsets and up to 4096 unit receipts.
 fn group_of(rows: Vec<Record>) -> Result<Vec<Event<Record>>> {
+    const MOST: usize = 8 * 1024 * 1024;
     if rows.is_empty() { return Err("no observations to append".into()); }
     let events: Vec<_> = rows.into_iter().map(|input| Event { run: 0, input }).collect();
-    if events.len() > MAX_RECORDS || serde_json::to_vec(&events)?.len() > 8 * 1024 * 1024 {
+    // Only a commit with many parents can make a large record, so nearly no group has to be measured.
+    let parents: usize = events.iter().map(|event| if let Fact::Observed { parents, .. } = &event.input.fact { parents.len() } else { 0 }).sum();
+    if events.len() > MAX_RECORDS || events.len() * PLAIN + parents * 67 > MOST && serde_json::to_vec(&events)?.len() > MOST {
         return Err("batch exceeds 4096 observations or 8 MiB".into());
     }
     Ok(events)
 }
+
+/// No record takes more bytes in a group, apart from the parents of a commit.
+const PLAIN: usize = 512;
 
 // A reader keeps an open file until detached, even for an earlier revision.
 enum Access {
@@ -263,6 +269,8 @@ pub struct Store {
     lock: Option<File>,
     access: Access,
     payloads: Payloads,
+    /// One of the slots with the confirmed ends is damaged.
+    torn: bool,
     resume: Option<LocalResume<Archive>>,
     revision: Option<String>,
     index: Owner<Index>,
@@ -307,8 +315,12 @@ impl Captured {
         Ok(Self { head, file, length: meta.len(), older: None })
     }
 
-    /// Where the file ends now. Others can add to it.
-    fn end(&self) -> io::Result<u64> { Ok(self.file.metadata()?.len() + self.older.as_ref().map_or(0, |(_, begin)| *begin)) }
+    /// Whether somebody has begun to write behind this. That starts with its length, and zeros were only written ahead.
+    fn goes_on(&self) -> io::Result<bool> {
+        let (mut next, begin) = ([0; 4], self.older.as_ref().map_or(0, |(_, begin)| *begin));
+        self.file.read_at(&mut next, self.length - begin)?;
+        Ok(next != [0; 4])
+    }
 
     fn reader(&self) -> Prefix<'_> { self.reader_at(0) }
 
@@ -465,6 +477,26 @@ pub fn mentions(root: &Path, ids: &[Id]) -> Result<(usize, Vec<PathBuf>)> {
         if hit { found.push(dir); }
     }
     Ok((searched, found))
+}
+
+#[test]
+fn a_group_is_measured_if_it_could_be_too_large() {
+    let (id, longest) = (Id(u128::MAX), Oid::try_from("f".repeat(64)).unwrap());
+    let seen = |parents| Fact::Observed { commit: longest.clone(), parents: vec![longest.clone(); parents] };
+    let facts = [
+        seen(0), Fact::Session { agent: itl_standard::Agent { id, client: itl_standard::Client::Claude } },
+        Fact::Started { session: id, at_ms: u64::MAX, base: Some(longest.clone()), instructions: Some([255; 32]) },
+        Fact::Finished { invocation: id, outcome: itl_standard::Outcome::Signal(i32::MIN) }, Fact::Linked { session: id, commit: longest.clone() },
+        Fact::Withdrawn { assertion: id }, Fact::Gap { invocation: id }, Fact::Extension { topic: u32::MAX, cause: id, sha256: [255; 32] },
+    ];
+    let group = |facts: Vec<Fact>| group_of(facts.into_iter().map(|fact| Record::new(id, itl_standard::Source::Extension, fact)).collect());
+    let size = |facts| serde_json::to_vec(&group(facts).unwrap()).unwrap().len();
+    for fact in facts { assert!(size(vec![fact.clone(); 2]) - size(vec![fact.clone()]) <= PLAIN, "{fact:?}"); }
+    assert_eq!(size(vec![seen(9)]) - size(vec![seen(8)]), 67);
+    // The largest that fits, and one more parent.
+    let most = (8 * 1024 * 1024 - size(vec![seen(0)]) + 1) / 67;
+    assert!(group(vec![seen(most)]).is_ok() && group(vec![seen(most + 1)]).is_err());
+    assert!(group(vec![Fact::Gap { invocation: id }; MAX_RECORDS]).is_ok() && group(vec![Fact::Gap { invocation: id }; MAX_RECORDS + 1]).is_err());
 }
 
 #[test]
@@ -682,11 +714,10 @@ impl Store {
 
     fn lock_live(dir: PathBuf) -> Result<Self> { Ok(Self::live(dir)?.released()) }
 
-    /// Whether a writer of the second format has left something behind the confirmed ends.
+    /// Whether a writer of the second format has left something behind the confirmed ends, or a damaged slot.
     fn unsettled(&self) -> Result<bool> {
-        let more = |file: &Captured| Ok::<_, io::Error>(file.end()? > file.length);
         Ok(match (&self.access, &self.payloads.file) {
-            (Access::Reader(journal), Some(payloads)) => more(journal)? || more(payloads)?,
+            (Access::Reader(journal), Some(payloads)) => self.torn || journal.goes_on()? || payloads.goes_on()?,
             _ => false,
         })
     }
@@ -699,34 +730,34 @@ impl Store {
 
     fn under(dir: PathBuf, lock: Option<File>, write: bool) -> Result<Self> {
         let stream = dir.file_name().and_then(|p| p.to_str()).ok_or("missing stream ID")?.to_owned();
-        let (access, payloads) = match &lock {
+        let (access, payloads, torn) = match &lock {
             Some(lock) => Self::access(&dir, &stream, write, lock)?,
-            None => (Access::Empty, Payloads::first(&dir)),
+            None => (Access::Empty, Payloads::first(&dir), false),
         };
-        Ok(Self { dir, stream, lock, access, payloads, resume: None, revision: None, index: Owner::new(Index, 1) })
+        Ok(Self { dir, stream, lock, access, payloads, torn, resume: None, revision: None, index: Owner::new(Index, 1) })
     }
 
-    fn access(dir: &Path, stream: &str, write: bool, lock: &File) -> Result<(Access, Payloads)> {
+    fn access(dir: &Path, stream: &str, write: bool, lock: &File) -> Result<(Access, Payloads, bool)> {
         let path = dir.join("events");
         let first = Payloads::first(dir);
         match Found::load(dir, stream)? {
-            Found::Nothing if write => Ok((Access::Writer { head: None, ends: None }, first)),
-            Found::Nothing => Ok((Access::Empty, first)),
+            Found::Nothing if write => Ok((Access::Writer { head: None, ends: None }, first, false)),
+            Found::Nothing => Ok((Access::Empty, first, false)),
             Found::First(mut tip) => {
                 if !write {
                     if !tip.pending.is_empty() { return Err(Unfinished.into()); }
-                    return Ok((Access::Reader(Captured::open(&path, tip.head)?), first));
+                    return Ok((Access::Reader(Captured::open(&path, tip.head)?), first, false));
                 }
                 if !tip.pending.is_empty() { reconcile(dir, stream, lock, &mut tip)?; }
-                Ok((Access::Writer { head: Some(tip.head), ends: None }, first))
+                Ok((Access::Writer { head: Some(tip.head), ends: None }, first, false))
             }
             Found::Second(mut ends) => {
                 if write { ends = ends.settled::<Archive>(dir)?; }
                 // Somebody could have been told of what is there.
                 if ends.torn && !write && ends.unsettled(dir)? { return Err(Unfinished.into()); }
                 let payloads = Payloads::second(dir, &ends)?;
-                if !write { return Ok((Access::Reader(ends.part(dir, Part::Events)?), payloads)); }
-                Ok((Access::Writer { head: Some(ends.head.clone()), ends: Some(ends) }, payloads))
+                if !write { return Ok((Access::Reader(ends.part(dir, Part::Events)?), payloads, ends.torn)); }
+                Ok((Access::Writer { head: Some(ends.head.clone()), ends: Some(ends) }, payloads, false))
             }
         }
     }
@@ -810,7 +841,7 @@ impl Store {
             None => commit(&self.dir, lock, &Tip { head: before, pending }, end, &frame, &after)?,
             Some(ends) => {
                 let (payloads, _) = self.payloads.take(&pending, ends.payloads, |digest| self.payloads.sound(self.payloads.place(digest)?, digest))?;
-                ends.commit(&self.dir, &frame, &payloads, &after)?;
+                ends.commit(&self.dir, &[&frame], &[&payloads], &after)?;
             }
         }
         Ok(after)
@@ -829,7 +860,7 @@ impl Known for Store {
     fn parents(&self, commit: &Oid) -> Result<Option<Vec<Oid>>> { Ok(self.view().parents(commit).map(<[Oid]>::to_vec)) }
     fn invocation(&self, id: Id) -> Result<Option<Invocation>> { Ok(self.view().invocation(id).cloned()) }
     fn payload(&self, digest: [u8; 32]) -> Result<Vec<u8>> { Store::payload(self, digest) }
-    fn stage_attachment(&self, topic: u32, bytes: &[u8]) -> Result<impl Fn(Id, Id) -> Record + use<>> { Store::stage_attachment(self, topic, bytes) }
+    fn stage_attachment(&self, topic: u32, bytes: Vec<u8>) -> Result<impl Fn(Id, Id) -> Record + use<>> { Store::stage_attachment(self, topic, bytes) }
     fn append_with_head(self, rows: Vec<Record>) -> Result<Head> { Store::append_with_head(self, rows) }
 }
 
@@ -915,7 +946,7 @@ fn readers_pin_their_own_prefix_while_writers_continue() {
     let open = || Store::lock(dir.clone(), true).unwrap().indexed().unwrap().0;
     let empty = Store::lock(dir.clone(), false).unwrap().indexed().unwrap().0;
     assert_eq!(empty.count(), 0);
-    assert!(empty.stage_attachment(DETAIL, b"no writer").is_err());
+    assert!(empty.stage_attachment(DETAIL, b"no writer".to_vec()).is_err());
     let probe = File::open(&dir).unwrap();
     probe.try_lock().unwrap();
     probe.unlock().unwrap();
@@ -943,12 +974,12 @@ fn readers_pin_their_own_prefix_while_writers_continue() {
     assert_eq!(earlier.history().unwrap().head(), &first);
     assert_eq!(Store::offline_history(dir.clone()).unwrap().head(), &last);
     assert_eq!(empty.count(), 0);
-    assert!(reader.stage_attachment(DETAIL, b"read only").is_err());
+    assert!(reader.stage_attachment(DETAIL, b"read only".to_vec()).is_err());
     assert!(reader.append(vec![session(261)]).is_err());
     let pinned = earlier.detach().unwrap().detach().unwrap();
     assert!(pinned.history().is_err());
     assert!(pinned.view().session(Id(2)).is_some());
-    assert!(pinned.stage_attachment(DETAIL, b"detached").is_err());
+    assert!(pinned.stage_attachment(DETAIL, b"detached".to_vec()).is_err());
     assert!(pinned.append(vec![session(4)]).is_err());
     assert!(open().detach().is_err());
     assert!(!fs::read_dir(&dir).unwrap().any(|p| p.unwrap().file_name().as_bytes().starts_with(b"data-")));

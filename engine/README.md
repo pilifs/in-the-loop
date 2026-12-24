@@ -867,6 +867,7 @@ Treat a lost acknowledgement as uncertain. Inspect the original storage before a
 * `History::into_revision(sha256)` consumes a verified full history and retains the original groups and receipts through that committed head. It rebuilds the owner at the selected boundary. Unknown revisions fail. An earlier revision gives no authority to change the journal on disk.
 
 The v1 frame is a little-endian u32 payload length, up to 16 MiB of payload, then 64 lowercase ASCII hex digits of its [SHA-256](src/digest/sha256.rs).
+On an x86 processor with instructions for SHA-256, the [sha crate](sha/src/lib.rs) uses them. That takes one unsafe call, and the engine's tests compare it with the portable code.
 The first payload is compact JSON `["itl-journal/v1", identity, rule]`.
 Each subsequent payload begins with `[parentSha256, firstOffset, events]`, followed by one `[decision, effects]` per event and one `[slot, state]` per touched slot in ascending order.
 LF separates rows with no trailing LF.
@@ -876,6 +877,7 @@ The parent digest commits to the exact preceding bytes, including batch boundari
 Keep the rule, configuration, slot mapping and encoding stable for the revision. Use lossless deterministic serializers and sorted maps.
 Before committing inputs or returning a snapshot pin, the writer decodes the values and checks both value equality and the exact re-encoded bytes.
 The first check catches fields skipped by the codec. The second catches a decoder that normalizes a signed zero.
+A host that makes groups with [`tail::draft`](src/journal/tail.rs) calls `tail::check` for this itself, before it writes them. Several threads can then check several groups.
 Receipts take ownership of the serialized effects. The rule can emit requests that do not implement `Clone`.
 Recovery discards those values unless a caller requests the history or outstanding effects.
 Rules still own the meaning of their values and must exclude mutable shared state and lossy formats.

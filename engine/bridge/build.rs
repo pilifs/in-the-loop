@@ -17,9 +17,9 @@ fn sources(dir: &Path, files: &mut Vec<String>) {
 
 fn main() {
     let mut files: Vec<_> = [
-        "../Cargo.lock", "../Cargo.toml", "Cargo.toml", "build.rs"
+        "../Cargo.lock", "../Cargo.toml", "../sha/Cargo.toml", "Cargo.toml", "build.rs"
     ].into_iter().map(str::to_owned).collect();
-    for dir in ["../src", "src"] {
+    for dir in ["../src", "../sha/src", "src"] {
         println!("cargo:rerun-if-changed={dir}");
         sources(Path::new(dir), &mut files);
     }

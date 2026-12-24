@@ -8,7 +8,7 @@ use itl_engine::{journal::{segments::Group, tail::{self, Groups}, Head, Identity
 use itl_standard::{apply, Agent, Archive, Decision, Fact, Id, Invocation, Oid, Outcome, Present, Record, Source};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::value::{to_raw_value, RawValue};
-use std::{borrow::Cow, collections::{BTreeMap, HashSet}, fs::File, io::{BufReader, Read}, path::{Path, PathBuf}, rc::Rc};
+use std::{borrow::Cow, cell::Cell, collections::{BTreeMap, HashSet}, fs::File, io::{BufReader, Read}, path::{Path, PathBuf}, rc::Rc};
 
 /// What became of a record. Most questions need no more.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -41,7 +41,14 @@ struct Boundary(u64, u64, bool);
 /// Rows hold places and never a second copy of what the journal says.
 mod keys {
     use super::{Id, Oid};
-    pub fn record(id: Id) -> String { format!("r{id}") }
+    use std::fmt::Write;
+    /// Each event needs this a few times, and `format!` would take longer than the lookup.
+    pub fn record(id: Id) -> String {
+        let mut key = String::with_capacity(33);
+        key.push('r');
+        write!(key, "{id}").expect("a string takes everything");
+        key
+    }
     pub fn state(invocation: Id) -> String { format!("i{invocation}") }
     pub fn commit(id: &Oid) -> String { format!("c{id}") }
     pub fn agent(id: Id) -> String { format!("a{id}") }
@@ -79,7 +86,7 @@ fn pairs(rows: Changed) -> Vec<Pair> { rows.into_iter().map(|(key, cell)| (key, 
 
 impl Subject for Archive {
     const RULE: Self = Archive;
-    const ROWS: u32 = 1;
+    const ROWS: u32 = 2;
     const RETURNS: bool = true;
     type Beside = Rc<Payloads>;
     type Said = Group<Record>;
@@ -98,6 +105,8 @@ impl Subject for Archive {
         Ok(Rc::new(match ends { Some(ends) => Payloads::second(dir, ends)?, None => Payloads::first(dir) }))
     }
 
+    fn after(payloads: &Rc<Payloads>, ends: &Ends) -> Result<Rc<Payloads>> { Ok(Rc::new(payloads.after(ends)?)) }
+
     fn forget(payloads: &Rc<Payloads>) { payloads.clear() }
 
     fn said(_: u64, group: Group<Record>) -> rows::Result<Group<Record>> { Ok(group) }
@@ -105,8 +114,9 @@ impl Subject for Archive {
     fn rows(past: &Past<Self>, all: impl FnOnce(&mut Each<Self>) -> rows::Result<()>) -> rows::Result<Vec<Pair>> {
         let mut rows = Changed::new();
         all(&mut |at, group| {
-            past.enter(&mut rows, at, &group.events)?;
-            end_group(&mut rows, at, &group.events, &group.head, group.end)
+            let (_, mixed) = past.enter(&mut rows, at, &group.events)?;
+            end_group(&mut rows, &group.events, &group.head, Boundary(group.head.next, group.end, mixed));
+            Ok(())
         })?;
         Ok(pairs(rows))
     }
@@ -129,11 +139,13 @@ impl Subject for Archive {
 
 impl Past<Archive> {
     /// Judge the records of a group that begins at `at`, over the rows that
-    /// earlier groups changed.
-    fn enter(&self, rows: &mut Changed, at: u64, group: &[Event<Record>]) -> rows::Result<Vec<Decision>> {
-        let mut draft = Draft { past: self, rows, at, group, new: false };
-        group.iter().map(|Event { input: record, .. }| {
+    /// earlier groups changed. Also returns whether some of its extensions do
+    /// not count, see [Boundary].
+    fn enter(&self, rows: &mut Changed, at: u64, group: &[Event<Record>]) -> rows::Result<(Vec<Decision>, bool)> {
+        let (mut draft, mut mixed) = (Draft { past: self, rows, at, group, new: false, last: Cell::new(None) }, false);
+        let decisions = group.iter().map(|Event { input: record, .. }| {
             let decision = apply(&mut draft, record)?;
+            let mut counts = false;
             if std::mem::take(&mut draft.new) {
                 let kind = match (decision, &record.fact) {
                     (Decision::Opaque, _) => Kind::Extension,
@@ -150,27 +162,19 @@ impl Past<Archive> {
                     _ => Kind::Seen,
                 };
                 put(draft.rows, keys::record(record.id), &Place(at, kind));
+                counts = kind == Kind::Extension;
             }
+            mixed |= !counts && matches!(record.fact, Fact::Extension { .. });
             Ok(decision)
-        }).collect()
+        }).collect::<rows::Result<_>>()?;
+        Ok((decisions, mixed))
     }
 }
 
-/// The rows about a group that begins at `at`, once those about its records are there.
-fn end_group(rows: &mut Changed, at: u64, group: &[Event<Record>], head: &Head, end: u64) -> rows::Result<()> {
+/// The rows about a group, once those about its records are there.
+fn end_group(rows: &mut Changed, group: &[Event<Record>], head: &Head, boundary: Boundary) {
     for (session, launch) in hook_launches(group) { put(rows, keys::launch(session), &launch); }
-    let mut mixed = false;
-    let mut ids = HashSet::new();
-    for Event { input: record, .. } in group {
-        if !matches!(record.fact, Fact::Extension { .. }) { continue; }
-        let place: Option<Place> = match rows.get(&keys::record(record.id)) {
-            Some(cell) => Some(past::parse(cell)?),
-            None => None,
-        };
-        mixed |= !ids.insert(record.id) || !place.is_some_and(|Place(from, kind)| from == at && kind == Kind::Extension);
-    }
-    put(rows, keys::head(&head.sha256).expect("a full digest"), &Boundary(head.next, end, mixed));
-    Ok(())
+    put(rows, keys::head(&head.sha256).expect("a full digest"), &boundary);
 }
 
 /// The present as of the record that is judged next.
@@ -181,6 +185,8 @@ struct Draft<'a> {
     group: &'a [Event<Record>],
     /// The record was not delivered before.
     new: bool,
+    /// The last one that somebody asked about. Many in a row name the same cause, and what became of it never changes.
+    last: Cell<Option<(Id, Kind)>>,
 }
 
 impl Draft<'_> {
@@ -202,7 +208,10 @@ impl Draft<'_> {
     }
 
     fn kind(&self, id: Id) -> rows::Result<Option<Kind>> {
-        Ok(self.cell::<Place>(&keys::record(id))?.map(|Place(_, kind)| kind))
+        if let Some((_, kind)) = self.last.get().filter(|(last, _)| *last == id) { return Ok(Some(kind)); }
+        let kind = self.cell::<Place>(&keys::record(id))?.map(|Place(_, kind)| kind);
+        self.last.set(kind.map(|kind| (id, kind)));
+        Ok(kind)
     }
 }
 
@@ -330,11 +339,12 @@ impl Lookup {
         let past = &self.past;
         let pending = super::group_of(records)?;
         let mut rows = Changed::new();
-        if !past.enter(&mut rows, past.end, &pending)?.into_iter().all(super::sound) {
+        let (decisions, mixed) = past.enter(&mut rows, past.end, &pending)?;
+        if !decisions.into_iter().all(super::sound) {
             return Err("conflicting or unsupported observation".into());
         }
         let frame = self.frame(&pending)?;
-        end_group(&mut rows, past.end, &pending, &frame.1, past.end + frame.0.len() as u64)?;
+        end_group(&mut rows, &pending, &frame.1, Boundary(frame.1.next, past.end + frame.0.len() as u64, mixed));
         let confirmed = self.ends.as_ref().map_or(0, |ends| ends.payloads);
         let place = confirmed + self.ready.iter().map(|ready| ready.payloads.len() as u64).sum::<u64>();
         let (payloads, places) = past.beside.take(&pending, place, |digest| match past.cell(&keys::payload(digest))? {
@@ -360,7 +370,7 @@ impl Lookup {
             bytes.extend(tail::sealed(&payload::load(&past.dir, *digest)?)?);
         }
         if rows.is_empty() { return Ok(()); }
-        let ends = ends.commit(&past.dir, &[], &bytes, &past.head)?;
+        let ends = ends.commit(&past.dir, &[], &[&bytes], &past.head)?;
         put(&mut rows, keys::PAYLOADS.into(), &ends.payloads);
         self.past.beside = Archive::beside(&self.past.dir, Some(&ends))?;
         self.ends = Some(ends);
@@ -372,6 +382,7 @@ impl Lookup {
     /// Write all groups that are prepared. Drop the handle if this fails, since the next writer has to look what is there.
     pub fn confirm(&mut self) -> Result<()> {
         if self.ends.is_some() { return self.write(); }
+        self.check()?;
         let ready = std::mem::take(&mut self.ready);
         let (Some(last), Some(lock), dir) = (ready.last(), &self.lock, &self.past.dir) else { return Ok(()) };
         for past::Ready { from, before, group, frame, .. } in &ready {
@@ -393,7 +404,7 @@ impl Lookup {
 
     /// Find the first record of a group for which `pick` has an answer.
     fn find<T>(&self, at: u64, pick: impl FnMut(&Record) -> Option<T>) -> rows::Result<T> {
-        Draft { past: &self.past, rows: &mut Changed::new(), at: u64::MAX, group: &[], new: false }.find(at, pick)
+        Draft { past: &self.past, rows: &mut Changed::new(), at: u64::MAX, group: &[], new: false, last: Cell::new(None) }.find(at, pick)
     }
 
     /// The launch that a session's hooks reported last.
@@ -520,7 +531,7 @@ impl Known for Lookup {
         }
     }
 
-    fn stage_attachment(&self, topic: u32, bytes: &[u8]) -> Result<impl Fn(Id, Id) -> Record + use<>> {
+    fn stage_attachment(&self, topic: u32, bytes: Vec<u8>) -> Result<impl Fn(Id, Id) -> Record + use<>> {
         if !self.writable() { return Err("read-only store".into()); }
         self.past.beside.stage(topic, bytes)
     }

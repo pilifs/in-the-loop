@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-24T02:26:53.245Z",
-  "duration_seconds": 66706,
+  "ended": "2026-12-24T05:44:44.349Z",
+  "duration_seconds": 78578,
   "stats": {
     "turns": 24,
-    "api_calls": 647,
-    "tool_calls": 960,
-    "tool_errors": 17,
-    "compactions": 9,
+    "api_calls": 857,
+    "tool_calls": 1206,
+    "tool_errors": 18,
+    "compactions": 11,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 1346,
-      "output_tokens": 1595496,
-      "cache_read_input_tokens": 220448269,
-      "cache_creation_input_tokens": 4722168
+      "input_tokens": 1768,
+      "output_tokens": 1974559,
+      "cache_read_input_tokens": 295544002,
+      "cache_creation_input_tokens": 5773377
     }
   },
   "tools": {
-    "Bash": 926,
+    "Bash": 1170,
     "SendMessage": 8,
-    "ToolSearch": 7,
+    "ToolSearch": 8,
     "Write": 7,
     "Read": 6,
-    "TaskStop": 4,
+    "TaskStop": 5,
     "Agent": 1,
     "ListAgents": 1
   },
@@ -177,24 +177,52 @@
     {
       "index": 9,
       "started": "2026-12-24T01:48:20.653Z",
-      "ended": "2026-12-24T02:26:53.245Z",
+      "ended": "2026-12-24T02:43:38.447Z",
       "turns": 0,
-      "api_calls": 82,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 166,
-        "output_tokens": 115141,
-        "cache_read_input_tokens": 24395914,
-        "cache_creation_input_tokens": 412303
+        "input_tokens": 218,
+        "output_tokens": 188597,
+        "cache_read_input_tokens": 37233912,
+        "cache_creation_input_tokens": 544963
       },
-      "peak_context_tokens": 433854
+      "peak_context_tokens": 566514
+    },
+    {
+      "index": 10,
+      "started": "2026-12-24T02:43:40.253Z",
+      "ended": "2026-12-24T04:12:37.118Z",
+      "turns": 0,
+      "api_calls": 95,
+      "usage": {
+        "input_tokens": 190,
+        "output_tokens": 200462,
+        "cache_read_input_tokens": 36138883,
+        "cache_creation_input_tokens": 542745
+      },
+      "peak_context_tokens": 564296
+    },
+    {
+      "index": 11,
+      "started": "2026-12-24T04:12:38.150Z",
+      "ended": "2026-12-24T05:44:44.349Z",
+      "turns": 0,
+      "api_calls": 89,
+      "usage": {
+        "input_tokens": 180,
+        "output_tokens": 105145,
+        "cache_read_input_tokens": 26118852,
+        "cache_creation_input_tokens": 375804
+      },
+      "peak_context_tokens": 397355
     }
   ],
   "log": {
-    "sha256": "c3fcbac3d2cbe6d69945f4e7d95d1247086bea542eb6571f5ac474ca6763817a",
-    "bytes": 10521030,
-    "lines": 6609,
+    "sha256": "374edebb3489bfd095293bcf62388e8cf5406aa369787b5bc536db6ad7c32f37",
+    "bytes": 12754693,
+    "lines": 8296,
     "gzip_bytes": null,
-    "cutId": "e0b0dff3d13427beae1885dcb643d9f3717f5734b5a54b5009e5289263a2d0b4",
+    "cutId": "15d328853f308fde67ff7617e9a22ec362b0b855f284b3eff66279dbc0b3d211",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -325,6 +353,14 @@
       "summary": "Keep the shared journal like a checkout's history",
       "body": "The journal that all checkouts share, itl work, had a storage of its own: a file for each 512 entries, one sync per request, and one request per write. So 32 programs that wrote at once got 176 requests a second, and some waited 1.3 seconds. It now has the second format of a checkout's history, without payloads, and one storage core keeps both. A Subject in past.rs says what is different about each.\n\nRequests that wait at the same moment share their two syncs. On the data disk 32 writers now get 2,416 requests a second and wait 58 ms at most, and on the busy system disk 588 instead of 59. A single writer takes 2.6 instead of 3.9 ms on the data disk, and 8.1 instead of 7.4 on the system disk, because of the second sync. itl work apply --stream and Work.writer() in Python keep one program open for many requests, 1.0 ms each.\n\nitl work upgrade moves the journal of an older itl. The entries, heads and answers stay the same, the old files stay in journal-1, and no older itl can use the journal after that. itl work pack compresses the older part. Older backups can still be checked and restored. Nothing uses the shared journal yet except a private trial, which needs the upgrade once this is installed.\n\nA new table for lookups is now made without a lock, and the next writer goes on from it. Whoever made one had waited up to 1.4 seconds for the lock just to put it in place. This also helps the history of a checkout. The daily backup no longer keeps the lock of a shared journal while it compresses it.\n\nChecked with 149,218 simulated power cuts, with 42,000 requests of up to 48 programs of which a fifth were killed, with 4,137 comparisons with the installed itl in each of three forms, and by moving journals that the installed itl wrote, also while it was writing. The simulator found three mistakes: a half-done rename stopped the upgrade, a new journal had an empty second slot, and a program that ended early lost its message in both Python clients. All are fixed and have tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c3fcbac3d2cbe6d69945f4e7d95d1247086bea542eb6571f5ac474ca6763817a"
+    },
+    {
+      "change_id": "lnlrkrroyvvxprsxwrkumrpnnpwzwppv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Wait for the disk once per itl write, and import far faster",
+      "body": "In the second format a write synced its content and then the slot that confirms it. Now it syncs its content together with the slot of the write before, and does not wait for its own. One of the two slots is always on the disk, and any older one still leads to everything that was confirmed, since content is never taken away. Small writes put zeros behind them, so that the next ones change no file size. One event takes 2.1 ms instead of 2.9 on the data disk and 4.8 instead of 10 on the system disk. 32 programs at once get 1.6 to 1.8 times as much done, in a checkout's history and in the shared journal.\n\nImports through `itl events append --stream` take a fifth of the time. Digests use the processor's own instructions, in the new crate itl-sha with the engine's one unsafe call. Each table of rows has a filter that says which keys it does not have, so the rows moved to rows-2, and each history makes them once more after the update. Other threads read ahead, decode, check that each group reads back the same, and make new tables. Judging and writing stay in order. One history took 101,000 events of 1.4 KB per second for a minute, and eight took 900,000 events of 450 bytes per second for 27 seconds. An append takes the same time with 1,000, 100,000 and a million events before it.\n\nThe power-cut simulator now also tears writes in place into parts of 64 bytes. Before that it did not notice a version that left out the sync of the slot before. All 21 scenarios ran on 529,553 disks, with 1,081 kills and 280 failed syncs, and nothing that was confirmed was lost. Crowds got 119,721 answers with 31,251 programs killed in between, none of them wrong. 3 x 4,137 comparisons with the installed itl on private copies of 92 journals showed no difference.\n\nA correction to the message of the commit before: the simulator found two mistakes there, not three. A test run under load found the third one, in the Python clients.\n\nThis is not landed and not installed, and no real history was changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "374edebb3489bfd095293bcf62388e8cf5406aa369787b5bc536db6ad7c32f37"
     }
   ],
   "logs": {
@@ -451,6 +487,15 @@
       "lines": 6609,
       "gzip_bytes": null,
       "cutId": "e0b0dff3d13427beae1885dcb643d9f3717f5734b5a54b5009e5289263a2d0b4",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "374edebb3489bfd095293bcf62388e8cf5406aa369787b5bc536db6ad7c32f37": {
+      "url": null,
+      "bytes": 12754693,
+      "lines": 8296,
+      "gzip_bytes": null,
+      "cutId": "15d328853f308fde67ff7617e9a22ec362b0b855f284b3eff66279dbc0b3d211",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
       "generation": 1
     }

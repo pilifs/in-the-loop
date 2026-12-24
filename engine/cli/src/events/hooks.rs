@@ -1,8 +1,7 @@
 //! Agent sessions as the client's own hooks report them. A hook puts one event into a queue and is done.
 //! The queue goes into the history when a session starts, after each turn, and when it gets long.
 //!
-//! This keeps tool calls fast while the history is small enough to read again for each write. Before any
-//! serious release that write has to get much cheaper, see "The queue for agents" in
+//! So a tool call never waits for the disk or for another writer, see "The queue for agents" in
 //! engine/local/README.md.
 mod agy;
 #[cfg(all(feature = "inbox-lab", target_os = "linux"))]
@@ -12,7 +11,7 @@ mod claude;
 mod codex;
 pub(crate) use caller::{asker, caller, Asker, Caller};
 
-use super::{identity, stage, unpack, visit, Event};
+use super::{identity, stage, unpack, visit, Event, Events};
 use crate::{observed, Result};
 use itl_adapters::{git, Commit};
 use itl_engine::{journal, sha256};
@@ -443,7 +442,7 @@ fn records(store: &Lookup, queued: Vec<Queued>) -> Result<Vec<Record>> {
     // Status takes the client's time from the last pack, even for an interleaving like A, B, A.
     let mut sessions: Vec<_> = sessions.into_iter().collect();
     sessions.sort_unstable_by_key(|(_, (last, _))| *last);
-    for (session, (_, events)) in sessions { stage(store, session, None, events, &mut rows)?; }
+    for (session, (_, events)) in sessions { stage(store, session, None, &Events::of(events)?, &mut rows)?; }
     Ok(rows)
 }
 

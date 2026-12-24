@@ -9,7 +9,7 @@ fn add(dir: &Path, n: u64, size: usize) {
     if n == 0 { event(dir, 0).unwrap(); }
     let open = writer(dir);
     let text = format!("[{n},\"{}\"]", (0..size).map(|i| char::from(b'a' + (i * i % 23) as u8)).collect::<String>());
-    let record = open.stage_attachment(APPLICATION, text.as_bytes()).unwrap()(id(1000 + n), id(1));
+    let record = open.stage_attachment(APPLICATION, text.into()).unwrap()(id(1000 + n), id(1));
     open.append_with_head(vec![record]).unwrap();
 }
 

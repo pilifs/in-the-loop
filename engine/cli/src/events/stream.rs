@@ -1,9 +1,9 @@
 //! One immutable provider stream per invocation, observed or declared.
 //! The commitment, bounds, matching and append rules are common to all formats.
-use super::{agy, claude, codex, records, Event, Literal};
+use super::{agy, claude, codex, records, Event, Events, Literal};
 use crate::Result;
-use itl_local::{Known, Lookup, MAX_RECORDS};
-use itl_standard::{Id, Outcome, Record};
+use itl_local::{Known, Lookup, APPLICATION, MAX_RECORDS};
+use itl_standard::{Fact, Id, Outcome, Record};
 use serde_json::{Map, Value};
 use std::{collections::HashMap, io::{self, Read, Write}};
 
@@ -78,7 +78,7 @@ impl Observation {
         let reason = if parsed.is_err() { "invalid or incomplete stream" } else { "could not record this edition" };
         let result = parsed.and_then(|events| {
             check(store, invocation, source)?;
-            super::stage(store, invocation, None, events, &mut staged)?;
+            super::stage(store, invocation, None, &Events::of(events)?, &mut staged)?;
             Ok(())
         });
         let warning = if let Err(error) = result {
@@ -87,7 +87,7 @@ impl Observation {
             let mut failure = event(source, format!("{invocation}/stdout"), "ToolCaptureFailed", invocation);
             failure.data.insert("reason".into(), reason.into());
             staged.clear();
-            if let Err(e) = super::stage(store, invocation, None, vec![failure], &mut staged) {
+            if let Err(e) = Events::of(vec![failure]).and_then(|failure| super::stage(store, invocation, None, &failure, &mut staged)) {
                 return Some(format!("{error}, failure record unavailable ({e})"));
             }
             Some(error.to_string())
@@ -142,12 +142,23 @@ impl Format {
         }
         let mut root = event(source, invocation.to_string(), "TurnImported", invocation);
         root.data.insert("basis".into(), "declared".into());
-        let rows = stream.parse(root, invocation, &bytes, MAX_RECORDS - 2)?;
+        let mut events = stream.parse(root, invocation, &bytes, MAX_RECORDS - 2)?;
         drop(bytes);
-        let id = rows[0].id()?;
+        let id = events[0].id()?;
         let root = itl_adapters::git::root(&std::env::current_dir()?)?;
         let mut store = Lookup::writer(&root)?;
-        let (added, rows) = records(&root, &store, rows, Some((invocation, source)), None)?;
+        check(&store, invocation, source)?;
+        // An identical later declaration can verify an observed stream,
+        // never extend it or change its basis.
+        let observed = matches!(store.record(id)?.map(|r| r.fact),
+            Some(Fact::Extension { topic: APPLICATION, cause, .. }) if cause == invocation);
+        let (added, rows) = if observed {
+            events[0].kind = "TurnObserved".into();
+            events[0].data.insert("basis".into(), "stdout".into());
+            let added = super::stage(&store, invocation, None, &Events::of(events)?, &mut Vec::new())?;
+            if !added.is_empty() { return Err("stdout recording differs from import".into()); }
+            (added, vec![])
+        } else { records(&root, &store, None, &Events::of(events)?)? };
         if !rows.is_empty() { store.prepare(rows)?; }
         store.confirm()?;
         let action = if added.is_empty() { "matched" } else { "declared" };

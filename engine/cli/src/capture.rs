@@ -127,7 +127,7 @@ impl Capture {
         rows.push(start);
         if let Some(label) = options.label {
             let data = serde_json::to_vec(&Detail::Label(label))?;
-            rows.push(store.stage_attachment(itl_local::DETAIL, &data)?(fresh()?, invocation));
+            rows.push(store.stage_attachment(itl_local::DETAIL, data)?(fresh()?, invocation));
         }
         let mut input_names = vec![];
         let guarded = options.request.is_some();
@@ -176,7 +176,7 @@ impl Capture {
             if selected.is_some() || input_names.iter().any(Option::is_some) {
                 let names = InputNames { instructions: selected, files: input_names };
                 let data = serde_json::to_vec(&Detail::InputNames(names))?;
-                rows.push(store.stage_attachment(itl_local::DETAIL, &data)?(fresh()?, invocation));
+                rows.push(store.stage_attachment(itl_local::DETAIL, data)?(fresh()?, invocation));
             }
         }
         if gap && guarded { return Err("required experiment observation unavailable".into()); }
@@ -213,7 +213,7 @@ impl Capture {
         }
         if let Some(name) = output_name {
             let data = serde_json::to_vec(&Detail::OutputName(name))?;
-            rows.push(store.stage_attachment(itl_local::DETAIL, &data)?(fresh()?, invocation));
+            rows.push(store.stage_attachment(itl_local::DETAIL, data)?(fresh()?, invocation));
         }
         let warning = tools.and_then(|turn| turn.stage(&store, &mut rows));
         // Even a blocked diagnostic must leave the completion readable.

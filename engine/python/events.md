@@ -343,6 +343,19 @@ program as before. Other languages can run `itl events append --stream`: it read
 with one line, `{"added": [...]}` or `{"error": "...", "status": 5}` with the exit status that a single append would have.
 It writes lines together that arrive together.
 
+### Add many events in one go
+
+For an import, write the batches to a file, one JSON array per line, and give all of it to one `itl`:
+
+```sh
+itl events append --stream < batches.jsonl > answers.jsonl
+```
+
+Each line is a group of its own. If this stops halfway, send everything again: `added` is empty for what was there already.
+In the [second format](../local/README.md#the-second-format), 100,000 events of 1.4 KB took about one second with 100 or
+more per line, and about four with one per line. That was on a machine with 30 processors and a fast disk. Histories of
+several worktrees can take one import each at the same time, until the disk is the limit.
+
 ## Resume a projection
 
 A dashboard can keep its own state and resume after the last group it processed.

@@ -3,7 +3,7 @@
 //! [super::history] or [super::recover] to check a history from its start.
 use super::{header, invalid, read_frame, segments::Group, Batch, Head, Identity, Journal, JournalRule, Store, HASH_BYTES};
 use crate::{Event, Owner, Rule};
-use serde::de::DeserializeOwned;
+use serde::{de::DeserializeOwned, Serialize};
 use std::io::{self, Read};
 
 /// The groups that follow a known head. They get the checks of a full read:
@@ -82,10 +82,16 @@ pub fn unsealed(reader: &mut impl Read) -> io::Result<Option<(Vec<u8>, String)>>
 
 /// Any bytes in a frame of their own, for files beside a journal.
 pub fn sealed(bytes: &[u8]) -> io::Result<Vec<u8>> {
-    let mut frame = super::Frame::default();
-    io::Write::write_all(&mut frame, bytes)?;
-    frame.seal();
-    Ok(frame.0)
+    let mut frame = Vec::with_capacity(bytes.len() + AROUND as usize);
+    seal_into(&mut frame, bytes, crate::sha256(bytes))?;
+    Ok(frame)
+}
+
+/// Add the same to others, with a digest that the caller has already.
+pub fn seal_into(frames: &mut Vec<u8>, bytes: &[u8], sha256: [u8; 32]) -> io::Result<()> {
+    if bytes.len() > super::MAX_BYTES { return Err(io::Error::other("journal batch exceeds 16 MiB")); }
+    for part in [&(bytes.len() as u32).to_le_bytes()[..], bytes, crate::digest_hex(sha256).as_bytes()] { frames.extend_from_slice(part); }
+    Ok(())
 }
 
 /// What a frame adds to its content: the length in front and the digest behind.
@@ -106,12 +112,31 @@ impl Store for Kept {
 pub fn frame<R: JournalRule + Rule<State = ()>>(
     id: Identity, rule: R, head: &Head, events: &[Event<R::Input>],
 ) -> io::Result<(Vec<u8>, Head)> {
+    let made = draft(id, rule, head, events)?;
+    check(&made.0, head, events)?;
+    Ok(made)
+}
+
+/// The same for a host that [checks](check) the bytes later, before it writes
+/// them. It can do that for several groups at the same time, though each one
+/// builds on the head of the last.
+pub fn draft<R: JournalRule + Rule<State = ()>>(
+    id: Identity, rule: R, head: &Head, events: &[Event<R::Input>],
+) -> io::Result<(Vec<u8>, Head)> {
     let header_sha256 = header(id, &rule)?.seal();
     let mut owner = Owner::new(rule, id.slots as usize);
     owner.next = head.next;
-    let journal = Journal { owner, head: head.clone(), header_sha256, end: 0, store: Kept(Vec::new()), batch: Batch::default() };
+    let batch = Batch { later: true, ..Batch::default() };
+    let journal = Journal { owner, head: head.clone(), header_sha256, end: 0, store: Kept(Vec::new()), batch };
     let (journal, _) = journal.commit(head.next, events)?;
     Ok((journal.store.0, journal.head))
+}
+
+/// Check that a reader of these bytes gets the same events.
+pub fn check<I: Serialize + DeserializeOwned + PartialEq>(frame: &[u8], head: &Head, events: &[Event<I>]) -> io::Result<()> {
+    let body = frame.get(4..).ok_or_else(|| invalid("no frame"))?;
+    // A row cannot hold a line feed.
+    super::round_trip(body.split(|byte| *byte == b'\n').next().unwrap_or_default(), &head.sha256, head.next, events)
 }
 
 /// The exact bytes that begin a journal, and the head they make.
@@ -181,6 +206,33 @@ mod tests {
         for damaged in [[&first[..20], b"x", &first[21..]].concat(), first[..first.len() - 1].to_vec(), vec![255; 8]] {
             assert!(group::<u64>(&mut &damaged[..], 0).is_err());
         }
+        Ok(())
+    }
+
+    #[test]
+    fn a_frame_whose_reader_would_get_something_else_is_refused() -> io::Result<()> {
+        // Its text leaves a field out, as a serializer with a mistake could.
+        #[derive(Clone, Debug, PartialEq, Serialize, serde::Deserialize)]
+        struct Note { number: u64, #[serde(skip)] lost: bool }
+        #[derive(Clone, Serialize)]
+        struct Any;
+        impl Rule for Any {
+            type Input = Note;
+            type State = ();
+            type Decision = u64;
+            type Effect = ();
+            fn transition(&self, _: &mut (), _: At, input: &Note, _: &mut Vec<()>) -> u64 { input.number }
+        }
+        let (_, head) = beginning(ID, &Any)?;
+        let notes = |lost| [1, 2].map(|number| Event { run: 0, input: Note { number, lost } });
+        let made = draft(ID, Any, &head, &notes(false))?;
+        assert_eq!(frame(ID, Any, &head, &notes(false))?, made);
+        check(&made.0, &head, &notes(false))?;
+        let other = Head { next: 1, ..head.clone() };
+        assert!(check(&made.0, &other, &notes(false)).is_err() && check(&made.0, &head, &notes(false)[..1]).is_err());
+        assert!(check(&made.0[..3], &head, &notes(false)).is_err());
+        assert_eq!(draft(ID, Any, &head, &notes(true))?, made);
+        assert!(check(&made.0, &head, &notes(true)).is_err() && frame(ID, Any, &head, &notes(true)).is_err());
         Ok(())
     }
 

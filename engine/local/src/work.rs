@@ -3,7 +3,7 @@
 //! with its rows, and requests that arrive at the same time are written
 //! together, see [super::waiting].
 use super::{
-    busy_lock, ends::Ends, past::{live, made, Each, Open, Past, Subject}, private, rows::{self, Pair}, upkeep, waiting::Together, Part, Unfinished, PATIENT,
+    busy_lock, ends::Ends, past::{live, made, Each, Open, Past, Subject}, private, rows::{self, Pair}, upkeep, waiting::{Asked, Together}, Part, Unfinished, PATIENT,
 };
 pub use super::rows::{Result, Trouble};
 use itl_engine::{journal::{segments::Group, tail, Head, Identity}, Event};
@@ -54,6 +54,8 @@ impl Subject for Entries {
     }
 
     fn beside(_: &Path, _: Option<&Ends>) -> super::Result<Self::Beside> { Ok(Rc::default()) }
+
+    fn after(read: &Self::Beside, _: &Ends) -> super::Result<Self::Beside> { Ok(read.clone()) }
 
     fn forget(read: &Self::Beside) { read.borrow_mut().clear() }
 
@@ -182,7 +184,7 @@ fn decide(open: &mut Open<Entries>, request: &Request, now: impl Fn() -> u64) ->
 
 /// A request on its way to whoever writes it: the version of itl that asks,
 /// what only that one can know, a digest of the changes and all of the rest.
-type Asked = (Option<String>, Option<Call>, String, Request);
+type Posted = (Option<String>, Option<Call>, String, Request);
 
 fn posted(request: &Request) -> Vec<u8> {
     let text = RawValue::from_string(request.text()).expect("a request is JSON");
@@ -201,14 +203,13 @@ impl Writer {
     /// repeat the requests with the same IDs.
     pub fn apply(&mut self, requests: &[Request], now: impl Fn() -> u64) -> Result<Vec<Answer<Applied>>> {
         let Some(Request { itl, .. }) = requests.first() else { return Ok(vec![]) };
-        let own: Vec<_> = requests.iter().map(posted).collect();
         let mut trouble = None;
-        let said = self.together.add(&own, |open, asked| {
+        let said = self.together.add(requests, posted, |open, asked| {
             let other;
-            let request = match own.iter().position(|own| own == asked) {
-                Some(n) => &requests[n],
-                None => {
-                    let (version, call, digest, request): Asked = serde_json::from_slice(asked).ok()?;
+            let request = match asked {
+                Asked::Own(request) => request,
+                Asked::Other(asked) => {
+                    let (version, call, digest, request): Posted = serde_json::from_slice(asked).ok()?;
                     // Another version can decide by other rules. That one does it itself, once it has the lock.
                     if version != *itl || request.digest() != digest { return None; }
                     other = Request { itl: version, call, ..request };
@@ -217,15 +218,13 @@ impl Writer {
             };
             match decide(open, request, &now) {
                 Err(Failed { fault: fault @ (Fault::Storage(_) | Fault::Damaged(_)), .. }) => { trouble = Some(fault); None }
-                answer => to_raw_value(&answer).ok(),
+                answer => Some(answer),
             }
         });
-        let said = match (said, trouble) {
+        let mut answers = match (said, trouble) {
             (Err(_), Some(fault)) => return Err(fault.into()),
             (said, _) => said?,
         };
-        let mut answers: Vec<Answer<Applied>> = said.iter().map(|text| serde_json::from_str(text.get())).collect::<std::result::Result<_, _>>()
-            .map_err(|e| Trouble::Setup(format!("an answer cannot be read ({e})")))?;
         if let Some(Ok(first)) = answers.first_mut() { first.warning = self.together.warning(); }
         Ok(answers)
     }
@@ -238,6 +237,12 @@ impl Writer {
     /// See [Together::upkeep]. Returns why it failed.
     pub fn upkeep(&mut self) -> Option<String> {
         self.together.upkeep();
+        self.together.warning()
+    }
+
+    /// See [Together::upkeep_aside]. Returns why the one before failed.
+    pub fn upkeep_aside(&mut self) -> Option<String> {
+        self.together.upkeep_aside();
         self.together.warning()
     }
 }
@@ -285,7 +290,7 @@ impl Shared {
             // Somebody could have been told of what is there.
             if ends.torn && ends.unsettled(dir)? { return Err(Unfinished.into()); }
             Ok((Some(lock), ends))
-        }, |(_, ends)| Ok(ends.unsettled(dir)? || !has_rows(dir)));
+        }, |(_, ends)| Ok(ends.torn || ends.unsettled(dir)? || !has_rows(dir)));
         let (lock, ends) = found.map_err(|error| if error.is::<Unfinished>() {
             Trouble::Unsure("the last write was interrupted, and only somebody with write access can finish it".into())
         } else { error.into() })?;

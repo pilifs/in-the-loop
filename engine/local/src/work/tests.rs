@@ -1,5 +1,5 @@
 use super::*;
-use crate::{fresh, rows, STOP};
+use crate::{ends::tests::content, fresh, lookup::tests::find, rows, STOP};
 use itl_engine::journal::segments;
 use itl_work::{Filter, Reason, State};
 use serde_json::{json, Value};
@@ -154,8 +154,8 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
     let next = shared.apply(&script[5], 0).unwrap().head;
     // A repeat names the head it left behind, never one its caller has not read.
     assert_eq!(shared.apply(&script[4], 0).unwrap().head, applied.head);
-    let whole = fs::read(shared.path().join("events")).unwrap();
-    let before = fs::read(base.join("events")).unwrap();
+    let whole = content(&shared.path().join("events"));
+    let before = content(&base.join("events"));
     let entry = Ends::load(&base).unwrap().events as usize..shared.read(|_, view| Ok(view.group(before.len() as u64)?.end)).unwrap().0 as usize;
     // Cut the journal anywhere in the new entry, before it was confirmed. After
     // a power cut, zeros can take the place of what is missing.
@@ -221,7 +221,7 @@ fn a_damaged_length_drops_nothing() {
     let script = script();
     for request in &script[..6] { shared.apply(request, 0).unwrap(); }
     let (good, events, rows) = (shared.audit().unwrap(), shared.path().join("events"), rows_of(&shared));
-    let whole = fs::read(&events).unwrap();
+    let whole = content(&events);
     let mut at = tail::beginning(Entries::identity("j"), &Entries).unwrap().0.len();
     let mut places = vec![];
     while at < whole.len() { places.push(at); at = shared.read(|_, view| Ok(view.group(at as u64)?.end)).unwrap().0 as usize; }
@@ -240,7 +240,7 @@ fn a_damaged_length_drops_nothing() {
             // Another entry can go in as long as this one is not needed for it. A replay finds it.
             match shared.apply(&script[6], 0) { Err(error) => faults.push(error), Ok(_) => assert!(matches!(shared.audit(), Err(Trouble::Journal(_)))) }
             for error in faults { assert!(journal_trouble(&error.fault), "{place} {byte}: {error:?}"); }
-            assert!(fs::read(&events).unwrap().starts_with(&damaged));
+            assert!(content(&events).starts_with(&damaged));
             // As it was.
             fs::remove_dir_all(shared.path()).unwrap();
             shared_again(&temp, &script[..6]);
@@ -304,7 +304,7 @@ fn damaged_rows_are_made_again_and_a_damaged_journal_is_refused() {
     shared.rebuild().unwrap();
     assert_eq!(shared.audit().unwrap(), good);
     // The last entry is read each time.
-    flip(&events, fs::metadata(&events).unwrap().len() as usize - 100);
+    flip(&events, content(&events).len() - 100);
     assert!(journal_trouble(&shared.apply(&request(99, json!([{"pause": {}}])), 0).unwrap_err().fault));
 }
 
@@ -528,7 +528,7 @@ fn what_a_newer_itl_wrote_is_passed_on_or_refused_but_never_called_damage() {
         let ends = Ends::load(shared.path()).unwrap();
         let events = [Event { run: 0, input: Json::of(&entry) }];
         let (frame, head) = tail::frame(Entries::identity("j"), Entries, &ends.head, &events).unwrap();
-        ends.commit(shared.path(), &frame, &[], &head).unwrap();
+        ends.commit(shared.path(), &[&frame], &[], &head).unwrap();
     };
     let entry = |id: &str, change: Value| json!({"at": 0, "request": id, "asked": "0", "by": {"kind": "unknown"}, "later": {"b": 1, "a": 2}, "changes": [change]});
     write(entry("later", json!({"recorded": {"event": event("K", "e9", json!(["e1"]), json!([])).as_object().map(|event| {
@@ -604,9 +604,12 @@ fn a_lease_can_expire_while_the_writer_waits_or_makes_new_rows() {
     for request in script[..3].iter().cloned().chain(more()) { shared.apply(&request, 0).unwrap(); }
     let before = shared.audit().unwrap();
     // Damage that shows only during the decision, after the first look at the clock.
-    let text = |table: &PathBuf| fs::read_to_string(table).unwrap();
-    let table = named(&rows_of(&shared), ".table").into_iter().find(|table| text(table).contains("leased")).unwrap();
-    fs::write(&table, text(&table).replacen("leased", "strang", 1)).unwrap();
+    let (table, mut bytes, at) = named(&rows_of(&shared), ".table").into_iter().find_map(|table| {
+        let bytes = fs::read(&table).unwrap();
+        find(&bytes, "leased").map(|at| (table, bytes, at))
+    }).unwrap();
+    bytes[at..at + 6].copy_from_slice(b"strang");
+    fs::write(&table, bytes).unwrap();
     let reads = std::cell::Cell::new(0);
     let finish = shared.apply_with_clock(&script[3], || {
         assert!(matches!(File::open(shared.path()).unwrap().try_lock(), Err(fs::TryLockError::WouldBlock)));
@@ -701,7 +704,7 @@ fn older(dir: &Path, script: &[Request]) -> Vec<Value> {
         replies.push(self::replies(&shared.apply(request, 0).unwrap_or_else(|_| shared_of(dir).apply(request, 0).unwrap())));
         let ends = Ends::load(dir).unwrap();
         let at = ends.events;
-        let events = fs::read(dir.join("events")).unwrap();
+        let events = content(&dir.join("events"));
         let group = tail::group::<Json>(&mut &events[writer.committed_bytes() as usize..], writer.committed_bytes()).unwrap();
         writer = writer.commit(group.first, &group.events).unwrap().0;
         assert_eq!((writer.committed_bytes(), writer.head()), (at, &ends.head));
@@ -747,14 +750,16 @@ fn a_journal_of_an_older_itl_goes_on_where_it_was() {
         folder(&rows);
         let ends = Ends::load(control.path()).unwrap();
         let line = rows::Line { from: start, end: ends.events, head: ends.head, rows: vec![] };
-        rows::Line::write(&rows.join(format!("{start:016x}.log")), 0, &[line]).unwrap();
+        let mut text = vec![];
+        line.put(&mut text);
+        rows::Line::write(&rows.join(format!("{start:016x}.log")), 0, &text).unwrap();
         assert!(matches!(upgrade(Some(&rows)), Err(Trouble::Journal(_))));
     }
     fs::write(last(), &whole).unwrap();
     upgrade(None).unwrap();
     fs::rename(&journal, dir.join("journal-1")).unwrap();
     let shared = Shared::open(dir.clone()).unwrap();
-    assert_eq!(fs::read(dir.join("events")).unwrap(), fs::read(control.path().join("events")).unwrap());
+    assert_eq!(content(&dir.join("events")), content(&control.path().join("events")));
     for (request, said) in script.iter().zip(&said) {
         let again = shared.apply(request, 0).unwrap();
         assert!(again.repeated);

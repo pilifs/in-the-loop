@@ -14,7 +14,7 @@
 #![allow(private_bounds)]
 
 use super::{
-    ends::{self, Ends}, payload::Digest, private, reached, rows::{self, Layers, Line, Listing, Pair, Trouble}, Captured, Part, Result,
+    ends::{self, Ends}, payload::Digest, private, reached, rows::{self, Layers, Line, Listing, Pair, Trouble}, upkeep::at_once, Captured, Part, Result,
 };
 use itl_engine::{journal::{segments::Group, tail::{self, Groups}, Head, Identity, JournalRule}, Event, Rule};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
@@ -25,7 +25,7 @@ use std::{
 };
 
 /// What a journal is about, and which rows follow from it.
-pub(crate) trait Subject: JournalRule + Rule<State = (), Input: Send> + Copy + 'static {
+pub(crate) trait Subject: JournalRule + Rule<State = (), Input: Send + Sync> + Copy + 'static {
     const RULE: Self;
     /// Raise it when the rows are made in another way. Each version of itl
     /// keeps those of its own number, and ignores all others.
@@ -46,6 +46,8 @@ pub(crate) trait Subject: JournalRule + Rule<State = (), Input: Send> + Copy + '
     /// Write what a journal waits to add. Drop it if this fails, since the next writer has to look what is there.
     fn confirm(open: &mut Open<Self>) -> Result<()> { open.write() }
     fn beside(dir: &Path, ends: Option<&Ends>) -> Result<Self::Beside>;
+    /// The same after a write.
+    fn after(beside: &Self::Beside, ends: &Ends) -> Result<Self::Beside>;
     /// Forget what was read, since the journal stays open for a long time.
     fn forget(beside: &Self::Beside);
     fn said(at: u64, group: Group<Self::Input>) -> rows::Result<Self::Said>;
@@ -67,6 +69,8 @@ pub(super) fn stream(dir: &Path) -> Result<&str> { Ok(dir.file_name().and_then(|
 /// Every command reads the whole log, so move it to a table before it is long.
 pub(super) const LINES: usize = if cfg!(test) { 12 } else { 512 };
 const BYTES: u64 = 128 * 1024;
+/// So many rows can stay in memory although a table has them too.
+const MANY: usize = if cfg!(test) { 60 } else { 50_000 };
 /// How many bytes of a journal one thread reads before it hands them to the other.
 const SOME: u64 = if cfg!(test) { 512 } else { 256 * 1024 };
 
@@ -92,7 +96,8 @@ pub struct Past<S: Subject> {
     tip: Option<Which>,
     pub(super) lines: usize,
     logged: u64,
-    late: Vec<Line>,
+    /// The lines that the log does not have yet.
+    late: Vec<u8>,
     #[allow(clippy::type_complexity)]
     read: RefCell<HashMap<u64, Rc<Group<S::Input>>>>,
     /// Why the rows had to be made again.
@@ -122,19 +127,26 @@ impl<S: Subject> Past<S> {
         let mut begins = vec![0; header.len()];
         journal.reader_at(0).read_exact(&mut begins)?;
         if begins != header { return Err(Trouble::Rows("they are about another journal".into())); }
+        past.files()?;
+        if !S::RETURNS && past.head.next > journal.head.next { return Err(Trouble::Missing); }
+        Ok(past)
+    }
+
+    /// Take the rows from their files.
+    fn files(&mut self) -> rows::Result<()> {
+        let folder = made::<S>(&self.dir);
         let Base { head, from, end, tables } = rows::load(&folder.join("tip"))?;
         let log = match rows::read_file(folder.join(log(end))) {
             Err(e) if e.kind() == io::ErrorKind::NotFound => vec![],
             log => log?,
         };
-        (past.head, past.from, past.end, past.base, past.tip) = (head, from, end, Cell::new(Some(end)), which(&folder));
-        *past.layers.get_mut() = Layers::open(&folder, &tables)?;
+        (self.head, self.from, self.end, self.base, self.tip) = (head, from, end, Cell::new(Some(end)), which(&folder));
+        *self.layers.get_mut() = Layers::open(&folder, &tables)?;
         for (line, length) in Line::follow(&log, end) {
-            past.absorb(line);
-            past.logged += length;
+            self.absorb(line);
+            self.logged += length;
         }
-        if !S::RETURNS && past.head.next > journal.head.next { return Err(Trouble::Missing); }
-        Ok(past)
+        Ok(())
     }
 
     /// Go on to the end of the journal, since another version of itl can have
@@ -153,7 +165,7 @@ impl<S: Subject> Past<S> {
             let group = groups.next().ok_or_else(|| Trouble::Rows("they go on after the journal's end".into()))??;
             let (from, end, head) = (self.end, group.end, group.head.clone());
             let line = Line { from, end, head, rows: S::rows(&self, |each| each(from, &S::said(from, group)?))? };
-            self.late.push(line.clone());
+            line.put(&mut self.late);
             self.absorb(line);
         }
         if self.end != journal.length { return Err(Trouble::Journal("it goes on after its head".into())); }
@@ -163,7 +175,7 @@ impl<S: Subject> Past<S> {
     /// Take in rows that no group brought.
     pub(super) fn learn(&mut self, rows: Vec<Pair>) {
         let line = Line { from: self.end, end: self.end, head: self.head.clone(), rows };
-        self.late.push(line.clone());
+        line.put(&mut self.late);
         self.absorb(line);
     }
 
@@ -231,7 +243,7 @@ impl<S: Subject> Past<S> {
         let end = journal.length;
         let mut layers = Self::replay(&self.dir, journal, self.beside.clone())?.layers.into_inner();
         // Those of groups that are not written yet.
-        for line in self.late.iter().filter(|line| line.from >= end) { layers.add(line.rows.clone()); }
+        for line in self.late.split_inclusive(|byte| *byte == b'\n').filter_map(Line::read).filter(|line| line.from >= end) { layers.add(line.rows); }
         *self.layers.borrow_mut() = layers;
         self.base.set(None);
         self.mended.replace(Some(why));
@@ -261,7 +273,7 @@ impl<S: Subject> Past<S> {
     fn current(&self) -> bool { self.base.get().is_some() && self.late.is_empty() && self.tip.is_some() && self.tip == which(&made::<S>(&self.dir)) }
 
     /// Whether the files lack so many of the rows that the next command had better find them there.
-    fn behind(&self) -> bool { self.base.get().is_none() || self.late.len() > LINES / 8 }
+    fn behind(&self) -> bool { self.base.get().is_none() || self.late.iter().filter(|byte| **byte == b'\n').count() > LINES / 8 }
 
     /// Leave the rows for the next command, while others are kept out.
     fn settle(&mut self) -> rows::Result<()> {
@@ -300,27 +312,35 @@ impl<S: Subject> Past<S> {
 
     fn base(&self, tables: Vec<Listing>) -> Base { Base { head: self.head.clone(), from: self.from, end: self.end, tables } }
 
-    /// Whether the log is so long that it should go to a table.
-    fn long(&self) -> bool { self.base.get().is_some() && (self.lines >= LINES || self.logged >= BYTES) }
+    /// Whether the log is so long that it should go to a table, or even much longer. If others have written since, that
+    /// is for them to see.
+    pub(super) fn long(&self, much: bool) -> bool {
+        let times = if much { 16 } else { 1 };
+        (self.lines >= times * LINES || self.logged >= times as u64 * BYTES) && self.current()
+    }
 
     /// Make a table of the log. This can take a while with many rows, so
     /// others go on meanwhile. It never waits for them either: the next one
-    /// who writes goes on from the new table, see [Self::switch].
-    fn merge(&self) -> rows::Result<()> {
-        let (folder, Some(begin)) = (made::<S>(&self.dir), self.base.get()) else { return Ok(()) };
+    /// who writes goes on from the new table, see [Self::switch]. Until then
+    /// a tip and its files stay, and only whoever holds this lock removes any.
+    pub(super) fn merge(dir: &Path) -> rows::Result<()> {
+        let folder = made::<S>(dir);
         let lock = rows::lock(&folder)?;
         // Somebody else does it, or has done it.
-        if lock.try_lock().is_err() || folder.join(NEXT).exists() || !self.current() { return Ok(()); }
+        if lock.try_lock().is_err() || folder.join(NEXT).exists() { return Ok(()); }
+        let mut past = Self::new(dir, None, S::beside(dir, None)?)?;
+        past.files()?;
+        let layers = past.layers.get_mut();
         // What the last switch left can go once its new tip is on the disk.
         File::open(&folder)?.sync_all()?;
-        let tables: Vec<_> = self.layers.borrow().tables.iter().map(|table| table.listing().clone()).collect();
-        rows::sweep(&folder, Some((&log(begin), &tables)))?;
-        let tables = self.layers.borrow().compact().inspect_err(|error| {
+        let tables: Vec<_> = layers.tables.iter().map(|table| table.listing().clone()).collect();
+        rows::sweep(&folder, Some((&log(past.base.get().expect("read from files")), &tables)))?;
+        let tables = layers.compact().inspect_err(|error| {
             // Nobody has asked for the damaged part so far. Without a tip the next writer makes all rows again.
             if let Trouble::Rows(_) = error { let _ = fs::remove_file(folder.join("tip")); }
         })?;
         reached("compacted")?;
-        rows::save(&folder, NEXT, &self.base(tables))
+        rows::save(&folder, NEXT, &past.base(tables))
     }
 
     /// Go on from the table that somebody made of the log, whose newest lines
@@ -332,15 +352,22 @@ impl<S: Subject> Past<S> {
             Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(()),
             text => text?,
         };
-        let lines = rows::read_file(folder.join(log(old))).unwrap_or_default();
-        let mut lines = Line::follow(&lines, old).map(|(line, _)| line);
-        let fits = rows::unseal::<Base>(&text).ok().filter(|base| {
-            lines.any(|line| (line.end, &line.head) == (base.end, &base.head)) && base.tables.iter().all(|table| folder.join(&table.name).exists())
-        });
+        let fits = rows::unseal::<Base>(&text).ok().filter(|base| base.end >= old && base.tables.iter().all(|table| folder.join(&table.name).exists()));
         // Otherwise all rows have been made again since, perhaps by an older itl.
-        let Some(base) = fits else { return Ok(fs::remove_file(next)?) };
-        Line::write(&folder.join(log(base.end)), 0, &lines.collect::<Vec<_>>())?;
+        let Some(base) = fits.filter(|base| self.ends(&base.head, base.end).unwrap_or(false)) else { return Ok(fs::remove_file(next)?) };
+        let lines = rows::read_file(folder.join(log(old))).unwrap_or_default();
+        let lines = &lines[Line::since(&lines, base.end)..];
+        let logged = Line::write(&folder.join(log(base.end)), 0, lines)?;
         fs::rename(next, folder.join("tip"))?;
+        let count = lines.iter().filter(|byte| **byte == b'\n').count();
+        (self.base, self.tip, self.lines, self.logged) = (Cell::new(Some(base.end)), None, count, logged);
+        // Go on from the new table too. Its rows stay in memory as well, which does no harm. Once there are too many,
+        // this handle is not current any more, and the next write starts with what the files have.
+        let layers = self.layers.get_mut();
+        if layers.recent.len() <= MANY {
+            layers.go_on(&base.tables)?;
+            self.tip = which(&folder);
+        }
         reached("switched")
     }
 
@@ -435,12 +462,12 @@ fn journal(dir: &Path, ends: Option<&Ends>, head: Head) -> Result<Captured> {
     match ends { Some(ends) => ends.part(dir, Part::Events), None => Captured::open(&dir.join("events"), head) }
 }
 
-/// Remove the rows. The next command makes them again.
+/// Remove the rows, also those of an older itl. The next command makes them again.
 pub(super) fn forget<S: Subject>(dir: &Path) -> Result<()> {
-    match fs::remove_dir_all(made::<S>(dir)) {
-        Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e.into()),
-        _ => Ok(()),
+    for n in 1..=S::ROWS {
+        match fs::remove_dir_all(dir.join(format!("rows-{n}"))) { Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e.into()), _ => {} }
     }
+    Ok(())
 }
 
 impl<S: Subject> Open<S> {
@@ -471,8 +498,8 @@ impl<S: Subject> Open<S> {
 
     /// With many rows since the last table, make a new one now that others can go on.
     pub(super) fn upkeep(&mut self) {
-        if self.lock.is_some() || !self.past.long() { return; }
-        if let Err(error) = self.past.merge() { self.warning = Some(error.to_string()); }
+        if self.lock.is_some() || !self.past.long(false) { return; }
+        if let Err(error) = Past::<S>::merge(&self.past.dir) { self.warning = Some(error.to_string()); }
     }
 
     /// Read a journal that was opened under its lock.
@@ -511,9 +538,16 @@ impl<S: Subject> Open<S> {
         past.and_then(Past::follow).or_else(|why| Past::<S>::replay(dir, journal, beside).and(Err(why)))?.compare()
     }
 
-    /// The bytes that add these events, and the head they make.
+    /// The bytes that add these events, and the head they make. See [Self::check].
     pub(super) fn frame(&self, events: &[Event<S::Input>]) -> io::Result<(Vec<u8>, Head)> {
-        tail::frame(S::identity(&self.past.stream), S::RULE, &self.past.head, events)
+        tail::draft(S::identity(&self.past.stream), S::RULE, &self.past.head, events)
+    }
+
+    /// Before any group is written, make sure that a reader will get the same. Several threads share this if it is a lot.
+    pub(super) fn check(&self) -> Result<()> {
+        let ready: Vec<_> = self.ready.iter().map(|ready| (&ready.frame[..], &ready.before, &ready.group.events[..])).collect();
+        let size: usize = ready.iter().map(|(frame, ..)| frame.len()).sum();
+        at_once((1 + size / (64 << 10)).min(8), &ready, |(frame, before, events)| Ok(tail::check(frame, before, events)?))
     }
 
     /// Take a group into what the next [Self::confirm] writes, with the rows that it changes. This handle answers as if it was written.
@@ -523,18 +557,19 @@ impl<S: Subject> Open<S> {
         let line = Line { from, end, head: head.clone(), rows };
         let group = Rc::new(Group { parent: before.sha256.clone(), first: before.next, events, head, end });
         self.past.read.get_mut().insert(from, group.clone());
-        self.past.late.push(line.clone());
+        line.put(&mut self.past.late);
         self.past.absorb(line);
         self.ready.push(Ready { from, before, group, frame, payloads });
     }
 
     /// Write all groups that wait, in the second format.
     pub(super) fn write(&mut self) -> Result<()> {
+        self.check()?;
         let ready = std::mem::take(&mut self.ready);
         let (Some(last), Some(ends)) = (ready.last(), &mut self.ends) else { return Ok(()) };
-        let join = |part: fn(&Ready<S>) -> &[u8]| ready.iter().map(part).collect::<Vec<_>>().concat();
-        *ends = ends.commit(&self.past.dir, &join(|ready| &ready.frame), &join(|ready| &ready.payloads), &last.group.head)?;
-        self.past.beside = S::beside(&self.past.dir, self.ends.as_ref())?;
+        let all = |part: fn(&Ready<S>) -> &[u8]| ready.iter().map(part).collect::<Vec<_>>();
+        *ends = ends.commit(&self.past.dir, &all(|ready| &ready.frame), &all(|ready| &ready.payloads), &last.group.head)?;
+        self.past.beside = S::after(&self.past.beside, ends)?;
         self.written(last.group.head.clone())
     }
 

@@ -9,15 +9,15 @@ pub(crate) mod stream;
 mod turns;
 pub use turns::{tools, ToolDetails, Turns};
 
-use crate::Result;
+use crate::{lines::{at_once, lines, LONGEST}, Result};
 use itl_adapters::git;
 use itl_engine::{journal::{Head, History}, sha256};
-use itl_local::{Known, Lookup, Store, Together, APPLICATION, PAYLOAD_LIMIT};
+use itl_local::{Asked, Known, Lookup, Store, Together, APPLICATION, PAYLOAD_LIMIT};
 use itl_standard::{workflow::{Pick, Workflow}, Archive, Fact, Id, Oid, Record, Source};
 use serde::{Deserialize, Serialize};
 use serde::de::{self, Deserializer, MapAccess, SeqAccess, Visitor};
-use serde_json::{json, value::{to_raw_value, RawValue}, Map, Value};
-use std::{collections::{HashMap, HashSet}, env, io::{Read, Write}, path::Path, time::{SystemTime, UNIX_EPOCH}};
+use serde_json::{json, value::RawValue, Map, Value};
+use std::{collections::{HashMap, HashSet, VecDeque}, env, io::{Read, Write}, ops::Range, path::Path, time::{SystemTime, UNIX_EPOCH}};
 
 #[derive(Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -116,7 +116,7 @@ impl std::fmt::Display for OccurrenceConflict {
 impl std::error::Error for OccurrenceConflict {}
 
 #[derive(Serialize, Deserialize)]
-struct Entry {
+struct Entry<E = Event> {
     recorded_ms: u64,
     /// The agent session whose command recorded this, and the start of the tool call that ran the command.
     /// itl notes it by itself. The event holds only what its producer declared.
@@ -124,7 +124,7 @@ struct Entry {
     session: Option<Id>,
     #[serde(skip_serializing_if = "Option::is_none")]
     call: Option<Id>,
-    event: Event,
+    event: E,
 }
 
 fn valid_label(s: &str) -> bool {
@@ -141,6 +141,33 @@ impl Event {
             return Err("expected an event source, key, kind and positive version".into());
         }
         Ok(identity(&self.source, &self.key))
+    }
+}
+
+/// Events as they go into the history: their text in the one form that it keeps, and what the history has to know.
+struct Events { text: String, each: Vec<One> }
+
+struct One { id: Id, inputs: Vec<Id>, at: Range<usize> }
+
+impl Events {
+    fn of(events: Vec<Event>) -> Result<Self> {
+        let (mut text, mut each) = (vec![b'['], Vec::with_capacity(events.len()));
+        for event in events {
+            if !each.is_empty() { text.push(b','); }
+            let (id, from) = (event.id()?, text.len());
+            serde_json::to_writer(&mut text, &event)?;
+            each.push(One { id, inputs: event.inputs, at: from..text.len() });
+        }
+        text.push(b']');
+        Ok(Self { text: String::from_utf8(text)?, each })
+    }
+
+    fn text(&self, one: &One) -> &str { &self.text[one.at.clone()] }
+
+    /// Whether two are the same event. A number can have two forms, as with -0.0 and 0.0.
+    fn same(&self, a: &One, b: &One) -> Result<bool> {
+        let (a, b) = (self.text(a), self.text(b));
+        Ok(a == b || serde_json::from_str::<Event>(a)? == serde_json::from_str::<Event>(b)?)
     }
 }
 
@@ -189,9 +216,8 @@ fn unpack(store: &impl Known, pin: [u8; 32]) -> Result<HashMap<Id, Entry>> {
 
 fn pack(store: &impl Known, scope: Id, rows: &mut Vec<Record>, ids: &[Id], bytes: &mut Vec<u8>) -> Result<()> {
     bytes.push(b']');
-    let record = store.stage_attachment(APPLICATION, bytes)?;
+    let record = store.stage_attachment(APPLICATION, std::mem::take(bytes))?;
     rows.extend(ids.iter().map(|&id| record(id, scope)));
-    bytes.clear();
     Ok(())
 }
 
@@ -229,42 +255,16 @@ pub(super) fn check_integers(json: &[u8]) -> Result<()> {
     Ok(())
 }
 
-const MAX_BATCH: usize = 8 * 1024 * 1024;
-
 fn append(root: &Path, launch: Option<(Id, &str)>) -> Result<()> {
     let mut bytes = Vec::new();
-    std::io::stdin().take(MAX_BATCH as u64 + 1).read_to_end(&mut bytes)?;
-    let asked = Asked::new(&bytes, launch, hooks::caller(root).ok())?;
+    std::io::stdin().take(LONGEST as u64 + 1).read_to_end(&mut bytes)?;
+    let batch = Batch::read(&bytes, launch, hooks::caller(root).ok())?;
     drop(bytes);
     let mut together = Together::at(root)?;
-    let reply = together.add(&[asked], |store, asked| answer(root, store, asked))?.remove(0);
-    let added = serde_json::from_str::<Reply>(reply.get())?.added()?;
+    let added = together.add(&[&batch], |batch| batch.posted(), |store, asked| answer(root, store, asked))?.remove(0).added()?;
     writeln!(std::io::stdout().lock(), "{}", json!({"added":added}))?;
     together.upkeep();
     Ok(())
-}
-
-/// Read lines until the input ends. `each` gets all whole ones that are there at the same time.
-pub(super) fn lines(too_long: impl Fn() -> Box<dyn std::error::Error>, mut each: impl FnMut(Vec<&[u8]>) -> Result<()>) -> Result<()> {
-    let mut input = std::io::stdin().lock();
-    let (mut text, mut block, mut searched) = (Vec::new(), vec![0; 1 << 20], 0);
-    loop {
-        // One read takes all that a pipe holds.
-        let n = input.read(&mut block)?;
-        text.extend_from_slice(&block[..n]);
-        // Without a line break at the end, the last line ends with the input.
-        if n == 0 && !text.is_empty() { text.push(b'\n'); }
-        let Some(end) = text[searched..].iter().rposition(|byte| *byte == b'\n').map(|at| searched + at) else {
-            if n == 0 { return Ok(()); }
-            searched = text.len();
-            if searched > MAX_BATCH { return Err(too_long()); }
-            continue;
-        };
-        each(text[..end].split(|byte| *byte == b'\n').collect())?;
-        text.drain(..=end);
-        searched = 0;
-        if n == 0 { return Ok(()); }
-    }
 }
 
 /// Answer one batch per line until the input ends. Lines that are there at the same time are written together.
@@ -272,31 +272,33 @@ fn append_stream(root: &Path, launch: Option<(Id, &str)>) -> Result<()> {
     let mut output = std::io::stdout().lock();
     let (mut together, caller) = (Together::at(root)?, hooks::caller(root).ok());
     lines(|| InvalidPayload("event batch exceeds 8 MiB".into()).into(), |lines| {
-        let mut asked: std::collections::VecDeque<_> = lines.into_iter().map(|line| Asked::new(line, launch, caller)).collect();
+        let mut asked: VecDeque<_> = at_once(&lines, |line| Batch::read(line, launch, caller).map_err(Reply::from)).into();
         while !asked.is_empty() {
-            let mut replies = Vec::new();
             // The answers keep the order of the lines, so what cannot be read is refused in its turn.
-            let ready: Vec<_> = asked.iter().map_while(|line| line.as_ref().ok().cloned()).collect();
-            if ready.is_empty() {
-                replies.extend(asked.pop_front().and_then(Result::err).map(Reply::from));
+            let ready: Vec<_> = asked.iter().map_while(|line| line.as_ref().ok()).collect();
+            let replies = if ready.is_empty() {
+                asked.pop_front().and_then(std::result::Result::err).into_iter().collect()
             } else {
-                for reply in together.add(&ready, |store, asked| answer(root, store, asked))? {
-                    asked.pop_front();
-                    replies.push(serde_json::from_str(reply.get())?);
-                }
-            }
+                let replies = together.add(&ready, |batch| batch.posted(), |store, asked| answer(root, store, asked))?;
+                asked.drain(..replies.len());
+                replies
+            };
+            let mut said = Vec::new();
             for reply in replies {
-                let line = match reply.added() {
-                    Ok(added) => json!({"added": added}),
-                    Err(error) => json!({"error": error.to_string(), "status": status(error.as_ref())}),
-                };
-                writeln!(output, "{line}")?;
+                match reply.added() {
+                    Ok(added) => serde_json::to_writer(&mut said, &HashMap::from([("added", added)]))?,
+                    Err(error) => serde_json::to_writer(&mut said, &json!({"error": error.to_string(), "status": status(error.as_ref())}))?,
+                }
+                said.push(b'\n');
             }
+            output.write_all(&said)?;
             output.flush()?;
-            together.upkeep();
+            together.upkeep_aside();
         }
         Ok(())
-    })
+    })?;
+    together.upkeep();
+    Ok(())
 }
 
 /// The exit status of a refusal by `itl events append`.
@@ -304,28 +306,43 @@ pub fn status(error: &(dyn std::error::Error + 'static)) -> i32 {
     if error.is::<InvalidPayload>() { 3 } else if error.is::<LaunchUnavailable>() { 4 } else if error.is::<OccurrenceConflict>() { 5 } else { 2 }
 }
 
-fn answer(root: &Path, store: &mut Lookup, asked: &[u8]) -> Option<Box<RawValue>> {
-    // Another version of itl can ask in a way that this one does not know.
-    let asked: Asked = serde_json::from_slice(asked).ok().filter(|asked: &Asked| asked.version == 1)?;
-    to_raw_value(&record(root, store, asked).unwrap_or_else(Reply::from)).ok()
+fn answer(root: &Path, store: &mut Lookup, asked: Asked<&Batch>) -> Option<Reply> {
+    let reply = match asked {
+        Asked::Own(Batch { launch, caller, events, .. }) => record(root, store, *launch, caller.as_ref(), events),
+        Asked::Other(text) => {
+            // Another version of itl can ask in a way that this one does not know.
+            let posted: Posted = serde_json::from_slice(text).ok().filter(|posted: &Posted| posted.version == 1)?;
+            let launch = posted.launch.as_ref().map(|(id, at)| (*id, at.as_str()));
+            serde_json::from_str(posted.events.get()).map_err(Into::into).and_then(Events::of)
+                .and_then(|events| record(root, store, launch, posted.caller.as_ref(), &events))
+        }
+    };
+    Some(reply.unwrap_or_else(Reply::from))
 }
 
-/// What an `itl` has to know to record events, also for another one that waits. The text of the events goes
-/// along as it came, so whoever reads it gets the same numbers.
-#[derive(Serialize, Deserialize)]
-struct Asked { version: u32, launch: Option<(Id, String)>, caller: Option<hooks::Caller>, events: Box<RawValue> }
+/// Events to record, and what only the `itl` that got them can know.
+struct Batch<'a> { launch: Option<(Id, &'a str)>, caller: Option<hooks::Caller>, events: Events }
 
-impl Asked {
+/// The same for another `itl`.
+#[derive(Serialize, Deserialize)]
+struct Posted { version: u32, launch: Option<(Id, String)>, caller: Option<hooks::Caller>, events: Box<RawValue> }
+
+impl<'a> Batch<'a> {
     /// Refuse what can be refused without the history.
-    fn new(bytes: &[u8], launch: Option<(Id, &str)>, caller: Option<hooks::Caller>) -> Result<Vec<u8>> {
-        if bytes.len() > MAX_BATCH { return Err(InvalidPayload("event batch exceeds 8 MiB".into()).into()); }
-        let events: Vec<Event> = serde_json::from_slice(bytes).map_err(|e| InvalidPayload(e.to_string()))?;
-        check_integers(bytes).map_err(|e| InvalidPayload(e.to_string()))?;
+    fn read(text: &[u8], launch: Option<(Id, &'a str)>, caller: Option<hooks::Caller>) -> Result<Self> {
+        if text.len() > LONGEST { return Err(InvalidPayload("event batch exceeds 8 MiB".into()).into()); }
+        let events: Vec<Event> = serde_json::from_slice(text).map_err(|e| InvalidPayload(e.to_string()))?;
+        check_integers(text).map_err(|e| InvalidPayload(e.to_string()))?;
         if events.len() >= itl_local::MAX_RECORDS {
             return Err("at most 4095 application events per group".into());
         }
-        let launch = launch.map(|(id, at)| (id, at.to_owned()));
-        Ok(serde_json::to_vec(&Self { version: 1, launch, caller, events: serde_json::from_slice(bytes)? })?)
+        Ok(Self { launch, caller, events: Events::of(events)? })
+    }
+
+    fn posted(&self) -> Vec<u8> {
+        let launch = self.launch.map(|(id, at)| (id, at.to_owned()));
+        let events = RawValue::from_string(self.events.text.clone()).expect("events are JSON");
+        serde_json::to_vec(&Posted { version: 1, launch, caller: self.caller, events }).expect("a request always encodes")
     }
 }
 
@@ -356,8 +373,8 @@ impl From<Box<dyn std::error::Error>> for Reply {
     }
 }
 
-fn record(root: &Path, store: &mut Lookup, asked: Asked) -> Result<Reply> {
-    if let Some((id, at)) = asked.launch {
+fn record(root: &Path, store: &mut Lookup, launch: Option<(Id, &str)>, caller: Option<&hooks::Caller>, events: &Events) -> Result<Reply> {
+    if let Some((id, at)) = launch {
         // An ID supplied with --once can occur in several worktrees.
         // Check its particular start under the same lock as the append.
         if store.position(id)?.is_none_or(|(_, head)| head.sha256 != at)
@@ -365,30 +382,16 @@ fn record(root: &Path, store: &mut Lookup, asked: Asked) -> Result<Reply> {
             return Err(LaunchUnavailable.into());
         }
     }
-    let (added, rows) = records(root, store, serde_json::from_str(asked.events.get())?, None, asked.caller.as_ref())?;
+    let (added, rows) = records(root, store, caller, events)?;
     if !rows.is_empty() { store.prepare(rows)?; }
     Ok(Reply::Added(added))
 }
 
 /// The new ones among these events, and all records that bring them.
-fn records(root: &Path, store: &impl Known, mut events: Vec<Event>, import: Option<(Id, &str)>,
-           caller: Option<&hooks::Caller>) -> Result<(Vec<Id>, Vec<Record>)> {
-    if let Some((id, source)) = import {
-        stream::check(store, id, source)?;
-        // An identical later declaration can verify an observed stream,
-        // never extend it or change its basis.
-        if matches!(store.record(events[0].id()?)?.map(|r| r.fact),
-                    Some(Fact::Extension { topic: APPLICATION, cause, .. }) if cause == id) {
-            events[0].kind = "TurnObserved".into();
-            events[0].data.insert("basis".into(), "stdout".into());
-            let added = stage(store, id, caller, events, &mut Vec::new())?;
-            if !added.is_empty() { return Err("stdout recording differs from import".into()); }
-            return Ok((added, vec![]));
-        }
-    }
+fn records(root: &Path, store: &impl Known, caller: Option<&hooks::Caller>, events: &Events) -> Result<(Vec<Id>, Vec<Record>)> {
     // Opening the writer reconciles an interrupted group. An empty
     // request has nothing new to anchor to the current Git HEAD.
-    if events.is_empty() { return Ok((vec![], vec![])); }
+    if events.each.is_empty() { return Ok((vec![], vec![])); }
     let mut rows = Vec::new();
     let scope = anchor(store, root, &mut rows)?;
     let added = stage(store, scope, caller, events, &mut rows)?;
@@ -402,13 +405,13 @@ fn records(root: &Path, store: &impl Known, mut events: Vec<Event>, import: Opti
 
 // Stage complete packs under the caller's lock. A foreground observation
 // joins the same atomic group as the process outcome and optional output.
-fn stage(store: &impl Known, scope: Id, caller: Option<&hooks::Caller>, events: Vec<Event>, rows: &mut Vec<Record>) -> Result<Vec<Id>> {
+fn stage(store: &impl Known, scope: Id, caller: Option<&hooks::Caller>, events: &Events, rows: &mut Vec<Record>) -> Result<Vec<Id>> {
     let recorded_ms = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis().try_into()?;
-    let mut pending = HashMap::new();
-    let mut added = vec![];
+    let mut pending = HashMap::<Id, &One>::new();
+    let mut new = vec![];
     let mut retries = HashMap::new();
-    for event in events {
-        let id = event.id()?;
+    for event in &events.each {
+        let id = event.id;
         if let Some(record) = store.record(id)? {
             if let Fact::Extension { topic: APPLICATION, sha256, cause } = record.fact {
                 if cause == scope {
@@ -419,7 +422,7 @@ fn stage(store: &impl Known, scope: Id, caller: Option<&hooks::Caller>, events: 
             return Err(OccurrenceConflict(id).into());
         }
         if let Some(first) = pending.get(&id) {
-            if first != &event { return Err(OccurrenceConflict(id).into()); }
+            if !events.same(first, event)? { return Err(OccurrenceConflict(id).into()); }
             continue;
         }
         for input in &event.inputs {
@@ -428,40 +431,42 @@ fn stage(store: &impl Known, scope: Id, caller: Option<&hooks::Caller>, events: 
             }
         }
         pending.insert(id, event);
-        added.push(id);
+        new.push(event);
     }
     for (pin, attempts) in retries {
         let prior = unpack(store, pin)?;
         for (id, event) in attempts {
             let previous = prior.get(&id).ok_or("application identity differs from journal")?;
-            if previous.event != event {
+            if previous.event != serde_json::from_str(events.text(event))? {
                 return Err(OccurrenceConflict(id).into());
             }
         }
     }
+    let added: Vec<_> = new.iter().map(|event| event.id).collect();
+    // An entry is the same for all of them up to the event.
+    let front = |session, call| -> Result<Vec<u8>> {
+        let mut entry = serde_json::to_vec(&Entry { recorded_ms, session, call, event: () })?;
+        entry.truncate(entry.len() - "null}".len());
+        Ok(entry)
+    };
+    let (noted, plain) = (front(caller.map(|c| c.session), caller.and_then(|c| c.call))?, front(None, None)?);
     let mut start = 0;
-    let mut bytes = Vec::new();
-    for (i, id) in added.iter().enumerate() {
-        let mut entry = Entry {
-            recorded_ms, session: caller.map(|c| c.session), call: caller.and_then(|c| c.call),
-            event: pending.remove(id).unwrap(),
-        };
-        let mut encoded = serde_json::to_vec(&entry)?;
-        if encoded.len() + 2 > PAYLOAD_LIMIT && caller.is_some() {
-            // An event that only just fits counts more than the note beside it.
-            (entry.session, entry.call) = (None, None);
-            encoded = serde_json::to_vec(&entry)?;
-        }
+    let mut bytes = Vec::with_capacity(PAYLOAD_LIMIT.min(events.text.len() + (noted.len() + 2) * new.len()));
+    for (i, event) in new.into_iter().enumerate() {
+        let event = events.text(event).as_bytes();
+        let size = |front: &[u8]| front.len() + event.len() + 1;
+        // An event that only just fits counts more than the note beside it.
+        let front = if size(&noted) + 2 > PAYLOAD_LIMIT { &plain } else { &noted };
         // Reserve one byte for the separator or opening bracket and one for the close.
-        if encoded.len() + 2 > PAYLOAD_LIMIT {
+        if size(front) + 2 > PAYLOAD_LIMIT {
             return Err(InvalidPayload("event and framing exceed 1 MiB".into()).into());
         }
-        if bytes.len() + encoded.len() + 2 > PAYLOAD_LIMIT {
+        if bytes.len() + size(front) + 2 > PAYLOAD_LIMIT {
             pack(store, scope, rows, &added[start..i], &mut bytes)?;
             start = i;
         }
         bytes.push(if bytes.is_empty() { b'[' } else { b',' });
-        bytes.extend_from_slice(&encoded);
+        for part in [front, event, b"}"] { bytes.extend_from_slice(part); }
     }
     if !added.is_empty() {
         pack(store, scope, rows, &added[start..], &mut bytes)?;

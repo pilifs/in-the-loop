@@ -1,6 +1,6 @@
 //! Work that every checkout of a repository shares. The commands print JSON,
 //! and none goes on as if a change was recorded when it was not.
-use super::{events::{check_integers, hooks::{asker, left_out, switched_off, Asker}, lines}, Result};
+use super::{events::{check_integers, hooks::{asker, left_out, switched_off, Asker}}, lines::lines, Result};
 use itl_local::{fresh, work::{verify, Applied, Shared, Start, Trouble}};
 use itl_work::{Actor, Basis, Call, Failed, Fault, Filter, Names, Question, Request, Told, Who};
 use serde_json::{json, Map, Value};
@@ -386,9 +386,11 @@ fn apply_stream() -> Result<()> {
             }
         }
         output.flush()?;
-        warn(writer.upkeep());
+        warn(writer.upkeep_aside());
         Ok(())
-    })
+    })?;
+    if let Some((_, mut writer)) = open { warn(writer.upkeep()); }
+    Ok(())
 }
 
 /// Send one change that was given as command-line options.

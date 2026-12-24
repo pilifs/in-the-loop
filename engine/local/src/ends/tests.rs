@@ -9,7 +9,13 @@ fn history(temp: &Temp, events: u64) -> PathBuf {
     temp.dir()
 }
 
-fn bytes(dir: &Path, name: &str) -> Vec<u8> { fs::read(dir.join(name)).unwrap() }
+/// What a file holds, without the zeros that were written ahead.
+pub(crate) fn content(path: &Path) -> Vec<u8> {
+    let mut bytes = fs::read(path).unwrap();
+    bytes.truncate(bytes.iter().rposition(|byte| *byte != 0).map_or(0, |at| at + 1));
+    bytes
+}
+fn bytes(dir: &Path, name: &str) -> Vec<u8> { if name == "ends" { fs::read(dir.join(name)).unwrap() } else { content(&dir.join(name)) } }
 fn live(dir: &Path) -> Result<Store> { Store::live(dir.to_owned()) }
 fn opened(dir: &Path) -> Result<Store> { Store::open(dir.to_owned(), true, Duration::ZERO) }
 fn missing<T>(result: Result<T>) -> bool { result.err().is_some_and(|error| error.is::<Missing>()) }
@@ -79,15 +85,18 @@ fn a_history_goes_on_from_whatever_a_power_cut_left() {
                 let dir = temp.0.join(format!("{n}")).join("s");
                 folder(dir.parent().unwrap());
                 copy(&base, &dir);
-                for (name, bytes) in [("events", [&old("events")[..], &tail].concat()), ("payloads", [&old("payloads")[..], &content].concat()), ("ends", slots.clone())] {
+                // Half of them had zeros written ahead.
+                let ahead = vec![0; if (n + n / 6) % 2 == 0 { 0 } else { 700 }];
+                for (name, bytes) in [("events", [&old("events")[..], &tail, &ahead].concat()), ("payloads", [&old("payloads")[..], &content, &ahead].concat()), ("ends", slots.clone())] {
                     fs::write(dir.join(name), bytes).unwrap();
                 }
-                let what = format!("{events} of the group, {payloads} of its payload, {which} slot");
+                let what = format!("{events} of the group, {payloads} of its payload, {which} slot, {} zeros ahead", ahead.len());
                 // A copy cannot say whether a torn slot confirmed what is there.
-                if *which == "torn" && (events, payloads) != ("nothing", "nothing") { assert!(read(&dir).is_err(), "{what}"); } else { agree(&dir, &reader(&dir)); }
+                let there = |what| !["nothing", "its length"].contains(&what);
+                if *which == "torn" && (there(events) || there(payloads)) { assert!(read(&dir).is_err(), "{what}"); } else { agree(&dir, &reader(&dir)); }
                 let whole = events == "everything" && payloads == "everything";
                 assert_eq!(writer(&dir).count(), if whole { 5 } else { 4 }, "{what}");
-                assert!(!live(&dir).unwrap().unsettled().unwrap());
+                assert!(!live(&dir).unwrap().unsettled().unwrap() && !Ends::load(&dir).unwrap().torn, "{what}");
                 assert_eq!(event(&dir, 20).unwrap(), head, "{what}");
                 assert_eq!((bytes(&dir, "events"), bytes(&dir, "payloads")), (bytes(&temp.dir(), "events"), bytes(&temp.dir(), "payloads")), "{what}");
                 event(&dir, 21).unwrap();
@@ -158,7 +167,7 @@ fn what_was_confirmed_is_never_cut() {
     let (open, digest) = (reader(&dir), itl_engine::sha256(b"[14]"));
     assert!(open.payload(digest).is_err() && open.payload(itl_engine::sha256(b"[13]")).is_ok());
     let open = writer(&dir);
-    let again = open.stage_attachment(APPLICATION, b"[14]").unwrap()(id(30), id(1));
+    let again = open.stage_attachment(APPLICATION, b"[14]".to_vec()).unwrap()(id(30), id(1));
     open.append_with_head(vec![again]).unwrap();
     assert_eq!(reader(&dir).payload(digest).unwrap(), b"[14]");
     agree(&dir, &reader(&dir));
@@ -186,7 +195,7 @@ fn a_history_changes_its_format_and_nothing_else() {
         for n in 0..3 { event(&dir, 100 * (round + 1) + n).unwrap(); }
         // The payload of a file from before is not written a second time.
         let (open, before) = (writer(&dir), bytes(&dir, "payloads"));
-        let again = open.stage_attachment(APPLICATION, b"[11]").unwrap()(id(1000 * (round + 1)), id(1));
+        let again = open.stage_attachment(APPLICATION, b"[11]".to_vec()).unwrap()(id(1000 * (round + 1)), id(1));
         open.append_with_head(vec![again]).unwrap();
         assert_eq!(bytes(&dir, "payloads"), before);
         agree(&dir, &reader(&dir));

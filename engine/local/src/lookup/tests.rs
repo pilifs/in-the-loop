@@ -63,7 +63,7 @@ fn force(dir: &Path, records: Vec<Record>) {
         None => commit(dir, open.lock.as_ref().unwrap(), &Tip { head: before, pending }, open.past.end, &frame, &head).unwrap(),
         Some(ends) => {
             let (payloads, _) = open.past.beside.take(&pending, ends.payloads, |digest| open.past.beside.holds(digest)).unwrap();
-            ends.commit(dir, &frame, &payloads, &head).unwrap();
+            ends.commit(dir, &[&frame], &[&payloads], &head).unwrap();
         }
     }
 }
@@ -73,7 +73,7 @@ fn stage(open: &impl Known, records: &[Record]) {
     for record in records {
         let Fact::Extension { topic, sha256, .. } = record.fact else { continue };
         let n = (0..3).find(|n| itl_engine::sha256(&[*n]) == sha256).unwrap();
-        let _ = open.stage_attachment(topic, &[n]).unwrap();
+        let _ = open.stage_attachment(topic, vec![n]).unwrap();
     }
 }
 
@@ -143,7 +143,7 @@ pub(crate) fn agree(dir: &Path, lookup: &Lookup) {
 #[test]
 fn a_lookup_answers_like_a_full_replay_of_any_history() {
     // Another version of itl trusts rows with the same number. So if one of these digests changes, raise ROWS.
-    assert_eq!(Archive::ROWS, 1);
+    assert_eq!(Archive::ROWS, 2);
     both(|temp, format| replayed(&temp.dir(), ["e77f04c148725916d85d715445c8a09524cbce71681b4d6cafcdf0dd26bd5578", "68d003049d0fcf9f6937842c91f3c1647ccdd5b901fd5bcd52908055dbcd2124"][format as usize - 1]));
 }
 
@@ -153,7 +153,7 @@ fn replayed(dir: &Path, expected: &str) {
     let judge = |records: &[Record]| {
         let events: Vec<_> = records.iter().map(|input| Event { run: 0, input: input.clone() }).collect();
         let open = writer(dir);
-        let decided = open.past.enter(&mut Changed::new(), open.past.end, &events).unwrap();
+        let decided = open.past.enter(&mut Changed::new(), open.past.end, &events).unwrap().0;
         drop(open);
         let mut store = Store::lock(dir.to_owned(), true).unwrap().indexed().unwrap().0;
         let mut expected = vec![];
@@ -241,6 +241,9 @@ pub(crate) fn session(n: u64) -> Record {
     Record::new(id(n), Source::Harness, Fact::Session { agent: Agent { id: id(1000 + n), client: Client::Other } })
 }
 
+/// Where a text begins in a file that also has other bytes.
+pub(crate) fn find(bytes: &[u8], text: &str) -> Option<usize> { bytes.windows(text.len()).position(|part| part == text.as_bytes()) }
+
 fn tables(dir: &Path) -> Vec<PathBuf> {
     let mut files: Vec<_> = fs::read_dir(made::<Archive>(dir)).unwrap().map(|file| file.unwrap().path()).filter(|path| path.extension().is_some_and(|e| e == "table")).collect();
     files.sort();
@@ -266,17 +269,16 @@ fn damaged_or_missing_rows_never_hide_what_was_recorded() {
         ("half a table", Box::new(|| edit(tables(&dir)[0].clone(), &|bytes| bytes[..bytes.len() / 2].to_vec()))),
         // The block stays well formed, and only its digest tells that a row is gone.
         ("a row less", Box::new(|| for table in tables(&dir) {
-            edit(table, &|bytes| {
-                let text = String::from_utf8(bytes).unwrap();
-                match text.find(&format!("[\"r{}\"", id(3))) {
-                    Some(at) => {
-                        let end = at + text[at..].find("]],").map_or(0, |n| n + 3).min(text.len() - at);
-                        format!("{}{}{}", &text[..at], &text[end..], " ".repeat(end - at)).into_bytes()
-                    }
-                    None => text.into_bytes(),
+            edit(table, &|mut bytes| {
+                if let Some(at) = find(&bytes, &format!("[\"r{}\"", id(3))) {
+                    let end = at + find(&bytes[at..], "]],").unwrap() + 3;
+                    bytes[at..end].fill(b' ');
                 }
+                bytes
             });
         })),
+        ("a changed filter", Box::new(|| for table in tables(&dir) { edit(table, &|mut bytes| { let at = bytes.len() - 40; bytes[at] ^= 1; bytes }) })),
+        ("changed digests of a filter", Box::new(|| for table in tables(&dir) { edit(table, &|mut bytes| { let at = bytes.len() - 1; bytes[at] ^= 1; bytes }) })),
         ("a listing less", Box::new(|| edit(tip.clone(), &|bytes| {
             let text = String::from_utf8(bytes).unwrap();
             let at = text.find("\"tables\":[").unwrap() + 10;
@@ -358,7 +360,7 @@ pub(crate) fn event(dir: &Path, n: u64) -> Result<Head> {
     if open.session(id(1))?.is_none() { rows.push(session(1)); }
     // A retry of what was recorded adds nothing.
     if open.record(id(n))?.is_some() { return Ok(open.head().unwrap().clone()); }
-    rows.push(open.stage_attachment(payload::APPLICATION, format!("[{n}]").as_bytes())?(id(n), id(1)));
+    rows.push(open.stage_attachment(payload::APPLICATION, format!("[{n}]").into_bytes())?(id(n), id(1)));
     open.append_with_head(rows)
 }
 
@@ -392,6 +394,28 @@ fn a_writer_that_stops_or_fails_at_any_point_loses_and_repeats_nothing() {
             }
         }
     }
+}
+
+#[test]
+fn a_group_that_would_read_differently_is_never_written() {
+    both(|temp, format| {
+        let dir = temp.dir();
+        event(&dir, 10).unwrap();
+        let files = || ["events", "payloads", "ends", "tip"].map(|name| fs::read(dir.join(name)).ok());
+        let before = files();
+        let mut open = writer(&dir);
+        for n in 1..5 { open.prepare((0..150).map(|m| session(1000 * n + m)).collect()).unwrap(); }
+        // Several threads share the check of that much.
+        assert!(open.ready.iter().map(|ready| ready.frame.len()).sum::<usize>() > 64 << 10);
+        let frame = &mut open.ready[2].frame;
+        let digit = find(frame, "\"id\":\"").unwrap() + 6;
+        frame[digit] = if frame[digit] == b'0' { b'1' } else { b'0' };
+        assert_eq!(open.confirm().unwrap_err().to_string(), "input does not round trip");
+        drop(open);
+        assert!(files() == before, "format {format}");
+        event(&dir, 11).unwrap();
+        agree(&dir, &reader(&dir));
+    });
 }
 
 #[test]

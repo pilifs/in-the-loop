@@ -33,18 +33,14 @@ pub(crate) fn hex(bytes: [u8; 32]) -> String {
 
 pub(super) fn finish(mut state: [u32; 8], processed: u64, remaining: &[u8]) -> [u8; 32] {
     let (blocks, tail) = remaining.as_chunks::<64>();
-    for block in blocks {
-        compress(&mut state, block);
-    }
+    compress(&mut state, blocks);
     let mut padding = [0u8; 128];
     padding[..tail.len()].copy_from_slice(tail);
     padding[tail.len()] = 0x80;
     let end = if tail.len() < 56 { 64 } else { 128 };
     let bits = processed.wrapping_add(remaining.len() as u64).wrapping_mul(8);
     padding[end - 8..end].copy_from_slice(&bits.to_be_bytes());
-    for block in padding[..end].as_chunks::<64>().0 {
-        compress(&mut state, block);
-    }
+    compress(&mut state, padding[..end].as_chunks::<64>().0);
     let mut output = [0; 32];
     for (chunk, word) in output.chunks_exact_mut(4).zip(state) {
         chunk.copy_from_slice(&word.to_be_bytes());
@@ -89,12 +85,22 @@ macro_rules! eight_rounds {
     };
 }
 
-/// Every journal frame, payload and fingerprint passes through here, so
-/// this is written for speed: a rolling window of sixteen schedule words,
+/// Every journal frame, payload and fingerprint passes through here. Most
+/// processors have instructions for it, and the others take the portable way.
+pub(super) fn compress(state: &mut [u32; 8], blocks: &[[u8; 64]]) {
+    if itl_sha::compress(state, blocks) {
+        return;
+    }
+    for block in blocks {
+        portable(state, block);
+    }
+}
+
+/// This is written for speed: a rolling window of sixteen schedule words,
 /// and all 64 rounds written out, so that each reads its word and its
 /// constant at a fixed place and no index is checked. The first sixteen
 /// rounds read the block's words as they come, with no pass before them.
-pub(super) fn compress(state: &mut [u32; 8], block: &[u8; 64]) {
+fn portable(state: &mut [u32; 8], block: &[u8; 64]) {
     let mut w = [0u32; 16];
     let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut h] = *state;
     {
@@ -145,5 +151,27 @@ mod tests {
         assert_eq!(a(56), "b35439a4ac6f0948b6d6f9e3c6af0f5f590ce20f1bde7090ef7970686ec6738a");
         assert_eq!(a(64), "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb");
         assert_eq!(a(1_000_000), "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0");
+    }
+
+    /// The processor's own instructions and the portable rounds say the same, for any state and any number of blocks.
+    #[test]
+    fn both_ways_agree() {
+        let mut seed = [7u8; 32];
+        for n in 0..200 {
+            let mut data = Vec::new();
+            while data.len() < 64 * (n % 9 + 1) {
+                seed = sha256(&seed);
+                data.extend(seed);
+            }
+            let mut state = [0; 8];
+            for (word, bytes) in state.iter_mut().zip(seed.as_chunks::<4>().0) {
+                *word = u32::from_le_bytes(*bytes);
+            }
+            let (mut one, mut other) = (state, state);
+            let blocks = data.as_chunks::<64>().0;
+            compress(&mut one, blocks);
+            blocks.iter().for_each(|block| portable(&mut other, block));
+            assert_eq!(one, other);
+        }
     }
 }

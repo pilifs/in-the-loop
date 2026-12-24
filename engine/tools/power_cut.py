@@ -12,12 +12,14 @@ instead. Linux then takes the data for saved, so that only writing it again and 
 
 What was not synced can be left in four ways:
 
-- `ordered`: folders keep the order of their changes, as on ext4 and xfs. A write to a file can be cut short, also one
-  that replaces bytes in place.
+- `ordered`: folders keep the order of their changes, as on ext4 and xfs. A write to a file can be cut short.
 - `loose`: folders do not even keep the order.
 - `zeros`: a file has its new length but zeros at its end. ext4 does this too. It saves a new size at once if the last
   block is long enough (ext4_da_do_write_end), and otherwise once a write is on its way (mpage_map_and_submit_extent).
 - `gap`: the zeros are in the block where the write began, and what follows is there.
+
+In all of them, a write that replaces bytes in place can also be there in any of its parts and missing in the others. The
+parts have 64 bytes. A real disk writes at least 512 at once, so this is harder on `itl` than any disk.
 
 After a kill or a failed sync a question comes first, and what it says has to be true after the cut as well.
 
@@ -45,7 +47,7 @@ import threading
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 from itl_work import ACTIVATE, UNKNOWN, claim, record, settle  # noqa: E402
 
-BLOCK = 4096
+BLOCK, PART = 4096, 64
 KIND = 'schema = "itl-events/v1"\nPiece = { version = 1, role = "input", optional = { names = { list = "name" } } }\n'
 
 
@@ -358,12 +360,23 @@ class Disk:
             if rand.random() < 0.5 if mode == "loose" else step <= last:
                 self._put(folders, folder, name, inode)
 
+        def replaced(old, new):
+            """What was changed in place. No part waits for another."""
+            end, kept = rand.randrange(len(new) + 1), [rand.random() < 0.5 for _ in range(0, len(new), PART)]
+            return rand.choice([old, new, new[:end] + old[end:], b"".join(
+                (new if there else old)[n * PART:][:PART] for n, there in enumerate(kept))])
+
         def content(inode):
             old, new = self.safe[inode], self.most(inode)
             if mode == "none" or old == new:
                 return old
             if mode == "all":
                 return new
+            if len(new) >= len(old) and old != (begin := new[:len(old)]):
+                old = replaced(old, begin)
+                new = old + new[len(old):]
+                if len(new) == len(old):
+                    return new
             if mode == "zeros" and len(new) > len(old):
                 cut = rand.randrange(len(old), len(new))
                 return new[:cut] + bytes(len(new) - cut)

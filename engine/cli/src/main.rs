@@ -6,6 +6,7 @@ mod catalog;
 mod impact;
 mod inference;
 mod init;
+mod lines;
 mod named;
 mod pick;
 mod report;

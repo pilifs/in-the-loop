@@ -119,15 +119,15 @@ fn named(store: &Store) -> Vec<Digest> {
 }
 
 /// Do the same with each of these, several at a time. They begin in this order.
-fn at_once<T: Sync>(threads: usize, items: &[T], work: impl Fn(&T) -> Result<()> + Sync) -> Result<()> {
+pub(super) fn at_once<T: Sync>(threads: usize, items: &[T], work: impl Fn(&T) -> Result<()> + Sync) -> Result<()> {
     let next = AtomicUsize::new(0);
-    let run = || -> Result<()> {
-        while let Some(item) = items.get(next.fetch_add(1, Ordering::Relaxed)) { work(item)?; }
-        Ok(())
+    let some = || {
+        while let Some(item) = items.get(next.fetch_add(1, Ordering::Relaxed)) { work(item).map_err(|error| error.to_string())?; }
+        Ok::<_, String>(())
     };
     Ok(std::thread::scope(|scope| {
-        let threads: Vec<_> = (0..threads.min(items.len())).map(|_| scope.spawn(|| run().map_err(|error| error.to_string()))).collect();
-        threads.into_iter().try_for_each(|thread| thread.join().expect("a thread does not panic"))
+        let others: Vec<_> = (1..threads.min(items.len())).map(|_| scope.spawn(some)).collect();
+        others.into_iter().fold(some(), |done, other| done.and(other.join().expect("a thread does not panic")))
     })?)
 }
 
@@ -232,6 +232,10 @@ pub fn downgrade(dir: &Path) -> Result<Head> {
     at_once(32, &places, |(digest, _)| payload::save(dir, &payloads.load(*digest)?).map(drop))?;
     let Access::Writer { ends: Some(ends), .. } = &checked.store.access else { return Err("no writer".into()) };
     if ends.file(Part::Events) != "events" { write_new(dir, "events", |file| io::copy(&mut ends.part(dir, Part::Events).map_err(other)?.reader(), file).map(drop))?; }
+    // The first format has no zeros behind its end.
+    let events = File::options().write(true).custom_flags(libc::O_NOFOLLOW).open(dir.join("events"))?;
+    events.set_len(ends.events)?;
+    events.sync_all()?;
     let tip = Tip { head: checked.head.clone(), pending: vec![] };
     let head = checked.switch(dir, &tip)?;
     clear(dir)?;

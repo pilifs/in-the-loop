@@ -93,17 +93,29 @@ pub(super) struct Payloads {
     pub file: Option<Captured>,
     /// Where each of them is in there. A full read looks once.
     places: OnceLock<HashMap<Digest, u64>>,
+    /// Whether some still have files of their own, from the first format. In the second one none gets any.
+    apart: OnceLock<bool>,
     staged: Mutex<HashMap<Digest, Vec<u8>>>,
 }
 
 impl Payloads {
     pub fn first(dir: &Path) -> Self {
-        Self { dir: dir.to_owned(), file: None, places: OnceLock::new(), staged: Mutex::default() }
+        Self { dir: dir.to_owned(), file: None, places: OnceLock::new(), apart: OnceLock::new(), staged: Mutex::default() }
     }
 
     /// Call with a lock on the folder.
     pub fn second(dir: &Path, ends: &Ends) -> Result<Self> {
         Ok(Self { file: Some(ends.part(dir, Part::Payloads)?), ..Self::first(dir) })
+    }
+
+    /// The same payloads after a write.
+    pub fn after(&self, ends: &Ends) -> Result<Self> { Ok(Self { apart: self.apart.clone(), ..Self::second(&self.dir, ends)? }) }
+
+    pub fn apart(&self) -> Result<bool> {
+        if let Some(apart) = self.apart.get() { return Ok(*apart); }
+        let mut apart = false;
+        for file in fs::read_dir(&self.dir)? { if file?.file_name().as_encoded_bytes().starts_with(b"data-") { apart = true; break; } }
+        Ok(*self.apart.get_or_init(|| apart))
     }
 
     /// Forget those that wait. They are written now, or were refused.
@@ -155,7 +167,11 @@ impl Payloads {
 
     /// One in the file for all of them, or in a file of its own.
     pub fn load_from(&self, place: Option<u64>, digest: Digest) -> Result<Vec<u8>> {
-        match place { Some(at) => self.at(at, digest), None => load(&self.dir, digest) }
+        match place {
+            Some(at) => self.at(at, digest),
+            None if self.file.is_some() && !self.apart()? => Err(MissingPayload(digest).into()),
+            None => load(&self.dir, digest),
+        }
     }
 
     pub fn load(&self, digest: Digest) -> Result<Vec<u8>> {
@@ -178,12 +194,12 @@ impl Payloads {
 
     /// Take the bytes of a payload for the next group. Returns what makes a
     /// record of an ID and its cause. Several records can share the bytes.
-    pub fn stage(&self, topic: u32, bytes: &[u8]) -> Result<impl Fn(Id, Id) -> Record + use<>> {
+    pub fn stage(&self, topic: u32, bytes: Vec<u8>) -> Result<impl Fn(Id, Id) -> Record + use<>> {
         if !matches!(topic, DETAIL | APPLICATION) { return Err("unknown payload topic".into()); }
         if bytes.len() > PAYLOAD_LIMIT { return Err("extension payload exceeds 1 MiB".into()); }
-        let digest = if self.file.is_none() { save(&self.dir, bytes)? } else {
-            let digest = sha256(bytes);
-            self.staged.lock().unwrap().entry(digest).or_insert_with(|| bytes.to_vec());
+        let digest = if self.file.is_none() { save(&self.dir, &bytes)? } else {
+            let digest = sha256(&bytes);
+            self.staged.lock().unwrap().insert(digest, bytes);
             digest
         };
         Ok(move |id, cause| Record::new(id, Source::Extension, Fact::Extension { topic, cause, sha256: digest }))
@@ -192,13 +208,15 @@ impl Payloads {
     /// The staged payloads that a group names, as they go into the file from
     /// this byte on, and where each will be. `has` knows the others.
     pub fn take(&self, group: &[Event<Record>], from: u64, has: impl Fn(Digest) -> Result<bool>) -> Result<(Vec<u8>, Vec<(Digest, u64)>)> {
-        let (mut bytes, mut places) = (Vec::new(), Vec::new());
-        if self.file.is_none() { return Ok((bytes, places)); }
-        let staged = self.staged.lock().unwrap();
+        if self.file.is_none() { return Ok((vec![], vec![])); }
+        let (staged, mut new, mut places) = (self.staged.lock().unwrap(), Vec::new(), Vec::new());
         for digest in named(group) {
-            if has(digest)? { continue; }
+            if !has(digest)? { new.push((digest, staged.get(&digest).ok_or(MissingPayload(digest))?)); }
+        }
+        let mut bytes = Vec::with_capacity(new.iter().map(|(_, content)| content.len() + tail::AROUND as usize).sum());
+        for (digest, content) in new {
             places.push((digest, from + bytes.len() as u64));
-            bytes.extend(tail::sealed(staged.get(&digest).ok_or(MissingPayload(digest))?)?);
+            tail::seal_into(&mut bytes, content, digest)?;
         }
         Ok((bytes, places))
     }
@@ -216,12 +234,12 @@ impl Store {
     /// Stage a payload under the writer lock. Include the returned commitment
     /// in the next append.
     pub fn attachment(&self, topic: u32, id: Id, cause: Id, bytes: &[u8]) -> Result<Record> {
-        Ok(self.stage_attachment(topic, bytes)?(id, cause))
+        Ok(self.stage_attachment(topic, bytes.to_vec())?(id, cause))
     }
 
     /// Stage shared bytes once. Each record in this group has its own ID
     /// and cause, even when it shares the payload with another record.
-    pub fn stage_attachment(&self, topic: u32, bytes: &[u8]) -> Result<impl Fn(Id, Id) -> Record + use<>> {
+    pub fn stage_attachment(&self, topic: u32, bytes: Vec<u8>) -> Result<impl Fn(Id, Id) -> Record + use<>> {
         if !self.writable() { return Err("read-only store".into()); }
         self.payloads.stage(topic, bytes)
     }
