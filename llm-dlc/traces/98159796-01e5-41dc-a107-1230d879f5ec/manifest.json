@@ -1853,6 +1853,14 @@
       "summary": "Offer a report only when its program shows the defect",
       "body": "While rehearsing the next reports, one program printed the right result, and the list still called its report ready. Nothing compared the output with the claim.\n\nA judgment with a program now has \"shows\", a piece of the output that only the defect prints. The list looks for it on the newest release where the claim still happens there, and otherwise also on the merge. So it also finds a defect on a release whose controls behave differently. The five earlier judgments have the field too.\n\nA release check that stopped as a whole is now named with its reason. Before, the list suggested the same check again.\n\n17 focused tests passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4de66af0fc2a6e3b034be99611c9222e65e97a78514799e9b63f5a84544ecb17"
+    },
+    {
+      "change_id": "smuuxwqyqxmlzuzmlzzwqnwsukuzqulv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind report drafts to the reviewed output and a complete run",
+      "body": "From the review of the change before (5e04d56e7c9a). The recorded judgment now holds the exact piece of output that shows the defect, so a weaker one is a different judgment and asks for a new look. A program that ends with an exception can show a defect. A failed build or an incomplete record can't. Two results with the same cause each name what they show.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4de66af0fc2a6e3b034be99611c9222e65e97a78514799e9b63f5a84544ecb17"
     }
   ],
   "logs": {

@@ -28,14 +28,26 @@ GONE = "Its program ran on the release alone, because the JARs of the merge are 
 LINK = 7500    # GitHub refuses a longer address, and then the text is copied by hand
 
 
+def printed(run) -> bool:
+    """An uncaught exception may be the defect. A failed build or incomplete record cannot show it."""
+    return isinstance(run, dict) and "problem" not in run and type(run.get("exit")) is int and isinstance(run.get("output"), str)
+
+
 def seen(row: dict, judgment: dict, release: dict | None) -> tuple[dict, dict | None]:
     """What the judgment's program printed everywhere, and the run that shows the result. Where the claim still happens in the
     newest release, that is the only one that counts. Otherwise the merge can show it."""
     if not judged.matches(row, release):
         return {}, None
-    ran, sign = release.get("programs", {}).get(judgment.get("program"), {}), judgment.get("shows")
+    programs, name, sign = release.get("programs"), judgment.get("program"), judgment.get("shows")
+    ran = programs.get(name) if isinstance(programs, dict) and isinstance(name, str) else None
+    if not isinstance(ran, dict):
+        return {}, None
     places = ("release",) if judged.newest(row, release)[0] == "reproduced" else ("release", "merge")
-    return ran, next((ran[place] for place in places if sign and sign in ran.get(place, {}).get("output", "")), None)
+    for place in places:
+        run = ran.get(place)
+        if printed(run) and judged.words(sign) and sign in run["output"]:
+            return ran, run
+    return ran, None
 
 
 def step(row: dict, judgment: dict | None, release: dict | None, program: bytes | None) -> tuple[str, str]:
@@ -51,16 +63,25 @@ def step(row: dict, judgment: dict | None, release: dict | None, program: bytes 
         return JUDGE, ASK[JUDGE]
     if program is None:
         return PROGRAM, WRITE
+    if not judged.words(judgment.get("shows")):
+        return JUDGE, judged.SHOWS
     ran, shows = seen(row, judgment, release)
     if ran.get("sha256") != hashlib.sha256(program).hexdigest():
         # A check that failed as a whole ran no program either. Asking again without a change would go round in circles.
-        stopped = f"The last check stopped: {release['problem'].rstrip('.')}. Once that is solved: " if "problem" in (release or {}) and not ran else ""
+        problem = release.get("problem") if not ran and judged.matches(row, release) else None
+        stopped = f"The last check stopped: {problem.rstrip('.')}. Once that is solved: " if judged.words(problem) else ""
         return PROGRAM, stopped + ASK[CHECK]
     if shows:
         return FILE, ""
-    if not (ran_there := ran.get("release" if judged.newest(row, release)[0] == "reproduced" else "merge")):
+    place = "release" if judged.newest(row, release)[0] == "reproduced" else "merge"
+    ran_there = ran.get(place)
+    if isinstance(ran_there, dict) and "problem" in ran_there:
+        return PROGRAM, f"Its program shows nothing: {ran_there['problem']}"
+    if place == "merge" and place not in ran:
         return PROGRAM, GONE
-    return PROGRAM, "Its program " + (f"shows nothing: {ran_there['problem']}" if "problem" in ran_there else f'does not print "{judgment.get("shows")}"')
+    if not printed(ran_there):
+        return PROGRAM, f"The program has no complete output on the {place}. " + ASK[CHECK]
+    return PROGRAM, "Its program does not print " + json.dumps(judgment["shows"], ensure_ascii=False)
 
 
 def strength(row: dict, answers: dict) -> tuple:
@@ -98,7 +119,7 @@ def written(row: dict, answers: dict, release: dict, program: str, jdk: str | No
     environment = f" on JDK {version[0]}" if version else ""
     lines = [answers["why"], "", f"Seen with {jars if published else build}{environment}. {since}", "",
              f"This program, run with `java -cp JARS {name}`,", *fenced(program, "java"), "prints:", *fenced(shows["output"] or "(nothing)")]
-    if not published and "output" in (older := ran.get("release") or {}):
+    if not published and printed(older := ran.get("release")):
         before = "The newest release does not have the change yet. " if judged.newest(row, release)[0] == "not-yet" else ""
         lines += [f"{before}With {jars} it prints:", *fenced(older["output"] or "(nothing)")]
     if isinstance(promise := answers["promise"], dict):

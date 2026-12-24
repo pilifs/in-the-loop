@@ -286,6 +286,8 @@ def record(case: str, row: dict, claim: dict, control: dict | None, judgment: di
     against = f" Against it: {answers['against']}" if words(answers.get("against")) else ""
     found = [*(search.get("issues") or []), *(search.get("fixes") or [])]
     ran = f"One program on JDK {facts['jdk']}, on the setup's own builds of both revisions." if facts.get("jdk") else "One program, on the setup's own builds of both revisions."
+    # Changing the sign of the defect must change the recorded judgment even if the program stays the same.
+    sign = f'The report program must print {json.dumps(answers["shows"], ensure_ascii=False)}.' if answers.get("program") else None
     return {
         "id": row["id"], "date": facts["on"], "lastTested": facts["tested"], "assessor": facts["by"], "public": True, "attack": answers["attack"],
         "title": answers["title"], "summary": shown(answers["why"], 700), "subject": f"{pull} · {row['claim']} · {row.get('assessment') or 'original'}",
@@ -297,7 +299,7 @@ def record(case: str, row: dict, claim: dict, control: dict | None, judgment: di
         "basis": (f"{says} ({promise['from']}, {promise['url']})" if says else promise if words(promise) else answers["why"]) + against,
         "reach": f"{notice['who'].rstrip('.')}. {EFFECTS[notice['effect']]}, with {notice['input']} input." if notice else "Not asked, because the outcome does not depend on it.",
         "control": shown(f"{control['id']}: {control['statement']} {controlled}") if control else "The claim names no control.",
-        "limits": " ".join(filter(None, [ran, newest_says if row["pullRequest"] == "landed" else None, answers.get("release")])),
+        "limits": " ".join(filter(None, [ran, newest_says if row["pullRequest"] == "landed" else None, answers.get("release"), sign])),
         "search": f"Searched on {search['on']} for {search['for']}. " + (f"Found {', '.join(found)}." if found else "Nothing found.") if search else "Not searched.",
         "rationale": OUTCOMES[answers["outcome"]].because + (f" It has the same cause as {answers['sameAs']}." if answers.get("sameAs") else ""),
         "revisit": answers.get("next") or "The claim, its evidence or the promise changes, or the maintainers say something about it.",

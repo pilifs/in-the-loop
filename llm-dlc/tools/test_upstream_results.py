@@ -43,8 +43,16 @@ class Steps(unittest.TestCase):
         self.assertEqual(self.step(found=release(release=RIGHT)), ("program", 'Its program does not print "9007199254740992"'), "the claim happens there")
         self.assertEqual(self.step(found=release({"programs": {}, "problem": "it has no release"}), judgment={**SHORT, "release": "Not published."}),
                          ("program", "The last check stopped: it has no release. Once that is solved: " + upstream.ASK["check"]))
+        other = release({"of": "an older job", "problem": "another check"})
+        self.assertEqual(self.step(found=other, judgment={**SHORT, "release": "Not published."}), ("program", upstream.ASK["check"]))
         self.assertIn("does not compile", self.step(found=release(release={"problem": "it does not compile: ';' expected"}))[1])
         self.assertEqual(self.step(found=release({"standing": {**EARLY["standing"], "comparable": False}}))[0], "file", "it can say so where the controls can't")
+        self.assertEqual(self.step(found=release(release={**SHOWN, "exit": 1}))[0], "file", "an exception can be the defect")
+        for broken in (None, [], {"output": SHOWN["output"]}, {**SHOWN, "problem": "no run"}, {**SHOWN, "output": [SHOWN["output"]]}):
+            stage, reason = self.step(found=release(release=broken))
+            self.assertEqual(stage, "program", broken)
+            self.assertNotIn("/run-setup", reason)
+        self.assertEqual(self.step(judgment={**SHORT, "shows": ["invalid"]})[0], "judge")
 
 
 class Reports(unittest.TestCase):
@@ -113,6 +121,10 @@ class ACheckout(sample.Published):
         before.write_bytes(PROGRAM)
         file = self.root / sample.CASE / "judgments.json"
         doc = json.loads(file.read_bytes())
+        doc["results"][0]["shows"] = SHOWN["output"][:3]
+        file.write_text(json.dumps(doc))
+        self.assertEqual(upstream.results(self.root)[0]["step"], "judge", "a weaker sign is a different judgment")
+        doc["results"][0]["shows"] = SHOWN["output"]
         doc["results"][0]["why"] = "Different from the recorded judgment"
         file.write_text(json.dumps(doc))
         self.assertEqual(upstream.results(self.root)[0]["step"], "judge")

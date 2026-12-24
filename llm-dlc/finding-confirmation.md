@@ -124,6 +124,8 @@ A maintainer wants to see it happen. Write one Java file without a package, `rep
 the judgment: `"program": "report/NAME.java"`. Ten lines are often enough.
 Next to it, `"shows"` quotes a piece of its output that only the defect prints. No result is offered to the user before
 the program has printed that, so make sure the right output doesn't contain it too.
+The judgment records the exact text. If the report covers several calls, include what distinguishes each one in the
+primary answer. A nonzero exit can show an expected exception. A failed build or an incomplete record cannot.
 
 - **It needs the published JARs and nothing else.** Start from the case's caller and leave out what the defect doesn't need.
 - **It prints what happens.** What should happen stands in the promise.
