@@ -397,6 +397,19 @@ public class Conformance {
         return (longer[1] ? 1 : 0) + (longer[2] ? 2 : 0) + (o instanceof boolean[] ? 4 : 0) + (o instanceof byte[] ? 8 : 0);
     }
 
+    // A HashSet is read in the order of its hashes. The loop leaves the sum open, so whether a witness counts is up to the run
+    // that confirms it.
+
+    public static int afterLoop(int n) {
+        int sum = 0, order = 0;
+        for (int i = 0; i < n; i++) sum = (sum + i) % 10;
+        java.util.Set<Integer> set = new java.util.HashSet<>();
+        set.add(3);
+        set.add(1);
+        for (int x : set) order = 10 * order + x;
+        return 10 * order + sum;
+    }
+
     // Null arrays: as a parameter, and as a local.
 
     public static int length(int[] a) { return a.length; }

@@ -8,7 +8,8 @@ objects, text, collections and long loops. A JVM tries every pair of values that
 return is known. The checker is then asked true and false claims. Two are true: no pair gives a certain value next to one
 that some pair gives, and every result lies between the least and the greatest. Two are false: the method never returns
 its rarest value, and it stays below its greatest. A method with loops is asked for more. A wrong answer is a defect in
-the checker, and the command exits with one. An open answer is counted and is no defect.
+the checker, and the command exits with one. So it does where the checker's own interpreter does not confirm a
+counterexample, since one of the two is wrong then. Any other open answer is counted and is no defect.
 
 The profiles choose what the methods look like:
 
@@ -756,6 +757,11 @@ def contradicts(verdict, true):
     return verdict in DECIDED and (verdict == "verified") != true
 
 
+def unconfirmed(problem):
+    """Whether the interpreter does not confirm what the checker found. Past a loop that an invariant closes this is expected."""
+    return "does not reproduce" in str(problem) and "goes past a loop" not in str(problem)
+
+
 def tried(chosen, java, folder, threads):
     """What the JVM says of each method: five numbers, or that one of its inputs throws."""
     classes = folder / "classes"
@@ -799,7 +805,7 @@ def compare(checker, home, profile, seed, count, seconds, jobs):
                 rules["decided past a loop"] += 1
             if verdict not in DECIDED:
                 reasons[re.sub(r"\d+", "N", str(answer.get("problem")))[:200]] += 1
-            if contradicts(verdict, true) or verdict == "no answer":
+            if contradicts(verdict, true) or verdict == "no answer" or unconfirmed(answer.get("problem")):
                 inputs = [i.get("value") for i in (answer.get("counterexample") or {}).get("inputs", [])]
                 wrong.append({"profile": profile, "seed": seed, "method": m.source(), "guard": m.guard(), "claim": claim, "true": true,
                               "answer": verdict, "inputs": inputs, "jvm": line, "problem": answer.get("problem")})
@@ -839,7 +845,7 @@ def main(argv=None):
     for reason, times in reasons.most_common(5):
         print(f"open {times:6}: {reason}")
     for one in wrong:
-        print(f"\nWRONG: {one['answer']} for a {'true' if one['true'] else 'false'} claim\n{one['method']}    {one['guard']}\n    {one['claim']}")
+        print(f"\n{'WRONG' if one['answer'] in DECIDED else 'NOT CONFIRMED'}: {one['answer']} for a {'true' if one['true'] else 'false'} claim\n{one['method']}    {one['guard']}\n    {one['claim']}")
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
         with open(args.checker, "rb") as binary:

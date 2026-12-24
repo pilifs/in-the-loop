@@ -1136,6 +1136,16 @@ impl ClassPath {
         Ok(self.state_image_class(name).or_else(|| self.map_image_class(name)).or_else(|| self.model(name)))
     }
 
+    /// What the interpreter runs: [`bytecode`](Self::bytecode), and the JDK's own code for its sets and maps. The order
+    /// they are read in, and which of their keys are one, is only there.
+    pub(crate) fn interpreted(&self, name: &str) -> Result<Option<Rc<ClassFile>>, Error> {
+        Ok(self.bytecode(name)?.or_else(|| self.collection_code(name)))
+    }
+
+    pub(crate) fn interpreted_method(&self, owner: &str, name: &str, descriptor: &str) -> Option<(Rc<ClassFile>, Method)> {
+        self.method_in(owner, name, descriptor, &|c| self.interpreted(c).ok().flatten())
+    }
+
     /// Whether [`bytecode`](Self::bytecode) has a class for the name.
     pub fn has_bytecode(&self, name: &str) -> bool {
         matches!(self.bytecode(name), Ok(Some(_)))
@@ -2310,6 +2320,12 @@ impl ClassPath {
         (cf.name == interface && cf.is_interface() && m.code.is_some()).then_some((cf, m))
     }
 
+    /// A default method that one of the JDK's sets or maps has from an interface, for the interpreter.
+    pub(crate) fn collection_default(&self, class: &str, name: &str, descriptor: &str) -> Option<(Rc<ClassFile>, Method)> {
+        self.collection_code(class)?;
+        self.find_method(class, name, descriptor).filter(|(cf, m)| cf.is_interface() && m.code.is_some())
+    }
+
     /// The JVM's enum universe for these two JDK helpers comes directly from JavaLangAccess.
     pub(crate) fn enum_universe_lookup(&self, owner: &str, name: &str, descriptor: &str) -> bool {
         use crate::classfile::{Insn, Kind};
@@ -2443,17 +2459,45 @@ impl ClassPath {
         if name != "java/util/HashSet" { return self.map_image_class(name); }
         if self.runs_model(name) || self.observed_initializers.borrow().contains(name) { return None; }
         let Loaded { class, origin: Origin::Jdk } = self.load(name).ok()?? else { return None };
-        let code = class.method("<clinit>", "()V")?.code.as_ref()?;
-        let ops = code.instructions().ok()?;
+        Self::makes_one_sentinel(&class, "PRESENT").then_some(class)
+    }
+
+    /// Whether all that a class initializes is this field of its own, a new object.
+    fn makes_one_sentinel(class: &ClassFile, name: &str) -> bool {
         use crate::classfile::Insn::*;
-        let [(_, New(object)), (_, Dup), (_, InvokeSpecial(init)), (_, PutStatic(write)), (_, Return(None))] = ops.as_slice() else { return None };
-        let ctor = class.pool.member(*init).ok()?;
-        let field = class.pool.member(*write).ok()?;
-        let declared = class.field("PRESENT")?;
-        (code.exception_table.is_empty() && class.pool.class_name(*object).ok()? == "java/lang/Object"
+        let Some(code) = class.method("<clinit>", "()V").and_then(|m| m.code.as_ref()) else { return false };
+        let Ok(ops) = code.instructions() else { return false };
+        let [(_, New(object)), (_, Dup), (_, InvokeSpecial(init)), (_, PutStatic(write)), (_, Return(None))] = ops.as_slice() else { return false };
+        let (Ok(object), Ok(ctor), Ok(field), Some(declared)) = (class.pool.class_name(*object), class.pool.member(*init), class.pool.member(*write), class.field(name)) else { return false };
+        code.exception_table.is_empty() && object == "java/lang/Object"
             && (ctor.owner.as_str(), ctor.name.as_str(), ctor.descriptor.as_str()) == ("java/lang/Object", "<init>", "()V")
-            && (field.owner.as_str(), field.name.as_str(), field.descriptor.as_str()) == (name, "PRESENT", "Ljava/lang/Object;")
-            && declared.is_static() && declared.is_final() && declared.descriptor == field.descriptor).then_some(class)
+            && (field.owner.as_str(), field.name.as_str(), field.descriptor.as_str()) == (class.name.as_str(), name, "Ljava/lang/Object;")
+            && declared.is_static() && declared.is_final() && declared.descriptor == field.descriptor
+    }
+
+    /// The JDK's hashed, linked and sorted sets and maps, with what is nested in them. Their static state is at most one
+    /// sentinel.
+    pub(crate) fn collection_code(&self, name: &str) -> Option<Rc<ClassFile>> {
+        let sentinel = match name.split('$').next()? {
+            "java/util/HashSet" | "java/util/TreeSet" => "PRESENT",
+            "java/util/TreeMap" => "UNBOUNDED",
+            "java/util/HashMap" | "java/util/LinkedHashMap" | "java/util/LinkedHashSet" => "",
+            _ => return None,
+        };
+        let Loaded { class, origin: Origin::Jdk } = self.load(name).ok()?? else { return None };
+        (class.method("<clinit>", "()V").is_none() || Self::makes_one_sentinel(&class, sentinel) || Self::asks_for_assertions(&class)).then_some(class)
+    }
+
+    /// Whether all that a class initializes is whether its assertions are on.
+    fn asks_for_assertions(class: &ClassFile) -> bool {
+        use crate::classfile::Insn::*;
+        let Some(code) = class.method("<clinit>", "()V").and_then(|m| m.code.as_ref()) else { return false };
+        code.exception_table.is_empty() && code.instructions().is_ok_and(|ops| ops.iter().all(|(_, op)| match op {
+            Ldc(_) | If(..) | IConst(_) | Goto(_) | Return(None) => true,
+            InvokeVirtual(call) => class.pool.member(*call).is_ok_and(|m| m.owner == "java/lang/Class" && m.name == "desiredAssertionStatus"),
+            PutStatic(field) => class.pool.member(*field).is_ok_and(|m| m.owner == class.name && m.name == "$assertionsDisabled"),
+            _ => false,
+        }))
     }
 
     pub(crate) fn map_image_method(&self, owner: &str, name: &str, descriptor: &str) -> Option<(Rc<ClassFile>, Method)> {

@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T22:59:05.152Z",
-  "duration_seconds": 73401,
+  "ended": "2026-12-24T23:19:34.447Z",
+  "duration_seconds": 74630,
   "stats": {
     "turns": 1,
-    "api_calls": 1556,
-    "tool_calls": 1966,
+    "api_calls": 1570,
+    "tool_calls": 1983,
     "tool_errors": 19,
     "compactions": 12,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 3120,
-      "output_tokens": 2793854,
-      "cache_read_input_tokens": 503483770,
-      "cache_creation_input_tokens": 7064337
+      "input_tokens": 3148,
+      "output_tokens": 2811406,
+      "cache_read_input_tokens": 510267509,
+      "cache_creation_input_tokens": 7096308
     }
   },
   "tools": {
-    "Bash": 1953,
-    "TaskStop": 5,
+    "Bash": 1969,
+    "TaskStop": 6,
     "ToolSearch": 4,
     "Read": 2,
     "Write": 2
@@ -211,24 +211,24 @@
     {
       "index": 12,
       "started": "2026-12-24T22:07:39.323Z",
-      "ended": "2026-12-24T22:59:05.152Z",
+      "ended": "2026-12-24T23:19:34.447Z",
       "turns": 0,
-      "api_calls": 77,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 156,
-        "output_tokens": 155913,
-        "cache_read_input_tokens": 21334199,
-        "cache_creation_input_tokens": 458403
+        "input_tokens": 184,
+        "output_tokens": 173465,
+        "cache_read_input_tokens": 28117938,
+        "cache_creation_input_tokens": 490374
       },
-      "peak_context_tokens": 472520
+      "peak_context_tokens": 504491
     }
   ],
   "log": {
-    "sha256": "54c412d2d2beca175797aa7de886593fb62b433618c75f9c811d9fd960209abe",
-    "bytes": 17058122,
-    "lines": 12311,
+    "sha256": "590d2c3f037325203305322f328afbcc77fd6c06c87053eed574e68f7f5d553e",
+    "bytes": 17162472,
+    "lines": 12405,
     "gzip_bytes": null,
-    "cutId": "a4e1f719b2406c5cdab5a77ea64f25f6fc2c9f49ef58e34ede33950fa92666d3",
+    "cutId": "36e7ecbd49a074c409df5c5cbc93e20c833017752019f745b4c1ad7501e360bd",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -513,6 +513,14 @@
       "summary": "Box any long, short, byte or char as one object",
       "body": "The rule that boxes any int without a path for each cached Integer now serves Long, Short, Byte and Character. Their caches are those of the two known JDK images. Before a method of a box runs, or Objects.equals or Objects.hashCode of boxes, one box with the value takes the place of several candidates. Only == and an equals of another class that compares references can tell boxes apart. The latter is why Objects.equals is left alone when one side is no box.\n\nAny two boxed longs, shorts or chars are now compared in a tenth of a second, and a map with two arbitrary Long keys is proved in 0.4 s. The checker of the last commit left these open after 20 s, or refused them.\n\nThe random comparison has five new profiles: objects with exceptions and lambdas, text, collections, methods that are given an array or a String, and loops that only an invariant closes. On 26,000 such methods the checker gave no wrong answer.\n\nVerified by the quick tests, a test beside a JVM for each kind of box, 1,200 random methods on this build, and twelve deliberate faults. Two of the faults were caught only after the test had two more cases.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "54c412d2d2beca175797aa7de886593fb62b433618c75f9c811d9fd960209abe"
+    },
+    {
+      "change_id": "xlqonttnnpnqwloymlyplyymqtzttuzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read sets and maps in the JVM's order when replaying",
+      "body": "The interpreter runs a counterexample again before the checker reports it. It had a HashSet, a TreeSet and a TreeMap of its own, all in the order of insertion and without a look at hashCode. So it dropped true counterexamples, and where a loop leaves the witness to that run it confirmed a false one: f(0) = 6821 for a method that returns 6761 on a JVM. This is older than the current brief, since 2026-10-31.\n\nThe interpreter now runs the code of the selected JDK for its hashed, linked and sorted sets and maps, with everything nested in them, as it did for HashMap. A static initializer is accepted only if it makes one sentinel or asks whether assertions are on. The checker already ran this code, so proofs are not affected.\n\nTwo counterexamples that did not repeat, out of 1,427 random claims over collections, led to it. The random comparison now fails on such a counterexample too, unless a loop was closed by an invariant.\n\nVerified by the quick tests (11 of 11 parts), 504 random runs over six kinds of sets and maps beside a JVM, a conformance case for the false alarm, and 1,700 random methods on this build.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "590d2c3f037325203305322f328afbcc77fd6c06c87053eed574e68f7f5d553e"
     }
   ],
   "logs": {
@@ -828,6 +836,15 @@
       "lines": 12311,
       "gzip_bytes": null,
       "cutId": "a4e1f719b2406c5cdab5a77ea64f25f6fc2c9f49ef58e34ede33950fa92666d3",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "590d2c3f037325203305322f328afbcc77fd6c06c87053eed574e68f7f5d553e": {
+      "url": null,
+      "bytes": 17162472,
+      "lines": 12405,
+      "gzip_bytes": null,
+      "cutId": "36e7ecbd49a074c409df5c5cbc93e20c833017752019f745b4c1ad7501e360bd",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

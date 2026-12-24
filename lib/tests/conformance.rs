@@ -223,6 +223,7 @@ fn corpus() -> Vec<Case> {
             .outside("[0];@0", "returns 2", "no two the same array"),
         Case::new("writeThrough", &[("[]", "returns 7"), ("[1]", "returns 7")]).holds(None, "result == 7", &[], V),
         Case::new("flags", &[("1", "returns 7"), ("0", "returns 6")]).holds(None, "result == (n > 0 ? 7 : 6)", &[], V).refuted(None, "result != 7", &[], X),
+        Case::new("afterLoop", &[("0", "returns 130"), ("4", "returns 136")]).holds(Some("n >= 0 && n <= 3000"), "result < 200", &[], U).refuted(None, "result != 136", &[], X),
         // Null arrays.
         Case::new("length", &[("[1,2]", "returns 2")])
             .holds(None, "result >= 0", &[], V)
@@ -1666,4 +1667,34 @@ fn vacuity_is_a_status_of_a_verified_statement() {
     assert_eq!((st, basis, witness), (VacuityStatus::Unknown, VacuityBasis::Probe, None), "{}", sized.output);
     assert!(text.contains("jdk-constructor:java.util.ArrayList.<init>(I)V"), "{text}");
     assert!(sized.output.contains("\n  vacuity unknown: the tool's own checker gave no verdict on whether any input in the domain reaches the calls ("), "{}", sized.output);
+}
+
+/// The interpreter reads the JDK's sets and maps in the JVM's order: hashed, linked and sorted ones, under random steps, with
+/// keys that collide, that have a `compareTo` of their own, or whose `hashCode` does not go with their `equals`.
+#[test]
+fn sets_and_maps_are_read_in_the_order_of_the_jvm() {
+    jvmcontract::tool_tier!();
+    if !has("javac") {
+        return;
+    }
+    let out = target_tmp().join("orders");
+    std::fs::create_dir_all(&out).unwrap();
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/conformance/Orders.java");
+    assert!(Command::new("javac").args(["-proc:none", "-d"]).arg(&out).arg(source).status().unwrap().success());
+    let said = Command::new("java").arg("-cp").arg(&out).args(["Orders", "12"]).output().unwrap();
+    assert!(said.status.success(), "{said:?}");
+    let mut cp = jvmcontract::classpath::ClassPath::new().with_default_jdk();
+    cp.add(&out).unwrap();
+    let mut wrong = Vec::new();
+    for line in String::from_utf8(said.stdout).unwrap().lines() {
+        let numbers: Vec<i32> = line.split(' ').map(|n| n.parse().unwrap()).collect();
+        for (method, answer) in [("sets", numbers[3]), ("maps", numbers[4])] {
+            let mut machine = jvmcontract::interp::Machine::new(&cp);
+            let found = machine.call_static("Orders", method, "(III)I", numbers[..3].iter().map(|&n| Value::Int(n)).collect());
+            if !matches!(found, Ok(Some(Value::Int(n))) if n == answer) {
+                wrong.push(format!("{method} {:?}: {answer} on the JVM, {found:?} here", &numbers[..3]));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} of 504 differ\n{}", wrong.len(), wrong[..wrong.len().min(12)].join("\n"));
 }

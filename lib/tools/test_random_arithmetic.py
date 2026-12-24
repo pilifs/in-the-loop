@@ -70,6 +70,11 @@ class Claims(unittest.TestCase):
                                      ("unverifiable", True, False), ("unverifiable", False, False)]:
             self.assertEqual(arithmetic.contradicts(verdict, true), wrong, (verdict, true))
 
+    def test_a_counterexample_that_does_not_repeat_is_a_defect_unless_a_loop_was_closed(self):
+        said = "The tool's own checker's counterexample f0() does not reproduce: the method returns 3 in the interpreter"
+        for problem, defect in [(said, True), (said + ". The path to it goes past a loop the tool's own checker covers", False), ("no answer in time", False), (None, False)]:
+            self.assertEqual(arithmetic.unconfirmed(problem), defect, problem)
+
 
 class Comparison(unittest.TestCase):
     def test_a_checker_that_proves_everything_is_found_out(self):

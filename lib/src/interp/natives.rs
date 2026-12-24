@@ -347,7 +347,7 @@ fn native_equals(m: &mut Machine, r: Ref, other: Value) -> Exec<bool> {
         return unsupported("comparing a live sublist with this List implementation");
     }
     if let (Object::Native(Native::Map { entries, .. }), Object::Instance { class, .. }) = (m.heap.get(r), m.heap.get(o)) {
-        if class == "java/util/HashMap" {
+        if matches!(class.as_str(), "java/util/HashMap" | "java/util/LinkedHashMap" | "java/util/TreeMap") {
             let entries = entries.clone();
             let other = map_entries(m, other)?;
             return equal_map_entries(m, &entries, &other);
@@ -500,8 +500,9 @@ pub fn new_jdk_object(m: &mut Machine, class: &str) -> Exec<Value> {
         // A String the program constructs: `<init>` gives it its contents (`invoke_special_jdk`).
         "java/lang/String" => Native::String(JStr::new()),
         "java/util/ArrayList" | "java/util/LinkedList" => Native::List { elements: Vec::new(), mutable: true },
-        "java/util/HashMap" | "java/util/LinkedHashMap" | "java/util/TreeMap" => Native::Map { entries: Vec::new(), mutable: true },
-        "java/util/HashSet" | "java/util/LinkedHashSet" | "java/util/TreeSet" => Native::Set { elements: Vec::new(), mutable: true },
+        // Where there is no JDK to run their own code from. Any other set or map has an order that is not known here.
+        "java/util/LinkedHashMap" => Native::Map { entries: Vec::new(), mutable: true },
+        "java/util/LinkedHashSet" => Native::Set { elements: Vec::new(), mutable: true },
         "java/lang/Object" | "java/util/concurrent/ConcurrentLinkedQueue" | crate::bmc::runtime::REENTRANT_LOCK => return Ok(Value::Ref(m.alloc(Object::Instance { class: class.into(), fields: Default::default(), base: Base::Object }))),
         _ if m.cp.is_subtype(class, "java/lang/Throwable") => Native::Throwable { class: class.into(), message: None, cause: None, suppressed: None },
         _ => return unsupported(format!("new {}", class.replace('/', "."))),
@@ -836,7 +837,7 @@ fn collection_elements(m: &mut Machine, v: Value) -> Exec<Vec<Value>> {
             let Object::Native(Native::List { elements, .. }) = m.heap.get(*root) else { return unsupported("sublist without its root"); };
             Ok(elements[*offset..*offset + *length].to_vec())
         }
-        Object::Instance { class, .. } if matches!(class.as_str(), "java/util/HashMap$KeySet" | "java/util/HashMap$EntrySet" | "java/util/Arrays$ArrayList") => {
+        Object::Instance { class, .. } if class == "java/util/Arrays$ArrayList" || m.cp.collection_code(class).is_some() => {
             let it = m.call_virtual(v, "java/lang/Iterable", "iterator", "()Ljava/util/Iterator;", vec![])?.expect("iterator reference");
             let mut elements = Vec::new();
             while m.call_virtual(it, "java/util/Iterator", "hasNext", "()Z", vec![])?.expect("hasNext result").as_int() != 0 {
@@ -853,7 +854,7 @@ fn map_entries(m: &mut Machine, v: Value) -> Exec<Vec<(Value, Value)>> {
     let Some(r) = v.as_ref() else { return Err(m.npe()) };
     match m.heap.get(r) {
         Object::Native(Native::Map { entries, .. }) => Ok(entries.clone()),
-        Object::Instance { class, .. } if class == "java/util/HashMap" => {
+        Object::Instance { class, .. } if matches!(class.as_str(), "java/util/HashMap" | "java/util/LinkedHashMap" | "java/util/TreeMap") => {
             let set = m.call_virtual(v, "java/util/Map", "entrySet", "()Ljava/util/Set;", vec![])?.expect("entry set");
             collection_elements(m, set)?.into_iter().map(|node| {
                 let key = m.call_virtual(node, "java/util/Map$Entry", "getKey", "()Ljava/lang/Object;", vec![])?.expect("entry key");
@@ -2186,7 +2187,7 @@ fn call_lambda(m: &mut Machine, handle: &MethodHandle, mut full: Vec<Value>, ins
                 m.call_virtual(receiver, owner, name, descriptor, full)?
             }
         }
-        8 if m.cp.is_application(owner) => Some(m.construct(owner, descriptor, full)?),
+        8 if m.cp.is_application(owner) || m.cp.collection_code(owner).is_some() => Some(m.construct(owner, descriptor, full)?),
         8 => {
             let object = new_jdk_object(m, owner)?;
             invoke_special_jdk(m, object.as_ref().expect("allocated"), owner, "<init>", descriptor, full)?;
