@@ -282,8 +282,17 @@ Maven uses `$ITL_READINESS_M2` without a door and the supplied home’s `setting
 The runner supplies `ITL_READINESS_DOOR` to steps with a door. Declare extra inputs in `reads`.
 Each step starts with an empty home and temporary space. A build daemon cannot prepare a later step.
 Check [source permissions](#readiness-sources) before [submitting the consumer](#setup-a-running-case-asks-for).
-For a withheld receipt, inspect
-the stage and outcome in `python3 jobs/pipeline.py status ID` before asking for another resolution.
+
+For a withheld receipt, run `python3 jobs/pipeline.py view ID` on the waiting job. Under `jobs[0].needs`, find
+the entry with the `readiness` key. Read `why` for the stage and outcome before asking for another resolution.
+For a job in that entry's `resolvers` list, run `python3 jobs/pipeline.py report RESOLUTION_ID --format json`.
+Once collected, `results[0].result` gives the path to `result.json`. Beside it, open
+`outputs/verification/readiness/receipts/KEY.json` with that readiness key.
+
+In the receipt, `fetchRun.steps` and `offline.steps` show each command (`run`) and its exit code (`exitCode`) for
+the phases that ran. Their log paths refer to the runner. At level `tests-run`, look for
+`offline.evidence.executed`. An early failure can leave the test count unknown. In a case task's test record,
+`tests - skipped` counts the tests that ran and `buildExit` is the build's exit code.
 
 ### Reusing a Gradle build
 
@@ -521,7 +530,7 @@ snapshot records the large file as a change to the tracked receipt, since its li
 names such a receipt until it is done; done afterwards, `slim --apply` brings the file to what the line holds, and
 the change is gone). The receipt also says what the
 resolution took on disk (`disk`: the most its work folder and its staging held at a sample, what they hold at the
-end, and the bundle). Otherwise readiness is withheld, with the stage and a named outcome, and nothing is published:
+end, and the bundle). Otherwise readiness is withheld, with the stage and a named outcome, and no bundle is published. The receipt still says why:
 
 | Outcome | Stage | What it means |
 |---|---|---|
@@ -1477,7 +1486,7 @@ specification digest and runner digest. Repeated decisions with identical pins s
 A later successful admission has its own evidence. The result's historical timing decisions
 remain distinct from live observations.
 
-`python3 jobs/pipeline.py view` prints one document, `itl-job-lifecycle/v1`, with every job the queue's commits
+`python3 jobs/pipeline.py view` prints one document, `itl-job-lifecycle/v1` (the rows are under `jobs`), with every job the queue's commits
 hold, every job file not yet committed, and every result this machine has: each with **one state and the reason
 for it**, its prerequisites, its claim, its attempts and its result. The reason is the row's `reason` (and `why`,
 its earlier name: the two are always the same): the words `status` prints on the job's line, for a blocked job the

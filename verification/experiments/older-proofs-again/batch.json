@@ -1,0 +1,1001 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "older-example-proofs",
+ "title": "Older example proofs on today's checker",
+ "created": "2026-12-23T22:56:00+00:00",
+ "submitted": {
+  "by": "the clean-up of the findings list"
+ },
+ "template": {
+  "title": "Decide {count} older tasks of example {row} again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of {example} that only an older checker has decided, with the current one, and compares each verdict and obligation with the stored receipt.",
+  "purpose": "verify",
+  "workload": "verification",
+  "priority": -1,
+  "labels": {
+   "capability": [
+    "jvmcontract:prove"
+   ]
+  },
+  "links": {
+   "findings": [
+    "VF-055"
+   ]
+  },
+  "expected": "every verdict and every obligation is the same as in the stored receipt, and the script exits 0",
+  "requires": [
+   "java",
+   "javac",
+   "git",
+   "python3",
+   "jvmcontract"
+  ],
+  "steps": [
+   {
+    "name": "run and compare",
+    "run": "python3 verification/experiments/older-proofs-again/again.py run {row} {tasks}{limit}"
+   }
+  ],
+  "outputs": [
+   "verification/experiments/older-proofs-again/results/{row}.json",
+   {
+    "path": "verification/experiments/older-proofs-again/results/changed",
+    "required": false
+   }
+  ]
+ },
+ "rows": [
+  {
+   "row": "105",
+   "vars": {
+    "example": "105-commons-numbers-223-pow-of-minus-two-to-the-31",
+    "tasks": "fix-property,fix-property-before,regression",
+    "count": "3",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "13m",
+     "timeout": "39m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "197",
+   "vars": {
+    "example": "197-shared-int-array-poststates",
+    "tasks": "both-roots,return-only,right-root",
+    "count": "3",
+    "limit": " 600"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "198",
+   "vars": {
+    "example": "198-gradebook-final-slot",
+    "tasks": "full-state,interior-rule-base,interior-rule-regression,interior-rule-repair,interior-state,poststate-rule-base,poststate-rule-regression,poststate-rule-repair,preserved-state,previous-mark-base,previous-mark-regression,previous-mark-repair,repair-state,return-only,untargeted-cells-base,untargeted-cells-regression,untargeted-cells-repair",
+    "count": "17",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "285",
+   "vars": {
+    "example": "285-spring-boot-cve-2023-34055-unbounded-http-method-labels",
+    "tasks": "fixed-security,mutant-security,preservation,vulnerable-security",
+    "count": "4",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "287",
+   "vars": {
+    "example": "287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72",
+    "tasks": "fixed-guard,vulnerable-guard",
+    "count": "2",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "6G",
+     "duration": "24m",
+     "timeout": "72m"
+    }
+   }
+  },
+  {
+   "row": "309",
+   "vars": {
+    "example": "309-commons-math-238-gcd",
+    "tasks": "powers-fix,powers-parent,zero-fix,zero-parent",
+    "count": "4",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "4G",
+     "duration": "18m",
+     "timeout": "54m"
+    }
+   }
+  },
+  {
+   "row": "310",
+   "vars": {
+    "example": "310-threeten-complete-hours",
+    "tasks": "clock-fix-observed,clock-fix-short-crossings,clock-parent-observed,clock-parent-short-crossings,reversal-fix-observed,reversal-parent-observed,same-day-observed",
+    "count": "7",
+    "limit": " 600"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "8m",
+     "timeout": "24m"
+    }
+   }
+  },
+  {
+   "row": "311",
+   "vars": {
+    "example": "311-commons-lang-utf16-search",
+    "tasks": "absent-fix,absent-parent,last-match-fix,last-match-parent,single-unit",
+    "count": "5",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "312",
+   "vars": {
+    "example": "312-invoice-ordered-rate-jars",
+    "tasks": "invoice-values,rate-three-first,rate-two-first,zero-only",
+    "count": "4",
+    "limit": " 60"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "313",
+   "vars": {
+    "example": "313-commons-lang-signed-zero-max",
+    "tasks": "numeric-fix,numeric-parent,raw-bits-fix,raw-bits-parent",
+    "count": "4",
+    "limit": " 60"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "314",
+   "vars": {
+    "example": "314-arraycopy-exceptional-prefix",
+    "tasks": "assignable-poststate,exception-class,exceptional-poststate",
+    "count": "3",
+    "limit": " 60"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "315",
+   "vars": {
+    "example": "315-tai-signed-fraction",
+    "tasks": "format-fix,format-parent,parse-fix,parse-parent,round-trip-fix,round-trip-parent",
+    "count": "6",
+    "limit": " 60"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "316",
+   "vars": {
+    "example": "316-commons-csv-row-limit-equality",
+    "tasks": "equals-fix,equals-parent,hash-contract-fix,hash-contract-parent,rows-fix,rows-parent",
+    "count": "6",
+    "limit": " 60"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "317",
+   "vars": {
+    "example": "317-theatre-seat-matrix",
+    "tasks": "cells-matrix,cells-separate,cells-shared,identity-matrix,identity-separate,identity-shared,shape-matrix,shape-separate,shape-shared",
+    "count": "9",
+    "limit": " 60"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "318",
+   "vars": {
+    "example": "318-bounded-queue-histories",
+    "tasks": "contents-evict,contents-reject,history-evict,history-reject",
+    "count": "4",
+    "limit": " 60"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "319",
+   "vars": {
+    "example": "319-guava-last-put-hash-collision",
+    "tasks": "entries-fix,entries-parent,lookup-fix,lookup-parent,size-fix,size-parent,unique-fix,unique-parent",
+    "count": "8",
+    "limit": " 30"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "320",
+   "vars": {
+    "example": "320-collections-live-multiset-views",
+    "tasks": "membership-fix,membership-parent,other-count-fix,other-count-parent,total-fix,total-parent",
+    "count": "6",
+    "limit": " 30"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "321",
+   "vars": {
+    "example": "321-jfreechart-empty-series-range",
+    "tasks": "lower-fix-observed,lower-parent-observed,populated-lower-fix-observed,populated-lower-parent-observed,populated-upper-fix-observed,populated-upper-parent-observed,upper-fix-observed,upper-parent-observed",
+    "count": "8",
+    "limit": " 30"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "6m",
+     "timeout": "18m"
+    }
+   }
+  },
+  {
+   "row": "322",
+   "vars": {
+    "example": "322-ordered-suppressed-exceptions",
+    "tasks": "close-nested,close-original,close-reversed,primary-nested,primary-original,primary-reversed,suppressed-nested,suppressed-original,suppressed-reversed",
+    "count": "9",
+    "limit": " 60"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "323",
+   "vars": {
+    "example": "323-erased-mapper-bridge",
+    "tasks": "entries-changed,entries-original,exception-changed,exception-original,typed-agreement-changed,typed-agreement-original,value-changed,value-original",
+    "count": "8",
+    "limit": " 30"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "324",
+   "vars": {
+    "example": "324-optional-fallback-effects",
+    "tasks": "callbacks-branch,callbacks-eager,callbacks-lazy,value-branch,value-eager,value-lazy",
+    "count": "6",
+    "limit": " 60"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "325",
+   "vars": {
+    "example": "325-compiler-string-concatenation",
+    "tasks": "label-changed,label-legacy,label-modern",
+    "count": "3",
+    "limit": " 30"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "326",
+   "vars": {
+    "example": "326-commons-lang-separated-duration-tokens",
+    "tasks": "adjacent-fix,adjacent-parent,quoting-fix,quoting-parent,separated-fix,separated-parent",
+    "count": "6",
+    "limit": " 30"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "6m",
+     "timeout": "18m"
+    }
+   }
+  },
+  {
+   "row": "327",
+   "vars": {
+    "example": "327-joda-monthday-distance",
+    "tasks": "days-fix-observed,days-parent-observed,march-fix-observed,march-parent-observed,normal-fix-observed,normal-parent-observed,reversal-fix-observed,reversal-on-returns-fix-observed,reversal-on-returns-parent-observed,reversal-parent-observed",
+    "count": "10",
+    "limit": " 30"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "6m",
+     "timeout": "18m"
+    }
+   }
+  },
+  {
+   "row": "328",
+   "vars": {
+    "example": "328-commons-math-fraction-percentage",
+    "tasks": "bits-fix,bits-parent,normal-fix,normal-parent,small-fix,small-parent",
+    "count": "6",
+    "limit": " 30"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "329",
+   "vars": {
+    "example": "329-commons-geometry-cube-vertex",
+    "tasks": "point-fix,point-parent,presence-fix,presence-parent",
+    "count": "4",
+    "limit": " 30"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "330",
+   "vars": {
+    "example": "330-two-editor-interleavings",
+    "tasks": "revision-current,revision-saved,serial-current,serial-saved",
+    "count": "4",
+    "limit": " 30"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "331",
+   "vars": {
+    "example": "331-floor-tiling-proof-reuse",
+    "tasks": "caller-exact-preservation,caller-parity-preservation,exact-base-change,exact-iterative,exact-one-tile,exact-recursive,helper-preservation,parity-base-change,parity-iterative,parity-one-tile,parity-recursive",
+    "count": "11",
+    "limit": " 25"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "9m",
+     "timeout": "27m"
+    }
+   }
+  },
+  {
+   "row": "332",
+   "vars": {
+    "example": "332-paper-initialization",
+    "tasks": "init-count-cached,init-count-helper,init-count-live,second-cached,second-helper,second-live",
+    "count": "6",
+    "limit": " 90"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "335",
+   "vars": {
+    "example": "335-guava-signed-mean",
+    "tasks": "mean-32-mutant,mean-32-release,mean-64-mutant,mean-64-release",
+    "count": "4",
+    "limit": " 90"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    }
+   }
+  },
+  {
+   "row": "336",
+   "vars": {
+    "example": "336-guava-first-array-match",
+    "tasks": "first-64-last,first-64-release,first-8-last,first-8-release,frame-64-last,frame-64-release,frame-8-last,frame-8-release",
+    "count": "8",
+    "limit": " 120"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "8m",
+     "timeout": "24m"
+    }
+   }
+  },
+  {
+   "row": "337",
+   "vars": {
+    "example": "337-jdk-range-fill-alias",
+    "tasks": "caller-64-extra,caller-64-original,caller-8-extra,caller-8-original,frame-64-extra,frame-64-original,frame-8-extra,frame-8-original",
+    "count": "8",
+    "limit": " 120"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "9m",
+     "timeout": "27m"
+    }
+   }
+  },
+  {
+   "row": "338",
+   "vars": {
+    "example": "338-commons-io-bom-reset",
+    "tasks": "bytes-fix,bytes-parent,eof-fix,eof-parent,explicit-mark-fix,explicit-mark-parent",
+    "count": "6",
+    "limit": " 90"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "6m",
+     "timeout": "18m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "339",
+   "vars": {
+    "example": "339-commons-csv-page-numbers",
+    "tasks": "count-fix,count-parent,fields-fix,fields-parent,labels-fix,labels-parent,start-one-fix,start-one-parent",
+    "count": "8",
+    "limit": " 90"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "340",
+   "vars": {
+    "example": "340-treelist-rejected-edit",
+    "tasks": "contents-fix,contents-parent,exception-fix,exception-parent,existing-fix,existing-parent,fresh-fix,fresh-parent",
+    "count": "8",
+    "limit": " 90"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "346",
+   "vars": {
+    "example": "346-guava-long-array-holdout",
+    "tasks": "first-64-last,first-64-release,first-8-last,first-8-release,frame-64-last,frame-64-release,frame-8-last,frame-8-release",
+    "count": "8",
+    "limit": " 120"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "13m",
+     "timeout": "39m"
+    }
+   }
+  },
+  {
+   "row": "353",
+   "vars": {
+    "example": "353-guava-saturated-sum",
+    "tasks": "absent-fix,absent-parent,entries-fix,entries-parent,live-fix,live-parent,lookup-fix,lookup-parent,size-fix,size-parent",
+    "count": "10",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "354",
+   "vars": {
+    "example": "354-commons-lang-surrogate-cuts",
+    "tasks": "abbreviate-fix,abbreviate-parent,fixed-cut-fix,fixed-cut-parent,intact-fix,intact-parent,truncate-parent,width-five-fix,width-five-parent",
+    "count": "9",
+    "limit": " 30"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "355",
+   "vars": {
+    "example": "355-avro-writable-buffer-limit",
+    "tasks": "bounds-fix-lookup-startup,bounds-parent-lookup-startup,direct-limit-fix-writable-startup,direct-limit-parent-writable-startup,full-length-fix-lookup-startup,full-length-parent-lookup-startup,prefix-fix-lookup-startup,prefix-parent-lookup-startup,rejected-fix-lookup-startup,rejected-parent-lookup-startup",
+    "count": "10",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "6m",
+     "timeout": "18m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "356",
+   "vars": {
+    "example": "356-gson-overflowing-number",
+    "tasks": "controls-fix,controls-parent,lexeme-fix,lexeme-parent,token-fix,token-parent",
+    "count": "6",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "357",
+   "vars": {
+    "example": "357-gson-repeated-bom",
+    "tasks": "chunked-fix,chunked-parent,plain-fix,plain-parent",
+    "count": "4",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "358",
+   "vars": {
+    "example": "358-commons-codec-partitioned-base16",
+    "tasks": "bytes-fix,bytes-parent,controls-fix,controls-parent,ten-fix,ten-parent",
+    "count": "6",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "359",
+   "vars": {
+    "example": "359-eclipse-boolean-list-insertion",
+    "tasks": "contents-parent,ordinary-contents-fix,ordinary-contents-parent,ordinary-outcomes-fix,ordinary-outcomes-parent,returns-fix,returns-parent",
+    "count": "7",
+    "limit": " 30"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "7m",
+     "timeout": "21m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "360",
+   "vars": {
+    "example": "360-javaparser-postorder-root",
+    "tasks": "nonempty-fix-node-startup,nonempty-parent-node-startup,postorder-fix-node-startup,postorder-parent-node-startup,preorder-fix-node-startup,preorder-parent-node-startup,terminal-fix-node-startup,terminal-parent-node-startup",
+    "count": "8",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "6m",
+     "timeout": "18m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "361",
+   "vars": {
+    "example": "361-avro-decimal-buffer-cursor",
+    "tasks": "cursor-fix-startup,cursor-parent-startup,decimals-fix-startup,decimals-parent-startup",
+    "count": "4",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "371",
+   "vars": {
+    "example": "371-javaslang-matrix-transpose",
+    "tasks": "contract-landed,rectangle-landed",
+    "count": "2",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "373",
+   "vars": {
+    "example": "373-commons-lang-nan-search",
+    "tasks": "nans-landed,numbers-landed,numbers-parent",
+    "count": "3",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "375",
+   "vars": {
+    "example": "375-commons-lang-decimal-precision",
+    "tasks": "precise-landed,precise-parent,preserved-landed,preserved-parent",
+    "count": "4",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  }
+ ]
+}

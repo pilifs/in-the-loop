@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-231000-older-answers-beside-286-2-18975648",
+  "title": "Decide the answers of 286-spring-framework-cve-2022-22968-case-sensitive-disallowed-fields beside the route again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the steps of job 20261118-011232-example-286-s-vulnerable-protected-state once more with the current checker. Its answers count for 286-spring-framework-cve-2022-22968-case-sensitive-disallowed-fields and came from an older one.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ]
+  },
+  "expected": "every step exits 0: each verdict is the one the task expects",
+  "case": "286-2",
+  "batch": {
+    "id": "older-answers-beside-the-route",
+    "row": "286-2",
+    "work": "1897564837f1efb03392fe2a7a69d16342dc60df9ada2f39a743a5650679234c"
+  },
+  "submitted": {
+    "by": "the clean-up of the findings list",
+    "at": "2026-12-23T23:10:00+00:00"
+  },
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "python3",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "4G",
+    "duration": "15m",
+    "timeout": "1h30m"
+  },
+  "steps": [
+    {
+      "name": "vulnerable-protected-state-mutation at the frozen bound 8 (5.3.18): the refutation, alone",
+      "run": "python3 examples/286-spring-framework-cve-2022-22968-case-sensitive-disallowed-fields/proofs/prove.py vulnerable-protected-state-mutation --timeout 1700 --work verification/.work-286/older-answers-beside-the-route",
+      "cwd": "."
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/.work-286/older-answers-beside-the-route/vulnerable-protected-state-mutation/outcome.json",
+    "verification/.work-286/older-answers-beside-the-route/vulnerable-protected-state-mutation/evidence.json",
+    "verification/.work-286/older-answers-beside-the-route/vulnerable-protected-state-mutation/stderr.txt",
+    "verification/.work-286/older-answers-beside-the-route/vulnerable-protected-state-mutation/work/harness/PropertyHarness.java"
+  ]
+}

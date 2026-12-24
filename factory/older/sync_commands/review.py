@@ -42,10 +42,14 @@ def run(services: Services, args: list[str]) -> int:
         return services.decisions.show_finding(args[1])
     if (status := services.decisions.delegated_review(args)) is not None:
         return status
-    ids = args[1:args.index("--reason")] if "--reason" in args else []
-    reason = " ".join(args[args.index("--reason") + 1:]).strip() if "--reason" in args else ""
-    if args[0] != "accept" or not ids or not reason:
-        print("usage: sync.py review [show ID | accept ID... [--checkpoint REV] --reason TEXT | --checkpoint REV | "
+    # Split again after removing --checkpoint. A flag in the reason is
+    # literal text and cannot authorize printing a value (VF-077).
+    options, reason = services.decisions.split_reason(args)
+    show = "--show-values" in options
+    words = [a for a in options if a != "--show-values"]
+    ids = words[1:]
+    if words[:1] != ["accept"] or not ids or not reason:
+        print("usage: sync.py review [show ID | accept ID... [--checkpoint REV] [--show-values] --reason TEXT | --checkpoint REV | "
               "withhold SESSION SHA256 --reason TEXT | mask ID... --reason TEXT | escalate ID... --reason TEXT | "
               "close ESCALATION --reason TEXT]", file=sys.stderr)
         return 2
@@ -68,9 +72,16 @@ def run(services: Services, args: list[str]) -> int:
             print(f"cannot accept {prefix}: it matches {len(matches)} open finding(s), or its kind can never be waived",
                   file=sys.stderr)
             return 1
+        if found[matches[0]].get("level") == "redacted":  # accepted, it would stay in later logs with nobody having approved it
+            print(f"cannot accept {prefix}: the logs hold a marker in its place, so nothing waits for a decision. To have the value "
+                  "itself in later logs, use `sync.py allow propose` and `allow approve`", file=sys.stderr)
+            return 1
         chosen[matches[0]] = found[matches[0]]
     for fid, f in chosen.items():
-        print(f"{fid[:8]}  {f['kind']}  ×{f['count']}  in {', '.join(sorted(f['where']))}\n    {f['value']}")
+        print(f"{fid[:8]}  {f['kind']}  ×{f['count']}  in {', '.join(sorted(f['where']))}\n    "
+              + (f["value"] if show else services.state.mask(f["value"])))
+    if not show:
+        print("The values are masked. --show-values prints them, for a terminal that no agent reads.")
     if input(f"Reason: {reason}\nType \"{services.state.CONFIRMATION}\" to record {len(chosen)} finding(s): ").strip() != services.state.CONFIRMATION:
         print("nothing recorded")
         return 1
@@ -81,7 +92,15 @@ def run(services: Services, args: list[str]) -> int:
                          "date": time.strftime("%Y-%m-%d")}
     services.decisions.save_reviewed(reviewed)
     services.decisions.record_decisions(services.decisions.REVIEWED.name, {fid: reviewed[fid] for fid in chosen})
-    print(f"recorded {len(chosen)} finding(s) in {services.decisions.REVIEWED.relative_to(services.repo.REPO)}; commit it to publish the decision"
-          + ("" if rev is None else f". A checkpoint applies the decisions of the commit it pushes: commit this on the line of {rev} "
-                                    "and checkpoint that commit"))
-    return 0
+    print(f"recorded {len(chosen)} finding(s) in {services.decisions.REVIEWED.relative_to(services.repo.REPO)}")
+    if rev is not None or not services.repo.has_jj():
+        print("commit it to publish the decision" + ("" if rev is None else f". A checkpoint applies the decisions of the commit it pushes: "
+                                                     f"commit this on the line of {rev} and checkpoint that commit"))
+        return 0
+    # The message is published, so it names each finding by its id and kind, never by its value.
+    ids = [fid[:8] for fid in chosen]
+    return services.decisions.commit_decision(
+        f"Reviewed findings: {who} accepted {', '.join(ids[:8])}" + (f" and {len(ids) - 8} more" if len(ids) > 8 else ""),
+        f"{who} accepted {len(chosen)} finding(s) as harmless at their terminal with sync.py review accept; the command committed the decision "
+        f"itself. Reason: {reason}\n\n" + "\n".join(f"{fid[:8]}  {f['kind']}" for fid, f in list(chosen.items())[:50]),
+        services.decisions.REVIEWED)

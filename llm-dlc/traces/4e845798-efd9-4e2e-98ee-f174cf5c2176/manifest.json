@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-24T18:00:35Z",
-  "duration_seconds": 1278206,
+  "ended": "2026-12-24T18:10:36Z",
+  "duration_seconds": 1278807,
   "stats": {
     "turns": 71,
-    "api_calls": 3439,
-    "tool_calls": 7851,
+    "api_calls": 3442,
+    "tool_calls": 7869,
     "tool_errors": 190,
     "compactions": 43,
     "peak_context_tokens": 513739,
     "usage": {
-      "input_tokens": 37330096,
-      "output_tokens": 6818352,
-      "cache_read_input_tokens": 941054161,
+      "input_tokens": 37360284,
+      "output_tokens": 6831246,
+      "cache_read_input_tokens": 942493301,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5131,
+    "Bash": 5148,
     "Read": 1737,
-    "Edit": 758,
+    "Edit": 759,
     "manage_task": 82,
     "update_steps": 74,
     "Write": 38,
@@ -845,24 +845,24 @@
     {
       "index": 43,
       "started": "2026-12-24T16:10:22Z",
-      "ended": "2026-12-24T18:00:35Z",
+      "ended": "2026-12-24T18:10:36Z",
       "turns": 0,
-      "api_calls": 40,
+      "api_calls": 43,
       "usage": {
-        "input_tokens": 496669,
-        "output_tokens": 183282,
-        "cache_read_input_tokens": 10245497,
+        "input_tokens": 526857,
+        "output_tokens": 196176,
+        "cache_read_input_tokens": 11684637,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 474099
+      "peak_context_tokens": 502237
     }
   ],
   "log": {
-    "sha256": "c0f991dd96a214b9d2049625aa16b18d10534b156cb926f57fea44f09915806f",
-    "bytes": 60705041,
-    "lines": 12074,
+    "sha256": "123a9024ee99a951cbbcb67f87891a26d62afd1bf1a8e665751214c8096bd5f9",
+    "bytes": 60793030,
+    "lines": 12096,
     "gzip_bytes": null,
-    "cutId": "b8b5caf8fdda123409ab659f2507004c4cca5596554d7d0d89494ead3c8ceb46",
+    "cutId": "e716a8406a6db7ae03b66e10c85c089e694c25f68a3ed7b1be6d828d8de60b17",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -4834,6 +4834,22 @@
       "summary": "Job results · 2 collected",
       "body": "Collected by the shared verification keeper. Submitted again, because another commit had moved the line during the first attempt.",
       "log_sha256": "c0f991dd96a214b9d2049625aa16b18d10534b156cb926f57fea44f09915806f"
+    },
+    {
+      "change_id": "wotovmwmyvuyrzqzstzszxnlrmywxtmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set proof-04-unicode-parsing aside",
+      "body": "The user holds the queue after proof-01 and proof-03 are done. The queue recorded this at 17:46 UTC, but its own commit of the log entry ran into a time limit of jj on a busy machine. `brief_queue.py release proof-04-unicode-parsing` returns the brief.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c1389b8d18782e63c2afb7faace049f6ad50abcc24b1da5ef66a2922df3f1169"
+    },
+    {
+      "change_id": "wxlusqpxmoptxzwtwtoyptrwzllxpmvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1: failed: 1 failed step(s) in 0.8s, peak 49.9 MiB (estimated 15m00s, 1.0 GiB); not fulfilled: 0 test(s) failed and 1 ended in an error (and 1 more) Collected by the shared verification keeper.",
+      "log_sha256": "123a9024ee99a951cbbcb67f87891a26d62afd1bf1a8e665751214c8096bd5f9"
     }
   ],
   "logs": {
@@ -6955,6 +6971,24 @@
       "lines": 12074,
       "gzip_bytes": null,
       "cutId": "b8b5caf8fdda123409ab659f2507004c4cca5596554d7d0d89494ead3c8ceb46",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "c1389b8d18782e63c2afb7faace049f6ad50abcc24b1da5ef66a2922df3f1169": {
+      "url": null,
+      "bytes": 60769511,
+      "lines": 12093,
+      "gzip_bytes": null,
+      "cutId": "642b1f9f8b4d0102f1a2e74cb46096a60d5d8bfacf84285c1313fd0227767516",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "123a9024ee99a951cbbcb67f87891a26d62afd1bf1a8e665751214c8096bd5f9": {
+      "url": null,
+      "bytes": 60793030,
+      "lines": 12096,
+      "gzip_bytes": null,
+      "cutId": "e716a8406a6db7ae03b66e10c85c089e694c25f68a3ed7b1be6d828d8de60b17",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }

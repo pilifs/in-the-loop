@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-231000-older-answers-beside-287-2-8666a844",
+  "title": "Decide the answers of 287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72 beside the route again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the steps of job 20261119-155814-foundation-requalification-of-287-preser once more with the current checker. Its answers count for 287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72 and came from an older one.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ]
+  },
+  "expected": "every step exits 0: each verdict is the one the task expects",
+  "case": "287-2",
+  "batch": {
+    "id": "older-answers-beside-the-route",
+    "row": "287-2",
+    "work": "8666a8447812084a9018157044bca806bfd97fac898f0b7da1037034d8be574e"
+  },
+  "submitted": {
+    "by": "the clean-up of the findings list",
+    "at": "2026-12-23T23:10:00+00:00"
+  },
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "python3",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "6G",
+    "duration": "10m",
+    "timeout": "2h"
+  },
+  "steps": [
+    {
+      "name": "287 preservation at its frozen bounds",
+      "run": "python3 examples/287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72/proofs/prove.py preservation --timeout 3600 --work verification/.work-287/older-answers-beside-the-route",
+      "cwd": "."
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/.work-287/older-answers-beside-the-route/preservation/outcome.json",
+    "verification/.work-287/older-answers-beside-the-route/preservation/evidence.json",
+    "verification/.work-287/older-answers-beside-the-route/preservation/stderr.txt",
+    "verification/.work-287/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java"
+  ]
+}
