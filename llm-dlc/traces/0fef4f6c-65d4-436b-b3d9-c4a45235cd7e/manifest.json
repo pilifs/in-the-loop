@@ -574,6 +574,14 @@
       "summary": "Check on a simulated clock that a download waits no longer than needed",
       "body": "The test of the downloads' turns allowed 1.15 s for four requests and expected the one to another host to start before the last. Both depend on how busy the machine is, and the limit failed again on 2026-12-24. The real threads now only show the least distance between two requests to one host, which load can only make longer. A clock that only the waits move checks the exact start of each request, and that another host waits for nothing. It uses AXE-R's nonblocking locks, so two hosts on one slot fail instead of hanging. The test of the late wake-up uses the same clock.\n\nVerified against four broken copies: no check of the actual start, one slot for all hosts, one clock for all hosts, and twice the gap. Each fails. 36 runs passed at a load above 100.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "b0c0c7cb167ec99a476c097059489d45325e51ce28f0f18a846ee68121bd5505"
+    },
+    {
+      "change_id": "sstylptupnxwwntpxksnowosmunvlntt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close VF-102: all its sources are answered",
+      "body": "The user allowed xerial, grpc, gradle, netty and micronaut-projects on 2026-12-24 at 18:30 UTC, and javaparser and jgrapht beside them. The sources command lists all seven and proposes none. The second pin job has kept unanswered sources since c2cfb292f9a7 of 2026-12-13, and the test for it passes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b0c0c7cb167ec99a476c097059489d45325e51ce28f0f18a846ee68121bd5505"
     }
   ],
   "logs": {
