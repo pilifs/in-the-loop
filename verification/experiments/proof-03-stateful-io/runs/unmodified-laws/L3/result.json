@@ -1,0 +1,302 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "unmodified-laws",
+ "case": "L3",
+ "registrationSha256": "335f3d1e0a101c7c1f67c4fea514302645a90ed3140bf62862ce3cf33789c854",
+ "checkerSha256": "013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8",
+ "leastSeconds": 240,
+ "job": "20261224-135000-proof-03-unmodified-l3-bd4d4441",
+ "source": "defefa71778807bef92cb9040145a9bff2025e5c",
+ "deployments": {
+  "fix": {
+   "archives": [
+    {
+     "file": "avro-1.12.0-SNAPSHOT.jar",
+     "sha256": "429cb5bd9d15a544ee1d212c6d7bc077ee16b79f06f22f48bc448f2309eb3d64"
+    },
+    {
+     "file": "jackson-core-2.15.2.jar",
+     "sha256": "303c99e82b1faa91a0bae5d8fbeb56f7e2adf9b526a900dd723bf140d62bd4b4"
+    },
+    {
+     "file": "jackson-databind-2.15.2.jar",
+     "sha256": "0eb2fdad6e40ab8832a78c9b22f58196dd970594e8d3d5a26ead87847c4f3a96"
+    },
+    {
+     "file": "jackson-annotations-2.15.2.jar",
+     "sha256": "04e21f94dcfee4b078fa5a5f53047b785aaba69d19de392f616e7a7fe5d3882f"
+    },
+    {
+     "file": "commons-compress-1.22.jar",
+     "sha256": "53d04a0efc7223baecaa303bd5d298eb0600e6b82b4076f9cecd558b97ba760b"
+    },
+    {
+     "file": "snappy-java-1.1.10.4.jar",
+     "sha256": "55b30c94e5c4cc2d4b6976916098d0678a8a6cc7427fa8c875621bd94e731ac8"
+    },
+    {
+     "file": "xz-1.9.jar",
+     "sha256": "211b306cfc44f8f96df3a0a3ddaf75ba8c5289eed77d60d72f889bb855f535e5"
+    },
+    {
+     "file": "zstd-jni-1.5.5-5.jar",
+     "sha256": "c78d4e139894f555d956d12fbfcf3d45af751d4b2f183880ed5f99b69b284416"
+    },
+    {
+     "file": "slf4j-api-1.7.36.jar",
+     "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0"
+    }
+   ],
+   "subjectFrom": "avro-1.12.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "L3.reusable-skips": {
+   "fix": {
+    "strict": {
+     "seconds": 0.385,
+     "output": "L3.reusable-skips.fix.json",
+     "sha256": "c5f7c8ed490b96f041d4db13bd17505e26210e786f1ddd313369f371b625f373",
+     "paths": 96,
+     "solver_calls": 449,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.reusable-empties": {
+   "fix": {
+    "strict": {
+     "seconds": 0.582,
+     "output": "L3.reusable-empties.fix.json",
+     "sha256": "c8c5b116187d2820b5490b8f6bae71ef16d41813299dc776b90912d8b536fa83",
+     "paths": 43,
+     "solver_calls": 344,
+     "verdict": "refuted",
+     "witness": ",0",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[] 0 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "L3.reusable-resets": {
+   "fix": {
+    "strict": {
+     "seconds": 0.348,
+     "output": "L3.reusable-resets.fix.json",
+     "sha256": "4b8fd22c836cf82f58871857230a679047dbd8baba4257d836cf5980a7121755",
+     "paths": 247,
+     "solver_calls": 782,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.reusable-unmarked": {
+   "fix": {
+    "strict": {
+     "seconds": 0.207,
+     "output": "L3.reusable-unmarked.fix.json",
+     "sha256": "bfec3b4188649a6f086c00e852b1afb33314faabb5ec59b60e3b1f3113930560",
+     "paths": 43,
+     "solver_calls": 64,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.reusable-history": {
+   "fix": {
+    "strict": {
+     "seconds": 4.918,
+     "output": "L3.reusable-history.fix.json",
+     "sha256": "8bd9717e9ef1618bca26642fdc51b122adc6ea5bc665362ef6d5ab9a858b1555",
+     "paths": 767,
+     "merges": 187,
+     "loops": [
+      "Law.history at pc 20",
+      "Law.of at pc 7"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Law",
+       "method": "history",
+       "pc": 20,
+       "line": 152,
+       "unwind": 1
+      },
+      {
+       "class": "Law",
+       "method": "of",
+       "pc": 7,
+       "line": 69,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 1400,
+     "verdict": "open",
+     "blocker": "the unwinding of 2 loops was exhausted at --unwind 1, and that is the first stop: Law.history (line 152, pc 20), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); Law.of (line 69, pc 7), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path a candidate counterexample on a path with the VM's primitive-array layout requires an independent JVM observation. A larger --unwind follows more iterations exactly, and what"
+    }
+   }
+  },
+  "L3.pieces-skips": {
+   "fix": {
+    "strict": {
+     "seconds": 39.209,
+     "output": "L3.pieces-skips.fix.json",
+     "sha256": "4e1caee56806cde9ccc607d9fcf3d2321c707a097fcf3091703e1e16539362b0",
+     "paths": 320,
+     "solver_calls": 4372,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.pieces-empties": {
+   "fix": {
+    "strict": {
+     "seconds": 0.23,
+     "output": "L3.pieces-empties.fix.json",
+     "sha256": "7d96e9725a9ef82544054df0aabfb9cef4b9735b629491b700e3c17b1a126e63",
+     "paths": 125,
+     "solver_calls": 493,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.seekable-positions": {
+   "fix": {
+    "strict": {
+     "seconds": 0.108,
+     "output": "L3.seekable-positions.fix.json",
+     "sha256": "045651a46835a6f5434b822b4a6ffdf4a192ce626840a8914e35ac30cff439fe",
+     "paths": 10,
+     "solver_calls": 46,
+     "verdict": "refuted",
+     "witness": "0,1,1,0",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[0] 1 1 0 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "L3.control": {
+   "fix": {
+    "strict": {
+     "seconds": 0.064,
+     "output": "L3.control.fix.json",
+     "sha256": "f68cc349fbb505422ac1254d3e153b91a7db25d4cb9ea78ce3f23807bb2c80a8",
+     "paths": 3,
+     "solver_calls": 18,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.false": {
+   "fix": {
+    "strict": {
+     "seconds": 0.784,
+     "output": "L3.false.fix.json",
+     "sha256": "9810e5566498de6dcbee9d5ef0672db5ee57ccac83f41a7f79067db4ea548a7a",
+     "paths": 2,
+     "solver_calls": 13,
+     "verdict": "refuted",
+     "witness": "9",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}
