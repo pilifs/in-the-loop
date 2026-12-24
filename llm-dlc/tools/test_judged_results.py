@@ -1,5 +1,6 @@
 """A few answers judge a result. The case itself supplies the rest of its record."""
 import json
+import os
 import shutil
 import unittest
 from contextlib import nullcontext
@@ -12,6 +13,7 @@ import judged_results as judged
 import project_evidence
 import project_pr
 import test_review_candidates as sample
+from factory.commands import results
 
 CASE = sample.CASE
 PROMISE = {"says": "Counts every widget", "url": "https://example.org/docs", "from": "documentation"}
@@ -176,7 +178,7 @@ class ACase(Published):
         self.write(judged.FILE, {"schema": judged.SCHEMA, "results": [judgment("report", **FULL)]})
         waits = self.judge()
         self.assertEqual(judged.told(waits)[0], f"q6 ({first['rows'][0]['id']}) is answered and waits for the newest release")
-        self.assertEqual((first["attacks"], waits["attacks"]), ({}, {"q6": FULL["attack"]}), "a push need not wait for the release")
+        self.assertEqual((first["attacks"], waits["attacks"]), ({}, {"q6": (FULL["attack"], "20261205-made-up")}), "a push need not wait for the release")
         self.assertIn('"outcome": report (', "\n".join(judged.told(first)))
         self.assertIn("The plan asked: Is a widget meant to count twice?", judged.told(first))
         self.write(judged.FILE, {"schema": judged.SCHEMA, "results": [judgment("report", **FULL, release="It was not asked."), {"claim": "q99"}]})
@@ -197,7 +199,23 @@ class ACase(Published):
         self.assertIn("q6: judged, external: A widget goes missing", judged.told(self.judge()))
         kept["results"] = [{**kept["results"][0], "seen": "0" * 12}]
         self.write(judged.FILE, kept)
-        self.assertIn("something else since", self.judge()["needs"]["q6"][0])
+        outdated = self.judge()
+        self.assertIn("something else since", outdated["needs"]["q6"][0])
+        self.assertEqual(outdated["attacks"], {})
+
+    def test_judging_answers_a_push_for_its_claim_and_says_what_it_does_not_speak_for(self):
+        job, silent = "20261205-made-up", "runs/20261205-made-up/receipts/late/result.json"
+        self.write(sample.RECEIPT, [{"id": "q6", "side": "fix", "outcome": {"return": 7}, "prediction": "refuted"}])
+        self.write(silent, {"status": "refuted"})
+        self.write(judged.FILE, {"schema": judged.SCHEMA, "results": [judgment("report", **FULL)]})
+        record = self.root / f"verification/results/2026/12/05/{job}/result.json"
+        record.parent.mkdir(parents=True)
+        record.write_text(json.dumps({"id": job, "sourceCommit": "1" * 40, "outputs": [{"path": f"{CASE}/{name}"} for name in (sample.RECEIPT, silent)]}))
+        with mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(self.root / "state")}), mock.patch.object(results, "ROOT", self.root):
+            self.assertEqual(held_results.asked(self.root, CASE), ["q6", silent])
+            told = results.judge(CASE).lines
+            self.assertEqual(held_results.asked(self.root, CASE), [silent])
+        self.assertIn(f"No judgment speaks for {silent}, and a push asks.", "\n".join(told))
 
     def test_a_python_cache_beside_the_adapter_is_no_input(self):
         for name in ("run.py", "__pycache__/run.cpython-314.pyc"):

@@ -4,6 +4,7 @@ The two briefs that first kept such results in an experiment read them in their 
 it is what its observations said about the plan."""
 import json
 from pathlib import Path
+import re
 
 import experiment_results
 
@@ -28,9 +29,10 @@ def history():
 def cases(tree):
     jobs = {}
     for path in tree.files:
-        # One file of the first run was cut off at half a megabyte.
-        if path.endswith(".json") and (place := experiment_results.PLACE.fullmatch(path)) and "/20261201-015531-pr-eclipse-collect-1-" not in path:
-            jobs.setdefault((place[1], place[2].split("/")[1]), []).append(path)
+        place = experiment_results.PLACE.fullmatch(path)
+        job = place and re.match(r"[\w-]+/(\d{8}-\d{6}-[^/]+)/(?!collector).*\.json$", place[2])  # the collector adds a file of its own
+        if job and job[1] != "20261201-015531-pr-eclipse-collect-1-review-78c8f944":  # one of its files was cut off at half a megabyte
+            jobs.setdefault((place[1], job[1]), []).append(path)
     for (folder, job), files in zip(jobs, tree.groups(jobs.values()), strict=True):
         found = {name for path, data in files.items() if path.endswith("/observations.json") for name in missed(data)}
         yield f"{folder.removeprefix('verification/projects/')}/{job}", {path: cut(data) for path, data in files.items()}, sorted(found)
@@ -60,10 +62,10 @@ def cut(value):
     if isinstance(value, list):
         return [part for item in value if isinstance(item, (dict, list)) and (part := cut(item))]
     parts = {key: cut(item) if isinstance(item, (dict, list)) else item for key, item in value.items() if isinstance(item, (dict, list)) or matters(key, item)}
-    return {key: part for key, part in parts.items() if part not in ({}, [])}
+    return {key: part for key, part in parts.items() if part not in ({}, [])} | ({"outcome": "-"} if {"outcome", "prediction"} <= set(value) else {})
 
 
 def answer(files):
     job = {"id": "-", "outputs": [{"path": path} for path in files if not path.startswith(experiment_results.FOLDER)]}
-    found = experiment_results.unanswered([(path, json.dumps(data).encode()) for path, data in files.items()], [job], {})
-    return next(iter(found.values()), [])
+    found = experiment_results.false_claims([(path, json.dumps(data).encode()) for path, data in files.items()], [job], {})
+    return sorted(next(iter(found.values()), []))

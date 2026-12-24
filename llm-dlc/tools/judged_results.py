@@ -670,11 +670,20 @@ def judge(root: Path, case: str, *, by: str, on: str) -> dict:
         if file.is_symlink() or file.read_bytes() != original:
             raise ValueError(f"{FILE} changed during review. Check it again")
         atomic_write(file, json.dumps(judged, ensure_ascii=False, indent=1) + "\n")
-    claims, said = {c["id"]: c for c in plan["claims"]}, {j["claim"]: j for j in judged["results"]}
-    attacks = {row["claim"]: own_answers(row, claims.get(row["claim"], {}), said[row["claim"]]).get("attack") for row in rows if row["claim"] in said}
     return {"case": case, "file": f"{case}/{FILE}", "rows": rows, "records": records, "needs": {**needs, **lacking}, "newest": newest_says, "settled": settled,
             "questions": plan.get("questions") or [], "runnable": release_check.runnable(plan), "noticed": beside,
-            "attacks": {claim: attack for claim, attack in attacks.items() if held_results.answered(attack)}}
+            "attacks": attacks(rows, plan, judged)}
+
+
+def attacks(rows: list[dict], plan: dict, judged: dict) -> dict[str, tuple[str, str]]:
+    """For each judged claim why nobody can use it, and the job it was seen in. A judgment of what the program said earlier is none."""
+    claims, said, found = {c["id"]: c for c in plan["claims"]}, {j.get("claim"): j for j in judged["results"]}, {}
+    for row in rows:
+        judgment, now, job = said.get(row["claim"]), row["observedSha256"][:12], re.search(r"/(\d{8}-[^/]+)/", row["evidence"].get("fix") or "")
+        if judgment and job and judgment.get("seen", now) == now:
+            why = own_answers(row, claims.get(row["claim"], {}), judgment).get("attack")
+            found |= {row["claim"]: (why, job[1])} if held_results.answered(why) else {}
+    return found
 
 
 def told(answer: dict) -> list[str]:
