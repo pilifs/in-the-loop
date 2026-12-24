@@ -282,7 +282,23 @@ pub fn run(options: &Options, work: &Path, relocated_dir: &Path, class: &ClassFi
     let mut original = if roots.is_none() {
         replay::ScalarPair::for_method(class, method, options.unchanged_unless.as_deref())
     } else { None };
+    let started = std::time::Instant::now();
     let mut outcome = crate::property::run_with_pair(&property, original.as_mut())?;
+    // What a call taken as one function of both versions returns is free, so a counterexample can rest on an answer that the
+    // method never gives. Where it does not repeat, the calls run as they are written in the time that is left.
+    let took_functions = outcome.search.as_ref().and_then(|s| s.native.as_ref()).is_some_and(|n| n.calls_as_one_function > 0);
+    let left = options.timeout_seconds.saturating_sub(started.elapsed().as_secs());
+    if outcome.verdict == crate::Verdict::Unverifiable && took_functions && outcome.replay.as_ref().is_some_and(|r| !r.reproduced) && left > 0 {
+        if let Some((previous, _)) = &mut property.previous {
+            previous.calls_as_one_function = false;
+        }
+        property.timeout_seconds = left;
+        outcome = crate::property::run_with_pair(&property, original.as_mut())?;
+        if let Some(native) = outcome.search.as_mut().and_then(|s| s.native.as_mut()) {
+            native.calls_as_written = true;
+        }
+        outcome.output.insert_str(0, "note: a counterexample found with the methods that both versions share taken as one function did not repeat, so every call was run as it is written\n");
+    }
     if let Some(profile) = roots {
         let mut target_statement = outcome.stated.clone();
         if let Some(stated) = &mut target_statement {

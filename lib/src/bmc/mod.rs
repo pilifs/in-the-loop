@@ -1685,6 +1685,8 @@ struct Engine<'a> {
     calls_as_one_function: bool,
     /// [`Options::cycles`].
     cycles: Vec<cycles::Input>,
+    /// The greatest number whose `Integer` the JVM caches, which its settings can raise: any, once a box depends on it.
+    integer_cache: Option<Bits>,
     /// The time spent decoding methods, and reading witnesses out of models (their solving and encoding apart).
     decoding: Duration,
     witness: Duration,
@@ -1836,6 +1838,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         previous: options.previous.clone(),
         calls_as_one_function: options.calls_as_one_function,
         cycles: options.cycles.clone(),
+        integer_cache: None,
         decoding: Duration::ZERO,
         witness: Duration::ZERO,
     };
@@ -4153,9 +4156,16 @@ impl<'a> Engine<'a> {
     }
 
     /// Hold the initial input graph fixed, including row lengths, contents and aliases.
-    /// Only input-derived literals appear here. Class assertion settings and other
-    /// platform choices stay free in the query for a non-failing execution.
+    /// Only input-derived literals appear here, and the greatest number of the Integer cache: a JVM keeps the boxes up to
+    /// 127 unless it is told to keep more, so an input that fails there is a counterexample. Class assertion settings and
+    /// other platform choices stay free in the query for a non-failing execution.
     fn qualify_platform_failure(&mut self, cond: &mut Vec<Lit>, covered: &mut Lit) -> Result<bool, Stop> {
+        let usual = self.b.constant(127, 32);
+        let usual = self.integer_cache.clone().map(|greatest| self.b.eq(&greatest, &usual));
+        if let Some(usual) = usual {
+            cond.push(usual);
+            if !self.solve(cond)? { return Ok(false); }
+        }
         let mut fixed = self.b.cycled_literals();
         for (_, _, word) in &self.params { fixed.extend_from_slice(word); }
         for (_, _, length, cells) in &self.arrays {
@@ -4172,6 +4182,7 @@ impl<'a> Engine<'a> {
         }
         for (_, roots) in &self.choices { fixed.extend(roots.iter().map(|(guard, _)| *guard)); }
         for array in &self.object_arrays { array.input_literals(&mut fixed); }
+        fixed.extend(usual);
         fixed.retain(|bit| bit.abs() > TRUE);
         for literal in &mut fixed {
             if !self.b.value(*literal) { *literal = -*literal; }
@@ -6095,7 +6106,7 @@ impl<'a> Engine<'a> {
     }
 
     /// At this point a reference choice was split on the original call stack. The
-    /// erased argument is cast to the instantiated type before it can be unboxed.
+    /// erased argument is cast to the instantiated type before it can be unboxed. A primitive becomes a box.
     fn adapt_lambda_value(&mut self, path: &mut Path, value: Val, from: &Type, to: &Type) -> Result<Val, Step> {
         let (primitive, value) = if from.is_reference() {
             let Val::R(reference) = value else { return Err(unsupported("non-reference lambda argument")); };
@@ -6118,6 +6129,9 @@ impl<'a> Engine<'a> {
             };
             (source, v)
         } else { (from.clone(), value) };
+        if to.is_reference() {
+            if let Some(boxed) = self.boxed_as(path, &value, &primitive, to) { return boxed.map_err(Err); }
+        }
         if !primitive.widens_to(to) {
             return Err(unsupported(format!("method reference conversion from {} to {}", primitive.java_name(), to.java_name())));
         }
@@ -6183,6 +6197,11 @@ impl<'a> Engine<'a> {
         if kind == 6 || kind == 8 {
             let declaring = self.cp.bytecode_method(&target.owner, &target.name, &target.descriptor).map(|(cf, _)| cf.name.clone()).unwrap_or_else(|| target.owner.clone());
             if let Some(step) = self.initialise(path, &declaring) { return step; }
+        }
+        // A box that can be one of several is an argument like any other to a method that is entered here. One that is
+        // answered here could ask which it is, with the call's own stack gone.
+        if !(kind == 6 && self.cp.is_application(&target.owner)) && adapted.iter().any(|v| matches!(v, Val::C(_))) {
+            return unsupported("a method reference that boxes a number for a method of the JDK or of an object");
         }
         let captured: Vec<Val> = (0..lambda.captured).map(|i| path.objects[o].fields.get(&captured_key(i)).cloned().ok_or_else(|| Stop::Unsupported("a lambda with a captured value missing".into()))).collect::<Result<_, _>>()?;
         // Resolve the capture on the intact SAM call. Each path substitutes the chosen

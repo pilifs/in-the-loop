@@ -524,17 +524,19 @@ fn a_small_number_has_one_box_and_a_large_one_a_new_box_every_time() {
     jvmcontract::tool_tier!();
     let Some(classes) = fixture("Boxed") else { return };
     run(Command::new("java").arg("-cp").arg(&classes).arg("Boxed"));
-    for method in ["longs", "shorts", "bytes", "chars", "before", "paths", "held", "heldAlone", "either", "mixed", "keys"] {
+    for method in ["longs", "shorts", "bytes", "chars", "before", "paths", "held", "heldAlone", "either", "mixed", "keys", "referred"] {
         let answer = asked(&classes, "Boxed", method, "true");
         assert_eq!(answer.verdict, Verdict::Verified, "{method}: {}", answer.output);
     }
-    // A JVM may be told to keep more boxes of ints.
+    // A JVM may be told to keep more boxes of ints, and one that is told nothing keeps those up to 127.
     assert_eq!(asked(&classes, "Boxed", "ints", "x != y || x <= 127").verdict, Verdict::Verified);
     let open = asked(&classes, "Boxed", "ints", "true");
     assert!(open.verdict == Verdict::Unverifiable && open.problem.as_ref().unwrap().contains("Integer cache"), "{open:?}");
-    for (method, at) in [("longsTo128", 128), ("shortsFrom129", -129), ("charsTo128", 128)] {
+    for (method, at) in [("longsTo128", 128), ("shortsFrom129", -129), ("charsTo128", 128), ("intsTo128", 128), ("referredTwice", 128)] {
         assert_eq!(refuted_at(&asked(&classes, "Boxed", method, "true")), at, "{method}");
     }
+    let open = asked(&classes, "Boxed", "referredToAMap", "true");
+    assert!(open.verdict == Verdict::Unverifiable && open.problem.as_ref().unwrap().contains("boxes a number for a method of the JDK"), "{open:?}");
 }
 
 /// The first number of a counterexample that a run of the original bytecode confirmed.
@@ -703,8 +705,7 @@ fn few_inputs_are_tried_and_not_searched() {
     let seven = asked(&classes, "Few", "noSeven", "true");
     refuted_at(&seven);
     assert!(seven.search.unwrap().native.unwrap().calls_drawn > 0);
-    let boxes = asked(&classes, "Few", "oneBox", "a >= 0 && a <= 200");
-    assert!(boxes.verdict == Verdict::Unverifiable && boxes.problem.as_ref().unwrap().contains("Integer cache"), "{boxes:?}");
+    assert_eq!(refuted_at(&asked(&classes, "Few", "oneBox", "a >= 0 && a <= 200")), 128);
 }
 
 /// Calendars repeat, so a day is written as cycles and a day of one, and what is left of a claim is tried at each day of the

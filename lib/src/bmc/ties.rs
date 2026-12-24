@@ -101,9 +101,9 @@
 //!
 //! This is sound for a proof, since every outcome a run of the callee has is among the ones the bits allow, and it
 //! is what makes a cipher both versions run on equal inputs (bcrypt's, in example 307) cost nothing. It can be too
-//! coarse for a counterexample, which is run on a JVM before it is believed, as one past a loop's invariant is: one
-//! that does not reproduce leaves the check undecided. A check this leaves undecided is run again with every call
-//! as written ([`super::check`]). A String result's content is not computed: a String method on it ends the path
+//! coarse for a counterexample, which is run on a JVM before it is believed, as one past a loop's invariant is. The
+//! pair is checked again with every call as written where one does not reproduce ([`crate::pairing::run`]), and where
+//! the check is left undecided ([`super::check`]). A String result's content is not computed: a String method on it ends the path
 //! with no verdict, but `equals` of two, which is true of one object and of the results of two calls whose inputs are
 //! equal. A call that ends no run (a loop that does not stop) is taken to end; two versions that make such a call on
 //! equal inputs are proved to agree, which is the regression check's partial reading. The countermodels are in

@@ -478,6 +478,64 @@ fn no_shared_callees_takes_no_call_as_one_function() {
     assert!(!o.output.contains("taken as one function of both"), "{}", o.output);
 }
 
+/// What a call taken as one function returns is free, so a counterexample can rest on an answer that the method never gives, as
+/// 200 is here. It does not repeat on a JVM, and the calls run as they are written: the sums go up to 28, whose remainders by
+/// 366 and by 127 are equal, and a sum of 21 or of 28 tells `asked` apart.
+#[test]
+fn a_counterexample_on_an_answer_that_no_call_gives_leads_to_the_calls_as_they_are_written() {
+    jvmcontract::tool_tier!();
+    let version = |rest: i32, asked: i32| {
+        format!("package app;\npublic final class Sums {{\n    private static int sum(int v) {{\n        int s = 0;\n        for (int i = 0; i < (v & 7); i++) {{ s += i + 1; }}\n        return s;\n    }}\n    public static int rest(int v) {{ return sum(v) % {rest}; }}\n    public static int asked(int v) {{ return sum(v) == {asked} ? 1 : 2; }}\n}}\n")
+    };
+    let (old, new) = (compile("sums-old", &[("app/Sums.java", version(366, 21))], &[]), compile("sums-new", &[("app/Sums.java", version(127, 28))], &[]));
+    let check = |method: &str, shared_callees: bool| {
+        let mut o = equivalence::Options::new(&old, &new, &format!("app.Sums#{method}"));
+        (o.engine, o.jbmc, o.assume, o.shared_callees) = (Engine::Native, NO_JBMC.into(), Some("true".into()), shared_callees);
+        o.work = Some(tmp(&format!("sums-{method}-{shared_callees}")));
+        equivalence::run(&o).unwrap()
+    };
+    let rest = check("rest", true);
+    assert_eq!(rest.verdict, Verdict::Verified, "{}", rest.output);
+    let native = rest.search.as_ref().and_then(|s| s.native.as_ref()).expect("the own checker's account");
+    assert!(native.calls_as_written && native.calls_as_one_function == 0, "{native:?}");
+    assert!(rest.output.contains("did not repeat, so every call was run as it is written"), "{}", rest.output);
+    let stated = rest.pair.as_ref().and_then(|p| p.stated.as_ref()).expect("the pair's statement");
+    assert!(!stated.assumptions.iter().any(|a| a.text.contains("taken as one function")), "{:?}", stated.assumptions);
+    for shared_callees in [true, false] {
+        let asked = check("asked", shared_callees);
+        assert!(asked.verdict == Verdict::Violation && asked.replay.as_ref().is_some_and(|r| r.reproduced), "{}", asked.output);
+    }
+}
+
+/// Both versions box numbers that can be any. Which `Integer`s are kept is one setting of the JVM that runs either, so `kept`
+/// agrees at every number. `equal` differs from the first number whose box a JVM does not keep unless it is told to.
+#[test]
+fn two_versions_that_box_any_number_run_under_one_cache_of_integers() {
+    jvmcontract::tool_tier!();
+    let version = |counted: &str, kept: &str, equal: &str| {
+        format!("package app;\nimport java.util.*;\npublic final class Boxes {{\n    public static int counted(int a, int b) {{ {counted} }}\n    public static int kept(int a) {{ Integer x = a, y = a; {kept} }}\n    public static int equal(int a) {{ Integer x = a, y = a; return {equal} ? 1 : 2; }}\n}}\n")
+    };
+    let before = version(
+        "Map<Integer, Integer> seen = new HashMap<>(); seen.merge(a, 1, Integer::sum); seen.merge(b, 1, Integer::sum); return seen.size() * 10 + seen.get(a);",
+        "return x == y ? 1 : 2;", "x == y");
+    let after = version(
+        "Map<Integer, Integer> seen = new HashMap<>(16); for (int key : new int[] {b, a}) { Integer n = seen.get(key); seen.put(key, n == null ? 1 : n + 1); } return seen.size() * 10 + seen.get(b);",
+        "if (y != x) { return 2; } return 1;", "x.equals(y)");
+    let (old, new) = (compile("boxes-old", &[("app/Boxes.java", before)], &[]), compile("boxes-new", &[("app/Boxes.java", after)], &[]));
+    let check = |method: &str| {
+        let mut o = equivalence::Options::new(&old, &new, &format!("app.Boxes#{method}"));
+        (o.engine, o.jbmc, o.assume, o.work) = (Engine::Native, NO_JBMC.into(), Some("true".into()), Some(tmp(&format!("boxes-{method}"))));
+        equivalence::run(&o).unwrap()
+    };
+    for method in ["counted", "kept"] {
+        let o = check(method);
+        assert_eq!(o.verdict, Verdict::Verified, "{method}: {}", o.output);
+    }
+    let equal = check("equal");
+    assert!(equal.verdict == Verdict::Violation && equal.replay.as_ref().is_some_and(|r| r.reproduced), "{}", equal.output);
+    assert_eq!(equal.counterexample.as_ref().map(|c| c.values.clone()), Some(vec!["128".to_string()]), "{}", equal.output);
+}
+
 /// The countermodels are pairs of versions a JVM tells apart, on one of the first 64 inputs (each version in a JVM
 /// of its own, as the pair starts each fresh), and `same` is not.
 #[test]
@@ -501,8 +559,11 @@ fn each_onces_countermodel_differs_on_a_jvm() {
 #[test]
 fn no_call_is_one_function_of_two_versions_that_may_differ() {
     jvmcontract::tool_tier!();
-    let proved: Vec<&str> = ONCES[1..].iter().copied().filter(|v| onced(v).verdict == Verdict::Verified).collect();
-    assert!(proved.is_empty(), "proved to agree, though a JVM tells them apart: {proved:?}");
+    // Nothing is known of the clock. Any other pair is refuted, `cells`, `alias` and `thrown` with the calls as written.
+    for v in &ONCES[1..] {
+        let o = onced(v);
+        assert_eq!(o.verdict, if *v == "clock" { Verdict::Unverifiable } else { Verdict::Violation }, "{v}: {}", o.output);
+    }
 }
 
 /// A call of an instance method taken as one function of both versions (`bmc/ties.rs`), as bcrypt's `crypt_raw` is
@@ -601,8 +662,10 @@ fn each_keyed_countermodel_differs_on_a_jvm() {
 #[test]
 fn no_call_on_a_receiver_is_one_function_of_two_versions_that_may_differ() {
     jvmcontract::tool_tier!();
-    let proved: Vec<&str> = KEYED[1..].iter().copied().filter(|v| keyed_check(v).verdict == Verdict::Verified).collect();
-    assert!(proved.is_empty(), "proved to agree, though a JVM tells them apart: {proved:?}");
+    for v in &KEYED[1..] {
+        let o = keyed_check(v);
+        assert_eq!(o.verdict, Verdict::Violation, "{v}: {}", o.output);
+    }
 }
 
 /// A String result of a call taken as one function of both versions (`bmc/ties.rs`): `name`, a method with a loop

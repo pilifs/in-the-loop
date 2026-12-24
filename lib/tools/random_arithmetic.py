@@ -11,6 +11,11 @@ its rarest value, and it stays below its greatest. A method with loops is asked 
 the checker, and the command exits with one. So it does where the checker's own interpreter does not confirm a
 counterexample, since one of the two is wrong then. Any other open answer is counted and is no defect.
 
+With --pairs the checker compares two versions of each method. The second has a small edit: another number or operator, a
+result for one input alone, two lines in the other order, or the same thing computed in another way, as an optimization
+does. The JVM tries both on every input, so it is known whether they ever differ. With a small --unwind the loops of every
+profile go on past the bound, where the checker needs an invariant.
+
 The profiles choose what the methods look like:
 
     plain       up to 400,000 values of one number and up to 40 of the other
@@ -34,6 +39,7 @@ the checker's digest and the source of every method that was answered wrongly.
 import argparse
 import collections
 from concurrent.futures import ThreadPoolExecutor
+import copy
 import hashlib
 import json
 import os
@@ -214,6 +220,25 @@ public class Tried {
     static char[] charOf(long[] v) { char[] w = new char[v.length]; for (int i = 0; i < w.length; i++) w[i] = (char) v[i]; return w; }
     static boolean[] booleanOf(long[] v) { boolean[] w = new boolean[v.length]; for (int i = 0; i < w.length; i++) w[i] = v[i] == 1; return w; }
     static String StringOf(long[] v) { return new String(charOf(v)); }
+
+    /** On how many inputs two versions differ, in what they return or in the class of what they throw. */
+    static void compared(int i, long a0, long a1, long b0, long b1, Method before, Method after) {
+        long apart = 0;
+        String first = "";
+        for (long b = b0; ; b++) {
+            for (long a = a0; ; a++) {
+                long x = 0, y = 0;
+                Throwable s = null, t = null;
+                try { x = before.at(a, b); } catch (RuntimeException e) { s = e; }
+                try { y = after.at(a, b); } catch (RuntimeException e) { t = e; }
+                boolean same = s == null && t == null ? x == y : s != null && t != null && s.getClass().getSimpleName().equals(t.getClass().getSimpleName());
+                if (!same && apart++ == 0) first = " " + a + " " + b;
+                if (a == a1) break;
+            }
+            if (b == b1) break;
+        }
+        SAID[i] = apart + first;
+    }
 
     static void tried(int i, long a0, long a1, long b0, long b1, Method method) {
         long[] all = new long[Math.toIntExact((a1 - a0 + 1) * (b1 - b0 + 1))];
@@ -706,6 +731,57 @@ class Method:
             (f"few({x}, {self.word(kind)}, 5) % {n(d)}", f"few({x} % {n(d)}, {self.word(kind)}, 5) % {n(d)}")])
         return f"{one} == {other} ? 0 : 1"
 
+    # A second version
+
+    def edited(self, r):
+        """Another version of the method: its text with one small edit. The JVM says whether that makes a difference."""
+        text, words = self.lines + [self.result], self.profile == "strings" or bool(self.given) and self.given[0] == "String"
+        while True:
+            new, kind = list(text), r.choices(["number", "operator", "input", "order", "result", "faster"], [20, 20, 15, 10, 15, 20])[0]
+            i = r.randrange(len(new))
+            fixed = "while" in new[i] or "switch" in new[i]
+            if kind == "number" and not fixed:
+                spots = [m for m in re.finditer(r"""(?<![\w.'"])(?<![-+/*]= )\d+(?=L?(?![\w.'"]))""", new[i])]
+                if spots:
+                    m = r.choice(spots)
+                    n, end = int(m[0]), END["long" if new[i][m.end():].startswith("L") else "int"]
+                    other = r.choice([n - 1, n + 1, n + 1, r.choice(SMALL)])
+                    # The cells of an array of a narrow type have no room for more than they hold.
+                    if 0 <= other < (n if re.match(r"(byte|short|char)\[\] \w+ = {", new[i]) else end):
+                        new[i] = new[i][:m.start()] + str(other) + new[i][m.end():]
+            elif kind == "operator" and not fixed:
+                other = {"+": "-", "-": "+", "*": "+", "<": "<=", "<=": "<", ">": ">=", ">=": ">", "/": "%", "%": "/", "==": "!=", "&": "|", "|": "^", "^": "|", ">>": ">>>", ">>>": ">>"}
+                spots = [m for m in re.finditer(r"(?<= )(\+|-|\*|<=?|>=?|/|%|==|&|\||\^|>>>?)(?= )", new[i]) if not (words and i < len(new) - 1 and m[0] == "+")]
+                if spots:
+                    m = r.choice(spots)
+                    new[i] = new[i][:m.start()] + other[m[0]] + new[i][m.end():]
+            elif kind == "input":
+                size = "v.length() == 1" if words and self.given else "v.length == 1" if self.given else f"a == {literal(r.randint(*self.ranges[0]), self.kinds[0])}"
+                new.insert(0, f"if ({size} && b == {literal(r.randint(*self.ranges[1]), self.kinds[1])}) return {r.choice([0, 1, 7, -3])};")
+            elif kind == "order" and i < len(new) - 2:
+                made = re.match(r"[\w<>\[\], ]+ (\w+) = ", new[i])
+                if made and "return" not in new[i] + new[i + 1] and not re.search(rf"\b{made[1]}\b", new[i + 1]):
+                    new[i], new[i + 1] = new[i + 1], new[i]
+            elif kind == "result":
+                x, one = f"({self.kind}) {r.choice(self.names)[0]}", new[-1]
+                new[-1] = r.choice([f"({one}) * 1", f"-(-({one}))", f"~~({one})", f"(({one}) ^ 5) ^ 5", f"({one}) + 0", f"({one}) + {x} - {x}", f"{x} - ({x} - ({one}))", "done"])
+                if new[-1] == "done":
+                    new.insert(len(new) - 1, f"{self.kind} done = {one};")
+            elif kind == "faster":
+                spots = [m for m in re.finditer(r"(\((?:int|long)\) [a-z]\w*|(?<![\w.)])[a-z]\w*) ([*/%]) (\d+)(L?)(?![\w.])", new[i]) if int(m[3])]
+                if spots:
+                    m = r.choice(spots)
+                    x, n, many = m[1], int(m[3]), m[3] + m[4]
+                    bits, less = n.bit_length() - 1, str(n - 1) + m[4]
+                    whole = n == 1 << bits
+                    new[i] = new[i][:m.start()] + {
+                        "*": f"({x} << {bits})" if whole else f"({x} * {less} + {x})", "/": f"({x} >> {bits})" if whole else f"(({x} - {x} % {many}) / {many})",
+                        "%": f"({x} & {less})" if whole else f"({x} - {x} / {many} * {many})"}[m[2]] + new[i][m.end():]
+            if new != text:
+                other = copy.copy(self)
+                other.lines, other.result = new[:-1], new[-1]
+                return other
+
     # What is written out
 
     def source(self):
@@ -713,11 +789,11 @@ class Method:
         first = {None: f"{k} a", "String": "String v"}.get(self.given and self.given[0], f"{self.given and self.given[0]}[] v")
         return f"    static {self.kind} f{self.number}({first}, {l} b) {{\n{body}        return {self.result};\n    }}\n"
 
-    def trial(self):
+    def trial(self, classes=("Arithmetic",)):
         (k, l), ends = self.kinds, ", ".join(literal(n, "long") for limits in self.ranges for n in limits)
         first = f"{self.given[0]}Of(cells(a, {literal(self.given[1], 'long')}, {self.given[2]}))" if self.given else f"({k}) a"
-        return (f"        all.add(pool.submit(() -> tried({self.number}, {ends}, "
-                f"(a, b) -> Arithmetic.f{self.number}({first}, ({l}) b))));\n")
+        calls = ", ".join(f"(a, b) -> {name}.f{self.number}({first}, ({l}) b)" for name in classes)
+        return f"        all.add(pool.submit(() -> {'compared' if len(classes) > 1 else 'tried'}({self.number}, {ends}, {calls})));\n"
 
     def guard(self):
         limits = [f"{name} >= {literal(low, kind)} && {name} <= {literal(high, kind)}" for name, kind, (low, high) in zip("ab", self.kinds, self.ranges)]
@@ -762,22 +838,50 @@ def unconfirmed(problem):
     return "does not reproduce" in str(problem) and "goes past a loop" not in str(problem)
 
 
-def tried(chosen, java, folder, threads):
-    """What the JVM says of each method: five numbers, or that one of its inputs throws."""
-    classes = folder / "classes"
+def written(chosen):
+    """The class of these methods, and one that they use."""
     head, rest = {"library": ("import java.nio.*;\n\n" + HELPERS + LIBRARY, TABLES), "arrays": ("import java.util.Arrays;\n\n" + HELPERS + ARRAYS, ""),
                   "objects": (HELPERS + OBJECTS, ""), "strings": (HELPERS + TEXT, ""), "collections": ("import java.util.*;\n\n" + HELPERS + COLLECTIONS, ""),
                   "inputs": ("import java.util.Arrays;\n\n" + HELPERS + ARRAYS + TEXT + INPUTS, "")}.get(chosen[0].profile, (HELPERS, ""))
-    (folder / "Arithmetic.java").write_text(head + "\n".join(m.source() for m in chosen) + "}\n" + rest)
-    (folder / "Tried.java").write_text(TRIED % (len(chosen), "".join(m.trial() for m in chosen)))
-    subprocess.run([java / "javac", "-proc:none", "-parameters", "-g", "-d", classes, folder / "Arithmetic.java", folder / "Tried.java"], check=True)
-    run = subprocess.run([java / "java", "-Xmx1500m", "-XX:+UseSerialGC", "-cp", classes, "Tried", str(threads)], check=True, capture_output=True, text=True)
+    return head + "\n".join(m.source() for m in chosen) + "}\n", rest
+
+
+def compiled(java, classes, sources):
+    classes.mkdir(parents=True)
+    for name, text in sources.items():
+        (classes / f"{name}.java").write_text(text)
+    subprocess.run([java / "javac", "-proc:none", "-parameters", "-g", "-d", classes, *(classes / f"{name}.java" for name in sources)], check=True)
+
+
+def run_tried(java, classes, threads):
+    run = subprocess.run([java / "java", "-Xmx1500m", "-XX:+UseSerialGC", "-XX:-StackTraceInThrowable", "-cp", classes, "Tried", str(threads)], check=True, capture_output=True, text=True)
     return run.stdout.splitlines()
 
 
-def ask(checker, home, folder, method, claim, seconds):
-    command = [checker, "prove", f"Arithmetic#f{method.number}", "--classes", folder / "classes", "--allow-non-public", "--assume", method.guard(),
-               "--assert", claim, "--engine", "native", "--gaps", "strict", "--unwind", str(UNWIND.get(method.profile, 128)), "--timeout", str(seconds), "--json"]
+def tried(chosen, java, folder, threads):
+    """What the JVM says of each method: numbers about its results, or that one of its inputs throws."""
+    text, rest = written(chosen)
+    compiled(java, folder / "classes", {"Arithmetic": text + rest, "Tried": TRIED % (len(chosen), "".join(m.trial() for m in chosen))})
+    return run_tried(java, folder / "classes", threads)
+
+
+def compared(chosen, others, java, folder, threads):
+    """On how many inputs the JVM sees each method differ from its second version, and on which first."""
+    (before, rest), (after, _) = written(chosen), written(others)
+    public = lambda text: re.sub(r"(?m)^    static (\w+ f\d+\()", r"    public static \1", text)  # noqa: E731
+    compiled(java, folder / "before", {"Arithmetic": public(before) + rest})
+    compiled(java, folder / "after", {"Arithmetic": public(after) + rest})
+    named = lambda text, name: re.sub(r"\bArithmetic\b", name, text)  # noqa: E731
+    compiled(java, folder / "classes", {"Before": named(before, "Before") + rest, "After": named(after, "After"),
+                                        "Tried": TRIED % (len(chosen), "".join(m.trial(("Before", "After")) for m in chosen))})
+    return run_tried(java, folder / "classes", threads)
+
+
+def ask(checker, home, folder, method, claim, seconds, unwind):
+    """The checker's answer to a claim about a method, or without one to whether its two versions agree."""
+    what = (["prove", f"Arithmetic#f{method.number}", "--classes", folder / "classes", "--allow-non-public", "--assert", claim] if claim else
+            ["equivalence", "--target", f"Arithmetic#f{method.number}", "--before", folder / "before", "--after", folder / "after"])
+    command = [checker, *what, "--assume", method.guard(), "--engine", "native", "--gaps", "strict", "--unwind", str(unwind or UNWIND.get(method.profile, 128)), "--timeout", str(seconds), "--json"]
     # The checker runs the bytecode of the JDK that it finds, and that has to be the one it is compared with.
     run = subprocess.run([str(part) for part in command], capture_output=True, text=True, env={**os.environ, "JAVA_HOME": str(home)})
     try:
@@ -787,16 +891,21 @@ def ask(checker, home, folder, method, claim, seconds):
     return answer[0] if isinstance(answer, list) else answer
 
 
-def compare(checker, home, profile, seed, count, seconds, jobs):
+def compare(checker, home, profile, seed, count, seconds, jobs, pairs=False, unwind=None):
     """One seed's methods, as a row of counts and the answers that are wrong."""
     chosen, wrong = methods(profile, seed, count), []
     answers, rules, reasons = collections.Counter(), collections.Counter(), collections.Counter()
     with tempfile.TemporaryDirectory(prefix="arithmetic-") as work, ThreadPoolExecutor(jobs) as pool:
         folder = Path(work)
-        said = tried(chosen, Path(home) / "bin", folder, min(jobs, 4))
-        asked = [(m, line, *claim) for m, line in zip(chosen, said) if line != LEFT_OUT for claim in claims(m, line)]
+        if pairs:
+            others = [m.edited(random.Random(f"{profile} {seed} {m.number}")) for m in chosen]
+            said = compared(chosen, others, Path(home) / "bin", folder, min(jobs, 4))
+            asked = [(m, line, "the same" if line == "0" else "different", None, line == "0") for m, line in zip(chosen, said)]
+        else:
+            said = tried(chosen, Path(home) / "bin", folder, min(jobs, 4))
+            asked = [(m, line, *claim) for m, line in zip(chosen, said) if line != LEFT_OUT for claim in claims(m, line)]
         began = time.monotonic()
-        given = pool.map(lambda question: ask(checker, home, folder, question[0], question[3], seconds), asked)
+        given = pool.map(lambda question: ask(checker, home, folder, question[0], question[3], seconds, unwind), asked)
         for (m, line, name, claim, true), answer in zip(asked, given):
             verdict, native = answer.get("verdict"), (answer.get("search") or {}).get("native") or {}
             answers[f"{name}: {verdict}"] += 1
@@ -808,8 +917,8 @@ def compare(checker, home, profile, seed, count, seconds, jobs):
             if contradicts(verdict, true) or verdict == "no answer" or unconfirmed(answer.get("problem")):
                 inputs = [i.get("value") for i in (answer.get("counterexample") or {}).get("inputs", [])]
                 wrong.append({"profile": profile, "seed": seed, "method": m.source(), "guard": m.guard(), "claim": claim, "true": true,
-                              "answer": verdict, "inputs": inputs, "jvm": line, "problem": answer.get("problem")})
-    return {"profile": profile, "seed": seed, "methods": len(chosen), "leftOut": said.count(LEFT_OUT), "questions": len(asked),
+                              "answer": verdict, "inputs": inputs, "jvm": line, "problem": answer.get("problem"), **({"second": others[m.number].source()} if pairs else {})})
+    return {"profile": f"{profile} pairs" if pairs else profile, "seed": seed, "methods": len(chosen), "leftOut": said.count(LEFT_OUT), "questions": len(asked),
             "seconds": round(time.monotonic() - began, 1), "answers": dict(sorted(answers.items())), "rules": dict(sorted(rules.items())),
             "open": dict(reasons.most_common())}, wrong
 
@@ -823,6 +932,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--checker", type=Path, default=os.environ.get("JVMCONTRACT"), help="the jvmcontract binary (default: $JVMCONTRACT)")
     parser.add_argument("--profile", choices=PROFILES, action="append", help="may be repeated (default: all)")
+    parser.add_argument("--pairs", action="store_true", help="compare two versions of each method")
+    parser.add_argument("--unwind", type=int, metavar="N", help="how often the checker goes round a loop itself (default: 128, and 6 for the profile loops)")
     parser.add_argument("--seeds", type=seeds, default=range(1, 2), metavar="N[-M]")
     parser.add_argument("--methods", type=int, default=100, help="how many a seed has")
     parser.add_argument("--seconds", type=int, default=5, help="the checker's limit for a claim")
@@ -836,23 +947,23 @@ def main(argv=None):
     rows, wrong, reasons = [], [], collections.Counter()
     for profile in args.profile or PROFILES:
         for seed in args.seeds:
-            row, found = compare(args.checker, home, profile, seed, args.methods, args.seconds, args.jobs)
+            row, found = compare(args.checker, home, profile, seed, args.methods, args.seconds, args.jobs, args.pairs, args.unwind)
             rows.append(row)
             wrong += found
             reasons.update(row["open"])
             decided = sum(n for name, n in row["answers"].items() if name.endswith(DECIDED))
-            print(f"{profile:11} seed {seed}: {row['methods']} methods, {row['questions']} claims, {decided} decided, {len(found)} wrong, {row['seconds']} s", flush=True)
+            print(f"{row['profile']:11} seed {seed}: {row['methods']} methods, {row['questions']} claims, {decided} decided, {len(found)} wrong, {row['seconds']} s", flush=True)
     for reason, times in reasons.most_common(5):
         print(f"open {times:6}: {reason}")
     for one in wrong:
-        print(f"\n{'WRONG' if one['answer'] in DECIDED else 'NOT CONFIRMED'}: {one['answer']} for a {'true' if one['true'] else 'false'} claim\n{one['method']}    {one['guard']}\n    {one['claim']}")
+        print(f"\n{'WRONG' if one['answer'] in DECIDED else 'NOT CONFIRMED'}: {one['answer']} for a {'true' if one['true'] else 'false'} claim\n{one['method']}{one.get('second', '')}    {one['guard']}\n    {one['claim'] or 'both agree'}")
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
         with open(args.checker, "rb") as binary:
             digest = hashlib.file_digest(binary, "sha256").hexdigest()
         release = (Path(home) / "release").read_text().splitlines()
         summary = {"checker": digest, "java": next((line for line in release if line.startswith("JAVA_RUNTIME_VERSION")), None),
-                   "seconds": args.seconds, "jobs": args.jobs, "rows": rows, "wrong": wrong}
+                   "seconds": args.seconds, "unwind": args.unwind, "jobs": args.jobs, "rows": rows, "wrong": wrong}
         (args.out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     return 1 if wrong else 0
 

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T23:19:34.447Z",
-  "duration_seconds": 74630,
+  "ended": "2026-12-24T23:58:41.434Z",
+  "duration_seconds": 76977,
   "stats": {
     "turns": 1,
-    "api_calls": 1570,
-    "tool_calls": 1983,
+    "api_calls": 1650,
+    "tool_calls": 2097,
     "tool_errors": 19,
-    "compactions": 12,
+    "compactions": 13,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 3148,
-      "output_tokens": 2811406,
-      "cache_read_input_tokens": 510267509,
-      "cache_creation_input_tokens": 7096308
+      "input_tokens": 3308,
+      "output_tokens": 2921717,
+      "cache_read_input_tokens": 529487248,
+      "cache_creation_input_tokens": 7455140
     }
   },
   "tools": {
-    "Bash": 1969,
+    "Bash": 2083,
     "TaskStop": 6,
     "ToolSearch": 4,
     "Read": 2,
@@ -211,24 +211,38 @@
     {
       "index": 12,
       "started": "2026-12-24T22:07:39.323Z",
-      "ended": "2026-12-24T23:19:34.447Z",
+      "ended": "2026-12-24T23:24:58.057Z",
       "turns": 0,
-      "api_calls": 91,
+      "api_calls": 102,
       "usage": {
-        "input_tokens": 184,
-        "output_tokens": 173465,
-        "cache_read_input_tokens": 28117938,
-        "cache_creation_input_tokens": 490374
+        "input_tokens": 206,
+        "output_tokens": 195699,
+        "cache_read_input_tokens": 33966644,
+        "cache_creation_input_tokens": 551261
       },
-      "peak_context_tokens": 504491
+      "peak_context_tokens": 565378
+    },
+    {
+      "index": 13,
+      "started": "2026-12-24T23:27:00.548Z",
+      "ended": "2026-12-24T23:58:41.434Z",
+      "turns": 0,
+      "api_calls": 69,
+      "usage": {
+        "input_tokens": 138,
+        "output_tokens": 88077,
+        "cache_read_input_tokens": 13371033,
+        "cache_creation_input_tokens": 297945
+      },
+      "peak_context_tokens": 312062
     }
   ],
   "log": {
-    "sha256": "590d2c3f037325203305322f328afbcc77fd6c06c87053eed574e68f7f5d553e",
-    "bytes": 17162472,
-    "lines": 12405,
+    "sha256": "d4c108a70276a34d297c28d21579aa5d6d0750235cd87a6d75c09105a218bf67",
+    "bytes": 18067713,
+    "lines": 13072,
     "gzip_bytes": null,
-    "cutId": "36e7ecbd49a074c409df5c5cbc93e20c833017752019f745b4c1ad7501e360bd",
+    "cutId": "c0bc93eeafa47af41df807ba8bccd7cde3eaddc76846bb803ef0d04850a837c5",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -521,6 +535,14 @@
       "summary": "Read sets and maps in the JVM's order when replaying",
       "body": "The interpreter runs a counterexample again before the checker reports it. It had a HashSet, a TreeSet and a TreeMap of its own, all in the order of insertion and without a look at hashCode. So it dropped true counterexamples, and where a loop leaves the witness to that run it confirmed a false one: f(0) = 6821 for a method that returns 6761 on a JVM. This is older than the current brief, since 2026-10-31.\n\nThe interpreter now runs the code of the selected JDK for its hashed, linked and sorted sets and maps, with everything nested in them, as it did for HashMap. A static initializer is accepted only if it makes one sentinel or asks whether assertions are on. The checker already ran this code, so proofs are not affected.\n\nTwo counterexamples that did not repeat, out of 1,427 random claims over collections, led to it. The random comparison now fails on such a counterexample too, unless a loop was closed by an invariant.\n\nVerified by the quick tests (11 of 11 parts), 504 random runs over six kinds of sets and maps beside a JVM, a conformance case for the false alarm, and 1,700 random methods on this build.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "590d2c3f037325203305322f328afbcc77fd6c06c87053eed574e68f7f5d553e"
+    },
+    {
+      "change_id": "yrxlxukzxqpknsntxvymrnmlkkrnvstr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare two versions of random methods beside a JVM",
+      "body": "The random comparison edits each method in one small way with --pairs and asks the checker whether the two versions agree. A JVM tries both on every input, so it is known whether they ever differ. With a small --unwind the loops of every profile go past the bound.\n\nThe first pairs gave no wrong answer and five counterexamples that did not repeat. A call that both versions share is taken as one function, whose value is free where its inputs differ, so a counterexample can rest on a value that no run gives. The pair is now checked again with every call as written in the time that is left. Four pairs of the older fixtures, which had stayed open, are refuted that way.\n\nBoxes of any number work in a pair as they do in one version, and so do the hash maps and linked maps of the JDK image. The greatest Integer that a JVM caches is one unknown for the whole check, so both versions run under the same one. An input that fails under the usual limit of 127 is a counterexample now, so Integers compared with == are refuted at 128. A method reference boxes the numbers that it is given or returns, which left one in sixteen random claims about objects open.\n\n5,600 pairs on JDK 21 gave 5,175 decisions, 2,800 programs on JDK 25 and 3,600 with loops cut off after one to three rounds gave no wrong answer either. 131 of the registered rows come out as predicted. Nine deliberate faults in the new code are caught. The quick tests pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d4c108a70276a34d297c28d21579aa5d6d0750235cd87a6d75c09105a218bf67"
     }
   ],
   "logs": {
@@ -845,6 +867,15 @@
       "lines": 12405,
       "gzip_bytes": null,
       "cutId": "36e7ecbd49a074c409df5c5cbc93e20c833017752019f745b4c1ad7501e360bd",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "d4c108a70276a34d297c28d21579aa5d6d0750235cd87a6d75c09105a218bf67": {
+      "url": null,
+      "bytes": 18067713,
+      "lines": 13072,
+      "gzip_bytes": null,
+      "cutId": "c0bc93eeafa47af41df807ba8bccd7cde3eaddc76846bb803ef0d04850a837c5",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

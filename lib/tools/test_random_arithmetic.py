@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import random
 import sys
 import tempfile
 import unittest
@@ -39,6 +40,17 @@ class Methods(unittest.TestCase):
             self.assertEqual(method.guard().count(f"({size} <= "), 0 if of == "boolean" else longest)
             self.assertEqual(method.ranges[0], (0, sum(width ** n for n in range(longest + 1)) - 1))
             self.assertIn(f"f{method.number}({'String v' if of == 'String' else of + '[] v'}, ", method.source())
+
+    def test_a_second_version_has_one_edit_and_leaves_the_first_alone(self):
+        for profile in arithmetic.PROFILES:
+            for method in arithmetic.methods(profile, 1, 40):
+                before = method.source()
+                one, same = (method.edited(random.Random(7)).source() for _ in range(2))
+                self.assertEqual(one, same)
+                self.assertEqual(method.source(), before)
+                self.assertNotEqual(one, before)
+                # Only a new line at the start, two lines in the other order or one line of its own is another.
+                self.assertLessEqual(len(set(one.splitlines()) - set(before.splitlines())), 2, one)
 
     def test_a_constant_too_large_for_its_type_wraps(self):
         self.assertEqual([arithmetic.literal(n, "int") for n in (7, -7, 2**31)], ["7", "(-7)", "(-2147483648)"])
@@ -77,16 +89,27 @@ class Claims(unittest.TestCase):
 
 
 class Comparison(unittest.TestCase):
-    def test_a_checker_that_proves_everything_is_found_out(self):
+    def compared(self, *options):
         with tempfile.TemporaryDirectory() as folder:
             checker, out = Path(folder) / "checker", Path(folder) / "out"
             checker.write_text(PROVES_ALL)
             checker.chmod(0o755)
             said = io.StringIO()
             with contextlib.redirect_stdout(said):
-                code = arithmetic.main(["--checker", str(checker), "--profile", "ends", "--methods", "4", "--out", str(out)])
-            summary = json.loads((out / "summary.json").read_text())
-        self.assertEqual(code, 1)
+                code = arithmetic.main(["--checker", str(checker), "--profile", "ends", *options, "--out", str(out)])
+            self.assertEqual(code, 1)
+            return json.loads((out / "summary.json").read_text()), said
+
+    def test_two_versions_that_differ_are_told_from_two_that_agree(self):
+        summary, _ = self.compared("--pairs", "--methods", "12")
+        [row], wrong = summary["rows"], summary["wrong"]
+        self.assertEqual((row["profile"], row["questions"]), ("ends pairs", 12))
+        # The JVM names how many inputs tell the versions apart, and the first of them.
+        self.assertEqual(row["answers"], {"different: verified": len(wrong), "the same: verified": 12 - len(wrong)})
+        self.assertTrue(0 < len(wrong) < 12 and all(not one["true"] and int(one["jvm"].split()[0]) > 0 and one["second"] != one["method"] for one in wrong))
+
+    def test_a_checker_that_proves_everything_is_found_out(self):
+        summary, said = self.compared("--methods", "4")
         row = summary["rows"][0]
         self.assertEqual(row["rules"], {"quotients": row["questions"]})
         # Every false claim about a method was proved, and each is reported with the method's source.
