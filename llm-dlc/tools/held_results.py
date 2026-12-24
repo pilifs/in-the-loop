@@ -5,11 +5,12 @@ While a case waits, the writer takes no commit that holds it, a push takes nothi
 session log is uploaded, since any of them may describe it. What refuses names only its number: whatever an agent reads
 ends up in that agent's log.
 
-    python3 llm-dlc/tools/held_results.py show                  what waits, and why
+    python3 llm-dlc/tools/held_results.py show                  what waits
+    python3 llm-dlc/tools/held_results.py show H1               who saw it, and after Enter why it waits
     python3 llm-dlc/tools/held_results.py clear H1 --why TEXT   it is no security problem: everything goes on
     python3 llm-dlc/tools/held_results.py keep H1 --why TEXT    it stays on this machine, and so do its sessions' logs
 
-These are a person's, at their own terminal. An agent stops a case with `python3 factory result hold CASE --why TEXT`.
+These are a person's, in their private terminal. An agent stops a case with `python3 factory result hold CASE --why TEXT`.
 
 A push also waits for an answer to each new finding, and to each claim that a job found false on the current code. Such a result is
 on the line hours before its author's files, and an experiment has no review that could hold the answer. So these answers are
@@ -504,14 +505,19 @@ def add(root, case, why, *, by=None, sessions=None) -> dict:
         raise Problem("cannot hold it here. Leave the case uncommitted, and tell the watcher only that it has to wait for a person") from None
 
 
+def _find(root, ident) -> dict:
+    row = next((row for row in holds(root) if row["id"].lower() == ident.lower()), None)
+    if not row:
+        raise Problem(f"there is no held case {ident}")
+    return row
+
+
 def decide(root, ident, state, why, sessions=(), may_go=()) -> dict:
     """A person's word on a held case. It can be changed: `keep` after `clear` stops what has not left yet. MAY_GO names the
     files or folders of a kept case that may leave all the same."""
     if not person.at_terminal():
         raise Problem("only a person at their own terminal decides this")
-    row = next((row for row in holds(root) if row["id"].lower() == ident.lower()), None)
-    if not row:
-        raise Problem(f"there is no held case {ident}")
+    row = _find(root, ident)
     if not why.strip():
         raise Problem("say why, for your own record. It stays on this machine")
     parts = [os.path.normpath(part.removeprefix(row["case"] + "/")) for part in may_go]
@@ -521,22 +527,49 @@ def decide(root, ident, state, why, sessions=(), may_go=()) -> dict:
 
 
 def described(row) -> list[str]:
-    """What a person needs to decide. For their own terminal only."""
+    """What waits, without the reason. A window that agents read may show it."""
+    state = {WAITS: "waits", CLEARED: "was cleared", KEPT: "stays private"}[row["state"]]
+    lines = [f"{row['id']}  {state} since {(row['decided'] or row)['at']}", f"  case    {row['case']}",
+             f"  seen by {', '.join(row['sessions']) or 'no session that is known'}"]
+    if row["state"] == WAITS:
+        lines.append("  waits   the landing of this case, each push with something of it, and the upload of every session's log")
+    if row["state"] == KEPT:
+        lines.append(f"  may go  {', '.join(row['decided'].get('mayGo', [])) or 'nothing'}")
+    return lines
+
+
+def reason(row) -> list[str]:
+    """Why it is held, and what each choice does. For a person's private terminal only."""
     copy = home() / row["id"] / "case"
     try:
         url = json.loads((copy / "comparison.json").read_text()).get("url")
     except (OSError, ValueError):
         url = None
-    lines = [f"{row['id']}  {row['state']} since {(row['decided'] or row)['at']}", *([f"  change  {url}"] if url else []),
-             f"  case    {row['case']}", f"  copy    {copy}", f"  by      {row['by']}", f"  why     {row['why']}"]
+    lines = [*([f"  change  {url}"] if url else []), f"  copy    {copy}", f"  by      {row['by']}",
+             "  why     " + row["why"].replace("\n", "\n          ")]
     if row["decided"]:
         lines.append(f"  you     {row['decided']['why']}")
-    if row["state"] == KEPT:
-        lines.append(f"  may go  {', '.join(row['decided'].get('mayGo', [])) or 'nothing'}")
     if row["state"] != CLEARED:
-        lines += ["", f"  No security problem:  {TOOL} clear {row['id']} --why TEXT", f"  Keep it private:      {TOOL} keep {row['id']} --why TEXT",
-                  f"  Except these files:   {TOOL} keep {row['id']} --why TEXT --may-go runs"]
+        lines += ["", f"  It is no security problem:  {TOOL} clear {row['id']} --why TEXT",
+                  "    The case can land. The logs of all sessions that saw it can be uploaded, with the reason if it is in them.",
+                  f"  Keep it private:  {TOOL} keep {row['id']} --why TEXT",
+                  "    The case and the logs of the sessions listed above stay on this machine. Name every other session that saw it with",
+                  "    --session, such as the reviewer's and the watcher's. --may-go runs lets these files of the case go all the same."]
     return lines
+
+
+def show(row) -> int:
+    """The reason comes only after an answer, because agents can read a normal window."""
+    print("\n".join(described(row)))
+    print("\nThe reason comes next. Other agents can read a normal window, and what they read ends up in their logs.\n"
+          "Go on only in your private terminal.")
+    try:
+        input("Enter shows the reason, Ctrl+C stops. ")
+    except (KeyboardInterrupt, EOFError):
+        print("\nStopped. The reason was not shown.")
+        return 1
+    print("\n".join(reason(row)))
+    return 0
 
 
 def main(argv=None) -> int:
@@ -551,8 +584,9 @@ def main(argv=None) -> int:
         if not person.at_terminal():
             raise Problem("only a person at their own terminal can do this")
         if args.action == "show":
-            rows = [row for row in holds(ROOT) if (row["id"].lower() == args.id.lower() if args.id else row["state"] == WAITS)]
-            print("\n\n".join("\n".join(described(row)) for row in rows) or "nothing waits")
+            if args.id:
+                return show(_find(ROOT, args.id))
+            print("\n".join(f"{row['id']}  {row['at']}  {row['case']}" for row in waiting(ROOT)) or "nothing waits")
         elif not args.id:
             raise Problem(f"say which one, as in {TOOL} {args.action} H1 --why TEXT")
         elif args.action == "clear":

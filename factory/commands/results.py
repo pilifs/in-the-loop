@@ -49,7 +49,7 @@ def waiting():
 
 
 def said(rows):
-    return [f"needs a person: {row['id']} might be a security problem: {load('held_results').TOOL} show {row['id']}" for row in rows]
+    return [f"needs a person: {row['id']} might be a security problem. In your private terminal: {load('held_results').TOOL} show {row['id']}" for row in rows]
 
 
 @command("result judge", CHANGE, replaces=["review_candidates.py worklist --case CASE --prepare", "review_candidates.py preview FILE --prepare CASE"])

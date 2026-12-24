@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-24T21:40:44.605Z",
-  "duration_seconds": 258615,
+  "ended": "2026-12-24T21:42:02.748Z",
+  "duration_seconds": 258693,
   "stats": {
     "turns": 69,
-    "api_calls": 1763,
-    "tool_calls": 2924,
+    "api_calls": 1766,
+    "tool_calls": 2927,
     "tool_errors": 38,
     "compactions": 29,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 3644,
-      "output_tokens": 3358410,
-      "cache_read_input_tokens": 522024707,
-      "cache_creation_input_tokens": 14009576
+      "input_tokens": 3650,
+      "output_tokens": 3363864,
+      "cache_read_input_tokens": 523315239,
+      "cache_creation_input_tokens": 14017182
     }
   },
   "tools": {
-    "Bash": 2844,
+    "Bash": 2847,
     "Read": 26,
     "Write": 15,
     "TaskStop": 10,
@@ -468,24 +468,24 @@
     {
       "index": 29,
       "started": "2026-12-24T21:11:33.362Z",
-      "ended": "2026-12-24T21:40:44.605Z",
+      "ended": "2026-12-24T21:42:02.748Z",
       "turns": 4,
-      "api_calls": 32,
+      "api_calls": 35,
       "usage": {
-        "input_tokens": 66,
-        "output_tokens": 78250,
-        "cache_read_input_tokens": 6922032,
-        "cache_creation_input_tokens": 406620
+        "input_tokens": 72,
+        "output_tokens": 83704,
+        "cache_read_input_tokens": 8212564,
+        "cache_creation_input_tokens": 414226
       },
-      "peak_context_tokens": 428171
+      "peak_context_tokens": 435777
     }
   ],
   "log": {
-    "sha256": "5026d29ec8027faecd3fec84300f8bcf626a82a65ad201b3d9cc1f046f9fda71",
-    "bytes": 30726684,
-    "lines": 22395,
+    "sha256": "8d338369b5e75384c3413373cae4e0861d472aaf630b4c3fa60e7b489ebef994",
+    "bytes": 30752978,
+    "lines": 22419,
     "gzip_bytes": null,
-    "cutId": "c739a0828e80028e3e21b56cc613d2786937f7c88e0ab7f579c9cc34bb39b38e",
+    "cutId": "f06d70db9f18babbfc1b2c1a1a708e7164078000fb4d5a25594e8cc2fc0419a9",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1300,6 +1300,14 @@
       "summary": "Add what a session finds out later to a held result's reason",
       "body": "A second session that held the same case joined the hold, and its reason was dropped without a word. So nobody could add what they found out later, such as what the project's own security policy says.\n\n`factory result hold` on a held case now adds the text to the reason, with the session and the time, under the lock that decisions use. A text that is there already is skipped. The answer says which of the two happened and never repeats the text. It goes into the existing `why`, because a workspace on older code takes a new field for a damaged hold and stops every landing and upload.\n\nThe guide asks for a look at the project's security policy after the hold: in or out of scope with the sentence and its link, how reports are wanted, or \"no policy found\". It is never a reason not to hold.\n\nVerified with two new tests: a second text is kept, a repeated one changes nothing and no answer holds any of it, and twelve sessions at once lose nothing (without the lock it fails). test_costs.py run --changed passes, 168 of 168 targets. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5026d29ec8027faecd3fec84300f8bcf626a82a65ad201b3d9cc1f046f9fda71"
+    },
+    {
+      "change_id": "xwqsouzuzyvnvnnqwszuxnzwlmrytkzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask before showing why a result is held",
+      "body": "`held_results.py show H1` printed the reason at once, in any terminal, and `factory now` suggests that command. Agents read normal windows, and what they read ends up in their logs.\n\nIt now first prints the number, the time, the sessions that saw the case and what waits. Then it says that the reason comes next and belongs in a private terminal. Enter shows it, and Ctrl+C stops without it. After the reason it says what `clear` and `keep` do to the case and to the sessions' logs. Without a number, `show` lists only numbers, times and cases. `factory now` and the guide name the private terminal. Everything still needs a person's own terminal.\n\nVerified with a new test: nothing of the reason is on the screen before the answer or after Ctrl+C, and the sessions and both consequences are shown. test_costs.py run --changed passes, 168 of 168 targets. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8d338369b5e75384c3413373cae4e0861d472aaf630b4c3fa60e7b489ebef994"
     }
   ],
   "logs": {
@@ -1840,6 +1848,15 @@
       "lines": 22395,
       "gzip_bytes": null,
       "cutId": "c739a0828e80028e3e21b56cc613d2786937f7c88e0ab7f579c9cc34bb39b38e",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "8d338369b5e75384c3413373cae4e0861d472aaf630b4c3fa60e7b489ebef994": {
+      "url": null,
+      "bytes": 30752978,
+      "lines": 22419,
+      "gzip_bytes": null,
+      "cutId": "f06d70db9f18babbfc1b2c1a1a708e7164078000fb4d5a25594e8cc2fc0419a9",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

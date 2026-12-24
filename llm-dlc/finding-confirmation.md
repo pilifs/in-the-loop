@@ -38,7 +38,8 @@ local copy of the source if there is one. Never search the web for the finding i
 
 While a case waits it can't land, nothing its jobs measured is pushed, and no session log is uploaded. The command
 answers with a number such as `H1`. Say no more than that in commits, notes and messages. The reason stays on this
-machine. Only the user reads it and decides, at their own terminal, with [`held_results.py`](tools/held_results.py).
+machine. Only the user reads it and decides, in their private terminal, with [`held_results.py`](tools/held_results.py):
+`show` lists what waits, and `show H1` asks before it prints the reason.
 
 - **Every session that saw the case runs the command.** It joins the hold that is there, and its log stays here too.
 - **A hold covers all that lies below the case,** its assessments and the caller's input included, in every commit that

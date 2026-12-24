@@ -1,4 +1,6 @@
 """A result that might be a security problem leaves this machine only after a person has looked at it."""
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
@@ -159,6 +161,36 @@ class Holds(Store):
             thread.join()
         row, = held.waiting(self.root)
         self.assertEqual([text for text in texts if row["why"].count(text) != 1 or text not in row["sessions"]], [])
+
+    def test_the_reason_is_shown_only_after_an_answer_and_each_choice_says_what_it_does(self):
+        held.add(self.root, CASE, "a header skips the check", sessions=["s1", "s2"])
+        said = io.StringIO()
+
+        def run(*args, answer=None):
+            """What is on the screen when it asks, or None if it doesn't, and all of it at the end."""
+            asked = []
+            said.seek(0), said.truncate()
+            with (self.person(), mock.patch.object(held, "ROOT", self.root), contextlib.redirect_stdout(said),
+                  mock.patch("builtins.input", side_effect=lambda text: asked.append(said.getvalue() + text) or answer and answer())):
+                code = held.main(["show", *args])
+            return code, asked[0] if asked else None, said.getvalue()
+
+        def stop():
+            raise KeyboardInterrupt
+        listed = f"H1  {held.waiting(self.root)[0]['at']}  {CASE}\n"
+        self.assertEqual(run(), (0, None, listed))
+        code, before, all_ = run("H1")
+        self.assertNotIn("header", before)
+        for word in ("H1", CASE, "s1, s2", "every session's log", "private terminal"):
+            self.assertIn(word, before)
+        for word in ("a header skips the check", "logs of all sessions that saw it can be uploaded, with the reason", "stay on this machine", "--session"):
+            self.assertIn(word, all_)
+        self.assertEqual(code, 0)
+        code, before, all_ = run("h1", answer=stop)
+        self.assertEqual((code, "header" in all_, all_.startswith(before.partition("Enter shows")[0])), (1, False, True))
+        self.assertIn("private terminal: python3 llm-dlc/tools/held_results.py show H1", results.said([{"id": "H1"}])[0])
+        with contextlib.redirect_stderr(said):
+            self.assertEqual((held.main(["show", "H1"]), "header" in said.getvalue()), (1, False), "an agent has no terminal")
 
     def test_an_upload_asks_before_each_log(self):
         uploader = SimpleNamespace(stopped=threading.Event(), services=SimpleNamespace(repo=SimpleNamespace(REPO=self.root)))
