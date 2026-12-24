@@ -1,0 +1,657 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261224-041300-proof-01-integers-a2-formula-91d79dd4",
+  "title": "A2 formula · A faster division by 1,000",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 2m06s, peak 107.4 MiB (estimated 10m00s, 4.0 GiB); 13 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/24/20261224-041300-proof-01-integers-a2-formula-91d79dd4.json",
+    "sha256": "0765ec85ab9e47c3a4761847234e99601f2faa5c1d3e0cd6ad0cfd2a64f7000a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261224-041300-proof-01-integers-a2-formula-91d79dd4",
+      "title": "A2 formula · A faster division by 1,000",
+      "description": "The registered obligations of A1, A2 and A3 again, on the same deployments, studies, bounds and time limits as the batch proof-01-baseline. The checker is the one of this commit. It has exact JDK integer calls and takes a multiplication and shift for a division inside its exact range. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "jvmcontract:equivalence",
+          "public:jvm"
+        ]
+      },
+      "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+      "case": "A2",
+      "batch": {
+        "id": "proof-01-integers",
+        "row": "A2-formula",
+        "work": "91d79dd497af83f6c2a94707c016110895fd6ed989c33b06106afcaff7ad5487"
+      },
+      "submitted": {
+        "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md",
+        "at": "2026-12-24T04:13:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "10m",
+        "timeout": "60m",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "measure",
+          "phase": "proof",
+          "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A2 integers --part formula --only A2.1,A2.2,A2.2-value,A2.exact,A2.short-range,A2.n-short-range,A2.n-shift-small,A2.n-shift-large,A2.n-multiplier,A2.n-tail,A2.no-advantage --no-table"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula"
+      ],
+      "format": 4
+    }
+  },
+  "sourceCommit": "904d74c3786fb1b870072628e86f06c4f5191e34",
+  "runnerRoles": {
+    "source": "904d74c3786fb1b870072628e86f06c4f5191e34",
+    "requiredLevel": 4,
+    "capabilities": [
+      "door.held.read",
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "54fa350b44ae896de3ad936036c8854296c8665a",
+        "digest": "f4adda4b06180792efb290b12e36a38dd69caf772e34eb123b6442c99f306d2c",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed",
+          "bundleDigest": "f1212fa92eb1f9d64e45925cc17600cbde0e6aaf975abf5ed883a81ea223eef9",
+          "resolvedBy": {
+            "job": "20261224-021840-resolve-5f5fe17ab398-a2-build-the-jars-a",
+            "host": "claude-vm",
+            "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "54fa350b44ae896de3ad936036c8854296c8665a",
+        "digest": "f4adda4b06180792efb290b12e36a38dd69caf772e34eb123b6442c99f306d2c",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-24T04:31:51+00:00",
+  "finishedAt": "2026-12-24T04:34:29+00:00",
+  "wallSeconds": 158.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "29b03ce6b9c04e4b8e7f40dd17c6cac7",
+      "sequence": 21,
+      "active": [
+        12,
+        13,
+        15,
+        19,
+        20
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 12,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 13,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 15,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 19,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 20,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 87084396544
+        }
+      ]
+    },
+    "code": {
+      "digest": "f4adda4b06180792efb290b12e36a38dd69caf772e34eb123b6442c99f306d2c",
+      "commit": "54fa350b44ae896de3ad936036c8854296c8665a",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 112664576,
+    "wallSeconds": 126.6,
+    "cpuSeconds": 129.4,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.21
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "measure",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A2 integers --part formula --only A2.1,A2.2,A2.2-value,A2.exact,A2.short-range,A2.n-short-range,A2.n-shift-small,A2.n-shift-large,A2.n-multiplier,A2.n-tail,A2.no-advantage --no-table",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 126.35514439999679,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 126.556,
+      "cpuSeconds": 129.421,
+      "cpuThrottledSeconds": 0.222,
+      "peakMemoryBytes": 112664576,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure.log",
+        "lines": 12,
+        "bytes": 982,
+        "sha256": "813e78ebbcb6d61e41ec972bfd82326d3863ae1a1b5d99a03cc50168475eeb3f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "A2.1                   fix     established  as predicted         0.082 s  ",
+        "A2.2                   fix     refuted      as predicted         0.082 s  [-1]",
+        "A2.2-value             fix     established  as predicted         0.066 s  ",
+        "A2.exact               fix     established  as predicted         0.042 s  ",
+        "A2.short-range         fix     established  as predicted         0.041 s  ",
+        "A2.n-short-range       fix     refuted      as predicted         0.215 s  [81920]",
+        "A2.n-shift-small       fix     refuted      as predicted         0.052 s  [500]",
+        "A2.n-shift-large       fix     refuted      as predicted         0.051 s  [1000]",
+        "A2.n-multiplier        fix     refuted      as predicted         0.072 s  [27000]",
+        "A2.n-tail              parent  refuted      as predicted         0.230 s  [0]",
+        "A2.n-tail              fix     refuted      as predicted         0.227 s  [0]",
+        "A2.no-advantage        fix     undecided    NOT as predicted   120.090 s  the solver did not finish within the time limit"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.1-fix.json",
+      "change": "added",
+      "bytes": 5465,
+      "sha256": "ddfde6785fedd6ff7dd57f9307397edc17413086493aeec99f277881c1dd8329",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.2-fix.json",
+      "change": "added",
+      "bytes": 6308,
+      "sha256": "e0a2854a3c330a5be673c5dcdf9e69ce333077c7241f444906c8104f4e927e74",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.2-value-fix.json",
+      "change": "added",
+      "bytes": 5441,
+      "sha256": "055ca2411b04904adb03ca33b9c3507a1a40dac818604dd11ee8f78d20edd0b0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.exact-fix.json",
+      "change": "added",
+      "bytes": 5282,
+      "sha256": "8c7000cb2b786df25f2cc4020112ec636ad34b8c2e7c3b61f98150d85e07a3cb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.n-multiplier-fix.json",
+      "change": "added",
+      "bytes": 5781,
+      "sha256": "45ea9652202dc8ddb3854b7b2a2eb7ee7b05f1b63bca4caeae75841df5317831",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.n-shift-large-fix.json",
+      "change": "added",
+      "bytes": 6089,
+      "sha256": "d1528c03dc560fd1e42f8fce0688e2c96ccbea173c3c54c1dd4f74655bfa7179",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.n-shift-small-fix.json",
+      "change": "added",
+      "bytes": 6079,
+      "sha256": "ebcc1f72be77f7c246dba4ab35f684222670e61b6b47dd997ffb75890d87d4e1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.n-short-range-fix.json",
+      "change": "added",
+      "bytes": 5783,
+      "sha256": "e84498276c9ccd06483f4ac1d8d8d16b4c005824585a75022caef7cf6888ae9c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.n-tail-fix.json",
+      "change": "added",
+      "bytes": 6023,
+      "sha256": "4df2df0a1f8aad6a44ba537fdf78cf6163edf3fe85979a3877c8b8731e69a59d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.n-tail-parent.json",
+      "change": "added",
+      "bytes": 5969,
+      "sha256": "e4189e1b096901ecdfb232a72d9b74c761c05a19228b6265aa686486d0ffa0b2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.no-advantage-fix.json",
+      "change": "added",
+      "bytes": 4483,
+      "sha256": "b19fb6873d9d2076d347eee4ea0940460581d288311a1fedcbc769d40c37521f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.short-range-fix.json",
+      "change": "added",
+      "bytes": 5355,
+      "sha256": "b913930ec83c081ca73abb99c5ae4b84cc151012680fb33bcbc537db6a661281",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/summary.json",
+      "change": "added",
+      "bytes": 19299,
+      "sha256": "0d30fc61b0ae79efa283f9fe03ef4e5b7473ccff3897466f5ece260c871eb611",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T04:40:39+00:00",
+    "applied": [
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.1-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.2-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.2-value-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.exact-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.n-multiplier-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.n-shift-large-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.n-shift-small-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.n-short-range-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.n-tail-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.n-tail-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.no-advantage-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.short-range-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.1-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.2-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.2-value-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.exact-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.n-multiplier-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.n-shift-large-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.n-shift-small-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.n-short-range-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.n-tail-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.n-tail-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.no-advantage-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/raw/A2.short-range-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula/summary.json": null
+    },
+    "why": null,
+    "staged": "0916739f09870febd1e89c8874fd84dc8764e71ef4f3b325b497f1fe54a60a08",
+    "disk": {
+      "resultBytes": 131072,
+      "retainedBytes": 4129087488
+    }
+  },
+  "attempt": {
+    "id": "20261224-041300-proof-01-integers-a2-formula-91d79dd4.001.d66e5a",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261224-041300-proof-01-integers-a2-formula-91d79dd4/001-d66e5a",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed",
+      "view": "/srv/in-the-loop/proof-data/work/20261224-041300-proof-01-integers-a2-formula-91d79dd4/20261224-041300-proof-01-integers-a2-formula-91d79dd4.001.d66e5a/readiness/5f5fe17ab398171a",
+      "env": "PROOF01_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261224-041300-proof-01-integers-a2-formula-91d79dd4/20261224-041300-proof-01-integers-a2-formula-91d79dd4.001.d66e5a/readiness/5f5fe17ab398171a/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261224-041300-proof-01-integers-a2-formula-91d79dd4/20261224-041300-proof-01-integers-a2-formula-91d79dd4.001.d66e5a/readiness/5f5fe17ab398171a/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261224-041300-proof-01-integers-a2-formula-91d79dd4/20261224-041300-proof-01-integers-a2-formula-91d79dd4.001.d66e5a/readiness/5f5fe17ab398171a/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/89d44045bde66f13947a22fac53ffd9d4f91aa0bc213a54ec2f2fcf8a35b825c",
+        "ITL_RETAINED_JARS_DIGEST": "89d44045bde66f13947a22fac53ffd9d4f91aa0bc213a54ec2f2fcf8a35b825c"
+      },
+      "bundleDigest": "f1212fa92eb1f9d64e45925cc17600cbde0e6aaf975abf5ed883a81ea223eef9",
+      "receiptAt": "2026-12-24T02:24:07+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/readiness/produced/c4dd2b6a0065a31a686699c8ba6ee067305cfe9b7552198bea786a428dbd933e",
+          "verified": true,
+          "sha256": "c4dd2b6a0065a31a686699c8ba6ee067305cfe9b7552198bea786a428dbd933e",
+          "files": 3,
+          "bytes": 36375
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261224-021840-resolve-5f5fe17ab398-a2-build-the-jars-a",
+        "host": "claude-vm",
+        "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+      },
+      "downloadWaitSeconds": 0.037,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "8c3063b62e04678e9f504eb7e67ab81cd2315064",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/8c3063b62e04678e9f504eb7e67ab81cd2315064/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 31.2,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/integers/A2-formula",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 13
+      },
+      "producer": "20261224-041300-proof-01-integers-a2-formula-91d79dd4.001.d66e5a"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1131.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 158.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 31.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 126.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 129.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 126.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T04:13:13+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T04:14:32+00:00",
+      "admittedAt": "2026-12-24T04:31:51+00:00",
+      "startedAt": "2026-12-24T04:31:51+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1039.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1118.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared memory capacity",
+          "at": "2026-12-24T04:14:36+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T043429Z-811550a7c96174b0",
+      "outputs": "20261224T043429Z-9124782e25caa5e5",
+      "diff": "20261224T043429Z-98537825988b61b9"
+    }
+  },
+  "storage": {
+    "allocation": "20261224-041300-proof-01-integers-a2-formula-91d79dd4.001.d66e5a",
+    "generation": "8c5bae4054e4047905f54ee08126c27f",
+    "access": "ordinary",
+    "review": {
+      "members": 50,
+      "bytes": 217445,
+      "allocation": "c2b94f55c47793df9d045055a997961d",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 245911805952,
+    "peakBytes": 4130639872,
+    "endBytes": 4129062912,
+    "retainedBytes": 4129062912,
+    "samples": 6,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4130619392,
+        "bytes": 4129042432,
+        "inodes": 156144
+      }
+    }
+  }
+}
