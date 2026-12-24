@@ -1,0 +1,69 @@
+{
+ "schema": "proof-01-arithmetic/registration/v1",
+ "registered": "2026-12-24",
+ "succeeds": {
+  "file": "registration.json",
+  "sha256": "f4fe192b2742e8186f9ec7cff55307bb20ac44a00ab3f5d1701c134b7d959961",
+  "why": "A3.7 on the landing stayed open after 120 seconds on every checker so far: the remainders of any int and the least one are as hard for a solver as they look. Its domain is finite, though. This asks the same claim of the JVM, for every int there is. The second line asks it for the choice of the other terms that demands most of the proof of A3.6: every int times the largest one, over six."
+ },
+ "priorKnowledge": "The first 16 of the 4,096 blocks were tried on both sides before this was written. The landing had no wrong one among 16,777,216 ints, and the parent 8,388,608 in the first line and none in the second.",
+ "brief": "briefs/accepted/proof-01-arithmetic.md",
+ "setup": "verification/setups/proof-01-arithmetic/request.json",
+ "baseline": {
+  "revision": "fa694bb5b603f2b3990dba521e45974d66245255",
+  "libTree": "78fdb2b27942d02d392ad46089860f0f530a357d",
+  "version": "0.1.0"
+ },
+ "jdk": {
+  "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+  "version": "21.0.13+9-LTS"
+ },
+ "replay": "6c3c260d6bb0224bae55d748bc7e9927681a4fb97f4a18d175c12587764a5539",
+ "options": {
+  "engine": "native",
+  "gaps": "strict",
+  "unwind": 32,
+  "array": 16,
+  "seconds": 120
+ },
+ "rules": [
+  "A line counts every int from the least to the greatest, once. It has to say 4294967296 tried.",
+  "This is a run on one JVM and no proof. It says nothing of another JVM, and settles no row of the first registration.",
+  "Each line was written into this file before its job."
+ ],
+ "cases": {
+  "A3": {
+   "title": "Every int, tried on the JVM",
+   "caller": "Fraction.getFraction(a, b).divideBy(Fraction.getFraction(c, d)), public",
+   "subject": [
+    "org.apache.commons.lang3.math.Fraction"
+   ],
+   "oracle": "The rational quotient in long arithmetic, reduced without a remainder. The JVM table uses BigInteger.",
+   "prior": "examples/543-fraction-boundary-division/README.md",
+   "unwind": 128,
+   "table": {
+    "freeOverMin": {
+     "parent": "some",
+     "fix": 0
+    },
+    "freeOverSmall": {
+     "parent": 0,
+     "fix": 0
+    }
+   },
+   "tableSeconds": 3000,
+   "checks": [],
+   "pullRequest": "https://github.com/apache/commons-lang/pull/1865",
+   "pins": {
+    "parent": "ef7586831c7842c97ad4be8693ddef6f94bb8b64",
+    "fix": "355f246760cad21ca597424b49bb1151c0a63a96"
+   },
+   "receipt": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a",
+   "module": ".",
+   "files": {
+    "Study.java": "daeaaf762c5dd6cb6826006617297e5ba2eb7ca039655157ee8676980e698e6e",
+    "every/Table.java": "f47e3029eebb12f8b2379a4b1711a29bfbf3bb9a3451beaaf6b272eff5489143"
+   }
+  }
+ }
+}

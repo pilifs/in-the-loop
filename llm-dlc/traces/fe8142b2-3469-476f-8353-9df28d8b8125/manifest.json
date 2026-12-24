@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T17:03:25.597Z",
-  "duration_seconds": 52061,
+  "ended": "2026-12-24T17:16:21.180Z",
+  "duration_seconds": 52837,
   "stats": {
     "turns": 1,
-    "api_calls": 1009,
-    "tool_calls": 1251,
+    "api_calls": 1026,
+    "tool_calls": 1272,
     "tool_errors": 12,
     "compactions": 8,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 2024,
-      "output_tokens": 1997270,
-      "cache_read_input_tokens": 326069844,
-      "cache_creation_input_tokens": 4890781
+      "input_tokens": 2058,
+      "output_tokens": 2027655,
+      "cache_read_input_tokens": 335000465,
+      "cache_creation_input_tokens": 4934019
     }
   },
   "tools": {
-    "Bash": 1242,
+    "Bash": 1263,
     "TaskStop": 3,
     "ToolSearch": 3,
     "Read": 2,
@@ -154,24 +154,24 @@
     {
       "index": 8,
       "started": "2026-12-24T15:39:52.992Z",
-      "ended": "2026-12-24T17:03:25.597Z",
+      "ended": "2026-12-24T17:16:21.180Z",
       "turns": 0,
-      "api_calls": 130,
+      "api_calls": 147,
       "usage": {
-        "input_tokens": 260,
-        "output_tokens": 184276,
-        "cache_read_input_tokens": 40262178,
-        "cache_creation_input_tokens": 491266
+        "input_tokens": 294,
+        "output_tokens": 214661,
+        "cache_read_input_tokens": 49192799,
+        "cache_creation_input_tokens": 534504
       },
-      "peak_context_tokens": 505383
+      "peak_context_tokens": 548621
     }
   ],
   "log": {
-    "sha256": "4614b2420b526c94e1f6300a4103c2fe32f7543dab20b667928cb6b718642cbb",
-    "bytes": 11460503,
-    "lines": 8003,
+    "sha256": "2bfe9d49abcc385284d74482f01dc6f238d6a438f6f7c6a1d6b5d6bdc793b036",
+    "bytes": 11587631,
+    "lines": 8134,
     "gzip_bytes": null,
-    "cutId": "649ea67db6d8ed01de0818498d801705b2077a520d8362871823e10c94ba77be",
+    "cutId": "7e674c7e997480fbf414834508e31dcd071ca0d6def1bc8658b317ea817946a7",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -360,6 +360,14 @@
       "summary": "Divide a word, its multiples and its size once",
       "body": "A fraction reduced by the remainders of its numerator's absolute value was open for any int numerator. The checker divided the number, its size and each multiple of it apart, took a divisor of a few values for any divisor, and split the path for every box a hash might read a number from.\n\nNow all of these go back to one division of the word itself. The quotient and remainder of 5 * n by six follow from those of n and a small number. Math.abs(n) / 6 is n / 6 with its sign taken off, except for the least int, which has no size and is divided as it stands. A divisor that the path leaves at most 16 values is divided by one at a time, and that quotient times the divisor is the dividend less what is left, where the path shows that the divisor is one of these values. The value of a box is read without a path for each box it may be, and where paths meet, a box made on one of them is a candidate there alone, where the checker gave up before.\n\nWith this, the corrected Fraction.divideBy of Commons Lang #1865 is proved for every int numerator over 48 choices of the other three terms, in 6 s. It had been open after 120 s on every earlier checker. The grid of 1,024 fractions takes the solver 14 conflicts in place of 579,170.\n\nVerified: exhaustive unit tests against the plain divider for every byte and every 12-bit word, a new fixture whose claims are run on a JVM first, all 131 registered rows that are decided come out as before, and 23 deliberately broken versions of the new code are each caught by a test. The quick tests of the change pass, 2,405 of them. A first version took every negated sum for the sum it negates. It left two rows of Jackson open that had taken a second, so the rule is kept to the absolute value.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4614b2420b526c94e1f6300a4103c2fe32f7543dab20b667928cb6b718642cbb"
+    },
+    {
+      "change_id": "xtxoupoyuxrovnourklnywsuwvwqrrlp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue fractions with any numerator (verification pending)",
+      "body": "The new checker proves the corrected Fraction.divideBy for every int numerator over 48 small choices of the other terms in a local probe. This asks for it officially, with the 32 registered fractions and the claims that are expected to stay open beside it.\n\nA3.7 divides any int by the least one. No checker decided it, but it has only 4,294,967,296 inputs, so a third job tries them all on a JVM, on both versions, and does the same for the choice of the other terms that asks most of the proof of A3.6. It is registered apart, in registration.every.json, as evidence of another kind that settles no row. The first 16 of the 4,096 blocks were tried before that was written. measure.py gives such a table more than five minutes where the registration asks for it.\n\nThe results page has the official answers of the last batch: 136 of 139 rows as registered, 43 on the first checker, and no row that the first checker decided has changed. It corrects what it said about A3.6: the loop for the common divisor was not what stopped the checker on the corrected version. The unit test for a divisor of a few values now also checks which values are covered. Two deliberately broken versions had passed it before, and were caught by the command-line test alone.\n\nQuick tests: 144 of 144 targets pass. One JBMC test failed at first and passed on the retry. It expects a run to start within a second, and the machine's load was above 150.\n\nJobs: 20261224-170400-proof-01-fractions-a3-grid-3d1772a6, 20261224-170400-proof-01-fractions-a3-free-1922eb5f, 20261224-170400-proof-01-fractions-a3-every-46a3efa6\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2bfe9d49abcc385284d74482f01dc6f238d6a438f6f7c6a1d6b5d6bdc793b036"
     }
   ],
   "logs": {
@@ -567,6 +575,15 @@
       "lines": 8003,
       "gzip_bytes": null,
       "cutId": "649ea67db6d8ed01de0818498d801705b2077a520d8362871823e10c94ba77be",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "2bfe9d49abcc385284d74482f01dc6f238d6a438f6f7c6a1d6b5d6bdc793b036": {
+      "url": null,
+      "bytes": 11587631,
+      "lines": 8134,
+      "gzip_bytes": null,
+      "cutId": "7e674c7e997480fbf414834508e31dcd071ca0d6def1bc8658b317ea817946a7",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

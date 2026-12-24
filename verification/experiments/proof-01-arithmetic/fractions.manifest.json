@@ -1,0 +1,119 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "proof-01-fractions",
+ "created": "2026-12-24T17:04:00+00:00",
+ "title": "proof-01-arithmetic · Fractions with any numerator",
+ "submitted": {
+  "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md"
+ },
+ "template": {
+  "purpose": "verify",
+  "workload": "verification",
+  "description": "The registered obligations of case A3 again, on the same deployments, study, bounds and time limits as the batch proof-01-baseline, with the checker of this commit. A3.6 asks for every int numerator over 48 small choices of the other three terms and was open on every earlier checker. A3.6 on the parent and A3.7 are expected to stay open, which is a result here. One job tries a claim of registration.every.json on a JVM instead, for all 4,294,967,296 ints on each version. That is an exhaustive run and no proof. The step fails when a control gets an impossible verdict.",
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open. The exhaustive job has a line for each claim and side with the ints tried and the ones that are wrong",
+  "labels": {
+   "capability": [
+    "jvmcontract:prove",
+    "jvmcontract:equivalence",
+    "public:jvm"
+   ]
+  },
+  "requires": [
+   "java",
+   "javac",
+   "jvmcontract"
+  ],
+  "environment": {
+   "network": "none"
+  }
+ },
+ "rows": [
+  {
+   "row": "A3-grid",
+   "override": {
+    "title": "A3 grid · The 32 registered fractions and their controls",
+    "case": "A3",
+    "needs": [
+     {
+      "readiness": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A3 fractions --part grid --only A3.1,A3.2,A3.3,A3.4,A3.5,A3.n-returns"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/fractions/A3-grid"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "1m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A3-free",
+   "override": {
+    "title": "A3 free · Every int numerator over small other terms, and over the least int",
+    "case": "A3",
+    "needs": [
+     {
+      "readiness": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A3 fractions --part free --only A3.6,A3.7 --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/fractions/A3-free"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "6m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A3-every",
+   "override": {
+    "title": "A3 every · Two claims tried on every int, on the JVM",
+    "case": "A3",
+    "needs": [
+     {
+      "readiness": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A3 fractions --part every --registration verification/experiments/proof-01-arithmetic/registration.every.json"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/fractions/A3-every"
+    ],
+    "resources": {
+     "cpus": 8,
+     "memory": "2G",
+     "duration": "15m",
+     "timeout": "110m",
+     "disk": "3G"
+    }
+   }
+  }
+ ]
+}

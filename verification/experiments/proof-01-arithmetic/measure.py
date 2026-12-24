@@ -80,10 +80,10 @@ def prepared(case, work):
                    "files": [{"file": f, "sha256": order["sha256"][f]} for f in order["classpath"][side]]} for side in SIDES}
 
 
-def jvm(env, main, lines=None):
+def jvm(env, main, lines=None, limit=300):
     command = [str(env["java"]), "-Xmx512m", "-Dfile.encoding=UTF-8", "-Duser.timezone=UTC", "-cp", env["launch"], main]
     done = subprocess.run(command, input=None if lines is None else "".join(x + "\n" for x in lines), cwd=env["cwd"],
-                          check=True, timeout=300, text=True, capture_output=True)
+                          check=True, timeout=limit, text=True, capture_output=True)
     return done.stdout.splitlines()
 
 
@@ -239,7 +239,7 @@ def run(name, label, only, seconds, registration, part=None, tables=True, runs=H
                 require(all(o.split(" ")[1].endswith("/" + own) for o in origins), f"a subject is not loaded from {own}: {origins}")
                 table = {}
                 if case["table"] and tables:
-                    for line in jvm(env, "Table"):
+                    for line in jvm(env, "Table", limit=case.get("tableSeconds", 300)):
                         key, calls, wrong, first, *rest = line.split(" ")
                         expected = case["table"][key][side]
                         table[key] = {"calls": int(calls), "mismatches": int(wrong), "first": first, "predicted": expected,

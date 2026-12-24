@@ -606,6 +606,11 @@ mod tests {
             let y = on.b.fresh(4);
             let y = on.b.sext(&y, 8);
             let made = by_each(&mut on, &x, &y, (-2, 3)).unwrap().unwrap();
+            let [least, most] = [-2, 3].map(|n| on.b.constant(n, 8));
+            let listed = [on.b.sle(&least, &y), on.b.sle(&y, &most), -on.b.is_zero(&y)];
+            let listed = on.b.all(&listed);
+            let differ = on.b.xor(made.any, listed);
+            assert!(on.always(-differ).unwrap(), "each value but zero, and no other");
             let (real, real_left) = on.b.sdivrem(&x, &y);
             for (word, real) in [(&made.quotient, &real), (&made.left, &real_left)] {
                 let same = on.b.eq(word, real);
