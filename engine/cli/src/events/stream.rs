@@ -1,6 +1,6 @@
 //! One immutable provider stream per invocation, observed or declared.
 //! The commitment, bounds, matching and append rules are common to all formats.
-use super::{agy, claude, codex, commit, Event, Literal};
+use super::{agy, claude, codex, records, Event, Literal};
 use crate::Result;
 use itl_local::{Known, Lookup, MAX_RECORDS};
 use itl_standard::{Id, Outcome, Record};
@@ -146,7 +146,10 @@ impl Format {
         drop(bytes);
         let id = rows[0].id()?;
         let root = itl_adapters::git::root(&std::env::current_dir()?)?;
-        let added = commit(&root, Lookup::writer(&root)?, rows, Some((invocation, source)), None)?;
+        let mut store = Lookup::writer(&root)?;
+        let (added, rows) = records(&root, &store, rows, Some((invocation, source)), None)?;
+        if !rows.is_empty() { store.prepare(rows)?; }
+        store.confirm()?;
         let action = if added.is_empty() { "matched" } else { "declared" };
         writeln!(io::stdout().lock(), "{} new events  ·  {action} {name} turn {id}  → itl show {invocation}", added.len())?;
         Ok(())

@@ -80,6 +80,9 @@ impl Ends {
         Ok(ends)
     }
 
+    #[cfg(test)]
+    pub fn turns(&self) -> u64 { self.turn }
+
     fn save(&self, dir: &Path) -> Result<()> {
         let mut slot = rows::seal(self)?;
         if slot.len() > SLOT { return Err("the confirmed ends do not fit in their slot".into()); }

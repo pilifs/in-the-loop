@@ -1,6 +1,6 @@
 //! Cooperating local processes lock the directory to capture a read boundary or append.
 //! The child command never inherits the lock. An intent survives a lost reply.
-use itl_engine::{journal::{self, tail::{self, Groups}, Head, History, LocalResume}, Event, Owner};
+use itl_engine::{journal::{self, tail::{self, Groups, AROUND}, Head, History, LocalResume}, Event, Owner};
 use itl_standard::{project, Agent, Archive, Decision, Fact, Id, Index, Invocation, Oid, Record, View};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -23,6 +23,8 @@ mod payload;
 use payload::Payloads;
 pub use payload::{DETAIL, APPLICATION, MissingPayload, PAYLOAD_LIMIT};
 mod switch;
+mod waiting;
+pub use waiting::Together;
 pub use switch::State;
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -472,48 +474,71 @@ fn a_quoted_id_can_cross_a_read_boundary() {
 const BRIEF: Duration = Duration::from_secs(2);
 const PATIENT: Duration = Duration::from_secs(30);
 
-fn wait_until(deadline: Instant, attempt: impl Fn() -> std::result::Result<(), fs::TryLockError>) -> Result<()> {
-    loop {
-        match attempt() {
-            Ok(()) => return Ok(()),
-            Err(fs::TryLockError::WouldBlock) if Instant::now() < deadline =>
-                std::thread::sleep(Duration::from_millis(5)),
-            Err(e) => return Err(e.into()),
-        }
+/// A pause between two looks. It grows with the time that somebody has waited.
+struct Pause(Duration);
+
+impl Pause {
+    fn new() -> Self { Self(Duration::from_micros(250)) }
+
+    fn rest(&mut self, deadline: Instant) {
+        std::thread::sleep(self.0.min(deadline.saturating_duration_since(Instant::now())));
+        self.0 = (self.0 + self.0 / 8).min(Duration::from_millis(4));
     }
 }
 
+/// The way into a history. Whoever stands at the gate is next, and gives it
+/// back once inside.
 // The directory lock remains authoritative, including for older clients.
 // The second lock lasts only through admission. Its inode must stay stable
 // across tip replacements and must never be unlinked to signal completion.
-fn directory_lock(dir: &Path, write: bool, timeout: Duration) -> Result<File> {
-    let directory = File::open(dir)?;
-    let path = dir.join("writer.lock");
-    let exists = private(&path, false)?;
-    let deadline = Instant::now() + timeout;
-    let acquire = |file: &File| wait_until(deadline, || {
-        if write { file.try_lock() } else { file.try_lock_shared() }
-    });
-    // A reader waiting behind an active writer keeps its shared place at
-    // the gate. Otherwise the next writer can take it between every poll.
+struct Door { directory: File, gate: Option<File>, write: bool, next: bool }
+
+impl Door {
     // Read-only copies and older histories may have no gate.
-    let gate = if write || exists {
-        let file = File::options().read(!write).write(write).create(write).truncate(false).mode(0o600)
-            .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(path)?;
-        acquire(&file)?;
-        Some(file)
-    } else {
-        None
-    };
-    acquire(&directory)?;
-    drop(gate);
-    Ok(directory)
+    fn open(dir: &Path, write: bool) -> Result<Self> {
+        let directory = File::open(dir)?;
+        let path = dir.join("writer.lock");
+        let gate = if private(&path, false)? || write {
+            Some(File::options().read(!write).write(write).create(write).truncate(false).mode(0o600)
+                .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(path)?)
+        } else {
+            None
+        };
+        Ok(Self { directory, gate, write, next: false })
+    }
+
+    /// Try once. A reader waiting behind an active writer keeps its shared
+    /// place at the gate. Otherwise the next writer can take it between every
+    /// look.
+    fn enter(&mut self) -> Result<bool> {
+        let free = |file: &File| match if self.write { file.try_lock() } else { file.try_lock_shared() } {
+            Err(fs::TryLockError::WouldBlock) => Ok(false),
+            result => result.map(|()| true),
+        };
+        if !self.next && !self.gate.as_ref().map_or(Ok(true), free)? { return Ok(false); }
+        self.next = true;
+        Ok(free(&self.directory)?)
+    }
+
+    fn lock(self) -> File { self.directory }
+}
+
+fn directory_lock(dir: &Path, write: bool, timeout: Duration) -> Result<File> {
+    let (mut door, mut pause, deadline) = (Door::open(dir, write)?, Pause::new(), Instant::now() + timeout);
+    while !door.enter()? {
+        if Instant::now() >= deadline { return Err(fs::TryLockError::WouldBlock.into()); }
+        pause.rest(deadline);
+    }
+    Ok(door.lock())
+}
+
+fn busy(wait: Duration) -> Box<dyn std::error::Error> {
+    format!("other commands kept the history busy for {} seconds", wait.as_secs()).into()
 }
 
 fn busy_lock(dir: &Path, write: bool, wait: Duration) -> Result<File> {
     directory_lock(dir, write, wait).map_err(|error| match error.downcast_ref() {
-        Some(fs::TryLockError::WouldBlock) =>
-            format!("other commands kept the history busy for {} seconds", wait.as_secs()).into(),
+        Some(fs::TryLockError::WouldBlock) => busy(wait),
         _ => error,
     })
 }
@@ -658,8 +683,12 @@ impl Store {
 
     /// Open a history under its lock.
     fn open(dir: PathBuf, write: bool, wait: Duration) -> Result<Self> {
-        let stream = dir.file_name().and_then(|p| p.to_str()).ok_or("missing stream ID")?.to_owned();
         let lock = if private(&dir, true)? { Some(busy_lock(&dir, write, wait)?) } else { None };
+        Self::under(dir, lock, write)
+    }
+
+    fn under(dir: PathBuf, lock: Option<File>, write: bool) -> Result<Self> {
+        let stream = dir.file_name().and_then(|p| p.to_str()).ok_or("missing stream ID")?.to_owned();
         let (access, payloads) = match &lock {
             Some(lock) => Self::access(&dir, &stream, write, lock)?,
             None => (Access::Empty, Payloads::first(&dir)),

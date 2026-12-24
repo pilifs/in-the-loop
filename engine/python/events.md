@@ -324,6 +324,25 @@ Retry the same stream with unchanged keys and content to finish it. Other
 writers can append between batches. Use `append` when the whole operation
 must commit together.
 
+## Add many events one at a time
+
+An append starts a program, and that takes longer than the append itself. A program that reports what happens as it
+happens can keep one `itl` open:
+
+```python
+from itl_events import Events, event
+
+with Events().writer() as append:
+    for number in range(1000):
+        append([event("manual/watch-3", str(number), "Seen", {"number": number})])
+```
+
+`append` takes and returns the same as `history.append`, and raises the same exceptions. Each group is committed when the
+call returns, and other programs can write in between. Use one writer per thread. With an older `itl` each call starts a
+program as before. Other languages can run `itl events append --stream`: it reads one JSON array per line and answers each
+with one line, `{"added": [...]}` or `{"error": "...", "status": 5}` with the exit status that a single append would have.
+It writes lines together that arrive together.
+
 ## Resume a projection
 
 A dashboard can keep its own state and resume after the last group it processed.

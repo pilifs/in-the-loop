@@ -39,3 +39,22 @@ fn a_power_cut_takes_nothing_that_was_confirmed() {
         }
     }
 }
+
+/// Every answer has to be right, also if whoever wrote it for others is killed.
+#[test]
+#[cfg(target_os = "linux")]
+fn a_crowd_of_programs_hears_what_became_of_each_event() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    // Syncs cost nothing in memory, so that there are many answers in a short time.
+    let folder = ["/dev/shm", "/tmp"].into_iter().find(|folder| std::path::Path::new(folder).is_dir()).unwrap();
+    let crowds = ["1", "2"].map(|format| Command::new("python3")
+        .args(["-E", "-s", "-B", "../tools/crowd.py", env!("CARGO_BIN_EXE_itl"), "8", "--seconds", "2", "--kill", "30", "--format", format, "--folder", folder])
+        .stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().expect("run crowd.py"));
+    for crowd in crowds {
+        let done = crowd.wait_with_output().unwrap();
+        let said = format!("{}{}", String::from_utf8_lossy(&done.stdout), String::from_utf8_lossy(&done.stderr));
+        assert!(done.status.success(), "{said}");
+        let report: serde_json::Value = serde_json::from_slice(&done.stdout).unwrap();
+        assert!(report["answered"].as_u64().unwrap() > 0 && report["killed"].as_u64().unwrap() > 0, "{said}");
+    }
+}

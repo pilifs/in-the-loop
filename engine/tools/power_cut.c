@@ -168,13 +168,18 @@ ssize_t pwrite64(int fd, const void *data, size_t size, off64_t at) {
     return written;
 }
 
+/* Two threads can sync at the same time. One after the other, so that the
+ * numbers of the changes say which of them fails. */
 static int saved(int fd, int (*real)(int)) {
+    static pthread_mutex_t turn = PTHREAD_MUTEX_INITIALIZER;
     char path[PATH];
     struct stat s;
+    pthread_mutex_lock(&turn);
     int now = fails && !full_disk && left == 1 && out >= 0 && name_of(fd, path) && !fstat(fd, &s)
               && (directory ? S_ISDIR(s.st_mode) : S_ISREG(s.st_mode));
     int result = now ? -1 : real(fd);
     if (now || !result) by_file(now ? "fail" : "sync", fd, 0, 0, 0);
+    pthread_mutex_unlock(&turn);
     if (now) errno = EIO;
     return result;
 }

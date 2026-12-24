@@ -14,7 +14,8 @@ use itl_standard::{apply, Agent, Archive, Decision, Fact, Id, Invocation, Oid, O
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::value::{to_raw_value, RawValue};
 use std::{
-    borrow::Cow, cell::{Cell, RefCell}, collections::{BTreeMap, HashMap, HashSet}, fs, io::{self, BufReader, Read}, path::{Path, PathBuf}, rc::Rc,
+    borrow::Cow, cell::{Cell, RefCell}, collections::{BTreeMap, HashMap, HashSet}, fs, io::{self, BufReader, Read}, os::unix::fs::MetadataExt,
+    path::{Path, PathBuf}, rc::Rc,
     time::Duration,
 };
 
@@ -22,7 +23,7 @@ use std::{
 /// those of its own number, and ignores all others.
 const ROWS: u32 = 1;
 
-fn made(dir: &Path) -> PathBuf { dir.join(format!("rows-{ROWS}")) }
+pub(super) fn made(dir: &Path) -> PathBuf { dir.join(format!("rows-{ROWS}")) }
 
 /// Every command reads the whole log, so move it to a table before it is long.
 const LINES: usize = if cfg!(test) { 12 } else { 512 };
@@ -103,18 +104,20 @@ fn parse<T: DeserializeOwned>(cell: &RawValue) -> rows::Result<T> {
 }
 
 /// The rows, and the journal that they are about, up to one head.
-struct Past {
-    dir: PathBuf,
+pub(super) struct Past {
+    pub dir: PathBuf,
     stream: String,
     layers: RefCell<Layers>,
     journal: Option<Rc<Captured>>,
     payloads: Rc<Payloads>,
-    head: Head,
+    pub head: Head,
     /// The last group's place in the journal.
     from: u64,
     end: u64,
     /// Where the log begins. None if the files do not have these rows.
     base: Cell<Option<u64>>,
+    /// Which file was the tip of the rows then.
+    tip: Option<(u64, u64)>,
     lines: usize,
     logged: u64,
     late: Vec<Line>,
@@ -128,7 +131,7 @@ impl Past {
         Ok(Self {
             dir: dir.to_owned(), stream: stream.to_owned(), layers: RefCell::new(Layers::open(&made(dir), &[])?),
             journal, payloads, head, from: 0, end: header.len() as u64,
-            base: Cell::new(None), lines: 0, logged: 0, late: vec![], read: RefCell::default(),
+            base: Cell::new(None), tip: None, lines: 0, logged: 0, late: vec![], read: RefCell::default(),
         })
     }
 
@@ -150,7 +153,7 @@ impl Past {
         let mut past = Self {
             dir: dir.to_owned(), stream: stream.to_owned(), layers: RefCell::new(Layers::open(&folder, &tables)?),
             journal: Some(journal), payloads, head, from, end,
-            base: Cell::new(Some(end)), lines: 0, logged: 0, late: vec![], read: RefCell::default(),
+            base: Cell::new(Some(end)), tip: which(&folder), lines: 0, logged: 0, late: vec![], read: RefCell::default(),
         };
         for (line, length) in Line::follow(&log, end) {
             past.absorb(line);
@@ -293,6 +296,9 @@ impl Past {
         Ok(())
     }
 
+    /// Whether the files still hold these rows. Others can have replaced them.
+    fn current(&self) -> bool { self.base.get().is_some() && self.late.is_empty() && self.tip.is_some() && self.tip == which(&made(&self.dir)) }
+
     /// Whether the files lack so many of the rows that the next command had better find them there.
     fn behind(&self) -> bool { self.base.get().is_none() || self.late.len() > LINES / 8 }
 
@@ -323,7 +329,7 @@ impl Past {
                 rows::sweep(&folder, Some((&log(base.end), &base.tables)))?;
                 *self.layers.get_mut() = Layers::open(&folder, &base.tables)?;
                 self.base.set(Some(base.end));
-                (self.lines, self.logged) = (0, 0);
+                (self.tip, self.lines, self.logged) = (which(&folder), 0, 0);
             }
         }
         self.late.clear();
@@ -332,6 +338,9 @@ impl Past {
 }
 
 fn log(base: u64) -> String { format!("{base:016x}.log") }
+
+/// Each new tip of the rows is a new file.
+fn which(rows: &Path) -> Option<(u64, u64)> { rows.join("tip").symlink_metadata().ok().map(|meta| (meta.dev(), meta.ino())) }
 
 fn pairs(rows: Changed) -> Vec<Pair> { rows.into_iter().map(|(key, cell)| (key, Some(cell))).collect() }
 
@@ -442,9 +451,9 @@ fn parents_in(record: &Record, id: &Oid) -> Option<Vec<Oid>> {
 pub struct Lookup {
     /// The lock of a writer.
     lock: Option<fs::File>,
-    past: Past,
+    pub(super) past: Past,
     /// How far the files are confirmed, in the second format.
-    ends: Option<Ends>,
+    pub(super) ends: Option<Ends>,
     ready: Vec<Ready>,
 }
 
@@ -474,9 +483,15 @@ impl Lookup {
     /// The same for what cannot be recorded later. It waits longer for others.
     pub fn patient_writer(root: &Path) -> Result<Self> { Self::add_to(super::location(root, true)?, super::PATIENT) }
 
-    fn add_to(dir: PathBuf, wait: Duration) -> Result<Self> {
-        let Store { dir, stream, lock, access, payloads, .. } = Store::open(dir, true, wait)?;
+    fn add_to(dir: PathBuf, wait: Duration) -> Result<Self> { Self::adding(Store::open(dir, true, wait)?, None) }
+
+    /// Go on from what this process knows if nobody else has written since.
+    pub(super) fn adding(store: Store, kept: Option<Self>) -> Result<Self> {
+        let Store { dir, stream, lock, access, payloads, .. } = store;
         let Access::Writer { head, ends } = access else { return Err("no writer".into()) };
+        if let Some(kept) = kept.filter(|kept| head.as_ref() == Some(&kept.past.head) && kept.past.current()) {
+            return Ok(Self { lock, ends, ..kept });
+        }
         let payloads = Rc::new(payloads);
         let past = match head {
             Some(head) => {
@@ -490,6 +505,13 @@ impl Lookup {
         // Also if this command then adds nothing, the next one should not have to do the same work.
         if open.past.behind() { open.settle(); }
         Ok(open)
+    }
+
+    pub(super) fn without_lock(mut self) -> Self {
+        self.lock = None;
+        self.past.read.get_mut().clear();
+        self.past.payloads.clear();
+        self
     }
 
     /// Open the history of a checkout to read it. None if nothing is recorded.
@@ -520,8 +542,9 @@ impl Lookup {
         Ok(Some(Self { lock: None, past, ends: None, ready: vec![] }))
     }
 
-    /// Judge records and add them to what the next [Self::confirm] writes. If they do not fit, nothing changes.
-    fn prepare(&mut self, records: Vec<Record>) -> Result<Head> {
+    /// Judge records and add them as a group to what the next [Self::confirm] writes. If they do not fit, nothing
+    /// changes. This handle answers as if they were recorded.
+    pub fn prepare(&mut self, records: Vec<Record>) -> Result<Head> {
         if self.lock.is_none() { return Err("read-only store".into()); }
         let past = &self.past;
         let pending = super::group_of(records)?;
@@ -552,8 +575,8 @@ impl Lookup {
         Ok(head)
     }
 
-    /// Write all groups that wait. Drop the handle if this fails, since the next writer has to look what is there.
-    fn confirm(&mut self) -> Result<()> {
+    /// Write all groups that are prepared. Drop the handle if this fails, since the next writer has to look what is there.
+    pub fn confirm(&mut self) -> Result<()> {
         let ready = std::mem::take(&mut self.ready);
         let (Some(last), Some(lock)) = (ready.last(), &self.lock) else { return Ok(()) };
         let (dir, head) = (&self.past.dir, &last.group.head);

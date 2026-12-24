@@ -12,31 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-23T23:32:23.445Z",
-  "duration_seconds": 56237,
+  "ended": "2026-12-24T00:02:02.511Z",
+  "duration_seconds": 58016,
   "stats": {
     "turns": 24,
-    "api_calls": 376,
-    "tool_calls": 640,
+    "api_calls": 410,
+    "tool_calls": 679,
     "tool_errors": 12,
     "compactions": 6,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 798,
-      "output_tokens": 956950,
-      "cache_read_input_tokens": 117714919,
-      "cache_creation_input_tokens": 3021507
+      "input_tokens": 868,
+      "output_tokens": 1063937,
+      "cache_read_input_tokens": 133356829,
+      "cache_creation_input_tokens": 3214790
     }
   },
   "tools": {
-    "Bash": 612,
+    "Bash": 649,
     "SendMessage": 8,
     "Write": 7,
     "Read": 6,
-    "ToolSearch": 4,
+    "ToolSearch": 5,
+    "TaskStop": 2,
     "Agent": 1,
-    "ListAgents": 1,
-    "TaskStop": 1
+    "ListAgents": 1
   },
   "files_touched": [
     "llm-dlc/tools/landing_record.py",
@@ -135,24 +135,24 @@
     {
       "index": 6,
       "started": "2026-12-23T23:02:47.663Z",
-      "ended": "2026-12-23T23:32:23.445Z",
+      "ended": "2026-12-24T00:02:02.511Z",
       "turns": 0,
-      "api_calls": 38,
+      "api_calls": 72,
       "usage": {
-        "input_tokens": 76,
-        "output_tokens": 109760,
-        "cache_read_input_tokens": 9603256,
-        "cache_creation_input_tokens": 329073
+        "input_tokens": 146,
+        "output_tokens": 216747,
+        "cache_read_input_tokens": 25245166,
+        "cache_creation_input_tokens": 522356
       },
-      "peak_context_tokens": 350624
+      "peak_context_tokens": 543907
     }
   ],
   "log": {
-    "sha256": "ded44b844fac1c75d7c8b9a8dab0a80c45c68d4881165b699df3f51fdb3f352d",
-    "bytes": 7029917,
-    "lines": 4457,
+    "sha256": "a1eae17944c7095f0f82a3e2479a869cbadbc950729828fbf63d10cd9f21e462",
+    "bytes": 7482278,
+    "lines": 4727,
     "gzip_bytes": null,
-    "cutId": "5a54cf7381dacdf491366535cf3ac7558707548217aeea011dc359e6ca73b4ad",
+    "cutId": "87da31df14dabe16ea4c322b219be59d59d06e34373d40384fde7caa0dc96451",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -251,6 +251,14 @@
       "summary": "Offer a second history format that needs two short syncs",
       "body": "Until now each payload of an event has a file of its own, and a write waits for the disk five times, one after the other. On the system disk, where all histories live, that is most of what an agent waits for.\n\nitl history upgrade changes the history of one worktree to a second format. All new payloads go into one file. A write adds to that file and to the journal, syncs both at the same time, and then confirms them with a small second sync. Two slots of 4 KB take turns for that, so a torn one leaves the one before it. The journal itself stays as it is, with the same bytes and heads.\n\nNothing changes by itself. An older itl refuses an upgraded history, and its own error says that a newer one is needed. itl history downgrade goes back, also with thousands of payloads in a few seconds, and a snapshot is always in the first format.\n\nWhat follows the confirmed end can come from a writer that was killed or from a power cut. The next command keeps every whole group whose payloads are there, writes and syncs it again, and cuts the rest. If something is missing that was confirmed, no command changes anything. In a private copy a torn slot with content behind it is refused, since nobody can finish it there.\n\nThe daily backup copies the growing files up to what was confirmed, and reads the slots while it holds the lock. The appending code now judges groups first and writes them together, which the next step needs for several writers.\n\nVerified on private copies of all 92 journals of this machine: upgraded histories gave the same 4,137 answers as the installed itl with the first format, and that version could read them again after the way back. 7,880 simulated power cuts with kills and failed syncs were all fine. They found one gap in a first version, a switch that was killed before the name of the new tip was synced. A small program in Python wrote the format from its description, and itl gave the same answers. On the busy machine one event took 6 to 7 ms instead of 9 on the data disk, and half to a third of the time on the system disk.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ded44b844fac1c75d7c8b9a8dab0a80c45c68d4881165b699df3f51fdb3f352d"
+    },
+    {
+      "change_id": "osvzswnrpzvkxxukpzqswmvnwmlvsmmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let programs that write to one itl history write together",
+      "body": "Until now each program that adds to a checkout's history waits for the lock, writes and waits for the disk, one after the other. With 32 of them the last ones gave up after two seconds, and half of the events were refused.\n\nIn the second format whoever gets the lock now also writes for all who wait. A request is a small file that its owner keeps locked, so the file alone shows whether anybody still waits. The helper judges each request by itself, as a group of its own, and writes all groups with the same two syncs. It writes the answers before the groups, with the head that they build on, and a mark afterwards. If the helper is killed in between, the owner looks whether that head was confirmed. So nobody who brought an event hears that it was there already.\n\nA program can also keep itl events append --stream open and send one batch per line. Events.writer() does that in Python, and falls back to single appends with an older itl.\n\nHalf of the processor time of an append went into starting Git to find the worktree. itl now finds an ordinary repository or linked worktree by itself, where Git's answer is certain, and asks Git otherwise. A test compares both in 17 layouts.\n\ncrowd.py lets many programs write at once, kills some of them at random moments and checks every answer. In the last long run 21,055 answers were right although 8,253 commands were killed. A version that ignored the head was caught. With 32 programs the data disk took 2,235 writes per second (138 before, and 9 to 11 with the installed version), and none was refused. One append takes 3.9 ms instead of 9.4 on the busy machine, and 1.0 ms with an open program.\n\n4,137 comparisons with the installed itl on private copies of all 92 journals show no difference, in both formats. 17,200 simulated power cuts were fine. The simulator now numbers syncs of two threads one after the other.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a1eae17944c7095f0f82a3e2479a869cbadbc950729828fbf63d10cd9f21e462"
     }
   ],
   "logs": {
@@ -341,6 +349,15 @@
       "lines": 4457,
       "gzip_bytes": null,
       "cutId": "5a54cf7381dacdf491366535cf3ac7558707548217aeea011dc359e6ca73b4ad",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "a1eae17944c7095f0f82a3e2479a869cbadbc950729828fbf63d10cd9f21e462": {
+      "url": null,
+      "bytes": 7482278,
+      "lines": 4727,
+      "gzip_bytes": null,
+      "cutId": "87da31df14dabe16ea4c322b219be59d59d06e34373d40384fde7caa0dc96451",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
       "generation": 1
     }

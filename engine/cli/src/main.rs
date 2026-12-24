@@ -78,6 +78,7 @@ const HELP: &str = "itl  ·  local agent history
   itl events append [--launch INVOCATION HEAD]
                                    Record a JSON array from stdin, optionally checking its launch
                                    Use [] to reconcile an interrupted write without adding work
+      [--stream]                   Take one array per line and answer each with one line, so a program can keep it open
   itl python --events DIRECTORY    Export the application events client
   itl python --work DIRECTORY      Export the client for shared work
   itl work --help                  Hand out work and keep decisions shared by all checkouts of a repository
@@ -482,10 +483,8 @@ fn main() {
         Err(error) => {
             eprintln!("itl: {error}");
             std::process::exit(if let Some(failure) = error.downcast_ref::<work::Failure>() { failure.code }
-                else if error.is::<events::InvalidPayload>() { 3 }
-                else if error.is::<events::LaunchUnavailable>() { 4 }
-                else if error.is::<events::OccurrenceConflict>() && args.get(1).is_some_and(|a| a == "append") { 5 }
-                else { 2 });
+                else if error.is::<events::OccurrenceConflict>() && args.get(1).is_none_or(|a| a != "append") { 2 }
+                else { events::status(error.as_ref()) });
         }
     }
 }

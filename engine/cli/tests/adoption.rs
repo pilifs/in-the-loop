@@ -1452,7 +1452,7 @@ fn every_command_explains_itself_without_running() {
         assert!(!link.contains("jj:"), "{link}");
     }
     let append = read(&here, &["events", "append", "-h"]);
-    assert!(append.starts_with("  itl events append") && append.lines().count() == 3, "{append}");
+    assert!(append.starts_with("  itl events append") && append.lines().count() == 4, "{append}");
     assert!(read(&here, &["run", "--help"]).contains("--label TEXT"));
     assert_eq!(read(&here, &["show", "3", "--help"]), read(&here, &["show", "--help"]));
     assert_eq!(itl(&here, &["nonsense", "--help"]).output().unwrap().status.code(), Some(2));

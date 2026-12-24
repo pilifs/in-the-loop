@@ -3301,6 +3301,8 @@ itl history
 itl history upgrade
 ```
 
+- Programs that add events at the same time [write together](../local/README.md#many-programs-that-write-at-once). Until
+  then each waits for all others.
 - **Update every program that uses this worktree first**, also the one in the hooks. An older `itl` refuses the history
   from then on, and its error says `this history needs a newer itl`.
 - IDs, heads and answers stay the same, and `itl` checks the whole history before it changes anything. An older `itl`

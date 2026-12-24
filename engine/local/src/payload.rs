@@ -103,6 +103,9 @@ impl Payloads {
         Ok(Self { file: Some(Captured::until(&dir.join("payloads"), ends.head.clone(), ends.payloads)?), ..Self::first(dir) })
     }
 
+    /// Forget those that wait. They are written now, or were refused.
+    pub fn clear(&self) { self.staged.lock().unwrap().clear(); }
+
     /// The payload whose frame begins at this byte.
     pub fn at(&self, at: u64, digest: Digest) -> Result<Vec<u8>> {
         let file = self.file.as_ref().ok_or("this history has no file for all payloads")?;

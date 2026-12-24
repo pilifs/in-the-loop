@@ -15,6 +15,7 @@ It has no CLI or provider dependency. Use it from a separate Rust program with t
 - `Lookup::writer(root)` opens the history to add to it and reads only what the new records name, so it takes the same time at any age. `Lookup::reader(root)` answers questions about single records and lists the groups after a known head. [What it checks](#what-a-write-checks) is less than a full read. Both follow the `Known` trait, as `Store` does.
 - `Store::writer(root)` does the same after a full check of the history. Use it for what decides whether something may run.
   Both serialize local appends. Pass a canonical Git worktree root. Create record IDs with `fresh()`. Use `append` once per group and release the handle before executing external work.
+- `Together::at(root)` adds together with other programs that [write at the same time](#many-programs-that-write-at-once).
 - `store.append_with_head(rows)` also returns the committed head. Before recording a completion the CLI finds that exact boundary in the verified history. Other commands can append while the child runs. Repeating the start row on a different prefix or omitting its dependency declarations cannot substitute for the original group.
 - `Store::writer_with_history(root)` also returns the checked archive used to build the writer's view, or `None` before the first recording. A writer can inspect the original groups without another scan. Its append still rechecks the on-disk history.
 
@@ -43,7 +44,8 @@ That lets waiting readers enter together before another writer acquires
 the file lock. Both kinds of caller release the file lock as soon as they
 get the directory lock. The two locks share one wait budget: two seconds,
 or 30 for a `Store::patient_writer`, which records what cannot be recorded later.
-Polling does not guarantee arrival order. Release views promptly.
+They look again after a quarter of a millisecond at first and later every four, so there is no arrival order. Release
+views promptly.
 
 Readers release the directory lock before verification. Each read has
 its own offset and stops at the captured length. Later appends cannot
@@ -132,6 +134,27 @@ torn slot leaves the one before it.
   everything else is ready. The first write in the new format syncs that name once more, since whoever switched can have
   been stopped before that.
 - Payload files from before stay where they are. A snapshot is always in the first format.
+
+### Many programs that write at once
+
+In the second format, whoever gets the lock also writes for those who wait for it ([`Together`](src/waiting.rs)). So 32
+programs wait for about as many syncs as two of them would alone, and everybody has a turn soon.
+
+- **A request** is a file in the folder `waiting`, which its owner keeps locked. If the owner is gone, nobody records it.
+- **A helper** judges each request by itself, as a group of its own, and writes all groups with the same two syncs. It takes
+  up to 256 requests of at most 256 KB each. A refusal concerns only the request that it is about.
+- **The answer** is there before the write, with the head that it builds on, and a mark follows after the write. If the
+  helper is killed in between, the owner looks whether that head was confirmed. So `added` is right in every case.
+- A request whose helper was killed twice before it had an answer is left to its owner, since it can be the reason.
+- `itl events append` waits up to 30 seconds for its turn in this format, and two in the first one, where nobody can help.
+  If a helper takes a request and then doesn't finish in time, the error says that it may be recorded or not.
+
+`Together` also keeps what a program knows about the history between two writes, as long as nobody else writes.
+[`crowd.py`](../tools/crowd.py) lets many programs write at once, kills some of them at random and checks every answer:
+
+```sh
+python3 engine/tools/crowd.py engine/target/release/itl 8 32 --kill 30
+```
 
 ## The queue for agents
 

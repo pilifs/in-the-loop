@@ -1,6 +1,6 @@
 """Local application events for itl. Only explicit live writes can dispatch."""
 import hashlib
-from contextlib import closing
+from contextlib import closing, contextmanager, suppress
 from itertools import islice
 import json
 import math
@@ -213,6 +213,87 @@ def _legacy_changes(status, started, message):
     )
 
 
+def _refusal(status, message, append):
+    if status == 3 and message.startswith("itl: invalid event payload:"):
+        return InvalidPayload(message)
+    if status == 4 and message == "itl: launch unavailable in this journal":
+        return LaunchUnavailable(message)
+    if append:
+        # Exit 5 identifies a conflict. Older binaries used exit 2
+        # for all journal errors, so accept only their exact diagnostic.
+        prefix, _, ident = message.rpartition(" ")
+        legacy = status == 2 and prefix == "itl: conflicting occurrence"
+        if (status == 5 or legacy) and re.fullmatch("[0-9a-f]{32}", ident):
+            return OccurrenceConflict(ident)
+    return ValueError(message)
+
+
+class _Writer:
+    """One `itl events append --stream`, which answers each line that it gets with one line."""
+
+    def __init__(self, history):
+        self.history, self.process, self.pending, self.older = history, None, bytearray(), False
+
+    def __call__(self, rows):
+        batch, _ = _group(rows)
+        if self.older:
+            return self.history.append(map(json.loads, batch))
+        if self.process is None:
+            (cli, command, *args), options = self.history._command("events", ("append",), None, None)
+            args.insert(1, "--stream")
+            self.process = subprocess.Popen([cli, command, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                            stderr=subprocess.PIPE, **options)
+            first = True
+        else:
+            first = False
+        try:
+            with suppress(BrokenPipeError):  # it says why on the other pipe
+                self.process.stdin.write(_pack(batch) + b"\n")
+                self.process.stdin.flush()
+            answer = self._answer()
+        except BaseException:
+            # After a lost reply the next line would belong to another request.
+            self._stop()
+            raise
+        if answer is None:
+            status, message = self._stop()
+            if first and status == 2 and message == "itl: expected events append [--launch INVOCATION HEAD]":
+                self.older = True  # it has not read anything
+                return self.history.append(map(json.loads, batch))
+            raise ValueError(message or "ITL ended without an answer, outcome unknown")
+        if "error" in answer:
+            raise _refusal(answer["status"], f"itl: {answer['error']}", True)
+        return answer["added"]
+
+    def _answer(self):
+        """The next line, or None if the program ended."""
+        end = None if self.history.timeout is None else time.monotonic() + self.history.timeout
+        with selectors.DefaultSelector() as pipe:
+            pipe.register(self.process.stdout, selectors.EVENT_READ)
+            while b"\n" not in self.pending:
+                if not pipe.select(None if end is None else max(end - time.monotonic(), 0)):
+                    raise TimeoutError("ITL command timed out, outcome unknown")
+                chunk = os.read(self.process.stdout.fileno(), 65536)
+                if not chunk:
+                    return None
+                self.pending.extend(chunk)
+        line, _, self.pending = self.pending.partition(b"\n")
+        return json.loads(line)
+
+    def _stop(self):
+        process, self.process, self.pending = self.process, None, bytearray()
+        if process is None:
+            return 0, ""
+        with process, suppress(OSError):
+            process.stdin.close()
+            try:
+                process.wait(timeout=self.history.timeout)
+            except subprocess.TimeoutExpired:
+                process.kill()
+            return process.wait(), process.stderr.read().decode(errors="replace").strip()
+        return process.returncode, ""
+
+
 def _stream_pages(process, at, timeout):
     """Yield complete intermediate pages. Return the final page only after a clean exit."""
     def deadline():
@@ -334,18 +415,7 @@ class Events:
             message = result.stderr.decode(errors="replace").strip()
             if args[:1] == ("changes",) and _legacy_changes(result.returncode, result.stdout, message):
                 raise _LegacyChanges(message)
-            if result.returncode == 3 and message.startswith("itl: invalid event payload:"):
-                raise InvalidPayload(message)
-            if result.returncode == 4 and message == "itl: launch unavailable in this journal":
-                raise LaunchUnavailable(message)
-            if command == "events" and args == ("append",) and not result.stdout:
-                # Exit 5 identifies a conflict. Older binaries used exit 2
-                # for all journal errors, so accept only their exact diagnostic.
-                prefix, _, ident = message.rpartition(" ")
-                legacy = result.returncode == 2 and prefix == "itl: conflicting occurrence"
-                if (result.returncode == 5 or legacy) and re.fullmatch("[0-9a-f]{32}", ident):
-                    raise OccurrenceConflict(ident)
-            raise ValueError(message)
+            raise _refusal(result.returncode, message, command == "events" and args == ("append",) and not result.stdout)
         return json.loads(result.stdout)
 
     def sessions(self, *, offline=None, at=None):
@@ -496,6 +566,19 @@ class Events:
         """Import a bounded group. Unchanged observations return no new IDs."""
         batch, _ = _group(rows)
         return self._call("append", raw=_pack(batch))["added"]
+
+    @contextmanager
+    def writer(self):
+        """Keep one ITL open for many small appends. `with history.writer() as append` gives a function like `append`.
+
+        Each group is committed when its call returns. Without the start of a program for each, that takes little
+        more than the syncs. Call it from one thread. After an error it goes on with a new process.
+        """
+        append = _Writer(self)
+        try:
+            yield append
+        finally:
+            append._stop()
 
     def append_batches(self, rows, *, final=()):
         """Import an ordered stream and append its closing records together.

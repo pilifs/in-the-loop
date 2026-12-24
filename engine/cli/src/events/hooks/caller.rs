@@ -3,9 +3,11 @@
 use super::{claude, identity, left_out, session, within, Client, CLIENTS};
 use itl_local::{agents::{checkout, Switch}, Known};
 use itl_standard::{Agent, Fact, Id, Record, Source};
+use serde::{Deserialize, Serialize};
 use std::{env, ffi::OsStr, fs, iter, path::Path};
 
 /// The agent that runs this command.
+#[derive(Clone, Copy, Serialize, Deserialize)]
 pub(crate) struct Caller {
     pub agent: Agent,
     pub session: Id,
