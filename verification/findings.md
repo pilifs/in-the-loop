@@ -18,6 +18,19 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-script-without-a-memory-limit: an agent's own script without a memory limit took down its whole window and other sessions' work
+
+- **Status**: open. Nothing is damaged and nothing is blocked. For the user: whether every agent window gets a memory limit.
+- **Raised**: 2026-12-24 on `claude-vm` by the queue's watcher (session `6c5c7798…`). The user named the cause.
+- **Happened**: at 04:09:32 UTC the kernel killed everything in the tmux window of the session AXE. The window's processes had reached 85 GB together, and the machine had 3 GB left.
+- **Cause**: a script of the session's own, `gaps.py`, kept outside the repository. It runs the unit tests of the job rules in one process while it changes those rules, one small change after another, to see which changes no test notices. It set no limit for memory and none for time. It never wrote its result file, so it was stopped before its end. Which change made it grow is not known. A changed loop that no longer ends and keeps collecting would do it.
+- **Effect**: the session was gone, with its uncommitted changes safe on disk. At the same moment the watcher lost three background watches. The job runner stopped one job of `proof-03-stateful-io` to free memory, and it passed when it ran again.
+- **Why nothing stopped it earlier**: jobs, agent runs and the test runner have limits, and [the kill order](../llm-dlc/operating-notes.md#the-kill-order-when-memory-runs-out) decides who goes first between them. A script that an agent starts by hand in its window has none. `CLAUDE.md` asks for one only for a proof probe.
+- **Needs**: one of two.
+  - A rule: whoever runs tests on changed code, or anything else that may not end, starts it with the same `systemd-run` line as a probe, with a limit for memory and one for time.
+  - Or a limit on each agent's window, so that a forgotten one costs only that window and not the machine. This one needs the user, because it changes the machine's setup.
+- **Closes when**: such a script is stopped by its own limit, and the other sessions don't notice.
+
 ### VF-151: a setup agent on Codex or Antigravity leaves no mark of the jobs it waits for
 
 - **Status**: open. The watcher works around it, so nothing is blocked. For whoever next changes [`jobs/setup.py`](../jobs/setup.py) or [`agent_client.py`](../factory/clients/agent_client.py). Not while a setup is running.
