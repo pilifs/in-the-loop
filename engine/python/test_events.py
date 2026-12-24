@@ -221,8 +221,9 @@ print(json.dumps({"added": ["single", *(row["key"] for row in json.load(sys.stdi
             with client(current, timeout=0.3).writer() as append:
                 self.assertRaisesRegex(TimeoutError, "outcome unknown", append, row("hang"))
                 self.assertEqual(append(row("d")), ["d"])
+            # The first batch does not fit into the pipe, so the older one has ended before all of it was written.
             with client(older).writer() as append:
-                self.assertEqual([append(row(key)) for key in "ab"], [["single", "a"], ["single", "b"]])
+                self.assertEqual([append(row(key)) for key in ("a" * 100_000, "b")], [["single", "a" * 100_000], ["single", "b"]])
 
     def test_closing_records_stay_together_after_a_full_group(self):
         rows = (event("docs", str(i), "Page", {}) for i in range(4094))

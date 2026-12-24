@@ -1,6 +1,6 @@
 //! Take a private copy while cooperating writers continue to append.
 //! Only a complete, verified copy gets the stream name.
-use super::{fresh, location, payload::{self, Payloads}, private, Access, Captured, Ends, Result, Store, Tip, PARTS};
+use super::{fresh, location, payload::{self, Payloads}, private, Access, Captured, Ends, Result, Store, Tip};
 use itl_engine::journal::{self, Head};
 use itl_standard::{project, Archive, Index};
 use std::{
@@ -8,6 +8,34 @@ use std::{
     os::unix::{ffi::OsStrExt, fs::{DirBuilderExt, OpenOptionsExt}},
     path::{Path, PathBuf},
 };
+
+/// The files of a journal in the second format, as of one moment. Others can
+/// go on, and put packs together as soon as the lock is free.
+pub(super) struct Taken { pub ends: Ends, parts: Vec<(String, Captured)>, packs: Vec<(String, File)> }
+
+impl Taken {
+    /// Call this while nobody can write.
+    pub fn new(dir: &Path, ends: Ends) -> Result<Self> {
+        let parts = ends.parts().iter().map(|part| Ok((ends.file(*part), Captured { older: None, ..ends.part(dir, *part)? }))).collect::<Result<_>>()?;
+        let packs = ends.packs.iter().map(|pack| Ok((pack.name(), File::open(dir.join(pack.name()))?))).collect::<io::Result<_>>()?;
+        Ok(Self { ends, parts, packs })
+    }
+
+    /// Copy them to a folder that has none of them.
+    pub fn copy(&self, to: &Path) -> Result<()> {
+        let new = |name: &str, from: &mut dyn io::Read| -> io::Result<()> {
+            let mut file = File::options().write(true).create_new(true).mode(0o600).open(to.join(name))?;
+            io::copy(from, &mut file)?;
+            file.sync_all()
+        };
+        for (name, file) in &self.packs { new(name, &mut &*file)?; }
+        for ((name, file), part) in self.parts.iter().zip(self.ends.parts()) {
+            let begin = self.ends.begin_of(*part);
+            new(name, &mut Captured { length: file.length - begin, head: file.head.clone(), file: file.file.try_clone()?, older: None }.reader())?;
+        }
+        self.ends.copy(to)
+    }
+}
 
 // The journal only grows and writers never replace committed payloads.
 // Capture the physical end under the same lock as the clean tip. A tail
@@ -17,8 +45,8 @@ struct SnapshotSource {
     stream: String,
     journal: Captured,
     payloads: Payloads,
-    /// In the second format, the packs and how far the files go.
-    ends: Option<(Ends, Vec<File>)>,
+    /// All files of the second format.
+    taken: Option<Taken>,
 }
 
 impl SnapshotSource {
@@ -28,30 +56,18 @@ impl SnapshotSource {
         if expected.is_some_and(|pin| pin != journal.head.sha256) {
             return Err("snapshot requires the current head, see itl impact --head".into());
         }
-        let ends = if source.payloads.file.is_none() { None } else {
-            // Somebody can put packs together as soon as the lock is free.
-            let ends = Ends::load(&source.dir)?;
-            let packs = ends.packs.iter().map(|pack| File::open(source.dir.join(pack.name()))).collect::<io::Result<_>>()?;
-            Some((ends, packs))
-        };
-        Ok(Self { stream: source.stream, journal, payloads: source.payloads, ends })
+        let taken = if source.payloads.file.is_none() { None } else { Some(Taken::new(&source.dir, Ends::load(&source.dir)?)?) };
+        Ok(Self { stream: source.stream, journal, payloads: source.payloads, taken })
     }
 
     /// Copy the history to an empty folder with the name of its stream, and check the copy.
     fn stage(self, dir: &Path) -> Result<Head> {
         let new = |name: &str| File::options().write(true).create_new(true).mode(0o600).open(dir.join(name));
-        if let Some((ends, packs)) = &self.ends {
-            for (pack, mut file) in ends.packs.iter().zip(packs) {
-                let mut copy = new(&pack.name())?;
-                io::copy(&mut file, &mut copy)?;
-                copy.sync_all()?;
-            }
-            for (part, source) in PARTS.into_iter().zip([Some(&self.journal), self.payloads.file.as_ref()]) {
-                let mut copy = new(&ends.file(part))?;
-                io::copy(&mut source.ok_or("no file for all payloads")?.reader_at(ends.begin_of(part)), &mut copy)?;
-                copy.sync_all()?;
-            }
-            ends.copy(dir)?;
+        if let Some(taken) = &self.taken {
+            taken.copy(dir)?;
+            let mut tip = new("tip")?;
+            tip.write_all(&serde_json::to_vec(&super::Fence { head: taken.ends.head.clone(), pending: vec![], format: 2 })?)?;
+            tip.sync_all()?;
         } else {
             let mut events = new("events")?;
             io::copy(&mut self.journal.reader(), &mut events)?;
@@ -68,7 +84,7 @@ impl SnapshotSource {
                 }
             }
         }
-        if self.ends.is_none() { finish_copy(dir, &self.journal.head)?; }
+        if self.taken.is_none() { finish_copy(dir, &self.journal.head)?; }
         File::open(dir)?.sync_all()?;
         super::upkeep::check_copy(dir.to_owned())?;
         Ok(self.journal.head)

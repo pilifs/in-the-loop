@@ -1,11 +1,12 @@
-//! Backups hold the journal and a label. Everything else follows from those.
-use super::{certain, chain, repository::{setup, Home, Site}, walk, Audited, Result, Shared, Trouble, View};
-use crate::{fresh, private, snapshot::rename_new};
-use itl_engine::journal::{self, segments, Head};
-use itl_work::{Actor, Ask, Draft, Entries, Memory, Request};
+//! A backup holds the journal's files, in a folder with its ID, and a label.
+//! Everything else follows from those.
+use super::{audited, older, repository::{setup, Home, Site}, Audited, Result, Shared, Trouble};
+use crate::{ends::Ends, fresh, pack, past::{made, stream, Open}, private, snapshot::{rename_new, Taken}, Part};
+use itl_engine::journal::Head;
+use itl_work::{Actor, Ask, Entries, Request};
 use serde::{Deserialize, Serialize};
 use std::{
-    fs::{self, DirBuilder, File}, io::{self, BufReader, Write}, os::unix::fs::DirBuilderExt, path::{Path, PathBuf},
+    fs::{self, DirBuilder, File}, io::{self, Write}, os::unix::fs::DirBuilderExt, path::{Component, Path, PathBuf}, rc::Rc,
 };
 
 /// Which journal was copied, and up to where. The journal itself says what
@@ -16,7 +17,11 @@ struct Label { id: String, head: Head, end: u64 }
 impl Label {
     fn read(backup: &Path) -> Result<Self> {
         let bytes = fs::read(backup.join("backup.json")).map_err(|e| setup(format!("no backup in {}: {e}", backup.display())))?;
-        serde_json::from_slice(&bytes).map_err(|e| Trouble::Journal(format!("the backup's label: {e}")))
+        let label: Self = serde_json::from_slice(&bytes).map_err(|e| Trouble::Journal(format!("the backup's label: {e}")))?;
+        // It becomes part of a path.
+        let one = Path::new(&label.id).components().collect::<Vec<_>>();
+        if !matches!(one[..], [Component::Normal(name)] if name == label.id.as_str()) { return Err(setup("the backup has an invalid repository ID")); }
+        Ok(label)
     }
 }
 
@@ -30,19 +35,30 @@ fn folder(path: &Path) -> io::Result<()> { DirBuilder::new().mode(0o700).create(
 /// that was kept elsewhere, since a backup cannot vouch for itself.
 pub fn verify(backup: &Path) -> Result<Audited> {
     let label = Label::read(backup)?;
-    let journal = backup.join("journal");
-    let segments = chain(&journal)?;
-    let mut draft = Draft::new(Memory);
-    let head = walk(&journal, &segments, label.end, |at, entry| draft.enter(at, entry).map_err(certain))?;
-    if head != label.head { return Err(Trouble::Journal("the backup does not end at the head on its label".into())); }
-    // The engine reads the same bytes in its own way, up to the last one.
-    let active = &segments[segments.len() - 1].1;
-    let id = Entries::identity(&label.id);
-    let bytes = BufReader::with_capacity(1 << 16, segments::reader(&journal, active)?);
-    journal::recover(bytes, id, Entries, Some(&head))?;
-    segments::check_snapshots(&journal, id, Entries, active, &head)?;
-    let rows = draft.changed().values().flatten().count() as u64;
-    Ok(Audited { head: head.sha256, entries: head.next, segments: segments.len(), rows })
+    let dir = backup.join(&label.id);
+    if !older::is(backup) { return check(&dir, &label); }
+    // One from an older itl. Look at what a restore would make of it.
+    let temp = Temporary(std::env::temp_dir().join(format!("itl-backup-{}", fresh()?)));
+    folder(&temp.0)?;
+    let copy = temp.0.join(&label.id);
+    folder(&copy)?;
+    older::copy(&backup.join("journal"), &label.id, Some(label.end), None, &copy)?;
+    check(&copy, &label)
+}
+
+fn check(dir: &Path, label: &Label) -> Result<Audited> {
+    let ends = Ends::load(dir)?;
+    if ends.unsettled(dir)? { return Err(Trouble::Journal("the backup goes on after its end".into())); }
+    pack::check(dir, stream(dir)?, &ends.packs, 0)?;
+    let open = Open::<Entries>::replayed(dir, ends.part(dir, Part::Events)?, Rc::default())?;
+    if open.past.head != label.head { return Err(Trouble::Journal("the backup does not end at the head on its label".into())); }
+    audited(&open.past, ends.packs.len())
+}
+
+struct Temporary(PathBuf);
+
+impl Drop for Temporary {
+    fn drop(&mut self) { let _ = fs::remove_dir_all(&self.0); }
 }
 
 impl Shared {
@@ -53,13 +69,14 @@ impl Shared {
         if into.starts_with(self.dir.parent().unwrap_or(&self.dir)) || !private(&into, true)? {
             return Err(setup("choose a private folder outside ITL's own"));
         }
-        let lock = self.lock(false)?;
-        let view = View::load(&self.dir)?;
+        let (lock, ends, _) = self.captured()?;
+        let taken = Taken::new(&self.dir, ends)?;
         drop(lock);
-        let path = into.join(format!("{}-{}", self.id, &view.head.sha256[..16]));
+        let (head, end) = (taken.ends.head.clone(), taken.ends.events);
+        let path = into.join(format!("{}-{}", self.id, &head.sha256[..16]));
         if path.symlink_metadata().is_ok() {
             let audited = verify(&path)?;
-            if audited.head != view.head.sha256 {
+            if audited.head != head.sha256 {
                 return Err(setup(format!("{} holds a backup of another head", path.display())));
             }
             // Whoever made it may have been killed before this.
@@ -69,8 +86,11 @@ impl Shared {
         let staging = into.join(format!(".new-{}", fresh()?));
         folder(&staging)?;
         let make = || -> Result<Audited> {
-            segments::export(self.dir.join("journal"), &view.tip.active().1, view.end, staging.join("journal"))?;
-            let label = Label { id: self.id.clone(), head: view.head.clone(), end: view.end };
+            let copy = staging.join(&self.id);
+            folder(&copy)?;
+            taken.copy(&copy)?;
+            File::open(&copy)?.sync_all()?;
+            let label = Label { id: self.id.clone(), head: head.clone(), end };
             let mut file = File::create_new(staging.join("backup.json"))?;
             file.write_all(&serde_json::to_vec(&label).map_err(io::Error::from)?)?;
             file.sync_all()?;
@@ -109,9 +129,12 @@ impl Shared {
         let id = format!("restore-{}", fresh()?);
         let make = || -> Result<()> {
             folder(&inner)?;
-            folder(&super::made(&inner))?;
-            let journal = backup.join("journal");
-            segments::export(&journal, &segments::active(&journal)?, label.end, inner.join("journal"))?;
+            if older::is(backup) {
+                older::copy(&backup.join("journal"), &label.id, Some(label.end), None, &inner)?;
+            } else {
+                let from = backup.join(&label.id);
+                Taken::new(&from, Ends::load(&from)?)?.copy(&inner)?;
+            }
             Home::of(&site.git)?.save(&inner)?;
             let shared = Shared::open(inner.clone())?;
             shared.rebuild()?;
@@ -119,7 +142,7 @@ impl Shared {
             shared.apply(&pause, now).map_err(|failed| Trouble::from(failed.fault))?;
             // Put it in place without rows. If this is killed before the place
             // is saved, the next command has to make them, which does it.
-            fs::remove_dir_all(super::made(&inner))?;
+            fs::remove_dir_all(made::<Entries>(&inner))?;
             rename_new(&inner, &dir)?;
             Shared::open(dir.clone())?.rebuild()
         };

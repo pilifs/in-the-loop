@@ -1,7 +1,7 @@
 use super::*;
-use crate::{fresh, sound, upkeep::{state, upgrade}, STOP};
+use crate::{fresh, past::LINES, sound, upkeep::{state, upgrade}, STOP};
 use itl_standard::{Client, View};
-use std::{fs::DirBuilder, os::unix::fs::{DirBuilderExt, PermissionsExt}};
+use std::{collections::HashMap, fs::{self, DirBuilder}, os::unix::fs::{DirBuilderExt, PermissionsExt}, time::Duration};
 
 // Syncs cost nothing in memory. engine/tools/power_cut.py shows what a power cut does.
 pub(crate) struct Temp(pub PathBuf);
@@ -44,8 +44,11 @@ pub(crate) fn copy(from: &Path, to: &Path) {
     }
 }
 
-pub(crate) fn writer(dir: &Path) -> Lookup { Lookup::add_to(dir.to_owned(), Duration::ZERO).unwrap() }
-pub(crate) fn read(dir: &Path) -> Result<Option<Lookup>> { Lookup::read(Store::open(dir.to_owned(), false, Duration::ZERO)?) }
+pub(crate) fn writer(dir: &Path) -> Lookup { Lookup::add_to(dir, Duration::ZERO).unwrap() }
+pub(crate) fn read(dir: &Path) -> Result<Option<Lookup>> {
+    let Store { lock, access: Access::Reader(journal), payloads, .. } = Store::open(dir.to_owned(), false, Duration::ZERO)? else { return Ok(None) };
+    Lookup::read(dir, lock, journal, Rc::new(payloads)).map(Some)
+}
 pub(crate) fn reader(dir: &Path) -> Lookup { read(dir).unwrap().unwrap() }
 
 /// Record anything, also what no writer would.
@@ -59,7 +62,7 @@ fn force(dir: &Path, records: Vec<Record>) {
     match &open.ends {
         None => commit(dir, open.lock.as_ref().unwrap(), &Tip { head: before, pending }, open.past.end, &frame, &head).unwrap(),
         Some(ends) => {
-            let (payloads, _) = open.past.payloads.take(&pending, ends.payloads, |digest| open.past.payloads.holds(digest)).unwrap();
+            let (payloads, _) = open.past.beside.take(&pending, ends.payloads, |digest| open.past.beside.holds(digest)).unwrap();
             ends.commit(dir, &frame, &payloads, &head).unwrap();
         }
     }
@@ -140,7 +143,7 @@ pub(crate) fn agree(dir: &Path, lookup: &Lookup) {
 #[test]
 fn a_lookup_answers_like_a_full_replay_of_any_history() {
     // Another version of itl trusts rows with the same number. So if one of these digests changes, raise ROWS.
-    assert_eq!(ROWS, 1);
+    assert_eq!(Archive::ROWS, 1);
     both(|temp, format| replayed(&temp.dir(), ["e77f04c148725916d85d715445c8a09524cbce71681b4d6cafcdf0dd26bd5578", "68d003049d0fcf9f6937842c91f3c1647ccdd5b901fd5bcd52908055dbcd2124"][format as usize - 1]));
 }
 
@@ -208,17 +211,17 @@ fn a_table_is_mended_even_if_nobody_asked_for_its_damaged_part() {
     let dir = temp.dir();
     let records = |from: u64| (from..from + 400).map(session).collect::<Vec<_>>();
     writer(&dir).append_with_head(records(0)).unwrap();
-    writer(&dir).settle();
+    // Move all rows to a table.
+    let full = || { let mut open = writer(&dir); open.past.lines = LINES; open = open.without_lock(); open.upkeep(); open.warning };
+    assert_eq!(full(), None);
     let table = tables(&dir).remove(0);
     let bytes = fs::read(&table).unwrap();
     // The first block has the agents with the lowest IDs.
     fs::write(&table, [&[b' '; 1000], &bytes[1000..]].concat()).unwrap();
     writer(&dir).append_with_head(records(1000)).unwrap();
-    let mut open = writer(&dir);
-    assert!(open.past.base.get().is_some());
-    open.past.lines = LINES;
-    open.settle();
-    drop(open);
+    assert!(full().is_some());
+    // Whoever writes next has to make them again.
+    drop(writer(&dir));
     assert!(reader(&dir).past.layers.borrow().all().unwrap().all(|row| row.is_ok()));
     agree(&dir, &reader(&dir));
     });
@@ -230,7 +233,7 @@ fn rows_and_journal_together_do_not_pass_for_another_checkout() {
     for n in 0..3 { writer(&temp.dir()).append_with_head(vec![session(n)]).unwrap(); }
     let other = temp.0.join("other");
     copy(&temp.dir(), &other);
-    assert!(read(&other).is_err() && Lookup::add_to(other, Duration::ZERO).is_err());
+    assert!(read(&other).is_err() && Lookup::add_to(&other, Duration::ZERO).is_err());
     });
 }
 
@@ -239,7 +242,7 @@ pub(crate) fn session(n: u64) -> Record {
 }
 
 fn tables(dir: &Path) -> Vec<PathBuf> {
-    let mut files: Vec<_> = fs::read_dir(made(dir)).unwrap().map(|file| file.unwrap().path()).filter(|path| path.extension().is_some_and(|e| e == "table")).collect();
+    let mut files: Vec<_> = fs::read_dir(made::<Archive>(dir)).unwrap().map(|file| file.unwrap().path()).filter(|path| path.extension().is_some_and(|e| e == "table")).collect();
     files.sort();
     files
 }
@@ -249,12 +252,12 @@ fn damaged_or_missing_rows_never_hide_what_was_recorded() {
     both(|temp, _| {
     let dir = temp.dir();
     for n in 0..40 { writer(&dir).append_with_head(vec![session(n)]).unwrap(); }
-    let tip = made(&dir).join("tip");
-    let log = || fs::read_dir(made(&dir)).unwrap().map(|file| file.unwrap().path()).find(|path| path.extension().is_some_and(|e| e == "log"));
+    let tip = made::<Archive>(&dir).join("tip");
+    let log = || fs::read_dir(made::<Archive>(&dir)).unwrap().map(|file| file.unwrap().path()).find(|path| path.extension().is_some_and(|e| e == "log"));
     type Damage<'a> = (&'a str, Box<dyn Fn() + 'a>);
     let edit = |path: PathBuf, change: &dyn Fn(Vec<u8>) -> Vec<u8>| fs::write(&path, change(fs::read(&path).unwrap())).unwrap();
     let cases: Vec<Damage> = vec![
-        ("no rows", Box::new(|| fs::remove_dir_all(made(&dir)).unwrap())),
+        ("no rows", Box::new(|| fs::remove_dir_all(made::<Archive>(&dir)).unwrap())),
         ("no tip", Box::new(|| fs::remove_file(&tip).unwrap())),
         ("no log", Box::new(|| fs::remove_file(log().unwrap()).unwrap())),
         ("half a log", Box::new(|| edit(log().unwrap(), &|bytes| bytes[..bytes.len() / 2].to_vec()))),
@@ -324,7 +327,7 @@ fn a_damaged_journal_is_refused_also_where_nothing_new_was_written() {
         fs::write(&events, bytes).unwrap();
         fs::write(&tip, pin).unwrap();
         assert!(read(&dir).is_err(), "{what}");
-        assert!(Lookup::add_to(dir.clone(), Duration::ZERO).is_err(), "{what}");
+        assert!(Lookup::add_to(&dir, Duration::ZERO).is_err(), "{what}");
     }
     fs::write(&events, &good).unwrap();
     fs::write(&tip, &pinned).unwrap();
@@ -350,7 +353,7 @@ fn a_damaged_journal_is_refused_also_where_nothing_new_was_written() {
 
 /// One group with a payload.
 pub(crate) fn event(dir: &Path, n: u64) -> Result<Head> {
-    let open = Lookup::add_to(dir.to_owned(), Duration::ZERO)?;
+    let open = Lookup::add_to(dir, Duration::ZERO)?;
     let mut rows = vec![];
     if open.session(id(1))?.is_none() { rows.push(session(1)); }
     // A retry of what was recorded adds nothing.
@@ -429,7 +432,7 @@ fn an_interrupted_write_is_finished_from_whatever_a_power_cut_left_of_it() {
         // Without its payload the group was never confirmed, or the payload was lost since.
         let dir = place(&format!("b{i}"), tail, false);
         if *what == "everything" {
-            assert!(Lookup::add_to(dir.clone(), Duration::ZERO).is_err_and(|error| error.is::<crate::MissingPayload>()));
+            assert!(Lookup::add_to(&dir, Duration::ZERO).is_err_and(|error| error.is::<crate::MissingPayload>()));
             assert_eq!(fs::read(dir.join("events")).unwrap(), after);
             continue;
         }
@@ -444,7 +447,7 @@ fn an_interrupted_write_is_finished_from_whatever_a_power_cut_left_of_it() {
     let strange = [[group, b"x"].concat(), b"something else".to_vec()];
     for (i, tail) in strange.iter().enumerate() {
         let dir = place(&format!("c{i}"), tail, true);
-        assert!(Lookup::add_to(dir.clone(), Duration::ZERO).is_err());
+        assert!(Lookup::add_to(&dir, Duration::ZERO).is_err());
         assert_eq!(fs::read(dir.join("events")).unwrap(), [&before[..], tail].concat());
     }
     // Neither is a history whose first writer got no further than the header.
@@ -459,6 +462,6 @@ fn an_interrupted_write_is_finished_from_whatever_a_power_cut_left_of_it() {
         event(&dir, 20).unwrap();
         agree(&dir, &reader(&dir));
         fs::remove_file(dir.join("tip")).unwrap();
-        assert!(Lookup::add_to(dir.clone(), Duration::ZERO).is_err(), "a history without its head");
+        assert!(Lookup::add_to(&dir, Duration::ZERO).is_err(), "a history without its head");
     }
 }

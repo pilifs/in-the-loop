@@ -1,7 +1,9 @@
 """The client alone, with recorded answers in place of the program."""
 from datetime import datetime, timedelta, timezone
 import json
+from pathlib import Path
 import subprocess
+import tempfile
 import unittest
 
 import itl_work
@@ -99,6 +101,20 @@ class Client(unittest.TestCase):
         for value in ({1: 2}, float("nan"), {"a": [{None: 1}]}, object(), cycle):
             with self.assertRaises(Invalid):
                 self.work().apply(itl_work.put("n", value, 0))
+
+    def test_an_older_program_gets_each_request_in_a_command_of_its_own(self):
+        def answer(id):
+            return 0, json.dumps({"request": id, "head": "h", "repeated": False, "replies": [{"changed": True}]}).encode(), ""
+
+        with tempfile.TemporaryDirectory() as folder:
+            program = Path(folder) / "itl"
+            program.write_text("#!/bin/sh\necho 'itl: apply reads its request from stdin. See itl work --help' >&2\nexit 2\n")
+            program.chmod(0o755)
+            with self.work(answer("a"), answer("b"), program=str(program)).writer() as writer:
+                # The first request does not fit into the pipe, so the program has ended before all of it was written.
+                writer.apply(itl_work.put("name", "x" * 100_000, 0), id="a")
+                writer.apply(itl_work.PAUSE, id="b")
+        self.assertEqual([words for words, _ in self.calls], [["work", "apply"]] * 2)
 
     def test_pages_are_joined_and_a_missing_event_is_none(self):
         pages = [(0, json.dumps({"events": [1, 2], "after": 2}).encode(), ""), (0, b'{"events":[3],"after":null}', "")]

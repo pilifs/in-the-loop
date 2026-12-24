@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-24T01:01:52.415Z",
-  "duration_seconds": 61606,
+  "ended": "2026-12-24T02:26:53.245Z",
+  "duration_seconds": 66706,
   "stats": {
     "turns": 24,
-    "api_calls": 503,
-    "tool_calls": 799,
-    "tool_errors": 15,
-    "compactions": 8,
+    "api_calls": 647,
+    "tool_calls": 960,
+    "tool_errors": 17,
+    "compactions": 9,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 1054,
-      "output_tokens": 1298847,
-      "cache_read_input_tokens": 167624139,
-      "cache_creation_input_tokens": 4004514
+      "input_tokens": 1346,
+      "output_tokens": 1595496,
+      "cache_read_input_tokens": 220448269,
+      "cache_creation_input_tokens": 4722168
     }
   },
   "tools": {
-    "Bash": 769,
+    "Bash": 926,
     "SendMessage": 8,
+    "ToolSearch": 7,
     "Write": 7,
     "Read": 6,
-    "ToolSearch": 5,
-    "TaskStop": 2,
+    "TaskStop": 4,
     "Agent": 1,
     "ListAgents": 1
   },
@@ -163,24 +163,38 @@
     {
       "index": 8,
       "started": "2026-12-24T00:58:25.857Z",
-      "ended": "2026-12-24T01:01:52.415Z",
+      "ended": "2026-12-24T01:48:19.445Z",
       "turns": 0,
-      "api_calls": 9,
+      "api_calls": 71,
       "usage": {
-        "input_tokens": 18,
-        "output_tokens": 22267,
-        "cache_read_input_tokens": 1789163,
-        "cache_creation_input_tokens": 237167
+        "input_tokens": 144,
+        "output_tokens": 203775,
+        "cache_read_input_tokens": 30217379,
+        "cache_creation_input_tokens": 542518
       },
-      "peak_context_tokens": 258718
+      "peak_context_tokens": 564069
+    },
+    {
+      "index": 9,
+      "started": "2026-12-24T01:48:20.653Z",
+      "ended": "2026-12-24T02:26:53.245Z",
+      "turns": 0,
+      "api_calls": 82,
+      "usage": {
+        "input_tokens": 166,
+        "output_tokens": 115141,
+        "cache_read_input_tokens": 24395914,
+        "cache_creation_input_tokens": 412303
+      },
+      "peak_context_tokens": 433854
     }
   ],
   "log": {
-    "sha256": "cf6c98d8ea8539bae876ea9d0c114bdf36d1ff35b3c7fd0a0763359dacf2f8a7",
-    "bytes": 8883766,
-    "lines": 5525,
+    "sha256": "c3fcbac3d2cbe6d69945f4e7d95d1247086bea542eb6571f5ac474ca6763817a",
+    "bytes": 10521030,
+    "lines": 6609,
     "gzip_bytes": null,
-    "cutId": "34dd75f06d9d09a701f96f7acfebf2d40a2fdb4981e13cb7f86627ea3afd9599",
+    "cutId": "e0b0dff3d13427beae1885dcb643d9f3717f5734b5a54b5009e5289263a2d0b4",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -303,6 +317,14 @@
       "summary": "Say again when the daily backup is late",
       "body": "The backup got a second function called known when it learned about compressed histories. That hid the one that lists the copies on this machine, so python3 factory now could only say that it cannot check the daily backup. No test noticed, since they replace that function. The newer one is now called confirmed, and a test asks for the copies through the real one.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "cf6c98d8ea8539bae876ea9d0c114bdf36d1ff35b3c7fd0a0763359dacf2f8a7"
+    },
+    {
+      "change_id": "tvvyrsrpxtuotlzmvzlrrororulrlyww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the shared journal like a checkout's history",
+      "body": "The journal that all checkouts share, itl work, had a storage of its own: a file for each 512 entries, one sync per request, and one request per write. So 32 programs that wrote at once got 176 requests a second, and some waited 1.3 seconds. It now has the second format of a checkout's history, without payloads, and one storage core keeps both. A Subject in past.rs says what is different about each.\n\nRequests that wait at the same moment share their two syncs. On the data disk 32 writers now get 2,416 requests a second and wait 58 ms at most, and on the busy system disk 588 instead of 59. A single writer takes 2.6 instead of 3.9 ms on the data disk, and 8.1 instead of 7.4 on the system disk, because of the second sync. itl work apply --stream and Work.writer() in Python keep one program open for many requests, 1.0 ms each.\n\nitl work upgrade moves the journal of an older itl. The entries, heads and answers stay the same, the old files stay in journal-1, and no older itl can use the journal after that. itl work pack compresses the older part. Older backups can still be checked and restored. Nothing uses the shared journal yet except a private trial, which needs the upgrade once this is installed.\n\nA new table for lookups is now made without a lock, and the next writer goes on from it. Whoever made one had waited up to 1.4 seconds for the lock just to put it in place. This also helps the history of a checkout. The daily backup no longer keeps the lock of a shared journal while it compresses it.\n\nChecked with 149,218 simulated power cuts, with 42,000 requests of up to 48 programs of which a fifth were killed, with 4,137 comparisons with the installed itl in each of three forms, and by moving journals that the installed itl wrote, also while it was writing. The simulator found three mistakes: a half-done rename stopped the upgrade, a new journal had an empty second slot, and a program that ended early lost its message in both Python clients. All are fixed and have tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c3fcbac3d2cbe6d69945f4e7d95d1247086bea542eb6571f5ac474ca6763817a"
     }
   ],
   "logs": {
@@ -420,6 +442,15 @@
       "lines": 5525,
       "gzip_bytes": null,
       "cutId": "34dd75f06d9d09a701f96f7acfebf2d40a2fdb4981e13cb7f86627ea3afd9599",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "c3fcbac3d2cbe6d69945f4e7d95d1247086bea542eb6571f5ac474ca6763817a": {
+      "url": null,
+      "bytes": 10521030,
+      "lines": 6609,
+      "gzip_bytes": null,
+      "cutId": "e0b0dff3d13427beae1885dcb643d9f3717f5734b5a54b5009e5289263a2d0b4",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
       "generation": 1
     }

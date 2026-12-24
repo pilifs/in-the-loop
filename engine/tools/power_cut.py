@@ -150,6 +150,22 @@ def started(place, events):
         place.itl(*step.args, text=step.text)
 
 
+def older(place):
+    """What an older itl left: all entries in the first segment of the folder `journal`."""
+    started(place, 5)
+    [events] = place.tops[1].rglob("events")
+    data, folder = events.read_bytes(), events.parent / "journal/0000000000000000"
+    size = int.from_bytes(data[:4], "little")
+    base = json.dumps([0, {"parent": data[4 + size:68 + size].decode(), "start": 0, "checkpoint": None}], separators=(",", ":")).encode()
+    digest = hashlib.sha256(base).hexdigest()
+    folder.mkdir(parents=True)
+    (folder / "events").write_bytes(b"ITLSEG01" + len(base).to_bytes(4, "little") + base + digest.encode() + data)
+    (folder.parent / "CURRENT").write_text(json.dumps({"number": 0, "sha256": digest}, separators=(",", ":")))
+    shutil.rmtree(events.parent / "rows-3")
+    for name in ("events", "ends"):
+        (events.parent / name).unlink()
+
+
 def without_rows(place):
     started(place, 40)
     for rows in place.tops[1].rglob("rows-*"):
@@ -197,6 +213,9 @@ TURN = Step("history", "downgrade", proof=lambda place: place.events() >= 2, aga
 PACK = Step("history", "pack", "--free", proof=lambda place: json.loads(place.itl("history", "--json"))["packs"] > 0 and place.events() >= 2)
 
 
+COMPRESS = Step("pack", "--free", proof=lambda place: json.loads(place.itl("audit"))["packs"] > 0)
+
+
 def many(name, count):
     return noted(*(f"{name}/{n}" for n in range(count)))
 
@@ -206,10 +225,14 @@ SCENARIOS = {
     "write": (lambda place: started(place, 2), lambda: [request("r", event("e")), request("s", event("f"))]),
     "init": (lambda place: None, lambda: [INIT, UPDATE, request("first", event("e"))]),
     "writes": (lambda place: started(place, 5), lambda: list(writes())),
-    # The 512th entry seals the segment and packs the rows.
+    # The rows of 512 entries go to a table.
     "rotate": (lambda place: started(place, 500), lambda: list(writes())),
+    # The older part compressed, twice.
+    "pack": (lambda place: started(place, 110), lambda: [COMPRESS, *(request(f"m{n}", *(event(f"m{n}-{i}") for i in range(90))) for n in range(2)), COMPRESS, request("after", event("a"))]),
     "rebuild": (without_rows, lambda: [request("after", event("a"))]),
     "restore": (restoring, None),
+    # From the format of an older itl.
+    "upgrade": (older, lambda: [Step("upgrade", proof=named), request("after", event("a"))]),
     "checkout/first": (lambda place: None, lambda: [noted("a"), noted("b")]),
     "checkout/append": (lambda place: notes(place, noted("x"), noted("y")), lambda: [noted("a"), noted("b", "c", size=60)]),
     # The rows of so many events go to a table.

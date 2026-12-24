@@ -97,6 +97,25 @@ fn a_history_goes_on_from_whatever_a_power_cut_left() {
     }
 }
 
+/// After a failed sync everybody sees the new slot, and the disk still has what was there before. If a power cut then tears
+/// the next one, only that says how far the history goes. It has to say something from the beginning.
+#[test]
+fn a_new_history_survives_a_lost_slot_and_a_torn_one() {
+    let temp = Temp::new();
+    let dir = history(&temp, 0);
+    let first = bytes(&dir, "ends");
+    for n in [20, 21] { event(&dir, n).unwrap(); }
+    let (mut slots, turns) = (bytes(&dir, "ends"), Ends::load(&dir).unwrap().turns() as usize);
+    let (head, torn) = (reader(&dir).head().unwrap().clone(), SLOT * (turns % 2));
+    assert_eq!(turns, 2);
+    slots[SLOT - torn..][..SLOT].copy_from_slice(&first[SLOT - torn..][..SLOT]);
+    slots[torn + 90..][..SLOT - 90].fill(0);
+    fs::write(dir.join("ends"), slots).unwrap();
+    drop(writer(&dir));
+    assert_eq!(reader(&dir).head(), Some(&head));
+    agree(&dir, &reader(&dir));
+}
+
 #[test]
 fn what_was_confirmed_is_never_cut() {
     let temp = Temp::new();

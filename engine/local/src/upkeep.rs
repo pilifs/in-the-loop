@@ -1,4 +1,4 @@
-//! Change how a checkout's history is stored. Its groups, heads and payloads
+//! Change how a journal is stored. Its groups, heads and payloads
 //! stay the same. The tip decides which format is in use, so its new name is
 //! the moment of that change, and an interruption leaves one of the two. The
 //! confirmed ends decide which part is packed, in the same way.
@@ -6,7 +6,8 @@
 //! All of this takes the folder of a history, see [Store::location]. So it
 //! also works for a checkout that is gone.
 use super::{
-    pack, payload::{self, Digest, Payloads}, private, reached, Access, Ends, Fence, Head, Lookup, Part, Pause, Result, Store, Tip, PARTS, PATIENT,
+    busy_lock, pack, past::{self, stream, Subject}, payload::{self, Digest, Payloads}, private, reached, rows, Access, Ends, Fence, Head, Lookup, Part,
+    Pause, Result, Store, Tip, PARTS, PATIENT,
 };
 use itl_engine::journal::tail;
 use itl_standard::Archive;
@@ -60,7 +61,7 @@ pub fn state(dir: &Path) -> Result<State> {
     if format == Some(2) {
         let ends = Ends::load(dir)?;
         packs = ends.packs.len();
-        for path in unused(dir, &ends)?.into_iter().chain(repeated(dir, &store.payloads)?.into_iter().map(|digest| payload::own(dir, digest))) {
+        for path in unused::<Archive>(dir, &ends)?.into_iter().chain(repeated(dir, &store.payloads)?.into_iter().map(|digest| payload::own(dir, digest))) {
             spare += path.metadata()?.len();
         }
     }
@@ -78,8 +79,8 @@ pub fn state(dir: &Path) -> Result<State> {
     Ok(State { format, records: head.map_or(0, |head| head.next), head: head.map(|head| head.sha256.clone()), files, bytes, spare, packs, rows })
 }
 
-/// The files of a history in the second format that its ends do not name any more.
-fn unused(dir: &Path, ends: &Ends) -> Result<Vec<PathBuf>> {
+/// The files of a journal in the second format that its ends do not name any more.
+fn unused<S: Subject>(dir: &Path, ends: &Ends) -> Result<Vec<PathBuf>> {
     let used: HashSet<_> = PARTS.iter().map(|part| ends.file(*part)).chain(ends.packs.iter().map(pack::Pack::name)).collect();
     let mut found = Vec::new();
     for file in fs::read_dir(dir)? {
@@ -87,7 +88,7 @@ fn unused(dir: &Path, ends: &Ends) -> Result<Vec<PathBuf>> {
         let name = file.file_name().to_string_lossy().into_owned();
         let ours = name.split_once('-').map_or(name.as_str(), |(kind, _)| kind);
         // An older itl still looks for the first one, so a short one with the header stays.
-        if !matches!(ours, "events" | "payloads" | "pack") || used.contains(&name) || name == "events" && file.metadata()?.len() <= first(dir)?.len() as u64 { continue; }
+        if !matches!(ours, "events" | "payloads" | "pack") || used.contains(&name) || name == "events" && file.metadata()?.len() <= first::<S>(dir)?.len() as u64 { continue; }
         found.push(file.path());
     }
     found.sort();
@@ -106,10 +107,7 @@ fn repeated(dir: &Path, payloads: &Payloads) -> Result<Vec<Digest>> {
 }
 
 /// How `events` begins.
-fn first(dir: &Path) -> Result<Vec<u8>> {
-    let stream = dir.file_name().and_then(|name| name.to_str()).ok_or("missing stream ID")?;
-    Ok(tail::beginning(Archive::identity(stream), &Archive)?.0)
-}
+fn first<S: Subject>(dir: &Path) -> Result<Vec<u8>> { Ok(tail::beginning(S::identity(stream(dir)?), &S::RULE)?.0) }
 
 /// Each payload that the history names, in the order in which it does. Thousands of events can share one.
 fn named(store: &Store) -> Vec<Digest> {
@@ -194,7 +192,7 @@ impl Whole {
     /// Everything is there for the other format. This tip makes it count.
     fn switch(self, dir: &Path, tip: &impl Serialize) -> Result<Head> {
         // The rows say where the payloads are, so none may be left for the other format.
-        super::lookup::forget(dir)?;
+        past::forget::<Archive>(dir)?;
         File::open(dir)?.sync_all()?;
         reached("prepared")?;
         let (temp, text) = (dir.join(format!("tip-{}", super::fresh()?)), serde_json::to_vec(tip)?);
@@ -215,7 +213,7 @@ pub fn upgrade(dir: &Path) -> Result<Head> {
     // Whoever went back to the first format can have stopped before that was synced. Then the files of the second one still count.
     File::open(dir)?.sync_all()?;
     clear(dir)?;
-    Ends::begin(dir, &checked.store.stream, checked.head.clone(), checked.events)?;
+    Ends::begin(dir, checked.head.clone(), checked.events, Some(payload::header(&checked.store.stream)?))?;
     let fence = Fence { head: checked.head.clone(), pending: vec![], format: 2 };
     checked.switch(dir, &fence)
 }
@@ -256,17 +254,11 @@ fn write_new(dir: &Path, name: &str, write: impl FnOnce(&mut File) -> io::Result
     Ok(payload::install(&dir.join(format!("new-{}", super::fresh()?)), &dir.join(name), write)?)
 }
 
-/// The confirmed ends as they are now. Until this is dropped, nobody else can change them.
-struct Held { store: Store }
-
-impl Held {
-    fn new(dir: &Path) -> Result<Self> {
-        let store = Store::open(dir.to_owned(), true, PATIENT)?;
-        if !matches!(store.access, Access::Writer { ends: Some(_), .. }) { return Err("only a history in the second format can be compressed, see itl history upgrade".into()); }
-        Ok(Self { store })
-    }
-
-    fn ends(&self) -> &Ends { match &self.store.access { Access::Writer { ends: Some(ends), .. } => ends, _ => unreachable!("checked") } }
+/// The confirmed ends as they are now. Until the lock is dropped, nobody else can change them.
+fn held<S: Subject>(dir: &Path) -> Result<(File, Ends)> {
+    let lock = busy_lock(dir, true, PATIENT)?;
+    let ends = S::ends(dir)?.ok_or("only a history in the second format can be compressed, see itl history upgrade")?;
+    Ok((lock, ends.settled::<S>(dir)?))
 }
 
 /// Compress all but the newest part of a history in the second format. What
@@ -274,22 +266,30 @@ impl Held {
 pub fn pack(dir: &Path) -> Result<Head> {
     let _alone = alone(dir)?;
     adopt(dir)?;
-    let (stream, ends, parts) = {
-        let held = Held::new(dir)?;
-        let [events, payloads] = PARTS.map(|part| held.ends().part(dir, part));
-        (held.store.stream.clone(), held.ends().clone(), [events?, payloads?])
-    };
-    let Some(packs) = pack::compress(dir, &stream, &ends.packs, &parts)? else { return Ok(ends.head) };
+    compress::<Archive>(dir)
+}
+
+/// The same for any journal, without what its first format left. One at a time.
+pub(super) fn pack_only<S: Subject>(dir: &Path) -> Result<Head> {
+    let _alone = alone(dir)?;
+    compress::<S>(dir)
+}
+
+fn compress<S: Subject>(dir: &Path) -> Result<Head> {
+    let (lock, ends) = held::<S>(dir)?;
+    let parts = ends.parts().iter().map(|part| ends.part(dir, *part)).collect::<Result<Vec<_>>>()?;
+    drop(lock);
+    let Some(packs) = pack::compress(dir, stream(dir)?, &ends.packs, &parts)? else { return Ok(ends.head) };
     reached("compressed")?;
     // Only now nobody else may write, for as long as it takes to begin two new files.
-    let held = Held::new(dir)?;
-    if held.ends().packs != ends.packs { return Err("the compressed parts changed meanwhile".into()); }
-    Ok(held.ends().lay_out(dir, packs)?.head)
+    let (_lock, now) = held::<S>(dir)?;
+    if now.packs != ends.packs { return Err("the compressed parts changed meanwhile".into()); }
+    Ok(now.lay_out(dir, packs)?.head)
 }
 
 /// Move the payloads that were recorded in the first format to the file for all of them, in the order of the history.
 fn adopt(dir: &Path) -> Result<()> {
-    drop(Held::new(dir)?);
+    drop(held::<Archive>(dir)?);
     if !fs::read_dir(dir)?.any(|file| file.is_ok_and(|file| file.file_name().to_string_lossy().starts_with("data-"))) { return Ok(()); }
     let store = Store::lock_live(dir.to_owned())?.indexed()?.0;
     let (mut size, mut next) = (0, Vec::new());
@@ -299,33 +299,44 @@ fn adopt(dir: &Path) -> Result<()> {
         next.push(digest);
         // Others wait while this is written.
         if size >= 16 << 20 || next.len() == 2000 {
-            Lookup::add_to(dir.to_owned(), PATIENT)?.adopt(&next)?;
+            Lookup::add_to(dir, PATIENT)?.adopt(&next)?;
             (size, next) = (0, vec![]);
         }
     }
-    Lookup::add_to(dir.to_owned(), PATIENT)?.adopt(&next)
+    Lookup::add_to(dir, PATIENT)?.adopt(&next)
 }
 
 /// Remove the files whose content the packs or the file for all payloads have
 /// too, once that is checked. Returns how many bytes they had.
 pub fn free(dir: &Path) -> Result<u64> {
+    remove::<Archive>(dir, |ends| {
+        let payloads = Payloads::second(dir, ends)?;
+        let repeated = repeated(dir, &payloads)?;
+        at_once(8, &repeated, |digest| payloads.load(*digest).map(drop))?;
+        Ok(repeated.into_iter().map(|digest| payload::own(dir, digest)).collect())
+    })
+}
+
+/// The same for any journal, with `others` that it does not need.
+pub(super) fn remove<S: Subject>(dir: &Path, others: impl FnOnce(&Ends) -> Result<Vec<PathBuf>>) -> Result<u64> {
     let _alone = alone(dir)?;
     // Check first, since this takes longer. What is confirmed cannot change.
-    let (stream, ends) = { let held = Held::new(dir)?; (held.store.stream.clone(), held.ends().clone()) };
-    pack::check(dir, &stream, &ends.packs, 0)?;
-    let payloads = Payloads::second(dir, &ends)?;
-    let repeated = repeated(dir, &payloads)?;
-    at_once(8, &repeated, |digest| payloads.load(*digest).map(drop))?;
+    let (lock, ends) = held::<S>(dir)?;
+    drop(lock);
+    pack::check(dir, stream(dir)?, &ends.packs, 0)?;
+    let others = others(&ends)?;
 
-    let held = Held::new(dir)?;
-    if held.ends().packs != ends.packs { return Err("the compressed parts changed meanwhile".into()); }
+    let (_lock, now) = held::<S>(dir)?;
+    if now.packs != ends.packs { return Err("the compressed parts changed meanwhile".into()); }
     // A power cut can take the last write of the ends back, and with it what they name.
-    let ends = held.ends().again(dir)?;
+    let ends = now.again(dir)?;
     let mut freed = 0;
-    for path in unused(dir, &ends)?.into_iter().chain(repeated.into_iter().map(|digest| payload::own(dir, digest))) {
+    for path in unused::<S>(dir, &ends)?.into_iter().chain(others) {
         freed += path.metadata()?.len();
-        if path.ends_with("events") { write_new(dir, "events", |file| file.write_all(&first(dir).map_err(other)?))?; } else { fs::remove_file(path)?; }
+        if path.ends_with("events") { write_new(dir, "events", |file| file.write_all(&first::<S>(dir).map_err(other)?))?; } else { fs::remove_file(path)?; }
     }
+    // With both locks nobody else is making one of these.
+    rows::sweep(dir, None)?;
     File::open(dir)?.sync_all()?;
     Ok(freed)
 }

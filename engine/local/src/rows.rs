@@ -1,7 +1,7 @@
 //! Rows that follow from a journal, so that a request reads a few of them and
 //! not the whole history. Sorted tables hold most rows, and a log holds what
 //! changed since the last table. All of it can be made again from the journal.
-use super::{fresh, payload};
+use super::fresh;
 use itl_engine::{digest_hex, journal::Head, sha256};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::value::{to_raw_value, RawValue};
@@ -20,10 +20,14 @@ pub enum Trouble {
     Setup(String),
     /// Other processes held the lock for too long.
     Busy,
+    /// Another process was going to do this and stopped, so nobody knows yet whether it is done.
+    Unsure(String),
     /// Something that follows from the journal is damaged. It can be made again.
     Rows(String),
     /// The history itself is damaged or incomplete.
     Journal(String),
+    /// Something was recorded, and now it is not there.
+    Missing,
     Io(io::Error),
 }
 
@@ -34,8 +38,10 @@ impl std::fmt::Display for Trouble {
         match self {
             Self::Setup(why) => f.write_str(why),
             Self::Busy => f.write_str("other processes kept the journal busy"),
+            Self::Unsure(why) => f.write_str(why),
             Self::Rows(why) => write!(f, "damaged rows: {why}"),
             Self::Journal(why) => write!(f, "damaged journal: {why}"),
+            Self::Missing => write!(f, "damaged journal: {}", crate::ends::Missing),
             Self::Io(e) => e.fmt(f),
         }
     }
@@ -56,10 +62,16 @@ impl From<io::Error> for Trouble {
 
 impl From<Box<dyn std::error::Error>> for Trouble {
     fn from(e: Box<dyn std::error::Error>) -> Self {
-        match e.downcast::<TryLockError>().map(|e| *e) {
-            Ok(TryLockError::WouldBlock) => Self::Busy,
-            Ok(TryLockError::Error(e)) => Self::Io(e),
-            Err(e) => match e.downcast::<io::Error>() { Ok(e) => (*e).into(), Err(e) => Self::Setup(e.to_string()) },
+        if e.is::<crate::Busy>() { return Self::Busy; }
+        if e.is::<crate::waiting::Unsure>() || e.is::<crate::Unfinished>() { return Self::Unsure(e.to_string()); }
+        if e.is::<crate::ends::Missing>() { return Self::Missing; }
+        match e.downcast::<Self>().or_else(|e| e.downcast::<io::Error>().map(|e| Box::new((*e).into()))) {
+            Ok(trouble) => *trouble,
+            Err(e) => match e.downcast::<TryLockError>().map(|e| *e) {
+                Ok(TryLockError::WouldBlock) => Self::Busy,
+                Ok(TryLockError::Error(e)) => Self::Io(e),
+                Err(e) => Self::Setup(e.to_string()),
+            },
         }
     }
 }
@@ -111,12 +123,15 @@ pub(crate) fn load<T: DeserializeOwned>(path: &Path) -> Result<T> {
     unseal(&read_file(path).map_err(|e| Trouble::Rows(format!("cannot read the tip: {e}")))?)
 }
 
-/// Replace the tip in a folder of rows.
-pub(crate) fn save(rows: &Path, tip: &impl Serialize) -> Result<()> {
+/// Replace the tip in a folder of rows, or another small file there.
+pub(crate) fn save(rows: &Path, name: &str, tip: &impl Serialize) -> Result<()> {
     let text = seal(tip)?;
-    payload::install(&rows.join(format!("new-{}", fresh()?)), &rows.join("tip"), |file| file.write_all(&text))?;
+    crate::payload::install(&rows.join(format!("new-{}", fresh()?)), &rows.join(name), |file| file.write_all(&text))?;
     Ok(File::open(rows)?.sync_all()?)
 }
+
+/// Whoever makes a table locks this file.
+pub(crate) fn lock(rows: &Path) -> io::Result<File> { open(&rows.join("lock"), true) }
 
 /// Save sorted rows as a new table.
 pub(crate) fn table(rows: &Path, sorted: impl Iterator<Item = Result<Pair>>) -> Result<Option<Listing>> {
@@ -211,6 +226,20 @@ impl Layers {
     /// All rows in order, the newest version of each.
     pub fn all(&self) -> Result<impl Iterator<Item = Result<Pair>> + '_> {
         Ok(table::merge(self.sources(0)?).filter(|row| !matches!(row, Ok((_, None)))))
+    }
+
+    /// The first row that is not the same in others.
+    pub fn differs(&self, others: &Self) -> Result<Option<String>> {
+        let mut others = others.all()?;
+        for row in self.all()? {
+            let (key, cell) = row?;
+            let same = match others.next().transpose()? {
+                Some((other, there)) => other == key && there.as_ref().map(|cell| cell.get()) == cell.as_ref().map(|cell| cell.get()),
+                None => false,
+            };
+            if !same { return Ok(Some(key)); }
+        }
+        Ok(others.next().transpose()?.map(|(key, _)| key))
     }
 
     /// The recent rows and those of the tables from `first`, newest first.

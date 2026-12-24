@@ -10,7 +10,7 @@ use crate::{
     facts::{in_order, one_form, time}, json::digest, model::{Actor, Basis, Call, Input, Kind, Outcome, Plain, Role, There, Who}, rows::State,
 };
 use serde::{Deserialize, Deserializer, Serialize};
-use serde_json::{Map, Value};
+use serde_json::{value::{to_raw_value, RawValue}, Map, Value};
 use std::collections::BTreeMap;
 
 /// Changes to make together, or not at all.
@@ -416,7 +416,28 @@ impl Request {
         self.changes.iter().enumerate().try_for_each(|(i, ask)| ask.check().map_err(|why| format!("change {i}: {why}")))
     }
 
-    pub(crate) fn digest(&self) -> String {
+    /// All of it, for another program that carries it out. Only what itl sets
+    /// itself is not in there.
+    pub fn text(&self) -> String {
+        #[derive(Serialize)]
+        struct Text<'a> {
+            id: &'a str, #[serde(skip_serializing_if = "Option::is_none")] by: &'a Option<Actor>, code: &'a Option<String>,
+            expect: &'a Option<String>, changes: Vec<Box<RawValue>>,
+        }
+        /// A change with what its encoding leaves out.
+        #[derive(Serialize)]
+        struct Whole<'a, T> { occurred: &'a Option<String>, actor: &'a Actor, #[serde(flatten)] rest: &'a T }
+        fn raw(change: impl Serialize) -> Box<RawValue> { to_raw_value(&change).expect("a change always encodes") }
+        let changes = self.changes.iter().map(|ask| match ask {
+            Ask::Record(rest) => raw(BTreeMap::from([("record", Whole { occurred: &rest.occurred, actor: &rest.actor, rest })])),
+            Ask::Issue(rest) => raw(BTreeMap::from([("issue", Whole { occurred: &rest.occurred, actor: &rest.actor, rest })])),
+            ask => raw(ask),
+        }).collect();
+        serde_json::to_string(&Text { id: &self.id, by: &self.by, code: &self.code, expect: &self.expect, changes }).expect("a request always encodes")
+    }
+
+    /// The same for each repeat, whoever sends it.
+    pub fn digest(&self) -> String {
         let changes: Vec<_> = self.changes.iter().filter(|ask| !matches!(ask, Ask::Check(_))).collect();
         digest(&[&self.id, &serde_json::to_string(&changes).expect("a request always encodes")])
     }

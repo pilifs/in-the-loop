@@ -1,10 +1,10 @@
 //! Work that every checkout of a repository shares. The commands print JSON,
 //! and none goes on as if a change was recorded when it was not.
-use super::{events::{check_integers, hooks::{asker, left_out, switched_off, Asker}}, Result};
+use super::{events::{check_integers, hooks::{asker, left_out, switched_off, Asker}, lines}, Result};
 use itl_local::{fresh, work::{verify, Applied, Shared, Start, Trouble}};
 use itl_work::{Actor, Basis, Call, Failed, Fault, Filter, Names, Question, Request, Told, Who};
 use serde_json::{json, Map, Value};
-use std::{env, io::{self, IsTerminal, Read, Write}, path::Path, time::{SystemTime, UNIX_EPOCH}};
+use std::{collections::VecDeque, env, io::{self, IsTerminal, Read, Write}, path::Path, time::{SystemTime, UNIX_EPOCH}};
 
 mod kinds;
 
@@ -23,6 +23,7 @@ const HELP: &str = r#"itl work  ·  events, work and commands shared by every ch
   Change   Prints {"request", "head", "repeated", "replies"}. A reply's "changed" is false if it was already so.
     itl work apply                      Read one JSON request from stdin. Make all its changes or none.
                                         itl work apply --help lists the changes
+        --stream                        Read a request from each line, and print one line about each. For many requests
     itl work claim CONSUMER --seconds N [--limit N | --event ID | --group KEY]
                                         Take the oldest due work. "work" is empty if there is none. --group also
                                         takes all due work with the same kind, item or value of the declared KEY
@@ -63,6 +64,10 @@ const HELP: &str = r#"itl work  ·  events, work and commands shared by every ch
 
   Keep
     itl work audit                      Reread the whole history and compare everything derived from it
+    itl work pack [--free]              Compress the older part. Others can go on meanwhile. --free then removes the
+                                        files that this repeats, once it has checked the compressed ones
+    itl work upgrade                    Move the journal of an older itl to the present format. After that no older
+                                        itl can use it. Its files stay in journal-1 beside the new ones
     itl work backup DIRECTORY           Copy the journal into a private folder and check the copy
     itl work verify BACKUP              Check a backup. Compare its head with one you kept
     itl work restore BACKUP [--by WHO]  Bring a backup back where no journal exists. It starts paused
@@ -79,6 +84,8 @@ const REQUEST: &str = r#"itl work apply  ·  make all changes of one request or 
 
   Repeat a request with the same ID after exit 7, and it happens once. "expect" refuses it if anything was recorded since.
   A kind of event is declared in a file, not here. See itl work kinds in itl work --help.
+  With --stream each line is a request, and one line answers it: what the command prints, or {"request", "error", "status"}
+  with the exit code that the request alone would have. Lines that are there at the same time are written together.
   Only "id" and "changes" are needed if itl knows the agent that runs the command. With ITL_HOOKS=off it names nobody by
   itself. Then "by" is needed too. To use the current agent, give exactly "by": {"kind": "agent"}.
   This shorthand applies only to "by". An event still needs its own "actor" as described below.
@@ -161,7 +168,10 @@ fn unreadable(e: &serde_json::Error) -> Failure {
 fn usage<T>(text: impl std::fmt::Display) -> Result<T> { fail(2, format!("{text}. See itl work --help")) }
 
 fn trouble(trouble: Trouble) -> Failure {
-    let code = match trouble { Trouble::Busy | Trouble::Io(_) => 7, Trouble::Setup(_) | Trouble::Rows(_) | Trouble::Journal(_) => 2 };
+    let code = match trouble {
+        Trouble::Busy | Trouble::Unsure(_) | Trouble::Io(_) => 7,
+        Trouble::Setup(_) | Trouble::Rows(_) | Trouble::Journal(_) | Trouble::Missing => 2,
+    };
     Failure { code, text: trouble.to_string() }
 }
 
@@ -285,10 +295,12 @@ fn caught_up() -> Result<Shared> {
     Ok(shared)
 }
 
-fn print(value: &impl serde::Serialize) -> Result<()> {
+fn print(value: &impl serde::Serialize) -> Result<()> { print_to(&mut io::stdout(), value) }
+
+fn print_to(output: &mut impl Write, value: &impl serde::Serialize) -> Result<()> {
     let mut text = serde_json::to_vec(value)?;
     text.push(b'\n');
-    Ok(io::stdout().write_all(&text)?)
+    Ok(output.write_all(&text)?)
 }
 
 fn warn(warning: Option<String>) {
@@ -303,18 +315,80 @@ fn again(id: &str, failure: Failure) -> Failure {
     }
 }
 
-fn record(mut request: Request) -> Result<Applied> {
+/// Send a request, tell what came of it, and only then do what upkeep there is.
+fn record(mut request: Request, tell: impl FnOnce(Applied) -> Result<()>) -> Result<()> {
     (request.call, request.itl) = (call(), version());
-    let mut applied = shared()?.apply_with_clock(&request, now).map_err(|failed| again(&request.id, refused(failed)))?;
+    let mut writer = shared()?.writer();
+    let mut applied = writer.one(&request, now).map_err(|failed| again(&request.id, refused(failed)))?;
     warn(applied.warning.take());
-    Ok(applied)
+    tell(applied)?;
+    warn(writer.upkeep());
+    Ok(())
+}
+
+fn said(id: &str, Applied { replies, repeated, head, .. }: Applied) -> Value {
+    json!({"request": id, "head": head, "repeated": repeated, "replies": replies})
 }
 
 fn apply(request: Request) -> Result<()> {
     let id = request.id.clone();
-    let Applied { replies, repeated, head, .. } = record(request)?;
-    print(&json!({"request": id, "head": head, "repeated": repeated, "replies": replies}))
-        .map_err(|e| again(&id, Failure { code: 7, text: format!("recorded, but the reply was lost: {e}") }).into())
+    record(request, |applied| {
+        print(&said(&id, applied)).map_err(|e| again(&id, Failure { code: 7, text: format!("recorded, but the reply was lost: {e}") }).into())
+    })
+}
+
+/// A request as somebody wrote it.
+fn asked(bytes: &[u8]) -> std::result::Result<Request, Failure> {
+    let mut request: Request = serde_json::from_slice(bytes).map_err(|e| unreadable(&e))?;
+    check_integers(bytes).map_err(|e| Failure { code: 3, text: e.to_string() })?;
+    // The files are reviewed like code, so there is no way around them.
+    if request.changes.iter().any(|ask| matches!(ask, itl_work::Ask::Declare(_))) {
+        return Err(Failure { code: 3, text: "declare a kind in .itl/events, and copy it into the journal with `itl work kinds update`".into() });
+    }
+    // A program can leave out who asks if it runs for an agent that
+    // itl knows, or say no more than that it does.
+    request.by = match request.by.take() {
+        Some(Actor { kind: Who::Agent, client: None, id: None, known: None }) =>
+            Some(agent().map_err(|why| Failure { code: 3, text: format!("by: {why}") })?),
+        Some(stated) => Some(stated),
+        None if switched_off() => return Err(Failure {
+            code: 3, text: r#"with ITL_HOOKS=off, say who asks in "by". {"kind": "agent"} is the agent that runs this command"#.into(),
+        }),
+        None => found(),
+    };
+    Ok(request)
+}
+
+/// Answer one request per line until the input ends.
+fn apply_stream() -> Result<()> {
+    let (call, mut output) = (call(), io::stdout().lock());
+    let mut open: Option<(Shared, itl_local::work::Writer)> = None;
+    lines(|| Failure { code: 3, text: LARGE.into() }.into(), |lines| {
+        // The repository can have got another journal since.
+        let shared = shared()?;
+        if open.as_ref().is_none_or(|(old, _)| old.path() != shared.path()) { let writer = shared.writer(); open = Some((shared, writer)); }
+        let (_, writer) = open.as_mut().expect("just opened");
+        let mut waiting: VecDeque<_> = lines.into_iter().map(|line| {
+            let id = serde_json::from_slice(line).ok().and_then(|line: Value| line["id"].as_str().map(str::to_owned));
+            (id, asked(line).map(|request| Request { call: call.clone(), itl: version(), ..request }))
+        }).collect();
+        while !waiting.is_empty() {
+            // The answers keep the order of the lines, so what cannot be read is refused in its turn.
+            let ready: Vec<_> = waiting.iter().map_while(|(_, request)| request.as_ref().ok().cloned()).collect();
+            let mut answers = if ready.is_empty() { vec![] } else { writer.apply(&ready, now).map_err(trouble)? };
+            let refusals = if ready.is_empty() { 1 } else { answers.len() };
+            for (id, request) in waiting.drain(..refusals) {
+                let answer = match request {
+                    Err(failure) => Err(failure),
+                    Ok(request) => answers.remove(0).map_err(refused).map(|mut applied| { warn(applied.warning.take()); said(&request.id, applied) }),
+                };
+                print_to(&mut output, &answer.unwrap_or_else(|Failure { code, text }| json!({"request": id, "error": text, "status": code})))?;
+            }
+        }
+        output.flush()?;
+        warn(writer.upkeep());
+        Ok(())
+    })
 }
 
 /// Send one change that was given as command-line options.
@@ -398,14 +472,14 @@ struct Answers {
     answers: Vec<Told>,
 }
 
-fn stdin<T: serde::de::DeserializeOwned>() -> Result<T> {
+const LARGE: &str = "a request holds at most 8 MiB";
+
+fn stdin() -> Result<Vec<u8>> {
     const MAX: u64 = 8 * 1024 * 1024;
     let mut bytes = Vec::new();
     io::stdin().take(MAX + 1).read_to_end(&mut bytes)?;
-    if bytes.len() as u64 > MAX { return fail(3, "a request holds at most 8 MiB"); }
-    let request = serde_json::from_slice(&bytes).map_err(|e| unreadable(&e))?;
-    check_integers(&bytes).map_err(|e| Failure { code: 3, text: e.to_string() })?;
-    Ok(request)
+    if bytes.len() as u64 > MAX { return fail(3, LARGE); }
+    Ok(bytes)
 }
 
 pub fn run(args: &[&str]) -> Result<()> {
@@ -430,30 +504,19 @@ pub fn run(args: &[&str]) -> Result<()> {
             let (shared, new) = Shared::init(&here()?, how).map_err(trouble)?;
             print(&json!({"id": shared.id(), "path": shared.path().to_string_lossy(), "new": new}))
         }
-        "apply" => {
-            if !rest.is_empty() { return usage("apply reads its request from stdin"); }
-            let mut request: Request = stdin()?;
-            // The files are reviewed like code, so there is no way around them.
-            if request.changes.iter().any(|ask| matches!(ask, itl_work::Ask::Declare(_))) {
-                return fail(3, "declare a kind in .itl/events, and copy it into the journal with `itl work kinds update`");
-            }
-            // A program can leave out who asks if it runs for an agent that
-            // itl knows, or say no more than that it does.
-            request.by = match request.by.take() {
-                Some(Actor { kind: Who::Agent, client: None, id: None, known: None }) =>
-                    Some(agent().map_err(|why| Failure { code: 3, text: format!("by: {why}") })?),
-                Some(stated) => Some(stated),
-                None if switched_off() => return fail(3, r#"with ITL_HOOKS=off, say who asks in "by". {"kind": "agent"} is the agent that runs this command"#),
-                None => found(),
-            };
-            apply(request)
+        "apply" => match rest {
+            [] => apply(asked(&stdin()?)?),
+            ["--stream"] => apply_stream(),
+            _ => usage("apply reads its request from stdin, or many with --stream"),
         }
         "ask" => {
             #[derive(serde::Deserialize)]
             #[serde(deny_unknown_fields)]
             struct Questions { questions: Vec<Question> }
             if !rest.is_empty() { return usage("ask reads its questions from stdin"); }
-            let Questions { questions } = stdin()?;
+            let bytes = stdin()?;
+            let Questions { questions } = serde_json::from_slice(&bytes).map_err(|e| unreadable(&e))?;
+            check_integers(&bytes).map_err(|e| Failure { code: 3, text: e.to_string() })?;
             look(|draft, view| Ok(Answers {
                 head: view.head().to_owned(), seq: draft.count()?, answers: questions.iter().map(|question| draft.tell(question)).collect::<std::result::Result<_, _>>()?,
             }))
@@ -525,6 +588,15 @@ pub fn run(args: &[&str]) -> Result<()> {
         "audit" => {
             if !rest.is_empty() { return usage("audit takes nothing"); }
             print(&caught_up()?.audit().map_err(trouble)?)
+        }
+        "pack" => match rest {
+            [] | ["--free"] => print(&caught_up()?.pack(!rest.is_empty()).map_err(trouble)?),
+            _ => usage("pack takes only --free"),
+        }
+        "upgrade" => {
+            if !rest.is_empty() { return usage("upgrade takes nothing"); }
+            let (shared, new) = Shared::upgrade(&here()?).map_err(trouble)?;
+            print(&json!({"id": shared.id(), "path": shared.path().to_string_lossy(), "new": new}))
         }
         "backup" | "verify" | "restore" => {
             let args = parse(if command == "restore" { &["--by"] } else { &[] }, &[])?;

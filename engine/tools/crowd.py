@@ -1,16 +1,17 @@
 """Let many programs add events to one checkout's history at the same time, and check every answer.
 
     cargo build --release --manifest-path engine/Cargo.toml -p itl
-    python3 engine/tools/crowd.py engine/target/release/itl [WRITERS ...] [--seconds N] [--kill PERCENT] [--format 1|2] [--pack] [--folder DIR]
+    python3 engine/tools/crowd.py engine/target/release/itl [WRITERS ...] [--seconds N] [--kill PERCENT] [--format 1|2|shared] [--pack] [--folder DIR]
 
 Each writer starts one `itl events append` after the other without a pause, and every fourth one keeps a single
 `itl events append --stream` open. Most events are a writer's own, and some come from several writers. With `--kill`
 that many of the commands are killed at a random moment, and their writers ask again. With `--pack` two more
 programs compress the history all the time. Everything happens in a new repository with a new history, on the disk of `--folder`.
+`--format shared` does the same with `itl work apply` and the journal that all checkouts share.
 
 An answer is right if `added` names exactly the events that this command brought first. It is wrong to say so for an
 event that isn't there, or to say `[]` to the one who brought it, also if whoever wrote it for others was killed. In the
-end `itl history check` reads all of it. Prints a JSON object per number of writers. Exits with 1 if anything was wrong.
+end `itl history check` or `itl work audit` reads all of it. Prints a JSON object per number of writers. Exits with 1 if anything was wrong.
 """
 import argparse
 import contextlib
@@ -28,12 +29,56 @@ import tempfile
 import time
 
 
-def identity(key):
-    return hashlib.sha256(f"itl-event/v1\0crowd\0{key}".encode()).hexdigest()[:32]
+class Checkout:
+    """The history of one checkout."""
+    append, pack, check = ["events", "append"], ["history", "pack", "--free"], ["history", "check"]
+
+    @staticmethod
+    def identity(key):
+        return hashlib.sha256(f"itl-event/v1\0crowd\0{key}".encode()).hexdigest()[:32]
+
+    @staticmethod
+    def request(keys):
+        return [{"source": "crowd", "key": key, "kind": "Noted", "version": 1, "occurred": None, "inputs": [],
+                 "data": {"key": key, "text": "x" * 80}} for key in keys]
+
+    @staticmethod
+    def added(answer, keys):
+        return answer.get("added")
+
+    @staticmethod
+    def events(itl):
+        return {row["id"] for page in itl("events", "changes", "--stream").splitlines() for row in json.loads(page)["events"]}
 
 
-def event(key):
-    return {"source": "crowd", "key": key, "kind": "Noted", "version": 1, "occurred": None, "inputs": [], "data": {"key": key, "text": "x" * 80}}
+class Shared:
+    """The journal that all checkouts of a repository share. Asked twice for the same, it says that this is a repeat."""
+    append, pack, check = ["work", "apply"], ["work", "pack", "--free"], ["work", "audit"]
+    kinds = 'schema = "itl-events/v1"\nNoted = { version = 1, role = "input", facts = { text = "name" } }\n'
+
+    @staticmethod
+    def identity(key):
+        return key
+
+    @staticmethod
+    def request(keys):
+        nobody = {"kind": "unknown"}
+        return {"id": keys[0], "by": nobody, "changes": [
+            {"record": {"id": key, "kind": "Noted", "version": 1, "item": "crowd", "actor": nobody, "inputs": [], "data": {"text": "x" * 80}}}
+            for key in keys]}
+
+    @staticmethod
+    def added(answer, keys):
+        return None if "error" in answer else [] if answer["repeated"] else keys
+
+    @staticmethod
+    def events(itl):
+        found, after = set(), "0"
+        while after is not None:
+            page = json.loads(itl("work", "list", "--no-data", "--limit", "500", "--after", str(after)))
+            found.update(row["event"]["id"] for row in page["events"])
+            after = page["after"]
+        return found
 
 
 class Killed(Exception):
@@ -43,11 +88,11 @@ class Killed(Exception):
 class Single:
     """A program for each append."""
 
-    def __init__(self, program, repository, environment):
-        self.words, self.options = [program, "events", "append"], dict(cwd=repository, env=environment, stdin=subprocess.PIPE,
-                                                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    def __init__(self, journal, program, repository, environment):
+        self.added, self.words = journal.added, [program, *journal.append]
+        self.options = dict(cwd=repository, env=environment, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
-    def ask(self, text, limit):
+    def ask(self, text, keys, limit):
         """What it added, or None and why not."""
         command = subprocess.Popen(self.words, **self.options)
         try:
@@ -56,14 +101,14 @@ class Single:
             command.kill()
             command.communicate()
             raise Killed from None
-        return (json.loads(said)["added"], "") if command.returncode == 0 else (None, why.decode().strip())
+        return (self.added(json.loads(said), keys), "") if command.returncode == 0 else (None, why.decode().strip())
 
 
 class Open(Single):
     """One program that stays open."""
     command = None
 
-    def ask(self, text, limit):
+    def ask(self, text, keys, limit):
         if self.command is None:
             self.command = subprocess.Popen([*self.words, "--stream"], **self.options)
         with contextlib.suppress(BrokenPipeError):
@@ -82,35 +127,35 @@ class Open(Single):
             self.command = None
             return None, why.decode().strip()
         answer = json.loads(line)
-        return answer.get("added"), answer.get("error", "")
+        return self.added(answer, keys), answer.get("error", "")
 
 
 def writer(job):
     """What one writer asked for and heard, until the time is over."""
-    number, program, repository, environment, until, kill = job
+    number, journal, program, repository, environment, until, kill = job
     dice, heard = random.Random(number), []
-    program = (Open if number % 4 == 3 else Single)(program, repository, environment)
+    program = (Open if number % 4 == 3 else Single)(journal, program, repository, environment)
     for turn in range(10**9):
         if time.time() > until:
             return heard, time.time()
         # Every tenth request is one that other writers have too.
         shared = turn % 10 == 9
         keys = [f"shared/{turn}"] if shared else [f"{number}/{turn}/{n}" for n in range(dice.choice((1, 1, 1, 3)))]
-        text, killed, start = json.dumps([event(key) for key in keys]).encode(), 0, time.perf_counter()
+        text, killed, start = json.dumps(journal.request(keys)).encode(), 0, time.perf_counter()
         while True:
             try:
-                answer, why = program.ask(text, dice.expovariate(200) if dice.random() * 100 < kill else None)
+                answer, why = program.ask(text, [journal.identity(key) for key in keys], dice.expovariate(200) if dice.random() * 100 < kill else None)
                 break
             except Killed:
                 killed += 1
         heard.append((keys, shared, killed, answer, why[:100], (time.perf_counter() - start) * 1000))
 
 
-def packer(number, program, options, until, kill):
+def packer(number, words, options, until, kill):
     """Pack the history again and again. Returns how often that was finished, and what went wrong."""
     dice, times, wrong = random.Random(number), 0, []
     while time.time() < until:
-        command = subprocess.Popen([program, "history", "pack", "--free"], **options, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        command = subprocess.Popen(words, **options, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         try:
             _, why = command.communicate(timeout=dice.expovariate(50) if dice.random() * 100 < kill else None)
             times += command.returncode == 0
@@ -122,6 +167,7 @@ def packer(number, program, options, until, kill):
 
 
 def crowd(program, writers, seconds, kill, number, pack, folder):
+    journal = Shared if number == "shared" else Checkout
     with tempfile.TemporaryDirectory(dir=folder) as base:
         repository, state = Path(base) / "repository", Path(base) / "state"
         repository.mkdir()
@@ -133,22 +179,27 @@ def crowd(program, writers, seconds, kill, number, pack, folder):
 
         for words in ("init", "-q"), ("-c", "user.name=a", "-c", "user.email=a@example.com", "commit", "-q", "--allow-empty", "-m", "x"):
             subprocess.run(["git", *words], cwd=repository, env=environment, check=True)
-        if number == 2:
+        if number == "2":
             itl("history", "upgrade")
+        if journal is Shared:
+            (repository / ".itl/events").mkdir(parents=True)
+            (repository / ".itl/events/crowd.toml").write_text(Shared.kinds)
+            itl("work", "init")
+            itl("work", "kinds", "update", "--by", "unknown")
         start = time.time()
         with ProcessPoolExecutor(writers + 2, multiprocessing.get_context("fork")) as pool:
-            packers = [pool.submit(packer, n, program, {"cwd": repository, "env": environment}, start + seconds, kill) for n in range(2) if pack]
-            rows = list(pool.map(writer, [(n, program, repository, environment, start + seconds, kill) for n in range(writers)]))
+            packers = [pool.submit(packer, n, [program, *journal.pack], {"cwd": repository, "env": environment}, start + seconds, kill)
+                       for n in range(2) if pack]
+            rows = list(pool.map(writer, [(n, journal, program, repository, environment, start + seconds, kill) for n in range(writers)]))
             done = [one.result() for one in packers]
             packs, wrong = sum(times for times, _ in done), [why for _, bad in done for why in bad]
         took, heard = max(end for _, end in rows) - start, [one for row, _ in rows for one in row]
-        itl("history", "check")
-        pages = itl("events", "changes", "--stream").splitlines()
-        there = {row["id"] for page in pages for row in json.loads(page)["events"]}
+        itl(*journal.check)
+        there = journal.events(itl)
 
     first = {}
     for keys, shared, killed, answer, why, _ in heard:
-        ids = [identity(key) for key in keys]
+        ids = [journal.identity(key) for key in keys]
         known = [ident in there for ident in ids]
         if answer is None:
             # A refusal can come from the time that itl waits. But all of a request is there or nothing.
@@ -179,7 +230,7 @@ def main():
     parser.add_argument("writers", nargs="*", type=int, default=[8, 32])
     parser.add_argument("--seconds", type=float, default=5)
     parser.add_argument("--kill", type=float, default=0, metavar="PERCENT")
-    parser.add_argument("--format", type=int, choices=(1, 2), default=2)
+    parser.add_argument("--format", choices=("1", "2", "shared"), default="2")
     parser.add_argument("--pack", action="store_true")
     parser.add_argument("--folder", type=Path)
     args = parser.parse_args()

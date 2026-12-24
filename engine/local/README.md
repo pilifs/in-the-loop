@@ -87,6 +87,8 @@ group where it ends. A command reads a few of them in [sorted tables](src/rows.r
 - A record is read from its group in the journal, and a payload is checked against its digest.
 - A group further back is only checked if something reads it. Every full read checks all of them, and so do
   `itl replay`, `itl history check`, a snapshot and the daily backup.
+- Once the log has 512 groups or 128 KB, whoever has just written makes a new table, after its answer is out. This takes no
+  lock of the journal. The next one who writes goes on from the new table, so nobody ever waits for one.
 
 The rows are never part of a snapshot. You can delete the folder at any time. The next command makes it again.
 `itl run` with `--once`, `--request`, `--context-from`, `--uses` or `--input` replays the history first, and so do
@@ -177,6 +179,10 @@ programs wait for about as many syncs as two of them would alone, and everybody 
 ```sh
 python3 engine/tools/crowd.py engine/target/release/itl 8 32 --kill 30
 ```
+
+The [journal that all checkouts share](../work/README.md#on-disk) is always in the second format, and the same code keeps it.
+A `Subject` in [`past.rs`](src/past.rs) says what is different about each of the two: what a group holds, which rows follow
+from it and whether an earlier copy may come back in its place. Only a checkout's history has payloads.
 
 ## The queue for agents
 

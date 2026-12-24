@@ -284,14 +284,14 @@ class _Writer:
         process, self.process, self.pending = self.process, None, bytearray()
         if process is None:
             return 0, ""
-        with process, suppress(OSError):
-            process.stdin.close()
+        with process:
+            with suppress(BrokenPipeError):  # it had ended before it read everything
+                process.stdin.close()
             try:
                 process.wait(timeout=self.history.timeout)
             except subprocess.TimeoutExpired:
                 process.kill()
             return process.wait(), process.stderr.read().decode(errors="replace").strip()
-        return process.returncode, ""
 
 
 def _stream_pages(process, at, timeout):

@@ -185,6 +185,34 @@ class Copies(unittest.TestCase):
             self.assertEqual([tar.extractfile(f"itl/{ONE}/{name}").read() for name in ("events-131072", f"pack-{'1' * 64}", f"pack-{'2' * 64}")], [b"first.", b"1", b"2"])
         self.assertIn("no longer goes on", self.save(1)[0])
 
+    def test_a_shared_journal_is_copied_up_to_what_was_confirmed_and_one_of_an_older_itl_whole(self):
+        journal, older, held = self.itl / "repositories/one", self.itl / "repositories/two", backup.held
+        record_in_one_file(journal, "first.", "")
+        (journal / "tip").unlink()
+        text = json.dumps({"turn": 4, "head": head("first."), "events": 6})
+        slot = f'{{"sha256":"{hashlib.sha256(text.encode()).hexdigest()}","tip":{text}}}'.encode().ljust(8192, b"\0")
+        (journal / "ends").write_bytes(slot)
+        for path in (journal / "home", journal / "rows-3/tip", older / "home", older / "journal/CURRENT", older / "rows-2/tip"):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"path": str(self.tmp)}))
+
+        @contextlib.contextmanager
+        def goes_on(folder, *how):
+            with held(folder, *how):
+                yield
+            if folder == journal:
+                (journal / "events").write_text("first.second.")
+        with mock.patch.object(backup, "held", goes_on):
+            self.assertEqual(self.save(0), [])
+        with tarfile.open(self.places[0] / named(0)) as tar:
+            names = {name.removeprefix("itl/repositories/") for name in tar.getnames() if name.startswith("itl/repositories/")}
+            self.assertEqual(tar.extractfile("itl/repositories/one/events").read(), b"first.")
+        self.assertEqual(names, {"one", "one/ends", "one/events", "one/home", "one/payloads", "two", "two/home", "two/journal",
+                                 "two/journal/CURRENT", "two/rows-2", "two/rows-2/tip"})
+        (journal / "ends").write_bytes(slot.replace(b'"next": 6', b'"next": 5').replace(hashlib.sha256(text.encode()).hexdigest().encode(),
+                                       hashlib.sha256(text.replace('"next": 6', '"next": 5').encode()).hexdigest().encode()))
+        self.assertEqual([line.partition(",")[0] for line in self.save(1)], ["one: no longer goes on from the last good copy"])
+
     def test_after_a_restore_the_damaged_folder_is_saved_but_no_longer_live(self):
         self.assertEqual(self.save(0), [])
         old = self.itl / (ONE + ".back")

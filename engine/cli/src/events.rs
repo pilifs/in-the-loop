@@ -236,17 +236,18 @@ fn append(root: &Path, launch: Option<(Id, &str)>) -> Result<()> {
     std::io::stdin().take(MAX_BATCH as u64 + 1).read_to_end(&mut bytes)?;
     let asked = Asked::new(&bytes, launch, hooks::caller(root).ok())?;
     drop(bytes);
-    let mut replies = Together::at(root)?.add(&[asked], |store, asked| answer(root, store, asked))?;
-    let added = serde_json::from_str::<Reply>(replies.remove(0).get())?.added()?;
+    let mut together = Together::at(root)?;
+    let reply = together.add(&[asked], |store, asked| answer(root, store, asked))?.remove(0);
+    let added = serde_json::from_str::<Reply>(reply.get())?.added()?;
     writeln!(std::io::stdout().lock(), "{}", json!({"added":added}))?;
+    together.upkeep();
     Ok(())
 }
 
-/// Answer one batch per line until the input ends. Lines that are there at the same time are written together.
-fn append_stream(root: &Path, launch: Option<(Id, &str)>) -> Result<()> {
-    let (mut input, mut output) = (std::io::stdin().lock(), std::io::stdout().lock());
+/// Read lines until the input ends. `each` gets all whole ones that are there at the same time.
+pub(super) fn lines(too_long: impl Fn() -> Box<dyn std::error::Error>, mut each: impl FnMut(Vec<&[u8]>) -> Result<()>) -> Result<()> {
+    let mut input = std::io::stdin().lock();
     let (mut text, mut block, mut searched) = (Vec::new(), vec![0; 1 << 20], 0);
-    let (mut together, caller) = (Together::at(root)?, hooks::caller(root).ok());
     loop {
         // One read takes all that a pipe holds.
         let n = input.read(&mut block)?;
@@ -256,13 +257,22 @@ fn append_stream(root: &Path, launch: Option<(Id, &str)>) -> Result<()> {
         let Some(end) = text[searched..].iter().rposition(|byte| *byte == b'\n').map(|at| searched + at) else {
             if n == 0 { return Ok(()); }
             searched = text.len();
-            if searched > MAX_BATCH { return Err(InvalidPayload("event batch exceeds 8 MiB".into()).into()); }
+            if searched > MAX_BATCH { return Err(too_long()); }
             continue;
         };
-        let mut asked: std::collections::VecDeque<_> = text[..end].split(|byte| *byte == b'\n')
-            .map(|line| Asked::new(line, launch, caller)).collect();
+        each(text[..end].split(|byte| *byte == b'\n').collect())?;
         text.drain(..=end);
         searched = 0;
+        if n == 0 { return Ok(()); }
+    }
+}
+
+/// Answer one batch per line until the input ends. Lines that are there at the same time are written together.
+fn append_stream(root: &Path, launch: Option<(Id, &str)>) -> Result<()> {
+    let mut output = std::io::stdout().lock();
+    let (mut together, caller) = (Together::at(root)?, hooks::caller(root).ok());
+    lines(|| InvalidPayload("event batch exceeds 8 MiB".into()).into(), |lines| {
+        let mut asked: std::collections::VecDeque<_> = lines.into_iter().map(|line| Asked::new(line, launch, caller)).collect();
         while !asked.is_empty() {
             let mut replies = Vec::new();
             // The answers keep the order of the lines, so what cannot be read is refused in its turn.
@@ -283,9 +293,10 @@ fn append_stream(root: &Path, launch: Option<(Id, &str)>) -> Result<()> {
                 writeln!(output, "{line}")?;
             }
             output.flush()?;
+            together.upkeep();
         }
-        if n == 0 { return Ok(()); }
-    }
+        Ok(())
+    })
 }
 
 /// The exit status of a refusal by `itl events append`.

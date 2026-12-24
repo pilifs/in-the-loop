@@ -1,5 +1,5 @@
 use super::*;
-use crate::{lookup::tests::{agree, id, reader, session, writer, Temp}, upkeep::upgrade, Known, STOP};
+use crate::{lookup::tests::{agree, id, reader, session, writer, Temp}, upkeep::upgrade, Known, Lookup, STOP};
 use std::thread;
 
 const WAITS: [Duration; 2] = [Duration::from_secs(20); 2];
@@ -144,7 +144,7 @@ fn whoever_goes_on_after_others_knows_what_they_wrote() {
         for n in 41..80 { assert_eq!(add(&[n]), [(true, n)]); }
         agree(&dir, &reader(&dir));
         // Somebody removes the rows, or puts an earlier copy of the whole history back.
-        fs::remove_dir_all(crate::lookup::made(&dir)).unwrap();
+        fs::remove_dir_all(crate::past::made::<Archive>(&dir)).unwrap();
         assert_eq!(add(&[80, 5]), [(true, 80), (false, 80)]);
         let copy = dir.parent().unwrap().join("copy");
         crate::lookup::tests::copy(&dir, &copy);

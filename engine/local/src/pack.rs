@@ -203,9 +203,9 @@ pub(super) fn check(dir: &Path, stream: &str, packs: &[Pack], first: usize) -> R
 /// that it has then, or none if there is nothing to do. This needs no lock:
 /// what is confirmed never changes, and nobody uses a pack before the ends
 /// name it.
-pub(super) fn compress(dir: &Path, stream: &str, packs: &[Pack], parts: &[Captured; 2]) -> Result<Option<Vec<Pack>>> {
+pub(super) fn compress(dir: &Path, stream: &str, packs: &[Pack], parts: &[Captured]) -> Result<Option<Vec<Pack>>> {
     let have = PARTS.map(|part| blocks(packs.last(), part));
-    let to = PARTS.map(|part| parts[part as usize].length / part.block());
+    let to = PARTS.map(|part| parts.get(part as usize).map_or(0, |file| file.length / part.block()));
     if to == have { return Ok(None); }
     let mut new = Pack { sha256: String::new(), bytes: 0, events: to[0], payloads: to[1] };
     // Take in those before that are not much larger. So there are never many, and a block is copied only a few times.

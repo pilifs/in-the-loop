@@ -6,8 +6,11 @@ always raises. `itl work --help` describes each change and exit code.
 An event holds only the facts that its kind allows. Whatever a note or an answer
 has to say is an event as well, and the note is its ID.
 """
+from contextlib import contextmanager, suppress
 from datetime import timezone
 import json
+import os
+import selectors
 import subprocess
 import time
 import uuid
@@ -176,6 +179,65 @@ def _run(args, text, directory, timeout):
     return done.returncode, done.stdout, done.stderr.decode(errors="replace")
 
 
+class _Stream:
+    """Takes the place of `_run` and sends all requests to one `itl work apply --stream`."""
+
+    def __init__(self, run):
+        self.run, self.process, self.pending, self.older = run, None, bytearray(), False
+
+    def __call__(self, args, text, directory, timeout):
+        if args[-1] != "apply" or self.older:
+            return self.run(args, text, directory, timeout)
+        first = self.process is None
+        if first:
+            self.process = subprocess.Popen([*args, "--stream"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=directory)
+        try:
+            with suppress(BrokenPipeError):  # it says why on the other pipe
+                self.process.stdin.write(text + b"\n")
+                self.process.stdin.flush()
+            line = self._line(args, timeout)
+        except BaseException:
+            # After a lost reply the next one would belong to another request.
+            self.stop(0)
+            raise
+        if line is None:
+            code, message = self.stop(timeout)
+            if first and code == 2 and "apply reads its request from stdin" in message:
+                self.older = True  # it has not read anything
+                return self.run(args, text, directory, timeout)
+            return code or -1, b"", message
+        answer = json.loads(line)
+        return (answer["status"], b"", f"itl: {answer['error']}") if "error" in answer else (0, line, "")
+
+    def _line(self, args, timeout):
+        """The next line, or None if the program ended."""
+        end = time.monotonic() + timeout
+        with selectors.DefaultSelector() as pipe:
+            pipe.register(self.process.stdout, selectors.EVENT_READ)
+            while b"\n" not in self.pending:
+                if not pipe.select(max(end - time.monotonic(), 0)):
+                    raise subprocess.TimeoutExpired(args, timeout)
+                chunk = os.read(self.process.stdout.fileno(), 65536)
+                if not chunk:
+                    return None
+                self.pending.extend(chunk)
+        line, _, self.pending = self.pending.partition(b"\n")
+        return bytes(line)
+
+    def stop(self, timeout):
+        process, self.process, self.pending = self.process, None, bytearray()
+        if process is None:
+            return 0, ""
+        with process:
+            with suppress(BrokenPipeError):  # it had ended before it read everything
+                process.stdin.close()
+            try:
+                process.wait(timeout)
+            except subprocess.TimeoutExpired:
+                process.kill()
+            return process.wait(), process.stderr.read().decode(errors="replace")
+
+
 def _matches(request, answer):
     """A successful exit and readable JSON alone do not identify this write."""
     if not isinstance(answer, dict) or not isinstance(request, dict):
@@ -256,6 +318,21 @@ class Work:
                 # when the journal is no longer reachable to check.
                 raise Unrecorded(str(error), request) from error
         raise Unrecorded(str(failure), request)
+
+    @contextmanager
+    def writer(self):
+        """The same journal for many requests, with one program instead of one for each. Leave it when they are done:
+
+            with work.writer() as writer:
+                writer.apply(...)
+
+        Others can write in between."""
+        stream = _Stream(self._run)
+        try:
+            yield Work(self._directory, program=self._program, by=self._by, code=self._code, timeout=self._timeout,
+                       attempts=self._attempts, wait=self._wait, run=stream)
+        finally:
+            stream.stop(self._timeout)
 
     def one(self, change, id=None):
         """Make one change and return its reply."""

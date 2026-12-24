@@ -110,10 +110,10 @@ def held(folder: Path, how=fcntl.LOCK_SH):
 
 def ends(tip: bytes, slots: bytes) -> dict:
     """How far the growing files of a journal count, if it is in itl's second format. Its file `ends` has two slots, and a
-    power cut can have torn one of them. See engine/local/src/ends.rs."""
+    power cut can have torn one of them. See engine/local/src/ends.rs. A shared journal is always in it, and has no tip."""
     found = []
     with contextlib.suppress(ValueError, AttributeError):
-        if json.loads(tip).get("this history needs a newer itl") == 2:
+        if not tip or json.loads(tip).get("this history needs a newer itl") == 2:
             for slot in (slots[:4096].rstrip(b"\0"), slots[4096:].rstrip(b"\0")):
                 text = slot.partition(b'"tip":')[2][:-1]
                 if hashlib.sha256(text).hexdigest().encode() in slot:
@@ -124,7 +124,7 @@ def ends(tip: bytes, slots: bytes) -> dict:
 def confirmed(folder: Path) -> dict:
     """The confirmed ends of a journal's folder."""
     with contextlib.suppress(FileNotFoundError):
-        return ends((folder / "tip").read_bytes(), (folder / "ends").read_bytes())
+        return ends(b"" if (folder / "home").exists() else (folder / "tip").read_bytes(), (folder / "ends").read_bytes())
     return {}
 
 
@@ -132,8 +132,9 @@ def growing(ends: dict) -> dict[str, int]:
     """The files that go on where the packs end, and how many bytes of each count. See engine/local/src/pack.rs."""
     sizes, packs = {}, ends.get("packs")
     for part, block in BLOCK.items():
-        begin = packs[-1][part] * block if packs else 0
-        sizes[f"{part}-{begin}" if begin else part] = ends[part] - begin
+        if part in ends:    # a shared journal has no payloads
+            begin = packs[-1][part] * block if packs else 0
+            sizes[f"{part}-{begin}" if begin else part] = ends[part] - begin
     return sizes
 
 
@@ -151,33 +152,41 @@ def pack(tar: tarfile.TarFile, itl: Path) -> None:
             with contextlib.suppress(FileNotFoundError):    # a waiting event leaves the queue once it is in the journal
                 tar.add(path, name(path), recursive=False)
 
+    def journal(folder):
+        """What itl needs of it. Writers give up after two seconds. But the journal only grows, so it is enough to see where
+        it ends. A new one has neither file yet."""
+        with held(folder):
+            counts = confirmed(folder)
+            sizes = growing(counts) if counts else {}
+            # Packs never change, but itl can put several together into a new one as soon as the lock is free.
+            own = ["tip", *(sizes or ["events"]), *(f"pack-{pack['sha256']}" for pack in counts.get("packs", ()))]
+            files = [path.open("rb") for path in map(folder.joinpath, own) if path.exists()]
+            parts = [tar.gettarinfo(arcname=name(Path(file.name)), fileobj=file) for file in files]
+            # What follows the confirmed end can still be cut. And the file that says where it is changes in place.
+            for part in parts:
+                part.size = min(part.size, sizes.get(Path(part.name).name, part.size))
+            add(folder / "ends")
+        for part, file in zip(parts, files):
+            with file:
+                tar.addfile(part, file)
+        # The rows for lookups are left out, since itl makes them again where they are missing.
+        add(*(path for path in sorted(folder.iterdir()) if path.name not in ("queue", "ends", *own) and not path.name.startswith("rows-")))
+
     add(itl)
     for folder in sorted(itl.iterdir()):
-        if folder.name == "repositories":    # the shared journals. Their files can be replaced, and their writers wait long enough
+        if folder.name == "repositories":    # the shared journals
             add(folder)
-            for journal in sorted(folder.iterdir()):
-                with held(journal):
-                    add(journal, *sorted(journal.rglob("*")))
+            for shared in sorted(folder.iterdir()):
+                add(shared)
+                if (shared / "journal").exists():    # an older itl keeps it there, and can replace its files
+                    with held(shared):
+                        add(*sorted(shared.rglob("*")))
+                else:
+                    journal(shared)
         elif ID.fullmatch(folder.name):    # the journal of one checkout
             # First what waits, so that no event is missing in both places. One that is in both is recorded only once.
             add(folder, *sorted(folder.glob("queue")), *sorted(folder.glob("queue/*")))
-            # Writers give up after two seconds. But the journal only grows, so it is enough to see where it ends. A new
-            # one has neither file yet.
-            with held(folder):
-                counts = confirmed(folder)
-                sizes = growing(counts) if counts else {}
-                # Packs never change, but itl can put several together into a new one as soon as the lock is free.
-                own = ["tip", *(sizes or ["events"]), *(f"pack-{pack['sha256']}" for pack in counts.get("packs", ()))]
-                files = [path.open("rb") for path in map(folder.joinpath, own) if path.exists()]
-                parts = [tar.gettarinfo(arcname=name(Path(file.name)), fileobj=file) for file in files]
-                # What follows the confirmed end can still be cut. And the file that says where it is changes in place.
-                for part in parts:
-                    part.size = min(part.size, sizes.get(Path(part.name).name, part.size))
-                add(folder / "ends")
-            for part, file in zip(parts, files):
-                with file:
-                    tar.addfile(part, file)
-            add(*(path for path in sorted(folder.iterdir()) if path.name not in ("queue", "ends", *own)))
+            journal(folder)
         else:
             add(folder, *sorted(folder.rglob("*")))
 
@@ -236,6 +245,9 @@ def shrunk(last: Path, copy: Path) -> list[str]:
                 then.setdefault(path.parent, {})[path.name] = tar.extractfile(part).read()
             if path.match("itl/repositories/*/home") and not (copy / path).exists():
                 lost.append(f"{path.parent.name[:8]}: {gone}")
+            if path.match("itl/repositories/*/ends") and (now := confirmed((copy / path).parent)):
+                if now["head"]["next"] < ends(b"", tar.extractfile(part).read())["head"]["next"]:
+                    lost.append(f"{path.parent.name[:8]}: no longer goes on from the last good copy, {last.name}")
     for journal, files in sorted(then.items()):
         head = (ends(files["tip"], files.get("ends", b"")) or json.loads(files["tip"]))["head"]
         now, what = copy / journal, journal.name[:8]

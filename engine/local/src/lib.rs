@@ -18,6 +18,7 @@ mod lookup;
 pub use lookup::{hook_launches, Lookup};
 mod pack;
 use pack::{Packs, Part, PARTS};
+mod past;
 mod rows;
 mod snapshot;
 pub mod work;
@@ -543,13 +544,19 @@ fn directory_lock(dir: &Path, write: bool, timeout: Duration) -> Result<File> {
     Ok(door.lock())
 }
 
-fn busy(wait: Duration) -> Box<dyn std::error::Error> {
-    format!("other commands kept the history busy for {} seconds", wait.as_secs()).into()
+/// Others kept the lock for this long.
+#[derive(Debug)]
+struct Busy(Duration);
+
+impl std::fmt::Display for Busy {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result { write!(f, "other commands kept the history busy for {} seconds", self.0.as_secs()) }
 }
+
+impl std::error::Error for Busy {}
 
 fn busy_lock(dir: &Path, write: bool, wait: Duration) -> Result<File> {
     directory_lock(dir, write, wait).map_err(|error| match error.downcast_ref() {
-        Some(fs::TryLockError::WouldBlock) => busy(wait),
+        Some(fs::TryLockError::WouldBlock) => Busy(wait).into(),
         _ => error,
     })
 }
@@ -671,19 +678,7 @@ impl Store {
 
     /// Read a checkout's own history. If its last write was interrupted, finish that first. A copy stays as it
     /// is, and so does a history that this command may not write to. The lock is still held.
-    fn live(dir: PathBuf) -> Result<Self> {
-        let store = Self::open(dir.clone(), false, BRIEF);
-        let unfinished = match &store {
-            Err(error) => error.is::<Unfinished>(),
-            Ok(store) => store.unsettled()?,
-        };
-        if !unfinished { return store; }
-        drop(store);
-        // This also gives its lock back before the history is opened again.
-        let settled = Self::open(dir.clone(), true, BRIEF).map(drop);
-        if settled.as_ref().is_err_and(|error| error.is::<ends::Missing>()) { settled?; }
-        Self::open(dir, false, BRIEF)
-    }
+    fn live(dir: PathBuf) -> Result<Self> { past::live(|write| Self::open(dir.clone(), write, BRIEF), Self::unsettled) }
 
     fn lock_live(dir: PathBuf) -> Result<Self> { Ok(Self::live(dir)?.released()) }
 
@@ -726,7 +721,7 @@ impl Store {
                 Ok((Access::Writer { head: Some(tip.head), ends: None }, first))
             }
             Found::Second(mut ends) => {
-                if write && ends.unsettled(dir)? { ends = ends.settle(dir, lookup::known(dir))?; }
+                if write { ends = ends.settled::<Archive>(dir)?; }
                 // Somebody could have been told of what is there.
                 if ends.torn && !write && ends.unsettled(dir)? { return Err(Unfinished.into()); }
                 let payloads = Payloads::second(dir, &ends)?;
