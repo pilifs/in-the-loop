@@ -310,7 +310,7 @@ pub fn available(executable: &str) -> Result<(), Error> {
     let output = match std::process::Command::new(executable).arg("--version").output() {
         Ok(output) => output,
         // The system says "not found" of a file that is there too, when the interpreter or loader it names is missing.
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound && !executable_path(executable).exists() => {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound && executable_path(executable, std::env::var_os("PATH")).is_none() => {
             return Err(Error::new(format!("jbmc is not installed ({executable} not found)")));
         }
         Err(e) => return Err(Error::new(format!("jbmc could not be started ({executable}: {e})"))),
@@ -384,8 +384,9 @@ pub fn standing_options(refine_strings: bool, sat_solver: Option<&str>) -> Vec<S
 /// linked into the executable, and the options the runs pass. A JBMC built without it answers "unknown solver"
 /// and [`run`] repeats the run with JBMC's default: an executable that holds no CaDiCaL is recorded so.
 pub fn sat(executable: &str, sat_solver: Option<&str>, refine_strings: bool) -> crate::statement::Sat {
-    let path = executable_path(executable);
-    let (linked, executable) = (linked_cadical(&path), path.display());
+    let path = executable_path(executable, std::env::var_os("PATH"));
+    let linked = path.as_deref().map_or(Linked::Unread, linked_cadical);
+    let executable = path.as_deref().unwrap_or_else(|| Path::new(executable)).display();
     let (solver, version, sat_solver, source) = match sat_solver {
         None => (DEFAULT_SOLVER.to_string(), None, None, format!("JBMC's own ({executable})")),
         Some(s) if s.eq_ignore_ascii_case("cadical") => match linked {
@@ -410,13 +411,14 @@ enum Linked {
     Unread,
 }
 
-/// The executable's path: as given when it has a directory, otherwise found on `PATH`.
-fn executable_path(executable: &str) -> PathBuf {
+/// A bare name only refers to a local file when `PATH` includes the current directory.
+fn executable_path(executable: &str, path: Option<std::ffi::OsString>) -> Option<PathBuf> {
     let given = Path::new(executable);
     if given.components().count() > 1 {
-        return given.to_path_buf();
+        return given.is_file().then(|| given.to_path_buf());
     }
-    std::env::var_os("PATH").and_then(|paths| std::env::split_paths(&paths).map(|d| d.join(executable)).find(|p| p.is_file())).unwrap_or_else(|| given.to_path_buf())
+    let path = path?;
+    std::env::split_paths(&path).map(|d| d.join(executable)).find(|p| p.is_file())
 }
 
 /// CaDiCaL's version as linked into an executable, read once per path: CaDiCaL compiles its signature,
@@ -993,6 +995,19 @@ mod tests {
         assert_eq!(executable("/usr/bin/jbmc"), "/usr/bin/jbmc");
         assert_eq!(PathBuf::from(executable("bin/jbmc")), here.join("bin/jbmc"));
         assert_eq!(PathBuf::from(executable("./jbmc")), here.join("./jbmc"));
+    }
+
+    #[test]
+    fn a_missing_command_has_no_fallback_outside_the_search_path() {
+        let dir = tempfile::tempdir().unwrap();
+        let bin = dir.path().join("bin");
+        std::fs::create_dir(&bin).unwrap();
+        let file = dir.path().join("jbmc");
+        std::fs::write(&file, b"stand-in").unwrap();
+        assert_eq!(executable_path("jbmc", None), None);
+        assert_eq!(executable_path("jbmc", Some(bin.into_os_string())), None);
+        assert_eq!(executable_path("jbmc", Some(dir.path().into())), Some(file.clone()));
+        assert_eq!(executable_path(file.to_str().unwrap(), None), Some(file));
     }
 
     #[test]
