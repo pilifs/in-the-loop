@@ -418,6 +418,16 @@ class OpenCode:
         raise ClientFailure("error_timeout", "OpenCode execution timeout")
 
 
+def wait_for_skills(client, skills, deadline):
+    """A cold location answers before its plugins are active, with no skills, then with its own first."""
+    while True:
+        rows = client.http("skill")
+        own = sum(map(offline_policy.built_in, rows))
+        if (own and len(rows) - own >= len(skills)) or time.monotonic() >= deadline:
+            return offline_policy.verify_registered("opencode", skills, rows)
+        time.sleep(.04)
+
+
 @contextmanager
 def opencode_worker(command, binding, env, *, skills=None):
     # Server startup itself can continue an interrupted execution. Only
@@ -441,7 +451,7 @@ def opencode_worker(command, binding, env, *, skills=None):
             time.sleep(.04)
         try:
             if skills is not None:
-                offline_policy.verify_registered("opencode", skills, client.http("skill"))
+                wait_for_skills(client, skills, deadline)
             yield client
         except BaseException:
             if binding.record.get("pending"):

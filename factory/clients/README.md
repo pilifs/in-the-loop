@@ -53,8 +53,10 @@ link requires review. The launcher mounts each selected file separately.
 Pi receives explicit paths with discovery disabled. OpenCode receives a
 directory containing only these files. Before sending, the adapter checks
 the exact skill list and paths through Pi's `get_commands` or OpenCode's
-`/api/skill`. On each prompt the fixture also checks that the descriptions
-reach the model outside user text. These checks cover skill availability.
+`/api/skill`. OpenCode also lists skills of its own, which come with the
+release. The permission rules deny them to the model. On each prompt the
+fixture also checks that the selected descriptions reach the model outside
+user text. These checks cover skill availability.
 The fixture never carries out a skill's instructions.
 
 | Requested sandbox | Effective workspace access |

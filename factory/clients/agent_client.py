@@ -1471,7 +1471,7 @@ def main(argv: list[str] | None = None) -> int:
             if getattr(a, "skill", None) or (a.command in ("compact", "plan") and a.sandbox is not None):
                 raise Problem("these resource settings are only for offline clients")
         elif a.command in ("compact", "plan"):
-            a.sandbox = a.sandbox or "auto"
+            a.sandbox = a.sandbox or os.environ.get("AGENT_CLIENT_SANDBOX") or "auto"  # as for run
         if a.command == "sign-in":  # the loops ask after each turn, of either client: the stream is in one format
             said = turn_sign_in(a.stream)
             if said:

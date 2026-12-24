@@ -240,6 +240,19 @@ def trial(client, provider, archive):
                 refused=refusals, queueEligible=False)
 
 
+def stop_on_eof():
+    """The host keeps this pipe open until we close stdout. An earlier end is its request to cancel."""
+    # A background job starts with SIGINT ignored, and this process inherits that.
+    signal.signal(signal.SIGINT, signal.default_int_handler)
+
+    def cancelled():
+        # Interrupt the transport, so that it can ask its client to stop within the grace period.
+        if not os.read(0, 1):
+            os.kill(os.getpid(), signal.SIGINT)
+
+    threading.Thread(target=cancelled, daemon=True).start()
+
+
 def managed(client, provider, archive, request):
     """The sandbox end of agent_client. Only verified progress crosses this pipe."""
     os.umask(0o077)
@@ -271,14 +284,7 @@ def managed(client, provider, archive, request):
         def authorize():
             print(json.dumps(dict(kind="prepared", reservation=request["reservation"])), flush=True)
             require(sys.stdin.buffer.readline() == b"deliver\n", "offline dispatch withheld")
-
-            def cancelled():
-                # The host keeps this pipe open until we close stdout. A premature
-                # EOF lets the transport request a clean stop within the grace period.
-                if not os.read(0, 1):
-                    os.kill(os.getpid(), signal.SIGINT)
-
-            threading.Thread(target=cancelled, daemon=True).start()
+            stop_on_eof()
             return request["attemptId"]
 
         def submitted(text):

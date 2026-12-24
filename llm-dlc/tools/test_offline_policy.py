@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import Mock, patch
 
@@ -83,6 +84,20 @@ class Resources(unittest.TestCase):
             for rows in [[], [good, good], [dict(good, name="skill:other")], *([row] for row in wrong)]:
                 with self.assertRaises(Problem):
                     policy.verify_registered(client, inventory, rows)
+        own = dict(id="opencode", name="OpenCode", description="Built in.", path="skill://opencode/SKILL.md", content="Own.")
+        good = dict(id="brief", name="brief", description=item["description"], path=item["path"], content=item["body"])
+        policy.verify_registered("opencode", inventory, [own, good])
+        for rows in ([own], [own, dict(good, path="skill://brief/SKILL.md")], [own, good, dict(own, path="/other")]):
+            with self.assertRaises(Problem):
+                policy.verify_registered("opencode", inventory, rows)
+        # A cold location answers before it has loaded anything, and then its own skills come first.
+        client = Mock()
+        client.http.side_effect = [[], [own], [own, good]]
+        transport.wait_for_skills(client, inventory, time.monotonic() + 10)
+        self.assertEqual(client.http.call_count, 3)
+        client.http.side_effect = [[own]]
+        with self.assertRaises(Problem):
+            transport.wait_for_skills(client, inventory, time.monotonic() - 1)
         text = "brief " + item["description"]
         policy.verify_context(inventory, dict(messages=[dict(role="system", content=text.replace("'", "&apos;"))]))
         with self.assertRaises(Problem):
@@ -117,6 +132,11 @@ class Resources(unittest.TestCase):
                 self.assertFalse(profile["queueEligible"])
             with self.assertRaises(Problem):
                 worker.plan(client, worker.MODEL, "low", sandbox="danger-full-access")
+            # The run command takes its mode from here. Without a flag the others must not ask for another one.
+            out = StringIO()
+            with patch.dict(os.environ, AGENT_CLIENT_SANDBOX="workspace-write"), redirect_stdout(out):
+                self.assertEqual(adapter.main(["plan", "--client", client, "--model", worker.MODEL, "--effort", "low"]), 0)
+            self.assertEqual(json.loads(out.getvalue())["sandbox"], "workspace-write")
 
 
 # Use the actual mount arguments and a short Python check. No server, RPC worker or model.
@@ -177,6 +197,14 @@ class Isolation(unittest.TestCase):
                 (cwd / "bound/bindings/authorized").touch()
                 self.assertEqual(list(stream), [dict(kind="checked")])
             self.assertEqual(list((cwd / "work").iterdir()), [cwd / "work/previous"])
+
+    @cost("tool")
+    def test_a_closed_control_pipe_cancels_a_background_job_too(self):
+        # A shell starts background jobs with SIGINT ignored, and every process below inherits that.
+        code = "import sys, time; sys.path.insert(0, sys.argv[1]); from factory import harness_trial as t; t.stop_on_eof(); time.sleep(9)"
+        done = subprocess.run(["sh", "-c", 'trap "" INT; exec "$@"', "sh", sys.executable, "-c", code, str(ROOT)],
+                              stdin=subprocess.DEVNULL, capture_output=True, timeout=8)
+        self.assertIn(b"KeyboardInterrupt", done.stderr)
 
     @cost("tool")
     def test_auto_mounts(self):

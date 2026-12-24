@@ -205,6 +205,7 @@ def execute(request, compact):
 
 class Server(BaseHTTPRequestHandler):
     starting = True
+    cold = True
 
     def parse_request(self):
         if not super().parse_request():
@@ -231,8 +232,13 @@ class Server(BaseHTTPRequestHandler):
             Server.starting = False
             return self.end_headers()
         if self.path == "/api/skill":
-            data = [dict(id=name, name=name, path=item["path"], content=item["body"], description=item["description"])
-                    for name, item in loaded_skills().items()]
+            # The stock server activates its plugins in the background, and it brings skills of its own.
+            loaded = {} if Server.cold else loaded_skills()
+            own = [] if Server.cold else [dict(id=n, name=n.title(), path=f"skill://{n}/SKILL.md", content="Own.",
+                                               description="Built in.") for n in ("opencode", "report")]
+            Server.cold = False
+            data = own + [dict(id=name, name=name, path=item["path"], content=item["body"], description=item["description"])
+                    for name, item in loaded.items()]
             self.send_response(200)
             self.end_headers()
             self.wfile.write(json.dumps(dict(data=data)).encode())

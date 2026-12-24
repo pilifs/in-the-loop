@@ -68,9 +68,18 @@ def inventory(names):
     return result
 
 
+def built_in(row):
+    """OpenCode registers skills of its own. They come with the pinned release and are not files."""
+    return row["path"].startswith("skill://")
+
+
 def verify_registered(client, skills, rows):
     """Reject missing, duplicate, extra or shadowed resources before prompt delivery."""
-    require(isinstance(rows, list) and len(rows) == len(skills), "unexpected offline resource count")
+    require(isinstance(rows, list), "unexpected offline resources")
+    if client == "opencode":
+        # The list ignores permissions. opencode_permissions denies these skills to the model.
+        rows = [row for row in rows if not built_in(row)]
+    require(len(rows) == len(skills), "unexpected offline resource count")
     remaining = dict(skills)
     for row in rows:
         if client == "pi":
