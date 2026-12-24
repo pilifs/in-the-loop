@@ -12,29 +12,30 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-24T18:43:07Z",
-  "ended": "2026-12-24T20:34:42Z",
-  "duration_seconds": 6695,
+  "ended": "2026-12-24T23:11:39Z",
+  "duration_seconds": 16112,
   "stats": {
-    "turns": 8,
-    "api_calls": 130,
-    "tool_calls": 310,
-    "tool_errors": 7,
-    "compactions": 2,
+    "turns": 14,
+    "api_calls": 262,
+    "tool_calls": 562,
+    "tool_errors": 22,
+    "compactions": 3,
     "peak_context_tokens": 509475,
     "usage": {
-      "input_tokens": 918687,
-      "output_tokens": 196300,
-      "cache_read_input_tokens": 26326679,
+      "input_tokens": 1989809,
+      "output_tokens": 380068,
+      "cache_read_input_tokens": 54278945,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 146,
-    "Bash": 89,
-    "Edit": 45,
-    "manage_task": 18,
-    "update_steps": 11,
-    "Write": 1
+    "Bash": 230,
+    "Read": 230,
+    "Edit": 57,
+    "manage_task": 19,
+    "update_steps": 18,
+    "Write": 7,
+    "schedule": 1
   },
   "files_touched": [
     "lib/src/test_tier.rs",
@@ -42,8 +43,15 @@
     "lib/tools/cost_events.py",
     "lib/tools/cost_inventory.py",
     "lib/tools/cost_tier.py",
+    "~/.cache/in-the-loop/reports/axe-closeout-review-2026-12-24.md",
     "~/.gemini/antigravity-cli/brain/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/slow-timing-tests-report.md",
     "~/code/in-the-loop-timing-tier/engine/cli/tests/adoption.rs",
+    "~/code/in-the-loop-timing-tier/factory/README.md",
+    "~/code/in-the-loop-timing-tier/factory/briefs/queue_keeping.py",
+    "~/code/in-the-loop-timing-tier/factory/services/dark_jobs.py",
+    "~/code/in-the-loop-timing-tier/factory/services/dark_queue.py",
+    "~/code/in-the-loop-timing-tier/factory/test_dark_jobs.py",
+    "~/code/in-the-loop-timing-tier/jobs/pipeline.py",
     "~/code/in-the-loop-timing-tier/jobs/test_door.py",
     "~/code/in-the-loop-timing-tier/jobs/test_readiness.py",
     "~/code/in-the-loop-timing-tier/jobs/test_view.py",
@@ -71,6 +79,11 @@
     "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_turn_split.py",
     "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_viewer_export_integration.py",
     "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_writer_workflows.py",
+    "~/code/in-the-loop-timing-tier/replays/keeper/component.py",
+    "~/code/in-the-loop-timing-tier/replays/keeper/made-up-runner-notice-away-spec.json",
+    "~/code/in-the-loop-timing-tier/replays/keeper/made-up-runner-notice-pid-mismatch.json",
+    "~/code/in-the-loop-timing-tier/replays/keeper/made-up-runner-notice-unavailable.json",
+    "~/code/in-the-loop-timing-tier/replays/keeper/made-up-runner-notice-waiting.json",
     "~/code/in-the-loop-timing-tier/verification/test_pipeline.py"
   ],
   "context_windows": [
@@ -105,24 +118,38 @@
     {
       "index": 2,
       "started": "2026-12-24T20:31:56Z",
-      "ended": "2026-12-24T20:34:42Z",
-      "turns": 1,
-      "api_calls": 12,
+      "ended": "2026-12-24T22:28:42Z",
+      "turns": 6,
+      "api_calls": 76,
       "usage": {
-        "input_tokens": 132699,
-        "output_tokens": 15828,
-        "cache_read_input_tokens": 747361,
+        "input_tokens": 923278,
+        "output_tokens": 139583,
+        "cache_read_input_tokens": 21011743,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 130622
+      "peak_context_tokens": 509286
+    },
+    {
+      "index": 3,
+      "started": "2026-12-24T22:28:42Z",
+      "ended": "2026-12-24T23:11:39Z",
+      "turns": 1,
+      "api_calls": 68,
+      "usage": {
+        "input_tokens": 280543,
+        "output_tokens": 60013,
+        "cache_read_input_tokens": 7687884,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 229056
     }
   ],
   "log": {
-    "sha256": "f8777d5255755cd0a534cfc0b0c78e0a31ac0ee1003ea2d5b6b54cddf5569595",
-    "bytes": 2333976,
-    "lines": 469,
+    "sha256": "5139977060ff3d259ec55a05290a63c43aab429fc13a235755998d3908b94c5e",
+    "bytes": 3986645,
+    "lines": 882,
     "gzip_bytes": null,
-    "cutId": "525477b6503a555f5e36f5f98873720e025be2c592cb495f89fa8ab4bef700d3",
+    "cutId": "9fc280600b3df215dd7c313ffba37926143ce80fc92f0ddde2bdabbb6f419091",
     "generation": 1,
     "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3"
   },
@@ -215,6 +242,14 @@
       "summary": "Set proof-02-collections aside",
       "body": "proof-02-collections leaves its turn on the brief queue with its runs and its place: The user holds the queue after proof-01 and proof-03 are done. The setup stays ready.. `brief_queue.py release proof-02-collections` returns it.",
       "log_sha256": "f8777d5255755cd0a534cfc0b0c78e0a31ac0ee1003ea2d5b6b54cddf5569595"
+    },
+    {
+      "change_id": "pxpvssrkmxvxpxktvpkpnvqrnvtwuslm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Capture published runner notices in keeper shadow looks",
+      "body": "Closes keeper discrepancy 384704fdd9eb without altering actual scheduling or execution decisions, including AXE's malformed-input and SystemExit isolation fix.\n\nWhat changed:\n- jobs/pipeline.py: read local and another-workspace scheduling.json once per lifecycle_view call via _read_scheduling_notice/_summarize_scheduling_notice, preserving the raw parsed document on the real path (so malformed list/null documents or non-dict jobs keep their existing AttributeError behavior) while isolating observation summary failures including SystemExit into status='unavailable'. Expose runner['notices'] on the full view only (omitted from private for_now).\n- factory/briefs/queue_keeping.py: include runner notices and runner format/code inputs in _look(), marking missing captures explicitly as unavailable when a runner is active.\n- factory/services/dark_jobs.py, dark_queue.py, replays/keeper/component.py: independently validate notice PID, spec digest, source commit, runner code digest, and format-level/handover precedence during shadow due() evaluation; surface unavailable or malformed captures explicitly in unread ('runner-notices'). Historical looks without notices stay backward compatible so 384704fdd9eb remains visibly open without false acceptance.\n- factory/test_dark_jobs.py, replays/keeper/made-up-runner-notice-*.json, factory/README.md: add 4 minimal public replays and unit/integration tests covering single-fact distinguishability across local/away/spec/PID/error cases, malformed-input parity, SystemExit/capture isolation, and recording failure isolation.\n\nVerification (quick checks and targeted tests; slow suites and mutation campaigns not run):\n- notice-controls.py (AXE): all 9 controls pass (malformed inputs preserve AttributeError; RuntimeError and SystemExit leave real keeper unchanged and surface unread='runner-notices')\n- u33.py: 6/6 runner-notice cases match (actual == shadow) with distinct recorded inputs\n- factory/test_dark_jobs.py, factory/test_borders.py, factory.test_dark_queue.JobsAtWork, SavedRows: 21/21 OK\n- replay.py run: 167/167 saved cases across 15 components agree (including 4 new keeper replays)\n- Historical keeper check (276 recorded keeper/act rows): 275 agree, 1 differ (384704fdd9eb preserved open)\n- test_costs.py estimate + lint, doc_links.py --changed: clean",
+      "log_sha256": "5139977060ff3d259ec55a05290a63c43aab429fc13a235755998d3908b94c5e"
     }
   ],
   "logs": {
@@ -271,9 +306,18 @@
       "cutId": "525477b6503a555f5e36f5f98873720e025be2c592cb495f89fa8ab4bef700d3",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
+    },
+    "5139977060ff3d259ec55a05290a63c43aab429fc13a235755998d3908b94c5e": {
+      "url": null,
+      "bytes": 3986645,
+      "lines": 882,
+      "gzip_bytes": null,
+      "cutId": "9fc280600b3df215dd7c313ffba37926143ce80fc92f0ddde2bdabbb6f419091",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
     }
   },
-  "redaction_policy": 11,
+  "redaction_policy": 12,
   "generator": "llm-dlc/tools/sync.py",
   "workspace": "~/code/in-the-loop"
 }

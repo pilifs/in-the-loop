@@ -1,0 +1,111 @@
+{
+ "id": "made-up/runner-notice-away-spec",
+ "why": "A live runner in another workspace published a spec-matched held notice for reader under the current runner code digest. Shadow honors it.",
+ "input": {
+  "look": {
+   "automatic": true,
+   "began": "2026-12-24T02:00:05+00:00",
+   "finished": {
+    "maker": [
+     "passed",
+     "2026-12-24T01:50:00+00:00",
+     false
+    ]
+   },
+   "jobs": {
+    "reader": {
+     "builds": [
+      [
+       "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "local",
+       "satisfied"
+      ]
+     ]
+    }
+   },
+   "asked": null,
+   "cannotRun": {},
+   "drain": null,
+   "level": 1,
+   "meanwhile": [],
+   "notices": {
+    "local": {
+     "status": "no-runner"
+    },
+    "away": {
+     "status": "read",
+     "expectedPid": 202,
+     "pid": 202,
+     "jobs": {
+      "reader": {
+       "state": "held",
+       "spec": "3baea79e451eacdfb6f2d691977b6e68462b1aee268f7572ac6a5d87f3723731",
+       "sourceCommit": "rev",
+       "runner": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+     }
+    },
+    "code": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "level": 1,
+    "landedLevel": 1,
+    "handsOver": false
+   },
+   "permits": null,
+   "refused": [],
+   "running": [],
+   "storage": null,
+   "toRelease": {},
+   "uncommitted": {},
+   "ids": null,
+   "minPriority": null,
+   "rehearsal": null,
+   "stagedAway": {},
+   "broken": [],
+   "heard": null,
+   "stopped": false
+  },
+  "statuses": {
+   "maker": "passed"
+  },
+  "files": {
+   "jobs": [
+    [
+     "maker",
+     {
+      "id": "maker",
+      "purpose": "resolve",
+      "labels": {
+       "readiness": [
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+       ]
+      }
+     },
+     "rev"
+    ],
+    [
+     "reader",
+     {
+      "id": "reader",
+      "needs": [
+       {
+        "readiness": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+       }
+      ]
+     },
+     "rev"
+    ]
+   ],
+   "levels": {
+    "maker": 1,
+    "reader": 1
+   },
+   "priorities": {},
+   "problems": {}
+  }
+ },
+ "answer": {
+  "collect": [
+   "maker"
+  ]
+ }
+}

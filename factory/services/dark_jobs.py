@@ -101,10 +101,11 @@ def read(look: dict, statuses: dict) -> dict:
     """What the commits say about the jobs of a pass. The rest is decided from this, without Git."""
     import pipeline
     over = settled(look, statuses)
+    noticed = _noticed_ids(look)
     jobs = [(job.get("id") or Path(path).stem, job, source) for job, path, source in pipeline.queued_jobs(look["revs"], lambda job: job not in over)]
     levels = {id_: pipeline.format_needed(job)[0] for id_, job, _ in jobs if id_ not in over}
     # A job that waits for briefs has no commit yet, so there is nothing to check it against.
-    problems = {id_: wrong for id_, job, source in jobs if source and levels.get(id_, look["level"] + 1) <= look["level"]
+    problems = {id_: wrong for id_, job, source in jobs if source and (levels.get(id_, look["level"] + 1) <= look["level"] or id_ in noticed)
                 and (wrong := pipeline.validate(job, "job.schema.json") or pipeline.project_problems(job, source))}
     return {"jobs": jobs, "priorities": pipeline.load_priorities(look["revs"][0]), "levels": levels, "problems": problems}
 
@@ -155,10 +156,11 @@ def queue(look: dict, statuses: dict, kept: dict, files: dict, *, keeper=False) 
     taken = sorted((row for row in taken if ids or not replaced.closed_by(row[0]["id"])), key=scheduling.queue_order(files["priorities"]))
     taken, early, urgent = setup_permits.order(look["permits"], taken, pipeline.storage_service_step)
     ask = keeper_build if keeper else build
+    noticed = _noticed_ids(look) if keeper else set()
     jobs = {}
     for job, _, _ in taken:
         read = jobs[job["id"]] = {**kept.get(job["id"], {}), **look["jobs"].get(job["id"], {}), "level": files["levels"][job["id"]]}
-        if read["level"] > look["level"]:
+        if read["level"] > look["level"] and job["id"] not in noticed:
             continue    # the runner holds a newer format before interpreting its prerequisites
         read["problems"] = files["problems"].get(job["id"], [])
         if job.get("needs") and not read["problems"]:
@@ -229,6 +231,68 @@ def nearby(look: dict) -> dict:
     return {job: status for job, status in {**{job: row[0] for job, row in look["finished"].items()}, **look["uncommitted"], **look["toRelease"]}.items() if status}
 
 
+def _published_notices(look: dict) -> tuple[dict, dict, str | None, int, int, bool, bool]:
+    """Extract raw published runner notices from LOOK without trusting pre-filtered view states.
+
+    Returns (local_jobs, away_jobs, runner_code, reads_level, landed_level, hands_over, missing).
+    Historical looks recorded before `notices` existed leave `missing` False so older agreeing
+    history keeps matching while genuinely unavailable or malformed captures surface in `unread`.
+    """
+    notices = look.get("notices")
+    level = look["level"]
+    if notices is None:
+        return {}, {}, None, level, level, False, False
+    if not isinstance(notices, dict):
+        return {}, {}, None, level, level, False, True
+    missing = False
+    extracted = []
+    for side in ("local", "away"):
+        obs = notices.get(side)
+        if not isinstance(obs, dict):
+            missing = True
+            extracted.append({})
+            continue
+        status = obs.get("status")
+        if status in ("no-runner", "absent", "error"):
+            extracted.append({})
+        elif status == "read":
+            expected = obs.get("expectedPid")
+            if expected is None:
+                missing = True
+                extracted.append({})
+            elif obs.get("pid") != expected:
+                extracted.append({})
+            elif isinstance(obs.get("jobs"), dict):
+                extracted.append(obs["jobs"])
+            else:
+                missing = True
+                extracted.append({})
+        else:
+            missing = True
+            extracted.append({})
+    reads_level = notices.get("level") if isinstance(notices.get("level"), int) else level
+    landed_level = notices.get("landedLevel") if isinstance(notices.get("landedLevel"), int) else level
+    hands_over = bool(notices.get("handsOver"))
+    code = notices.get("code") if isinstance(notices.get("code"), str) else None
+    return extracted[0], extracted[1], code, reads_level, landed_level, hands_over, missing
+
+
+def _noticed_ids(look: dict) -> set[str]:
+    local_jobs, away_jobs, *_ = _published_notices(look)
+    return set(local_jobs) | set(away_jobs)
+
+
+def _applicable_notice(published: dict, job_id: str, spec: dict, source: str | None, runner_code: str | None) -> dict | None:
+    """Whether a runner's published notice for JOB_ID still matches this job spec, source and code."""
+    import admission_history
+    notice = published.get(job_id)
+    if not isinstance(notice, dict):
+        return None
+    if "spec" in notice and (not admission_history.matches(notice, spec, source) or notice.get("runner") != runner_code):
+        return None
+    return notice
+
+
 def due(look: dict, statuses: dict, files: dict) -> dict:
     """What the keeper of jobs has to do: which results to collect, for which jobs a runner is needed, and which builds somebody has to
     make. LOOK is what the keeper saw, and the rest is as for the runner's queue."""
@@ -238,6 +302,7 @@ def due(look: dict, statuses: dict, files: dict) -> dict:
     import setup_permits
     # The keeper looks at each job anew. No runner may have seen it yet, or that one had other limits.
     asked, left = queue(look, statuses, {job: {"plan": {"cannotRun": why}} for job, why in look["cannotRun"].items()}, files, keeper=True)
+    local_jobs, away_jobs, runner_code, reads_level, landed_level, hands_over, missing_notices = _published_notices(look)
     specs = {job.get("id") or id_: job for id_, job, _ in files["jobs"]}
     sources = {job.get("id") or id_: source for id_, job, source in files["jobs"]}
     replaced = {str(job.get("supersedes")) for job in specs.values()}
@@ -247,7 +312,23 @@ def due(look: dict, statuses: dict, files: dict) -> dict:
         # A job that waits for briefs needs nothing until it has a commit to run on. The queue view says the same.
         needs = read.get("needs") or [need for need in listed(specs[job], "needs") if isinstance(need, dict) and sources[job]]
         # Somebody has to allow it first, or a newer runner has to come. Nobody has looked at its prerequisites then.
-        state = "held" if "problems" not in read or job in look["refused"] else scheduling.decide({}, read["problems"], read.get("plan", {}).get("cannotRun", []), needs)[0]
+        if "problems" not in read:
+            state = "held"
+        else:
+            verdict = scheduling.decide({}, read["problems"], read.get("plan", {}).get("cannotRun", []), needs)[0]
+            local_notice = _applicable_notice(local_jobs, job, specs[job], sources[job], runner_code)
+            away_notice = _applicable_notice(away_jobs, job, specs[job], sources[job], runner_code)
+            read_it = verdict == "queued" and any(n and n.get("state") not in ("invalid", "held")
+                                                  for n in (local_notice, away_notice))
+            if verdict in ("queued", "waiting") and read["level"] > reads_level and not read_it:
+                verdict = "deferred" if hands_over and read["level"] <= landed_level else "held"
+            elif local_notice is not None and (verdict == "queued" or (verdict == "waiting" and local_notice.get("state") in ("held", "invalid"))):
+                verdict = local_notice.get("state", verdict)
+            elif away_notice is not None and (verdict == "queued" or (verdict == "waiting" and away_notice.get("state") in ("held", "invalid"))):
+                verdict = away_notice.get("state", verdict)
+            elif job in look["refused"]:
+                verdict = "held"
+            state = verdict
         # The keeper checks the permit even if a runner would expedite a foreground resolution.
         permitted = not setup_permits.held(look["permits"], specs[job])
         rows.append({"id": job, "state": state, "needs": needs, "supersededBy": job in replaced, "permitted": permitted})
@@ -256,8 +337,10 @@ def due(look: dict, statuses: dict, files: dict) -> dict:
             if "readiness" in need and unanswered.setdefault(need["readiness"], need["state"] == "waiting" and not need.get("resolvers")):
                 wanted[need["readiness"]].append(rows[-1])
     unread = {row["id"] for row in rows if any(need.get("state") == "unread" for need in row["needs"])}
+    if missing_notices:
+        unread.add("runner-notices")
     asking = {row["id"] for some in wanted.values() for row in some} | set(look["meanwhile"]) | unread
-    ready = [row["id"] for row in rows if row["state"] == "queued" and row["permitted"] and not row["supersededBy"] and row["id"] not in asking]
+    ready = [row["id"] for row in rows if row["state"] in ("queued", "deferred") and row["permitted"] and not row["supersededBy"] and row["id"] not in asking]
     for job, (status, at, asks) in look["finished"].items():
         rows.append({"id": job, "state": "finished", "result": {"status": status, "finishedAt": at, "attention": asks},
                      "purpose": specs.get(job, {}).get("purpose"), "workload": pipeline.workload_name(specs.get(job, {}))})
