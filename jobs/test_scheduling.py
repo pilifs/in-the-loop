@@ -63,7 +63,18 @@ class WhatBecameOfAPrerequisite(unittest.TestCase):
         self.assertEqual(Known({}, {A: "passed"}).outcome(A)["state"], "fulfilled")   # collected long ago; its file is elsewhere
 
     def test_superseding_in_a_circle_ends(self):
+        # If a mutation removes the cycle check, fail on the next lap before the list can grow without bound.
+        class Once(list):
+            visited = False
+
+            def __iter__(self):
+                if self.visited:
+                    raise AssertionError("expanded a job in the circle twice")
+                self.visited = True
+                return super().__iter__()
+
         known = Known({A: {"supersedes": B}, B: {"supersedes": A}}, {})
+        known.superseders = {job: Once(later) for job, later in known.superseders.items()}
         self.assertEqual(sorted(known.line(A)), [A, B])
 
 
