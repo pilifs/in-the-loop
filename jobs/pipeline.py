@@ -2342,7 +2342,7 @@ class Runner:
         # directory of before attempts had their own (STATE/runs/ID) is left as it is, for `recover` and `prune`.
         floor = max(attempts.next_number(self.state, job_id), legacy_attempt(self.state, job_id) + 1)
         number = capture.begin(ROOT, self.state, job_id, floor) if capturing else None
-        attempt = attempts.begin(self.state, job_id, source, self.runner["machine_name"], at_least=number or floor, runner_since=self.since)
+        attempt = attempts.begin(self.state, job_id, source, self.runner["machine_name"], at_least=number or floor)
         needed, fields = format_needed(job)
         preparation = readiness_features(job, source=source)
         roles = {"source": source, "requiredLevel": max([needed, *preparation.values()]),
@@ -2350,7 +2350,7 @@ class Runner:
                  "preparation": {"state": "started"}, "interpretation": {"state": "not reached"}}
         if code := getattr(self, "code", None):
             roles["preparation"]["code"] = {k: code.get(k) for k in ("commit", "digest", "formatLevel")}
-        attempt.save(spec=job, path=path, runnerRoles=roles)
+        attempt.save(spec=job, path=path, runnerRoles=roles, runnerSince=self.since)    # times here are whole seconds, and since isn't
         entry["attempt"] = attempt
         router = storage.Router.from_runner(self.runner)
         if router:

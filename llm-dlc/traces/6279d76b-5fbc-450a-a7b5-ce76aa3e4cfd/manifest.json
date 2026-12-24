@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-24T02:29:59.749Z",
-  "duration_seconds": 94059,
+  "ended": "2026-12-24T02:31:03.320Z",
+  "duration_seconds": 94122,
   "stats": {
     "turns": 47,
-    "api_calls": 1961,
-    "tool_calls": 3180,
+    "api_calls": 1965,
+    "tool_calls": 3185,
     "tool_errors": 46,
     "compactions": 24,
     "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 4032,
-      "output_tokens": 3529393,
-      "cache_read_input_tokens": 671856300,
-      "cache_creation_input_tokens": 12480229
+      "input_tokens": 4040,
+      "output_tokens": 3532700,
+      "cache_read_input_tokens": 672995256,
+      "cache_creation_input_tokens": 12485637
     }
   },
   "tools": {
-    "Bash": 3069,
+    "Bash": 3074,
     "Read": 22,
     "Write": 20,
     "ToolSearch": 16,
@@ -398,24 +398,24 @@
     {
       "index": 24,
       "started": "2026-12-24T02:10:33.703Z",
-      "ended": "2026-12-24T02:29:59.749Z",
+      "ended": "2026-12-24T02:31:03.320Z",
       "turns": 0,
-      "api_calls": 36,
+      "api_calls": 40,
       "usage": {
-        "input_tokens": 72,
-        "output_tokens": 75900,
-        "cache_read_input_tokens": 7480181,
-        "cache_creation_input_tokens": 261060
+        "input_tokens": 80,
+        "output_tokens": 79207,
+        "cache_read_input_tokens": 8619137,
+        "cache_creation_input_tokens": 266468
       },
-      "peak_context_tokens": 282611
+      "peak_context_tokens": 288019
     }
   ],
   "log": {
-    "sha256": "2c5c9193a50ca8355a60a7f94ed1a43023c791dfe292b962ae9aceda37ceaed6",
-    "bytes": 29252783,
-    "lines": 21652,
+    "sha256": "5aad625efe848f316ec9a4b10047c84ef226ee62109fb75da13b2058c7ece6fc",
+    "bytes": 29272482,
+    "lines": 21679,
     "gzip_bytes": null,
-    "cutId": "c97d83f647af310d7b496ab9f80fe4feb133bb3dc5fb93e0b0cbd918df11c14c",
+    "cutId": "8a036d973776320a41a5116fe3a1966b328c3f818735fe6f553d94ac96b5731f",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1465,6 +1465,14 @@
       "summary": "Let itl find the runner's queue and its answers by itself",
       "body": "First step of jobs in the dark run (area 3 of the parity plan). `factory/services/dark_jobs.py` gets only what the runner looked at in a pass, never what it concluded. From that it finds the queue in the commits, orders it, decides what each job waits for and which ones start. Every pass of every runner test is now decided that way as well and has to agree in the starts, the order, the state of each job and the jobs that the runner was told to leave.\n\nFor that, two rules moved out of the runner's loop so that both sides use them: `pipeline.selected` (which jobs a runner takes up) and `scheduling.build` (what a build says to a job that needs it). The saved pass gained facts that can't be looked up later: each question to the store of receipts with its answer, the attempts that ended last instead of the names of their jobs, the exact start of the runner, and the state of each job that the runner had set aside since it read the commits. An attempt now names its runner by that start, because times in its record are whole seconds.\n\nThe runner decides exactly as before. The only visible change: a job that was asked for by name and is left because of its priority or a rehearsal now says so, as it already did for other reasons. AXE-R compared the runner's old and new code in 2,048 made-up queues and 600 cases of builds, and found the cases of a repeated question, a second attempt in the same second and a job that only one side has. Checked with all 243 tests that let a runner work, a table with one made-up fact at a time, and 23 deliberately broken rules, each of which a test notices except for one that changes no answer.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "2c5c9193a50ca8355a60a7f94ed1a43023c791dfe292b962ae9aceda37ceaed6"
+    },
+    {
+      "change_id": "tvtnvxrswkvyxusvplwywmsklztqtwuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the runner of an attempt where it gets its other facts",
+      "body": "AXE-R's simplification of the step before. The runner adds its exact start to a new attempt with the call that already adds the job, its path and the roles. So `attempts.begin` is as it was, and a runner that starts while a landing is writing the files can't meet an unknown argument there. 171 tests of the runner, its attempts and their observer pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5aad625efe848f316ec9a4b10047c84ef226ee62109fb75da13b2058c7ece6fc"
     }
   ],
   "logs": {
@@ -2428,6 +2436,15 @@
       "lines": 21652,
       "gzip_bytes": null,
       "cutId": "c97d83f647af310d7b496ab9f80fe4feb133bb3dc5fb93e0b0cbd918df11c14c",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "5aad625efe848f316ec9a4b10047c84ef226ee62109fb75da13b2058c7ece6fc": {
+      "url": null,
+      "bytes": 29272482,
+      "lines": 21679,
+      "gzip_bytes": null,
+      "cutId": "8a036d973776320a41a5116fe3a1966b328c3f818735fe6f553d94ac96b5731f",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
