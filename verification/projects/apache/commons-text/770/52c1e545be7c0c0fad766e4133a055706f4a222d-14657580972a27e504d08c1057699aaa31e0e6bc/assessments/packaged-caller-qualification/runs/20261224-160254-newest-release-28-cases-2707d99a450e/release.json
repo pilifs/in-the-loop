@@ -1,0 +1,75 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/apache/commons-text/pull/770",
+ "revisions": {
+  "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+  "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+ },
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "20261212-002413-pr-commons-text-770-review-db71bb57",
+ "at": "2026-12-24",
+ "jdk": "21.0.13.0+9-tem",
+ "artifact": "org.apache.commons:commons-text",
+ "release": "1.15.0",
+ "was": "1.15.1-SNAPSHOT",
+ "jars": {
+  "org.apache.commons:commons-text:1.15.0": "58d2da30f058512a1e7f914e39241deca4dff5c27a085b4ed2faa9e7208067f6",
+  "org.apache.commons:commons-text:1.15.0:tests": "57305235945d11e6da4c6679594d51d53d8e2b0219d9607841c00103bd83a379"
+ },
+ "notes": [],
+ "observations": {
+  "q1": {
+   "return": "1"
+  },
+  "q2": {
+   "return": "1"
+  },
+  "q3": {
+   "return": "0"
+  },
+  "q4": {
+   "return": "1"
+  },
+  "q5": {
+   "return": "3"
+  },
+  "q8": {
+   "return": "1"
+  },
+  "q6": {
+   "return": "[]"
+  },
+  "q7": {
+   "return": "(\"\",test,10,4) / (\"\",test,4)"
+  }
+ },
+ "standing": {
+  "comparable": true,
+  "controls": [
+   "q3",
+   "q8",
+   "q7"
+  ],
+  "broken": [],
+  "hasChange": false,
+  "claims": {
+   "q1": "as before the change",
+   "q2": "same",
+   "q3": "same",
+   "q4": "as before the change",
+   "q5": "same",
+   "q8": "same",
+   "q6": "as before the change",
+   "q7": "same"
+  }
+ },
+ "programs": {
+  "report/OverlappingEdits.java": {
+   "sha256": "d6221613f21d6974f4c1d354ffdfce607d50a0aaec16dd7bd8afaa400a7c69ae",
+   "release": {
+    "exit": 0,
+    "output": "CA to AC:  1\nAC to ABC: 1\nCA to ABC: 3"
+   }
+  }
+ }
+}

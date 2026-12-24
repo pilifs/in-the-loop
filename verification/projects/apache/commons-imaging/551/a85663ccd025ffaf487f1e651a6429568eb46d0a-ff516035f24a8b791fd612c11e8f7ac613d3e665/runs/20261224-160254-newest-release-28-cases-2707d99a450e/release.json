@@ -1,0 +1,83 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/apache/commons-imaging/pull/551",
+ "revisions": {
+  "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+  "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+ },
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "20261203-224444-pr-commons-imaging-5-review-35063f26",
+ "at": "2026-12-24",
+ "jdk": "21.0.13.0+9-tem",
+ "artifact": "org.apache.commons:commons-imaging",
+ "release": "1.0.0-alpha6",
+ "was": "1.0.0-alpha7-SNAPSHOT",
+ "jars": {
+  "org.apache.commons:commons-imaging:1.0.0-alpha6": "19da061ae2d28d97dc0489a8735a48c2626168c462cd0c0a0bac87996921af5e",
+  "org.apache.commons:commons-imaging:1.0.0-alpha6:tests": "e23e56885ce135c97bc58e1800e8e8476a4886ff5b69f016dc3370a555f313ff"
+ },
+ "notes": [],
+ "observations": {
+  "q1": {
+   "return": "E(32,1705032704,none) calls=[]"
+  },
+  "q2": {
+   "return": "return=same length=3 calls=[3]"
+  },
+  "q3": {
+   "return": "int[8] allZero=true / E(32,9,none)"
+  },
+  "q4": {
+   "return": "E(32,1705032704,none) calls=[] / E(32,6000000000,ArithmeticException)"
+  },
+  "q5": {
+   "return": "E(32,36,none)"
+  },
+  "q6": {
+   "return": "size=0 add=true get(0)=x size=1"
+  },
+  "q7": {
+   "return": "E(32,36,none) calls=[]"
+  },
+  "q8": {
+   "return": "byte[33]"
+  },
+  "q9": {
+   "return": "absent"
+  },
+  "q10": {
+   "return": "present"
+  }
+ },
+ "standing": {
+  "comparable": true,
+  "controls": [
+   "q3",
+   "q6",
+   "q10"
+  ],
+  "broken": [],
+  "hasChange": false,
+  "claims": {
+   "q1": "as before the change",
+   "q2": "same",
+   "q3": "same",
+   "q4": "as before the change",
+   "q5": "as before the change",
+   "q6": "same",
+   "q7": "as before the change",
+   "q8": "same",
+   "q9": "as before the change",
+   "q10": "same"
+  }
+ },
+ "programs": {
+  "report/DocumentedLimit.java": {
+   "sha256": "fe0935bf278e7e51805b8702b9ff9a1667c69b416273718fd480ff6c0d2374ed",
+   "release": {
+    "exit": 0,
+    "output": "limit 32, allocated 33"
+   }
+  }
+ }
+}

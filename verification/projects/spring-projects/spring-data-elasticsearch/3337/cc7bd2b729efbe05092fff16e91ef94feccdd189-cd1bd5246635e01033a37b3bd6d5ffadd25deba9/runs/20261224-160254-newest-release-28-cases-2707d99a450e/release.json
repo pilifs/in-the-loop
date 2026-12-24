@@ -1,0 +1,75 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3337",
+ "revisions": {
+  "parent": "cc7bd2b729efbe05092fff16e91ef94feccdd189",
+  "fix": "cd1bd5246635e01033a37b3bd6d5ffadd25deba9"
+ },
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "20261215-023957-spring-05-data-obser-d08-af0b657a",
+ "at": "2026-12-24",
+ "jdk": "21.0.13.0+9-tem",
+ "artifact": "org.springframework.data:spring-data-elasticsearch",
+ "release": "6.2.1",
+ "was": "6.2.0-SNAPSHOT",
+ "jars": {
+  "org.springframework.data:spring-data-elasticsearch:6.2.1": "7b59f934f9eb337ed741f3c23147d081ab41715322eea386d8654e70109748f4",
+  "org.springframework:spring-context:7.1.1": "94981c5460f843a749400816b367f2d6f8d73a3f46b84c594ac5b8fe280a8d41",
+  "org.springframework:spring-aop:7.1.1": "5df8b5560545306fa31afeab4439491772faee6774e22f815f823e1482161df4",
+  "org.springframework:spring-beans:7.1.1": "62abcf01b50bfbec2833e4a20feb81ba7a0115716b20f6e1b3e5bbbdafd3481b",
+  "org.springframework:spring-core:7.1.1": "a3509bf54dddca757288445a9866f60eead836685884344bc3be8419a3764b62",
+  "org.springframework:spring-expression:7.1.1": "b52dd08738d00c169f8dafe74aab192f68815dce47c59b7a3e95e692e7fd97b9",
+  "io.micrometer:micrometer-observation:1.18.1": "cbb7900c87820e8d86908b88b2e9132cd3ab72c4d5fa64454c226912683563d5",
+  "io.micrometer:micrometer-commons:1.18.1": "d01cbe477254327d478c7b830240a25500d63a409893dd1c6b080c012b1160c5",
+  "org.springframework:spring-tx:7.1.1": "a921da9f3c51d6a75b6e5ef63bac2666346f366e0f6c7df9fbb37bd83156d246",
+  "org.springframework.data:spring-data-commons:4.2.1": "5eb47c17a7e2e313c198562cacff2e2d0e4077df602caf3cc4ee5ddbaa8ad924",
+  "org.springframework:spring-webflux:7.1.1": "9a1a302c5f82dfb913cf0315496d4e784431f6f6274f9a6db2a2cef725f34e36",
+  "org.springframework:spring-web:7.1.1": "9435f94c2060143380c8a83537fb65ca3e93212d8d60197d4c84cb56b1e0ce95"
+ },
+ "notes": [],
+ "observations": {
+  "D08.1": {
+   "return": "2026-08-28T02:58:45.643933764Z -> second=1787885925, nano=643933764"
+  },
+  "D08.2": {
+   "return": "2026-08-28T02:58:45.643933765Z -> second=1787885925, nano=643933765"
+  },
+  "D08.3": {
+   "return": "2026-08-28T02:58:45.643Z -> second=1787885925, nano=643000000"
+  },
+  "D08.4": {
+   "return": "2026-08-28T02:58:45.643933764Z / 2026-08-28T02:58:45.643933765Z, seconds=1787885925/1787885925, deltaNs=1"
+  },
+  "D08.5": {
+   "return": "2026-08-28T02:58:45.643933Z -> java.time.format.DateTimeParseException, cause=null, next=2026-08-28T02:58:45.643933000Z"
+  },
+  "D08.6": {
+   "return": "2026-08-28T02:58:45.643933764Z -> second=1787885925, nano=643933764, next=2026-08-28T02:58:45.643933764Z"
+  }
+ },
+ "standing": {
+  "comparable": true,
+  "controls": [
+   "D08.3"
+  ],
+  "broken": [],
+  "hasChange": true,
+  "claims": {
+   "D08.1": "same",
+   "D08.2": "same",
+   "D08.3": "same",
+   "D08.4": "same",
+   "D08.5": "same",
+   "D08.6": "same"
+  }
+ },
+ "programs": {
+  "report/SavedTimestamps.java": {
+   "sha256": "76f98404d1d42c38c0d2b1230ea042623bb406de1aa6a175c1b6bbd1ec46c8d4",
+   "release": {
+    "exit": 1,
+    "output": "written now:    2026-08-28T02:58:45.643933000Z\nwritten before: 2026-08-28T02:58:45.643933Z\nException in thread \"main\" java.time.format.DateTimeParseException: Text '2026-08-28T02:58:45.643933Z' could not be parsed, unparsed text found at index 10\n\tat java.base/java.time.format.DateTimeFormatter.parseResolved0(DateTimeFormatter.java:2111)\n\tat java.base/java.time.format.DateTimeFormatter.parse(DateTimeFormatter.java:2010)\n\tat org.springframework.data.elasticsearch.core.convert.ElasticsearchDateConverter$PatternDateFormatter.parse(ElasticsearchDateConverter.java:352)\n\tat org.springframework.data.elasticsearch.core.convert.ElasticsearchDateConverter.parse(ElasticsearchDateConverter.java:120)\n\tat SavedTimestamps.main(SavedTimestamps.java:10)"
+   }
+  }
+ }
+}
