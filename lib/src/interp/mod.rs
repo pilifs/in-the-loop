@@ -1288,6 +1288,7 @@ impl<'a> Machine<'a> {
                     ArrayKind::Float => Type::Float,
                     ArrayKind::Double => Type::Double,
                     ArrayKind::Byte => Type::Byte,
+                    ArrayKind::Boolean => Type::Boolean,
                     ArrayKind::Char => Type::Char,
                     ArrayKind::Short => Type::Short,
                     ArrayKind::Ref => Type::object("java/lang/Object"),

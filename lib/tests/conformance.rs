@@ -222,6 +222,7 @@ fn corpus() -> Vec<Case> {
             .within(&[], &[("a", "b")])
             .outside("[0];@0", "returns 2", "no two the same array"),
         Case::new("writeThrough", &[("[]", "returns 7"), ("[1]", "returns 7")]).holds(None, "result == 7", &[], V),
+        Case::new("flags", &[("1", "returns 7"), ("0", "returns 6")]).holds(None, "result == (n > 0 ? 7 : 6)", &[], V).refuted(None, "result != 7", &[], X),
         // Null arrays.
         Case::new("length", &[("[1,2]", "returns 2")])
             .holds(None, "result >= 0", &[], V)

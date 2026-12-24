@@ -387,6 +387,16 @@ public class Conformance {
 
     public static int writeThrough(int[] a) { int[] b = a; if (b.length > 0) b[0] = 7; return a.length == 0 ? 7 : a[0]; }
 
+    // A boolean[] made here. The instructions on its cells are those of a byte[], and its class is another.
+
+    public static int flags(int n) {
+        boolean[] copy = new boolean[] {n > 0, true}.clone();
+        boolean[] longer = new boolean[3];
+        System.arraycopy(copy, 0, longer, 1, 2);
+        Object o = longer;
+        return (longer[1] ? 1 : 0) + (longer[2] ? 2 : 0) + (o instanceof boolean[] ? 4 : 0) + (o instanceof byte[] ? 8 : 0);
+    }
+
     // Null arrays: as a parameter, and as a local.
 
     public static int length(int[] a) { return a.length; }

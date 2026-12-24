@@ -12,7 +12,7 @@ pub enum Kind {
     Ref,
 }
 
-/// The element kind of an array access instruction.
+/// The element kind of an array instruction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ArrayKind {
     Int,
@@ -20,8 +20,10 @@ pub enum ArrayKind {
     Float,
     Double,
     Ref,
-    /// `baload`/`bastore`: boolean or byte arrays.
+    /// Of `baload` and `bastore`, a boolean or a byte array.
     Byte,
+    /// Of `newarray` alone, which tells the two apart: they are different classes.
+    Boolean,
     Char,
     Short,
 }
@@ -376,7 +378,7 @@ pub fn decode(code: &[u8]) -> Result<Vec<(u32, Insn)>> {
             }
             0xbb => Insn::New(c.u16()?),
             0xbc => Insn::NewArray(match c.u8()? {
-                4 => ArrayKind::Byte, // boolean arrays are byte arrays to the instruction set
+                4 => ArrayKind::Boolean,
                 5 => ArrayKind::Char,
                 6 => ArrayKind::Float,
                 7 => ArrayKind::Double,

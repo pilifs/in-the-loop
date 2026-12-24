@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T21:50:13.579Z",
-  "duration_seconds": 69269,
+  "ended": "2026-12-24T21:50:43.742Z",
+  "duration_seconds": 69300,
   "stats": {
     "turns": 1,
-    "api_calls": 1459,
-    "tool_calls": 1830,
+    "api_calls": 1460,
+    "tool_calls": 1831,
     "tool_errors": 19,
     "compactions": 11,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 2924,
-      "output_tokens": 2596597,
-      "cache_read_input_tokens": 471544767,
-      "cache_creation_input_tokens": 6539807
+      "input_tokens": 2926,
+      "output_tokens": 2598180,
+      "cache_read_input_tokens": 472044577,
+      "cache_creation_input_tokens": 6541967
     }
   },
   "tools": {
-    "Bash": 1820,
+    "Bash": 1821,
     "TaskStop": 3,
     "ToolSearch": 3,
     "Read": 2,
@@ -197,24 +197,24 @@
     {
       "index": 11,
       "started": "2026-12-24T20:55:34.818Z",
-      "ended": "2026-12-24T21:50:13.579Z",
+      "ended": "2026-12-24T21:50:43.742Z",
       "turns": 0,
-      "api_calls": 121,
+      "api_calls": 122,
       "usage": {
-        "input_tokens": 242,
-        "output_tokens": 161073,
-        "cache_read_input_tokens": 36058751,
-        "cache_creation_input_tokens": 485695
+        "input_tokens": 244,
+        "output_tokens": 162656,
+        "cache_read_input_tokens": 36558561,
+        "cache_creation_input_tokens": 487855
       },
-      "peak_context_tokens": 499812
+      "peak_context_tokens": 501972
     }
   ],
   "log": {
-    "sha256": "a19f81ee163ea8924817c5a7357b7d8261f9e1036a59afab3c90304b54e68561",
-    "bytes": 15810362,
-    "lines": 11508,
+    "sha256": "24515ea7ba685f1947486cba74bb6ed51f035aa4a682a6f70a448c521494c2e6",
+    "bytes": 15818528,
+    "lines": 11515,
     "gzip_bytes": null,
-    "cutId": "6815bc92a5216c644b1c8a6c5a535b2a3a463e5105d5a0f33786eab59c9b1d9b",
+    "cutId": "4d7b2c5212ac1f5cff723720b04401b640102940f16eb0f548fc563f8e5efedd",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -467,6 +467,14 @@
       "summary": "Ask whether a constant leaves room for a sum",
       "body": "The rule that divides a sum by a constant part by part needs a sum that does not wrap. It gave each large word a share of the room that the constant and the small words leave, and asked the path whether each keeps to it. Where no word is large there was nothing to ask, so the rule answered that the sum does not wrap, also where the constant fills the range by itself. For a from 25,680 to 45,679 the checker proved that Math.floorDiv(a + 2147483647, 15) is never -143163865, which a = 25680 gives.\n\nThe shares now count only where there is room to begin with. Otherwise the sum is asked for as a whole. The exhaustive test over bytes has five sums with a constant at the end of the range, and fails without the correction.\n\nFound by the official comparison with a JVM (20261224-185147-proof-01-corrected-random-plain-f9b4c7d9): one wrong answer in 12,000 random methods and 38,704 decided claims. The rule came with e9965a1e54fc of this brief and has not landed. A build that notes the step, with the code of the official run, ran all 139 registered rows, and none reaches it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a19f81ee163ea8924817c5a7357b7d8261f9e1036a59afab3c90304b54e68561"
+    },
+    {
+      "change_id": "stuultzwnxsvxkmlknxkpvsmspzotoqq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give a new boolean array its own class",
+      "body": "newarray boolean decoded to the kind of a byte array, since baload and bastore serve both. The two are different classes, though. In the native checker and in the interpreter a boolean[] made by a method was a byte[]: flags.clone() threw a ClassCastException, System.arraycopy between a given and a new boolean[] an ArrayStoreException, and instanceof boolean[] was false. As the interpreter confirms the checker's counterexamples, false alarms were confirmed, and strict proved four claims that a JVM refutes, such as that growing a boolean[] always throws.\n\nThe decoder now keeps the kind apart. A new case of the conformance corpus clones, copies and tests such an array on a JVM, in the interpreter and in the checker.\n\nThe mistake dates from 2026-11-04. It was found while random methods over arrays were compared with a JVM. Of 549,177 class files whose classes the records name, 77 make a boolean[]. Two examples call one (359 and 388), and neither observes its class. Of this brief's rows only those of Commons Lang make one, a constant that no claim reads. Proofs elsewhere that clone, cast, test or copy a boolean[] should be asked again.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "24515ea7ba685f1947486cba74bb6ed51f035aa4a682a6f70a448c521494c2e6"
     }
   ],
   "logs": {
@@ -746,6 +754,15 @@
       "lines": 11508,
       "gzip_bytes": null,
       "cutId": "6815bc92a5216c644b1c8a6c5a535b2a3a463e5105d5a0f33786eab59c9b1d9b",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "24515ea7ba685f1947486cba74bb6ed51f035aa4a682a6f70a448c521494c2e6": {
+      "url": null,
+      "bytes": 15818528,
+      "lines": 11515,
+      "gzip_bytes": null,
+      "cutId": "4d7b2c5212ac1f5cff723720b04401b640102940f16eb0f548fc563f8e5efedd",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }
