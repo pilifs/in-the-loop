@@ -1570,6 +1570,37 @@ timings with their original attempt and tested tree. The estimator runs no tests
 Programs can use `test_costs.write_estimate(root, dest)` for the same recorded write.
 Calling `estimate(root)` alone computes the document without recording a request.
 
+### Compare a private test inventory with a fresh estimate
+
+Use [the shadow reader](tools/cost_view.py) on a **Git render input**. For a writer receipt this is
+`input`. The landing that requested the work can be earlier, and the resulting revision can be later.
+Run it again on the next input to see how much analysis carries over.
+
+```sh
+python3 lib/tools/test_costs.py shadow HEAD --json
+python3 lib/tools/test_costs.py shadow 26192a5caad8 --expect e98abac91b1d37c468a214cb3b5c061b83494ae205552c8aa4d117733875511c
+```
+
+[The Git reader](tools/cost_view_tree.py) stages the same regular files as the writer in private scratch.
+It uses local objects and ignores uncommitted changes. This checkout supplies all executable code. A
+historical receipt can therefore reveal a change of rules. The baseline must exist. No tests, recording,
+network fetches, tagging or publication run. The inventory in Git is only a comparison point.
+
+Each pass rediscovers targets, checks file contents and reuses matching source analysis. Dependencies include
+missing Python base imports, Rust modules and manifests. Timing observations and tier decisions are replayed
+every time. The reader compares the exact serialized bytes with a fresh estimate of the same sources.
+`--expect SHA256` additionally checks an independent receipt. Any disagreement exits nonzero and leaves the
+prior cache in place. In JSON, `match` compares the two calculations, `receiptMatches` checks the optional digest
+and `trackedSha256` describes the file before rendering. Preparation, reuse, fresh analysis and cache replacement
+are timed separately. The command pays for both calculations. The peak is the Python process's high-water mark.
+
+The private cache defaults to `~/.cache/in-the-loop/test-cost-view/` (honoring `XDG_CACHE_HOME`).
+Use `--cache DIR` for an isolated, owner-only directory outside the checkout. One SQLite generation holds
+ordered per-file facts and a checksum covering the rows and input identity. Missing or damaged data is rebuilt.
+`--rebuild` ignores the prior generation. Concurrent comparisons can replace each other's cache after checking
+their own pins. Neither the writer nor the test runner consults it. No cache entry establishes that a timing
+was recorded. The pinned tree, baseline, immutable observations and decisions suffice to start again.
+
 ### Test isolation
 
 The runner starts every test off what is this machine's and not the tests' ([`tools/test_costs.py`](tools/test_costs.py), `tests_own`): `ITL_UNDER_TEST=1`, under which `sync.py` refuses a write into the traces of the checkout it runs from and snapshots nothing when it asks `jj` about that checkout; a state folder and a Codex folder of the run's own (`XDG_STATE_HOME`, `CODEX_HOME`), made for the run and gone with it; and [`tools/test_guards/`](tools/test_guards) first on `PATH`, where `claude` and `codex` fail with the reason, so a test that needs a client names its stand-in. [`tools/tests_leave_nothing.py`](tools/tests_leave_nothing.py) runs the Python tests of the session tools through the runner (`--all`: every file) and exits 0 only when no trace file, transcript or sync cache of the checkout differs afterwards: what a test run changes there, the next `sync.py commit` syncs again ([`llm-dlc/operating-notes.md`](../llm-dlc/operating-notes.md#a-test-of-the-trace-tools-writes-nowhere-in-the-checkout)).

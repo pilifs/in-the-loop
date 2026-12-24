@@ -191,6 +191,18 @@ def script_outputs(authority, revision, folder):
     }
 
 
+def test_cost_input(path: str) -> bool:
+    """Select from regular Git blobs, identically for publication and private comparisons."""
+    if path in ("lib/Cargo.toml", "lib/tests/costs.json") or path.startswith("verification/test-costs/"):
+        return True
+    if (path.startswith(("lib/src/", "lib/tests/")) and path.endswith(".rs")) or ENGINE_COST_INPUT.fullmatch(path):
+        return True
+    if not path.endswith(".py") or path.startswith(("verification/jobs/", "verification/results/", "llm-dlc/traces/")):
+        return False
+    parts = path.split("/")
+    return not (parts[0] == "examples" and len(parts) > 2 and parts[1][:1].isdigit())
+
+
 def test_costs_outputs(authority, revision, folder):
     from factory.landing import writer_outputs
 
@@ -198,16 +210,7 @@ def test_costs_outputs(authority, revision, folder):
         if authority.command("cat-file", "-e", revision + ":" + required).returncode != 0:
             return None
     _, regular_paths = _tree_entries(authority, revision)
-    needed = []
-    for path in regular_paths:
-        if path in ("lib/Cargo.toml", "lib/tests/costs.json") or path.startswith("verification/test-costs/"):
-            needed.append(path)
-        elif (path.startswith(("lib/src/", "lib/tests/")) and path.endswith(".rs")) or ENGINE_COST_INPUT.fullmatch(path):
-            needed.append(path)
-        elif path.endswith(".py") and not path.startswith(("verification/jobs/", "verification/results/", "llm-dlc/traces/")):
-            parts = path.split("/")
-            if not (parts[0] == "examples" and len(parts) > 2 and parts[1][:1].isdigit()):
-                needed.append(path)
+    needed = [path for path in regular_paths if test_cost_input(path)]
     writer_outputs.materialize(authority, revision, needed, folder)
     done = subprocess.run(
         [sys.executable, "lib/tools/test_costs.py", "estimate"],

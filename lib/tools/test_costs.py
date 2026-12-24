@@ -8,6 +8,7 @@
     python3 lib/tools/test_costs.py measure --out DIR      # writes DIR's raw files and DIR/inventory.json
     python3 lib/tools/test_costs.py inventory DIR          # rewrite lib/tests/costs.json from DIR's raw files
     python3 lib/tools/test_costs.py estimate               # write lib/tests/costs.json from past runs, running nothing
+    python3 lib/tools/test_costs.py shadow REV             # compare a private view with a fresh estimate at a Git commit
     python3 lib/tools/test_costs.py tag FILE ...           # give FILE's tests the tier tag their row asks for
     python3 lib/tools/test_costs.py run --changed          # before a commit: the quick tests of what changed, and replays
     python3 lib/tools/test_costs.py run [--tier unit]      # the default run (or the unit tier alone), Rust and Python
@@ -524,6 +525,12 @@ def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, list
     import cost_inventory as ci
     rust_tests = ci.rust_tests(root)
     py_tests = ci.python_tests(root)
+    return estimate_from_tests(root, rust_tests, py_tests, fetch, exclude, previous, listed, timings=timings)
+
+
+def estimate_from_tests(root, rust_tests, py_tests, fetch=False, exclude=("test-cost",), previous=None, listed=(), *, timings=None):
+    """Apply the same evidence, tier rules and exceptions to either source listing."""
+    import cost_inventory as ci
     historical = (root / cost_observations.BASELINE).is_file()
     tests = {"rust": rust_tests, "python": py_tests}
     if historical and not fetch and tuple(exclude) == ("test-cost",):
@@ -1805,6 +1812,13 @@ def main(argv=None):
     history.add_argument("--offline", type=Path)
     history.add_argument("--at", metavar="HEAD", help="read through this ITL revision in the local journal or snapshot")
     history.add_argument("--json", action="store_true")
+    shadow = sub.add_parser("shadow", help="compare cached source analysis with a fresh inventory at a Git commit",
+                            description="Apply this checkout's estimator to a pinned writer input. Only a private cache is updated.")
+    shadow.add_argument("revision", metavar="REV", help="Git render input commit, independent of the working copy")
+    shadow.add_argument("--cache", type=Path, metavar="DIR", help="private directory outside the checkout (default under XDG_CACHE_HOME)")
+    shadow.add_argument("--rebuild", action="store_true", help="ignore all previous file analysis")
+    shadow.add_argument("--expect", metavar="SHA256", help="also require the inventory digest from a render receipt")
+    shadow.add_argument("--json", action="store_true", help="include input identities, timings, counters and comparison details")
     m = sub.add_parser("measure", help="run everything and write the raw files and the inventory")
     m.add_argument("--out", required=True)
     m.add_argument("--test-threads", type=int,
@@ -1862,6 +1876,9 @@ def main(argv=None):
     py.add_argument("file")
     py.add_argument("--out", default=os.devnull, help="append per-test measurements as JSON lines")
     a = p.parse_args(argv)
+    if a.command == "shadow":
+        import cost_view
+        return cost_view.run(ROOT, a)
     if a.command == "measure":
         return measure(a.out, a.test_threads, a.source)
     if a.command == "inventory":
@@ -1964,5 +1981,6 @@ if __name__ == "__main__":
     with contextlib.suppress(ImportError):  # a copy without the recorder works all the same
         sys.path.append(str(ROOT / "engine/python"))
         import factory_launch
-        factory_launch.join(ROOT)
+        if sys.argv[1:2] != ["shadow"]:
+            factory_launch.join(ROOT)
     sys.exit(main())

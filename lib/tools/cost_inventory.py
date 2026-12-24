@@ -254,10 +254,12 @@ def _calls(text: str) -> set[str]:
     return set(re.findall(r"(?<![.\w])(\w+)\s*(?:::<[^>]*>)?\s*\(", text))
 
 
-def rust_tests(root: Path = ROOT) -> list[dict]:
-    """Every Rust test: binary, name (as cargo prints it), file, line, ignore reason, and what it calls."""
+def rust_tests(root: Path = ROOT, *, targets=None) -> list[dict]:
+    """Every Rust test: binary, name (as cargo prints it), file, line, ignore reason, and what it calls.
+    Pass entries from rust_files(root) as targets to analyze only those files.
+    """
     out = []
-    for binary, path, mods in rust_files(root):
+    for binary, path, mods in targets if targets is not None else rust_files(root):
         src = path.read_text()
         prefix = _module_prefix(path.relative_to(root)) if "src" in Path(binary).parts else ()
         sources = [(src, rust_items(src, prefix))] + [(m.read_text(), rust_items(m.read_text())) for m in mods]
@@ -383,7 +385,7 @@ class PyModule:
         """The lines of NODE's source."""
         return "\n".join(self.lines[node.lineno - 1:node.end_lineno])
 
-    def module(self, dotted: str, root: Path) -> "PyModule | None":
+    def module(self, dotted: str, root: Path, *, probe=None) -> "PyModule | None":
         """The repository file DOTTED names, imported as this file's directory or an ancestor up to ROOT would
         import it (a test file puts its package's parent on sys.path), or None."""
         if self.path is None:
@@ -391,25 +393,27 @@ class PyModule:
         rel = Path(*dotted.split("."))
         for d in [self.path.parent, *self.path.parents]:
             for f in (d / rel.with_suffix(".py"), d / rel / "__init__.py"):
+                if probe is not None:
+                    probe(f)
                 if f.is_file():
                     return _py_module(f.resolve())
             if d == root:
                 break
         return None
 
-    def base(self, expr, root: Path) -> "tuple[PyModule, ast.ClassDef] | None":
+    def base(self, expr, root: Path, *, probe=None) -> "tuple[PyModule, ast.ClassDef] | None":
         """The class a base expression of a class here names, in this file or a repository file it imports."""
         if isinstance(expr, ast.Name):
             if expr.id in self.classes:
                 return self, self.classes[expr.id]
             module, attr = self.imports.get(expr.id, (None, None))
-            other = self.module(module, root) if attr else None
+            other = self.module(module, root, probe=probe) if attr else None
             return (other, other.classes[attr]) if other and attr in other.classes else None
         if isinstance(expr, ast.Attribute) and isinstance(expr.value, ast.Name):
             module, attr = self.imports.get(expr.value.id, (None, None))
             if module is None:
                 return None
-            other = self.module(f"{module}.{attr}" if attr else module, root)
+            other = self.module(f"{module}.{attr}" if attr else module, root, probe=probe)
             return (other, other.classes[expr.attr]) if other and expr.attr in other.classes else None
         return None
 
@@ -424,14 +428,19 @@ def _py_module_as_of(path: Path, _mtime_ns: int, _size: int) -> PyModule:
     return PyModule(path)
 
 
-def python_cases(mod: PyModule, root: Path = ROOT):
+def clear_python_cache() -> None:
+    """Forget parsed modules before comparing trees with possibly identical file sizes and mtimes."""
+    _py_module_as_of.cache_clear()
+
+
+def python_cases(mod: PyModule, root: Path = ROOT, *, probe=None):
     """Each test method of a parsed test file, inherited ones once per TestCase that has them, bases imported from
     another repository file included: (class name, class node, method name, method node, the class's methods by name
     as {name: (module, node)})."""
     def methods(m, cls, seen=()):
         own = {n.name: (m, n) for n in cls.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
         for b in cls.bases:
-            found = m.base(b, root)
+            found = m.base(b, root, probe=probe)
             if found and (key := (id(found[0]), found[1].name)) not in seen:
                 own = {**methods(*found, seen + (key,)), **own}
         return own
@@ -441,7 +450,7 @@ def python_cases(mod: PyModule, root: Path = ROOT):
             name = b.id if isinstance(b, ast.Name) else b.attr if isinstance(b, ast.Attribute) else None
             if name in ("TestCase", "IsolatedAsyncioTestCase"):
                 return True
-            found = m.base(b, root)
+            found = m.base(b, root, probe=probe)
             if found and (key := (id(found[0]), found[1].name)) not in seen and is_case(*found, seen + (key,)):
                 return True
         return False
@@ -488,14 +497,20 @@ def unconditional_skip(node) -> str | None:
     return None
 
 
-def python_tests(root: Path = ROOT, files=None) -> list[dict]:
-    """Every Python test method: file, name (Class.method), line, what it calls, and its `@cost` tag."""
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from test_costs import python_test_files
+def python_tests(root: Path = ROOT, files=None, *, probe=None) -> list[dict]:
+    """Every Python test method: file, name (Class.method), line, what it calls, and its `@cost` tag.
+
+    probe(path) sees every import candidate checked for inherited cases, including misses.
+    A newly created file can shadow a base class found farther up the directory tree.
+    """
+    if files is None:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from test_costs import python_test_files
+        files = python_test_files(root)
     out = []
-    for path in files if files is not None else python_test_files(root):
+    for path in files:
         mod = _py_module(Path(path).resolve())
-        for cname, cls, mname, node, ms in python_cases(mod, root):
+        for cname, cls, mname, node, ms in python_cases(mod, root, probe=probe):
             setup = [ms[k] for k in ("setUp", "setUpClass", "tearDown", "asyncSetUp") if k in ms]
             setup += [(mod, mod.funcs[k]) for k in ("setUpModule",) if k in mod.funcs]
             seen, todo, reach = set(), [(ms[mname][0], node), *setup], []
