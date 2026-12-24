@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-24T21:59:35.927Z",
-  "duration_seconds": 132075,
+  "ended": "2026-12-24T22:35:16.409Z",
+  "duration_seconds": 134216,
   "stats": {
-    "turns": 13,
-    "api_calls": 3989,
-    "tool_calls": 8671,
-    "tool_errors": 109,
-    "compactions": 7,
+    "turns": 15,
+    "api_calls": 4065,
+    "tool_calls": 8804,
+    "tool_errors": 110,
+    "compactions": 8,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 4150807,
-      "output_tokens": 1208453,
-      "cache_read_input_tokens": 1135544773,
+      "input_tokens": 4314519,
+      "output_tokens": 1237757,
+      "cache_read_input_tokens": 1146023159,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4429,
-    "exec": 3779,
+    "Bash": 4488,
+    "exec": 3853,
     "apply_patch": 271,
     "sleep": 184,
     "send_message_to_user_async": 7,
@@ -356,24 +356,38 @@
     {
       "index": 7,
       "started": "2026-12-24T18:06:52.632Z",
-      "ended": "2026-12-24T21:59:35.927Z",
-      "turns": 2,
-      "api_calls": 517,
+      "ended": "2026-12-24T22:23:40.072Z",
+      "turns": 3,
+      "api_calls": 521,
       "usage": {
-        "input_tokens": 499417,
-        "output_tokens": 149195,
-        "cache_read_input_tokens": 126214551,
+        "input_tokens": 501679,
+        "output_tokens": 154358,
+        "cache_read_input_tokens": 128217821,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 499726
+      "peak_context_tokens": 501976
+    },
+    {
+      "index": 8,
+      "started": "2026-12-24T22:23:40.097Z",
+      "ended": "2026-12-24T22:35:16.409Z",
+      "turns": 1,
+      "api_calls": 72,
+      "usage": {
+        "input_tokens": 161450,
+        "output_tokens": 24141,
+        "cache_read_input_tokens": 8475116,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 170417
     }
   ],
   "log": {
-    "sha256": "2058382946c8db238c79c38a2fbecc4198dd618da796ba8c520b65558d46afe8",
-    "bytes": 38075624,
-    "lines": 32729,
+    "sha256": "d5248835e0a9dee497707528af8ce68e9b320c9bd8930a09814f12d9fa6da5c6",
+    "bytes": 39356724,
+    "lines": 33332,
     "gzip_bytes": null,
-    "cutId": "653028ee26a5b658a1dbbf85b25f459ae301fd146a821b5afde5f3d3ee679fef",
+    "cutId": "6994d029f85a10effe3f506f57d7d14dc9c5589da6cd691eb94d2337e553f60e",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -866,6 +880,14 @@
       "summary": "setup-three-builds-trial U33-landed-tests · 1 job passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261223-233000-setup-three-builds-t-u33-landed-tests-8f925ebd: passed: 1 passed step(s) in 0.8s, peak 40.6 MiB (estimated 2m00s, 1.0 GiB); 6 output file(s) changed Applied 6 output(s). Collected by the shared verification keeper.",
       "log_sha256": "2058382946c8db238c79c38a2fbecc4198dd618da796ba8c520b65558d46afe8"
+    },
+    {
+      "change_id": "kzsqnvzrsnywmsxuvozpkqwlmzoksmyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bound replay experiments across all worker processes",
+      "body": "A per-process data limit still let workers multiply the memory needed by a deliberate change. Start bulk save and break in a temporary scope sharing 1 GiB, a minute and no swap. Provide the same launcher for scripts and require it or a capped verification job before swapping code or launching trials. Leave ordinary replays and individual saves outside the launcher.\n\nReplace replay files atomically in case the deadline interrupts a write. Verified the scope and a detached child that ignored termination, a failed launch, limits on a queued job and an interrupted write. The quick check passed 1,536 tests and 163 saved replays. Test inventory and guide checks passed. Slower suites and coverage campaigns were left out.",
+      "log_sha256": "d5248835e0a9dee497707528af8ce68e9b320c9bd8930a09814f12d9fa6da5c6"
     }
   ],
   "logs": {
@@ -1415,6 +1437,15 @@
       "lines": 32729,
       "gzip_bytes": null,
       "cutId": "653028ee26a5b658a1dbbf85b25f459ae301fd146a821b5afde5f3d3ee679fef",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "d5248835e0a9dee497707528af8ce68e9b320c9bd8930a09814f12d9fa6da5c6": {
+      "url": null,
+      "bytes": 39356724,
+      "lines": 33332,
+      "gzip_bytes": null,
+      "cutId": "6994d029f85a10effe3f506f57d7d14dc9c5589da6cd691eb94d2337e553f60e",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
