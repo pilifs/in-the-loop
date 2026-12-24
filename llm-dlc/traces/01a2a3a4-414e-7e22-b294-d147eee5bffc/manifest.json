@@ -1,0 +1,87 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+  "status": "open",
+  "title": null,
+  "first_prompt": "The VM for this machine just crashed abruptly because its host killed it due to running out of memory. We will put in a safeguard so this cannot happen again. In the meanwhile, help me recover the age",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-23T16:07:42.189Z",
+  "ended": "2026-12-24T14:24:31.394Z",
+  "duration_seconds": 80209,
+  "stats": {
+    "turns": 7,
+    "api_calls": 131,
+    "tool_calls": 237,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 241137,
+    "usage": {
+      "input_tokens": 411565,
+      "output_tokens": 83317,
+      "cache_read_input_tokens": 17552205,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 123,
+    "Bash": 113,
+    "request_user_input_async": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T16:07:42.189Z",
+      "ended": "2026-12-24T14:24:31.394Z",
+      "turns": 7,
+      "api_calls": 131,
+      "usage": {
+        "input_tokens": 411565,
+        "output_tokens": 83317,
+        "cache_read_input_tokens": 17552205,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 241137
+    }
+  ],
+  "log": {
+    "sha256": "f1f8a922eead11ee4496ee37bac2d51d556f04c2b13f36d22ea9474bf0ff1fbb",
+    "bytes": 1502957,
+    "lines": 1091,
+    "gzip_bytes": null,
+    "cutId": "2c4037f843df07068b05a87b4b6d5c0020194960b5282dda47b6894a10aa5be0",
+    "generation": 1,
+    "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "mmzvnlkplzxlxynkruytxooqwuqkuxmx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 3 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261224-142610-resolve-365762edf5d8-t4-build-the-jars-a, 20261224-142610-resolve-681fb7dde5fd-t2-build-the-jars-a, 20261224-142610-resolve-69f6107fe9ef-t5-build-the-jars-a. Each resolves a waiting request. 365762edf5d8 for 20261224-034700-proof-04-unicode-par-t4-landed-tests-efcea650; 681fb7dde5fd for 20261224-034700-proof-04-unicode-par-t2-landed-tests-dd3a4732; 69f6107fe9ef for 20261224-034700-proof-04-unicode-par-t5-landed-tests-4255b5ac. Admitted by the watcher of the proof-03-stateful-io run.",
+      "log_sha256": "f1f8a922eead11ee4496ee37bac2d51d556f04c2b13f36d22ea9474bf0ff1fbb"
+    }
+  ],
+  "logs": {
+    "f1f8a922eead11ee4496ee37bac2d51d556f04c2b13f36d22ea9474bf0ff1fbb": {
+      "url": null,
+      "bytes": 1502957,
+      "lines": 1091,
+      "gzip_bytes": null,
+      "cutId": "2c4037f843df07068b05a87b4b6d5c0020194960b5282dda47b6894a10aa5be0",
+      "stream": "01a2a3a4-414e-7e22-b294-d147eee5bffc",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}
