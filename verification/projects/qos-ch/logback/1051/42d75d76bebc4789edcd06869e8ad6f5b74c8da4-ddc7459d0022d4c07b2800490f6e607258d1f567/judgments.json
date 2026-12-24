@@ -1,5 +1,7 @@
 {
  "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
  "results": [
   {
    "claim": "q5",
@@ -26,6 +28,42 @@
    },
    "program": "report/NoonRollover.java",
    "shows": "2026-03-08T13:00"
+  },
+  {
+   "claim": "q7",
+   "outcome": "report",
+   "title": "A rollover pattern like EEE-a is accepted although its file names repeat every week",
+   "why": "For patterns with AM and PM, isCollisionFree only looks one day ahead. Daily patterns are checked for a week, a month and a year. So EEE-a and dd-a pass, and later files get the names of earlier ones. Before #1051 they were refused.",
+   "against": "Few patterns name only a weekday or a day of the month together with AM and PM.",
+   "promise": {
+    "says": "The date format in FileNamePattern will result in collisions in the names of archived log files.",
+    "url": "https://github.com/qos-ch/logback/blob/ddc7459d0022d4c07b2800490f6e607258d1f567/logback-core/src/main/java/ch/qos/logback/core/rolling/TimeBasedFileNamingAndTriggeringPolicyBase.java#L86",
+    "from": "change"
+   },
+   "notice": {
+    "who": "Whoever rolls logs twice a day with such a pattern",
+    "effect": "data",
+    "input": "unusual"
+   },
+   "attack": "no: only the configuration of the application chooses the pattern",
+   "cause": "https://github.com/qos-ch/logback/blob/ddc7459d0022d4c07b2800490f6e607258d1f567/logback-core/src/main/java/ch/qos/logback/core/rolling/helper/RollingCalendar.java#L110",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "RollingCalendar isCollisionFree; HALF_DAY; AM PM rollover",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/WeeklyNames.java",
+   "shows": "%d{EEE-a}: accepted"
+  },
+  {
+   "claim": "q6",
+   "outcome": "harmless",
+   "title": "A rollover after a thousand million half days ends where it started",
+   "why": "The number of hours no longer fits into an int.",
+   "against": "That is more than a million years.",
+   "attack": "no: only the configuration sets the period",
+   "seen": "a22eb7a9e328"
   }
  ]
 }

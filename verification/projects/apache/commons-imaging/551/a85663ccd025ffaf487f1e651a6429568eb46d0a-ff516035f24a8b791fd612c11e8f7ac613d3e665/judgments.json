@@ -1,0 +1,52 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "harmless",
+   "title": "The allocation limit no longer counts the fixed part of a list",
+   "why": "The size of a new list is now estimated without its fixed 24 bytes, so a list just above the limit is allowed that was refused before.",
+   "against": "The limit is a rough guard against huge requests, and 24 bytes don't matter to it.",
+   "attack": "no: large requests are still refused at the same limit",
+   "seen": "c9a42387f3cb"
+  },
+  {
+   "claim": "q7",
+   "outcome": "harmless",
+   "title": "A refused allocation gives its size in elements here and in bytes elsewhere",
+   "why": "For this array the exception now carries the number of elements, while other requests carry bytes. So a refused request can look smaller than the limit.",
+   "against": "The request is refused either way. Only somebody who compares the two numbers can wonder.",
+   "attack": "no: it only concerns two numbers in an exception",
+   "seen": "2e31aadb4954"
+  },
+  {
+   "claim": "q8",
+   "outcome": "report",
+   "title": "The documented property for the allocation limit of Allocator has no effect",
+   "why": "The documentation of check names org.apache.commons.imaging.common.mylzw.AllocationChecker. The class reads org.apache.commons.imaging.common.Allocator, its own name. The other one seems to be from before it was renamed. It stands in three places.",
+   "against": "The default limit still applies, and the source shows the right name.",
+   "promise": {
+    "says": "The default limit is #DEFAULT, override with the system property \"org.apache.commons.imaging.common.mylzw.AllocationChecker\"",
+    "url": "https://github.com/apache/commons-imaging/blob/ff516035f24a8b791fd612c11e8f7ac613d3e665/src/main/java/org/apache/commons/imaging/common/Allocator.java#L122",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever wants another limit and follows the documentation",
+    "effect": "message",
+    "input": "ordinary"
+   },
+   "attack": "no: only the operator sets the property, and the default limit still applies",
+   "cause": "https://github.com/apache/commons-imaging/blob/ff516035f24a8b791fd612c11e8f7ac613d3e665/src/main/java/org/apache/commons/imaging/common/Allocator.java#L36",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "Allocator; AllocationChecker",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/DocumentedLimit.java",
+   "shows": "limit 32, allocated 33"
+  }
+ ]
+}

@@ -140,6 +140,56 @@
     "fixes": []
    },
    "seen": "9b28c855f5c9"
+  },
+  {
+   "claim": "X4.15",
+   "against": "A consumer shouldn't throw, and nothing says what happens if it does.",
+   "promise": {
+    "says": "Once the operation is complete, regardless of the result, client needs to call onComplete() in order to maintain integrity of internal bulkhead state",
+    "url": "https://github.com/resilience4j/resilience4j/blob/7e3ab5252ed380b596e25240f19376a4435570b8/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/Bulkhead.java",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever registers an event consumer that can fail, for example one that writes metrics",
+    "effect": "hang",
+    "input": "unusual"
+   },
+   "attack": "no: an event holds only the bulkhead's name and the time, so nobody outside can make a consumer fail",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "bulkhead event listener throws permission; onSuccess listener exception permit leak; bulkhead permit not released exception event consumer",
+    "issues": [],
+    "fixes": []
+   },
+   "sameAs": "X4.18",
+   "outcome": "report",
+   "title": "A permit goes to a request nobody holds any more when an event consumer throws",
+   "why": "acquirePermissionAsync() puts the request into the queue before the event for another one is published. If a consumer throws then, the caller gets the exception and no future, but the request stays. Later it gets a permit that nobody can give back."
+  },
+  {
+   "claim": "X4.8",
+   "against": "A consumer shouldn't throw, and nothing says what happens if it does.",
+   "promise": {
+    "says": "Once the operation is complete, regardless of the result, client needs to call onComplete() in order to maintain integrity of internal bulkhead state",
+    "url": "https://github.com/resilience4j/resilience4j/blob/7e3ab5252ed380b596e25240f19376a4435570b8/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/Bulkhead.java",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever registers an event consumer that can fail, for example one that writes metrics",
+    "effect": "hang",
+    "input": "unusual"
+   },
+   "attack": "no: an event holds only the bulkhead's name and the time, so nobody outside can make a consumer fail",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "bulkhead event listener throws permission; onSuccess listener exception permit leak; bulkhead permit not released exception event consumer",
+    "issues": [],
+    "fixes": []
+   },
+   "sameAs": "X4.18",
+   "outcome": "report",
+   "title": "A waiting request gets no permit when the consumer of the finished event throws",
+   "why": "onComplete() gives the permit back and publishes the event before it serves the queue. If a consumer throws, the queue isn't served, so a request waits next to a free permit until something else happens at the bulkhead."
   }
  ]
 }

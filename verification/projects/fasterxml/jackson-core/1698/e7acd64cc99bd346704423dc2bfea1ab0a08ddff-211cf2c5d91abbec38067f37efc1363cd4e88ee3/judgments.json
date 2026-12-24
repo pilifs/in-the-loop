@@ -1,0 +1,46 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q6",
+   "outcome": "intended",
+   "title": "A single true at the very end of a DataInput ends in an exception",
+   "why": "After the last letter the parser has to look at the next character, and a DataInput can only throw when there is none.",
+   "promise": {
+    "says": "This is the existing DataInput limitation: it cannot look ahead to find where a number ends.",
+    "url": "https://github.com/FasterXML/jackson-core/pull/1848",
+    "from": "change"
+   },
+   "attack": "no: the document is refused",
+   "seen": "88422379f6ee"
+  },
+  {
+   "claim": "q7",
+   "outcome": "report",
+   "title": "The non-blocking parser garbles an unknown token with letters beyond ASCII in its message",
+   "why": "For a token like trué the message shows two wrong characters instead of the last letter. Each byte is turned into a character by itself, and with its sign. The other parsers show the token as it was sent.",
+   "against": "The input is refused in both cases, only the message is wrong.",
+   "promise": {
+    "says": "Maximum length of token to include in error messages",
+    "url": "https://github.com/FasterXML/jackson-core/blob/211cf2c5d91abbec38067f37efc1363cd4e88ee3/src/main/java/com/fasterxml/jackson/core/ErrorReportConfiguration.java#L11",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever looks for a broken document with the help of the message",
+    "effect": "message",
+    "input": "unusual"
+   },
+   "attack": "no: the wrong characters stand for the same bytes that were sent",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "Unrecognized token non-blocking UTF-8",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/GarbledToken.java",
+   "shows": "\\uffc3"
+  }
+ ]
+}

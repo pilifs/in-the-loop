@@ -1,0 +1,86 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q7",
+   "outcome": "report",
+   "title": "Removing an entry through entrySet of OrderedProperties has no effect",
+   "why": "entrySet returns a copy. Removing from it leaves the properties as they were.",
+   "against": "remove on the properties themselves works.",
+   "promise": {
+    "says": "The set is backed by the map, so changes to the map are reflected in the set, and vice-versa.",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#entrySet()",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever removes entries while going through them",
+    "effect": "data",
+    "input": "ordinary"
+   },
+   "attack": "no: the program itself removes the entry",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "OrderedProperties in pull requests and in Jira COLLECTIONS",
+    "issues": [],
+    "fixes": [
+     "https://github.com/apache/commons-collections/pull/757"
+    ]
+   },
+   "seen": "cbf276235936"
+  },
+  {
+   "claim": "q5",
+   "outcome": "report",
+   "title": "OrderedProperties.store fails after computeIfPresent has removed a key",
+   "why": "computeIfPresent removes the key when the function returns null, but the class doesn't override the method, so the key stays in its order. keys() still lists it, and store() throws a NullPointerException on its missing value. #702 repaired the same in compute and merge.",
+   "against": "remove works, and few remove a key in this way.",
+   "promise": {
+    "says": "A drop-in replacement for Properties for ordered keys.",
+    "url": "https://github.com/apache/commons-collections/blob/751a9868cb995423355ffe2d76c90109df20a7bf/src/main/java/org/apache/commons/collections4/properties/OrderedProperties.java#L35",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever removes a key with computeIfPresent and saves the properties afterwards",
+    "effect": "exception",
+    "input": "unusual"
+   },
+   "attack": "no: the program itself removes the key",
+   "cause": "https://github.com/apache/commons-collections/blob/751a9868cb995423355ffe2d76c90109df20a7bf/src/main/java/org/apache/commons/collections4/properties/OrderedProperties.java#L42",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "OrderedProperties in pull requests and in Jira COLLECTIONS",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/RemovedKey.java",
+   "shows": "keys: [user, token]"
+  },
+  {
+   "claim": "q8",
+   "outcome": "harmless",
+   "title": "A putAll that fails on a null value leaves its keys in the order of OrderedProperties",
+   "why": "putAll adds all keys to the order first and the values afterwards. A null value makes it throw, as in every Properties, and the key stays in the order without a value.",
+   "against": "The caller has got the exception by then, and hardly anybody goes on with the same object.",
+   "attack": "no: the program itself passes the null value",
+   "seen": "fd4d58af82e7"
+  },
+  {
+   "claim": "q6",
+   "outcome": "repaired",
+   "title": "Removing from the key set of OrderedProperties leaves the value behind",
+   "why": "keySet handed out the internal list of keys, so a removal never reached the table. The project now returns a view that removes from both.",
+   "attack": "no: the program itself removes the key",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "OrderedProperties in pull requests and in Jira COLLECTIONS",
+    "issues": [],
+    "fixes": [
+     "https://github.com/apache/commons-collections/pull/719"
+    ]
+   },
+   "seen": "55f7f6fcc1a1"
+  }
+ ]
+}

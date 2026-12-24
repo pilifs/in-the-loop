@@ -1,0 +1,25 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "T2.7",
+   "outcome": "harmless",
+   "title": "Two eviction jobs can wait at the same time",
+   "why": "The periodic pass clears the marker of a job that is still waiting, so the next insertion adds a second one.",
+   "against": "The second job finds nothing left to do.",
+   "attack": "no: one more short job harms nobody",
+   "seen": "821e7c7bda32"
+  },
+  {
+   "claim": "T2.8",
+   "outcome": "harmless",
+   "title": "After the limit is raised, the waiting eviction job is no longer returned",
+   "why": "The method first asks whether the new limit is reached and then returns nothing, although a job is still waiting.",
+   "against": "The method is not public, and the waiting job runs all the same.",
+   "attack": "no: only Pulsar's own code calls the method",
+   "seen": "fa64e0e12b40"
+  }
+ ]
+}

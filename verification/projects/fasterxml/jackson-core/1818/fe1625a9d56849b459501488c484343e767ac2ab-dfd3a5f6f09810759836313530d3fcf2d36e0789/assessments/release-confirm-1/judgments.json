@@ -1,0 +1,32 @@
+{
+ "schema": "judgments/v1",
+ "results": [
+  {
+   "claim": "q7",
+   "outcome": "report",
+   "title": "getLongValue returns 9223372036854775807 for 9223372036854775808.0",
+   "why": "The number is one larger than the largest long. The check compares it with Long.MAX_VALUE as a double, and that rounds up to the same number, so it passes and the cast returns one less. Without the .0 the same number is refused, and so is the next larger double.",
+   "against": "Numbers with a fraction are read as double, and there the difference between the two numbers is not visible.",
+   "promise": {
+    "says": "Current number value as long (if numeric token within Java 32-bit signed long range); otherwise exception thrown",
+    "url": "https://github.com/FasterXML/jackson-core/blob/dfd3a5f6f09810759836313530d3fcf2d36e0789/src/main/java/com/fasterxml/jackson/core/JsonParser.java#L1938",
+    "from": "documentation"
+   },
+   "notice": {
+    "who": "Whoever reads large numbers written with a fraction as long",
+    "effect": "data",
+    "input": "unusual"
+   },
+   "attack": "no: whoever sends the number could send 9223372036854775807 as well",
+   "cause": "https://github.com/FasterXML/jackson-core/blob/dfd3a5f6f09810759836313530d3fcf2d36e0789/src/main/java/com/fasterxml/jackson/core/base/ParserBase.java#L1123",
+   "upstream": {
+    "on": "2026-12-24",
+    "for": "getLongValue overflow",
+    "issues": [],
+    "fixes": []
+   },
+   "program": "report/LongBoundary.java",
+   "shows": "9223372036854775808.0 read as 9223372036854775807"
+  }
+ ]
+}

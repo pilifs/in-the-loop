@@ -1,0 +1,20 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "q5",
+   "outcome": "intended",
+   "title": "For a converted date the time zone of the first writer stays in effect",
+   "why": "The serializer found for the first writer is kept, together with its time zone.",
+   "promise": {
+    "says": "now uses the first writer's time zone for later writers too. This matches properties without a converter.",
+    "url": "https://github.com/FasterXML/jackson-databind/pull/6453",
+    "from": "change"
+   },
+   "attack": "no: the application chooses the time zones",
+   "seen": "a4fda98b1ad8"
+  }
+ ]
+}

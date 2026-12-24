@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-24T01:35:58.782Z",
-  "duration_seconds": 190575,
+  "ended": "2026-12-24T01:37:03.758Z",
+  "duration_seconds": 190640,
   "stats": {
     "turns": 79,
-    "api_calls": 1798,
-    "tool_calls": 3043,
+    "api_calls": 1803,
+    "tool_calls": 3048,
     "tool_errors": 49,
     "compactions": 28,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 3730,
-      "output_tokens": 4496008,
-      "cache_read_input_tokens": 594757620,
-      "cache_creation_input_tokens": 13481388
+      "input_tokens": 3740,
+      "output_tokens": 4501408,
+      "cache_read_input_tokens": 597385876,
+      "cache_creation_input_tokens": 13490443
     }
   },
   "tools": {
-    "Bash": 2940,
+    "Bash": 2945,
     "Write": 24,
     "Read": 23,
     "Agent": 19,
@@ -461,24 +461,24 @@
     {
       "index": 28,
       "started": "2026-12-24T01:06:50.598Z",
-      "ended": "2026-12-24T01:35:58.782Z",
+      "ended": "2026-12-24T01:37:03.758Z",
       "turns": 0,
-      "api_calls": 68,
+      "api_calls": 73,
       "usage": {
-        "input_tokens": 136,
-        "output_tokens": 150835,
-        "cache_read_input_tokens": 25223004,
-        "cache_creation_input_tokens": 500517
+        "input_tokens": 146,
+        "output_tokens": 156235,
+        "cache_read_input_tokens": 27851260,
+        "cache_creation_input_tokens": 509572
       },
-      "peak_context_tokens": 522068
+      "peak_context_tokens": 531123
     }
   ],
   "log": {
-    "sha256": "99502210e49840e627c3fa027490e75779f0e5b941ff1ef663e0aac0d1ba3e79",
-    "bytes": 28800612,
-    "lines": 21299,
+    "sha256": "395ff49ccdfa5586c4533356b42d814f92336c460941e69b4cc95009dabdb459",
+    "bytes": 28835388,
+    "lines": 21336,
     "gzip_bytes": null,
-    "cutId": "bd607d6d183794b43e56fc2bf8d44762428d57fdcb674781a4a1bdbbac8c299e",
+    "cutId": "d5e8b82d58ffa4a001fe50bf12d783c56cca5e408591bde448f4e2dfe44b6ea1",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1899,6 +1899,14 @@
       "summary": "Take every judged result to its end in the list",
       "body": "Judging all open results at once showed three places where the list went round in circles.\n\nA case without a Java caller, for example one about Maven itself, can't have a program for the release check. Its result went back to judging for ever. The judgment of such a case now has \"steps\", which tell in Markdown what to do and what happens, and the report is made from them.\n\nA finished judgment was still listed as to run or to judge until its case had landed. It now says that it waits for the landing. That also holds where it replaces an older, longer record. An outcome that needs no release, such as harmless, no longer asks for a release check.\n\nA result that was put aside as harmless was called unresolved on the public page. It is now called explained, like the others that need nothing more. No recorded decision changes.\n\nThe guide says to read the discussion of the pull request first. It settled nine of 89 results.\n\n157 of 157 quick test targets and 77 replays passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "99502210e49840e627c3fa027490e75779f0e5b941ff1ef663e0aac0d1ba3e79"
+    },
+    {
+      "change_id": "pwnnmuvpromssxnoppxluqozovtwvyzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Judge the 89 results that nobody had looked at",
+      "body": "These results of earlier proofs waited for somebody to say what they are worth. Each one was compared with the source at the merged revision, with the discussion of its pull request and with what a search upstream found.\n\n55 harm nobody, and 6 are what the project wants. 5 are repaired upstream and 3 are known there. In 3 our own claim was wrong. 14 are worth a report or a question, and 3 more have the same cause as one of the reports.\n\n13 of the 14 have a small program. Ten of these showed their defect on real JARs in a rehearsal of the release check, and two more with the sources of the merged revision. The one for Caffeine's simulator makes the same calls as the measured claim and wasn't run by itself. The report about Maven has steps in words, because its case has no Java caller.\n\nEvery quoted sentence and every linked line was compared with the source. No report is offered before the release check has run on the line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "395ff49ccdfa5586c4533356b42d814f92336c460941e69b4cc95009dabdb459"
     }
   ],
   "logs": {
@@ -2718,6 +2726,15 @@
       "lines": 21299,
       "gzip_bytes": null,
       "cutId": "bd607d6d183794b43e56fc2bf8d44762428d57fdcb674781a4a1bdbbac8c299e",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "395ff49ccdfa5586c4533356b42d814f92336c460941e69b4cc95009dabdb459": {
+      "url": null,
+      "bytes": 28835388,
+      "lines": 21336,
+      "gzip_bytes": null,
+      "cutId": "d5e8b82d58ffa4a001fe50bf12d783c56cca5e408591bde448f4e2dfe44b6ea1",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

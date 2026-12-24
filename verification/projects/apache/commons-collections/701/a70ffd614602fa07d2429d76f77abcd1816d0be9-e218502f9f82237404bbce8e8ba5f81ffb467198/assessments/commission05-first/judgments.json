@@ -1,0 +1,16 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "Q6",
+   "outcome": "harmless",
+   "title": "Removing through one iterator of a multiset goes unnoticed by another iterator",
+   "why": "The iterator lowers the count without marking the set as changed. A second iterator goes on then, where a direct removal would stop it with an exception.",
+   "against": "Stopping early is meant to help to find mistakes, and nobody may rely on it.",
+   "attack": "no: both iterators belong to the same program",
+   "seen": "44ead01e2b40"
+  }
+ ]
+}

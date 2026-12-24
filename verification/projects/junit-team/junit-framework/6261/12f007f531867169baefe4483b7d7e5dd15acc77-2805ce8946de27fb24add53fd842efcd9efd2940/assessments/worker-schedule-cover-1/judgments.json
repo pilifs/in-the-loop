@@ -1,0 +1,38 @@
+{
+ "schema": "judgments/v1",
+ "by": "Claude Code session 98159796-01e5-41dc-a107-1230d879f5ec",
+ "on": "2026-12-24",
+ "results": [
+  {
+   "claim": "T6.12",
+   "outcome": "harmless",
+   "title": "A put inside the computation of the same key fails, but the new value stays",
+   "why": "put stores the new value and then asks for the old one, which the same thread is still computing. It throws there, with the new value already in place.",
+   "against": "An extension that stores a key while it computes the same key is in error, and it gets an exception.",
+   "attack": "no: it only concerns extensions of a test run",
+   "seen": "cfd660827a19"
+  },
+  {
+   "claim": "T6.7",
+   "outcome": "harmless",
+   "title": "A key that can't be printed replaces the error message about recursive access",
+   "why": "The message contains the key, so an exception from its toString comes out instead.",
+   "against": "Both exceptions point to the same mistake, and hardly any toString throws.",
+   "attack": "no: it only concerns extensions of a test run",
+   "seen": "6ea414a922d8"
+  },
+  {
+   "claim": "T6.13",
+   "outcome": "intended",
+   "title": "Two threads that wait for each other's value still block for ever",
+   "why": "The check only notices a thread that waits for itself.",
+   "promise": {
+    "says": "Reject simple deadlocks when updating NamespacedHierarchicalStore",
+    "url": "https://github.com/junit-team/junit-framework/pull/6261",
+    "from": "change"
+   },
+   "attack": "no: it only concerns extensions of a test run",
+   "seen": "d61f69331148"
+  }
+ ]
+}
