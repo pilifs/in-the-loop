@@ -1,0 +1,125 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then allowed public repositories), and each build-tool distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "PROOF04_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "T5: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "T5",
+  "describes": {
+    "batch": "proof-04-unicode-parsing",
+    "case": "T5",
+    "project": "https://github.com/javaparser/javaparser.git",
+    "pullRequest": "https://github.com/javaparser/javaparser/pull/5176",
+    "revisions": {
+      "parent": "a322c502cfac7d97495fc3f41c6b74a06924267f",
+      "fix": "c9c78dd4c965646dd97bbf3108ff1faefa1ae198"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "brief": "proof-04-unicode-parsing",
+    "template": "jobs/case_task.py",
+    "templateSha256": "908cfc01429f166d30787259401d9f8c969dd230b7cb1d158d42cd36942996fe",
+    "spec": {
+      "path": "verification/setups/proof-04-unicode-parsing/cases/T5.json",
+      "sha256": "84fb3861c10dac116c18a93c8a7ea0378bd1ca04930978cef9f4f278e9c539b8"
+    },
+    "build": "maven on JDK 21",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "javaparser/javaparser",
+      "settings": []
+    }
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/javaparser.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/maven-wrapper-3.10.0-64655df18a4e3ead/apache-maven-3.10.0-bin.zip",
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.zip",
+      "sha512": "22d31676d5b92ed53308c19ecded3245d0efd0cddfec51ec7bab62f4f13ad70ddddceff8e62940e0e8e2421f3cde8106737f4becec0aa034ffeff2a754e88337"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/proof-04-unicode-parsing/input-lock.json",
+    "entries": [
+      "revision:javaparser@a322c502cfac7d97495fc3f41c6b74a06924267f",
+      "revision:javaparser@c9c78dd4c965646dd97bbf3108ff1faefa1ae198",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-wrapper-3.10.0-64655df18a4e3ead"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/proof-04-unicode-parsing/cases/T5.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/proof-04-unicode-parsing/cases/T5.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    },
+    {
+      "path": "artifacts",
+      "tree": true,
+      "optional": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "15m"
+  }
+}
