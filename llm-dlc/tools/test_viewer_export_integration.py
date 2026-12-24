@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import threading
@@ -32,6 +33,7 @@ from viewer_export import (  # noqa: E402
     RecordsEngine,
     RecordsStore,
     SourceInputs,
+    live,
     new_epoch,
     read_pinned_bundle,
     readers,
@@ -39,6 +41,14 @@ from viewer_export import (  # noqa: E402
 )
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+
+
+@contextlib.contextmanager
+def _socket_folder():
+    """A temporary folder, and a socket in it by its name alone. A socket's path can have 107 characters on Linux, and a
+    long TMPDIR takes them all. So this folder is the working directory. What the test starts has to run in it too."""
+    with tempfile.TemporaryDirectory() as td, contextlib.chdir(td):
+        yield Path(td), Path("live.sock")
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -498,6 +508,24 @@ def _record_finding(repo, proposal):
 
     _, made = finding_decisions.prepare(repo, [proposal], actor="test")
     (repo / review_candidates.DECISIONS).write_text(review_candidates.encoded(repo, made))
+
+
+class LiveSocket(unittest.TestCase):
+    def test_a_long_temporary_folder_leaves_the_socket_in_reach(self) -> None:
+        # 2026-12-24: with a TMPDIR of its own, one session's path to the socket had 109 characters. Linux allows 107.
+        with tempfile.TemporaryDirectory() as td:
+            long = Path(td, "a" * 60, "b" * 60)
+            long.mkdir(parents=True)
+            with patch.object(tempfile, "tempdir", str(long)), _socket_folder() as (root, sock_path):
+                self.assertGreater(len(str(root / "live.sock")), 107)
+                receiver = LiveDgramReceiver(sock_path)
+                receiver.open()
+                try:
+                    self.assertTrue((root / "live.sock").is_socket())
+                    self.assertTrue(live.send_live_event_nonblocking({"kind": "tool", "tool": "Read"}, socket_path=str(sock_path)))
+                    self.assertEqual([event["kind"] for event in receiver.drain()], ["tool"])
+                finally:
+                    receiver.close()
 
 
 class TestContinuousFactoryIntegration(unittest.TestCase):
@@ -1136,8 +1164,7 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
         - loop-common.sh's show_progress mirrors normalized events nonblockingly (Unix SOCK_DGRAM & spool),
           strips commands/thinking/secrets, and never stalls when socket is missing or spool is full.
         """
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
+        with _socket_folder() as (root, sock_path):
             authority, base_sha, _ts, _oh = _setup_fixture_repo(root)
             repo = authority.root
             epoch = new_epoch()
@@ -1178,7 +1205,6 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
                             {"run": run_name, "leg": str(leg_num), "outcome": "clean", "status": 0},
                         )
 
-            sock_path = root / "live.sock"
             receiver = LiveDgramReceiver(sock_path)
             receiver.open()
             try:
@@ -1296,7 +1322,7 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
                     env_offline = {
                         **os.environ,
                         "LOOP_TURN_SESSION": "shared-sess",
-                        "ITL_VIEWER_LIVE_SOCKET": str(root / "missing.sock"),
+                        "ITL_VIEWER_LIVE_SOCKET": str(sock_path.with_name("missing.sock")),
                         "ITL_VIEWER_LIVE_SPOOL": str(full_spool),
                         "ITL_VIEWER_LIVE_MAX_SPOOL_BYTES": "1024",
                     }

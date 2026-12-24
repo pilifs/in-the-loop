@@ -153,6 +153,67 @@ class TheRecordedStarts(unittest.TestCase):
         self.assertEqual(same, 84)
 
 
+class Places(unittest.TestCase):
+    """Where a brief that was set aside returns to (dead_letter.py)."""
+
+    @staticmethod
+    def put(data, name):
+        entry = next(e for e in data["entries"] if e["name"] == name)
+        return dead_letter.put(data, entry, {"kind": "person", "why": "a look"}, commit="c", at="then", hold={})
+
+    @staticmethod
+    def back(data, name):
+        dead_letter.back(data, dead_letter.find(data, name)[1], at="now", commit="c", why="released")
+
+    def test_two_and_three_briefs_come_back_in_their_order_whatever_was_set_aside_or_released_first(self):
+        wrong, tried = [], 0
+        for queued, many in (("abcde", 2), ("abcde", 3), ("abc", 3)):
+            for names in itertools.combinations(queued, many):
+                # Each brief is named twice: the first time it is set aside, the second time it is released.
+                for steps in set(itertools.permutations(names * 2)):
+                    data = {"entries": [brief(name) for name in queued]}
+                    for n, name in enumerate(steps):
+                        (self.back if name in steps[:n] else self.put)(data, name)
+                        order = "".join(e["name"] for e in data["entries"])
+                        if order != "".join(sorted(order)):
+                            wrong.append((queued, "".join(steps), order))
+                            break
+                    tried += 1
+        self.assertEqual((wrong[:5], len(wrong)), ([], 0), f"of {tried}")
+        self.assertEqual(tried, 10 * 6 + 10 * 90 + 90)
+
+    def test_an_append_while_every_brief_is_set_aside_stays_last_in_either_release_order(self):
+        for held in ("ab", "ba"):
+            for released in ("ab", "ba"):
+                with self.subTest(held=held, released=released):
+                    data = {"entries": [brief("a"), brief("b")]}
+                    for name in held:
+                        self.put(data, name)
+                    data["entries"].append(brief("new"))
+                    for name in released:
+                        self.back(data, name)
+                        self.assertEqual(data["entries"][-1]["name"], "new")
+                    self.assertEqual([e["name"] for e in data["entries"]], ["a", "b", "new"])
+
+    def test_a_place_counts_from_its_neighbors_also_when_they_moved_or_are_gone(self):
+        data = {"entries": [brief(name) for name in "abcde"]}
+        for name in "bcd":
+            self.put(data, name)
+        a, e = data["entries"]
+        data["entries"] = [e, a, brief("new")]  # a moved back, and a brief was added behind it
+        self.back(data, "d")
+        self.assertEqual([e["name"] for e in data["entries"]], ["e", "a", "d", "new"], "behind a, where b and c belong too")
+        self.back(data, "b")
+        self.back(data, "c")
+        self.assertEqual([e["name"] for e in data["entries"]], ["e", "a", "b", "c", "d", "new"])
+        # Neither neighbor is known any more: its number in the queue has to do.
+        self.put(data, "c")
+        for entry in data["deadLetter"]:
+            entry["deadLetter"]["position"].update(after="gone", before="gone too")
+        self.back(data, "c")
+        self.assertEqual([e["name"] for e in data["entries"]], ["e", "a", "b", "c", "d", "new"])
+
+
 class QueueFile(unittest.TestCase):
     """A queue file of the test's own, and the commands as a person or a session gives them."""
 
@@ -243,6 +304,14 @@ class Commands(QueueFile):
         self.assertEqual((self.order(), {k: back[k] for k in SET_UP}), (["first", "second", "third"], SET_UP))
         self.assertEqual([h["action"] for h in back["history"]], ["dead-lettered", "unblocked"])
         self.assertEqual([row["action"] for row in self.logged()], ["dead-letter", "set", "release"])
+
+    def test_neighbors_set_aside_one_after_the_other_come_back_in_their_order(self):
+        # Until 2026-12-24 both remembered "first" as the brief before them: released in this order, third came before second.
+        self.write([brief(name) for name in ("first", "second", "third", "fourth")])
+        for command in ("hold", "release"):
+            for name in ("second", "third"):
+                self.run_queue(command, name)
+        self.assertEqual(self.order(), ["first", "second", "third", "fourth"])
 
     def taken(self, data):
         source = self.root / "x.md"

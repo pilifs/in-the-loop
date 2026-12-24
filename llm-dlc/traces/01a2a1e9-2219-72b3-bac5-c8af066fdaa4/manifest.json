@@ -398,6 +398,22 @@
       "log_sha256": "b4b90905ce6961f6f35308836b933149903a6664ade39b1a4dd77ccc2963f5ba"
     },
     {
+      "change_id": "kzwmnmkyltxmuunoyrpkupzlunkwlmpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep conflicted scratch commits out of the visible heads",
+      "body": "The writer protects conflicted heads from general cleanup. During a scoped commit alongside a merge, its temporary rebase could therefore leave an extra conflicted head after success or refusal. Clear only the disposable preparation on refusal and restore only the blocked paths after the rebase. Preserve the producer's tree and the normal protection of all other heads.\n\nEleven disposable jj cases covered private and shared commits, unresolved files with one or two parents, independent edits, empty changes and keeper inventory. The new check in the existing merge tests compares conflict heads before and after each attempt. All 165 quick targets passed with 163 saved cases matching and the tier register clean. The slower tests await the user on the integrated line.",
+      "log_sha256": "6f309edfcd7c3b22bb1242d6be999b29c03c07e1811881e2aa6369f16cc29864"
+    },
+    {
+      "change_id": "myxzsrvtlmqktkmomssumlyumqprmwyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep appended briefs last when the whole queue was set aside",
+      "body": "With A and B set aside in reverse order, adding a new brief and releasing B first put the newcomer ahead of both. When no remembered neighbor is present, put the last brief held at its saved index first. Its neighbors can then take their places. Count the entries still in the queue in a single pass using the placement invariant.\n\nThe new test failed before the fix and now passes all four orders. A separate check covered 2,596 transitions including an append. All 301 existing queue positions and 20 set-aside positions agreed in a read-only comparison. All 165 quick targets passed, the 163 saved cases matched and test lint passed. The user runs the slower tests on the integrated line.",
+      "log_sha256": "914a09ae58d6faf0c34ada140c83bb4bb8e41826b9f0bbded45cadbaf1021e33"
+    },
+    {
       "change_id": "wwmnxlnutnzlmstotntzrommznlkwyos",
       "commit_id": null,
       "immutable": false,
@@ -506,6 +522,15 @@
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
     },
+    "6f309edfcd7c3b22bb1242d6be999b29c03c07e1811881e2aa6369f16cc29864": {
+      "bytes": 16127369,
+      "lines": 14426,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "837f4a74de2ccb88cf58decb437a7ff650be5fac0231e2bfb2d2b00d5b453832",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
     "780b3e762a93df73620dacfa04bfdce509bebf310e042ef1ead1316c4961dcaf": {
       "bytes": 3228660,
       "lines": 2286,
@@ -539,6 +564,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "b4bf988287f7723b1c709e10eb61e83d50b87be0923c856b61d8c2c78589777c",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "914a09ae58d6faf0c34ada140c83bb4bb8e41826b9f0bbded45cadbaf1021e33": {
+      "bytes": 16375398,
+      "lines": 14653,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "cc0c641232a6136d0e8cc41d92406ba74b220c5a029cf99a92397adca7fec46d",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
     },
@@ -615,10 +649,10 @@
       "generation": 1
     },
     "faf207d7328f0ea43116587b299c7d0b3cddc34a366c7b7af931ae254591a0d2": {
-      "url": null,
       "bytes": 16458525,
       "lines": 14750,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "12fb3fada1f348354b281aaa42ba2422f2aebd74bc20a8d3830729ade8f881b3",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
