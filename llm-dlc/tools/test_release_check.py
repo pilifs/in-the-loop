@@ -43,6 +43,22 @@ class Versions(unittest.TestCase):
 
 
 class ClassPath(unittest.TestCase):
+    def test_a_timestamped_jar_keeps_its_digest_and_a_damaged_copy_cannot_stand_in(self):
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder)
+            jar = work / "acme-2.0-20261203.102030-1.jar"
+            jar.write_bytes(b"fixture")
+            sha = rc.digest(jar.read_bytes())
+            prepared = {"acme-2.0-SNAPSHOT.jar": [jar]}
+            for name in ("acme-2.0-SNAPSHOT.jar", jar.name):
+                self.assertEqual(rc.kept({"file": name, "sha256": sha}, prepared, None), jar)
+            relative, actual = rc.laid(jar, work)
+            self.assertEqual(actual, sha)
+            self.assertEqual(rc.laid(jar, work), (relative, sha))
+            (work / relative).write_bytes(b"interrupted")
+            with self.assertRaisesRegex(Problem, "staged copy"):
+                rc.laid(jar, work)
+
     def test_the_release_takes_the_place_of_the_build_and_of_snapshots_and_nothing_else_changes(self):
         published = {("org.dep", "lib"): ["7.0.8", "7.0.9", "7.1.0"]}
         rows = rc.swapped([{"file": "fix/tool-core-1.6.4-SNAPSHOT.jar", "sha256": "a", "own": True}, {"file": "dependencies/lib-7.0.10-SNAPSHOT.jar", "sha256": "b", "own": False,

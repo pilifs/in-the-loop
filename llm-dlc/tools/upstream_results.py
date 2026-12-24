@@ -14,6 +14,8 @@ import posixpath
 import re
 from urllib.parse import urlencode
 
+from factory.base.problem import Problem
+import held_results
 import judged_results as judged
 import release_check
 import review_candidates
@@ -29,7 +31,9 @@ LINK = 7500    # GitHub refuses a longer address, and then the text is copied by
 def seen(row: dict, judgment: dict, release: dict | None) -> tuple[dict, dict | None]:
     """What the judgment's program printed everywhere, and the run that shows the result: on the newest release where it still
     happens, and otherwise on the merge."""
-    ran = (release or {}).get("programs", {}).get(judgment.get("program"), {})
+    if not judged.matches(row, release):
+        return {}, None
+    ran = release.get("programs", {}).get(judgment.get("program"), {})
     return ran, ran.get("release" if judged.newest(row, release)[0] == "reproduced" else "merge")
 
 
@@ -57,8 +61,9 @@ def step(row: dict, judgment: dict | None, release: dict | None, program: bytes 
 def strength(row: dict, answers: dict) -> tuple:
     """The strongest first: a report before a question, then by how ordinary the input is, what happens, who promised
     otherwise, and whether the change brought it in."""
-    promise, notice = answers.get("promise"), answers.get("notice") or {}
-    place = lambda known, value: list(known).index(value) if value in known else len(known)
+    promise, notice = answers.get("promise"), answers.get("notice")
+    notice = notice if isinstance(notice, dict) else {}
+    place = lambda known, value: list(known).index(value) if isinstance(value, str) and value in known else len(known)
     return (answers.get("outcome") != "report", place(judged.INPUTS, notice.get("input")), place(judged.EFFECTS, notice.get("effect")),
             place(judged.SOURCES, promise.get("from") if isinstance(promise, dict) else None), judged.origin(row) != "introduced", row["id"])
 
@@ -75,7 +80,7 @@ def fenced(text: str, language: str = "") -> list[str]:
     return ["", marks + language, text.strip("\n"), marks, ""]
 
 
-def written(row: dict, answers: dict, release: dict, program: str, jdk: str) -> str:
+def written(row: dict, answers: dict, release: dict, program: str, jdk: str | None) -> str:
     """The text of a report or a question, for the user to read, change and send."""
     ran, shows = seen(row, answers, release)
     number, name = "#" + row["url"].rsplit("/", 1)[1], Path(answers["program"]).name
@@ -83,10 +88,13 @@ def written(row: dict, answers: dict, release: dict, program: str, jdk: str) -> 
              "proposal-only": f"It is in {number}, which is still open."}.get(answers.get("origin") or judged.origin(row), f"It concerns {number}.")
     jars, build = " and ".join(f"`{jar}`" for jar in sorted(release.get("jars", {}))), f"a build of {number} (`{row['revisions']['fix'][:12]}`)"
     published = shows is ran.get("release")
-    lines = [answers["why"], "", f"Seen with {jars if published else build} on JDK {re.match(r'[0-9]+([.][0-9]+){0,2}', jdk)[0]}. {since}", "",
+    version = re.match(r"[0-9]+([.][0-9]+){0,2}", jdk or "")
+    environment = f" on JDK {version[0]}" if version else ""
+    lines = [answers["why"], "", f"Seen with {jars if published else build}{environment}. {since}", "",
              f"This program, run with `java -cp JARS {name}`,", *fenced(program, "java"), "prints:", *fenced(shows["output"] or "(nothing)")]
     if not published and "output" in (older := ran.get("release") or {}):
-        lines += [f"The newest release does not have the change yet. With {jars} it prints:", *fenced(older["output"] or "(nothing)")]
+        before = "The newest release does not have the change yet. " if judged.newest(row, release)[0] == "not-yet" else ""
+        lines += [f"{before}With {jars} it prints:", *fenced(older["output"] or "(nothing)")]
     if isinstance(promise := answers["promise"], dict):
         lines += [f"Expected: {promise['says'].rstrip('.')} ([{promise['from']}]({promise['url']})).", ""]
     if answers["outcome"] == "ask":
@@ -111,20 +119,52 @@ def load(path: Path):
     return json.loads(path.read_bytes())
 
 
-def of_case(root: Path, case: str) -> tuple:
-    """The judgments and claims of CASE by claim, and its newest release check."""
+def withheld(root: Path) -> set[str]:
+    return {h["case"] for h in held_results.holds(root) if h["state"] != held_results.CLEARED}
+
+
+def hidden(case: str, holds: set[str]) -> bool:
+    return any(case == h or case.startswith(h + "/") or h.startswith(case + "/") for h in holds)
+
+
+def of_case(root: Path, case: str, rows=()):
+    """Only offer the actual recorded judgment. A partially edited case can still be listed."""
     file = root / case / judged.FILE
-    said, plan = load(file).get("results", []) if file.is_file() else [], load(root / case / "plan.json")
-    return {j.get("claim"): j for j in said}, {claim["id"]: claim for claim in plan.get("claims", [])}, release_check.latest(root, case)
+    decisions = {} if rows else None
+    try:
+        doc = judged.checked(load(file)) if file.is_file() and not file.is_symlink() else {"results": []}
+        answers = {j["claim"]: j for j in doc["results"]}
+        plan = load(root / case / "plan.json")
+        claims = {c["id"]: c for c in plan.get("claims", [])}
+        runnable = release_check.runnable(plan)
+        release = release_check.latest(root, case)
+        if any((r.get("confirmation") or {}).get("action") in judged.reports.DRAFTS and not r.get("needsReview")
+               and r["claim"] in answers for r in rows):
+            checked = [r for r in rows if "seen" in answers.get(r["claim"], {})]
+            proposals, _ = judged.proposals(root, case, checked, doc)
+            decisions = {proposal["id"]: proposal for proposal in proposals}
+        return answers, claims, release, decisions, runnable
+    except (KeyError, TypeError, ValueError, OSError, AttributeError):
+        return {}, {}, None, {}, None
 
 
 def result(root: Path, case: str, row: dict, about: tuple) -> dict:
     """How far one result is, with everything its report needs."""
-    judgments, claims, release = about
+    judgments, claims, release, decisions, runnable = about
     judgment, record = judgments.get(row["claim"]), row.get("confirmation") or {}
+    if judgment and not isinstance(judgment.get("outcome"), str):
+        judgment = None
     answers = judged.own_answers(row, claims.get(row["claim"], {}), judgment or {})
-    program = root / case / str(answers.get("program"))
-    now, needs = step(row, judgment, release, program.read_bytes() if program.is_file() else None)
+    program = None
+    if record.get("action") in judged.reports.DRAFTS and not row.get("needsReview"):
+        program = release_check.program_path(root, case, answers.get("program"))
+    now, needs = step(row, judgment, release, program.read_bytes() if program else None)
+    if now in FOR_AN_AGENT and runnable is None:
+        now, needs = JUDGE, "Check the plan, judgments and release record. " + ASK[JUDGE]
+    elif now in (CHECK, PROGRAM) and not runnable:
+        now, needs = JUDGE, "No public comparison can run on a release. Describe the evidence in the judgment. " + ASK[JUDGE]
+    elif now == FILE and decisions is not None and decisions.get(row["id"]) != record:
+        now, needs = JUDGE, ASK[JUDGE]
     return {"id": row["id"], "case": case, "claim": row["claim"], "url": row["url"], "of": record.get("primary", row["id"]),
             "title": record.get("title") or row["statement"], "step": now, "needs": needs.replace("CASE", case), "outcome": answers.get("outcome"),
             "newest": judged.newest(row, release)[1], "strength": strength(row, answers), "parts": (row, answers, release, program)}
@@ -132,12 +172,16 @@ def result(root: Path, case: str, row: dict, about: tuple) -> dict:
 
 def results(root: Path) -> list[dict]:
     """How far every result is, the strongest first. The first one of several with the same cause stands for them all."""
-    cards, out, cases = load(root / release_check.CARDS), [], {}
+    cards, out, cases = load(root / release_check.CARDS), [], defaultdict(list)
+    holds = withheld(root)
     for row in review_candidates.joined(root)["candidates"]:
-        if row["triggered"] and row["pullRequest"] != "fixture":
-            case = posixpath.dirname(row["review"])
-            cases[case] = cases.get(case) or of_case(root, case)
-            out.append({**result(root, case, row, cases[case]), "card": card(cards, row["url"])})
+        case = posixpath.dirname(row["review"])
+        if row["triggered"] and row["pullRequest"] != "fixture" and not hidden(case, holds):
+            cases[case].append(row)
+    for case, rows in cases.items():
+        about = of_case(root, case, rows)
+        for row in rows:
+            out.append({**result(root, case, row, about), "card": card(cards, row["url"])})
     alike = Counter(row["of"] for row in out)
     return sorted(({**row, "alike": alike[row["id"]] - 1} for row in out if row["of"] == row["id"]), key=lambda row: row["strength"])
 
@@ -151,9 +195,17 @@ def left(root: Path, answer: dict) -> list[str]:
 
 def report(root: Path, ready: dict) -> dict:
     """The text of a result that is READY, and where it goes. Only the user sends it."""
-    row, answers, release, program = ready["parts"]
-    runtime = load(root / posixpath.dirname(judged.confirmation.resolved_receipts(row)["fix"]) / "runtime.json")
-    text = written(row, answers, release, program.read_text(), runtime["jdk"])
+    case = ready["case"]
+    if ready["step"] != FILE or hidden(case, withheld(root)):
+        raise Problem("This result is unavailable for reporting")
+    row, answers, release, _ = ready["parts"]
+    program = release_check.program_path(root, case, answers.get("program"))
+    data = program.read_bytes() if program else None
+    if step(row, answers, release, data)[0] != FILE:
+        raise Problem("The program changed. Check it again before reporting")
+    runtime = root / posixpath.dirname(judged.confirmation.resolved_receipts(row)["fix"]) / "runtime.json"
+    jdk = load(runtime).get("jdk") if runtime.is_file() else None
+    text = written(row, answers, release, data.decode("utf-8"), jdk)
     return {"text": text, "to": address(ready["card"]["reports"], ready["title"], text), "wants": ready["card"].get("wants"), "against": answers["against"],
             "notice": answers["notice"]}
 

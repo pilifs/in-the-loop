@@ -265,22 +265,34 @@ class Published:
 
 def kept(entry: dict, prepared: dict, published) -> Path | None:
     """The bytes of a dependency as it was tested: from the case's own bundle, or by its coordinates."""
-    here = lambda path: path is not None and digest(path.read_bytes()) == entry["sha256"]
-    if found := next(filter(here, prepared.get(Path(entry["file"]).name, ())), None):
+    def here(path):
+        if path is not None:
+            with path.open("rb") as source:
+                return hashlib.file_digest(source, "sha256").hexdigest() == entry["sha256"]
+        return False
+
+    name = DATED.sub("-SNAPSHOT", Path(entry["file"]).name)
+    if found := next(filter(here, prepared.get(name, ())), None):
         return found
     if len(parts := entry.get("coordinates", "").split(":")) == 3 and here(path := published.jar(*parts, "")):
         return path
     return None
 
 
-def laid(jar: Path, folder: Path) -> str:
-    """JAR's place in FOLDER: once, whichever cases use it, and under its own name."""
+def laid(jar: Path, folder: Path) -> tuple[str, str]:
+    """Return the path and digest of the same bytes, even when reusing an earlier staged JAR."""
     data = jar.read_bytes()
-    place = folder / "jars" / digest(data)[:16] / jar.name
+    sha = digest(data)
+    place = folder / "jars" / sha[:16] / jar.name
     place.parent.mkdir(parents=True, exist_ok=True)
-    if not place.exists():
-        place.write_bytes(data)
-    return place.relative_to(folder).as_posix()
+    if place.exists():
+        with place.open("rb") as staged:
+            if hashlib.file_digest(staged, "sha256").hexdigest() != sha:
+                raise Problem(f"the staged copy of {jar.name} differs from the selected JAR")
+    else:
+        from cache_files import atomic_write
+        atomic_write(place, data)
+    return place.relative_to(folder).as_posix(), sha
 
 
 def as_tested(source: dict, published, folder: Path) -> dict | None:
@@ -288,7 +300,7 @@ def as_tested(source: dict, published, folder: Path) -> dict | None:
     release has the change."""
     prepared = published.prepared(source["bundles"], built=True)
     found = {name: [kept(entry, prepared, published) for entry in entries] for name, entries in source["entries"].items()}
-    return {name: [laid(jar, folder) for jar in jars] for name, jars in found.items()} if all(map(all, found.values())) else None
+    return {name: [laid(jar, folder)[0] for jar in jars] for name, jars in found.items()} if all(map(all, found.values())) else None
 
 
 def prepare(source: dict, card: dict, published, folder: Path, line: int = 0) -> dict:
@@ -314,9 +326,10 @@ def prepare(source: dict, card: dict, published, folder: Path, line: int = 0) ->
                 notes.append(f"without {Path(row['file']).name}: " + row.get("without", f"{':'.join(filter(None, row['use']))} is not published"
                                                                              if "use" in row else "its bytes are not on this machine"))
                 continue
-            paths[name].append(laid(jar, folder))
+            path, sha = laid(jar, folder)
+            paths[name].append(path)
             if "use" in row:
-                used[":".join(filter(None, row["use"]))] = digest(jar.read_bytes())
+                used[":".join(filter(None, row["use"]))] = sha
     return {"release": version, "was": named["version"], "artifact": f"{group}:{named['artifact']}", "jars": used, "paths": paths, "notes": sorted(set(notes))}
 
 
@@ -362,11 +375,21 @@ def observed(root: Path, source: dict, paths: dict, folder: Path, work: Path) ->
     return said
 
 
+def program_path(root: Path, case: str, name) -> Path | None:
+    """Read and run only a report source directly inside this case, without following links."""
+    if not isinstance(name, str) or not PROGRAM.fullmatch(name) or Path(case).is_absolute() or ".." in Path(case).parts:
+        return None
+    path = root / case / name
+    if path.is_file() and path.resolve() == root.resolve() / case / name:
+        return path
+    return None
+
+
 def named_programs(root: Path, case: str) -> dict[str, str]:
     """The programs that CASE's judgments name, each with the claim it shows."""
     file = root / case / "judgments.json"
     said = load(file).get("results", []) if file.is_file() else []
-    return {name: judgment["claim"] for judgment in said if PROGRAM.fullmatch(name := str(judgment.get("program"))) and (root / case / name).is_file()}
+    return {j["program"]: j["claim"] for j in said if program_path(root, case, j.get("program"))}
 
 
 def shown(root: Path, source: dict, paths: dict, folder: Path, work: Path) -> dict:
@@ -476,6 +499,11 @@ def run(root: Path, folder: Path, cases: list[str]) -> int:
 # -- The job itself, and its answer.
 
 
+def runnable(plan: dict) -> bool:
+    """Whether the case supplies its own public caller for a release check."""
+    return (plan.get("route") or {}).get("kind") == "public-comparison"
+
+
 def job(root: Path, cases: list[str]) -> tuple[dict, list[str]]:
     """The job that checks CASES, and the jobs whose results it needs."""
     try:
@@ -490,7 +518,7 @@ def job(root: Path, cases: list[str]) -> tuple[dict, list[str]]:
             raise Problem(why[0])
     plans = {case: load(root / case / "plan.json") for case in cases}
     for case, plan in plans.items():
-        if (plan.get("route") or {}).get("kind") != "public-comparison":
+        if not runnable(plan):
             raise Problem(f"{case}: it has no program of its own that could run on a release")
     jobs = {case: last_job(root, case, plan) for case, plan in plans.items()}
     named = shlex.join(f"{case}@{jobs[case]}" for case in cases)

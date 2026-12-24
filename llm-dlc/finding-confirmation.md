@@ -127,6 +127,8 @@ the judgment: `"program": "report/NAME.java"`. Ten lines are often enough.
 
 `result check` runs it on the newest release, and on the JARs of the merge, because the release may not have the change
 yet. If you know early that a result is worth telling, write the program first. Then one job does both.
+Use a regular source file inside `report/`. If you edit it, rerun the check so the displayed text matches the
+measured program. A case with no runnable public comparison goes to judgment with the available evidence.
 
 ## Filing stays the user's
 
@@ -136,7 +138,8 @@ python3 factory upstream PROJECT        # its results one by one, each with its 
 python3 factory upstream show ID        # the text, and the project's form with the text filled in
 ```
 
-The text comes from the judgment, the program and what it printed, so there is nothing else to write. No command files
+The list omits held cases. A report needs the recorded judgment and the matching program output. If the
+answers change, review them again and let the new judgment land before using the draft. No command files
 anything. The user reports a result or decides against it, and notes that at their own terminal:
 
 ```sh

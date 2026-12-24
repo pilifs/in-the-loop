@@ -161,12 +161,14 @@ def newest(row: dict, release: dict | None) -> tuple[str, str]:
     return {"same": "reproduced"}.get(state, "inconclusive"), sentence
 
 
-def release_missing(case: str, judgment: dict, state: str, sentence: str) -> str | None:
+def release_missing(case: str, judgment: dict, state: str, sentence: str, *, runnable=True) -> str | None:
     """Why a report or a question has to wait for the newest release."""
     if state == "absent":
         return f'{sentence} Then the outcome is "repaired", with the fix under "upstream"'
     if state in ("reproduced", "not-yet") or words(judgment.get("release")):
         return None
+    if state == "not-run" and not runnable:
+        return 'This case has no public caller. Describe what is known about the release in "release"'
     first = f"python3 factory result check {case} asks the newest release. " if state == "not-run" else f"{sentence} "
     return first + 'If it cannot say, tell in "release" what is known about it'
 
@@ -174,7 +176,7 @@ def release_missing(case: str, judgment: dict, state: str, sentence: str) -> str
 # -- The judgment and its record.
 
 
-def missing(case: str, row: dict, claim: dict, judgment: dict, release: dict | None) -> list[str]:
+def missing(case: str, row: dict, claim: dict, judgment: dict, release: dict | None, *, runnable=True) -> list[str]:
     """What the judgment of ROW still needs, in words for the agent that judges."""
     if unknown := sorted(set(judgment) - KEYS):
         return [f"no such answers: {', '.join(unknown)}"]
@@ -204,8 +206,9 @@ def missing(case: str, row: dict, claim: dict, judgment: dict, release: dict | N
         said.append('nobody promised otherwise, so the outcome is "ask", or give the promise')
     if judgment["outcome"] == "intended" and none(answers["promise"]):
         said.append('"promise": the sentence that says the project wants it so, with its link')
-    if "release" in outcome.asks and row["pullRequest"] == "landed" and (why := release_missing(case, judgment, *newest(row, release))):
-        said.append(why)
+    if "release" in outcome.asks and row["pullRequest"] == "landed":
+        if why := release_missing(case, judgment, *newest(row, release), runnable=runnable):
+            said.append(why)
     if judgment.get("seen", row["observedSha256"][:12]) != row["observedSha256"][:12]:
         said.append('the program has said something else since this was judged. Look again, then take out "seen"')
     return said
@@ -381,7 +384,7 @@ def proposals(root: Path, case: str, rows: list[dict], judged: dict, *, newest_s
             facts["files"] = sorted({*facts["files"], f"{case}/{program}"})
         if newest_says is not None and row["pullRequest"] == "landed":
             newest_says[name] = newest(row, release)
-        if not (lacking := missing(case, row, claim, judgment, release)):
+        if not (lacking := missing(case, row, claim, judgment, release, runnable=release_check.runnable(plan))):
             full = record(case, row, claim, claims.get(claim.get("control")), judgment, release, facts)
             try:
                 reports.validate(full)
@@ -489,7 +492,7 @@ def judge(root: Path, case: str, *, by: str, on: str) -> dict:
             raise ValueError(f"{FILE} changed during review. Check it again")
         atomic_write(file, json.dumps(judged, ensure_ascii=False, indent=1) + "\n")
     return {"case": case, "file": f"{case}/{FILE}", "rows": rows, "records": records, "needs": needs, "newest": newest_says, "settled": settled,
-            "questions": plan.get("questions") or []}
+            "questions": plan.get("questions") or [], "runnable": release_check.runnable(plan)}
 
 
 def told(answer: dict) -> list[str]:
@@ -504,7 +507,7 @@ def told(answer: dict) -> list[str]:
         lines += [f"  {names[side]}: {review_findings.value(row['observed'][side])}" for side in review_findings.SIDES if side in (row.get("observed") or {})]
         if row["claim"] in answer["newest"]:
             state, sentence = answer["newest"][row["claim"]]
-            lines.append(f"  {sentence}" + (f" First: python3 factory result check {answer['case']}" if state == "not-run" else ""))
+            lines.append(f"  {sentence}" + (f" Run python3 factory result check {answer['case']}" if state == "not-run" and answer["runnable"] else ""))
         lines += [] if needs == [CHOOSE] else [f"  needs {ask}" for ask in needs]
     lines += [f"The plan asked: {question}" for question in answer["questions"] if open_]
     lines += [f"{claim}: {ask}" for claim, asks in answer["needs"].items() if claim not in {r["claim"] for r in answer["rows"]} for ask in asks]

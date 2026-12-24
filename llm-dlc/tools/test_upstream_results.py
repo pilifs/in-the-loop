@@ -2,6 +2,7 @@
 import hashlib
 import json
 import unittest
+from unittest import mock
 
 import test_judged_results as sample
 import upstream_results as upstream
@@ -32,6 +33,7 @@ class Steps(unittest.TestCase):
                               ("open", dict(row={"confirmation": {**RECORD, "action": "hold"}}))):
             self.assertEqual(self.step(**given)[0], wanted, given)
         self.assertEqual(self.step(found={"of": "another job"}, judgment={**SHORT, "release": "It was never published."})[0], "program", "why no release can say it")
+        self.assertNotEqual(self.step(found=release({"of": "another job"}), judgment={**SHORT, "release": "Not available."})[0], "file")
 
     def test_a_program_has_to_show_it_where_it_happens(self):
         early = release(EARLY)
@@ -55,6 +57,8 @@ class Reports(unittest.TestCase):
         for part in ("Seen with a build of #7 (`bbbbbbbbbbbb`)", "does not have the change yet. With `org.acme:widgets:7.1.0` it prints:\n\n```\n9007199254740993", "Is this intended? Nobody has so many."):
             self.assertIn(part, early)
         self.assertNotIn("Expected:", early)
+        changed = self.written(release({"standing": {**EARLY["standing"], "hasChange": None}}))
+        self.assertNotIn("does not have the change yet", changed)
         self.assertIn("````\n```\n````", "\n".join(upstream.fenced("```")))
 
     def test_a_form_is_filled_in_where_the_project_has_one(self):
@@ -75,6 +79,7 @@ class ACheckout(sample.Published):
         (self.root / upstream.release_check.CARDS).write_text('{"projects": {}}')
         (self.root / sample.CASE / "report").mkdir()
         (self.root / sample.CASE / "report/Lost.java").write_bytes(PROGRAM)
+        self.write("plan.json", {"claims": self.claims, "route": {"kind": "public-comparison"}})
         self.write(f"runs/{run}/runtime.json", {"jdk": "17.0.16-tem"})
         self.write("judgments.json", {"schema": sample.judged.SCHEMA, "by": "a session", "on": "2026-12-23", "results": [SHORT]})
         first, = upstream.results(self.root)
@@ -94,6 +99,38 @@ class ACheckout(sample.Published):
         self.assertEqual((ready["step"], ready["title"], said["against"], said["wants"]), ("file", "A widget goes missing", "Nobody has so many.", None))
         self.assertTrue(said["to"].startswith("https://github.com/acme/widgets/issues/new?title=A+widget+goes+missing&body="))
         self.assertEqual(upstream.by_project([first, ready]), [("acme/widgets", {"check": 1})])
+        with mock.patch.object(upstream, "withheld", return_value={sample.CASE}):
+            self.assertEqual(upstream.results(self.root), [])
+            with self.assertRaises(upstream.Problem):
+                upstream.report(self.root, ready)
+        before = self.root / sample.CASE / "report/Lost.java"
+        before.write_bytes(b"changed since it ran")
+        with self.assertRaises(upstream.Problem):
+            upstream.report(self.root, ready)
+        before.write_bytes(PROGRAM)
+        file = self.root / sample.CASE / "judgments.json"
+        doc = json.loads(file.read_bytes())
+        doc["results"][0]["why"] = "Different from the recorded judgment"
+        file.write_text(json.dumps(doc))
+        self.assertEqual(upstream.results(self.root)[0]["step"], "judge")
+        file.write_text("{")
+        self.assertEqual(upstream.results(self.root)[0]["step"], "judge")
+
+    def test_a_case_without_a_public_comparison_needs_review_and_a_link_cannot_supply_a_program(self):
+        (self.root / upstream.release_check.CARDS).write_text('{"projects": {}}')
+        row, = upstream.results(self.root)
+        self.assertEqual(row["step"], "judge")
+        self.assertNotIn("result check", row["needs"])
+        self.assertNotIn("result check", "\n".join(sample.judged.told(self.judge())))
+        self.write("judgments.json", {"schema": sample.judged.SCHEMA, "results": [SHORT]})
+        self.assertIn("no public caller", self.judge()["needs"]["q6"][0])
+        with self.assertRaisesRegex(ValueError, "no result"):
+            upstream.cases_of(self.root, ["acme/widgets"])
+        source = self.root / sample.CASE / "report/Lost.java"
+        source.parent.mkdir()
+        source.symlink_to(self.root / sample.CASE / "plan.json")
+        for path in ("report/Lost.java", "../Other.java", str(source)):
+            self.assertIsNone(upstream.release_check.program_path(self.root, sample.CASE, path))
 
 
 if __name__ == "__main__":
