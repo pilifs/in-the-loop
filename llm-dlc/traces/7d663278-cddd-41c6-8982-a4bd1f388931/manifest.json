@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-24T22:38:59.022Z",
-  "duration_seconds": 262110,
+  "ended": "2026-12-24T23:23:02.488Z",
+  "duration_seconds": 264753,
   "stats": {
-    "turns": 70,
-    "api_calls": 1819,
-    "tool_calls": 3003,
+    "turns": 71,
+    "api_calls": 1827,
+    "tool_calls": 3013,
     "tool_errors": 38,
     "compactions": 30,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 3764,
-      "output_tokens": 3516223,
-      "cache_read_input_tokens": 540813128,
-      "cache_creation_input_tokens": 14432760
+      "input_tokens": 3782,
+      "output_tokens": 3531024,
+      "cache_read_input_tokens": 543360190,
+      "cache_creation_input_tokens": 14457772
     }
   },
   "tools": {
-    "Bash": 2916,
+    "Bash": 2926,
     "Read": 26,
     "Write": 17,
     "TaskStop": 11,
@@ -484,24 +484,24 @@
     {
       "index": 30,
       "started": "2026-12-24T21:55:41.346Z",
-      "ended": "2026-12-24T22:38:59.022Z",
-      "turns": 1,
-      "api_calls": 33,
+      "ended": "2026-12-24T23:23:02.488Z",
+      "turns": 2,
+      "api_calls": 41,
       "usage": {
-        "input_tokens": 70,
-        "output_tokens": 70902,
-        "cache_read_input_tokens": 7395750,
-        "cache_creation_input_tokens": 288259
+        "input_tokens": 88,
+        "output_tokens": 85703,
+        "cache_read_input_tokens": 9942812,
+        "cache_creation_input_tokens": 313271
       },
-      "peak_context_tokens": 309810
+      "peak_context_tokens": 334822
     }
   ],
   "log": {
-    "sha256": "695635c5e56c314587ec678c099b5bc9f1279e0f9bc10ab920dd8eb7015af1b1",
-    "bytes": 31541557,
-    "lines": 23055,
+    "sha256": "3f4cc2feb0a23173d16b76c1384b3c234b2d7e8b31cfda49f01787300a2c082d",
+    "bytes": 31618496,
+    "lines": 23143,
     "gzip_bytes": null,
-    "cutId": "b79e494c5eebc8262d7b5993de6fa8438767756ed60eeef1828a23b9e712e675",
+    "cutId": "db1061c83e5ee234bdbf06f61b6e5950e82d9429815a59488ae7c8622907c6ae",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1340,6 +1340,14 @@
       "summary": "Stop a collection only for edits that would be lost",
       "body": "A result that comes out of the checkout is first compared with what the collector wrote, so that nobody's edits are lost. Some of these checks also stopped when nobody had edited anything, and then no result is collected until a person has looked. This happened after a collect that was cut off, because the saved checksums were older than the files, and when another session had made the examples table again.\n\nAn index now counts as unchanged if it matches its checksum or what the receipts give. The summary of a large diff is made again from the staged diff and compared, and needs no checksum. What the hooks generate is no longer checked, because every collect makes it again from the checkout anyway. The checksums of results that came out are dropped, so that they can't be compared with the next receipts. The checks of outputs, receipts and links stay as they are.\n\nA keeper's request whose answer was lost is settled once the line has exactly its files, for example because somebody committed them by hand. Until now it stayed uncertain for good if the writer had no attempt of it.\n\nVerified with two new tests and a longer one. All three failed before. All 49 tests of the two hold files pass, and a test notices each of 45 faults built in on purpose. The quick tests pass (164 targets, 163 replays agree). 1,386 slower tests have not run. On a busy machine more tests count as slow.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "695635c5e56c314587ec678c099b5bc9f1279e0f9bc10ab920dd8eb7015af1b1"
+    },
+    {
+      "change_id": "skzoyolwnurktzvlypsupusxvmyppsut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Never write through a link when a result comes out",
+      "body": "The commit before this one no longer compared the files that the hooks generate, and with that it lost the check that each is a regular file of its own. The hooks write in place, so a table that had become a link changed another file. An index that somebody had deleted was brought back as well, because a deleted file and a missing checksum were both None. Both were found in the review and are regressions of that commit.\n\nNow every index and every file that the hooks generate is checked for links before anything is written. Generated files may still differ. A deleted index stops the collection, and a checksum counts only if both the file and the checksum exist.\n\nA way out that was cut off now also writes down whose results it removes. Its next run then drops their old checksums too. They stayed before, and could stop a later collection though nobody had edited anything.\n\nVerified with two new tests and a longer one. All three failed before. The 27 tests of the file pass, and a test notices each of 12 faults built into these checks on purpose. The quick tests pass (164 targets, 163 replays agree). 1,410 slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3f4cc2feb0a23173d16b76c1384b3c234b2d7e8b31cfda49f01787300a2c082d"
     }
   ],
   "logs": {
@@ -1907,6 +1915,15 @@
       "lines": 23055,
       "gzip_bytes": null,
       "cutId": "b79e494c5eebc8262d7b5993de6fa8438767756ed60eeef1828a23b9e712e675",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "3f4cc2feb0a23173d16b76c1384b3c234b2d7e8b31cfda49f01787300a2c082d": {
+      "url": null,
+      "bytes": 31618496,
+      "lines": 23143,
+      "gzip_bytes": null,
+      "cutId": "db1061c83e5ee234bdbf06f61b6e5950e82d9429815a59488ae7c8622907c6ae",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

@@ -25,7 +25,7 @@ import records
 layout = records.layout
 TOOLS = Path(__file__).resolve().parents[1] / "llm-dlc/tools"
 MARKS = (".collected", ".awaiting-admission")    # the pipeline's own, in a staged copy
-UNFINISHED = "taking-out.json"    # in the state: the outputs of results that were on their way out of the checkout
+UNFINISHED = "taking-out.json"    # in the state: the jobs whose results were on their way out of the checkout, and their outputs
 
 
 def _holds():
@@ -235,21 +235,24 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
             if sha256(now) not in one["new"]:
                 stop("one of its outputs has changed since")
             back[name] = old
-    again = sorted({*wrote, *(json.loads(unfinished.read_bytes()) if unfinished.exists() else ())})
-    # Check the indexes before touching outputs or receipt folders. A deleted receipt can still have a row there, so the checksum
-    # counts. It can also be older than the index, after a collect that was cut off, so what the receipts give counts as well. What the
-    # hooks made is not checked: they make it again from the checkout, with everybody's changes, as after each collect.
+    # A way out that was cut off has written down whose files it removes, and which outputs they had.
+    record = json.loads(unfinished.read_bytes()) if unfinished.exists() else {"jobs": [], "outputs": []}
+    removed, again = sorted({*out, *record["jobs"]}), sorted({*wrote, *record["outputs"]})
+    # Everything below is checked before anything is written. First where it goes: the hooks write in place, so a link would change
+    # another file. What they made may differ, because they make it again from the checkout with everybody's changes, as after each collect.
     indexes = set(p.uncommitted_indexes())
-    expected = p.result_indexes() if any(sha256(content(root / name)) != known.get(name) for name in indexes) else {}
-    for name in indexes:
-        path = root / name
-        if not _direct(root, path):
-            stop("an index is no longer a regular file of its own")
-        data = content(path)
+    if not all(_direct(root, root / name) for name in {*indexes, *(p.hook_outputs(p.collect_hooks(config, again)) if again else ())}):
+        stop("an index or a generated file is no longer a regular file of its own")
+    # An index is as the collector left it if its checksum is the saved one. After a collect that was cut off the saved one is older or
+    # missing, so what the receipts give counts as well. A row of a receipt that somebody deleted has only the checksum.
+    unsaved = {name: content(root / name) for name in indexes}
+    unsaved = {name: data for name, data in unsaved.items() if data is None or sha256(data) != known.get(name)}
+    expected = p.result_indexes() if unsaved else {}
+    for name, data in unsaved.items():
         written = name in expected and data == (json.dumps(expected[name], indent=2, ensure_ascii=False) + "\n").encode()
-        if not written and sha256(data) != known.get(name) and data != p.show(parent, name):
+        if data is None or not written and data != p.show(parent, name):
             stop("an index has changed since collection")
-    p.write_json(unfinished, again)    # if this is cut off, the next collect goes on from here
+    p.write_json(unfinished, {"jobs": removed, "outputs": again})    # if this is cut off, the next collect goes on from here
     for name in indexes:
         _put(root / name, p.show(parent, name))
     for name, old in back.items():
@@ -266,7 +269,7 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
     if again and any(row["exitCode"] for row in p.regenerate(config, again)):
         raise ValueError("what was made from the outputs of a result that came out of the checkout can't be made again. Nothing is collected until it can")
     if known:    # the next collect writes other receipts
-        p.write_json(last, {**previous, "matchedLocal": sorted(matched.difference(out)), "generated": {
-            name: digest for name, digest in known.items() if (layout.result_id_of(name) or [None])[0] not in out}})
+        p.write_json(last, {**previous, "matchedLocal": sorted(matched.difference(removed)), "generated": {
+            name: digest for name, digest in known.items() if (layout.result_id_of(name) or [None])[0] not in removed}})
     unfinished.unlink()
     return held

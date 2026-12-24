@@ -421,6 +421,46 @@ class TakenOut(Checkout):
         self.assertEqual(sorted(self.changed()), ["examples/index.json", "made/local.txt"])
 
     @cost("tool")
+    def test_nothing_is_written_through_a_link(self):
+        self.finished(HELD, **{SHARED: "SECRET change", f"{OBSERVED}/held.json": "SECRET cost"})
+        self.collect()
+        self.hold()
+        other = self.root / "other.json"
+        for name in ("examples/index.json", "lib/tests/costs.json", "verification/results/index.json", f"{DAY}/index.json"):
+            path = self.root / name
+            made = path.read_bytes()
+            for link in ("hard", "symbolic"):
+                with self.subTest(name=name, link=link):
+                    if link == "hard":
+                        os.link(path, other)
+                    else:
+                        other.write_text("somebody else's")
+                        path.unlink()
+                        path.symlink_to(other)
+                    before = self.files()
+                    self.assertIn("regular file of its own", self.collect())
+                    self.assertEqual(self.files(), before)
+                    path.unlink()
+                    path.write_bytes(made)
+                    other.unlink()
+        self.assertIsInstance(self.collect(), dict)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+
+    @cost("tool")
+    def test_an_index_that_somebody_deleted_is_not_brought_back(self):
+        earlier = "verification/results/2026/12/23/index.json"
+        self.write(earlier, "{}")
+        self.git("add", earlier)
+        self.git("commit", "-qm", "an earlier day")
+        self.finished(HELD, **{SHARED: "SECRET change"})
+        self.collect()
+        self.hold()
+        (self.root / earlier).unlink()
+        before = self.files()
+        self.assertIn("(H1)", self.collect())
+        self.assertEqual(self.files(), before)
+
+    @cost("tool")
     def test_checksums_of_an_earlier_collect_do_not_stop_the_way_out(self):
         self.finished(SECOND, **{"made/second.txt": "plain output"})
         self.keep()
@@ -435,8 +475,10 @@ class TakenOut(Checkout):
                 self.assertIsInstance(self.collect(), dict)
                 self.on_the_line(SECOND)
                 self.decide(held_results.CLEARED)
-        # A whole collect, the way out, and a second collect that is cut off: its receipt is a new one.
+        # A whole collect, a way out that is cut off and finished later, and a second collect that is cut off: its receipt is a new one.
         self.collect()
+        with mock.patch.object(pipeline, "regenerate", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            self.collect("--take-out")
         self.collect("--take-out")
         with (mock.patch.object(pipeline, "iso", return_value="2026-12-24T09:00:00+00:00"),
               mock.patch.object(held_back, "generated", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt)):
