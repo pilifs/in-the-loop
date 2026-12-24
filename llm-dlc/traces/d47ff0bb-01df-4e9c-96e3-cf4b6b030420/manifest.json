@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-24T22:41:46.507Z",
-  "duration_seconds": 139561,
+  "ended": "2026-12-24T22:45:08.591Z",
+  "duration_seconds": 139763,
   "stats": {
     "turns": 32,
-    "api_calls": 992,
-    "tool_calls": 1395,
+    "api_calls": 998,
+    "tool_calls": 1402,
     "tool_errors": 15,
     "compactions": 10,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2074,
-      "output_tokens": 1799967,
-      "cache_read_input_tokens": 342463213,
-      "cache_creation_input_tokens": 5323177
+      "input_tokens": 2086,
+      "output_tokens": 1818139,
+      "cache_read_input_tokens": 344080191,
+      "cache_creation_input_tokens": 5355524
     }
   },
   "tools": {
-    "Bash": 1327,
+    "Bash": 1334,
     "SendMessage": 16,
     "Agent": 14,
     "Write": 12,
@@ -196,24 +196,24 @@
     {
       "index": 10,
       "started": "2026-12-24T22:07:10.954Z",
-      "ended": "2026-12-24T22:41:46.507Z",
+      "ended": "2026-12-24T22:45:08.591Z",
       "turns": 3,
-      "api_calls": 27,
+      "api_calls": 33,
       "usage": {
-        "input_tokens": 58,
-        "output_tokens": 49991,
-        "cache_read_input_tokens": 4290030,
-        "cache_creation_input_tokens": 233889
+        "input_tokens": 70,
+        "output_tokens": 68163,
+        "cache_read_input_tokens": 5907008,
+        "cache_creation_input_tokens": 266236
       },
-      "peak_context_tokens": 255440
+      "peak_context_tokens": 287787
     }
   ],
   "log": {
-    "sha256": "b639e81cfeb62e1d0409812f59d38441aec634972a5439ae86d45f2c3f456fe7",
-    "bytes": 12961820,
-    "lines": 10960,
+    "sha256": "c7964ea85b7a9b4b160dbef91db7095e1c5881caab0922ad15cb74a69ed2f816",
+    "bytes": 13039986,
+    "lines": 11020,
     "gzip_bytes": null,
-    "cutId": "9ceebf17cdce2209e465a2702b05a7349e1b70fb9395b415a17af7fd8dc67442",
+    "cutId": "34b131fa4da9877d30b0e9651ea967105a7b3994d805c4e1fe6d741a326dcc98",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1201,6 +1201,14 @@
       "summary": "Say what commit --only leaves out of a merge, and refuse conflicts",
       "body": "`sync.py commit --only` in a merge makes a commit on the merge's first parent. On the path through the commit writer it didn't say so, and a commit that was meant as a merge ended up with one parent. It also took each named file as it was on disk. A file that both sides had changed went in with the other side's lines, under this commit's message. Naming a file whose conflict was settled put the conflict markers back on disk. A file with unresolved conflicts was committed as it was, because conflicts were only looked for in commits with several parents. In the shared checkout, `--only` in a merge was refused with a message about another parent, although the guide promises that it works.\n\nThe writer now follows the rule of the older path. It takes only the change that was made on top of the merge, as it stands on the first parent. A change that doesn't stand there alone is held back and named, stays uncommitted, and the command exits 1. That includes a conflict settled in the merge, which belongs to the merge. The output and the receipt name the side that stays out and say that the whole merge is committed without `--only`. `factory change commit` passes both on. A named file with an unresolved conflict is refused, whatever the number of parents.\n\nThree tests build such a merge in a throwaway repository, in a private workspace and in the shared checkout. They failed before the change, and they also check that no file on disk is written. All 165 quick test files pass. The slower tests were not run, among them the older tests of the commit writer.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "b639e81cfeb62e1d0409812f59d38441aec634972a5439ae86d45f2c3f456fe7"
+    },
+    {
+      "change_id": "yqmutqrrwkquvmzypqulxzyroyrmokkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return briefs that were set aside in the order they had",
+      "body": "A brief that is set aside remembers the briefs before and after it. Only those still on the queue counted. If two briefs side by side were set aside one after the other, both remembered the same brief before them. Released in that order, the second one came back in front of the first. With three neighbors, some orders put a brief at a wrong place in the queue.\n\nThe neighbors that are set aside themselves now count too, each in its place. A returning brief looks for its place among all of them. The stored form is the same, so the marks of today stay valid. Two marks written before this change that name the same brief before them can still come back in the wrong order. There are none at the moment: on a copy of the live queue, each of the five briefs that are set aside returns to its stored place.\n\nA unit test goes through all 1,050 sequences of setting aside and releasing two or three briefs. Before the change 210 of them ended in a wrong order. All 165 quick test files pass. The slower tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c7964ea85b7a9b4b160dbef91db7095e1c5881caab0922ad15cb74a69ed2f816"
     }
   ],
   "logs": {
@@ -1975,6 +1983,15 @@
       "lines": 10960,
       "gzip_bytes": null,
       "cutId": "9ceebf17cdce2209e465a2702b05a7349e1b70fb9395b415a17af7fd8dc67442",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "c7964ea85b7a9b4b160dbef91db7095e1c5881caab0922ad15cb74a69ed2f816": {
+      "url": null,
+      "bytes": 13039986,
+      "lines": 11020,
+      "gzip_bytes": null,
+      "cutId": "34b131fa4da9877d30b0e9651ea967105a7b3994d805c4e1fe6d741a326dcc98",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

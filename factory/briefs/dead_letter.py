@@ -6,6 +6,10 @@ its runs and its place, and stays until `release NAME` puts it back:
     entry["deadLetter"] = {"blocker": {"kind", "stage", "step", "why", "run"}, "since": TIME, "commit": LINE,
                            "position": {"index", "after", "before"}, "hold": {"since", "by", "reason"}}
 
+`after` and `before` name its neighbors. They count the briefs that are set aside themselves, each in its place.
+With the queue's alone, two briefs that stood side by side would name the same brief before them, and could come back in
+the wrong order.
+
 A blocker is of the kind `person`, or of the kind `policy` when a provider's filter stopped the brief's run. A policy
 stop is never released: the brief is neither retried nor sent to another model. It can be archived, which takes it off
 the list a watcher sees and keeps its record. Until December 2026 the queue also set entries aside by itself and asked
@@ -44,13 +48,36 @@ def landings(data: dict) -> int:
     return (data.get("landings") or {}).get("n", 0)
 
 
+def with_those_aside(data: dict) -> list[dict]:
+    """The queue's entries with the ones set aside in their places among them: after the entry each followed, else before
+    the one it preceded. A neighbor can be set aside too, and then has to be placed first. One without a neighbor any
+    more is left out."""
+    line, aside = list(data["entries"]), list(data.get(LIST) or [])
+
+    def place(side, step):
+        for entry in reversed(aside):  # the last one set aside stood closest
+            name = (entry[LIST].get("position") or {}).get(side)
+            if name and (i := next((i for i, e in enumerate(line) if e["name"] == name), None)) is not None:
+                line.insert(i + step, entry)
+                del aside[index_in(aside, entry)]
+                return True
+
+    while place("after", 1) or place("before", 0):
+        pass
+    return line
+
+
+def index_in(entries: list[dict], entry: dict) -> int | None:
+    return next((i for i, e in enumerate(entries) if e is entry), None)
+
+
 def put(data: dict, entry: dict, blocker: dict, *, commit: str | None, at: str, hold: dict) -> dict:
     """Move ENTRY from the queue to the list, with its blocker and where it was. Returns the mark it was given."""
-    entries = data["entries"]
-    i = next(i for i, e in enumerate(entries) if e is entry)
+    i, line = index_in(data["entries"], entry), with_those_aside(data)
+    here = index_in(line, entry)
     mark = {"blocker": blocker, "since": at, "commit": commit,
-            "position": {"index": i, "after": entries[i - 1]["name"] if i else None,
-                         "before": entries[i + 1]["name"] if i + 1 < len(entries) else None}, "hold": hold}
+            "position": {"index": i, "after": line[here - 1]["name"] if here else None,
+                         "before": line[here + 1]["name"] if here + 1 < len(line) else None}, "hold": hold}
     transition(entry, "dead-letter", "queue", "entry set aside", record=mark)
     queue_state.set_aside(data, entry, i)
     history(entry, "dead-lettered", at, blocker=blocker, commit=commit, hold=hold)
@@ -58,19 +85,16 @@ def put(data: dict, entry: dict, blocker: dict, *, commit: str | None, at: str, 
 
 
 def back(data: dict, entry: dict, *, at: str, commit: str | None, why: str) -> dict:
-    """Return ENTRY to the queue, where it was: after the entry it followed, else before the one it preceded, else at
-    its index. Returns the mark it had."""
-    mark = entry[LIST]
+    """Return ENTRY to the queue, where it was among the others (with_those_aside), else at its index. Returns the mark it
+    had."""
+    mark, entries, line = entry[LIST], data["entries"], with_those_aside(data)
+    here = index_in(line, entry)
+    if here is None:
+        at_index = min((mark.get("position") or {}).get("index") or 0, len(entries))
+    else:
+        at_index = sum(index_in(entries, e) is not None for e in line[:here])
     transition(entry, "return", "queue", "entry returned")
     queue_state.take_back(data, entry)
-    entries, place = data["entries"], mark.get("position") or {}
-    names = [e["name"] for e in entries]
-    if place.get("after") in names:
-        at_index = names.index(place["after"]) + 1
-    elif place.get("before") in names:
-        at_index = names.index(place["before"])
-    else:
-        at_index = min(place.get("index") or 0, len(entries))
     entries.insert(at_index, entry)
     history(entry, "unblocked", at, commit=commit, why=why, blocker=mark["blocker"], blockedAt=mark.get("commit"))
     return mark
