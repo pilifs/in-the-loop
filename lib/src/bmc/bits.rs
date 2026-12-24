@@ -118,9 +118,18 @@ struct Lazy {
     /// The remainder; empty for a product.
     r: Bits,
     refined: bool,
+    /// The result's bits and the ones its circuit computes, once it is built.
+    ties: Vec<(Lit, Lit)>,
     /// Whether the facts were given to the solver: at once, or, once clauses are deferred ([`Blaster::defer`]),
     /// when a call first depends on the operation.
     facts: bool,
+}
+
+/// That two operations left to the solver agree where their operands do ([`Blaster::add_congruence`]).
+struct Congruence {
+    of: (usize, usize),
+    clause: [Lit; 2],
+    given: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -299,18 +308,63 @@ pub struct Blaster {
     /// What reading the clock around nothing takes, which each timed operation's time includes once.
     clock: std::time::Duration,
     /// Once clauses are deferred ([`Blaster::defer`]): the first variable whose gate was not given to the solver
-    /// as it was made, for each variable from there whether its gate has been given since, and the variables
-    /// whose gates a clause or a call has come to depend on and that are still to be given.
+    /// as it was made, and the variables whose gates a clause or a call has come to depend on and that are still to be
+    /// given.
     deferred: Option<usize>,
-    given: Vec<bool>,
     needed: Vec<usize>,
-    /// The solver's variable for each variable from the first deferred one (0: none yet), numbered in the order
-    /// the solver comes to hold them, so that what it holds is as dense as what it is asked; and the inputs among
-    /// them, which a model is read off.
-    numbered: Vec<Lit>,
+    /// What the solver holds of each variable from the first deferred one, numbered in the order it comes to hold them,
+    /// so that what it holds is as dense as what it is asked; and the inputs among them, which a model is read off.
+    held: Vec<Held>,
     numbers: Lit,
     numbered_inputs: Vec<usize>,
+    /// The lemmas about pairs of operations ([`Blaster::add_congruence`]).
+    congruent: Vec<Congruence>,
+    solvers: Solvers,
 }
+
+/// What a solver holds of one variable.
+#[derive(Clone, Copy, Default)]
+struct Held {
+    /// Which solver of the run, from one: an entry left by one before it says nothing of the one at hand.
+    solver: u32,
+    /// The variable's number there, negative once the solver was given its gate too.
+    number: Lit,
+}
+
+/// The solvers of one run, one after the other ([`Blaster::renew`]).
+struct Solvers {
+    /// Which one is at hand, from one.
+    at: u32,
+    /// The variables the ones before it held, and the work they did.
+    variables: i32,
+    work: u64,
+    /// How many of the variables this one holds one before it held too, and how many that was for the one before it.
+    again: i32,
+    before: Option<i32>,
+    /// The variables it held beyond those at each call, added up: what the calls went through for nothing.
+    idle: u64,
+    /// The work it has done on calls that ended without a model.
+    refuting: u64,
+    /// The fewest variables one is left with.
+    least: i32,
+}
+
+impl Solvers {
+    /// How many of the `held` variables of the solver at hand its questions are taken to need: as many as it was given
+    /// again, or the one before it was. Nothing is known of the first, and it may need them all.
+    fn needed(&self, held: i32) -> i32 {
+        self.before.map_or(held, |before| before.max(self.again))
+    }
+}
+
+/// The fewest variables a solver is left with ([`Blaster::renew`]). Between 5,000 and 20,000, seven proofs over Commons
+/// IO, Jimfs and Commons Compress took the same time within the machine's noise.
+const LEAST_LEFT: i32 = 20_000;
+
+/// What giving a variable to a new solver costs, in variables a call goes through for nothing. A variable with its
+/// clauses takes some 1.5 microseconds to give, and one held for nothing 10 to 20 nanoseconds a call (measured on proofs
+/// over Commons IO and Commons Compress, 2026-12-24).
+const PRICE: u64 = 100;
 
 /// What timing nothing takes: the median of a few empty timed regions.
 fn clock_cost() -> std::time::Duration {
@@ -390,7 +444,7 @@ impl Blaster {
         let words = solver.terms().is_some();
         assert!(!(words && transcript.is_some()), "a transcript records clauses, and this solver is given terms");
         let call_boundary = transcript.as_ref().map(|_| String::new());
-        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
+        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, needed: Vec::new(), held: Vec::new(), numbers: 0, numbered_inputs: Vec::new(), congruent: Vec::new(), solvers: Solvers { at: 1, variables: 0, work: 0, again: 0, before: None, idle: 0, refuting: 0, least: LEAST_LEFT } };
         b.clause(&[TRUE]);
         b
     }
@@ -482,7 +536,7 @@ impl Blaster {
     /// The solver's conflicts in all its calls so far, the work [`Blaster::set_work_limit`] limits: the same on
     /// every machine, unlike [`Blaster::solving`].
     pub fn work(&self) -> u64 {
-        self.solver.work()
+        self.solvers.work + self.solver.work()
     }
 
     /// Runs `build`, a word-level operation that builds circuits: when it is not built inside another, it is timed,
@@ -542,34 +596,33 @@ impl Blaster {
     /// The solver's literal for `l`: itself until clauses are deferred and for a variable made before, and the
     /// next number the solver has not seen for a later one, the first time it is given.
     fn number(&mut self, l: Lit) -> Lit {
-        let Some(first) = self.deferred else { return l };
-        let v = l.unsigned_abs() as usize;
-        if v < first {
-            return l;
+        let Some(first) = self.deferred.filter(|&first| l.unsigned_abs() as usize >= first) else { return l };
+        let n = self.hold(l.unsigned_abs() as usize, first).number.abs();
+        if l < 0 { -n } else { n }
+    }
+
+    /// What the solver holds of the variable `v`, one of the deferred from `first` on, which has a number from here on.
+    fn hold(&mut self, v: usize, first: usize) -> &mut Held {
+        if self.held.len() <= v - first {
+            self.held.resize(self.next as usize - first, Held::default());
         }
-        if self.numbered.len() <= v - first {
-            self.numbered.resize(self.next as usize - first, 0);
-        }
-        if self.numbered[v - first] == 0 {
+        let held = &mut self.held[v - first];
+        if held.solver != self.solvers.at {
             self.numbers += 1;
-            self.numbered[v - first] = self.numbers;
+            self.solvers.again += i32::from(held.solver != 0);
+            *held = Held { solver: self.solvers.at, number: self.numbers };
             if matches!(self.defs[v], Def::Input) {
                 self.numbered_inputs.push(v);
             }
         }
-        let n = self.numbered[v - first];
-        if l < 0 { -n } else { n }
+        held
     }
 
     /// The solver's literal for `l`, if the solver holds its variable.
     fn numbered(&self, l: Lit) -> Option<Lit> {
-        let Some(first) = self.deferred else { return Some(l) };
-        let v = l.unsigned_abs() as usize;
-        if v < first {
-            return Some(l);
-        }
-        let n = self.numbered.get(v - first).copied().filter(|&n| n != 0)?;
-        Some(if l < 0 { -n } else { n })
+        let Some(first) = self.deferred.filter(|&first| l.unsigned_abs() as usize >= first) else { return Some(l) };
+        let held = self.held.get(l.unsigned_abs() as usize - first).filter(|held| held.solver == self.solvers.at)?;
+        Some(if l < 0 { -held.number.abs() } else { held.number.abs() })
     }
 
     /// From here on a gate's clauses are given to the solver only when a clause or a call comes to depend on the
@@ -585,21 +638,34 @@ impl Blaster {
         }
     }
 
-    /// Gives the solver the gates the variables in `needed` depend on that it does not hold yet.
+    /// Gives the solver the gates the variables in `needed` depend on that it does not hold yet, and the lemmas about two
+    /// operations it then holds both of.
     fn give_needed(&mut self) {
         let Some(first) = self.deferred else { return };
+        loop {
+            self.give_gates(first);
+            let lazy = &self.lazy;
+            let Some(lemma) = self.congruent.iter_mut().find(|lemma| !lemma.given && lazy[lemma.of.0].facts && lazy[lemma.of.1].facts) else { return };
+            lemma.given = true;
+            let clause = lemma.clause;
+            self.clause(&clause);
+        }
+    }
+
+    fn give_gates(&mut self, first: usize) {
         while let Some(v) = self.needed.pop() {
             if v < first {
                 continue;
             }
-            if self.given.len() <= v - first {
-                self.given.resize(self.next as usize - first, false);
+            let (o, gate) = (v as Lit, self.defs[v]);
+            if matches!(gate, Def::And(..) | Def::Xor(..) | Def::Ite(..)) {
+                let held = self.hold(v, first);
+                if held.number < 0 {
+                    continue;
+                }
+                held.number = -held.number;
             }
-            if std::mem::replace(&mut self.given[v - first], true) {
-                continue;
-            }
-            let o = v as Lit;
-            match self.defs[v] {
+            match gate {
                 Def::Input | Def::Word(_) => {}
                 Def::And(a, b) => self.and_clauses(o, a, b),
                 Def::Xor(x, y) => self.xor_clauses(o, x, y),
@@ -613,6 +679,7 @@ impl Blaster {
                             Op::DivRem => self.remainder_facts(&a, &b, &q, &r),
                             Op::Mul => self.multiplication_facts(&a, &b, &q),
                         }
+                        self.tie(i as usize);
                     }
                 }
             }
@@ -699,9 +766,40 @@ impl Blaster {
         self.next - 1
     }
 
-    /// Count the emitted formula, excluding allocated gates outside its cone.
+    /// How many variables the solvers of the run were given together, without the gates nothing asked depends on. One that
+    /// a later solver was given again counts again, as its clauses do.
     pub(super) fn emitted_variables(&self) -> i32 {
-        if self.deferred.is_some() { self.numbers } else { self.variables() }
+        self.solvers.variables.saturating_add(if self.deferred.is_some() { self.numbers } else { self.variables() })
+    }
+
+    /// Goes on with a new, empty solver where most of what this one holds is not asked about any more. A run explores one
+    /// path after the other, and each leaves its gates behind. A question about an input they share still propagates
+    /// through all of them, and a model gives every one a value, so that each path costs more than the one before it.
+    /// The new solver is given a gate when a question depends on it, as this one was: the answers are the same.
+    ///
+    /// It is time once its calls have gone through as much for nothing as a new solver costs, which is taken to be what the
+    /// last one was given again: whatever the questions turn out to be, a run then takes at most about twice as long as
+    /// with the better of the two. What a solver has learned goes with it, so one that has worked at refutations for longer
+    /// than it is large stays. A transcript records one solver, and a run that writes one keeps to it.
+    fn renew(&mut self) {
+        let (held, solvers) = (self.numbers, &self.solvers);
+        if held < solvers.least || solvers.idle < PRICE * solvers.needed(held) as u64 || solvers.refuting > held as u64 {
+            return;
+        }
+        // Only a run that deferred its clauses from the first can give them again.
+        if self.deferred != Some(2) || self.transcript.is_some() {
+            return;
+        }
+        let Some(solver) = self.solver.fresh() else { return };
+        self.solvers = Solvers { at: self.solvers.at + 1, variables: self.solvers.variables.saturating_add(held), work: self.work(), again: 0, before: Some(self.solvers.again), idle: 0, refuting: 0, ..self.solvers };
+        self.solver = solver;
+        self.solver.set_limit(self.limit);
+        self.solver.set_work_limit(self.work_limit);
+        self.numbers = 1;
+        self.numbered_inputs.clear();
+        self.lazy.iter_mut().for_each(|operation| operation.facts = false);
+        self.congruent.iter_mut().for_each(|lemma| lemma.given = false);
+        self.clause_given(&[TRUE]);
     }
 
     /// `width` fresh bits.
@@ -1073,7 +1171,7 @@ impl Blaster {
         let q: Bits = (0..width).map(|_| self.gate(Def::Lazy(i as u32))).collect();
         let r: Bits = (0..width).map(|_| self.gate(Def::Lazy(i as u32))).collect();
         let facts = self.deferred.is_none();
-        self.lazy.push(Lazy { op: Op::DivRem, a: a.clone(), b: b.clone(), q: q.clone(), r: r.clone(), refined: false, facts });
+        self.lazy.push(Lazy { op: Op::DivRem, a: a.clone(), b: b.clone(), q: q.clone(), r: r.clone(), refined: false, ties: Vec::new(), facts });
         self.divisions.insert((a.clone(), b.clone()), i);
         if facts {
             self.division_facts(a, b, &q, &r);
@@ -1111,7 +1209,7 @@ impl Blaster {
         let width = a.len();
         let p: Bits = (0..width).map(|_| self.gate(Def::Lazy(i as u32))).collect();
         let facts = self.deferred.is_none();
-        self.lazy.push(Lazy { op: Op::Mul, a: a.clone(), b: b.clone(), q: p.clone(), r: Vec::new(), refined: false, facts });
+        self.lazy.push(Lazy { op: Op::Mul, a: a.clone(), b: b.clone(), q: p.clone(), r: Vec::new(), refined: false, ties: Vec::new(), facts });
         self.products.insert(key, i);
         if facts {
             self.multiplication_facts(a, b, &p);
@@ -1444,7 +1542,9 @@ impl Blaster {
             let eq = s.eq_built(&xq, &yq);
             let er = s.eq_built(&xr, &yr);
             let same_results = s.and(eq, er);
-            s.clause(&[-same_operands, same_results]);
+            let clause = [-same_operands, same_results];
+            s.clause(&clause);
+            s.congruent.push(Congruence { of: (i, j), clause, given: true });
         });
         self.congruences += 1;
     }
@@ -1460,12 +1560,17 @@ impl Blaster {
             Op::DivRem => self.sdivrem(&a, &b),
             Op::Mul => (self.mul(&a, &b), Vec::new()),
         };
-        let ties: Vec<(Lit, Lit)> = self.lazy[i].q.iter().zip(&q).chain(self.lazy[i].r.iter().zip(&r)).map(|(&c, &r)| (c, r)).collect();
-        for (chosen, real) in ties {
+        self.lazy[i].ties = self.lazy[i].q.iter().zip(&q).chain(self.lazy[i].r.iter().zip(&r)).map(|(&c, &r)| (c, r)).collect();
+        self.tie(i);
+        self.lazy[i].refined = true;
+    }
+
+    /// Gives the solver that the bits of operation `i` are the ones its circuit computes, where that is built.
+    fn tie(&mut self, i: usize) {
+        for (chosen, real) in self.lazy[i].ties.clone() {
             self.clause(&[-chosen, real]);
             self.clause(&[chosen, -real]);
         }
-        self.lazy[i].refined = true;
     }
 
     /// How many divisions were left to the solver, and how many of them had their circuit built.
@@ -1603,16 +1708,23 @@ impl Blaster {
             return Some(false);
         }
         let assumptions: Vec<Lit> = if self.deferred.is_some() {
+            self.renew();
             self.needed.extend(assumptions.iter().map(|l| l.unsigned_abs() as usize));
             self.encoding(|s| s.give_needed());
-            assumptions.iter().map(|&l| self.number(l)).collect()
+            let assumptions = assumptions.iter().map(|&l| self.number(l)).collect();
+            let needed = if self.solvers.at == 1 { 0 } else { self.solvers.needed(self.numbers) };
+            self.solvers.idle += (self.numbers - needed).max(0) as u64;
+            assumptions
         } else {
             assumptions
         };
-        let started = std::time::Instant::now();
+        let (started, before) = (std::time::Instant::now(), self.solver.work());
         let answer = self.solver.solve(&assumptions);
         let took = started.elapsed();
         self.solving += took;
+        if answer != Some(true) {
+            self.solvers.refuting += self.solver.work() - before;
+        }
         if let Some(boundary) = &mut self.call_boundary {
             boundary.push(match answer { Some(true) => 'S', Some(false) => 'U', None => '?' });
         }
@@ -2208,6 +2320,75 @@ mod tests {
         assert_eq!((b.eval(&x), b.eval(&y), b.eval(&late)), (40, 2, 40));
         let mut model = b.snapshot();
         assert!(b.holds(&mut model, same));
+    }
+
+    /// A run goes on with a new solver once its calls have gone through enough for nothing. What that one is asked it is
+    /// told again: the gates, a division's facts and its circuit, and the lemma about two divisions, and no more.
+    #[test]
+    fn a_new_solver_is_told_again_what_a_question_depends_on() {
+        let mut b = Blaster::new();
+        b.defer();
+        b.solvers.least = 0;
+        let (x, y, z) = (b.fresh(32), b.fresh(32), b.fresh(32));
+        let constant = |b: &Blaster, value| b.constant(value, 32);
+        // A division the solver gets wrong once, so that its circuit is built, and two that agree by a lemma.
+        let (_, r) = b.sdivrem_lazy(&x, &y);
+        let (x_23, y_7, r_2) = (constant(&b, 23), constant(&b, 7), constant(&b, 2));
+        let (x_23, y_7, r_2) = (b.eq(&x, &x_23), b.eq(&y, &y_7), b.eq(&r, &r_2));
+        assert_eq!(solve_refined(&mut b, &[x_23, y_7, -r_2]), Some(false));
+        let low = constant(&b, 0x7fff_ffff);
+        let cleared = b.and_bits(&z, &low);
+        let ((_, r1), (_, r2)) = (b.sdivrem_lazy(&z, &y), b.sdivrem_lazy(&cleared, &y));
+        let (whole, differ) = (-b.negative(&z), -b.eq(&r1, &r2));
+        assert_eq!(solve_refined(&mut b, &[whole, differ]), Some(false));
+        let (built, lemmas, work) = (b.divisions(), b.congruences, b.work());
+        assert_eq!((built.1, lemmas), (1, 1));
+        // Many paths' worth of gates that no later question depends on, and calls that go through them all the same.
+        let sum = b.add(&x, &z);
+        let mut asked = 0;
+        while b.solvers.at < 4 {
+            let other = b.fresh(32);
+            let product = b.mul(&other, &sum);
+            let odd = product[31];
+            assert_eq!(b.solve_with(&[odd]), Some(true));
+            let mut own = b.snapshot();
+            assert!(b.holds(&mut own, odd), "a model of a new solver has every input it was asked about");
+            asked += 1;
+            assert!(asked < 1_000, "a new solver is due");
+        }
+        let held = b.numbers;
+        assert!(b.emitted_variables() > held && b.work() >= work);
+        // The answers are the ones before, with no circuit or lemma found again.
+        assert_eq!(b.solve_with(&[x_23, y_7, -r_2]), Some(false));
+        assert_eq!(b.solve_with(&[whole, differ]), Some(false));
+        assert_eq!((b.divisions(), b.congruences), (built, lemmas));
+        assert_eq!(b.solve_with(&[-whole, differ]), Some(true));
+    }
+
+    /// A solver that has learned more than it holds is worth keeping, and one whose calls a transcript records is kept.
+    #[test]
+    fn a_solver_that_has_worked_hard_is_kept() {
+        let mut b = Blaster::new();
+        b.defer();
+        b.solvers.least = 0;
+        let bits = b.fresh(8);
+        let ask = |b: &mut Blaster| for _ in 0..500 { assert_eq!(b.solve_with(&bits), Some(true)); };
+        b.solvers.refuting = 1_000;
+        ask(&mut b);
+        assert_eq!(b.solvers.at, 1);
+        b.solvers.refuting = 0;
+        ask(&mut b);
+        assert!(b.solvers.at > 1);
+        let dir = tempfile::tempdir().unwrap();
+        let transcript = super::super::transcript::Transcript::create(&dir.path().join("one.icnf"), &[]).unwrap();
+        let mut b = Blaster::recorded(Some(transcript));
+        b.defer();
+        b.solvers.least = 0;
+        let bits = b.fresh(8);
+        for _ in 0..500 {
+            assert_eq!(b.solve_with(&bits), Some(true));
+        }
+        assert_eq!(b.solvers.at, 1);
     }
 
     #[test]

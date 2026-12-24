@@ -2637,9 +2637,14 @@ impl<'a> Engine<'a> {
     /// clock's. A solver with no conflict limit ([`sat::Sat::set_work_limit`]) gets a fixed one-second probe.
     /// Prior expensive probes must never double the next call's timeout.
     fn probe(&mut self, assumptions: &[Lit]) -> Result<Option<bool>, Stop> {
-        let budget = self.b.work().max(PROBE_CONFLICTS);
-        if self.b.set_work_limit(Some(budget)) {
-            let answer = self.solve_until(assumptions, self.deadline, Some(budget));
+        self.within(assumptions, self.b.work().max(PROBE_CONFLICTS))
+    }
+
+    /// Asks the solver for `work` conflicts at most, or for a second where it takes no conflict limit: `None` when it did
+    /// not answer.
+    fn within(&mut self, assumptions: &[Lit], work: u64) -> Result<Option<bool>, Stop> {
+        if self.b.set_work_limit(Some(work)) {
+            let answer = self.solve_until(assumptions, self.deadline, Some(work));
             self.b.set_work_limit(None);
             return answer;
         }
@@ -7832,6 +7837,11 @@ mod tests {
         assert_eq!(out.verdict, Verdict::Verified, "{:?}", out.problem);
         assert_eq!(out.loops, ["Check.check at pc 3"]);
         assert!(out.assumed.is_empty(), "i grows: the loop ends: {:?}", out.assumed);
+
+        // Where the question about all that may hold at its head together gets no answer, each is asked about by itself.
+        let apart = check(&cp, "Check", "check", &Options { unwind: 4, solver: sat::Brief::boxed, ..Options::default() }).unwrap();
+        assert_eq!((apart.verdict, &apart.loops), (Verdict::Verified, &out.loops), "{:?}", apart.problem);
+        assert!(apart.solves > out.solves, "{} calls, {} together", apart.solves, out.solves);
     }
 
     /// The one exhausted loop of a run of `check()` at `--unwind 4` with no invariant looked for: its trip count, the

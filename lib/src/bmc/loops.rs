@@ -62,6 +62,15 @@ const MOST_ROUNDS: usize = 24;
 /// The most cells of an array whose cells a candidate is stated of, each on its own.
 pub(super) const SMALL_ARRAY: usize = 4;
 
+/// How much of the solver's work a question about all the candidates of a state together is given, in conflicts, before
+/// each is asked about by itself ([`Engine::failing`]). Most of these questions take a few conflicts. Of the ones that take
+/// thousands, the parts mostly take a few.
+const TOGETHER: u64 = 500;
+
+/// The least that one of them is given once the others have their answers. A reader's count beside its source's position,
+/// which its proof rests on, took 22,000 conflicts in an iteration.
+const ALONE: u64 = 100_000;
+
 /// The most numbers a loop writes, and the most it does not write, between which relations are stated. A loop that
 /// writes more (a cipher's rounds) has more pairs than an iteration's proof is worth.
 const MOST_RELATED: usize = 12;
@@ -291,6 +300,24 @@ impl Candidate {
     fn says(&self, other: &Candidate) -> bool {
         self.of == other.of && self.form == other.form
     }
+}
+
+/// What [`Engine::failing`] found.
+enum Failing {
+    /// Every input that takes the path has them all.
+    Nothing,
+    /// This one does not.
+    By(Model),
+    /// This one got no answer for the work it was given.
+    Open(Lit),
+}
+
+/// What was found out of the candidates of one state so far ([`Engine::failing`]).
+#[derive(Default)]
+struct Asked {
+    /// Whether they are asked about one by one, and the ones that every input has.
+    apart: bool,
+    held: HashSet<Lit>,
 }
 
 /// One number a relation may name, and what it is in each of the samples at hand ([`Engine::numbers`]).
@@ -1595,6 +1622,7 @@ impl Engine<'_> {
             for back in &backs {
                 let there = by_allocation(back);
                 let mut models = back.models.clone();
+                let mut asked = Asked::default();
                 loop {
                     let mut lits = Vec::with_capacity(candidates.len());
                     let mut broken: Vec<(Candidate, Option<Model>)> = Vec::new();
@@ -1616,16 +1644,21 @@ impl Engine<'_> {
                         }
                         weakened.extend(instead);
                     }
-                    let all = self.b.all(&lits);
-                    if all == TRUE {
-                        break;
+                    match self.failing(&back.cond, &lits, &mut asked)? {
+                        Failing::Nothing => break,
+                        Failing::By(model) => models = vec![model],
+                        Failing::Open(lit) => {
+                            models.clear();
+                            let mut at = 0..;
+                            candidates.retain(|candidate| {
+                                let open = lits[at.next().expect("a number")] == lit;
+                                if open {
+                                    failed.insert((candidate.of.clone(), candidate.form.shape()));
+                                }
+                                !open
+                            });
+                        }
                     }
-                    let mut assumptions = back.cond.clone();
-                    assumptions.push(-all);
-                    if !self.solve(&assumptions)? {
-                        break;
-                    }
-                    models = vec![self.b.snapshot()];
                 }
             }
             // An iteration that takes more for granted may keep what this one broke: a flag is set only at the end of
@@ -1779,18 +1812,17 @@ impl Engine<'_> {
             let lit = if candidate.shown { Some(TRUE) } else { self.holds(base, &here, &candidate) };
             kept.extend(lit.filter(|&lit| lit != FALSE).map(|lit| (candidate, lit)));
         }
+        let mut asked = Asked::default();
         loop {
             let lits: Vec<Lit> = kept.iter().map(|(_, lit)| *lit).collect();
-            let all = self.b.all(&lits);
-            if all == TRUE {
-                break;
-            }
-            let mut assumptions = base.cond.clone();
-            assumptions.push(-all);
-            if !self.solve(&assumptions)? {
-                break;
-            }
-            let mut model = self.b.snapshot();
+            let mut model = match self.failing(&base.cond, &lits, &mut asked)? {
+                Failing::Nothing => break,
+                Failing::By(model) => model,
+                Failing::Open(open) => {
+                    kept.retain(|(_, lit)| *lit != open);
+                    continue;
+                }
+            };
             let mut broken = Vec::new();
             kept.retain(|(candidate, lit)| {
                 let holds = self.b.holds(&mut model, *lit);
@@ -1809,6 +1841,48 @@ impl Engine<'_> {
             }
         }
         Ok(kept.into_iter().map(|(candidate, _)| Candidate { shown: true, ..candidate }).collect())
+    }
+
+    /// An input that takes the path condition `cond` and fails one of `lits`. They are asked about together, for a little
+    /// of the solver's work: that is one question where there would be many, and mostly an easy one. Where it is not, each
+    /// is asked about by itself: which of eleven relations between counters an input breaks got no answer in 180,000
+    /// conflicts, and the eleven one by one took a thousand. One with no quick answer waits for the others, since an input
+    /// that fails one of them may fail it too, and then has as much work as the run so far. One that still gets none is
+    /// given up, and the others stand. `asked` is what was found out so far.
+    fn failing(&mut self, cond: &[Lit], lits: &[Lit], asked: &mut Asked) -> Result<Failing, Stop> {
+        let mut open: Vec<Lit> = lits.iter().copied().filter(|lit| *lit != TRUE && !asked.held.contains(lit)).collect();
+        if open.is_empty() {
+            return Ok(Failing::Nothing);
+        }
+        let mut assumptions = cond.to_vec();
+        if self.witness_budget.is_some() || !asked.apart {
+            assumptions.push(-self.b.all(&open));
+            let answer = if self.witness_budget.is_some() { Some(self.solve(&assumptions)?) } else { self.within(&assumptions, TOGETHER)? };
+            match answer {
+                Some(true) => return Ok(Failing::By(self.b.snapshot())),
+                Some(false) => return Ok(Failing::Nothing),
+                None => asked.apart = true,
+            }
+            assumptions.pop();
+        }
+        for quick in [true, false] {
+            let mut waiting = Vec::new();
+            for lit in open {
+                let work = if quick { PROBE_CONFLICTS } else { self.b.work().max(ALONE) };
+                assumptions.push(-lit);
+                match self.within(&assumptions, work)? {
+                    Some(true) => return Ok(Failing::By(self.b.snapshot())),
+                    Some(false) => {
+                        asked.held.insert(lit);
+                    }
+                    None if quick => waiting.push(lit),
+                    None => return Ok(Failing::Open(lit)),
+                }
+                assumptions.pop();
+            }
+            open = waiting;
+        }
+        Ok(Failing::Nothing)
     }
 
     /// Whether the loop is shown to end: a local among `written` that every state back at the head holds strictly
