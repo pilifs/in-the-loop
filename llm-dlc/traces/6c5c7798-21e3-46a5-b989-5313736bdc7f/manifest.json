@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-24T02:36:25.147Z",
-  "duration_seconds": 3316138,
+  "ended": "2026-12-24T02:37:21.766Z",
+  "duration_seconds": 3316195,
   "stats": {
     "turns": 4828,
-    "api_calls": 22732,
-    "tool_calls": 20748,
+    "api_calls": 22735,
+    "tool_calls": 20751,
     "tool_errors": 213,
     "compactions": 65,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 55650,
-      "output_tokens": 10372540,
-      "cache_read_input_tokens": 7051481930,
-      "cache_creation_input_tokens": 40794754
+      "input_tokens": 55656,
+      "output_tokens": 10374054,
+      "cache_read_input_tokens": 7052411209,
+      "cache_creation_input_tokens": 40800012
     }
   },
   "tools": {
-    "Bash": 19965,
+    "Bash": 19968,
     "SendMessage": 321,
     "Edit": 119,
     "ToolSearch": 71,
@@ -1049,24 +1049,24 @@
     {
       "index": 65,
       "started": "2026-12-24T00:41:36.273Z",
-      "ended": "2026-12-24T02:36:25.147Z",
+      "ended": "2026-12-24T02:37:21.766Z",
       "turns": 10,
-      "api_calls": 68,
+      "api_calls": 71,
       "usage": {
-        "input_tokens": 156,
-        "output_tokens": 52276,
-        "cache_read_input_tokens": 14778127,
-        "cache_creation_input_tokens": 292563
+        "input_tokens": 162,
+        "output_tokens": 53790,
+        "cache_read_input_tokens": 15707406,
+        "cache_creation_input_tokens": 297821
       },
-      "peak_context_tokens": 308129
+      "peak_context_tokens": 313387
     }
   ],
   "log": {
-    "sha256": "32dd1da8cbba97e638ccb471fcb167cbc468491d1dc2526c80c74e1435a399af",
-    "bytes": 94799949,
-    "lines": 119851,
+    "sha256": "4970892caafca29eb59049a22a985b0e8f7d00ce42bd31e5eea1b4d8c4410c09",
+    "bytes": 94821844,
+    "lines": 119873,
     "gzip_bytes": null,
-    "cutId": "f669b49c1a3eaf7617e19da90999162da31383a0f198d61debd287e9e6229e35",
+    "cutId": "990e0205172d724267c54060899e6a20fdeaa7a40fbb9bb4359ce1d836fa257c",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -58242,6 +58242,14 @@
       "summary": "Unpack each rebuilt input's Maven in its own folder",
       "body": "The step that rebuilds a case's unreleased inputs gave every input the same folder to unpack its pinned Maven in. Two inputs with different Maven versions stopped it with a FileExistsError. Found by the setup of proof-02-collections: Jackson Databind #6473 needs four Jackson projects, which pin Maven 3.9.6 and 3.9.11, and its rebuild was withheld as undiagnosed (readiness 6b71693a5804).\n\nThe new test fails on the old code with the same error. All 11 tests of the file pass. Only jobs/rebuild.py changes and not case_task.py, so the keys of all other setup tasks stay as they are. Receipts of earlier rebuilds stay valid for the operations they name, but a rebuild asked for again gets a new key.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "32dd1da8cbba97e638ccb471fcb167cbc468491d1dc2526c80c74e1435a399af"
+    },
+    {
+      "change_id": "xwsuvqruyuzurznzvmykmvnvxmrxoyyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Update the advance setup policy",
+      "body": "Keep the foreground turn and apply the preparation decision at the next watcher poll.",
+      "log_sha256": "4970892caafca29eb59049a22a985b0e8f7d00ce42bd31e5eea1b4d8c4410c09"
     }
   ],
   "logs": {
@@ -82428,6 +82436,15 @@
       "lines": 119851,
       "gzip_bytes": null,
       "cutId": "f669b49c1a3eaf7617e19da90999162da31383a0f198d61debd287e9e6229e35",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "4970892caafca29eb59049a22a985b0e8f7d00ce42bd31e5eea1b4d8c4410c09": {
+      "url": null,
+      "bytes": 94821844,
+      "lines": 119873,
+      "gzip_bytes": null,
+      "cutId": "990e0205172d724267c54060899e6a20fdeaa7a40fbb9bb4359ce1d836fa257c",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
