@@ -25,6 +25,13 @@ fn nan(b: &mut Blaster, bits: &Bits) -> Lit {
     b.and(exponent_ones, nonzero_fraction)
 }
 
+/// The word with the one encoding of a NaN that `floatToIntBits` and `doubleToLongBits` give.
+pub(super) fn canonical(b: &mut Blaster, x: &Bits) -> Bits {
+    let is_nan = nan(b, x);
+    let one = b.constant(if x.len() == 64 { 0x7ff8_0000_0000_0000 } else { 0x7fc0_0000 }, x.len());
+    b.ite_bits(is_nan, &one, x)
+}
+
 /// Whether an operation gives a NaN: an operand is one, or the operation is invalid on them (IEEE 754-2019 §7.2, which
 /// Java's operators follow). It depends on the operands' classes alone, so it holds or fails for all of a class at once.
 fn gives_nan(b: &mut Blaster, op: ArithOp, x: &Bits, y: &Bits) -> Lit {
@@ -182,10 +189,7 @@ impl Engine<'_> {
                 let result = match name { "floor" => value.floor(), "ceil" => value.ceil(), _ => value.sqrt() };
                 result_bits(Value::Double(result))
             })?,
-            "doubleToLongBits" | "floatToIntBits" => {
-                let value = if x.len() == 64 { 0x7ff8_0000_0000_0000 } else { 0x7fc0_0000 };
-                self.b.ite_bits(x_nan, &self.b.constant(value, x.len()), x)
-            }
+            "doubleToLongBits" | "floatToIntBits" => canonical(&mut self.b, x),
             "doubleToRawLongBits" | "floatToRawIntBits" | "longBitsToDouble" | "intBitsToFloat" => {
                 // A processor may quiet a signaling NaN it copies, so that what comes out is some NaN.
                 let signaling = self.b.and(x_nan, -x[fraction_width(x) - 1]);

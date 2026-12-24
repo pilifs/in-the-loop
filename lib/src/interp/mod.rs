@@ -760,14 +760,19 @@ impl<'a> Machine<'a> {
                 return self.invoke(&class, &method, args);
             }
         }
-        if !crate::bmc::gaps::over_integers(descriptor) {
+        if !crate::bmc::gaps::over_numbers(descriptor) {
             return natives::invoke_static_jdk(self, owner, name, descriptor, args);
         }
-        // A function of integers no native stands in for runs from the image, as the engine runs it.
+        // A function of numbers no native stands in for runs from the image, as the engine runs it. With a
+        // floating-point one the image comes first: a function of Rust's own (`cbrt`) differs in the last bit.
+        let image = |m: &Machine| m.cp.numeric_image_method(owner, name, descriptor).filter(|(_, method)| method.is_static());
+        if descriptor.contains(['F', 'D']) {
+            if let Some((class, method)) = image(self) { return self.invoke(&class, &method, args); }
+        }
         match natives::invoke_static_jdk(self, owner, name, descriptor, args.clone()) {
-            Err(Fault::Unsupported(why)) => match self.cp.numeric_image_method(owner, name, descriptor) {
-                Some((class, method)) if method.is_static() => self.invoke(&class, &method, args),
-                _ => Err(Fault::Unsupported(why)),
+            Err(Fault::Unsupported(why)) => match image(self) {
+                Some((class, method)) => self.invoke(&class, &method, args),
+                None => Err(Fault::Unsupported(why)),
             },
             answered => answered,
         }

@@ -2151,7 +2151,7 @@ impl ClassPath {
         self.state_image_class(implementation).is_some_and(|c| c.method("charsToString", "()Ljava/lang/String;").is_some())
     }
 
-    /// Numeric code executed from the selected JDK image: the methods listed, and any static function of integers
+    /// Numeric code executed from the selected JDK image: the methods listed, and any static function of numbers
     /// whose bytecode the engine reproduces ([`crate::bmc::gaps::runs_from_image`]). Factories follow their actual
     /// allocation and cache branches. The hypot implementation includes the FdLibm helpers
     /// the selected image calls. An additional helper can produce a named refusal.
@@ -2232,7 +2232,7 @@ impl ClassPath {
         method.code.as_ref()?;
         // multiplyHigh specifies the exact high word of the signed 128-bit product, as every function of integers does its result.
         if listed && name != "multiplyHigh" && matches!(owner, "java/lang/Math" | "java/lang/StrictMath" | "java/lang/FdLibm" | "java/lang/FdLibm$Hypot")
-            && method.annotations(&class.pool).ok()?.iter().any(|a| matches!(a.type_name.rsplit('/').next(), Some("IntrinsicCandidate" | "HotSpotIntrinsicCandidate"))) {
+            && class.is_intrinsic(&method) {
             return None;
         }
         Some((class, method))

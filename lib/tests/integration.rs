@@ -3583,7 +3583,7 @@ public class Identity {
         static int value(int n) { return n; }
     }
     static class Names {
-        static final double[] ALL = { 0.5, Math.toRadians(90.0) };
+        static final double[] ALL = { 0.5, Math.signum(-90.0) };
         static int value(int n) { return n; }
     }
 
@@ -3670,8 +3670,8 @@ fn identity_and_initialization_agree_with_the_jvm() {
             }
         }
     }
-    // An initializer the engine does not run, since it is outside its fragment (floating point): refused by name under
-    // strict, and named as an assumption under assume.
+    // An initializer the engine does not run, since it calls a floating-point method that HotSpot has instructions of its
+    // own for, which is outside the fragment: refused by name under strict, and named as an assumption under assume.
     let id = "class-initializer:fixtures.Identity$Names.<clinit>()V";
     let o = prove("named", "result == n", Engine::Native, GapMode::Strict);
     assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
@@ -3682,11 +3682,12 @@ fn identity_and_initialization_agree_with_the_jvm() {
     assert_eq!(ids(&o), [id], "{}", o.output);
     assert_eq!(o.search.as_ref().unwrap().gaps[0].treatment, Some(GapTreatment::Assumed));
     assert!(o.output.contains("has run already, and threw nothing"), "{}", o.output);
-    // JBMC runs initializers, so `--engine auto` asks it about the one the engine does not run.
+    // JBMC runs initializers, so `--engine auto` asks it about the one the engine does not run. What the method calls in
+    // turn is a stub there, which strict refuses.
     if has("jbmc") {
         let o = prove("named", "result == n", Engine::Auto, GapMode::Strict);
-        assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
         assert_eq!(o.search.as_ref().unwrap().engine, "jbmc", "{}", o.output);
+        assert!(o.problem.as_deref().unwrap().starts_with("JBMC proved it, but reaches"), "{}", o.output);
     }
 }
 

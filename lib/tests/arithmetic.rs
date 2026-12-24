@@ -2,7 +2,7 @@
 //! primitives, on the operands arithmetic goes wrong at.
 //!
 //! The interpreter replays the checker's witnesses and derives behavioural contracts, and the own checker computes the
-//! integer methods by circuits of its own (`src/bmc/integers.rs`) or by the JDK's bytecode
+//! methods by circuits of its own (`src/bmc/integers.rs`, `src/bmc/floating.rs`) or by the JDK's bytecode
 //! (`gaps::runs_from_image`). A wrong model on one side is wrong everywhere, and only a JVM shows it. The methods come
 //! from the JDK image, so one that gains a model is compared without being listed here.
 
@@ -21,7 +21,8 @@ use jvmcontract::{property, Engine, Verdict};
 const OWNERS: [&str; 10] = ["java/lang/Math", "java/lang/StrictMath", "java/lang/Integer", "java/lang/Long", "java/lang/Short",
     "java/lang/Byte", "java/lang/Boolean", "java/lang/Character", "java/lang/Double", "java/lang/Float"];
 
-/// Methods whose result Java specifies to within an error, so that two correct implementations differ.
+/// Methods whose result Java specifies to within an error, so that two correct implementations differ. One that runs
+/// from the image is held to the JVM all the same, since the image's bytecode is what the JVM runs.
 const NOT_EXACT: [&str; 21] = ["sin", "cos", "tan", "asin", "acos", "atan", "atan2", "exp", "log", "log10", "pow", "cbrt", "sinh", "cosh", "tanh",
     "hypot", "expm1", "log1p", "toRadians", "toDegrees", "random"];
 
@@ -44,8 +45,10 @@ fn operands(ty: &Type) -> Vec<i64> {
             i32::MIN + 1, i32::MAX - 1, i32::MAX].map(i64::from).to_vec(),
         Type::Long => vec![0, 1, -1, 2, -2, 3, 7, -7, 1000, 63, 64, 1 << 31, 1 << 32, 0x5555_5555_0000_0000, -0x7654_3210_0123_4567, (1 << 62) + 5, (1 << 62) + 10,
             i64::from(i32::MIN), i64::from(i32::MAX) + 1, 3_037_000_499, 3_037_000_500, i64::MIN, i64::MIN + 1, i64::MAX - 1, i64::MAX],
-        Type::Double => floats.iter().map(|d| d.to_bits() as i64).collect(),
-        Type::Float => floats.iter().map(|d| i64::from((*d as f32).to_bits())).chain([i64::from(0.499_999_97f32.to_bits()), i64::from(8_388_609.0f32.to_bits())]).collect(),
+        // With a NaN that is negative and one that is signaling.
+        Type::Double => floats.iter().map(|d| d.to_bits() as i64).chain([0xfff8_0000_0000_0001_u64 as i64, 0x7ff0_0000_0000_0001]).collect(),
+        Type::Float => floats.iter().map(|d| i64::from((*d as f32).to_bits()))
+            .chain([i64::from(0.499_999_97f32.to_bits()), i64::from(8_388_609.0f32.to_bits()), 0xffc0_0001, 0x7f80_0001]).collect(),
         _ => Vec::new(),
     }
 }
@@ -76,6 +79,10 @@ impl Compared {
     fn over_integers(&self) -> bool {
         self.types.params.iter().chain([&self.types.ret]).all(|t| matches!(t, Type::Boolean | Type::Byte | Type::Short | Type::Char | Type::Int | Type::Long))
     }
+
+    fn exact(&self) -> bool {
+        !NOT_EXACT.contains(&self.name.as_str())
+    }
 }
 
 struct Jvm {
@@ -105,7 +112,8 @@ fn jvm() -> Option<&'static Jvm> {
         let (mut methods, mut lines) = (Vec::new(), String::new());
         for owner in OWNERS {
             let loaded = cp.load(owner).unwrap().expect("a class of the JDK image");
-            for m in loaded.class.methods.iter().filter(|m| m.is_static() && m.is_public() && !NOT_EXACT.contains(&m.name.as_str())) {
+            for m in loaded.class.methods.iter().filter(|m| m.is_static() && m.is_public()
+                && (!NOT_EXACT.contains(&m.name.as_str()) || runs_from_image(&cp, owner, &m.name, &m.descriptor))) {
                 let types = MethodDescriptor::parse(&m.descriptor).unwrap();
                 if types.params.is_empty() || matches!(types.ret, Type::Void | Type::Object(_) | Type::Array(_)) || types.params.iter().any(|p| operands(p).is_empty()) {
                     continue;
@@ -169,7 +177,7 @@ fn the_interpreters_models_give_the_jvms_answers() {
     let cp = ClassPath::new().with_default_jdk();
     let mut machine = Machine::new(&cp);
     let (mut seen, mut wrong) = (0, Vec::new());
-    for m in &jvm.methods {
+    for m in jvm.methods.iter().filter(|m| m.exact()) {
         let given: Vec<_> = m.answers.iter().filter_map(|(o, jvm)| Some((o, jvm, modelled(&mut machine, m, o)?))).collect();
         seen += usize::from(!given.is_empty());
         let mut differ = given.iter().filter(|(_, jvm, answer)| *jvm != answer);
@@ -188,12 +196,14 @@ fn literal(ty: &Type, bits: &str) -> String {
         Type::Short => format!("(short) {bits}"),
         Type::Char => format!("(char) {bits}"),
         Type::Long => format!("{bits}L"),
+        Type::Float => format!("Float.intBitsToFloat({})", bits.parse::<i64>().unwrap() as i32),
+        Type::Double => format!("Double.longBitsToDouble({bits}L)"),
         _ => bits.to_string(),
     }
 }
 
 /// Compiles a class whose method `N` holds one method of the JDK to the JVM's answers, and `all(int)` any of them.
-fn compile_answers(jvm: &Jvm, methods: &[&Compared]) -> PathBuf {
+fn compile_answers(jvm: &Jvm, methods: &[&Compared], folder: &str) -> PathBuf {
     let mut java = String::from("public final class Answers {\n");
     for (i, m) in methods.iter().enumerate() {
         writeln!(java, "    static boolean m{i}() {{").unwrap();
@@ -203,10 +213,17 @@ fn compile_answers(jvm: &Jvm, methods: &[&Compared]) -> PathBuf {
         for (operands, answer) in usable.iter().step_by(usable.len().div_ceil(14)) {
             let args: Vec<String> = m.types.params.iter().zip(operands).map(|(t, bits)| literal(t, &bits.to_string())).collect();
             let call = format!("{}.{}({})", m.owner.rsplit('/').next().unwrap(), m.name, args.join(", "));
+            let wrong = match m.types.ret {
+                Type::Float | Type::Double if answer == "NaN" => format!("!Double.isNaN({call})"),
+                // By its bits, since a comparison takes the two zeros for one.
+                Type::Float => format!("Float.floatToIntBits({call}) != {answer}"),
+                Type::Double => format!("Double.doubleToLongBits({call}) != {answer}L"),
+                _ => format!("{call} != {}", literal(&m.types.ret, answer)),
+            };
             if answer.contains('.') {
                 writeln!(java, "        try {{ {call}; return false; }} catch ({answer} e) {{ }}").unwrap();
             } else {
-                writeln!(java, "        if ({call} != {}) return false;", literal(&m.types.ret, answer)).unwrap();
+                writeln!(java, "        if ({wrong}) return false;").unwrap();
             }
         }
         java += "        return true;\n    }\n";
@@ -216,7 +233,7 @@ fn compile_answers(jvm: &Jvm, methods: &[&Compared]) -> PathBuf {
         writeln!(java, "            case {i} -> m{i}();").unwrap();
     }
     java += "            default -> true;\n        };\n    }\n}\n";
-    let out = jvm.classes.join("answers");
+    let out = jvm.classes.join(folder);
     std::fs::create_dir_all(&out).unwrap();
     std::fs::write(out.join("Answers.java"), java).unwrap();
     run(Command::new("javac").args(["-g", "-nowarn", "-proc:none", "-d"]).arg(&out).arg(out.join("Answers.java")));
@@ -227,23 +244,21 @@ fn claim(classes: &Path, target: &str, work: &str, seconds: u64) -> property::Ou
     let mut o = property::Options::new(&[classes.to_path_buf()], target);
     o.engine = Engine::Native;
     o.jbmc = "/nonexistent/jbmc".into();
-    o.unwind = 70;
+    // The remainder of two doubles is taken a bit of their exponents' distance at a time.
+    o.unwind = 2100;
     o.timeout_seconds = seconds;
     o.assert = Some("result".into());
     o.work = Some(PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("arithmetic-work").join(work));
     property::run(&o).unwrap()
 }
 
-/// Both of the tool's own ways to run a call of the JDK over integers, against the JVM's answers: the interpreter as
-/// it replays a witness, by its models or the JDK's bytecode, and the own checker, by its circuits or the bytecode.
-#[test]
-fn the_interpreter_and_the_checker_reproduce_the_jvms_integer_methods() {
-    jvmcontract::tool_tier!();
+/// Both of the tool's own ways to run a call of the JDK, against the JVM's answers: the interpreter as it replays a
+/// witness, by its models or the JDK's bytecode, and the own checker, by its circuits or the bytecode.
+fn both_reproduce(folder: &str, least: usize, chosen: impl Fn(&ClassPath, &Compared) -> bool) {
     let Some(jvm) = jvm() else { return };
     let cp = ClassPath::new().with_default_jdk();
-    let reproduced: Vec<&Compared> = jvm.methods.iter().filter(|m| m.over_integers()
-        && (jdk_static_call(m.owner, &m.name, &m.descriptor) == JdkCall::Exact || runs_from_image(&cp, m.owner, &m.name, &m.descriptor))).collect();
-    let classes = compile_answers(jvm, &reproduced);
+    let reproduced: Vec<&Compared> = jvm.methods.iter().filter(|m| chosen(&cp, m)).collect();
+    let classes = compile_answers(jvm, &reproduced, folder);
     let mut cp = ClassPath::new().with_default_jdk();
     cp.add(&classes).unwrap();
     let mut machine = Machine::new(&cp);
@@ -252,9 +267,24 @@ fn the_interpreter_and_the_checker_reproduce_the_jvms_integer_methods() {
         other => Some(format!("  m{i} {}: {other:?}", m.call())),
     }).collect();
     assert!(wrong.is_empty(), "the interpreter differs from the JVM:\n{}", wrong.join("\n"));
-    let o = claim(&classes, "Answers#all", "answers", 60);
+    let o = claim(&classes, "Answers#all", folder, 60);
     assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
-    assert!(reproduced.len() > 150, "only {} methods were compared", reproduced.len());
+    assert!(reproduced.len() > least, "only {} methods were compared", reproduced.len());
+}
+
+#[test]
+fn the_interpreter_and_the_checker_reproduce_the_jvms_integer_methods() {
+    jvmcontract::tool_tier!();
+    both_reproduce("integers", 150, |cp, m| m.over_integers()
+        && (jdk_static_call(m.owner, &m.name, &m.descriptor) == JdkCall::Exact || runs_from_image(cp, m.owner, &m.name, &m.descriptor)));
+}
+
+/// Those with a floating-point number that run from the image. Where Java allows an error the two still give the JVM's
+/// very bits, since it runs the same bytecode.
+#[test]
+fn the_interpreter_and_the_checker_reproduce_the_jvms_methods_of_floating_point_numbers() {
+    jvmcontract::tool_tier!();
+    both_reproduce("floats", 50, |cp, m| !m.over_integers() && runs_from_image(cp, m.owner, &m.name, &m.descriptor));
 }
 
 /// The method an image's method only passes its arguments on to, as each integer method of `StrictMath` does.
@@ -315,6 +345,80 @@ fn each_circuit_is_the_jdks_bytecode_on_every_operand() {
         });
     });
     assert!(calls.len() > 50 && rows.len() > 25, "only {} circuits, {} of them compared", calls.len(), rows.len());
+}
+
+/// `Arrays.equals` and `Arrays.hashCode` of a primitive type's arrays are the loops their Javadoc describes: proved by the
+/// own checker for any two arrays of up to two elements, null and shared ones among them, and tried on a few values where
+/// the types differ by a JVM and by the interpreter.
+#[test]
+fn equal_arrays_and_their_hashes_are_the_loops_the_javadoc_describes() {
+    jvmcontract::tool_tier!();
+    let Some(jvm) = jvm() else { return };
+    let types = [("boolean", "Boolean", "", "true, false"), ("byte", "Byte", "", "0, -1, 127, -128"), ("char", "Character", "", "'\\0', 'a', '\\uffff'"),
+        ("short", "Short", "", "0, -1, 32767, -32768"), ("int", "Integer", "", "0, -1, 1 << 30, Integer.MIN_VALUE"), ("long", "Long", "", "0, -1, 1L << 40, Long.MIN_VALUE"),
+        ("float", "Float", "Float.floatToIntBits", "0f, -0f, Float.NaN, Float.intBitsToFloat(0xffc00001), 1e-40f"),
+        ("double", "Double", "Double.doubleToLongBits", "0d, -0d, Double.NaN, Double.longBitsToDouble(0xfff8000000000001L), 1e-310")];
+    let mut java = String::from("import java.util.Arrays;\n\npublic final class Cells {\n");
+    for (t, class, bits, few) in types {
+        writeln!(java, "    static boolean equal({t}[] a, {t}[] b) {{
+        boolean want = a == b;
+        if (a != null && b != null && a.length == b.length) {{
+            want = true;
+            for (int i = 0; i < a.length; i++) want &= {bits}(a[i]) == {bits}(b[i]);
+        }}
+        return Arrays.equals(a, b) == want;
+    }}
+    static boolean hashed({t}[] a) {{
+        int want = a == null ? 0 : 1;
+        if (a != null) for ({t} x : a) want = 31 * want + {class}.hashCode(x);
+        return Arrays.hashCode(a) == want;
+    }}
+    static boolean {t}s() {{
+        {t}[] few = {{{few}}};
+        for ({t} x : few) for ({t} y : few) if (!equal(new {t}[] {{x, y}}, new {t}[] {{y, y}}) || !hashed(new {t}[] {{x, y}})) return false;
+        return equal(few, few.clone()) && equal(few, new {t}[few.length]) && equal(few, new {t}[1]) && equal(few, null) && equal(({t}[]) null, null)
+            && Arrays.equals(few, few.clone()) && !Arrays.equals(few, new {t}[few.length]) && hashed(few) && hashed(new {t}[0]) && hashed(({t}[]) null);
+    }}").unwrap();
+    }
+    // An array of these is no parameter the checker gives values to, so its cells are.
+    for (t, cell, of) in [("float", "int", "Float.intBitsToFloat"), ("double", "long", "Double.longBitsToDouble")] {
+        writeln!(java, "    static boolean {t}Cells({cell} p, {cell} q, {cell} r, {cell} s) {{
+        {t}[] a = {{{of}(p), {of}(q)}};
+        return equal(a, new {t}[] {{{of}(r), {of}(s)}}) && hashed(a);
+    }}").unwrap();
+    }
+    let all: Vec<String> = types.iter().map(|(t, ..)| format!("{t}s()")).collect();
+    writeln!(java, "    public static void main(String[] args) {{\n        System.out.print({});\n    }}\n}}", all.join(" && ")).unwrap();
+    let out = jvm.classes.join("cells");
+    std::fs::create_dir_all(&out).unwrap();
+    std::fs::write(out.join("Cells.java"), java).unwrap();
+    run(Command::new("javac").args(["-g", "-parameters", "-proc:none", "-d"]).arg(&out).arg(out.join("Cells.java")));
+    assert_eq!(run(Command::new("java").arg("-cp").arg(&out).arg("Cells")), "true");
+    let mut cp = ClassPath::new().with_default_jdk();
+    cp.add(&out).unwrap();
+    let mut machine = Machine::new(&cp);
+    for (t, ..) in types {
+        assert_eq!(machine.call_static("Cells", &format!("{t}s"), "()Z", Vec::new()).ok(), Some(Some(Value::Int(1))), "the interpreter on {t}s");
+    }
+    let claims: Vec<String> = types.iter().flat_map(|(t, _, bits, _)| match *bits {
+        "" => vec![format!("equal({t}[],{t}[])"), format!("hashed({t}[])"), format!("{t}s()")],
+        _ => vec![format!("{t}Cells"), format!("{t}s()")],
+    }).collect();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    std::thread::scope(|threads| for _ in 0..3 {
+        threads.spawn(|| while let Some(method) = claims.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+            let mut o = property::Options::new(std::slice::from_ref(&out), &format!("Cells#{method}"));
+            (o.engine, o.timeout_seconds, o.max_array_length) = (Engine::Native, 30, 2);
+            o.assert = Some("result".into());
+            if method.contains("[]") { o.nullable = vec!["a".into()]; }
+            if method.starts_with("equal") {
+                o.nullable.push("b".into());
+                o.may_alias = vec![("a".into(), "b".into())];
+            }
+            let answer = property::run(&o).unwrap();
+            assert_eq!(answer.verdict, Verdict::Verified, "{method}: {}", answer.output);
+        });
+    });
 }
 
 /// A fixture of this file's folder, compiled.

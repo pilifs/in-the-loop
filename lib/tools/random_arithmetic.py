@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the tool's own checker with a JVM on random integer arithmetic.
+"""Compare the tool's own checker with a JVM on random arithmetic.
 
     python3 lib/tools/random_arithmetic.py --checker lib/target/release/jvmcontract --profile ends --seeds 1-4
 
@@ -15,11 +15,14 @@ The profiles choose what the methods look like:
     wide        up to three million values, with the divisors that calendars use
     calendar    the first lines take a number apart as a calendar does, some with a constant that is wrong
     ends        both numbers near an end of the int or long range, where arithmetic wraps
+    edges       numbers near zero beside constants near an end of the range
     identities  whether two ways to compute one thing agree, many of which differ on a few numbers
     library     half of it the JDK's integer methods, overflow checks, tables, bytes read as words, boxes and digits
+    arrays      small arrays of integers and booleans, written, copied, filled, swapped and shared at computed places
+    floats      half of it conversions, comparisons and arithmetic of floats and doubles, near the values where they change
 
-A seed gives the same methods every time. summary.json in --out has the counts, the checker's digest and the source of
-every method that was answered wrongly.
+A seed gives the same methods every time. summary.json in --out has the counts, the reasons that claims stay open for,
+the checker's digest and the source of every method that was answered wrongly.
 """
 import argparse
 import collections
@@ -29,13 +32,14 @@ import json
 import os
 from pathlib import Path
 import random
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
 
-PROFILES = ("plain", "wide", "calendar", "ends", "identities", "library")
+PROFILES = ("plain", "wide", "calendar", "ends", "edges", "identities", "library", "arrays", "floats")
 SMALL = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 16, 20, 24, 25, 30, 31, 32, 60, 64, 100, 127, 128]
 LARGE = [255, 256, 365, 366, 400, 719, 1000, 1024, 1440, 1461, 3600, 4096, 7200, 10000, 36524, 36525, 65535, 65536,
          86400, 100000, 146097, 604800, 1000000]
@@ -43,7 +47,13 @@ HUGE = [2**30, 2**31 - 1, 10**9, 86400000, 715827883, 1431655765, 306783379]
 CALENDAR = [1461, 36524, 36525, 146097, 86400, 604800, 400, 100, 365, 366, 1440, 1000, 153, 5000, 7, 12, 30, 60, 24, 4]
 RULES = ("quotients", "common_divisors", "cycles", "reciprocals_proved", "read_backs_proved", "inputs_tried", "calls_drawn")
 END = {"int": 2**31, "long": 2**63}
+# Encodings about which floats and doubles change: zero, the least normal one, one, where the last bit counts one, two to
+# the 31 and 63, infinity and a NaN. Each has a negative twin.
+FLOATS = {"int": [0, 0x00800000, 0x3f800000, 0x4b000000, 0x4f000000, 0x5f000000, 0x7f800000, 0x7fc00000],
+          "long": [0, 1 << 52, 0x3ff << 52, 0x433 << 52, 0x41e << 52, 0x43e << 52, 0x7ff << 52, 0x7ff8 << 48]}
+CELLS = ("int", "long", "byte", "short", "char", "boolean")
 LEFT_OUT = "throws"
+DECIDED = ("verified", "violation")
 
 HELPERS = """public class Arithmetic {
     static long common(long n, long d) {
@@ -93,6 +103,14 @@ LIBRARY = """    static int times(int x, int y) {
     static long buffer(long x) { return ByteBuffer.wrap(new byte[8]).putLong(0, x).getInt(4); }
     static int boxes(int x, int y) { Integer p = x % 100, q = y % 100; return p == q ? 1 : p.equals(y) ? 2 : p.hashCode() - q; }
     static long boxes(long x, long y) { Long p = x % 100, q = y % 100; return p == q ? 1 : p.equals(y) ? 2 : p.hashCode() - q; }
+
+"""
+ARRAYS = """    static long sum(int[] v) { long s = 0; for (int x : v) s = 3 * s + x; return s; }
+    static long sum(long[] v) { long s = 0; for (long x : v) s = 3 * s + x; return s; }
+    static long sum(byte[] v) { long s = 0; for (byte x : v) s = 3 * s + x; return s; }
+    static long sum(short[] v) { long s = 0; for (short x : v) s = 3 * s + x; return s; }
+    static long sum(char[] v) { long s = 0; for (char x : v) s = 3 * s + x; return s; }
+    static long sum(boolean[] v) { long s = 0; for (boolean x : v) s = 3 * s + (x ? 1 : 0); return s; }
 
 """
 TABLES = """class Tables {
@@ -166,7 +184,9 @@ class Method:
         self.lines = []
         if profile == "calendar":
             self.take_apart()
-        few = {"calendar": (1, 3), "identities": (0, 2), "ends": (1, 4)}.get(profile, (2, 7))
+        if profile == "arrays":
+            self.over_arrays()
+        few = {"calendar": (1, 3), "identities": (0, 2), "ends": (1, 4), "arrays": (0, 2), "floats": (1, 4)}.get(profile, (2, 7))
         for i in range(r.randint(*few)):
             self.assign(f"v{i}")
         self.kind = r.choice(["int", "long"])
@@ -179,11 +199,17 @@ class Method:
         if self.profile in ("wide", "calendar"):
             return r.choice([300_000, 700_000, 1_500_000, 3_000_000]), r.choice([1, 2, 3])
         few = r.choice([1, 2, 7, 13, 16, 40])
+        if self.profile == "floats":
+            # Most arithmetic is decided for up to 64 pairs of operands.
+            return r.choice([(16, 4), (64, 1), (30, 2), (1000, 1), (2000, 2), (6000, 1)])
         return (6_000 if self.profile == "ends" else r.choice([5_000, 20_000, 60_000, 150_000, 400_000]) // max(1, few // 4)), few
 
     def range(self, n, kind):
         r, end = self.r, END[kind]
-        if self.profile == "ends":
+        if self.profile == "floats" and r.random() < .75:
+            near = r.choice(FLOATS[kind]) - r.choice([0, 0, end])
+            low = min(max(near - r.choice([0, 1, n // 2, n - 1]), -end), end - n)
+        elif self.profile == "ends":
             near = r.choice([0, 0, 1, 5, 400, 1000, 70_000])
             middle = 2**31 if kind == "long" else end // 2
             low = r.choice([end - n - near, end - n - near, near - end, near - end, -(n // 2), middle - n // 2, -middle - n // 2])
@@ -197,6 +223,8 @@ class Method:
         r = self.r
         if self.profile in ("wide", "calendar") and r.random() < .55:
             return r.choice([1, 1, -1]) * r.choice(CALENDAR)
+        if self.profile == "edges" and r.random() < .35:
+            return r.choice([-1, 1]) * (r.choice([END[kind], END[kind], END[kind] // 2, 2**31]) - r.choice([0, 1, 2, 7, 400, 70_000]))
         n = r.choice(r.choices([SMALL, LARGE, HUGE], [60, 33, 7])[0])
         n = min(n + (r.choice([-1, 1]) if r.random() < .1 else 0), 2**31 - 1)
         n = -n if r.random() < (.5 if self.profile == "ends" else .2) else n
@@ -228,9 +256,76 @@ class Method:
             f"times({x}, {y})", f"times({x}, {d})", f"plus({x}, {y})", f"safe({x}, {y})", f"safe({x}, {d})", f"digits({x})", f"turned({x})",
             f"bytes({x})", f"buffer({x})", f"boxes({x}, {y})", f"Tables.SQUARES[{index(16)}]", f"Tables.SAME[{index(16)}]", f"Tables.DAYS[{index(12)}]"])
 
+    # Arrays
+
+    def over_arrays(self):
+        r, lines = self.r, self.lines
+        of, size = r.choice(("int",) + CELLS), r.randint(2, 6)
+        wide, flags = "long" if of == "long" else "int", of == "boolean"
+        cell = lambda: self.condition() if flags else self.word(wide) if of == wide else f"({of}) ({self.word(wide)})"  # noqa: E731
+        plain = lambda: r.choice(["true", "false"]) if flags else literal(r.choice([0, 1, 7, 100]), wide)  # noqa: E731
+        number = lambda read: f"{read} ? 1 : 0" if flags else read  # noqa: E731
+        arrays = ["v"]
+        lines.append(f"{of}[] v = {{{', '.join(cell() if r.random() < .6 else plain() for _ in range(size))}}};")
+        at = lambda n=size: r.choice([f"(int) Math.floorMod({self.word('int')}, {n})", f"Math.floorMod({self.word('int')}, {n})", str(r.randrange(n))])  # noqa: E731
+        if r.random() < .5:
+            lines.append(f"{of}[] w = " + r.choice(["v.clone();", f"new {of}[{size}];", f"{self.condition()} ? v : new {of}[{size}];", "v;"]))
+            arrays.append("w")
+        for k in range(r.randint(2, 5)):
+            v, w, i, j = r.choice(arrays), r.choice(arrays), at(), at()
+            part = r.randint(1, size - 1)
+            some = f"(int) Math.floorMod({self.word('int')}, {size - part + 1})"
+            own = [f"{v}[{i}] ^= {cell()};", f"for (int i = 1; i < {v}.length; i++) {v}[i] |= {v}[i - 1];"] if flags else [
+                f"{v}[{i}] += {self.word(wide)};", f"{v}[{i}]++;", f"for (int i = 1; i < {v}.length; i++) {v}[i] += {v}[i - 1];",
+                f"for (int i = 1; i < {v}.length; i++) if ({v}[i - 1] > {v}[i]) {{ {of} t = {v}[i]; {v}[i] = {v}[i - 1]; {v}[i - 1] = t; }}"]
+            lines.append(r.choice(own + [
+                f"{v}[{i}] = {cell()};", f"{v}[{i}] = {cell()};", f"{v}[{i}] = {w}[{j}];", f"if ({self.condition()}) {v}[{i}] = {cell()};",
+                f"System.arraycopy({v}, {some}, {w}, {r.randint(0, size - part)}, {part});", f"System.arraycopy({v}, {r.randint(0, size - part)}, {w}, {some}, {part});",
+                f"Arrays.fill({v}, {r.randint(0, part)}, {part}, {cell()});", f"Arrays.fill({v}, {cell()});",
+                f"for (int i = 0, j = {v}.length - 1; i < j; i++, j--) {{ {of} t = {v}[i]; {v}[i] = {v}[j]; {v}[j] = t; }}",
+                f"try {{ {v}[(int) ({self.word('int')} % {size + 2})] = {cell()}; }} catch (ArrayIndexOutOfBoundsException e) {{ {v}[{i}] = {plain()}; }}"]))
+            if r.random() < .3:
+                lines.append(f"{wide} r{k} = {number(f'{v}[{j}]')};")
+                self.names.append((f"r{k}", wide))
+        for k in range(r.randint(1, 2)):
+            v, w = r.choice(arrays), r.choice(arrays)
+            kind, value = r.choice([(wide, number(f"{v}[{at()}]")), (wide, number(f"{v}[{at()}]")), ("int", f"Arrays.hashCode({v})"), ("int", f"Arrays.equals({v}, {w}) ? 1 : 0"),
+                                    ("int", f"{v} == {w} ? {v}.length : -1"), ("long", f"sum({v})"), ("int", f"(Object) {v} instanceof {r.choice(CELLS)}[] ? 1 : 0")])
+            lines.append(f"{kind} s{k} = {value};")
+            self.names.append((f"s{k}", kind))
+
+    # Floating point
+
+    def real(self, wide):
+        """A float, or a double, made of the numbers there are: from its encoding most of the time."""
+        r = self.r
+        x = lambda: self.word("long" if wide else "int")  # noqa: E731
+        of = lambda: f"Double.longBitsToDouble({x()})" if wide else f"Float.intBitsToFloat({x()})"  # noqa: E731
+        kind = "double" if wide else "float"
+        c = r.choice(["1", "2", "0.5", "3", "0.1", "1e10", "-1", "0", "16777216", "1e-40", "7"]) + ("" if wide else "f")
+        if wide and c == "1e-40":
+            c = "1e-310"
+        forms = [(8, of()), (6, f"({kind}) {self.word(r.choice(['int', 'long']))}"), (3, f"({kind}) {'Float.intBitsToFloat(' + self.word('int') if wide else 'Double.longBitsToDouble(' + self.word('long')})"),
+                 (4, f"{of()} / 2"), (2, f"-{of()}"), (2, f"Math.abs({of()})"), (2, f"Math.max({of()}, {of()})"), (2, f"Math.min({of()}, {c})"),
+                 (5, f"{of()} {r.choice('+-*/%')} {c}"), (4, f"{of()} {r.choice('+-*/%')} {of()}")]
+        if wide:
+            forms += [(1, f"Math.{name}({of()})") for name in ("sqrt", "floor", "ceil")]
+        return r.choices([text for _, text in forms], [weight for weight, _ in forms])[0]
+
+    def floating(self, kind):
+        r, wide = self.r, self.r.random() < .5
+        x, y, box, bits = self.real(wide), self.real(wide), *(("Double", "doubleToLongBits") if wide else ("Float", "floatToIntBits"))
+        words = [f"({kind}) ({x})", f"({kind}) ({x})", f"{box}.compare({x}, {y})", f"{x} {r.choice(['<', '<=', '>', '>=', '==', '!='])} {y} ? 1 : 0", f"{box}.isNaN({x}) ? 1 : 0",
+                 f"{box}.isInfinite({x}) ? 2 : 0"]
+        if kind == "long" or not wide:
+            words += [f"{box}.{bits}({x})", f"{box}.{bits}({x})", f"Math.round({x})"]
+        return r.choice(words)
+
     def expression(self, kind):
         if self.profile == "library" and self.r.random() < .5:
             return self.library(kind)
+        if self.profile == "floats" and self.r.random() < .6:
+            return self.floating(kind)
         r, x, y = self.r, self.word(kind), self.word(kind)
         c, d, few = self.c(kind), self.c(kind), self.c(kind, small=True)
         forms = [
@@ -356,13 +451,13 @@ def claims(method, said):
 
 def contradicts(verdict, true):
     """Whether an answer is wrong. An open one is not."""
-    return verdict in ("verified", "violation") and (verdict == "verified") != true
+    return verdict in DECIDED and (verdict == "verified") != true
 
 
 def tried(chosen, java, folder, threads):
     """What the JVM says of each method: five numbers, or that one of its inputs throws."""
     classes = folder / "classes"
-    head, rest = (HELPERS, "") if chosen[0].profile != "library" else ("import java.nio.*;\n\n" + HELPERS + LIBRARY, TABLES)
+    head, rest = {"library": ("import java.nio.*;\n\n" + HELPERS + LIBRARY, TABLES), "arrays": ("import java.util.Arrays;\n\n" + HELPERS + ARRAYS, "")}.get(chosen[0].profile, (HELPERS, ""))
     (folder / "Arithmetic.java").write_text(head + "\n".join(m.source() for m in chosen) + "}\n" + rest)
     (folder / "Tried.java").write_text(TRIED % (len(chosen), "".join(m.trial() for m in chosen)))
     subprocess.run([java / "javac", "-proc:none", "-parameters", "-g", "-d", classes, folder / "Arithmetic.java", folder / "Tried.java"], check=True)
@@ -370,10 +465,11 @@ def tried(chosen, java, folder, threads):
     return run.stdout.splitlines()
 
 
-def ask(checker, folder, method, claim, seconds):
+def ask(checker, home, folder, method, claim, seconds):
     command = [checker, "prove", f"Arithmetic#f{method.number}", "--classes", folder / "classes", "--allow-non-public", "--assume", method.guard(),
                "--assert", claim, "--engine", "native", "--gaps", "strict", "--unwind", "128", "--timeout", str(seconds), "--json"]
-    run = subprocess.run([str(part) for part in command], capture_output=True, text=True)
+    # The checker runs the bytecode of the JDK that it finds, and that has to be the one it is compared with.
+    run = subprocess.run([str(part) for part in command], capture_output=True, text=True, env={**os.environ, "JAVA_HOME": str(home)})
     try:
         answer = json.loads(run.stdout)
     except ValueError:
@@ -381,26 +477,29 @@ def ask(checker, folder, method, claim, seconds):
     return answer[0] if isinstance(answer, list) else answer
 
 
-def compare(checker, java, profile, seed, count, seconds, jobs):
+def compare(checker, home, profile, seed, count, seconds, jobs):
     """One seed's methods, as a row of counts and the answers that are wrong."""
     chosen, wrong = methods(profile, seed, count), []
-    answers, rules = collections.Counter(), collections.Counter()
+    answers, rules, reasons = collections.Counter(), collections.Counter(), collections.Counter()
     with tempfile.TemporaryDirectory(prefix="arithmetic-") as work, ThreadPoolExecutor(jobs) as pool:
         folder = Path(work)
-        said = tried(chosen, java, folder, min(jobs, 4))
+        said = tried(chosen, Path(home) / "bin", folder, min(jobs, 4))
         asked = [(m, line, *claim) for m, line in zip(chosen, said) if line != LEFT_OUT for claim in claims(m, line)]
         began = time.monotonic()
-        given = pool.map(lambda question: ask(checker, folder, question[0], question[3], seconds), asked)
+        given = pool.map(lambda question: ask(checker, home, folder, question[0], question[3], seconds), asked)
         for (m, line, name, claim, true), answer in zip(asked, given):
             verdict, native = answer.get("verdict"), (answer.get("search") or {}).get("native") or {}
             answers[f"{name}: {verdict}"] += 1
             rules.update(rule for rule in RULES if native.get(rule))
+            if verdict not in DECIDED:
+                reasons[re.sub(r"\d+", "N", str(answer.get("problem")))[:200]] += 1
             if contradicts(verdict, true) or verdict == "no answer":
                 inputs = [i.get("value") for i in (answer.get("counterexample") or {}).get("inputs", [])]
                 wrong.append({"profile": profile, "seed": seed, "method": m.source(), "guard": m.guard(), "claim": claim, "true": true,
                               "answer": verdict, "inputs": inputs, "jvm": line, "problem": answer.get("problem")})
     return {"profile": profile, "seed": seed, "methods": len(chosen), "leftOut": said.count(LEFT_OUT), "questions": len(asked),
-            "seconds": round(time.monotonic() - began, 1), "answers": dict(sorted(answers.items())), "rules": dict(sorted(rules.items()))}, wrong
+            "seconds": round(time.monotonic() - began, 1), "answers": dict(sorted(answers.items())), "rules": dict(sorted(rules.items())),
+            "open": dict(reasons.most_common())}, wrong
 
 
 def seeds(text):
@@ -416,20 +515,23 @@ def main(argv=None):
     parser.add_argument("--methods", type=int, default=100, help="how many a seed has")
     parser.add_argument("--seconds", type=int, default=5, help="the checker's limit for a claim")
     parser.add_argument("--jobs", type=int, default=4, help="how many claims are asked at once")
-    parser.add_argument("--java-home", type=Path, help="the JDK to compile and compare with (default: $JAVA_HOME, or the one of javac)")
+    parser.add_argument("--java-home", type=Path, help="the JDK to compile and compare with, which the checker reads too (default: $JAVA_HOME, or the one of javac)")
     parser.add_argument("--out", type=Path, help="a folder for summary.json")
     args = parser.parse_args(argv)
     home = args.java_home or os.environ.get("JAVA_HOME") or (javac := shutil.which("javac")) and Path(javac).resolve().parents[1]
     if not args.checker or not home:
         parser.error("name the checker and a JDK")
-    java, rows, wrong = Path(home) / "bin", [], []
+    rows, wrong, reasons = [], [], collections.Counter()
     for profile in args.profile or PROFILES:
         for seed in args.seeds:
-            row, found = compare(args.checker, java, profile, seed, args.methods, args.seconds, args.jobs)
+            row, found = compare(args.checker, home, profile, seed, args.methods, args.seconds, args.jobs)
             rows.append(row)
             wrong += found
-            decided = sum(n for name, n in row["answers"].items() if name.endswith(("verified", "violation")))
+            reasons.update(row["open"])
+            decided = sum(n for name, n in row["answers"].items() if name.endswith(DECIDED))
             print(f"{profile:11} seed {seed}: {row['methods']} methods, {row['questions']} claims, {decided} decided, {len(found)} wrong, {row['seconds']} s", flush=True)
+    for reason, times in reasons.most_common(5):
+        print(f"open {times:6}: {reason}")
     for one in wrong:
         print(f"\nWRONG: {one['answer']} for a {'true' if one['true'] else 'false'} claim\n{one['method']}    {one['guard']}\n    {one['claim']}")
     if args.out:

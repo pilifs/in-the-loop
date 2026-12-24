@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T21:50:43.742Z",
-  "duration_seconds": 69300,
+  "ended": "2026-12-24T21:54:38.347Z",
+  "duration_seconds": 69534,
   "stats": {
     "turns": 1,
-    "api_calls": 1460,
-    "tool_calls": 1831,
+    "api_calls": 1463,
+    "tool_calls": 1835,
     "tool_errors": 19,
     "compactions": 11,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 2926,
-      "output_tokens": 2598180,
-      "cache_read_input_tokens": 472044577,
-      "cache_creation_input_tokens": 6541967
+      "input_tokens": 2932,
+      "output_tokens": 2603421,
+      "cache_read_input_tokens": 473557983,
+      "cache_creation_input_tokens": 6551200
     }
   },
   "tools": {
-    "Bash": 1821,
+    "Bash": 1825,
     "TaskStop": 3,
     "ToolSearch": 3,
     "Read": 2,
@@ -197,24 +197,24 @@
     {
       "index": 11,
       "started": "2026-12-24T20:55:34.818Z",
-      "ended": "2026-12-24T21:50:43.742Z",
+      "ended": "2026-12-24T21:54:38.347Z",
       "turns": 0,
-      "api_calls": 122,
+      "api_calls": 125,
       "usage": {
-        "input_tokens": 244,
-        "output_tokens": 162656,
-        "cache_read_input_tokens": 36558561,
-        "cache_creation_input_tokens": 487855
+        "input_tokens": 250,
+        "output_tokens": 167897,
+        "cache_read_input_tokens": 38071967,
+        "cache_creation_input_tokens": 497088
       },
-      "peak_context_tokens": 501972
+      "peak_context_tokens": 511205
     }
   ],
   "log": {
-    "sha256": "24515ea7ba685f1947486cba74bb6ed51f035aa4a682a6f70a448c521494c2e6",
-    "bytes": 15818528,
-    "lines": 11515,
+    "sha256": "e58f900837ad77e7e90dab55f38e69f80111aa15047e712160aa1eb0c1974613",
+    "bytes": 15845983,
+    "lines": 11542,
     "gzip_bytes": null,
-    "cutId": "4d7b2c5212ac1f5cff723720b04401b640102940f16eb0f548fc563f8e5efedd",
+    "cutId": "2968583ae03818f9bf7cf16ea05d07011226fd0274775d977188cfcd1c1e1d80",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -475,6 +475,14 @@
       "summary": "Give a new boolean array its own class",
       "body": "newarray boolean decoded to the kind of a byte array, since baload and bastore serve both. The two are different classes, though. In the native checker and in the interpreter a boolean[] made by a method was a byte[]: flags.clone() threw a ClassCastException, System.arraycopy between a given and a new boolean[] an ArrayStoreException, and instanceof boolean[] was false. As the interpreter confirms the checker's counterexamples, false alarms were confirmed, and strict proved four claims that a JVM refutes, such as that growing a boolean[] always throws.\n\nThe decoder now keeps the kind apart. A new case of the conformance corpus clones, copies and tests such an array on a JVM, in the interpreter and in the checker.\n\nThe mistake dates from 2026-11-04. It was found while random methods over arrays were compared with a JVM. Of 549,177 class files whose classes the records name, 77 make a boolean[]. Two examples call one (359 and 388), and neither observes its class. Of this brief's rows only those of Commons Lang make one, a constant that no claim reads. Proofs elsewhere that clone, cast, test or copy a boolean[] should be asked again.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "24515ea7ba685f1947486cba74bb6ed51f035aa4a682a6f70a448c521494c2e6"
+    },
+    {
+      "change_id": "xqvvktorvzpxtwvuyxnuqxvkrzvnnoxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run functions of floats and compare arrays",
+      "body": "A static JDK function of integers runs from the selected image where nothing it reaches is a gap. One of floating-point numbers does so now too, unless HotSpot may put its own instructions in its place, which may round or encode a NaN in another way. That adds 59 public methods on JDK 25, among them Double.compare, Math.ulp and StrictMath.cbrt, and Math.round, whose integer Java specifies exactly. Arrays.equals and Arrays.hashCode of every primitive type are circuits.\n\nThe interpreter answered such calls with Rust's own functions, and its cbrt and pow differ from the JVM's in the last bit. It took two NaNs in arrays for different and the two zeros for one, and hashed a boolean[] as ints. It now runs the image's bytecode first and agrees with the JVM. One test holds every float function that runs to the JVM's bits on both sides, on JDK 21 and 25. Another proves the array circuits equal to the loops their Javadoc describes. Tests notice each of 19 deliberate faults.\n\nThe random comparison with a JVM has three more profiles: arrays, floats, and constants near an end of the range, which shows the mistake of the previous commits in 3 of 600 methods. It gives the checker the JDK that it compares with. In the last job the checker had none and refused half of the claims about JDK methods. The summary now counts why claims stay open. The checker of this commit has no wrong answer in 2,400 methods of the nine profiles.\n\nAn integration test expected an initializer with Math.toRadians to be refused. It uses Math.signum now.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e58f900837ad77e7e90dab55f38e69f80111aa15047e712160aa1eb0c1974613"
     }
   ],
   "logs": {
@@ -763,6 +771,15 @@
       "lines": 11515,
       "gzip_bytes": null,
       "cutId": "4d7b2c5212ac1f5cff723720b04401b640102940f16eb0f548fc563f8e5efedd",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "e58f900837ad77e7e90dab55f38e69f80111aa15047e712160aa1eb0c1974613": {
+      "url": null,
+      "bytes": 15845983,
+      "lines": 11542,
+      "gzip_bytes": null,
+      "cutId": "2968583ae03818f9bf7cf16ea05d07011226fd0274775d977188cfcd1c1e1d80",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

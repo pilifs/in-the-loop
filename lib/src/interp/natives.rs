@@ -292,7 +292,17 @@ pub fn equals(m: &mut Machine, a: Value, b: Value) -> Exec<bool> {
             let result = m.call_virtual(Value::Ref(x), "java/lang/Object", "equals", "(Ljava/lang/Object;)Z", vec![b])?;
             Ok(result.map(|v| v.as_int() != 0).unwrap_or(false))
         }
-        (x, y) => Ok(x == y),
+        (x, y) => Ok(same_primitive(x, y)),
+    }
+}
+
+/// Whether two primitives are the same to a wrapper's `equals` and to `Arrays.equals`: one NaN is another, and the two
+/// zeros differ.
+fn same_primitive(a: Value, b: Value) -> bool {
+    match (a, b) {
+        (Value::Float(x), Value::Float(y)) => x.to_bits() == y.to_bits() || (x.is_nan() && y.is_nan()),
+        (Value::Double(x), Value::Double(y)) => x.to_bits() == y.to_bits() || (x.is_nan() && y.is_nan()),
+        (x, y) => x == y,
     }
 }
 
@@ -350,12 +360,7 @@ fn native_equals(m: &mut Machine, r: Ref, other: Value) -> Exec<bool> {
     Ok(match (a, b) {
         (Native::String(x), Native::String(y)) => x == y,
         (Native::Boxed { class: c1, value: v1 }, Native::Boxed { class: c2, value: v2 }) => {
-            c1 == c2
-                && match (v1, v2) {
-                    (Value::Float(x), Value::Float(y)) => x.to_bits() == y.to_bits() || (x.is_nan() && y.is_nan()),
-                    (Value::Double(x), Value::Double(y)) => x.to_bits() == y.to_bits() || (x.is_nan() && y.is_nan()),
-                    (x, y) => x == y,
-                }
+            c1 == c2 && same_primitive(v1, v2)
         }
         (Native::List { elements: x, .. }, Native::List { elements: y, .. }) => {
             if x.len() != y.len() {
@@ -403,9 +408,10 @@ pub fn hash_code(m: &mut Machine, v: Value) -> Exec<i32> {
         Value::Null => Ok(0),
         Value::Int(x) => Ok(x),
         Value::Long(x) => Ok((x ^ (x >> 32)) as i32),
-        Value::Float(x) => Ok(x.to_bits() as i32),
+        // Of a NaN, the hash of its one canonical encoding.
+        Value::Float(x) => Ok(if x.is_nan() { 0x7fc0_0000 } else { x.to_bits() as i32 }),
         Value::Double(x) => {
-            let bits = x.to_bits();
+            let bits = if x.is_nan() { 0x7ff8_0000_0000_0000 } else { x.to_bits() };
             Ok((bits ^ (bits >> 32)) as i32)
         }
         Value::Ref(r) => {
@@ -474,6 +480,8 @@ pub fn get_static_jdk(m: &mut Machine, class: &str, name: &str) -> Exec<Value> {
         ("java/lang/Long", "MAX_VALUE") => Ok(Value::Long(i64::MAX)),
         ("java/lang/Long", "MIN_VALUE") => Ok(Value::Long(i64::MIN)),
         ("java/math/RoundingMode", _) | ("java/util/concurrent/TimeUnit", _) => unsupported(format!("static field {}.{name}", class.replace('/', "."))),
+        // The JDK's own assertions are off unless the JVM is started with `-esa`.
+        _ if m.cp.numeric_assertion_flag(class, name, "Z") => Ok(Value::Int(1)),
         _ => unsupported(format!("reads static field {}.{name}", class.replace('/', "."))),
     }
 }
@@ -3129,13 +3137,17 @@ fn arrays(m: &mut Machine, name: &str, descriptor: &str, a: &[Value]) -> Exec<Va
         }
         "hashCode" => {
             let Some(r) = a[0].as_ref() else { return Ok(Value::Int(0)) };
-            let data = match m.heap.get(r) {
-                Object::Array { data, .. } => data.clone(),
+            let (element, data) = match m.heap.get(r) {
+                Object::Array { element, data } => (element.clone(), data.clone()),
                 _ => return unsupported("Arrays.hashCode of a non-array"),
             };
             let mut h: i32 = 1;
             for v in data {
-                h = h.wrapping_mul(31).wrapping_add(hash_code(m, v)?);
+                let of_element = match v {
+                    Value::Int(x) if element == Type::Boolean => if x != 0 { 1231 } else { 1237 },
+                    _ => hash_code(m, v)?,
+                };
+                h = h.wrapping_mul(31).wrapping_add(of_element);
             }
             Value::Int(h)
         }

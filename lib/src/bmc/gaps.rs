@@ -865,23 +865,29 @@ pub fn runs_initializer(cp: &ClassPath, class: &str) -> bool {
     }
 }
 
-/// Whether a method with this descriptor takes integers (a `boolean` and a `char` among them), one at least, and
-/// gives one or a `String`.
-pub(crate) fn over_integers(descriptor: &str) -> bool {
-    let integer = |b: u8| matches!(b, b'Z' | b'B' | b'C' | b'S' | b'I' | b'J');
-    descriptor.strip_prefix('(').and_then(|d| d.split_once(')')).is_some_and(|(params, ret)| !params.is_empty() && params.bytes().all(integer)
-        && (ret == "Ljava/lang/String;" || ret.len() == 1 && ret.bytes().all(integer)))
+/// Functions of a floating-point number that HotSpot may put its own instructions in place of, and whose integer result
+/// Java specifies exactly.
+const ROUNDS: [(&str, &str, &str); 2] = [("java/lang/Math", "round", "(F)I"), ("java/lang/Math", "round", "(D)J")];
+
+/// Whether a method with this descriptor takes numbers (a `boolean` and a `char` among them), one at least, and gives
+/// one or a `String`.
+pub(crate) fn over_numbers(descriptor: &str) -> bool {
+    let number = |b: u8| matches!(b, b'Z' | b'B' | b'C' | b'S' | b'I' | b'J' | b'F' | b'D');
+    descriptor.strip_prefix('(').and_then(|d| d.split_once(')')).is_some_and(|(params, ret)| !params.is_empty() && params.bytes().all(number)
+        && (ret == "Ljava/lang/String;" || ret.len() == 1 && ret.bytes().all(number)))
 }
 
 /// Whether the engine runs the static JDK method `owner.name(descriptor)` from the selected image, rather than
-/// meeting a `jdk-static-method` gap: it is a function of integers, no model stands in for it, and nothing in its
+/// meeting a `jdk-static-method` gap: it is a function of numbers, no model stands in for it, and nothing in its
 /// bytecode or in what it calls is a gap or outside the engine's fragment. Reading a static field that is no constant
-/// is outside, so such a method depends on its arguments alone, and its own bytecode is all there is to know of it.
-/// HotSpot puts an instruction in place of a few of them (`Integer.reverse`); Java specifies their results exactly,
-/// which it does not for a floating-point one, and those are left out. The engine and the scan share this through
-/// [`ClassPath::numeric_image_method`], which gives the body.
+/// is outside, so such a method depends on its arguments alone, and its own bytecode is all there is to know of it,
+/// also where Java allows an error (`Math.asin`): the selected image has made the choice.
+/// HotSpot puts instructions of its own in place of a few of them. Java specifies the result of one over integers
+/// exactly (`Integer.reverse`). One with a floating-point number may round, or encode a NaN, in another way, and is left
+/// out unless [`ROUNDS`] names it. The engine and the scan share this through [`ClassPath::numeric_image_method`], which
+/// gives the body, and so does the interpreter.
 pub fn runs_from_image(cp: &ClassPath, owner: &str, name: &str, descriptor: &str) -> bool {
-    if !over_integers(descriptor) {
+    if !over_numbers(descriptor) {
         return false;
     }
     let key = (owner.to_string(), name.to_string(), descriptor.to_string());
@@ -890,10 +896,19 @@ pub fn runs_from_image(cp: &ClassPath, owner: &str, name: &str, descriptor: &str
     }
     // One that reaches itself finds this answer, and stays the gap it was.
     cp.image_runs.borrow_mut().insert(key.clone(), false);
-    let runs = jdk_static_call(owner, name, descriptor) == JdkCall::Gap(GapKind::JdkStaticMethod) && (|| {
+    let floating = descriptor.contains(['F', 'D']);
+    let unmodelled = match jdk_static_call(owner, name, descriptor) {
+        JdkCall::Exact => false,
+        JdkCall::Gap(kind) => kind == GapKind::JdkStaticMethod,
+        JdkCall::Refused => floating,
+    };
+    let runs = unmodelled && (|| {
         let loaded = cp.load(owner).ok()??;
         let method = loaded.class.method(name, descriptor)?.clone();
         if loaded.origin != crate::classpath::Origin::Jdk || !method.is_static() || method.access & crate::classfile::flags::SYNCHRONIZED != 0 {
+            return None;
+        }
+        if floating && !ROUNDS.contains(&(owner, name, descriptor)) && loaded.class.is_intrinsic(&method) {
             return None;
         }
         let clean = |w: &Walker| (w.scan.refused.is_empty() && w.scan.gaps.is_empty() && w.deciding_with.is_empty()).then_some(());
@@ -1479,5 +1494,23 @@ mod tests {
         let met: BTreeMap<Gap, BTreeSet<Site>> = [(count, BTreeSet::new()), (Gap { kind: GapKind::JdkConstructor, owner: "java/util/Random".into(), name: "<init>".into(), descriptor: "(J)V".into() }, BTreeSet::new())].into_iter().collect();
         let treatments: Vec<_> = records(&met, None, Some(GapTreatment::Assumed)).into_iter().map(|r| (r.kind, r.treatment)).collect();
         assert_eq!(treatments, [(GapKind::JdkConstructor, Some(GapTreatment::Assumed)), (GapKind::JdkStaticMethod, Some(GapTreatment::Refused))]);
+    }
+
+    /// A function of numbers runs from the image where its bytecode is all there is to know of it, and not where HotSpot
+    /// may put instructions that round, or encode a NaN, in their own way. Nor does one that calls such a function.
+    #[test]
+    fn a_floating_point_function_runs_from_the_image_unless_hotspot_may_replace_it() {
+        let cp = ClassPath::new().with_default_jdk();
+        let runs = |call: &str| {
+            let (owner, method) = call.split_once('.').unwrap();
+            let (name, descriptor) = method.split_at(method.find('(').unwrap());
+            runs_from_image(&cp, &format!("java/lang/{owner}"), name, descriptor)
+        };
+        for call in ["Float.compare(FF)I", "Double.compare(DD)I", "Double.hashCode(D)I", "Math.getExponent(F)I", "Math.ulp(D)D", "StrictMath.cbrt(D)D", "Math.round(F)I", "Math.round(D)J"] {
+            assert!(runs(call), "{call}");
+        }
+        for call in ["Math.signum(D)D", "Math.copySign(FF)F", "Math.rint(D)D", "Math.fma(DDD)D", "Math.exp(D)D", "StrictMath.signum(D)D", "Float.floatToFloat16(F)S", "Math.sqrt(D)D"] {
+            assert!(!runs(call), "{call}");
+        }
     }
 }
