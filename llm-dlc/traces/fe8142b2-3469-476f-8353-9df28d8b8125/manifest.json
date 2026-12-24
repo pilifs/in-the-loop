@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T06:27:11.527Z",
-  "duration_seconds": 13887,
+  "ended": "2026-12-24T07:19:05.031Z",
+  "duration_seconds": 17001,
   "stats": {
     "turns": 1,
-    "api_calls": 337,
-    "tool_calls": 475,
-    "tool_errors": 3,
+    "api_calls": 381,
+    "tool_calls": 523,
+    "tool_errors": 4,
     "compactions": 3,
     "peak_context_tokens": 566631,
     "usage": {
-      "input_tokens": 678,
-      "output_tokens": 670672,
-      "cache_read_input_tokens": 104018273,
-      "cache_creation_input_tokens": 1881608
+      "input_tokens": 766,
+      "output_tokens": 773001,
+      "cache_read_input_tokens": 118824571,
+      "cache_creation_input_tokens": 2061066
     }
   },
   "tools": {
-    "Bash": 469,
+    "Bash": 517,
     "TaskStop": 2,
     "ToolSearch": 2,
     "Read": 1,
@@ -84,24 +84,24 @@
     {
       "index": 3,
       "started": "2026-12-24T06:09:45.015Z",
-      "ended": "2026-12-24T06:27:11.527Z",
+      "ended": "2026-12-24T07:19:05.031Z",
       "turns": 0,
-      "api_calls": 46,
+      "api_calls": 90,
       "usage": {
-        "input_tokens": 94,
-        "output_tokens": 75676,
-        "cache_read_input_tokens": 7073973,
-        "cache_creation_input_tokens": 234983
+        "input_tokens": 182,
+        "output_tokens": 178005,
+        "cache_read_input_tokens": 21880271,
+        "cache_creation_input_tokens": 414441
       },
-      "peak_context_tokens": 249100
+      "peak_context_tokens": 428558
     }
   ],
   "log": {
-    "sha256": "1aaa86d0066019d9b9173f8c3c44dfd69ffbaed3197d7c09f77d78572087d113",
-    "bytes": 4518816,
-    "lines": 3162,
+    "sha256": "d1323e69501cceec62ea71064d31ee7b99867ccd4422e26cef9eec90f0fb9fd8",
+    "bytes": 4949840,
+    "lines": 3481,
     "gzip_bytes": null,
-    "cutId": "e11c9383a7e4f8a233a712cedaecbe04109753bdd8652a57fa7c1f2316b5badd",
+    "cutId": "6c36c1c06f402d9c1372f080542256be2714ad889d9582a443cd302bb92ec69b",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -202,6 +202,14 @@
       "summary": "Measure Avro's duration words on the new checker (verification pending)",
       "body": "The ten registered obligations of Avro 2520 run again with the inputs, bounds and limits of the baseline. The checker is the one of the previous commit. On the baseline only the physical record was decided.\n\nJob: 20261224-062615-proof-01-words-a4-words-385a73fc\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1aaa86d0066019d9b9173f8c3c44dfd69ffbaed3197d7c09f77d78572087d113"
+    },
+    {
+      "change_id": "toutwluxproqtorsuymnqnwqyoyzktls",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Decide whether a long product overflows from its leading bits",
+      "body": "Math.multiplyExact of two longs was a multiplier of 128 bits in the native checker, one for each call. A chain of them, as in a power by squaring, never finished.\n\nThe leading bits of the two factors show most overflows by themselves. Where they do not, the ordinary 64-bit product shows the rest by its sign or by being zero. The same leading bits bound the size of a product that fits. The solver gets those bounds as clauses, so it follows a chain of products without searching the multipliers. Each part was needed: with the wide product all three measured pairs stayed open at 60 s, and without the size bounds the long one did.\n\nTwo more facts come with it. A product divided by one of its factors is the other factor exactly where the product did not wrap, except for the least value times minus one, which wraps back. This is how the JDK and much older code look for an overflow. And the product of two ints is the low half of their product as longs. Multipliers and dividers are now only as wide as their operands' own bits, and a square takes half the rows.\n\nEvery rule is compared with plain multiplication on every input of small widths. The test that proves each integer circuit equal to the JDK's bytecode no longer has exceptions: multiplyExact of longs was the last. A first version that judged int products separately lost two easy claims, so ints keep their long product.\n\nLocal probes on Commons Numbers 223: pow(long, int) is the same in both versions for every base and every nonnegative exponent but (-2, 63), in 52 s. The int overload takes 5 s. The two claims that leave out no input are refuted at (-2, 63) and (-2, 31). The changed-files suite passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d1323e69501cceec62ea71064d31ee7b99867ccd4422e26cef9eec90f0fb9fd8"
     }
   ],
   "logs": {
@@ -310,6 +318,15 @@
       "lines": 3162,
       "gzip_bytes": null,
       "cutId": "e11c9383a7e4f8a233a712cedaecbe04109753bdd8652a57fa7c1f2316b5badd",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "d1323e69501cceec62ea71064d31ee7b99867ccd4422e26cef9eec90f0fb9fd8": {
+      "url": null,
+      "bytes": 4949840,
+      "lines": 3481,
+      "gzip_bytes": null,
+      "cutId": "6c36c1c06f402d9c1372f080542256be2714ad889d9582a443cd302bb92ec69b",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

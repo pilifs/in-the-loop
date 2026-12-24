@@ -12,6 +12,8 @@
 use std::collections::HashMap;
 use std::fmt;
 
+mod products;
+
 use super::sat::{Gate, WordOp};
 use super::lookups::Lookups;
 use super::sums::Sums;
@@ -123,6 +125,12 @@ struct Lazy {
     /// Whether the facts were given to the solver: at once, or, once clauses are deferred ([`Blaster::defer`]),
     /// when a call first depends on the operation.
     facts: bool,
+    /// For a product a caller asked the exact value of: whether that fits the width ([`Blaster::mul_exact`]).
+    fits: Option<Lit>,
+    /// For a product divided by one of its factors: the other one, and whether the quotient is that.
+    undone: Option<(Bits, Lit)>,
+    /// The product of the same two words at the other width, where one of the two is an int's.
+    half: Option<usize>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -266,6 +274,8 @@ pub struct Blaster {
     lazy: Vec<Lazy>,
     divisions: HashMap<(Bits, Bits), usize>,
     products: HashMap<(Bits, Bits), usize>,
+    /// The products of longs by the low halves of their factors.
+    halves: HashMap<(Bits, Bits), usize>,
     /// What each word is as a sum of others, so that a sum that already is a word is not built again.
     sums: Sums,
     /// The words constant tables were read at ([`super::lookups`]).
@@ -357,6 +367,12 @@ fn is_const(l: Lit) -> bool {
 }
 
 /// Whether the bits are the constant zero.
+/// How many low bits a word needs as a signed number: every bit above them is the last one of them again.
+fn own(x: &[Lit]) -> usize {
+    let sign = x[x.len() - 1];
+    x.iter().rposition(|&l| l != sign).map_or(1, |i| i + 2)
+}
+
 fn is_zero_const(bits: &Bits) -> bool {
     bits.iter().all(|&l| l == FALSE)
 }
@@ -385,7 +401,7 @@ impl Blaster {
         let words = solver.terms().is_some();
         assert!(!(words && transcript.is_some()), "a transcript records clauses, and this solver is given terms");
         let call_boundary = transcript.as_ref().map(|_| String::new());
-        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), sums: Sums::default(), lookups: Lookups::default(), congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
+        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), halves: HashMap::new(), sums: Sums::default(), lookups: Lookups::default(), congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
         b.clause(&[TRUE]);
         b
     }
@@ -605,8 +621,15 @@ impl Blaster {
                         let (op, a, b, q, r) = (l.op, l.a.clone(), l.b.clone(), l.q.clone(), l.r.clone());
                         self.needed.extend(a.iter().chain(&b).map(|x| x.unsigned_abs() as usize));
                         match op {
-                            Op::DivRem => self.remainder_facts(&a, &b, &q, &r),
-                            Op::Mul => self.multiplication_facts(&a, &b, &q),
+                            Op::DivRem => {
+                                self.remainder_facts(&a, &b, &q, &r);
+                                self.give_undone_facts(i as usize);
+                            }
+                            Op::Mul => {
+                                self.multiplication_facts(&a, &b, &q);
+                                self.give_size_facts(i as usize);
+                                self.give_half(i as usize);
+                            }
                         }
                     }
                 }
@@ -993,21 +1016,35 @@ impl Blaster {
         }
     }
 
+    /// One row for each bit the shorter factor needs, its sign the last, which counts against the others. What has been
+    /// added up so far needs no more bits than the other factor and the rows so far, so no adder is wider than that.
     fn mul_built(&mut self, a: &Bits, b: &Bits) -> Bits {
         let width = a.len();
-        let mut acc = self.constant(0, width);
-        for i in 0..width {
+        if a == b {
+            return self.square_built(a);
+        }
+        let (a, b) = if own(a) < own(b) { (b, a) } else { (a, b) };
+        let (long, rows) = (own(a), own(b));
+        let mut acc = vec![FALSE];
+        for i in 0..rows {
             if b[i] == FALSE {
                 continue;
             }
+            let sized = (long + i + 1).min(width);
             // a << i, gated by b[i].
             let mut partial = vec![FALSE; i];
-            for &x in a.iter().take(width - i) {
-                partial.push(self.and(x, b[i]));
+            for k in i..sized {
+                partial.push(self.and(a[(k - i).min(long - 1)], b[i]));
             }
-            acc = self.add_carry(&acc, &partial, FALSE).0;
+            let so_far = self.sext(&acc, sized);
+            acc = if i + 1 < rows || i + 1 == width {
+                self.add_carry(&so_far, &partial, FALSE).0
+            } else {
+                let less = self.not_bits(&partial);
+                self.add_carry(&so_far, &less, TRUE).0
+            };
         }
-        acc
+        self.sext(&acc, width)
     }
 
     /// Unsigned `a < b`: the borrow of `a - b`.
@@ -1114,9 +1151,12 @@ impl Blaster {
 
     /// The magnitude, as an unsigned value (`MIN_VALUE` stays itself, which as unsigned is its magnitude).
     fn magnitude(&mut self, a: &Bits) -> Bits {
-        let n = self.neg(a);
+        let low = a[..if self.words { a.len() } else { own(a) }].to_vec();
+        let n = self.neg(&low);
         let s = self.negative(a);
-        self.ite_bits(s, &n, a)
+        let mut magnitude = self.ite_bits(s, &n, &low);
+        magnitude.resize(a.len(), FALSE);
+        magnitude
     }
 
     /// Signed division and remainder left to the solver (see [`Lazy`]): fresh bits under the facts of
@@ -1149,12 +1189,13 @@ impl Blaster {
         if let Some(&i) = self.divisions.get(&(a.clone(), b.clone())) {
             return (self.lazy[i].q.clone(), self.lazy[i].r.clone());
         }
-        let i = self.lazy.len();
         let width = a.len();
+        let facts = self.deferred.is_none();
+        let undone = self.undone_by(a, b);
+        let i = self.lazy.len();
         let q: Bits = (0..width).map(|_| self.gate(Def::Lazy(i as u32))).collect();
         let r: Bits = (0..width).map(|_| self.gate(Def::Lazy(i as u32))).collect();
-        let facts = self.deferred.is_none();
-        self.lazy.push(Lazy { op: Op::DivRem, a: a.clone(), b: b.clone(), q: q.clone(), r: r.clone(), refined: false, facts });
+        self.lazy.push(Lazy { op: Op::DivRem, a: a.clone(), b: b.clone(), q: q.clone(), r: r.clone(), refined: false, facts, fits: None, undone, half: None });
         self.divisions.insert((a.clone(), b.clone()), i);
         // Before the facts, which are built from sums of the quotient and the remainder.
         if let Some(d) = self.constant_value(b).filter(|d| !(-1..=1).contains(d)) {
@@ -1162,6 +1203,7 @@ impl Blaster {
         }
         if facts {
             self.division_facts(a, b, &q, &r);
+            self.give_undone_facts(i);
         }
         (q, r)
     }
@@ -1196,10 +1238,14 @@ impl Blaster {
         let width = a.len();
         let p: Bits = (0..width).map(|_| self.gate(Def::Lazy(i as u32))).collect();
         let facts = self.deferred.is_none();
-        self.lazy.push(Lazy { op: Op::Mul, a: a.clone(), b: b.clone(), q: p.clone(), r: Vec::new(), refined: false, facts });
+        let fits = (own(a) + own(b) <= width).then_some(TRUE);
+        self.lazy.push(Lazy { op: Op::Mul, a: a.clone(), b: b.clone(), q: p.clone(), r: Vec::new(), refined: false, facts, fits, undone: None, half: None });
+        self.pair_with_its_half(&key, i);
         self.products.insert(key, i);
         if facts {
             self.multiplication_facts(a, b, &p);
+            self.give_size_facts(i);
+            self.give_half(i);
         }
         p
     }
@@ -1576,22 +1622,29 @@ impl Blaster {
 
     fn udivrem_built(&mut self, a: &Bits, b: &Bits) -> (Bits, Bits) {
         let width = a.len();
-        // What is left at each step is smaller than the divisor. By a constant it needs no more bits than the divisor
-        // less one, and a step has one more: 18 of 64 for the seconds of a day.
+        // What is left at each step is smaller than the divisor and no longer than the bits taken so far. By a constant
+        // a step has 18 of 64 bits for the seconds of a day.
         let own = match b.iter().rposition(|&l| l != FALSE) {
             Some(top) if b.iter().all(|&l| is_const(l)) => if b[..top].iter().all(|&l| l == FALSE) { top } else { top + 1 },
             _ => width,
         };
-        let step = (own + 1).min(width);
-        let less = self.not_bits(&b[..step].to_vec());
-        let mut rem = vec![FALSE; own];
-        let mut quot = vec![FALSE; width];
+        // Whether the divisor has a bit from each place on.
+        let mut above = vec![FALSE; width + 1];
         for i in (0..width).rev() {
+            above[i] = self.or(b[i], above[i + 1]);
+        }
+        let taken = a.iter().rposition(|&l| l != FALSE).map_or(0, |top| top + 1);
+        let mut rem = Vec::new();
+        // Zero goes into nothing a time, which is every bit set, and no other divisor goes into the leading zeros.
+        let mut quot = vec![-above[0]; width];
+        for i in (0..taken).rev() {
             // rem = (rem << 1) | a[i]
             let mut shifted = vec![a[i]];
-            shifted.extend_from_slice(&rem[..step - 1]);
+            shifted.extend_from_slice(&rem);
+            let less = self.not_bits(&b[..shifted.len()].to_vec());
             // The carry of shifted + !divisor + 1 is the unsigned comparison.
-            let (diff, fits) = self.add_carry(&shifted, &less, TRUE);
+            let (diff, reaches) = self.add_carry(&shifted, &less, TRUE);
+            let fits = self.and(reaches, -above[shifted.len()]);
             rem = self.ite_bits(fits, &diff, &shifted);
             rem.truncate(own);
             quot[i] = fits;
@@ -1612,10 +1665,8 @@ impl Blaster {
         }
         let sa = self.negative(a);
         let sb = self.negative(b);
-        let na = self.neg(a);
-        let nb = self.neg(b);
-        let abs_a = self.ite_bits(sa, &na, a);
-        let abs_b = self.ite_bits(sb, &nb, b);
+        let abs_a = self.magnitude(a);
+        let abs_b = self.magnitude(b);
         let (q, r) = self.udivrem(&abs_a, &abs_b);
         let sq = self.xor(sa, sb);
         let nq = self.neg(&q);

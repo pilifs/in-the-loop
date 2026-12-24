@@ -9,7 +9,8 @@
 //! that is hard to refute. A division or multiplication is left to the solver
 //! under what holds of every one and built as a circuit only where a model got it wrong
 //! ([`bits::Blaster::sdivrem_lazy`], [`bits::Blaster::mul_lazy`]); a quotient times its divisor is the dividend
-//! less the remainder, with no product. Two words that are one sum of the same words are one word (`sums`), and a word
+//! less the remainder, with no product. Whether a product overflows is read from the leading bits of its factors and
+//! the product itself (`bits::products`). Two words that are one sum of the same words are one word (`sums`), and a word
 //! read back from the cells of a constant table is the table's index where every cell says so (`lookups`).
 //! Loops are unwound up to a bound, as JBMC's are, and a path that needs more is no verdict. Once more paths have
 //! been explored than a small search has ([`Options::merge_after`]), paths are merged where they meet: one that

@@ -257,11 +257,6 @@ fn the_interpreter_and_the_checker_reproduce_the_jvms_integer_methods() {
     assert!(reproduced.len() > 150, "only {} methods were compared", reproduced.len());
 }
 
-/// The rows whose equality with the JDK's bytecode the solver does not decide. The JDK divides the wrapped product by
-/// one factor to see whether it lost anything, where the circuit looks at the whole 128 bits. The operands above
-/// compare them.
-const UNDECIDED: [(&str, &str); 2] = [("multiplyExact", "(JJ)J"), ("multiplyExact", "(JI)J")];
-
 /// The method an image's method only passes its arguments on to, as each integer method of `StrictMath` does.
 fn forwarded(cp: &ClassPath, m: &Compared) -> Option<String> {
     let class = cp.load(m.owner).ok()??.class;
@@ -287,7 +282,7 @@ fn each_circuit_is_the_jdks_bytecode_on_every_operand() {
     let out = jvm.classes.join("copies");
     run(Command::new("java").arg("-cp").arg(&jvm.classes).arg("Reference").arg(&out).args(owners));
     let circuits: Vec<&Compared> = jvm.methods.iter().filter(|m| m.over_integers() && owners.contains(&m.owner.trim_start_matches("java/lang/"))
-        && jdk_static_call(m.owner, &m.name, &m.descriptor) == JdkCall::Exact && !UNDECIDED.contains(&(m.name.as_str(), m.descriptor.as_str()))).collect();
+        && jdk_static_call(m.owner, &m.name, &m.descriptor) == JdkCall::Exact).collect();
     // One that only calls another of them is settled by that one's proof.
     let cp = ClassPath::new().with_default_jdk();
     let calls: Vec<String> = circuits.iter().map(|m| m.call()).collect();
@@ -348,7 +343,9 @@ fn asked(classes: &PathBuf, class: &str, method: &str, guard: &str) -> property:
 fn refuted_at(answer: &property::Outcome) -> i64 {
     assert_eq!(answer.verdict, Verdict::Violation, "{}", answer.output);
     assert!(answer.replay.as_ref().unwrap().reproduced);
-    answer.counterexample.as_ref().unwrap().inputs[0].value.as_ref().unwrap().as_i64().unwrap()
+    let value = answer.counterexample.as_ref().unwrap().inputs[0].value.as_ref().unwrap();
+    // A long is a text there.
+    value.as_i64().or_else(|| value.as_str()?.parse().ok()).unwrap()
 }
 
 /// Claims a solver searches for by the hour and a sum or a table's own entries settle, over every int in their guard,
@@ -438,4 +435,19 @@ fn words_of_a_buffer_are_its_bytes_in_the_order_asked_for() {
     }
     let machine = asked(&classes, "Buffers", "nativeIsLittle", "true");
     assert!(machine.verdict == Verdict::Unverifiable && machine.problem.as_ref().unwrap().contains("independent JVM observation"), "{machine:?}");
+}
+
+/// Products beside another way to say the same, over every int or long: the long product, the check by division, the
+/// largest square that fits and a power by squaring. The two that are false by one value are refuted at it.
+#[test]
+fn a_product_overflows_where_the_long_product_and_the_division_say_so() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = fixture("Products") else { return };
+    run(Command::new("java").arg("-cp").arg(&classes).arg("Products"));
+    for method in ["asLong", "divided", "quotient", "square", "powers"] {
+        let answer = asked(&classes, "Products", method, "true");
+        assert_eq!(answer.verdict, Verdict::Verified, "{method}: {}", answer.output);
+    }
+    assert_eq!(refuted_at(&asked(&classes, "Products", "dividedAlone", "true")), -1);
+    assert_eq!(refuted_at(&asked(&classes, "Products", "squareOneMore", "true")).abs(), 3037000500);
 }

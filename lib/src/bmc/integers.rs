@@ -88,15 +88,9 @@ impl Method {
                 (r, o)
             }
             MultiplyExact => {
-                // (JI)J widens the int. The product is exact iff it fits in the width, checked on the double-width
-                // product.
-                let x = b.sext(&a[0], 2 * width);
-                let y = b.sext(&a[1], 2 * width);
-                let wide = b.mul(&x, &y);
-                let r = b.trunc(&wide, width);
-                let back = b.sext(&r, 2 * width);
-                let o = -b.eq(&wide, &back);
-                (r, o)
+                // (JI)J widens the int.
+                let y = b.sext(&a[1], width);
+                b.mul_exact(&a[0], &y)
             }
             NegateExact => (b.neg(&a[0]), b.eq(&a[0], &minimum)),
             IncrementExact | DecrementExact => {
