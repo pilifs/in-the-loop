@@ -57,10 +57,12 @@ python3 factory result answer NAME CLAIM... --why "no: the caller gets its own d
 - **An answer holds for that name in every later job.** If your own claim or model was wrong, say so and give the repaired
   one a new name. Answers stay on this machine, beside the held cases.
 - **If you can't rule it out,** stop the run's folder: `python3 factory result hold verification/experiments/NAME/runs/RUN
-  --why TEXT`. Once a person has let it go, answer with `"no: a person looked at it, H1"`.
-- **Write results that a push can read,** in `.json` or `.jsonl` files. Give each claim an `id`, the `side` (`parent` for the
-  code before the change) and a `verdict` of `established`, `refuted` or `open`. A file without names, and a proof whose
-  files state no verdict, are listed by the file's or the job's own name.
+  --why TEXT`. If the job did not pass, stop its own folder in `verification/results/`. Once a person has let it go, answer
+  with `"no: a person looked at it, H1"`.
+- **Write results that a push can read,** in `.json` or `.jsonl` files: for each claim an `id`, the `side` (`parent` for the
+  code before the change) and a `verdict` of `established`, `refuted` or `open`. In other forms it only finds words such as
+  `refuted`, `violation` and `counterexample`, and numbers of failures. It takes the status `failed` for a job's. A file that
+  names no claim is listed as the claim it is called after or by its own name, and a proof without any verdict by its job.
 
 ## Say three things before the proof
 

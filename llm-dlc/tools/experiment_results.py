@@ -13,12 +13,14 @@ FOLDER = "verification/experiments/"
 # An experiment and a file's place in it. What a job brought that did not pass lies beside its record.
 PLACE = re.compile(r"(?:verification/results/.+?/outputs/)?" + re.escape(FOLDER) + r"([^/]+)/(.+)")
 RECORD = re.compile(r"verification/results/(?:\d{4}/\d\d/\d\d/)?[^/]+/result\.json")
-FALSE = re.compile(r"\b(refuted|refutation|violated|violation|broken|disproved|falsified|counterexample)s?\b", re.I)
+FALSE = re.compile(r"\b(refuted|refutation|violated|violation|broken|disproved|disproven|falsified|counterexample)s?\b", re.I)
+ELSE = re.compile(r"(false|failure|not established|does not hold)\b|no$", re.I)  # how else a verdict begins that says so
 HOLDS = {"established", "verified", "proved", "holds"}
 OPEN = {"open", "unverifiable", "undecided"}
 SAYS = re.compile(r"(verdict|outcome|answer|status|result|conclusion)s?$", re.I)
 ASIDE = {"predicted", "prediction", "expected", "ending", "ended"}  # what somebody hoped for, and how one search stopped
-OLD = re.compile(r"(^|[/_.-])parent(/|\.\w+$|$)")  # the code before a change: what was wrong there is repaired, and public
+# The code before a change, as a side, a key, a folder or the end of a file's name. What was wrong there is repaired, and public.
+OLD = re.compile(r"(^|/)parent(/|$)|[_.-]parent\.\w+$")
 NAME = re.compile(r"[A-Za-z0-9][\w.:#$/-]{0,99}", re.ASCII)
 KEY = re.compile(r"(?=.*[\d.:#-])[A-Za-z][\w.:#$/-]{0,99}", re.ASCII)  # a claim's name, and neither a plain word nor an input
 NAMES = ("id", "claim", "question", "name")
@@ -26,14 +28,25 @@ NAMES = ("id", "claim", "question", "name")
 
 def says(key, item) -> str:
     """What one entry says about its claim: that it is `false`, `holds` or is `open`, or nothing."""
-    word = str(item).strip().lower()
+    nested = isinstance(item, (dict, list))
+    word = "" if nested else str(item).strip().lower()
+    if FALSE.match(word) or item is False and (key.lower() in HOLDS | {"passed"} or KEY.fullmatch(key)):
+        return "false"
     if not SAYS.search(key):
-        wrong = FALSE.fullmatch(word) or item is True and FALSE.fullmatch(key) or item is False and key.lower() in HOLDS
-        return "false" if wrong else ""
+        # The key can be the word, with something in it: {"refuted": ["A1"]}, {"counterexample": {...}}. A number of failures counts
+        # inputs, but the status `failed` is about a job.
+        wrong = FALSE.fullmatch(key) or key.lower() in ("failed", "failures")
+        return "false" if wrong and item and not isinstance(item, str) else ""
     if word in HOLDS | OPEN:
         return "holds" if word in HOLDS else "open"
     # A `verdict` in words that nobody knows counts as false.
-    return "false" if FALSE.search(word) or word in ("false", "failure", "no") or key.lower().endswith("verdict") else ""
+    return "false" if not nested and (FALSE.search(word) or ELSE.match(word) or key.lower().endswith("verdict")) else ""
+
+
+def named(value) -> tuple:
+    """The claim that a row is about, or that a word in a list stands for."""
+    words = [value.get(key) for key in NAMES] if isinstance(value, dict) else [value]
+    return next(((word,) for word in words if isinstance(word, str) and NAME.fullmatch(word)), ())
 
 
 def verdicts(value, name=(), now=True, defect=False):
@@ -43,19 +56,16 @@ def verdicts(value, name=(), now=True, defect=False):
         for item in value:
             yield from verdicts(item, name, now, defect)
     elif isinstance(value, dict):
-        name = next(((*name, value[key]) for key in NAMES if isinstance(value.get(key), str) and NAME.fullmatch(value[key])), name)
+        name, defect = (*name, *named(value)), defect or str(value.get("role")).strip().lower() == "remaining defect"
         now = not OLD.search(value["side"]) if isinstance(value.get("side"), str) else now
-        defect = defect or str(value.get("role")).strip().lower() == "remaining defect"
         for key, item in value.items():
-            here, still = (*name, key) if KEY.fullmatch(key) else name, now and not OLD.search(key)
+            here, still = (*name, key) if KEY.fullmatch(key) else name, (now or key == "fix") and not OLD.search(key)
             if key.lower() in ASIDE:
                 continue
-            if isinstance(item, list) and FALSE.fullmatch(key):  # {"refuted": ["A1"]}
-                yield from (((*name, one) if NAME.fullmatch(one) else name, still) for one in item if isinstance(one, str))
-            if isinstance(item, (dict, list)):
-                yield from verdicts(item, here, still, defect)
-            elif said := says(key, item):
-                yield here, still and (said == "false" or defect and said == "holds")
+            if said := says(key, item):
+                found = still and (said == "false" or defect and said == "holds")
+                yield from (((*here, *named(one)), found) for one in (item if isinstance(item, list) else [None]))
+            yield from verdicts(item, here, still, defect)
 
 
 def read(path, data) -> set:
@@ -80,8 +90,8 @@ def unanswered(files, jobs, answered) -> dict[str, list[str]]:
         claims.setdefault(experiment, set()).update("/".join(name) for name, _ in found if name)
     for (experiment, path), found in said.items():
         # The checker's own output names no claim. Its file is called after one and a side, or it stands for itself.
-        stem = path.rsplit("/", 1)[-1].rsplit(".", 1)[0]
-        itself = next((name for name in (stem, stem.rpartition("-")[0]) if name in claims[experiment]), path)
+        stem = re.sub(r"(-fix|-pair)?\.\w+$", "", path.rsplit("/", 1)[-1])
+        itself = stem if stem in claims[experiment] else path
         asked.update((experiment, "/".join(name) or itself) for name, look in found if look)
     for job in jobs:
         mine = [key for output in job.get("outputs") or [] if (place := PLACE.fullmatch(output["path"])) and (key := place.groups()) in said]

@@ -17,6 +17,7 @@ line hours before its author's files. So its answers are kept here too (`python3
 from __future__ import annotations
 
 import argparse
+import contextlib
 from datetime import datetime, timezone
 import fcntl
 import functools
@@ -315,14 +316,16 @@ def experiment_name(text) -> str:
 
 def asked(root, experiment) -> list[str] | None:
     """What a push would ask about an EXPERIMENT now, from its results here and in the main checkout. None if it has none."""
-    name, main, files = experiment_name(experiment), Path(repository(root)), []
+    name, main, files, jobs = experiment_name(experiment), Path(repository(root)), [], []
     inside = experiment_results.FOLDER + name
     for top in {Path(root).resolve(), main}:
         for folder in (top / inside, *top.glob(f"verification/results/*/*/*/*/outputs/{inside}")):
             files += [(path.relative_to(top).as_posix(), path.read_bytes() if path.suffix in (".json", ".jsonl") else b"")
                       for path in folder.rglob("*") if path.is_file()]
-    records = (path.read_bytes() for path in main.glob("verification/results/*/*/*/*/result.json"))
-    jobs = [json.loads(data) for data in records if f"{inside}/".encode() in data]
+    for path in main.glob("verification/results/*/*/*/*/result.json"):
+        if f"{inside}/".encode() in (data := path.read_bytes()):
+            with contextlib.suppress(ValueError):  # the push reads the whole one in Git
+                jobs.append(json.loads(data))
     return experiment_results.unanswered(files, jobs, answers(root)).get(name, []) if files else None
 
 
@@ -378,7 +381,8 @@ def add(root, case, why, *, by=None, sessions=None) -> dict:
     if not source.exists():  # what a job brought back is in the main checkout first, and in its author's workspace later
         source = Path(repository(root)) / name
     if name.count("/") < 1 or not source.exists():
-        raise Problem("name the case's folder, as it lies in this checkout")
+        raise Problem("name the case's folder, as it lies in this checkout. What a job brought back that did not pass is in the "
+                      "job's own folder, verification/results/YEAR/MONTH/DAY/JOB")
     if not why.strip():
         raise Problem("say why it might be a security problem. Only a person reads it")
     own = next((os.environ[mark] for mark, _ in person.SESSIONS if os.environ.get(mark)), None)

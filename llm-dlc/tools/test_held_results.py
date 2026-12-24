@@ -201,19 +201,24 @@ class Experiments(Store):
                              "I1.4": {"fix": {"strict": {"verdict": "counterexample"}}}, "I1.5": {"fix": {"strict": {"verdict": "established"}}}}}
         self.assertEqual(self.asked({"runs/one/summary.json": listed}), ["A2"], "its role does not matter")
         self.assertEqual(self.asked({"runs/two/result.json": keyed}), ["I1.3-late", "I1.4"])
-        for form in ({"claims": {"A1": "refuted", "A2": "established"}}, {"refuted": ["A1"], "established": ["A2"]},
+        for form in ({"claims": {"A1": "refuted at length 16", "A2": "established"}}, {"claims": {"A1": False, "A2": True}},
+                     {"refuted": ["A1"], "established": ["A2"]}, {"violations": [{"claim": "A1", "run": 2}], "checked": 14},
                      [{"id": "A1", "parent": "refuted", "fix": "refuted"}], [{"id": "A1", "holds": False}, {"id": "A2", "holds": True}],
+                     {"A1": {"strict": {"verdict": "open"}, "jvm": {"passed": 998, "failed": 2}}, "A2": {"jvm": {"passed": 1000, "failed": 0}}},
+                     [{"id": "A1", "counterexample": {"n": 3}}, {"id": "A2", "counterexample": None}], [{"id": "A1", "outcome": "does not hold"}],
                      [{"id": "A1", "status": "original jvm refutation"}], [{"id": "A1", "finalVerdict": "nobody knows this word"}],
                      [{"id": "A1", "side": "parent", "verdict": "refuted", "again": {"side": "fix", "verdict": "refuted"}}],
                      [{"id": "A1", "role": "Remaining defect", "verdict": "established"}, {"id": "A2", "role": "Remaining defect", "verdict": "open"}]):
             self.assertEqual(self.asked({"a.json": form}), ["A1"], form)
-        for form in ({"A1/parent": "refuted"}, [{"id": "A1", "expected": "refuted", "ended": "violation", "verdict": "holds"}], [{"id": "A1", "status": "done"}]):
+        self.assertEqual(self.asked({"a.json": {"A1.same-as-parent": {"fix": {"verdict": "refuted"}}}}), ["A1.same-as-parent"])
+        for form in ({"A1/parent": "refuted"}, [{"id": "A1", "expected": "refuted", "ended": "violation", "verdict": "holds"}], [{"job": "j", "status": "failed"}]):
             self.assertEqual(self.asked({"a.json": form}), [], form)
 
     def test_a_file_that_names_no_claim_stands_for_the_one_it_is_called_after_or_for_itself(self):
         said, rows = {"verdict": "violation"}, [{"id": "A1", "side": "fix", "verdict": "established"}, {"id": "a claim in words", "verdict": "established"}]
-        raw = {f"raw/{name}.json": said for name in ("A1-fix", "A1-parent", "A10-fix", "A1.2-fix")}
-        self.assertEqual(self.asked({"summary.json": rows, **raw, "parent/own.json": said}), ["A1", "raw/A1.2-fix.json", "raw/A10-fix.json"])
+        raw = {f"raw/{name}.json": said for name in ("A1-fix", "A1-parent", "A10-fix", "A1-late")}
+        self.assertEqual(self.asked({"summary.json": rows, **raw, "parent/own.json": said}), ["A1", "raw/A1-late.json", "raw/A10-fix.json"])
+        self.assertEqual(self.asked({"with-parent/a.json": said, "with-parent.json": {"parent": said, "fix": said}}), ["with-parent.json", "with-parent/a.json"])
         self.assertIn("answered for A1.", self.push({"verification/experiments/new-and-parent/a.json": '{"id": "A1", "verdict": "refuted"}'})[0])
         self.assertEqual(self.asked({"cut off.json": "{", "rows.jsonl": '{"id": "r1", "answer": "false"}\n\n{"id": "r2", "answer": "holds"}'}), ["cut off.json", "r1"])
 
