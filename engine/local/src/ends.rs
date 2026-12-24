@@ -6,7 +6,7 @@
 //! What lies behind the ends was never confirmed. A writer stopped before it
 //! came that far, or a power cut took its slot. The next writer keeps all
 //! whole groups there, since only the slot can be missing, and cuts the rest.
-use super::{payload::{self, Payloads}, private, reached, rows, Captured, Result};
+use super::{pack::{self, Pack, Packs, Part, PARTS}, payload::{self, Payloads}, private, reached, rows, Captured, Result};
 use itl_engine::journal::{tail::{self, Groups}, Head};
 use itl_standard::Archive;
 use serde::{Deserialize, Serialize};
@@ -25,6 +25,9 @@ pub(super) struct Ends {
     pub head: Head,
     pub events: u64,
     pub payloads: u64,
+    /// The older part of both files, compressed. The files go on where these end.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub packs: Vec<Pack>,
     /// The other slot is damaged. Mostly this is a write that nobody was told
     /// of, but only the content behind the ends can say what it was.
     #[serde(skip)]
@@ -67,12 +70,9 @@ impl Ends {
     /// files before the tip says so.
     pub fn begin(dir: &Path, stream: &str, head: Head, events: u64) -> Result<Self> {
         let header = payload::header(stream)?;
-        let ends = Self { turn: 0, head, events, payloads: header.len() as u64, torn: false };
+        let ends = Self { turn: 0, head, events, payloads: header.len() as u64, packs: vec![], torn: false };
         for (name, content) in [("payloads", header), ("ends", vec![0; 2 * SLOT])] {
-            let path = dir.join(name);
-            // Left by one that was interrupted, or by a history that went back to the first format.
-            if private(&path, false)? { fs::remove_file(&path)?; }
-            let file = File::options().write(true).create_new(true).mode(0o600).open(&path)?;
+            let file = File::options().write(true).create_new(true).mode(0o600).open(dir.join(name))?;
             file.write_all_at(&content, 0)?;
             file.sync_all()?;
         }
@@ -82,6 +82,72 @@ impl Ends {
 
     #[cfg(test)]
     pub fn turns(&self) -> u64 { self.turn }
+
+    fn end(&self, part: Part) -> u64 { match part { Part::Events => self.events, Part::Payloads => self.payloads } }
+
+    /// Where the file for the newer part of `events` or `payloads` begins.
+    pub fn begin_of(&self, part: Part) -> u64 { pack::blocks(self.packs.last(), part) * part.block() }
+
+    /// The name of that file.
+    pub fn file(&self, part: Part) -> String {
+        match self.begin_of(part) { 0 => part.name().into(), begin => format!("{}-{begin}", part.name()) }
+    }
+
+    /// One of the two, as far as the file goes.
+    fn all(&self, dir: &Path, part: Part) -> Result<Captured> {
+        let file = Captured::open(&dir.join(self.file(part)), self.head.clone())?;
+        if self.packs.is_empty() { return Ok(file); }
+        let stream = dir.file_name().and_then(|name| name.to_str()).ok_or("missing stream ID")?;
+        let (packs, begin) = (Packs::new(dir, stream, part, &self.packs), self.begin_of(part));
+        Ok(Captured { length: begin + file.length, older: Some((packs, begin)), ..file })
+    }
+
+    /// One of the two, as far as it is confirmed.
+    pub fn part(&self, dir: &Path, part: Part) -> Result<Captured> {
+        let all = self.all(dir, part)?;
+        if all.length < self.end(part) { return Err(Missing.into()); }
+        Ok(Captured { length: self.end(part), ..all })
+    }
+
+    /// Finish a copy of the history whose other files are there already.
+    pub fn copy(&self, dir: &Path) -> Result<()> {
+        let new = |name: &str, content: &[u8]| -> io::Result<()> {
+            let file = File::options().write(true).create_new(true).mode(0o600).open(dir.join(name))?;
+            file.write_all_at(content, 0)?;
+            file.sync_all()
+        };
+        new("ends", &[0; 2 * SLOT])?;
+        self.save(dir)?;
+        if self.file(Part::Events) != "events" { new("events", &[])?; }
+        Ok(new("tip", &serde_json::to_vec(&super::Fence { head: self.head.clone(), pending: vec![], format: 2 })?)?)
+    }
+
+    /// Go on with these packs. The files that are no longer needed stay.
+    pub fn lay_out(&self, dir: &Path, packs: Vec<Pack>) -> Result<Self> {
+        let next = Self { turn: self.turn + 1, packs, torn: false, ..self.clone() };
+        for part in PARTS {
+            if next.file(part) == self.file(part) { continue; }
+            let path = dir.join(next.file(part));
+            // Left by one that was interrupted.
+            if private(&path, false)? { fs::remove_file(&path)?; }
+            let mut file = File::options().write(true).create_new(true).mode(0o600).open(&path)?;
+            io::copy(&mut self.part(dir, part)?.reader_at(next.begin_of(part)), &mut file)?;
+            file.sync_all()?;
+        }
+        File::open(dir)?.sync_all()?;
+        reached("laid out")?;
+        next.save(dir)?;
+        reached("half")?;
+        next.again(dir)
+    }
+
+    /// Say the same in the other slot too. From then on nothing needs what an earlier one named.
+    pub fn again(&self, dir: &Path) -> Result<Self> {
+        let next = Self { turn: self.turn + 1, ..self.clone() };
+        next.save(dir)?;
+        reached("confirmed")?;
+        Ok(next)
+    }
 
     fn save(&self, dir: &Path) -> Result<()> {
         let mut slot = rows::seal(self)?;
@@ -96,7 +162,7 @@ impl Ends {
     /// this returns.
     pub fn commit(&self, dir: &Path, groups: &[u8], payloads: &[u8], head: &Head) -> Result<Self> {
         let next = Self {
-            turn: self.turn + 1, head: head.clone(), torn: false,
+            turn: self.turn + 1, head: head.clone(), torn: false, packs: self.packs.clone(),
             events: self.events + groups.len() as u64, payloads: self.payloads + payloads.len() as u64,
         };
         self.write(dir, groups, payloads)?;
@@ -108,9 +174,10 @@ impl Ends {
     }
 
     fn write(&self, dir: &Path, groups: &[u8], payloads: &[u8]) -> Result<()> {
-        let (one, other) = (open(dir, "events")?, open(dir, "payloads")?);
-        other.write_all_at(payloads, self.payloads)?;
-        one.write_all_at(groups, self.events)?;
+        let [one, other] = PARTS.map(|part| open(dir, &self.file(part)));
+        let (one, other) = (one?, other?);
+        other.write_all_at(payloads, self.payloads - self.begin_of(Part::Payloads))?;
+        one.write_all_at(groups, self.events - self.begin_of(Part::Events))?;
         // Two syncs at the same time take little longer than one.
         std::thread::scope(|scope| {
             let other = (!payloads.is_empty()).then(|| scope.spawn(|| other.sync_data()));
@@ -122,8 +189,8 @@ impl Ends {
 
     /// Whether there is more in the files than was confirmed.
     pub fn unsettled(&self, dir: &Path) -> Result<bool> {
-        let size = |name| Ok::<_, std::io::Error>(dir.join(name).symlink_metadata()?.len());
-        let (events, payloads) = (size("events")?, size("payloads")?);
+        let size = |part| Ok::<_, std::io::Error>(self.begin_of(part) + dir.join(self.file(part)).symlink_metadata()?.len());
+        let (events, payloads) = (size(Part::Events)?, size(Part::Payloads)?);
         if events < self.events || payloads < self.payloads { return Err(Missing.into()); }
         Ok((events, payloads) != (self.events, self.payloads))
     }
@@ -131,8 +198,7 @@ impl Ends {
     /// Settle what a writer left that has stopped. `known` is the last head
     /// that the rows have seen, which was confirmed.
     pub fn settle(self, dir: &Path, known: Option<Head>) -> Result<Self> {
-        let journal = Captured::open(&dir.join("events"), self.head.clone())?;
-        let payloads = Captured::open(&dir.join("payloads"), self.head.clone())?;
+        let (journal, payloads) = (self.all(dir, Part::Events)?, self.all(dir, Part::Payloads)?);
         let held = Payloads::second(dir, &self)?;
         // The payloads behind the end, and where each of them ends.
         let (mut blobs, mut at) = (HashMap::new(), self.payloads);
@@ -156,12 +222,13 @@ impl Ends {
         }
         if known.is_some_and(|known| known.next > kept.head.next) { return Err(Missing.into()); }
         // Write it again. If a sync failed, Linux has told only the first writer, and takes the data for saved.
-        for (name, file, from, to) in [("payloads", payloads, self.payloads, kept.payloads), ("events", journal, self.events, kept.events)] {
+        for (part, file) in [(Part::Payloads, payloads), (Part::Events, journal)] {
+            let (from, to, begin) = (self.end(part), kept.end(part), self.begin_of(part));
             let mut bytes = vec![0; (to - from) as usize];
             file.reader_at(from).read_exact(&mut bytes)?;
-            let file = open(dir, name)?;
-            file.set_len(to)?;
-            file.write_all_at(&bytes, from)?;
+            let file = open(dir, &self.file(part))?;
+            file.set_len(to - begin)?;
+            file.write_all_at(&bytes, from - begin)?;
             file.sync_all()?;
         }
         if self.turn == 0 { File::open(dir)?.sync_all()?; }

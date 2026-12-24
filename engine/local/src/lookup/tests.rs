@@ -1,5 +1,5 @@
 use super::*;
-use crate::{fresh, sound, switch::{state_of, upgrade}, STOP};
+use crate::{fresh, sound, upkeep::{state, upgrade}, STOP};
 use itl_standard::{Client, View};
 use std::{fs::DirBuilder, os::unix::fs::{DirBuilderExt, PermissionsExt}};
 
@@ -25,7 +25,7 @@ fn both(test: impl Fn(&Temp, u32)) {
         let temp = Temp::new();
         if format == 2 { upgrade(&temp.dir()).unwrap(); }
         test(&temp, format);
-        assert_eq!(state_of(&temp.dir()).unwrap().format, Some(format));
+        assert_eq!(state(&temp.dir()).unwrap().format, Some(format));
     }
 }
 

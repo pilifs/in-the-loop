@@ -2,7 +2,7 @@
 //! history each has a file, written before the journal names it. In the second
 //! one they follow each other in `payloads`, and [super::ends] says how far.
 //! What an interrupted write left is never read, replayed or exported.
-use super::{fresh, private, Captured, Ends, Result, Store};
+use super::{fresh, private, Captured, Ends, Part, Result, Store};
 use itl_engine::{digest_hex, journal::tail, sha256, Event};
 use itl_standard::{Fact, Id, Record, Source, View};
 use std::{
@@ -14,7 +14,7 @@ pub const DETAIL: u32 = 0x49544c09;
 pub const APPLICATION: u32 = 0x49544c0a;
 pub const PAYLOAD_LIMIT: usize = 1024 * 1024;
 
-type Digest = [u8; 32];
+pub(super) type Digest = [u8; 32];
 
 /// The journal names a private payload that is absent from this copy.
 /// Permission, format and digest failures are separate errors.
@@ -39,8 +39,11 @@ impl std::fmt::Display for ChangedPayload {
 
 impl std::error::Error for ChangedPayload {}
 
+/// The name of the file that a payload has in the first format.
+pub(super) fn own(dir: &Path, digest: Digest) -> PathBuf { dir.join(format!("data-{}", digest_hex(digest))) }
+
 pub(super) fn load(dir: &Path, digest: Digest) -> Result<Vec<u8>> {
-    let path = dir.join(format!("data-{}", digest_hex(digest)));
+    let path = own(dir, digest);
     if !private(&path, false)? { return Err(MissingPayload(digest).into()); }
     let mut bytes = Vec::new();
     File::open(path)?.take((PAYLOAD_LIMIT + 1) as u64).read_to_end(&mut bytes)?;
@@ -50,7 +53,7 @@ pub(super) fn load(dir: &Path, digest: Digest) -> Result<Vec<u8>> {
 
 pub(super) fn save(dir: &Path, bytes: &[u8]) -> Result<Digest> {
     let digest = sha256(bytes);
-    let path = dir.join(format!("data-{}", digest_hex(digest)));
+    let path = own(dir, digest);
     if private(&path, false)? {
         load(dir, digest)?;
     } else {
@@ -100,7 +103,7 @@ impl Payloads {
 
     /// Call with a lock on the folder.
     pub fn second(dir: &Path, ends: &Ends) -> Result<Self> {
-        Ok(Self { file: Some(Captured::until(&dir.join("payloads"), ends.head.clone(), ends.payloads)?), ..Self::first(dir) })
+        Ok(Self { file: Some(ends.part(dir, Part::Payloads)?), ..Self::first(dir) })
     }
 
     /// Forget those that wait. They are written now, or were refused.
@@ -170,7 +173,7 @@ impl Payloads {
 
     /// Whether a payload with this name was written, in any state.
     pub fn holds(&self, digest: Digest) -> Result<bool> {
-        Ok(self.place(digest)?.is_some() || private(&self.dir.join(format!("data-{}", digest_hex(digest))), false)?)
+        Ok(self.place(digest)?.is_some() || private(&own(&self.dir, digest), false)?)
     }
 
     /// Take the bytes of a payload for the next group. Returns what makes a
@@ -201,7 +204,7 @@ impl Payloads {
     }
 }
 
-fn parse(hex: &[u8]) -> Option<Digest> {
+pub(super) fn parse(hex: &[u8]) -> Option<Digest> {
     let mut digest = [0; 32];
     for (byte, pair) in digest.iter_mut().zip(hex.chunks(2)) {
         *byte = u8::from_str_radix(std::str::from_utf8(pair).ok()?, 16).ok()?;

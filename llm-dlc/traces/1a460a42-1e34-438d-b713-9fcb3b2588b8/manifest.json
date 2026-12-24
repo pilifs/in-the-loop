@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-24T00:02:02.511Z",
-  "duration_seconds": 58016,
+  "ended": "2026-12-24T00:52:33.035Z",
+  "duration_seconds": 61046,
   "stats": {
     "turns": 24,
-    "api_calls": 410,
-    "tool_calls": 679,
-    "tool_errors": 12,
-    "compactions": 6,
+    "api_calls": 481,
+    "tool_calls": 763,
+    "tool_errors": 15,
+    "compactions": 7,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 868,
-      "output_tokens": 1063937,
-      "cache_read_input_tokens": 133356829,
-      "cache_creation_input_tokens": 3214790
+      "input_tokens": 1010,
+      "output_tokens": 1253316,
+      "cache_read_input_tokens": 159257261,
+      "cache_creation_input_tokens": 3679350
     }
   },
   "tools": {
-    "Bash": 649,
+    "Bash": 733,
     "SendMessage": 8,
     "Write": 7,
     "Read": 6,
@@ -135,24 +135,38 @@
     {
       "index": 6,
       "started": "2026-12-23T23:02:47.663Z",
-      "ended": "2026-12-24T00:02:02.511Z",
+      "ended": "2026-12-24T00:04:49.946Z",
       "turns": 0,
-      "api_calls": 72,
+      "api_calls": 77,
       "usage": {
-        "input_tokens": 146,
-        "output_tokens": 216747,
-        "cache_read_input_tokens": 25245166,
-        "cache_creation_input_tokens": 522356
+        "input_tokens": 156,
+        "output_tokens": 229587,
+        "cache_read_input_tokens": 27989294,
+        "cache_creation_input_tokens": 539738
       },
-      "peak_context_tokens": 543907
+      "peak_context_tokens": 561289
+    },
+    {
+      "index": 7,
+      "started": "2026-12-24T00:04:51.094Z",
+      "ended": "2026-12-24T00:52:33.035Z",
+      "turns": 0,
+      "api_calls": 66,
+      "usage": {
+        "input_tokens": 132,
+        "output_tokens": 176539,
+        "cache_read_input_tokens": 23156304,
+        "cache_creation_input_tokens": 447178
+      },
+      "peak_context_tokens": 468729
     }
   ],
   "log": {
-    "sha256": "a1eae17944c7095f0f82a3e2479a869cbadbc950729828fbf63d10cd9f21e462",
-    "bytes": 7482278,
-    "lines": 4727,
+    "sha256": "567429c871281f23c789b581c15953a7cc0099fe34edc17ee8bab8a91c512d15",
+    "bytes": 8354045,
+    "lines": 5281,
     "gzip_bytes": null,
-    "cutId": "87da31df14dabe16ea4c322b219be59d59d06e34373d40384fde7caa0dc96451",
+    "cutId": "98036dbe6f6560883c80f598a99fdba26ed5ab406f6e8d55534d26181a1ae50a",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -259,6 +273,14 @@
       "summary": "Let programs that write to one itl history write together",
       "body": "Until now each program that adds to a checkout's history waits for the lock, writes and waits for the disk, one after the other. With 32 of them the last ones gave up after two seconds, and half of the events were refused.\n\nIn the second format whoever gets the lock now also writes for all who wait. A request is a small file that its owner keeps locked, so the file alone shows whether anybody still waits. The helper judges each request by itself, as a group of its own, and writes all groups with the same two syncs. It writes the answers before the groups, with the head that they build on, and a mark afterwards. If the helper is killed in between, the owner looks whether that head was confirmed. So nobody who brought an event hears that it was there already.\n\nA program can also keep itl events append --stream open and send one batch per line. Events.writer() does that in Python, and falls back to single appends with an older itl.\n\nHalf of the processor time of an append went into starting Git to find the worktree. itl now finds an ordinary repository or linked worktree by itself, where Git's answer is certain, and asks Git otherwise. A test compares both in 17 layouts.\n\ncrowd.py lets many programs write at once, kills some of them at random moments and checks every answer. In the last long run 21,055 answers were right although 8,253 commands were killed. A version that ignored the head was caught. With 32 programs the data disk took 2,235 writes per second (138 before, and 9 to 11 with the installed version), and none was refused. One append takes 3.9 ms instead of 9.4 on the busy machine, and 1.0 ms with an open program.\n\n4,137 comparisons with the installed itl on private copies of all 92 journals show no difference, in both formats. 17,200 simulated power cuts were fine. The simulator now numbers syncs of two threads one after the other.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a1eae17944c7095f0f82a3e2479a869cbadbc950729828fbf63d10cd9f21e462"
+    },
+    {
+      "change_id": "ppmpontuomvmnxulvrlqvmpwmnlwzupw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compress the older part of an itl history",
+      "body": "The longest history here takes 131 MB on the disk, in 6,480 files. Most of that is old and repeats itself. itl history pack now compresses all but the newest part of a history in the second format, and itl history pack --free removes what that replaces. The same history then takes 14 MB in 10 files. All 92 histories of this machine go from 158 to 29 MB on private copies, in 4.5 seconds.\n\nevents is compressed in blocks of 64 KB and payloads in blocks of 4 MB. A pack holds a run of blocks and a table with their digests, and its name is the digest of that table. So a pack never changes, damage is noticed and named, and a good copy can come from any backup. The confirmed ends list the packs. The files go on under a name that says where they begin, so all offsets, heads and rows stay as they were. A write takes as long as before.\n\nPacking needs the lock of the history only at the end, for a few milliseconds. Before that it reads back what it has written and compares it. A new lock keeps two commands from changing how a history is kept at the same time. Without it, two that packed at once could leave a history that lacks a pack, which crowd.py showed with two packers.\n\nitl history check reads all of a history or of a snapshot. With --all the commands go through the histories of all worktrees, also of those that are gone. A snapshot keeps the format of its history. The daily backup copies the packs that the ends name, and now compares each history with the last good copy by its head.\n\nThe power-cut simulator now records one operation at a time, so that a kill cannot hit a second thread between a change and its record. With that it found a wrong order in an interrupted way back, which is fixed. All 47,000 simulated disks for packing are fine now, and without syncs the control loses events. 4,137 comparisons with the installed itl on copies of all 92 histories show no difference, in each of the three ways to keep them.\n\nThe compression comes from the zstd crate, which builds the C library. It is pinned to a version from November.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "567429c871281f23c789b581c15953a7cc0099fe34edc17ee8bab8a91c512d15"
     }
   ],
   "logs": {
@@ -358,6 +380,15 @@
       "lines": 4727,
       "gzip_bytes": null,
       "cutId": "87da31df14dabe16ea4c322b219be59d59d06e34373d40384fde7caa0dc96451",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "567429c871281f23c789b581c15953a7cc0099fe34edc17ee8bab8a91c512d15": {
+      "url": null,
+      "bytes": 8354045,
+      "lines": 5281,
+      "gzip_bytes": null,
+      "cutId": "98036dbe6f6560883c80f598a99fdba26ed5ab406f6e8d55534d26181a1ae50a",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
       "generation": 1
     }

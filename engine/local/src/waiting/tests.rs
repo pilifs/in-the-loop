@@ -1,5 +1,5 @@
 use super::*;
-use crate::{lookup::tests::{agree, id, reader, session, writer, Temp}, switch::upgrade, Known, STOP};
+use crate::{lookup::tests::{agree, id, reader, session, writer, Temp}, upkeep::upgrade, Known, STOP};
 use std::thread;
 
 const WAITS: [Duration; 2] = [Duration::from_secs(20); 2];

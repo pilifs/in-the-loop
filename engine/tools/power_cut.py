@@ -192,6 +192,9 @@ def in_format(number):
 
 
 UPGRADE, DOWNGRADE = Step("history", "upgrade", proof=in_format(2)), Step("history", "downgrade", proof=in_format(1))
+# Somebody goes back, is interrupted, and then wants the new format after all.
+TURN = Step("history", "downgrade", proof=lambda place: place.events() >= 2, again=lambda place, **rest: place.itl("history", "upgrade", **rest))
+PACK = Step("history", "pack", "--free", proof=lambda place: json.loads(place.itl("history", "--json"))["packs"] > 0 and place.events() >= 2)
 
 
 def many(name, count):
@@ -216,6 +219,13 @@ SCENARIOS = {
     "one-file/rotate": (lambda place: notes(place, UPGRADE, many("x", 1200)), lambda: [many("y", 1200), noted("b")]),
     "one-file/upgrade": (lambda place: notes(place, noted("x"), noted("y")), lambda: [UPGRADE, noted("a")]),
     "one-file/downgrade": (lambda place: notes(place, noted("x"), UPGRADE, noted("y")), lambda: [DOWNGRADE, noted("a")]),
+    # The older part compressed. Its blocks have 64 KB of events or 4 MB of payloads, some from the time of the first format.
+    "packed/pack": (lambda place: notes(place, noted("x"), many("y", 300), UPGRADE), lambda: [PACK, noted("a"), many("z", 300), PACK, noted("b")]),
+    "packed/again": (lambda place: notes(place, UPGRADE, many("x", 300), PACK, many("y", 300)), lambda: [PACK, noted("a")]),
+    "packed/payloads": (lambda place: notes(place, noted("x"), UPGRADE, noted(*"mnopq", size=20000)), lambda: [PACK, noted("a")]),
+    "packed/append": (lambda place: notes(place, UPGRADE, many("x", 300), PACK, noted("y")), lambda: [noted("a"), noted("b", "c", size=60)]),
+    "packed/turn": (lambda place: notes(place, UPGRADE, many("x", 300), PACK, noted("y")), lambda: [TURN, noted("a")]),
+    "packed/downgrade": (lambda place: notes(place, UPGRADE, many("x", 300), PACK, noted("y")), lambda: [DOWNGRADE, noted("a")]),
 }
 
 
@@ -284,7 +294,7 @@ class Disk:
             elif what == "create":
                 self.now[inode] = self.safe[inode] = b""
             self._name(step, folder, name, None if what == "unlink" else inode)
-        elif what == "sync" and inode in self.folders:
+        elif what == "folder" and inode in self.folders:
             self.held[inode] = dict(self.folders[inode])
             self.pending = [change for change in self.pending if change[1] != inode]
         elif inode in self.now and what in ("sync", "fail"):
@@ -416,9 +426,10 @@ def cut(name, program, recorder, base, tries, threads, ways=(), ignored=lambda w
         told of how many events. That is after some trouble, when another command comes first."""
         place, log, counts, told = fresh(start), base / f"log-{way}-{at}", [0], (0, 0)
         log.touch()
+        hits = lambda: sum(way == "KILL" or what in ("sync", "fail") for what, *_ in changes(log))
         disk, recording = Disk(place.tops), dict(LD_PRELOAD=str(recorder), POWERCUT_ROOT=str(place.repository.parent), POWERCUT_LOG=str(log))
         for step in steps:
-            left = max(at - counts[-1], 0)
+            left = max(at - hits(), 0)
             try:
                 place.itl(*step.args, text=step.text, **{f"POWERCUT_{way}": str(left)}, **recording)
             except Stopped:
@@ -434,20 +445,16 @@ def cut(name, program, recorder, base, tries, threads, ways=(), ignored=lambda w
     def after(way, at):
         """The disks that a cut can leave after each change, and the changes that `way` can hit."""
         disk, listed, counts, told, place = record(way, at)
-        if way == "FAIL" and at and (len(listed) < at or listed[at - 1][0] != "fail"):
+        # A kill is counted by changes, and a failure by syncs of files. Several threads can sync in any order.
+        hit = [number for number, (what, *_) in enumerate(listed, 1) if way == "KILL" or what in ("sync", "fail")]
+        if way == "FAIL" and at and (len(hit) < at or listed[hit[at - 1] - 1][0] != "fail"):
             sys.exit(f"{name}: sync {at} did not fail as requested")
-        hit = []
+        first = hit[at - 1] if 0 < at <= len(hit) else at
         last, own, seen, disks = Disk(place.tops).tree(), place.own, set(), []
         for number in range(len(listed) + 1):
-            if number and not at:
-                # New folders have appeared since the initial scan. Only a
-                # regular file can have its sync fail in the recorder.
-                what, rest, _ = listed[number - 1]
-                if way == "KILL" or (what == "sync" and int(rest.split()[0]) in disk.now):
-                    hit.append(number)
             if number and not ignored(*listed[number - 1][:2]):
                 disk.apply(number, *listed[number - 1])
-            if number < at:
+            if number < first:
                 continue  # The same as without it.
             done, known = sum(count <= number for count in counts), told[1] if told[0] <= number else 0
             for mode, times in (("none", 1), ("all", 1), ("ordered", tries), ("loose", tries), ("zeros", tries), ("gap", 1)):
@@ -459,7 +466,7 @@ def cut(name, program, recorder, base, tries, threads, ways=(), ignored=lambda w
                         disks.append((f"{mode}, after {number}: {what}", done, known, moved_all(tree, (own, origin.own))))
         if disk.tree() != last:
             sys.exit(f"{name}: the recorder missed a change, so this says nothing")
-        return disks, hit
+        return disks, range(1, len(hit) + 1)
 
     def check(job):
         where, done, told, tree = job
@@ -520,7 +527,7 @@ def main():
         subprocess.run(["cc", "-O1", "-shared", "-fPIC", "-o", str(recorder), str(Path(__file__).with_suffix(".c")), "-ldl"], check=True)
         def run(name, part=(0, 1)):
             return cut(name, str(args.program.resolve()), recorder, Path(folder) / name, args.tries, args.threads, ways,
-                       lambda what, rest: args.ignore_syncs and what == "sync", part)
+                       lambda what, rest: args.ignore_syncs and what in ("sync", "folder"), part)
 
         if args.only:
             args.threads = 1

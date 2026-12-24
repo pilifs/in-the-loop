@@ -3305,11 +3305,28 @@ itl history upgrade
   then each waits for all others.
 - **Update every program that uses this worktree first**, also the one in the hooks. An older `itl` refuses the history
   from then on, and its error says `this history needs a newer itl`.
-- IDs, heads and answers stay the same, and `itl` checks the whole history before it changes anything. An older `itl`
-  can still read a new snapshot.
-- `itl history downgrade` goes back. It gives each payload its own file again.
+- IDs, heads and answers stay the same, and `itl` checks the whole history before it changes anything.
+- `itl history downgrade` goes back. It gives each payload its own file again. Until then a snapshot needs the newer `itl` too.
 
 [What is in the files](../local/README.md#the-second-format), and what a power cut can do to them.
+
+### Compress what is old
+
+After the upgrade, `itl history pack` compresses all but the newest part of the history. Our longest one went from 131 MB on
+the disk to 14, and every answer stayed the same.
+
+```sh
+itl history pack
+itl history pack --free
+itl history check
+```
+
+- The first command reads back what it has compressed and compares it. The files that it replaces stay until `--free`,
+  which checks the compressed parts once more before it removes anything.
+- Other programs can go on meanwhile. They wait only for the moment in which new files begin.
+- New events are never compressed right away, so a write takes as long as before. Run the command again now and then.
+- `check` reads the whole history, or a snapshot if you name its folder, and fails if anything is missing or changed.
+- With `--all`, each of these goes through the histories of all your worktrees, also of those that are gone.
 
 ### What stays on disk
 

@@ -324,10 +324,38 @@ fn a_history_with_one_file_for_all_payloads_answers_the_same_and_can_go_back() {
     let safe = tmp.path().join("safe");
     fs::DirBuilder::new().mode(0o700).create(&safe).unwrap();
     let copy = PathBuf::from(read(&repo, &["snapshot", safe.to_str().unwrap()]).trim());
-    assert!(!copy.join("ends").exists() && copy.join("tip").exists());
     // Only the hint at the end names the copy.
     let but_last = |text: &str| text.trim_end().rsplit_once('\n').unwrap().0.to_owned();
-    assert_eq!(but_last(&read(&repo, &["replay", copy.to_str().unwrap()])), but_last(&shown.1));
+    let same = |copy: &Path| assert_eq!(but_last(&read(&repo, &["replay", copy.to_str().unwrap()])), but_last(&shown.1));
+    same(&copy);
+
+    // Whole blocks of 64 KB of events get compressed. All answers stay the same, also from a copy.
+    let many = |name: &str| for n in 0..3 { append(&format!("{name}{n}{}", "x".repeat(900))); };
+    many("before");
+    let event = |n: u32| serde_json::json!({"source": "many", "key": n.to_string(), "kind": "Noted", "version": 1, "inputs": [], "data": {"n": n}});
+    let batch = serde_json::Value::Array((0..600).map(event).collect()).to_string();
+    let mut child = itl(&repo, &["events", "append"]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
+    child.stdin.take().unwrap().write_all(batch.as_bytes()).unwrap();
+    assert!(child.wait().unwrap().success());
+    let shown = (changes(), read(&repo, &["replay"]), read(&repo, &["show"]));
+    let same = |copy: &Path| assert_eq!(but_last(&read(&repo, &["replay", copy.to_str().unwrap()])), but_last(&shown.1));
+    assert!(read(&repo, &["history", "pack"]).contains("1 part compressed") && read(&repo, &["history"]).contains("is there twice"));
+    assert!(!read(&repo, &["history", "pack", "--free"]).contains("twice"));
+    assert_eq!((changes(), read(&repo, &["replay"]), read(&repo, &["show"])), shown);
+    assert!(read(&repo, &["history", "check"]).starts_with("Everything is there and unchanged"));
+    fs::remove_dir_all(&copy).unwrap();
+    let copy = PathBuf::from(read(&repo, &["snapshot", safe.to_str().unwrap()]).trim());
+    same(&copy);
+    assert!(read(&repo, &["history", "check", copy.to_str().unwrap()]).contains("1 compressed part"));
+    let pack = fs::read_dir(&copy).unwrap().map(|file| file.unwrap().path()).find(|path| path.file_name().unwrap().to_string_lossy().starts_with("pack-")).unwrap();
+    let mut bytes = fs::read(&pack).unwrap();
+    let middle = bytes.len() / 2;
+    bytes[middle] ^= 1;
+    fs::write(&pack, bytes).unwrap();
+    let damaged = itl(&repo, &["history", "check", copy.to_str().unwrap()]).output().unwrap();
+    assert!(!damaged.status.success() && String::from_utf8_lossy(&damaged.stderr).contains(pack.file_name().unwrap().to_str().unwrap()));
+    // All histories of this person: only this one here.
+    assert_eq!(read(&repo, &["history", "check", "--all"]).lines().count(), 1);
     read(&repo, &["history", "downgrade"]);
     assert_eq!((changes(), read(&repo, &["replay"]), read(&repo, &["show"])), shown);
     append("c");

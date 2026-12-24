@@ -1,5 +1,5 @@
 use super::*;
-use crate::{lookup::tests::{agree, copy, event, folder, id, read, reader, writer, Temp}, switch::{downgrade, state_of, upgrade}, Known, Store, APPLICATION, STOP};
+use crate::{lookup::tests::{agree, copy, event, folder, id, read, reader, writer, Temp}, upkeep::{downgrade, state, upgrade}, Known, Store, APPLICATION, STOP};
 use std::{path::PathBuf, time::Duration};
 
 /// A history in the second format with this many events, and the same ID for its folder everywhere.
@@ -152,7 +152,7 @@ fn a_history_changes_its_format_and_nothing_else() {
     for n in 0..4 { event(&dir, 10 + n).unwrap(); }
     let first = bytes(&dir, "events");
     let head = reader(&dir).head().unwrap().clone();
-    let format = |dir: &Path| state_of(dir).unwrap().format.unwrap();
+    let format = |dir: &Path| state(dir).unwrap().format.unwrap();
     let interrupted = |change: fn(&Path) -> Result<Head>, dir: &Path, point: &'static str| {
         STOP.set(Some(Box::new(move |reached| if reached == point { Err(rows::Trouble::Busy) } else { Ok(()) })));
         assert!(change(dir).is_err());

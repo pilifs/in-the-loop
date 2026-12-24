@@ -1,6 +1,6 @@
 //! Take a private copy while cooperating writers continue to append.
 //! Only a complete, verified copy gets the stream name.
-use super::{fresh, location, payload::{self, Payloads}, private, Access, Captured, Result, Store, Tip};
+use super::{fresh, location, payload::{self, Payloads}, private, Access, Captured, Ends, Result, Store, Tip, PARTS};
 use itl_engine::journal::{self, Head};
 use itl_standard::{project, Archive, Index};
 use std::{
@@ -17,36 +17,60 @@ struct SnapshotSource {
     stream: String,
     journal: Captured,
     payloads: Payloads,
+    /// In the second format, the packs and how far the files go.
+    ends: Option<(Ends, Vec<File>)>,
 }
 
 impl SnapshotSource {
     fn capture(dir: PathBuf, expected: Option<&str>) -> Result<Self> {
-        let source = Store::lock_live(dir)?;
+        let source = Store::live(dir)?;
         let Access::Reader(journal) = source.access else { return Err("no recorded history".into()); };
         if expected.is_some_and(|pin| pin != journal.head.sha256) {
             return Err("snapshot requires the current head, see itl impact --head".into());
         }
-        Ok(Self { stream: source.stream, journal, payloads: source.payloads })
+        let ends = if source.payloads.file.is_none() { None } else {
+            // Somebody can put packs together as soon as the lock is free.
+            let ends = Ends::load(&source.dir)?;
+            let packs = ends.packs.iter().map(|pack| File::open(source.dir.join(pack.name()))).collect::<io::Result<_>>()?;
+            Some((ends, packs))
+        };
+        Ok(Self { stream: source.stream, journal, payloads: source.payloads, ends })
     }
 
+    /// Copy the history to an empty folder with the name of its stream, and check the copy.
     fn stage(self, dir: &Path) -> Result<Head> {
-        let path = dir.join("events");
-        let mut events = File::options().write(true).create_new(true).mode(0o600).open(&path)?;
-        io::copy(&mut self.journal.reader(), &mut events)?;
-        events.sync_all()?;
-        let archive = journal::history(BufReader::new(File::open(path)?),
-            Archive::identity(&self.stream), Archive, &self.journal.head)?;
+        let new = |name: &str| File::options().write(true).create_new(true).mode(0o600).open(dir.join(name));
+        if let Some((ends, packs)) = &self.ends {
+            for (pack, mut file) in ends.packs.iter().zip(packs) {
+                let mut copy = new(&pack.name())?;
+                io::copy(&mut file, &mut copy)?;
+                copy.sync_all()?;
+            }
+            for (part, source) in PARTS.into_iter().zip([Some(&self.journal), self.payloads.file.as_ref()]) {
+                let mut copy = new(&ends.file(part))?;
+                io::copy(&mut source.ok_or("no file for all payloads")?.reader_at(ends.begin_of(part)), &mut copy)?;
+                copy.sync_all()?;
+            }
+            ends.copy(dir)?;
+        } else {
+            let mut events = new("events")?;
+            io::copy(&mut self.journal.reader(), &mut events)?;
+            events.sync_all()?;
+        }
+        let archive = journal::history(BufReader::new(self.journal.reader()), Archive::identity(&self.stream), Archive, &self.journal.head)?;
         let index = project(&archive, Index)?;
         drop(archive);
         let mut copied = HashSet::new();
         for topic in [payload::DETAIL, payload::APPLICATION] {
             for (_, _, _, digest) in payload::attachments_in(index.state(0).unwrap(), topic, 0..self.journal.head.next) {
-                if copied.insert(digest) {
+                if copied.insert(digest) && self.payloads.place(digest)?.is_none() {
                     payload::save(dir, &self.payloads.load(digest)?)?;
                 }
             }
         }
-        finish_copy(dir, &self.journal.head)?;
+        if self.ends.is_none() { finish_copy(dir, &self.journal.head)?; }
+        File::open(dir)?.sync_all()?;
+        super::upkeep::check_copy(dir.to_owned())?;
         Ok(self.journal.head)
     }
 }
@@ -111,13 +135,15 @@ impl Store {
         let staging = path.join(format!(".itl-snapshot-{}", fresh()?));
         DirBuilder::new().mode(0o700).create(&staging)?;
         let publish = || -> Result<Head> {
-            let head = source.stage(&staging)?;
-            rename_new(&staging, &target)?;
+            let copy = staging.join(target.file_name().ok_or("missing stream ID")?);
+            DirBuilder::new().mode(0o700).create(&copy)?;
+            let head = source.stage(&copy)?;
+            rename_new(&copy, &target)?;
             Ok(head)
         };
-        let head = publish().inspect_err(|_| {
-            let _ = fs::remove_dir_all(&staging);
-        })?;
+        let head = publish();
+        let _ = fs::remove_dir_all(&staging);
+        let head = head?;
         parent.sync_all()?;
         Ok((target, head))
     }

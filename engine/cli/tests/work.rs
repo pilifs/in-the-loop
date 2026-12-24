@@ -15,9 +15,10 @@ fn checkouts_share_work_and_every_failure_stops_the_caller() {
 #[cfg(target_os = "linux")]
 fn a_power_cut_takes_nothing_that_was_confirmed() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
-    let cuts: [(&[&str], bool); 6] = [
+    let cuts: [(&[&str], bool); 7] = [
         (&["write", "--kills", "--fails"], true), (&["init", "rebuild", "restore"], true), (&["write", "--ignore-syncs"], false),
         (&["checkout/first", "checkout/append"], true), (&["one-file/append", "one-file/upgrade", "one-file/downgrade"], true),
+        (&["packed/again"], true),
         (&["checkout/append", "one-file/append", "--ignore-syncs"], false),
     ];
     let start = |args| Command::new("python3").args(["-E", "-s", "-B", "../tools/power_cut.py", env!("CARGO_BIN_EXE_itl"), "--tries", "1", "--threads", "6"])
@@ -40,15 +41,16 @@ fn a_power_cut_takes_nothing_that_was_confirmed() {
     }
 }
 
-/// Every answer has to be right, also if whoever wrote it for others is killed.
+/// Every answer has to be right, also if whoever wrote it for others is killed,
+/// and while somebody compresses the history.
 #[test]
 #[cfg(target_os = "linux")]
 fn a_crowd_of_programs_hears_what_became_of_each_event() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     // Syncs cost nothing in memory, so that there are many answers in a short time.
     let folder = ["/dev/shm", "/tmp"].into_iter().find(|folder| std::path::Path::new(folder).is_dir()).unwrap();
-    let crowds = ["1", "2"].map(|format| Command::new("python3")
-        .args(["-E", "-s", "-B", "../tools/crowd.py", env!("CARGO_BIN_EXE_itl"), "8", "--seconds", "2", "--kill", "30", "--format", format, "--folder", folder])
+    let crowds = [&["1"][..], &["2", "--pack"]].map(|format| Command::new("python3")
+        .args(["-E", "-s", "-B", "../tools/crowd.py", env!("CARGO_BIN_EXE_itl"), "8", "--seconds", "2", "--kill", "30", "--folder", folder, "--format"]).args(format)
         .stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().expect("run crowd.py"));
     for crowd in crowds {
         let done = crowd.wait_with_output().unwrap();

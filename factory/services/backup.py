@@ -37,6 +37,7 @@ STAGING = ".itl-backup-"
 ID = re.compile("[0-9a-f]{64}")
 DAYS = 14                     # the newest days that keep their copy, besides the first copy of every month
 LATE = timedelta(days=2)
+BLOCK = {"events": 64 << 10, "payloads": 4 << 20}    # how much itl compresses at once
 
 
 def state() -> Path:
@@ -107,13 +108,12 @@ def held(folder: Path, how=fcntl.LOCK_SH):
         os.close(fd)
 
 
-def ends(folder: Path) -> dict:
+def ends(tip: bytes, slots: bytes) -> dict:
     """How far the growing files of a journal count, if it is in itl's second format. Its file `ends` has two slots, and a
     power cut can have torn one of them. See engine/local/src/ends.rs."""
     found = []
-    with contextlib.suppress(FileNotFoundError, ValueError, AttributeError):
-        if json.loads((folder / "tip").read_bytes()).get("this history needs a newer itl") == 2:
-            slots = (folder / "ends").read_bytes()
+    with contextlib.suppress(ValueError, AttributeError):
+        if json.loads(tip).get("this history needs a newer itl") == 2:
             for slot in (slots[:4096].rstrip(b"\0"), slots[4096:].rstrip(b"\0")):
                 text = slot.partition(b'"tip":')[2][:-1]
                 if hashlib.sha256(text).hexdigest().encode() in slot:
@@ -121,9 +121,25 @@ def ends(folder: Path) -> dict:
     return max(found, key=lambda tip: tip["turn"], default={})
 
 
+def known(folder: Path) -> dict:
+    """The confirmed ends of a journal's folder."""
+    with contextlib.suppress(FileNotFoundError):
+        return ends((folder / "tip").read_bytes(), (folder / "ends").read_bytes())
+    return {}
+
+
+def growing(ends: dict) -> dict[str, int]:
+    """The files that go on where the packs end, and how many bytes of each count. See engine/local/src/pack.rs."""
+    sizes, packs = {}, ends.get("packs")
+    for part, block in BLOCK.items():
+        begin = packs[-1][part] * block if packs else 0
+        sizes[f"{part}-{begin}" if begin else part] = ends[part] - begin
+    return sizes
+
+
 def events(folder: Path) -> int:
     """How many events a journal says it has."""
-    return (ends(folder) or json.loads((folder / "tip").read_bytes()))["head"]["next"]
+    return (known(folder) or json.loads((folder / "tip").read_bytes()))["head"]["next"]
 
 
 def pack(tar: tarfile.TarFile, itl: Path) -> None:
@@ -148,17 +164,20 @@ def pack(tar: tarfile.TarFile, itl: Path) -> None:
             # Writers give up after two seconds. But the journal only grows, so it is enough to see where it ends. A new
             # one has neither file yet.
             with held(folder):
-                files = [path.open("rb") for path in map(folder.joinpath, ("tip", "events", "payloads")) if path.exists()]
+                counts = known(folder)
+                sizes = growing(counts) if counts else {}
+                # Packs never change, but itl can put several together into a new one as soon as the lock is free.
+                own = ["tip", *(sizes or ["events"]), *(f"pack-{pack['sha256']}" for pack in counts.get("packs", ()))]
+                files = [path.open("rb") for path in map(folder.joinpath, own) if path.exists()]
                 parts = [tar.gettarinfo(arcname=name(Path(file.name)), fileobj=file) for file in files]
                 # What follows the confirmed end can still be cut. And the file that says where it is changes in place.
-                known = ends(folder)
                 for part in parts:
-                    part.size = min(part.size, known.get(Path(part.name).name, part.size))
+                    part.size = min(part.size, sizes.get(Path(part.name).name, part.size))
                 add(folder / "ends")
             for part, file in zip(parts, files):
                 with file:
                     tar.addfile(part, file)
-            add(*(path for path in sorted(folder.iterdir()) if path.name not in ("queue", "tip", "events", "payloads", "ends")))
+            add(*(path for path in sorted(folder.iterdir()) if path.name not in ("queue", "ends", *own)))
         else:
             add(folder, *sorted(folder.rglob("*")))
 
@@ -207,20 +226,23 @@ def unreadable(root: Path, copy: Path) -> list[str]:
 
 
 def shrunk(last: Path, copy: Path) -> list[str]:
-    """Journals only grow. So each one in the last good copy has to be here too, and to begin with the same bytes."""
-    lost = []
+    """Journals only grow. So each one in the last good copy has to be here too, and to go on from where that one ended.
+    Its head there is a digest of all that came before."""
+    then, lost, gone = {}, [], f"gone since the last good copy, {last.name}"
     with tarfile.open(last) as tar:
         for part in tar:
-            now, what = copy / part.name, Path(part.name).parent.name[:8]
-            grows = Path(part.name).match("itl/*/events") and ID.fullmatch(now.parent.name)
-            if not grows and not Path(part.name).match("itl/repositories/*/home"):
-                continue
-            if not now.exists():
-                lost.append(f"{what}: gone since the last good copy, {last.name}")
-            elif grows:
-                with tar.extractfile(part) as old, now.open("rb") as file:
-                    if any(file.read(len(block)) != block for block in iter(lambda: old.read(1 << 20), b"")):
-                        lost.append(f"{what}: no longer begins as in the last good copy, {last.name}")
+            path = Path(part.name)
+            if path.match("itl/*/*") and path.name in ("tip", "ends") and ID.fullmatch(path.parent.name):
+                then.setdefault(path.parent, {})[path.name] = tar.extractfile(part).read()
+            if path.match("itl/repositories/*/home") and not (copy / path).exists():
+                lost.append(f"{path.parent.name[:8]}: {gone}")
+    for journal, files in sorted(then.items()):
+        head = (ends(files["tip"], files.get("ends", b"")) or json.loads(files["tip"]))["head"]
+        now, what = copy / journal, journal.name[:8]
+        if not (now / "tip").exists():
+            lost.append(f"{what}: {gone}")
+        elif head["next"] and asked(["itl", "events", "changes", "--after", head["sha256"], "--groups", "1", "--offline", str(now)], copy, copy):
+            lost.append(f"{what}: no longer goes on from the last good copy, {last.name}")
     return lost
 
 

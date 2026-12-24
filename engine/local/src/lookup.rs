@@ -7,7 +7,8 @@
 //! came before was checked when its rows were made. A full read, a snapshot
 //! and a backup check all of it again.
 use super::{
-    commit, payload::{self, ChangedPayload, Payloads}, rows::{self, Layers, Line, Listing, Pair, Trouble}, Access, Captured, Ends, Known, Result, Store, Tip,
+    commit, payload::{self, ChangedPayload, Digest, Payloads}, rows::{self, Layers, Line, Listing, Pair, Trouble},
+    Access, Captured, Ends, Known, Part, Result, Store, Tip,
 };
 use itl_engine::{journal::{segments::Group, tail::{self, Groups}, Head}, Event};
 use itl_standard::{apply, Agent, Archive, Decision, Fact, Id, Invocation, Oid, Outcome, Present, Record, Source};
@@ -182,8 +183,16 @@ impl Past {
             self.absorb(line);
         }
         if self.end != journal.length { return Err(Trouble::Journal("it goes on after its head".into())); }
-        if !brought.is_empty() { return Err(Trouble::Rows("they lack payloads".into())); }
+        // Some of them had files of their own until now, see [Lookup::adopt].
+        if !brought.is_empty() { self.learn(brought); }
         Ok(self)
+    }
+
+    /// Take in rows that no group brought.
+    fn learn(&mut self, rows: Changed) {
+        let line = Line { from: self.end, end: self.end, head: self.head.clone(), rows: pairs(rows) };
+        self.late.push(line.clone());
+        self.absorb(line);
     }
 
     /// Where the payloads are that the rows do not know yet.
@@ -215,7 +224,7 @@ impl Past {
     fn absorb(&mut self, line: Line) {
         self.layers.get_mut().add(line.rows);
         self.lines += 1;
-        (self.from, self.end, self.head) = (line.from, line.end, line.head);
+        if line.end > line.from { (self.from, self.end, self.head) = (line.from, line.end, line.head); }
     }
 
     fn cell<T: DeserializeOwned>(&self, key: &str) -> rows::Result<Option<T>> {
@@ -467,6 +476,11 @@ pub(super) fn known(dir: &Path) -> Option<Head> {
     Some(Line::follow(&log, end).last().map_or(head, |(line, _)| line.head))
 }
 
+/// The groups of a history that this process may write to.
+fn journal(dir: &Path, ends: Option<&Ends>, head: Head) -> Result<Captured> {
+    match ends { Some(ends) => ends.part(dir, Part::Events), None => Captured::open(&dir.join("events"), head) }
+}
+
 /// Remove the rows. The next command makes them again.
 pub(super) fn forget(dir: &Path) -> Result<()> {
     match fs::remove_dir_all(made(dir)) {
@@ -483,19 +497,19 @@ impl Lookup {
     /// The same for what cannot be recorded later. It waits longer for others.
     pub fn patient_writer(root: &Path) -> Result<Self> { Self::add_to(super::location(root, true)?, super::PATIENT) }
 
-    fn add_to(dir: PathBuf, wait: Duration) -> Result<Self> { Self::adding(Store::open(dir, true, wait)?, None) }
+    pub(super) fn add_to(dir: PathBuf, wait: Duration) -> Result<Self> { Self::adding(Store::open(dir, true, wait)?, None) }
 
     /// Go on from what this process knows if nobody else has written since.
     pub(super) fn adding(store: Store, kept: Option<Self>) -> Result<Self> {
         let Store { dir, stream, lock, access, payloads, .. } = store;
         let Access::Writer { head, ends } = access else { return Err("no writer".into()) };
-        if let Some(kept) = kept.filter(|kept| head.as_ref() == Some(&kept.past.head) && kept.past.current()) {
+        if let Some(kept) = kept.filter(|kept| head.as_ref() == Some(&kept.past.head) && kept.ends == ends && kept.past.current()) {
             return Ok(Self { lock, ends, ..kept });
         }
         let payloads = Rc::new(payloads);
         let past = match head {
             Some(head) => {
-                let journal = Rc::new(Captured::open(&dir.join("events"), head)?);
+                let journal = Rc::new(journal(&dir, ends.as_ref(), head)?);
                 Past::load(&dir, &stream, journal.clone(), payloads.clone()).and_then(Past::follow)
                     .or_else(|_| Past::replay(&dir, &stream, journal, payloads))?
             }
@@ -522,6 +536,27 @@ impl Lookup {
         // mind if this command may not write there.
         if lookup.past.behind() { let _ = Self::add_to(dir, Duration::ZERO); }
         Ok(Some(lookup))
+    }
+
+    /// Whether the rows say what follows from the history. Wrong ones are removed.
+    pub(super) fn rows_agree(dir: &Path) -> Result<bool> {
+        let Store { stream, lock, access: Access::Reader(journal), payloads, .. } = Store::live(dir.to_owned())? else { return Ok(true) };
+        let (journal, payloads) = (Rc::new(journal), Rc::new(payloads));
+        let found = Past::load(dir, &stream, journal.clone(), payloads.clone());
+        drop(lock);
+        // Where there are none yet, none can be wrong.
+        if !made(dir).join("tip").exists() { return Ok(true); }
+        let all = |past: Past| -> Result<Vec<(String, String)>> {
+            let layers = past.layers.into_inner();
+            let rows = layers.all()?.map(|row| row.map(|(key, cell)| (key, cell.map_or(String::new(), |cell| cell.get().to_owned())))).collect::<rows::Result<_>>()?;
+            Ok(rows)
+        };
+        let agree = match found.and_then(Past::follow).map_err(Into::into).and_then(all) {
+            Ok(rows) => rows == all(Past::replay(dir, &stream, journal, payloads)?)?,
+            Err(_) => false,
+        };
+        if !agree { let _ = fs::remove_file(made(dir).join("tip")); }
+        Ok(agree)
     }
 
     /// Open a private copy, without its rows. This checks all of it.
@@ -575,6 +610,26 @@ impl Lookup {
         Ok(head)
     }
 
+    /// Move payloads that still have files of their own to the file for all of them. The files stay.
+    pub(super) fn adopt(&mut self, digests: &[Digest]) -> Result<()> {
+        let (past, Some(ends)) = (&self.past, &self.ends) else { return Err("this history has no file for all payloads".into()) };
+        let (mut bytes, mut rows) = (Vec::new(), Changed::new());
+        for digest in digests {
+            let key = keys::payload(*digest);
+            if past.cell::<u64>(&key)?.is_some() { continue; }
+            put(&mut rows, key, &(ends.payloads + bytes.len() as u64));
+            bytes.extend(tail::sealed(&payload::load(&past.dir, *digest)?)?);
+        }
+        if rows.is_empty() { return Ok(()); }
+        let ends = ends.commit(&past.dir, &[], &bytes, &past.head)?;
+        put(&mut rows, keys::PAYLOADS.into(), &ends.payloads);
+        self.past.payloads = Rc::new(Payloads::second(&self.past.dir, &ends)?);
+        self.ends = Some(ends);
+        self.past.learn(rows);
+        self.settle();
+        Ok(())
+    }
+
     /// Write all groups that are prepared. Drop the handle if this fails, since the next writer has to look what is there.
     pub fn confirm(&mut self) -> Result<()> {
         let ready = std::mem::take(&mut self.ready);
@@ -592,7 +647,7 @@ impl Lookup {
                 self.past.payloads = Rc::new(Payloads::second(dir, ends)?);
             }
         }
-        self.past.journal = Some(Rc::new(Captured::open(&dir.join("events"), head.clone())?));
+        self.past.journal = Some(Rc::new(journal(dir, self.ends.as_ref(), head.clone())?));
         self.settle();
         Ok(())
     }

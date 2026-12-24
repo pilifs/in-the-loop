@@ -6,6 +6,7 @@ It has no CLI or provider dependency. Use it from a separate Rust program with t
 - `Store::read(root)` verifies a worktree's history and exposes `view()` without creating files.
 - `Store::offline(directory)` opens an existing recording using the directory name as stream ID.
 - `Store::save_simulation(directory, recording)` saves a synthetic in-memory journal under a trusted parent. The new directory name must match its stream. A partial export can remain on interruption. The [demo](../cli/README.md#try-a-review-in-your-browser) reads the saved archive back through the ordinary offline reader.
+- `upkeep::{upgrade, pack, free, check, state}` and the way back take the folder of a history, see `Store::location(root)`.
 - `Store::snapshot(root, destination, expected)` returns the private copy's directory and journal head. Pass `Some(head)` to require that exact current head, or `None` to take the latest one.
 - `Store::read_history(root)` and `Store::offline_history(directory)` release the shared lock after capture, then verify the archive in one pass without building the default view. Start here for a custom projection.
 - `Store::read_with_history(root)` and `Store::offline_with_history(directory)` preserve the verified groups alongside the pinned view. Use `store.attachments_in(topic, start..end)` to read one interval from the ordered extension index.
@@ -85,7 +86,7 @@ group where it ends. A command reads a few of them in [sorted tables](src/rows.r
 - The last group that the rows know is read back in full, and so is everything after it, also what an older `itl` wrote.
 - A record is read from its group in the journal, and a payload is checked against its digest.
 - A group further back is only checked if something reads it. Every full read checks all of them, and so do
-  `itl replay`, a snapshot and the daily backup.
+  `itl replay`, `itl history check`, a snapshot and the daily backup.
 
 The rows are never part of a snapshot. You can delete the folder at any time. The next command makes it again.
 `itl run` with `--once`, `--request`, `--context-from`, `--uses` or `--input` replays the history first, and so do
@@ -133,7 +134,28 @@ torn slot leaves the one before it.
 - The tip only says that a newer `itl` is needed, in a way that all older versions refuse. It gets its name after
   everything else is ready. The first write in the new format syncs that name once more, since whoever switched can have
   been stopped before that.
-- Payload files from before stay where they are. A snapshot is always in the first format.
+- Payload files from before stay where they are until they get [packed](#compressed-parts).
+
+### Compressed parts
+
+[`itl history pack`](../cli/README.md#compress-what-is-old) compresses `events` in blocks of 64 KB and `payloads` in blocks
+of 4 MB, with Zstandard. Payloads repeat each other a lot, and with small blocks they would take more than twice the space.
+[`pack.rs`](src/pack.rs) has the format.
+
+- **A pack** holds a run of blocks from both files, and a table with the place and digest of each. Its name is the digest of
+  that table. So it never changes, and a copy of a damaged one can come from any backup.
+- `ends` lists the packs. The part that isn't in one goes on in a file like `events-65536`, whose name says where it begins.
+  All offsets stay the same, so heads, rows and readers don't notice.
+- **Packing needs the lock only at the end,** for new files with the few bytes that no whole block has. What is confirmed
+  never changes, so it is read, compressed and compared before that. Both slots of `ends` name the new files before
+  anything goes away.
+- Only one command at a time switches, packs, frees or checks a history, with the lock `upkeep.lock`. Two that pack at once
+  could otherwise remove what the other has just made.
+- A reader that comes late looks up the new list if a pack is gone, since another one has the same blocks. A new pack takes
+  in those before it that are not much larger. So there are only a few at any size.
+- A payload from the first format moves to `payloads` first, in the order in which the history names it.
+- **A full check** (`itl history check`) reads every group, payload and pack, and compares the rows with new ones. The
+  daily backup of this machine also replays each journal that it has copied.
 
 ### Many programs that write at once
 

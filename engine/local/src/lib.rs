@@ -16,16 +16,17 @@ mod ends;
 use ends::Ends;
 mod lookup;
 pub use lookup::{hook_launches, Lookup};
+mod pack;
+use pack::{Packs, Part, PARTS};
 mod rows;
 mod snapshot;
 pub mod work;
 mod payload;
 use payload::Payloads;
 pub use payload::{DETAIL, APPLICATION, MissingPayload, PAYLOAD_LIMIT};
-mod switch;
+pub mod upkeep;
 mod waiting;
 pub use waiting::Together;
-pub use switch::State;
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -293,6 +294,8 @@ struct Captured {
     head: Head,
     file: File,
     length: u64,
+    /// What the file no longer has, and where it begins now.
+    older: Option<(Packs, u64)>,
 }
 
 impl Captured {
@@ -300,15 +303,11 @@ impl Captured {
         let file = File::options().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(path)?;
         let meta = file.metadata()?;
         check_private(&meta, false)?;
-        Ok(Self { head, file, length: meta.len() })
+        Ok(Self { head, file, length: meta.len(), older: None })
     }
 
-    /// In the second format whatever follows the confirmed end does not count.
-    fn until(path: &Path, head: Head, end: u64) -> Result<Self> {
-        let all = Self::open(path, head)?;
-        if all.length < end { return Err(ends::Missing.into()); }
-        Ok(Self { length: end, ..all })
-    }
+    /// Where the file ends now. Others can add to it.
+    fn end(&self) -> io::Result<u64> { Ok(self.file.metadata()?.len() + self.older.as_ref().map_or(0, |(_, begin)| *begin)) }
 
     fn reader(&self) -> Prefix<'_> { self.reader_at(0) }
 
@@ -326,7 +325,10 @@ impl Read for Prefix<'_> {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         let limit = (self.source.length - self.offset).min(buf.len() as u64) as usize;
         if limit == 0 { return Ok(0); }
-        let n = self.source.file.read_at(&mut buf[..limit], self.offset)?;
+        let n = match &self.source.older {
+            Some((packs, begin)) if self.offset < *begin => packs.read_at(&mut buf[..limit], self.offset)?,
+            older => self.source.file.read_at(&mut buf[..limit], self.offset - older.as_ref().map_or(0, |(_, begin)| *begin))?,
+        };
         if n == 0 {
             return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "journal truncated after capture"));
         }
@@ -433,25 +435,34 @@ fn mentions_any(mut input: impl Read, ids: &HashSet<Vec<u8>>) -> io::Result<bool
     }
 }
 
-/// Search the journals of all checkouts for some IDs. Returns how many there were and those with a hit, which can
-/// also be a mere mention. No name of such a folder leads back to its checkout, and some checkouts are gone.
-pub fn mentions(root: &Path, ids: &[Id]) -> Result<(usize, Vec<PathBuf>)> {
-    let ids: HashSet<_> = ids.iter().map(|id| id.to_string().into_bytes()).collect();
-    let (mut searched, mut found) = (0, Vec::new());
+/// The folders with the histories of all checkouts. No name of one leads back to its checkout, and some are gone.
+pub fn histories(root: &Path) -> Result<Vec<PathBuf>> {
+    let mut found = Vec::new();
     for entry in fs::read_dir(state(&root.canonicalize()?)?.1)? {
         let dir = entry?.path();
         let named = dir.file_name().is_some_and(|name| name.len() == 64 && name.as_bytes().iter().all(u8::is_ascii_hexdigit));
+        if named && private(&dir, true).unwrap_or(false) && private(&dir.join("events"), false).unwrap_or(false) { found.push(dir); }
+    }
+    found.sort();
+    Ok(found)
+}
+
+/// Search the journals of all checkouts for some IDs. Returns how many there were and those with a hit, which can
+/// also be a mere mention.
+pub fn mentions(root: &Path, ids: &[Id]) -> Result<(usize, Vec<PathBuf>)> {
+    let ids: HashSet<_> = ids.iter().map(|id| id.to_string().into_bytes()).collect();
+    let (mut searched, mut found) = (0, Vec::new());
+    // One that cannot be read is another checkout's trouble.
+    for dir in histories(root)? {
         let events = dir.join("events");
-        // One that cannot be read is another checkout's trouble.
-        if !named || !private(&dir, true).unwrap_or(false) || !private(&events, false).unwrap_or(false) { continue; }
-        let Ok(file) = File::options().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(events) else { continue };
-        let Ok(meta) = file.metadata() else { continue };
-        if check_private(&meta, false).is_err() { continue; }
-        let Ok(hit) = mentions_any(file.take(meta.len()), &ids) else { continue };
+        let none = Head { next: 0, sha256: String::new() };
+        let open = || match Ends::load(&dir) { Ok(ends) => ends.part(&dir, Part::Events), Err(_) => Captured::open(&events, none.clone()) };
+        // Somebody can replace the files between the two looks.
+        let Ok(journal) = open().or_else(|_| open()) else { continue };
+        let Ok(hit) = mentions_any(journal.reader(), &ids) else { continue };
         searched += 1;
         if hit { found.push(dir); }
     }
-    found.sort();
     Ok((searched, found))
 }
 
@@ -547,13 +558,17 @@ impl Store {
     /// Locate a stream without opening its files, even if replay fails.
     pub fn location(root: &Path) -> Result<PathBuf> { location(root, false) }
 
+    /// The same, but make the folder if there is none yet.
+    pub fn create_location(root: &Path) -> Result<PathBuf> { location(root, true) }
+
     /// Check the permissions a writer needs without creating or recovering a history.
     /// This cannot promise that the journal will verify or that a lock is available.
     pub fn may_write(root: &Path) -> Result<()> {
         let dir = location(root, false)?;
         writable(&dir)?;
-        for (name, mode) in [("writer.lock", libc::W_OK), ("events", libc::R_OK | libc::W_OK), ("tip", libc::R_OK),
-                             ("payloads", libc::R_OK | libc::W_OK), ("ends", libc::R_OK | libc::W_OK)] {
+        let growing = Ends::load(&dir).map_or(PARTS.map(|part| part.name().to_owned()), |ends| PARTS.map(|part| ends.file(part)));
+        let files = [("writer.lock", libc::W_OK), ("tip", libc::R_OK), ("ends", libc::R_OK | libc::W_OK)];
+        for (name, mode) in files.into_iter().chain(growing.iter().map(|name| (name.as_str(), libc::R_OK | libc::W_OK))) {
             let file = dir.join(name);
             if private(&file, false)? { require_access(&dir, &file, mode)?; }
         }
@@ -674,7 +689,7 @@ impl Store {
 
     /// Whether a writer of the second format has left something behind the confirmed ends.
     fn unsettled(&self) -> Result<bool> {
-        let more = |file: &Captured| Ok::<_, io::Error>(file.file.metadata()?.len() > file.length);
+        let more = |file: &Captured| Ok::<_, io::Error>(file.end()? > file.length);
         Ok(match (&self.access, &self.payloads.file) {
             (Access::Reader(journal), Some(payloads)) => more(journal)? || more(payloads)?,
             _ => false,
@@ -715,7 +730,7 @@ impl Store {
                 // Somebody could have been told of what is there.
                 if ends.torn && !write && ends.unsettled(dir)? { return Err(Unfinished.into()); }
                 let payloads = Payloads::second(dir, &ends)?;
-                if !write { return Ok((Access::Reader(Captured::until(&path, ends.head, ends.events)?), payloads)); }
+                if !write { return Ok((Access::Reader(ends.part(dir, Part::Events)?), payloads)); }
                 Ok((Access::Writer { head: Some(ends.head.clone()), ends: Some(ends) }, payloads))
             }
         }
@@ -730,6 +745,10 @@ impl Store {
             Access::Empty | Access::Writer { head: None, .. } => {
                 if revision.is_some() { return Err("unknown revision in empty history".into()); }
                 return Ok((self, None));
+            }
+            Access::Writer { ends: Some(_), .. } => {
+                if revision.is_some() { return Err("cannot write at an earlier revision".into()); }
+                self.history()?
             }
             Access::Writer { head: Some(head), .. } => {
                 if revision.is_some() { return Err("cannot write at an earlier revision".into()); }
@@ -752,10 +771,10 @@ impl Store {
     /// same revision. Open a new reader to include subsequent appends.
     pub fn history(&self) -> Result<History<Archive>> {
         let identity = Archive::identity(&self.stream);
+        let read = |capture: &Captured| journal::history(BufReader::new(capture.reader()), identity, Archive, &capture.head);
         let history = match &self.access {
-            Access::Reader(capture) => {
-                journal::history(BufReader::new(capture.reader()), identity, Archive, &capture.head)?
-            }
+            Access::Reader(capture) => read(capture)?,
+            Access::Writer { ends: Some(ends), .. } => read(&ends.part(&self.dir, Part::Events)?)?,
             Access::Writer { head: Some(head), .. } => {
                 let file = BufReader::new(File::open(self.dir.join("events"))?);
                 journal::history(file, identity, Archive, head)?
@@ -783,9 +802,10 @@ impl Store {
         let mut valid = true;
         self.index.replay(first, &pending, |_, decision, _| valid &= sound(decision))?;
         if !valid { return Err("conflicting or unsupported observation".into()); }
-        let (before, end) = match head {
-            None => begin(&self.dir, &self.stream)?,
-            Some(_) => {
+        let (before, end) = match (head, ends) {
+            (None, _) => begin(&self.dir, &self.stream)?,
+            (_, Some(ends)) => (ends.head.clone(), ends.events),
+            _ => {
                 let writer = self.resume.take().ok_or("missing verified writer")?.resume(self.dir.join("events"))?;
                 (writer.head().clone(), writer.committed_bytes())
             }
