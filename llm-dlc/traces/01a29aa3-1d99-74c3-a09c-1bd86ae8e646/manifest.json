@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-23T23:44:48.023Z",
-  "duration_seconds": 178715,
+  "ended": "2026-12-24T00:01:52.516Z",
+  "duration_seconds": 179740,
   "stats": {
     "turns": 13,
-    "api_calls": 2282,
-    "tool_calls": 4599,
-    "tool_errors": 54,
+    "api_calls": 2329,
+    "tool_calls": 4690,
+    "tool_errors": 56,
     "compactions": 6,
     "peak_context_tokens": 539794,
     "usage": {
-      "input_tokens": 3452994,
-      "output_tokens": 761273,
-      "cache_read_input_tokens": 597593329,
+      "input_tokens": 3501936,
+      "output_tokens": 777822,
+      "cache_read_input_tokens": 616212609,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2254,
-    "Bash": 2178,
-    "apply_patch": 156,
+    "exec": 2301,
+    "Bash": 2219,
+    "apply_patch": 159,
     "sleep": 8,
     "send_message_to_user_async": 3
   },
@@ -127,6 +127,9 @@
     "~/.cache/in-the-loop/spy-proof-outcomes-review/draft/llm-dlc/tools/release_check.py",
     "~/.cache/in-the-loop/spy-proof-outcomes-review/draft/llm-dlc/tools/test_held_results.py",
     "~/.cache/in-the-loop/spy-proof-outcomes-review/draft/llm-dlc/tools/test_release_check.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/up/llm-dlc/tools/release_check.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/up/llm-dlc/tools/test_upstream_results.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/up/llm-dlc/tools/upstream_results.py",
     "~/code/in-the-loop-itl-prealpha-review/engine/cli/README.md",
     "~/code/in-the-loop-itl-prealpha-review/engine/cli/build.rs",
     "~/code/in-the-loop-itl-prealpha-review/engine/cli/src/init.rs",
@@ -194,6 +197,7 @@
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/held_results.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/judged_results.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/release_check.py",
+    "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_brief_queue.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_held_results.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_judged_results.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_performance.py",
@@ -290,24 +294,24 @@
     {
       "index": 6,
       "started": "2026-12-23T21:06:08.413Z",
-      "ended": "2026-12-23T23:44:48.023Z",
+      "ended": "2026-12-24T00:01:52.516Z",
       "turns": 1,
-      "api_calls": 305,
+      "api_calls": 352,
       "usage": {
-        "input_tokens": 362654,
-        "output_tokens": 90795,
-        "cache_read_input_tokens": 68613883,
+        "input_tokens": 411596,
+        "output_tokens": 107344,
+        "cache_read_input_tokens": 87233163,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 371799
+      "peak_context_tokens": 420325
     }
   ],
   "log": {
-    "sha256": "d30b647b4a66cb6ab562ae12b60260343b5fd383017967973633354e6d4902b2",
-    "bytes": 24814968,
-    "lines": 18977,
+    "sha256": "c6130fd959a91363ca2fb1639d033662fa612a40abe0db8b7b22c83934b16843",
+    "bytes": 25244767,
+    "lines": 19360,
     "gzip_bytes": null,
-    "cutId": "bc3b22c94224c3ed3e7df819fc0d8b0b469e692d1d36ef9d459eedd52af4e2f3",
+    "cutId": "96127d37af87cb084adb3cfd3608d606efbb717e26b0a8feffc35f8b5ae64466",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -624,6 +628,14 @@
       "summary": "Match short safety answers to the observation before checkpointing",
       "body": "The writer required a check for a short judgment. The checkpoint could still take a stale or unmarked answer from the case file. Require one answer for this observation before using it for a new finding. Skip the second candidate scan when there are no judgment files.\n\nExercised six checkpoint inputs and seven landing and retry cases in temporary repositories. Twenty focused tests and the writer integration passed. The quick run passed 1,399 tests across 147 targets, all 71 saved replays matched and the guide check was clean.",
       "log_sha256": "d30b647b4a66cb6ab562ae12b60260343b5fd383017967973633354e6d4902b2"
+    },
+    {
+      "change_id": "rrslxsmxkwwvlwwzpooxqoxsoxoolpmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the proof judgment reminder on every domain prompt",
+      "body": "The comparison reminder now goes to every domain session, including product briefs and custom prompts. Keep testing the single-parent ownership text separately and check that setup still gets neither instruction.\n\nReproduced the one remaining failure from the broader proof review run and reran that exact queue test successfully. All 58 quick tests and 77 saved replays passed.",
+      "log_sha256": "c6130fd959a91363ca2fb1639d033662fa612a40abe0db8b7b22c83934b16843"
     }
   ],
   "logs": {
@@ -975,6 +987,15 @@
       "lines": 18977,
       "gzip_bytes": null,
       "cutId": "bc3b22c94224c3ed3e7df819fc0d8b0b469e692d1d36ef9d459eedd52af4e2f3",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "c6130fd959a91363ca2fb1639d033662fa612a40abe0db8b7b22c83934b16843": {
+      "url": null,
+      "bytes": 25244767,
+      "lines": 19360,
+      "gzip_bytes": null,
+      "cutId": "96127d37af87cb084adb3cfd3608d606efbb717e26b0a8feffc35f8b5ae64466",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }
