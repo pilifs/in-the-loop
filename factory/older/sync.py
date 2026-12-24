@@ -2025,10 +2025,15 @@ def process(transcript: Path, redact: Redactor, status: str, live: bool, current
         with perf.phase("seal logs"):
             seal_logs(sid, m, transcript, redact)
     with perf.phase("summary and metrics"):
-        if render or not summary_path(sid).exists():
-            render_summary(sid, m, entries, m.get("workspace") or redact.string(str(REPO)))
-        if render or not metrics_path(sid).exists():
-            write_if_changed(metrics_path(sid), session_metrics(sid, m, entries, redact, subagents))
+        summary, tables = (render or not path(sid).exists() for path in (summary_path, metrics_path))
+        if summary or tables:
+            page = trace_publisher.readable(services(), sid, m, services().traces.trace_reader(bound=services()))
+            if trace_publisher.current_withheld(page):    # there is no page of a log that nobody may read
+                summary = tables = False
+        if summary:
+            render_summary(sid, page, entries, m.get("workspace") or redact.string(str(REPO)))
+        if tables:
+            write_if_changed(metrics_path(sid), session_metrics(sid, page, entries, redact, subagents))
         else:
             perf.count("sessions left for the next rendering")
     return m

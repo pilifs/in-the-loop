@@ -971,6 +971,25 @@ class Cuts(unittest.TestCase):
                     with self.assertRaisesRegex(sync.TraceInputError, "subagent metrics cannot read"):
                         render()
 
+    def test_a_session_s_own_sync_goes_without_a_closed_log_too(self):
+        page = self.source.parent / "page.md"
+        page.write_text("as it was")
+        for shut, render, wanted in ((set(), True, 2), ({"child"}, True, 2), ({"current"}, True, 0), ({"child"}, False, 0)):
+            manifest = {"log": {"sha256": "current"}, "logs": {"current": {}, "child": {}}, "workspace": "/fixture",
+                        "subagents": [{"agent": "kid", "log": {"sha256": "child"}}]}
+            reader = mock.Mock(withheld=mock.Mock(side_effect=lambda sid, sha, logs: "closed to readers" if sha in shut else None))
+            services = replace(sync.services(), traces=replace(sync.services().traces, trace_reader=lambda bound: reader))
+            with self.subTest(shut=shut, render=render), mock.patch.multiple(
+                    sync, services=lambda: services, load_manifest=mock.Mock(return_value={}), sid_of=mock.Mock(return_value="one"),
+                    sync_session=mock.Mock(return_value=("one", manifest, [], [])), has_jj=mock.Mock(return_value=False), finalize_logs=mock.DEFAULT,
+                    seal_logs=mock.DEFAULT, summary_path=lambda sid: page, metrics_path=lambda sid: page, write_if_changed=mock.DEFAULT,
+                    render_summary=mock.DEFAULT, session_metrics=mock.DEFAULT) as made:
+                self.assertIs(sync.process(self.source, self.policy, "open", False, False, render=render), manifest)
+                pages = [call.args[1] for name in ("render_summary", "session_metrics") for call in made[name].call_args_list]
+                self.assertEqual(len(pages), wanted)
+                self.assertTrue(all(bool(p["logs"]["child"].get("withdrawn")) == ("child" in shut) for p in pages))
+                self.assertEqual((reader.withheld.called, manifest["logs"]), (render, {"current": {}, "child": {}}))
+
     def test_maintenance_skips_idle_drains_private_transfer_and_metrics_waits_for_unassembled_cut(self):
         with Ledger(self.source.parent / "maint.sqlite") as ledger:
             authority = mock.Mock()
