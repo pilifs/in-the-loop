@@ -90,6 +90,10 @@ class Reports(unittest.TestCase):
         self.assertNotIn("does not have the change yet", changed)
         self.assertIn("````\n```\n````", "\n".join(upstream.fenced("```")))
 
+    def test_a_release_of_many_jars_is_named_by_the_one_it_is_about(self):
+        many = {f"org.acme:{name}:7.1.0": "ab" for name in ("aop", "beans", "widgets", "zoo")}
+        self.assertIn("Seen with `org.acme:widgets:7.1.0` and `org.acme:aop:7.1.0` and 2 more of its JARs on JDK", self.written(release({"jars": many})))
+
     def test_a_form_is_filled_in_where_the_project_has_one(self):
         cards = {"owners": {"acme": {"security": "https://acme.org/security"}}, "projects": {"acme/gears": {"reports": "https://jira.acme.org/GEARS"}}}
         widgets, gears = (upstream.card(cards, f"https://github.com/{name}/pull/7") for name in ("Acme/Widgets", "acme/gears"))
@@ -240,6 +244,20 @@ class ACheckout(sample.Published):
                     upstream.report(self.root, ready)
             shutil.rmtree(self.root / case / "runs")
             (self.root / case / "judgments.json").unlink()
+
+    def test_things_with_one_cause_are_one_line_from_the_start(self):
+        (self.root / upstream.release_check.CARDS).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / upstream.release_check.CARDS).write_text('{"projects": {}}')
+        folder = self.root / "verification/noticed/acme/widgets"
+        folder.mkdir(parents=True)
+
+        def shown(**causes):
+            things = [{"name": name, "outcome": "report", **({"sameAs": cause} if cause else {})} for name, cause in causes.items()]
+            (folder / "judgments.json").write_text(json.dumps({"schema": judged.SCHEMA, "noticed": things}))
+            return {row["claim"]: row["alike"] for row in upstream.results(self.root) if row["id"].startswith("NT-")}
+        self.assertEqual(shown(first=None, second="first", third="first"), {"first": 2})
+        self.assertEqual(shown(first=None, second="unknown"), {"first": 0, "second": 0})
+        self.assertEqual(shown(first="second", second="first"), {"first": 0, "second": 0}, "nobody disappears behind a circle")
 
     def test_a_case_without_a_public_comparison_needs_review_and_a_link_cannot_supply_a_program(self):
         self.write("plan.json", {"claims": self.claims})

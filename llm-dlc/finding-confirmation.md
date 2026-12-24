@@ -194,14 +194,16 @@ anything. The user reports a result or decides against it, and notes that at the
 python3 llm-dlc/tools/review_candidates.py choice ID reported --issue URL --why TEXT    # or declined, handled, pending
 ```
 
-## Something that is no result of a case
+## Older proofs and examples
 
-An older proof or an example has no `judgments.json`. `inspect` shows what is known about it. For a file, give its full
-revision and the claim. Then write [the whole record](tools/finding_reports.py), shaped like one of the
+They have no `judgments.json`. If one of them shows something worth telling, write it
+[beside the claims](#what-you-noticed-beside-the-claims) in the folder of its project.
+
+Only a statement about the old result itself still takes [the whole record](tools/finding_reports.py). `inspect` shows what
+is known about it. For a file, give its full revision and the claim. Shape the record like one of the
 [first judgments](../verification/experiments/finding-confirmation/pilot.json), add `attack`, and check it with `preview`.
 
 ```sh
-python3 llm-dlc/tools/review_candidates.py worklist --json          # every result without a judgment
 python3 llm-dlc/tools/review_candidates.py inspect ID               # or --rev COMMIT --source PATH --claim CLAIM
 python3 llm-dlc/tools/review_candidates.py preview FILE --output NEW_FOLDER_OUTSIDE_THE_CHECKOUT
 python3 llm-dlc/tools/review_candidates.py record NEW_FOLDER_OUTSIDE_THE_CHECKOUT/request.json

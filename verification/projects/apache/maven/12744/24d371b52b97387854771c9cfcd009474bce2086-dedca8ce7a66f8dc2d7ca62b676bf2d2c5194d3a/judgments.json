@@ -27,7 +27,7 @@
     "issues": [],
     "fixes": []
    },
-   "release": "Not run on a release. On 2026-12-24 the main branch and maven-4.0.x still called it in transformNonPom only. The measurement used made-up artifacts and not slf4j.",
+   "release": "I ran the whole Maven built from the merge, and Maven 3.10.0 for the project that depends on the library. The dependencies were made-up ones in place of slf4j. No release was run. On 2026-12-24 the main branch and maven-4.0.x still called it in transformNonPom only.",
    "steps": "Take a JAR project with this in its pom.xml (model version 4.1.0), and install it with Maven 4:\n\n```xml\n<profiles>\n  <profile>\n    <id>plain</id>\n    <activation><packaging>jar</packaging></activation>\n    <dependencies>\n      <dependency>\n        <groupId>org.slf4j</groupId>\n        <artifactId>slf4j-api</artifactId>\n        <version>2.0.17</version>\n      </dependency>\n    </dependencies>\n  </profile>\n</profiles>\n```\n\nThe installed POM still has the profile, and a Maven 3 project that depends on it doesn't get the dependency. With `-Dmaven.consumer.pom.flatten=true` the dependency stands in the main part of the POM.",
    "seen": "ee4f3ffb9003"
   },

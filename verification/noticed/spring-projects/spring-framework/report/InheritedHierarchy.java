@@ -17,15 +17,13 @@ public class InheritedHierarchy {
     @Configuration
     static class Child { }
 
+    @ContextHierarchy({@ContextConfiguration(classes = Parent.class, name = "parent"), @ContextConfiguration(classes = Child.class, name = "child")})
     static class Direct {
-        @ContextHierarchy({@ContextConfiguration(classes = Parent.class, name = "parent"), @ContextConfiguration(classes = Child.class, name = "child")})
-        static class Test {
-            @TestBean(contextName = "parent")
-            Number answer;
+        @TestBean(contextName = "parent")
+        Number answer;
 
-            static Number answer() {
-                return 42;
-            }
+        static Number answer() {
+            return 42;
         }
     }
 
@@ -42,8 +40,8 @@ public class InheritedHierarchy {
     }
 
     public static void main(String[] args) throws Exception {
-        var direct = new Direct.Test();
-        new TestContextManager(Direct.Test.class).prepareTestInstance(direct);
+        var direct = new Direct();
+        new TestContextManager(Direct.class).prepareTestInstance(direct);
         System.out.println("@ContextHierarchy on the test: " + direct.answer);
         try {
             var inherited = new Inherited();

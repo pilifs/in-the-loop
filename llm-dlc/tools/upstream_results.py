@@ -122,18 +122,20 @@ def written(row: dict, answers: dict, release: dict | None, program: str | None,
     number = "#" + row["url"].rsplit("/", 1)[1]
     since = {"introduced": f"It came with {number}.", "pre-existing": f"It was the same before {number}, where I noticed it.",
              "proposal-only": f"It is in {number}, which is still open."}.get(answers.get("origin") or judged.origin(row), f"It concerns {number}.")
-    build = f"a build of {number} (`{row['revisions']['fix'][:12]}`)" if row["revisions"] else ""
+    build = f"a build of {number} (`{row['revisions'].get('fix', '')[:12]}`)"
     version = re.match(r"[0-9]+([.][0-9]+){0,2}", jdk) if isinstance(jdk, str) else None
     environment = f" on JDK {version[0]}" if version else ""
     if program is None:
-        lines = [answers["why"], "", (f"Seen with {build}{environment}. " if build else "") + since, ""]
+        # The steps of a noticed thing say themselves what they were tried on.
+        lines = [answers["why"], "", (f"Seen with {build}{environment}. " if row.get("kind") != judged.NOTICED else "") + since, ""]
         if note := answers.get("release"):
             lines += [note, ""]
         lines += [answers["steps"], ""]
     else:
         ran, shows = seen(row, answers, release)
-        own, name = release.get("artifact", "").rpartition(":")[0], Path(answers["program"]).name    # its dependencies stand in the release check
-        jars = " and ".join(f"`{jar}`" for jar in sorted(release.get("jars", {})) if jar.startswith(own + ":"))
+        artifact, name = release.get("artifact", ""), Path(answers["program"]).name    # its dependencies stand in the release check
+        own = sorted((jar for jar in release.get("jars", {}) if jar.startswith(artifact.rpartition(":")[0] + ":")), key=lambda jar: (not jar.startswith(artifact + ":"), jar))
+        jars = " and ".join([f"`{jar}`" for jar in own[:2]] + ([f"{len(own) - 2} more of its JARs"] if own[2:] else []))
         published = shows is ran.get("release")
         lines = [answers["why"], "", f"Seen with {jars if published else build}{environment}. {since}", "",
                  f"This program, run with `java -cp JARS {name}`,", *fenced(program, "java"), "prints:", *fenced(shows["output"] or "(nothing)")]
@@ -255,6 +257,13 @@ def results(root: Path) -> list[dict]:
         about = of_case(root, case, rows)
         out += [result(root, case, row, about) for row in rows]
     out = [{**row, "card": card(cards, row["url"])} for row in out + beside(root, holds)]
+    # What names another one as its cause stands behind it from the start, and not only once a landing has recorded the group.
+    named, rows = {(row["case"], row["claim"]): row for row in out}, {row["id"]: row for row in out}
+    for row in out:
+        cause = row["parts"][1].get("sameAs")
+        first = (named.get((row["case"], cause)) or rows.get(cause)) if isinstance(cause, str) else None
+        if first and first is not row and not first["parts"][1].get("sameAs"):
+            row["of"] = first["id"]
     alike = Counter(row["of"] for row in out)
     return sorted(({**row, "alike": alike[row["id"]] - 1} for row in out if row["of"] == row["id"]), key=lambda row: row["strength"])
 
