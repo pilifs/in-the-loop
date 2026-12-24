@@ -72,15 +72,15 @@
       }
     },
     {
-      "row": "A2-rebuilt-inputs",
+      "row": "A2-landed-tests",
       "override": {
-        "title": "A2: rebuilt-inputs on the prepared inputs",
+        "title": "A2: landed-tests on the prepared inputs",
         "case": "A2",
-        "description": "A task of the setup proof-01-arithmetic (request verification/setups/proof-01-arithmetic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d353a3d44d15fa3373a39d04165d3b13d1b8e7f4bfd2ce23be299a8decb1c814.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
-        "purpose": "build",
+        "description": "A task of the setup proof-01-arithmetic (request verification/setups/proof-01-arithmetic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
         "needs": [
           {
-            "readiness": "d353a3d44d15fa3373a39d04165d3b13d1b8e7f4bfd2ce23be299a8decb1c814"
+            "readiness": "5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed"
           }
         ],
         "environment": {
@@ -88,21 +88,44 @@
         },
         "steps": [
           {
-            "name": "verify-rebuilt",
-            "run": "python3 jobs/rebuild.py --verify verification/setups/proof-01-arithmetic/out/A2/rebuilt-inputs",
-            "phase": "build"
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A2.json fix verification/setups/proof-01-arithmetic/out/A2/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-01-arithmetic/out/A2/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A2.json parent verification/setups/proof-01-arithmetic/out/A2/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A2.json transplant verification/setups/proof-01-arithmetic/out/A2/landed-tests",
+            "phase": "test"
           }
         ],
         "outputs": [
-          "verification/setups/proof-01-arithmetic/out/A2/rebuilt-inputs/rebuilt.json"
+          "verification/setups/proof-01-arithmetic/out/A2/landed-tests/tests-fix.json",
+          "verification/setups/proof-01-arithmetic/out/A2/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-01-arithmetic/out/A2/landed-tests/tests-parent.json",
+          "verification/setups/proof-01-arithmetic/out/A2/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-01-arithmetic/out/A2/landed-tests/tests-transplant.json"
         ],
         "resources": {
           "cpus": 2,
-          "memory": "2G",
-          "duration": "5m"
+          "memory": "4G",
+          "duration": "15m"
         },
         "requires": [],
-        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
       }
     },
     {

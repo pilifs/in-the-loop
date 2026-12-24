@@ -12,25 +12,25 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-23T22:38:16Z",
-  "ended": "2026-12-24T01:41:56Z",
-  "duration_seconds": 11020,
+  "ended": "2026-12-24T02:16:32Z",
+  "duration_seconds": 13096,
   "stats": {
-    "turns": 3,
-    "api_calls": 116,
-    "tool_calls": 138,
+    "turns": 5,
+    "api_calls": 128,
+    "tool_calls": 147,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 347796,
+    "peak_context_tokens": 380215,
     "usage": {
-      "input_tokens": 769875,
-      "output_tokens": 57427,
-      "cache_read_input_tokens": 24897711,
+      "input_tokens": 815064,
+      "output_tokens": 63807,
+      "cache_read_input_tokens": 29167908,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 76,
-    "Read": 34,
+    "Bash": 84,
+    "Read": 35,
     "manage_task": 25,
     "Write": 2,
     "Edit": 1
@@ -43,24 +43,24 @@
     {
       "index": 0,
       "started": "2026-12-23T22:38:16Z",
-      "ended": "2026-12-24T01:41:56Z",
-      "turns": 3,
-      "api_calls": 116,
+      "ended": "2026-12-24T02:16:32Z",
+      "turns": 5,
+      "api_calls": 128,
       "usage": {
-        "input_tokens": 769875,
-        "output_tokens": 57427,
-        "cache_read_input_tokens": 24897711,
+        "input_tokens": 815064,
+        "output_tokens": 63807,
+        "cache_read_input_tokens": 29167908,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 347796
+      "peak_context_tokens": 380215
     }
   ],
   "log": {
-    "sha256": "05123a94b89721d888528a59cc72356686b6cf71fa9a5317e497b2d9ced49711",
-    "bytes": 910886,
-    "lines": 280,
+    "sha256": "852d11a10e6d0d295993052fa831cfc531c867d249cae1f5245ddd2805e3abfd",
+    "bytes": 997275,
+    "lines": 308,
     "gzip_bytes": null,
-    "cutId": "f3e48e9db61e4a6683d76f1778e3bd225335c67fc7d1c4c546ad78ec96d8afe1",
+    "cutId": "c8fedb6a5b26caf6c1c5d91d3ae7b54d5eacc897e8926f6cae994a0158126a85",
     "generation": 1,
     "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6"
   },
@@ -105,6 +105,14 @@
       "summary": "Lock jackson-parent and submit A2 rebuild and A4 retry jobs (verification pending)",
       "body": "Compose updated verification/setups/proof-01-arithmetic/input-lock.json (29 entries, pinned from job 20261223-224200-proof-01-arithmetic-pin-ce26855e) and submit 2 updated task jobs in batch proof-01-arithmetic: A2-rebuilt-inputs (76dc1aaf, readiness d353a3d44d15, rebuilding jackson-parent 2.17-rc1-SNAPSHOT then jackson-bom 2.17.0-rc1-SNAPSHOT) and A4-landed-tests (b119a25c, readiness 3baeeda700f6, skipping maven-remote-resources-plugin). A1, A3, A5, A6, A7 remain ready with unchanged work.",
       "log_sha256": "05123a94b89721d888528a59cc72356686b6cf71fa9a5317e497b2d9ced49711"
+    },
+    {
+      "change_id": "qoplvomnlkspkttoupmxkwuyyuvwzlkr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Submit A2-landed-tests against rebuilt jackson-parent and jackson-bom (verification pending)",
+      "body": "After A2-rebuilt-inputs (76dc1aaf, readiness d353a3d44d15) and A4-landed-tests (b119a25c, readiness 3baeeda700f6) passed, run setup.py tasks and submit A2-landed-tests (20261223-224200-proof-01-arithmetic-a2-landed-tests-d781107e, readiness 5f5fe17ab398) in batch proof-01-arithmetic. All 6 other cases (A1, A3-A7) are ready at tests-run.",
+      "log_sha256": "852d11a10e6d0d295993052fa831cfc531c867d249cae1f5245ddd2805e3abfd"
     }
   ],
   "logs": {
@@ -150,6 +158,15 @@
       "lines": 280,
       "gzip_bytes": null,
       "cutId": "f3e48e9db61e4a6683d76f1778e3bd225335c67fc7d1c4c546ad78ec96d8afe1",
+      "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6",
+      "generation": 1
+    },
+    "852d11a10e6d0d295993052fa831cfc531c867d249cae1f5245ddd2805e3abfd": {
+      "url": null,
+      "bytes": 997275,
+      "lines": 308,
+      "gzip_bytes": null,
+      "cutId": "c8fedb6a5b26caf6c1c5d91d3ae7b54d5eacc897e8926f6cae994a0158126a85",
       "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6",
       "generation": 1
     }
