@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-24T18:09:38.447Z",
-  "duration_seconds": 3629,
+  "ended": "2026-12-24T19:44:07.363Z",
+  "duration_seconds": 9298,
   "stats": {
-    "turns": 4,
-    "api_calls": 45,
-    "tool_calls": 91,
-    "tool_errors": 1,
+    "turns": 13,
+    "api_calls": 101,
+    "tool_calls": 166,
+    "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 254990,
+    "peak_context_tokens": 402253,
     "usage": {
-      "input_tokens": 96,
-      "output_tokens": 65627,
-      "cache_read_input_tokens": 8285457,
-      "cache_creation_input_tokens": 233439
+      "input_tokens": 226,
+      "output_tokens": 128291,
+      "cache_read_input_tokens": 26222151,
+      "cache_creation_input_tokens": 380702
     }
   },
   "tools": {
-    "Bash": 85,
-    "TaskStop": 2,
+    "Bash": 154,
+    "TaskStop": 5,
+    "Monitor": 4,
     "ToolSearch": 2,
-    "Monitor": 1,
     "Write": 1
   },
   "files_touched": [
@@ -42,24 +42,24 @@
     {
       "index": 0,
       "started": "2026-12-24T17:09:09.187Z",
-      "ended": "2026-12-24T18:09:38.447Z",
-      "turns": 4,
-      "api_calls": 45,
+      "ended": "2026-12-24T19:44:07.363Z",
+      "turns": 13,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 96,
-        "output_tokens": 65627,
-        "cache_read_input_tokens": 8285457,
-        "cache_creation_input_tokens": 233439
+        "input_tokens": 226,
+        "output_tokens": 128291,
+        "cache_read_input_tokens": 26222151,
+        "cache_creation_input_tokens": 380702
       },
-      "peak_context_tokens": 254990
+      "peak_context_tokens": 402253
     }
   ],
   "log": {
-    "sha256": "b6f00201a3011492b4d376e33fa2a4685c79f10e6c4fef505658b89b9d27c971",
-    "bytes": 634418,
-    "lines": 608,
+    "sha256": "e90c35b065fc3dc06e981c8f5fa6c84f42b92faf8290b6b0d3843b3a53eb3901",
+    "bytes": 1142164,
+    "lines": 1156,
     "gzip_bytes": null,
-    "cutId": "c72d92bf134e9f63732979168390eedd68a69494dd53ac2ca38affe6f6b7850c",
+    "cutId": "3c26179d27b5995e5432e886ebcc6401909fbc170cdef650fcd1faf41bed0029",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -88,6 +88,14 @@
       "summary": "Job results · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1: failed: 1 failed step(s) in 0.8s, peak 49.9 MiB (estimated 15m00s, 1.0 GiB); not fulfilled: 0 test(s) failed and 1 ended in an error (and 1 more) Collected by the shared verification keeper.",
       "log_sha256": "b6f00201a3011492b4d376e33fa2a4685c79f10e6c4fef505658b89b9d27c971"
+    },
+    {
+      "change_id": "xxsplrmszxxyurwxoytytkxuosnzlvym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the build of V03 and V10 for LAB's trial (verification pending)",
+      "body": "Two landed-test jobs of the batch setup-three-builds-trial waited for a build that nobody had asked for. These two jobs make it. The user asked for them.\n\n20261224-194802-resolve-268fd9819b3a-v03-build-the-jars\n\n20261224-194802-resolve-ea1d5edd9a84-v10-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e90c35b065fc3dc06e981c8f5fa6c84f42b92faf8290b6b0d3843b3a53eb3901"
     }
   ],
   "logs": {
@@ -106,6 +114,15 @@
       "lines": 608,
       "gzip_bytes": null,
       "cutId": "c72d92bf134e9f63732979168390eedd68a69494dd53ac2ca38affe6f6b7850c",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "e90c35b065fc3dc06e981c8f5fa6c84f42b92faf8290b6b0d3843b3a53eb3901": {
+      "url": null,
+      "bytes": 1142164,
+      "lines": 1156,
+      "gzip_bytes": null,
+      "cutId": "3c26179d27b5995e5432e886ebcc6401909fbc170cdef650fcd1faf41bed0029",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }
