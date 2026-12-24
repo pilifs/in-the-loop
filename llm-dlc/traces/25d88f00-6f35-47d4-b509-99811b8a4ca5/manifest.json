@@ -12,27 +12,28 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-24T07:56:19.928Z",
-  "duration_seconds": 19948,
+  "ended": "2026-12-24T08:01:23.125Z",
+  "duration_seconds": 20251,
   "stats": {
     "turns": 1,
-    "api_calls": 628,
-    "tool_calls": 835,
+    "api_calls": 648,
+    "tool_calls": 861,
     "tool_errors": 11,
     "compactions": 5,
     "peak_context_tokens": 566547,
     "usage": {
-      "input_tokens": 1258,
-      "output_tokens": 1010478,
-      "cache_read_input_tokens": 202017579,
-      "cache_creation_input_tokens": 3038310
+      "input_tokens": 1300,
+      "output_tokens": 1031652,
+      "cache_read_input_tokens": 209383320,
+      "cache_creation_input_tokens": 3151163
     }
   },
   "tools": {
-    "Bash": 825,
+    "Bash": 850,
     "Read": 5,
     "TaskStop": 3,
-    "ToolSearch": 2
+    "ToolSearch": 2,
+    "Skill": 1
   },
   "files_touched": [],
   "context_windows": [
@@ -109,24 +110,24 @@
     {
       "index": 5,
       "started": "2026-12-24T07:36:38.214Z",
-      "ended": "2026-12-24T07:56:19.928Z",
+      "ended": "2026-12-24T08:01:23.125Z",
       "turns": 0,
-      "api_calls": 63,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 126,
-        "output_tokens": 81521,
-        "cache_read_input_tokens": 13378953,
-        "cache_creation_input_tokens": 306876
+        "input_tokens": 168,
+        "output_tokens": 102695,
+        "cache_read_input_tokens": 20744694,
+        "cache_creation_input_tokens": 419729
       },
-      "peak_context_tokens": 320993
+      "peak_context_tokens": 433846
     }
   ],
   "log": {
-    "sha256": "86a31a41d54dd764d29323f4f9c0563cc0b1b6e9342d3abacadf9dedd582eca8",
-    "bytes": 7893449,
-    "lines": 5159,
+    "sha256": "591ea9c5613da5ae1b81724fcd71cf6b9f455c5ecbd47ab3de811a573e481764",
+    "bytes": 8171469,
+    "lines": 5313,
     "gzip_bytes": null,
-    "cutId": "62c8a1472994215d5ca93754be6479c2d45a425901a7f60a30a67a9b6ca943cb",
+    "cutId": "1185fab2355c259c359932f9106e20addd89d3fa9cdb7da21fa5337dee7ddd67",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -227,6 +228,14 @@
       "summary": "Run the JDK's stream wrappers and follow arrays of any length",
       "body": "Three of the seven stateful I/O cases stopped before the code that a pull request changed: at a wrapper of java.io, at an array made for a length read from the input, or in the startup of a library. The checker now goes on through them.\n\nBufferedInputStream, DataInputStream, DataOutputStream and the readers over them run as the JDK's own bytecode. An array longer than --max-array-length has its length and any cells: an index and a range are still inside or outside it, and a claim about its content stays open there. The statement says that the memory is assumed, but for the two lengths that HotSpot refuses whatever its memory. An exception made of its cause takes the cause's text. Runtime's memory figures are any numbers. equalsIgnoreCase follows letters below U+0100, and CharBuffer can be allocated.\n\nA replay now counts only for what a JVM would do. A witness larger than the interpreter holds goes to a JVM, and one that needs more than that JVM's heap shows nothing, where running out of memory used to pass for a violation. The interpreter answered for Character from Rust's Unicode tables, wrongly even for some ASCII controls. It now gives the JDK's answers below U+0100 and leaves the rest to a JVM.\n\nA slice of Commons Compress's CPIO checksum, Jimfs's empty read as first registered and Avro's ignored buffer view are decided by these changes in inline probes. The measurement by job follows. New claims in Allocated, Wrappers, Platform, Thrown and Characters are held to a JVM. The tests that the change reaches pass, 1,035 over 76 targets, and all 70 replays agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "86a31a41d54dd764d29323f4f9c0563cc0b1b6e9342d3abacadf9dedd582eca8"
+    },
+    {
+      "change_id": "osqrkvtrpkzsrkymorruxoqrrnvyusvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold the checker to random programs whose answers a JVM gave",
+      "body": "Two rules of the checker proved false claims this week, and no written test had asked the question that showed it. Both joined paths whose objects kept something outside their fields: what a thread local holds, the exceptions that another one suppressed, what a JDK call returned.\n\nThe new test makes small programs over such state, lets a JVM answer each for 104 inputs, and asks the checker about one claim that is false by construction and one that is true. A proof of the first or a refutation of the second is a defect whatever caused it. Its default set has a program for each of 22 features. With the old rule put back, that set shows two wrong proofs and two wrong refutations; five of 24 such sets show one. A longer search over other seeds is one command, in lib/README.md.\n\nThe tests that the change reaches pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "591ea9c5613da5ae1b81724fcd71cf6b9f455c5ecbd47ab3de811a573e481764"
     }
   ],
   "logs": {
@@ -335,6 +344,15 @@
       "lines": 5159,
       "gzip_bytes": null,
       "cutId": "62c8a1472994215d5ca93754be6479c2d45a425901a7f60a30a67a9b6ca943cb",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "591ea9c5613da5ae1b81724fcd71cf6b9f455c5ecbd47ab3de811a573e481764": {
+      "url": null,
+      "bytes": 8171469,
+      "lines": 5313,
+      "gzip_bytes": null,
+      "cutId": "1185fab2355c259c359932f9106e20addd89d3fa9cdb7da21fa5337dee7ddd67",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }
