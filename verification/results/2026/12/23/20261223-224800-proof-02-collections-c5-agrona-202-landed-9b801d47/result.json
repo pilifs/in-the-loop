@@ -1,0 +1,897 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47",
+  "title": "c5-agrona-202: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 1m07s, peak 1.4 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.json",
+    "sha256": "3958660a68be74bcfdba68b036158b3616c8c0b75000ead8b416935842c1648e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47",
+      "title": "c5-agrona-202: landed-tests on the prepared inputs",
+      "description": "A task of the setup proof-02-collections (request verification/setups/proof-02-collections/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "proof-02-collections"
+        ],
+        "proof-producer": [
+          "prep-proof-02-collections-72de22a80f52"
+        ],
+        "early-setup": [
+          "72de22a80f5245fabbdc54e54cef1821"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "c5-agrona-202",
+      "batch": {
+        "id": "proof-02-collections",
+        "row": "c5-agrona-202-landed-tests",
+        "work": "9b801d47c2ad3664fe77dc9fcb7dc38a30e92888bfc8c73e932699ce9982d3f6"
+      },
+      "submitted": {
+        "by": "the setup agent of briefs/accepted/proof-02-collections.md",
+        "run": "prep-proof-02-collections-72de22a80f52",
+        "phase": "setup",
+        "at": "2026-12-23T22:48:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c5-agrona-202.json fix verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c5-agrona-202.json parent verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c5-agrona-202.json transplant verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/tests-fix.json",
+        "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/artifacts-fix.json",
+        "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/tests-parent.json",
+        "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/artifacts-parent.json",
+        "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/tests-transplant.json"
+      ],
+      "format": 9
+    }
+  },
+  "sourceCommit": "93509a3d40ce7adee2ef3f12b07d9e5f39c10464",
+  "runnerRoles": {
+    "source": "93509a3d40ce7adee2ef3f12b07d9e5f39c10464",
+    "requiredLevel": 9,
+    "capabilities": [
+      "labels.early-setup"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+        "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc",
+          "bundleDigest": "ee5c01f24691ed380a1fb6e175b8763479237d7184738abfed90c7defa2d34f5",
+          "resolvedBy": {
+            "job": "20261224-013841-resolve-134aa8bf91e4-c5-agrona-202-build",
+            "host": "claude-vm",
+            "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+        "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-24T02:05:45+00:00",
+  "finishedAt": "2026-12-24T02:08:04+00:00",
+  "wallSeconds": 139.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d05bfe4faf004d48b510e25cffe66cc5",
+      "sequence": 29,
+      "active": [
+        20,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      "early": true
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 20,
+          "cpus": 4.0,
+          "memoryBytes": 12884901888
+        },
+        {
+          "sequence": 23,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 24,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 25,
+          "cpus": 2.0,
+          "memoryBytes": 3221225472
+        },
+        {
+          "sequence": 26,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 27,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 28,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 4.0,
+          "memoryBytes": 9663676416,
+          "availableBytes": 91516981248
+        },
+        {
+          "cpus": 5.0,
+          "memoryBytes": 11811160064,
+          "availableBytes": 91507630080
+        }
+      ]
+    },
+    "code": {
+      "digest": "387475a053dfc17e90d3dff5a476d71334cb99f11d284fe1fb7f4a33c8133f20",
+      "commit": "5a3d10ec84b6c6bbd63cd3dbe95bd88aa23f7451",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1508204544,
+    "wallSeconds": 67.7,
+    "cpuSeconds": 156.3,
+    "memoryOfEstimate": 0.23,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c5-agrona-202.json fix verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 24.021537859996897,
+        "truncated": false
+      },
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 24.223,
+      "cpuSeconds": 53.855,
+      "cpuThrottledSeconds": 0.051,
+      "peakMemoryBytes": 1508204544,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 49,
+        "bytes": 5317,
+        "sha256": "49e94d9ac1a868625ea567124bf27e5234fe7849f126261842bf50f53d5e18cc",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        " - Reusable dependency cache",
+        " - Configurable compilation order between Groovy/Kotlin/Java/Scala",
+        " - New sample projects in Gradle's documentation",
+        "",
+        "For more details see https://docs.gradle.org/6.1.1/release-notes.html",
+        "",
+        "To honour the JVM settings for this build a new JVM will be forked. Please consider using the daemon: https://docs.gradle.org/6.1.1/userguide/gradle_daemon.html.",
+        "Daemon will be stopped at the end of the build stopping after processing",
+        "",
+        "> Task :agrona:compileJava",
+        "Note: Some input files use unchecked or unsafe operations.",
+        "Note: Recompile with -Xlint:unchecked for details.",
+        "",
+        "> Task :agrona:processResources NO-SOURCE",
+        "> Task :agrona:classes",
+        "> Task :agrona:generatePrimitiveSpecialisations",
+        "",
+        "> Task :agrona:compileGeneratedJava",
+        "Note: Some input files use unchecked or unsafe operations.",
+        "Note: Recompile with -Xlint:unchecked for details.",
+        "",
+        "> Task :agrona:processGeneratedResources NO-SOURCE",
+        "> Task :agrona:generatedClasses",
+        "",
+        "> Task :agrona:compileTestJava",
+        "Note: Some input files use unchecked or unsafe operations.",
+        "Note: Recompile with -Xlint:unchecked for details.",
+        "",
+        "> Task :agrona:processTestResources",
+        "> Task :agrona:testClasses",
+        "> Task :agrona:test",
+        "> Task :agrona:jar",
+        "> Task :agrona:itlRuntimeClasspath",
+        "",
+        "BUILD SUCCESSFUL in 19s",
+        "8 actionable tasks: 8 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"c5-agrona-202\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.10.5.jar\", \"sha256\": \"290c9930965ef5810ddb15baf3b3647ce952f40fa2f0af82d5f669e04ba87e5b\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-1.8.0_512\", \"checkout\": \"each pin fetched by its id fr",
+        "binding control on agrona-1.3.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/agrona/collections/Int2IntHashMap$AbstractIterator.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 36"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 4,
+          "suites": [
+            "org.agrona.collections.Int2IntHashMapTest",
+            "org.agrona.collections.Int2ObjectHashMapTest",
+            "org.agrona.collections.Object2IntHashMapTest",
+            "org.agrona.collections.Object2ObjectHashMapTest"
+          ],
+          "executed": 108,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c5-agrona-202.json parent verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 22.645299896001234,
+        "truncated": false
+      },
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 22.846,
+      "cpuSeconds": 53.07,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 1434611712,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 37,
+        "bytes": 5022,
+        "sha256": "2d57249ef2cbba3a6efefe751c36c5e4638dcea2f1fc95433c1f367ba376db82",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "case=c5-agrona-202 step=parent revision=45d86347910231d66e5f7270d3b03053a1f80b23 tool=gradle door=http://127.0.0.1:18480/ phase=offline",
+        "jdks: jdk-1.8.0_512=1.8.0_512; the build runs on jdk-1.8.0_512",
+        "main modules: agrona; landed test classes at this pin: org.agrona.collections.Int2IntHashMapTest org.agrona.collections.Int2ObjectHashMapTest org.agrona.collections.Object2IntHashMapTest; not at this pin: org.agrona.collections.Object2ObjectHashMapTest",
+        "profile setting native-library-left-out: not applied (the tree has no agrona-native-lib)",
+        "build: /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c/work/verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/.build-c5-agrona-202-parent-g4c_hkim/g",
+        "",
+        "Welcome to Gradle 6.1.1!",
+        "",
+        "Here are the highlights of this release:",
+        " - Reusable dependency cache",
+        " - Configurable compilation order between Groovy/Kotlin/Java/Scala",
+        " - New sample projects in Gradle's documentation",
+        "",
+        "For more details see https://docs.gradle.org/6.1.1/release-notes.html",
+        "",
+        "To honour the JVM settings for this build a new JVM will be forked. Please consider using the daemon: https://docs.gradle.org/6.1.1/userguide/gradle_daemon.html.",
+        "Daemon will be stopped at the end of the build stopping after processing",
+        "> Task :agrona:compileJava",
+        "> Task :agrona:processResources NO-SOURCE",
+        "> Task :agrona:classes",
+        "> Task :agrona:generatePrimitiveSpecialisations",
+        "> Task :agrona:compileGeneratedJava",
+        "> Task :agrona:processGeneratedResources NO-SOURCE",
+        "> Task :agrona:generatedClasses",
+        "> Task :agrona:compileTestJava",
+        "> Task :agrona:processTestResources",
+        "> Task :agrona:testClasses",
+        "> Task :agrona:test",
+        "> Task :agrona:jar",
+        "> Task :agrona:itlRuntimeClasspath",
+        "",
+        "BUILD SUCCESSFUL in 19s",
+        "8 actionable tasks: 8 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"c5-agrona-202\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.10.5.jar\", \"sha256\": \"290c9930965ef5810ddb15baf3b3647ce952f40fa2f0af82d5f669e04ba87e5b\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-1.8.0_512\", \"checkout\": \"each pin fetched by its id fr",
+        "binding control on agrona-1.3.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/agrona/collections/Int2IntHashMap$AbstractIterator.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 36"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-02-collections/cases/c5-agrona-202.json transplant verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 20.421549824000977,
+        "truncated": false
+      },
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 20.622,
+      "cpuSeconds": 49.342,
+      "cpuThrottledSeconds": 0.009,
+      "peakMemoryBytes": 1415901184,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 139,
+        "bytes": 11841,
+        "sha256": "44096111b55b836d869884a60b811f37e89dc83bdb49c90d8f7e5c2b99158aa4",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    org.opentest4j.AssertionFailedError: expected: <true> but was: <false>",
+        "        at org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:55)",
+        "        at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:40)",
+        "        at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:35)",
+        "        at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:162)",
+        "        at org.agrona.collections.Int2ObjectHashMapTest.testToArray(Int2ObjectHashMapTest.java:443)",
+        "",
+        "Int2ObjectHashMapTest > testToArrayWithArrayListConstructor() FAILED",
+        "    org.opentest4j.AssertionFailedError: expected: <true> but was: <false>",
+        "        at org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:55)",
+        "        at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:40)",
+        "        at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:35)",
+        "        at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:162)",
+        "        at org.agrona.collections.Int2ObjectHashMapTest.testToArrayWithArrayListConstructor(Int2ObjectHashMapTest.java:476)",
+        "",
+        "Int2ObjectHashMapTest > testToArrayTyped() FAILED",
+        "    org.opentest4j.AssertionFailedError: expected: <true> but was: <false>",
+        "        at org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:55)",
+        "        at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:40)",
+        "        at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:35)",
+        "        at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:162)",
+        "        at org.agrona.collections.Int2ObjectHashMapTest.testToArrayTyped(Int2ObjectHashMapTest.java:460)",
+        "",
+        "108 tests completed, 12 failed",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* What went wrong:",
+        "Execution failed for task ':agrona:test'.",
+        "> There were failing tests. See the results at: file:///srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c/work/verification/setups/proof-02-collections/out/c5-agrona-202/lan",
+        "",
+        "* Try:",
+        "Run with --stacktrace option to get the stack trace. Run with --info or --debug option to get more log output. Run with --scan to get full insights.",
+        "",
+        "* Get more help at https://help.gradle.org",
+        "",
+        "BUILD FAILED in 17s",
+        "6 actionable tasks: 6 executed",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"c5-agrona-202\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.10.5.jar\", \"sha256\": \"290c9930965ef5810ddb15baf3b3647ce952f40fa2f0af82d5f669e04ba87e5b\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-1.8.0_512\", \"checkout\": \"each pin fetched by its id fr"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 1075,
+      "sha256": "a9ce1c8329637496ce8d99e93629f5cd553d8dbe2d319fd22a8149dcc1a0ac2b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 40492,
+      "sha256": "40654441adef4bcb5e288607396e4ceca70538b4b8bf488c32a908261548195f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1139,
+      "sha256": "3b258a2139898e8950713e5864662251b88422d3394dcc7f63c689db05221867",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 40495,
+      "sha256": "139ef63f8902732a72d3cfeb926f5bf22c9ef4b2d9ecd2a3886c5ad75548d09f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1906,
+      "sha256": "f83d8542f856bce5369b667be4bc054e561fd0170f3ac80a48c68892366e16cd",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T02:14:25+00:00",
+    "applied": [
+      "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/tests-fix.json",
+      "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/artifacts-fix.json",
+      "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/tests-parent.json",
+      "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/artifacts-parent.json",
+      "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/tests-fix.json": null,
+      "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/artifacts-fix.json": null,
+      "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/tests-parent.json": null,
+      "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/artifacts-parent.json": null,
+      "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/tests-transplant.json": null
+    },
+    "why": null,
+    "staged": "e6b7bcb4bfa6e564c3502aad9ef9f14c97f3248df226fd528ca83a99128b7cc4",
+    "disk": {
+      "resultBytes": 163840,
+      "retainedBytes": 4059181056
+    }
+  },
+  "attempt": {
+    "id": "20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47/001-22b96c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "134aa8bf91e468265ad52c859e5d9f40031e059fb1676787a4048a609c83dcfc",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c/readiness/134aa8bf91e46826",
+      "env": "P02_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c/readiness/134aa8bf91e46826/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c/readiness/134aa8bf91e46826/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c/readiness/134aa8bf91e46826/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/f0f060fb3dcadbda74f5a249b4756a50047461bc074ce2fabf456c82b0553bb8",
+        "ITL_RETAINED_JARS_DIGEST": "f0f060fb3dcadbda74f5a249b4756a50047461bc074ce2fabf456c82b0553bb8"
+      },
+      "bundleDigest": "ee5c01f24691ed380a1fb6e175b8763479237d7184738abfed90c7defa2d34f5",
+      "receiptAt": "2026-12-24T01:42:07+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/agrona.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "verified": true,
+          "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+          "files": 407,
+          "bytes": 205694412
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261224-013841-resolve-134aa8bf91e4-c5-agrona-202-build",
+        "host": "claude-vm",
+        "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+      },
+      "downloadWaitSeconds": 0.022,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 70.4,
+  "declared": [
+    {
+      "path": "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c"
+    },
+    {
+      "path": "verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 11865.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 139.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 70.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 67.7,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 156.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 67.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T01:37:24+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T01:39:03+00:00",
+      "admittedAt": "2026-12-24T02:05:45+00:00",
+      "startedAt": "2026-12-24T02:05:45+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1602.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1701.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 134aa8bf91e4 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-24T01:39:03+00:00"
+        },
+        {
+          "state": "deferred",
+          "why": "early setup leaves foreground capacity: waiting for shared cpus capacity",
+          "at": "2026-12-24T01:45:21+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T020805Z-07054364cdff5b1a",
+      "outputs": "20261224T020805Z-159033fdaefdfc6f",
+      "diff": "20261224T020805Z-2226312c2be6ba7b"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c",
+    "generation": "c1836cc45f1e212dd66a9436e13915fa",
+    "access": "ordinary",
+    "review": {
+      "members": 51,
+      "bytes": 283224,
+      "allocation": "b3698b65d0d74a5bce5751ec9b82e0a3",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 264332390400,
+    "peakBytes": 4059144192,
+    "endBytes": 4059144192,
+    "retainedBytes": 4059144192,
+    "samples": 8,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4059123712,
+        "bytes": 4059123712,
+        "inodes": 149366
+      }
+    }
+  }
+}

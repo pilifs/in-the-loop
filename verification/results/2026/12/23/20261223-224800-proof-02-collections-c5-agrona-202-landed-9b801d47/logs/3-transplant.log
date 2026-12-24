@@ -1,0 +1,139 @@
+transplanted agrona/src/test/java/org/agrona/collections/Int2IntHashMapTest.java
+transplanted agrona/src/test/java/org/agrona/collections/Int2ObjectHashMapTest.java
+transplanted agrona/src/test/java/org/agrona/collections/Object2IntHashMapTest.java
+transplanted agrona/src/test/java/org/agrona/collections/Object2ObjectHashMapTest.java
+case=c5-agrona-202 step=transplant revision=45d86347910231d66e5f7270d3b03053a1f80b23 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-1.8.0_512=1.8.0_512; the build runs on jdk-1.8.0_512
+main modules: agrona; landed test classes at this pin: org.agrona.collections.Int2IntHashMapTest org.agrona.collections.Int2ObjectHashMapTest org.agrona.collections.Object2IntHashMapTest org.agrona.collections.Object2ObjectHashMapTest
+profile setting native-library-left-out: not applied (the tree has no agrona-native-lib)
+build: /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c/work/verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/.build-c5-agrona-202-transplant-d057amy9/gradle-dist-6.1.1-all/gradle-6.1.1/bin/gradle -I /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c/readiness/134aa8bf91e46826/itl-readiness.init.gradle -I /srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c/work/verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/.build-c5-agrona-202-transplant-d057amy9/preload.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/8.0.512.0+9-tem -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c/work/verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/.build-c5-agrona-202-transplant-d057amy9/mavenlocal-empty --continue :agrona:test --tests org.agrona.collections.Int2IntHashMapTest --tests org.agrona.collections.Int2ObjectHashMapTest --tests org.agrona.collections.Object2IntHashMapTest --tests org.agrona.collections.Object2ObjectHashMapTest
+
+Welcome to Gradle 6.1.1!
+
+Here are the highlights of this release:
+ - Reusable dependency cache
+ - Configurable compilation order between Groovy/Kotlin/Java/Scala
+ - New sample projects in Gradle's documentation
+
+For more details see https://docs.gradle.org/6.1.1/release-notes.html
+
+To honour the JVM settings for this build a new JVM will be forked. Please consider using the daemon: https://docs.gradle.org/6.1.1/userguide/gradle_daemon.html.
+Daemon will be stopped at the end of the build stopping after processing
+> Task :agrona:compileJava
+> Task :agrona:processResources NO-SOURCE
+> Task :agrona:classes
+> Task :agrona:generatePrimitiveSpecialisations
+> Task :agrona:compileGeneratedJava
+> Task :agrona:processGeneratedResources NO-SOURCE
+> Task :agrona:generatedClasses
+
+> Task :agrona:compileTestJava
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :agrona:processTestResources
+> Task :agrona:testClasses
+
+> Task :agrona:test FAILED
+
+Object2ObjectHashMapTest > testToArray() FAILED
+    java.lang.NullPointerException
+        at org.agrona.collections.Object2ObjectHashMap.remove(Object2ObjectHashMap.java:359)
+        at org.agrona.collections.Object2ObjectHashMapTest.testToArray(Object2ObjectHashMapTest.java:33)
+
+Object2ObjectHashMapTest > testToArrayWithArrayListConstructor() FAILED
+    java.lang.NullPointerException
+        at org.agrona.collections.Object2ObjectHashMap.remove(Object2ObjectHashMap.java:359)
+        at org.agrona.collections.Object2ObjectHashMapTest.testToArrayWithArrayListConstructor(Object2ObjectHashMapTest.java:66)
+
+Object2ObjectHashMapTest > testToArrayTyped() FAILED
+    java.lang.NullPointerException
+        at org.agrona.collections.Object2ObjectHashMap.remove(Object2ObjectHashMap.java:359)
+        at org.agrona.collections.Object2ObjectHashMapTest.testToArrayTyped(Object2ObjectHashMapTest.java:50)
+
+Object2IntHashMapTest > testToArray() FAILED
+    java.lang.NullPointerException
+        at org.agrona.collections.Hashing.hash(Hashing.java:81)
+        at org.agrona.collections.Object2IntHashMap.removeKey(Object2IntHashMap.java:371)
+        at org.agrona.collections.Object2IntHashMap.remove(Object2IntHashMap.java:358)
+        at org.agrona.collections.Object2IntHashMapTest.testToArray(Object2IntHashMapTest.java:456)
+
+Object2IntHashMapTest > testToArrayWithArrayListConstructor() FAILED
+    java.lang.NullPointerException
+        at org.agrona.collections.Hashing.hash(Hashing.java:81)
+        at org.agrona.collections.Object2IntHashMap.removeKey(Object2IntHashMap.java:371)
+        at org.agrona.collections.Object2IntHashMap.remove(Object2IntHashMap.java:358)
+        at org.agrona.collections.Object2IntHashMapTest.testToArrayWithArrayListConstructor(Object2IntHashMapTest.java:489)
+
+Object2IntHashMapTest > testToArrayTyped() FAILED
+    java.lang.NullPointerException
+        at org.agrona.collections.Hashing.hash(Hashing.java:81)
+        at org.agrona.collections.Object2IntHashMap.removeKey(Object2IntHashMap.java:371)
+        at org.agrona.collections.Object2IntHashMap.remove(Object2IntHashMap.java:358)
+        at org.agrona.collections.Object2IntHashMapTest.testToArrayTyped(Object2IntHashMapTest.java:473)
+
+Int2IntHashMapTest > testToArray() FAILED
+    org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+        at org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:55)
+        at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:40)
+        at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:35)
+        at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:162)
+        at org.agrona.collections.Int2IntHashMapTest.testToArray(Int2IntHashMapTest.java:675)
+
+Int2IntHashMapTest > testToArrayWithArrayListConstructor() FAILED
+    org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+        at org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:55)
+        at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:40)
+        at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:35)
+        at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:162)
+        at org.agrona.collections.Int2IntHashMapTest.testToArrayWithArrayListConstructor(Int2IntHashMapTest.java:708)
+
+Int2IntHashMapTest > testToArrayTyped() FAILED
+    org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+        at org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:55)
+        at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:40)
+        at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:35)
+        at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:162)
+        at org.agrona.collections.Int2IntHashMapTest.testToArrayTyped(Int2IntHashMapTest.java:692)
+
+Int2ObjectHashMapTest > testToArray() FAILED
+    org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+        at org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:55)
+        at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:40)
+        at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:35)
+        at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:162)
+        at org.agrona.collections.Int2ObjectHashMapTest.testToArray(Int2ObjectHashMapTest.java:443)
+
+Int2ObjectHashMapTest > testToArrayWithArrayListConstructor() FAILED
+    org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+        at org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:55)
+        at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:40)
+        at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:35)
+        at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:162)
+        at org.agrona.collections.Int2ObjectHashMapTest.testToArrayWithArrayListConstructor(Int2ObjectHashMapTest.java:476)
+
+Int2ObjectHashMapTest > testToArrayTyped() FAILED
+    org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+        at org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:55)
+        at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:40)
+        at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:35)
+        at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:162)
+        at org.agrona.collections.Int2ObjectHashMapTest.testToArrayTyped(Int2ObjectHashMapTest.java:460)
+
+108 tests completed, 12 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':agrona:test'.
+> There were failing tests. See the results at: file:///srv/in-the-loop/proof-data/work/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47/20261223-224800-proof-02-collections-c5-agrona-202-landed-9b801d47.001.22b96c/work/verification/setups/proof-02-collections/out/c5-agrona-202/landed-tests/.build-c5-agrona-202-transplant-d057amy9/tree/agrona/build/test-results/test/
+
+* Try:
+Run with --stacktrace option to get the stack trace. Run with --info or --debug option to get more log output. Run with --scan to get full insights.
+
+* Get more help at https://help.gradle.org
+
+BUILD FAILED in 17s
+6 actionable tasks: 6 executed
+build-exit=1
+{"buildExit": 1, "case": "c5-agrona-202", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.10.5.jar", "sha256": "290c9930965ef5810ddb15baf3b3647ce952f40fa2f0af82d5f669e04ba87e5b"}], "asked": true, "jvms": 1}, "buildOn": "jdk-1.8.0_512", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-1.8.0_512": {"feature": 8, "implementor": "Eclipse Adoptium", "version": "1.8.0_512"}}, "profile": [{"applied": false, "id": "native-library-left-out", "why": "the tree has no agrona-native-lib"}]}, "errors": 0, "failing": ["org.agrona.collections.Int2IntHashMapTest.testToArray()", "org.agrona.collections.Int2IntHashMapTest.testToArrayTyped()", "org.agrona.collections.Int2IntHashMapTest.testToArrayWithArrayListConstructor()", "org.agrona.collections.Int2ObjectHashMapTest.testToArray()", "org.agrona.collections.Int2ObjectHashMapTest.testToArrayTyped()", "org.agrona.collections.Int2ObjectHashMapTest.testToArrayWithArrayListConstructor()", "org.agrona.collections.Object2IntHashMapTest.testToArray()", "org.agrona.collections.Object2IntHashMapTest.testToArrayTyped()", "org.agrona.collections.Object2IntHashMapTest.testToArrayWithArrayListConstructor()", "org.agrona.collections.Object2ObjectHashMapTest.testToArray()", "org.agrona.collections.Object2ObjectHashMapTest.testToArrayTyped()", "org.agrona.collections.Object2ObjectHashMapTest.testToArrayWithArrayListConstructor()"], "failures": 12, "landedClasses": ["org.agrona.collections.Int2IntHashMapTest", "org.agrona.collections.Int2ObjectHashMapTest", "org.agrona.collections.Object2IntHashMapTest", "org.agrona.collections.Object2ObjectHashMapTest"], "reports": 4, "revision": "45d86347910231d66e5f7270d3b03053a1f80b23", "skipped": 0, "step": "transplant", "tests": 108, "verdict": "fails"}
