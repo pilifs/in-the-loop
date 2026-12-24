@@ -2,11 +2,13 @@
 from pathlib import Path
 from types import SimpleNamespace
 import sys
+import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pipeline
+import job_report
 
 
 A, B, C = ("a" * 40, "b" * 40, "c" * 40)
@@ -122,6 +124,84 @@ class JobReport(unittest.TestCase):
         self.batch.side_effect = OSError("unavailable")
         self.assertEqual(self.report(True), expected)
         self.assertEqual(self.listed, self.revs)
+
+    def test_only_confirmed_commits_avoid_the_usual_resolution(self):
+        report = job_report.Reads(pipeline.ROOT, pipeline.JOBS, [A])
+        read = MagicMock(return_value="resolved")
+        self.batch.side_effect = None
+        self.batch.return_value = SimpleNamespace(returncode=0, stdout=f"commit {A}\ntag {B}\ncommit {B}\n")
+        report.check_commits([A, A, B, C])
+        self.assertEqual(self.batch.call_args.kwargs["input"], f"{A}\n{B}\n{C}\n")
+        self.assertEqual([report.resolve(rev, read) for rev in self.revs], [A, "resolved", "resolved"])
+        self.assertEqual([c.args for c in read.call_args_list], [(B,), (C,)])
+
+    def test_added_paths_are_enough_only_after_every_base_path_was_taken(self):
+        # B edits a path that A already supplied. C adds a job in a shard.
+        first, second, third = SHARED, OTHER, "3" * 40
+        trees = SimpleNamespace(returncode=0, stdout=f"tree {first}\ntree {second}\ntree {third}\n")
+        pairs = f"{first} {second}\n{first} {third}\n"
+        end = f"{first} {first}\n"
+        diff = pairs + f":000000 100644 {'0'*40} {'6'*40} A\tundated/two.json\n" + end
+        original = self.git
+
+        def git(*args, **kwargs):
+            result = original(*args, **kwargs)
+            if args[0] == "ls-tree":
+                result.stdout = "".join(line for line in result.stdout.splitlines(True) if BAD not in line)
+            return result
+
+        with patch.object(pipeline, "git", git):
+            expected = self.report()
+            for output in (diff, pairs, pairs.splitlines()[0] + "\n" + end, pairs + "bad\n" + end, diff.replace(" A\t", " M\t")):
+                self.batch.side_effect = [trees, SimpleNamespace(returncode=0, stdout=output, stderr="")]
+                self.assertEqual(self.report(True), expected)
+                self.assertEqual(self.batch.call_args.kwargs["input"], pairs + end)
+                self.assertEqual(self.listed, [A] if output == diff else self.revs)
+            self.wip = True
+            self.batch.side_effect = [trees]
+            self.assertEqual(self.report(True), self.report())
+        # A malformed base job still needs its own diagnostic on later heads.
+        self.batch.side_effect = [trees]
+        self.assertEqual(self.report(True), self.report())
+
+
+class OpenJobs(unittest.TestCase):
+    def test_collected_successors_still_clear_open_failures_without_reading_old_attempts(self):
+        from factory.commands import jobs
+
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        state = root / "state"
+        config = {"runner": {"state_dir": state, "machine_name": "fixture", "fetch_allow": []}}
+        queue = [({"id": "failed"}, JOB, None),
+                 ({"id": "retry", "supersedes": "failed"}, EXTRA, A),
+                 ({"id": "pass", "supersedes": "retry"}, "verification/jobs/pass.json", None)]
+        result = root / "verification/results/pass/result.json"
+        result.parent.mkdir(parents=True)
+        result.write_text('{"status":"passed"}')
+        (state / "attempts/pass").mkdir(parents=True)
+        for name, answer in {
+            "queued_jobs": queue, "load_priorities": {}, "repo_store": None, "originals": None,
+            "runner_pid": None, "workspace_elsewhere": {"pid": None, "finished": {"failed": {"status": "failed", "root": "runner"}}},
+            "code_digest": "digest", "disk_view": {}, "collected_index": {"pass": {"result": "pass/result.json", "status": "passed"}},
+        }.items():
+            self.enterContext(patch.object(pipeline, name, return_value=answer))
+        self.enterContext(patch.object(pipeline, "ROOT", root))
+        self.enterContext(patch.object(pipeline.storage.Router, "from_runner", return_value=None))
+        heads = self.enterContext(patch.object(pipeline, "recorded_on_heads", return_value={}))
+        with patch.object(pipeline.attempts, "of", return_value=[]) as attempts:
+            reference = pipeline.lifecycle_view(config, [A])
+            attempts.assert_called_once_with(state, "pass")
+            attempts.reset_mock()
+            heads.reset_mock()
+            now = pipeline.lifecycle_view(config, [A], for_now=True)
+            attempts.assert_not_called()
+            heads.assert_called_once_with()
+        self.assertEqual(jobs.open_jobs(now), jobs.open_jobs(reference))
+        self.assertEqual(jobs.said(now), jobs.said(reference))
+        self.assertEqual([r["id"] for r in jobs.open_jobs(now)], ["failed"])
+        self.assertEqual(jobs.open_jobs(now)[0]["operationalReasons"][0]["successor"], "pass")
+        for key in ("runner", "drain", "sources"):
+            self.assertEqual(now[key], reference[key])
 
 
 if __name__ == "__main__":

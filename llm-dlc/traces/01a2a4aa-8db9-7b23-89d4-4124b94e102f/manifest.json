@@ -12,32 +12,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-24T21:17:45.605Z",
-  "duration_seconds": 88009,
+  "ended": "2026-12-24T22:15:09.592Z",
+  "duration_seconds": 91453,
   "stats": {
-    "turns": 13,
-    "api_calls": 676,
-    "tool_calls": 1151,
-    "tool_errors": 20,
+    "turns": 15,
+    "api_calls": 777,
+    "tool_calls": 1311,
+    "tool_errors": 23,
     "compactions": 2,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 1248985,
-      "output_tokens": 185879,
-      "cache_read_input_tokens": 203024252,
+      "input_tokens": 1377339,
+      "output_tokens": 209045,
+      "cache_read_input_tokens": 213224280,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 565,
-    "Bash": 507,
-    "followup_task": 30,
-    "apply_patch": 23,
+    "exec": 654,
+    "Bash": 567,
+    "followup_task": 34,
+    "apply_patch": 29,
     "send_message": 18,
     "spawn_agent": 3,
+    "list_agents": 2,
     "request_user_input_async": 2,
-    "send_message_to_user_async": 2,
-    "list_agents": 1
+    "send_message_to_user_async": 2
   },
   "files_touched": [
     "~/code/in-the-loop-inventory-next/factory/README.md",
@@ -63,7 +63,13 @@
     "~/code/in-the-loop-inventory-view/lib/tools/test_cost_view.py",
     "~/code/in-the-loop-inventory-view/lib/tools/test_cost_view_inputs.py",
     "~/code/in-the-loop-inventory-view/lib/tools/test_costs.py",
-    "~/code/in-the-loop-inventory-view/llm-dlc/tools/writer_projections.py"
+    "~/code/in-the-loop-inventory-view/llm-dlc/tools/writer_projections.py",
+    "~/code/in-the-loop-now-report/factory/README.md",
+    "~/code/in-the-loop-now-report/factory/commands/now.py",
+    "~/code/in-the-loop-now-report/jobs/job_report.py",
+    "~/code/in-the-loop-now-report/jobs/pipeline.py",
+    "~/code/in-the-loop-now-report/jobs/test_job_report.py",
+    "~/code/in-the-loop-now-report/verification/layout.py"
   ],
   "context_windows": [
     {
@@ -97,24 +103,24 @@
     {
       "index": 2,
       "started": "2026-12-24T21:16:52.910Z",
-      "ended": "2026-12-24T21:17:45.605Z",
-      "turns": 0,
-      "api_calls": 9,
+      "ended": "2026-12-24T22:15:09.592Z",
+      "turns": 2,
+      "api_calls": 110,
       "usage": {
-        "input_tokens": 23415,
-        "output_tokens": 1384,
-        "cache_read_input_tokens": 202297,
+        "input_tokens": 151769,
+        "output_tokens": 24550,
+        "cache_read_input_tokens": 10402325,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 29719
+      "peak_context_tokens": 153546
     }
   ],
   "log": {
-    "sha256": "0b53fcb61a2b32b1a583d91f9ad0873a18e65a5fe49829a8b2e463ae3e57c09a",
-    "bytes": 7419620,
-    "lines": 5367,
+    "sha256": "e69e73b0e8de2d43c75b015e9f61a406d9a03d25ccaf047dbcb0d60d33af1fa7",
+    "bytes": 8508861,
+    "lines": 6125,
     "gzip_bytes": null,
-    "cutId": "37680f68eb1c7e24ac9b7aed527a6277a5182e07cd600730bed6fcb7c6dcc0be",
+    "cutId": "4c46e6069d6abe05927e409e6c5950be4d221ee8e47ca6a7b31aeb2186739093",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -239,6 +245,14 @@
       "summary": "Name the reviewed findings under a key",
       "body": "",
       "log_sha256": "0b53fcb61a2b32b1a583d91f9ad0873a18e65a5fe49829a8b2e463ae3e57c09a"
+    },
+    {
+      "change_id": "tokrvkvytlsqznmoqroyunusnzqorqwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read added job paths and reuse result locations in factory now",
+      "body": "After one tree supplies every job path, the report only needs additions from other trees. Ask Git for those in bounded batches and fall back to complete listings on uncertain replies. Keep each head’s source lookup and warnings, batch checks of immutable commit names and retain collected successor statuses without opening old attempts. Compute each shard prefix once. Scheduling and the independent comparisons keep their existing decisions.\n\nWith 81 pinned heads and a fixed maintenance answer, the complete text and JSON agreed for 80 open jobs. The command took 3.99 s versus 5.30 s and launched 107 subprocesses versus 197. The 210 quick targets passed, 163 replays agreed and inventory lint and guide checks passed. Slower tests are reserved for the operator.",
+      "log_sha256": "e69e73b0e8de2d43c75b015e9f61a406d9a03d25ccaf047dbcb0d60d33af1fa7"
     }
   ],
   "logs": {
@@ -347,6 +361,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "f97df407ab592e7c926dc6341227bd78b05ad34e1f372db4fabb360c2831a493",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "e69e73b0e8de2d43c75b015e9f61a406d9a03d25ccaf047dbcb0d60d33af1fa7": {
+      "url": null,
+      "bytes": 8508861,
+      "lines": 6125,
+      "gzip_bytes": null,
+      "cutId": "4c46e6069d6abe05927e409e6c5950be4d221ee8e47ca6a7b31aeb2186739093",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

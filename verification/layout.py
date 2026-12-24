@@ -154,8 +154,9 @@ def jobs(root: Path) -> dict[str, Path]:
     """Every job specification here, by id, in id order. A job in both layouts is its flat copy."""
     base, found = Path(root) / JOBS, {}
     for folder in _shards(base):
+        prefix = folder.relative_to(root).as_posix()
         for path in folder.glob("*.json"):
-            if job_id_of(path.relative_to(root).as_posix()):
+            if job_id_of(f"{prefix}/{path.name}"):
                 found[path.stem] = path
     if base.is_dir():
         for path in base.glob("*.json"):
@@ -167,8 +168,9 @@ def results(root: Path) -> dict[str, Path]:
     """Every result folder here that holds a result.json, by job id, in id order. A job in both layouts is its flat one."""
     base, found = Path(root) / RESULTS, {}
     for folder in _shards(base):
+        day = folder.relative_to(base).as_posix()
         for path in folder.iterdir():
-            if (path / "result.json").is_file() and shard(path.name) == folder.relative_to(base).as_posix():
+            if (path / "result.json").is_file() and shard(path.name) == day:
                 found[path.name] = path
     if base.is_dir():
         for path in base.iterdir():
