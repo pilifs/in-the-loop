@@ -20,7 +20,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ### VF-153: OpenAI's filter stopped a reviewer of our own storage code, and nobody noticed for eight hours
 
-- **Status**: open. No review is waiting on it. For the user: whether to apply for OpenAI's Daybreak access.
+- **Status**: open. No review is waiting on it. For the user, open since 2026-12-24: apply for OpenAI's Daybreak access.
 - **Raised**: 2026-12-24 by the advisor (session `e61d882b…`), at the user's request.
 - **Happened**: on 2026-12-23 at about 22:40 UTC the reviewer JET-R was stopped with "This content can't be shown" and a note about cybersecurity requests. It ran interactively on Codex (`gpt-6.3-astra` at `max`, thread `01a2a1e8-47dc-7211-b25b-7d055f08d9e1`), and had been reviewing the first phase of the faster write path for `itl` for about 30 minutes. On 2026-12-24, by about 16:12 UTC, the user asked the same session for a summary of its work, explaining that the library is their own and unpublished. That was refused as well.
 - **What it was working on**: robustness of our own Rust journal code: power cuts, damaged files, and an interface that let a caller change a view without a record. No bytecode, Lean or outside project was involved, unlike the stops that [VF-061](#vf-061-openais-filter-stops-clustered-on-raw-bytecode-lean-work-precautions-for-more-lean-work) began with. **Possible cause, not tested**: reproducing one failure after another in a storage format may read like looking for weaknesses to exploit.
@@ -30,8 +30,8 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Needs**:
   - The watch reports a filter stop as its own state, from the text in the window, and not as idle.
   - The stopped session is not resumed: its history is refused, as VF-061 saw on 2026-12-10.
-  - The user decides about Daybreak access, since reviews like this one will come up again.
-- **Closes when**: the watch names such a stop by itself, and the user has decided about the access.
+  - The user applies for Daybreak access, since reviews like this one will come up again. They will likely do it in the days after 2026-12-24. This is theirs alone: no agent applies, and nothing waits for it.
+- **Closes when**: the watch names such a stop by itself, and the user has applied for the access or decided against it.
 
 ### VF-152: an agent's own script without a memory limit took down its whole window and other sessions' work
 
