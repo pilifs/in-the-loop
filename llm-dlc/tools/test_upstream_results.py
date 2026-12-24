@@ -38,6 +38,13 @@ class Steps(unittest.TestCase):
             self.assertEqual(self.step(**given)[0], wanted, given)
         self.assertEqual(self.step(found={"of": "another job"}, judgment={**SHORT, "release": "It was never published."})[0], "program", "why no release can say it")
         self.assertNotEqual(self.step(found=release({"of": "another job"}), judgment={**SHORT, "release": "Not available."})[0], "file")
+        held = {"confirmation": {**RECORD, "interpretation": "ambiguous", "action": "hold"}}
+        question = {**SHORT, "outcome": "ask"}
+        self.assertEqual(self.step(row=held, judgment=question, found=unchecked)[0], "check")
+        self.assertEqual(self.step(row=held, judgment=question)[0], "judge")
+        self.assertEqual(self.step(row=held, judgment=None, found=unchecked)[0], "open")
+        self.assertEqual(self.step(row=held, judgment={**question, "sameAs": "q1"}, found=unchecked)[0], "open")
+        self.assertEqual(self.step(row={**held, "choice": "declined"}, judgment=question, found=unchecked)[0], "done")
 
     def test_a_program_has_to_show_it_where_it_happens(self):
         early = release(EARLY, release=RIGHT)

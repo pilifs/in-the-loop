@@ -145,6 +145,8 @@ match the copy that produced the output.
 yet. If you know early that a result is worth telling, write the program first. Then one job does both.
 Use a regular source file inside `report/`. If you edit it, rerun the check so the displayed text matches the
 measured program.
+If a new program takes an open question further, the project list asks for its release check and then a judgment.
+The earlier decision stands until the new judgment lands. A filing choice or a safety hold still takes precedence.
 
 ## Filing stays the user's
 

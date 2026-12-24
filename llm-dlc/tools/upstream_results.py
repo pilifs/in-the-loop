@@ -43,6 +43,11 @@ def step(row: dict, judgment: dict | None, release: dict | None, program: bytes 
     judgment, record, choice = judgment or {}, row.get("confirmation"), row.get("choice", "pending")
     if choice != "pending":
         return (TOLD, row["decision"]["choices"][-1]["issue"]) if choice == "reported" else (DONE, choice)
+    # A standalone program can take an earlier open question further. Its new judgment still needs a check and a mark.
+    if (record and record["action"] == "hold" and record["interpretation"] == "ambiguous" and not record.get("primary")
+            and row["pullRequest"] == "landed" and judgment.get("outcome") in ("ask", "report")
+            and judgment.get("program") and not judgment.get("sameAs") and "seen" not in judgment):
+        record = None
     if record and not row["needsReview"] and record["action"] not in judged.reports.DRAFTS:
         return (OPEN, record["revisit"]) if record["action"] == "hold" else (DONE, record["interpretation"])
     if (not record or row["needsReview"]) and judgment.get("seen") == row["observedSha256"][:12]:
