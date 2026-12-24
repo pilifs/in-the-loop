@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T16:35:05.231Z",
-  "ended": "2026-12-24T20:22:49.522Z",
-  "duration_seconds": 13664,
+  "ended": "2026-12-24T20:28:25.050Z",
+  "duration_seconds": 14000,
   "stats": {
-    "turns": 20,
-    "api_calls": 102,
-    "tool_calls": 271,
+    "turns": 21,
+    "api_calls": 110,
+    "tool_calls": 285,
     "tool_errors": 5,
     "compactions": 1,
     "peak_context_tokens": 520327,
     "usage": {
-      "input_tokens": 238,
-      "output_tokens": 172090,
-      "cache_read_input_tokens": 31752254,
-      "cache_creation_input_tokens": 914097
+      "input_tokens": 254,
+      "output_tokens": 184431,
+      "cache_read_input_tokens": 35372747,
+      "cache_creation_input_tokens": 948302
     }
   },
   "tools": {
-    "Bash": 269,
+    "Bash": 283,
     "TaskStop": 1,
     "ToolSearch": 1
   },
@@ -52,24 +52,24 @@
     {
       "index": 1,
       "started": "2026-12-24T18:49:24.177Z",
-      "ended": "2026-12-24T20:22:49.522Z",
-      "turns": 10,
-      "api_calls": 47,
+      "ended": "2026-12-24T20:28:25.050Z",
+      "turns": 11,
+      "api_calls": 55,
       "usage": {
-        "input_tokens": 112,
-        "output_tokens": 82490,
-        "cache_read_input_tokens": 12542442,
-        "cache_creation_input_tokens": 417466
+        "input_tokens": 128,
+        "output_tokens": 94831,
+        "cache_read_input_tokens": 16162935,
+        "cache_creation_input_tokens": 451671
       },
-      "peak_context_tokens": 439017
+      "peak_context_tokens": 473222
     }
   ],
   "log": {
-    "sha256": "5a7c8d32fd0cfc91759ef789a567aacb742ba677bf77e9a6da8664124f637e81",
-    "bytes": 2514148,
-    "lines": 1700,
+    "sha256": "32522b810231a6c343ea127acb46182bfbcc185c5ee251d7509a175931f95ba6",
+    "bytes": 2642874,
+    "lines": 1802,
     "gzip_bytes": null,
-    "cutId": "1c17521d19629b1f1bdfa7758c840d4bd9fa960a0f51019f8297fef8ef46b535",
+    "cutId": "2914a6860ff9d4baaaaaeab9d40632e1377dca2a4f1ad5bfb69121ae47005bdc",
     "generation": 1,
     "stream": "958866b1-0186-43e6-b061-34473f3de2be"
   },
@@ -122,6 +122,14 @@
       "summary": "Let the user decide when the slower tests run",
       "body": "Agents no longer run the slower tests on their own: not before a landing, not after a merge resolved by hand, not in a review and not through a subagent. The user decides when they run, on the integrated line. This replaces the rule that every finished series gets one such run. On 2026-12-24 runs of 17 to 55 minutes, four of them at once, overloaded the machine and held up the landings, and each new merge asked for another.\n\nQuick tests and replays before a commit stay as they are. An agent may still run one slower test by name, once, if it checks the very thing it changed. The handoff says that the slower tests haven't run, and the watcher lands the work without them. A default run for an investigation also needs the user's word now, because it includes the slower tests. The gate at a promotion is unchanged.\n\nThe rule is changed in CLAUDE.md, the operating notes, the watcher's skill, lib/README.md and the help of factory test run and test_costs.py. Only texts change. Checked with the guide links (none unresolved), the lint of the test list and the quick tests (162 of 162 targets). One replay (numbers/7390d201e7, VF-131) differs, and it differs in the same way on the base revision. The slower tests have not run on this change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5a7c8d32fd0cfc91759ef789a567aacb742ba677bf77e9a6da8664124f637e81"
+    },
+    {
+      "change_id": "kmuptxlmtxulqoymvlynqmntlnuspxwo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Drop the slower tests from the review and brief templates",
+      "body": "The template for the pre-landing reviewer still asked for one run with --slow, and the brief template said the same. Both now follow the user's decision of 2026-12-24: quick tests and saved replays over the whole series, and the user decides when the slower tests run after the landing. The reviewer says in the report that they haven't run.\n\nBriefs that are already queued keep the reviewer text they were accepted with. That text still asks for the slower run until somebody refreshes it with an intake update. Checked with the guide links (none unresolved) and the quick tests (6 of 6 targets). The slower tests have not run on this change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "32522b810231a6c343ea127acb46182bfbcc185c5ee251d7509a175931f95ba6"
     }
   ],
   "logs": {
@@ -167,6 +175,15 @@
       "lines": 1700,
       "gzip_bytes": null,
       "cutId": "1c17521d19629b1f1bdfa7758c840d4bd9fa960a0f51019f8297fef8ef46b535",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "32522b810231a6c343ea127acb46182bfbcc185c5ee251d7509a175931f95ba6": {
+      "url": null,
+      "bytes": 2642874,
+      "lines": 1802,
+      "gzip_bytes": null,
+      "cutId": "2914a6860ff9d4baaaaaeab9d40632e1377dca2a4f1ad5bfb69121ae47005bdc",
       "stream": "958866b1-0186-43e6-b061-34473f3de2be",
       "generation": 1
     }
