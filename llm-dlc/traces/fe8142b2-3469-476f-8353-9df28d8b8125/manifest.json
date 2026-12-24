@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T05:21:13.433Z",
-  "duration_seconds": 9929,
+  "ended": "2026-12-24T05:22:59.178Z",
+  "duration_seconds": 10035,
   "stats": {
     "turns": 1,
-    "api_calls": 247,
-    "tool_calls": 366,
+    "api_calls": 250,
+    "tool_calls": 369,
     "tool_errors": 3,
     "compactions": 2,
     "peak_context_tokens": 561845,
     "usage": {
-      "input_tokens": 496,
-      "output_tokens": 506217,
-      "cache_read_input_tokens": 76159443,
-      "cache_creation_input_tokens": 1473988
+      "input_tokens": 502,
+      "output_tokens": 508404,
+      "cache_read_input_tokens": 77347904,
+      "cache_creation_input_tokens": 1480595
     }
   },
   "tools": {
-    "Bash": 362,
+    "Bash": 365,
     "Read": 1,
     "TaskStop": 1,
     "ToolSearch": 1,
@@ -70,24 +70,24 @@
     {
       "index": 2,
       "started": "2026-12-24T04:26:28.467Z",
-      "ended": "2026-12-24T05:21:13.433Z",
+      "ended": "2026-12-24T05:22:59.178Z",
       "turns": 0,
-      "api_calls": 72,
+      "api_calls": 75,
       "usage": {
-        "input_tokens": 144,
-        "output_tokens": 143668,
-        "cache_read_input_tokens": 17138939,
-        "cache_creation_input_tokens": 379877
+        "input_tokens": 150,
+        "output_tokens": 145855,
+        "cache_read_input_tokens": 18327400,
+        "cache_creation_input_tokens": 386484
       },
-      "peak_context_tokens": 393994
+      "peak_context_tokens": 400601
     }
   ],
   "log": {
-    "sha256": "770f5b8872b5d2821a3a1dd04ce636a01449c49ee26a4d1235cef89388c4c8a2",
-    "bytes": 3609177,
-    "lines": 2437,
+    "sha256": "93cc9fd66d912da0ba3cb3067fbadd6442dc40578e0068297d9ca41c5e912dff",
+    "bytes": 3630565,
+    "lines": 2456,
     "gzip_bytes": null,
-    "cutId": "bc084de1e9b52a571d4879a83dcbb3c0263fdec3978e29002a1664486e8838a1",
+    "cutId": "e78137780e1ebabd8876d69ab5498607b74aac5d1a53289b24ca5f0bcfec417b",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -148,6 +148,14 @@
       "summary": "Prove printed numbers by word sums and table read-back",
       "body": "The native checker stayed open at 120 s on the text that Jackson's NumberOutput.outputInt writes for every int (A2 of proof-01-arithmetic). The solver had to find two identities by search: that a number taken apart by divisions by 1,000 and weighed together again is the number, and that three digits read back from a table of 1,000 cells are the table's index.\n\nEach word is now also known as a sum, a constant and multiples of other words modulo two to its width (lib/src/bmc/sums.rs). An operation whose sum already is a word gives that word. The sum of an int carries over to the long it is widened to only where the int cannot have wrapped, by its bounds or, for a comparison, on the path. What a method computes from the cells of a constant table is worked out at every index of the table (lib/src/bmc/lookups.rs), and is taken for the index where the two agree at every index the path allows.\n\nIn local probes all 22 obligations of A2 come out as registered: the text of every int at offsets 0 to 5 in bytes and chars on both versions in under 6 s each, both comparisons of the versions in 3 s, and the split multiplier that the reciprocal rule alone could not decide in 0.04 s. All negative controls are still refuted. Products of two unknowns gain nothing from either rule.\n\nVerified by unit tests against the JVM's arithmetic on random runs of operations, by eight claims over a new fixture that each have a failing twin (one misprinted cell, an index past the range, an int that wraps), and by the change-based suite (7 of 7 targets).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "770f5b8872b5d2821a3a1dd04ce636a01449c49ee26a4d1235cef89388c4c8a2"
+    },
+    {
+      "change_id": "rrlrvmkxktytllnwsxuusnsrtqxommws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure Jackson's printed numbers on word sums (verification pending)",
+      "body": "Batch proof-01-sums runs the registered obligations of Jackson Core #1203 (A2) on the checker that knows words as sums and reads digits back from tables. The batch proof-01-integers gave the measurement in between: exact JDK integer calls and reciprocal divisions alone decide 17 of the 22 obligations and leave the text of every int open at 120 s.\n\nJobs 20261224-052139-proof-01-sums-a2-bytes-5c36b8c7, 20261224-052139-proof-01-sums-a2-chars-8779f1ce, 20261224-052139-proof-01-sums-a2-formula-8dc59a87, 20261224-052139-proof-01-sums-a2-pairs-d0074a09.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "93cc9fd66d912da0ba3cb3067fbadd6442dc40578e0068297d9ca41c5e912dff"
     }
   ],
   "logs": {
@@ -211,6 +219,15 @@
       "lines": 2437,
       "gzip_bytes": null,
       "cutId": "bc084de1e9b52a571d4879a83dcbb3c0263fdec3978e29002a1664486e8838a1",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "93cc9fd66d912da0ba3cb3067fbadd6442dc40578e0068297d9ca41c5e912dff": {
+      "url": null,
+      "bytes": 3630565,
+      "lines": 2456,
+      "gzip_bytes": null,
+      "cutId": "e78137780e1ebabd8876d69ab5498607b74aac5d1a53289b24ca5f0bcfec417b",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }
