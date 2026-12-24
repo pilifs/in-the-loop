@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-24T18:46:49.489Z",
-  "duration_seconds": 252426,
+  "ended": "2026-12-24T18:47:58.987Z",
+  "duration_seconds": 252496,
   "stats": {
     "turns": 85,
-    "api_calls": 2294,
-    "tool_calls": 3804,
+    "api_calls": 2296,
+    "tool_calls": 3806,
     "tool_errors": 59,
     "compactions": 34,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 4742,
-      "output_tokens": 5457856,
-      "cache_read_input_tokens": 770072880,
-      "cache_creation_input_tokens": 16373327
+      "input_tokens": 4746,
+      "output_tokens": 5460594,
+      "cache_read_input_tokens": 770792854,
+      "cache_creation_input_tokens": 16378659
     }
   },
   "tools": {
-    "Bash": 3680,
+    "Bash": 3682,
     "Read": 28,
     "Write": 28,
     "Agent": 21,
@@ -548,24 +548,24 @@
     {
       "index": 34,
       "started": "2026-12-24T18:24:04.391Z",
-      "ended": "2026-12-24T18:46:49.489Z",
+      "ended": "2026-12-24T18:47:58.987Z",
       "turns": 0,
-      "api_calls": 42,
+      "api_calls": 44,
       "usage": {
-        "input_tokens": 86,
-        "output_tokens": 125937,
-        "cache_read_input_tokens": 11355491,
-        "cache_creation_input_tokens": 336783
+        "input_tokens": 90,
+        "output_tokens": 128675,
+        "cache_read_input_tokens": 12075465,
+        "cache_creation_input_tokens": 342115
       },
-      "peak_context_tokens": 358334
+      "peak_context_tokens": 363666
     }
   ],
   "log": {
-    "sha256": "e25e951f86286f2620a926e0a15cb459efbd6064dd0c8dacc27e3dcd4918b274",
-    "bytes": 35298735,
-    "lines": 26539,
+    "sha256": "c8d8d25925594050580549e63fc6cb45375e841da9fd7e3cbeba9bd0f1ef070b",
+    "bytes": 35313470,
+    "lines": 26554,
     "gzip_bytes": null,
-    "cutId": "e17c05ad8ffe9a0f76a1e9c4b6d228f003b50f5c9ce744315e62bb484ae368c1",
+    "cutId": "3424d644c702a2cbaed432727b42403c5d69c27ea1f92c27b6111f00b544066f",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -751,24 +751,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 7,
-        "tool_calls": 15,
+        "api_calls": 10,
+        "tool_calls": 19,
         "tool_errors": 0,
         "compactions": 0,
-        "peak_context_tokens": 101714,
+        "peak_context_tokens": 124280,
         "usage": {
-          "input_tokens": 14,
-          "output_tokens": 3275,
-          "cache_read_input_tokens": 422118,
-          "cache_creation_input_tokens": 101712
+          "input_tokens": 20,
+          "output_tokens": 15347,
+          "cache_read_input_tokens": 753865,
+          "cache_creation_input_tokens": 124278
         }
       },
       "log": {
-        "sha256": "02847c0b5a3f03df31c27e9ba5a86bcc945e5631d615cf5d8e0d8cc82f5522ba",
-        "bytes": 188485,
-        "lines": 84,
+        "sha256": "f39d02020aeea2c02bbce870c75dfb2c277374da7bc0701497e2bdb178eba14f",
+        "bytes": 220717,
+        "lines": 104,
         "gzip_bytes": null,
-        "cutId": "3441a4af33ac4ab8c875a8c8f67dda5875ccf0472e7ef93c5cad7263c89e59d4",
+        "cutId": "de6db1996fa22dc648aa2d9770f449510da90ace73e1b953947ec2419ce32a22",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a51f340125194654d"
       }
@@ -2244,6 +2244,14 @@
       "summary": "Ask about false results of cases and examples before a push",
       "body": "What a job returned for a case or an example is on the line as soon as it has finished. Until now a push only asked about it once a review existed, so a surprise could be public before anyone had looked at it. Now a push waits for an answer to each claim that a job found false on the current code, or not as predicted. This was the user's decision, and so is the next point.\n\nAn answer holds in later jobs only while the claim is the same: its entry in registration.json or plan.json, and the Java code that was there. Without an entry it holds for the jobs of the same commit. A judgment gives its answer by itself, also while the release check is still running, so nobody answers twice.\n\nOver all of December this would have asked about 11 jobs of cases and 3 of examples. In the two running briefs none of the 105 answers would have been asked for again. 623 recorded runs replay as expected and 5 differ for a known reason. 149 quick test targets pass.\n\nAnswers given before this need carrying over once, because they don't name their commits.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e25e951f86286f2620a926e0a15cb459efbd6064dd0c8dacc27e3dcd4918b274"
+    },
+    {
+      "change_id": "ropxqxkvxlonrvlrtkronnyrvworvmtk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave Python's cache out of what a judgment rests on",
+      "body": "After the landing one of the 35 reports did not show as ready in the main checkout, although its judgment was recorded. Somebody had run a script of that case there, and Python had left its cache beside it. The list counted that file as an input, so it took the judgment for a newer one. The record itself was right, because a landing works in a clean copy.\n\nChecked with the list of the main checkout, which has all 35 as ready now, and with 138 recorded judgments.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c8d8d25925594050580549e63fc6cb45375e841da9fd7e3cbeba9bd0f1ef070b"
     }
   ],
   "logs": {
@@ -3342,6 +3350,24 @@
       "lines": 84,
       "gzip_bytes": null,
       "cutId": "3441a4af33ac4ab8c875a8c8f67dda5875ccf0472e7ef93c5cad7263c89e59d4",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a51f340125194654d",
+      "generation": 1
+    },
+    "c8d8d25925594050580549e63fc6cb45375e841da9fd7e3cbeba9bd0f1ef070b": {
+      "url": null,
+      "bytes": 35313470,
+      "lines": 26554,
+      "gzip_bytes": null,
+      "cutId": "3424d644c702a2cbaed432727b42403c5d69c27ea1f92c27b6111f00b544066f",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "f39d02020aeea2c02bbce870c75dfb2c277374da7bc0701497e2bdb178eba14f": {
+      "url": null,
+      "bytes": 220717,
+      "lines": 104,
+      "gzip_bytes": null,
+      "cutId": "de6db1996fa22dc648aa2d9770f449510da90ace73e1b953947ec2419ce32a22",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a51f340125194654d",
       "generation": 1
     }

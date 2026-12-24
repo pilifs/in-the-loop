@@ -199,6 +199,11 @@ class ACase(Published):
         self.write(judged.FILE, kept)
         self.assertIn("something else since", self.judge()["needs"]["q6"][0])
 
+    def test_a_python_cache_beside_the_adapter_is_no_input(self):
+        for name in ("run.py", "__pycache__/run.cpython-314.pyc"):
+            self.write(f"public/adapter/{name}", {})
+        self.assertEqual(judged.of_asset(self.root, {"route": {"asset": CASE + "/public"}}), [CASE + "/public/adapter/run.py"])
+
     def test_a_held_case_and_duplicate_answers_are_never_marked(self):
         short = judgment("own-setup")
         self.write(judged.FILE, {"schema": judged.SCHEMA, "results": [short, judgment("wrong-prediction")]})
