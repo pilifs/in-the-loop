@@ -324,6 +324,26 @@ def one_pass(here: Path, before: dict) -> dict:
     return status
 
 
+def bind(here: Path, before: dict) -> None:
+    """Under the folder lock, remember whose journal this is before any pass can replace it."""
+    current = str(dark_box.REPO)
+    marker = here / "repository"
+    if (owner := before.get("repository", current)) != current:
+        raise Problem(f"{here} belongs to the dark run of {owner}")
+    try:
+        owner = marker.read_text()
+    except FileNotFoundError:
+        # A folder from an older version has only the status. Never let a stand-in claim that folder.
+        if "repository" not in before and dark_box.REPO != ROOT and (here / "status.json").exists():
+            raise Problem(f"{here} belongs to an earlier dark run")
+        pending = here / "repository.new"
+        pending.write_text(current)
+        pending.replace(marker)
+        return
+    if owner != current:
+        raise Problem(f"{here} belongs to the dark run of {owner}")
+
+
 def main() -> None:
     here = folder()
     here.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -333,8 +353,7 @@ def main() -> None:
         except BlockingIOError:
             raise Problem("another pass of the dark run is at work") from None
         before = known() or {}
-        if (owner := before.get("repository", str(dark_box.REPO))) != str(dark_box.REPO):
-            raise Problem(f"{here} belongs to the dark run of {owner}")    # a test without a folder of its own once replaced it
+        bind(here, before)
         status = one_pass(here, before) | {"repository": str(dark_box.REPO)}
         (here / "status.new").write_text(json.dumps(status, indent=1) + "\n")
         (here / "status.new").replace(here / "status.json")

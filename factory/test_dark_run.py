@@ -397,6 +397,19 @@ class Passes(unittest.TestCase):
         (self.at / "older").touch()
         self.run_pass()
         self.assertTrue((self.at / "older").exists())
+        # The status can be lost independently of the journal. A second checkout must never rebuild over it.
+        status = self.at.parent / "status.json"
+        saved = status.read_bytes()
+        with mock.patch.object(dark_box, "REPO", self.tmp / "other"), mock.patch.object(dark_run, "one_pass") as run:
+            for content in (saved, b"{", None):
+                if content is None:
+                    status.unlink()
+                else:
+                    status.write_bytes(content)
+                with self.assertRaisesRegex(Problem, "belongs to"):
+                    dark_run.main()
+            run.assert_not_called()
+        status.write_bytes(saved)
         with mock.patch.object(dark_box, "FORM", 0):
             with mock.patch.object(shutil, "rmtree", side_effect=PermissionError("journal busy")):
                 self.assertIn("journal busy", self.run_pass()["problem"])

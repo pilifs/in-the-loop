@@ -157,6 +157,8 @@ session logs the private archive has to have, and which number a new finding get
 - **A live landing** happened after this journal started and got its decision within an hour, from landed code that includes
   the latest change to the rules. To count briefs, the comparison looks up the run and leg in the completed controller
   commands. Setup and domain work for one brief count once. A leg without a unique match adds no brief.
+- **Give each test or rehearsal its own `XDG_STATE_HOME`.** The dark run records which checkout owns its folder in `repository`,
+  beside the journal. That protects the journal even if the status file is lost.
 - **Its journal can go at any time.** Delete `~/.local/state/in-the-loop/dark-run/journal`, and the next passes fill a new one from Git in
   about a minute. The live landings of condition 2 then count from zero again. The next pass does that by
   itself once `FORM` in `dark_box.py` was raised. That's needed if a rule says something new about landings that were already decided,
