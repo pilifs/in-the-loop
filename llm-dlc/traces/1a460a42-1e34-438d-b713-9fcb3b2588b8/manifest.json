@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-24T22:11:01.741Z",
-  "duration_seconds": 137755,
+  "ended": "2026-12-24T22:11:57.034Z",
+  "duration_seconds": 137810,
   "stats": {
     "turns": 33,
-    "api_calls": 1156,
-    "tool_calls": 1639,
+    "api_calls": 1158,
+    "tool_calls": 1641,
     "tool_errors": 31,
     "compactions": 14,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 2390,
-      "output_tokens": 2507545,
-      "cache_read_input_tokens": 401430647,
-      "cache_creation_input_tokens": 7324334
+      "input_tokens": 2394,
+      "output_tokens": 2509235,
+      "cache_read_input_tokens": 402168870,
+      "cache_creation_input_tokens": 7327298
     }
   },
   "tools": {
-    "Bash": 1594,
+    "Bash": 1596,
     "SendMessage": 11,
     "Read": 9,
     "ToolSearch": 9,
@@ -248,24 +248,24 @@
     {
       "index": 14,
       "started": "2026-12-24T21:45:31.453Z",
-      "ended": "2026-12-24T22:11:01.741Z",
+      "ended": "2026-12-24T22:11:57.034Z",
       "turns": 3,
-      "api_calls": 36,
+      "api_calls": 38,
       "usage": {
-        "input_tokens": 72,
-        "output_tokens": 88130,
-        "cache_read_input_tokens": 9347190,
-        "cache_creation_input_tokens": 346819
+        "input_tokens": 76,
+        "output_tokens": 89820,
+        "cache_read_input_tokens": 10085413,
+        "cache_creation_input_tokens": 349783
       },
-      "peak_context_tokens": 368370
+      "peak_context_tokens": 371334
     }
   ],
   "log": {
-    "sha256": "e48a816e386931d4742b154769c7a19bb942e19e099a0138ec5de3587c39119a",
-    "bytes": 16625338,
-    "lines": 12492,
+    "sha256": "487b7d1d942005fbfbb7a904d41931ca76551d9d6946717a392629fbb9f5e944",
+    "bytes": 16638727,
+    "lines": 12509,
     "gzip_bytes": null,
-    "cutId": "8c179d3d42484373acfe946d98dbce13679f89f4ba6314f6b91d0c007d8ecf6a",
+    "cutId": "7d7805169b1f02b1e032a0d249815e2a3b92d9a26452487ca30172eea6dada72",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -508,6 +508,14 @@
       "summary": "Name a command that also recovers journals of checkouts that are gone",
       "body": "The daily backup marks a copy with .problem if a journal may hold a confirmed write behind both of its end markers. The operating note said to run itl history in the affected checkout. But the message names the journal by the start of a digest, from which nobody can tell the checkout, and a checkout can be gone. Its journal would then have marked every daily copy.\n\nitl history --all in any checkout goes through all histories, also those without a checkout, and finishes such a write. In a throwaway state folder the backup reported the journal of a renamed checkout, that command ran from another one, and the next backup had nothing to report. The same held for half a group that nobody was told of. On a private copy of all 181 histories it takes 0.07 seconds. The note now also says how to make a good copy at once.\n\nGuide links are clean, and the quick tests pass. No slower tests have run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e48a816e386931d4742b154769c7a19bb942e19e099a0138ec5de3587c39119a"
+    },
+    {
+      "change_id": "wqtmpuyrsymolrprmyotunpyyvxpyotu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the full-disk test run out of space with the faster itl too",
+      "body": "The faster itl writes zeros ahead of small writes. In this test the journal has 64 KB of them before the disk is filled, so the first pass got through, and the test failed because it expects an error first.\n\nMy first answer to that, 715ffcf05e8f, let the test accept a pass that gets through. It never landed and is withdrawn: je-r's review noticed that the test could then pass without any recovery from a full disk.\n\nNow the journal first records 4,000 values in one request, which uses up the zeros. The next write needs new room, and there is none. What the test expects stays as it was: the pass says that no space is left, and the next one goes on from there with all 7 landings. This held in three of three runs each with the installed itl-61bfa4b848a5 and with builds of 2ae14b6bae0b and ba89f36bd09d. With 200 values, which leave some of the zeros, both newer builds got through as before.\n\nThis one test ran by name, with the installed itl, in 1.2 seconds. The quick tests and the replays agree. No other slower test has run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "487b7d1d942005fbfbb7a904d41931ca76551d9d6946717a392629fbb9f5e944"
     }
   ],
   "logs": {
@@ -724,6 +732,15 @@
       "lines": 12492,
       "gzip_bytes": null,
       "cutId": "8c179d3d42484373acfe946d98dbce13679f89f4ba6314f6b91d0c007d8ecf6a",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "487b7d1d942005fbfbb7a904d41931ca76551d9d6946717a392629fbb9f5e944": {
+      "url": null,
+      "bytes": 16638727,
+      "lines": 12509,
+      "gzip_bytes": null,
+      "cutId": "7d7805169b1f02b1e032a0d249815e2a3b92d9a26452487ca30172eea6dada72",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
       "generation": 1
     }
