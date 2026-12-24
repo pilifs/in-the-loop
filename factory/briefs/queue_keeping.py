@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
 import batch as job_batch
+import held_back
 
 from factory.briefs import conductor
 from factory.briefs import keeper_receipts
@@ -24,6 +25,8 @@ import managed_recording
 from factory.briefs import queue_state
 from factory.base import decided
 from factory.landing.commit_writer import key
+from factory.landing.writer_workspace import OverlappingEdits
+import held_results
 from queue_lock import writer
 from run_common import OUTSTANDING, Problem, Run, alive, detached, in_state, nudge, pipeline_path
 import run_common
@@ -56,13 +59,15 @@ def pipeline(root: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 def queue(root: Path) -> dict | None:
-    """The pipeline's view of every job, or None when the queue could not be read (run_common.view)."""
-    return run_common.view(root)
+    """The pipeline's view of every job, or None when the queue could not be read (run_common.view). Finished jobs that a held result
+    keeps back are marked."""
+    view = run_common.view(root)
+    return view and held_back.mark(root, view)
 
 
 def left(view: dict | None) -> int | None:
     """How many jobs the queue still has work on here: None when it could not be read, which is not zero."""
-    return None if view is None else len(in_state(view, *OUTSTANDING))
+    return None if view is None else len(in_state({"jobs": [row for row in view["jobs"] if not row.get("heldBack")]}, *OUTSTANDING))
 
 
 def setup_batch(run: Run, status: dict | None) -> dict | None:
@@ -88,7 +93,7 @@ def setup_batch(run: Run, status: dict | None) -> dict | None:
     # A local completed job can still be between collection and admission.
     pending = set(status.get("collectedNotCommitted") or [])
     for row in rows:
-        if row["state"] == "finished" or row["job"] in pending:
+        if row["state"] == "finished" and not jobs[row["job"]].get("heldBack") or row["job"] in pending:
             row["awaitsCollect"] = True
     return {"held": view["allHeld"], "batch": marker["batch"], "leg": marker["leg"],
             "generation": data.get("memberGeneration") or 0,
@@ -200,27 +205,52 @@ def _checked_files(root, inventory):
 
 
 def commit_collection(root, attribution, *, operation):
-    """Collection owns its explicit inventory until canonical admission and release."""
+    """Collection owns its explicit inventory until canonical admission and release.
+
+    A result can be held at any time, often only once this collect has shown it to an agent. Each round leaves out what is held by
+    then, and the rest is a new inventory with a submission of its own. The writer asks once more, and refuses what came after that."""
     operation.guard()
-    if not operation.proposal["jobs"]:
+    selected = operation.proposal["jobs"]
+    if not selected:
         raise Problem("no named attempt to collect")
-    r = pipeline(root, "collect", "--json", "--keep-staged", "--keeper", *operation.proposal["jobs"])
-    try:
-        said = json.loads(r.stdout) if r.returncode == 0 else None
-    except ValueError:
-        said = None
-    if not isinstance(said, dict):
-        raise Problem(f"pipeline.py collect failed: {(r.stderr or r.stdout).strip()[-600:]}")
-    ids = [row["id"] for row in said["collected"]] + [row["id"] for row in said.get("uncommitted") or []]
-    if operation.proposal["jobs"] and not (set(ids) | set(said.get("stagedKept", []))) <= set(operation.proposal["jobs"]):
-        raise Problem("collection reported a job outside its frozen selection")
-    failure = None
-    if ids:
+    for more in (2, 1, 0):
+        try:
+            keeper_receipts.follow(root)
+        except OverlappingEdits:
+            # The line has changed a file that a result here changes too, often a shared index. The results come out, and the collect
+            # below writes them anew on the new tip.
+            if (r := pipeline(root, "collect", "--json", "--take-out")).returncode:
+                raise Problem(f"pipeline.py collect failed: {(r.stderr or r.stdout).strip()[-600:]}")
+            keeper_receipts.follow(root)
+        r = pipeline(root, "collect", "--json", "--keep-staged", "--keeper", *selected)
+        try:
+            said = json.loads(r.stdout) if r.returncode == 0 else None
+        except ValueError:
+            said = None
+        if not isinstance(said, dict):
+            raise Problem(f"pipeline.py collect failed: {(r.stderr or r.stdout).strip()[-600:]}")
+        ids = [row["id"] for row in said["collected"]] + [row["id"] for row in said.get("uncommitted") or []]
+        if not (set(ids) | set(said.get("stagedKept", []))) <= set(selected):
+            raise Problem("collection reported a job outside its frozen selection")
+        failure = None
+        if not ids:
+            break
         paths = _inventory(root, said, ids)
+        if why := held_results.before_landing(root, list(paths)):
+            if not more:
+                raise Problem(why[0])
+            continue
         title, body = (run_common.portable(said["commit"][part], root) for part in ("summary", "body"))
         operation.update(release=said.get("stagedKept", []))
-        tip, failure = operation.admit(paths, title, f"{body} {attribution}", ids)
+        try:
+            tip, failure = operation.admit(paths, title, f"{body} {attribution}", ids)
+        except ERRORS as error:
+            if not more or isinstance(error, keeper_receipts.Overtaken) or not keeper_receipts.over(root, operation.pending):
+                raise
+            operation.update(submission=None)
+            continue
         said["admitted"] = tip
+        break
     if kept := said.get("stagedKept"):
         operation.guard()
         # collect --release-staged reopens the immutable attempt and canonical
@@ -440,11 +470,13 @@ def _look(status, automatic, looked):
             "storage": status.get("storageWait"), "level": reads.get("landedLevel" if reads.get("handsOver") else "level"),
             "running": [job for job, row in rows.items() if row["state"] == "running"],
             "finished": {job: [r.get("status"), r.get("finishedAt"), bool(r.get("attention") or r.get("pipelineError"))] for job, r in finished.items()},
-            "away": ended(job for job, row in rows.items() if row["state"] == "finished" and job not in finished),
+            "away": ended(job for job, row in rows.items() if row["state"] == "finished" and job not in finished and not row.get("heldBack")),
             "uncommitted": ended(status.get("collectedNotCommitted")), "toRelease": ended(status.get("stagedForRelease")),
             "asked": status.get("collectionRequestedAt"), "refused": [job for job, row in rows.items() if row.get("lastAdmission")],
             "cannotRun": {job: why for job, row in rows.items() if (why := (row.get("plan") or {}).get("cannotRun"))},
-            "builds": {job: row["builds"] for job, row in rows.items() if row.get("builds")}}
+            "builds": {job: row["builds"] for job, row in rows.items() if row.get("builds")},
+            # Finished, and left where they are. The dark run must not take them for work.
+            **({"resting": resting} if (resting := ended(job for job, row in rows.items() if row.get("heldBack"))) else {})}
 
 
 def require_clear_keeper(root):
@@ -484,6 +516,7 @@ def _resolve(operation, done, *, service):
     who = operation.owner
     phase = [] if service else ["--run-phase", "watcher"]
     operation.guard()
+    keeper_receipts.follow(root)    # before anything is written
     result = pipeline(root, "resolve", "--json", "--by", who, *phase, "--keeper", proposal["requests"], *proposal["keys"])
     if result.returncode:
         raise Problem(f"pipeline.py resolve failed: {(result.stderr or result.stdout).strip()[-600:]}")
@@ -514,15 +547,21 @@ def _resolve(operation, done, *, service):
             hashes.update(row["inventory"])
         paths.extend(scope)
         jobs.append(job)
-    title = f"Queue the resolution of {len(jobs)} readiness request(s) (verification pending)"
-    body = "Jobs: " + ", ".join(jobs) + ". Each resolves a waiting request. " + "; ".join(
-        f"{row['key'][:12]} for {', '.join(row['wantedBy'])}" for row in written) + f". Admitted by {who}."
     if hashes and set(hashes) != set(paths):
         raise Problem("partial resolution inventory")
-    tip, failure = operation.admit(hashes or paths, title, body, jobs)
-    done.update(admitted=jobs, commit=tip)
+    operation.update(written=[{name: row[name] for name in ("job", "key", "wantedBy")} for row in written])
+    done.update(admitted=jobs, commit=_admit_resolution(operation, written, hashes or paths, done))
+
+
+def _admit_resolution(operation, rows, paths, done):
+    jobs = [row["job"] for row in rows]
+    title = f"Queue the resolution of {len(jobs)} readiness request(s) (verification pending)"
+    asked = "; ".join(f"{row['key'][:12]} for {', '.join(row['wantedBy'])}" for row in rows if "key" in row)
+    body = "Jobs: " + ", ".join(jobs) + ". Each resolves a waiting request. " + (asked + ". " if asked else "") + f"Admitted by {operation.owner}."
+    tip, failure = operation.admit(paths, title, body, jobs)
     if failure:
         done["commitReported"] = failure
+    return tip
 
 
 def _outcome(plan, state, reason, **extra):
@@ -540,7 +579,10 @@ def _reconcile(operation, status, done):
     if not pending:
         return False
     if pending.get("submission"):
-        if tip := keeper_receipts.accepted(root, pending):
+        tip = keeper_receipts.accepted(root, pending)
+        if not tip and operation.action == "resolve" and keeper_receipts.over(root, pending) and keeper_receipts.left_here(root, pending):
+            tip = _admit_resolution(operation, pending.get("written") or [{"job": job} for job in pending["effects"]], pending["paths"], done)
+        if tip:
             if operation.action == "collect":
                 staged = set(status.get("stagedForRelease") or [])
                 if ids := sorted(staged.intersection(pending.get("release", []))):
@@ -900,6 +942,13 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
                 refresh = False
             plan = plans.get(action)
             pending = state["pending"].get(action)
+            if keeper_receipts.over(root, pending) and (action == "collect" or keeper_receipts.on_the_line(root, pending)):
+                # Nothing of it has landed, so its jobs are chosen anew. A resolution stays, because the pipeline writes no second one
+                # beside it: _reconcile asks for the same files again, unless another commit has brought them.
+                del state["pending"][action]
+                pending = None
+                keeper_receipts.save(root, state)
+                keeper_receipts.observe(root, state, action, [], audience=False)
             reconciling = bool(pending and (pending.get("submission") or pending.get("spawning")))
             if reconciling:
                 # Reconcile before taking a new selection. Never authorize a

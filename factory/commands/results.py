@@ -21,10 +21,13 @@ def hold(case, *, why):
     row = held.add(ROOT, case, why)
     state = "stays private" if row["state"] == held.KEPT else "waits for a person"
     joined = {True: ["Your reason was added to the one that is there."], False: ["The reason says this already."]}.get(row.get("added"), [])
-    files = ("The original copy is kept. Leave any newer files uncommitted." if joined else
-             "Take this one's files out of the workspace, or leave them uncommitted. A copy is kept.")
-    return Answer([f"{row['id']} {state}. Go on with the other cases.", *joined,
-                   files,
+    if row["case"].startswith("verification/results/"):
+        files = "Leave its files where they are. The next collect takes them out of the main checkout and keeps a copy."
+    elif joined:
+        files = "The original copy is kept. Leave any newer files uncommitted."
+    else:
+        files = "Take this one's files out of the workspace, or leave them uncommitted. A copy is kept."
+    return Answer([f"{row['id']} {state}. Go on with the other cases.", *joined, files,
                    f"Commits, notes and messages say no more about it than {row['id']}."], {"id": row["id"], "at": row["at"]})
 
 

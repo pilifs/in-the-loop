@@ -123,6 +123,7 @@ import project_inputs
 import admission_history
 import admission_look
 import brief_source
+import held_back
 
 assembly_capacity = records.load("assembly_capacity", Path(__file__).resolve().parent / "assembly_capacity.py")
 # Which early setups the brief queue permits now: a job of any other one waits.
@@ -5483,11 +5484,16 @@ def cmd_collect(args):
     state = config["runner"]["state_dir"]
     receipts = []
     with batch.immutable.checkout_lock(repo_store() or state), batch.immutable.publication_lock(state):
+        if getattr(args, "keeper", False) and (not args.keep_staged or not args.ids or args.reindex):
+            raise ValueError("keeper collection requires an exact nonempty selection with --keep-staged")
+        if getattr(args, "take_out", False):
+            held_back.take_out(sys.modules[__name__], config, everything=True)
+            print("{}" if args.json else "Results that no commit has are out of the checkout. The next collect writes them again.")
+            return 0
+        apart = held_back.jobs(ROOT, state, args.ids or uncollected(state)) if getattr(args, "release_staged", False) else held_back.take_out(sys.modules[__name__], config)
         if getattr(args, "keeper", False):
-            if not args.keep_staged or not args.ids or args.reindex:
-                raise ValueError("keeper collection requires an exact nonempty selection with --keep-staged")
             keeper_scope(state, set(args.ids))
-        status = collect_locked(args, config, receipts)
+        status = collect_locked(args, config, receipts, apart)
     # Pin the receipts under the collection locks. Verify supplemental
     # evidence and contact the journal only after releasing both locks.
     if receipts:
@@ -5501,16 +5507,24 @@ def cmd_collect(args):
     return status
 
 
+def uncommitted_results():
+    """The files below the results' folder that no commit has as they are."""
+    dirty = git("--no-optional-locks", "status", "--porcelain=v1", "-z", "--no-renames",
+                "--untracked-files=all", "--", RESULTS).stdout.split("\0")
+    return [entry[3:] for entry in dirty if entry]
+
+
+def uncommitted_indexes():
+    return [path for path in uncommitted_results() if path.endswith("/index.json") and not layout.result_id_of(path)]
+
+
 def keeper_scope(spool, selected):
     """The shared index cannot safely publish another collector's pending receipt."""
     owed = set(collected_not_committed(spool))
     if owed - selected:
         raise ValueError("another collection has pending receipts outside the selection")
-    dirty = git("--no-optional-locks", "status", "--porcelain=v1", "-z", "--no-renames",
-                "--untracked-files=all", "--", RESULTS).stdout.split("\0")
     generated = []
-    for entry in filter(None, dirty):
-        path = entry[3:]
+    for path in uncommitted_results():
         found = layout.result_id_of(path)
         if found and found[0] in selected:
             continue
@@ -5560,10 +5574,7 @@ def keeper_inventory(report, spool):
             if outputs[name].get("change") != "deleted":
                 paths.add(dest / "outputs" / name)
     commands = {r["command"] for r in report["hooks"] if r["exitCode"] == 0}
-    if "python3 examples/tools/build.py --index-only" in commands:
-        paths.update(ROOT / p for p in collectors_own()[1:] if (ROOT / p).is_file())
-    if "python3 lib/tools/test_costs.py estimate" in commands and (ROOT / "lib/tests/costs.json").is_file():
-        paths.add(ROOT / "lib/tests/costs.json")
+    paths.update(ROOT / p for p in hook_outputs(commands) if (ROOT / p).is_file())
     names = {p.relative_to(ROOT).as_posix(): p for p in sorted(paths)}
     # An applied output the repository ignores and does not track (a setup's
     # `out/` reports) stays on disk for its reader. No commit can hold it, so
@@ -5583,7 +5594,37 @@ def ignored_untracked(names):
     return set(filter(None, r.stdout.decode().split("\0")))
 
 
-def collect_locked(args, config, receipts):
+def hook_outputs(commands):
+    if "python3 examples/tools/build.py --index-only" in commands:
+        yield from collectors_own()[1:]
+    if "python3 lib/tools/test_costs.py estimate" in commands:
+        yield "lib/tests/costs.json"
+
+
+def collect_hooks(config, applied):
+    hooks = list(config["runner"]["after_collect"])
+    if applied and all(path.startswith("verification/projects/") for path in applied):
+        hooks = [h for h in hooks if h != "python3 examples/tools/build.py --index-only"]
+    if any(path.startswith("verification/test-costs/observations/") for path in applied):
+        hooks.append("python3 lib/tools/test_costs.py estimate")
+    return hooks
+
+
+def regenerate(config, applied, say=lambda text: None):
+    """Run what makes files again from the outputs APPLIED, and return how each command ended."""
+    rows = []
+    for command in collect_hooks(config, applied):
+        proc = subprocess.run(command, shell=True, cwd=ROOT, text=True, capture_output=True)
+        rows.append({"command": command, "exitCode": proc.returncode,
+                     **({"output": (proc.stdout + proc.stderr)[-2000:]} if proc.returncode else {})})
+        say(f"after collect: {command}: exit {proc.returncode}")
+        if proc.returncode:
+            say((proc.stdout + proc.stderr)[-2000:])
+    return rows
+
+
+def collect_locked(args, config, receipts, apart=frozenset()):
+    """APART are the jobs that a held result keeps back (held_back.py): their staged copies stay as they are."""
     if getattr(args, "reindex", False):
         write_index()
         repaired = batch.rebuild_views(ROOT, sys.modules[__name__])
@@ -5600,7 +5641,10 @@ def collect_locked(args, config, receipts):
         ids = [i for i in ids if json.loads((state / i / "result.json").read_text()).get("status") != "cancelled"]
     say = (lambda *a, **k: None) if args.json else print   # with --json the report is the one thing printed
     if getattr(args, "release_staged", False):
-        return release_admitted(args, ids, state, config, say)
+        return release_admitted(args, ids, state, config, say, apart)
+    if apart.intersection(ids):
+        ids = [i for i in ids if i not in apart]
+        say(f"what a person has to look at first is left out ({held_back.numbers(ROOT)})")
     keep_requested = bool(getattr(args, "keep_staged", False))
     report = {"schema": "itl-job-collect/v1", "at": iso(now()), "collected": [], "already": [], "uncommitted": [], "hooks": [], "commit": None}
     if keep_requested:
@@ -5711,7 +5755,7 @@ def collect_locked(args, config, receipts):
         (src / COLLECTED_MARK).write_text(iso(now()) + "\n")  # written and sealed: only the release is left
         if keep_staged:
             report["stagedKept"].append(job_id)
-        else:
+        elif not held_back.jobs(ROOT, config["runner"]["state_dir"], [job_id]):    # held since this collect began: its staged copy stays
             release_staged(None, config, job_id, src, dest, result, result, sealed)
         fresh.append(job_id)
         outcomes[job_id] = collect_outcome(job_id, result)
@@ -5750,19 +5794,7 @@ def collect_locked(args, config, receipts):
         # What regenerates from the outputs applied. Its outcome is its own: the results are collected whatever it
         # exits with, and a hook that failed is said, kept (STATE/last-collect.json) and shown by `status` and
         # `view` until a later collect runs it again.
-        applied_paths = [path for r in report["collected"] + report["uncommitted"] for path in r.get("applied", [])]
-        hooks = list(config["runner"]["after_collect"])
-        if applied_paths and all(path.startswith("verification/projects/") for path in applied_paths):
-            hooks = [h for h in hooks if h != "python3 examples/tools/build.py --index-only"]
-        if any(path.startswith("verification/test-costs/observations/") for path in applied_paths):
-            hooks.append("python3 lib/tools/test_costs.py estimate")
-        for command in hooks:
-            proc = subprocess.run(command, shell=True, cwd=ROOT, text=True, capture_output=True)
-            report["hooks"].append({"command": command, "exitCode": proc.returncode,
-                                    **({"output": (proc.stdout + proc.stderr)[-2000:]} if proc.returncode else {})})
-            say(f"after collect: {command}: exit {proc.returncode}")
-            if proc.returncode:
-                say((proc.stdout + proc.stderr)[-2000:])
+        report["hooks"] = regenerate(config, [path for r in report["collected"] + report["uncommitted"] for path in r.get("applied", [])], say)
     if fresh or earlier:
         told = ([collect_totals(tally, len(fresh)) + " " + " ".join(lines)] if fresh else []) + \
                ([f"{len(earlier)} result(s) were written into the working copy by an earlier collect that no commit followed, and are "
@@ -5779,6 +5811,7 @@ def collect_locked(args, config, receipts):
         prior = json.loads(destination.read_text()) if destination.is_file() else {}
         ids = [row["id"] for row in report["collected"]]
         write_json(destination, {"at": report["at"], "collected": ids, "hooks": report["hooks"],
+                                 "generated": held_back.generated(sys.modules[__name__], report, prior, owed),
                                  "hookIncidents": job_attention.hooks(prior, ids, report["hooks"], report["at"])})
     try:  # earlier failures' kept work directories whose originals have since been read back from the store
         # Not where the runner is told to keep every one (keep_workdirs = "always"): that is said for a reason, and
@@ -5894,7 +5927,7 @@ def admitted_receipts(files):
             if path.is_file() and admitted[names[job]] == path.read_bytes()}
 
 
-def release_admitted(args, ids, state, config, say):
+def release_admitted(args, ids, state, config, say, apart=frozenset()):
     files, rows = {}, []
     for job in ids:
         src = state / job
@@ -5907,6 +5940,9 @@ def release_admitted(args, ids, state, config, say):
     for job in ids:
         src = state / job
         if not args.ids and not (src / COLLECTED_MARK).is_file():
+            continue
+        if job in apart:    # held after its commit had landed. Its copy goes once a person has let it go
+            rows.append({"id": job, "released": False, "why": "kept staged for now"})
             continue
         raw = (src / "result.json").read_bytes()
         staged = json.loads(raw)
@@ -6862,6 +6898,7 @@ def main(argv=None):
     p.add_argument("--state-dir")
     staging = p.add_mutually_exclusive_group()
     staging.add_argument("--keep-staged", action="store_true", help="retain staged results until a follow-up --release-staged confirms commit admission")
+    staging.add_argument("--take-out", action="store_true", help="take results that no commit has out of the checkout. Their staged copies stay")
     staging.add_argument("--release-staged", action="store_true", help="release already-collected staged results after their commit has been admitted")
     p.add_argument("--json", action="store_true", help="say it as data (itl-job-collect/v1): each result collected, each hook's exit, "
                    "and the commit message, in place of the lines")

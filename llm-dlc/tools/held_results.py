@@ -54,6 +54,9 @@ PINS = {"comparison.json", "routing.json", "handoff.json"}
 JUDGMENTS, CANDIDATES = "verification/review-candidates.json", "verification/review-candidates.md"
 REVIEW = re.compile(r"verification/projects/.+/review\.json")
 RESULT = re.compile(r"verification/results/.+/result\.json")
+# A job's own folder, and that of one whose result is only staged: below its day, where the collect will put it (verification/layout.py).
+JOB = re.compile(r"(verification/results/(?:(?:\d{4}/\d\d/\d\d|undated)/)?(?!\d{4}/|undated/)[^/]+)/.+")
+STAGED = re.compile(r"verification/results/(\d{4})/(\d\d)/(\d\d)/(\1\2\3-[^/]+)")
 JUDGED = re.compile(r"verification/(projects|noticed)/.+/judgments\.json")
 MEASURED = re.compile(r"(?:assessments/[^/]+/)?(?:callers/[^/]+/)?runs/[^/]+/.+")
 # Judged as our own doing, so there is nothing in the project that somebody could use.
@@ -192,11 +195,19 @@ def _let_go(part: str, row) -> bool:
     return any(part == one or part.startswith(one + "/") for one in named)
 
 
+STOPPED = "it holds something of a case that waits for a person or stays private"
+
+
+def turned_away(reason) -> bool:
+    """writer_checks separates independent problems with ' | '. Only a hold alone permits a new selection."""
+    return isinstance(reason, str) and reason.startswith(f"candidate refused: {STOPPED} (H") and " | " not in reason
+
+
 def _stopped(rows, paths, free=lambda part: False) -> list[str]:
     """Why files at PATHS may not go on: they belong to a held case, and are neither FREE nor let go by a person."""
     held = [row for row in rows if row["state"] != CLEARED and any(
         (part := _part(path, row["case"])) and not free(part) and not _let_go(part, row) for path in paths)]
-    return [f"it holds something of a case that waits for a person or stays private ({_named(held)}). Only a person can let it go: "
+    return [f"{STOPPED} ({_named(held)}). Only a person can let it go: "
             f"{TOOL} show {held[0]['id']}"] if held else []
 
 
@@ -476,6 +487,8 @@ def add(root, case, why, *, by=None, sessions=None) -> dict:
     root = Path(root).resolve()
     source = (root / case).resolve()
     name = source.relative_to(root).as_posix() if source.is_relative_to(root) else ""
+    if inside := JOB.fullmatch(name):    # its record, its row in the index and the commit message tell of each file in it
+        name, source = inside[1], root / inside[1]
     why, by = why.strip(), by or person.session()
     if not why:
         raise Problem("say why it might be a security problem. Only a person reads it")
@@ -492,12 +505,17 @@ def add(root, case, why, *, by=None, sessions=None) -> dict:
     # Once the copy is held, a session can still join after the source leaves the workspace.
     if joined := join():
         return joined
-    if not source.exists():  # what a job brought back is in the main checkout first, and in its author's workspace later
-        source = Path(repository(root)) / name
-    if name.count("/") < 1 or not source.exists():
+    # What a job brought back is in the main checkout first, and in its author's workspace later. Before that it is staged, and only a
+    # name that will be its folder's may stand for it: any other would hold nothing.
+    main = Path(repository(root))
+    places = [source, main / name]
+    if (job := STAGED.fullmatch(name)) and not (main / f"verification/jobs/{job[4]}.json").exists():
+        places.append(main / "verification/.state/results" / job[4])
+    source = next((place for place in places if place.exists()), None)
+    if name.count("/") < 1 or not source:
         raise Problem("name the case's folder, as it lies in this checkout. What a job brought back that did not pass is in the "
                       "job's own folder, verification/results/YEAR/MONTH/DAY/JOB")
-    row = {"schema": SCHEMA, "repository": repository(root), "case": name, "why": why, "by": by,
+    row = {"schema": SCHEMA, "repository": str(main), "case": name, "why": why, "by": by,
            "at": now(), "sessions": sessions, "state": WAITS, "decided": None}
     try:
         home().mkdir(mode=0o700, parents=True, exist_ok=True)

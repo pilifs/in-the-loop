@@ -12,32 +12,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-24T21:46:38.358Z",
-  "duration_seconds": 350796,
+  "ended": "2026-12-24T22:08:43.469Z",
+  "duration_seconds": 352121,
   "stats": {
     "turns": 79,
-    "api_calls": 5334,
-    "tool_calls": 9841,
-    "tool_errors": 118,
+    "api_calls": 5463,
+    "tool_calls": 10098,
+    "tool_errors": 120,
     "compactions": 19,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 10691229,
-      "output_tokens": 2005692,
-      "cache_read_input_tokens": 1488153496,
+      "input_tokens": 10830969,
+      "output_tokens": 2050983,
+      "cache_read_input_tokens": 1529595810,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4860,
-    "Bash": 4699,
+    "exec": 4988,
+    "Bash": 4818,
+    "apply_patch": 66,
     "followup_task": 65,
-    "apply_patch": 57,
     "sleep": 46,
     "send_message": 42,
     "spawn_agent": 41,
     "request_user_input_async": 14,
-    "send_message_to_user_async": 10,
+    "send_message_to_user_async": 11,
     "list_agents": 6,
     "wait": 1
   },
@@ -50,6 +50,13 @@
     "llm-dlc/factory-events.md",
     "~/.cache/in-the-loop/sweep-review-2026-12-23/edits/raw_logs_until_itl.py",
     "~/.cache/in-the-loop/sweep-review-2026-12-23/edits/test_raw_logs_until_itl.py",
+    "~/.cache/in-the-loop/zip-followups-2026-12-24/collector-draft/fix/factory/briefs/keeper_receipts.py",
+    "~/.cache/in-the-loop/zip-followups-2026-12-24/collector-draft/fix/factory/briefs/queue_keeping.py",
+    "~/.cache/in-the-loop/zip-followups-2026-12-24/collector-draft/fix/factory/landing/writer_workspace.py",
+    "~/.cache/in-the-loop/zip-followups-2026-12-24/collector-draft/fix/jobs/held_back.py",
+    "~/.cache/in-the-loop/zip-followups-2026-12-24/collector-draft/fix/jobs/pipeline.py",
+    "~/.cache/in-the-loop/zip-followups-2026-12-24/collector-draft/fix/llm-dlc/tools/held_results.py",
+    "~/.cache/in-the-loop/zip-followups-2026-12-24/collector-draft/fix/llm-dlc/tools/test_held_back.py",
     "~/code/in-the-loop-landing-self-repair-review/llm-dlc/specification.md",
     "~/code/in-the-loop-landing-self-repair-review/llm-dlc/tools/commit_writer.py",
     "~/code/in-the-loop-landing-self-repair-review/llm-dlc/tools/sync_commands/writer.py",
@@ -90,8 +97,11 @@
     "~/code/in-the-loop-zip-disk-review/jobs/storage.md",
     "~/code/in-the-loop-zip-disk-review/jobs/test_job_copies_until_itl.py",
     "~/code/in-the-loop-zip-held-review/factory/commands/results.py",
+    "~/code/in-the-loop-zip-held-review/jobs/README.md",
+    "~/code/in-the-loop-zip-held-review/jobs/held_back.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/finding-confirmation.md",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/held_results.py",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_back.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_results.py",
     "~/code/in-the-loop-zip-jbmc-review/lib/src/jbmc.rs"
   ],
@@ -365,24 +375,24 @@
     {
       "index": 19,
       "started": "2026-12-24T21:11:20.530Z",
-      "ended": "2026-12-24T21:46:38.358Z",
+      "ended": "2026-12-24T22:08:43.469Z",
       "turns": 3,
-      "api_calls": 143,
+      "api_calls": 272,
       "usage": {
-        "input_tokens": 232861,
-        "output_tokens": 45492,
-        "cache_read_input_tokens": 21190904,
+        "input_tokens": 372601,
+        "output_tokens": 90783,
+        "cache_read_input_tokens": 62633218,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 242464
+      "peak_context_tokens": 381468
     }
   ],
   "log": {
-    "sha256": "b7e1dd8cf4bce8502c774e9ed8c2f8ed26dc58270d48d33bfda0449161261a70",
-    "bytes": 72128241,
-    "lines": 42337,
+    "sha256": "1e2b7d30c8792f2ac32aa88f46ed21950b1937a2857289f1bbb4d228d05580d2",
+    "bytes": 73379290,
+    "lines": 43328,
     "gzip_bytes": null,
-    "cutId": "b51e40d020f00c87df3d68c577a7f98a05813de189342e766180dacf0b569a1f",
+    "cutId": "a8b600def4f7f454b6d74aa304c37f56ac0d1391a2423094c01ab35fbf179ba2",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1731,6 +1741,14 @@
       "summary": "Keep concurrent hold notes together and require Enter to reveal them",
       "body": "Compare whole notes and report additions from the locked record. Join the existing hold after a competing first report or when a session has already removed its workspace copy. Keep the stored format and tell a session when the case stays private. Cancel disclosure on any nonempty reply and tolerate missing comparison metadata.\n\nVerified with synthetic cases, including five regressions seen on the parent. All 168 changed-quick suites, 163 saved cases, cost lint, guide checks and whitespace checks passed. Slower tests and full historical replay remain for the integrated line.",
       "log_sha256": "b7e1dd8cf4bce8502c774e9ed8c2f8ed26dc58270d48d33bfda0449161261a70"
+    },
+    {
+      "change_id": "plqnnzxrruwnnttymupputoklsuyqzoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve local edits when withdrawing a held collection",
+      "body": "Combine hold notes and the private prompt with staged collection. Check the collector's saved file digests, the prior contents of applied outputs and the shape of the files before undoing any writes. Preserve the original queue view when marking held jobs.\n\nOnly an overlapping edit calls for taking results out during refresh. Preserve uncertainty for a missing reply and for refusals with multiple causes. The changed-quick selection passed all 173 suites with 1,675 tests, zero retries and 163 matching replays. Also checked the cost register, guide links and disposable recovery cases. Slower tests and full historical replay remain for the integrated line.",
+      "log_sha256": "1e2b7d30c8792f2ac32aa88f46ed21950b1937a2857289f1bbb4d228d05580d2"
     }
   ],
   "logs": {
@@ -3153,6 +3171,15 @@
       "lines": 42337,
       "gzip_bytes": null,
       "cutId": "b51e40d020f00c87df3d68c577a7f98a05813de189342e766180dacf0b569a1f",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "1e2b7d30c8792f2ac32aa88f46ed21950b1937a2857289f1bbb4d228d05580d2": {
+      "url": null,
+      "bytes": 73379290,
+      "lines": 43328,
+      "gzip_bytes": null,
+      "cutId": "a8b600def4f7f454b6d74aa304c37f56ac0d1391a2423094c01ab35fbf179ba2",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

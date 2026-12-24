@@ -182,6 +182,7 @@ def _boundary(writer, root, runs):
 
 def _read_jobs(root):
     import run_common
+    from factory.briefs.queue_keeping import held_back
     from factory.base.places import scratch
 
     # The observer has its own ceiling. Never buffer unbounded pipeline output
@@ -192,7 +193,8 @@ def _read_jobs(root):
         if proc.returncode or out.tell() > MAX_JOBS_BYTES:
             raise ValueError("pipeline view unavailable")
         out.seek(0)
-        return json.load(out)
+        document = json.load(out)
+    return held_back.mark(root, document) if isinstance(document, dict) and isinstance(document.get("jobs"), list) else document
 
 
 def _job_snapshot(writer, root, now, read_jobs):
