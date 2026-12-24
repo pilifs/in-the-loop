@@ -1,0 +1,624 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "unmodified-unseen-laws",
+ "case": "U1",
+ "registrationSha256": "abc895998f5ae77bc990d097ec13682d607d3557a8a91a71ea104df378c030c6",
+ "checkerSha256": "013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8",
+ "leastSeconds": 240,
+ "job": "20261224-154000-proof-03-unmodified-u1-2e927ebf",
+ "source": "62aec1ca1177b5cc7bbb3da9e4f9e50ab2f4daeb",
+ "deployments": {
+  "fix": {
+   "archives": [
+    {
+     "file": "jimfs-HEAD-SNAPSHOT.jar",
+     "sha256": "e1c4e0b1ee3091433d913fa2c5a1919522e07cf6a88decb7e3e0a35be318c13c"
+    },
+    {
+     "file": "guava-33.5.0-jre.jar",
+     "sha256": "1e301f0c52ac248b0b14fdc3d12283c77252d4d6f48521d572e7d8c4c2cc4ac7"
+    },
+    {
+     "file": "failureaccess-1.0.3.jar",
+     "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+    },
+    {
+     "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+     "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+    },
+    {
+     "file": "error_prone_annotations-2.41.0.jar",
+     "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
+    },
+    {
+     "file": "j2objc-annotations-3.1.jar",
+     "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
+    },
+    {
+     "file": "icu4j-77.1.jar",
+     "sha256": "b3640b9f416a4411fd33c59abbeea8fd57d024c23e1819bf9673220a97499fe3"
+    },
+    {
+     "file": "auto-service-annotations-1.1.1.jar",
+     "sha256": "16a76dd00a2650568447f5d6e3a9e2c809d9a42367d56b45215cfb89731f4d24"
+    },
+    {
+     "file": "jsr305-3.0.2.jar",
+     "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+    },
+    {
+     "file": "jspecify-1.0.0.jar",
+     "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+    }
+   ],
+   "subjectFrom": "guava-33.5.0-jre.jar"
+  }
+ },
+ "answers": {
+  "U1.limited-skips": {
+   "fix": {
+    "strict": {
+     "seconds": 0.188,
+     "output": "U1.limited-skips.fix.json",
+     "sha256": "116e0e43ce54a5b7c0c96749e1a5334cbaa767e78cd73f051fb0783f3136e332",
+     "paths": 62,
+     "solver_calls": 327,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U1.limited-empties": {
+   "fix": {
+    "strict": {
+     "seconds": 0.063,
+     "output": "U1.limited-empties.fix.json",
+     "sha256": "b46ce6c05e68fd31e666072d898aa525db0a496faca9f765d1b4b26da417afd6",
+     "paths": 36,
+     "solver_calls": 163,
+     "verdict": "refuted",
+     "witness": ",0,0",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[] 0 0 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "U1.limited-slices": {
+   "fix": {
+    "strict": {
+     "seconds": 0.948,
+     "output": "U1.limited-slices.fix.json",
+     "sha256": "994863d18767dcd587b9527cb89d249ace8ebc33c956160996c453fe527b5367",
+     "paths": 222,
+     "solver_calls": 829,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U1.limited-resets": {
+   "fix": {
+    "strict": {
+     "seconds": 0.681,
+     "output": "U1.limited-resets.fix.json",
+     "sha256": "6870cea68fd70eda9f5153f625f33f984779beaf654134bb6924f7ddc7c6d715",
+     "paths": 565,
+     "merges": 51,
+     "solver_calls": 1670,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U1.limited-unmarked": {
+   "fix": {
+    "strict": {
+     "seconds": 0.064,
+     "output": "U1.limited-unmarked.fix.json",
+     "sha256": "535cf718f8a51f439efe1a9d9787eb413513b7fbab2266573494f32e13227f1d",
+     "paths": 55,
+     "solver_calls": 108,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && most >= 0 && most <= 5 && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U1.limited-history": {
+   "fix": {
+    "strict": {
+     "seconds": 6.906,
+     "output": "U1.limited-history.fix.json",
+     "sha256": "4a8fb77f32319683be64053fb3d43f528ffea683bdc51a0fa50c95c178cf5591",
+     "paths": 731,
+     "merges": 185,
+     "loops": [
+      "Promise.history at pc 33"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "history",
+       "pc": 33,
+       "line": 212,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 1468,
+     "verdict": "open",
+     "blocker": "the unwinding of 1 loop was exhausted at --unwind 1, and that is the first stop: Promise.history (line 212, pc 33), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation. A larger --unwind follows more iterations exactly, and what follows may not be reached then"
+    }
+   }
+  },
+  "U1.counting-skips": {
+   "fix": {
+    "strict": {
+     "seconds": 0.066,
+     "output": "U1.counting-skips.fix.json",
+     "sha256": "3bc60c5eaf42959d5bffec14fce8a6b04dccaae19a9b27573efb0df42673e471",
+     "paths": 22,
+     "solver_calls": 91,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U1.counting-empties": {
+   "fix": {
+    "strict": {
+     "seconds": 0.044,
+     "output": "U1.counting-empties.fix.json",
+     "sha256": "162e7ae45610eb73c70d9b2de8c47d5a9ae25af57301f9a2695ebf9b778c8a68",
+     "paths": 16,
+     "solver_calls": 59,
+     "verdict": "refuted",
+     "witness": ",0",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[] 0 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "U1.counting-slices": {
+   "fix": {
+    "strict": {
+     "seconds": 0.179,
+     "output": "U1.counting-slices.fix.json",
+     "sha256": "85b121c1fa0b981823be7bf18d72922a5b955109e1654bc0ef8ea5a46d272118",
+     "paths": 116,
+     "solver_calls": 397,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U1.counting-resets": {
+   "fix": {
+    "strict": {
+     "seconds": 0.109,
+     "output": "U1.counting-resets.fix.json",
+     "sha256": "d4840e508a19124fa64f25de666d290d297af38e5040aaa06fa502a0701dc0e7",
+     "paths": 227,
+     "solver_calls": 478,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U1.counting-unmarked": {
+   "fix": {
+    "strict": {
+     "seconds": 0.043,
+     "output": "U1.counting-unmarked.fix.json",
+     "sha256": "ca04fdb9c6cd842cc32e3e17061ae285dc7a2f0029b5beb01cfd969e3aef78ae",
+     "paths": 23,
+     "solver_calls": 40,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U1.counting-history": {
+   "fix": {
+    "strict": {
+     "seconds": 0.085,
+     "output": "U1.counting-history.fix.json",
+     "sha256": "4c4fc62e8016cca71003bcdf708fd1e70f54cccf04f30e244776fc4fd89f60ef",
+     "paths": 65,
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "history",
+       "pc": 33,
+       "line": 212,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 111,
+     "verdict": "open",
+     "blocker": "outside the fragment: an uncaught java.io.IOException leaves the harness"
+    }
+   }
+  },
+  "U1.joined-skips": {
+   "fix": {
+    "strict": {
+     "seconds": 1.11,
+     "output": "U1.joined-skips.fix.json",
+     "sha256": "1bc8eae4b7373d169a0b145789b510acb9c6119a47dd75e68ead6c81f7ad39f8",
+     "paths": 146,
+     "solver_calls": 928,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U1.joined-empties": {
+   "fix": {
+    "strict": {
+     "seconds": 0.196,
+     "output": "U1.joined-empties.fix.json",
+     "sha256": "1501cf590e145d409186249ada5ad8299217003758aa679d3a7c99e0c39087cb",
+     "paths": 93,
+     "solver_calls": 591,
+     "verdict": "refuted",
+     "witness": ",0,0",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[] 0 0 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "U1.joined-slices": {
+   "fix": {
+    "strict": {
+     "seconds": 5.481,
+     "output": "U1.joined-slices.fix.json",
+     "sha256": "efdca4c04f0de2294c34127ff98207fd90bf3c205615dcf88ceea45a4b31f302",
+     "paths": 390,
+     "solver_calls": 2032,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U1.joined-history": {
+   "fix": {
+    "strict": {
+     "seconds": 0.465,
+     "output": "U1.joined-history.fix.json",
+     "sha256": "2dbbc1b1d546170b39f70c67dc88d506b18e15e7d134fcb2c0ccd1d7dcb45988",
+     "paths": 380,
+     "loops": [
+      "Promise.history at pc 33",
+      "com.google.common.collect.ObjectArrays.checkElementsNotNull at pc 2",
+      "com.google.common.io.MultiInputStream.read at pc 0"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "history",
+       "pc": 33,
+       "line": 212,
+       "unwind": 1
+      },
+      {
+       "class": "com.google.common.collect.ObjectArrays",
+       "method": "checkElementsNotNull",
+       "pc": 2,
+       "line": 221,
+       "unwind": 1,
+       "trips": 2,
+       "covering_unwind": 2
+      },
+      {
+       "class": "com.google.common.io.MultiInputStream",
+       "method": "read",
+       "pc": 0,
+       "line": 84,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 817,
+     "verdict": "open",
+     "blocker": "a loop was not fully unwound with --unwind 1 (Promise.history at pc 33; no invariant was found that covers its further iterations: an iteration changes the field in of a com.google.common.io.MultiInputStream, which holds a reference)"
+    }
+   }
+  },
+  "U1.sequence-skips": {
+   "fix": {
+    "strict": {
+     "seconds": 0.031,
+     "output": "U1.sequence-skips.fix.json",
+     "sha256": "90223c4f65920a37574508f7390d3d3118c8ecaf7e1c6a39363b0d463c87048f",
+     "paths": 5,
+     "solver_calls": 5,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-21.0.13 (java.util.regex.Pattern.compile(java.lang.String) at com.google.common.base.Platform$JdkPatternCompiler.compile:106). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "U1.sequence-empties": {
+   "fix": {
+    "strict": {
+     "seconds": 0.036,
+     "output": "U1.sequence-empties.fix.json",
+     "sha256": "3ee3f0fc4f16c3a0cd47b52fdc9a12b761ab40c8442d835cf301b525ae6fb796",
+     "paths": 4,
+     "solver_calls": 4,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-21.0.13 (java.util.regex.Pattern.compile(java.lang.String) at com.google.common.base.Platform$JdkPatternCompiler.compile:106). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "U1.sequence-slices": {
+   "fix": {
+    "strict": {
+     "seconds": 0.031,
+     "output": "U1.sequence-slices.fix.json",
+     "sha256": "285205c976ad9d6d434976d337d32f17ae1bee05691ca1d08a823b19e8bd152f",
+     "paths": 11,
+     "solver_calls": 11,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-21.0.13 (java.util.regex.Pattern.compile(java.lang.String) at com.google.common.base.Platform$JdkPatternCompiler.compile:106). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "U1.sequence-resets": {
+   "fix": {
+    "strict": {
+     "seconds": 0.039,
+     "output": "U1.sequence-resets.fix.json",
+     "sha256": "c0da6050ee67f35c2cba0e7703572e2866c7668aea6e7851790a2c76b9879f96",
+     "paths": 8,
+     "solver_calls": 8,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-21.0.13 (java.util.regex.Pattern.compile(java.lang.String) at com.google.common.base.Platform$JdkPatternCompiler.compile:106). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "U1.sequence-history": {
+   "fix": {
+    "strict": {
+     "seconds": 0.034,
+     "output": "U1.sequence-history.fix.json",
+     "sha256": "a31ae1031b120b34d2864542c313744cf0beb4a0847306df936e58e41457cd0e",
+     "paths": 4,
+     "solver_calls": 4,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-21.0.13 (java.util.regex.Pattern.compile(java.lang.String) at com.google.common.base.Platform$JdkPatternCompiler.compile:106). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "U1.readers-skips": {
+   "fix": {
+    "strict": {
+     "seconds": 0.036,
+     "output": "U1.readers-skips.fix.json",
+     "sha256": "06ccba650243d3318b8c031e4455fb186fe19bc0ae5542db5d1171271e2078d9",
+     "paths": 7,
+     "solver_calls": 7,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-21.0.13 (java.util.regex.Pattern.compile(java.lang.String) at com.google.common.base.Platform$JdkPatternCompiler.compile:106). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "U1.readers-empties": {
+   "fix": {
+    "strict": {
+     "seconds": 0.032,
+     "output": "U1.readers-empties.fix.json",
+     "sha256": "f4668928a956534c44b0a9a2c54466d8a3b43c243ed46bf03ca187d34898c6d6",
+     "paths": 6,
+     "solver_calls": 6,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-21.0.13 (java.util.regex.Pattern.compile(java.lang.String) at com.google.common.base.Platform$JdkPatternCompiler.compile:106). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "U1.readers-slices": {
+   "fix": {
+    "strict": {
+     "seconds": 0.041,
+     "output": "U1.readers-slices.fix.json",
+     "sha256": "ba47ad0ab84e253c22efb1ac6510a4345a9573f7f524d28260cf3f988c7dd729",
+     "paths": 13,
+     "solver_calls": 13,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-21.0.13 (java.util.regex.Pattern.compile(java.lang.String) at com.google.common.base.Platform$JdkPatternCompiler.compile:106). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "U1.readers-history": {
+   "fix": {
+    "strict": {
+     "seconds": 0.039,
+     "output": "U1.readers-history.fix.json",
+     "sha256": "486b70248c0dcac8b22613d4a8c236894453cf14a225a1a7e240cf9f4c1909ee",
+     "paths": 6,
+     "solver_calls": 6,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-21.0.13 (java.util.regex.Pattern.compile(java.lang.String) at com.google.common.base.Platform$JdkPatternCompiler.compile:106). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "U1.control": {
+   "fix": {
+    "strict": {
+     "seconds": 0.04,
+     "output": "U1.control.fix.json",
+     "sha256": "3a09f4bff4d9b450cb85eaea68996a790d51b894b6d5d430732095316f0b8d7b",
+     "paths": 3,
+     "solver_calls": 16,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U1.false": {
+   "fix": {
+    "strict": {
+     "seconds": 0.048,
+     "output": "U1.false.fix.json",
+     "sha256": "857d9ebd1f90b338f394355320218066ef897f6e23ad0a2d629f48a797f3a38d",
+     "paths": 2,
+     "solver_calls": 11,
+     "verdict": "refuted",
+     "witness": "9",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}
