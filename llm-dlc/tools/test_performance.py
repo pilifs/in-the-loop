@@ -3358,7 +3358,24 @@ class Coordinator(unittest.TestCase):
     def test_an_operation_in_progress_is_not_entered_twice(self):
         with sync.Operation("push") as outer, sync.Operation("sync", wait=0.1) as inner:
             self.assertIs(inner, outer)
-        self.assertIsNone(sync.operation)
+        self.assertIsNone(sync.current_operation())
+
+    def test_another_thread_must_take_its_own_repository_lock(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        def enter(exclusive):
+            with sync.Operation("other", exclusive=exclusive, wait=0) as held:
+                return held
+
+        with ThreadPoolExecutor(max_workers=1) as worker, mock.patch("sys.stderr", io.StringIO()):
+            with sync.Operation("allow") as writer:
+                with self.assertRaises(sync.Busy):
+                    worker.submit(enter, True).result()
+                with sync.Operation("nested") as inner:
+                    self.assertIs(inner, writer)
+            with sync.Operation("scan", exclusive=False) as reader:
+                self.assertIsNot(worker.submit(enter, False).result(), reader)
+            self.assertEqual(worker.submit(enter, True).result().command, "other")
 
     def test_a_command_that_cannot_start_gives_the_lock_back_and_keeps_the_journal_of_an_earlier_one(self):
         with sync.Operation("push") as first:
@@ -3367,7 +3384,7 @@ class Coordinator(unittest.TestCase):
             with (mock.patch.object(sync, name, side_effect=OSError("made up")), self.assertRaisesRegex(OSError, "made up"),
                   mock.patch.object(sync, "log"), sync.Operation("allow")):
                 self.fail("it started")
-            self.assertIsNone(sync.operation)
+            self.assertIsNone(sync.current_operation())
         with (mock.patch.object(sync, "recover_step", return_value="recovered") as again, mock.patch.object(sync, "log"),
               mock.patch("sys.stderr", io.StringIO()), sync.Operation("review", wait=0)):
             again.assert_called_once_with({"kind": "publish", "stage": "sync"})

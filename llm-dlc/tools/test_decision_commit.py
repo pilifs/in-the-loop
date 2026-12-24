@@ -142,7 +142,8 @@ class Lock(unittest.TestCase):
             return 1
 
         def commit(args):
-            done.append((args, sync.operation and sync.operation.command))
+            held = sync.current_operation()
+            done.append((args, held and held.command))
             return 0
         name = str(sync.ALLOWLIST.relative_to(sync.REPO))
         for writer, held in ((object(), None), (None, "commit")):  # without the writer a commit takes the lock as `sync.py commit` does

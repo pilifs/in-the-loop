@@ -194,6 +194,7 @@ import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
 import traceback
 import zlib
@@ -1847,7 +1848,7 @@ class Operation:
         self.command, self.exclusive, self.wait = command, exclusive, wait
         self.steps: dict[str, dict] = {}
         self.decisions: list[tuple[str, str, str]] = []  # written under this lock, committed once it is free (locked)
-        self.lock, self.outer, self.jj_op, self.serial, self.nested = None, None, None, 0, False
+        self.lock, self.jj_op, self.serial, self.nested = None, None, 0, False
         self.started = datetime.now().isoformat(timespec="seconds")
 
     def holder(self) -> str:
@@ -1880,14 +1881,14 @@ class Operation:
                     time.sleep(0.05)
 
     def __enter__(self) -> "Operation":
-        global operation
-        if operation is not None:  # this process holds it already: a second flock would wait for itself
+        if outer := current_operation():  # a second flock on this thread would wait for itself
             self.nested = True
-            return operation
+            return outer
+        self.nested = False
         started = time.perf_counter()
         self.lock = repository_lock.held(self.lock_path, self.take)
         self.lock.__enter__()
-        self.outer, operation = operation, self
+        _active.operation = self
         try:
             perf.count("lock wait seconds", time.perf_counter() - started)
             if self.exclusive:
@@ -1900,10 +1901,9 @@ class Operation:
         return self
 
     def __exit__(self, *exc) -> None:
-        global operation
         if self.nested:
             return
-        operation = self.outer
+        _active.operation = None
         try:
             if self.exclusive:  # the journal stays: what is in it now is unfinished, this command's or an earlier one's
                 self.owner_path.unlink(missing_ok=True)
@@ -1954,22 +1954,28 @@ class Operation:
         self.save()
 
 
-operation: Operation | None = None  # the one this process holds, if any
+_active = threading.local()
+
+
+def current_operation() -> Operation | None:
+    """Nested calls share this thread's lock, journal and pending decisions. Other threads take their own lock."""
+    return getattr(_active, "operation", None)
 
 
 def journal(kind: str, **data) -> str | None:
     """Record in the journal a step an interruption would leave half done; outside an operation (a
     test, a library call) there is none."""
+    operation = current_operation()
     return operation.begin(kind, **data) if operation and operation.exclusive else None
 
 
 def journal_update(key: str | None, **data) -> None:
-    if key and operation:
+    if key and (operation := current_operation()):
         operation.update(key, **data)
 
 
 def done(key: str | None) -> None:
-    if key and operation:
+    if key and (operation := current_operation()):
         operation.end(key)
 
 
@@ -3125,7 +3131,7 @@ def commit_decision(summary: str, body: str, path: Path) -> int:
     """Commit a decision that is written by now. `allow`, `review` and `delegate` write it under this repository's lock,
     which the commit writer takes itself, so theirs is committed once they have given the lock back (locked)."""
     decision = summary, body, str(path.relative_to(REPO))
-    if operation:
+    if operation := current_operation():
         operation.decisions.append(decision)
         return 0
     return decisions_store.commit_decision(*decision, jj_commits=jj_commits, cmd_commit=cmd_commit)
