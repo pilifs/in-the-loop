@@ -115,6 +115,7 @@ class Decisions:
     record_decisions: Callable
     record_scan_decisions: Callable
     rekey_allowlist: Callable
+    rekey_reviewed: Callable
     reviewed_problems: Callable
     save_allowlist: Callable
     save_reviewed: Callable

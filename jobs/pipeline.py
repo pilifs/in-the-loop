@@ -122,6 +122,7 @@ import storage_capacity
 import project_inputs
 import admission_history
 import admission_look
+import brief_source
 
 assembly_capacity = records.load("assembly_capacity", Path(__file__).resolve().parent / "assembly_capacity.py")
 # Which early setups the brief queue permits now: a job of any other one waits.
@@ -1174,7 +1175,8 @@ job_id_of = functools.cache(layout.job_id_of)    # asked of every job file at ev
 
 def committed_jobs(rev, needs_source=None, diagnostics=None, held=None):
     """Every job file in the commit's tree, as (job, path, source commit). The source commit is the job's own
-    revision if it names one, else the last commit that touched the file: the code the job was written for.
+    revision if it names one, else the last commit that touched the file. With links.afterBriefs it waits for the
+    first tree containing that commit and the completed domain landings.
     `needs_source(job id)` may say which jobs it is wanted for (a job that has run needs none); the others come
     with None. HELD: job files, by the id their path gives, that the caller has from another commit already and
     that are left out here, unread (queued_jobs)."""
@@ -1228,6 +1230,7 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None):
             not_a_job(f"its revision {job_revision(job)!r} is not a commit of this repository")
             continue
         jobs.append((job, path, source))
+    brief_source.bind(jobs, git, rev)
     return jobs
 
 
@@ -1283,6 +1286,8 @@ def validate(document, schema_name):
 
 def job_problems(job):
     problems = []
+    if brief_source.requested(job) and (problem := brief_source.problem(job)):
+        problems.append(problem)
     try:
         if setup_permits.tagged(job) and not setup_permits.owner(job):
             problems.append("invalid early setup identity")
@@ -4337,6 +4342,8 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False):
                        result={"where": "staged-elsewhere", "root": where, **staged_away[job_id]})
         elif later := known.closed_by(job_id):
             row.update(state="superseded", closedBy=later, why=f"{later} asked again for its work and passed")
+        elif brief_source.requested(job) and not source:
+            row.update(state="invalid" if brief_source.problem(job) else "waiting", why=brief_source.waiting(job))
         else:
             problems = validate({k: v for k, v in job.items()}, "job.schema.json") or project_problems(job, source)
             try:
@@ -6442,6 +6449,8 @@ def cmd_submit(args):
         job["source"] = {"revision": args.revision}
     elif args.revision:
         job["revision"] = args.revision
+    if getattr(args, "after_brief", None):
+        links["afterBriefs"] = args.after_brief
     if args.priority is not None:
         job["priority"] = args.priority
     resources = job.setdefault("resources", {})
@@ -6648,7 +6657,8 @@ def cmd_resubmit(args):
     stated_beyond = isinstance(job.get("format"), int) and job["format"] > explained and "format" not in (args.drop or [])
     for path in args.drop or []:
         parts = path.split(".")
-        if parts[0] in (*batch.WORK_KEYS, "id", "schema", "title", "description", "supersedes", "submitted", "batch", "labels"):
+        if (parts[0] in (*batch.WORK_KEYS, "id", "schema", "title", "description", "supersedes", "submitted", "batch", "labels")
+                or (brief_source.requested(job) and path in ("links", "links.afterBriefs"))):
             sys.exit(f"--drop {path}: `{parts[0]}` is part of what the job is or of who asked for it, and a job without it is another job: submit that one")
         node = job
         for part in parts[:-1]:
@@ -6922,6 +6932,8 @@ def main(argv=None):
     p.add_argument("--requires", action="append", help="java javac jbmc tlc cargo jvmcontract gradle maven, or any command; repeatable")
     p.add_argument("--priority", type=int, help="higher runs first (default 0)")
     p.add_argument("--revision", help="run at this commit instead of the one that commits the job file")
+    p.add_argument("--after-brief", action="append", metavar="NAME",
+                   help="take the first committed source including this job and all named domain landings (repeatable)")
     p.add_argument("--session", help="the submitting session's id (defaults to the current client session, if known)")
     p.add_argument("--by", help="who submitted it: an agent or a person")
     p.add_argument("--stop-on-failure", choices=["yes", "no"], help="skip later steps after a failure (default yes)")

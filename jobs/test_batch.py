@@ -149,6 +149,21 @@ class SubmittingItAgain(Batches):
 
 
 class WorkThatChangedAndWorkThatWasTriedAgain(Batches):
+    def test_reusing_a_row_cannot_remove_its_wait_for_a_landing(self):
+        self.manifest["rows"] = self.manifest["rows"][:1]
+        self.manifest["template"]["links"] = {"afterBriefs": ["first", "second"]}
+        job_id, = batch.submit(self.manifest, pipeline)["jobs"]
+        old = json.loads(pipeline.layout.find_job(self.root, job_id).read_bytes())
+        self.assertEqual(old["format"], 13)
+        new = dict(old, supersedes=job_id, id="replacement")
+        batch.check_retry(self.root, old, new)
+        new.pop("links")
+        with self.assertRaises(batch.Problem):
+            batch.check_retry(self.root, old, new)
+        self.manifest["template"].pop("links")
+        with self.assertRaisesRegex(batch.Problem, "afterBriefs"):
+            batch.submit(self.manifest, pipeline)
+
     def test_other_inputs_or_another_revision_are_other_work_and_an_estimate_is_not(self):
         first = batch.submit(self.manifest, pipeline)
         old = dict(zip([r["row"] for r in first["rows"]], first["jobs"]))

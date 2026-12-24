@@ -73,7 +73,7 @@ def run(services: Services, args: list[str]) -> int:
         print(f"dropped {len(done)} entr{'y' if len(done) == 1 else 'ies'}")
         return 0
     if cmd == "rekey":
-        return services.decisions.rekey_allowlist(rest)
+        return services.decisions.rekey_allowlist(rest) or services.decisions.rekey_reviewed(rest)
     if cmd not in ("approve", "add", "vouch"):
         print(services.operations.usage_text)
         return 2

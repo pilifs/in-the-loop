@@ -336,6 +336,78 @@ class AJobsSubmissionTime(View):
 
 
 class EveryJobHasOneStateAndItsReason(View):
+    @cost("tool")
+    def test_both_job_formats_wait_for_all_domain_landings_and_share_one_frozen_source(self):
+        import pipeline
+        sys.path.append(str(HERE.parent / "llm-dlc/tools"))
+        from factory.briefs import durable_brief, queue_settings
+
+        repo = self.repo()
+        state = repo.dir / "verification/.state"
+        (state / "claims").mkdir(parents=True, exist_ok=True)
+        runner = mock.Mock(state=state, release_job=None, running={}, broken=set())
+        runner.done_ids.return_value = set()
+        folder = repo.dir / "briefs/accepted"
+        folder.mkdir(parents=True)
+        names = ["first", "second"]
+        settings = dict(queue_settings.DEFAULTS, kind="product", setup="none", proofMode="single-parent",
+                        prompt="aspirational-product")
+
+        def record(name, revision, status="completed", phase="domain"):
+            doc = durable_brief.build(brief_id=name, body="# Sample\n", flat_settings=settings,
+                                      origins={k: "entry" for k in settings})
+            doc["delivery"]["results"].update(status=status, resultRevision=revision)
+            doc["delivery"]["runs"] = [dict(phase=phase, runId=name, status="established", landedRevision=revision)]
+            (folder / f"{name}.md").write_text(durable_brief.render(doc))
+
+        files = repo.dir / "verification/jobs"
+        files.mkdir(exist_ok=True)
+        ids = set()
+        for suffix, fields in (("old", {"schema": "verification-job/v1", "capabilities": ["B11"]}),
+                               ("new", {"schema": "itl-job/v2", "purpose": "verify"})):
+            ident = f"20261224-010000-{suffix}"
+            ids.add(ident)
+            job = dict(fields, id=ident, title="test", description=DESCRIPTION, links={"afterBriefs": names}, priority=-1,
+                       steps=[{"name": "stand-in", "run": "true"}], resources={"cpus": 1, "memory": "256M", "duration": "1m"})
+            pipeline.stamp_format(job)
+            self.assertEqual(job["format"], 13)
+            self.assertFalse(pipeline.validate(job, "job.schema.json"))
+            self.assertTrue(pipeline.job_problems(dict(job, links={"afterBriefs": ["../bad"]})))
+            self.assertTrue(pipeline.job_problems(dict(job, revision="HEAD")))
+            (files / (ident + ".json")).write_text(json.dumps(job))
+
+        def pending(rev):
+            return pipeline.Runner.pending(runner, [rev], ids)
+
+        with mock.patch.object(pipeline, "ROOT", repo.dir):
+            jobs = repo.commit("queue")
+            self.assertEqual(pending(jobs), [])
+            self.assertEqual(set(runner.held), ids)
+            view, code = self.view(repo)
+            self.assertEqual(code, 0)
+            self.assertEqual({(j["state"], j["source"]) for j in view["jobs"]}, {("waiting", None)})
+            record("second", jobs, status="completed-with-caveats")
+            partial = repo.commit("second landed first")
+            self.assertEqual(pending(partial), [])
+            for revision, status, phase in ((partial, "completed", "setup"), (partial, "failed", "domain"),
+                                            ("f" * 40, "completed", "domain")):
+                record("first", revision, status=status, phase=phase)
+                self.assertEqual(pending(repo.commit("still waiting")), [])
+            record("first", partial)
+            self.assertEqual(pending(jobs), [])  # the working copy cannot release them
+            ready = repo.commit("both landed")
+            self.assertEqual(len(pending(ready)), 2)
+            # The proof work can enter the queue's history through a merge.
+            merged = subprocess.check_output(
+                ["git", "-c", "user.name=Test", "-c", "user.email=t@example.invalid",
+                 "commit-tree", ready + "^{tree}", "-p", jobs, "-p", ready, "-m", "merge"],
+                cwd=repo.dir, text=True).strip()
+            self.assertEqual({source for _, _, source in pending(merged)}, {merged})
+            (repo.dir / "checker").write_text("later edits")
+            later = repo.commit("unrelated change")
+            self.assertEqual({source for _, _, source in pending(later)}, {ready})
+            self.assertEqual(pipeline.Runner.pending(runner, [later], ids, 0), [])
+
     def test_project_job_checks_its_frozen_inputs_before_starting(self):
         import project_inputs
         repo = self.repo()

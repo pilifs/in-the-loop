@@ -89,6 +89,14 @@ class TheStateOfAJobThatHasNotStarted(unittest.TestCase):
         self.assertEqual(decide({}, [], [], []), ("queued", None))
         self.assertEqual(set(scheduling.STATES), {"invalid", "unschedulable", "blocked", "waiting", "deferred", "queued"})
 
+    def test_a_job_that_waits_for_briefs_is_left_until_it_has_a_commit_to_run_on(self):
+        waits = {"id": B, "links": {"afterBriefs": ["first", "second"]}, "priority": -1}
+        taken = lambda source, **given: scheduling.selected([({"id": A}, A, "rev"), (waits, B, source)], lambda job: False, {}, lambda job: None, **given)
+        out, held = taken(None, wanted=[B])
+        self.assertEqual((out, held[B]), ([], "waiting for a common source after the domain landings of first, second"))
+        self.assertEqual([job["id"] for job, *_ in taken("landed")[0]], [A, B])
+        self.assertIn("under this runner's minimum", taken("landed", min_priority=0)[1][B])
+
     def test_a_failed_prerequisite_outranks_one_still_running(self):
         known = Known({A: {}, B: {}}, {A: "failed"})
         self.assertEqual(decide({}, [], [], prerequisites(needing(A, B), known))[0], "blocked")

@@ -134,6 +134,29 @@ class ARunnersQueue(unittest.TestCase):
             list(dark_queue.recorded(self.repo.dir, "starts"))
 
     @cost("tool")
+    def test_a_job_that_waits_for_a_brief_starts_on_the_same_commit_on_both_sides(self):
+        from factory.base import brief_record
+        waits = self.repo.submit2("Waits for a brief", "build", "--after-brief", "first", "--run", "true")
+        self.repo.submit2("Waits for nothing", "build", "--run", "true")
+        self.repo.commit("jobs")
+        self.assertEqual(self.keep(), ["runner"])
+        self.run_jobs()
+        self.assertEqual(self.keep(), [])    # nobody starts a runner for it
+        done = {"briefId": "first", "schema": brief_record.DELIVERY_SCHEMA, "results": {"status": "completed", "resultRevision": (landed := self.repo.commit("lands"))},
+                "runs": [{"phase": "domain", "status": "established", "landedRevision": landed}]}
+        (brief := self.repo.dir / "briefs/accepted/first.md").parent.mkdir(parents=True)
+        brief.write_text(f"{brief_record.DEL_START}\n```json\n{json.dumps(done)}\n```\n{brief_record.DEL_END}\n")
+        said = self.repo.commit("says that it has landed")
+        (self.repo.dir / "later.txt").write_text("another change\n")
+        self.repo.commit("goes on")
+        self.assertEqual(self.keep(), ["runner"])
+        self.run_jobs()
+        status = self.follow()
+        self.assertEqual([found["unexplained"] for found in status["compared"].values()], [[], []], status)
+        started = {row["event"]["item"]: row["event"]["data"]["source"] for row in self.journal().events(kind="StartJob")}
+        self.assertEqual(started[f"job/{waits}"], said, started)
+
+    @cost("tool")
     def test_a_lost_status_or_journal_is_made_again(self):
         jobs, earlier = self.four_jobs()
         self.repaired(jobs[2])

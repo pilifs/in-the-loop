@@ -21,6 +21,7 @@ LOOK = {"revs": ["rev"], "ids": None, "minPriority": None, "rehearsal": None, "p
 A, B = {"id": "a"}, {"id": "b", "needs": [{"job": "a"}]}
 AGAIN, OTHER = {"id": "again", "supersedes": "a"}, {"id": "other", "priority": 5}
 READER, MAKER = {"id": "reader", "needs": [{"readiness": KEY}]}, {"id": "maker", "labels": {"readiness": [KEY]}}
+BRIEFS = {"id": "briefs", "links": {"afterBriefs": ["first"]}, "needs": [{"job": "a"}]}    # has no commit until that brief has landed
 REHEARSAL = {"id": "rehearsal", "schema": pipeline.JOB_SCHEMA_V2, "workload": "release_rehearsal"}
 
 
@@ -31,7 +32,7 @@ KEEPS = {"at": "2026-12-24T02:00:05+00:00", "revs": ["rev"], "permits": None, "l
 
 
 def files(jobs) -> dict:
-    return {"jobs": [(job["id"], job, "rev") for job in jobs], "levels": {job["id"]: job.get("format", 1) for job in jobs}, "priorities": {}, "problems": {}}
+    return {"jobs": [(job["id"], job, None if job is BRIEFS else "rev") for job in jobs], "levels": {job["id"]: job.get("format", 1) for job in jobs}, "priorities": {}, "problems": {}}
 
 
 def asked(jobs, statuses=None, kept=None, builds=(), looked=True, **facts) -> str:
@@ -74,6 +75,9 @@ class OneFactAtATime(unittest.TestCase):
             ("other starts, a left, b left", [A, B, OTHER], {"minPriority": 1}),
             ("a starts, rehearsal left", [A, REHEARSAL], {}),
             ("rehearsal starts, a left", [A, REHEARSAL], {"rehearsal": "rehearsal"}),
+            ("a starts, briefs left", [A, BRIEFS], {}),
+            ("briefs left", [BRIEFS], {"ids": ["briefs"]}),    # nor does asking for it by name help
+            ("briefs starts", [A, dict(BRIEFS)], {"statuses": {"a": "passed"}}),    # the brief has landed
             ("a held", [A | {"format": 99}], {}),
             ("a held", [A | {"format": 99, "needs": [7]}], {}),    # only a newer runner can read those prerequisites
             ("a deferred", [A], {"drain": {"at": "now"}}),
@@ -133,6 +137,8 @@ class OneFactAtATime(unittest.TestCase):
                 ({"runner": ["other"]}, [A, OTHER], {"meanwhile": ["a"]}),    # it finished after the view was made
                 ({"runner": ["other"]}, [A, OTHER], {"away": {"a": "failed"}}),
                 ({}, [REHEARSAL], {}),
+                ({}, [BRIEFS], {}),
+                ({}, [A, BRIEFS], passed()),    # what it needs can wait as well
                 ({}, [early], {}),
                 ({"runner": ["again"]}, [A, AGAIN], {}),
                 ({"runner": ["reader"]}, [READER], store("receipt", "satisfied")),

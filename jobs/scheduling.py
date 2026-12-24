@@ -19,11 +19,13 @@ A prerequisite on a job is satisfied by a passed result of that job or of any jo
 resubmission of a failed prerequisite releases its dependents without their files being edited (a job file is
 not changed after it is committed). A cancelled job runs again, and so counts as not finished.
 
-Standard library only.
+Standard library only, but for the rule of a job that waits for briefs (brief_source.py).
 """
 from __future__ import annotations
 
 from pathlib import Path
+
+import brief_source
 
 STATES = ("invalid", "unschedulable", "blocked", "waiting", "deferred", "queued")
 TERMINAL = ("passed", "failed", "timeout", "out-of-memory", "error")   # `cancelled` runs again
@@ -170,13 +172,15 @@ def priority_of(job, priorities):
 
 def selected(found, settled, priorities, hold, wanted=None, min_priority=None, release_job=None):
     """Which of the jobs FOUND in the commits a runner takes up, and why it leaves the others. SETTLED ones are neither. HOLD says why a
-    job waits for a person."""
+    job waits for a person. One that waits for briefs has no commit to run on until they have landed."""
     out, held = [], {}
     for job, path, source in found:
         job_id = job.get("id") or Path(path).stem
         if settled(job_id):
             continue
-        if wanted and job_id not in wanted:
+        if brief_source.requested(job) and not source:
+            held[job_id] = brief_source.waiting(job)
+        elif wanted and job_id not in wanted:
             held[job_id] = "this runner was started for other jobs by name"
         elif release_job is not None and job != release_job:
             held[job_id] = "outside the selected release rehearsal"

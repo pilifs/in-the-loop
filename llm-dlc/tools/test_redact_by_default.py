@@ -561,6 +561,108 @@ class AllowList(unittest.TestCase):
         self.assertEqual(set(json.loads(sync.ALLOWLIST.read_text())["entries"]),
                          {sync.finding_id("public-ip", IP), sync.finding_id("other-home-dir", HOME)})
 
+    def test_the_reviewed_findings_are_named_under_the_key_and_every_decision_stays(self):
+        mail = "someone" + "@" + "corp.test"
+        fid, other = sync.finding_id("email", mail), sync.finding_id("email", "x" + mail)
+        entry = {"kind": "email", "masked": "som…", "reason": "made up", "authorized_by": "A Person", "date": "2026-11-21"}
+        self.write()
+        sync.save_reviewed({fid: entry})
+        before = sync.REVIEWED.read_text()
+        self.assertIn(fid, before)  # the plain hash, which a list of addresses leads back from
+        self.assertEqual(self.run_allow("rekey", "--dry-run")[0], 0)
+        self.assertEqual((self.run_allow("rekey")[0], sync.REVIEWED.read_text()), (1, before))  # an agent
+        with mock.patch.object(sync, "person_at_terminal", return_value=True), mock.patch("builtins.input", return_value=sync.CONFIRMATION):
+            self.assertEqual(self.run_allow("rekey", agent=False)[0], 0)
+            self.assertIn("already named under a key", self.run_allow("rekey", agent=False)[1])
+        self.assertNotIn(fid, sync.REVIEWED.read_text())
+        self.assertEqual((sync.load_reviewed(), sync.reviewed_problems()), ({fid: entry}, []))
+        self.assertEqual(sync.decisions_at(None)[sync.REVIEWED.name], {fid: entry})  # so the published plain names still answer for it
+        self.assertEqual(sync.Redactor().leaks(line(text=mail)), [])
+
+        names = sync.save_reviewed({fid: entry, other: entry})  # a later acceptance
+        self.assertEqual(sync.load_reviewed(), {fid: entry, other: entry})
+        self.assertNotIn(other, sync.REVIEWED.read_text())
+        self.assertEqual((sync.STATE / sync.REVIEWED_NAMES).stat().st_mode & 0o777, 0o600)
+        (sync.STATE / sync.REVIEWED_NAMES).unlink()  # another machine: the names say nothing and waive nothing there
+        self.assertEqual(set(sync.load_reviewed()), set(names.values()))
+        self.assertEqual(sync.Redactor().leaks(line(text=mail)), ["email"])
+        third = sync.finding_id("email", "y" + mail)
+        sync.save_reviewed({**sync.load_reviewed(), third: entry})
+        self.assertLess(set(names.values()), set(json.loads(sync.REVIEWED.read_text())["findings"]))  # they are kept as they are
+        self.assertIn(third, sync.load_reviewed())
+
+    def test_renaming_a_published_review_survives_a_stop_and_checks_the_local_correspondence(self):
+        import delegation
+        from types import SimpleNamespace
+
+        fid = unkeyed_id("email", "fixture" + "@" + "example.invalid")
+        entry = {"kind": "email", "masked": "f…", "reason": "fixture", "authorized_by": "Person", "date": "2026-12-24"}
+        reviews = {fid: entry}
+        ids = {"scheme": "hmac-sha256", "key": sync.finding_key_id()}
+        sync.save_reviewed(reviews)
+        before = sync.REVIEWED.read_text()
+        with mock.patch.object(sync.decisions_store, "save_reviewed", side_effect=InterruptedError):
+            with self.assertRaises(InterruptedError):
+                sync.save_reviewed(reviews, ids)
+        self.assertEqual(sync.REVIEWED.read_text(), before)
+        self.assertEqual(sync.load_reviewed(), reviews)
+        self.assertEqual(sync.reviewed_names()[sync.reviewed_name(fid)], fid)
+
+        sync.save_reviewed(reviews, ids)
+        # The published ancestor has only the old name. A warm check must agree with a fresh one.
+        with (mock.patch.object(sync, "has_jj", return_value=True),
+              mock.patch.object(sync, "jj_commits", return_value=[{"commit_id": "base"}]),
+              mock.patch.object(sync, "jj", return_value=SimpleNamespace(returncode=0, stdout=before)),
+              mock.patch.object(delegation, "recorded", return_value={}),
+              mock.patch.object(delegation, "fingerprint", return_value=b"fixture")):
+            self.assertEqual(sync.unrecorded_decisions(), {})
+            with mock.patch.object(sync, "reviewed_names", return_value={}):
+                self.assertIn(sync.reviewed_name(fid), sync.unrecorded_decisions()[sync.REVIEWED.name])
+            sync.save_reviewed({fid: {**entry, "reason": "changed after publication"}})
+            self.assertIn(fid, sync.unrecorded_decisions()[sync.REVIEWED.name])
+
+    def test_a_failed_public_replace_preserves_the_previous_file_and_the_private_map(self):
+        ids = {"scheme": "hmac-sha256", "key": sync.finding_key_id()}
+        first, second = "1" * 32, "2" * 32
+        sync.save_reviewed({first: {"kind": "email"}}, ids)
+        before = sync.REVIEWED.read_bytes()
+        replace = os.replace
+
+        def interrupted(source, target):
+            if Path(target) == sync.REVIEWED:
+                raise InterruptedError
+            return replace(source, target)
+
+        with mock.patch.object(os, "replace", interrupted), self.assertRaises(InterruptedError):
+            sync.save_reviewed({second: {"kind": "email"}})
+        self.assertEqual(sync.REVIEWED.read_bytes(), before)
+        self.assertEqual(set(sync.reviewed_names().values()), {first, second})
+
+    def test_workspaces_keep_each_others_private_review_names(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        ids = {"scheme": "hmac-sha256", "key": sync.finding_key_id()}
+        findings = [f"{i:032x}" for i in range(8)]
+
+        def add(fid):
+            return sync.save_reviewed({fid: {"kind": "email"}}, ids)[fid]
+
+        # The workspaces have separate published files. Only their private record is shared.
+        with mock.patch.object(sync.decisions_store, "save_reviewed"), ThreadPoolExecutor(max_workers=4) as pool:
+            names = list(pool.map(add, findings))
+        self.assertEqual(sync.reviewed_names(), dict(zip(names, findings)))
+
+    def test_a_damaged_private_name_record_is_not_overwritten(self):
+        ids = {"scheme": "hmac-sha256", "key": sync.finding_key_id()}
+        sync.save_reviewed({"1" * 32: {"kind": "email"}}, ids)
+        before = sync.REVIEWED.read_bytes()
+        path = sync.STATE / sync.REVIEWED_NAMES
+        for raw in ("{", "[]", json.dumps({"a" * 32: []})):
+            path.write_text(raw)
+            with self.assertRaises(sync.TraceInputError):
+                sync.save_reviewed({"2" * 32: {"kind": "email"}})
+            self.assertEqual((path.read_text(), sync.REVIEWED.read_bytes()), (raw, before))
+
     def test_two_approved_entries_of_one_value_are_not_folded_into_one(self):
         first = self.approved("public-ip", IP)
         second = self.approved("public-ip", IP, fid=sync.finding_id("public-ip", IP), reason="another reason")

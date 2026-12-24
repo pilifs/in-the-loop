@@ -44,8 +44,9 @@ LOST = "A commit that was read for it is gone, so nobody can decide this look ag
 LOOKS, STARTS, KEPT = 200, 100, 100    # that this part needs before it may switch, live and since its rules last changed
 SLICE, SPEND = 100, 40    # looks and seconds for one pass here. The rest waits for the next one
 PAUSE = timedelta(minutes=10)    # reading the queue takes seconds, so several looks are decided together
-RULES = {"starts": ("factory.services.dark_jobs", "scheduling", "setup_permits", "admission_look", "assembly_capacity", "runner_capacity", "worker_slots"),
-         "keeper": ("factory.services.dark_jobs", "scheduling", "setup_permits", "batch")}
+RULES = {"starts": ("factory.services.dark_jobs", "scheduling", "brief_source", "setup_permits", "admission_look", "assembly_capacity", "runner_capacity",
+                    "worker_slots"),
+         "keeper": ("factory.services.dark_jobs", "scheduling", "brief_source", "setup_permits", "batch")}
 
 
 def known() -> dict | None:

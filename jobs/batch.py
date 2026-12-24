@@ -133,6 +133,11 @@ def fill(value, variables: dict, where: str, problems: list[str]):
     return value
 
 
+def after_briefs(job):
+    """A retry or an idempotent submission must retain a row's admission condition."""
+    return (job.get("links") or {}).get("afterBriefs")
+
+
 def work_identity(job: dict) -> str:
     work = {k: job[k] for k in WORK_KEYS if k in job}
     if setup_permits.tagged(job):
@@ -417,8 +422,12 @@ def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation
                         p.write_json(path, p.ordered({"$schema": p.schema_ref(path, "job.schema.json", True), **job}))
                     resolved({"row": row, "job": job["id"], "did": "written"}, "repair", path)
                     continue
-                if current and work_identity(json.loads(current.read_bytes())) != work:
-                    raise Problem([f"row {row}: the immutable work of its current job {had['current']} has changed"])
+                if current:
+                    registered = json.loads(current.read_bytes())
+                    if work_identity(registered) != work:
+                        raise Problem([f"row {row}: the immutable work of its current job {had['current']} has changed"])
+                    if after_briefs(registered) != after_briefs(job):
+                        raise Problem([f"row {row}: its current job has a different afterBriefs condition"])
                 resolved({"row": row, "job": had["current"], "did": "there"},
                          "reuse" if current else "map-only", current)
                 continue
@@ -431,7 +440,8 @@ def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation
                     there = json.loads(path.read_text())
                 except ValueError:
                     raise Problem([f"row {row}: {path.relative_to(root)} is there and is not JSON"])
-                if (there.get("batch") or {}) != job["batch"] or work_identity(there) != work:
+                if ((there.get("batch") or {}) != job["batch"] or work_identity(there) != work
+                        or after_briefs(there) != after_briefs(job)):
                     raise Problem([f"row {row}: {path.relative_to(root)} is there and is another job's"])
             if there is None and not dry_run:
                 p.write_json(path, p.ordered({"$schema": p.schema_ref(path, "job.schema.json", True), **job}))
@@ -484,7 +494,7 @@ def check_retry(root: Path, old: dict, job: dict):
     # Even restoring that pin would change the job we were asked to retry.
     if work_identity(old) != of["work"]:
         raise Problem([f"{old['id']} already differs from its registered batch work"])
-    if job["batch"] != of or work_identity(job) != of["work"]:
+    if job["batch"] != of or work_identity(job) != of["work"] or after_briefs(job) != after_briefs(old):
         raise Problem([f"resubmitting {old['id']} would change its registered batch work"])
 
 

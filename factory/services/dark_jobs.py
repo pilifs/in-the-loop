@@ -103,7 +103,8 @@ def read(look: dict, statuses: dict) -> dict:
     over = settled(look, statuses)
     jobs = [(job.get("id") or Path(path).stem, job, source) for job, path, source in pipeline.queued_jobs(look["revs"], lambda job: job not in over)]
     levels = {id_: pipeline.format_needed(job)[0] for id_, job, _ in jobs if id_ not in over}
-    problems = {id_: wrong for id_, job, source in jobs if levels.get(id_, look["level"] + 1) <= look["level"]
+    # A job that waits for briefs has no commit yet, so there is nothing to check it against.
+    problems = {id_: wrong for id_, job, source in jobs if source and levels.get(id_, look["level"] + 1) <= look["level"]
                 and (wrong := pipeline.validate(job, "job.schema.json") or pipeline.project_problems(job, source))}
     return {"jobs": jobs, "priorities": pipeline.load_priorities(look["revs"][0]), "levels": levels, "problems": problems}
 
@@ -218,11 +219,13 @@ def due(look: dict, statuses: dict, files: dict) -> dict:
     # The keeper looks at each job anew. No runner may have seen it yet, or that one had other limits.
     asked, left = queue(look, statuses, {job: {"plan": {"cannotRun": why}} for job, why in look["cannotRun"].items()}, files)
     specs = {job.get("id") or id_: job for id_, job, _ in files["jobs"]}
+    sources = {job.get("id") or id_: source for id_, job, source in files["jobs"]}
     replaced = {str(job.get("supersedes")) for job in specs.values()}
     rows, wanted, unanswered = [], defaultdict(list), {}
     for job in [*asked["order"], *left]:
         read = asked["jobs"].get(job, {})
-        needs = read.get("needs") or [need for need in listed(specs[job], "needs") if isinstance(need, dict)]
+        # A job that waits for briefs needs nothing until it has a commit to run on. The queue view says the same.
+        needs = read.get("needs") or [need for need in listed(specs[job], "needs") if isinstance(need, dict) and sources[job]]
         # Somebody has to allow it first, or a newer runner has to come. Nobody has looked at its prerequisites then.
         state = "held" if "problems" not in read or job in look["refused"] else scheduling.decide({}, read["problems"], read.get("plan", {}).get("cannotRun", []), needs)[0]
         # The keeper checks the permit even if a runner would expedite a foreground resolution.

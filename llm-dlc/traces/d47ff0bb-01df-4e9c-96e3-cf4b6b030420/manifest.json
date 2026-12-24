@@ -1037,12 +1037,28 @@
       "log_sha256": "58bc28c6d9dcf094de145256dd6ac918dfb0d363f9d73e5ee72cb56201481242"
     },
     {
+      "change_id": "xlyvqnmwvwrvxmowtxmzmozruxvoqppw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the reviewed findings under the machine's key too",
+      "body": "The file of reviewed findings is published and named each finding by the plain hash of its kind and value. For a user name or an address, hashing candidates leads back from there to the value (VF-115, item 3). The user decided on 2026-12-24 to close that.\n\nThe command that already renames the allow list now does the same for this file. It stays a person's command, and every client's rules already keep agents from it, so no new permission is needed. A name is a keyed hash of the finding's id. A private record in the state folder leads back from it, so every decision counts as before, a decision published under its old name is still recognized, and no log is processed again. A later acceptance gets such a name by itself, in the file and in its commit message.\n\nA new test takes a finding through the renaming, a later acceptance and a machine without the record, where a name waives nothing. The rehearsal of a release copies the record along. 142 of 142 quick test files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "35d230b008dbc2dfc2481f918975a3c39f2f2392b8d65da6f8da62de92b4a912"
+    },
+    {
       "change_id": "wotovmwmyvuyrzqzstzszxnlrmywxtmy",
       "commit_id": null,
       "immutable": false,
       "summary": "Set proof-04-unicode-parsing aside",
       "body": "The user holds the queue after proof-01 and proof-03 are done. The queue recorded this at 17:46 UTC, but its own commit of the log entry ran into a time limit of jj on a busy machine. `brief_queue.py release proof-04-unicode-parsing` returns the brief.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e1ebc83c10e0f3d9b6d628f9c102a03ebfce14fc7b4ab3e9c298fc33a5e0917d"
+    },
+    {
+      "change_id": "rlunrpmsmzrtuvotpwqlzyxmkmrkoylp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line and let itl know the rule for jobs that wait for briefs",
+      "body": "Merges the line at 8be0c331b561 into INK-R's 7884fb2ab6e5. The two clashed in the code that selects jobs, which the line had moved to jobs/scheduling.py.\n\nThe rule that a job waits until its briefs have landed is in scheduling.selected now. The job runner and itl's own decision about the queue both call that, so they hold back the same jobs. Such a job never reaches the order of the queue, so setup_permits.py needs no change.\n\nTwo more things in what itl compares. It checks nothing of a job that has no commit yet. And its keeper doesn't collect results early for such a job, as the queue view doesn't either. brief_source.py counts among the rules now, so a change to it starts the live count of the dark run again. This landing starts it again too, because scheduling.py changes.\n\nA test with a real runner and the real box holds that a job waits, starts once its brief has landed, and runs on the same commit on both sides. The new cases fail without the rule. 159 of 159 quick test files pass and 153 saved cases agree. The slow ones follow.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1677909b547271b71edabff7ee294f0731e7b9235060320928ef3d2555895402"
     },
     {
       "change_id": "owrzkwvuqvulxmrsvkuuuqqlmpnvknrx",
@@ -1130,6 +1146,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "1677909b547271b71edabff7ee294f0731e7b9235060320928ef3d2555895402": {
+      "bytes": 11765417,
+      "lines": 9036,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "32f5b08c2efafa7d33407b2cd3555080ce6d781a6651c5c8c5f50c6955b67376",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "1abe397875b1938a3c8bb8d9440151312c67a72f5e027e3baaa8d74c018304cc": {
       "bytes": 9846481,
       "lines": 7655,
@@ -1199,6 +1224,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "5073b6a0276815f983d9dec9de4b49fb00168f87f40283b6fe27ae254a01ce3c",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "35d230b008dbc2dfc2481f918975a3c39f2f2392b8d65da6f8da62de92b4a912": {
+      "bytes": 11287640,
+      "lines": 8674,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ee8e84ed4fc321628a7a4d9081a1243df839102c29e00d3774385ee732f7ca69",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -1398,6 +1432,15 @@
       "url": null,
       "cutId": "fa326bcc6b9857191c029fc30caa83a1ca5143630fb5349f705fb9bd6036c83e",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a570fcc409b0e1a44",
+      "generation": 1
+    },
+    "92c469ca71349ba6ebae59add1a4fe3808b3f524da931a20ee498d6b7e32be76": {
+      "bytes": 11899996,
+      "lines": 9205,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "27f10d5ab48654b2dc3b20c16aa3411b8da5a9700411c41cea4db1999225c3d1",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
     "93588ca0ac7a685f7c6b6681341b0d668bf446b7017f4f1e06ad4921b030738e": {
@@ -1715,6 +1758,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ab4b412bbfc3e83b2",
       "generation": 1
     },
+    "f24df1280c8da82922f702258501ce5ab28af32b3117bb14ee744553958dc61a": {
+      "bytes": 11923698,
+      "lines": 9233,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e5a124028c97a65e3982338bd8eaf5a8ff411fdb4fefa3a98cc3961b20e5ff98",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "f50a29b0fc83f7e3a42ef64bdfa7d6457734aa9e8658e5f3bb6aeb90184d9e81": {
       "bytes": 8611229,
       "lines": 7345,
@@ -1748,24 +1800,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "fc604fa1a66ca40f5fff86a0495e957e73908c8a4d8f6a6c2250c372c4517ad1",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "92c469ca71349ba6ebae59add1a4fe3808b3f524da931a20ee498d6b7e32be76": {
-      "url": null,
-      "bytes": 11899996,
-      "lines": 9205,
-      "gzip_bytes": null,
-      "cutId": "27f10d5ab48654b2dc3b20c16aa3411b8da5a9700411c41cea4db1999225c3d1",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "f24df1280c8da82922f702258501ce5ab28af32b3117bb14ee744553958dc61a": {
-      "url": null,
-      "bytes": 11923698,
-      "lines": 9233,
-      "gzip_bytes": null,
-      "cutId": "e5a124028c97a65e3982338bd8eaf5a8ff411fdb4fefa3a98cc3961b20e5ff98",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
