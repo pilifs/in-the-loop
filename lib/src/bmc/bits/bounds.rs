@@ -7,10 +7,13 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
+use super::super::sums::wrap;
 use super::{is_const, own, Bits, Blaster, Def, Lit, Sum};
 
 /// How many words are looked at for the size of one.
 const WORDS: usize = 500;
+/// Those words, with what is known so far of the size of each.
+type Seen = HashMap<Bits, Range>;
 
 /// A least and a greatest value.
 pub(in super::super) type Range = (i128, i128);
@@ -175,12 +178,14 @@ impl Blaster {
             bounds.sums.push((sum.clone(), known));
         }
         self.leave_input(bounds, sum, width, known);
-        let parts: Option<Vec<_>> = self.parts(sum).into_iter().map(|(part, k)| {
-            let range = times(k, self.part_limits(bounds, &part, &mut WORDS.clone()))?;
+        let (constant, parts) = self.parts(sum);
+        let parts: Option<Vec<_>> = parts.into_iter().map(|(part, k)| {
+            let range = times(k, self.part_limits(bounds, &part, &mut Seen::new()))?;
             Some((part, k, range))
         }).collect();
-        let Some(parts) = parts.filter(|parts| parts.len() > 1 || sum.constant() != 0 || parts.iter().any(|p| p.1 != 1)) else { return };
-        let Some(whole) = parts.iter().try_fold((sum.constant(), sum.constant()), |whole, part| plus(whole, part.2)) else { return };
+        let one = |parts: &Vec<(Part, i128, Range)>| parts.len() == 1 && sum.terms().len() == 1 && constant == 0 && parts[0].1 == 1;
+        let Some(parts) = parts.filter(|parts| !one(parts)) else { return };
+        let Some(whole) = parts.iter().try_fold((constant, constant), |whole, part| plus(whole, part.2)) else { return };
         if !exact && !within(whole, all(width)) {
             return;
         }
@@ -194,7 +199,7 @@ impl Blaster {
                 let (least, most) = if *k > 0 { (least, most) } else { (-most, -least) };
                 let by = k.abs();
                 let left = (-(-least).div_euclid(by), most.div_euclid(by));
-                let left = meet(self.part_limits(bounds, part, &mut WORDS.clone()), left);
+                let left = meet(self.part_limits(bounds, part, &mut Seen::new()), left);
                 match part {
                     Part::Word(word) => {
                         bounds.words.insert(word[..own(word)].to_vec(), left);
@@ -215,28 +220,46 @@ impl Blaster {
         }
     }
 
-    /// The words of a sum and how often each counts, with a word and as much less of its choice taken as one.
-    fn parts(&mut self, sum: &Sum) -> Vec<(Part, i128)> {
-        let mut terms = sum.terms().to_vec();
+    /// The constant of a sum, its words and how often each counts, where the word it is has that value modulo two to its
+    /// width. A word and as much less of its choice are taken as one. So are a dividend and as much less of its quotient times
+    /// the divisor, which is the remainder and never as large as that.
+    fn parts(&mut self, sum: &Sum) -> (i128, Vec<(Part, i128)>) {
+        let (mut constant, mut terms) = (sum.constant(), sum.terms().to_vec());
+        // All of these, or none where another part has one of them already.
+        let take = |terms: &mut Vec<(u32, i128)>, these: Vec<(u32, i128)>| {
+            let there = these.iter().all(|t| terms.contains(t));
+            if there {
+                terms.retain(|t| !these.contains(t));
+            }
+            there
+        };
         let mut parts = Vec::new();
+        for &(id, k) in sum.terms() {
+            let Some((dividend, d, left)) = self.sums.division(&self.sums.word_of(id)) else { continue };
+            let (often, of) = (-k / i128::from(d), self.sums.of(&dividend));
+            let these = of.terms().iter().map(|t| (t.0, often * t.1)).chain([(id, k)]).collect();
+            if k % i128::from(d) == 0 && take(&mut terms, these) {
+                constant = wrap(constant - often * of.constant(), dividend.len());
+                parts.push((Part::Word(left), often));
+            }
+        }
         for &(id, k) in sum.terms() {
             let Some(of) = self.or_nothing(&self.sums.word_of(id)) else { continue };
             let own = self.sums.id_of(&of);
-            if terms.contains(&(own, -k)) {
-                terms.retain(|t| t.0 != id && t.0 != own);
+            if take(&mut terms, vec![(id, k), (own, -k)]) {
                 let rest = Sum::new(0, [(own, 1), (id, -1)], of.len()).expect("two terms");
                 parts.push((Part::Rest(rest, of), -k));
             }
         }
         parts.extend(terms.into_iter().map(|(id, k)| (Part::Word(self.sums.word_of(id)), k)));
-        parts
+        (constant, parts)
     }
 
-    fn part_limits(&mut self, bounds: &Bounds, part: &Part, left: &mut usize) -> Range {
+    fn part_limits(&mut self, bounds: &Bounds, part: &Part, seen: &mut Seen) -> Range {
         match part {
-            Part::Word(word) => self.limits_at(bounds, word, left),
+            Part::Word(word) => self.limits_at(bounds, word, seen),
             Part::Rest(rest, word) => {
-                let (low, high) = self.limits_at(bounds, word, left);
+                let (low, high) = self.limits_at(bounds, word, seen);
                 let known = bounds.sums.iter().filter(|(of, _)| of == rest).map(|known| known.1);
                 known.fold((low.min(0), high.max(0)), meet)
             }
@@ -257,40 +280,51 @@ impl Blaster {
 
     /// The least and the greatest value `x` can have where the bounds hold.
     pub(in super::super) fn limits_under(&mut self, bounds: &Bounds, x: &Bits) -> Range {
-        self.limits_at(bounds, x, &mut WORDS.clone())
+        self.limits_at(bounds, x, &mut Seen::new())
     }
 
-    fn limits_at(&mut self, bounds: &Bounds, x: &Bits, left: &mut usize) -> Range {
+    fn limits_at(&mut self, bounds: &Bounds, x: &Bits, seen: &mut Seen) -> Range {
+        if let Some(&limits) = seen.get(x) {
+            return limits;
+        }
         let mut limits = self.sums.limits(x);
         if let Some(&known) = bounds.words.get(&x[..own(x)]) {
             limits = meet(limits, known);
         }
-        if *left == 0 || limits.0 >= limits.1 {
+        if seen.len() == WORDS || limits.0 >= limits.1 {
             return limits;
         }
-        *left -= 1;
+        // A remainder comes back to itself, as the word that its dividend less the quotient is.
+        seen.insert(x.clone(), limits);
         if let Some((dividend, d)) = self.sums.quotient(x) {
-            let (low, high) = self.limits_at(bounds, &dividend, left);
+            let (low, high) = self.limits_at(bounds, &dividend, seen);
             let (one, other) = (low / i128::from(d), high / i128::from(d));
             limits = meet(limits, (one.min(other), one.max(other)));
         }
+        if let Some((dividend, d)) = self.sums.remainder(x) {
+            // It is no further from zero than the dividend, on the same side, or as much less as the one quotient takes.
+            let (low, high) = self.limits_at(bounds, &dividend, seen);
+            let (first, last) = (low / i128::from(d) * i128::from(d), high / i128::from(d) * i128::from(d));
+            limits = meet(limits, if first == last { (low - first, high - last) } else { (low.min(0), high.max(0)) });
+        }
         if let Some((a, b)) = self.sums.chosen(x) {
-            let (a, b) = (self.limits_at(bounds, &a, left), self.limits_at(bounds, &b, left));
+            let (a, b) = (self.limits_at(bounds, &a, seen), self.limits_at(bounds, &b, seen));
             limits = meet(limits, (a.0.min(b.0), a.1.max(b.1)));
         }
         let sum = self.sums.of(x);
-        if matches!(sum.terms(), [(id, 1)] if self.sums.word_of(*id) == *x) {
-            return limits;
+        if !matches!(sum.terms(), [(id, 1)] if self.sums.word_of(*id) == *x) {
+            limits = meet(limits, self.sum_limits(bounds, &sum, x.len(), seen));
         }
-        meet(limits, self.sum_limits(bounds, &sum, x.len(), left))
+        seen.insert(x.clone(), limits);
+        limits
     }
 
     /// What the value of a word can be, where the bounds hold, that is the sum modulo two to its width.
     pub(super) fn sum_under(&mut self, bounds: &Bounds, sum: &Sum, width: usize) -> Range {
-        self.sum_limits(bounds, sum, width, &mut WORDS.clone())
+        self.sum_limits(bounds, sum, width, &mut Seen::new())
     }
 
-    fn sum_limits(&mut self, bounds: &Bounds, sum: &Sum, width: usize, left: &mut usize) -> Range {
+    fn sum_limits(&mut self, bounds: &Bounds, sum: &Sum, width: usize, seen: &mut Seen) -> Range {
         let mut limits = all(width);
         // What a condition says of a sum it says of a multiple and a constant more, unless that wraps.
         let multiples = bounds.sums.iter().filter_map(|(of, known)| {
@@ -308,19 +342,18 @@ impl Blaster {
             let range = word.and_then(|word| plus(times(unit, self.sums.limits(&word))?, (few.constant(), few.constant())));
             limits = range.filter(|&range| within(range, all(width))).map_or(limits, |range| meet(limits, range));
         }
-        let whole = self.whole_at(bounds, sum, left);
+        let whole = self.whole_at(bounds, sum, seen);
         whole.filter(|&whole| within(whole, all(width))).map_or(limits, |whole| meet(limits, whole))
     }
 
     /// What a sum can be over the integers where the bounds hold.
     pub(super) fn whole_under(&mut self, bounds: &Bounds, sum: &Sum) -> Option<Range> {
-        self.whole_at(bounds, sum, &mut WORDS.clone())
+        self.whole_at(bounds, sum, &mut Seen::new())
     }
 
-    fn whole_at(&mut self, bounds: &Bounds, sum: &Sum, left: &mut usize) -> Option<Range> {
-        self.parts(sum).iter().try_fold((sum.constant(), sum.constant()), |whole, (part, k)| {
-            plus(whole, times(*k, self.part_limits(bounds, part, left))?)
-        })
+    fn whole_at(&mut self, bounds: &Bounds, sum: &Sum, seen: &mut Seen) -> Option<Range> {
+        let (constant, parts) = self.parts(sum);
+        parts.iter().try_fold((constant, constant), |whole, (part, k)| plus(whole, times(*k, self.part_limits(bounds, part, seen))?))
     }
 
     /// Whether the size of what `c` compares settles it where the conditions hold.
@@ -331,14 +364,16 @@ impl Blaster {
         let bounds = self.bounds(conditions);
         [(c, true), (-c, false)].into_iter().find_map(|(l, holds)| {
             let said = self.said.get(&l).cloned()?;
-            within(self.spoken_of(&bounds, &said).0, said.within).then_some(holds)
+            let range = self.spoken_of(&bounds, &said).0;
+            let apart = range.1 < said.within.0 || range.0 > said.within.1;
+            if within(range, said.within) { Some(holds) } else { apart.then_some(!holds) }
         })
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::super::cycles::tests::{days, parts};
+    use super::super::{cycles::tests::{days, parts}, FALSE};
     use super::*;
 
     /// A calendar takes a year for every 146,097 / 400 days from the first one on. That the day is not before the first says
@@ -382,6 +417,10 @@ mod tests {
         assert_eq!(limits(&mut b, &far, &few), (-8, -1));
         let negative = b.slt(&estimate, &zero);
         assert_eq!(b.known_by_size(&path, negative), Some(false));
+        // A division by seven leaves no seven, and it may leave six.
+        let (_, left) = b.sdivrem_lazy(&since, &seven);
+        let six = b.constant(6, 64);
+        assert_eq!([&seven, &six].map(|n| b.eq(&left, n)).map(|c| b.known_by_size(&path, c)), [Some(false), None]);
         // Another day before this one is less than it, and so is the difference negative.
         let (other, conditions) = days(&mut b, 146_097, 0);
         let least = b.constant(-1_000_000_000_000, 64);
@@ -415,6 +454,76 @@ mod tests {
             let (bounds, sum) = (b.bounds(&[]), b.sum_of(&word));
             assert!(sum.terms().len() == 2, "of two other words");
             assert_eq!(b.sum_under(&bounds, &sum, 64), range);
+        }
+    }
+
+    /// A number less seven times its seventh is what the division leaves, also in a longer sum and where the number wraps. That
+    /// has the sign of the number. Less thirteen times its seventh it can be anything. Every value is tried against the range.
+    #[test]
+    fn a_number_less_its_quotient_is_what_the_division_leaves() {
+        let mut b = Blaster::new();
+        let (u, v) = (b.fresh(8), b.fresh(4));
+        let few = b.sext(&v[..2].to_vec(), 8);
+        let [sixteen, seven, thirteen, two, nine, five] = [16, 7, 13, 2, 9, 5].map(|n| b.constant(n, 8));
+        let high = b.mul(&b.zext(&v, 8), &sixteen);
+        let number = b.add(&u, &high);
+        let (seventh, _) = b.sdivrem_lazy(&number, &seven);
+        assert_eq!(b.list(&[], &[u, v]), Some(4096));
+        let [sevenfold, thirteenfold] = [&seven, &thirteen].map(|times| b.mul(&seventh, times));
+        let left = b.sub(&number, &sevenfold);
+        let twice = b.mul(&left, &two);
+        // The seventh is in two remainders here, of which one can be had.
+        let (last, _) = b.sdivrem_lazy(&seventh, &five);
+        let more = b.mul(&last, &b.constant(35, 8));
+        let words = [b.add(&left, &nine), b.sub(&few, &twice), b.sub(&number, &thirteenfold), b.add(&left, &more)];
+        for (from, ranges) in [(-128, [(3, 15), (-14, 13), all(8), (-111, 111)]), (0, [(9, 15), (-14, 1), all(8), (0, 111)])] {
+            let mut bounds = Bounds::default();
+            b.leave_word(&mut bounds, &number, (from.into(), 127));
+            let first = b.constant(from, 8);
+            let path = b.sle(&first, &number);
+            for (word, range) in words.iter().zip(ranges) {
+                let sum = b.sum_of(word);
+                assert_eq!(b.sum_under(&bounds, &sum, 8), range, "{sum:?} from {from}");
+                let [least, most] = [range.0, range.1].map(|n| b.constant(n as i64, 8));
+                let (below, above) = (b.slt(word, &least), b.slt(&most, word));
+                let outside = b.or(below, above);
+                assert!(outside == FALSE || b.tried(&[path, outside]) == Some(false), "{sum:?} from {from}");
+            }
+        }
+    }
+
+    /// A choice of a choice of a number, or nothing each time. What is left of the number by the first and of that by the second
+    /// have one word in common, which only one of them can have, in whatever order the words came up.
+    #[test]
+    fn no_word_of_a_sum_is_counted_twice() {
+        for order in [[0, 1], [1, 0]] {
+            let mut b = Blaster::new();
+            days(&mut b, 1461, 0);
+            let (x, zero, some) = (b.fresh(16), b.constant(0, 16), [b.var(), b.var()]);
+            b.sum_of(&x);
+            let one = b.ite_bits(some[0], &x, &zero);
+            let two = b.ite_bits(some[1], &one, &zero);
+            b.chosen_from(&one, &x, &zero);
+            b.chosen_from(&two, &one, &zero);
+            for i in order {
+                b.sum_of([&one, &two][i]);
+            }
+            let (first, second) = (b.sub(&x, &one), b.sub(&one, &two));
+            let all = b.add(&first, &two);
+            let every = |x: i128| [(0, 0), (x, 0), (x, x)].map(|(one, two)| (x, one, two));
+            for (left, less) in [((0, 10), (0, 10)), ((0, 0), (5, 10)), ((3, 10), (0, 0)), ((0, 0), (0, 0))] {
+                let mut bounds = Bounds::default();
+                for (word, range) in [(&x, (0, 10)), (&first, left), (&second, less)] {
+                    b.leave_word(&mut bounds, word, range);
+                }
+                let sum = b.sum_of(&all);
+                let range = b.sum_under(&bounds, &sum, 16);
+                let real = (0..=10).flat_map(every).filter(|(x, one, two)| within((x - one, x - one), left) && within((one - two, one - two), less));
+                for (x, one, two) in real {
+                    let value = x - one + two;
+                    assert!(within((value, value), range), "{value} of {x}, {one} and {two} is not in {range:?}, {order:?}");
+                }
+            }
         }
     }
 

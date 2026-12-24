@@ -941,7 +941,7 @@ fn a_domain_jbmc_is_not_given_is_refused_by_name() {
     // Nor is JBMC the fallback under auto where the own checker has no verdict (here, no time at all).
     for (method, closure, words) in [
         ("sourceTriangle", None, "JBMC is not asked: it takes an implementation of an interface the check gives, which only the own checker is given"),
-        ("mapCapacity", Some(Vec::new()), "JBMC is not asked: the previous version runs on a dependency closure of its own, which only the own checker is given"),
+        ("fiveMore", Some(Vec::new()), "JBMC is not asked: the previous version runs on a dependency closure of its own, which only the own checker is given"),
     ] {
         let mut options = jvmcontract::equivalence::Options::new(&compiled.classes, &compiled.classes, &format!("{CLASS}#{method}"));
         options.before_classpath = closure;

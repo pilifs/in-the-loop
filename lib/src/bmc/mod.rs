@@ -401,6 +401,8 @@ pub struct Outcome {
     /// See [`Stats::inputs_tried`].
     pub inputs_tried: u64,
     pub calls_tried: u64,
+    /// See [`Stats::calls_drawn`].
+    pub calls_drawn: u64,
     /// See [`Stats::cycles`].
     pub cycles: Vec<i64>,
     pub solving: f64,
@@ -520,6 +522,7 @@ impl Outcome {
             conflicts: self.conflicts,
             inputs_tried: self.inputs_tried,
             calls_tried: self.calls_tried,
+            calls_drawn: self.calls_drawn,
             cycles: self.cycles.clone(),
             solving_seconds: self.solving,
             gates_evaluated: self.evaluated,
@@ -600,6 +603,10 @@ pub struct Stats {
     pub inputs_tried: u64,
     #[serde(skip_serializing_if = "is_zero")]
     pub calls_tried: u64,
+    /// How many questions one of some inputs drawn from the guard's ranges answered with yes, without a call of the solver.
+    /// Absent where none did.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub calls_drawn: u64,
     /// How many values a cycle has, for each input written as cycles and a position in one. Absent where none is.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub cycles: Vec<i64>,
@@ -1857,6 +1864,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         conflicts: engine.b.work(),
         inputs_tried: engine.b.listed,
         calls_tried: engine.b.tries,
+        calls_drawn: engine.b.hits,
         cycles: engine.cycles.iter().map(|input| input.cycle()).collect(),
         solving: engine.b.solving.as_secs_f64(),
         evaluated: engine.b.evaluated,
@@ -6731,6 +6739,8 @@ impl<'a> Engine<'a> {
             if let Some(inputs) = inputs {
                 // No two paths take one input, so there are not too many of them to be kept apart.
                 self.merge_after = self.merge_after.max(self.paths + 2 * inputs as u64);
+            } else {
+                self.b.draw(&path.cond, &words);
             }
         }
         let code = self.code(&cf, name, descriptor)?;

@@ -482,7 +482,8 @@ fn a_number_put_together_from_parts_divides_into_them() {
 
 /// A claim about few inputs is decided by trying them, whatever its circuits compute: powers modulo a prime by two ways
 /// to multiply, over 1,024 pairs, with the one pair that is an exception. What the JVM is free to choose, as which boxes
-/// are one object, is still open beside the inputs. The last claim is about every two longs.
+/// are one object, is still open beside the inputs. The last claim is about every two longs. Where the inputs are too many,
+/// one of some that are drawn shows that a claim is wrong.
 #[test]
 fn few_inputs_are_tried_and_not_searched() {
     jvmcontract::tool_tier!();
@@ -501,6 +502,9 @@ fn few_inputs_are_tried_and_not_searched() {
         assert_eq!(answer.search.unwrap().native.unwrap().inputs_tried, inputs, "{method}");
     }
     assert_eq!(refuted_at(&asked(&classes, "Few", "allButOne", pairs)), 37);
+    let seven = asked(&classes, "Few", "noSeven", "true");
+    refuted_at(&seven);
+    assert!(seven.search.unwrap().native.unwrap().calls_drawn > 0);
     let boxes = asked(&classes, "Few", "oneBox", "a >= 0 && a <= 200");
     assert!(boxes.verdict == Verdict::Unverifiable && boxes.problem.as_ref().unwrap().contains("Integer cache"), "{boxes:?}");
 }

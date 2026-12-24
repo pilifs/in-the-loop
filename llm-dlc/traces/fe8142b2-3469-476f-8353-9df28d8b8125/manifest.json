@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T18:55:42.256Z",
-  "duration_seconds": 58798,
+  "ended": "2026-12-24T20:49:55.176Z",
+  "duration_seconds": 65651,
   "stats": {
     "turns": 1,
-    "api_calls": 1151,
-    "tool_calls": 1450,
-    "tool_errors": 12,
-    "compactions": 9,
+    "api_calls": 1324,
+    "tool_calls": 1662,
+    "tool_errors": 17,
+    "compactions": 10,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 2308,
-      "output_tokens": 2210131,
-      "cache_read_input_tokens": 371059258,
-      "cache_creation_input_tokens": 5374285
+      "input_tokens": 2654,
+      "output_tokens": 2426310,
+      "cache_read_input_tokens": 427780312,
+      "cache_creation_input_tokens": 6023568
     }
   },
   "tools": {
-    "Bash": 1440,
+    "Bash": 1652,
     "TaskStop": 3,
     "ToolSearch": 3,
     "Read": 2,
@@ -169,24 +169,38 @@
     {
       "index": 9,
       "started": "2026-12-24T17:29:31.372Z",
-      "ended": "2026-12-24T18:55:42.256Z",
+      "ended": "2026-12-24T19:16:01.283Z",
       "turns": 0,
-      "api_calls": 113,
+      "api_calls": 139,
       "usage": {
-        "input_tokens": 226,
-        "output_tokens": 168139,
-        "cache_read_input_tokens": 29368894,
-        "cache_creation_input_tokens": 422424
+        "input_tokens": 278,
+        "output_tokens": 211346,
+        "cache_read_input_tokens": 42185994,
+        "cache_creation_input_tokens": 549868
       },
-      "peak_context_tokens": 436541
+      "peak_context_tokens": 563985
+    },
+    {
+      "index": 10,
+      "started": "2026-12-24T19:18:09.111Z",
+      "ended": "2026-12-24T20:49:55.176Z",
+      "turns": 0,
+      "api_calls": 147,
+      "usage": {
+        "input_tokens": 294,
+        "output_tokens": 172972,
+        "cache_read_input_tokens": 43903954,
+        "cache_creation_input_tokens": 521839
+      },
+      "peak_context_tokens": 535956
     }
   ],
   "log": {
-    "sha256": "0badcd9ffcdf93c4cd564028a3879165142cade8c6b1e254034c2b9deefcd9fb",
-    "bytes": 12744675,
-    "lines": 9220,
+    "sha256": "f256548e29cbc79651004828854c0a06797462019391b95c271d913b55dad99b",
+    "bytes": 14431818,
+    "lines": 10492,
     "gzip_bytes": null,
-    "cutId": "66f859e3b25773dc6c9111420006def02643c8f5f3b073c35071d7dd3d4d2ce8",
+    "cutId": "96c250e598bb059331f4419e65520c92454ff7ea8078f96f7b7af83f9b9d633f",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -407,6 +421,14 @@
       "summary": "Queue every row on the corrected checker (verification pending)",
       "body": "All registered rows of the seven cases again on the checker of 69b437cf7d9d, which corrects floor divisions near the end of the range and finds a common divisor with a known number without its loop. Five more jobs compare that checker with a JVM on 10,000 random methods. A wrong answer fails its job.\n\nThe results page takes in the collected batch proof-01-fractions. Every int numerator over 48 small choices of the other terms is proved on the landing of Commons Lang #1865 in 13 s. A JVM tried all 4,294,967,296 numerators for two claims on both versions: divided by the least int, the parent is wrong for 2,147,483,648 of them and the landing for none. That settles 137 of 139 rows. The page also describes the wrong proof that the random methods found, what rested on that rule and why no registered row reached it.\n\nCorrection to the message of 69b437cf7d9d: of the 113 faults kept for this work it had tried the 60 that touch the changed rules. A run of all of them is under way, and the next commit says how it ended.\n\nJobs: 20261224-185147-proof-01-corrected-a1-fields-a3afe3c5 20261224-185147-proof-01-corrected-a2-bytes-76f72b76 20261224-185147-proof-01-corrected-a2-chars-d85ec5de 20261224-185147-proof-01-corrected-a2-formula-d45076e4 20261224-185147-proof-01-corrected-a2-pairs-095aae4b 20261224-185147-proof-01-corrected-a2-product-5e07121c 20261224-185147-proof-01-corrected-a3-free-5d45e5f8 20261224-185147-proof-01-corrected-a3-grid-b273ce69 20261224-185147-proof-01-corrected-a4-calendar-2c31596f 20261224-185147-proof-01-corrected-a4-words-1589cc99 20261224-185147-proof-01-corrected-a5-any-03007226 20261224-185147-proof-01-corrected-a5-grid-f9ec4941 20261224-185147-proof-01-corrected-a5-wide-e349219a 20261224-185147-proof-01-corrected-a6-payload-41ad1a45 20261224-185147-proof-01-corrected-a6-search-62410fdd 20261224-185147-proof-01-corrected-a7-int-917fb4a2 20261224-185147-proof-01-corrected-a7-pairs-831d2c41 20261224-185147-proof-01-corrected-a7-points-dc8797ae 20261224-185147-proof-01-corrected-random-calendar-db7ae825 20261224-185147-proof-01-corrected-random-ends-bec84ed4 20261224-185147-proof-01-corrected-random-identities-29f97394 20261224-185147-proof-01-corrected-random-plain-5c9e3303 20261224-185147-proof-01-corrected-random-wide-4ca09cec\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0badcd9ffcdf93c4cd564028a3879165142cade8c6b1e254034c2b9deefcd9fb"
+    },
+    {
+      "change_id": "qtyvkrkmzkntyktpkkusvrnwrxswrmly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Know what a division leaves and never count a word twice",
+      "body": "A second rule of this brief was wrong. Where two paths meet and a number is taken or not, the native checker counts the number less its choice as one part of a sum. With a choice of that choice in the same sum, the common word could go into two parts, and the range of the sum could then leave out its real value. A wrong range can make a wrong proof. A part now takes all its words or none, and a test tries both orders with every value. Without the correction it fails.\n\nNo registered row had reached that step. A build of the last commit's code that notes it ran 131 of the 139 rows and never met it. Of the other eight, seven have no input in cycles, where alone such choices are noted, and one has no answer.\n\nTwo additions save work. A dividend less its quotient times the divisor has the range of the remainder, also within a longer sum, and an equality out of range is settled by it. Where a guard leaves too many inputs to list, 1,024 are drawn from its ranges. One that satisfies a question answers it with yes. That none does is no answer, and the solver is asked.\n\nOn 1,718 random claims, asked of three builds back to back, this takes 22% fewer conflicts and 14% less time, 28% less for the false claims, and decides one claim more. On 131 registered rows it saves 5% of the conflicts, and every answer is the registered one. The random comparison has a sixth profile for the JDK's integer methods, overflow checks, tables, bytes and boxes. The new checker gave no wrong answer to 12,514 claims about 3,480 methods.\n\nThree tests counted on a certain witness, or on zero seconds being too little for a claim that no longer needs the solver. They now have claims that keep their purpose. The shrinking test still fails when the rule it was written for is broken.\n\nThe run of all 113 deliberate faults on the last commit's code, announced there, ended with every one noticed. The 34 faults in this change's code are noticed too. The quick tests passed 12 of 12.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f256548e29cbc79651004828854c0a06797462019391b95c271d913b55dad99b"
     }
   ],
   "logs": {
@@ -650,6 +672,15 @@
       "lines": 9220,
       "gzip_bytes": null,
       "cutId": "66f859e3b25773dc6c9111420006def02643c8f5f3b073c35071d7dd3d4d2ce8",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "f256548e29cbc79651004828854c0a06797462019391b95c271d913b55dad99b": {
+      "url": null,
+      "bytes": 14431818,
+      "lines": 10492,
+      "gzip_bytes": null,
+      "cutId": "96c250e598bb059331f4419e65520c92454ff7ea8078f96f7b7af83f9b9d633f",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

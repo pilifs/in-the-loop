@@ -16,6 +16,7 @@ The profiles choose what the methods look like:
     calendar    the first lines take a number apart as a calendar does, some with a constant that is wrong
     ends        both numbers near an end of the int or long range, where arithmetic wraps
     identities  whether two ways to compute one thing agree, many of which differ on a few numbers
+    library     half of it the JDK's integer methods, overflow checks, tables, bytes read as words, boxes and digits
 
 A seed gives the same methods every time. summary.json in --out has the counts, the checker's digest and the source of
 every method that was answered wrongly.
@@ -34,13 +35,13 @@ import sys
 import tempfile
 import time
 
-PROFILES = ("plain", "wide", "calendar", "ends", "identities")
+PROFILES = ("plain", "wide", "calendar", "ends", "identities", "library")
 SMALL = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 16, 20, 24, 25, 30, 31, 32, 60, 64, 100, 127, 128]
 LARGE = [255, 256, 365, 366, 400, 719, 1000, 1024, 1440, 1461, 3600, 4096, 7200, 10000, 36524, 36525, 65535, 65536,
          86400, 100000, 146097, 604800, 1000000]
 HUGE = [2**30, 2**31 - 1, 10**9, 86400000, 715827883, 1431655765, 306783379]
 CALENDAR = [1461, 36524, 36525, 146097, 86400, 604800, 400, 100, 365, 366, 1440, 1000, 153, 5000, 7, 12, 30, 60, 24, 4]
-RULES = ("quotients", "common_divisors", "cycles", "reciprocals_proved", "read_backs_proved", "inputs_tried")
+RULES = ("quotients", "common_divisors", "cycles", "reciprocals_proved", "read_backs_proved", "inputs_tried", "calls_drawn")
 END = {"int": 2**31, "long": 2**63}
 LEFT_OUT = "throws"
 
@@ -58,6 +59,47 @@ HELPERS = """public class Arithmetic {
     static long few(long x, long y, long m) { long d = y % m; return d == 0 ? x : x / d * d + d; }
     static int few(int x, int y, int m) { int d = y % m; return d == 0 ? x : x % d - x / d * d; }
 
+"""
+LIBRARY = """    static int times(int x, int y) {
+        try { return Math.multiplyExact(x, y); } catch (ArithmeticException e) { return -7; }
+    }
+    static long times(long x, long y) {
+        try { return Math.multiplyExact(x, y); } catch (ArithmeticException e) { return -7; }
+    }
+    static int plus(int x, int y) {
+        try { return Math.addExact(x, Math.negateExact(y)); } catch (ArithmeticException e) { return 5; }
+    }
+    static long plus(long x, long y) {
+        try { return Math.toIntExact(Math.subtractExact(x, y)); } catch (ArithmeticException e) { return 5; }
+    }
+    static int safe(int x, int y) { int z = x * y; return x != 0 && z / x != y ? -3 : z; }
+    static long safe(long x, long y) { long z = x * y; return x != 0 && z / x != y ? -3 : z; }
+    static int digits(int x) { int sum = 0; while (x != 0) { sum += x % 10; x /= 10; } return sum; }
+    static long digits(long x) { long sum = 0; while (x != 0) { sum += x % 10; x /= 10; } return sum; }
+    static int turned(int x) { int y = 0; while (x != 0) { y = y * 10 + x % 10; x /= 10; } return y; }
+    static long turned(long x) { long y = 0; while (x != 0) { y = y * 10 + x % 10; x /= 10; } return y; }
+    static int bytes(int x) {
+        byte[] b = {(byte) x, (byte) (x >> 8), (byte) (x >> 16), (byte) (x >> 24)};
+        return b[0] << 24 | (b[1] & 255) << 16 | (b[2] & 255) << 8 | b[3] & 255;
+    }
+    static long bytes(long x) {
+        byte[] b = new byte[8];
+        for (int i = 0; i < 8; i++) b[i] = (byte) (x >>> 8 * i);
+        long y = 0;
+        for (int i = 7; i >= 0; i--) y = y << 8 | b[i] & 255;
+        return y;
+    }
+    static int buffer(int x) { return ByteBuffer.wrap(new byte[4]).order(ByteOrder.LITTLE_ENDIAN).putInt(0, x).order(ByteOrder.BIG_ENDIAN).getInt(0); }
+    static long buffer(long x) { return ByteBuffer.wrap(new byte[8]).putLong(0, x).getInt(4); }
+    static int boxes(int x, int y) { Integer p = x % 100, q = y % 100; return p == q ? 1 : p.equals(y) ? 2 : p.hashCode() - q; }
+    static long boxes(long x, long y) { Long p = x % 100, q = y % 100; return p == q ? 1 : p.equals(y) ? 2 : p.hashCode() - q; }
+
+"""
+TABLES = """class Tables {
+    static final int[] SQUARES = {0, 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225};
+    static final int[] SAME = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
+    static final byte[] DAYS = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+}
 """
 TRIED = """import java.util.*;
 import java.util.concurrent.*;
@@ -173,7 +215,22 @@ class Method:
         other = y if r.random() < .5 else literal(r.choice([0, 0, 1, -1, self.constant(kind)]), kind)
         return f"{x} {r.choice(['<', '<=', '>', '>=', '==', '!='])} {other}"
 
+    def library(self, kind):
+        r, x, y, d = self.r, self.word(kind), self.word(kind), self.c(kind)
+        box = "Integer" if kind == "int" else "Long"
+        index = lambda n: f"(int) Math.floorMod({x}, {literal(n, kind)})"  # noqa: E731
+        return r.choice([
+            f"{box}.numberOfTrailingZeros({x})", f"{box}.numberOfLeadingZeros({x})", f"{box}.bitCount({x})", f"{box}.signum({x})",
+            f"{box}.highestOneBit({x})", f"{box}.lowestOneBit({x})", f"{box}.reverse({x})", f"{box}.reverseBytes({x})",
+            f"{box}.rotateLeft({x}, {r.randint(1, 31)})", f"{box}.compare({x}, {y})", f"{box}.compareUnsigned({x}, {y})",
+            f"{box}.divideUnsigned({x}, {d})", f"{box}.remainderUnsigned({x}, {d})", f"Math.max({x}, {y})", f"Math.min({x}, {d})",
+            f"Math.floorMod({x}, {d})", f"Math.floorDiv({x}, {d})", f"{box}.toString({x}).length()", f"Math.clamp((long) {x}, -500, 500)",
+            f"times({x}, {y})", f"times({x}, {d})", f"plus({x}, {y})", f"safe({x}, {y})", f"safe({x}, {d})", f"digits({x})", f"turned({x})",
+            f"bytes({x})", f"buffer({x})", f"boxes({x}, {y})", f"Tables.SQUARES[{index(16)}]", f"Tables.SAME[{index(16)}]", f"Tables.DAYS[{index(12)}]"])
+
     def expression(self, kind):
+        if self.profile == "library" and self.r.random() < .5:
+            return self.library(kind)
         r, x, y = self.r, self.word(kind), self.word(kind)
         c, d, few = self.c(kind), self.c(kind), self.c(kind, small=True)
         forms = [
@@ -305,7 +362,8 @@ def contradicts(verdict, true):
 def tried(chosen, java, folder, threads):
     """What the JVM says of each method: five numbers, or that one of its inputs throws."""
     classes = folder / "classes"
-    (folder / "Arithmetic.java").write_text(HELPERS + "\n".join(m.source() for m in chosen) + "}\n")
+    head, rest = (HELPERS, "") if chosen[0].profile != "library" else ("import java.nio.*;\n\n" + HELPERS + LIBRARY, TABLES)
+    (folder / "Arithmetic.java").write_text(head + "\n".join(m.source() for m in chosen) + "}\n" + rest)
     (folder / "Tried.java").write_text(TRIED % (len(chosen), "".join(m.trial() for m in chosen)))
     subprocess.run([java / "javac", "-proc:none", "-parameters", "-g", "-d", classes, folder / "Arithmetic.java", folder / "Tried.java"], check=True)
     run = subprocess.run([java / "java", "-Xmx1500m", "-XX:+UseSerialGC", "-cp", classes, "Tried", str(threads)], check=True, capture_output=True, text=True)

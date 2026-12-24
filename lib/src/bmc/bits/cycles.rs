@@ -218,6 +218,16 @@ impl Blaster {
         }).collect()
     }
 
+    /// What an input's values are made of: its parts where it is written so, or the long that it is the low half of, else
+    /// itself. Nothing for a word that is no input.
+    pub(super) fn parts_of(&self, word: &Bits) -> Vec<Bits> {
+        let long = self.halved.get(word).unwrap_or(word);
+        match self.cycled.iter().find(|c| c.word == *long) {
+            Some(cycled) => cycled.parts.clone(),
+            None => if self.is_input(word) { vec![word.clone()] } else { Vec::new() },
+        }
+    }
+
     /// The inputs that are written so.
     pub(super) fn cycled_words(&self) -> Vec<Bits> {
         self.cycled.iter().map(|c| c.word.clone()).collect()

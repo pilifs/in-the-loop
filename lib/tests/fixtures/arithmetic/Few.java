@@ -23,6 +23,9 @@ public class Few {
     /** False for one pair below 64 and 16, which are 37 and 13. */
     public static boolean allButOne(int a, int n) { return squared(a, n) != 773_597; }
 
+    /** Wrong for about one int in a hundred, which are too many to try. */
+    public static boolean noSeven(int a) { return squared(a, 1000) % 100 != 7; }
+
     /** The parameters of a method that takes few values anyway, without a guard. */
     public static boolean narrow(byte a, boolean b) {
         long x = squared(a & 0xff, 3), y = (long) (a & 0xff) * (a & 0xff) * (a & 0xff) % P;
@@ -61,6 +64,8 @@ public class Few {
             }
         }
         check(found == 1, "allButOne", 37);
+        for (int a = 0; a < 10_000; a++) if (!noSeven(a)) found++;
+        check(found > 50 && found < 200, "noSeven", found);
         for (int a = -128; a < 128; a++) check(narrow((byte) a, true) && narrow((byte) a, false) && boxes(a) && boxes(9 * a) && oneBox(a), "narrow", a);
         long[] longs = {0, 1, -1, 1L << 32, -1L << 32, Long.MIN_VALUE, Long.MAX_VALUE, 1L << 31, (1L << 31) - 1};
         for (long x : longs) for (long y : longs) check(relations(x, y), "relations", (int) x);

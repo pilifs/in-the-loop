@@ -7,6 +7,9 @@
 //! `Integer` in its cache: each choice of them is tried as well ([`Trials::beside`]). Or it may have nothing to do with the
 //! inputs, as where the JVM lays out an array: the solver is asked about those conditions alone, once. A call about
 //! anything else goes to the solver as before, unless the other conditions leave none of the inputs already.
+//!
+//! Where the inputs are too many, some of them are drawn ([`Blaster::draw`]). One that a call is about answers it with yes,
+//! which finds most wrong claims and most branches that can be taken. That there is none among them is no answer.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -17,7 +20,8 @@ use super::{is_const, real_operation, Bits, Blaster, Def, Lit, Model, FALSE, TRU
 const INPUTS: usize = 4096;
 /// The most choices of values that are looked through for inputs that satisfy the conditions.
 const CHOICES: i128 = 1 << 16;
-/// How many paths have their inputs listed: a harness's guard leaves one, or a few where it has an `or`.
+/// How many paths have their inputs listed, and how many have some drawn: a harness's guard leaves one, or a few where it has
+/// an `or`.
 const LISTS: usize = 8;
 /// The room for the rows of the first list, in machine words: 128 MB. Each later one has half of the one before.
 const ROOM: usize = 1 << 24;
@@ -25,12 +29,17 @@ const ROOM: usize = 1 << 24;
 /// conditions are followed to them.
 const FREE: usize = 6;
 const GATES: usize = 2000;
+/// How many inputs are drawn where they are too many to list, and the room for the rows of the first such list: 32 MB.
+const DRAWN: usize = 1024;
+const DRAWN_ROOM: usize = 1 << 22;
 
 /// The inputs that satisfy the conditions of a path, and the value of each gate asked for at each of them.
 #[derive(Default)]
 pub(super) struct Trials {
     /// The conditions. A call that assumes these first is about some of the inputs.
     under: Vec<Lit>,
+    /// Whether these are only some of the inputs that satisfy them.
+    drawn: bool,
     /// How many of the harness's parameters are listed, each in every input.
     words: usize,
     room: usize,
@@ -340,10 +349,14 @@ struct Found {
 }
 
 impl Blaster {
+    fn lists(&self, drawn: bool) -> usize {
+        self.trials.iter().filter(|t| t.drawn == drawn).count()
+    }
+
     /// Lists the inputs that satisfy `conditions` where they are few, as far as the conditions bound each of the `words`
     /// by itself. How many there are, where that is every one of the words in all, with nothing else in the conditions.
     pub(in super::super) fn list(&mut self, conditions: &[Lit], words: &[Bits]) -> Option<usize> {
-        if self.words || self.transcript.is_some() || self.trials.len() == LISTS {
+        if self.words || self.transcript.is_some() || self.lists(false) == LISTS {
             return None;
         }
         let bounds = self.bounds(conditions);
@@ -364,7 +377,7 @@ impl Blaster {
             choices <= CHOICES
         });
         let count = few.iter().map(|(_, values)| values.len()).product::<usize>();
-        if few.is_empty() || few.len() < words.len() && count == 1 || self.trials.iter().any(|t| t.words >= few.len() && conditions.starts_with(&t.under)) {
+        if few.is_empty() || few.len() < words.len() && count == 1 || self.trials.iter().any(|t| !t.drawn && t.words >= few.len() && conditions.starts_with(&t.under)) {
             return None;
         }
         // Every choice of a value for each word, as numbers in a mixed base, and of those the ones the conditions allow.
@@ -382,22 +395,56 @@ impl Blaster {
             return None;
         }
         self.listed += allowed.len() as u64;
-        let room = ROOM >> self.trials.len();
+        let room = ROOM >> self.lists(false);
         self.trials.push(Trials { under: conditions.to_vec(), ..Trials::of(&every(&allowed), allowed.len(), room) });
         (few.len() == words.len() && others.is_empty()).then_some(allowed.len())
     }
 
-    /// The answer to a call that is about listed inputs, where they settle it. After a yes the last model is the first
-    /// of them that makes every assumption true.
+    /// Draws some of the inputs that satisfy `conditions`, by the ranges that these leave each of the `words`. An input that is
+    /// written as cycles is drawn part by part.
+    pub(in super::super) fn draw(&mut self, conditions: &[Lit], words: &[Bits]) {
+        if self.words || self.transcript.is_some() || self.lists(true) == LISTS || self.trials.iter().any(|t| t.drawn && conditions.starts_with(&t.under)) {
+            return;
+        }
+        let bounds = self.bounds(conditions);
+        let parts: Vec<Bits> = words.iter().flat_map(|word| self.parts_of(word)).collect();
+        let drawn: Vec<(Bits, Vec<i64>)> = parts.into_iter().enumerate().map(|(stream, part)| {
+            let range = self.limits_under(&bounds, &part);
+            (part, some_of(range, DRAWN, stream as u64))
+        }).collect();
+        if drawn.is_empty() {
+            return;
+        }
+        let room = DRAWN_ROOM >> self.lists(true);
+        let (left, _) = Trials::of(&drawn, DRAWN, room).left(self, conditions);
+        let allowed: Vec<usize> = (0..DRAWN).filter(|i| left[i / 64] >> (i % 64) & 1 == 1).collect();
+        if !allowed.is_empty() {
+            let drawn: Vec<(Bits, Vec<i64>)> = drawn.into_iter().map(|(part, values)| (part, allowed.iter().map(|&i| values[i]).collect())).collect();
+            self.trials.push(Trials { under: conditions.to_vec(), drawn: true, ..Trials::of(&drawn, allowed.len(), room) });
+        }
+    }
+
+    /// The answer to a call that is about listed inputs, where they settle it, or about one that was drawn. After a yes the
+    /// last model is the first of them that makes every assumption true.
     pub(in super::super) fn tried(&mut self, assumptions: &[Lit]) -> Option<bool> {
-        let i = self.trials.iter().rposition(|t| assumptions.starts_with(&t.under))?;
+        [false, true].into_iter().find_map(|drawn| {
+            let i = self.trials.iter().rposition(|t| t.drawn == drawn && assumptions.starts_with(&t.under))?;
+            self.tried_in(i, assumptions)
+        })
+    }
+
+    fn tried_in(&mut self, i: usize, assumptions: &[Lit]) -> Option<bool> {
         let started = std::time::Instant::now();
         let mut trials = std::mem::take(&mut self.trials);
         let answer = trials[i].answer(self, assumptions);
         self.trials = trials;
         self.evaluating += started.elapsed();
-        let found = answer?;
-        self.tries += 1;
+        let (found, drawn) = (answer?, self.trials[i].drawn);
+        if !drawn {
+            self.tries += 1;
+        } else if found.is_none() {
+            return None;
+        }
         let Some(Found { input, mut chosen, apart }) = found else { return Some(false) };
         for group in apart {
             match self.apart(group)? {
@@ -415,6 +462,7 @@ impl Blaster {
             model.set(v, value);
         }
         self.point = Some(RefCell::new(model));
+        self.hits += u64::from(drawn);
         Some(true)
     }
 
@@ -436,6 +484,32 @@ impl Blaster {
         self.trials = trials;
         row
     }
+}
+
+/// So many numbers of a range, the same ones every time for a stream. The first quarter are at its ends, about zero or beside a
+/// power of two, where arithmetic changes. The next are of every size alike, and the other half are any of the range.
+fn some_of((low, high): (i128, i128), count: usize, stream: u64) -> Vec<i64> {
+    let mut state = stream.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ 0x2545_F491_4F6C_DD1D;
+    // splitmix64
+    let mut next = move || {
+        state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let z = (state ^ (state >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        let z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        i128::from(z ^ (z >> 31))
+    };
+    (0..count).map(|i| {
+        let (which, by, any) = (next(), next(), next());
+        let near = by % 5 - 2;
+        let sign = if which >> 32 & 1 == 0 { 1 } else { -1 };
+        let value = match (4 * i / count, which % 4) {
+            (0, 0) => if sign > 0 { low + near.abs() } else { high - near.abs() },
+            (0, 1) => near,
+            (0, _) => sign * (1 << (any % 64)) + near,
+            (1, _) => sign * (any >> (by % 64)),
+            _ => low + (any << 64 | by).rem_euclid(high - low + 1),
+        };
+        value.clamp(low, high) as i64
+    }).collect()
 }
 
 /// Whether the word can have the value at all: its constant bits, and the ones that are one variable.
@@ -487,6 +561,7 @@ impl AtAll {
 
 #[cfg(test)]
 mod tests {
+    use super::super::cycles::{Shape, Unit};
     use super::*;
 
     /// Two inputs, `x` from -20 to 43 and `y` from -3 to 7, by comparisons as a guard makes them.
@@ -635,5 +710,71 @@ mod tests {
         assert_eq!(b.list(&guard, &[x.clone(), y, z]), None, "nothing bounds z");
         let both = [guard, vec![x[31], -x[31]]].concat();
         assert_eq!(b.tried(&both), Some(false), "the other two are listed all the same");
+    }
+
+    /// Of too many inputs to list, one that was drawn answers a call with yes and is a model of it. That none of them
+    /// satisfies it leaves the call open, also where nothing at all does.
+    #[test]
+    fn a_drawn_input_says_yes_and_none_of_them_says_nothing() {
+        let mut b = Blaster::new();
+        let (x, y, z) = (b.fresh(32), b.fresh(64), b.fresh(32));
+        let [low, high, seven, three, one] = [-1_500_000, 1_500_000, 7, 3, 123_457].map(|n| b.constant(n, 32));
+        let guard = vec![b.sle(&low, &x), b.sle(&x, &high), b.sle(&low, &z), b.sle(&z, &high)];
+        assert_eq!(b.list(&guard, &[x.clone(), y.clone(), z.clone()]), None, "too many");
+        b.draw(&guard, &[x.clone(), y.clone(), z.clone()]);
+        let (_, left) = b.sdivrem_lazy(&x, &seven);
+        let wide = b.sext(&x, 64);
+        let common = [b.eq(&left, &three), b.slt(&y, &wide)];
+        let call = [guard.clone(), common.to_vec()].concat();
+        assert_eq!(b.tried(&call), Some(true));
+        assert!(call.iter().all(|&l| b.value(l)));
+        assert_eq!((b.eval(&x) as i32).rem_euclid(7), 3, "and at that input it is the real remainder");
+        for (less, more) in [(&x, &z), (&z, &x)] {
+            let less = b.slt(less, more);
+            assert_eq!(b.tried(&[guard.clone(), vec![less]].concat()), Some(true), "two inputs of one range do not go together");
+        }
+        assert_eq!((b.hits, b.tries), (3, 0));
+
+        let rare = b.eq(&x, &one);
+        assert_eq!(b.tried(&[guard.clone(), vec![rare]].concat()), None, "which one input does that was not drawn");
+        assert_eq!(b.tried(&[guard.clone(), vec![x[0], -x[0]]].concat()), None, "which none does");
+        assert_eq!(b.tried(&[guard[1..].to_vec(), common.to_vec()].concat()), None, "a condition is missing");
+        assert_eq!(b.hits, 3);
+        assert_eq!((super::super::tests::solve_refined(&mut b, &[guard, vec![rare]].concat()), b.eval(&x)), (Some(true), 123_457));
+    }
+
+    /// An int and a long that are written as cycles are drawn part by part, and what the parts make is what the model says
+    /// of the input.
+    #[test]
+    fn an_input_in_cycles_is_drawn_by_its_parts() {
+        for width in [32, 64] {
+            let mut b = Blaster::new();
+            let shape = Shape { units: vec![Unit { size: 60, constant: 5, words: Vec::new() }], size: 1461, offset: -300 };
+            let (word, said) = b.cycled(64, &shape, (-900_000_000, 1_200_000_000));
+            let x = if width == 32 { b.narrowed(&word) } else { word };
+            b.draw(&said, &[x.clone()]);
+            let (thirteen, twelve, zero) = (b.constant(13, width), b.constant(12, width), b.constant(0, width));
+            let (_, left) = b.sdivrem_lazy(&x, &thirteen);
+            let call = [said.clone(), vec![b.eq(&left, &twelve)]].concat();
+            assert_eq!(b.tried(&call), Some(true), "{width}");
+            let found = if width == 32 { i64::from(b.eval(&x) as i32) } else { b.eval(&x) as i64 };
+            assert_eq!((found % 13, (-900_000_000..=1_200_000_000).contains(&found)), (12, true), "{width}: {found}");
+            let below = b.slt(&x, &zero);
+            assert_eq!(b.tried(&[call, vec![below]].concat()), None, "a remainder has the side of its dividend");
+        }
+    }
+
+    /// What is drawn is in the range, has its ends, zero and numbers of every size in it, and is the same every time.
+    #[test]
+    fn numbers_are_drawn_from_all_over_a_range() {
+        for (low, high) in [(i64::MIN, i64::MAX), (i32::MIN.into(), i32::MAX.into()), (-1_500_000, 1_499_999), (7, 7), (0, 1460), (i64::MAX - 1, i64::MAX)] {
+            let some = some_of((low.into(), high.into()), DRAWN, 3);
+            assert!(some.iter().all(|v| (low..=high).contains(v)));
+            assert!(some.contains(&low) && some.contains(&high) && (low > 0 || some.contains(&0)), "{low} to {high}");
+            assert_eq!(some, some_of((low.into(), high.into()), DRAWN, 3));
+        }
+        let some = some_of((i64::MIN.into(), i64::MAX.into()), DRAWN, 0);
+        assert!((4..63).all(|k| some.iter().any(|v| v.unsigned_abs().checked_ilog2() == Some(k))), "one of every size");
+        assert_ne!(some, some_of((i64::MIN.into(), i64::MAX.into()), DRAWN, 1), "two inputs do not go together");
     }
 }

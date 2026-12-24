@@ -135,6 +135,8 @@ pub(super) struct Sums {
     made: HashMap<Bits, Made>,
     /// The first quotient of a number that is no quotient itself, by all it was divided by ([`Sums::root`]).
     quotients: HashMap<(Bits, i128), Bits>,
+    /// A division that each quotient is of: the dividend, the divisor and the remainder.
+    left: HashMap<Bits, (Bits, i64, Bits)>,
     exact: HashMap<Bits, Rc<Exact>>,
     /// The words whose sums are being worked out. A word and its complement can each be known by the other.
     open: Vec<Bits>,
@@ -159,7 +161,7 @@ fn value(x: &Bits) -> Option<i128> {
 }
 
 /// `v` as the signed value of a word of the width.
-fn wrap(v: i128, width: usize) -> i128 {
+pub(super) fn wrap(v: i128, width: usize) -> i128 {
     let unused = 128 - width;
     v << unused >> unused
 }
@@ -423,6 +425,7 @@ impl Sums {
             return;
         }
         self.made.insert(r.clone(), Made::Remainder(a.clone(), d, q.clone()));
+        self.left.entry(q.clone()).or_insert_with(|| (a.clone(), d, r.clone()));
         let sum = dividend.plus(1, &quotient, -i128::from(d), |v| wrap(v, width));
         let sum = sum.unwrap_or_else(|| Sum::word(self.number(r)));
         self.keep(r, sum);
@@ -432,6 +435,19 @@ impl Sums {
     pub(super) fn quotient(&self, x: &Bits) -> Option<(Bits, i64)> {
         match self.made.get(x) {
             Some(Made::Quotient(a, d)) => Some((a.clone(), *d)),
+            _ => None,
+        }
+    }
+
+    /// The dividend, the divisor and the remainder that go with a quotient.
+    pub(super) fn division(&self, x: &Bits) -> Option<(Bits, i64, Bits)> {
+        self.left.get(x).cloned()
+    }
+
+    /// The word and the constant that `x` is the remainder of, where it is one.
+    pub(super) fn remainder(&self, x: &Bits) -> Option<(Bits, i64)> {
+        match self.made.get(x) {
+            Some(Made::Remainder(a, d, _)) => Some((a.clone(), *d)),
             _ => None,
         }
     }

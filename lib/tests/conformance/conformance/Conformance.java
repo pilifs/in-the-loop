@@ -504,10 +504,13 @@ public class Conformance {
 
     public static int sourceNameLength(Source s) { return s.name().length(); }
 
-    // A loop over what an accessor answers: comparing two runs of it takes solving, so a check given no time has
-    // no verdict.
+    // Five more, by the bits and the carries. It takes solving to see that this is always so, and a check given no time
+    // has no verdict.
+    public static int fiveMore(int n) { return (n ^ 5) + 2 * (n & 5) == n + 5 ? 0 : -1; }
+
+    // The same and a loop over what an accessor answers.
     public static int sourceTriangle(Source s) {
-        int n = 0;
+        int n = fiveMore(s.size());
         for (int i = 0; i < (s.size() & 7); i++) {
             n += i;
         }
