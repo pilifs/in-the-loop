@@ -92,19 +92,27 @@ reported leaf without touching the file to exercise the RPC check.
 
 ## Qualification status
 
-The initial reports and jobs below predate the message reader and sibling
-branch check. Their fixtures used the experimental OpenCode log and sent
-Pi's last reply into compaction. Stock Pi keeps that reply separately.
-The current provider checks for the original prompt and shell output in the
-compaction request and for its summary on resume.
+Both pinned Linux x64 releases passed the offline two-cycle trial. Each
+run used loopback only and made four model calls. Two prompts produced one
+shell call, one local job and one commit. The adapter reconciled the first
+turn from saved records and the provider saw the compaction summary on
+resume. The reports contain the archive and fixture digests, the synthetic
+job receipt and the refusals observed in that run.
 
-| Current protocol | Initial scripted run | Original stock job |
-|---|---|---|
-| OpenCode HTTP session messages and outcome | [Earlier log fixture](../../verification/experiments/harness-continuity/opencode-standin.json) | [OpenCode 2.6.7](../../verification/jobs/2026/12/24/20261224-185456-harness-continuity-opencode-214467a3.json) |
-| Pi JSONL RPC and version 3 file | [Earlier RPC fixture](../../verification/experiments/harness-continuity/pi-standin.json) | [Pi 1.11.0](../../verification/jobs/2026/12/24/20261224-185456-harness-continuity-pi-4a0728d5.json) |
+| Stock client | ITL revision tested | Protocol | Evidence |
+|---|---|---|---|
+| OpenCode 2.6.7 | `c087cb38d98b` | HTTP session messages and outcome | [Passing report, six refusals](../../verification/experiments/harness-continuity/opencode-stock.json) |
+| Pi 1.11.0 | `ecd6c3cadd6e` | JSONL RPC and version 3 file | [Passing report, nine refusals](../../verification/experiments/harness-continuity/pi-stock.json) |
 
-Stock OpenCode has not passed the full trial. A scripted pass checks the
-reader and transport. Only evidence from a particular build can qualify it.
+Only OpenCode ran on the later revision. It changed the provider's response
+to a requested summary template. Each report's `base` and `commit` identify
+the disposable Git history. The table identifies the ITL source that ran.
+
+The original [OpenCode job](../../verification/jobs/2026/12/24/20261224-185456-harness-continuity-opencode-214467a3.json)
+and [Pi job](../../verification/jobs/2026/12/24/20261224-185456-harness-continuity-pi-4a0728d5.json)
+failed on an earlier revision. The [OpenCode log fixture](../../verification/experiments/harness-continuity/opencode-standin.json)
+and [Pi RPC fixture](../../verification/experiments/harness-continuity/pi-standin.json)
+also predate the changes that made the stock trials pass.
 
 The [stock batch](../../verification/experiments/harness-continuity/manifest.json)
 asks readiness for the Linux x64 archives by their published
