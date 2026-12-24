@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-script-without-a-memory-limit: an agent's own script without a memory limit took down its whole window and other sessions' work
+### VF-152: an agent's own script without a memory limit took down its whole window and other sessions' work
 
 - **Status**: open. Nothing is damaged and nothing is blocked. For the user: whether every agent window gets a memory limit.
 - **Raised**: 2026-12-24 on `claude-vm` by the queue's watcher (session `6c5c7798…`). The user named the cause.
