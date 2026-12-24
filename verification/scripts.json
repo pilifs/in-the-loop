@@ -2126,9 +2126,10 @@
     "itl/changes/2026/12/promotion-trace-custody-12739ff9d88ce93e.md",
     "itl/changes/2026/12/rehearsal-moved-writer-0eb2bff24728d28a.md",
     "llm-dlc/decisions/single-in-the-loop-run-operations-recovery.md",
-    "llm-dlc/operating-notes.md"
+    "llm-dlc/operating-notes.md",
+    "replays/starts/ee50372957.json"
    ],
-   "pagesCount": 4,
+   "pagesCount": 5,
    "records": [
     "llm-dlc/loops/02-event-driven-commits-results.md",
     "llm-dlc/loops/03-event-driven-commits-hardening-results.md",
@@ -7398,6 +7399,8 @@
    "tests": [
     "examples/tools/targets/test_workflow.py",
     "examples/tools/test_build.py",
+    "factory/test_dark_jobs.py",
+    "factory/test_dark_queue.py",
     "jobs/test_batch.py",
     "jobs/test_delayed_setup.py",
     "jobs/test_disk_admission.py",
@@ -7446,10 +7449,12 @@
     "factory/briefs/single_run.py",
     "factory/briefs/upcoming_work.py",
     "factory/briefs/writer_upcoming.py",
+    "factory/commands/results.py",
     "factory/older/event_demo.py",
     "factory/older/evidence_demo.py",
     "factory/older/sync.py",
     "factory/older/sync_commands/check.py",
+    "factory/services/dark_queue.py",
     "factory/services/rehearse_keeper.py",
     "factory/services/writer_service.py",
     "jobs/attempts.py",
@@ -7497,7 +7502,7 @@
     "factory/README.md",
     "itl/changes/2026/12/agent-command-review-857c897a4fb8b973.md"
    ],
-   "pagesCount": 53,
+   "pagesCount": 54,
    "records": [
     "llm-dlc/loops/05-first-attempt-evidence-hardening-setup.md",
     "llm-dlc/loops/05-first-attempt-evidence-hardening.md",
@@ -8228,7 +8233,7 @@
     "lib/tools/test_changed_selection.py"
    ],
    "code": [
-    "llm-dlc/tools/writer_reviews.py"
+    "factory/rules/review_inputs.py"
    ],
    "pages": [
     "verification/assembly/attempts/20261203-224012-pr-commons-collect-7-review-389b922a/20261203-224012-pr-commons-collect-7-review-389b922a.001.ab87f0/receipt.json",
@@ -8287,7 +8292,7 @@
     "lib/tools/test_changed_selection.py"
    ],
    "code": [
-    "llm-dlc/tools/writer_reviews.py"
+    "factory/rules/review_inputs.py"
    ],
    "pages": [
     "verification/assembly/attempts/20261203-224012-pr-commons-collect-7-review-389b922a/20261203-224012-pr-commons-collect-7-review-389b922a.001.ab87f0/receipt.json",
@@ -8358,7 +8363,7 @@
     "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/evidence-notes.md",
     "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/job.manifest.json"
    ],
-   "pagesCount": 6,
+   "pagesCount": 7,
    "records": [],
    "recordsCount": 0
   },
@@ -8555,7 +8560,7 @@
     "verification/assembly/attempts/20261211-221252-pr-commons-text-770-review-835374d8/20261211-221252-pr-commons-text-770-review-835374d8.001.4cd544/receipt.json",
     "verification/assembly/attempts/20261211-221252-pr-commons-text-770-review-835374d8/20261211-221252-pr-commons-text-770-review-835374d8.001.4cd544/spec.json"
    ],
-   "pagesCount": 50,
+   "pagesCount": 51,
    "records": [
     "llm-dlc/loops/rounds/in-the-loop-merge-intake-hardening-2/5/declaration.json",
     "llm-dlc/loops/rounds/in-the-loop-merge-intake-hardening-2/5/members/text-770--packaged-caller-qualification.json"
@@ -8585,7 +8590,7 @@
     "verification/assembly/attempts/20261211-221252-pr-commons-text-770-review-835374d8/20261211-221252-pr-commons-text-770-review-835374d8.001.4cd544/receipt.json",
     "verification/assembly/attempts/20261211-221252-pr-commons-text-770-review-835374d8/20261211-221252-pr-commons-text-770-review-835374d8.001.4cd544/spec.json"
    ],
-   "pagesCount": 50,
+   "pagesCount": 51,
    "records": [
     "llm-dlc/loops/rounds/in-the-loop-merge-intake-hardening-2/5/declaration.json",
     "llm-dlc/loops/rounds/in-the-loop-merge-intake-hardening-2/5/members/text-770--packaged-caller-qualification.json"
@@ -9692,7 +9697,7 @@
     "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/assessments/commission05-parser/job.manifest.json",
     "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/assessments/commission05-parser/runs/20261210-043255-pr-jsoup-2615-c8871b-review-d6cfde53/collector.json"
    ],
-   "pagesCount": 8,
+   "pagesCount": 9,
    "records": [],
    "recordsCount": 0
   },
@@ -11602,6 +11607,7 @@
     "by": "verification/test_pipeline.py"
    },
    "tests": [
+    "factory/test_dark_jobs.py",
     "jobs/test_formats.py",
     "jobs/test_release_rehearsal.py",
     "jobs/test_view.py",
@@ -11618,12 +11624,12 @@
    "pages": [
     "factory/README.md",
     "itl/changes/2026/12/deterministic-pipeline-overlap-d5f2f41f2f1430b9.md",
+    "itl/changes/2026/12/itl-own-job-queue-6745117c7155af23.md",
     "itl/changes/2026/12/parallel-brief-handover-b11cf454a0f5f3fb.md",
     "itl/changes/2026/12/pipeline-fixture-base-ad7970033d13b727.md",
-    "itl/changes/2026/12/reported-worker-polls-bdf2ece329e3924c.md",
-    "itl/changes/2026/12/retry-unsaved-admission-8adfd13212d55794.md"
+    "itl/changes/2026/12/reported-worker-polls-bdf2ece329e3924c.md"
    ],
-   "pagesCount": 16,
+   "pagesCount": 19,
    "records": [
     "llm-dlc/loops/build-orchestration.md",
     "llm-dlc/loops/example-targets.md",
