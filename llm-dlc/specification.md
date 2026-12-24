@@ -898,6 +898,11 @@ ref to disk: about three for 15,900 refs on a busy machine. `writer reconcile` r
 accepted Git descriptors. `writer rebuild` restores the views without executing their effects. `writer activate
 --version 1` resumes compatible workers. The backup contains private material and belongs on private storage.
 
+Before activation, check `mode.itl` in the restore result. The backup carries [assignments for uploads and finding numbers](../factory/README.md#handing-work-over).
+The dark run's timer belongs to the machine. If the restored writer has assignments and the timer won't run here, the operator can
+return them with `python3 llm-dlc/tools/sync.py writer hand-over --to older`. The writer stays paused. Otherwise the older worker
+will wait for a worker that never starts.
+
 ### Retaining private writer refs
 
 From the integration checkout use `sync.py writer gc --dry-run` on a reconciled writer to inspect
