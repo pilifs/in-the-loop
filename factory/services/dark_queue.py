@@ -99,22 +99,23 @@ def gone(root: Path, look: dict) -> str | None:
 def recorded(root: Path, part: str):
     """The latest looks for the replay of this PART: all that itl's answer rests on, and the older side's. What came before was compared in
     the dark run."""
-    tries, read, latest = attempts(root), {}, deque(maxlen=SLICE)
+    starts, before, latest = part == "starts", {}, deque(maxlen=SLICE)
+    tries = attempts(root) if starts else []
     for _, id_, row in saved(root, None):
-        look = look_of(row)
         if PARTS[row["decision"]] == part:
-            latest.append((id_, look, dict(read), dark_jobs.older(row) if part == "starts" else dark_jobs.keeper_wanted(row)))
-        if row["decision"] == "jobs/start":
-            read |= dark_jobs.lasting(look)
+            if starts and len(latest) == SLICE:    # the first one makes room, and what it read about a job still counts
+                before |= dark_jobs.lasting(latest[0][1])
+            latest.append((id_, look_of(row), dark_jobs.older(row) if starts else dark_jobs.keeper_wanted(row)))
     with commits_of(root):
-        for id_, look, earlier, answer in latest:
-            if gone(root, look):    # the replay says how many are left
-                continue
-            given = asked(part, look, tries, earlier)
-            given |= dark_jobs.relevant(look, given["statuses"], given["files"])
-            if "kept" in given:
-                given["kept"] = {job: earlier[job] for job, *_ in given["files"]["jobs"] if job in earlier}
-            yield id_, given, answer
+        for id_, look, answer in latest:
+            if not gone(root, look):    # otherwise the replay says how many are left
+                given = asked(part, look, tries, before)
+                given |= dark_jobs.relevant(look, given["statuses"], given["files"])
+                if starts:
+                    given["kept"] = {job: before[job] for job, *_ in given["files"]["jobs"] if job in before}
+                yield id_, given, answer
+            if starts:
+                before |= dark_jobs.lasting(look)
 
 
 def attempts(root: Path) -> list[dict]:
@@ -221,7 +222,8 @@ def one_pass(here: Path, before: dict) -> dict:
         at.mkdir(exist_ok=True)
         place = open_journal(at, "dark-run").value(FEED)[0] if (at / "repo").is_dir() else None
         new = [row for row in rows if place is None or later(row[0], place)]
-        (at / "facts.json").write_text(json.dumps({"attempts": attempts(root), "passes": [
+        tries = attempts(root) if any(row["decision"] == "jobs/start" for _, _, row in new) else []
+        (at / "facts.json").write_text(json.dumps({"attempts": tries, "passes": [
             {"id": id_, "place": behind, "part": PARTS[row["decision"]], "look": look_of(row)} for behind, id_, row in new]}))
         done = subprocess.run(dark_run.box(at, sys.executable, "-m", "factory.services.dark_queue", str(at), str(root),
                                            hidden=(root / ".jj", root / "verification/.state")), capture_output=True, text=True, stdin=subprocess.DEVNULL)

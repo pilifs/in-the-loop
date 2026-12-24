@@ -124,6 +124,14 @@ class ARunnersQueue(unittest.TestCase):
         component, = replay.components(["keeper"])
         recorded = list(dark_queue.recorded(self.repo.dir, "keeper"))
         self.assertEqual([replay.ask(component, given) for _, given, _ in recorded], [answer for _, _, answer in recorded])
+        # What the runner wrote about its attempts is no matter of the keeper's.
+        self.assertEqual(self.keep(), ["collect"])
+        next((self.repo.dir / "verification/.state/attempts").glob("*/*/attempt.json")).write_text("{")
+        status = self.follow()
+        self.assertEqual((status.get("problem"), status["compared"]["keeper"]["same"]), (None, 4))
+        self.assertEqual(len(list(dark_queue.recorded(self.repo.dir, "keeper"))), 4)
+        with self.assertRaises(ValueError):
+            list(dark_queue.recorded(self.repo.dir, "starts"))
 
     @cost("tool")
     def test_a_lost_status_or_journal_is_made_again(self):
