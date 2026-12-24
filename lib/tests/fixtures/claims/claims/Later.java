@@ -5,7 +5,7 @@ package claims;
  * {@code ThreadLocal}, the list of an exception's suppressed ones, an identity hash. Here one path has asked and
  * another has not when the two meet. Not asked yet is not null and not zero: the first to ask gets
  * {@code initialValue()}, an empty list, any number. {@code spread} makes enough paths for the engine to merge those
- * that meet. {@code main} prints what a JVM answers.
+ * that meet. The last two write null in a loop past any bound. {@code main} prints what a JVM answers.
  */
 public class Later {
     static class Own extends RuntimeException {
@@ -89,9 +89,36 @@ public class Later {
         return x > 0 || System.identityHashCode(o) == 0;
     }
 
+    /** False on a JVM from n = 6 on: the sixth time around sets null, which is not the initial value. */
+    public static boolean keepsInitialInLoop(int n) {
+        Slot slot = new Slot();
+        for (int i = 0; i < n; i++) {
+            if (i >= 5) {
+                slot.set(null);
+            }
+        }
+        return slot.get() != null;
+    }
+
+    static class Node {
+        Node next;
+    }
+
+    /** True on a JVM: null is written where null was. */
+    public static boolean staysNullInLoop(int n) {
+        Node node = new Node();
+        for (int i = 0; i < n; i++) {
+            if (i >= 5) {
+                node.next = null;
+            }
+        }
+        return node.next == null;
+    }
+
     public static void main(String[] args) {
         System.out.println("keepsSuppressed=" + (keepsSuppressed(4095, 0) && keepsSuppressed(4095, 1)) + " losesSuppressed=" + losesSuppressed(4095, 0)
                 + " keepsInitial=" + (keepsInitial(4095, 0) && keepsInitial(4095, 1)) + " losesInitial=" + losesInitial(4095, 0)
-                + " losesSupplied=" + losesSupplied(4095, 0) + " hashIsZero=" + hashIsZero(4095, 0));
+                + " losesSupplied=" + losesSupplied(4095, 0) + " hashIsZero=" + hashIsZero(4095, 0)
+                + " keepsInitialInLoop=" + keepsInitialInLoop(6) + " staysNullInLoop=" + staysNullInLoop(6));
     }
 }

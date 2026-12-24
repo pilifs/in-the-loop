@@ -70,6 +70,19 @@ public class Refs {
 
     public static void classesOdd(int n) { if (classes(n) != 112) throw new AssertionError(); }
 
+    // What a JDK call returns is of its declared class or of any below it: here an Object that is a String.
+    static Object first() {
+        java.util.concurrent.ConcurrentLinkedDeque<Object> all = new java.util.concurrent.ConcurrentLinkedDeque<>();
+        all.addFirst("text");
+        return all.peekFirst();
+    }
+
+    static void noText(Object o) { if (o instanceof Comparable) throw new AssertionError(); }
+
+    public static void returnedOrMade(int n) { Object o; if (n > 0) o = first(); else o = new Object(); noText(o); }
+
+    public static void madeOrReturned(int n) { Object o; if (n > 0) o = new Object(); else o = first(); noText(o); }
+
     public static void main(String[] args) throws Exception {
         try {
             Refs.class.getMethod(args[0], int.class).invoke(null, Integer.parseInt(args[1]));
@@ -161,6 +174,27 @@ fn instanceof_is_a_formula_over_the_choice_and_a_call_on_it_splits_the_path() {
     jvmcontract::tool_tier!();
     both_ways("classesHold", Verdict::Verified);
     both_ways("classesOdd", Verdict::Violation);
+}
+
+/// Under `--gaps assume` the engine knows of what a JDK call returned only that it is of the declared class or of one
+/// below it. Where that path meets one that made an object of just that class, the two stay two objects: joined into one,
+/// it was taken for the class it was made of, and that a JDK's `Object` is no `Comparable` was proved.
+#[test]
+fn what_a_jdk_call_returned_and_an_object_made_are_not_one_where_paths_meet() {
+    jvmcontract::tool_tier!();
+    use jvmcontract::bmc::gaps::GapMode;
+    let Some(dir) = compiled() else { return };
+    let mut cp = ClassPath::new().with_default_jdk();
+    cp.add(dir).unwrap();
+    for (method, n) in [("returnedOrMade", "1"), ("madeOrReturned", "0")] {
+        assert_eq!(on_the_jvm(dir, method, n), "fails");
+        for merge_after in [0, u64::MAX] {
+            let options = Options { merge_after, merge_heaps_after: merge_after, gaps: GapMode::Assume, ..Options::default() };
+            let out = bmc::check(&cp, "heap/Refs", method, &options).unwrap();
+            assert_eq!(out.verdict, Verdict::Unverifiable, "{method} (merging after {merge_after}): {}", out.summary());
+            assert!(out.problem.as_deref().unwrap_or("").contains("may be of any class below that one"), "{method}: {:?}", out.problem);
+        }
+    }
 }
 
 /// A harness that fails where its two arrays are one, and a method that writes through both.

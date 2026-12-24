@@ -481,8 +481,8 @@ fn kind(v: &Val) -> Option<(usize, bool)> {
 
 /// What the state `back`, at the back edge of the loop, holds that the state `start` at its head did not: the
 /// places an iteration wrote, each with its kind, or why the iteration is not one an invariant of numbers covers. A
-/// field not written yet is Java's default where `whole` says every write to its object is known.
-fn differences(start: &Path, back: &Path, whole: impl Fn(&Obj) -> bool) -> Result<Vec<(Place, (usize, bool))>, String> {
+/// field not written yet is Java's default where `defaulted` says so of the object and the key.
+fn differences(start: &Path, back: &Path, defaulted: impl Fn(&Obj, &str) -> bool) -> Result<Vec<(Place, (usize, bool))>, String> {
     let mut out = Vec::new();
     let reference = |what: String| format!("an iteration changes {what}, which holds a reference");
     // The frame's locals, the ones dead at the head apart.
@@ -538,7 +538,7 @@ fn differences(start: &Path, back: &Path, whole: impl Fn(&Obj) -> bool) -> Resul
                 },
                 None => match kind(y) {
                     Some(kind) => out.push((place(), kind)),
-                    None if matches!(y, Val::R(None)) && whole(o) => {}
+                    None if matches!(y, Val::R(None)) && defaulted(o, key) => {}
                     None => return Err(reference(format!("the field {key} of a {class}"))),
                 },
             }
@@ -844,15 +844,14 @@ impl Engine<'_> {
 
     /// Writes out the zero that a field an iteration writes holds in `base` where nothing wrote it before, so that
     /// candidates can be stated of it: a counter no constructor sets is one of the loop's numbers like any other.
-    /// Only of an object whose every write is among its fields ([`Engine::written_whole`]), and of a field that a
-    /// class declares ([`Engine::declares`]).
+    /// Only of a field whose absence says so ([`Engine::holds_default`]).
     fn write_zeros(&mut self, base: &mut Path, written: &BTreeMap<Place, (usize, bool)>) {
         let there = by_allocation(base);
         for (place, &(width, long)) in written {
             let Place::Field(made, key) = place else { continue };
             let Some(&o) = there.get(made) else { continue };
             let object = &base.objects[o];
-            if object.fields.contains_key(key) || !self.written_whole(object) || !self.declares(&object.class, key) {
+            if object.fields.contains_key(key) || !self.holds_default(object, key) {
                 continue;
             }
             let zero = self.b.constant(0, width);
@@ -1589,7 +1588,7 @@ impl Engine<'_> {
                         continue;
                     }
                 }
-                match differences(&start, back, |object| self.written_whole(object)) {
+                match differences(&start, back, |object, key| self.holds_default(object, key)) {
                     Ok(places) => {
                         for (place, kind) in places {
                             grew |= written.insert(place, kind).is_none();

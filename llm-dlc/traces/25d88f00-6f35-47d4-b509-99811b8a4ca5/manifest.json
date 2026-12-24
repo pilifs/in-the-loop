@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-24T06:53:53.323Z",
-  "duration_seconds": 16201,
+  "ended": "2026-12-24T07:17:16.419Z",
+  "duration_seconds": 17604,
   "stats": {
     "turns": 1,
-    "api_calls": 475,
-    "tool_calls": 647,
-    "tool_errors": 8,
+    "api_calls": 518,
+    "tool_calls": 699,
+    "tool_errors": 10,
     "compactions": 4,
     "peak_context_tokens": 566547,
     "usage": {
-      "input_tokens": 952,
-      "output_tokens": 793202,
-      "cache_read_input_tokens": 151859816,
-      "cache_creation_input_tokens": 2391219
+      "input_tokens": 1038,
+      "output_tokens": 862653,
+      "cache_read_input_tokens": 166085219,
+      "cache_creation_input_tokens": 2574211
     }
   },
   "tools": {
-    "Bash": 639,
+    "Bash": 691,
     "Read": 5,
     "ToolSearch": 2,
     "TaskStop": 1
@@ -95,24 +95,24 @@
     {
       "index": 4,
       "started": "2026-12-24T06:42:33.823Z",
-      "ended": "2026-12-24T06:53:53.323Z",
+      "ended": "2026-12-24T07:17:16.419Z",
       "turns": 0,
-      "api_calls": 38,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 76,
-        "output_tokens": 59220,
-        "cache_read_input_tokens": 5843617,
-        "cache_creation_input_tokens": 212207
+        "input_tokens": 162,
+        "output_tokens": 128671,
+        "cache_read_input_tokens": 20069020,
+        "cache_creation_input_tokens": 395199
       },
-      "peak_context_tokens": 226324
+      "peak_context_tokens": 409316
     }
   ],
   "log": {
-    "sha256": "71ebe7037ae370da6c359dfc176410263ade720f9885246a62aafa5ff3e571a7",
-    "bytes": 6160043,
-    "lines": 3998,
+    "sha256": "cb9df2227e20bb970ed5155fcc8070b579ae8d0ee388bf9112f1b801a4d75a1a",
+    "bytes": 6681835,
+    "lines": 4322,
     "gzip_bytes": null,
-    "cutId": "a469c9713d132cbf0b19f9af7914a05922a32c5c3fa0eef5193a55c34adb99f8",
+    "cutId": "7b7ccedb8081727e8a80dd13ab026f0b12c186076a0cda3edcc895837d24e018",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -197,6 +197,14 @@
       "summary": "Take a missing entry for a default only of a declared field",
       "body": "Fixes an unsound answer that 6dde32318714 of this series brought in. Where two paths meet and only one has written a field of an application's object, that commit writes Java's default on the other, so that the object stays one. It did so for everything the checker keeps of an object, and some of that is no field: the binding of a ThreadLocal, the list of an exception's suppressed ones, an identity hash. There a missing entry means that nothing has asked yet, and the first to ask gets initialValue(), an empty list or any number. The checker took null or zero, and proved statements that are false on a JVM. It needs more than 512 paths, or a loop summary, for paths to be merged at all.\n\nThe default now goes only to a field that a class whose methods the checker runs declares, at a join and before a loop's summary. Paths that differ in anything else keep two objects, as before that commit.\n\nFound while adding the exception constructor that takes only a cause. claims.Later has four false statements that the old rule proved and two true ones that it could not prove. The new checker refutes three, leaves the one about the hash open as the unchanged checker does, and proves the two. main prints what a JVM answers for each.\n\nThe batch proof-03-coupled was measured with the faulty checker (SHA-256 6d1e0d480896). Its verdicts stand only once the next batch repeats them.\n\nTests: the changed tests pass (640 of 73 targets, 70 replays agree). jbmc::tests::a_run_that_dies_gives_no_verdict_whatever_it_printed failed once and passed when repeated, as recorded before in verification/findings.md.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "71ebe7037ae370da6c359dfc176410263ade720f9885246a62aafa5ff3e571a7"
+    },
+    {
+      "change_id": "rloukxvvnpzmqzrnryqqwswxkwmtnsmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep two more kinds of unknown state apart where paths meet",
+      "body": "Two unsound answers, both found by asking for others like the one the commit before this one fixed.\n\nThe search for a loop's invariant had the same mistake as the merge, from the same commit 6dde32318714. An iteration that sets a ThreadLocal's binding to null, where nothing had asked for the binding yet, was taken for one that changes nothing. Past --unwind the checker then proved that the initial value is still there. All three places now ask one question, holds_default: is every write to the object known, and does a class declare the field?\n\nThe other is older than this series. Under --gaps assume, what a JDK call returned is of its declared class or of any below it. Where that path met one that had made an object of just the declared class, the two became one object of a known class, and that a JDK's Object is no Comparable was proved although it was a String. It takes more than 1,024 paths for heaps to be joined, or a merge from the start. Two objects are now joined only if both classes are known or both are assumed.\n\nclaims.Later has the loop, tests/heap.rs the returned object, each next to what a JVM says. Without the changed lines both tests fail.\n\nA generator of random small programs then looked for more (thread locals, suppressed exceptions, aliased objects, arrays, builders, atomics, loops). Each program is run on a JVM over its whole small domain, and the checker is asked to prove that it never returns a value it does return. With the old rule nearly every seed of 60 programs gave a wrong proof within seconds. With both fixes 1,440 claims under four settings gave none.\n\nTests: the changed tests pass and all 70 replays agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cb9df2227e20bb970ed5155fcc8070b579ae8d0ee388bf9112f1b801a4d75a1a"
     }
   ],
   "logs": {
@@ -287,6 +295,15 @@
       "lines": 3998,
       "gzip_bytes": null,
       "cutId": "a469c9713d132cbf0b19f9af7914a05922a32c5c3fa0eef5193a55c34adb99f8",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "cb9df2227e20bb970ed5155fcc8070b579ae8d0ee388bf9112f1b801a4d75a1a": {
+      "url": null,
+      "bytes": 6681835,
+      "lines": 4322,
+      "gzip_bytes": null,
+      "cutId": "7b7ccedb8081727e8a80dd13ab026f0b12c186076a0cda3edcc895837d24e018",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }

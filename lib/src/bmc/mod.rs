@@ -1220,9 +1220,10 @@ fn frames_alike(a: &Path, b: &Path) -> bool {
 }
 
 /// Whether two objects, one of each of two paths, can be one object that is the first on its path and the second
-/// on the other: the same class, the same fields of the same kinds, the same kind of content.
+/// on the other: the same class, known or assumed on both, the same fields of the same kinds, the same kind of content.
 fn alike(o: &Obj, q: &Obj) -> bool {
     o.class == q.class
+        && o.assumed == q.assumed
         && o.limit == q.limit
         && o.lambda == q.lambda
         && o.regex == q.regex
@@ -2817,10 +2818,15 @@ impl<'a> Engine<'a> {
         merged
     }
 
-    /// Whether every write to `object` since it was made is among its fields, so that a field it does not have, and
-    /// that a class declares ([`Engine::declares`]), holds Java's default: one this run made with `new`, of a class
-    /// whose methods it runs. Of an input, an object the JDK returned or one that was there before, a missing field
-    /// is a value not known.
+    /// Whether what `object` has nothing of under `key` is Java's default: every write to it is among its fields, and
+    /// the key is that of a field a class declares.
+    fn holds_default(&self, object: &Obj, key: &str) -> bool {
+        self.written_whole(object) && self.declares(&object.class, key)
+    }
+
+    /// Whether every write to `object` since it was made is among its fields: one this run made with `new`, of a class
+    /// whose methods it runs. Of an input, an object the JDK returned or one that was there before, a missing field is
+    /// a value not known.
     fn written_whole(&self, object: &Obj) -> bool {
         object.bytecode_new && !object.given && !object.before && !object.assumed && !object.unknown
             && (self.cp.is_application(&object.class) || self.cp.state_image_class(&object.class).is_some())
