@@ -159,7 +159,14 @@ class ACase(Published):
         self.assertEqual(self.judge()["needs"], {"q99": ["no result of this case has this claim"]})
         named = CASE + "/assessments/routing-1"
         self.publish({**sample.review(sample.REGRESSED, sample.CONTROL), "assessment": "routing-1"}, named, at="2026-12-06T10:00:00+00:00")
-        self.assertEqual(self.judge()["needs"]["q6"], [f"it is a result of {named}. Judge it there"])
+        with mock.patch.object(judged, "measured", wraps=judged.measured) as scans:
+            self.assertEqual(self.judge()["needs"]["q6"], [f"it is a result of {named}. Judge it there"])
+            self.assertEqual(scans.call_count, 1)
+        hold = {"id": "H1", "case": named, "state": held_results.KEPT}
+        with mock.patch.object(held_results, "holds", return_value=[hold]):
+            words = "\n".join(judged.told(self.judge()))
+            self.assertIn("H1", words)
+            self.assertNotIn(named, words)
         shutil.rmtree(self.root / CASE / "assessments")
         kept = json.loads((self.root / CASE / judged.FILE).read_text())
         self.assertEqual((kept["by"], len(kept["results"][0]["seen"]), "seen" in kept["results"][1]), ("a session", 12, False))

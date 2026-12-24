@@ -453,20 +453,19 @@ def recorded(root: Path) -> dict[str, list[str]]:
     return out
 
 
-def results_of(root: Path, case: str) -> list[dict]:
-    """The results of CASE that need a judgment: a refuted claim, or a predicted defect that did happen."""
-    return [row for row in measured(root, case) if posixpath.dirname(row["review"]) == case]
-
-
 def measured(root: Path, folder: str) -> list[dict]:
+    """The results needing judgment across the visible assessments of this pair."""
     import review_candidates
     return [row for row in review_candidates.joined(root, folder=folder)["candidates"] if row["triggered"]]
 
 
-def elsewhere(root: Path, case: str, claim: str) -> str:
-    """Why CASE has no result for CLAIM: another assessment of the same comparison can have it."""
-    place = next((posixpath.dirname(row["review"]) for row in measured(root, case.split("/assessments/")[0]) if row["claim"] == claim), None)
-    return f"it is a result of {place}. Judge it there" if place else "no result of this case has this claim"
+def elsewhere(root: Path, place: str | None) -> str:
+    """Check the hold in the original checkout before naming another assessment."""
+    if not place:
+        return "no result of this case has this claim"
+    if why := held_results.before_a_job(root, place, {}):
+        return why[0]
+    return f"it is a result of {place}. Judge it there"
 
 
 def judge(root: Path, case: str, *, by: str, on: str) -> dict:
@@ -487,7 +486,8 @@ def judge(root: Path, case: str, *, by: str, on: str) -> dict:
     asset = (plan.get("route") or {}).get("asset")
     extra = [p.relative_to(root).as_posix() for p in (root / asset).rglob("*") if p.is_file()] if asset else []
     with finding_workflow.prepared(root, case, extra=extra) as tree:
-        rows = results_of(tree, case)
+        pair = measured(tree, case)
+        rows = [row for row in pair if posixpath.dirname(row["review"]) == case]
         named = {j.get("claim") for j in judged["results"]}
         settled = {r["claim"]: r["confirmation"] for r in rows if r["claim"] not in named and r.get("confirmation") and not r["needsReview"]}
         rows = [r for r in rows if r["claim"] not in settled]
@@ -497,8 +497,12 @@ def judge(root: Path, case: str, *, by: str, on: str) -> dict:
         if fresh and (judged["by"], judged["on"]) != (by, on):
             judged.update(by=by, on=on)
             records, needs = proposals(tree, case, rows, judged, newest_says=newest_says)
-        for claim in named - {r["claim"] for r in rows}:
-            needs[claim] = [elsewhere(tree, case, str(claim))]
+        if missing_here := named - {r["claim"] for r in rows}:
+            places = {}
+            for row in pair:
+                places.setdefault(row["claim"], posixpath.dirname(row["review"]))
+            for claim in missing_here:
+                needs[claim] = [elsewhere(root, places.get(claim))]
         if records:
             finding_decisions.prepare(tree, records, rows={r["id"]: r for r in rows}, repo=root, actor=by)
     fresh = [j for j in judged["results"] if j.get("claim") not in needs and "seen" not in j]

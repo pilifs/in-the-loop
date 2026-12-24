@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-24T00:09:23.097Z",
-  "duration_seconds": 180190,
+  "ended": "2026-12-24T00:21:32.434Z",
+  "duration_seconds": 180919,
   "stats": {
     "turns": 13,
-    "api_calls": 2365,
-    "tool_calls": 4763,
-    "tool_errors": 56,
+    "api_calls": 2392,
+    "tool_calls": 4817,
+    "tool_errors": 57,
     "compactions": 6,
     "peak_context_tokens": 539794,
     "usage": {
-      "input_tokens": 3540102,
-      "output_tokens": 791281,
-      "cache_read_input_tokens": 632013612,
+      "input_tokens": 3564669,
+      "output_tokens": 799223,
+      "cache_read_input_tokens": 644689462,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2337,
-    "Bash": 2253,
-    "apply_patch": 162,
+    "exec": 2364,
+    "Bash": 2279,
+    "apply_patch": 163,
     "sleep": 8,
     "send_message_to_user_async": 3
   },
@@ -127,7 +127,9 @@
     "~/.cache/in-the-loop/spy-proof-outcomes-review/draft/llm-dlc/tools/release_check.py",
     "~/.cache/in-the-loop/spy-proof-outcomes-review/draft/llm-dlc/tools/test_held_results.py",
     "~/.cache/in-the-loop/spy-proof-outcomes-review/draft/llm-dlc/tools/test_release_check.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/up/llm-dlc/tools/judged_results.py",
     "~/.cache/in-the-loop/spy-proof-outcomes-review/up/llm-dlc/tools/release_check.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/up/llm-dlc/tools/test_judged_results.py",
     "~/.cache/in-the-loop/spy-proof-outcomes-review/up/llm-dlc/tools/test_upstream_results.py",
     "~/.cache/in-the-loop/spy-proof-outcomes-review/up/llm-dlc/tools/upstream_results.py",
     "~/code/in-the-loop-itl-prealpha-review/engine/cli/README.md",
@@ -296,24 +298,24 @@
     {
       "index": 6,
       "started": "2026-12-23T21:06:08.413Z",
-      "ended": "2026-12-24T00:09:23.097Z",
+      "ended": "2026-12-24T00:21:32.434Z",
       "turns": 1,
-      "api_calls": 388,
+      "api_calls": 415,
       "usage": {
-        "input_tokens": 449762,
-        "output_tokens": 120803,
-        "cache_read_input_tokens": 103034166,
+        "input_tokens": 474329,
+        "output_tokens": 128745,
+        "cache_read_input_tokens": 115710016,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 457941
+      "peak_context_tokens": 482196
     }
   ],
   "log": {
-    "sha256": "9145ee25e4a945fe8b3e68381eca390ac20c938092b0c7d4c828ec62409082c5",
-    "bytes": 25580346,
-    "lines": 19673,
+    "sha256": "8a5558ae0d8357f3ec66693118a0b5db9c4e44f7da971bdbd518adf4da5bbe70",
+    "bytes": 25808509,
+    "lines": 19904,
     "gzip_bytes": null,
-    "cutId": "908074fbf1abfe3388960218761231e31e858bff16b41221df20984cdaa84144",
+    "cutId": "d1067a5a8ea0e502f78a6c254834906e135579ee70e8934453c9a786e6be3e78",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -646,6 +648,14 @@
       "summary": "Check held cases and measured inputs before offering a report",
       "body": "A report must describe the recorded judgment and use the program whose output the matching job captured. Recheck holds and program bytes when showing the draft. Exclude links and paths outside the case, keep incomplete edits from breaking the overview, and route older cases without a caller to evidence review. Verify a reused staged JAR and normalize timestamped names on both sides of a lookup.\n\nThirty-four targeted tests passed. Seventeen local report scenarios included late edits and holds. All 103 release suggestions in 26 projects resolved to 70 distinct case folders, with no submissions. The merged quick run passed 1,681 tests and 77 replays. The tier, retirement and guide checks passed.",
       "log_sha256": "9145ee25e4a945fe8b3e68381eca390ac20c938092b0c7d4c828ec62409082c5"
+    },
+    {
+      "change_id": "msoxukvovlxtlztytlqqwwyqykyznnmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Locate moved claims in one pass and respect assessment holds",
+      "body": "Reuse the visible pair already read for judgment. When another assessment owns the result, check the hold in the original workspace before telling the caller where it is. This also avoids rereading the pair for every misplaced answer.\n\nA synthetic case with 21 misplaced answers used one review scan instead of 22. Its ordinary destination remained visible, and the held one returned only the hold ID. Eighteen focused tests, 1,578 quick tests and 77 replays passed.",
+      "log_sha256": "8a5558ae0d8357f3ec66693118a0b5db9c4e44f7da971bdbd518adf4da5bbe70"
     }
   ],
   "logs": {
@@ -1015,6 +1025,15 @@
       "lines": 19673,
       "gzip_bytes": null,
       "cutId": "908074fbf1abfe3388960218761231e31e858bff16b41221df20984cdaa84144",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "8a5558ae0d8357f3ec66693118a0b5db9c4e44f7da971bdbd518adf4da5bbe70": {
+      "url": null,
+      "bytes": 25808509,
+      "lines": 19904,
+      "gzip_bytes": null,
+      "cutId": "d1067a5a8ea0e502f78a6c254834906e135579ee70e8934453c9a786e6be3e78",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }
