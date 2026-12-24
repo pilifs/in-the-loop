@@ -51,7 +51,7 @@ A claim that predicts a defect (`Remaining defect`) answers three questions in `
 ```
 
 - **Who promised otherwise?** Give the sentence, its link and where it stands: `specification`, `documentation`, `test` or
-  `change` (the pull request's own description). If nobody did, write `"none: REASON"`. Then it is a question, not a defect.
+  `change` (the pull request's own description or discussion). If nobody did, write `"none: REASON"`. Then it is a question, not a defect.
 - **Who would notice, and what?** Data that is lost or wrong (`data`), a `hang` or leak, an `exception` nobody expects,
   or a wrong `message`. With `ordinary`, `unusual` or `contrived` input.
 - **Could somebody use it to harm people?** The question above.
@@ -104,6 +104,8 @@ has landed, so write nothing in it that you wouldn't tell the project.
 - **Look at the control first.** If it failed, your own setup is the likelier cause (`own-setup`).
 - **Different is not wrong.** Read what was promised, and give the strongest reason why it is no bug.
 - **Follow the call outwards.** Who can supply this input through a supported call? If nobody is worse off, it is `harmless`.
+- **Read the discussion of the pull request first,** also what was written after the merge. The maintainers often name
+  the result there, explain it (`intended`) or take the change back (`repaired`).
 - **Search before you report.** Look through open and closed issues, pull requests and release notes for the symptom and
   for the input. Link only what is exactly this. If somebody was faster, no release check is needed. If the tracker
   can't be searched, the outcome is `open`.
@@ -131,13 +133,15 @@ If the controls leave the comparison inconclusive, the program can show the defe
 match the copy that produced the output.
 
 - **It needs the published JARs and nothing else.** Start from the case's caller and leave out what the defect doesn't need.
+- **A case without a Java caller has no such program,** for example one about a build tool. Then `"steps"` tells in Markdown
+  what to do and what happens, and `"release"` what is known about the newest one.
 - **It prints what happens.** What should happen stands in the promise.
 - **A program that shows a hang stops by itself.** After a minute it counts as failed.
 
 `result check` runs it on the newest release, and on the JARs of the merge, because the release may not have the change
 yet. If you know early that a result is worth telling, write the program first. Then one job does both.
 Use a regular source file inside `report/`. If you edit it, rerun the check so the displayed text matches the
-measured program. A case with no runnable public comparison goes to judgment with the available evidence.
+measured program.
 
 ## Filing stays the user's
 

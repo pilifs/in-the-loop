@@ -194,7 +194,7 @@ def status(d, *, stale=False):
         return "withdrawn"
     if stale or d["review"] != "reviewed":
         return "unresolved"
-    if d["interpretation"] in ("intended", "claim-error", "artefact", "out-of-domain"):
+    if d["interpretation"] in ("intended", "claim-error", "artefact", "out-of-domain") or d["action"] == "archive":
         return "explained"
     if d["origin"] == "proposal-only":
         return "proposal"

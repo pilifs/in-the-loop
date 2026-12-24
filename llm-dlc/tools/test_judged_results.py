@@ -115,6 +115,11 @@ class Records(unittest.TestCase):
             full = self.record(short, row)
             self.assertEqual((full["action"], full["origin"]), (action, origin))
 
+    def test_what_needs_nothing_more_is_not_called_unresolved(self):
+        for outcome, status in (("report", "external"), ("ask", "question"), ("intended", "explained"), ("harmless", "explained"), ("wrong-prediction", "explained"),
+                                ("own-setup", "explained"), ("open", "unresolved")):
+            self.assertEqual(judged.confirmation.status(self.record(judgment(outcome, **FULL, next="a second run"))), status, outcome)
+
     def test_results_of_one_cause_become_one_group_with_one_report(self):
         rows = {claim: {**ROW, "claim": claim, "id": ident} for claim, ident in (("q6", "RC-0123456789"), ("q7", "RC-1123456789"))}
         shorts = {"q6": judgment("report", **FULL), "q7": {**judgment("report", **FULL, sameAs="q6"), "claim": "q7"}}

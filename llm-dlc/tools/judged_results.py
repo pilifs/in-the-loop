@@ -62,8 +62,9 @@ OUTCOMES = {
 }
 CHOOSE = '"outcome": ' + "; ".join(f"{name} ({outcome.means})" for name, outcome in OUTCOMES.items())
 ASKED = ("promise", "notice", "attack")
-KEYS = {"claim", "outcome", "title", "why", "against", "cause", "sameAs", "upstream", "release", "program", "shows", "next", "origin", "surface", "seen", *ASKED}
+KEYS = {"claim", "outcome", "title", "why", "against", "cause", "sameAs", "upstream", "release", "program", "shows", "steps", "next", "origin", "surface", "seen", *ASKED}
 SHOWS = '"shows": a piece of the program\'s output that only the defect prints'
+STEPS = '"steps": this case has no Java caller, so tell in Markdown what to do and what happens then'
 OURS = held_results.OURS
 PROGRAM = release_check.PROGRAM
 
@@ -232,6 +233,8 @@ def missing(case: str, row: dict, claim: dict, judgment: dict, release: dict | N
         said.append(SHOWS)
     if "release" in judgment and not words(judgment["release"]):
         said.append('"release": say what is known about the release')
+    if "steps" in judgment and (runnable or not words(judgment["steps"])):
+        said.append(STEPS if not runnable else '"steps" is for a case without a Java caller. Here a program shows it: "program"')
     for key, choices in (("origin", reports.CHOICES["origin"]), ("surface", reports.CHOICES["surface"])):
         if key in judgment and judgment[key] not in choices.split():
             said.append(f'"{key}": one of {choices}')
@@ -248,6 +251,8 @@ def missing(case: str, row: dict, claim: dict, judgment: dict, release: dict | N
     if "release" in outcome.asks and row["pullRequest"] == "landed" and not reported(answers):
         if why := release_missing(case, judgment, *newest(row, release, judgment), runnable=runnable):
             said.append(why)
+        if not runnable and "steps" not in judgment:
+            said.append(STEPS)
     if judgment.get("seen", row["observedSha256"][:12]) != row["observedSha256"][:12]:
         said.append('the program has said something else since this was judged. Look again, then take out "seen"')
     return said
@@ -318,6 +323,7 @@ def record(case: str, row: dict, claim: dict, control: dict | None, judgment: di
     ran = f"One program on JDK {facts['jdk']}, on the setup's own builds of both revisions." if facts.get("jdk") else "One program, on the setup's own builds of both revisions."
     # Changing the sign of the defect must change the recorded judgment even if the program stays the same.
     sign = f'The report program must print {json.dumps(answers["shows"], ensure_ascii=False)}.' if answers.get("program") else None
+    steps = f"To see it: {shown(answers['steps'], 2000)}" if answers.get("steps") else None
     return {
         "id": row["id"], "date": facts["on"], "lastTested": facts["tested"], "assessor": facts["by"], "public": True, "attack": answers["attack"],
         "title": answers["title"], "summary": shown(answers["why"], 700), "subject": f"{pull} · {row['claim']} · {row.get('assessment') or 'original'}",
@@ -329,7 +335,7 @@ def record(case: str, row: dict, claim: dict, control: dict | None, judgment: di
         "basis": (f"{says} ({promise['from']}, {promise['url']})" if says else promise if words(promise) else answers["why"]) + against,
         "reach": f"{notice['who'].rstrip('.')}. {EFFECTS[notice['effect']]}, with {notice['input']} input." if notice else "Not asked, because the outcome does not depend on it.",
         "control": shown(f"{control['id']}: {control['statement']} {controlled}") if control else "The claim names no control.",
-        "limits": " ".join(filter(None, [ran, newest_says if row["pullRequest"] == "landed" else None, answers.get("release"), sign])),
+        "limits": " ".join(filter(None, [ran, newest_says if row["pullRequest"] == "landed" else None, answers.get("release"), sign, steps])),
         "search": f"Searched on {search['on']} for {search['for']}. " + (f"Found {', '.join(found)}." if found else "Nothing found.") if search else "Not searched.",
         "rationale": OUTCOMES[answers["outcome"]].because + (f" It has the same cause as {answers['sameAs']}." if answers.get("sameAs") else ""),
         "revisit": answers.get("next") or "The claim, its evidence or the promise changes, or the maintainers say something about it.",

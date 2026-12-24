@@ -26,8 +26,11 @@ class Steps(unittest.TestCase):
         return upstream.step({**ROW, **dict(row)}, judgment, found or release(), program)
 
     def test_a_result_goes_from_the_newest_release_over_a_judgment_and_a_program_to_the_user(self):
-        nobody = {"confirmation": None, "needsReview": True}
-        for wanted, given in (("check", dict(row=nobody, judgment=None, found={"of": "another job"})), ("judge", dict(row=nobody, judgment=None)),
+        nobody, unchecked, finished = {"confirmation": None, "needsReview": True}, {"of": "another job"}, {**SHORT, "seen": ROW["observedSha256"][:12]}
+        for wanted, given in (("check", dict(row=nobody, judgment=None, found=unchecked)), ("judge", dict(row=nobody, judgment=None)),
+                              ("check", dict(row=nobody, found=unchecked)), ("judge", dict(row=nobody, judgment={**SHORT, "outcome": "harmless"}, found=unchecked)),
+                              ("land", dict(row=nobody, judgment=finished)), ("land", dict(row={"needsReview": True}, judgment=finished)),
+                              ("judge", dict(row=nobody, judgment={**finished, "seen": "0" * 12})),
                               ("judge", dict(row={"needsReview": True})), ("program", dict(program=None)), ("program", dict(program=b"changed since")), ("file", {}),
                               ("told", dict(row={"choice": "reported", "decision": {"choices": [{"issue": "https://example.org/1"}]}})), ("done", dict(row={"choice": "declined"})),
                               ("done", dict(row={"confirmation": {**RECORD, "action": "archive"}})),
@@ -90,6 +93,29 @@ class Reports(unittest.TestCase):
 class ACheckout(sample.Published):
     """The made-up case of the judgments, judged with a program and checked on a release."""
 
+    def test_a_case_without_a_java_caller_tells_its_steps(self):
+        (self.root / upstream.release_check.CARDS).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / upstream.release_check.CARDS).write_text('{"projects": {}}')
+        plan = json.loads((self.root / sample.CASE / "plan.json").read_text())
+        self.write("plan.json", {**plan, "route": {"kind": "reviewed-evidence"}})
+        told = {key: value for key, value in SHORT.items() if key not in ("program", "shows")}
+
+        def judged_with(**more):
+            self.write("judgments.json", {"schema": sample.judged.SCHEMA, "by": "a session", "on": "2026-12-23", "results": [{**told, **more}]})
+            return self.judge()
+        self.assertEqual(judged_with(release="Not run.")["needs"]["q6"], [sample.judged.STEPS])
+        self.assertEqual(len(judged_with(release="Not run.", steps="Install it twice.")["records"]), 1)
+        self.assertEqual(sample.judged.recorded(self.root), {})
+        ready, = upstream.results(self.root)
+        text = upstream.report(self.root, ready)["text"]
+        self.assertEqual(ready["step"], "file")
+        self.assertIn("Seen with a build of #7 (`bbbbbbbbbbbb`)", text)
+        self.assertIn("\n\nInstall it twice.\n\nExpected: Counts every widget", text)
+        judged_steps = json.loads((self.root / sample.CASE / "judgments.json").read_text())
+        judged_steps["results"][0]["steps"] = "Install it once."
+        self.write("judgments.json", judged_steps)
+        self.assertEqual(upstream.results(self.root)[0]["step"], "land", "other steps are another judgment")
+
     def test_the_strongest_result_comes_with_its_text_and_its_address(self):
         run = json.loads((self.root / sample.CASE / "review.json").read_text())["findings"][0]["evidence"]["fix"].split("/")[1]
         (self.root / upstream.release_check.CARDS).parent.mkdir(parents=True, exist_ok=True)
@@ -133,11 +159,11 @@ class ACheckout(sample.Published):
         doc = json.loads(file.read_bytes())
         doc["results"][0]["shows"] = SHOWN["output"][:3]
         file.write_text(json.dumps(doc))
-        self.assertEqual(upstream.results(self.root)[0]["step"], "judge", "a weaker sign is a different judgment")
+        self.assertEqual(upstream.results(self.root)[0]["step"], "land", "a weaker sign is a different judgment")
         doc["results"][0]["shows"] = SHOWN["output"]
         doc["results"][0]["why"] = "Different from the recorded judgment"
         file.write_text(json.dumps(doc))
-        self.assertEqual(upstream.results(self.root)[0]["step"], "judge")
+        self.assertEqual(upstream.results(self.root)[0]["step"], "land")
         file.write_text("{")
         self.assertEqual(upstream.results(self.root)[0]["step"], "judge")
 

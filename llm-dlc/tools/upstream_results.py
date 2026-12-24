@@ -20,7 +20,8 @@ import judged_results as judged
 import release_check
 import review_candidates
 
-FILE, CHECK, JUDGE, PROGRAM, OPEN, TOLD, DONE = "file", "check", "judge", "program", "open", "told", "done"
+FILE, CHECK, JUDGE, PROGRAM, LAND, OPEN, TOLD, DONE = "file", "check", "judge", "program", "land", "open", "told", "done"
+RECORDED = "It is judged. The next landing of its case records it"
 FOR_AN_AGENT = {CHECK: "to run on the newest release", JUDGE: "to judge", PROGRAM: "to show with a program"}
 ASK = {CHECK: "python3 factory result check CASE", JUDGE: "python3 factory result judge CASE"}
 WRITE = 'Write report/NAME.java in the case, one file without a package that shows it, and name it as "program" in judgments.json. Then: ' + ASK[CHECK]
@@ -44,7 +45,10 @@ def step(row: dict, judgment: dict | None, release: dict | None, program: bytes 
         return (TOLD, row["decision"]["choices"][-1]["issue"]) if choice == "reported" else (DONE, choice)
     if record and not row["needsReview"] and record["action"] not in judged.reports.DRAFTS:
         return (OPEN, record["revisit"]) if record["action"] == "hold" else (DONE, record["interpretation"])
-    if row["pullRequest"] == "landed" and not judged.matches(row, release) and not judgment.get("release") and not judged.reported(judgment):
+    if (not record or row["needsReview"]) and judgment.get("seen") == row["observedSha256"][:12]:
+        return LAND, RECORDED
+    asks = judged.OUTCOMES[judgment["outcome"]].asks if judgment.get("outcome") in judged.OUTCOMES else ("release",)
+    if row["pullRequest"] == "landed" and "release" in asks and not judged.matches(row, release) and not judgment.get("release") and not judged.reported(judgment):
         return CHECK, ASK[CHECK]
     if not record or row["needsReview"] or not judgment:
         return JUDGE, ASK[JUDGE]
@@ -93,22 +97,27 @@ def fenced(text: str, language: str = "") -> list[str]:
     return ["", marks + language, text.strip("\n"), marks, ""]
 
 
-def written(row: dict, answers: dict, release: dict, program: str, jdk: str | None) -> str:
-    """The text of a report or a question, for the user to read, change and send."""
-    ran, shows = seen(row, answers, release)
-    number, name = "#" + row["url"].rsplit("/", 1)[1], Path(answers["program"]).name
+def written(row: dict, answers: dict, release: dict | None, program: str | None, jdk: str | None) -> str:
+    """The text of a report or a question, for the user to read, change and send. Without a PROGRAM the steps of the judgment
+    show it."""
+    number = "#" + row["url"].rsplit("/", 1)[1]
     since = {"introduced": f"It came with {number}.", "pre-existing": f"It is older than {number}, where I noticed it.",
              "proposal-only": f"It is in {number}, which is still open."}.get(answers.get("origin") or judged.origin(row), f"It concerns {number}.")
-    own = release.get("artifact", "").rpartition(":")[0]    # its dependencies stand in the release check
-    jars, build = " and ".join(f"`{jar}`" for jar in sorted(release.get("jars", {})) if jar.startswith(own + ":")), f"a build of {number} (`{row['revisions']['fix'][:12]}`)"
-    published = shows is ran.get("release")
+    build = f"a build of {number} (`{row['revisions']['fix'][:12]}`)"
     version = re.match(r"[0-9]+([.][0-9]+){0,2}", jdk or "")
     environment = f" on JDK {version[0]}" if version else ""
-    lines = [answers["why"], "", f"Seen with {jars if published else build}{environment}. {since}", "",
-             f"This program, run with `java -cp JARS {name}`,", *fenced(program, "java"), "prints:", *fenced(shows["output"] or "(nothing)")]
-    if not published and judged.printed(older := ran.get("release")):
-        before = "The newest release does not have the change yet. " if judged.newest(row, release, answers)[0] == "not-yet" else ""
-        lines += [f"{before}With {jars} it prints:", *fenced(older["output"] or "(nothing)")]
+    if program is None:
+        lines = [answers["why"], "", f"Seen with {build}{environment}. {since}", "", answers["steps"], ""]
+    else:
+        ran, shows = seen(row, answers, release)
+        own, name = release.get("artifact", "").rpartition(":")[0], Path(answers["program"]).name    # its dependencies stand in the release check
+        jars = " and ".join(f"`{jar}`" for jar in sorted(release.get("jars", {})) if jar.startswith(own + ":"))
+        published = shows is ran.get("release")
+        lines = [answers["why"], "", f"Seen with {jars if published else build}{environment}. {since}", "",
+                 f"This program, run with `java -cp JARS {name}`,", *fenced(program, "java"), "prints:", *fenced(shows["output"] or "(nothing)")]
+        if not published and judged.printed(older := ran.get("release")):
+            before = "The newest release does not have the change yet. " if judged.newest(row, release, answers)[0] == "not-yet" else ""
+            lines += [f"{before}With {jars} it prints:", *fenced(older["output"] or "(nothing)")]
     if isinstance(promise := answers["promise"], dict):
         lines += [f"Expected: {promise['says'].rstrip('.')} ([{'the pull request' if promise['from'] == 'change' else promise['from']}]({promise['url']})).", ""]
     if answers["outcome"] == "ask":
@@ -177,12 +186,14 @@ def result(root: Path, case: str, row: dict, about: tuple) -> dict:
     now, needs = step(row, judgment, release, data)
     if now in FOR_AN_AGENT and runnable is None:
         now, needs = JUDGE, "Check the plan, judgments and release record. " + ASK[JUDGE]
+    elif now == PROGRAM and not runnable and judged.words(answers.get("steps")):
+        now, needs = FILE, ""
     elif now in (CHECK, PROGRAM) and not runnable:
-        now, needs = JUDGE, "No public comparison can run on a release. Describe the evidence in the judgment. " + ASK[JUDGE]
-    elif now == FILE and decisions is not None and decisions.get(row["id"]) != record:
-        now, needs = JUDGE, ASK[JUDGE]
+        now, needs = JUDGE, "It has no Java caller. " + ASK[JUDGE]
+    if decisions is not None and now not in (TOLD, DONE) and (now == FILE or row["id"] in decisions) and (newer := decisions.get(row["id"])) != record:
+        now, needs = (LAND, RECORDED) if newer else (JUDGE, ASK[JUDGE])
     return {"id": row["id"], "case": case, "claim": row["claim"], "url": row["url"], "of": record.get("primary", row["id"]),
-            "title": record.get("title") or row["statement"], "step": now, "needs": needs.replace("CASE", case), "outcome": answers.get("outcome"),
+            "title": answers.get("title") or record.get("title") or row["statement"], "step": now, "needs": needs.replace("CASE", case), "outcome": answers.get("outcome"),
             "newest": judged.newest(row, release, answers)[1], "strength": strength(row, answers), "parts": (row, answers, release, program)}
 
 
@@ -214,14 +225,14 @@ def report(root: Path, ready: dict) -> dict:
     case = ready["case"]
     if ready["step"] != FILE or hidden(case, withheld(root)):
         raise Problem("This result is unavailable for reporting")
-    row, answers, release, _ = ready["parts"]
+    row, answers, release, listed = ready["parts"]
     program = release_check.program_path(root, case, answers.get("program"))
     data = program.read_bytes() if program else None
-    if step(row, answers, release, data)[0] != FILE:
+    if listed and step(row, answers, release, data)[0] != FILE:
         raise Problem("The program changed. Check it again before reporting")
     runtime = root / posixpath.dirname(judged.confirmation.resolved_receipts(row)["fix"]) / "runtime.json"
     jdk = load(runtime).get("jdk") if runtime.is_file() else None
-    text = written(row, answers, release, data.decode("utf-8"), jdk)
+    text = written(row, answers, release, data.decode("utf-8") if data else None, jdk)
     return {"text": text, "to": address(ready["card"]["reports"], ready["title"], text), "wants": ready["card"].get("wants"), "against": answers["against"],
             "notice": answers["notice"]}
 

@@ -53,7 +53,8 @@ def upstream(project=""):
     else:
         lines.append(f"{sum(steps[step] for step in tool.FOR_AN_AGENT)} for an agent. One project at a time: python3 factory upstream PROJECT")
         lines += [f"  {name:42} " + ", ".join(f"{many[step]} {words}" for step, words in tool.FOR_AN_AGENT.items() if many[step]) for name, many in tool.by_project(rows)]
-    lines.append(f"{steps['told']} reported, {steps['done']} settled, {steps['open']} open until something else is known")
+    lines.append(", ".join([f"{steps['told']} reported", f"{steps['done']} settled", *([f"{steps['land']} judged and waiting for their landing"] if steps["land"] else []),
+                            f"{steps['open']} open until something else is known"]))
     if not project and (more := tool.older(ROOT)):
         lines.append(f"{more} older ones are only in VF-065: python3 factory finding show 65")
     return Answer(lines, plain(rows), next=f"upstream show {ready[0]['id']}" if ready else "")
@@ -70,7 +71,7 @@ def show(id):
         raise Refused(f"no result {id}. Another one with the same cause can stand for it", next="upstream")
     tool = load("upstream_results")
     if row["step"] != "file":
-        said = {**tool.FOR_AN_AGENT, "open": "open until something else is known", "told": "reported", "done": "settled"}[row["step"]]
+        said = {**tool.FOR_AN_AGENT, "land": "judged", "open": "open until something else is known", "told": "reported", "done": "settled"}[row["step"]]
         return Answer([line(row), row["newest"], f"{said[0].upper()}{said[1:]}. {row['needs']}"], plain([row])[0], code=NO)
     text = tool.report(ROOT, row)
     choice = f"python3 llm-dlc/tools/review_candidates.py choice {row['id']}"
