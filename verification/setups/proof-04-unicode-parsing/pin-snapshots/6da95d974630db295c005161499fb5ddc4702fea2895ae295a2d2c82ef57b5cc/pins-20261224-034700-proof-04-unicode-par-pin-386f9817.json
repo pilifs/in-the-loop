@@ -1,0 +1,877 @@
+{
+  "schema": "itl-input-pins/v1",
+  "batch": "proof-04-unicode-parsing",
+  "state": "pinned",
+  "pinnedAt": "2026-12-24T03:49:09+00:00",
+  "sourceHistoryVersion": 1,
+  "job": "20261224-034700-proof-04-unicode-par-pin-386f9817",
+  "inputs": "6da95d974630db295c005161499fb5ddc4702fea2895ae295a2d2c82ef57b5cc",
+  "keys": "~/.cache/in-the-loop/spring-java-data/keys",
+  "entries": [
+    {
+      "id": "source:spring-framework",
+      "kind": "git-mirror",
+      "name": "spring-framework",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
+      "url": "https://github.com/spring-projects/spring-framework.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:spring-framework@bcb4fbf31ca15f88697da1281894281ba4d6324d",
+      "kind": "revision",
+      "source": "spring-framework",
+      "commit": "bcb4fbf31ca15f88697da1281894281ba4d6324d",
+      "cases": [
+        {
+          "case": "T1",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "afcb9c13c8d0d5ff49092fedf0a31b4baeae4999",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:gradle-9.8.1"
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "ssh",
+        "key": "SHA256:PzPcZfc83Q9gHMDNz8xUseZrxdUqA5vkIbr3l5yLetQ",
+        "signer": "*",
+        "by": "ssh-keygen -Y verify with allowed_signers of the batch's keys"
+      }
+    },
+    {
+      "id": "revision:spring-framework@35584e498e249986fbdc50bf16e3bfa88d2f97e2",
+      "kind": "revision",
+      "source": "spring-framework",
+      "commit": "35584e498e249986fbdc50bf16e3bfa88d2f97e2",
+      "cases": [
+        {
+          "case": "T1",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "f03f95e568263e1b9895f6529dd7da6af8d698dd",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:gradle-9.8.1"
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "source:jackson-core",
+      "kind": "git-mirror",
+      "name": "jackson-core",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+      "url": "https://github.com/FasterXML/jackson-core.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:jackson-core@2a0ea7beeb9eb0a16f04c14e07b5d0804c64433d",
+      "kind": "revision",
+      "source": "jackson-core",
+      "commit": "2a0ea7beeb9eb0a16f04c14e07b5d0804c64433d",
+      "cases": [
+        {
+          "case": "T2",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "2ba5d379984b2a3a7787d8855b347564fe10f29d",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:maven-wrapper-3.9.11-0a8e45f9de5adff0"
+      },
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:jackson-core@15591d013c44ef3b2a84bb639df396149a5917f5",
+      "kind": "revision",
+      "source": "jackson-core",
+      "commit": "15591d013c44ef3b2a84bb639df396149a5917f5",
+      "cases": [
+        {
+          "case": "T2",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "6733ade8a4051535445313e06b267adf6b04e9a5",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:maven-wrapper-3.9.11-0a8e45f9de5adff0"
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "source:jackson-bom",
+      "kind": "git-mirror",
+      "name": "jackson-bom",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
+      "url": "https://github.com/FasterXML/jackson-bom.git",
+      "how": "held"
+    },
+    {
+      "id": "source:jackson-parent",
+      "kind": "git-mirror",
+      "name": "jackson-parent",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-parent.git",
+      "url": "https://github.com/FasterXML/jackson-parent.git",
+      "how": "held"
+    },
+    {
+      "id": "source:jackson-annotations",
+      "kind": "git-mirror",
+      "name": "jackson-annotations",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-annotations.git",
+      "url": "https://github.com/FasterXML/jackson-annotations.git",
+      "how": "held"
+    },
+    {
+      "id": "source:jackson-databind",
+      "kind": "git-mirror",
+      "name": "jackson-databind",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+      "url": "https://github.com/FasterXML/jackson-databind.git",
+      "how": "held"
+    },
+    {
+      "id": "source:jackson-modules-base",
+      "kind": "git-mirror",
+      "name": "jackson-modules-base",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-modules-base.git",
+      "url": "https://github.com/FasterXML/jackson-modules-base.git",
+      "how": "cloned"
+    },
+    {
+      "id": "source:commons-csv",
+      "kind": "git-mirror",
+      "name": "commons-csv",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-csv.git",
+      "url": "https://github.com/apache/commons-csv.git",
+      "how": "unshallowed"
+    },
+    {
+      "id": "revision:commons-csv@2abebaa74eb413ece7a56d86f826bc690ee26df9",
+      "kind": "revision",
+      "source": "commons-csv",
+      "commit": "2abebaa74eb413ece7a56d86f826bc690ee26df9",
+      "cases": [
+        {
+          "case": "T3",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "d502e0db42ec8d279760ff9bdcd0b2d898b3f16e",
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:commons-csv@5770cc07e351cc124d34a6049c59e9aea8885675",
+      "kind": "revision",
+      "source": "commons-csv",
+      "commit": "5770cc07e351cc124d34a6049c59e9aea8885675",
+      "cases": [
+        {
+          "case": "T3",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "2b7edf104f447f8e26ba831fefb69a1ad32e48bf",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "source:jackson-dataformat-xml",
+      "kind": "git-mirror",
+      "name": "jackson-dataformat-xml",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-dataformat-xml.git",
+      "url": "https://github.com/FasterXML/jackson-dataformat-xml.git",
+      "how": "unshallowed"
+    },
+    {
+      "id": "revision:jackson-dataformat-xml@f560daa9ecb75c50de084c5a57559f84134554b3",
+      "kind": "revision",
+      "source": "jackson-dataformat-xml",
+      "commit": "f560daa9ecb75c50de084c5a57559f84134554b3",
+      "cases": [
+        {
+          "case": "T4",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "afbf547e45ebbcdefd93537bf8f1137b044fe26a",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:maven-wrapper-3.9.9-77225ee39ca21e31"
+      },
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:jackson-dataformat-xml@c3584c7120d6a11e3d417a081d8600be47103fe9",
+      "kind": "revision",
+      "source": "jackson-dataformat-xml",
+      "commit": "c3584c7120d6a11e3d417a081d8600be47103fe9",
+      "cases": [
+        {
+          "case": "T4",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "196a552c982539a59137dcb2173fa32e2fe6df68",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:maven-wrapper-3.9.9-77225ee39ca21e31"
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "source:javaparser",
+      "kind": "git-mirror",
+      "name": "javaparser",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/javaparser.git",
+      "url": "https://github.com/javaparser/javaparser.git",
+      "how": "unshallowed",
+      "unlisted": {
+        "folder": "https://github.com/javaparser/",
+        "first": "https://github.com/javaparser/javaparser.git"
+      }
+    },
+    {
+      "id": "revision:javaparser@a322c502cfac7d97495fc3f41c6b74a06924267f",
+      "kind": "revision",
+      "source": "javaparser",
+      "commit": "a322c502cfac7d97495fc3f41c6b74a06924267f",
+      "cases": [
+        {
+          "case": "T5",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "e9c909372462207711429bcab9b3f4d81da0e0b5",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:maven-wrapper-3.10.0-64655df18a4e3ead"
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:javaparser@c9c78dd4c965646dd97bbf3108ff1faefa1ae198",
+      "kind": "revision",
+      "source": "javaparser",
+      "commit": "c9c78dd4c965646dd97bbf3108ff1faefa1ae198",
+      "cases": [
+        {
+          "case": "T5",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "045b673fc86bef7b2f98823828994239e2f2a2a5",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:maven-wrapper-3.10.0-64655df18a4e3ead"
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "source:spring-boot",
+      "kind": "git-mirror",
+      "name": "spring-boot",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+      "url": "https://github.com/spring-projects/spring-boot.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:spring-boot@6c0b7df312e0fb1eaeecab9967e676726ce29057",
+      "kind": "revision",
+      "source": "spring-boot",
+      "commit": "6c0b7df312e0fb1eaeecab9967e676726ce29057",
+      "cases": [
+        {
+          "case": "T6",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "0551bd2bf0866abaeb4ac14fcd8fbb219c824ccd",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
+        "buildPins": false,
+        "pinnedAs": null
+      },
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:spring-boot@42b182259cc6d4f9ed67bb2f387fed7e6b2c4979",
+      "kind": "revision",
+      "source": "spring-boot",
+      "commit": "42b182259cc6d4f9ed67bb2f387fed7e6b2c4979",
+      "cases": [
+        {
+          "case": "T6",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "ffa8f4ba897a9ca7451306e474cffa6d446fce60",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
+        "buildPins": false,
+        "pinnedAs": null
+      },
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:spring-boot@0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7",
+      "kind": "revision",
+      "source": "spring-boot",
+      "commit": "0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7",
+      "cases": [
+        {
+          "case": "T7",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "69b170c55a60705d97663b3bf8abbf6da4b68251",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
+        "buildPins": false,
+        "pinnedAs": null
+      },
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:spring-boot@430fa2b6891a6bbb82a92fed1f2e1c01fe709571",
+      "kind": "revision",
+      "source": "spring-boot",
+      "commit": "430fa2b6891a6bbb82a92fed1f2e1c01fe709571",
+      "cases": [
+        {
+          "case": "T7",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "6771afbdbc5135d8e09315db2077fd5b33c5ba32",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
+        "buildPins": false,
+        "pinnedAs": null
+      },
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "tool:jdk-17.0.21-9",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "tree": {
+        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+        "files": 454,
+        "bytes": 332654293
+      },
+      "release": {
+        "JAVA_VERSION": "17.0.21",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "17.0.21+9"
+      }
+    },
+    {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "tree": {
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+        "files": 454,
+        "bytes": 361757417
+      },
+      "release": {
+        "JAVA_VERSION": "21.0.13",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
+      }
+    },
+    {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "tree": {
+        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+        "files": 399,
+        "bytes": 316636509
+      },
+      "release": {
+        "JAVA_VERSION": "25.0.5",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS"
+      }
+    },
+    {
+      "id": "tool:gradle-9.8.1",
+      "kind": "gradle-distribution",
+      "version": "9.8.1",
+      "wrapperOf": {
+        "source": "spring-framework",
+        "revision": "bcb4fbf31ca15f88697da1281894281ba4d6324d",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
+      "sha256": "dce76f55f8e251a3a1f130eb120f30b3d271de2b76c9b0729d316b5a1b6dc01f",
+      "pinnedBy": [
+        "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.8.1-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.8.1-bin.zip"
+    },
+    {
+      "id": "tool:maven-wrapper-3.9.11-0a8e45f9de5adff0",
+      "kind": "maven-distribution",
+      "version": "3.9.11",
+      "wrapperOf": {
+        "source": "jackson-core",
+        "revision": "2a0ea7beeb9eb0a16f04c14e07b5d0804c64433d",
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+      "sha512": "03e2d65d4483a3396980629f260e25cac0d8b6f7f2791e4dc20bc83f9514db8d0f05b0479e699a5f34679250c49c8e52e961262ded468a20de0be254d8207076",
+      "pinnedBy": [
+        "the publisher's checksum at https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip.sha512"
+      ],
+      "as": "downloads/maven-wrapper-3.9.11-0a8e45f9de5adff0/apache-maven-3.9.11-bin.zip"
+    },
+    {
+      "id": "tool:maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "tree": {
+        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+        "files": 113,
+        "bytes": 11784219
+      }
+    },
+    {
+      "id": "tool:maven-wrapper-3.9.9-77225ee39ca21e31",
+      "kind": "maven-distribution",
+      "version": "3.9.9",
+      "wrapperOf": {
+        "source": "jackson-dataformat-xml",
+        "revision": "f560daa9ecb75c50de084c5a57559f84134554b3",
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip",
+      "sha512": "8beac8d11ef208f1e2a8df0682b9448a9a363d2ad13ca74af43705549e72e74c9378823bf689287801cbbfc2f6ea9596201d19ccacfdfb682ee8a2ff4c4418ba",
+      "pinnedBy": [
+        "the publisher's checksum at https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip.sha512"
+      ],
+      "as": "downloads/maven-wrapper-3.9.9-77225ee39ca21e31/apache-maven-3.9.9-bin.zip"
+    },
+    {
+      "id": "tool:maven-wrapper-3.10.0-64655df18a4e3ead",
+      "kind": "maven-distribution",
+      "version": "3.10.0",
+      "wrapperOf": {
+        "source": "javaparser",
+        "revision": "a322c502cfac7d97495fc3f41c6b74a06924267f",
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.zip",
+      "sha512": "22d31676d5b92ed53308c19ecded3245d0efd0cddfec51ec7bab62f4f13ad70ddddceff8e62940e0e8e2421f3cde8106737f4becec0aa034ffeff2a754e88337",
+      "pinnedBy": [
+        "the publisher's checksum at https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.zip.sha512"
+      ],
+      "as": "downloads/maven-wrapper-3.10.0-64655df18a4e3ead/apache-maven-3.10.0-bin.zip"
+    },
+    {
+      "id": "revision:jackson-bom@7796a7ddb240ce41c1b6c6a3a435b29948a6a727",
+      "kind": "revision",
+      "source": "jackson-bom",
+      "commit": "7796a7ddb240ce41c1b6c6a3a435b29948a6a727",
+      "cases": [
+        {
+          "case": "T2",
+          "as": "rebuild:jackson-bom"
+        }
+      ],
+      "inMirror": true,
+      "tree": "54fdb9977b04f1bff736ba81bea95319373dac60",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:rebuild-maven-8e74001100ff70d6"
+      },
+      "signature": {
+        "state": "missing"
+      },
+      "buildTool": "rebuild-maven-8e74001100ff70d6",
+      "chosen": [
+        {
+          "for": "T2",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "2.21",
+          "branchHead": "19fd27312043b387f4261aa687e599aafc4f6389",
+          "version": "2.21.7-SNAPSHOT",
+          "at": "2026-09-17T01:27:50+00:00",
+          "atCommit": "15591d013c44ef3b2a84bb639df396149a5917f5",
+          "commitTime": "2026-08-16T03:10:42+00:00",
+          "walked": 0
+        }
+      ]
+    },
+    {
+      "id": "tool:rebuild-maven-8e74001100ff70d6",
+      "kind": "maven-distribution",
+      "version": "3.9.9",
+      "wrapperOf": {
+        "source": "jackson-bom",
+        "revision": "7796a7ddb240ce41c1b6c6a3a435b29948a6a727",
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip",
+      "sha512": "8beac8d11ef208f1e2a8df0682b9448a9a363d2ad13ca74af43705549e72e74c9378823bf689287801cbbfc2f6ea9596201d19ccacfdfb682ee8a2ff4c4418ba",
+      "pinnedBy": [
+        "the publisher's checksum at https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip.sha512"
+      ],
+      "as": "downloads/apache-maven-3.9.9-bin.zip"
+    },
+    {
+      "id": "revision:jackson-bom@f842eb3ee28d56cb1c58728f8ae49aea97fdf2a0",
+      "kind": "revision",
+      "source": "jackson-bom",
+      "commit": "f842eb3ee28d56cb1c58728f8ae49aea97fdf2a0",
+      "cases": [
+        {
+          "case": "T4",
+          "as": "rebuild:jackson-bom"
+        }
+      ],
+      "inMirror": true,
+      "tree": "96ed042e385577a1e7f10424dcefa54e2c02369f",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:rebuild-maven-8e74001100ff70d6"
+      },
+      "signature": {
+        "state": "missing"
+      },
+      "buildTool": "rebuild-maven-8e74001100ff70d6",
+      "chosen": [
+        {
+          "for": "T4",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "3.3",
+          "branchHead": "bf64344db2d91a2017ed8f4c916c54e462d33294",
+          "version": "3.3.0-SNAPSHOT",
+          "at": "2026-08-22T02:24:17+00:00",
+          "atCommit": "c3584c7120d6a11e3d417a081d8600be47103fe9",
+          "commitTime": "2026-08-14T21:14:54+00:00",
+          "walked": 20
+        }
+      ]
+    },
+    {
+      "id": "revision:jackson-parent@4353c10457bf3fb679f3944e7a49b3a6e011dc81",
+      "kind": "revision",
+      "source": "jackson-parent",
+      "commit": "4353c10457bf3fb679f3944e7a49b3a6e011dc81",
+      "cases": [
+        {
+          "case": "T4",
+          "as": "rebuild:jackson-parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "f00e44446d4b080dbb8cb4bc7511581e37744eea",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.6/apache-maven-3.9.6-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:rebuild-maven-0f95e7798d182e33"
+      },
+      "signature": {
+        "state": "missing"
+      },
+      "buildTool": "rebuild-maven-0f95e7798d182e33",
+      "chosen": [
+        {
+          "for": "T4",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "2.x",
+          "branchHead": "3a6b3780665206e70aea5504c6c37a5dde568381",
+          "version": "2.23-SNAPSHOT",
+          "at": "2026-08-22T02:24:17+00:00",
+          "atCommit": "c3584c7120d6a11e3d417a081d8600be47103fe9",
+          "commitTime": "2026-05-31T04:38:44+00:00",
+          "walked": 1
+        }
+      ]
+    },
+    {
+      "id": "tool:rebuild-maven-0f95e7798d182e33",
+      "kind": "maven-distribution",
+      "version": "3.9.6",
+      "wrapperOf": {
+        "source": "jackson-parent",
+        "revision": "4353c10457bf3fb679f3944e7a49b3a6e011dc81",
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.6/apache-maven-3.9.6-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.6/apache-maven-3.9.6-bin.zip",
+      "sha512": "0eb0432004a91ebf399314ad33e5aaffec3d3b29279f2f143b2f43ade26f4db7bd1c0f08e436e9445ac6dc4a564a2945d13072a160ae54a930e90581284d6461",
+      "pinnedBy": [
+        "the publisher's checksum at https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.6/apache-maven-3.9.6-bin.zip.sha512"
+      ],
+      "as": "downloads/apache-maven-3.9.6-bin.zip"
+    },
+    {
+      "id": "revision:jackson-annotations@474f7c9449f0efc6bf2200aac7ea4c348b429536",
+      "kind": "revision",
+      "source": "jackson-annotations",
+      "commit": "474f7c9449f0efc6bf2200aac7ea4c348b429536",
+      "cases": [
+        {
+          "case": "T4",
+          "as": "rebuild:jackson-annotations"
+        }
+      ],
+      "inMirror": true,
+      "tree": "b9f3372bc736929b7fceb96240f589f7c5931f53",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.6/apache-maven-3.9.6-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:rebuild-maven-0f95e7798d182e33"
+      },
+      "signature": {
+        "state": "missing"
+      },
+      "buildTool": "rebuild-maven-0f95e7798d182e33",
+      "chosen": [
+        {
+          "for": "T4",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "2.x",
+          "branchHead": "c6a1fd3a2c2aa7a898d18124a56a9136c7f132a6",
+          "version": "2.23-SNAPSHOT",
+          "at": "2026-08-22T02:24:17+00:00",
+          "atCommit": "c3584c7120d6a11e3d417a081d8600be47103fe9",
+          "commitTime": "2026-08-16T03:14:11+00:00",
+          "walked": 0
+        }
+      ]
+    },
+    {
+      "id": "revision:jackson-core@11196f775b2c6674d50651e1420bcd859c447209",
+      "kind": "revision",
+      "source": "jackson-core",
+      "commit": "11196f775b2c6674d50651e1420bcd859c447209",
+      "cases": [
+        {
+          "case": "T4",
+          "as": "rebuild:jackson-core"
+        }
+      ],
+      "inMirror": true,
+      "tree": "73f01a5d56eb400f908e9ca047b21599eece8854",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:rebuild-maven-03d7e36a140982ee"
+      },
+      "signature": {
+        "state": "missing"
+      },
+      "buildTool": "rebuild-maven-03d7e36a140982ee",
+      "chosen": [
+        {
+          "for": "T4",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "3.x",
+          "branchHead": "f83c5225bbcf5ed2f5861addd62850b0a9803658",
+          "version": "3.3.0-SNAPSHOT",
+          "at": "2026-08-22T02:24:17+00:00",
+          "atCommit": "c3584c7120d6a11e3d417a081d8600be47103fe9",
+          "commitTime": "2026-08-21T20:09:44+00:00",
+          "walked": 0
+        }
+      ]
+    },
+    {
+      "id": "tool:rebuild-maven-03d7e36a140982ee",
+      "kind": "maven-distribution",
+      "version": "3.9.11",
+      "wrapperOf": {
+        "source": "jackson-core",
+        "revision": "11196f775b2c6674d50651e1420bcd859c447209",
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+      "sha512": "03e2d65d4483a3396980629f260e25cac0d8b6f7f2791e4dc20bc83f9514db8d0f05b0479e699a5f34679250c49c8e52e961262ded468a20de0be254d8207076",
+      "pinnedBy": [
+        "the publisher's checksum at https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip.sha512"
+      ],
+      "as": "downloads/apache-maven-3.9.11-bin.zip"
+    },
+    {
+      "id": "revision:jackson-databind@e82178d19415dddce37ede95c125b70b20561954",
+      "kind": "revision",
+      "source": "jackson-databind",
+      "commit": "e82178d19415dddce37ede95c125b70b20561954",
+      "cases": [
+        {
+          "case": "T4",
+          "as": "rebuild:jackson-databind"
+        }
+      ],
+      "inMirror": true,
+      "tree": "5f096945dc2b14fad47a435ac29b154497793092",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:rebuild-maven-03d7e36a140982ee"
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      },
+      "buildTool": "rebuild-maven-03d7e36a140982ee",
+      "chosen": [
+        {
+          "for": "T4",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "3.x",
+          "branchHead": "0e3fe477eeec835185a45f804f508a4037e4dca4",
+          "version": "3.3.0-SNAPSHOT",
+          "at": "2026-08-22T02:24:17+00:00",
+          "atCommit": "c3584c7120d6a11e3d417a081d8600be47103fe9",
+          "commitTime": "2026-08-21T20:02:11+00:00",
+          "walked": 0
+        }
+      ]
+    },
+    {
+      "id": "revision:jackson-modules-base@ee1499227a0d6632c4eb8c3b3e73bfd75830e269",
+      "kind": "revision",
+      "source": "jackson-modules-base",
+      "commit": "ee1499227a0d6632c4eb8c3b3e73bfd75830e269",
+      "cases": [
+        {
+          "case": "T4",
+          "as": "rebuild:jackson-modules-base"
+        }
+      ],
+      "inMirror": true,
+      "tree": "69240ed38f12389860c9d0e303928a0a1be838fa",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.6/apache-maven-3.9.6-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:rebuild-maven-0f95e7798d182e33"
+      },
+      "signature": {
+        "state": "missing"
+      },
+      "buildTool": "rebuild-maven-0f95e7798d182e33",
+      "chosen": [
+        {
+          "for": "T4",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "3.x",
+          "branchHead": "64483ed66a33eebd449c9c680d159f842f64903e",
+          "version": "3.3.0-SNAPSHOT",
+          "at": "2026-08-22T02:24:17+00:00",
+          "atCommit": "c3584c7120d6a11e3d417a081d8600be47103fe9",
+          "commitTime": "2026-08-16T18:01:57+00:00",
+          "walked": 0
+        }
+      ]
+    }
+  ],
+  "problems": [],
+  "unlisted": [
+    {
+      "folder": "https://github.com/javaparser/",
+      "first": "https://github.com/javaparser/javaparser.git"
+    }
+  ],
+  "warnings": [
+    "javaparser: cloned or fetched from https://github.com/javaparser/javaparser.git, outside the sources this machine allows; https://github.com/javaparser/ is proposed for the list (`pipeline.py sources`)"
+  ]
+}

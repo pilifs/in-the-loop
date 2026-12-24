@@ -12,32 +12,34 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T20:48:17.535Z",
-  "duration_seconds": 173314,
+  "ended": "2026-12-24T03:44:04.878Z",
+  "duration_seconds": 198261,
   "stats": {
-    "turns": 73,
-    "api_calls": 1319,
-    "tool_calls": 2267,
-    "tool_errors": 36,
-    "compactions": 22,
+    "turns": 79,
+    "api_calls": 2051,
+    "tool_calls": 3400,
+    "tool_errors": 53,
+    "compactions": 31,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 2752,
-      "output_tokens": 3512065,
-      "cache_read_input_tokens": 419937105,
-      "cache_creation_input_tokens": 10279933
+      "input_tokens": 4238,
+      "output_tokens": 4942323,
+      "cache_read_input_tokens": 682745758,
+      "cache_creation_input_tokens": 14967715
     }
   },
   "tools": {
-    "Bash": 2191,
-    "Read": 22,
-    "Write": 20,
-    "Agent": 18,
-    "ToolSearch": 7,
-    "TaskStop": 4,
-    "SendMessage": 2,
-    "WebSearch": 2,
-    "mcp__easel__chart": 1
+    "Bash": 3287,
+    "Read": 28,
+    "Write": 26,
+    "Agent": 19,
+    "ToolSearch": 15,
+    "WebSearch": 9,
+    "TaskStop": 6,
+    "SendMessage": 5,
+    "ListAgents": 2,
+    "mcp__easel__chart": 2,
+    "Monitor": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/itl-init/clean/follow.sh",
@@ -50,15 +52,20 @@
     "~/.cache/in-the-loop/itl-init/tmp/repair/replay.py",
     "~/.cache/in-the-loop/itl-init/tmp/review/fix_release_test.py",
     "~/.cache/in-the-loop/reports/itl-setup-viewer-in-the-loop.md",
+    "~/.cache/in-the-loop/reports/proof-results-2026-12-23/plan.md",
     "~/.cache/in-the-loop/reports/python-orchestration-itl-plan-2026-12-21.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/itl-agents-hooks-plan.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/proof-results-plan.md",
     "~/code/in-the-loop-itl-init/engine/cli/src/events/hooks/caller.rs",
     "~/code/in-the-loop-itl-init/engine/cli/src/init.rs",
     "~/code/in-the-loop-itl-init/engine/release-test/Dockerfile",
     "~/code/in-the-loop-itl-init/engine/release-test/projects.sh",
     "~/code/in-the-loop-itl-init/engine/release-test/run.py",
     "~/code/in-the-loop-itl-init/engine/release-test/test_run.py",
-    "~/code/in-the-loop-itl-init/factory/services/backup.py"
+    "~/code/in-the-loop-itl-init/factory/services/backup.py",
+    "~/code/in-the-loop-itl-init/llm-dlc/tools/held_results.py",
+    "~/code/in-the-loop-itl-init/llm-dlc/tools/judged_results.py",
+    "~/code/in-the-loop-itl-init/llm-dlc/tools/release_check.py"
   ],
   "context_windows": [
     {
@@ -382,18 +389,173 @@
         "cache_creation_input_tokens": 158376
       },
       "peak_context_tokens": 182765
+    },
+    {
+      "index": 23,
+      "started": "2026-12-23T21:47:42.018Z",
+      "ended": "2026-12-23T22:35:21.731Z",
+      "turns": 6,
+      "api_calls": 62,
+      "usage": {
+        "input_tokens": 132,
+        "output_tokens": 128834,
+        "cache_read_input_tokens": 22540966,
+        "cache_creation_input_tokens": 540587
+      },
+      "peak_context_tokens": 563009
+    },
+    {
+      "index": 24,
+      "started": "2026-12-23T22:35:22.680Z",
+      "ended": "2026-12-23T23:14:31.810Z",
+      "turns": 0,
+      "api_calls": 58,
+      "usage": {
+        "input_tokens": 116,
+        "output_tokens": 170940,
+        "cache_read_input_tokens": 22501995,
+        "cache_creation_input_tokens": 537483
+      },
+      "peak_context_tokens": 559034
+    },
+    {
+      "index": 25,
+      "started": "2026-12-23T23:14:33.613Z",
+      "ended": "2026-12-23T23:48:57.369Z",
+      "turns": 0,
+      "api_calls": 67,
+      "usage": {
+        "input_tokens": 140,
+        "output_tokens": 166726,
+        "cache_read_input_tokens": 25551890,
+        "cache_creation_input_tokens": 538144
+      },
+      "peak_context_tokens": 559695
+    },
+    {
+      "index": 26,
+      "started": "2026-12-23T23:48:58.901Z",
+      "ended": "2026-12-24T00:27:38.345Z",
+      "turns": 0,
+      "api_calls": 107,
+      "usage": {
+        "input_tokens": 216,
+        "output_tokens": 187204,
+        "cache_read_input_tokens": 37647232,
+        "cache_creation_input_tokens": 543310
+      },
+      "peak_context_tokens": 564861
+    },
+    {
+      "index": 27,
+      "started": "2026-12-24T00:27:39.730Z",
+      "ended": "2026-12-24T01:06:49.378Z",
+      "turns": 0,
+      "api_calls": 117,
+      "usage": {
+        "input_tokens": 238,
+        "output_tokens": 179404,
+        "cache_read_input_tokens": 41355428,
+        "cache_creation_input_tokens": 541414
+      },
+      "peak_context_tokens": 562965
+    },
+    {
+      "index": 28,
+      "started": "2026-12-24T01:06:50.598Z",
+      "ended": "2026-12-24T01:41:20.055Z",
+      "turns": 0,
+      "api_calls": 82,
+      "usage": {
+        "input_tokens": 164,
+        "output_tokens": 168390,
+        "cache_read_input_tokens": 32748914,
+        "cache_creation_input_tokens": 541002
+      },
+      "peak_context_tokens": 562553
+    },
+    {
+      "index": 29,
+      "started": "2026-12-24T01:41:21.817Z",
+      "ended": "2026-12-24T02:10:40.993Z",
+      "turns": 0,
+      "api_calls": 70,
+      "usage": {
+        "input_tokens": 140,
+        "output_tokens": 134562,
+        "cache_read_input_tokens": 25055745,
+        "cache_creation_input_tokens": 535681
+      },
+      "peak_context_tokens": 557232
+    },
+    {
+      "index": 30,
+      "started": "2026-12-24T02:10:42.473Z",
+      "ended": "2026-12-24T02:49:59.713Z",
+      "turns": 0,
+      "api_calls": 79,
+      "usage": {
+        "input_tokens": 160,
+        "output_tokens": 189626,
+        "cache_read_input_tokens": 31718853,
+        "cache_creation_input_tokens": 541266
+      },
+      "peak_context_tokens": 562817
+    },
+    {
+      "index": 31,
+      "started": "2026-12-24T02:50:54.146Z",
+      "ended": "2026-12-24T03:44:04.878Z",
+      "turns": 0,
+      "api_calls": 90,
+      "usage": {
+        "input_tokens": 180,
+        "output_tokens": 104572,
+        "cache_read_input_tokens": 23687630,
+        "cache_creation_input_tokens": 368895
+      },
+      "peak_context_tokens": 390446
     }
   ],
   "log": {
-    "sha256": "9d74188c17c308f5416b745bebd6631e447a5502928d7f5acd45df338458062c",
-    "bytes": 21309667,
-    "lines": 16138,
+    "sha256": "401732a78fb28e2eb6fe845dec5bae8302e042e92955e424e0fcd87462036b8c",
+    "bytes": 32134922,
+    "lines": 23745,
     "gzip_bytes": null,
-    "cutId": "39959234f8d281b7e42d46be8cb9a70b648767491285cd420355ad2dac1e72d0",
+    "cutId": "88926857265a323f356608512556bee4635c9f9ee1a38fd9eedc6e493b76ad55",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
   "subagents": [
+    {
+      "agent": "agent-a00d8ba0317fc9055",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 4,
+        "tool_calls": 9,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 41271,
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 5751,
+          "cache_read_input_tokens": 76690,
+          "cache_creation_input_tokens": 41267
+        }
+      },
+      "log": {
+        "sha256": "92d2e8b8d5939aa6f8fe08d3c22fe8d24efbce3dca54324105da84ef771fb54f",
+        "bytes": 110307,
+        "lines": 52,
+        "gzip_bytes": null,
+        "cutId": "9d2f865970972f70ae51b2b719d52eb569fbcf31257ec0379d311c069ff6bf2e",
+        "generation": 1,
+        "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a00d8ba0317fc9055"
+      }
+    },
     {
       "agent": "agent-a045fec52a78a2337",
       "models": [
@@ -1629,6 +1791,14 @@
       "summary": "Share one journal sync across independent v1 groups",
       "body": "Keep logical heads, decisions and effect identities unchanged while batching physical writes. The host may bind recovery information before writing and must witness the final head and byte end before receipts escape. A failed call consumes the owner.\n\nCompared serial and grouped bytes, replay, rejection and failed syncs. The real Archive test changes a pick into a tie only in the merged-group control. All 169 selected suites and 64 saved replays passed.",
       "log_sha256": "9d74188c17c308f5416b745bebd6631e447a5502928d7f5acd45df338458062c"
+    },
+    {
+      "change_id": "vrknsutpypxzulkrouyyyrqtrlutlryy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-04-unicode-parsing-pin pin · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261224-034700-proof-04-unicode-par-pin-386f9817: passed: 1 passed step(s) in 16.6s, peak 550.2 MiB (estimated 30m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "401732a78fb28e2eb6fe845dec5bae8302e042e92955e424e0fcd87462036b8c"
     }
   ],
   "logs": {
@@ -2296,6 +2466,24 @@
       "gzip_bytes": null,
       "cutId": "39959234f8d281b7e42d46be8cb9a70b648767491285cd420355ad2dac1e72d0",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "401732a78fb28e2eb6fe845dec5bae8302e042e92955e424e0fcd87462036b8c": {
+      "url": null,
+      "bytes": 32134922,
+      "lines": 23745,
+      "gzip_bytes": null,
+      "cutId": "88926857265a323f356608512556bee4635c9f9ee1a38fd9eedc6e493b76ad55",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "92d2e8b8d5939aa6f8fe08d3c22fe8d24efbce3dca54324105da84ef771fb54f": {
+      "url": null,
+      "bytes": 110307,
+      "lines": 52,
+      "gzip_bytes": null,
+      "cutId": "9d2f865970972f70ae51b2b719d52eb569fbcf31257ec0379d311c069ff6bf2e",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a00d8ba0317fc9055",
       "generation": 1
     }
   },
