@@ -759,6 +759,14 @@ raise SystemExit(bool(missing))
         self.assertEqual([r["path"] for r in receipt["rounds"][0]["misses"]], paths)
         self.nothing_published(receipt)
 
+    def test_a_repositorys_unvouched_list_of_its_paths_does_not_withhold_a_task_that_can_do_without(self):
+        """U18 of setup-three-builds-trial: a test's own Maven client asked for it beside the files that the short first run missed."""
+        self.publish(".meta/prefixes.txt", b"## repository-prefixes/2.0\n/g\n", checksum=False)
+        receipt = self.resolve(self.operation(door={}, task=self.task(FIXTURE_OPTIONAL=".meta/prefixes.txt", FIXTURE_LAZY="1")))
+        self.assertEqual((receipt["state"], receipt.get("unvouched")), ("ready", None), receipt.get("why"))
+        self.assertEqual(receipt["rounds"][0]["result"], "failed")
+        self.assertNotIn("/.meta/prefixes.txt", fixture.Quiet.seen)
+
     def test_a_file_nothing_vouches_for_reaches_the_tool_in_the_fetch_run_and_is_never_published(self):
         self.publish("g/unsigned/1.0/unsigned-1.0.pom", b"<project>with no checksum beside it</project>\n", checksum=False)
         receipt = self.resolve(self.operation(door={}, task=self.task(FIXTURE_ALSO="g/unsigned/1.0/unsigned-1.0.pom")))

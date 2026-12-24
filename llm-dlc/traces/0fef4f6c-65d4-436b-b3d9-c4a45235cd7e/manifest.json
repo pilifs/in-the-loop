@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-24T22:30:21.456Z",
-  "duration_seconds": 138815,
+  "ended": "2026-12-24T23:08:08.909Z",
+  "duration_seconds": 141083,
   "stats": {
-    "turns": 39,
-    "api_calls": 986,
-    "tool_calls": 1317,
+    "turns": 40,
+    "api_calls": 998,
+    "tool_calls": 1337,
     "tool_errors": 25,
     "compactions": 8,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2046,
-      "output_tokens": 1567983,
-      "cache_read_input_tokens": 328749629,
-      "cache_creation_input_tokens": 4773563
+      "input_tokens": 2074,
+      "output_tokens": 1584154,
+      "cache_read_input_tokens": 332824923,
+      "cache_creation_input_tokens": 4840620
     }
   },
   "tools": {
-    "Bash": 1293,
+    "Bash": 1313,
     "TaskStop": 9,
     "ToolSearch": 5,
     "Write": 3,
@@ -160,24 +160,24 @@
     {
       "index": 8,
       "started": "2026-12-24T01:00:36.578Z",
-      "ended": "2026-12-24T22:30:21.456Z",
-      "turns": 12,
-      "api_calls": 85,
+      "ended": "2026-12-24T23:08:08.909Z",
+      "turns": 13,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 198,
-        "output_tokens": 78394,
-        "cache_read_input_tokens": 17514277,
-        "cache_creation_input_tokens": 686058
+        "input_tokens": 226,
+        "output_tokens": 94565,
+        "cache_read_input_tokens": 21589571,
+        "cache_creation_input_tokens": 753115
       },
-      "peak_context_tokens": 303707
+      "peak_context_tokens": 370764
     }
   ],
   "log": {
-    "sha256": "e25a87211ae56ff58e7e39d24502d2e30f362f2309af3160de53dd99f652f3e8",
-    "bytes": 10905615,
-    "lines": 10382,
+    "sha256": "914bbd52e3e99f2c01a8309d25b3abba4b13dc7a3c685baf27e5f5bab600fcf5",
+    "bytes": 11106808,
+    "lines": 10524,
     "gzip_bytes": null,
-    "cutId": "0abb17a73733a442b4f5443f89f757a72fa2c9a0261a2728a8a3c6ad160dd0c7",
+    "cutId": "33b17e016c5319e7653dffa6a18cbf985d87cec04264270f4e5a1307fa8b2e2a",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -630,6 +630,14 @@
       "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
       "body": "Jobs: 20261224-223019-resolve-d23e379a2975-u16-build-the-jars, 20261224-223019-resolve-ef4ed2115b09-u18-build-the-jars. Each resolves a waiting request. d23e379a2975 for 20261223-233000-setup-three-builds-t-u16-landed-tests-7ac68282; ef4ed2115b09 for 20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47. Admitted by the watcher of the proof-01-arithmetic run.",
       "log_sha256": "e25a87211ae56ff58e7e39d24502d2e30f362f2309af3160de53dd99f652f3e8"
+    },
+    {
+      "change_id": "rlqunpyyxuwkqytqpyyzxkxqqymkyznu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set an unvouched file aside across drives and do without a path list",
+      "body": "U18 of setup-three-builds-trial stopped with \"Invalid cross-device link\" (job 20261224-223019-resolve-ef4ed2115b09-u18-build-the-jars). A file that nothing vouches for was renamed from the readiness store on the home drive into the job's work folder on the other drive. It is moved now, which copies where a rename can't. The other moves in readiness.py stay within one folder tree.\n\nThe file was .meta/prefixes.txt, which a Maven client asks for to learn which paths a repository holds. Maven Central serves it with no checksum, so the task would have been withheld as unverifiable next. The door now answers that it isn't there, as the closed door did for U18's own test, which went on to ask for each file. It is never fetched, served or published.\n\nVerified with two tests, one with two stand-in drives and one with a task of U18's shape. Both fail on the previous code. 168 of 168 affected quick test targets pass, and 63 recorded setup operations keep their keys. The slow tests have not run on this revision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "914bbd52e3e99f2c01a8309d25b3abba4b13dc7a3c685baf27e5f5bab600fcf5"
     }
   ],
   "logs": {
@@ -1089,6 +1097,15 @@
       "lines": 10382,
       "gzip_bytes": null,
       "cutId": "0abb17a73733a442b4f5443f89f757a72fa2c9a0261a2728a8a3c6ad160dd0c7",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "914bbd52e3e99f2c01a8309d25b3abba4b13dc7a3c685baf27e5f5bab600fcf5": {
+      "url": null,
+      "bytes": 11106808,
+      "lines": 10524,
+      "gzip_bytes": null,
+      "cutId": "33b17e016c5319e7653dffa6a18cbf985d87cec04264270f4e5a1307fa8b2e2a",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
