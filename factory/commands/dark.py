@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 
 from ..areas import load
-from ..run import LATER, Answer, Refused, command
+from ..run import CHANGE, LATER, WRONG, Answer, Refused, command
 from ..words import cut, when
 
 LANDINGS, BRIEFS = 200, 2    # that an area needs before it may switch, live and since its rules last changed
@@ -21,13 +21,14 @@ def said(status: dict, now: datetime) -> list[str]:
     compared, trouble = status.get("compared", {}), load("factory.services.dark_run").trouble(status, now)
     lines = [f"needs a person: {trouble}"] if trouble else []
     for name, called in (("landings", "landings"), ("uploads", "landings with the logs that they need in the private archive"),
-                         ("numbers", "landings that changed the findings, with the numbers of new ones"), ("reviews", "pieces of evidence for reviews")):
+                         ("numbers", "landings that changed the findings, with the numbers of new ones"), ("reviews", "pieces of evidence for reviews"),
+                         ("requests", "reviews that were published or still have to be made")):
         if found := compared.get(name):
             lines.append(f"{found['all']:,} {called}: {found['same']:,} as on the older side, {sum(found['explained'].values()):,} differences explained, "
                          f"{len(found['unexplained']):,} not" + (f", {found['waiting']:,} not finished there yet" if found["waiting"] else ""))
-            lines += [f"  {row['line'][:12]} {cut('; '.join(row['what']), 120)}" for row in found["unexplained"][:3]]
+            lines += [f"  {row['id'][:12]} at {row['line'][:12]}: {cut('; '.join(row['what']), 120)}" for row in found["unexplained"][:3]]
             if found["unexplained"]:
-                lines.append(f"  `python3 lib/tools/replay.py accept {name} ID --why TEXT` explains one. `--json` has the IDs")
+                lines.append(f"  `python3 factory dark explain {name} ID --why TEXT` says why one is right. `--json` has them all")
     if status.get("last"):
         lines.append(f"the last landing is from {when(status['last'], now)}")
     complete = (compared.get("landings", {}).get("all") and not trouble
@@ -43,7 +44,7 @@ def said(status: dict, now: datetime) -> list[str]:
                                  if complete else "not yet"),
               "  6 switching over, back and restoring: not practised yet",
               "  7 the user's approval of the explained differences: at the end"]
-    lines += [f"explained, {n:,} times: {why}" for found in compared.values() for why, n in found["explained"].items()]
+    lines += [f"explained, {'once' if n == 1 else f'{n:,} times'}: {why}" for found in compared.values() for why, n in found["explained"].items()]
     if closed := status.get("broughtIn"):
         lines.append(f"explained: {closed:,} private commits came in with another landing. Git's record closes their requests, and the ledger still shows them as open")
     return lines
@@ -56,3 +57,27 @@ def show():
     if status is None:
         raise Refused("nobody has set up the dark run on this machine. factory/README.md says how", LATER, "guide factory/README.md#the-dark-run")
     return Answer(said(status, datetime.now(timezone.utc)), status)
+
+
+@command("dark explain", CHANGE)
+def explain(part: "PART", *ids: "ID", why: "TEXT"):
+    """Say why a difference between itl and the older side is right.
+
+    PART is a word like `landings`, and an ID can be shortened. `dark show --json` has both. What itl decided and the older side hasn't
+    reached is listed there under `ahead`. The reason goes into replays/PART/known.json and holds for exactly this difference. Commit that file."""
+    status = load("factory.services.dark_run").known() or {}
+    found = status.get("compared", {}).get(part)
+    if not found:
+        raise Refused(f"the dark run compares no {part}. There are {', '.join(status.get('compared', {})) or 'none yet'}", WRONG, "dark show")
+    if not ids or not why.strip():
+        raise Refused("give the IDs of the differences and the reason", WRONG)
+    rows, pins = [*found["unexplained"], *found.get("ahead", ())], {}
+    for given in ids:
+        fits = [row for row in rows if row["id"].startswith(given)]
+        if len(fits) != 1:
+            raise Refused(f"{len(fits) or 'no'} open differences start with {given}", WRONG, "dark show --json")
+        pins[fits[0]["id"]] = fits[0]["pin"]
+    replay = load("replay")
+    component, = replay.components([part])
+    replay.explain(component, why, pins)
+    return Answer([f"{len(pins)} explained in replays/{part}/known.json. The next pass with that file counts them"], {"explained": pins})

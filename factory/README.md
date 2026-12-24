@@ -134,8 +134,8 @@ Each area answers for one part of the work. **It may use the areas above it in t
 ## The dark run
 
 `itl` is meant to take over what the older side does after a landing. In the dark run it already decides which pages to make again,
-which reviews have new evidence and can be requested, which job results somebody has to look at, which session logs the private archive
-has to have, and which number a new finding gets. **It records that and acts on nothing.**
+which reviews to request and from which inputs, which request a landed review answers, which job results somebody has to look at, which
+session logs the private archive has to have, and which number a new finding gets. **It records that and acts on nothing.**
 
 `python3 factory dark show` says how often both sides agree, where they differ and what is still missing before `itl` may take over.
 `python3 factory now` mentions the dark run only where it is set up, and asks for a person only if it stopped or if nobody has explained a difference.
@@ -145,6 +145,10 @@ has to have, and which number a new finding gets. **It records that and acts on 
   complete yet waits, and is asked about again with the next landing that has something for it.
 - **Every path through the rules was seen,** in a real case or a made-up one. `python3 lib/tools/replay.py break landings` changes the rules on
   purpose and lists what no case notices: page sizes, a lookup that is skipped, and words about rows of the job queue, which never land.
+- **Requests for reviews** come from the same rule and files as on the older side, so they have the same names. A refused result is asked
+  about again with whatever lands for its case next. The older side gives up on it after 20 tries.
+- **If a difference is right, say why** with `python3 factory dark explain PART ID --why TEXT`. The reason goes into `replays/PART/known.json`,
+  which has to be committed, and holds for exactly this difference.
 - **What it does is compared too,** not only what it decides: the logs with those that the archive confirmed, and the numbers with those
   on the main line. Generated pages are left out until it's decided whether they stay in Git.
 - **The rules run in a box** made by `bwrap`, with [`dark_box.py`](services/dark_box.py): no network, no other process, no home folder, no ledger. They can write to the journal and nowhere else.

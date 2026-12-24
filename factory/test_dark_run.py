@@ -1,5 +1,6 @@
 """The dark run of landings, in a made-up repository: the feed, the box, the comparison, and everything that can go wrong."""
 from collections import Counter
+import contextlib
 from datetime import datetime, timedelta, timezone
 import json
 import os
@@ -16,7 +17,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import ROOT  # noqa: E402
 from factory.base.problem import Problem  # noqa: E402
-from factory.base.refs import PREFIX  # noqa: E402
+from factory.base.refs import PREFIX, key  # noqa: E402
 from factory.commands import dark  # noqa: E402
 from factory.landing import commit_writer  # noqa: E402
 from factory.rules import findings  # noqa: E402
@@ -113,18 +114,20 @@ class Repository:
         return self.commit("record", json.dumps({"schema": schema, "version": 1, "kind": kind, "actor": {"kind": "unknown"}, "inputs": list(inputs),
                                                  "occurred": f"{datetime.now(timezone.utc):%Y-%m-%dT%H:%M:%S.000Z}", "data": data}))
 
-    def land(self, files: dict, *because, logs=()) -> None:
+    def land(self, files: dict, *because, logs=(), submission="", **evidence) -> str:
         self.landed += 1
-        before, request = self.tips["line"], {"submission": f"land/brief-{self.landed}/1", "attempt": f"attempt-{self.landed}"}
+        before, request = self.tips["line"], {"submission": submission or f"land/brief-{self.landed}/1", "attempt": f"attempt-{self.landed}"}
         for name, text in files.items():
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             (self.root / name).write_text(text)
         self.git("add", "-A")
         after = self.commit("line", f"Landing {self.landed}")
         asked = self.record("LandingRequested", *because, **request, candidate=after, before=before) if self.recording else None
-        landing = self.describe("CommitLanded", **request, candidate=after, before=before, after=after, evidence={"changedPaths": sorted(files), "bindings": [{"session": session, "sha256": log} for session, log in logs]})
+        landing = self.describe("CommitLanded", **request, candidate=after, before=before, after=after, evidence={
+            "changedPaths": sorted(files), "bindings": [{"session": session, "sha256": log} for session, log in logs], **evidence})
         if asked:
             self.record("CommitLanded", asked, **request, landing=landing, line=after)
+        return landing
 
 
 @unittest.skipUnless(able(), "needs itl and bwrap")
@@ -144,6 +147,10 @@ class Passes(unittest.TestCase):
         with mock.patch("sys.stderr"):
             dark_run.main()
         return dark_run.known()
+
+    def requests(self) -> dict:
+        """Each request for a review, and what became of it."""
+        return {row["event"]["id"]: row["command"]["state"] for row in dark_box.open_journal(self.at, "test").events(kind="PrepareReview")}
 
     def inside(self) -> list[str]:
         self.at.mkdir(parents=True, exist_ok=True)
@@ -228,8 +235,10 @@ class Passes(unittest.TestCase):
                 self.repo.land({findings.MAP: json.dumps({"numbered": {"VF-NEW-slow-start": "VF-001"}}), "verification/findings.md": "## VF-001: Slow start\n"})
             self.settle(id_, "finding-numbers", {"files": {findings.MAP: "x"} if new else {}, "revision": self.repo.tips["line"] if new else revision})
         for id_, evidence in self.pending("review-intake"):
-            with mock.patch("writer_reviews.register", return_value={"id": "x", "payload": {"source": writer.ref(PREFIX + "line")}, "generation": 1}):
+            try:
                 self.settle(id_, "review-intake", writer_reviews.intake(writer, json.loads(evidence)))
+            except commit_writer.WriterError as no:
+                self.settle(id_, "review-intake", {"state": "blocked", "reason": str(no)})
 
     def pending(self, worker: str) -> list:
         with self.writer.ledger() as ledger:
@@ -245,7 +254,7 @@ class Passes(unittest.TestCase):
     def settle(self, event: str, worker: str, answer: dict) -> None:
         with self.writer.ledger() as ledger:
             ledger.db.execute("UPDATE deliveries SET state=?,detail=? WHERE event=? AND consumer=?",
-                              ("waiting" if answer.get("state") == "waiting" else "done", json.dumps(answer), event, worker))
+                              (answer["state"] if answer.get("state") in ("waiting", "blocked") else "done", json.dumps(answer), event, worker))
 
     def counts(self, status: dict) -> list[tuple]:
         """Of landings and of evidence: all, the same, explained, unexplained, not finished on the older side."""
@@ -294,6 +303,7 @@ class Passes(unittest.TestCase):
                         "verification/results/undated/a/result.json": json.dumps(dict(job, status="passed"))})
         self.older_side()
         self.assertEqual(self.counts(self.run_pass()), [(7, 6, 0, 1, 0), (5, 3, 2, 0, 0)])
+        self.assertEqual([e["data"]["reason"] for e in self.events() if e["kind"] == "ReviewRefused"], ["copies-differ"] * 2)
         self.assertEqual(sum(e["kind"] == "JobReceiptObserved" and e["item"] == "job/a" for e in self.events()), 2)
         # A missing review with no matching explanation for its landing must remain visible.
         older = dark_run.older_side()
@@ -313,8 +323,12 @@ class Passes(unittest.TestCase):
             self.repo.land({CASE + "/plan.json": text})
         self.run_pass()
         first, waits, second, *more = (event for event in self.events() if event["item"] == "review/" + CASE)
-        self.assertEqual([(event["kind"], event["inputs"]) for event in more[:2]], [("ReviewReady", [first["id"]]), ("ReviewReady", [second["id"]])])
-        self.assertEqual([(event["kind"], event["inputs"]) for event in more[3:]], [("ReviewReady", [more[2]["id"]])])
+        names = [event["id"] for event in more if event["kind"] == "PrepareReview"]
+        self.assertEqual([(event["kind"], event["inputs"], event["data"].get("request")) for event in more], [
+            ("PrepareReview", [first["id"]], None), ("ReviewReady", [first["id"]], names[0]), ("ReviewReady", [second["id"]], names[0]),
+            ("ReviewEvidenceAvailable", second["inputs"][:0] + more[3]["inputs"], None),
+            ("PrepareReview", [more[3]["id"]], None), ("ReviewReady", [more[3]["id"]], names[1])])
+        self.assertEqual(self.requests(), {names[0]: "cancelled", names[1]: "recorded"})    # only the latest counts
 
         # A caller's comparison can be missing after the assessment itself is ready.
         case = CASE + "/assessments/a"
@@ -326,6 +340,50 @@ class Passes(unittest.TestCase):
         self.assertEqual(self.counts(self.run_pass())[1], (5, 5, 0, 0, 0))
 
     @cost("tool")
+    def test_reviews_are_requested_and_settled_as_on_the_older_side(self):
+        """The older side's own code makes the requests. Only the reviews are made up."""
+        def result(job: str) -> dict:
+            return {f"verification/results/{job}/result.json": json.dumps(
+                {"id": job, "status": "passed", "sourceCommit": "c" * 40, "outputs": [], "job": {"spec": {"labels": {"proof-case": [CASE]}}}})}
+
+        def both(*files: dict) -> tuple:
+            for file in files:
+                self.repo.land(file)
+                self.older_side()
+            status = self.run_pass()
+            self.assertIsNone(status.get("problem"))
+            return self.count(status["compared"]["reviews"]), self.count(status["compared"]["requests"])
+
+        def in_force() -> str:
+            name, = (name for name, state in self.requests().items() if state == "recorded")
+            return name
+
+        def published(name: str) -> dict:
+            landing = self.repo.land({CASE + "/review.json": json.dumps(name)}, submission="review/" + name)
+            with self.writer.ledger() as ledger, ledger.transaction():
+                ledger.answer(name, "completed", {"submission": "review/" + name, "revision": self.repo.tips["line"]})
+            return {"landing": landing, "line": self.repo.tips["line"]}
+        self.assertEqual(both({CASE + "/plan.json": "{}"}), ((2, 2, 0, 0, 0), (1, 1, 0, 0, 0)))
+        there = published(name := in_force())
+        self.assertEqual((both({})[1], self.requests()), ((1, 1, 0, 0, 0), {name: "completed"}))
+        # Another attempt finds the review there already. That settles nothing a second time.
+        late, line = {"submission": "review/" + name, "attempt": "late"}, there["line"]
+        self.repo.record("SubmissionSatisfied", self.repo.record("LandingRequested", **late, candidate=line, before=line), **late, **there)
+        self.assertEqual(both({CASE + "/plan.json": "{ }"})[1], (2, 2, 0, 0, 0))
+        self.assertEqual(sum(event["kind"] == "ReviewSettled" for event in self.events()), 1)
+        # A review for a plan that has changed since would be a difference.
+        name = in_force()
+        self.repo.land({CASE + "/plan.json": "{  }"})
+        published(name)
+        self.assertEqual(both({})[1], (3, 2, 0, 1, 0))
+        self.assertEqual([row["what"] for row in dark_run.known()["compared"]["requests"]["unexplained"]], [["current: null → false"]])
+        # The second result alone would make a review without the first, so both sides refuse it.
+        self.assertEqual(both(result("a"), result("b")), ((6, 6, 0, 0, 0), (3, 2, 0, 1, 0)))
+        self.assertEqual([event["data"]["jobs"] for event in self.events() if event["kind"] == "ReviewRefused"], [["a"]])
+        # With a new plan it can count. The older side doesn't ask again once it has given up, and that shows.
+        self.assertEqual(both({CASE + "/plan.json": "{   }"})[1], (4, 1, 0, 2, 1))
+
+    @cost("tool")
     def test_another_form_starts_a_journal_of_its_own(self):
         """Otherwise older landings would lack what the rules now say about each, and all of them would differ."""
         self.run_pass()
@@ -333,18 +391,26 @@ class Passes(unittest.TestCase):
         self.run_pass()
         self.assertTrue((self.at / "older").exists())
         with mock.patch.object(dark_box, "FORM", 0):
+            with mock.patch.object(shutil, "rmtree", side_effect=PermissionError("journal busy")):
+                self.assertIn("journal busy", self.run_pass()["problem"])
+            self.assertTrue((self.at / "older").exists())
             self.assertNotIn("problem", self.run_pass())
             self.assertEqual(((self.at / "older").exists(), len(self.events()) > 0), (False, True))
 
     @cost("tool")
     def test_the_version_speaks_for_all_code_that_a_rule_uses(self):
         """A rule that loads something of ours later could otherwise run changed code under the name of the landed one."""
-        late = "import sys\nfrom pathlib import Path\nfrom factory.services import dark_box\ndark_box.REPO = Path(sys.argv[2])\n" \
-               "def decide(work, files): import retired; return 0\ndark_box.decide = decide\n" \
+        late = "import sys\nfrom pathlib import Path\nfrom factory.services import dark_box\ndark_box.REPO, rule = Path(sys.argv[2]), dark_box.decided\n" \
+               "def decided(*given):\n    if sum(1 for _ in given[2].waiting): import retired\n    return rule(*given)\ndark_box.decided = decided\n" \
                "try: dark_box.in_the_box(Path(sys.argv[1]))\nexcept Exception as no: print(no)"
         self.at.mkdir(parents=True)
+        self.repo.land({"notes.md": "d"})
         done = subprocess.run(dark_run.box(self.at, sys.executable, "-c", late, str(self.at), str(self.repo.root)), capture_output=True, text=True)
         self.assertRegex(done.stdout, "a rule loaded .*retired.py.* after the version was named", done.stderr)
+        # What it decided then isn't recorded, and the next pass decides it again. What came before stays.
+        decided = sum(event["kind"] == "FollowUpDecided" for event in self.events())
+        self.assertEqual((decided, self.run_pass().get("problem")), (4, None))
+        self.assertEqual(sum(event["kind"] == "FollowUpDecided" for event in self.events()), 5)
 
     @cost("tool")
     def test_the_effects_of_a_landing_are_compared_too(self):
@@ -456,11 +522,11 @@ class Passes(unittest.TestCase):
         dark_box.feed(work)
         follows, asked = dark_box.follows, []
 
-        def fails(files, landing):
+        def fails(files, landing, event):
             asked.append(landing["data"]["line"])
             if len(asked) == 2:
                 raise KeyError("a rule's mistake")
-            return follows(files, landing)
+            return follows(files, landing, event)
         with mock.patch.object(dark_box, "follows", fails), self.assertRaises(Problem) as no:
             dark_box.decide(work, Files(self.repo.root))
         self.assertIn(f"{asked[1][:12]}. KeyError: \"a rule's mistake\"", str(no.exception))
@@ -469,7 +535,7 @@ class Passes(unittest.TestCase):
         for field in ("line", "submission", "attempt"):
             wrong = {**landing, "data": {**landing["data"], field: "0" * 40}}
             with self.subTest(field=field), self.assertRaisesRegex(Problem, "descriptor disagree"):
-                list(follows(Files(self.repo.root), wrong))
+                dark_box.descriptor(Files(self.repo.root), wrong)
         # Never let a second event overwrite the first comparison under the same descriptor.
         duplicate = {**landing, "id": "second"}
         both = mock.Mock()
@@ -484,17 +550,60 @@ class Passes(unittest.TestCase):
             dark_run.answers(both)
 
 
+class Settled(unittest.TestCase):
+    """Which request a landed review answers, without a journal."""
+
+    def setUp(self):
+        self.reviews = dark_box.Reviews(mock.Mock(**{"events.return_value": []}))
+        for case in "ab":
+            for name in ("older", "latest"):
+                self.reviews.keep(f"review/{case}", key([case, name]), "recorded", {"plan": "p", "registration": "r", "jobs": []})
+
+    def answered(self, *names: str, cases="ab") -> list:
+        """The requests that a batch with reviews of these names answers. It brings one review for each of the CASES."""
+        reviews = {"review/" + name: "d" * 64 for name in names}
+        event = {"submission": "review-batch/" + key(sorted(reviews)), "before": "1" * 40, "after": "2" * 40,
+                 "evidence": {"preparedReviews": reviews, "changedPaths": [f"{case}/review.json" for case in cases]}}
+        with mock.patch("factory.rules.review_inputs.outdated", return_value=None):
+            changes = self.reviews.settle(None, {"id": "landed"}, event)
+        return sorted(change["answer"]["command"] for change in changes if "answer" in change)
+
+    def test_a_batch_answers_the_request_of_each_name(self):
+        both = sorted([key(["a", "latest"]), key(["b", "older"])])
+        self.assertEqual((self.answered(*both), self.answered(*both)), (both, []))    # and only once
+
+    def test_a_name_that_older_code_gave_stands_for_the_one_case_that_is_left(self):
+        self.assertEqual(self.answered(key(["a", "latest"]), "f" * 64), sorted([key(["a", "latest"]), key(["b", "latest"])]))
+
+    def test_nobody_guesses_between_two_names(self):
+        self.assertEqual(self.answered("e" * 64, "f" * 64, cases="a"), [])
+        self.assertEqual(self.answered("e" * 64, "f" * 64), [])
+
+    def test_a_request_can_be_satisfied_by_a_batch_that_landed_before(self):
+        names = ["review/" + name * 64 for name in "ef"]
+        batch = {"schema": dark_box.OLDER, "kind": "CommitLanded", "submission": "review-batch/" + key(names), "attempt": "1", "after": "2" * 40,
+                 "evidence": {"preparedReviews": dict.fromkeys(names, "d" * 64)}}
+        asked = {"kind": "SubmissionSatisfied", "data": {"submission": names[0], "attempt": "2", "landing": "3" * 40, "line": "2" * 40}}
+        for change, wrong in (({}, False), ({"attempt": "2"}, True), ({"kind": "LandingRefused"}, True), ({"after": "4" * 40}, True),
+                              ({"submission": "commit/x", "evidence": {}}, True)):
+            files = mock.Mock(**{"call.return_value": b"\n\n" + json.dumps(batch | change).encode()})
+            with self.subTest(change), self.assertRaisesRegex(Problem, "descriptor disagree") if wrong else contextlib.nullcontext():
+                self.assertIsNone(dark_box.descriptor(files, asked))
+
+
 class Words(unittest.TestCase):
     """What people see, without a journal."""
-    STATUS = {"at": NOW.isoformat(), "last": NOW.isoformat(), "live": 3, "briefs": 1, "broughtIn": 2, "compared": {
-        "landings": {"all": 1500, "same": 1490, "explained": {"Old code.": 10}, "unexplained": [], "waiting": 0},
-        "reviews": {"all": 300, "same": 298, "explained": {}, "unexplained": [], "waiting": 2},
-        **{name: {"all": 9, "same": 9, "explained": {}, "unexplained": [], "waiting": 0} for name in ("uploads", "numbers")}}}
+    FINE = {"all": 9, "same": 9, "explained": {}, "unexplained": [], "waiting": 0, "ahead": []}
+    STATUS = {"at": NOW.isoformat(), "last": NOW.isoformat(), "live": 3, "briefs": 1, "broughtIn": 2, "form": dark_box.FORM, "compared": {
+        **dict.fromkeys(dark_run.COMPARED, FINE),
+        "landings": FINE | {"all": 1500, "same": 1490, "explained": {"Old code.": 10}},
+        "reviews": FINE | {"all": 300, "same": 298, "waiting": 2, "ahead": [{"id": "ahead-1", "pin": "p1"}, {"id": "ahead-2", "pin": "p2"}]}}}
+    DIFFERS = {"id": "d" * 64, "pin": "p3", "line": "a" * 40, "what": ["x"]}
 
     def test_it_asks_for_a_person_only_if_something_is_wrong(self):
         cases = [({}, "1,500 landings decided beside the older side, no unexplained difference"),
                  ({"problem": "a new kind"}, "needs a person: the dark run stopped: a new kind."),
-                 ({"compared": {**self.STATUS["compared"], "reviews": {**self.STATUS["compared"]["reviews"], "unexplained": [{"line": "a" * 40, "what": ["x"]}]}}},
+                 ({"compared": {**self.STATUS["compared"], "reviews": {**self.STATUS["compared"]["reviews"], "unexplained": [self.DIFFERS]}}},
                   "needs a person: the dark run gives 1 answer(s) that differ"),
                  ({"at": (NOW - timedelta(minutes=11)).isoformat()}, "needs a person: no dark run since 11:49Z."),
                  ({"at": (NOW + timedelta(days=1)).isoformat()}, "1,500 landings decided")]    # the clock was set back since
@@ -507,13 +616,46 @@ class Words(unittest.TestCase):
             self.assertIn("  1 history: not yet", dark.said({**self.STATUS, **change}, NOW))
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(dark_run, "folder", return_value=Path(folder)):
             self.assertIsNone(dark_run.known())
+            broken = [self.STATUS["compared"] | {"reviews": self.STATUS["compared"]["reviews"] | bad} for bad in (
+                {"ahead": 1}, {"ahead": [{"id": "open"}]}, {"unexplained": [{**self.DIFFERS, "pin": None}]})]
             for data in ("{", "[]", "{}", '{"at":"2026-12-23","landings":1}', json.dumps(self.STATUS | {"code": None}),
-                         json.dumps({**self.STATUS, "compared": {"reviews": {}, "landings": {}}})):
+                         *(json.dumps({**self.STATUS, "compared": compared}) for compared in ({"reviews": {}, "landings": {}}, *broken))):
                 (Path(folder) / "status.json").write_text(data)
                 status = dark_run.known()
                 self.assertIn("cannot read", dark.line(status, NOW)[0])
                 self.assertIn("  1 history: not yet", dark.said(status, NOW))
         self.assertLessEqual(len([line for line in dark.said(self.STATUS, NOW) if not line.startswith("explained")]), 15)
+
+    def test_explaining_a_missing_review_never_excuses_a_different_answer_for_its_case(self):
+        import replay
+        mine = {name: {} for name in dark_run.COMPARED}
+        older = {name: (mock.Mock(WATCH=[], still_open=lambda *_: 0, brief_count=lambda *_: 0), {}) for name in mine}
+        for name in ("paired", "new", "newer"):
+            mine["reviews"][name] = {"about": CASE, "answer": {"waitsFor": None}}
+        older["reviews"][1]["paired"] = "prior", "a" * 40, {"waitsFor": "more evidence"}
+        pins, found = {}, []
+        with (mock.patch.object(dark_run, "answers", return_value=(mine, set(), None)),
+              mock.patch.object(replay, "known", return_value={"Only itl saw this.": pins})):
+            for _ in range(3):    # each time somebody explains one more
+                now = dark_run.compare(None, older)["compared"]["reviews"]
+                found.append((now["waiting"], [row["id"] for row in now["ahead"]], sum(now["explained"].values()), [row["id"] for row in now["unexplained"]]))
+                pins |= {row["id"]: row["pin"] for row in now["ahead"][:1]}
+        self.assertEqual(found, [(3, ["new", "newer"], 0, []), (2, ["newer"], 1, []), (0, [], 2, ["prior"])])
+
+    def test_a_person_explains_exactly_the_differences_that_they_name(self):
+        import replay
+        from factory.run import Refused
+        self.enterContext(mock.patch.object(dark_run, "known", return_value={**self.STATUS, "compared": {
+            **self.STATUS["compared"], "reviews": {**self.STATUS["compared"]["reviews"], "unexplained": [self.DIFFERS]}}}))
+        with mock.patch.object(replay, "explain") as explain:
+            dark.explain("reviews", "dddd", "ahead-2", why="Because.")
+        self.assertEqual((explain.call_args.args[0].name, *explain.call_args.args[1:]), ("reviews", "Because.", {"d" * 64: "p3", "ahead-2": "p2"}))
+        for part, ids, why, said in (("reviews", ["ahead"], "Because.", "2 open differences"), ("reviews", ["zz"], "Because.", "no open differences"),
+                                     ("landings", ["dddd"], "Because.", "no open differences"), ("reviews", [], "Because.", "give the IDs"),
+                                     ("reviews", ["dddd"], " ", "give the IDs"), ("jobs", ["dddd"], "Because.", "compares no jobs")):
+            with self.subTest(said), mock.patch.object(replay, "explain") as explain, self.assertRaisesRegex(Refused, said):
+                dark.explain(part, *ids, why=why)
+            explain.assert_not_called()
 
     def test_a_landing_counts_as_live_only_if_landed_rules_of_today_decided_it_soon(self):
         at = NOW.timestamp()

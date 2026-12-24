@@ -33,10 +33,11 @@ from factory.services.dark_box import SENTENCES, git, open_journal, program, tol
 from factory.words import when
 
 LATE, LIVE = timedelta(minutes=10), timedelta(hours=1)
-COMPARED = ("landings", "reviews", "uploads", "numbers")    # the replays that both sides have an answer for
+COMPARED = ("landings", "reviews", "requests", "uploads", "numbers")    # the replays that both sides have an answer for
 NO_ANSWER = {"landings": "A person settled it in the ledger, so there is no answer to compare.",
              "uploads": "A person settled it in the ledger, so there is no list of logs to compare.",
              "numbers": "A person settled it in the ledger, so there are no numbers to compare.",
+             "requests": "Somebody asked the older side for this review directly, and nobody recorded that.",
              "reviews": "The older side gave up while requesting the review, or a review had the evidence already. So it has no answer."}
 NOT_OURS = "Only the older side has this evidence. That is part of the difference about its landing."
 
@@ -51,6 +52,8 @@ def known() -> dict | None:
         status = json.loads((folder() / "status.json").read_bytes())
         if not isinstance(status, dict) or not datetime.fromisoformat(status["at"]).tzinfo:
             raise ValueError("invalid timestamp")
+        if status.get("form") != dark_box.FORM:
+            return {"at": status["at"], "problem": status.get("problem") or "its rules say more than those of the last pass. The next one starts a new journal"}
         if not isinstance(status.get("code", ""), str):
             raise ValueError("invalid code revision")
         compared = status.get("compared", {})
@@ -64,7 +67,8 @@ def known() -> dict | None:
                     or not isinstance(explained, dict) or any(type(n) is not int for n in explained.values())
                     or not isinstance(unexplained, list)
                     or any(not isinstance(row["line"], str) or not isinstance(row["what"], list)
-                           or not all(isinstance(s, str) for s in row["what"]) for row in unexplained)):
+                           or not all(isinstance(s, str) for s in row["what"]) for row in unexplained)
+                    or any(not isinstance(row[name], str) for row in [*unexplained, *result["ahead"]] for name in ("id", "pin"))):
                 raise ValueError("invalid comparison")
         return status
     except FileNotFoundError:
@@ -97,7 +101,7 @@ def box(at: Path, *words: str) -> list[str]:
 def answers(work) -> tuple[dict, set, float | None]:
     """What the journal says about each landing, its logs and each piece of evidence, in the form of the replays and by what the
     ledger calls it. And the requests of private commits that are over."""
-    landings, uploads, numbers, evidence, private, over = {}, {}, {}, {}, set(), set()
+    landings, uploads, numbers, evidence, made, requests, private, over = {}, {}, {}, {}, {}, {}, set(), set()
     began = None
     for row in work.events():
         if began is None:
@@ -116,7 +120,7 @@ def answers(work) -> tuple[dict, set, float | None]:
             private.add(data["attempt"])
         elif kind == "SubmissionSatisfied":
             over.add(data["attempt"])
-        elif kind == "FollowUpDecided":
+        elif kind == "FollowUpDecided" and cause in landings:    # a request that was satisfied already has one too
             landings[cause] |= {"at": row["recorded"]["at"] / 1000, "code": row["recorded"].get("code")}
         elif kind == "ProjectionRequested":
             landings[cause]["answer"]["projections"].append(item)
@@ -125,6 +129,15 @@ def answers(work) -> tuple[dict, set, float | None]:
             evidence[event["id"]] = {"key": of_evidence(data["line"], item, data), "about": item}
         elif kind == "ReviewReady":
             evidence[cause]["answer"] = {"waitsFor": None, "member": None}
+        elif kind == "ReviewRefused":
+            evidence[cause]["answer"] = {"waitsFor": data["reason"], "member": None}
+        elif kind == "PrepareReview":
+            made[event["id"]] = {"plan": data["plan"], "registration": data["registration"], "receipts": data["jobs"]}
+            if row["command"]["state"] == "recorded":
+                requests[event["id"]] = {"key": event["id"], "about": event["id"], "answer": made[event["id"]] | {"published": False}}
+        elif kind == "ReviewSettled":
+            wrong = {} if data["current"] else {"current": False}    # the older side publishes no such review
+            requests[event["id"]] = {"key": data["named"], "about": data["named"], "answer": next(made[name] for name in event["inputs"] if name in made) | {"published": True} | wrong}
         elif kind == "ReviewWaiting":
             if data["reason"] == "case-missing":
                 sentence = "awaiting canonical case " + item
@@ -143,7 +156,8 @@ def answers(work) -> tuple[dict, set, float | None]:
         raise Problem("review evidence has no recorded decision. Check the journal and the rebuild instructions in factory/README.md")
     if undecided := [row for row in landings.values() if not row["at"]]:
         raise Problem(f"{len(undecided)} landing(s) are in the journal and nobody decided what follows")
-    by_key = {name: {row["key"]: row for row in rows.values()} for name, rows in (("landings", landings), ("uploads", uploads), ("numbers", numbers), ("reviews", evidence))}
+    by_key = {name: {row["key"]: row for row in rows.values()} for name, rows in (
+        ("landings", landings), ("uploads", uploads), ("numbers", numbers), ("reviews", evidence), ("requests", requests))}
     return by_key, private & over, began
 
 
@@ -158,6 +172,7 @@ def of_evidence(line: str, case: str, data: dict) -> tuple:
 
 def older_side() -> dict:
     """What the ledger says now, for each component of the replays: the landings and the evidence that the older side has finished with."""
+    from factory.rules import review_inputs
     import replay
     found = {}
     for component in replay.components(COMPARED):
@@ -165,8 +180,11 @@ def older_side() -> dict:
         for event, answer in component.recorded(dark_box.REPO):
             if answer and "jobs" in answer:    # the journal says why somebody has to look, not the text for them
                 answer["jobs"] = {job: [[seen["reason"], seen["level"]] for seen in all_] for job, all_ in answer["jobs"].items()}
+            if answer and event.get("asked") is False:    # no request came of it
+                answer = {"waitsFor": word, "member": None} if (word := review_inputs.refusal(answer["waitsFor"])) else None
             line = event.get("after") or event["revision"]
-            found[component.name][1][event.get("descriptor") or (of_evidence(line, event["case"], event) if "case" in event else line)] = event["id"], line, answer
+            key = event.get("descriptor") or event.get("request") or (of_evidence(line, event["case"], event) if "case" in event else line)
+            found[component.name][1][key] = event["id"], line, answer
     return found
 
 
@@ -178,26 +196,30 @@ def compare(work, older: dict) -> dict:
     for name in COMPARED:
         ours, (component, theirs) = mine[name], older[name]
         explained = {(id_, pin): why for why, group in replay.known(component).items() for id_, pin in group.items()}
-        # Until the older side has seen all evidence for a case, it can still wait where we no longer do.
-        behind = {row["about"] for key, row in ours.items() if key not in theirs}
-        same, reasons, unexplained = 0, Counter(), []
+        alone = {key: (key if isinstance(key, str) else json.dumps(key), replay.agreement(None, row["answer"])) for key, row in ours.items() if key not in theirs}
+        same, reasons, unexplained = 0, Counter(explained[one] for one in alone.values() if one in explained), []
+        # Until the older side has seen all evidence for a case, it can still wait where we no longer do. So nothing of the case is compared.
+        ahead = {key: one for key, one in alone.items() if one not in explained}
+        behind, waiting = {ours[key]["about"] for key in ahead}, len(ahead)
         for key, (id_, line, old) in theirs.items():
             new = ours.get(key)
             if new and new["about"] in behind:
+                waiting += 1
                 continue
             # Only a difference already reported at the landing can account for a missing review.
             if name == "landings" and old and new:
                 omitted.update(subject(line, r["case"], r) for r in old["reviews"] if r not in new["answer"]["reviews"])
-            if (new and old is None) or (not new and name == "reviews" and key[0] in omitted):
+            if old is None and (new or name == "requests") or (not new and name == "reviews" and key[0] in omitted):
                 reasons[NO_ANSWER[name] if old is None else NOT_OURS] += 1
             elif new and replay.same(old, new["answer"]):
                 same += 1
-            elif new and (why := explained.get((id_, replay.agreement(old, new["answer"])))):
+            elif why := explained.get((id_, pin := replay.agreement(old, new and new["answer"]))):
                 reasons[why] += 1
             else:
-                unexplained.append({"id": id_, "line": line, "what": replay.difference(old, new["answer"]) if new else ["only the older side has an answer"]})
+                unexplained.append({"id": id_, "line": line, "pin": pin,
+                                    "what": replay.difference(old, new["answer"]) if new else ["only the older side has an answer"]})
         compared[name] = {"all": len(ours.keys() | theirs.keys()), "same": same, "explained": dict(reasons.most_common()), "unexplained": unexplained,
-                          "waiting": sum(row["about"] in behind for row in ours.values())}
+                          "waiting": waiting, "ahead": [{"id": id_, "pin": pin} for id_, pin in ahead.values()]}
     landings, component = mine["landings"].values(), older["landings"][0]
     fresh = live(landings, {rules for component, _ in older.values() for rules in component.WATCH}, began)
     return {"compared": compared, "broughtIn": component.still_open(dark_box.REPO, brought_in),
@@ -222,7 +244,7 @@ def one_pass(here: Path, before: dict) -> dict:
     """Look whether anything is new or still open. If so, let the box catch up, and compare."""
     at = here / "journal"
     refs = git("for-each-ref", "--format=%(objectname)", *(PREFIX + name for name in ("line", "journal", "record"))).split()
-    status = {**before, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "refs": refs, "form": dark_box.FORM}
+    status = {**before, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "refs": refs}
     open_ = before.get("problem") or any(found["waiting"] or found["unexplained"] for found in before.get("compared", {}).values())
     # A rebuild can stop just after recreating the directory, before the new status is saved.
     if at.is_dir() and before.get("journalModified") == at.stat().st_mtime_ns and (before.get("refs"), before.get("form")) == (refs, dark_box.FORM) and not open_:
@@ -232,6 +254,8 @@ def one_pass(here: Path, before: dict) -> dict:
         if at.exists() and before.get("form") != dark_box.FORM:
             shutil.rmtree(at)
         at.mkdir(exist_ok=True)
+        # A failed replacement must leave the old form due for replacement on the next pass.
+        status["form"] = dark_box.FORM
         older = older_side()
         done = subprocess.run(box(at, sys.executable, "-m", "factory.services.dark_box", str(at), str(dark_box.REPO)),
                               capture_output=True, text=True, stdin=subprocess.DEVNULL)

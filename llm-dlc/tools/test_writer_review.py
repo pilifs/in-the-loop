@@ -18,6 +18,7 @@ from factory.older.sync_commands.writer import submit
 from test_writer_workflows import Outage
 from factory.landing import writer_effects
 from factory.landing import writer_outputs
+from factory.rules import review_inputs
 import writer_projections
 import writer_reviews
 
@@ -33,7 +34,7 @@ class PublishedReviews(unittest.TestCase):
         self.assertIsNone(writer_reviews.selector_version(ordinary))
         version = writer_reviews.selector_version(selector)
         self.assertEqual(version, writer_reviews.selector_version(selector))
-        with mock.patch.object(writer_reviews, "HANDLER", "another-version"):
+        with mock.patch.object(review_inputs, "HANDLER", "another-version"):
             self.assertNotEqual(version, writer_reviews.selector_version(selector))
             self.assertIsNone(writer_reviews.selector_version(ordinary))
 
@@ -138,6 +139,18 @@ class PublishedReviews(unittest.TestCase):
         host = Outage(self, baseline_files=files, checkpoint_baseline=False)
         writer = host.authority
         commands = [writer_reviews.register(writer, pair, {}) for pair in pairs]
+        # An existing command already has its digest. Only a fresh issue needs it from the snapshot.
+        read = review_inputs.read
+        def incomplete(path):
+            snapshot = read(path)
+            snapshot.pop("inputSha256", None)
+            return snapshot
+
+        with mock.patch.object(review_inputs, "read", side_effect=incomplete):
+            self.assertEqual(writer_reviews.register(writer, pairs[0], {})["id"], commands[0]["id"])
+            with mock.patch.object(writer, "mode", return_value={"mode": "paused"}), \
+                    self.assertRaisesRegex(writer_reviews.WriterError, "stale review inputs"):
+                writer_reviews.register(writer, pairs[0], {})
         original, publish = writer_reviews._prepare, writer_outputs.publish
 
         def one_bad_case(authority, ledger, event, before):

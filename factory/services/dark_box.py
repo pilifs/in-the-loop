@@ -10,19 +10,21 @@ from __future__ import annotations
 from collections import defaultdict
 import functools
 import hashlib
+import importlib
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 
 from factory import ROOT
 from factory.base.problem import Problem
 from factory.base.refs import PREFIX
 
 KINDS = ROOT / ".itl/events/landings.toml", Path(__file__).with_name("dark-run.toml")    # the second has what only this journal has
-FORM = 2
+FORM = 3
 WORKER, FEED = "follow-up", "feed/landings"
 BATCH = 60    # entries of the feed in one request
 OLDER, NEWER = "itl-commit-writer/v1", "itl-landing-record/v1"    # the formats that the feed can read
@@ -80,9 +82,10 @@ def prepare(at: Path) -> None:
             raise Problem(f"`{Path(words[0]).name} {' '.join(words[1:4])}` says: {' '.join((done.stdout + done.stderr).split())[:300]}")
 
 
-def loaded() -> set[Path]:
-    """The files of our code that this process uses."""
-    return {Path(m.__file__) for m in list(sys.modules.values()) if getattr(m, "__file__", None) and Path(m.__file__).is_relative_to(ROOT)}
+def ours(names) -> set[Path]:
+    """The files of our code among these loaded modules."""
+    files = (getattr(sys.modules[name], "__file__", None) for name in list(names))
+    return {Path(file) for file in files if file and Path(file).is_relative_to(ROOT)}
 
 
 def version() -> str:
@@ -90,7 +93,7 @@ def version() -> str:
     from factory.rules import files, reviews
     from git_objects import git_blob_id
     line = git("rev-parse", PREFIX + "line")
-    mine = {path.relative_to(ROOT).as_posix(): git_blob_id(path.read_bytes(), len(line)) for path in loaded().union(KINDS)}
+    mine = {path.relative_to(ROOT).as_posix(): git_blob_id(path.read_bytes(), len(line)) for path in ours(sys.modules).union(KINDS)}
     landed = {name: blob for name, (_, _, blob) in reviews.entries(files.Files(REPO), line, mine)}
     return line[:12] + ("" if landed == mine else "-changed")
 
@@ -135,7 +138,7 @@ def from_journal(oid: str, said: dict) -> list:
     return [record(asked, "LandingRequested", 1, item, {name: said[name] for name in ("submission", "attempt", "candidate", "before")},
                    actor=agent("unknown", said["producer"], known="stated") if said.get("producer") else UNKNOWN, inputs=[]),
             record("landed/" + oid, said["kind"], 1, item, dict(submission=said["submission"], attempt=said["attempt"], landing=oid, line=said["after"]),
-                   actor=UNKNOWN, inputs=[asked], consumers=workers(said["kind"]))]
+                   actor=UNKNOWN, inputs=[asked], consumers=workers(said["kind"], said["submission"]))]
 
 
 def from_record(oid: str, said: dict, names: set[str]) -> list:
@@ -143,12 +146,13 @@ def from_record(oid: str, said: dict, names: set[str]) -> list:
     from itl_work import record, there
     data = said["data"]
     return [record(oid, said["kind"], said["version"], "landing/" + data["submission"] if "submission" in data else "landing-record", data,
-                   actor=said["actor"], occurred=said.get("occurred"), consumers=workers(said["kind"]),
+                   actor=said["actor"], occurred=said.get("occurred"), consumers=workers(said["kind"], data.get("submission", "")),
                    inputs=[there("landing-record", cause) if isinstance(cause, str) and cause not in names else cause for cause in said["inputs"]])]
 
 
-def workers(kind: str) -> list[str]:
-    return [WORKER] if kind == "CommitLanded" else []
+def workers(kind: str, submission: str) -> list[str]:
+    """A review that is on the main line already lands nothing, but its request has its answer then."""
+    return [WORKER] if kind == "CommitLanded" or kind == "SubmissionSatisfied" and submission.startswith(("review/", "review-batch/")) else []
 
 
 def identity(*parts) -> str:
@@ -167,15 +171,27 @@ def feed(work) -> int:
     return len(rows)
 
 
-def follows(files, landing: dict):
+def descriptor(files, landing: dict) -> dict | None:
+    """What the commit writer wrote down about the landing. None if an earlier one had answered the request already."""
+    data = landing["data"]
+    event = json.loads(files.call("cat-file", "commit", data["landing"]).partition(b"\n\n")[2])
+    if event.get("schema") == OLDER and event.get("after") == data["line"]:
+        same = event.get("submission") == data["submission"]
+        if same and event.get("kind") == landing["kind"] and event.get("attempt") == data["attempt"]:
+            return event
+        if (landing["kind"] == "SubmissionSatisfied" and event.get("kind") in ("CommitLanded", "SubmissionSatisfied")
+                and event.get("attempt") and event["attempt"] != data["attempt"]):
+            # As in Authority.receipt, an earlier batch can also answer one of its members.
+            from factory.landing.commit_writer import review_aliases
+            if same or data["submission"] in review_aliases(event["submission"], event["evidence"]):
+                return None
+    raise Problem("the landing record and its Git descriptor disagree")
+
+
+def follows(files, landing: dict, event: dict):
     """What the rules say follows from a landing: kind, item and facts of each event."""
     from factory.rules import findings, landings
     data = landing["data"]
-    event = json.loads(files.call("cat-file", "commit", data["landing"]).partition(b"\n\n")[2])
-    if (event.get("schema") != OLDER or event.get("kind") != "CommitLanded"
-            or event.get("after") != data["line"] or event.get("submission") != data["submission"]
-            or event.get("attempt") != data["attempt"]):
-        raise Problem("the landing record and its Git descriptor disagree")
     line, paths = {"line": event["after"]}, event["evidence"].get("changedPaths", [])
     reviews, pages, unclear = landings.wanted(files, event)
     for page in sorted(pages):
@@ -193,56 +209,121 @@ def follows(files, landing: dict):
         yield "JobReceiptObserved", "job/" + receipt.job, line | {"receipt": receipt.digest, "reasons": [{k: o[k] for k in ("reason", "level")} for o in seen]}
 
 
-def request(files, line: str, evidence: dict):
-    """Whether a review can be requested with this evidence, as the main line stands after a landing. Kind and facts of the answer."""
-    from factory.rules import reviews
-    found = reviews.ready(files, line, evidence["data"] | {"case": evidence["item"].removeprefix("review/")})
-    if "state" not in found:
-        return "ReviewReady", {"line": line}
-    if found["reason"] == "awaiting canonical comparison":
-        return "ReviewWaiting", {"line": line, "reason": "caller-missing", "missing": "comparison.json"}
-    if found["reason"].startswith("awaiting canonical case "):
-        return "ReviewWaiting", {"line": line, "reason": "case-missing", "missing": found["member"]}
-    return "ReviewWaiting", {"line": line, "reason": WORDS[found["reason"]]}
-
-
-def tell(cause: str, kind: str, item: str, data: dict):
-    """The event that says what was decided because of another one. The same decision always has the same ID."""
+def tell(cause: str, kind: str, item: str, data: dict, *also: str):
+    """The event that says what was decided because of another one, and what it is ALSO based on. The same decision always has the same ID."""
     from itl_work import record, service
-    return record(identity(kind, cause, item, data), kind, 1, item, data, actor=service("dark-run"), inputs=[cause])
+    return record(identity(kind, cause, item, data), kind, 1, item, data, actor=service("dark-run"), inputs=[cause, *also])
 
 
-def decided(files, landing: dict, waiting: dict) -> list:
-    """The events that say what follows from a landing. Evidence that is WAITING is asked about again once there is more for its case."""
-    facts = [tell(landing["id"], *found) for found in follows(files, landing)]
-    line, evidence = landing["data"]["line"], defaultdict(list)
-    for new in (fact["record"] for fact in facts):
-        if new["kind"] == "ReviewEvidenceAvailable":
-            evidence[new["item"]].append(new)
-    for case, new in evidence.items():
-        asked, waiting[case] = waiting.pop(case, []) + new, []
-        for one in asked:
-            kind, answer = request(files, line, one)
-            facts.append(tell(one["id"], kind, case, answer))
-            if kind == "ReviewWaiting":
-                waiting[case].append(one)
-    return [*facts, tell(landing["id"], "FollowUpDecided", landing["item"], {"line": line, "follows": len(facts)})]
+class Reviews:
+    """What is open about reviews: for each case the evidence that waits for more, and its requests, the one in force last."""
+
+    def __init__(self, work):
+        ready = {row["event"]["inputs"][0] for row in work.events(kind="ReviewReady")}
+        self.waiting, self.requests = defaultdict(list), defaultdict(list)
+        for event in (row["event"] for row in work.events(kind="ReviewEvidenceAvailable")):
+            if event["id"] not in ready:
+                self.waiting[event["item"]].append(event)
+        for row in work.events(kind="PrepareReview"):
+            event = row["event"]
+            self.keep(event["item"], event["id"], row["command"]["state"], event["data"])
+
+    def keep(self, case: str, name: str, state: str, data: dict) -> None:
+        self.requests[case].append({"id": name, "state": state, "plan": data["plan"], "registration": data["registration"], "receipts": data["jobs"]})
+
+    def ask(self, files, line: str, evidence: list) -> list:
+        """Whether a review can be requested now with new EVIDENCE, as the main line stands after a landing. What still waits for its
+        case is asked about again once there is more for that case."""
+        by_case, changes = defaultdict(list), []
+        for new in evidence:
+            by_case[new["item"]].append(new)
+        for case, new in by_case.items():
+            asked, self.waiting[case] = self.waiting.pop(case, []) + new, []
+            for one in asked:
+                more, waits = self.request(files, line, one)
+                changes += more
+                if waits:
+                    self.waiting[case].append(one)
+        return changes
+
+    def request(self, files, line: str, evidence: dict) -> tuple[list, bool]:
+        """What this evidence leads to, and whether it has to wait."""
+        from factory.rules import review_inputs, reviews
+        from itl_work import answer, issue, service
+        item, rows = evidence["item"], self.requests[evidence["item"]]
+        found = reviews.ready(files, line, evidence["data"] | {"case": item.removeprefix("review/")})
+        if "state" in found:
+            return [tell(evidence["id"], "ReviewWaiting", item, {"line": line} | why(found))], True
+        try:
+            with tempfile.TemporaryDirectory() as home:
+                name, _, asks = review_inputs.request(files, line, found["pair"], {"jobs": found["jobs"]}, Path(home))
+            known = any(row["id"] == name for row in rows)    # it would be made from the same inputs
+            if rows and not known and (missing := review_inputs.lost(rows[-1], asks)):
+                raise review_inputs.Refused("results-missing", *missing)
+        except review_inputs.Refused as no:
+            return [tell(evidence["id"], "ReviewRefused", item, {"line": line, "reason": no.reason, "jobs": list(no.jobs)})], True
+        ready = tell(evidence["id"], "ReviewReady", item, {"line": line, "request": name})
+        if known:
+            return [ready], False
+        now = {"line": asks["source"], "folder": asks["input"], "contents": asks["digest"], "plan": asks["plan"], "registration": asks["registration"],
+               "checker": asks["handler"], "jobs": asks["receipts"], **{ours: asks[theirs] for ours, theirs in (("brief", "brief"), ("selector", "selectorQualifierSha256"))
+                                                                         if asks.get(theirs)}}
+        changes = [issue(name, "PrepareReview", 1, item, now, actor=service("dark-run"), inputs=[evidence["id"]], expect=len(rows)), ready]
+        if rows and rows[-1]["state"] == "recorded":    # only the latest request counts
+            changes.append(answer(rows[-1]["id"], "cancelled", name))
+            rows[-1]["state"] = "cancelled"
+        self.keep(item, name, "recorded", now)
+        return changes, False
+
+    def settle(self, files, landing: dict, event: dict) -> list:
+        """The requests that have their review now, because it landed or was on the main line already."""
+        from factory.rules import review_inputs
+        from itl_work import answer
+        changes, names = [], review_inputs.answered(event)
+        cases = {row["id"]: item for item, rows in self.requests.items() for row in rows}
+        cases = {name: cases[name] for name in names if name in cases}
+        # Older code gave the same request another name. If one name and one case are left, the review is for the latest request of that case.
+        brought = {"review/" + path.removesuffix("/review.json") for path in event["evidence"].get("changedPaths", []) if path.endswith("/review.json")}
+        unknown, left = [name for name in names if name not in cases], [item for item in brought - set(cases.values()) if self.requests.get(item)]
+        if len(unknown) == len(left) == 1:
+            cases[unknown[0]] = left[0]
+        for name, item in cases.items():
+            rows = self.requests[item]
+            asked = next((row for row in rows if row["id"] == name), rows[-1])
+            told = tell(landing["id"], "ReviewSettled", item, {
+                "line": event["after"], "named": name,
+                "current": not review_inputs.outdated(files, event["before"], item.removeprefix("review/"), asked)}, asked["id"])
+            changes.append(told)
+            if asked["state"] != "completed":
+                changes.append(answer(asked["id"], "completed", told["record"]["id"]))
+                asked["state"] = "completed"
+        return changes
 
 
-def still_waiting(work) -> dict:
-    """The evidence that no review could be requested with so far, by case."""
-    ready = {row["event"]["inputs"][0] for row in work.events(kind="ReviewReady")}
-    waiting = defaultdict(list)
-    for event in (row["event"] for row in work.events(kind="ReviewEvidenceAvailable")):
-        if event["id"] not in ready:
-            waiting[event["item"]].append(event)
-    return waiting
+def why(found: dict) -> dict:
+    """What evidence waits for, in the words of the journal."""
+    if found["reason"] == "awaiting canonical comparison":
+        return {"reason": "caller-missing", "missing": "comparison.json"}
+    if found["reason"].startswith("awaiting canonical case "):
+        return {"reason": "case-missing", "missing": found["member"]}
+    return {"reason": WORDS[found["reason"]]}
+
+
+def decided(files, landing: dict, reviews: Reviews) -> list:
+    """The events that say what follows from a landing."""
+    line, changes = landing["data"]["line"], []
+    if event := descriptor(files, landing):
+        changes = [tell(landing["id"], *found) for found in follows(files, landing, event)] if landing["kind"] == "CommitLanded" else []
+        evidence = [change["record"] for change in changes if change["record"]["kind"] == "ReviewEvidenceAvailable"]
+        changes += reviews.settle(files, landing, event) + reviews.ask(files, line, evidence)
+    facts = sum("answer" not in change for change in changes)
+    return [*changes, tell(landing["id"], "FollowUpDecided", landing["item"], {"line": line, "follows": facts})]
 
 
 def decide(work, files) -> int:
     """Ask about every landing that is due, oldest first. The first one that a rule can't answer ends the pass."""
     from itl_work import claim, retry, settle
-    count, waiting = 0, still_waiting(work)
+    count, reviews, known = 0, Reviews(work), set(sys.modules)
     # Only one pass runs at a time. So what is claimed now belonged to one that was stopped, whatever the clock says.
     if left := [retry(WORKER, row["event"]["id"], leased=True) for row in work.events(consumer=WORKER, state="leased", data=False)]:
         work.apply(*left)
@@ -250,7 +331,10 @@ def decide(work, files) -> int:
         changes = []
         try:
             for landing in (row["event"] for row in held["work"]):
-                facts = decided(files, landing, waiting)
+                facts = decided(files, landing, reviews)
+                # The version speaks for the code that was loaded when it was named. So nothing is recorded for a rule that loaded more.
+                if late := sorted(path.name for path in ours(sys.modules.keys() - known)):
+                    raise Problem(f"a rule loaded {', '.join(late)} after the version was named. Load it in dark_box.in_the_box")
                 changes += [*facts, settle(WORKER, landing["id"], held["claim"], "done", facts[-1]["record"]["id"])]
                 count += 1
         except Exception as error:
@@ -263,16 +347,14 @@ def decide(work, files) -> int:
 
 def in_the_box(at: Path) -> dict:
     # The version speaks for the code that is loaded, so whatever a rule can need is loaded before.
-    from factory.rules import files, findings, landings  # noqa: F401
-    import job_attention, promotion_records  # noqa: E401, F401
+    from factory.rules import files, findings, landings, review_inputs  # noqa: F401
+    for name in ("certificate_details", "job_attention", "project_first_evidence", "project_formal_predicate", "project_lean", "project_plan",
+                 "promotion_records", "records"):
+        importlib.import_module(name)
     prepare(at)
     code = version()
     work = open_journal(at, "dark-run", code)
-    before = loaded()
-    done = {"code": code, "fed": feed(work), "decided": decide(work, files.Files(REPO))}
-    if late := sorted(path.name for path in loaded() - before):
-        raise Problem(f"a rule loaded {', '.join(late)} after the version was named. Load it in dark_box.in_the_box")
-    return done
+    return {"code": code, "fed": feed(work), "decided": decide(work, files.Files(REPO))}
 
 
 if __name__ == "__main__":

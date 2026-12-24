@@ -34,13 +34,14 @@ def recorded(root):
     for event, found in ((json.loads(a), json.loads(b)) for a, b in rows):
         # A blocked one was tried at many revisions, and nobody recorded them. A covered one was never asked about.
         asked = found.get("source") or found.get("state") == "waiting" and found["revision"]
-        yield event | {"asked": asked}, {"waitsFor": found.get("reason"), "member": found.get("member")} if asked else None
+        why = found.get("reason")
+        yield event | {"asked": asked}, {"waitsFor": why, "member": found.get("member")} if asked or why else None
 
 
 def history():
     root = Path(__file__).parents[2]
     for event, answer in recorded(root):
-        if answer:
+        if event["asked"]:
             given = {"event": {k: event[k] for k in ("case", "job", "receipt", "caller", "callerEntry") if k in event},
                      "revision": event["asked"], "read": {"trees": {}, "blobs": {}}}
             decide(Recorded(given["read"], root), given)

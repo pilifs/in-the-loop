@@ -625,9 +625,15 @@ def accept(component, why, only=()):
     for path in changed:
         write(component, saved[path], path.stem)
     if more:
-        reasons.setdefault(why, {}).update(more)
-        (component.folder / "known.json").write_text(json.dumps(reasons, indent=1, ensure_ascii=False) + "\n")
+        explain(component, why, more)
     return f"{component.name}: {len(changed)} saved cases and {len(more)} other records"
+
+
+def explain(component, why, pins):
+    """Keep the reason for these differences. PINS has the `agreement` of each record, so any other difference stays open."""
+    reasons = known(component)
+    reasons.setdefault(why, {}).update(pins)
+    (component.folder / "known.json").write_text(json.dumps(reasons, indent=1, ensure_ascii=False) + "\n")
 
 
 def unnoticed(component, also=()):
