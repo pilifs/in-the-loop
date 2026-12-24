@@ -16,7 +16,6 @@ from unittest import mock
 
 import redaction_rules
 import redactor
-import trace_cut
 from factory.older import sync
 from redaction_rules import finding_id, marker, markers_in, unkeyed_id
 
@@ -60,61 +59,6 @@ def rules(approved=(), reviewed=(), key=KEY):
 
 def line(**fields):
     return json.dumps(fields) + "\n"
-
-
-class OneLine(unittest.TestCase):
-    """A JSON line is one line to the redactor and to the scan, whatever its strings hold (VF-115). JSON lets three
-    characters stand unescaped at which str.splitlines cuts: neither part would be JSON, and a value after an escaped
-    line break is then not found."""
-    SEPARATORS = ("\u2028", "\u2029", "\u0085")
-    AWS = "AK" + "IA" + "Q7ZP" * 4
-    API = "s" + "k-" + "Zq81" * 8
-
-    def said(self, text):
-        return trace_cut.serialize({"type": "user", "message": {"role": "user", "content": text}})
-
-    def test_a_value_after_a_separator_and_a_line_break_is_redacted_and_reported(self):
-        policy = redactor.Redactor((PAIRS, USER), {}, (KEY.hex(), [], []))
-        for separator in self.SEPARATORS:
-            for value in (self.AWS, self.API, IP, MAC, SECRET):
-                with self.subTest(separator=ascii(separator), value=value[:4]):
-                    log = self.said(f"first{separator} words\n{value}\nlast")
-                    self.assertIn(value, log)
-                    self.assertTrue([hits for hits in policy.raw_hits(log) if hits])
-                    sealed = policy(log)
-                    self.assertNotIn(value.encode(), sealed)
-                    self.assertEqual(sealed.count(b"\n"), 1)
-                    self.assertEqual(json.loads(sealed)["message"]["content"].partition(" words")[0], f"first{separator}")
-                    self.assertEqual((policy(sealed.decode()), policy.leaks(sealed.decode()), policy.review(sealed.decode())), (sealed, [], []))
-
-    def test_text_that_is_not_json_is_cut_as_before(self):
-        for text in ("", "\n", "a", "a\n", "a\n\nb\n", "a\r\nb\r\n", "a\u2028b\n", "a\u0085\n", "a\x0cb\x85", "\u2028\n\n\u2029", "a\rb\n\r\nc"):
-            with self.subTest(ascii(text)):
-                self.assertEqual(redaction_rules.log_lines(text), text.splitlines())
-        whole = self.said("a\u2028b")
-        self.assertEqual(redaction_rules.log_lines("x\u2029y\n" + whole + whole.rstrip("\n")), ["x", "y"] + [whole.rstrip("\n")] * 2)
-
-    def test_half_a_character_does_not_stop_the_sealing(self):
-        half = "\ud83d"  # what is left of an emoji that a client cut in two
-        for log in (self.said(f"cut {half} {IP}\n{self.AWS}"), json.dumps({"content": f"{half} {IP}\n{self.AWS}"}) + "\n"):
-            sealed = rules()(log)
-            self.assertEqual((sealed.decode().count("?"), IP.encode() in sealed, self.AWS.encode() in sealed), (1, False, False))
-            self.assertEqual(rules()(sealed.decode()), sealed)
-
-    def test_an_address_after_a_switch_is_redacted_the_same_way_twice(self):
-        address = "qz" + "alpha" + "@" + "qzmail" + ".org"
-        for text in (f"sort -u /tmp/{address}", f"cmd -u ,{address}"):
-            once = rules().string(text)
-            self.assertEqual((rules().string(once), redaction_rules.Rules(PAIRS, USER).hits_of_line(once)[0], address in once), (once, [], False))
-        for text in ("curl -u name:" + "pass" + "word1 x", f"curl -u {address}:" + "pass" + "word1 x"):
-            self.assertEqual(rules().string(text), "curl -u [REDACTED:curl-user] x")
-        # Another rule can have put its marker into the user's name first. The password behind it goes all the same.
-        word = "pass" + "word1"
-        for user in ("x-" + self.AWS, self.AWS, "x[REDACTED:masked]", "[REDACTED:masked]", "[REDACTED:public-ip#0123456789abcdef]", "a[REDACTED:x]b[REDACTED:y]"):
-            for switch in ("-u ", "--user=", "-u=", "--user "):
-                once = rules().string(f"curl {switch}{user}:{word} x")
-                self.assertEqual(once, f"curl {switch}[REDACTED:curl-user] x")
-                self.assertEqual(rules().string(once), once)
 
 
 class Markers(unittest.TestCase):

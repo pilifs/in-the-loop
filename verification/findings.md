@@ -70,6 +70,27 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - When itl records every agent: itl needs a check of its own that says which logs have no complete copy. Then delete `raw_logs_until_itl.py`, its test and its lines in [the guide](../llm-dlc/README.md), and name it in [retired.md](../llm-dlc/retired.md).
 - **Closes when**: the helper logs are published, or the user decides against it, and itl's own check has replaced the tool.
 
+### VF-146: two kinds of Claude Code log entries are left out of the session logs
+
+- **Importance**: 4
+- **Status**: open. The change is built and tested, but not on the line: it was taken out of the clean-up of this list again, because it would make every session's log be processed once from its start. It comes back once that costs little.
+- **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), at the user's request. Known since 20 December from the warning that every commit prints: `trace_cut: skipped unreviewed claude record type(s): call-started, continued-in`.
+- **Found**:
+  - [`trace_cut.py`](../llm-dlc/tools/trace_cut.py) doesn't know these two types. `normalize` drops such entries and warns. That is the safe side: nothing unreviewed gets into a stored or published log.
+  - Counted in one session's log of 291 MB, by field names only. No contents were read:
+
+    | Type | Entries | Fields besides `type`, `timestamp` and `sessionId` |
+    |---|---|---|
+    | `call-started` | 1,201, from 2026-12-21 on | `toolUseId`, `name`, `input`, `promptUuid`, `lastRowUuid` |
+    | `continued-in` | 1 | `continuedInSessionId` |
+
+  - `input` is presumably the full input of the tool call, such as a command. The log should have it once already, in the assistant's message. Letting it through would repeat it and give redaction more to cover.
+  - What is lost today: when a tool call started, and which session continued this one.
+- **Needs**:
+  - Somebody reviews what both types hold, then adds them to the filter. A suggestion: keep the type and the time through `CLAUDE_METADATA`, and never `input`. Keeping `toolUseId`, `name` or `continuedInSessionId` as well needs a rule of its own and a reader that uses it.
+  - A good moment to land it. Any change to `trace_cut.py` changes the version its results are filed under (`NORMALIZER` in [`capture_store.py`](../llm-dlc/tools/capture_store.py)), so every session's log is processed from the start once. Not while briefs run, and best together with other changes to the redaction of session logs.
+- **Closes when**: a test with made-up entries of both types shows what is kept and that `input` is not, and a commit no longer prints the warning for them.
+
 ### VF-145: the old recording hooks stay until this repository has fully moved to `itl agents`
 
 - **Importance**: 3
@@ -427,7 +448,7 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
 ### VF-115: values of review kinds are redacted by default; what was built, what the replays showed, and what is left
 
 - **Importance**: 3
-- **Status**: open for items 3 and 4 under *Left*, both small. The change itself is done and tested. Settled since: the allow list has keyed names (1, checked 2026-12-23), 2, 5 and 7 are stated limits, every line carries policy 10 or later (6), 8 was applied on 2026-12-05, and `review accept` refuses a value that is already redacted (11, 2026-12-23). Item 9 was fixed on 2026-12-23 with policy 12, except for old markers followed by a comma, which only concern logs already published. Item 10 needs nothing at its present size. For item 3 the user decides whether the ids of the reviewed findings get a key too. Item 4 matters only once a watcher is delegated again.
+- **Status**: open for items 3 and 4 under *Left*, both small. The change itself is done and tested. Settled since: the allow list has keyed names (1, checked 2026-12-23), 2, 5 and 7 are stated limits, every line carries policy 10 or later (6), 8 was applied on 2026-12-05, and `review accept` refuses a value that is already redacted (11, 2026-12-23). Item 9 has a fix that is built and tested, but not on the line: it would make every session's log be processed once from its start, and comes back once that costs little. It leaves out old markers followed by a comma, which only concern logs already published. Item 10 needs nothing at its present size. For item 3 the user decides whether the ids of the reviewed findings get a key too. Item 4 matters only once a watcher is delegated again.
 - **Raised**: 2026-12-04 by the redact-by-default work ([brief](../llm-dlc/loops/in-the-loop-redact-by-default-brief.md), [results](../llm-dlc/loops/in-the-loop-redact-by-default-brief-results.md)), after VF-109.
 - **Built** (redaction policy 10, [`specification.md`](../llm-dlc/specification.md#redaction)):
   - A value of a review kind (`public-ip`, `ipv6`, `mac-address`, `other-home-dir`, `auth-header`, `long-token`) is replaced at sealing by `[REDACTED:kind#id]`, unless an approved allow-list entry names the value. What the redactor already removed is removed as before, first.
@@ -1239,26 +1260,6 @@ incomplete unwinding and for `around` it reached its call-depth limit. The two J
 - **Closes when**:
   - the user has decided `56b88bc7` and the 66 proposals;
   - each of gaps 1 to 7 has a fix, with a test, or is dismissed by the user.
-
-### VF-146: two kinds of Claude Code log entries are left out of the session logs
-
-- **Status**: closed 2026-12-23. Both types keep their type and their time, and nothing else (`CLAUDE_METADATA` in `trace_cut.py`). A test with made-up entries holds that `input` and the other fields are left out, and a commit prints no warning for them any more.
-- **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), at the user's request. Known since 20 December from the warning that every commit prints: `trace_cut: skipped unreviewed claude record type(s): call-started, continued-in`.
-- **Found**:
-  - [`trace_cut.py`](../llm-dlc/tools/trace_cut.py) doesn't know these two types. `normalize` drops such entries and warns. That is the safe side: nothing unreviewed gets into a stored or published log.
-  - Counted in one session's log of 291 MB, by field names only. No contents were read:
-
-    | Type | Entries | Fields besides `type`, `timestamp` and `sessionId` |
-    |---|---|---|
-    | `call-started` | 1,201, from 2026-12-21 on | `toolUseId`, `name`, `input`, `promptUuid`, `lastRowUuid` |
-    | `continued-in` | 1 | `continuedInSessionId` |
-
-  - `input` is presumably the full input of the tool call, such as a command. The log should have it once already, in the assistant's message. Letting it through would repeat it and give redaction more to cover.
-  - What is lost today: when a tool call started, and which session continued this one.
-- **Needs**:
-  - Somebody reviews what both types hold, then adds them to the filter. A suggestion: keep the type and the time through `CLAUDE_METADATA`, and never `input`. Keeping `toolUseId`, `name` or `continuedInSessionId` as well needs a rule of its own and a reader that uses it.
-  - A good moment to land it. Any change to `trace_cut.py` changes the version its results are filed under (`NORMALIZER` in [`capture_store.py`](../llm-dlc/tools/capture_store.py)), so every session's log is processed from the start once. Not while briefs run, and best together with other changes to the redaction of session logs.
-- **Closes when**: a test with made-up entries of both types shows what is kept and that `input` is not, and a commit no longer prints the warning for them.
 
 ### VF-148: two restored job folders keep their repository copy for good
 

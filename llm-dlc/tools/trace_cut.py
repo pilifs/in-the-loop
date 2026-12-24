@@ -41,8 +41,6 @@ CLAUDE_METADATA = frozenset({
     "summary",
     "custom-title",
     "attachment",
-    "call-started",  # its `input` repeats the tool call that the assistant's message holds
-    "continued-in",
 })
 
 
@@ -308,12 +306,7 @@ def complete(raw):
 
 
 def serialize(record):
-    text = json.dumps(record, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n"
-    try:
-        text.encode()
-    except UnicodeEncodeError:  # half a character, from a client that cut an emoji in two, has no bytes
-        text = text.encode(errors="replace").decode()
-    return text
+    return json.dumps(record, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n"
 
 
 def snapshot(source, session, stream, redact):

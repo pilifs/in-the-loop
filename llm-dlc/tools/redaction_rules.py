@@ -29,9 +29,8 @@ LOADED_RULE_CODE = sys._getframe().f_code
 # Bump when redaction changes the bytes it produces (5: Codex account identifiers and usage; 6: Codex encrypted
 # reasoning; 7: the same quoted in text; 8: signed-URL credentials; 9: preserve whole markers in those parameters;
 # 10: a value of a review kind becomes a marker that names it by a keyed id, unless a person approved it;
-# 11: hash-shaped values in HTTP query strings are permanently masked in logs; 12: a JSON line is one line whatever
-# its strings hold, half a character no longer stops the sealing, and a marker is no password after `-u`).
-REDACTION_POLICY = 12
+# 11: hash-shaped values in HTTP query strings are permanently masked in logs).
+REDACTION_POLICY = 11
 REDACT_KEYS = {"organizationUuid", "accountUuid", "userID",  # account identifiers Claude Code records,
                "creator_user_id", "creator_account_id", "chatgpt_user_id", "chatgpt_account_id"}  # and Codex
 # Account usage Codex records with its token counts (plan, credit balance, how much of each limit is used):
@@ -86,8 +85,7 @@ SECRET_PATTERNS = [
     # Credentials in URLs and curl arguments: scheme://user:password@host, -u user:password
     ("url-password", r"\b([a-z][a-z0-9+.\-]*://[^/\s:@\"'\\]+):([^@\s/\"'\\\[\$<{%][^@\s/\"'\\]*)@",
      r"\1:[REDACTED:url-password]@"),
-    # A marker in the user's name is one piece of it: its own colon separates nothing, and a password after it still goes.
-    ("curl-user", r"((?:^|\s)(?:-u|--user)[ =])(?!\$|\[(?!REDACTED:))((?:\[REDACTED:[\w.#-]+\]|[^\s:\"'])++:[^\s\"']+)", r"\1[REDACTED:curl-user]"),
+    ("curl-user", r"((?:^|\s)(?:-u|--user)[ =])(?![\[\$])([^\s:\"']+:[^\s\"']+)", r"\1[REDACTED:curl-user]"),
     # The credentials of a signed or presigned URL, in its query: AWS S3 (SigV4 and SigV2), Google Cloud Storage,
     # Azure SAS, CloudFront. A storage host that a repository redirects a download to hands them out (VF-088:
     # repo.spring.io's redirect to its S3 store), short-lived and anonymous, but a credential all the same. The
@@ -260,7 +258,7 @@ _QUOTED_VALUE = re.compile(r"[:=]\s*([\"'])")
 def unkeyed_id(kind: str, value: str) -> str:
     """A finding's id as it was for every kind until policy 10, and still is for the kinds the redactor removes: a
     plain hash of the kind and the value. The reviewed findings are named by it."""
-    return hashlib.sha256(f"{kind}\0{value}".encode(errors="replace")).hexdigest()[:32]
+    return hashlib.sha256(f"{kind}\0{value}".encode()).hexdigest()[:32]
 
 
 def finding_id(kind: str, value: str, key: bytes | None = None) -> str:
@@ -268,7 +266,7 @@ def finding_id(kind: str, value: str, key: bytes | None = None) -> str:
     so that the id (in a marker, in the allow list, in a commit message) cannot be matched to a value by trying
     values. Without a key, or for a kind the redactor removes, the plain hash."""
     if key and kind in REVIEW_KINDS:
-        return hmac.new(key, f"{kind}\0{value}".encode(errors="replace"), hashlib.sha256).hexdigest()[:32]
+        return hmac.new(key, f"{kind}\0{value}".encode(), hashlib.sha256).hexdigest()[:32]
     return unkeyed_id(kind, value)
 
 
@@ -506,27 +504,6 @@ def home_pattern(literal: str) -> str:
     """A home component ends at a path separator, including the dashed project spelling."""
     continuation = r"[\w.]" if literal.startswith("-") else r"[\w.\-]"
     return re.escape(literal) + "(?!" + continuation + ")"
-
-
-def log_lines(text: str) -> list[str]:
-    """The lines of a log, or of any other text. A JSON line is one line whatever its strings hold: JSON lets U+2028,
-    U+2029 and U+0085 stand unescaped, and str.splitlines cuts there. Neither part is JSON then, so its strings are
-    not read as such, and a value after an escaped line break is not found (VF-115). Everything else is cut where
-    str.splitlines cuts it."""
-    lines = text.splitlines()
-    if len(lines) == text.count("\n") + (text[-1:] not in ("", "\n")):
-        return lines  # cut at line feeds alone, as nearly every text
-    out: list[str] = []
-    for row in io.StringIO(text, newline="\n"):
-        parts = row.splitlines()
-        if len(parts) > 1:
-            try:
-                json.loads(row)
-                parts = [row.removesuffix("\n")]
-            except ValueError:
-                pass
-        out += parts
-    return out
 
 
 class Rules:
@@ -862,7 +839,7 @@ class Rules:
                 continue
             restored += back
             marked += self.marks - before
-            out.append((new if obj is None else json.dumps(new, ensure_ascii=False, separators=(",", ":"))).encode(errors="replace"))
+            out.append((new if obj is None else json.dumps(new, ensure_ascii=False, separators=(",", ":"))).encode())
         return b"\n".join(out), restored, marked
 
     def __call__(self, jsonl: str) -> bytes:
@@ -870,7 +847,7 @@ class Rules:
         strings matters: in raw JSON "\\nname" hides the word boundary before "name".
         Deterministic and line-local, so an append-only transcript gives an append-only log."""
         out = []
-        for line in log_lines(jsonl):
+        for line in jsonl.splitlines():
             try:
                 obj = json.loads(line)
             except ValueError:
@@ -883,7 +860,7 @@ class Rules:
             if self.key is not None and (rules := self._markers_of(list(_strings(obj)))):
                 obj = _walk(obj, lambda s: self._mark(s, rules))
             out.append(json.dumps(obj, ensure_ascii=False, separators=(",", ":")))
-        return ("\n".join(out) + "\n" if out else "").encode(errors="replace")  # half a character has no bytes
+        return ("\n".join(out) + "\n" if out else "").encode()
 
     def hits_of_line(self, line: str) -> tuple[list, list]:
         """(what the redactor would still change, what is left for a person), as (kind, value)."""
@@ -926,7 +903,7 @@ class Rules:
         before it, so a line is scanned once; only a digest of it is kept."""
         leaks: dict[str, Counter] = {}
         reviewable: dict[str, Counter] = {}
-        for line in log_lines(text):
+        for line in text.splitlines():
             key = hashlib.blake2b(line.encode(errors="replace"), digest_size=16).digest()
             if (hits := self._seen.get(key)) is None:
                 hits = self._seen[key] = self.hits_of_line(line)
@@ -965,6 +942,6 @@ RULES_STAMP = f"{{RULES_HASH}}@{{RULES_GENERATED}}"
 
 _STAMP_MARK = "# --- " + "stamp"
 # --- stamp: written by `sync.py stamp`; the hash covers everything above this line.
-RULES_HASH = "b60f33a969259ceec18b6bbda99868fd0e682946ba98e3f556683695ab09c80e"
-RULES_GENERATED = "2026-12-23T23:37:18+00:00"
+RULES_HASH = "4f5b30e2e2567863ac836fa592f06958919acbaca2fad0fdd6179eaf3656374c"
+RULES_GENERATED = "2026-12-09T15:28:02+00:00"
 RULES_STAMP = f"{RULES_HASH}@{RULES_GENERATED}"
