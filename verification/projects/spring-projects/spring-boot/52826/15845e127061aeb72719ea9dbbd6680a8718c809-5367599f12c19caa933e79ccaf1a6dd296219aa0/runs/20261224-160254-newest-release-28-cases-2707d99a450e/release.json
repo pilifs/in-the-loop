@@ -1,0 +1,86 @@
+{
+ "schema": "release-check/v1",
+ "url": "https://github.com/spring-projects/spring-boot/pull/52826",
+ "revisions": {
+  "parent": "15845e127061aeb72719ea9dbbd6680a8718c809",
+  "fix": "5367599f12c19caa933e79ccaf1a6dd296219aa0"
+ },
+ "job": "20261224-160254-newest-release-28-cases-2707d99a450e",
+ "of": "20261221-233646-boot-u16-u20-logging-u17-7c1b4447",
+ "at": "2026-12-24",
+ "jdk": "25.0.5.0+8-tem",
+ "artifact": "org.springframework.boot:spring-boot",
+ "release": "4.2.1",
+ "was": "4.0.11-SNAPSHOT",
+ "jars": {
+  "org.springframework.boot:spring-boot:4.2.1": "c1871a30b4b2ee99281e4beb1edddc429182e59991523774b3fad30f39850e7f",
+  "org.springframework:spring-context:7.0.12": "5697d1ce7fbe6b8477a634dc823152c585982e9e89ee5b42092781d4456437dd",
+  "org.springframework:spring-test:7.0.12": "76ce5c307d088537b7e7e3104a368a877d4d8f4840eb2fd3abcbf13f95a2fb3c",
+  "org.springframework:spring-web:7.0.12": "9515099502f25beae577ccb1dc59cb52e98ad728679d5a403c63b6f735a7085a",
+  "org.springframework:spring-aop:7.0.12": "1a0278668b6668ca949c942e840b981eb0db6516e7d6f6497ba2fc518be71d92",
+  "org.springframework:spring-beans:7.0.12": "41941fd5b9c496ebfb7592bd6e03a127584efe705e5f596e43c1291c1240bbba",
+  "org.springframework:spring-expression:7.0.12": "a267c8e919147b561d3fcfa9a8ba8cf2a155ac8e0516b9580788c5a57263c5ac",
+  "org.springframework:spring-core:7.0.12": "b3e8b293e671feac44cafc19453efc3ddc67d2f69ac98a2a4345f2c573d8e2ec",
+  "io.projectreactor:reactor-core:3.8.10": "91e6d978003faed4e0ecb7ffaf1bdb118fe3a5384a21164dc6d68d7fb5c78686",
+  "io.micrometer:micrometer-observation:1.16.10": "df34d7ef5112b237e30f540ada441b4d82b7a16ee0bc0e1fe6a5c1d7dba07662",
+  "io.micrometer:micrometer-commons:1.16.10": "8d661318e89b8bc5bcb096753e3c8af6caea4bf437c311a38b6d970c9cbff6ea"
+ },
+ "notes": [],
+ "observations": {
+  "U17.1": {
+   "return": "literalBefore=absent / boot=(ROOT, DEBUG, DEBUG) / nativeRoot=FINE"
+  },
+  "U17.2": {
+   "return": "literalBefore=absent / boot=(ROOT, WARN, WARN) / nativeRoot=WARNING"
+  },
+  "U17.3": {
+   "return": "boot=(ROOT, DEBUG, DEBUG) / nativeRoot=FINE"
+  },
+  "U17.4": {
+   "return": "before=absent / boot=null / after=absent"
+  },
+  "U17.5": {
+   "return": "boot=(ROOT, DEBUG, DEBUG) / literal=SEVERE / nativeRoot=FINE"
+  },
+  "U17.6": {
+   "return": "first=(ROOT, DEBUG, DEBUG) / namedROOT=1 / nativeRoot=FINE"
+  },
+  "U17.7": {
+   "return": "TRACE:(ROOT, TRACE, TRACE)|FINEST DEBUG:(ROOT, DEBUG, DEBUG)|FINE INFO:(ROOT, INFO, INFO)|INFO WARN:(ROOT, WARN, WARN)|WARNING ERROR:(ROOT, ERROR, ERROR)|SEVERE FATAL:(ROOT, ERROR, ERROR)|SEVERE OFF:(ROOT, OFF, OFF)|OFF"
+  },
+  "U17.8": {
+   "return": "reclaimed=true nameListed=true / list threw java.lang.NullPointerException cause=null / again returned entries:0"
+  }
+ },
+ "standing": {
+  "comparable": true,
+  "controls": [
+   "U17.3"
+  ],
+  "broken": [],
+  "hasChange": true,
+  "claims": {
+   "U17.1": "same",
+   "U17.2": "same",
+   "U17.3": "same",
+   "U17.4": "same",
+   "U17.5": "same",
+   "U17.6": "same",
+   "U17.7": "same",
+   "U17.8": "same"
+  }
+ },
+ "programs": {
+  "report/ListLoggers.java": {
+   "sha256": "5b532c71f4bd8dad0581043c87d7e22d235d43540fdaf7ff79f47626535ef457",
+   "release": {
+    "exit": 1,
+    "output": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"org.springframework.boot.logging.LoggerConfiguration.getName()\" because \"o1\" is null\n\tat org.springframework.boot.logging.LoggerConfigurationComparator.compare(LoggerConfigurationComparator.java:33)\n\tat org.springframework.boot.logging.LoggerConfigurationComparator.compare(LoggerConfigurationComparator.java:18)\n\tat java.base/java.util.TimSort.countRunAndMakeAscending(TimSort.java:360)\n\tat java.base/java.util.TimSort.sort(TimSort.java:220)\n\tat java.base/java.util.Arrays.sort(Arrays.java:1304)\n\tat java.base/java.util.ArrayList.sortRange(ArrayList.java:1817)\n\tat java.base/java.util.ArrayList.sort(ArrayList.java:1810)\n\tat org.springframework.boot.logging.java.JavaLoggingSystem.getLoggerConfigurations(JavaLoggingSystem.java:146)\n\tat ListLoggers.main(ListLoggers.java:13)"
+   },
+   "merge": {
+    "exit": 1,
+    "output": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"org.springframework.boot.logging.LoggerConfiguration.getName()\" because \"o1\" is null\n\tat org.springframework.boot.logging.LoggerConfigurationComparator.compare(LoggerConfigurationComparator.java:32)\n\tat org.springframework.boot.logging.LoggerConfigurationComparator.compare(LoggerConfigurationComparator.java:17)\n\tat java.base/java.util.TimSort.countRunAndMakeAscending(TimSort.java:360)\n\tat java.base/java.util.TimSort.sort(TimSort.java:220)\n\tat java.base/java.util.Arrays.sort(Arrays.java:1304)\n\tat java.base/java.util.ArrayList.sortRange(ArrayList.java:1817)\n\tat java.base/java.util.ArrayList.sort(ArrayList.java:1810)\n\tat org.springframework.boot.logging.java.JavaLoggingSystem.getLoggerConfigurations(JavaLoggingSystem.java:129)\n\tat ListLoggers.main(ListLoggers.java:13)"
+   }
+  }
+ }
+}

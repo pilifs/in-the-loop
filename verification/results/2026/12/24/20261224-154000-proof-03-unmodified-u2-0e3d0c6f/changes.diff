@@ -1,0 +1,1256 @@
+Binary file verification/experiments/proof-03-stateful-io/runs/unmodified-unseen-laws/U2/raw.tar.gz changed
+--- /dev/null
++++ b/verification/experiments/proof-03-stateful-io/runs/unmodified-unseen-laws/U2/result.json
+@@ -0,0 +1,1252 @@
++{
++ "schema": "stateful-io-run/v1",
++ "label": "unmodified-unseen-laws",
++ "case": "U2",
++ "registrationSha256": "abc895998f5ae77bc990d097ec13682d607d3557a8a91a71ea104df378c030c6",
++ "checkerSha256": "013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8",
++ "leastSeconds": 240,
++ "job": "20261224-154000-proof-03-unmodified-u2-0e3d0c6f",
++ "source": "62aec1ca1177b5cc7bbb3da9e4f9e50ab2f4daeb",
++ "deployments": {
++  "fix": {
++   "archives": [
++    {
++     "file": "spring-web-7.1.0-SNAPSHOT.jar",
++     "sha256": "089bc85060987cc92a18f766f2b1543c089beda2b99f4fd8df8ae4de542decc1"
++    },
++    {
++     "file": "spring-context-7.1.0-SNAPSHOT.jar",
++     "sha256": "78c08701707212db4bafff245b5ccfe79b1d0bca0f5c06fdfbbee81fa2cd1ab8"
++    },
++    {
++     "file": "spring-aop-7.1.0-SNAPSHOT.jar",
++     "sha256": "83bb477115a8f86eb43b5a477101782a524891236ed9fb67a21607831a5177e2"
++    },
++    {
++     "file": "spring-oxm-7.1.0-SNAPSHOT.jar",
++     "sha256": "349d88def04c05656798e50bc61977aaf07cf83bd3a7b8fc64fcf2d09b905237"
++    },
++    {
++     "file": "spring-beans-7.1.0-SNAPSHOT.jar",
++     "sha256": "5f210dec1dd344a082648e275b0e28615d77775cd14b41390d7050894304f88f"
++    },
++    {
++     "file": "spring-expression-7.1.0-SNAPSHOT.jar",
++     "sha256": "b956fe310a8e3ac4fb92cee8f88b3a3d1f29c468bc53cac92a73a4cc6e71031b"
++    },
++    {
++     "file": "spring-core-7.1.0-SNAPSHOT.jar",
++     "sha256": "db940e986bd0246f1e0080e03487f126c1312cced7f7e64b46ba65701505f38e"
++    },
++    {
++     "file": "spring-javapoet-repack-0.10.0.jar",
++     "sha256": "44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd"
++    },
++    {
++     "file": "spring-objenesis-repack-3.5.jar",
++     "sha256": "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3"
++    },
++    {
++     "file": "micrometer-observation-1.18.0-SNAPSHOT.jar",
++     "sha256": "e1c8305e6b8e30563012c3aa6cea565a9367ba773202386e8015efa5a46e6964"
++    },
++    {
++     "file": "jackson-dataformat-cbor-2.21.6.jar",
++     "sha256": "1682391f5deb36acbd34702eeeecd9f2f450c8e468504de05784a27aabdef5e3"
++    },
++    {
++     "file": "jackson-dataformat-smile-2.21.6.jar",
++     "sha256": "735ea360294ced091cb623cb9370604bfba89187d24b0934267475d2921f2309"
++    },
++    {
++     "file": "jackson-dataformat-xml-2.21.6.jar",
++     "sha256": "ac02d4775fa765ae9b4de10c0f6e29eed467142a5ce48586125aeb2460f86ca8"
++    },
++    {
++     "file": "jackson-dataformat-yaml-2.21.6.jar",
++     "sha256": "e5a4ea8c86f9f8d068bb280b69be5c450f263343b4bf1d81be8586d4e8d5c698"
++    },
++    {
++     "file": "jackson-core-2.21.6.jar",
++     "sha256": "36111c3a4372cd5c2be6f4ec44a050382487920f3fc38ca3015c9c1678bd7c56"
++    },
++    {
++     "file": "jackson-databind-2.21.6.jar",
++     "sha256": "62134a98de12d0a421cd2f5b9854c8e63f10f524b0341e66cfd31a4326f6a329"
++    },
++    {
++     "file": "jackson-dataformat-cbor-3.1.6.jar",
++     "sha256": "b2283274ed4d4f0a4f7d3d7abc35de41b1d44d604aa8cc16f31122186db62826"
++    },
++    {
++     "file": "jackson-dataformat-smile-3.1.6.jar",
++     "sha256": "18a668a32f8928dbeaf0e9b6c2e017a1bc13c7909a6e790f87657587e95c092c"
++    },
++    {
++     "file": "jackson-dataformat-yaml-3.1.6.jar",
++     "sha256": "f9d4da927b9df2c5755e89fa54de773a3267d86e359a2c50e6716f4cb4cefb5e"
++    },
++    {
++     "file": "jackson-databind-3.1.6.jar",
++     "sha256": "f0ff64eaa9f1c4bca9d720cd70c542297b0b19fc8ad08531bc55e36c8eab8e4b"
++    },
++    {
++     "file": "jackson-core-3.1.6.jar",
++     "sha256": "d4938937b819b48f273a25929dc4fbc72ac03b0753c9c6398f54c3905caf7d0e"
++    },
++    {
++     "file": "jackson-dataformat-xml-3.1.6.jar",
++     "sha256": "cbf0fd0f5128b1d7704ec8ee27fdd8467560fc144552f6ac1a648caf962b314c"
++    },
++    {
++     "file": "woodstox-core-7.3.0.jar",
++     "sha256": "246cb4845991ab52196ef90ee8a361164512b5cc7ec0547c9fab8f3db75f2679"
++    },
++    {
++     "file": "protobuf-java-util-4.36.2.jar",
++     "sha256": "b67a109066cf06f60bb447a6cbcc6709b94d1a5a41ced84330d68e8023e8e0c5"
++    },
++    {
++     "file": "gson-2.14.0.jar",
++     "sha256": "2cbd119bf1961c28788310963dc80ba65f58cdeec1dd139c8bdb1240faa2c36f"
++    },
++    {
++     "file": "rome-1.19.0.jar",
++     "sha256": "3f80b35794f5045389f78803eefbcfb47ff058a2376e2c9a80f50a686434dc95"
++    },
++    {
++     "file": "context-propagation-1.2.1.jar",
++     "sha256": "5b69e2100640879ccf4b20673ced86de560b8e217b55542f85a53d3563b72aaa"
++    },
++    {
++     "file": "reactor-netty-http-1.4.0-SNAPSHOT.jar",
++     "sha256": "e28e59e57bb53e643b71f8ec5aa253db868cbb5190bcd4ea67509c9d44533e55"
++    },
++    {
++     "file": "netty-codec-http2-4.2.20.Final.jar",
++     "sha256": "168790c8d10d2e7cc53fa08906162e3d6c23b4528e7d062eea328d4a281484c6"
++    },
++    {
++     "file": "netty-codec-http3-4.2.20.Final.jar",
++     "sha256": "9d3698b9787ddb46226c3e3e4d1d51415503b18eb3be9da19b4918b4cb6e63bf"
++    },
++    {
++     "file": "reactor-netty-core-1.4.0-SNAPSHOT.jar",
++     "sha256": "eec27fecf961e887aa8ec1d1add4173556bf46d9ca87c429295ae93c2ebbba03"
++    },
++    {
++     "file": "netty-handler-proxy-4.2.20.Final.jar",
++     "sha256": "9fd508051bb39829117e4dbfa2d0b485aafb88d2d627ae6ec1fed5a3faa3842a"
++    },
++    {
++     "file": "netty-codec-http-4.2.20.Final.jar",
++     "sha256": "d08b0d473c48c61ebb2bc4d145111fa1777832aee4d2be1024891e904e36eaf5"
++    },
++    {
++     "file": "netty-resolver-dns-native-macos-4.2.20.Final-osx-x86_64.jar",
++     "sha256": "7af5846288020c1e3cebefe1bcef96515203ed96464f4fdf0215f816de4509cb"
++    },
++    {
++     "file": "netty-resolver-dns-classes-macos-4.2.20.Final.jar",
++     "sha256": "fb3b1eeeadc78c311a1258cbe6c35b038937339f1e6d05820518dc11884d0a1b"
++    },
++    {
++     "file": "netty-resolver-dns-4.2.20.Final.jar",
++     "sha256": "9a1dc5abc7f146bf0ff0938dceb384f7c972dc052cd9cd2f367cb30a0718fa71"
++    },
++    {
++     "file": "netty-transport-native-epoll-4.2.20.Final-linux-x86_64.jar",
++     "sha256": "3f13d5fc5b96d1a02209c0082be84b4308736da8abcff18285fbbef3a333143a"
++    },
++    {
++     "file": "netty-codec-native-quic-4.2.20.Final-linux-x86_64.jar",
++     "sha256": "6208c52346d7802b43f4d523dce64d25053c64d53e857d5e9ef43af046db0a5a"
++    },
++    {
++     "file": "netty-codec-native-quic-4.2.20.Final-linux-aarch_64.jar",
++     "sha256": "14d096f65bf5727bf2abe6f5cb74a8d1b85e185e5956235ee9ebd51bc0c7a89f"
++    },
++    {
++     "file": "netty-codec-native-quic-4.2.20.Final-osx-x86_64.jar",
++     "sha256": "76f43c0c3abebc083b764376d224bab76e0422023f44d3b93298594571c9ef21"
++    },
++    {
++     "file": "netty-codec-native-quic-4.2.20.Final-osx-aarch_64.jar",
++     "sha256": "794da379e32791394ef1eab5093179b267e31418be7dde5988def345c88181c1"
++    },
++    {
++     "file": "netty-codec-native-quic-4.2.20.Final-windows-x86_64.jar",
++     "sha256": "d99b1946e93e278c52af3f049c20703b705a7f51f37badc8a6c0b951321dd10e"
++    },
++    {
++     "file": "netty-codec-classes-quic-4.2.20.Final.jar",
++     "sha256": "eb558b7906be9f37cfff0ef71acb0865aa3b7cf2e52ba0a646e6e79d487d1711"
++    },
++    {
++     "file": "netty-handler-4.2.20.Final.jar",
++     "sha256": "211dbbba074298046b37f841ad9ca89ed91968f6b9e97400c99ab4e6177b1f96"
++    },
++    {
++     "file": "netty-codec-compression-4.2.20.Final.jar",
++     "sha256": "7ebae4ac80c01e2d279d0e50d377bcdaf0cf8f2f65797e0578afc810a66ab57d"
++    },
++    {
++     "file": "netty-codec-dns-4.2.20.Final.jar",
++     "sha256": "8296127e74eb871eea6e17520ad5d12aec37700252a61165057b28df6e5f9499"
++    },
++    {
++     "file": "netty-codec-socks-4.2.20.Final.jar",
++     "sha256": "8510f0ceee40a4254760b2927431e2403a6588c4068022e2440356acfc5e24c1"
++    },
++    {
++     "file": "netty-codec-base-4.2.20.Final.jar",
++     "sha256": "5a66da26b86d7eecedd9e0d8fe0e22ef1733bbf873e476cb9b860afbed22210c"
++    },
++    {
++     "file": "netty-transport-classes-epoll-4.2.20.Final.jar",
++     "sha256": "814438f990be4eddb997f4bee67617e19bab8554d9ee2c7bd8c9c8adb970bf69"
++    },
++    {
++     "file": "netty-transport-native-unix-common-4.2.20.Final.jar",
++     "sha256": "6f600d5cbd3ce39e50680de66b00d7e6a9652dac7d08a5b022101d717cb7fb52"
++    },
++    {
++     "file": "netty-transport-4.2.20.Final.jar",
++     "sha256": "ff4f1f8158c714c1b485ef10cf2456fbd3c1b2930256b70287aeb7dc3ad94783"
++    },
++    {
++     "file": "netty-buffer-4.2.20.Final.jar",
++     "sha256": "794136fc6be78e44a286c2b1420a182e135c6d06eb8c397030c1551ee50acccd"
++    },
++    {
++     "file": "rxjava-3.1.12.jar",
++     "sha256": "1808a433ef55dcc2965523e512ab914a5d0d727228a2683ed7559d7cccf44e37"
++    },
++    {
++     "file": "jakarta.el-api-6.0.1.jar",
++     "sha256": "7e84b5bed49de32b79cc5e85d90b6f5adb1a953ac67283adbb41c1e297f9c605"
++    },
++    {
++     "file": "jakarta.faces-api-4.1.2.jar",
++     "sha256": "1fe1895697ba9f189b1c86b0c732964eadeee76ded5e22ccd198bb85aac257cb"
++    },
++    {
++     "file": "jakarta.json.bind-api-3.0.1.jar",
++     "sha256": "d937f01c12d416f0a615a87cd8251c2bdd45f750244ebe288c4ba6d469db0377"
++    },
++    {
++     "file": "jakarta.servlet-api-6.1.0.jar",
++     "sha256": "8a31f465f3593bf2351531a5c952014eb839da96a605b5825b93dd54714c48c4"
++    },
++    {
++     "file": "jakarta.servlet.jsp-api-4.0.0.jar",
++     "sha256": "873b7d0c2b5734ef8847634299b67ce879080cdece8426147522c4db8e37c14e"
++    },
++    {
++     "file": "jakarta.validation-api-3.1.0.jar",
++     "sha256": "1a18593d8ba9b48215ca4993e51a4451c804a82f89e8d0d4a31a5e6b8731d4a7"
++    },
++    {
++     "file": "jakarta.xml.bind-api-3.0.1.jar",
++     "sha256": "b8fb4bee3ff5b5c1ef77144d8411316018d7bbd41fcf1ede0646f7978546b867"
++    },
++    {
++     "file": "groovy-5.1.3.jar",
++     "sha256": "705346207f0736f3419826bbe6c7cf77baaad13d9c14b29c916e75bc43dd9210"
++    },
++    {
++     "file": "httpclient5-5.6.5.jar",
++     "sha256": "a10b555f7c85a720d1011a086d679d854b155816cde91a40198cc98c2b0867e8"
++    },
++    {
++     "file": "httpcore5-reactive-5.4.4.jar",
++     "sha256": "6cc25150b03595d0cfc20f27edad89b17f55ab41c2b0498f0b1ce8217854b832"
++    },
++    {
++     "file": "tomcat-embed-core-11.0.27.jar",
++     "sha256": "b71785ff101c0df501064b3e3b8c4a02e4f9cc3047a7fa686c41fc4edc2f0cb4"
++    },
++    {
++     "file": "jetty-reactive-httpclient-4.1.5.jar",
++     "sha256": "4b6d69da870cc6c7b22bba5d5d7d93e104eaeee25bbf1076d38976d6aae33087"
++    },
++    {
++     "file": "jetty-server-12.1.14.jar",
++     "sha256": "62a2c691ecb3b60178e7b1a64d498261d31bcef76dd19147b89dcb2c6f784f30"
++    },
++    {
++     "file": "jetty-ee11-servlet-12.1.14.jar",
++     "sha256": "a4875bcf0d1a2273f91c1fff7c5acec90b36093c79cf7b4056d838e6b51b3592"
++    },
++    {
++     "file": "kotlin-reflect-2.4.21.jar",
++     "sha256": "7c9e8bda3cafa85b65692065acd22578b2843292b4e4baa8361bdc9175746e88"
++    },
++    {
++     "file": "kotlinx-coroutines-reactive-1.11.0.jar",
++     "sha256": "fe9a650030c413d96f049e88ef92d86a17bbc3a129b9208cfbeaa0e90e60dca7"
++    },
++    {
++     "file": "kotlinx-coroutines-core-jvm-1.11.0.jar",
++     "sha256": "d1d75aa01dffbb4d1c520e67e4c4e7f5f6174718e7cb4632412503f2f0e604fa"
++    },
++    {
++     "file": "kotlinx-coroutines-reactor-1.11.0.jar",
++     "sha256": "d630597ddab7971ecd9770472bb23cb4903175231a65cbd0d504d32d85ae6c47"
++    },
++    {
++     "file": "kotlinx-serialization-json-jvm-1.11.0.jar",
++     "sha256": "563a25b4eb5c9128ae9c2479f3d1a5c44dcd176112b91cf03682e906eba5c935"
++    },
++    {
++     "file": "kotlinx-serialization-protobuf-jvm-1.11.0.jar",
++     "sha256": "3a48b3959b6ddf54d9674bd4b4e3302694a24d24141b38ca98b6ac4fc657675f"
++    },
++    {
++     "file": "kotlinx-serialization-core-jvm-1.11.0.jar",
++     "sha256": "f4a801c647d4351327cd9e1ac4113e2be9ea37a64ab0abae269c25a52e28f35d"
++    },
++    {
++     "file": "kotlinx-serialization-cbor-jvm-1.11.0.jar",
++     "sha256": "744e8db1d55f4a23f6656d5ac33723a5c13fdcfab477f7fd3457b49b6bd96723"
++    },
++    {
++     "file": "kotlin-stdlib-2.4.21.jar",
++     "sha256": "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3"
++    },
++    {
++     "file": "aalto-xml-1.4.0.jar",
++     "sha256": "1811be73195cad1d11f609c1f6527ca74a4ae1484bef73c6acaa0491991e5765"
++    },
++    {
++     "file": "commons-logging-1.3.5.jar",
++     "sha256": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
++    },
++    {
++     "file": "micrometer-commons-1.18.0-SNAPSHOT.jar",
++     "sha256": "1b3add3a081c9e9390fe3305dff43db944ea7a39b9a50a03acb1e3e65497eff9"
++    },
++    {
++     "file": "reactor-core-3.9.0-SNAPSHOT.jar",
++     "sha256": "51436b9a3967185ee445d5db4053c5c43886465121383f6196d8f383a66bfc72"
++    },
++    {
++     "file": "jspecify-1.0.1.jar",
++     "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++    },
++    {
++     "file": "jsr305-3.0.2.jar",
++     "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
++    },
++    {
++     "file": "jakarta.activation-2.0.1.jar",
++     "sha256": "b9e24b7dd6e07495562ea96531be3130c96dba4d78e1dfd88adbbdebf4332871"
++    },
++    {
++     "file": "reactive-streams-1.0.4.jar",
++     "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
++    },
++    {
++     "file": "snakeyaml-2.7.jar",
++     "sha256": "2e194eba45a67dee19a4e272f4a04b18de8054e9f598b094382f6dae0b0e4b5e"
++    },
++    {
++     "file": "annotations-23.0.0.jar",
++     "sha256": "7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05"
++    },
++    {
++     "file": "stax2-api-4.3.1.jar",
++     "sha256": "1953d9d443149769c8418fd4fb69284ba2f98adbbed304e9a050c360e28541c6"
++    },
++    {
++     "file": "error_prone_annotations-2.48.0.jar",
++     "sha256": "b49c5c958316ed67a09c699dda9aa749caf434d51d863dea599ef36a49b9c855"
++    },
++    {
++     "file": "protobuf-java-4.36.2.jar",
++     "sha256": "0773e72eaf375e1285df330575bfec5bda5da674d544d0e142a17f89c8f754da"
++    },
++    {
++     "file": "rome-utils-1.19.0.jar",
++     "sha256": "3c53f25d371e6841db656c059574491c912379c4918260cd4deec44a4f7daa70"
++    },
++    {
++     "file": "jdom2-2.0.6.1.jar",
++     "sha256": "0b20f45e3a0fd8f0d12cdc5316b06776e902b1365db00118876f9175c60f302c"
++    },
++    {
++     "file": "jetty-client-12.1.14.jar",
++     "sha256": "70db0a8101390818022466da64110aa25e06d78892cc4dce9353d8647c92c2ec"
++    },
++    {
++     "file": "jetty-alpn-client-12.1.14.jar",
++     "sha256": "b19fc6145005c2978f1d886267cea17b2dc2499afd1aa3f3c3d29f6004f338c5"
++    },
++    {
++     "file": "jetty-compression-gzip-12.1.14.jar",
++     "sha256": "d0994b3a821d2946c1d1c881be4b3997e95a05d7381328d79b7c1b7b042e9186"
++    },
++    {
++     "file": "jetty-compression-common-12.1.14.jar",
++     "sha256": "121a28a3aad2a036c9f97073ddc37f11cb3e9f3da13425f2c08c380ead93a6db"
++    },
++    {
++     "file": "jetty-http-12.1.14.jar",
++     "sha256": "a898f3dad99c2505409047d849cac7f652eced5853f9dad711395a26cd681e13"
++    },
++    {
++     "file": "jetty-io-12.1.14.jar",
++     "sha256": "9a41452f362f5bd96e017f16d6b66d19d2d60a5981eafd3729367c1d535eb5e9"
++    },
++    {
++     "file": "jetty-session-12.1.14.jar",
++     "sha256": "5b091e6132ba30a56ce872e07cdc0de263163e46f88d5dea99310d3a6d00899a"
++    },
++    {
++     "file": "jetty-util-12.1.14.jar",
++     "sha256": "deb2a47bb9659c69076da1020d058c0ededba61dcd1aebccf83fce4719164adc"
++    },
++    {
++     "file": "slf4j-api-2.0.18.jar",
++     "sha256": "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55"
++    },
++    {
++     "file": "httpcore5-h2-5.4.4.jar",
++     "sha256": "9a61441889f9b222ce99581977cc549b4dfca7ac9d2841582c1e57a31fa65b48"
++    },
++    {
++     "file": "httpcore5-5.4.4.jar",
++     "sha256": "b08e3c3a440fec2029e89980134c7c787dd6796454641ad1eafb81478d7e8b0b"
++    },
++    {
++     "file": "tomcat-annotations-api-11.0.27.jar",
++     "sha256": "34e004c54a23b8486a8f0c1541a31594afab12f85fbc84243a3271c4ce1b420b"
++    },
++    {
++     "file": "jackson-annotations-2.21.jar",
++     "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
++    },
++    {
++     "file": "netty-resolver-4.2.20.Final.jar",
++     "sha256": "cb7a6027e4f366fb28dcea7e1f7088ca16bd23c2cc38e8ddfdac77a77bd144dc"
++    },
++    {
++     "file": "netty-common-4.2.20.Final.jar",
++     "sha256": "5807fef7eb619bc0a5d1c0e6c83199ea9bca8503203a3eb73cfdccec2d215743"
++    },
++    {
++     "file": "snakeyaml-engine-3.0.1.jar",
++     "sha256": "0b638c8806112215e02e58e95cbd9e9a69d4bd540991f47553d053919994cc94"
++    }
++   ],
++   "subjectFrom": "jackson-databind-2.21.6.jar"
++  }
++ },
++ "answers": {
++  "U2.backed-skips": {
++   "fix": {
++    "strict": {
++     "seconds": 0.732,
++     "output": "U2.backed-skips.fix.json",
++     "sha256": "3f93ec1317a74db5810702864a61c8585f7fa62d0c99dfbb1d86b39d699e650c",
++     "paths": 54,
++     "solver_calls": 476,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U2.backed-empties": {
++   "fix": {
++    "strict": {
++     "seconds": 2.872,
++     "output": "U2.backed-empties.fix.json",
++     "sha256": "03cb6f25660fefc7bf38d23156b09dfc1927a0e7ccf861dc67e0dbdb82a89dc5",
++     "paths": 31,
++     "solver_calls": 201,
++     "verdict": "refuted",
++     "witness": ",0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[] 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "U2.backed-slices": {
++   "fix": {
++    "strict": {
++     "seconds": 0.195,
++     "output": "U2.backed-slices.fix.json",
++     "sha256": "de410eddd1412e3653f1f7e857cd44116ce65334e40cde68915baa4f4ca4b5c9",
++     "paths": 92,
++     "solver_calls": 326,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U2.backed-history": {
++   "fix": {
++    "strict": {
++     "seconds": 15.924,
++     "output": "U2.backed-history.fix.json",
++     "sha256": "f150311c4485bd02108372502310821028e2dc270393e5407b979ebabb185d00",
++     "paths": 900,
++     "merges": 320,
++     "loops": [
++      "Promise.history at pc 33"
++     ],
++     "exhausted_unwinding": [
++      {
++       "class": "Promise",
++       "method": "history",
++       "pc": 33,
++       "line": 212,
++       "unwind": 1
++      }
++     ],
++     "solver_calls": 3945,
++     "verdict": "open",
++     "blocker": "the unwinding of 1 loop was exhausted at --unwind 1, and that is the first stop: Promise.history (line 212, pc 33), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path a candidate counterexample on a path with the VM's primitive-array layout requires an independent JVM observation. A larger --unwind follows more iterations exactly, and what follows may not be reached then"
++    }
++   }
++  },
++  "U2.merged-skips": {
++   "fix": {
++    "strict": {
++     "seconds": 1.284,
++     "output": "U2.merged-skips.fix.json",
++     "sha256": "cff5db0a37bf345247c05de217db538d54027c995e9cfddf2f26256eedcd76e6",
++     "paths": 104,
++     "solver_calls": 595,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && cut >= 1 && cut <= text.length && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U2.merged-empties": {
++   "fix": {
++    "strict": {
++     "seconds": 0.156,
++     "output": "U2.merged-empties.fix.json",
++     "sha256": "d574663c93992bf0745ac7fe25e6b62c68a7e55e5079d652cb8d365dc3069bf9",
++     "paths": 71,
++     "solver_calls": 398,
++     "verdict": "refuted",
++     "witness": "0,1,1",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[0] 1 1 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "U2.merged-slices": {
++   "fix": {
++    "strict": {
++     "seconds": 2.954,
++     "output": "U2.merged-slices.fix.json",
++     "sha256": "dd2d3104693e07d1e5b95a901b20c7eb9020984660cee500fb9558f84a0c10e7",
++     "paths": 296,
++     "solver_calls": 1483,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && cut >= 1 && cut <= text.length && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U2.merged-history": {
++   "fix": {
++    "strict": {
++     "seconds": 0.107,
++     "output": "U2.merged-history.fix.json",
++     "sha256": "50d0457581d7e831bdcc485f549fe800829467697cf5f1231250b7d450b148df",
++     "paths": 23,
++     "exhausted_unwinding": [
++      {
++       "class": "Promise",
++       "method": "history",
++       "pc": 33,
++       "line": 212,
++       "unwind": 1
++      }
++     ],
++     "solver_calls": 92,
++     "verdict": "open",
++     "blocker": "a loop was not fully unwound with --unwind 1 (Promise.history at pc 33; no invariant was found that covers its further iterations: an iteration changes the field _b of a com.fasterxml.jackson.core.io.MergedStream, which holds a reference)"
++    }
++   }
++  },
++  "U2.merged-steady": {
++   "fix": {
++    "strict": {
++     "seconds": 0.134,
++     "output": "U2.merged-steady.fix.json",
++     "sha256": "63e0b14ee0f9543e7e05b19c1aaac0918b62a990ede70e29666a8f3285aa6849",
++     "paths": 53,
++     "solver_calls": 278,
++     "verdict": "refuted",
++     "witness": "0,1,1",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[0] 1 1 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "U2.wrapped-skips": {
++   "fix": {
++    "strict": {
++     "seconds": 0.82,
++     "output": "U2.wrapped-skips.fix.json",
++     "sha256": "74f5bf6137b1c04edc9df9998d2159d442b401c1d19f21f1eac0a8a9e9362773",
++     "paths": 54,
++     "solver_calls": 476,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U2.wrapped-empties": {
++   "fix": {
++    "strict": {
++     "seconds": 2.693,
++     "output": "U2.wrapped-empties.fix.json",
++     "sha256": "2461595a06c36dce04478dcd40124b01a8f177adc3f26cb1a396d915a63fdc13",
++     "paths": 31,
++     "solver_calls": 201,
++     "verdict": "refuted",
++     "witness": ",0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[] 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "U2.wrapped-slices": {
++   "fix": {
++    "strict": {
++     "seconds": 0.253,
++     "output": "U2.wrapped-slices.fix.json",
++     "sha256": "3e895ecd873eb4d25dcbd351bdd0133796b182c8d58861e8cc668c62837706a3",
++     "paths": 92,
++     "solver_calls": 326,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U2.wrapped-history": {
++   "fix": {
++    "strict": {
++     "seconds": 14.102,
++     "output": "U2.wrapped-history.fix.json",
++     "sha256": "6e3106acbc4073c1454c102bac86b4a485d31dee7eb3198c9acb617e199425ed",
++     "paths": 924,
++     "merges": 335,
++     "loops": [
++      "Promise.history at pc 33"
++     ],
++     "exhausted_unwinding": [
++      {
++       "class": "Promise",
++       "method": "history",
++       "pc": 33,
++       "line": 212,
++       "unwind": 1
++      }
++     ],
++     "solver_calls": 4022,
++     "verdict": "open",
++     "blocker": "the unwinding of 1 loop was exhausted at --unwind 1, and that is the first stop: Promise.history (line 212, pc 33), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path a candidate counterexample on a path with the VM's primitive-array layout requires an independent JVM observation. A larger --unwind follows more iterations exactly, and what follows may not be reached then"
++    }
++   }
++  },
++  "U2.unread-skips": {
++   "fix": {
++    "strict": {
++     "seconds": 0.075,
++     "output": "U2.unread-skips.fix.json",
++     "sha256": "01bc94dca0420e4a9f6e795640be910dacfccfe8fa9cbbb9a0f65091d95b3fba",
++     "paths": 7,
++     "solver_calls": 6,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.CharArrayReader.<init>([CII)V@jdk-25.0.5 (java.io.CharArrayReader.<init>(char[], int, int) at Streams.unread:33). With --gaps assume it assumes instead that java.io.CharArrayReader.<init>(char[], int, int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "U2.unread-empties": {
++   "fix": {
++    "strict": {
++     "seconds": 0.072,
++     "output": "U2.unread-empties.fix.json",
++     "sha256": "3dcab08e61d8709df66ecf369ca0c799e4833fc694c64ab9cc645bb82a4dfc5f",
++     "paths": 6,
++     "solver_calls": 5,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.CharArrayReader.<init>([CII)V@jdk-25.0.5 (java.io.CharArrayReader.<init>(char[], int, int) at Streams.unread:33). With --gaps assume it assumes instead that java.io.CharArrayReader.<init>(char[], int, int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "U2.unread-slices": {
++   "fix": {
++    "strict": {
++     "seconds": 0.075,
++     "output": "U2.unread-slices.fix.json",
++     "sha256": "3ee7934f5077c4f26c14e7fac490d4119ba92a2fdb08b466cb136a5269bc1d25",
++     "paths": 13,
++     "solver_calls": 12,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.CharArrayReader.<init>([CII)V@jdk-25.0.5 (java.io.CharArrayReader.<init>(char[], int, int) at Streams.unread:33). With --gaps assume it assumes instead that java.io.CharArrayReader.<init>(char[], int, int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "U2.unread-history": {
++   "fix": {
++    "strict": {
++     "seconds": 0.107,
++     "output": "U2.unread-history.fix.json",
++     "sha256": "a87dd5568ad000d3fce7d630ea93b2adf490739b681e64e49a655549511fa23f",
++     "paths": 6,
++     "solver_calls": 5,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.CharArrayReader.<init>([CII)V@jdk-25.0.5 (java.io.CharArrayReader.<init>(char[], int, int) at Streams.unread:33). With --gaps assume it assumes instead that java.io.CharArrayReader.<init>(char[], int, int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++    }
++   }
++  },
++  "U2.letters-skips": {
++   "fix": {
++    "strict": {
++     "seconds": 0.096,
++     "output": "U2.letters-skips.fix.json",
++     "sha256": "0ea660bd19e2b018a5562a28d122c91137a88b7c9901d77a5b532f21b7e51ba5",
++     "paths": 6,
++     "solver_calls": 8,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.CharSequence.length()I@jdk-25.0.5 (java.lang.CharSequence.length() at org.codehaus.groovy.util.CharSequenceReader.read:89, org.codehaus.groovy.util.CharSequenceReader.skip:150). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++    }
++   }
++  },
++  "U2.letters-empties": {
++   "fix": {
++    "strict": {
++     "seconds": 0.093,
++     "output": "U2.letters-empties.fix.json",
++     "sha256": "0d8185c0326d77f4aaa42d766bcabd284dc770bb44fa6bf72291dab0002956a5",
++     "paths": 6,
++     "solver_calls": 7,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.CharSequence.length()I@jdk-25.0.5 (java.lang.CharSequence.length() at org.codehaus.groovy.util.CharSequenceReader.read:89, org.codehaus.groovy.util.CharSequenceReader.read:107). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++    }
++   }
++  },
++  "U2.letters-slices": {
++   "fix": {
++    "strict": {
++     "seconds": 0.086,
++     "output": "U2.letters-slices.fix.json",
++     "sha256": "0cfb77de06c12e6e6512903b1f241635b5ab5be5270ffb4bd1d64c19879ef2af",
++     "paths": 13,
++     "solver_calls": 15,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.CharSequence.length()I@jdk-25.0.5 (java.lang.CharSequence.length() at org.codehaus.groovy.util.CharSequenceReader.read:89, org.codehaus.groovy.util.CharSequenceReader.read:107). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++    }
++   }
++  },
++  "U2.letters-resets": {
++   "fix": {
++    "strict": {
++     "seconds": 0.063,
++     "output": "U2.letters-resets.fix.json",
++     "sha256": "f3af91c81a647e1c423b498a63fded969ce5d195f75988bb80693140594a4e65",
++     "paths": 13,
++     "solver_calls": 17,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.CharSequence.length()I@jdk-25.0.5 (java.lang.CharSequence.length() at org.codehaus.groovy.util.CharSequenceReader.read:89, org.codehaus.groovy.util.CharSequenceReader.skip:150). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++    }
++   }
++  },
++  "U2.letters-history": {
++   "fix": {
++    "strict": {
++     "seconds": 0.083,
++     "output": "U2.letters-history.fix.json",
++     "sha256": "2628f541b90c5cdde3c892d6d068fa0ad4813cc9ebf840ed69d5828a557cb1fe",
++     "paths": 15,
++     "exhausted_unwinding": [
++      {
++       "class": "Promise",
++       "method": "history",
++       "pc": 33,
++       "line": 212,
++       "unwind": 1
++      }
++     ],
++     "solver_calls": 24,
++     "verdict": "open",
++     "blocker": "a loop was not fully unwound with --unwind 1 (Promise.history at pc 33; no invariant was found that covers its further iterations: an iteration from the states it may be in meets a gap, or a loop inside it that is not covered)"
++    }
++   }
++  },
++  "U2.data-skips": {
++   "fix": {
++    "strict": {
++     "seconds": 0.235,
++     "output": "U2.data-skips.fix.json",
++     "sha256": "f38d768ee33052a67c053f830b9f8f5c772ec71c7802dd82a5721ee1d6b97ad9",
++     "paths": 52,
++     "solver_calls": 470,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U2.data-empties": {
++   "fix": {
++    "strict": {
++     "seconds": 2.658,
++     "output": "U2.data-empties.fix.json",
++     "sha256": "0864235d0c27ec254f80104a5d61536cdc0f426a2f9a651f7eca2c2bdce2bf59",
++     "paths": 31,
++     "solver_calls": 325,
++     "verdict": "refuted",
++     "witness": ",0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[] 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "U2.data-slices": {
++   "fix": {
++    "strict": {
++     "seconds": 0.296,
++     "output": "U2.data-slices.fix.json",
++     "sha256": "1121525ed5ce7c8df486e5f77f73f678dee9e0e279247253a6f08962de12dc1c",
++     "paths": 92,
++     "solver_calls": 528,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U2.data-resets": {
++   "fix": {
++    "strict": {
++     "seconds": 3.325,
++     "output": "U2.data-resets.fix.json",
++     "sha256": "648919dc10316cf92d43515f41f00dbc57b91308ba64f92f2692c6042686d51b",
++     "paths": 112,
++     "solver_calls": 978,
++     "verdict": "refuted",
++     "witness": "0.0.0.0,0,0,5,2",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 0,
++       "threw": 1,
++       "first": [
++        "[0,0,0,0] 0 0 5 2 -> throws java.lang.IllegalArgumentException"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "U2.data-unmarked": {
++   "fix": {
++    "strict": {
++     "seconds": 0.175,
++     "output": "U2.data-unmarked.fix.json",
++     "sha256": "d2bbe168d492fee816d45410cbf0d1931e6b33674119f47e6e050f73e85db323",
++     "paths": 43,
++     "solver_calls": 283,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U2.data-history": {
++   "fix": {
++    "strict": {
++     "seconds": 0.122,
++     "output": "U2.data-history.fix.json",
++     "sha256": "9bfbe14a2dd4c74a13fbff37339c44855d38628333b121c0d750d1f84834ba9a",
++     "paths": 23,
++     "exhausted_unwinding": [
++      {
++       "class": "Promise",
++       "method": "history",
++       "pc": 33,
++       "line": 212,
++       "unwind": 1
++      }
++     ],
++     "solver_calls": 67,
++     "verdict": "open",
++     "blocker": "a loop was not fully unwound with --unwind 1 (Promise.history at pc 33; no invariant was found that covers its further iterations: an iteration from the states it may be in meets a gap, or a loop inside it that is not covered)"
++    }
++   }
++  },
++  "U2.capped-skips": {
++   "fix": {
++    "strict": {
++     "seconds": 0.132,
++     "output": "U2.capped-skips.fix.json",
++     "sha256": "f7080f3c3adc892bb050ce56818f24e57597f32541a4970558197bcc3d3aa4b8",
++     "paths": 25,
++     "solver_calls": 116,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && most >= 1 && most >= text.length && most <= 5 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U2.capped-empties": {
++   "fix": {
++    "strict": {
++     "seconds": 0.15,
++     "output": "U2.capped-empties.fix.json",
++     "sha256": "3691860f93e457f8f56bf1cc227b25d76aaf977547373f2403abd033f1af4b97",
++     "paths": 16,
++     "solver_calls": 94,
++     "verdict": "refuted",
++     "witness": ",1,0",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[] 1 0 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "U2.capped-slices": {
++   "fix": {
++    "strict": {
++     "seconds": 0.699,
++     "output": "U2.capped-slices.fix.json",
++     "sha256": "97aaad3d72a769afc589605ead1ee2ee10cf03c1d244907f25f0505ac15c6921",
++     "paths": 119,
++     "solver_calls": 500,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && most >= 1 && most >= text.length && most <= 5 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U2.capped-resets": {
++   "fix": {
++    "strict": {
++     "seconds": 0.111,
++     "output": "U2.capped-resets.fix.json",
++     "sha256": "4d0024aa507f6f58fc843d779ba9fd95c711d4079506b259d57f0fcf20f8df27",
++     "paths": 17,
++     "solver_calls": 71,
++     "verdict": "open",
++     "blocker": "outside the fragment: an uncaught java.io.IOException leaves the harness"
++    }
++   }
++  },
++  "U2.capped-unmarked": {
++   "fix": {
++    "strict": {
++     "seconds": 0.184,
++     "output": "U2.capped-unmarked.fix.json",
++     "sha256": "7c4653ff00ec28d04754d18839fb2bd48a911deb093754f1aa635bc7383c9e38",
++     "paths": 8,
++     "solver_calls": 32,
++     "verdict": "open",
++     "blocker": "outside the fragment: an uncaught java.io.IOException leaves the harness"
++    }
++   }
++  },
++  "U2.capped-history": {
++   "fix": {
++    "strict": {
++     "seconds": 1.513,
++     "output": "U2.capped-history.fix.json",
++     "sha256": "ed8f017ffad5f5553e7b11373c56504179f23fbc5e0166b5026bc61b9ee7ab82",
++     "paths": 364,
++     "loops": [
++      "Promise.history at pc 33"
++     ],
++     "exhausted_unwinding": [
++      {
++       "class": "Promise",
++       "method": "history",
++       "pc": 33,
++       "line": 212,
++       "unwind": 1
++      }
++     ],
++     "solver_calls": 814,
++     "verdict": "open",
++     "blocker": "outside the fragment: an uncaught java.io.IOException leaves the harness"
++    }
++   }
++  },
++  "U2.control": {
++   "fix": {
++    "strict": {
++     "seconds": 0.116,
++     "output": "U2.control.fix.json",
++     "sha256": "55fd682b873d8a32037eb519bc6006d69119d8b828c875360aa0d6b23ac5a3f8",
++     "paths": 3,
++     "solver_calls": 40,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "asked == 2",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U2.false": {
++   "fix": {
++    "strict": {
++     "seconds": 2.88,
++     "output": "U2.false.fix.json",
++     "sha256": "2b79feee7a2b37582f694aaee460c49f8c7f812fe66927807cd8dff984302199",
++     "paths": 2,
++     "solver_calls": 31,
++     "verdict": "refuted",
++     "witness": "9",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "9 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "U2.letters-skips-inside": {
++   "fix": {
++    "strict": {
++     "seconds": 0.099,
++     "output": "U2.letters-skips-inside.fix.json",
++     "sha256": "b6beff399c1a57bbeb9cd718406a9b16ac972d1c49c7810487d6aed901d69155",
++     "paths": 8,
++     "solver_calls": 10,
++     "verdict": "open",
++     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.lang.CharSequence.length()I@jdk-25.0.5 (java.lang.CharSequence.length() at org.codehaus.groovy.util.CharSequenceReader.read:89, org.codehaus.groovy.util.CharSequenceReader.skip:150). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++    }
++   }
++  },
++  "U2.data-resets-some": {
++   "fix": {
++    "strict": {
++     "seconds": 0.451,
++     "output": "U2.data-resets-some.fix.json",
++     "sha256": "fac025e40094caf4ae8b43df58cc3dd3b4110777569f1076486b871bce09aac8",
++     "paths": 208,
++     "solver_calls": 1854,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0 && limit >= 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "U2.capped-slices-any": {
++   "fix": {
++    "strict": {
++     "seconds": 3.518,
++     "output": "U2.capped-slices-any.fix.json",
++     "sha256": "4927125b298bde5a2b1536b96f41115f302695428b0de4f37426fa163afbe439",
++     "paths": 120,
++     "solver_calls": 513,
++     "verdict": "refuted",
++     "witness": ",2147483647,0,-8.0,1,1,1",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 0,
++       "threw": 1,
++       "first": [
++        "[] 2147483647 0 [248,0] 1 1 1 -> throws java.lang.IndexOutOfBoundsException"
++       ]
++      }
++     }
++    }
++   }
++  }
++ }
++}

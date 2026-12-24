@@ -1,0 +1,600 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "related-laws",
+ "case": "L3",
+ "registrationSha256": "335f3d1e0a101c7c1f67c4fea514302645a90ed3140bf62862ce3cf33789c854",
+ "checkerSha256": "c569ccf840b90cfc3a2c379edaa38ab3785cfcb422f190af216240fafaf11511",
+ "leastSeconds": 240,
+ "job": "20261224-151200-proof-03-related-law-l3-411c61d8",
+ "source": "0003c9b05431807ebd761192d160f81e2ae94980",
+ "deployments": {
+  "fix": {
+   "archives": [
+    {
+     "file": "avro-1.12.0-SNAPSHOT.jar",
+     "sha256": "429cb5bd9d15a544ee1d212c6d7bc077ee16b79f06f22f48bc448f2309eb3d64"
+    },
+    {
+     "file": "jackson-core-2.15.2.jar",
+     "sha256": "303c99e82b1faa91a0bae5d8fbeb56f7e2adf9b526a900dd723bf140d62bd4b4"
+    },
+    {
+     "file": "jackson-databind-2.15.2.jar",
+     "sha256": "0eb2fdad6e40ab8832a78c9b22f58196dd970594e8d3d5a26ead87847c4f3a96"
+    },
+    {
+     "file": "jackson-annotations-2.15.2.jar",
+     "sha256": "04e21f94dcfee4b078fa5a5f53047b785aaba69d19de392f616e7a7fe5d3882f"
+    },
+    {
+     "file": "commons-compress-1.22.jar",
+     "sha256": "53d04a0efc7223baecaa303bd5d298eb0600e6b82b4076f9cecd558b97ba760b"
+    },
+    {
+     "file": "snappy-java-1.1.10.4.jar",
+     "sha256": "55b30c94e5c4cc2d4b6976916098d0678a8a6cc7427fa8c875621bd94e731ac8"
+    },
+    {
+     "file": "xz-1.9.jar",
+     "sha256": "211b306cfc44f8f96df3a0a3ddaf75ba8c5289eed77d60d72f889bb855f535e5"
+    },
+    {
+     "file": "zstd-jni-1.5.5-5.jar",
+     "sha256": "c78d4e139894f555d956d12fbfcf3d45af751d4b2f183880ed5f99b69b284416"
+    },
+    {
+     "file": "slf4j-api-1.7.36.jar",
+     "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0"
+    }
+   ],
+   "subjectFrom": "avro-1.12.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "L3.reusable-skips": {
+   "fix": {
+    "jvm": {
+     "points": 1323,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.081,
+     "output": "L3.reusable-skips.fix.json",
+     "sha256": "3066c92bc793b29628c647fde23373f69e45effa00324705fb71aa6f8311d99f",
+     "paths": 50,
+     "solver_calls": 196,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.reusable-empties": {
+   "fix": {
+    "jvm": {
+     "points": 188,
+     "false": 82,
+     "threw": 0,
+     "first": [
+      "[] 0 -> false",
+      "[] 1 -> false",
+      "[0] 1 -> false",
+      "[0] 2 -> false",
+      "[97] 1 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.297,
+     "output": "L3.reusable-empties.fix.json",
+     "sha256": "c43f05738d2e52072dd4deaa15b519da36dba4cb2ec56751be21ce0a936d9520",
+     "paths": 1,
+     "solver_calls": 10,
+     "verdict": "refuted",
+     "witness": ",0",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[] 0 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "L3.reusable-resets": {
+   "fix": {
+    "jvm": {
+     "points": 12400,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.136,
+     "output": "L3.reusable-resets.fix.json",
+     "sha256": "33541a6317337e2a9916933c2ced27d6ac24e358f3cd1053ed049ac8331fb163",
+     "paths": 127,
+     "solver_calls": 394,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.reusable-unmarked": {
+   "fix": {
+    "jvm": {
+     "points": 188,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.058,
+     "output": "L3.reusable-unmarked.fix.json",
+     "sha256": "fd853afe161645d186838ce880670c4a3e140e76b73a06a272693790fa417921",
+     "paths": 23,
+     "solver_calls": 33,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.reusable-history": {
+   "fix": {
+    "jvm": {
+     "points": 26240,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 8.891,
+     "output": "L3.reusable-history.fix.json",
+     "sha256": "1ba9a8b86d078d35d9bce1b13caee64afe41f9a071d83dda4dda686f08e3ba2e",
+     "paths": 843,
+     "merges": 281,
+     "loops": [
+      "Law.history at pc 20"
+     ],
+     "relations": [
+      "Law.history at pc 20: HeapByteBuffer.position <= 0 or Law.at >= the length of Law.text",
+      "Law.history at pc 20: HeapByteBuffer.position <= 0 or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: HeapByteBuffer.position <= 0 or history's local 6 < history's local 1",
+      "Law.history at pc 20: HeapByteBuffer.position <= 2 * history's local 7",
+      "Law.history at pc 20: HeapByteBuffer.position <= 4 * history's local 7",
+      "Law.history at pc 20: HeapByteBuffer.position <= history's local 1",
+      "Law.history at pc 20: HeapByteBuffer.position <= the length of Law.text",
+      "Law.history at pc 20: HeapByteBuffer.position = Law.at",
+      "Law.history at pc 20: Law.at <= 0 or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: Law.at <= 0 or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: Law.at <= 0 or history's local 6 < history's local 1",
+      "Law.history at pc 20: Law.at <= 2 * history's local 7",
+      "Law.history at pc 20: Law.at <= 4 * history's local 7",
+      "Law.history at pc 20: Law.at <= history's local 1",
+      "Law.history at pc 20: Law.at <= history's local 3",
+      "Law.history at pc 20: Law.at <= the length of Law.text",
+      "Law.history at pc 20: Law.at >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or Law.at >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or history's local 6 < history's local 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or history's local 6 > history's local 5",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or history's local 6 >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 2 * history's local 7",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= HeapByteBuffer.position",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= Law.at",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= history's local 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or Law.at >= 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < Law.at",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or history's local 6 < HeapByteBuffer.position",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or Law.at > history's local 5",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or Law.at >= 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or Law.at >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or ReusableByteBufferInputStream.mark < HeapByteBuffer.position",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or history's local 6 < Law.at",
+      "Law.history at pc 20: history's local 2 is what it was or Law.at < history's local 1",
+      "Law.history at pc 20: history's local 2 is what it was or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: history's local 2 is what it was or history's local 6 < history's local 1",
+      "Law.history at pc 20: history's local 6 + Law.at stays what it was",
+      "Law.history at pc 20: history's local 6 <= 0 or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 <= 0 or Law.at >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 <= 0 or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: history's local 6 <= 0 or ReusableByteBufferInputStream.mark > history's local 5",
+      "Law.history at pc 20: history's local 6 <= 0 or ReusableByteBufferInputStream.mark >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 <= 2 * history's local 7",
+      "Law.history at pc 20: history's local 6 <= HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 6 <= Law.at",
+      "Law.history at pc 20: history's local 6 <= history's local 1",
+      "Law.history at pc 20: history's local 6 <= history's local 3",
+      "Law.history at pc 20: history's local 6 <= history's local 7",
+      "Law.history at pc 20: history's local 6 <= the length of Law.text",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or Law.at >= 1",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or history's local 6 < Law.at",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or history's local 6 < history's local 1",
+      "Law.history at pc 20: history's local 6 = Law.at",
+      "Law.history at pc 20: history's local 6 = Law.at or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: history's local 6 = Law.at or Law.at > history's local 5",
+      "Law.history at pc 20: history's local 6 = Law.at or Law.at >= 1",
+      "Law.history at pc 20: history's local 6 = Law.at or Law.at >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 = Law.at or ReusableByteBufferInputStream.mark < Law.at",
+      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < history's local 1",
+      "Law.history at pc 20: history's local 6 = ReusableByteBufferInputStream.mark",
+      "Law.history at pc 20: history's local 6 = history's local 7 or Law.at < history's local 1",
+      "Law.history at pc 20: history's local 6 = history's local 7 or history's local 6 < history's local 1",
+      "Law.history at pc 20: history's local 6 >= the length of Law.text",
+      "Law.history at pc 20: history's local 7 <= 0 or Law.at < history's local 1",
+      "Law.history at pc 20: history's local 7 <= 0 or history's local 6 < history's local 1",
+      "Law.history at pc 20: history's local 7 <= history's local 1",
+      "Law.history at pc 20: history's local 7 = HeapByteBuffer.position or HeapByteBuffer.position < history's local 1",
+      "Law.history at pc 20: history's local 7 = HeapByteBuffer.position or history's local 6 < history's local 1",
+      "Law.history at pc 20: history's local 7 = Law.at or Law.at < history's local 1",
+      "Law.history at pc 20: history's local 7 = Law.at or history's local 6 < history's local 1",
+      "Law.history at pc 20: history's local 7 = ReusableByteBufferInputStream.mark or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: history's local 7 >= HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 7 >= Law.at",
+      "Law.history at pc 20: history's local 7 >= ReusableByteBufferInputStream.mark",
+      "Law.history at pc 20: history's local 7 >= the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = Law.at + 1 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = Law.at + 1 or Law.at > history's local 5",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = Law.at + 1 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = Law.at + 1 or Law.at >= the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = Law.at + 2 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = Law.at + 2 or Law.at > history's local 5",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = Law.at + 2 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = Law.at + 3 or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = Law.at + 3 or Law.at > history's local 5",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = Law.at + 4 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = Law.at + 4 or Law.at > history's local 5",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = Law.at + 4 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = ReusableByteBufferInputStream.mark + 1 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = ReusableByteBufferInputStream.mark + 1 or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = ReusableByteBufferInputStream.mark + 1 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = ReusableByteBufferInputStream.mark + 1 or Law.at >= the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = ReusableByteBufferInputStream.mark + 1 or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = ReusableByteBufferInputStream.mark + 2 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = ReusableByteBufferInputStream.mark + 2 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = ReusableByteBufferInputStream.mark + 3 or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = ReusableByteBufferInputStream.mark + 3 or Law.at > history's local 5",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = ReusableByteBufferInputStream.mark + 4 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = ReusableByteBufferInputStream.mark + 4 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = history's local 6 + 1 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = history's local 6 + 1 or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = history's local 6 + 1 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = history's local 6 + 1 or Law.at >= the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = history's local 6 + 1 or history's local 6 < history's local 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = history's local 6 + 2 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = history's local 6 + 2 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = history's local 6 + 3 or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = history's local 6 + 3 or Law.at > history's local 5",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = history's local 6 + 4 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = history's local 6 + 4 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = history's local 7 + 1 or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position = history's local 7 + 1 or history's local 6 < history's local 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position >= 1 or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position >= 1 or Law.at >= the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position >= 1 or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position >= 1 or history's local 6 < history's local 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position >= 2 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position >= 2 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position >= 4 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position >= 4 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - Law.at <= history's local 1",
+      "Law.history at pc 20: the length of Law.text - Law.at <= history's local 3",
+      "Law.history at pc 20: the length of Law.text - Law.at <= history's local 5",
+      "Law.history at pc 20: the length of Law.text - Law.at <= history's local 7",
+      "Law.history at pc 20: the length of Law.text - Law.at = history's local 6",
+      "Law.history at pc 20: the length of Law.text - Law.at = history's local 7 or Law.at < history's local 1",
+      "Law.history at pc 20: the length of Law.text - Law.at = history's local 7 or history's local 6 < history's local 1",
+      "Law.history at pc 20: the length of Law.text - ReusableByteBufferInputStream.mark = HeapByteBuffer.position + 2 or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: the length of Law.text - ReusableByteBufferInputStream.mark = HeapByteBuffer.position + 2 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - ReusableByteBufferInputStream.mark = HeapByteBuffer.position + 2 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - ReusableByteBufferInputStream.mark = Law.at + 2 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - ReusableByteBufferInputStream.mark = Law.at + 2 or Law.at > history's local 5",
+      "Law.history at pc 20: the length of Law.text - ReusableByteBufferInputStream.mark = Law.at + 2 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - ReusableByteBufferInputStream.mark = history's local 6 + 2 or history's local 6 > history's local 5",
+      "Law.history at pc 20: the length of Law.text - history's local 6 <= history's local 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 <= history's local 3",
+      "Law.history at pc 20: the length of Law.text - history's local 6 <= history's local 5",
+      "Law.history at pc 20: the length of Law.text - history's local 6 <= history's local 7",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = HeapByteBuffer.position + 1 or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = HeapByteBuffer.position + 1 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = HeapByteBuffer.position + 1 or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = HeapByteBuffer.position + 1 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = HeapByteBuffer.position + 2 or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = HeapByteBuffer.position + 2 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = HeapByteBuffer.position + 2 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = HeapByteBuffer.position + 3 or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = HeapByteBuffer.position + 3 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = HeapByteBuffer.position + 3 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 1 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 1 or Law.at > history's local 5",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 1 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 1 or Law.at >= the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 2 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 2 or Law.at > history's local 5",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 2 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 3 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 3 or Law.at > history's local 5",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = Law.at + 3 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = ReusableByteBufferInputStream.mark + 1 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = ReusableByteBufferInputStream.mark + 1 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = ReusableByteBufferInputStream.mark + 1 or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = ReusableByteBufferInputStream.mark + 1 or ReusableByteBufferInputStream.mark >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = ReusableByteBufferInputStream.mark + 1 or ReusableByteBufferInputStream.mark >= the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = ReusableByteBufferInputStream.mark + 1 or history's local 6 >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = ReusableByteBufferInputStream.mark + 2 or ReusableByteBufferInputStream.mark > history's local 5",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = ReusableByteBufferInputStream.mark + 3 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = ReusableByteBufferInputStream.mark + 3 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = ReusableByteBufferInputStream.mark + 3 or ReusableByteBufferInputStream.mark > history's local 5",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = ReusableByteBufferInputStream.mark + 3 or ReusableByteBufferInputStream.mark >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = ReusableByteBufferInputStream.mark + 3 or history's local 6 >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = history's local 7 + 1 or history's local 6 < history's local 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = history's local 7 or Law.at < history's local 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 = history's local 7 or history's local 6 < history's local 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or Law.at >= the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or ReusableByteBufferInputStream.mark >= the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or history's local 6 < history's local 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 >= 1 or history's local 6 >= the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - history's local 6 >= 3 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 >= 3 or Law.at >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 >= 3 or ReusableByteBufferInputStream.mark >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 6 >= 3 or history's local 6 >= 1",
+      "Law.history at pc 20: the length of Law.text - history's local 7 <= Law.at",
+      "Law.history at pc 20: the length of Law.text - history's local 7 <= history's local 1",
+      "Law.history at pc 20: the length of Law.text - history's local 7 <= history's local 3",
+      "Law.history at pc 20: the length of Law.text - history's local 7 <= history's local 5",
+      "Law.history at pc 20: the length of Law.text - history's local 7 <= history's local 6",
+      "Law.history at pc 20: the length of Law.text - history's local 7 = Law.at or Law.at < history's local 1",
+      "Law.history at pc 20: the length of Law.text - history's local 7 = Law.at or history's local 6 < history's local 1",
+      "Law.history at pc 20: the length of Law.text - history's local 7 = ReusableByteBufferInputStream.mark + 1 or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: the length of Law.text - history's local 7 = history's local 6 + 1 or history's local 6 < history's local 1",
+      "Law.history at pc 20: the length of Law.text - history's local 7 = history's local 6 or Law.at < history's local 1",
+      "Law.history at pc 20: the length of Law.text - history's local 7 = history's local 6 or history's local 6 < history's local 1",
+      "Law.history at pc 20: the length of Law.text - history's local 7 >= 1 or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: the length of Law.text - history's local 7 >= 1 or history's local 6 < history's local 1"
+     ],
+     "solver_calls": 6968,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && steps >= 0 && asked >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.pieces-skips": {
+   "fix": {
+    "jvm": {
+     "points": 4959,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 5.544,
+     "output": "L3.pieces-skips.fix.json",
+     "sha256": "6b29baeec484c7bd1b39ad0fba950433378f434cc51ecf0dea9e164a16ae1d35",
+     "paths": 163,
+     "solver_calls": 2133,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.pieces-empties": {
+   "fix": {
+    "jvm": {
+     "points": 698,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.088,
+     "output": "L3.pieces-empties.fix.json",
+     "sha256": "8c35ee36251d28a1efa3c4ae4180e0d244a00546ada1bec014ffcba3819e5769",
+     "paths": 65,
+     "solver_calls": 249,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.seekable-positions": {
+   "fix": {
+    "jvm": {
+     "points": 1102,
+     "false": 298,
+     "threw": 0,
+     "first": [
+      "[0] 1 1 0 -> false",
+      "[97] 1 1 0 -> false",
+      "[255] 1 1 0 -> false",
+      "[0,0] 1 1 0 -> false",
+      "[0,0] 1 1 1 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.086,
+     "output": "L3.seekable-positions.fix.json",
+     "sha256": "4bae34551ec9f5b9813083ca5924ad1bfa3dd7f06e78754377c4c25accbe3a06",
+     "paths": 10,
+     "solver_calls": 38,
+     "verdict": "refuted",
+     "witness": "0,1,1,0",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[0] 1 1 0 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "L3.control": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.05,
+     "output": "L3.control.fix.json",
+     "sha256": "1a0f4d4efe9da8c31fef452fede78897eed6a5bd1afd574355155ac1ac309cb6",
+     "paths": 2,
+     "solver_calls": 9,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.false": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "9 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.287,
+     "output": "L3.false.fix.json",
+     "sha256": "40fd831106d0decb9fe15a796e294032f03160c47721e55b79c51ad895de407b",
+     "paths": 1,
+     "solver_calls": 7,
+     "verdict": "refuted",
+     "witness": "9",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}
