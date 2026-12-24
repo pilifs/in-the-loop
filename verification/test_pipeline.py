@@ -179,7 +179,7 @@ class RunnerWakeupTest(unittest.TestCase):
         row, = decided.rows(runner.state)
         self.assertEqual(admission_look.answers(row["basis"]), {"started": [], "jobs": {"waiting": "waiting"}})
 
-    def test_a_single_machine_reading_can_change_the_start_and_survives_recording(self):
+    def _admission(self, *, available=101, free=101, mode="enforce", drain=None, fail=False, cancelled=None):
         """Run one real pass with a fixed queue and clock. Intercept the start before it can claim or run anything."""
         from types import SimpleNamespace
 
@@ -188,63 +188,100 @@ class RunnerWakeupTest(unittest.TestCase):
             def now(cls, tz=None):
                 return cls(2026, 12, 24, 12, tzinfo=timezone.utc)
 
-        spec = {"id": "one"}
-        queue = [(spec, "one.json", "rev")]
-        files = {"jobs": [("one", spec, "rev")], "levels": {"one": 1}, "priorities": {}, "problems": {}}
         plan = dict(cpus=1, memoryLimit=1, diskReservation=1, timeout=1, cannotRun=[])
 
-        def observe(available=101, free=101, mode="enforce", drain=None, fail=False):
-            state = Path(self.enterContext(tempfile.TemporaryDirectory()))
-            settings = dict(self.runner.runner, state_dir=state, disk_floor=100, disk_recover=120, disk_mode=mode, handover="off")
-            runner = pipeline.Runner({"runner": settings}, "none")
-            args = SimpleNamespace(ids=[], rev=None, min_priority=None, watch=True)
+        state = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        settings = dict(self.runner.runner, state_dir=state, disk_floor=100, disk_recover=120, disk_mode=mode, handover="off")
+        runner = pipeline.Runner({"runner": settings}, "none")
+        args = SimpleNamespace(ids=[], rev=None, min_priority=None, watch=True)
 
-            def stop(_):
-                runner.stopping = True
+        statuses = {}
+        claim = state / "claims/two"
+        if cancelled:
+            # _execute has published a cancellation and removed the job from running.
+            # It drops its claim outside the scheduler lock, on either side of pending().
+            statuses["two"] = "cancelled"
+            runner.ended.append("two-attempt")
+            (state / "results/two").mkdir()
+            (state / "results/two/result.json").write_text(json.dumps({"id": "two", "status": "cancelled"}))
+            if cancelled == "releasing":
+                claim.write_text(json.dumps({"host": "fixture", "pid": os.getpid()}))
 
-            with mock.patch.multiple(pipeline, ROOT=state, Runner=lambda *_: runner, load_config=lambda _: runner.config,
-                                     take_repo_lock=lambda _: None, recover=lambda _: [], queue_revs=lambda: ["rev"],
-                                     decision_folder=lambda _: state, code_identity=lambda: dict(digest="fixture", formatLevel=1),
-                                     format_needed=lambda _: (1, []), validate=lambda *_: [], project_problems=lambda *_: [],
-                                     plan=lambda *_: plan, mem_available=lambda: available, disk_free=lambda _: free), \
-                    mock.patch.object(pipeline, "open", lambda *a: self.enterContext(open(*a)), create=True), \
-                    mock.patch.object(pipeline.signal, "signal"), mock.patch.object(pipeline.dt, "datetime", Clock), \
-                    mock.patch.object(admission_look, "datetime", Clock), mock.patch.object(pipeline.storage.Router, "from_runner", return_value=None), \
-                    mock.patch.multiple(runner, pending=lambda *_: list(queue), draining=lambda: drain, reservation=lambda *_: 1,
-                                        moment=lambda *_: None), mock.patch.object(runner, "start", return_value=True) as start, \
-                    mock.patch.object(runner, "say", side_effect=stop) as say, mock.patch("builtins.print"), \
-                    mock.patch.object(decided, "NAME", ("missing/" if fail else "") + decided.NAME):
-                self.assertEqual(pipeline.cmd_run(args), 0)
-            say.assert_called_once()
-            state_seen = "started" if start.called else say.call_args.args[0]["one"]["state"]
-            if fail:
-                self.assertEqual(list(decided.rows(state)), [])
-                self.assertEqual([row["error"] for row in decided.gaps(state)], ["FileNotFoundError"])
-                return state_seen, None
-            row, = decided.rows(state, admission_look.DECISION)
-            look = dark_jobs.seen(row["basis"])
-            decision = dark_jobs.answer(look, {}, {}, files)
-            self.assertEqual(decision, dark_jobs.older(row))
-            self.assertEqual(decision["started"], [["one", "rev"]] if start.called else [])
-            self.assertEqual(decision["jobs"], {} if start.called else {"one": state_seen})
-            self.assertEqual(look["drain"], drain)
-            if not drain:
-                reading = look["jobs"]["one"]
-                self.assertEqual(reading["probes"][0]["availableBytes"], available)
-                if available >= 101:
-                    self.assertEqual(reading["disk"]["freeBytes"], free)
-            return state_seen, look
+        def queued(revs, needs_source):
+            return [({"id": job}, job + ".json", "rev" if needs_source(job) else None) for job in ("one", *statuses)]
 
-        base, facts = observe()   # exactly the reservation above both floors
-        self.assertEqual(base, "started")
+        def after_scan():
+            claim.unlink(missing_ok=True)
+            return drain
+
+        def stop(_):
+            runner.stopping = True
+
+        with mock.patch.multiple(pipeline, ROOT=state, Runner=lambda *_: runner, load_config=lambda _: runner.config,
+                                 take_repo_lock=lambda _: None, recover=lambda _: [], queue_revs=lambda: ["rev"],
+                                 decision_folder=lambda _: state, code_identity=lambda: dict(digest="fixture", formatLevel=1),
+                                 format_needed=lambda _: (1, []), validate=lambda *_: [], project_problems=lambda *_: [],
+                                 plan=lambda *_: plan, mem_available=lambda: available, disk_free=lambda _: free,
+                                 queued_jobs=queued, load_priorities=lambda _: {}, recorded_on_heads=lambda: {}, workspace_elsewhere=lambda: None), \
+                mock.patch.object(pipeline.layout, "results", return_value={}), \
+                mock.patch.object(pipeline, "open", lambda *a: self.enterContext(open(*a)), create=True), \
+                mock.patch.object(pipeline.signal, "signal"), mock.patch.object(pipeline.dt, "datetime", Clock), \
+                mock.patch.object(admission_look, "datetime", Clock), mock.patch.object(pipeline.storage.Router, "from_runner", return_value=None), \
+                mock.patch.multiple(runner, draining=after_scan, reservation=lambda *_: 1, moment=lambda *_: None), \
+                mock.patch.object(runner, "start", return_value=True) as start, \
+                mock.patch.object(runner, "say", side_effect=stop) as say, mock.patch("builtins.print"), \
+                mock.patch.object(decided, "NAME", ("missing/" if fail else "") + decided.NAME):
+            self.assertEqual(pipeline.cmd_run(args), 0)
+            if not fail:
+                row, = decided.rows(state, admission_look.DECISION)
+                look = dark_jobs.seen(row["basis"])
+                files = dark_jobs.read(look, statuses)
+        say.assert_called_once()
+        started = [call.args[0]["id"] for call in start.call_args_list]
+        states = {job: info["state"] for job, info in say.call_args.args[0].items()}
+        actual = states | dict.fromkeys(started, "started")
+        if fail:
+            self.assertEqual(list(decided.rows(state)), [])
+            self.assertEqual([row["error"] for row in decided.gaps(state)], ["FileNotFoundError"])
+            return actual, None
+        decision = dark_jobs.answer(look, statuses, {}, files)
+        self.assertEqual(decision, dark_jobs.older(row))
+        self.assertEqual(decision["started"], [[job, "rev"] for job in started])
+        self.assertEqual(decision["jobs"], states)
+        return actual, look
+
+    def test_a_single_machine_reading_can_change_the_start_and_survives_recording(self):
+        base, facts = self._admission()   # exactly the reservation above both floors
+        self.assertEqual(base, {"one": "started"})
+        self.assertEqual(facts["jobs"]["one"]["probes"][0]["availableBytes"], 101)
+        self.assertEqual(facts["jobs"]["one"]["disk"]["freeBytes"], 101)
         for change in (dict(available=100), dict(free=100), dict(drain={"at": "now"})):
             with self.subTest(change=change):
-                actual, observed = observe(**change)
-                self.assertEqual(actual, "deferred")
+                actual, observed = self._admission(**change)
+                self.assertEqual(actual, {"one": "deferred"})
                 self.assertNotEqual(observed, facts)
-                self.assertEqual(observe(**change, fail=True)[0], actual)
-        self.assertEqual(observe(free=100, mode="report")[0], "started")
-        self.assertEqual(observe(fail=True)[0], base)
+                reading = observed["jobs"]["one"]
+                if "available" in change:
+                    self.assertEqual(reading["probes"][0]["availableBytes"], 100)
+                elif "free" in change:
+                    self.assertEqual(reading["disk"]["freeBytes"], 100)
+                else:
+                    self.assertEqual(observed["drain"], change["drain"])
+                self.assertEqual(self._admission(**change, fail=True)[0], actual)
+        self.assertEqual(self._admission(free=100, mode="report")[0], base)
+        self.assertEqual(self._admission(fail=True)[0], base)
+
+    def test_a_cancelled_job_is_left_out_until_a_scan_sees_the_claim_released(self):
+        # The first job cannot fit, so the runner never inspects the second.
+        # The two looks must still distinguish whether it belonged in the queue.
+        before, held = self._admission(available=100, cancelled="releasing")
+        after, free = self._admission(available=100, cancelled="released")
+        self.assertEqual(before, {"one": "deferred"})
+        self.assertEqual(after, {"one": "deferred", "two": "deferred"})
+        self.assertEqual(held["running"], [])
+        self.assertEqual(held["scanClaims"], ["two"])
+        self.assertEqual(held | {"scanClaims": []}, free)
+        self.assertEqual(self._admission(available=100, cancelled="releasing", fail=True)[0], before)
 
     def test_a_completion_cannot_split_the_saved_runner_snapshot(self):
         runner = self.runner

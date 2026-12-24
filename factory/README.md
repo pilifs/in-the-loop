@@ -196,6 +196,9 @@ somebody has to collect, for which jobs a runner is needed, and which builds nob
   machine, what the store of receipts said about a build. That's in the rows `jobs/start` and `keeper/act` [above](#what-a-decision-looked-at).
   The queue itself, its order and what each job waits for, `itl` finds in Git ([`dark_jobs.py`](services/dark_jobs.py)). The answers in a row
   stay outside the box.
+- **A cancelled job can still have a claim.** The runner drops the job from its running list before releasing the claim.
+  It saves the claim IDs it saw when scanning the queue. A job claimed at that scan stays out of that queue even if
+  the worker releases it before the pass is saved. Only a later scan can put the cancelled job back.
 - **What came of a start is compared too.** `itl` follows each start to the end of its attempt, which it learns from the next look that the
   runner saves. So it knows at every look which jobs should be at work, and the runner's own list has to say the same. After a difference
   that list counts, so one cause shows up only once.
