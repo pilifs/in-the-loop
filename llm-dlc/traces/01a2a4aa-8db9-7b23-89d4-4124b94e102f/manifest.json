@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-24T22:15:09.592Z",
-  "duration_seconds": 91453,
+  "ended": "2026-12-24T22:18:52.953Z",
+  "duration_seconds": 91676,
   "stats": {
     "turns": 15,
-    "api_calls": 777,
-    "tool_calls": 1311,
+    "api_calls": 801,
+    "tool_calls": 1354,
     "tool_errors": 23,
     "compactions": 2,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 1377339,
-      "output_tokens": 209045,
-      "cache_read_input_tokens": 213224280,
+      "input_tokens": 1399521,
+      "output_tokens": 217795,
+      "cache_read_input_tokens": 217179366,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 654,
-    "Bash": 567,
-    "followup_task": 34,
-    "apply_patch": 29,
+    "exec": 676,
+    "Bash": 583,
+    "followup_task": 35,
+    "apply_patch": 33,
     "send_message": 18,
     "spawn_agent": 3,
     "list_agents": 2,
@@ -66,9 +66,13 @@
     "~/code/in-the-loop-inventory-view/llm-dlc/tools/writer_projections.py",
     "~/code/in-the-loop-now-report/factory/README.md",
     "~/code/in-the-loop-now-report/factory/commands/now.py",
+    "~/code/in-the-loop-now-report/factory/landing/writer_ledger.py",
     "~/code/in-the-loop-now-report/jobs/job_report.py",
     "~/code/in-the-loop-now-report/jobs/pipeline.py",
     "~/code/in-the-loop-now-report/jobs/test_job_report.py",
+    "~/code/in-the-loop-now-report/llm-dlc/specification.md",
+    "~/code/in-the-loop-now-report/llm-dlc/tools/test_writer_private.py",
+    "~/code/in-the-loop-now-report/llm-dlc/tools/writer_projections.py",
     "~/code/in-the-loop-now-report/verification/layout.py"
   ],
   "context_windows": [
@@ -103,24 +107,24 @@
     {
       "index": 2,
       "started": "2026-12-24T21:16:52.910Z",
-      "ended": "2026-12-24T22:15:09.592Z",
+      "ended": "2026-12-24T22:18:52.953Z",
       "turns": 2,
-      "api_calls": 110,
+      "api_calls": 134,
       "usage": {
-        "input_tokens": 151769,
-        "output_tokens": 24550,
-        "cache_read_input_tokens": 10402325,
+        "input_tokens": 173951,
+        "output_tokens": 33300,
+        "cache_read_input_tokens": 14357411,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 153546
+      "peak_context_tokens": 174829
     }
   ],
   "log": {
-    "sha256": "e69e73b0e8de2d43c75b015e9f61a406d9a03d25ccaf047dbcb0d60d33af1fa7",
-    "bytes": 8508861,
-    "lines": 6125,
+    "sha256": "efcb117bf4a16ba67a9b63e30d5e91ac5c07785b8b8a28600d9cef58ec1e8395",
+    "bytes": 8692085,
+    "lines": 6339,
     "gzip_bytes": null,
-    "cutId": "4c46e6069d6abe05927e409e6c5950be4d221ee8e47ca6a7b31aeb2186739093",
+    "cutId": "f12027a2b691f6ef426ed0be7e397b5de4b409e2d2138ab0774fa851616c0dae",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -253,6 +257,14 @@
       "summary": "Read added job paths and reuse result locations in factory now",
       "body": "After one tree supplies every job path, the report only needs additions from other trees. Ask Git for those in bounded batches and fall back to complete listings on uncertain replies. Keep each head’s source lookup and warnings, batch checks of immutable commit names and retain collected successor statuses without opening old attempts. Compute each shard prefix once. Scheduling and the independent comparisons keep their existing decisions.\n\nWith 81 pinned heads and a fixed maintenance answer, the complete text and JSON agreed for 80 open jobs. The command took 3.99 s versus 5.30 s and launched 107 subprocesses versus 197. The 210 quick targets passed, 163 replays agreed and inventory lint and guide checks passed. Slower tests are reserved for the operator.",
       "log_sha256": "e69e73b0e8de2d43c75b015e9f61a406d9a03d25ccaf047dbcb0d60d33af1fa7"
+    },
+    {
+      "change_id": "wywollznrpwoxlkxnmsztnvvoxlslywk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Skip a repeated test inventory render at the same input commit",
+      "body": "Keep a normal delivery for each request. Use the last publication to find its submission and require the writer’s satisfied receipt at this exact input before returning coverage. Every changed commit receives a fresh estimate. Allow one live test-cost lease so two workers cannot race to start identical renders. Other consumers keep their current leases.\n\nA read-only replay of 29 transitions matched all seven repeated inputs and skipped none of the 22 changes. Checked late requests, missing receipts, a changed output, publication failure, competing claims and lease recovery. All 168 quick targets and 163 replays passed, as did inventory lint and guide checks. Slower tests are reserved for the operator.",
+      "log_sha256": "efcb117bf4a16ba67a9b63e30d5e91ac5c07785b8b8a28600d9cef58ec1e8395"
     }
   ],
   "logs": {
@@ -370,6 +382,15 @@
       "lines": 6125,
       "gzip_bytes": null,
       "cutId": "4c46e6069d6abe05927e409e6c5950be4d221ee8e47ca6a7b31aeb2186739093",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "efcb117bf4a16ba67a9b63e30d5e91ac5c07785b8b8a28600d9cef58ec1e8395": {
+      "url": null,
+      "bytes": 8692085,
+      "lines": 6339,
+      "gzip_bytes": null,
+      "cutId": "f12027a2b691f6ef426ed0be7e397b5de4b409e2d2138ab0774fa851616c0dae",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

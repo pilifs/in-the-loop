@@ -226,6 +226,28 @@ def test_costs_outputs(authority, revision, folder):
     return {"lib/tests/costs.json": (folder / "lib/tests/costs.json").read_bytes()}
 
 
+def _submission(name, requested, before, digests):
+    return "projection/" + key([name, requested, before, digests])
+
+
+def _rendered_costs(authority, ledger, repository, before):
+    """A previous render can cover this exact input, even if its request arrived late."""
+    row = ledger.db.execute("""SELECT e.payload FROM views v JOIN events e ON e.seq=v.seq
+        WHERE v.aggregate='projection/test-costs' AND e.kind='ViewPublished'""").fetchone()
+    if not row:
+        return False
+    prior = json.loads(row[0])
+    if (prior.get("repository") != repository or prior.get("input") != before or prior.get("revision") != before
+            or prior.get("handler") != "test-costs" or not prior.get("requested")
+            or "lib/tests/costs.json" not in (prior.get("files") or {})):
+        return False
+    # The view only locates a possible publication. Confirm the exact input
+    # and output with the writer. A new line always gets a fresh estimate.
+    submission = _submission("test-costs", prior["requested"], before, prior["files"])
+    receipt = authority.receipt(submission) if prior.get("cause") == submission else None
+    return bool(receipt and receipt["before"] == receipt["after"] == before and receipt["state"] == "satisfied")
+
+
 def metric_sessions(paths):
     """None requests a full render when a common input changed."""
     if SHARED_INPUTS.intersection(paths):
@@ -320,6 +342,8 @@ def render(services, authority, event, acts=lambda: True):
             if files is None:
                 return {"state": "not-applicable", "revision": before}
         elif name == "test-costs":
+            if _rendered_costs(authority, ledger, event["repository"], before):
+                return {"state": "covered", "revision": before}
             with scratch("writer-test-costs-") as tmp:
                 files = test_costs_outputs(authority, before, Path(tmp))
             if files is None:
@@ -346,9 +370,8 @@ def render(services, authority, event, acts=lambda: True):
                 files = {str(path): (folder / path).read_bytes() for path in outputs}
         else:
             raise WriterError("unknown projection " + name)
-        submission = "projection/" + key(
-            [name, original, before, {p: hashlib.sha256(v).hexdigest() for p, v in files.items()}]
-        )
+        digests = {p: hashlib.sha256(v).hexdigest() for p, v in files.items()}
+        submission = _submission(name, original, before, digests)
         result = writer_outputs.publish(
             authority, services, submission, before, files, "Render " + name.replace("-", " "), projection=name,
             because={original},
@@ -358,7 +381,7 @@ def render(services, authority, event, acts=lambda: True):
             "input": before,
             "requested": original,
             "handler": name,
-            "files": {p: hashlib.sha256(v).hexdigest() for p, v in files.items()},
+            "files": digests,
         }
         covered = []
         if name == "metrics":

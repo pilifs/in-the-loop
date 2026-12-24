@@ -860,7 +860,11 @@ the limit counts groups and the response lists individual deliveries.
 `sync.py writer serve CONSUMER` runs one class of deliveries across watcher turns. Use `--once` for a single
 iteration. `writer work CONSUMER --limit N` drains a bounded number. Separate consumers own private transfer,
 public transfer, checkpoint, promotion finalization, review intake, review publication and generated files.
-Test costs precede their dependent script inventory. The ledger retains the event, lease attempt and failure
+Test costs precede their dependent script inventory. Only one worker at a time leases a test-cost request.
+Each request takes the current line as its input. If the writer already confirmed a fresh inventory at that
+exact commit, the worker returns a coverage receipt. A changed commit gets a fresh estimate even if the
+request arrived late or the inventory file looks unchanged.
+The ledger retains the event, lease attempt and failure
 reason. A consumer renews its 300-second lease while handling a delivery. A dead worker
 stops renewing. An interruption during handling or settlement releases only the worker's own token. Twenty consecutive non-transient failures block that delivery. A wait for an
 upstream result resets this count. `writer retry EVENT CONSUMER` reopens one failed delivery. Add
