@@ -1,0 +1,79 @@
+"""The random comparison of the checker with a JVM: what it asks, and which answers it calls wrong."""
+import contextlib
+import io
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import random_arithmetic as arithmetic
+
+# A checker that proves every claim it is asked for.
+PROVES_ALL = """#!/bin/sh
+echo '[{"verdict": "verified", "search": {"native": {"quotients": 2}}}]'
+"""
+
+
+class Methods(unittest.TestCase):
+    def test_a_seed_gives_the_same_methods_every_time(self):
+        for profile in arithmetic.PROFILES:
+            one, same, other = ([(m.source(), m.guard()) for m in arithmetic.methods(profile, seed, 5)] for seed in (1, 1, 2))
+            self.assertEqual(one, same, profile)
+            self.assertNotEqual(one, other, profile)
+
+    def test_every_pair_of_values_can_be_tried(self):
+        for profile in arithmetic.PROFILES:
+            for method in arithmetic.methods(profile, 3, 200):
+                (a0, a1), (b0, b1) = method.ranges
+                self.assertLess((a1 - a0 + 1) * (b1 - b0 + 1), 10_000_000, profile)
+                for kind, (low, high) in zip(method.kinds, method.ranges):
+                    self.assertTrue(-arithmetic.END[kind] <= low <= high < arithmetic.END[kind], (profile, kind, low, high))
+
+    def test_a_constant_too_large_for_its_type_wraps(self):
+        self.assertEqual([arithmetic.literal(n, "int") for n in (7, -7, 2**31)], ["7", "(-7)", "(-2147483648)"])
+        self.assertEqual(arithmetic.literal(2**31, "long"), "2147483648L")
+
+
+class Claims(unittest.TestCase):
+    def claims(self, said, kind="int"):
+        method = arithmetic.methods("plain", 1, 1)[0]
+        method.kind = kind
+        return [(claim, true) for _, claim, true in arithmetic.claims(method, said)]
+
+    def test_two_claims_are_true_and_two_are_false(self):
+        self.assertEqual(self.claims("5 1 7 -3 9"), [
+            ("result != 5", False), ("result >= (-3) && result <= 9", True), ("result != 7", True), ("result < 9", False)])
+
+    def test_a_method_of_one_value_or_with_no_room_for_another_has_fewer(self):
+        self.assertEqual(self.claims("4 60 5 4 4", "long"), [("result != 4L", False), ("result >= 4L && result <= 4L", True), ("result != 5L", True)])
+        self.assertEqual(self.claims("2147483647 1 2147483648 0 2147483647")[2:], [("result < 2147483647", False)])
+
+    def test_only_a_decided_answer_can_be_wrong(self):
+        for verdict, true, wrong in [("verified", True, False), ("verified", False, True), ("violation", True, True), ("violation", False, False),
+                                     ("unverifiable", True, False), ("unverifiable", False, False)]:
+            self.assertEqual(arithmetic.contradicts(verdict, true), wrong, (verdict, true))
+
+
+class Comparison(unittest.TestCase):
+    def test_a_checker_that_proves_everything_is_found_out(self):
+        with tempfile.TemporaryDirectory() as folder:
+            checker, out = Path(folder) / "checker", Path(folder) / "out"
+            checker.write_text(PROVES_ALL)
+            checker.chmod(0o755)
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                code = arithmetic.main(["--checker", str(checker), "--profile", "ends", "--methods", "4", "--out", str(out)])
+            summary = json.loads((out / "summary.json").read_text())
+        self.assertEqual(code, 1)
+        row = summary["rows"][0]
+        self.assertEqual(row["rules"], {"quotients": row["questions"]})
+        # Every false claim about a method was proved, and each is reported with the method's source.
+        self.assertGreaterEqual(len(summary["wrong"]), 4)
+        self.assertTrue(all(not one["true"] and one["method"].startswith("    static ") for one in summary["wrong"]))
+        self.assertIn("WRONG: verified for a false claim", said.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

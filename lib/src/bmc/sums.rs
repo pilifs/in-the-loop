@@ -49,6 +49,21 @@ impl Sum {
         &self.terms
     }
 
+    /// The sum with more in its constant.
+    pub(super) fn and(&self, more: i128) -> Sum {
+        Sum { constant: self.constant + more, terms: self.terms.clone() }
+    }
+
+    /// The least and the greatest that it is over the integers, by those of each word. `None` for a word without, or past an
+    /// `i128`.
+    pub(super) fn span(&self, limits: &[(u32, (i128, i128))]) -> Option<(i128, i128)> {
+        self.terms.iter().try_fold((self.constant, self.constant), |(low, high), &(id, k)| {
+            let (least, most) = limits.iter().find(|of| of.0 == id)?.1;
+            let (one, other) = (k.checked_mul(least)?, k.checked_mul(most)?);
+            Some((low.checked_add(one.min(other))?, high.checked_add(one.max(other))?))
+        })
+    }
+
     /// The sum as `k * other + constant`: `k` and the constant.
     pub(super) fn multiple_of(&self, other: &Sum) -> Option<(i128, i128)> {
         let (&(_, first), &(_, of)) = (self.terms.first()?, other.terms.first()?);

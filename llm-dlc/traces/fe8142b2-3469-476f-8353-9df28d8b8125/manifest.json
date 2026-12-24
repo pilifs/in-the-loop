@@ -12,30 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T17:16:21.180Z",
-  "duration_seconds": 52837,
+  "ended": "2026-12-24T18:39:47.308Z",
+  "duration_seconds": 57843,
   "stats": {
     "turns": 1,
-    "api_calls": 1026,
-    "tool_calls": 1272,
+    "api_calls": 1135,
+    "tool_calls": 1428,
     "tool_errors": 12,
-    "compactions": 8,
+    "compactions": 9,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 2058,
-      "output_tokens": 2027655,
-      "cache_read_input_tokens": 335000465,
-      "cache_creation_input_tokens": 4934019
+      "input_tokens": 2276,
+      "output_tokens": 2186590,
+      "cache_read_input_tokens": 364446389,
+      "cache_creation_input_tokens": 5331655
     }
   },
   "tools": {
-    "Bash": 1263,
+    "Bash": 1418,
     "TaskStop": 3,
     "ToolSearch": 3,
     "Read": 2,
-    "Write": 1
+    "Write": 2
   },
   "files_touched": [
+    "lib/tools/random_arithmetic.py",
     "verification/experiments/proof-01-arithmetic/measure.py"
   ],
   "context_windows": [
@@ -154,24 +155,38 @@
     {
       "index": 8,
       "started": "2026-12-24T15:39:52.992Z",
-      "ended": "2026-12-24T17:16:21.180Z",
+      "ended": "2026-12-24T17:27:19.811Z",
       "turns": 0,
-      "api_calls": 147,
+      "api_calls": 159,
       "usage": {
-        "input_tokens": 294,
-        "output_tokens": 214661,
-        "cache_read_input_tokens": 49192799,
-        "cache_creation_input_tokens": 534504
+        "input_tokens": 318,
+        "output_tokens": 228998,
+        "cache_read_input_tokens": 55882698,
+        "cache_creation_input_tokens": 552346
       },
-      "peak_context_tokens": 548621
+      "peak_context_tokens": 566463
+    },
+    {
+      "index": 9,
+      "started": "2026-12-24T17:29:31.372Z",
+      "ended": "2026-12-24T18:39:47.308Z",
+      "turns": 0,
+      "api_calls": 97,
+      "usage": {
+        "input_tokens": 194,
+        "output_tokens": 144598,
+        "cache_read_input_tokens": 22756025,
+        "cache_creation_input_tokens": 379794
+      },
+      "peak_context_tokens": 393911
     }
   ],
   "log": {
-    "sha256": "2bfe9d49abcc385284d74482f01dc6f238d6a438f6f7c6a1d6b5d6bdc793b036",
-    "bytes": 11587631,
-    "lines": 8134,
+    "sha256": "002ad0af31f6b42362b6683a44c3d2258ff5a0be81e0185b1ac72badf36be211",
+    "bytes": 12612179,
+    "lines": 9087,
     "gzip_bytes": null,
-    "cutId": "7e674c7e997480fbf414834508e31dcd071ca0d6def1bc8658b317ea817946a7",
+    "cutId": "e62937be39c3169bac9f4e3ee05db59314df4f943c60aa778c448cb2eae9d7aa",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -368,6 +383,14 @@
       "summary": "Queue fractions with any numerator (verification pending)",
       "body": "The new checker proves the corrected Fraction.divideBy for every int numerator over 48 small choices of the other terms in a local probe. This asks for it officially, with the 32 registered fractions and the claims that are expected to stay open beside it.\n\nA3.7 divides any int by the least one. No checker decided it, but it has only 4,294,967,296 inputs, so a third job tries them all on a JVM, on both versions, and does the same for the choice of the other terms that asks most of the proof of A3.6. It is registered apart, in registration.every.json, as evidence of another kind that settles no row. The first 16 of the 4,096 blocks were tried before that was written. measure.py gives such a table more than five minutes where the registration asks for it.\n\nThe results page has the official answers of the last batch: 136 of 139 rows as registered, 43 on the first checker, and no row that the first checker decided has changed. It corrects what it said about A3.6: the loop for the common divisor was not what stopped the checker on the corrected version. The unit test for a divisor of a few values now also checks which values are covered. Two deliberately broken versions had passed it before, and were caught by the command-line test alone.\n\nQuick tests: 144 of 144 targets pass. One JBMC test failed at first and passed on the retry. It expects a run to start within a second, and the machine's load was above 150.\n\nJobs: 20261224-170400-proof-01-fractions-a3-grid-3d1772a6, 20261224-170400-proof-01-fractions-a3-free-1922eb5f, 20261224-170400-proof-01-fractions-a3-every-46a3efa6\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "2bfe9d49abcc385284d74482f01dc6f238d6a438f6f7c6a1d6b5d6bdc793b036"
+    },
+    {
+      "change_id": "sumyzqrxoupnvqusvxwykwwnkymzzuny",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a floor division from wrapping at the range's end",
+      "body": "The native checker could prove a false claim. Math.floorDiv(b - 400, 146097) with b near Long.MAX_VALUE got a wrong value where the path, and not the circuit, showed that the sum does not wrap. The rule then divided what is left of the sum, whose constant it had made positive: b + 145697, which does wrap. It now takes that rest only where it fits as well, and leaves its constant negative where there is no room. A new unit test compares the rule with the divider on every byte near both ends of the range, and three broken versions of the fix fail it. That unit test's words now know the guard's limits, as those of a path do.\n\nA comparison with a JVM on random methods found this. It is kept as lib/tools/random_arithmetic.py: the JVM tries every pair of values of a small method, so it is known which claims about it are true, and a wrong answer of the checker fails the command. The checker before the fix gives one in 600 methods of the profile that looks at the ends of the ranges, and the fixed one none in 1,400 methods of all five profiles.\n\nThe defect came with this brief's own rules, which have not landed. It is in the checkers of the batches since proof-01-sums, so their proofs were held back until checked. A build that notes the step was asked every registered row that these checkers decide, but for the two about pow, which divide nothing by a constant. None reached it, and the searches are the same to the last conflict. A complete batch asks all of them again next.\n\nQuick tests: 7 of 7. Two JBMC tests with time limits needed a second try at a machine load of 150.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "002ad0af31f6b42362b6683a44c3d2258ff5a0be81e0185b1ac72badf36be211"
     }
   ],
   "logs": {
@@ -584,6 +607,15 @@
       "lines": 8134,
       "gzip_bytes": null,
       "cutId": "7e674c7e997480fbf414834508e31dcd071ca0d6def1bc8658b317ea817946a7",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "002ad0af31f6b42362b6683a44c3d2258ff5a0be81e0185b1ac72badf36be211": {
+      "url": null,
+      "bytes": 12612179,
+      "lines": 9087,
+      "gzip_bytes": null,
+      "cutId": "e62937be39c3169bac9f4e3ee05db59314df4f943c60aa778c448cb2eae9d7aa",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

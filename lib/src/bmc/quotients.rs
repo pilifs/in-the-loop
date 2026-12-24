@@ -250,7 +250,7 @@ fn divided_down(on: &mut impl Known, x: &Bits, d: i64, parts: bool) -> Result<Op
         return Ok(None);
     }
     let sum = on.b().sum_of(x);
-    let (whole, rest) = sum.split(by);
+    let (mut whole, mut rest) = sum.split(by);
     if let Some((unit, many, few)) = in_units(on, &sum, by, width)? {
         if unit == d {
             return Ok(Some((many, few)));
@@ -270,9 +270,23 @@ fn divided_down(on: &mut impl Known, x: &Bits, d: i64, parts: bool) -> Result<Op
     }
     let mut proved = Vec::new();
     if !on.b().counts(x, &sum, &[&whole, &rest]) {
-        match counted(on, &sum, width)? {
-            Some(limits) => proved = limits,
+        proved = match counted(on, &sum, width)? {
+            Some(limits) => limits,
             None => return Ok(None),
+        };
+        // That the sum does not wrap says nothing of what is left of it, whose constant was made positive. Where there is no
+        // room for that, it stays negative.
+        let (more, less) = (whole.and(1), rest.and(-by));
+        let fits = |part: &Sum| part.span(&proved).is_some_and(|(low, high)| low >= -end && high < end);
+        if !fits(&rest) {
+            if fits(&less) {
+                (whole, rest) = (more, less);
+            } else {
+                let fits = on.b().sum_fits(&rest, width);
+                if !on.always(fits)? {
+                    return Ok(None);
+                }
+            }
         }
     }
     // What is left is made positive by whole divisors, as many as its least value needs on any path, so that the same
@@ -296,11 +310,7 @@ fn divided_down(on: &mut impl Known, x: &Bits, d: i64, parts: bool) -> Result<Op
     }
     if high + needs(low) * by >= end {
         // Too large by its own limits, but not by those the words were found to have here.
-        let limits = |id: u32| proved.iter().find(|p| p.0 == id).map_or((-end, end - 1), |p| p.1);
-        (low, high) = rest.terms().iter().fold((rest.constant(), rest.constant()), |(low, high), &(id, k)| {
-            let (least, most) = limits(id);
-            (low + (k * least).min(k * most), high + (k * least).max(k * most))
-        });
+        (low, high) = rest.span(&proved).unwrap_or((low, high));
     }
     if high + needs(low) * by >= end {
         // No room for a whole divisor more. Truncated, it is one more than rounded down where it leaves less than nothing.
@@ -341,6 +351,7 @@ fn in_units(on: &mut impl Known, sum: &Sum, by: i128, width: usize) -> Result<Op
         }
         let (mut many, mut few) = (on.b().weigh(&many, width), on.b().weigh(&few, width));
         if carried {
+            // This takes it only where it does not wrap.
             let Some((more, left)) = divided_down(on, &few, unit as i64, false)? else { continue };
             (many, few) = (on.b().add(&many, &more), left);
         }
@@ -355,11 +366,8 @@ fn in_units(on: &mut impl Known, sum: &Sum, by: i128, width: usize) -> Result<Op
 /// The least and the greatest value of a sum over the integers, as far as is known of its words.
 fn range(on: &mut impl Known, sum: &Sum) -> Option<(i128, i128)> {
     let words: Vec<Bits> = sum.terms().iter().map(|&(id, _)| on.b().word_of(id)).collect();
-    let limits = on.limits(&words);
-    sum.terms().iter().zip(limits).try_fold((sum.constant(), sum.constant()), |all, (&(_, k), (low, high))| {
-        let (one, other) = (k.checked_mul(low)?, k.checked_mul(high)?);
-        Some((all.0.checked_add(one.min(other))?, all.1.checked_add(one.max(other))?))
-    })
+    let limits: Vec<_> = sum.terms().iter().map(|t| t.0).zip(on.limits(&words)).collect();
+    sum.span(&limits)
 }
 
 /// Why to start again: a wide input counts more than once in what is left of the sum, `400 * day + 591` by 146,097 for one, so
@@ -401,8 +409,9 @@ fn counted(on: &mut impl Known, sum: &Sum, width: usize) -> Result<Option<Vec<(u
     let end = 1i128 << (width - 1);
     let words: Vec<Bits> = sum.terms().iter().map(|&(id, _)| on.b().word_of(id)).collect();
     let every = on.limits(&words);
-    if range(on, sum).is_some_and(|(low, high)| low >= -end && high < end) {
-        return Ok(Some(sum.terms().iter().map(|t| t.0).zip(every).collect()));
+    let by_word: Vec<_> = sum.terms().iter().map(|t| t.0).zip(every.iter().copied()).collect();
+    if sum.span(&by_word).is_some_and(|(low, high)| low >= -end && high < end) {
+        return Ok(Some(by_word));
     }
     let mut room = end - 1 - sum.constant().abs();
     let (mut found, mut large) = (Vec::new(), Vec::new());
@@ -446,7 +455,8 @@ mod tests {
         }
 
         fn limits(&mut self, words: &[Bits]) -> Vec<(i128, i128)> {
-            words.iter().map(|word| self.b.limits(word)).collect()
+            let bounds = self.b.bounds(&self.guard);
+            words.iter().map(|word| self.b.limits_under(&bounds, word)).collect()
         }
 
         fn as_cycles(&self, _: Source, _: i64, _: i128) -> Option<Stop> {
@@ -527,6 +537,45 @@ mod tests {
             }
         }
         assert!(taken > 40 && refused > 40 && down > taken && counted > 40, "{taken} taken, {down} rounded down, {refused} refused, {counted} in units");
+    }
+
+    /// The same for a byte near either end of its range with another beside it. The sum fits, as its words say or only the guard,
+    /// and what is left of it with a positive constant may not.
+    #[test]
+    fn a_sum_at_the_end_of_the_range_is_what_the_divider_gives() {
+        let (mut taken, mut down) = (0, 0);
+        for (low, high) in [(120, 127), (-128, -120), (90, 127), (-128, -90)] {
+            for (k, c) in [(0, -4), (0, 3), (0, -40), (20, -7), (-20, 5), (-30, 0), (6, -1)] {
+                for d in [3, 10, 20, 50, 100, -30] {
+                    let mut b = Blaster::new();
+                    let (u, v) = (b.fresh(8), b.fresh(2));
+                    let v = b.sext(&v, 8);
+                    let [least, most, k, c, by] = [low, high, k, c, d].map(|n| b.constant(n, 8));
+                    let part = b.mul(&v, &k);
+                    let sum = b.add(&u, &part);
+                    let x = b.add(&sum, &c);
+                    let sum = b.sum_of(&x);
+                    let guard = vec![b.sle(&least, &u), b.sle(&u, &most), b.sum_fits(&sum, 8)];
+                    let mut on = Every { b, guard };
+                    let at = format!("{low} to {high}, {sum:?} by {d}");
+                    let (real, real_left) = on.b.sdivrem(&x, &by);
+                    if let Some((quotient, left)) = divided_down(&mut on, &x, d, false).unwrap() {
+                        down += 1;
+                        let below = on.b.negative(&real_left);
+                        let (floor, up) = (on.b.sub(&real, &on.b.zext(&vec![below], 8)), on.b.add(&real_left, &by));
+                        let least = on.b.ite_bits(below, &up, &real_left);
+                        let same = [on.b.eq(&quotient, &floor), on.b.eq(&left, &least)];
+                        assert!(same.into_iter().all(|c| on.always(c).unwrap()), "{at}, rounded down");
+                    }
+                    if let Some((quotient, left)) = divided(&mut on, &x, d).unwrap() {
+                        taken += 1;
+                        let same = [on.b.eq(&quotient, &real), on.b.eq(&left, &real_left)];
+                        assert!(same.into_iter().all(|c| on.always(c).unwrap()), "{at}");
+                    }
+                }
+            }
+        }
+        assert!(taken > 20 && down > 100, "{taken} taken, {down} rounded down");
     }
 
     /// A number divided by four and then by eight has half of the first quotient as the second, toward zero from either side.
