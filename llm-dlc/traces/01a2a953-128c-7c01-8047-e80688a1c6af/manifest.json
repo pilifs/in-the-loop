@@ -12,32 +12,35 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-24T20:22:29.425Z",
-  "duration_seconds": 6514,
+  "ended": "2026-12-24T20:46:01.360Z",
+  "duration_seconds": 7926,
   "stats": {
     "turns": 4,
-    "api_calls": 235,
-    "tool_calls": 399,
-    "tool_errors": 16,
+    "api_calls": 372,
+    "tool_calls": 668,
+    "tool_errors": 18,
     "compactions": 0,
-    "peak_context_tokens": 278873,
+    "peak_context_tokens": 399025,
     "usage": {
-      "input_tokens": 532959,
-      "output_tokens": 75198,
-      "cache_read_input_tokens": 40963755,
+      "input_tokens": 654842,
+      "output_tokens": 112327,
+      "cache_read_input_tokens": 88046139,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 232,
-    "Bash": 154,
-    "apply_patch": 13
+    "exec": 366,
+    "Bash": 280,
+    "apply_patch": 20,
+    "request_user_input_async": 1,
+    "send_message_to_user_async": 1
   },
   "files_touched": [
     "~/code/in-the-loop-opencode-pi/factory/clients/README.md",
     "~/code/in-the-loop-opencode-pi/factory/clients/continuity.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/harness_standin.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/opencode_client.py",
+    "~/code/in-the-loop-opencode-pi/factory/clients/opencode_messages.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/pi_client.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/trial_transport.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_fixture.py",
@@ -49,24 +52,24 @@
     {
       "index": 0,
       "started": "2026-12-24T18:33:55.359Z",
-      "ended": "2026-12-24T20:22:29.425Z",
+      "ended": "2026-12-24T20:46:01.360Z",
       "turns": 4,
-      "api_calls": 235,
+      "api_calls": 372,
       "usage": {
-        "input_tokens": 532959,
-        "output_tokens": 75198,
-        "cache_read_input_tokens": 40963755,
+        "input_tokens": 654842,
+        "output_tokens": 112327,
+        "cache_read_input_tokens": 88046139,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 278873
+      "peak_context_tokens": 399025
     }
   ],
   "log": {
-    "sha256": "72902d35bfda2921948b437870e797190686895256034ddf915cf32b452a3551",
-    "bytes": 2340832,
-    "lines": 1889,
+    "sha256": "d1414f1bdd2e8172889aab98f68e831f16757014e9b6bfaff8382e44c08e9c7b",
+    "bytes": 3670892,
+    "lines": 3031,
     "gzip_bytes": null,
-    "cutId": "154c1717eee0b7cda8d9ebfebb3aa2f730b3c8ea7f941fbaf176c12b9bbdab32",
+    "cutId": "397721728d3cedbafdf2beb1bd2df4b203e69ee830836db80de124d6cba81378",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -103,6 +106,14 @@
       "summary": "proof-01-corrected random-calendar · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-calendar-db7ae825: failed: 1 failed step(s) in 0.2s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-calendar is not there (missing) Collected by the shared verification keeper.",
       "log_sha256": "72902d35bfda2921948b437870e797190686895256034ddf915cf32b452a3551"
+    },
+    {
+      "change_id": "zunzstnxtpvssmtotllqyyzumsowqosk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return proof-04-unicode-parsing to the brief queue",
+      "body": "`brief_queue.py release proof-04-unicode-parsing` puts it back where it was.",
+      "log_sha256": "d1414f1bdd2e8172889aab98f68e831f16757014e9b6bfaff8382e44c08e9c7b"
     }
   ],
   "logs": {
@@ -139,6 +150,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "af48cc7a0d05a272c3a1a9375fce2b4c0ad3e92e059b3b8e46475892d00516d7",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "d1414f1bdd2e8172889aab98f68e831f16757014e9b6bfaff8382e44c08e9c7b": {
+      "url": null,
+      "bytes": 3670892,
+      "lines": 3031,
+      "gzip_bytes": null,
+      "cutId": "397721728d3cedbafdf2beb1bd2df4b203e69ee830836db80de124d6cba81378",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }
