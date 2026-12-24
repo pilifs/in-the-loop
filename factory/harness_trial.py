@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import signal
 import socket
 import subprocess
 import sys
@@ -22,7 +23,7 @@ if __name__ == "__main__":
 
 from factory.base.problem import Problem
 from factory.clients.managed_worker import CHECK, PINS, box
-from factory.clients.continuity import digest, locked, require
+from factory.clients.continuity import digest, locked, persist, require
 from factory.clients.trial_transport import COMMAND, LAB, TREE, isolated, opencode_worker, pi_worker, reconcile
 from factory.harness_fixture import ANSWER, FIRST, SECOND, SUMMARY, Provider, WorkerProvider, commit, git
 from cache_files import atomic_write, sha256
@@ -261,6 +262,19 @@ def managed(client, provider, archive, request):
         provider.after_compact = (binding.record.get("last") or {}).get("operation") == "compact"
         tool = None
 
+        def authorize():
+            print(json.dumps(dict(kind="prepared", reservation=request["reservation"])), flush=True)
+            require(sys.stdin.buffer.readline() == b"deliver\n", "offline dispatch withheld")
+
+            def cancelled():
+                # The host keeps this pipe open until we close stdout. A premature
+                # EOF lets the transport request a clean stop within the grace period.
+                if not os.read(0, 1):
+                    os.kill(os.getpid(), signal.SIGINT)
+
+            threading.Thread(target=cancelled, daemon=True).start()
+            return request["attemptId"]
+
         def submitted(text):
             stamp = sha256(text.encode())
             require(stamp == binding.record["pending"]["promptSha256"], "changed offline prompt")
@@ -275,15 +289,18 @@ def managed(client, provider, archive, request):
             gate.touch(exist_ok=False)
 
         with worker(command, binding, env) as session:
-            result = session.run(operation, request["prompt"], submitted=submitted, on_tool=started)
+            result = session.run(operation, request["prompt"], submitted=submitted, on_tool=started,
+                                 authorize=authorize, timeout=request["timeout"])
         expected = ["compact"] if operation == "compact" else ["first", "result"]
         require(provider.calls == expected and not provider.unexpected, "unexpected offline provider activity")
         if operation == "prompt":
             require(tool and result.finished and result.command == CHECK
                     and tool == digest([binding.record["last"]["attempt"], result.call]), "unmatched offline tool")
+        checkpoint = sha256(binding.path.read_bytes())
+        # A lost final pipe write must never require a second delivery.
+        persist(binding.path.with_suffix(".settled"), dict(reservation=request["reservation"], checkpoint=checkpoint))
         print(json.dumps(dict(kind="completed", operation=operation, build=build, tool=tool,
-                              reply=result.reply, compacted=result.compacted,
-                              checkpoint=sha256(binding.path.read_bytes()))), flush=True)
+                              reply=result.reply, compacted=result.compacted, checkpoint=checkpoint)), flush=True)
 
 
 def main():
@@ -301,7 +318,7 @@ def main():
             threading.Thread(target=provider.serve_forever, daemon=True).start()
             if args.managed:
                 try:
-                    managed(args.client, provider, args.archive, json.load(sys.stdin))
+                    managed(args.client, provider, args.archive, json.loads(sys.stdin.buffer.readline()))
                 except Problem as exc:
                     stage = f" (fixture calls {len(provider.calls)}, unexpected {provider.unexpected})"
                     print(json.dumps(dict(kind="error", subtype=getattr(exc, "subtype", "error_no_result"),

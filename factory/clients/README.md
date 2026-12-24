@@ -43,9 +43,28 @@ Each attempt emits the usual progress stream and a single closing result.
 The adapter leaves usage and cost unknown. `thread --session ID` prints an
 opaque handle. `exists --client CLIENT --session ID` checks the local binding
 and private checkpoint without launching a client. Dispatch also verifies the
-build, instructions and native history under lock. An interrupted attempt can
-leave a pending binding. Keep its files for reconciliation. The worker refuses
-to resend the prompt or create a replacement conversation.
+build, instructions and native history under lock.
+
+### An interrupted attempt
+
+An isolation or startup failure before the client is ready to receive a
+request leaves the old binding intact. A first launch uses a provisional store.
+The host saves its intent before permitting delivery. Cancellation asks the
+owned client to stop, then ends the isolated process tree after a short grace
+period. Pi uses the requested compaction timeout within the host deadline.
+
+If `binding` shows `pending`, keep the files and run
+
+```sh
+python3 "$adapter" reconcile --client "$client" --session "$session"
+```
+
+This checks the saved completion against the exact attempt, prompt digest
+and private checkpoint under lock. It can repair a lost final acknowledgement
+for a turn or a compaction without launching a client. `recovered` is true
+only on the call that repaired the binding. An earlier interruption, a
+conflicting receipt or an older pending attempt without a receipt stays
+blocked. Neither the command nor a retry can repeat an uncertain delivery.
 
 During development both [OpenCode](../../verification/experiments/harness-continuity/opencode-worker.json)
 and [Pi](../../verification/experiments/harness-continuity/pi-worker.json)

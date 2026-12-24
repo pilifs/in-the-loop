@@ -93,6 +93,17 @@ def process(argv, cwd, env):
                     os.killpg(child.pid, signal.SIGKILL)
 
 
+def pi_failure(row):
+    """Use a structured response when available. Pi can also supply just errorMessage."""
+    error = row.get("error")
+    detail = error if isinstance(error, dict) else {}
+    for source in (detail, row):
+        for key in ("status", "statusCode"):
+            if type(source.get(key)) is int:
+                failed_request(dict(status=source[key]))
+    failed_request(detail.get("message") or row.get("errorMessage") or error)
+
+
 class Pi:
     def __init__(self, child, binding):
         self.child = child
@@ -135,16 +146,16 @@ class Pi:
         self.child.stdin.flush()
         return key
 
-    def request(self, command):
+    def request(self, command, *, timeout=20):
         key = self.send(command)
-        deadline = time.monotonic() + 20
+        deadline = time.monotonic() + timeout
         while True:
             row = self.read(deadline)
             if row["type"] == "response":
                 require(row["id"] == key and row["command"] == command,
                         "failed or unmatched Pi response to " + command)
                 if row["success"] is not True:
-                    failed_request(row.get("error"))
+                    pi_failure(row)
                 return row["data"]
             self.events.append(row)
 
@@ -170,13 +181,13 @@ class Pi:
                                        live=live)
         return checkpoint, pi.observe(added, pending, self.events)
 
-    def run(self, operation, text, capture=None, *, submitted=None, on_tool=None):
+    def run(self, operation, text, capture=None, *, submitted=None, on_tool=None, authorize=None, timeout=20):
         self.events.clear()
         self.verify()
-        pending = self.binding.begin(operation, text)
+        pending = self.binding.begin(operation, text, attempt=authorize() if authorize else None)
         cut = None
         if operation == "compact":
-            self.request("compact")
+            self.request("compact", timeout=timeout)
             if submitted:
                 submitted("")
         else:
@@ -193,7 +204,7 @@ class Pi:
                     require(row["id"] == key and row["command"] == "prompt" and not acknowledged,
                             "unmatched Pi prompt response")
                     if row["success"] is not True:
-                        failed_request(row.get("error"))
+                        pi_failure(row)
                     if row["data"]["disposition"] == "handled":
                         raise ClientFailure("error_no_run", "Pi handled the prompt without a model turn")
                     require(row["data"]["disposition"] == "started", "Pi did not start the prompt")
@@ -212,7 +223,7 @@ class Pi:
                     last = next((e["message"] for e in reversed(self.events) if e["type"] == "message_end"
                                  and e["message"]["role"] == "assistant"), None)
                     if last and last.get("stopReason") == "error":
-                        failed_request(last.get("errorMessage"))
+                        pi_failure(last)
                     break
         state = self.request("get_state")
         pi.check_state(state, self.binding.record)
@@ -370,11 +381,11 @@ class OpenCode:
             require(oc.identity(info, record["cwd"]) == native, "changed OpenCode identity")
             opencode_messages.verify(native, previous=record["checkpoint"], **self.snapshot(native))
 
-    def run(self, operation, text, capture=None, *, submitted=None, on_tool=None):
+    def run(self, operation, text, capture=None, *, submitted=None, on_tool=None, authorize=None, timeout=30):
         self.verify()
         record = self.binding.record
         native = record["native"]
-        pending = self.binding.begin(operation, text)
+        pending = self.binding.begin(operation, text, attempt=authorize() if authorize else None)
         body = dict(id=pending["message"])
         if operation == "prompt":
             body["text"] = text
@@ -384,7 +395,7 @@ class OpenCode:
         if not capture:
             require(response["id"] == pending["message"] and response["sessionID"] == native["id"],
                     "wrong OpenCode acknowledgement")
-        deadline = time.monotonic() + 30
+        deadline = time.monotonic() + (timeout if operation == "compact" else 30)
         cut = None
         while time.monotonic() < deadline:
             snapshot = self.snapshot(native)

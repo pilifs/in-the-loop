@@ -13,12 +13,12 @@ import sys
 import tempfile
 import time
 import uuid
-from contextlib import contextmanager
+from contextlib import closing, contextmanager, nullcontext, suppress
 from pathlib import Path
 from types import SimpleNamespace
 
 from factory.base.problem import Problem
-from factory.clients.continuity import persist, require
+from factory.clients.continuity import digest, persist, require, sync_directory
 from cache_files import sha256
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -121,37 +121,102 @@ def interruptible():
         signal.signal(signal.SIGTERM, old)
 
 
-def exchange(argv, request, tmp, timeout):
-    """Yield only the isolated adapter's JSON records. No inherited accounts, hooks or journal handles."""
-    with tempfile.TemporaryFile(dir=tmp) as payload:
-        payload.write(json.dumps(request).encode())
-        payload.seek(0)
-        with subprocess.Popen(argv, stdin=payload, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                              env={"PATH": os.defpath}, cwd=tmp) as child:
-            deadline, buffer = time.monotonic() + timeout, b""
-            try:
-                while True:
-                    left = deadline - time.monotonic()
-                    if left <= 0 or not select.select([child.stdout], [], [], left)[0]:
-                        raise TimeoutError
-                    chunk = os.read(child.stdout.fileno(), 65536)
-                    if not chunk:
-                        break
-                    buffer += chunk
-                    require(len(buffer) <= 1 << 20, "oversized offline response")
-                    while b"\n" in buffer:
-                        line, buffer = buffer.split(b"\n", 1)
-                        yield json.loads(line)
-                require(not buffer and child.wait(timeout=max(.01, deadline-time.monotonic())) == 0,
-                        "offline process ended without confirmation")
-            finally:
-                if child.poll() is None:
+@contextmanager
+def exclusive(lock):
+    with lock.open("a") as guard:
+        try:
+            fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Problem("offline session is already in use") from None
+        yield
+
+
+def completion(store, record):
+    """Require an exact, durable terminal observation. A ready native binding alone is insufficient."""
+    path = store / "bindings" / (record["session"] + ".json")
+    receipt = path.with_suffix(".settled")
+    require(path.resolve() == path and receipt.resolve() == receipt, "moved offline evidence")
+    raw = path.read_bytes()
+    private = json.loads(raw)
+    checksum = sha256(raw)
+    last = private.get("last") or {}
+    require(json.loads(receipt.read_bytes()) == dict(reservation=digest(record), checkpoint=checksum)
+            and private["session"] == private["trace"] == record["session"] and private["client"] == record["client"]
+            and private["native"] and private["state"] == "ready" and not private.get("pending") and private.get("checkpoint")
+            and last["attempt"] == record["attemptId"] and last["operation"] == record["operation"]
+            and last["promptSha256"] == record["promptSha256"], "unconfirmed offline completion")
+    return checksum
+
+
+def reconcile(client, trace, cwd, state, now):
+    """Only read the existing records. Never launch a client to repair an interrupted handoff."""
+    folder = state.resolve() / "offline"
+    store = folder / trace
+    path = state.resolve() / (trace + ".json")
+    try:
+        with exclusive(folder / (trace + ".lock")):
+            require(path.resolve() == path and store.resolve() == store, "moved offline binding")
+            record = json.loads(path.read_bytes())
+            require(record["schema"] == SCHEMA and record["client"] == client and record["session"] == trace
+                    and record["folder"] == str(cwd) and record["queueEligible"] is False, "wrong offline binding")
+            recovered = record["status"] == "pending"
+            if recovered:
+                require(record["operation"] in ("prompt", "compact") and str(uuid.UUID(record["attemptId"])) == record["attemptId"],
+                        "invalid offline attempt")
+                with exclusive(store / "bindings" / (trace + ".lock")):
+                    checkpoint = completion(store, record)
+                    record.update(checkpoint=checkpoint, status="ready", updated=now())
+                    require(ready(record, state, cwd, trace), "missing offline checkpoint")
+                    persist(path, record)
+            else:
+                require(ready(record, state, cwd, trace), "offline session is not ready")
+            return dict(client=client, session=trace, thread=record["thread"], status="ready",
+                        operation=record["operation"], recovered=recovered)
+    except (OSError, KeyError, TypeError, ValueError, AttributeError):
+        raise Problem("no verified offline completion to reconcile") from None
+
+
+def exchange(argv, request, timeout):
+    """Wait for permission from the host before either transport can begin delivery."""
+    with subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                          env={"PATH": os.defpath}, cwd=ROOT) as child:
+        deadline, buffer = time.monotonic() + timeout, b""
+        try:
+            child.stdin.write(json.dumps(request).encode() + b"\n")
+            child.stdin.flush()
+            while True:
+                left = deadline - time.monotonic()
+                if left <= 0 or not select.select([child.stdout], [], [], left)[0]:
+                    raise TimeoutError
+                chunk = os.read(child.stdout.fileno(), 65536)
+                if not chunk:
+                    break
+                buffer += chunk
+                require(len(buffer) <= 1 << 20, "oversized offline response")
+                while b"\n" in buffer:
+                    line, buffer = buffer.split(b"\n", 1)
+                    row = json.loads(line)
+                    yield row
+                    if row["kind"] == "prepared":
+                        # Only reached if the host persisted its matching intent.
+                        child.stdin.write(b"deliver\n")
+                        child.stdin.flush()
+            require(not buffer and child.wait(timeout=max(.01, deadline-time.monotonic())) == 0,
+                    "offline process ended without confirmation")
+        finally:
+            if child.poll() is None:
+                # Closing the control pipe asks the sandbox to cancel the owned request.
+                with suppress(OSError):
+                    child.stdin.close()
+                try:
+                    child.wait(3)
+                except subprocess.TimeoutExpired:
                     child.kill()
 
 
-def command_for(store, cwd, tmp, client, archive):
+def command_for(store, cwd, client, archive):
     args = box(str(store), archive)
-    args.extend(["--bind", str(tmp), "/lab/home/.cache/in-the-loop", "--tmpfs", "/lab/bin",
+    args.extend(["--tmpfs", "/lab/home/.cache/in-the-loop", "--tmpfs", "/lab/bin",
                  "--ro-bind", str(cwd / "CLAUDE.md"), "/lab/a/CLAUDE.md",
                  "python3", "-I", "/src/factory/harness_trial.py", client, "--inside", "--managed"])
     if archive:
@@ -200,11 +265,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
         folder.mkdir(parents=True, mode=0o700, exist_ok=True)
         store = folder / trace
         path = state / (trace + ".json")
-        with (folder / (trace + ".lock")).open("a") as guard:
-            try:
-                fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                raise Problem("offline session is already in use") from None
+        with exclusive(folder / (trace + ".lock")):
             before = resume(trace, cwd)
             selection = dict(schema=SCHEMA, session=trace, folder=str(cwd), build=build, instructionsSha256=doc, **selected)
             if before:
@@ -216,7 +277,6 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
             else:
                 require(not compact and not args.require_thread, "no bound offline session to resume")
                 require(not os.path.lexists(path) and not os.path.lexists(store), "missing or invalid offline binding")
-                store.mkdir(mode=0o700)
                 thread = str(uuid.uuid4())
             number = (before or {}).get("attempts", 0) + 1
             attempt = attempt_path(trace, cwd, number)
@@ -230,51 +290,63 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                                    number, given, None, prompt=prompt)
                 observe("policy", client, [], args.sandbox, False, None)
             record = dict(selection, thread=thread, attempts=number, attempt=str(attempt), status="pending",
-                          operation=operation, updated=now())
+                          operation=operation, updated=now(), attemptId=str(uuid.uuid4()), promptSha256=stamp)
             request = dict(session=trace, thread=thread, fresh=before is None, prompt=prompt, operation=operation,
-                           build=build, instructionsSha256=doc)
+                           build=build, instructionsSha256=doc, reservation=digest(record),
+                           attemptId=record["attemptId"], timeout=timeout)
             done = tool = None
-            scratch = Path.home() / ".cache/in-the-loop"
-            scratch.mkdir(parents=True, exist_ok=True)
-            with tempfile.TemporaryDirectory(dir=scratch) as tmp, interruptible():
-                argv = command_for(store.resolve(), cwd, tmp, client, args.archive)
-                persist(path, record)
-                for row in exchange(argv, request, tmp, timeout):
-                    kind = row["kind"]
-                    require(done is None, "conflicting offline results")
-                    if kind == "error":
-                        require(row["subtype"] in ("error_authentication", "error_quota", "error_no_run",
-                                "error_cancelled", "error_timeout", "error_provider", "error_no_result"),
-                                "unknown offline failure")
-                        subtype = row["subtype"]
-                        raise Problem(row["reason"])
-                    if kind == "submitted":
-                        require(not supplied and row["sha256"] == stamp and row["operation"] == operation,
-                                "wrong offline delivery")
-                        supplied = True
-                        observe("supplied", VIA[client], stamp)
-                        observe("binding", thread)
-                        send(dict(common, type="system", subtype="init", cwd=str(cwd)))
-                    elif kind == "tool":
-                        require(supplied and not compact and not tool and isinstance(row["id"], str)
-                                and len(row["id"]) == 64, "unexpected offline tool")
-                        tool = dict(type="command_execution", id=row["id"])
-                        observe("item", "item.started", tool)
-                        block = dict(type="tool_use", name="Bash", id=row["id"], input=dict(command=CHECK))
-                        send(dict(common, type="assistant", message=dict(role="assistant", content=[block])))
-                    elif kind == "completed":
-                        require(supplied and row["operation"] == operation and row["build"] == build,
-                                "unmatched offline completion")
-                        require((compact and row["compacted"] is True and row["tool"] is None) or
-                                (not compact and not row["compacted"] and tool and row["tool"] == tool["id"]
-                                 and row["reply"].strip()),
-                                "incomplete offline result")
-                        done = row
-                    else:
-                        raise Problem("unexpected offline record")
+            admitted = False
+            # A fresh private store stays provisional through isolation, client startup and native preflight.
+            # On a failed launch there is no prompt intent and no new binding to get stuck behind.
+            stage = nullcontext(store) if before else tempfile.TemporaryDirectory(dir=folder, prefix=".launch-")
+            with stage as scratch, interruptible():
+                argv = command_for(Path(scratch).resolve(), cwd, client, args.archive)
+                with closing(exchange(argv, request, timeout)) as rows:
+                    for row in rows:
+                        kind = row["kind"]
+                        require(done is None, "conflicting offline results")
+                        if kind == "prepared":
+                            require(not admitted and row["reservation"] == request["reservation"],
+                                    "unmatched offline preflight")
+                            persist(path, record)
+                            if not before:
+                                os.rename(scratch, store)
+                                sync_directory(folder)
+                            admitted = True
+                            continue
+                        if kind == "error":
+                            require(row["subtype"] in ("error_authentication", "error_quota", "error_no_run",
+                                    "error_cancelled", "error_timeout", "error_provider", "error_no_result"),
+                                    "unknown offline failure")
+                            subtype = row["subtype"]
+                            raise Problem(row["reason"])
+                        require(admitted, "offline dispatch before preflight")
+                        if kind == "submitted":
+                            require(not supplied and row["sha256"] == stamp and row["operation"] == operation,
+                                    "wrong offline delivery")
+                            supplied = True
+                            observe("supplied", VIA[client], stamp)
+                            observe("binding", thread)
+                            send(dict(common, type="system", subtype="init", cwd=str(cwd)))
+                        elif kind == "tool":
+                            require(supplied and not compact and not tool and isinstance(row["id"], str)
+                                    and len(row["id"]) == 64, "unexpected offline tool")
+                            tool = dict(type="command_execution", id=row["id"])
+                            observe("item", "item.started", tool)
+                            block = dict(type="tool_use", name="Bash", id=row["id"], input=dict(command=CHECK))
+                            send(dict(common, type="assistant", message=dict(role="assistant", content=[block])))
+                        elif kind == "completed":
+                            require(supplied and row["operation"] == operation and row["build"] == build,
+                                    "unmatched offline completion")
+                            require((compact and row["compacted"] is True and row["tool"] is None) or
+                                    (not compact and not row["compacted"] and tool and row["tool"] == tool["id"]
+                                     and row["reply"].strip()),
+                                    "incomplete offline result")
+                            done = row
+                        else:
+                            raise Problem("unexpected offline record")
             require(done, "no confirmed offline result")
-            private = store / "bindings" / (trace + ".json")
-            require(sha256(private.read_bytes()) == done["checkpoint"], "changed private checkpoint")
+            require(completion(store.resolve(), record) == done["checkpoint"], "changed private checkpoint")
             record.update(checkpoint=done["checkpoint"], status="ready", updated=now())
             persist(path, record)
             if compact:

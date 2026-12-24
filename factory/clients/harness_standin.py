@@ -43,6 +43,15 @@ def shell(args, **identity):
     return dict(role="tool", content=result)
 
 
+def compactable(entries):
+    for row in reversed(entries):
+        if row["type"] == "compaction":
+            return False
+        if row["type"] == "user" or (row["type"] == "message" and row["message"]["role"] == "user"):
+            return True
+    return False
+
+
 def pi():
     def say(kind, **data):
         print(json.dumps(dict(type=kind, **data)) + "\r", flush=True)
@@ -103,11 +112,16 @@ def pi():
                 leaf = entries[0]["id"]
             data = dict(entries=entries, leafId=leaf)
         elif kind == "compact":
+            if not compactable(entries):
+                say("response", id=command["id"], command=kind, success=False, error="Already compacted")
+                continue
             messages = [e["message"] for e in entries if e["type"] == "message"][:-1]  # the newest stays as it is
             data = dict(summary=model(messages)["content"])
             add("compaction", **data)
         elif kind == "prompt":
             data = dict(disposition="started")
+        elif kind in ("clear_queue", "abort_retry", "abort"):
+            data = {}
         else:
             raise ValueError("unexpected command")
         say("response", id=command["id"], command=kind, success=True, data=data)
@@ -187,6 +201,8 @@ class Server(BaseHTTPRequestHandler):
         pass
 
     def do_DELETE(self):
+        if self.path.startswith("/api/session/ses_fixture/inbox/"):
+            return self.send_error(404)  # The scripted server starts work immediately.
         require(self.path == "/api/session/ses_fixture", "wrong disposable session")
         STORE.unlink()
         self.send_response(204)
@@ -222,8 +238,11 @@ class Server(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps(response).encode())
 
     def do_POST(self):
-        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         require(not Server.starting, "request before the server was ready")
+        if self.path == "/api/session/ses_fixture/interrupt?resume=false":
+            self.send_response(204)
+            return self.end_headers()
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         if self.path == "/api/session":
             require(not STORE.exists(), "duplicate session")
             data = dict(id="ses_fixture", projectID="p", time=dict(created=123), model=dict(body["model"], variant="default"),
@@ -242,6 +261,8 @@ class Server(BaseHTTPRequestHandler):
             compact = self.path.endswith("/compact")
             data = dict(id=body["id"], sessionID="ses_fixture", type="compaction" if compact else "user")
             session = snapshot()
+            if compact and not compactable(session["messages"]):
+                return self.send_error(400, "Nothing to compact yet")
             session["inbox"] = [data]
             save(session)
             threading.Thread(target=execute, args=(body, compact), daemon=True).start()

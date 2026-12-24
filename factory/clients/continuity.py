@@ -104,10 +104,10 @@ class Binding:
         require(self.record["state"] == "creating" and native, "unexpected session creation")
         self.save(state="ready", native=native, checkpoint=checkpoint)
 
-    def begin(self, operation, text=""):
+    def begin(self, operation, text="", *, attempt=None):
         require(self.record["state"] == "ready", "unresolved delivery")
         require(operation in ("prompt", "compact"), "unknown operation")
-        pending = dict(operation=operation, attempt=str(uuid.uuid4()), promptSha256=sha256(text.encode()))
+        pending = dict(operation=operation, attempt=attempt or str(uuid.uuid4()), promptSha256=sha256(text.encode()))
         if self.record["client"] == "opencode":
             pending["message"] = "msg_" + uuid.uuid4().hex
         self.save(state="pending", pending=pending)

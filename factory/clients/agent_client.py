@@ -127,7 +127,7 @@ def effort_setting(effort: str) -> str:
 
 # A parent session's identity, which a child of another client must not carry (see the docstring).
 PARENT_MARKERS = ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_ENTRYPOINT",
-                  "CODEX_THREAD_ID", "CODEX_SESSION_ID",
+                  "CODEX_THREAD_ID", "CODEX_SESSION_ID", "OPENCODE",
                   "ANTIGRAVITY_AGENT", "ANTIGRAVITY_AGENTAPI_EXE", "ANTIGRAVITY_APP_DATA_DIR",
                   "ANTIGRAVITY_CONVERSATION_ID", "ANTIGRAVITY_CSRF_TOKEN", "ANTIGRAVITY_LS_ADDRESS",
                   "ANTIGRAVITY_LS_VERSION", "ANTIGRAVITY_PROJECT_ID", "ANTIGRAVITY_SOURCE_METADATA",
@@ -250,7 +250,7 @@ def child_env(session: str | None = None) -> tuple[dict, dict | None]:
         parent = {"client": "claude", "session": env["CLAUDE_CODE_SESSION_ID"]}
     elif env.get("CODEX_THREAD_ID"):
         parent = {"client": "codex", "thread": env["CODEX_THREAD_ID"]}
-    for key in [k for k in env if k in PARENT_MARKERS or k == "OPENCODE" or k.startswith(PARENT_PREFIXES)
+    for key in [k for k in env if k in PARENT_MARKERS or k.startswith(PARENT_PREFIXES)
                 or k in RUN_NAMES or k.startswith(RUN_PREFIXES)]:
         del env[key]
     if session:
@@ -1246,7 +1246,8 @@ def instructions(cwd: Path) -> dict:
     root = root_of(cwd)
     source = root / INSTRUCTIONS
     out = {"client": "codex", "root": str(root), "sources": [], "problems": [],
-           "environment": {"removed": [*PARENT_MARKERS, *RUN_NAMES, *(f"{p}*" for p in RUN_PREFIXES)],
+           "environment": {"removed": [*PARENT_MARKERS, *(f"{p}*" for p in PARENT_PREFIXES),
+                                       *RUN_NAMES, *(f"{p}*" for p in RUN_PREFIXES)],
                            "TMPDIR": str(tmp_of("SESSION"))}}
     if not source.is_file():
         out["problems"].append(f"{source} is not there")
@@ -1441,6 +1442,9 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--archive", type=Path, help="pinned Linux x64 OpenCode or Pi archive for offline use only "
                              "(defaults to the scripted worker, repeat the selection on resume)")
     c.add_argument("--timeout", type=float, default=900)
+    recover = sub.add_parser("reconcile", help="recover a verified offline completion without starting a client")
+    common(recover, client=False)
+    recover.add_argument("--client", choices=OFFLINE_CLIENTS, required=True)
     common(sub.add_parser("exists"))
     common(sub.add_parser("binding"), client=False)
     common(sub.add_parser("thread"), client=False)
@@ -1476,6 +1480,9 @@ def main(argv: list[str] | None = None) -> int:
                 return 1 if out["problems"] else 0
             if not SESSION.fullmatch(a.session):
                 raise Problem("expected a loop session UUID")
+            if a.command == "reconcile":
+                print(json.dumps(managed_worker.reconcile(a.client, a.session, cwd, state_dir(cwd), now)))
+                return 0
             if a.command == "exists":
                 bound = binding(a.session, cwd) or {}
                 return 0 if (bound.get("client") == a.client

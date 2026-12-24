@@ -17,7 +17,8 @@ sys.path.insert(0, str(ROOT))
 from factory.base.problem import Problem
 from factory.briefs import queue_settings
 from factory.clients import agent_client as adapter, continuity, managed_worker as worker
-from factory.clients.trial_transport import OpenCode, Pi
+from factory.clients.harness_standin import compactable
+from factory.clients.trial_transport import OpenCode, Pi, pi_failure
 from cache_files import sha256
 import client_events
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -126,6 +127,13 @@ class Managed(unittest.TestCase):
             self.assertEqual(failure.exception.subtype, subtype)
             self.assertNotIn("rivate text", str(failure.exception))
             self.assertEqual("compaction.unavailable" in str(failure.exception), kind == "compaction.unavailable")
+        for failure, outcome in [(dict(error=dict(statusCode=429), errorMessage="not logged in"), "error_quota"),
+                                 (dict(status=401, error="quota"), "error_authentication"),
+                                 (dict(errorMessage="private reply"), "error_provider")]:
+            with self.assertRaises(continuity.ClientFailure) as caught:
+                pi_failure(failure)
+            self.assertEqual(caught.exception.subtype, outcome)
+            self.assertNotIn("private", str(caught.exception))
 
     def test_cancel_only_the_bound_attempt_and_decline_pi_dialogs(self):
         binding = Mock(record=dict(native=dict(id="ses_a"), pending=dict(message="msg_x")))
@@ -154,14 +162,98 @@ class Managed(unittest.TestCase):
                      [dict(kind="error", subtype="success", reason="wrong")]):
             command[4] = str(uuid.uuid4())
             out = StringIO()
+            def interrupted(argv, request, timeout):
+                yield dict(kind="prepared", reservation=request["reservation"])
+                yield from data
+
             with (patch.dict(os.environ, self.env, clear=True), patch.object(worker.shutil, "which", return_value="/usr/bin/bwrap"),
-                  patch.object(worker, "exchange", return_value=iter(data)) as launch, redirect_stdout(out)):
+                  patch.object(worker, "exchange", side_effect=interrupted) as launch, redirect_stdout(out)):
                 self.assertEqual(adapter.main(command), 1)
                 self.assertEqual(adapter.main(command), 1)
                 self.assertEqual(launch.call_count, 1)
             ends = [row for row in map(json.loads, out.getvalue().splitlines()) if row["type"] == "result"]
             self.assertEqual(len(ends), 2)
             self.assertTrue(all(row["is_error"] for row in ends))
+
+    def test_preflight_is_retryable_but_an_unacknowledged_delivery_is_not(self):
+        command = ["run", "--client", "pi", "--session", self.sid, "--cwd", str(self.cwd), *self.plan, "hello"]
+        with (patch.dict(os.environ, self.env, clear=True), patch.object(worker.shutil, "which", return_value="bwrap"),
+              patch.object(worker, "exchange", side_effect=OSError) as launch, redirect_stdout(StringIO())):
+            for _ in range(2):
+                self.assertEqual(adapter.main(command), 1)
+                self.assertIsNone(adapter.binding(self.sid, self.cwd))
+                self.assertFalse((self.state / "offline" / self.sid).exists())
+            self.assertEqual(launch.call_count, 2)
+        rpc = Pi(None, Mock())
+        rpc.verify = Mock()
+        rpc.request = Mock(side_effect=TimeoutError)
+        with self.assertRaises(TimeoutError):
+            rpc.run("compact", "", timeout=127)
+        rpc.request.assert_called_once_with("compact", timeout=127)
+
+    def test_reconcile_lost_completion_once_without_starting_a_client(self):
+        def lost(argv, request, timeout):
+            yield dict(kind="prepared", reservation=request["reservation"])
+            pending = adapter.binding(self.sid, self.cwd)
+            self.assertEqual(pending["status"], "pending")
+            self.assertEqual(continuity.digest(pending), request["reservation"])
+            store = self.state / "offline" / self.sid
+            (store / "profile").mkdir(exist_ok=True)
+            (store / "bindings").mkdir(exist_ok=True)
+            path = store / "bindings" / (self.sid + ".json")
+            last = dict(operation=request["operation"], attempt=request["attemptId"],
+                        promptSha256=sha256(request["prompt"].encode()))
+            private = dict(session=self.sid, trace=self.sid, client=client, state="ready", last=last,
+                           native=dict(id="private"), checkpoint=dict(count=1))
+            continuity.persist(path, private)
+            continuity.persist(path.with_suffix(".settled"),
+                               dict(reservation=request["reservation"], checkpoint=sha256(path.read_bytes())))
+            yield dict(kind="submitted", operation=request["operation"], sha256=last["promptSha256"])
+
+        for client in ("pi", "opencode"):
+            self.sid = str(uuid.uuid4())
+            args = ["--client", client, "--session", self.sid, "--cwd", str(self.cwd)]
+            with (patch.dict(os.environ, self.env, clear=True), patch.object(worker.shutil, "which", return_value="bwrap"),
+                  patch.object(worker, "exchange", side_effect=lost) as launch, redirect_stdout(StringIO())):
+                for n, action in enumerate([["run", *args, *self.plan, "same"], ["compact", *args],
+                                            ["run", *args, *self.plan, "same"]], 1):
+                    self.assertEqual(adapter.main(action), 1)
+                    self.assertEqual(adapter.main(action), 1)
+                    pending = adapter.binding(self.sid, self.cwd)
+                    self.assertEqual(pending["attempts"], n)
+                    path = self.state / (self.sid + ".json")
+                    for change in (dict(promptSha256="other"), dict(attemptId=str(uuid.uuid4())), dict(folder="other")):
+                        continuity.persist(path, dict(pending, **change))
+                        with self.assertRaises(Problem):
+                            worker.reconcile(client, self.sid, self.cwd, self.state, adapter.now)
+                        self.assertEqual(adapter.binding(self.sid, self.cwd)["status"], "pending")
+                    continuity.persist(path, pending)
+                    out = StringIO()
+                    with redirect_stdout(out):
+                        self.assertEqual(adapter.main(["reconcile", *args]), 0)
+                    self.assertTrue(json.loads(out.getvalue())["recovered"])
+                    self.assertNotIn("private", out.getvalue())
+                    bound = adapter.binding(self.sid, self.cwd)
+                    self.assertEqual((bound["status"], bound["thread"]), ("ready", pending["thread"]))
+                    self.assertFalse(worker.reconcile(client, self.sid, self.cwd, self.state, adapter.now)["recovered"])
+                    with patch.object(worker, "exchange", side_effect=OSError):
+                        self.assertEqual(adapter.main(["run", *args, *self.plan, "fail"]), 1)
+                        self.assertEqual(adapter.binding(self.sid, self.cwd), bound)
+                    self.assertEqual(launch.call_count, n)
+
+    def test_standins_require_a_new_turn_before_another_compaction(self):
+        for user in (dict(type="user"), dict(type="message", message=dict(role="user"))):
+            history = [user, dict(type="compaction"), dict(type="idle")]
+            self.assertFalse(compactable(history))
+            self.assertTrue(compactable([*history, user]))
+
+    def test_preflight_reports_the_scrubbed_parent_environment(self):
+        self.doc.unlink()
+        with patch.object(adapter, "root_of", return_value=self.cwd):
+            for probe in (adapter.instructions, adapter.instructions_agy):
+                names = probe(self.cwd)["environment"]["removed"]
+                for name in ("OPENCODE", "OPENCODE_*", "PI_SESSION_*", "ANTIGRAVITY_*"):
+                    self.assertIn(name, names)
 
     def test_an_unencodable_prompt_leaves_the_session_unused(self):
         command = ["run", "--client", "pi", "--session", self.sid, "--cwd", str(self.cwd), *self.plan, "bad \udcff byte"]
