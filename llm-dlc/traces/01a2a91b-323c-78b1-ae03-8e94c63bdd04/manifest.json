@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-24T23:06:08.471Z",
-  "duration_seconds": 20073,
+  "ended": "2026-12-24T23:13:55.735Z",
+  "duration_seconds": 20540,
   "stats": {
     "turns": 7,
-    "api_calls": 377,
-    "tool_calls": 662,
+    "api_calls": 406,
+    "tool_calls": 726,
     "tool_errors": 10,
     "compactions": 1,
     "peak_context_tokens": 286693,
     "usage": {
-      "input_tokens": 431065,
-      "output_tokens": 114092,
-      "cache_read_input_tokens": 66419454,
+      "input_tokens": 471374,
+      "output_tokens": 133594,
+      "cache_read_input_tokens": 71725535,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 363,
-    "Bash": 275,
-    "apply_patch": 17,
+    "exec": 392,
+    "Bash": 306,
+    "apply_patch": 21,
     "wait": 5,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
@@ -52,7 +52,10 @@
     "~/code/in-the-loop-st/jobs/storage_copy.py",
     "~/code/in-the-loop-st/jobs/test_repository_cleanup.py",
     "~/code/in-the-loop-st/jobs/test_storage.py",
-    "~/code/in-the-loop-st/verification/storage/cleanup_trial.py"
+    "~/code/in-the-loop-st/verification/storage/cleanup_trial.py",
+    "~/code/in-the-loop-st/verification/storage/export_cache.py",
+    "~/code/in-the-loop-st/verification/storage/export_trial.py",
+    "~/code/in-the-loop-st/verification/storage/shared_export_trial.py"
   ],
   "context_windows": [
     {
@@ -72,24 +75,24 @@
     {
       "index": 1,
       "started": "2026-12-24T19:40:33.959Z",
-      "ended": "2026-12-24T23:06:08.471Z",
+      "ended": "2026-12-24T23:13:55.735Z",
       "turns": 3,
-      "api_calls": 52,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 151380,
-        "output_tokens": 22149,
-        "cache_read_input_tokens": 5091308,
+        "input_tokens": 191689,
+        "output_tokens": 41651,
+        "cache_read_input_tokens": 10397389,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 160428
+      "peak_context_tokens": 200315
     }
   ],
   "log": {
-    "sha256": "8eed50b521679473004166afa1cc889771fd8585b2efc1ac3a3438cb92e76bda",
-    "bytes": 3774627,
-    "lines": 3015,
+    "sha256": "ae382f6c7d456541115ae590397a3afe826a4f5810afef28e671b7c0a5e87ae7",
+    "bytes": 4126916,
+    "lines": 3299,
     "gzip_bytes": null,
-    "cutId": "47175a75b6646a847d3c3b23c56b97fa4973c24c2a136fcf3634cc16cab7ff80",
+    "cutId": "e433a0304a321cec8b67f2b5d58d5a598c59d776afb91048889bf04b27271a1a",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -142,6 +145,22 @@
       "summary": "Keep trimmed proof exports recoverable across verified drive moves",
       "body": "A verified volume copy changes the inode recorded by each trim. Validate those identities before the switch, preserve the original notes, and bind their exact bytes and destination directories with the allocation transaction. An interrupted publication can finish against the same verified volumes. Disposable copies exercised rollback, a lost journal, two source types and refused changes. All 1,270 selected quick tests and 78 replays passed. No slow suite was requested.",
       "log_sha256": "8eed50b521679473004166afa1cc889771fd8585b2efc1ac3a3438cb92e76bda"
+    },
+    {
+      "change_id": "spxwvyqwlvvunuolnwlpspnnqupzostm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Time proof exports through the final review and disk scan",
+      "body": "Use a disposable Git source and a pinned result from a separate commit to exercise the runner’s output collection, local sealing, fingerprints, sampling and scratch review. Separate the work after recorded finish from preparation. Small passing and failing fixtures passed alongside 28 quick tests and 78 replays. Full scale remains a queued measurement.",
+      "log_sha256": "6d7c75092c3d626a0c91cdca2bb2a0ddd758e450eddb05031d545ed5ddd4da80"
+    },
+    {
+      "change_id": "tkpzpvyrsumkolrwrqnpruptkymqmzrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare shared proof exports against independent job folders",
+      "body": "Use one verified read-only source for two concurrent synthetic jobs. Compare outputs, archive inventories, review and final trees against private unpacking, then discard the bases before restoring both attempts. The small overlay comparison matched at four and nine slots. This filesystem declined explicit clones. The quick check ran 30 tests and 78 replays. The new code stays outside the live runner.",
+      "log_sha256": "ae382f6c7d456541115ae590397a3afe826a4f5810afef28e671b7c0a5e87ae7"
     }
   ],
   "logs": {
@@ -196,6 +215,24 @@
       "lines": 3015,
       "gzip_bytes": null,
       "cutId": "47175a75b6646a847d3c3b23c56b97fa4973c24c2a136fcf3634cc16cab7ff80",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "6d7c75092c3d626a0c91cdca2bb2a0ddd758e450eddb05031d545ed5ddd4da80": {
+      "url": null,
+      "bytes": 3990907,
+      "lines": 3147,
+      "gzip_bytes": null,
+      "cutId": "86942207509458fc77974b55e0fd0254615453dab63fbf21af98d869a3ee300e",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "ae382f6c7d456541115ae590397a3afe826a4f5810afef28e671b7c0a5e87ae7": {
+      "url": null,
+      "bytes": 4126916,
+      "lines": 3299,
+      "gzip_bytes": null,
+      "cutId": "e433a0304a321cec8b67f2b5d58d5a598c59d776afb91048889bf04b27271a1a",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
