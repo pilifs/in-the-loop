@@ -4,8 +4,8 @@ One line a question and side: what was predicted, what a JVM said of every regis
 measured checker with its seconds. A conflict between a JVM and a strict answer ends the report with exit 1, since nothing that
 rests on such a checker counts. --open adds what an open claim stopped at. --page writes the tables of a results page, between
 `<!-- results:CASE -->` and `<!-- end -->`: the unmodified checker's answer beside the newest one, for the held-back set its first
-answer beside the newest one, for the third set the classes against the laws (`<!-- results:laws -->`), and for the unseen one the
-classes against the laws that succeed them (`<!-- results:unseen -->`).
+answer beside the newest one, for the third set the classes against the laws (`<!-- results:laws -->`), for the unseen one the classes
+against the laws that succeed them (`<!-- results:unseen -->`), and for both the laws of a text of any length (`<!-- results:any-length -->`).
 """
 from pathlib import Path
 import argparse
@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 # The answers of the coupled batch rest on a rule that was wrong: a field that was never written was taken for Java's default even
 # where the engine keeps something else under that name. They count where a later batch repeats them.
 ORDER = ["baseline", "unmodified", "coupled", "settled", "held-back", "renewed", "related", "unmodified-laws", "laws", "related-laws",
-         "unmodified-unseen-laws", "unseen-laws"]
+         "unmodified-unseen-laws", "unseen-laws", "any-length", "any-length-laws"]
 QUARANTINED = {"coupled": "rests on the wrong default rule"}
 
 
@@ -106,22 +106,33 @@ ACROSS = {"skips": "Skip", "empties": "Read of none", "slices": "Read of some", 
 SEATS = {"seeks": "Seek", "refuses": "Negative place", "cuts": "Cut", "writes": "Write", "history": "Any history"}
 
 
-def laws(frozen, runs, label="laws", which=None):
-    """The classes that the laws were asked of, one row each: the strict answer, and on how many of the points a JVM breaks the law."""
+FAR = ", any length"
+
+
+def laws(frozen, runs, labels, first, sets, far=False):
+    """The classes that the laws were asked of, one row each: the newest strict answer, whether the first one was open, and on how many of
+    the points a JVM breaks the law. `far` picks the rows that put no bound on the text, and leaves out the others."""
     found, beside = {}, []
+    now = [n for n in reversed(labels) if n.endswith("laws") and not n.startswith("unmodified")]
     for case, held in frozen.items():
-        for row in held["checks"] if held.get("role") == "law" and held.get("set") == which else []:
-            got = runs.get((label, case), {}).get("answers", {}).get(row["id"], {}).get("fix", {})
-            jvm, strict = got.get("jvm"), got.get("strict")
-            broken = f"{jvm['false'] + jvm['threw']:,} of {jvm['points']:,}" if jvm and "points" in jvm else "not asked"
+        for row in held["checks"] if held.get("role") == "law" and held.get("set") in sets else []:
+            if far != row["law"].endswith(FAR):
+                continue
+            answers = {n: got for n in now if (got := runs.get((n, case), {}).get("answers", {}).get(row["id"], {}).get("fix"))}
+            jvm = next((got["jvm"] for got in answers.values() if "points" in got.get("jvm", {})), None)
+            strict = next((got["strict"] for got in answers.values() if "strict" in got), None)
+            broken = f"{jvm['false'] + jvm['threw']:,} of {jvm['points']:,}" if jvm else "not asked"
             answer = told(strict)
-            if strict and strict["verdict"] != "open" and row["prediction"]["fix"] != {"established": "establish", "refuted": "refute"}[strict["verdict"]]:
-                answer += " (not as predicted)"
+            if strict and strict["verdict"] != "open":
+                if row["prediction"]["fix"] != {"established": "establish", "refuted": "refute"}[strict["verdict"]]:
+                    answer += " (not as predicted)"
+                if answers.get(first, {}).get("strict", {}).get("verdict") == "open":
+                    answer += ", open at first"
             library = row.get("library") or {"L1": "Commons IO", "L2": "fastutil", "L3": "Avro", "L4": "Spring"}.get(case, "")
-            kinds = "channels" if "channel-" in row["id"] else "streams"
-            if row["law"] in (SEATS if kinds == "channels" else ACROSS) and row["stream"] != "controls":
+            kinds, law = "channels" if "channel-" in row["id"] else "streams", row["law"].removesuffix(FAR)
+            if law in (SEATS if kinds == "channels" else ACROSS) and row["stream"] != "controls":
                 cell = answer if broken.startswith("0 of") else f"{answer}. A JVM breaks {broken}"
-                found.setdefault(kinds, {}).setdefault(("JDK" if row["stream"].startswith("java.") else library, row["stream"]), {})[row["law"]] = cell
+                found.setdefault(kinds, {}).setdefault(("JDK" if row["stream"].startswith("java.") else library, row["stream"]), {})[law] = cell
             else:
                 beside.append(f"| {row['id']} | {row['stream']} | {row['what']} | {broken} | {answer} |")
     lines = []
@@ -148,7 +159,8 @@ def main():
     if a.page:
         page = a.page.read_text()
         tables = {case: table(case, held, runs, labels) for case, held in frozen.items() if held.get("role") != "law"}
-        for case, text in {**tables, "laws": laws(frozen, runs), "unseen": laws(frozen, runs, "unseen-laws", "unseen")}.items():
+        for case, text in {**tables, "laws": laws(frozen, runs, labels, "laws", [None]), "unseen": laws(frozen, runs, labels, "unseen-laws", ["unseen"]),
+                           "any-length": laws(frozen, runs, labels, "any-length-laws", [None, "unseen"], far=True)}.items():
             begin = f"<!-- results:{case} -->"
             page, n = re.subn(re.escape(begin) + r".*?<!-- end -->", lambda _: f"{begin}\n\n{text}\n\n<!-- end -->", page, flags=re.S)
             if n != 1:

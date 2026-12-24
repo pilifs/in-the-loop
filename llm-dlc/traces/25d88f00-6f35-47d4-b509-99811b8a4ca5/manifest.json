@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-24T18:57:06.329Z",
-  "duration_seconds": 59594,
+  "ended": "2026-12-24T18:58:17.319Z",
+  "duration_seconds": 59665,
   "stats": {
     "turns": 1,
-    "api_calls": 1772,
-    "tool_calls": 2379,
+    "api_calls": 1773,
+    "tool_calls": 2381,
     "tool_errors": 30,
     "compactions": 15,
     "peak_context_tokens": 566781,
     "usage": {
-      "input_tokens": 3550,
-      "output_tokens": 2804388,
-      "cache_read_input_tokens": 588340451,
-      "cache_creation_input_tokens": 8756987
+      "input_tokens": 3552,
+      "output_tokens": 2805578,
+      "cache_read_input_tokens": 588893382,
+      "cache_creation_input_tokens": 8759109
     }
   },
   "tools": {
-    "Bash": 2361,
+    "Bash": 2363,
     "TaskStop": 6,
     "Read": 5,
     "ToolSearch": 4,
@@ -254,24 +254,24 @@
     {
       "index": 15,
       "started": "2026-12-24T17:28:21.265Z",
-      "ended": "2026-12-24T18:57:06.329Z",
+      "ended": "2026-12-24T18:58:17.319Z",
       "turns": 0,
-      "api_calls": 136,
+      "api_calls": 137,
       "usage": {
-        "input_tokens": 274,
-        "output_tokens": 197329,
-        "cache_read_input_tokens": 40834048,
-        "cache_creation_input_tokens": 538816
+        "input_tokens": 276,
+        "output_tokens": 198519,
+        "cache_read_input_tokens": 41386979,
+        "cache_creation_input_tokens": 540938
       },
-      "peak_context_tokens": 552933
+      "peak_context_tokens": 555055
     }
   ],
   "log": {
-    "sha256": "d692f6dcbea89597efd4dbcd9504a4d20613e682a4c0448e0effa9f0c7be7f48",
-    "bytes": 22204917,
-    "lines": 14626,
+    "sha256": "09f3d55cd653a139d4208876051c7fe7c7692f6bf602d8ca1eb056fe69229722",
+    "bytes": 22214131,
+    "lines": 14637,
     "gzip_bytes": null,
-    "cutId": "ddb92b79978d762abeedc94db9c28fd8a75cb5fe7a8b1e1a51cc02ab693ac167",
+    "cutId": "cf130703aa3a84f290c8936100276c9a3372d3f3202b75a361c8dc19ad2643a9",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -524,6 +524,14 @@
       "summary": "Follow arrays of any length and what was written to them",
       "body": "The checker held one cell for each element of an array, so a claim about a stream was a claim about texts of a few units. An array may now be its length and what was done to it: written, copied, filled. A read finds the value that was put there last, and zero in a new array. Of a caller's array each place holds some value, and the same one at every reading. With --max-array-length 2147483647 a claim is asked of every array a JVM can make. A counterexample is looked for among short arrays first and is written down with its elements.\n\nStreams that keep more than a position were stopped by what they keep. A limit in a box, a listener that is told boxed numbers, a char buffer called as a CharSequence, and a message from String.format that nobody reads no longer end the search. A piece of a text that is let go with its last unit is known to have one left while it is held. Arrays.copyOfRange runs as the JDK's own bytecode for every element type, because JDK 17 and 25 ask for 2147483647 elements where JDK 21 refuses the range.\n\nTwo mistakes are corrected. A declared checked exception that left the method was not counted against the claim, though the guide said it is. And the samples that suggest a loop's invariant ignored what the path had already settled.\n\nVerified: 2,276 quick tests over 216 targets and all 70 replays. Random programs over arrays of any length are new: in 270 of them no claim was proved that a JVM contradicts. The first form of that test hardly noticed a wrong model, so its claims now name exact values. Of thirteen wrong versions of the model, put in one at a time, the random programs notice eleven and the unit tests all.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d692f6dcbea89597efd4dbcd9504a4d20613e682a4c0448e0effa9f0c7be7f48"
+    },
+    {
+      "change_id": "tzmwtsqkqtyukpyuutyrnmrxpkvzptzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask the stream laws of a text of any length (verification pending)",
+      "body": "Every bound on the text, on the caller's array and on a stream's limit is taken away, and no loop is unwound. 129 of the 130 new questions ask that of the classes that were asked before. The first law copied the text into numbers, which needs a bound, so its classes are asked the newer law here, with the JDK's own array stream and reader beside them. The rows were tried on a build of the checker before they were frozen, so they show what it can do and are no independent test. None of the 270 earlier questions changed.\n\nThe last new question replaces T5.2. Its script put the cursor back only to places that no text of the allowed length reaches, so it never overwrote anything and my prediction for the parent was wrong. T5.5 does put the cursor back.\n\nverification/findings.md has five more bugs in other projects for the user, each repeated in plain calls on the released jars (PlainCalls.java). The one to look at first: on Commons IO's master, UnsynchronizedBufferedReader.skip returns the position and not how much it skipped, and no release has that yet. An Avro finding was dropped, since AVRO-3748 repaired it in 2024.\n\nThe results page is written anew around the stream law, with the complete answers of the unmodified checker. It says plainly that of the held-back changes the unmodified checker already decides 30 of 48 answers, and that 22 of the 110 answers on unseen classes needed the new work.\n\nBoth batches ask all earlier questions again of the checker of 8634fccbc20a:\n- 20261224-184500-proof-03-any-length-i1-1c0c3bb9\n- 20261224-184500-proof-03-any-length-i2-ad7be500\n- 20261224-184500-proof-03-any-length-i3-a094129d\n- 20261224-184500-proof-03-any-length-i4-48bde5a1\n- 20261224-184500-proof-03-any-length-i5-38386f49\n- 20261224-184500-proof-03-any-length-i6-0f7f53d9\n- 20261224-184500-proof-03-any-length-i7-6d80d2ab\n- 20261224-184500-proof-03-any-length-l1-d506a813\n- 20261224-184500-proof-03-any-length-l2-3ce0b617\n- 20261224-184500-proof-03-any-length-l3-b1012eb0\n- 20261224-184500-proof-03-any-length-l4-463b6ed1\n- 20261224-184500-proof-03-any-length-t1-34ac2d5a\n- 20261224-184500-proof-03-any-length-t2-f33ed466\n- 20261224-184500-proof-03-any-length-t3-88524c7c\n- 20261224-184500-proof-03-any-length-t4-e3e82787\n- 20261224-184500-proof-03-any-length-t5-374fe056\n- 20261224-184500-proof-03-any-length-t6-2a0f8005\n- 20261224-184500-proof-03-any-length-u1-783a98a8\n- 20261224-184500-proof-03-any-length-u2-917310ae\n- 20261224-184500-proof-03-any-length-u3-075c346b\n- 20261224-184500-proof-03-any-length-u4-034e6aa1\n- 20261224-184500-proof-03-any-length-u5-3e550e8f\n- 20261224-184500-proof-03-any-length-u6-c2f9b925\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "09f3d55cd653a139d4208876051c7fe7c7692f6bf602d8ca1eb056fe69229722"
     }
   ],
   "logs": {
@@ -803,6 +811,15 @@
       "lines": 14626,
       "gzip_bytes": null,
       "cutId": "ddb92b79978d762abeedc94db9c28fd8a75cb5fe7a8b1e1a51cc02ab693ac167",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "09f3d55cd653a139d4208876051c7fe7c7692f6bf602d8ca1eb056fe69229722": {
+      "url": null,
+      "bytes": 22214131,
+      "lines": 14637,
+      "gzip_bytes": null,
+      "cutId": "cf130703aa3a84f290c8936100276c9a3372d3f3202b75a361c8dc19ad2643a9",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }

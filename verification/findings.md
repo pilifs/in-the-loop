@@ -1600,8 +1600,14 @@ It also holds what is not confirmed yet, and questions of intent. A confirmed bu
 | **I7.9 and I7.11** [Avro #2282](https://github.com/apache/avro/pull/2282) | `BigDecimalConversion.fromBytes` ignores a heap buffer's position and limit as well, not only a slice's offset ([entry 26](#entries)). For arrays of up to four bytes the checker proves that a buffer decodes to what its whole array decodes to. | **Report,** in one with entry 26. First run the reproduction on a released version. | [results](../llm-dlc/loops/proof-03-stateful-io-results.md#i7--equal-remaining-bytes-at-different-backing-offsets) |
 | **I1.9** [Commons IO #860](https://github.com/apache/commons-io/pull/860) | A `BoundedReader` over a `StringReader` can step back with a negative `skip`. Since this change the step is not counted, so the window then ends that many characters early. | **Mention at most,** with entry 25. `Reader.skip` allows no negative request, only `StringReader` does. | [results](../llm-dlc/loops/proof-03-stateful-io-results.md#i1--how-far-did-the-underlying-reader-move) |
 | **T6.3** [Commons CSV #613](https://github.com/apache/commons-csv/pull/613) | A single read that reports the end adds three to the byte count of `ExtendedBufferedReader` and one to its position. The same before and after this change. | **Mention at most.** The class is internal, and no caller of the public API was seen to notice. | [results](../llm-dlc/loops/proof-03-stateful-io-results.md#the-held-back-set) |
+| **`UnsynchronizedBufferedReader`** [Commons IO #851](https://github.com/apache/commons-io/pull/851) | `skip` returns the reader's new position and not how many characters it skipped. After three reads `skip(2)` answers 5. Introduced in May 2026 and still on `master` on 2026-12-21 ([entry 39](#entries)). | **Report, before 2.23.0 comes out.** Release 2.22.0 is right. | [plain calls](../llm-dlc/loops/proof-03-stateful-io-results.md#defects-found-in-other-projects) |
+| **`FastBufferedInputStream`** fastutil 8.5.19 | After a skip past its buffer, `position(p)` to a place shortly before gives bytes of the old buffer. Over a file, without an exception ([entry 40](#entries)). | **Report.** The strongest of the released ones. | [plain calls](../llm-dlc/loops/proof-03-stateful-io-results.md#defects-found-in-other-projects) |
+| **`CircularBufferInputStream`** Commons IO 2.22.0 | It says that it supports marks, but passes `mark`, `reset` and `skip` to the stream behind its own buffer ([entry 41](#entries)). | **Report.** | [plain calls](../llm-dlc/loops/proof-03-stateful-io-results.md#defects-found-in-other-projects) |
+| **`UnsynchronizedBufferedInputStream`** Commons IO 2.22.0 | After `mark(100)` and a skip of 10,000, `reset()` neither refuses nor goes back ([entry 42](#entries)). | **Report,** in one with the last. Its `builder()` is the inherited one and opens a stream without a buffer. | [plain calls](../llm-dlc/loops/proof-03-stateful-io-results.md#defects-found-in-other-projects) |
+| **`skip(Long.MAX_VALUE)`** Commons Text 1.15.0, Groovy 5.1.3 | The usual way to skip to the end throws `ArithmeticException` in `TextStringBuilder.asReader()`, and answers -1 and goes a step back in Groovy's `CharSequenceReader` ([entry 43](#entries)). Commons IO fixed the same in [#932](https://github.com/apache/commons-io/pull/932). | **Report** of small weight, one for each project. | [plain calls](../llm-dlc/loops/proof-03-stateful-io-results.md#defects-found-in-other-projects) |
+| **`CharSequenceInputStream`** Commons IO 2.22.0 | `reset()` without a mark neither refuses nor goes back to the start, as `InputStream` asks. | **Mention at most,** with the others. | [plain calls](../llm-dlc/loops/proof-03-stateful-io-results.md#defects-found-in-other-projects) |
 
-The rows named U and V concern Spring Boot and come from the briefs U06 to U50 and V01 to V10. The last three come from the brief `proof-03-stateful-io`.
+The rows named U and V concern Spring Boot and come from the briefs U06 to U50 and V01 to V10. The last nine come from the brief `proof-03-stateful-io`.
 Older candidates are not repeated here. They are in the [generated index](review-candidates.md) and under [Candidates to sort](#candidates-to-sort).
 
 #### Entries
@@ -1739,6 +1745,34 @@ Streams that remember a failure and rethrow the same instance make the first cas
 **38. Spring Boot [#52826](https://github.com/spring-projects/spring-boot/pull/52826). Listing JUL loggers throws once after a logger is garbage collected.** U17.8 (`RC-096bb4d998`) starts a `JavaLoggingSystem`, obtains a logger that nobody keeps, forces collection until its own weak reference is clear, checks that the JDK still lists the name and calls `getLoggerConfigurations()` twice. Parent `15845e127061` returns the list both times. Landing `5367599f12c1` throws `NullPointerException` with no cause, then returns a list without the name. The merged single lookup answers null for a name without a logger, and the list still sorts every answer. Both revisions ran as reconstructed 4.0.11-SNAPSHOT archives on Temurin 25.0.5+8. Read from source on 22 December 2026, the 4.0.11, 4.1.4 and 4.2.1 tags carry the same code and 4.0.10 does not. A search of the project's issues and pull requests that day found no report. No released archive and no Actuator endpoint was run. Open for the user to report or dismiss.
 
 [Reproduction and source paths](projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/evidence-notes.md) · [Registered histories](projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/plan.json)
+
+Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/proof-03-stateful-io-results.md#defects-found-in-other-projects), on 2026-12-24. What the JDK promises of a stream, a reader or a channel was asked of 33 classes of other projects, and of the JDK's own buffered stream beside them. The checker refuted it for these and a fresh JVM repeated each refutation. Groovy's was found by a JVM at the registered points, and Commons Text's by its likeness to Commons Lang's `StrBuilder`. [One small program](experiments/proof-03-stateful-io/PlainCalls.java) shows all of them in plain calls on the released jars beside the JDK's own classes. No tracker was searched. All are open for the user to report or dismiss.
+
+**39. Apache Commons IO [#851](https://github.com/apache/commons-io/pull/851). `UnsynchronizedBufferedReader.skip` answers with the position instead of the number of skipped characters.** Not released yet.
+
+- Over `abcdefghij`, three reads and `skip(2)` give 5, then `skip(1)` gives 7. The reader itself stands in the right place, so only a caller that counts by the answer goes wrong.
+- `skip` ends in `return incPos(amount)`, and `incPos` returns the new position. The change came with `26a6fbcdb0be` in May 2026 and is on `master` at `126ac9755` of 2026-12-21, version 2.23.0-SNAPSHOT. The method's tests ask only for `getPosition()`.
+- 2.21.0 and 2.22.0 answer rightly. It can still be fixed before a release has it.
+
+**40. fastutil 8.5.19. `FastBufferedInputStream.position` can go back into a buffer that a skip has left behind.**
+
+- Over a file of `abcdefghij` with a buffer of four bytes: one read, `skip(5)`, `position(5)`. `position()` says 5 and the next read gives `a`, not `f`. With the default buffer of 8,192 bytes it takes a skip past that much.
+- `skip` empties the buffer by `avail = 0` and leaves `pos`. `position` then takes a place up to `pos` bytes back for one that the buffer still holds. With `pos` set to 0 as well, none of 3,885 short sequences is wrong. As released 668 are. The source at `cbf3c2ec` of 2026-09-13 has the same code.
+
+**41. Apache Commons IO 2.21.0 and 2.22.0. `CircularBufferInputStream` hands marks and skips to the stream behind its buffer.**
+
+- It extends `FilterInputStream` and overrides only the reads and `close`. Over a stream that supports marks it says so too, but `mark(9)`, two reads and `reset()` go on with the third byte. After one read `skip(2)` answers 2 and the next byte is the second one, because the skip was taken from behind the buffer.
+
+**42. Apache Commons IO 2.21.0 and 2.22.0. `UnsynchronizedBufferedInputStream.reset` loses what a long skip passed.**
+
+- Of 20,000 bytes: one read, `mark(100)`, a skip of 10,000, `reset()`. No exception, and 18,190 bytes are left where 19,999 are owed. `InputStream` allows either a refusal or the bytes since the mark.
+- A skip of more than the mark's limit goes to the source directly and leaves the mark standing. Its `builder()` is the inherited one and opens a stream that has no buffer. `new UnsynchronizedBufferedInputStream.Builder()` opens the right one.
+
+**43. Commons Text 1.15.0 and Groovy 5.1.3. A reader over text fails when a caller skips to the end with `Long.MAX_VALUE`.**
+
+- After one or more reads, the reader of `TextStringBuilder.asReader()` throws `ArithmeticException`. Commons Lang's deprecated `StrBuilder` does the same.
+- After two reads, Groovy's `CharSequenceReader.skip` answers -1 and stands one character further back.
+- In both the position and the request are added first and overflow. Commons IO repaired the same mistake in [#932](https://github.com/apache/commons-io/pull/932).
 
 #### Candidates to sort
 

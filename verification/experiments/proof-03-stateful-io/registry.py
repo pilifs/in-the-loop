@@ -3,10 +3,12 @@
 `python3 registry.py freeze` writes registration.json, which measure.py holds every run to. A changed question gets a
 new id and names the one it follows. An answered row is never edited.
 """
-from itertools import product
+from itertools import islice, product
 from pathlib import Path
 import hashlib
 import json
+import random
+import re
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -358,6 +360,13 @@ CASES.update({
         control("T6.5-false", "countsUnits", "asked", 2, "A unit counts for a byte.", cls="org.apache.commons.csv.ReaderStudy", parent=False, fix=False)]),
 })
 
+# The script of T5.2 puts the cursor back to places from 4096 on only, and a thousand steps write some two thousand bytes. So that question
+# asks nothing of an overwrite, and its prediction for the parent was wrong. This was seen after its answers.
+CASES["T5"]["checks"] += [
+    follows(next(r for r in CASES["T5"]["checks"] if r["id"] == "T5.2-history"), "T5.5-any-place", "The same with a script that does put the cursor back among the bytes.",
+            cls="Again", what="Cursor and length after any number of single and slice writes and of cursors put back to one of the first 64 places.")]
+DOMAINS["T5.5-any-place"] = DOMAINS["T5.2-history"]
+
 # The third set: one law and many classes. What java.io promises of a skip, of a read of none and of a reset is asked of streams and
 # readers that no change of the checker was made for, at the landing's revision of a build that a case above has. No pull request
 # of this brief touches them. The predictions come from reading their code, and the rows were committed before a JVM or a checker
@@ -609,6 +618,107 @@ rows += [
     narrowed(rows, "U3.builder-history", "U3.builder-history-int", "asked <= 2147483647", lambda x: x[3] <= MAX,
              "The same for what an int can ask.", "The same through any number of reads, skips of no more than an int can ask, marks and resets in any order."),
 ]
+
+
+# The laws again, of a text of any length: every bound of the rows above on a text, on the caller's array and on a stream's limit is taken
+# away, and no loop is unwound, so that an answer is one about every length. The classes have all been asked about by now, the first
+# answers were read before these rows were written, and most of the rows were tried on a build of the checker before they were frozen: a
+# proof here is no independent transfer.
+# The first law set is asked Promise here. Law, which its rows ask, copies the text into numbers first, and what a copy holds of a text is
+# not yet a relation that the checker finds. So a stream with a buffer of its own is asked one question for all of them,
+# L1.buffered-skips-far. The JDK's own array stream and reader stand beside the others: the law is one that they keep at every length. Only
+# the array stream answers a read of none at the end with -1, as its own documentation says.
+ANY_LENGTH = dict(array=MAX, unwind=1)
+SMALL = ("text.length <= 4", "into.length <= 3", "most <= 5", "size <= 4")
+FAR_ROWS = {
+    "U1": ("U1.limited-", "U1.counting-", "U1.joined-", "U1.sequence-", "U1.readers-"),
+    "U2": ("U2.backed-", "U2.merged-", "U2.wrapped-", "U2.unread-", "U2.letters-", "U2.data-", "U2.capped-"), "U3": ("U3.builder-",),
+    "U4": ("U4.content-",), "U6": ("U6.window-",),
+}
+# The builder makes room for twice what it holds, with a multiplication that is negative from 2^30 on, and Spring's stream for the next
+# power of two. A driver's own array has the longest length that HotSpot gives.
+DOUBLED, HELD = " && text.length <= 1000000000", f" && size <= {MAX - 2}"
+ROOM = {"U3": DOUBLED}
+
+
+def satisfies(row, point):
+    """Whether the row's guard, which is Java, holds of the point."""
+    names = {name: value for (_, name), value in zip(row["params"], point)}
+    return eval(re.sub(r"(\w+)\.length", r"size_of(\1)", row["guard"]).replace("&&", "and"), {"size_of": len, **names})
+
+
+def drawn(row, length, draw):
+    """A point of a far row with a text of this length. What the guard relates is drawn one after the other."""
+    at = {}
+    for type, name in row["params"]:
+        at[name] = {
+            "text": lambda: tuple(draw.randrange(256 if type == "byte[]" else 65536) for _ in range(length)), "size": lambda: length,
+            "into": lambda: tuple(draw.randrange(128) for _ in range(draw.randint(1, 600))),
+            "cut": lambda: draw.randint(1, length), "most": lambda: draw.choice([max(1, length), length + 7, MAX, *([] if "most >= text.length" in row["guard"] else [0, length // 2])]),
+            "p": lambda: draw.randint(0, length), "to": lambda: draw.randint(0, length), "mark": lambda: draw.randrange(2), "q": lambda: draw.randint(0, length - at["p"]),
+            "limit": lambda: draw.choice([0, 1, length, MAX]), "steps": lambda: draw.randint(1, 400), "script": lambda: draw.randrange(MAX),
+            "n": lambda: draw.choice([0, 1, draw.randint(0, 2 * length), MAX, *([LONG] if type == J else [])]),
+            "asked": lambda: draw.choice([0, 1, draw.randint(0, 2 * length), MAX, *([LONG] if type == J else [])]),
+            "off": lambda: draw.randrange(len(at["into"])), "len": lambda: draw.randint(1, len(at["into"]) - at["off"]), "cell": lambda: draw.randrange(len(at["into"])),
+        }[name]()
+    return tuple(at.values())
+
+
+def far(first, room=""):
+    """The successor of a law's row for a text of any length, and its points: the small ones again, and texts of up to 5000 units."""
+    kept = [part for part in first["guard"].split(" && ") if part not in SMALL]
+    row = follows(first, first["id"] + "-far", "The same for a text of any length.", guard=" && ".join(kept) + room, what=first["what"] + " The text may have any length.",
+                  options=dict(first.get("options", {}), **ANY_LENGTH, seconds=300 if first["law"] == "history" else 120), law=first["law"] + ", any length")
+
+    small = DOMAINS[first["id"]]
+
+    def domain():
+        draw, asked = random.Random(row["id"]), list(small())
+        seen = set(asked)
+        yield from asked
+        for length in (5, 17, 300, 5000):
+            # A short text has fewer points than that of some rows.
+            fits = (point for point in (drawn(row, length, draw) for _ in range(60)) if satisfies(row, point) and point not in seen and not seen.add(point))
+            yield from islice(fits, 12)
+    DOMAINS[row["id"]] = domain
+    return row
+
+
+def promised(name, stream, laws, broken="", room="", **more):
+    """A class of the first law set, asked Promise at any length. Its rows of Law keep their points."""
+    points_of = dict(DOMAINS)
+    made = []
+    for first in promise(name, stream, laws, broken, cls="Promised", **more):
+        row = far(first, room)
+        if first["id"] in points_of:
+            DOMAINS[first["id"]] = points_of[first["id"]]
+        else:
+            # Nothing was asked of this before.
+            del DOMAINS[first["id"]], row["follows"], row["why"]
+        made.append(row)
+    return made
+
+
+CASES["L1"]["checks"] += [
+    *promised("L1.plain", "java.io.ByteArrayInputStream, for comparison", BYTES, "empties"),
+    *promised("L1.letters", "java.io.CharArrayReader, for comparison", MARKS, unit="char[]"),
+    *promised("L1.array", "UnsynchronizedByteArrayInputStream", BYTES),
+    *promised("L1.buffered", "UnsynchronizedBufferedInputStream", "skips"),
+    *promised("L1.bounded", "BoundedInputStream", BYTES, "empties", extra=MOST),
+    *promised("L1.zeros", "NullInputStream", FOUR, "skips", HELD, size=True, end=0),
+    *promised("L1.nulls", "NullReader", "skips empties", "skips", HELD, size=True, end=0)]
+CASES["L2"]["checks"] += promised("L2.array", "FastByteArrayInputStream", BYTES)
+CASES["L3"]["checks"] += [
+    *promised("L3.reusable", "ReusableByteBufferInputStream", BYTES, "empties"), *promised("L3.pieces", "ByteBufferInputStream", SOME, extra=CUT),
+    far(dict(row_of(CASES["L3"]["checks"], "L3.seekable-positions"), cls="Promised"))]
+CASES["L4"]["checks"] += [
+    *promised("L4.block", "FastByteArrayOutputStream.getInputStream()", SOME, "skips history", DOUBLED),
+    far(dict(row_of(CASES["L4"]["checks"], "L4.block-skips-int"), cls="Promised"), DOUBLED)]
+for case in ("L1", "L2", "L3", "L4"):
+    CASES[case]["shared"] = ["Law", "Promise"]
+for name, prefixes in FAR_ROWS.items():
+    # A row that was narrowed to a limit the text does not reach is the far row of the one it was narrowed from.
+    CASES[name]["checks"] += [far(row, ROOM.get(name, "")) for row in list(CASES[name]["checks"]) if row["id"].startswith(prefixes) and row["id"] != "U2.capped-slices-any"]
 
 
 def sha(path):
