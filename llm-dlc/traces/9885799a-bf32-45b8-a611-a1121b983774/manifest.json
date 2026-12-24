@@ -1,0 +1,106 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "9885799a-bf32-45b8-a611-a1121b983774",
+  "status": "open",
+  "title": "SET-T proof job disk usage",
+  "first_prompt": "The agent in main:27 (SET-T) is doing strategic work related to optimizing disk usage for proof jobs. Review its work as it goes, make changes in a new workspace if high confidence / no regrets, other",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.358"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-24T17:32:05.663Z",
+  "ended": "2026-12-24T18:10:28.665Z",
+  "duration_seconds": 2303,
+  "stats": {
+    "turns": 3,
+    "api_calls": 31,
+    "tool_calls": 74,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 274571,
+    "usage": {
+      "input_tokens": 66,
+      "output_tokens": 49212,
+      "cache_read_input_tokens": 5914313,
+      "cache_creation_input_tokens": 253020
+    }
+  },
+  "tools": {
+    "Bash": 72,
+    "Write": 2
+  },
+  "files_touched": [
+    "/tmp/claude-1001/s/733917407891/scratchpad/look2.sh",
+    "~/.cache/in-the-loop/reports/set-t-review-2026-12-24.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-24T17:32:05.663Z",
+      "ended": "2026-12-24T18:10:28.665Z",
+      "turns": 3,
+      "api_calls": 31,
+      "usage": {
+        "input_tokens": 66,
+        "output_tokens": 49212,
+        "cache_read_input_tokens": 5914313,
+        "cache_creation_input_tokens": 253020
+      },
+      "peak_context_tokens": 274571
+    }
+  ],
+  "log": {
+    "sha256": "d635d8a168c841ee662c5994dfcedc8e960b840c9a4399d75f2a07a0a25da923",
+    "bytes": 692391,
+    "lines": 499,
+    "gzip_bytes": null,
+    "cutId": "cd0b20c946fa2fa9f94d9b3aea6594b615a03c4668880dee2a0312865a817eb9",
+    "generation": 1,
+    "stream": "9885799a-bf32-45b8-a611-a1121b983774"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "uxnkvkqvlxlqvlusyowmspwonxvqsmqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 collected",
+      "body": "Collected by the shared verification keeper. Submitted again, because another commit had moved the line during the first attempt.",
+      "log_sha256": "226fc740df2da0c67e1bfda9e4c3cbc9cf6a1eb2e7db1f2209c2df9a6d90397a"
+    },
+    {
+      "change_id": "wotovmwmyvuyrzqzstzszxnlrmywxtmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set proof-04-unicode-parsing aside",
+      "body": "The user holds the queue after proof-01 and proof-03 are done. The queue recorded this at 17:46 UTC, but its own commit of the log entry ran into a time limit of jj on a busy machine. `brief_queue.py release proof-04-unicode-parsing` returns the brief.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d635d8a168c841ee662c5994dfcedc8e960b840c9a4399d75f2a07a0a25da923"
+    }
+  ],
+  "logs": {
+    "226fc740df2da0c67e1bfda9e4c3cbc9cf6a1eb2e7db1f2209c2df9a6d90397a": {
+      "url": null,
+      "bytes": 585634,
+      "lines": 383,
+      "gzip_bytes": null,
+      "cutId": "7c31e31f64db419201863cc1a499d716e4c83b3cc55fef1936596e07f60de7f6",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "d635d8a168c841ee662c5994dfcedc8e960b840c9a4399d75f2a07a0a25da923": {
+      "url": null,
+      "bytes": 692391,
+      "lines": 499,
+      "gzip_bytes": null,
+      "cutId": "cd0b20c946fa2fa9f94d9b3aea6594b615a03c4668880dee2a0312865a817eb9",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

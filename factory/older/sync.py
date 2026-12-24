@@ -125,7 +125,7 @@ Commands:
   sync.py review --checkpoint REV
                                 the values a checkpoint of REV is refused for that the remote does not
                                 already hold, masked, with path and blob, and the refusals no acceptance clears
-  sync.py review accept ID... [--checkpoint REV] --reason TEXT
+  sync.py review accept ID... [--checkpoint REV] [--show-values] --reason TEXT
                                 record findings as false positives; a person at a terminal only
   sync.py allow                 the allow list: values a person approved, which stay in a log as found, and
                                 proposals for one
@@ -134,6 +134,7 @@ Commands:
                                 its marker (an agent may; optional, for a log's readability: nothing waits
                                 for it); commits the proposal (--no-commit leaves it in @)
   sync.py allow approve [ID...] approve proposals, all or those named; a person at a terminal only;
+                                shows masked values, and the real ones with --show-values;
                                 commits the decision (--no-commit leaves it in @). The value stays in
                                 every log made afterwards, and is put back in a log not uploaded yet when
                                 that log is sealed again before its upload
@@ -1506,9 +1507,8 @@ def render_summary(sid: str, m: dict, entries: list[dict], repo_prefix: str) -> 
 # holds local paths, so it is published only as a copy redacted by the transcripts' rules, beside
 # the session it names (runs/<record>.md), and linked from that session's summary. A record still
 # being written is published as it stands and again as it grows: a run that was killed never writes
-# an end line, and would otherwise never be published. Only the default workspace publishes: the
-# records of a run that worked in another workspace are that workspace's until run_records.py copies
-# them into the default one, which no command of a run does today.
+# an end line, and would otherwise never be published. Only the default workspace publishes, and only
+# the records of the loops of before 2026-11-19: the record of a single run stays private (VF-078).
 
 RUN_HEADER = trace_publisher.RUN_HEADER
 RUN_END = trace_publisher.RUN_END
@@ -2358,7 +2358,7 @@ def texts_to_check(redact: Redactor, everything: bool = False, transcripts: Loca
     with whatever it was found to hold, unless `everything` asks for it. With `transcripts`, a
     transcript is redacted only from where its last stored log ends (redacted_now)."""
     for where, _, _, content, _ in scan_targets(redact, everything, transcripts):
-        yield where[:8], (content if isinstance(content, bytes) else content()).decode(errors="replace")
+        yield decisions_store.session_word(where), (content if isinstance(content, bytes) else content()).decode(errors="replace")
 
 
 def scan_targets(redact: Redactor, everything: bool, transcripts: LocalCache | None,
@@ -2453,7 +2453,7 @@ def remember_marked(redact: Redactor, where: str | None = None) -> int:
     new = {fid: pair for fid, pair in redact.marked.items() if fid not in kept}
     if new:
         remember_findings({fid: {"level": "redacted", "kind": kind, "value": value, "count": 0,
-                                 "where": {where[:8]} if where else set()} for fid, (kind, value) in new.items()})
+                                 "where": {decisions_store.session_word(where)} if where else set()} for fid, (kind, value) in new.items()})
         kept.update(new)
         perf.count("marked values kept", len(new))
     return len(new)
@@ -2642,7 +2642,7 @@ def show_finding(prefix: str, limit: int = 4) -> int:
     redacted = f["level"] == "redacted"
     needle = redaction_rules.marker(f["kind"], matches[0]) if redacted else f["value"]
     for where, _, _, content, _ in scan_targets(redact, False, transcripts, checks):
-        if where[:8] not in f["where"]:
+        if not any(where.startswith(word) for word in f["where"]):
             continue
         text = (content if isinstance(content, bytes) else content()).decode(errors="replace")
         for line in text.splitlines():
@@ -3022,8 +3022,12 @@ def commit_allowlist(chosen: dict[str, dict], who: str, how: str = "at their ter
 
 
 def commit_allowlist_file(summary: str, body: str) -> int:
-    return decisions_store.commit_allowlist_file(summary, body, str(ALLOWLIST.relative_to(REPO)),
-                                                  uncommitted_work=uncommitted_work, jj_commits=jj_commits, cmd_commit=cmd_commit, jj=jj)
+    return commit_decision(summary, body, ALLOWLIST)
+
+
+def commit_decision(summary: str, body: str, path: Path) -> int:
+    return decisions_store.commit_decision(summary, body, str(path.relative_to(REPO)),
+                                           jj_commits=jj_commits, cmd_commit=cmd_commit)
 
 
 def allowlist_problems(redact: Redactor) -> tuple[list[str], list[str]]:
@@ -4763,7 +4767,7 @@ def services() -> sync_interfaces.Services:
             ALLOWABLE_KINDS=ALLOWABLE_KINDS, ALLOWLIST=ALLOWLIST, NEVER_REVIEWED=NEVER_REVIEWED, REVIEWED=REVIEWED,
             decision_digest=_decision_digest, resolve=_resolve, split_reason=_split_reason,
             value_problem=_value_problem, allowlist_problems=allowlist_problems, approve_delegated=approve_delegated,
-            checkpoint_review=checkpoint_review, commit_allowlist=commit_allowlist,
+            checkpoint_review=checkpoint_review, commit_allowlist=commit_allowlist, commit_decision=commit_decision,
             decision_problems=decision_problems, decisions_at=decisions_at, delegated_review=delegated_review,
             load_allowlist=load_allowlist, load_findings_cache=load_findings_cache, load_reviewed=load_reviewed,
             open_escalations=open_escalations, open_findings=open_findings, record_decisions=record_decisions,

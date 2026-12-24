@@ -251,6 +251,17 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Files:** `llm-dlc/tools/loop_stats.py`, `llm-dlc/tools/test_loop_stats.py`
 - **Removed in:** change `msnomrpzmrwz` (2026-12-23)
 
+### copying-run-records
+
+- **Status:** retired
+- **What it was:** a command that copied a workspace's run records into the default workspace, so that `sync.py`
+  published them. Nothing had called it since 27 November 2026.
+- **Replaced by:** nothing. The records of single runs stay private, as the user decided on 24 December 2026. They are in
+  the private archive, which each commit fills.
+- **Names:** `run_records.py`
+- **Files:** `factory/briefs/run_records.py`, `llm-dlc/tools/run_records.py`
+- **Removed in:** change `kkkrnmyurrzq` (2026-12-24)
+
 ### rendering-schedules
 
 - **Status:** retired

@@ -112,6 +112,9 @@ class Authorization(unittest.TestCase):
             return sync.cmd_review(["accept", "abcd1234", "--reason", "test"]), err.getvalue()
 
     def test_a_shell_with_no_terminal_is_refused(self):
+        for options in (["--show-values"], ["--checkpoint", "HEAD", "--show-values"]):
+            with self.subTest(options=options), mock.patch("sys.stderr", io.StringIO()):
+                self.assertEqual(sync.cmd_review(options), 2)
         with mock.patch("sys.stdin.isatty", return_value=False), mock.patch("sys.stdout.isatty", return_value=False):
             code, err = self.accept()
         self.assertEqual(code, 1)
@@ -144,6 +147,20 @@ class Authorization(unittest.TestCase):
                 self.assertNotIn(HOME_A, path.read_text())
                 self.assertEqual((entry["kind"], entry["reason"]), ("other-home-dir", reason))
                 self.assertEqual(sync.reviewed_problems(), [])
+                for flags, shown in (([], False), (["--show-values"], True)):  # masked unless the person asks (VF-077)
+                    with mock.patch("builtins.input", return_value="no"), mock.patch("sys.stdout", io.StringIO()) as out:
+                        self.assertEqual(sync.cmd_review(["accept", fid[:8], *flags, "--reason", "about --show-values"]), 1)
+                    self.assertEqual(HOME_A in out.getvalue(), shown)
+                # Even a literal flag is part of the reason after --reason.
+                with mock.patch.object(sync, "checkpoint_review", return_value=(open_now, [])), \
+                        mock.patch("builtins.input", return_value="no") as prompt, mock.patch("sys.stdout", io.StringIO()) as out:
+                    self.assertEqual(sync.cmd_review(["accept", fid[:8], "--checkpoint", "HEAD", "--reason", "--show-values"]), 1)
+                    self.assertIn("--show-values", prompt.call_args.args[0])
+                    self.assertNotIn(HOME_A, out.getvalue())
+                open_now[fid]["level"] = "redacted"  # in the logs as a marker: accepting it would only let later ones keep it
+                with mock.patch("sys.stderr", io.StringIO()) as err:
+                    self.assertEqual(sync.cmd_review(["accept", fid[:8], "--reason", reason]), 1)
+                self.assertIn("allow propose", err.getvalue())
 
 
 class Allowlist(unittest.TestCase):
@@ -193,9 +210,11 @@ class Allowlist(unittest.TestCase):
 
     def test_a_person_approves_without_a_scan_and_the_value_is_left_out(self):
         sync.cmd_allow(["propose", self.fid[:8], "--reason", "a version"])
-        terminal, answer = self.as_person("no")
-        with terminal, answer:
-            self.assertEqual(sync.cmd_allow(["approve"]), 1)
+        for flags, shown in (([], False), (["--show-values"], True)):  # masked unless the person asks (VF-077)
+            terminal, answer = self.as_person("no")
+            with terminal, answer, mock.patch("sys.stdout", io.StringIO()) as out:
+                self.assertEqual(sync.cmd_allow(["approve", *flags]), 1)
+            self.assertEqual(self.IP in out.getvalue(), shown)
         terminal, answer = self.as_person()
         with terminal, answer:
             self.assertEqual(sync.cmd_allow(["approve"]), 0)
@@ -240,14 +259,17 @@ class Allowlist(unittest.TestCase):
         reason = f"See {HOME_B}/versions"
         self.enterContext(mock.patch.object(sync, "home_literals", return_value=[(HOME_B, "~")]))
         jj_calls, commits = self.propose_in({"description": "", "changed": []}, reason=reason)
-        self.assertIn(reason, commits[0][3])
         self.assertEqual((jj_calls, len(commits)), ([], 1))
-        self.assertTrue(commits[0][1].startswith("Allow list: ") and " proposed " in commits[0][1] and self.fid[:8] in commits[0][1])
-        self.assertIn("waives nothing until a person approves it", commits[0][3])
+        # Another session can edit a file before the writer takes its snapshot.
+        self.assertEqual(commits[0][:3], ["--only", str(sync.ALLOWLIST.relative_to(sync.REPO)), "-m"])
+        summary, body = commits[0][3], commits[0][-1]
+        self.assertIn(reason, body)
+        self.assertTrue(summary.startswith("Allow list: ") and " proposed " in summary and self.fid[:8] in summary)
+        self.assertIn("waives nothing until a person approves it", body)
         self.assertNotIn(self.IP, "\n".join(commits[0]))
         jj_calls, commits = self.propose_in({"description": "", "changed": ["src/Other.java"]}, reason=reason)
-        self.assertIn(reason, jj_calls[0][-1])
-        self.assertEqual((commits, len(jj_calls)), ([], 1))  # the allow list alone; the other work stays in @
+        self.assertIn(reason, commits[0][-1])
+        self.assertEqual((jj_calls, commits[0][:2]), ([], ["--only", str(sync.ALLOWLIST.relative_to(sync.REPO))]))  # the other work stays in @
         jj_calls, commits = self.propose_in({"description": "", "changed": []}, "--no-commit")
         self.assertEqual((jj_calls, commits), ([], []))
 
@@ -255,14 +277,14 @@ class Allowlist(unittest.TestCase):
         jj_calls, commits = self.approve_in({"description": "", "changed": []})
         self.assertEqual(jj_calls, [])
         self.assertEqual(len(commits), 1)
-        self.assertTrue(commits[0][1].startswith("Allow list: ") and self.fid[:8] in commits[0][1])
+        self.assertEqual(commits[0][:3], ["--only", str(sync.ALLOWLIST.relative_to(sync.REPO)), "-m"])
+        self.assertTrue(commits[0][3].startswith("Allow list: ") and self.fid[:8] in commits[0][3])
         self.assertNotIn(self.IP, "\n".join(commits[0]))  # the message names the value masked
 
     def test_an_approval_with_other_work_in_at_commits_the_allow_list_alone(self):
         jj_calls, commits = self.approve_in({"description": "", "changed": ["src/Other.java"]})
-        self.assertEqual(commits, [])
-        self.assertEqual(len(jj_calls), 1)
-        self.assertEqual(jj_calls[0][:2], ("commit", str(sync.ALLOWLIST.relative_to(sync.REPO))))
+        self.assertEqual(jj_calls, [])  # through the ordinary commit, which takes its turn: never a `jj commit` of its own (VF-121)
+        self.assertEqual((len(commits), commits[0][:3]), (1, ["--only", str(sync.ALLOWLIST.relative_to(sync.REPO)), "-m"]))
 
     def test_an_approval_leaves_a_described_at_or_no_commit_alone(self):
         for at, args in (({"description": "someone's message", "changed": []}, ("approve",)),
@@ -332,9 +354,12 @@ class Decisions(unittest.TestCase):
                         mock.patch.object(sync, "REVIEWED", tmp / "reviewed-findings.json"),
                         mock.patch.object(sync, "STATE", tmp / "state"), mock.patch.object(sync, "FINDINGS_CACHE", tmp / "cache.json"),
                         mock.patch.object(sync, "has_jj", return_value=True), mock.patch.object(sync, "jj", side_effect=jj),
-                        mock.patch.object(sync, "jj_commits", side_effect=lambda revset: self.asked.append(revset) or [{"commit_id": "base"}]),
+                        mock.patch.object(sync, "jj_commits", side_effect=lambda revset: self.asked.append(revset) or [{"commit_id": "base", "description": ""}]),
                         mock.patch.object(sync, "commit_allowlist", return_value=0),
+                        mock.patch.object(sync, "uncommitted_work", return_value=["src/Other.java"]),
+                        mock.patch.object(sync, "cmd_commit", side_effect=lambda args: self.commits.append(args) or 0),
                         mock.patch("sys.stdout", io.StringIO()), mock.patch("sys.stderr", io.StringIO())]
+        self.commits = []
         for p in self.patches:
             p.start()
 
@@ -437,6 +462,11 @@ class Decisions(unittest.TestCase):
         with terminal, answer, mock.patch.object(sync, "open_findings", return_value=open_now):
             self.assertEqual(sync.cmd_review(["accept", fid[:8], "--reason", "test"]), 0)
         self.assertEqual(sync.decision_problems(), [])
+        commits = self.commits
+        self.assertEqual(len(commits), 1)
+        self.assertEqual(commits[0][:2], ["--only", str(sync.REVIEWED.relative_to(sync.REPO))])  # it commits itself, and nothing else
+        self.assertIn(fid[:8], commits[0][3])
+        self.assertNotIn(HOME_A, "\n".join(commits[0]))
         other = sync.finding_id("other-home-dir", HOME_B)
         sync.save_reviewed({**sync.load_reviewed(), other: {"kind": "other-home-dir", "masked": "x", "reason": "by hand",
                                                             "authorized_by": "Made Up", "date": "2000-01-01"}})
@@ -515,6 +545,13 @@ class Stamp(unittest.TestCase):
                 self.assertNotEqual(redaction_rules.source_hash(), self.current)
 
 
+class Sessions(unittest.TestCase):
+    def test_sessions_of_one_minute_have_different_words_and_a_random_id_keeps_eight_characters(self):
+        self.assertEqual([sync.decisions_store.session_word(s) for s in ("01a20c2d-af08-7ce1-8dbf-d2c3fac4a7ec", "01a20c2d-b1c4-7f02-8dbf-d2c3fac4a7ec",
+                                                                         "d47ff0bb-01df-4e9c-96e3-cf4b6b030420")],
+                         ["01a20c2d-af08", "01a20c2d-b1c4", "d47ff0bb"])
+
+
 class Excerpts(unittest.TestCase):
     def setUp(self):
         self.r = sync.Redactor()
@@ -550,15 +587,15 @@ class CommitAllowlist(unittest.TestCase):
         chosen = {f"{i:032x}": {"kind": "long-token", "masked": "gAA…" + "x" * 40, "reason": "made up " * 30}
                   for i in range(600)}
         calls = []
-        jj = lambda *args: calls.append(args) or mock.Mock(returncode=0, stderr="")
-        with mock.patch.object(sync, "jj", side_effect=jj), mock.patch.object(sync, "uncommitted_work", return_value=["other/file"]), \
+        with mock.patch.object(sync, "cmd_commit", side_effect=lambda args: calls.append(args) or 0), \
+             mock.patch.object(sync, "uncommitted_work", return_value=["other/file"]), \
              mock.patch.object(sync, "jj_commits", return_value=[{"description": ""}]), mock.patch("sys.stdout", io.StringIO()):
             self.assertEqual(sync.commit_allowlist(chosen, "Made Up"), 0)
-        [(command, _, flag, message)] = calls
-        self.assertEqual((command, flag), ("commit", "-m"))
-        self.assertLess(len(message.encode()), 128 * 1024)
-        self.assertIn("and 592 more", message.splitlines()[0])
-        self.assertIn("... and 550 more", message)
+        [(only, _, _, summary, _, body)] = calls
+        self.assertEqual(only, "--only")
+        self.assertLess(len((summary + body).encode()), 128 * 1024)
+        self.assertIn("and 592 more", summary)
+        self.assertIn("... and 550 more", body)
 
 
 if __name__ == "__main__":

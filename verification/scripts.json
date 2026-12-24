@@ -913,11 +913,11 @@
     "factory/actions.md",
     "jobs/schema/result.schema.json",
     "llm-dlc/README.md",
-    "llm-dlc/specification.md",
-    "verification/README.md",
-    "verification/schema/result.schema.json"
+    "llm-dlc/README.md",
+    "llm-dlc/README.md",
+    "llm-dlc/specification.md"
    ],
-   "pagesCount": 6,
+   "pagesCount": 8,
    "records": [
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md",
@@ -1861,18 +1861,19 @@
   {
    "script": "verification/experiments/concurrency-proof-library/commission.py",
    "class": "supported campaign replay",
-   "why": "other code or a live page names it, beside the jobs that ran it",
+   "why": "a test names it, and the default test run runs that test",
    "owner": "experiments",
    "jobs": 12,
    "lastJob": "20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48",
    "lastJobStatus": "passed",
    "lastWorkedAt": "90ac471baff1d7d37df0392d0e986315232702fa",
    "replayCheck": {
-    "kind": "job",
-    "by": "20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48",
-    "at": "90ac471baff1d7d37df0392d0e986315232702fa"
+    "kind": "test",
+    "by": "verification/experiments/concurrency-proof-library/test_commission.py"
    },
-   "tests": [],
+   "tests": [
+    "verification/experiments/concurrency-proof-library/test_commission.py"
+   ],
    "code": [
     "examples/650-reference-array-atomics/controls/check_mailbox_history.py",
     "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/adapter/check_public_history.py"
@@ -1891,6 +1892,30 @@
     "llm-dlc/loops/in-the-loop-concurrency-proof-library-brief-results.md"
    ],
    "recordsCount": 2
+  },
+  {
+   "script": "verification/experiments/concurrency-proof-library/test_commission.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/concurrency-proof-library/test_commission.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "lib/tests/costs.json",
+    "lib/tests/costs.json",
+    "lib/tests/costs.json"
+   ],
+   "pagesCount": 3,
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/experiments/concurrency-proof-library/utf8_cover.py",
@@ -4352,6 +4377,56 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/experiments/older-proofs-again/again.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "experiments",
+   "jobs": 48,
+   "lastJob": "20261223-225600-older-example-proofs-375-d1110a7e",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/older-proofs-again/test_again.py"
+   },
+   "tests": [
+    "verification/experiments/older-proofs-again/test_again.py"
+   ],
+   "code": [],
+   "pages": [
+    "verification/experiments/older-proofs-again/batch.json"
+   ],
+   "pagesCount": 1,
+   "records": [
+    "verification/findings.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/older-proofs-again/test_again.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/older-proofs-again/test_again.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "lib/tests/costs.json",
+    "lib/tests/costs.json",
+    "lib/tests/costs.json"
+   ],
+   "pagesCount": 3,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/experiments/pr-consumer-evidence/account.py",
    "class": "historical-only tool",
    "why": "a run's record names it, and only historical tools or orphan candidates call it: it stays for that record's reader",
@@ -4665,14 +4740,14 @@
     "verification/experiments/pr-intake-routing/bytecode.manifest.json",
     "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/bytecode-question.json",
     "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/bytecode-question.json",
-    "verification/vf-061/README.md"
+    "verification/vf-061/README.md",
+    "verification/vf-061/log-2026-11-24-to-2026-12-15.md"
    ],
-   "pagesCount": 5,
+   "pagesCount": 6,
    "records": [
-    "llm-dlc/loops/in-the-loop-round-workflow-fixes-brief.md",
-    "verification/findings.md"
+    "llm-dlc/loops/in-the-loop-round-workflow-fixes-brief.md"
    ],
-   "recordsCount": 2
+   "recordsCount": 1
   },
   {
    "script": "verification/experiments/pr-intake-routing/observe.py",
@@ -4700,11 +4775,9 @@
     "verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e/assessments/routing-1/observation-request.json",
     "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/assessments/routing-1/observation-request.json"
    ],
-   "pagesCount": 13,
-   "records": [
-    "verification/findings.md"
-   ],
-   "recordsCount": 1
+   "pagesCount": 14,
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/experiments/pr-intake-routing/protocol_model.py",
@@ -5580,9 +5653,11 @@
    "tests": [],
    "code": [],
    "pages": [
+    "lib/tests/costs.json",
+    "lib/tests/costs.json",
     "lib/tests/costs.json"
    ],
-   "pagesCount": 1,
+   "pagesCount": 3,
    "records": [
     "llm-dlc/loops/12c-proof-follow-ups-3.md"
    ],
@@ -6327,10 +6402,11 @@
     "jobs/README.md",
     "lib/benchmark/organic-java/README.md",
     "llm-dlc/index.json",
-    "llm-dlc/specification.md",
-    "verification/README.md"
+    "llm-dlc/index.json",
+    "llm-dlc/index.json",
+    "llm-dlc/specification.md"
    ],
-   "pagesCount": 5,
+   "pagesCount": 7,
    "records": [
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md",
@@ -6715,9 +6791,11 @@
    ],
    "code": [],
    "pages": [
+    "lib/tests/costs.json",
+    "lib/tests/costs.json",
     "lib/tests/costs.json"
    ],
-   "pagesCount": 1,
+   "pagesCount": 3,
    "records": [
     "llm-dlc/loops/in-the-loop-door-online-follow-up-results.md"
    ],
@@ -6739,9 +6817,11 @@
    "tests": [],
    "code": [],
    "pages": [
+    "lib/tests/costs.json",
+    "lib/tests/costs.json",
     "lib/tests/costs.json"
    ],
-   "pagesCount": 1,
+   "pagesCount": 3,
    "records": [],
    "recordsCount": 0
   },
@@ -6930,9 +7010,11 @@
    "tests": [],
    "code": [],
    "pages": [
+    "lib/tests/costs.json",
+    "lib/tests/costs.json",
     "lib/tests/costs.json"
    ],
-   "pagesCount": 1,
+   "pagesCount": 3,
    "records": [],
    "recordsCount": 0
   },
@@ -7277,10 +7359,12 @@
    "code": [],
    "pages": [
     "lib/tests/costs.json",
+    "lib/tests/costs.json",
+    "lib/tests/costs.json",
     "verification/experiments/java-pr-intake-2026-11-30/validation.json",
     "verification/experiments/java-pr-project-depth/validation.json"
    ],
-   "pagesCount": 3,
+   "pagesCount": 5,
    "records": [],
    "recordsCount": 0
   },
@@ -7425,7 +7509,7 @@
     "factory/README.md",
     "itl/changes/2026/12/agent-command-review-857c897a4fb8b973.md"
    ],
-   "pagesCount": 53,
+   "pagesCount": 57,
    "records": [
     "llm-dlc/loops/05-first-attempt-evidence-hardening-setup.md",
     "llm-dlc/loops/05-first-attempt-evidence-hardening.md",
@@ -9235,11 +9319,13 @@
    "code": [],
    "pages": [
     "lib/tests/costs.json",
+    "lib/tests/costs.json",
+    "lib/tests/costs.json",
     "verification/test-costs/observations/24/2440ac410a71218156bbda7f0ca9961aff241ea8c5e687b5de6caec330bca026.json",
     "verification/test-costs/observations/55/55f61fe8a913f0a9ce9d446a49dae9394f681cfc8095162202d0dc74977c95bc.json",
     "verification/test-costs/observations/57/57d6fa2caa334c021a22958a172e67ab262c6354870ad93bd57c168655384701.json"
    ],
-   "pagesCount": 4,
+   "pagesCount": 6,
    "records": [],
    "recordsCount": 0
   },
@@ -11445,11 +11531,12 @@
    "pages": [
     "jobs/README.md",
     "lib/tests/costs.json",
+    "lib/tests/costs.json",
+    "lib/tests/costs.json",
     "verification/README.md",
-    "verification/experiments/java-pr-intake-2026-11-30/validation.json",
-    "verification/experiments/java-pr-project-depth/validation.json"
+    "verification/experiments/java-pr-intake-2026-11-30/validation.json"
    ],
-   "pagesCount": 5,
+   "pagesCount": 7,
    "records": [
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md",
     "llm-dlc/loops/in-the-loop-setup-as-a-tool-brief-results.md"
@@ -11473,11 +11560,13 @@
    "code": [],
    "pages": [
     "lib/tests/costs.json",
+    "lib/tests/costs.json",
+    "lib/tests/costs.json",
     "verification/README.md",
     "verification/experiments/java-pr-intake-2026-11-30/validation.json",
     "verification/experiments/java-pr-project-depth/validation.json"
    ],
-   "pagesCount": 4,
+   "pagesCount": 6,
    "records": [],
    "recordsCount": 0
   },
@@ -11502,10 +11591,12 @@
    ],
    "pages": [
     "lib/tests/costs.json",
+    "lib/tests/costs.json",
+    "lib/tests/costs.json",
     "verification/experiments/java-pr-intake-2026-11-30/validation.json",
     "verification/experiments/java-pr-project-depth/validation.json"
    ],
-   "pagesCount": 3,
+   "pagesCount": 5,
    "records": [
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md",
@@ -11548,7 +11639,7 @@
     "itl/changes/2026/12/reported-worker-polls-bdf2ece329e3924c.md",
     "itl/changes/2026/12/retry-unsaved-admission-8adfd13212d55794.md"
    ],
-   "pagesCount": 16,
+   "pagesCount": 18,
    "records": [
     "llm-dlc/loops/build-orchestration.md",
     "llm-dlc/loops/example-targets.md",
@@ -11580,9 +11671,11 @@
     "briefs/accepted/boot-u16-u20-logging.md",
     "itl/changes/2026/12/workflow-replay-boundary-42311b22cc3b89c2.md",
     "lib/tests/costs.json",
+    "lib/tests/costs.json",
+    "lib/tests/costs.json",
     "verification/test-costs/observations/d6/d648a192b4089b06a9a24c3d2bcb71eb08125f1ff7e9dc0ed6955fc3c782f055.json"
    ],
-   "pagesCount": 4,
+   "pagesCount": 6,
    "records": [
     "llm-dlc/loops/16-durable-brief-records-results.md"
    ],
@@ -11710,12 +11803,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 429,
+  "of": 432,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
-   "test": 10,
-   "supported campaign replay": 282,
+   "test": 12,
+   "supported campaign replay": 283,
    "historical-only tool": 103,
    "orphan candidate": 31
   }

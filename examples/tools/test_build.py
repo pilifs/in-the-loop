@@ -1501,9 +1501,16 @@ class EvidenceTest(unittest.TestCase):
         out.mkdir()
         seen = {}
 
+        example = json.loads(json.dumps(self.example))
+        example["approach"].update(engine="native", gaps="advised", contracts="gaps.contracts")
+        source = self.dir / "source"  # the example's own folder, which alone holds its contracts (VF-002)
+        shutil.copytree(self.source, source)
+        (source / "gaps.contracts").write_text("kind: gap-contracts\n")
+
         def runner(folder, ex, root, module, result):
             seen["folder"] = folder
             seen["claim"] = json.loads((folder / "claim.json").read_text())
+            seen["contracts"] = (root / build.TOOL_APPS["crosscut"]["root"] / build.GAP_CONTRACTS_DIR / "gaps.contracts").read_text()
             (root / build.TOOL_APPS["crosscut"]["root"] / "build/main/a").mkdir(parents=True)
             (root / build.TOOL_APPS["crosscut"]["root"] / "build/main/a/B.class").write_bytes(b"\xca\xfe\xba\xbe")
             (folder / "verifier-output.txt").write_text("✓\n")
@@ -1519,8 +1526,9 @@ class EvidenceTest(unittest.TestCase):
                 mock.patch.object(build, "tool_tests", return_value={"task": "t", "passed": True, "failures": []}), \
                 mock.patch.object(build, "attempt_tools", return_value={"java": "openjdk 25"}), \
                 mock.patch.dict(build.os.environ, env):
-            result = build.run(self.source, self.example, out)
+            result = build.run(source, example, out)
         self.assertEqual(seen["folder"], out)
+        self.assertEqual(seen["contracts"], "kind: gap-contracts\n")
         self.assertEqual(seen["claim"], result["claim"])
         self.assertEqual(result["claim"]["statement"]["target"], self.example["subject"]["symbol"])
         self.assertNotEqual(result["claim"]["inputs"]["before"], result["claim"]["inputs"]["after"])
@@ -1528,7 +1536,7 @@ class EvidenceTest(unittest.TestCase):
         self.assertEqual((attempt["claim"], attempt["pipeline"]), (result["claim"]["id"], {"jobId": "job-1", "sourceCommit": "abc", "workdir": "/w"}))
         self.assertEqual(attempt["exploration"], {"unwind": 32, "maxArrayLength": 8, "complete": True})
         self.assertEqual(attempt["bytecode"]["after"]["files"], 1)
-        self.assertEqual(attempt["options"], ["--gaps", "strict", "--unwind", "32"])
+        self.assertEqual(attempt["options"], ["--engine", "native", "--gaps", "advised", "--contracts", "build/gap-contracts/gaps.contracts", "--unwind", "32"])
         self.assertEqual(result["conclusion"], {"claim": result["claim"]["id"], "attempt": attempt["id"], "status": "established",
                                                 "vacuous": False, "expectation": "no", "obligations": []})
         self.assertEqual([a["path"] for a in result["bundle"]["artifacts"]], ["statement.java", "verifier-output.txt"])

@@ -1830,8 +1830,7 @@ def cmd_unhang(run: Run, min_age_minutes: float, dry_run: bool) -> int:
                     out.write(json.dumps({"time": run_common.now(), **f, "ended": f["pid"] in ended}) + "\n")
     print(json.dumps({"run": run.name, "hung": found, "ended": ended,
                       "next": ("nothing hung" if not found else "named only (--dry-run)" if dry_run else
-                               "ended; record each in VF-069's occurrences (a wait on a held batch: in VF-097's, with what "
-                               "its jobs wait for) and the next report to the user")}, indent=1))
+                               "ended; name each in the next report to the user (a wait on a held batch: with what its jobs wait for)")}, indent=1))
     return 0
 
 

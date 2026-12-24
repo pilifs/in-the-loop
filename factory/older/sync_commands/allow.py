@@ -77,8 +77,8 @@ def run(services: Services, args: list[str]) -> int:
     if cmd not in ("approve", "add", "vouch"):
         print(services.operations.usage_text)
         return 2
-    no_commit = "--no-commit" in rest
-    rest = [a for a in rest if a != "--no-commit"]
+    no_commit, show = "--no-commit" in rest, "--show-values" in rest
+    rest = [a for a in rest if a not in ("--no-commit", "--show-values")]
     if not services.state.person_at_terminal():
         print("refused: a person must approve the allow list, from their own terminal. Ask them to run this command "
               "(where they delegated it, the run's watcher has `sync.py delegate approve`).", file=sys.stderr)
@@ -151,11 +151,13 @@ def run(services: Services, args: list[str]) -> int:
                 print(f"{fid[:8]}  {e['kind']}  cannot be approved: {problem}")
                 continue
             print(f"{fid[:8]}  {e['kind']}  ×{f['count']}  in {', '.join(f['where'])}  ({e['reason']}; {e['proposed_by']})"
-                  f"\n    {f['value']}")
+                  f"\n    {f['value'] if show else services.state.mask(f['value'])}")
             renamed[keyed] = fid  # the approved entry is named under this machine's key, whatever named the proposal
             chosen[keyed] = {**{k: v for k, v in e.items() if k != "masked"}, "value": f["value"]}
         if not chosen:
             return 1
+        if not show:  # a real value belongs in a terminal that no agent reads (VF-077; the user, 2026-11-27)
+            print("The values are masked. --show-values prints them, for a terminal that no agent reads.")
     if input(f"Type \"{services.state.CONFIRMATION}\" to allow {len(chosen)} value(s): ").strip() != services.state.CONFIRMATION:
         print("nothing recorded")
         return 1

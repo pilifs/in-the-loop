@@ -56,6 +56,12 @@ def save_reviewed(findings: dict[str, dict], path: Path) -> None:
                                indent=2, ensure_ascii=False) + "\n")
 
 
+def session_word(where: str) -> str:
+    """A session's id as short as it can be and still name one session. Codex's ids begin with the time, so sessions
+    started within a minute of each other share the first eight characters: theirs take the whole time, 13 (VF-077)."""
+    return where[:13 if re.match(r"[0-9a-f]{8}-[0-9a-f]{4}-7", where) else 8]
+
+
 def shown_mask(row: dict, *, person_at_terminal) -> str:
     """What a listing prints of a finding's value. A value that stands in the logs is masked, as ever. A value the
     logs hold a marker for is in no log, and an agent's session is a log: no part of it is printed (three characters
@@ -97,7 +103,7 @@ def open_findings(redact: Redactor, everything: bool, values: bool, full: bool, 
     found: dict[str, dict] = {}
     marked: dict[tuple[str, str], dict] = {}
     for where, sid, sha, content, size in scan_targets(redact, everything, transcripts, checks):
-        entry, where = scans.hits(sid, sha, content, size), where[:8]
+        entry, where = scans.hits(sid, sha, content, size), session_word(where)
         for level, part in (("ERROR", "leaks"), ("warn", "review")):
             for kind, rows in entry[part].items():
                 for fid, (masked, n) in rows.items():
@@ -177,20 +183,14 @@ def commit_allowlist(chosen, who, how, verb, allowlist: Path, repo: Path, *, com
     return commit_allowlist_file(summary, body)
 
 
-def commit_allowlist_file(summary, body, path: str, *, uncommitted_work, jj_commits, cmd_commit, jj) -> int:
-    """Commit the recorded decision under its original wording, keeping other working-copy edits separate."""
-    others = [p for p in uncommitted_work() if p != path]
+def commit_decision(summary, body, path: str, *, jj_commits, cmd_commit) -> int:
+    """Commit only the decision file through the ordinary writer (VF-121)."""
     if jj_commits("@")[0]["description"].strip():
         print("@ has a description of its own, so the decision is left there: commit it with `sync.py commit`")
         return 0
-    if not others:
-        return cmd_commit(["-m", summary, "-m", body])
-    r = jj("commit", path, "-m", f"{summary}\n\n{body}")
-    if r.returncode:
-        print(f"jj commit failed; the decision stays in @:\n{r.stderr}", file=sys.stderr)
-        return 1
-    print(f"committed {path} alone; {len(others)} other changed path(s) stay in @")
-    return 0
+    # Another session can add work after a clean diff or before the writer
+    # retries. Keep the path selection fixed through every snapshot.
+    return cmd_commit(["--only", path, "-m", summary, "-m", body])
 
 
 def scanned_findings(redact: Redactor, everything: bool, *, scan_targets, load_findings_cache, remember_findings) -> dict[str, dict]:
@@ -208,13 +208,13 @@ def scanned_findings(redact: Redactor, everything: bool, *, scan_targets, load_f
                     row = found.setdefault(redact.id_of(kind, value), {"level": level, "kind": kind, "masked": _mask(value),
                                                                        "value": value, "count": 0, "where": set()})
                     row["count"] += n
-                    row["where"].add(where[:8])
+                    row["where"].add(session_word(where))
         for kind, rows in markers_in(content).items():
             for mid, n in rows.items():
                 if (kind, mid) not in approved:
                     row = marked.setdefault((kind, mid), {"level": "redacted", "kind": kind, "masked": NOT_HELD, "count": 0, "where": set()})
                     row["count"] += n
-                    row["where"].add(where[:8])
+                    row["where"].add(session_word(where))
     known = {fid: (f["kind"], f["value"]) for fid, f in load_findings_cache().items()} | redact.marked
     by_marker = {(kind, fid[:MARKER_ID]): fid for fid, (kind, value) in known.items() if redact.id_of(kind, value) == fid}
     for (kind, mid), row in marked.items():

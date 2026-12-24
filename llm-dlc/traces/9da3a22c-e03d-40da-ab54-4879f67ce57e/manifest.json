@@ -1,0 +1,85 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "9da3a22c-e03d-40da-ab54-4879f67ce57e",
+  "status": "open",
+  "title": "Tmux new window working directory",
+  "first_prompt": "<command-name>/model</command-name>\n            <command-message>model</command-message>\n            <command-args></command-args>",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.358"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-24T17:08:00.483Z",
+  "ended": "2026-12-24T17:09:06.479Z",
+  "duration_seconds": 66,
+  "stats": {
+    "turns": 4,
+    "api_calls": 5,
+    "tool_calls": 3,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 61088,
+    "usage": {
+      "input_tokens": 12,
+      "output_tokens": 2103,
+      "cache_read_input_tokens": 254351,
+      "cache_creation_input_tokens": 39537
+    }
+  },
+  "tools": {
+    "Bash": 3
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-24T17:08:00.483Z",
+      "ended": "2026-12-24T17:09:06.479Z",
+      "turns": 4,
+      "api_calls": 5,
+      "usage": {
+        "input_tokens": 12,
+        "output_tokens": 2103,
+        "cache_read_input_tokens": 254351,
+        "cache_creation_input_tokens": 39537
+      },
+      "peak_context_tokens": 61088
+    }
+  ],
+  "log": {
+    "sha256": "41f410fc0ecab778610c5305275268bbf87668be34bb58b59c995c4847a3e3a1",
+    "bytes": 26550,
+    "lines": 58,
+    "gzip_bytes": null,
+    "cutId": "f11f349bba43e8eab7a85d7a61134704b89bb64990a99b82ac28a64d9f386928",
+    "generation": 1,
+    "stream": "9da3a22c-e03d-40da-ab54-4879f67ce57e"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "xtqsltykmqrztswlyozzstzypvmyoxwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the Daybreak application open for the user in VF-153",
+      "body": "The user will likely apply for OpenAI's Daybreak access in the days after 2026-12-24. VF-153 now lists that as their open item instead of an undecided question, says that no agent applies and nothing waits for it, and closes once they have applied or decided against it. Checked with the quick tests of the change (27 tests, 77 saved cases) and the guide link check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "41f410fc0ecab778610c5305275268bbf87668be34bb58b59c995c4847a3e3a1"
+    }
+  ],
+  "logs": {
+    "41f410fc0ecab778610c5305275268bbf87668be34bb58b59c995c4847a3e3a1": {
+      "url": null,
+      "bytes": 26550,
+      "lines": 58,
+      "gzip_bytes": null,
+      "cutId": "f11f349bba43e8eab7a85d7a61134704b89bb64990a99b82ac28a64d9f386928",
+      "stream": "9da3a22c-e03d-40da-ab54-4879f67ce57e",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}
