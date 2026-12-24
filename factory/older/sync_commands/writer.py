@@ -231,6 +231,10 @@ def run(services: Services, argv: list[str]) -> int:
     )
     rollback.add_argument("--backup", required=True)
     commands.add_parser("pause", help="fence admission and new effect leases")
+    hand_over = commands.add_parser("hand-over", help="let itl carry out follow-up work after landings, or take it back",
+                                    description="Both sides always decide and look. This says which one acts. Without WORK it means all.")
+    hand_over.add_argument("work", nargs="*", metavar="WORK", help="uploads or numbers")
+    hand_over.add_argument("--to", choices=("itl", "older"), required=True)
     resume_writer = commands.add_parser("activate", help="resume a compatible writer after reconciliation")
     resume_writer.add_argument("--version", type=int, default=1)
     from factory.landing import writer_effects
@@ -451,6 +455,12 @@ def run(services: Services, argv: list[str]) -> int:
 
             writer.baseline()
             result = (capture_pending if args.pending else capture_session)(services, writer, args.session)
+        elif args.action == "hand-over":
+            from factory.services import effects
+
+            if not services.state.person_at_terminal():
+                raise WriterError("handing work over requires the operator at their terminal")
+            result = effects.hand_over(writer, args.work or list(effects.WORKS), args.to)
         elif args.action in ("pause", "activate"):
             if args.action == "pause":
                 result = writer.set_mode("paused")

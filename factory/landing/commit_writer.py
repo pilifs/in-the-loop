@@ -489,24 +489,36 @@ class Authority:
     def set_mode(self, mode, version=1):
         if mode not in ("paused", "active") or version != 1:
             raise WriterError("this writer can resume only protocol version 1")
+        return self._control(mode=mode)
+
+    def hand_over(self, works):
+        """Let itl carry out exactly these kinds of follow-up work from now on. The older side does the rest, and only looks whether
+        these have happened. Hold the effects lock alone, so that nobody is in the middle of such work."""
+        return self._control(itl=sorted(works))
+
+    def _control(self, **change):
+        """A new generation of what holds for everybody who works for this writer. Code from before 24 December 2026 drops `itl` when it
+        changes the mode. Then the older side does all of the work again, which is always safe."""
         from factory.landing import landing_record
 
         with self.lock():
             prior = self.mode()
-            if prior["mode"] == mode:
+            if all(prior.get(name, []) == value for name, value in change.items()):
                 return prior
             base = self.baseline()
             doc = {
                 "schema": FORMAT,
                 "kind": "WriterBarrier",
                 "repository": base["repository"],
-                "mode": mode,
-                "version": version,
+                "mode": prior["mode"],
+                "version": 1,
                 "generation": prior["generation"] + 1,
                 "tip": self.ref(LINE),
                 "journal": self.ref(JOURNAL),
                 "actor": actor(),
                 "occurred": landing_record.now(),
+                **({"itl": prior["itl"]} if prior.get("itl") else {}),
+                **change,
             }
             descriptor = self.descriptor(doc, [prior["ref"]] if prior["ref"] else [])
             command = (

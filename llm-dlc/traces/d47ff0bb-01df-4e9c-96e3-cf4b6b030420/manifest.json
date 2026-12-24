@@ -12,31 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-24T17:42:06.535Z",
-  "duration_seconds": 121581,
+  "ended": "2026-12-24T20:00:48.201Z",
+  "duration_seconds": 129903,
   "stats": {
-    "turns": 24,
-    "api_calls": 868,
-    "tool_calls": 1228,
+    "turns": 25,
+    "api_calls": 904,
+    "tool_calls": 1276,
     "tool_errors": 14,
-    "compactions": 8,
+    "compactions": 9,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 1800,
-      "output_tokens": 1647408,
-      "cache_read_input_tokens": 306586006,
-      "cache_creation_input_tokens": 4663815
+      "input_tokens": 1876,
+      "output_tokens": 1690040,
+      "cache_read_input_tokens": 322122998,
+      "cache_creation_input_tokens": 4924335
     }
   },
   "tools": {
-    "Bash": 1170,
+    "Bash": 1217,
     "Agent": 14,
     "Write": 12,
     "SendMessage": 11,
     "ToolSearch": 8,
     "AskUserQuestion": 4,
     "ListAgents": 4,
-    "Read": 3,
+    "Read": 4,
     "TaskStop": 2
   },
   "files_touched": [
@@ -168,24 +168,38 @@
     {
       "index": 8,
       "started": "2026-12-24T00:51:31.660Z",
-      "ended": "2026-12-24T17:42:06.535Z",
-      "turns": 1,
-      "api_calls": 67,
+      "ended": "2026-12-24T19:55:38.065Z",
+      "turns": 2,
+      "api_calls": 95,
       "usage": {
-        "input_tokens": 136,
-        "output_tokens": 102049,
-        "cache_read_input_tokens": 19833309,
-        "cache_creation_input_tokens": 449355
+        "input_tokens": 196,
+        "output_tokens": 128512,
+        "cache_read_input_tokens": 34109202,
+        "cache_creation_input_tokens": 534864
       },
-      "peak_context_tokens": 470906
+      "peak_context_tokens": 556415
+    },
+    {
+      "index": 9,
+      "started": "2026-12-24T19:55:39.817Z",
+      "ended": "2026-12-24T20:00:48.201Z",
+      "turns": 0,
+      "api_calls": 8,
+      "usage": {
+        "input_tokens": 16,
+        "output_tokens": 16169,
+        "cache_read_input_tokens": 1261099,
+        "cache_creation_input_tokens": 175011
+      },
+      "peak_context_tokens": 196562
     }
   ],
   "log": {
-    "sha256": "35d230b008dbc2dfc2481f918975a3c39f2f2392b8d65da6f8da62de92b4a912",
-    "bytes": 11287640,
-    "lines": 8674,
+    "sha256": "1677909b547271b71edabff7ee294f0731e7b9235060320928ef3d2555895402",
+    "bytes": 11765417,
+    "lines": 9036,
     "gzip_bytes": null,
-    "cutId": "ee8e84ed4fc321628a7a4d9081a1243df839102c29e00d3774385ee732f7ca69",
+    "cutId": "32f5b08c2efafa7d33407b2cd3555080ce6d781a6651c5c8c5f50c6955b67376",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1029,6 +1043,22 @@
       "summary": "Name the reviewed findings under the machine's key too",
       "body": "The file of reviewed findings is published and named each finding by the plain hash of its kind and value. For a user name or an address, hashing candidates leads back from there to the value (VF-115, item 3). The user decided on 2026-12-24 to close that.\n\nThe command that already renames the allow list now does the same for this file. It stays a person's command, and every client's rules already keep agents from it, so no new permission is needed. A name is a keyed hash of the finding's id. A private record in the state folder leads back from it, so every decision counts as before, a decision published under its old name is still recognized, and no log is processed again. A later acceptance gets such a name by itself, in the file and in its commit message.\n\nA new test takes a finding through the renaming, a later acceptance and a machine without the record, where a name waives nothing. The rehearsal of a release copies the record along. 142 of 142 quick test files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "35d230b008dbc2dfc2481f918975a3c39f2f2392b8d65da6f8da62de92b4a912"
+    },
+    {
+      "change_id": "wotovmwmyvuyrzqzstzszxnlrmywxtmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set proof-04-unicode-parsing aside",
+      "body": "The user holds the queue after proof-01 and proof-03 are done. The queue recorded this at 17:46 UTC, but its own commit of the log entry ran into a time limit of jj on a busy machine. `brief_queue.py release proof-04-unicode-parsing` returns the brief.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e1ebc83c10e0f3d9b6d628f9c102a03ebfce14fc7b4ab3e9c298fc33a5e0917d"
+    },
+    {
+      "change_id": "rlunrpmsmzrtuvotpwqlzyxmkmrkoylp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line and let itl know the rule for jobs that wait for briefs",
+      "body": "Merges the line at 8be0c331b561 into INK-R's 7884fb2ab6e5. The two clashed in the code that selects jobs, which the line had moved to jobs/scheduling.py.\n\nThe rule that a job waits until its briefs have landed is in scheduling.selected now. The job runner and itl's own decision about the queue both call that, so they hold back the same jobs. Such a job never reaches the order of the queue, so setup_permits.py needs no change.\n\nTwo more things in what itl compares. It checks nothing of a job that has no commit yet. And its keeper doesn't collect results early for such a job, as the queue view doesn't either. brief_source.py counts among the rules now, so a change to it starts the live count of the dark run again. This landing starts it again too, because scheduling.py changes.\n\nA test with a real runner and the real box holds that a job waits, starts once its brief has landed, and runs on the same commit on both sides. The new cases fail without the rule. 159 of 159 quick test files pass and 153 saved cases agree. The slow ones follow.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1677909b547271b71edabff7ee294f0731e7b9235060320928ef3d2555895402"
     }
   ],
   "logs": {
@@ -1131,6 +1161,24 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "306af5ccaf68130dbf529f9c0d0fd39efc4b5ca585b31bfc2b68bc8ada46a221": {
+      "bytes": 10168114,
+      "lines": 8727,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5073b6a0276815f983d9dec9de4b49fb00168f87f40283b6fe27ae254a01ce3c",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "35d230b008dbc2dfc2481f918975a3c39f2f2392b8d65da6f8da62de92b4a912": {
+      "bytes": 11287640,
+      "lines": 8674,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ee8e84ed4fc321628a7a4d9081a1243df839102c29e00d3774385ee732f7ca69",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "39077f0a1b517480cdf22feb949426f71fafa46750384e09998d0cc3596d66f4": {
       "bytes": 8164427,
       "lines": 6371,
@@ -1194,12 +1242,30 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "58bc28c6d9dcf094de145256dd6ac918dfb0d363f9d73e5ee72cb56201481242": {
+      "bytes": 11117830,
+      "lines": 8565,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "68c872782067db9059b5d61e311d9ff15392e24ffc04b0e73dce22ac25820c48",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "5dc52dfb6a14ebb30c7178595bd45b7a58b0944ec99cdb30e1bba68186a329d7": {
       "bytes": 3099961,
       "lines": 2006,
       "gzip_bytes": null,
       "url": null,
       "cutId": "28354d98f2da716406184aabac089a4ec9b51389f91b653b387e5e836fa2545e",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "5e55e3488ddbd4f965d592cfc2c13adf5298c5cce6d2620cdc72b3d4ae0f0ff9": {
+      "bytes": 10537813,
+      "lines": 8219,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5a01a16d3da043616b64dc5c6fd34f14617163bc9fc59f3e6ad89294f2c0b569",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -1347,6 +1413,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "a4a584f348134d670b3f1ed3d1ba9ad4f3aa4bf66fefcc02f6dbd35a90cd2ef7": {
+      "bytes": 10450131,
+      "lines": 8151,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b61a44bddc13f90328792a629a6eada712cf2419bfb40d709bdbb0a2113e5c8b",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "a5d8b5c22e5f39415c57d3d229db3678ff423b05a848cf6c432d3faee487bc41": {
       "bytes": 4726836,
       "lines": 3271,
@@ -1473,6 +1548,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a2d55d08fb5452772",
       "generation": 1
     },
+    "cc4e2ef421f81676d208f3a9436ead6e7fe3db743cd8cfc63a82311ebc7dbeee": {
+      "bytes": 10697464,
+      "lines": 8299,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d8a9aeca1305789b23f16fa300590475702981042fb568136aba5c84feb692f1",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "d2a31cc10b3e3bad086e8df2dd535a1f08ed42d6289ccde29c459ec98680f2c8": {
       "bytes": 6340586,
       "lines": 4779,
@@ -1533,6 +1617,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "4af122b19ad4cdcc03db591c139012e03593885d110785bada4b0383021c20d0",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "e1ebc83c10e0f3d9b6d628f9c102a03ebfce14fc7b4ab3e9c298fc33a5e0917d": {
+      "bytes": 11344721,
+      "lines": 8744,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d93c12e2142c129c3fad60b1ba92c626d1de312da47503de85deeaad41c1ec2f",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -1635,57 +1728,12 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
-    "306af5ccaf68130dbf529f9c0d0fd39efc4b5ca585b31bfc2b68bc8ada46a221": {
+    "1677909b547271b71edabff7ee294f0731e7b9235060320928ef3d2555895402": {
       "url": null,
-      "bytes": 10168114,
-      "lines": 8727,
+      "bytes": 11765417,
+      "lines": 9036,
       "gzip_bytes": null,
-      "cutId": "5073b6a0276815f983d9dec9de4b49fb00168f87f40283b6fe27ae254a01ce3c",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "a4a584f348134d670b3f1ed3d1ba9ad4f3aa4bf66fefcc02f6dbd35a90cd2ef7": {
-      "url": null,
-      "bytes": 10450131,
-      "lines": 8151,
-      "gzip_bytes": null,
-      "cutId": "b61a44bddc13f90328792a629a6eada712cf2419bfb40d709bdbb0a2113e5c8b",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "5e55e3488ddbd4f965d592cfc2c13adf5298c5cce6d2620cdc72b3d4ae0f0ff9": {
-      "url": null,
-      "bytes": 10537813,
-      "lines": 8219,
-      "gzip_bytes": null,
-      "cutId": "5a01a16d3da043616b64dc5c6fd34f14617163bc9fc59f3e6ad89294f2c0b569",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "cc4e2ef421f81676d208f3a9436ead6e7fe3db743cd8cfc63a82311ebc7dbeee": {
-      "url": null,
-      "bytes": 10697464,
-      "lines": 8299,
-      "gzip_bytes": null,
-      "cutId": "d8a9aeca1305789b23f16fa300590475702981042fb568136aba5c84feb692f1",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "58bc28c6d9dcf094de145256dd6ac918dfb0d363f9d73e5ee72cb56201481242": {
-      "url": null,
-      "bytes": 11117830,
-      "lines": 8565,
-      "gzip_bytes": null,
-      "cutId": "68c872782067db9059b5d61e311d9ff15392e24ffc04b0e73dce22ac25820c48",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "35d230b008dbc2dfc2481f918975a3c39f2f2392b8d65da6f8da62de92b4a912": {
-      "url": null,
-      "bytes": 11287640,
-      "lines": 8674,
-      "gzip_bytes": null,
-      "cutId": "ee8e84ed4fc321628a7a4d9081a1243df839102c29e00d3774385ee732f7ca69",
+      "cutId": "32f5b08c2efafa7d33407b2cd3555080ce6d781a6651c5c8c5f50c6955b67376",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

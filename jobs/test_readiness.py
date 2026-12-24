@@ -8,6 +8,7 @@ Nothing leaves the machine: the repository is an HTTP server on 127.0.0.1, which
 namespace, cannot reach. That it cannot is part of what the consumer checks.
 """
 
+import contextlib
 import functools
 import hashlib
 import http.server
@@ -19,6 +20,7 @@ import sys
 import tempfile
 import threading
 import time
+import types
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -1358,6 +1360,33 @@ class DynamicHostConcurrencyTest(unittest.TestCase):
                 self.assertLessEqual(peak[0], 2)
                 # Counted from the beginning: a thread that wakes up late on a busy machine is nearer to the next one.
                 self.assertTrue(all(at - began >= 0.08 * n - 0.01 for n, at in enumerate(starts)), (began, starts))
+
+    def test_a_request_that_wakes_up_late_still_keeps_its_distance_to_the_next_one(self):
+        """With two slots the next request's time was reserved from the plan of the one before, not from its start."""
+        gap = 0.08
+        for limit, late in ((2, 0.0), (2, 0.09), (2, 5.0), (3, 0.09)):
+            with self.subTest(limit=limit, late=late), tempfile.TemporaryDirectory() as d:
+                now, starts = [1000.0], []
+
+                def sleep(seconds):
+                    now[0] += seconds + late
+
+                clock = types.SimpleNamespace(time=lambda: now[0], sleep=sleep)
+                with unittest.mock.patch.object(readiness, "fetch_queue", return_value=Path(d) / "queue"), \
+                        unittest.mock.patch.object(readiness, "host_policy", return_value=(limit, gap)), \
+                        unittest.mock.patch.object(readiness, "time", clock):
+                    with readiness.turn("https://paced.example/a"):
+                        starts.append(now[0])
+                    with contextlib.ExitStack() as held:
+                        for n in range(limit):
+                            held.enter_context(readiness.turn(f"https://paced.example/{n}"))
+                            starts.append(now[0])
+                    self.assertTrue(all(b - a >= gap - 1e-6 for a, b in zip(starts, starts[1:])), starts)
+                    # A clock that was set back holds nobody up.
+                    now[0] = 500.0
+                    clock.sleep = lambda seconds: now.__setitem__(0, now[0] + min(seconds, 60))
+                    with readiness.turn("https://paced.example/b"):
+                        self.assertLess(now[0], 600.0)
 
     def test_http_429_and_503_trigger_shared_dynamic_backoff_and_clean_recovery(self):
         calls = [0]

@@ -1,0 +1,86 @@
+{
+ "id": "f936c46834c4fcf5c5cd9ab15dc89f3809bb1ee877f6c860d0aba1930a55c01f",
+ "input": {
+  "look": {
+   "ids": [],
+   "minPriority": null,
+   "rehearsal": null,
+   "permits": null,
+   "level": 11,
+   "running": [
+    [
+     402653184
+    ]
+   ],
+   "broken": [],
+   "stagedAway": {},
+   "heard": {
+    "results": {},
+    "running": [
+     "20261224-025626-runs-first-and-looks-at-what-the-runner-57096e2e5a3b"
+    ]
+   },
+   "jobs": {
+    "20261224-025627-needs-the-one-that-fails-07b80fb0b4af": {
+     "plan": {
+      "memoryLimit": 402653184
+     }
+    }
+   }
+  },
+  "kept": {},
+  "statuses": {
+   "20261224-025627-fails-until-the-file-is-there-8597209ccf8a": "failed"
+  },
+  "files": {
+   "jobs": [
+    [
+     "20261224-025626-runs-once-the-first-passed-f26a58494faf",
+     {
+      "id": "20261224-025626-runs-once-the-first-passed-f26a58494faf",
+      "needs": [
+       {
+        "job": "20261224-025626-runs-first-and-looks-at-what-the-runner-57096e2e5a3b"
+       }
+      ]
+     },
+     "x"
+    ],
+    [
+     "20261224-025627-fails-until-the-file-is-there-8597209ccf8a",
+     {},
+     null
+    ],
+    [
+     "20261224-025627-needs-the-one-that-fails-07b80fb0b4af",
+     {
+      "id": "20261224-025627-needs-the-one-that-fails-07b80fb0b4af",
+      "submitted": {
+       "session": "x"
+      },
+      "needs": [
+       {
+        "job": "20261224-025627-fails-until-the-file-is-there-8597209ccf8a"
+       }
+      ]
+     },
+     "x"
+    ]
+   ],
+   "priorities": {},
+   "levels": {
+    "20261224-025626-runs-once-the-first-passed-f26a58494faf": 1,
+    "20261224-025627-needs-the-one-that-fails-07b80fb0b4af": 1
+   },
+   "problems": {}
+  }
+ },
+ "answer": {
+  "started": [],
+  "jobs": {
+   "20261224-025626-runs-once-the-first-passed-f26a58494faf": "waiting",
+   "20261224-025627-needs-the-one-that-fails-07b80fb0b4af": "blocked"
+  },
+  "order": "ab1f2348b7bfb4fa5caf35119540716f272c080a551a1225d59424ab18cf028d"
+ }
+}

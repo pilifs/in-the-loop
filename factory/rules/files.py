@@ -34,8 +34,8 @@ class Recorded(Files):
         self.read = read
 
     def command(self, *args, data=None):
-        if "cat-file" in args:
-            name = args[-1]
+        if args[:2] == ("cat-file", "blob"):
+            _, _, name = args
             if self.root and name not in self.read["blobs"]:
                 done = super().command(*args)
                 self.read["blobs"][name] = None if done.returncode else _content(done.stdout)
@@ -43,7 +43,9 @@ class Recorded(Files):
             text = found if isinstance(found, str) else json.dumps(found)
             return SimpleNamespace(returncode=128 * (found is None), stdout=text.encode(), stderr=b"")
         at = args.index("--")
-        revision, paths, end = args[at - 1], args[at + 1:], b"\0" if "-z" in args else b"\n"
+        (*how, revision), paths, end = args[:at], args[at + 1:], b"\0" if "-z" in args else b"\n"
+        if set(how) - {"--literal-pathspecs", "-z"} != {"ls-tree"} or not isinstance(revision, str):
+            raise PermissionError(f"no decision has asked Git this way: {args}")
         tree = self.read["trees"].setdefault(revision, {})
         if self.root and (new := [p for p in paths if p not in tree]):
             # Cache absence only after a successful Git read. Use the live reader, not this replay's command.

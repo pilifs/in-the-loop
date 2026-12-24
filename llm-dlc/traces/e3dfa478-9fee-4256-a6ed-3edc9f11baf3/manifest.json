@@ -1,0 +1,140 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+  "status": "open",
+  "title": null,
+  "first_prompt": "There is an issue with timing tests on this machine, because we often run under heavy load. Two problems: they increase load a ton, and they fail under heavy load, so it snowballs into a major bottlen",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-24T18:43:07Z",
+  "ended": "2026-12-24T19:47:24Z",
+  "duration_seconds": 3857,
+  "stats": {
+    "turns": 5,
+    "api_calls": 99,
+    "tool_calls": 260,
+    "tool_errors": 5,
+    "compactions": 1,
+    "peak_context_tokens": 509475,
+    "usage": {
+      "input_tokens": 731340,
+      "output_tokens": 166467,
+      "cache_read_input_tokens": 22001208,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Read": 126,
+    "Bash": 62,
+    "Edit": 45,
+    "manage_task": 17,
+    "update_steps": 9,
+    "Write": 1
+  },
+  "files_touched": [
+    "lib/src/test_tier.rs",
+    "lib/tests/tiers.rs",
+    "lib/tools/cost_events.py",
+    "lib/tools/cost_inventory.py",
+    "lib/tools/cost_tier.py",
+    "~/.gemini/antigravity-cli/brain/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/slow-timing-tests-report.md",
+    "~/code/in-the-loop-timing-tier/engine/cli/tests/adoption.rs",
+    "~/code/in-the-loop-timing-tier/jobs/test_door.py",
+    "~/code/in-the-loop-timing-tier/jobs/test_readiness.py",
+    "~/code/in-the-loop-timing-tier/jobs/test_view.py",
+    "~/code/in-the-loop-timing-tier/lib/README.md",
+    "~/code/in-the-loop-timing-tier/lib/src/jbmc.rs",
+    "~/code/in-the-loop-timing-tier/lib/src/test_tier.rs",
+    "~/code/in-the-loop-timing-tier/lib/tests/conformance.rs",
+    "~/code/in-the-loop-timing-tier/lib/tests/summaries.rs",
+    "~/code/in-the-loop-timing-tier/lib/tests/tiers.rs",
+    "~/code/in-the-loop-timing-tier/lib/tools/cost_events.py",
+    "~/code/in-the-loop-timing-tier/lib/tools/cost_inventory.py",
+    "~/code/in-the-loop-timing-tier/lib/tools/cost_tier.py",
+    "~/code/in-the-loop-timing-tier/lib/tools/run_evidence.py",
+    "~/code/in-the-loop-timing-tier/lib/tools/rust_test_run.py",
+    "~/code/in-the-loop-timing-tier/lib/tools/test_costs.py",
+    "~/code/in-the-loop-timing-tier/lib/tools/test_feedback.py",
+    "~/code/in-the-loop-timing-tier/lib/tools/test_quick_tests.py",
+    "~/code/in-the-loop-timing-tier/lib/tools/test_test_costs.py",
+    "~/code/in-the-loop-timing-tier/lib/tools/test_tier_lint.py",
+    "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_artifacts.py",
+    "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_feature_loop.py",
+    "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_queue_order.py",
+    "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_single_run.py",
+    "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_turn_split.py",
+    "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_viewer_export_integration.py",
+    "~/code/in-the-loop-timing-tier/llm-dlc/tools/test_writer_workflows.py",
+    "~/code/in-the-loop-timing-tier/verification/test_pipeline.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-24T18:43:07Z",
+      "ended": "2026-12-24T19:21:36Z",
+      "turns": 4,
+      "api_calls": 56,
+      "usage": {
+        "input_tokens": 526364,
+        "output_tokens": 141724,
+        "cache_read_input_tokens": 17688822,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 509475
+    },
+    {
+      "index": 1,
+      "started": "2026-12-24T19:21:36Z",
+      "ended": "2026-12-24T19:47:24Z",
+      "turns": 1,
+      "api_calls": 43,
+      "usage": {
+        "input_tokens": 204976,
+        "output_tokens": 24743,
+        "cache_read_input_tokens": 4312386,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 173539
+    }
+  ],
+  "log": {
+    "sha256": "d354a10d07c86c143f1ac907c5492b62351866c77018af4a311a70a074823d9b",
+    "bytes": 1916243,
+    "lines": 376,
+    "gzip_bytes": null,
+    "cutId": "e42e42252769f64fb432e808ee6b13f6cf0bd00a4cc9c292a20df5f956058b7a",
+    "generation": 1,
+    "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "xxsplrmszxxyurwxoytytkxuosnzlvym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the build of V03 and V10 for LAB's trial (verification pending)",
+      "body": "Two landed-test jobs of the batch setup-three-builds-trial waited for a build that nobody had asked for. These two jobs make it. The user asked for them.\n\n20261224-194802-resolve-268fd9819b3a-v03-build-the-jars\n\n20261224-194802-resolve-ea1d5edd9a84-v10-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d354a10d07c86c143f1ac907c5492b62351866c77018af4a311a70a074823d9b"
+    }
+  ],
+  "logs": {
+    "d354a10d07c86c143f1ac907c5492b62351866c77018af4a311a70a074823d9b": {
+      "url": null,
+      "bytes": 1916243,
+      "lines": 376,
+      "gzip_bytes": null,
+      "cutId": "e42e42252769f64fb432e808ee6b13f6cf0bd00a4cc9c292a20df5f956058b7a",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

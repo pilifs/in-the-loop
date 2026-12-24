@@ -120,10 +120,15 @@ class Jobs(unittest.TestCase):
               mock.patch.object(changes, "line", return_value={"last": None, "maintenance": {"state": None}}),
               mock.patch("factory.services.backup.known", return_value=["itl-20200102T030405Z.tar.zst"]) as copies,
               mock.patch("factory.services.dark_run.known", return_value=None) as beside,
+              mock.patch("factory.services.dark_run.given", return_value=[]) as given,
               mock.patch.object(runs, "known", return_value=activity) as known):
             answer = now.now()
             known.assert_called_once_with()
             self.assertFalse([s for s in answer.lines if s.startswith("Dark run")])
+            given.side_effect = PermissionError("cannot read control")
+            unreadable = now.now()
+            self.assertEqual(unreadable.data["runs"], activity)
+            self.assertTrue(any("cannot check what the writer handed over" in s for s in unreadable.lines))
             copies.side_effect, beside.return_value = PermissionError("unreadable"), {"at": LONG, "problem": "a new kind"}
             unavailable = now.now()
         self.assertEqual(unavailable.data["darkRun"], beside.return_value)
@@ -161,6 +166,10 @@ class Jobs(unittest.TestCase):
             self.assertFalse(any("log:" in line for line in answer.lines))
             jobs.listing()
             self.assertFalse(view.call_args.kwargs["with_steps"])
+        with mock.patch.object(jobs, "view", side_effect=AssertionError("an unknown state needs no look at the queue")):
+            for state in ("blokced", "collected", ""):
+                with self.assertRaisesRegex(jobs.Refused, "no state of an open job. Choose .*blocked, .*finished"):
+                    jobs.listing(state)
         self.assertIn("  receipt: unavailable", jobs.one({**row, "result": {"problem": "unavailable"}}))
 
 

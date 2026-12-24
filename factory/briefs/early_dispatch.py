@@ -107,7 +107,7 @@ def _receipt(api, root, entry, p, budget):
     if jobs is None:
         raise machine_budget.QueueReadError("job observations unavailable")
     if jobs.get("outstanding"):
-        raise Problem("setup still has outstanding jobs or unavailable receipts")
+        raise Problem(f"setup still has {machine_budget.outstanding_work(jobs)}")
     if p.get("withheldDecisions"):
         from factory.briefs import preparation_withheld
         jobs = preparation_withheld.current(root, folder, heads[0], p, budget.observed_view(), jobs)

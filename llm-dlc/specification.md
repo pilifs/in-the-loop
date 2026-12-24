@@ -140,7 +140,7 @@ A file written before then is still read (`metrics.bounded` gives the same file 
 
 | Field | Content |
 |---|---|
-| `source`, `pricing_as_of` | The log the file was built from, and the price list used |
+| `source`, `pricing_as_of` | The log the file was built from, and the price list used. `withheld_subagents` names the subagents that it leaves out, if there are any (see *Logs that nobody may read*) |
 | `totals` | Prompts, commands, commits, compactions, subagents, tool errors, peak context, and the usage block below |
 | `after_last_commit` | The usage block for work no commit points at yet |
 | `time` | `elapsed_ms`, `agent_ms`, `model_ms`, `tool_ms`, `busy_ms`, `compaction_ms`, `paused_ms` (see *Time*) |
@@ -162,6 +162,8 @@ The **usage block** is the same everywhere: `api_calls`, `tool_calls`, `input_to
 **Loops** (`llm-dlc/traces/loops.json` and `loops.md`): what the unattended loops up to 18 November 2026 cost and produced. Both stay as they were last computed ([why](retired.md#loop-statistics)). The page explains its tables.
 
 **How rows connect.** `prompt`, `commit`, `window`, `call` and `seq` are indexes into the tables of the same file. `line` is the line of the session's log, counted from 1, so any row can be found in the log. A commit's log is a prefix of the session's log and redaction works line by line, so the line count of that log says which calls came before the commit, even when the two logs were made under different redaction policies. A commit whose log was withdrawn has no line count and shows no work; that work moves to the next commit. Subagent rows have an `agent` id. Their `line` is in the subagent's own log, and they are placed in a prompt by time.
+
+**Logs that nobody may read.** A person can withdraw a log, and the redaction rules can refuse it after a rule changed. Both close it, and often only this machine knows. The pages then go without it: a subagent's work is missing from the totals and the subagent is named in `source`, a commit shows no work, and a session whose current log is closed keeps its page as it was. The manifest doesn't change. A log that is simply missing still stops the render. If the rules pass a refused log later, it's back with the session's next render. `check --rendered` holds the named subagents against the manifest and against what this machine knows. A fresh clone can't tell a log that was closed later from an open one, and takes the page's word.
 
 **Cost.** `usd` is tokens times the list price, and `uncached_usd` is what the same calls would cost if nothing were cached. Both are estimates of list price, not a bill: fast mode and web search are not priced. Logs leave out some calls, namely compactions and Haiku side calls, so the sum of `calls[]` is lower than the real cost. Claude Code writes its own count in a `cost-state` record when a session stops, and `reported` keeps the last one: `usd`, per-model usage, `api_ms`, `tool_ms`, lines changed, and `unattributed_usd`, the part of that cost that no call in the log explains. A session that has not stopped yet has no `reported`. That count is the session's running total, carried over every resume, so it is never a run's cost by itself. What a run's own turns cost is a third record, kept outside the traces as the run goes: `llm-dlc/tools/session_costs.py` records each turn's own cost with the session's total beside it (`turn-cost/v1`, in the run's directory and the session's ledger under `llm-dlc/loop-summaries/`, neither committed), from the client's count for Claude Code and from the thread's or conversation's priced calls for Codex and Antigravity (`agy`). The Proof Workflow's spend cap reads that record.
 
@@ -213,6 +215,7 @@ python3 llm-dlc/tools/sync.py init      # once per clone: jj file-size limit and
 jj trace-commit -m "Summary line" -m "Body"   # finish @; its message and its manifest point at the same log
 jj trace-push --bookmark main          # record outstanding traces, upload, check, push; leaves @ empty
 python3 llm-dlc/tools/sync.py check     # verify hashes, trailers (in the history of @) and redaction
+python3 llm-dlc/tools/sync.py check --from REV  # only the trace lines and logs that the commits after REV bring, as a run asks at its end
 python3 llm-dlc/tools/sync.py check --rendered  # and that every generated file is what its inputs give, as a promotion asks
 python3 llm-dlc/tools/sync.py render    # bring the summaries, metrics, index and overview up to date now (the same as `sync`)
 python3 llm-dlc/tools/sync.py trace REV # what a commit's LLM-Trace line resolves to: session, summary, and the log's state
@@ -747,7 +750,7 @@ The single-run and queue watcher share the same proposals, input checks and oper
 
 Use `python3 llm-dlc/tools/sync.py writer upcoming` for up to twelve rows, decisions first. Add `--attention`, `--brief NAME`, `--run NAME`, `--job ID`, `--consumer NAME`, `--limit N` (1–100), `--item KEY` or `--json`. A filtered query also finds settled rows. The JSON contract `itl-writer-upcoming/v1` includes per-group omissions, observation time, source health, job and writer boundaries and a read-only inspection command per row. Conditional eligibility cannot reserve capacity.
 
-The integration service replaces an owner-only `upcoming.sqlite` under the local writer directory. Readers use immutable, read-only connections. Deleting this file loses no decisions, permissions or evidence. Keep it out of repository exports and backup restores. There is at most one refresh in flight. At the default interval the observer coalesces changes for 15 seconds and rechecks job history within 60 seconds even without a signal. A moving observation gets one retry. A changed boundary or partial source degrades the result and 120 seconds expires it. An unknown identity, absent compulsory input or unsafe file yields no forecast. Stale and unknown answers exit 1. Use `brief_queue.py intake list`, `jobs/pipeline.py status ID` or `sync.py writer status --event EVENT` for current authority. Agent queries never trigger a refresh.
+The integration service replaces an owner-only `upcoming.sqlite` under the local writer directory. Readers use immutable, read-only connections. Deleting this file loses no decisions, permissions or evidence. Keep it out of repository exports and backup restores. There is at most one refresh in flight. At the default interval the observer coalesces changes for 15 seconds and rechecks job history within 60 seconds even without a signal. A moving observation gets one retry. The answer is stale when one of its rows can have changed since, or after 120 seconds. It's partial when a source was incomplete, and names that source. A ledger that is behind the newest landing is only mentioned, unless the list is empty. A source that moved without touching a listed row doesn't make it stale, but `--json` names it under `moved`. A row that is new since then isn't noticed, unless the list is empty. An unknown identity, absent compulsory input or unsafe file yields no forecast. Stale, partial and unknown answers exit 1. Use `brief_queue.py intake list`, `jobs/pipeline.py status ID` or `sync.py writer status --event EVENT` for current authority. Agent queries never trigger a refresh.
 
 For a consumed setup, the [forecast](../factory/briefs/upcoming_work.py) can show a lone unapplied
 `pins.json` alert as settled. It checks the producer and generation and requires the receipt, lock, retained
@@ -908,6 +911,11 @@ verifies the bundle and files in an empty authority and leaves it paused. That t
 ref to disk: about three for 15,900 refs on a busy machine. `writer reconcile` recovers the
 accepted Git descriptors. `writer rebuild` restores the views without executing their effects. `writer activate
 --version 1` resumes compatible workers. The backup contains private material and belongs on private storage.
+
+Before activation, check `mode.itl` in the restore result. The backup carries [assignments for uploads and finding numbers](../factory/README.md#handing-work-over).
+The dark run's timer belongs to the machine. If the restored writer has assignments and the timer won't run here, the operator can
+return them with `python3 llm-dlc/tools/sync.py writer hand-over --to older`. The writer stays paused. Otherwise the older worker
+will wait for a worker that never starts.
 
 ### Retaining private writer refs
 

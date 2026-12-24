@@ -86,12 +86,18 @@ def group_of(card: dict, name: str) -> str | None:
     return next((groups[start] for start in sorted(groups, key=len, reverse=True) if name.startswith(start)), None)
 
 
+def called(entry: dict, card: dict) -> str:
+    """The name of the JAR in ENTRY, or the one its project would give it where the card says that our own build is called otherwise."""
+    name = Path(entry["file"]).name
+    return card.get("called", {}).get(name, name)
+
+
 def swapped(entries: list[dict], card: dict, release: str, versions) -> list[dict]:
     """The class path of the release, entry by entry. Each of ENTRIES has a `file`, its `sha256`, whether it is the project's
     `own`, and its `coordinates` where they are known. VERSIONS(group, artifact) lists what is published."""
     out = []
     for entry in entries:
-        name = Path(entry["file"]).name
+        name = called(entry, card)
         named = BUILT.fullmatch(name)
         if entry["own"] and named and (group := entry.get("group") or group_of(card, name)):
             out.append({**entry, "use": [group, named["artifact"], release, named["classifier"] or ""]})
@@ -408,11 +414,11 @@ def prepare(source: dict, card: dict, published, folder: Path, line: int = 0) ->
     if "names" in source:
         return fetched(source["names"], published, folder)
     own = [entry for rows in source["entries"].values() for entry in rows if entry["own"]]
-    first = next(((entry, named) for entry in own if (named := BUILT.fullmatch(Path(entry["file"]).name))), None)
+    first = next(((entry, named) for entry in own if (named := BUILT.fullmatch(called(entry, card)))), None)
     if not first:
-        raise Problem("no JAR here says which published one it is")
+        raise Problem(f"no JAR here says which published one it is. If you know it, write it down in {CARDS}: \"called\": {{\"{Path(own[0]['file']).name if own else 'FILE.jar'}\": \"NAME-VERSION.jar\"}}")
     entry, named = first
-    group = entry.get("group") or group_of(card, Path(entry["file"]).name)
+    group = entry.get("group") or group_of(card, called(entry, card))
     if not group:
         raise Problem(f"write down the Maven group its project publishes {named['artifact']} under, in {CARDS}")
     if not (versions := published.versions(group, named["artifact"])):

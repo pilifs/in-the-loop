@@ -1,0 +1,74 @@
+{
+ "id": "dc293f5f3743ccc755d92b8d7c0ab4cd21444debbc6668ad2d7d44754e031571",
+ "input": {
+  "look": {
+   "ids": [
+    "20261224-025632-release-rehearsal-e2e7dbe63f1a"
+   ],
+   "minPriority": null,
+   "rehearsal": "20261224-025632-release-rehearsal-e2e7dbe63f1a",
+   "permits": null,
+   "settings": {
+    "cpus": 4.0,
+    "memory": 2147483648,
+    "memory_floor": 0,
+    "workers": 2
+   },
+   "level": 11,
+   "running": [],
+   "broken": [],
+   "stagedAway": {},
+   "heard": null,
+   "jobs": {
+    "20261224-025632-release-rehearsal-e2e7dbe63f1a": {
+     "plan": {
+      "cpus": 1.0
+     },
+     "memory": 268435456,
+     "probes": [
+      {}
+     ]
+    }
+   }
+  },
+  "kept": {},
+  "statuses": {},
+  "files": {
+   "jobs": [
+    [
+     "20261224-025632-release-rehearsal-e2e7dbe63f1a",
+     {
+      "schema": "itl-job/v2",
+      "id": "20261224-025632-release-rehearsal-e2e7dbe63f1a",
+      "labels": {},
+      "case": "event-driven-commits",
+      "submitted": {
+       "session": "x"
+      },
+      "steps": [
+       {
+        "run": "ionice -c 2 -n 7 nice -n 10 python3 -B verification/experiments/event-driven-commits/rehearse.py --stock 0a6f34c266159b11843bba08448ae422ac87d575 1375775306923aae6e13bb852f9c9d63b449251e --initialized --output verification/experiments/event-driven-commits/initialized-release.json"
+       }
+      ]
+     },
+     "be2a8b5bd5fc3845196c08b00525a2bcdda485ae"
+    ]
+   ],
+   "priorities": {},
+   "levels": {
+    "20261224-025632-release-rehearsal-e2e7dbe63f1a": 1
+   },
+   "problems": {}
+  }
+ },
+ "answer": {
+  "started": [
+   [
+    "20261224-025632-release-rehearsal-e2e7dbe63f1a",
+    "be2a8b5bd5fc3845196c08b00525a2bcdda485ae"
+   ]
+  ],
+  "jobs": {},
+  "order": "bb82236931ef9616873937c4d6727a536f23da0d39e0dcf2b4b10e4a7ebae84e"
+ }
+}

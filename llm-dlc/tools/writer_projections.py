@@ -98,7 +98,8 @@ def finding_outputs(authority, revision, folder):
     from factory.landing import finding_numbers
     from factory.landing import writer_outputs
 
-    if authority.command("cat-file", "-e", revision + ":" + finding_numbers.PAGE).returncode != 0:
+    # Only a successful listing can show the page is absent. A read failure must leave numbering due.
+    if not authority.call("ls-tree", "-z", revision, "--", finding_numbers.PAGE):
         return None
     # Search the pinned tree, including stale citations outside the findings page.
     excluded = [":!" + prefix.rstrip("/") for prefix in finding_numbers.KEPT]
@@ -123,6 +124,8 @@ def finding_outputs(authority, revision, folder):
 
 
 def _tree_entries(authority, revision):
+    """All paths of a commit, and those that are ordinary files. Only a listing that worked can show that one is absent. After a failed
+    read the page stays due."""
     tracked_entries, regular_paths = [], set()
     for row in filter(None, authority.call("ls-tree", "-r", "-z", revision).split(b"\0")):
         meta, raw = row.split(b"\t", 1)
@@ -137,14 +140,14 @@ def _tree_entries(authority, revision):
 def script_outputs(authority, revision, folder):
     from factory.landing import writer_outputs
 
-    if authority.command("cat-file", "-e", revision + ":jobs/script_inventory.py").returncode != 0:
+    tracked_entries, regular_paths = _tree_entries(authority, revision)
+    if "jobs/script_inventory.py" not in regular_paths:
         return None
     jobs_dir = str(Path(__file__).resolve().parents[2] / "jobs")
     if jobs_dir not in sys.path:
         sys.path.insert(0, jobs_dir)
     import script_inventory
 
-    tracked_entries, regular_paths = _tree_entries(authority, revision)
     names = script_inventory.scripts(tracked_entries)
     bases = sorted({Path(name).name for name in names})
     page_hits = {}
@@ -194,10 +197,9 @@ def script_outputs(authority, revision, folder):
 def test_costs_outputs(authority, revision, folder):
     from factory.landing import writer_outputs
 
-    for required in ("verification/test-costs/baseline.json.gz", "lib/tools/test_costs.py"):
-        if authority.command("cat-file", "-e", revision + ":" + required).returncode != 0:
-            return None
     _, regular_paths = _tree_entries(authority, revision)
+    if not {"verification/test-costs/baseline.json.gz", "lib/tools/test_costs.py"} <= regular_paths:
+        return None
     needed = []
     for path in regular_paths:
         if path in ("lib/Cargo.toml", "lib/tests/costs.json") or path.startswith("verification/test-costs/"):
@@ -269,7 +271,7 @@ def _awaiting_private_transfer(services, authority, ledger, before, sessions, *,
     return None
 
 
-def render(services, authority, event):
+def render(services, authority, event, acts=lambda: True):
     from factory.landing import writer_outputs
     from factory.landing.writer_commit import preparation
 
@@ -304,6 +306,8 @@ def render(services, authority, event):
                 files = finding_outputs(authority, before, Path(tmp))
             if files is None:
                 return {"state": "not-applicable", "revision": before}
+            if files and not acts():
+                raise WriterError("awaiting itl, which writes these numbers")
         elif name == "candidate-page":
             with scratch("writer-candidates-") as tmp:
                 files = candidate_outputs(authority, before, Path(tmp))

@@ -1,0 +1,92 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "564572ed-bc31-4967-9e96-f5789b319ca4",
+  "status": "open",
+  "title": "Slow timing tests report",
+  "first_prompt": "Can you review and summarize this test analysis doc for me?  ~/.gemini/antigravity-cli/brain/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/slow-timing-tests-report.md",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.358"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-24T18:57:11.004Z",
+  "ended": "2026-12-24T19:45:16.310Z",
+  "duration_seconds": 2885,
+  "stats": {
+    "turns": 10,
+    "api_calls": 62,
+    "tool_calls": 114,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 435743,
+    "usage": {
+      "input_tokens": 142,
+      "output_tokens": 88631,
+      "cache_read_input_tokens": 18300145,
+      "cache_creation_input_tokens": 414192
+    }
+  },
+  "tools": {
+    "Bash": 109,
+    "Write": 2,
+    "Read": 1,
+    "TaskStop": 1,
+    "ToolSearch": 1
+  },
+  "files_touched": [
+    "/tmp/claude-1001/s/842636971059/scratchpad/watch21.sh",
+    "~/.cache/in-the-loop/reports/timing-tier-review-2026-12-24.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-24T18:57:11.004Z",
+      "ended": "2026-12-24T19:45:16.310Z",
+      "turns": 10,
+      "api_calls": 62,
+      "usage": {
+        "input_tokens": 142,
+        "output_tokens": 88631,
+        "cache_read_input_tokens": 18300145,
+        "cache_creation_input_tokens": 414192
+      },
+      "peak_context_tokens": 435743
+    }
+  ],
+  "log": {
+    "sha256": "fcd69dee370a1f77a1cfd4f88c57c5022de64928a1736350df621339df2e81fa",
+    "bytes": 1119159,
+    "lines": 763,
+    "gzip_bytes": null,
+    "cutId": "b963934d95336cb0ec05973a92e03ead92a520412ad6cb15550eda00e89bced0",
+    "generation": 1,
+    "stream": "564572ed-bc31-4967-9e96-f5789b319ca4"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "xxsplrmszxxyurwxoytytkxuosnzlvym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the build of V03 and V10 for LAB's trial (verification pending)",
+      "body": "Two landed-test jobs of the batch setup-three-builds-trial waited for a build that nobody had asked for. These two jobs make it. The user asked for them.\n\n20261224-194802-resolve-268fd9819b3a-v03-build-the-jars\n\n20261224-194802-resolve-ea1d5edd9a84-v10-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fcd69dee370a1f77a1cfd4f88c57c5022de64928a1736350df621339df2e81fa"
+    }
+  ],
+  "logs": {
+    "fcd69dee370a1f77a1cfd4f88c57c5022de64928a1736350df621339df2e81fa": {
+      "url": null,
+      "bytes": 1119159,
+      "lines": 763,
+      "gzip_bytes": null,
+      "cutId": "b963934d95336cb0ec05973a92e03ead92a520412ad6cb15550eda00e89bced0",
+      "stream": "564572ed-bc31-4967-9e96-f5789b319ca4",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

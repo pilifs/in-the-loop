@@ -46,7 +46,10 @@ def case_of(case):
         return f"{org}/{repo}#{pr}" + (f"/{assessment}" if assessment else "")
 
 
-def writer_rows(ledger, now, mode):
+LATE = 60    # seconds after its time until a delivery needs a look
+
+
+def writer_rows(ledger, now, mode, *, events=None):
     from factory.landing import writer_effects
     from factory.briefs import writer_polls
 
@@ -56,7 +59,10 @@ def writer_rows(ledger, now, mode):
     rows = []
     # Select only joined evidence fields. A delivery detail can contain an exception
     # or an entire assembly record. Never serialize the unfiltered ledger.
-    for d in ledger.db.execute("""
+    # Even a single delivery needs the whole consumer's progress. Only its own event needs to be decoded.
+    select = "" if events is None else "WHERE d.event IN (SELECT value FROM json_each(?))"
+    args = () if events is None else (json.dumps(events),)
+    for d in ledger.db.execute(f"""
         SELECT d.event, d.consumer, d.state, d.tries, d.created, d.due, d.expiry, e.seq,
                json_extract(d.detail,'$.state') AS outcome, json_extract(d.detail,'$.member') AS member,
                json_extract(e.payload,'$.job') AS job, json_extract(e.payload,'$.receipt') AS receipt,
@@ -64,7 +70,7 @@ def writer_rows(ledger, now, mode):
                json_extract(e.payload,'$.payload.brief') AS brief,
                json_extract(e.payload,'$.aggregate') AS subject,
                json_extract(e.payload,'$.revision') AS revision
-        FROM deliveries d JOIN events e ON d.event=e.id ORDER BY e.seq,d.consumer"""):
+        FROM deliveries d JOIN events e ON d.event=e.id {select} ORDER BY e.seq,d.consumer""", args):
         event, consumer = name(d["event"]), name(d["consumer"])
         if not event or not consumer:
             raise ValueError("unrecognized delivery identity")
@@ -98,7 +104,7 @@ def writer_rows(ledger, now, mode):
             elif due > now:
                 group, reason = "waiting", "retry backoff" if state == "retry" else "scheduled"
             else:
-                group = "attention" if now - next_check > 60 else "next"
+                group = "attention" if now - next_check > LATE else "next"
                 reason = "retry due" if state == "retry" else "due"
             if state == "pending":
                 state = "scheduled" if due > now else "due"

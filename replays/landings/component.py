@@ -75,10 +75,20 @@ def history():
 
 def decide(files, event):
     event = {**event, "submission": event.get("submission") or "", "evidence": {"changedPaths": event["changedPaths"]}}
-    reviews, consumers, problems = landings.wanted(files, event)
-    jobs = {receipt.job: attention.receipt_fact("", event["after"], receipt)["observations"]
-            for receipt in attention.landed_receipts(files, event["after"], event["changedPaths"])}
-    return _decision(reviews, sorted(consumers), problems) | {"jobs": jobs}
+    try:
+        reviews, consumers, problems = landings.wanted(files, event)
+        wanted = _decision(reviews, sorted(consumers), problems)
+    except ValueError as no:
+        wanted = {"refused": str(no)}
+    jobs, receipts = {}, []
+    try:
+        for receipt in attention.landed_receipts(files, event["after"], event["changedPaths"]):
+            fact = attention.receipt_fact("", event["after"], receipt)
+            jobs[receipt.job] = fact["observations"]
+            receipts.append({"fields": receipt.fields, "fact": {k: v for k, v in fact.items() if k != "observations"}})
+    except ValueError as no:
+        receipts.append({"refused": str(no)})
+    return wanted | {"jobs": jobs, "receipts": receipts}
 
 
 def _decision(reviews, projections, ambiguousInputs=()):
@@ -88,4 +98,8 @@ def _decision(reviews, projections, ambiguousInputs=()):
 
 
 def answer(landing):
-    return decide(Recorded(landing["read"]), landing["event"])
+    """What one landing asks for. With `each`: which pages every path asks for when it is the only one that changed."""
+    files, event = Recorded(landing["read"]), landing["event"]
+    if "each" in landing:
+        return {path: decide(files, {**event, "changedPaths": [path]})["projections"] for path in landing["each"]}
+    return decide(files, event)

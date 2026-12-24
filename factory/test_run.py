@@ -17,7 +17,7 @@ sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 
-NEW = ("result hold", "result check", "upstream", "upstream show", "parity show", "dark show")
+NEW = ("result hold", "result answer", "result check", "upstream", "upstream show", "parity show", "dark show", "dark explain")
 
 
 class MadeUp(unittest.TestCase):

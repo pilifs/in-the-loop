@@ -147,7 +147,7 @@ class AnEarlySetup(unittest.TestCase):
         self.assertEqual(resolver["format"], 9)
         resolver["id"] = "resolver"
         queue = [(j, "path", "source") for j in (resolver, build, proof)]
-        order = lambda: [job["id"] for job, *_ in self.p.setup_order(self.permits, queue)[0]]
+        order = lambda: [job["id"] for job, *_ in setup_permits.order(self.permits, queue, self.p.storage_service_step)[0]]
         self.assertEqual(order(), ["proof", "resolver", "build"])
         proof["needs"] = need
         for consumers in ([build, proof], [proof, build]):
@@ -155,15 +155,15 @@ class AnEarlySetup(unittest.TestCase):
             self.assertFalse(setup_permits.tagged(made))
         self.assertEqual(order(), ["resolver", "proof", "build"])
         paused = dict(self.permits, early=[])
-        self.assertEqual(self.p.setup_order(paused, queue)[2], {"resolver"})
+        self.assertEqual(setup_permits.order(paused, queue, self.p.storage_service_step)[2], {"resolver"})
         self.assertIsNotNone(setup_permits.held(paused, build))
-        self.assertEqual(self.p.setup_order(None, queue)[2], set())
+        self.assertEqual(setup_permits.order(None, queue, self.p.storage_service_step)[2], set())
         # Admission rejects retired assembly jobs. Such a consumer cannot wake a paused setup's resolver.
         proof["labels"] = {"proof-line": ["old-case"]}
         self.assertIn(self.p.RETIRED_LINE, self.p.project_problems(proof, "source"))
-        self.assertEqual(self.p.setup_order(paused, queue)[2], set())
+        self.assertEqual(setup_permits.order(paused, queue, self.p.storage_service_step)[2], set())
         proof["labels"] = True
-        self.assertEqual(self.p.setup_order(paused, queue)[2], set())
+        self.assertEqual(setup_permits.order(paused, queue, self.p.storage_service_step)[2], set())
 
     def test_a_malformed_early_job_never_becomes_an_ordinary_one(self):
         need = [{"readiness": self.p.readiness.key({"task": {"name": "offline"}})}]
@@ -173,7 +173,7 @@ class AnEarlySetup(unittest.TestCase):
         empty = dict(self.job("empty"), workload="resolution", environment={"network": "fetch"},
                      steps=[{"name": "resolve", "run": "python3 jobs/readiness.py resolve x"}])
         empty["labels"]["readiness"] = []
-        self.assertEqual(self.p.foreground_resolutions(self.permits, [empty, {"id": "plain", "needs": need}]), set())
+        self.assertEqual(setup_permits.foreground_resolutions(self.permits, [empty, {"id": "plain", "needs": need}], self.p.storage_service_step), set())
 
     def test_resource_headroom_and_delay_summary_without_a_job_limit(self):
         runner = self.p.Runner.__new__(self.p.Runner)
