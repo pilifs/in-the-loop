@@ -2526,6 +2526,123 @@
      },
      "points": 1,
      "pointsSha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+     "id": "I7.15-view-ignored",
+     "cls": "Viewed",
+     "method": "viewIgnored",
+     "params": [
+      [
+       "byte[]",
+       "all"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ]
+     ],
+     "guard": "all.length <= 4 && off >= 0 && len >= 0 && off <= all.length && len <= all.length - off",
+     "role": "secondary",
+     "what": "The mechanism: a view decodes to what its whole backing array decodes to.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "follows": "I7.12-view-ignored",
+     "why": "I7.12 stopped at an array of a size the input names, and then at the text of a number. The outcomes are compared by value and exception class.",
+     "options": {
+      "observed": [
+       "org.apache.avro.SystemLimitException"
+      ]
+     },
+     "points": 10791,
+     "pointsSha256": "ab312af9d1f88bb4b8f51375fa0413bcb2c75d4bcf10be3c235014764b469c48"
+    },
+    {
+     "id": "I7.16-control",
+     "cls": "Viewed",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "unscaled"
+      ]
+     ],
+     "guard": "unscaled == 123",
+     "role": "positive",
+     "what": "A byte of magnitude and a scale decode to a value, and an empty array to an exception.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      123
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "options": {
+      "observed": [
+       "org.apache.avro.SystemLimitException"
+      ]
+     },
+     "points": 1,
+     "pointsSha256": "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3"
+    },
+    {
+     "id": "I7.17-false",
+     "cls": "Viewed",
+     "method": "alwaysDecodes",
+     "params": [
+      [
+       "int",
+       "unscaled"
+      ]
+     ],
+     "guard": "unscaled == 123",
+     "role": "negative",
+     "what": "Every array taken to decode to a value.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      123
+     ],
+     "expected": {
+      "parent": false,
+      "fix": false
+     },
+     "options": {
+      "observed": [
+       "org.apache.avro.SystemLimitException"
+      ]
+     },
+     "points": 1,
+     "pointsSha256": "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3"
     }
    ],
    "receipt": "a3ba1b155c3fb06db751474dfb596f73184994628caad50320ef12b29e45af83",
@@ -2535,6 +2652,7 @@
    },
    "sources": {
     "cases/I7/Study.java": "b8722b7ee96f62e8a93e350c4e7e59372067a8f6a9748fb684e04921f9b55c57",
+    "cases/I7/Viewed.java": "484ed4a5504c153a376c5902ca797f2a8a8874fd84bde6a6aaeb339cbd888a8a",
     "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
    }
   }

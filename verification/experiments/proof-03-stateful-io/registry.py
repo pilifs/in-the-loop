@@ -70,7 +70,7 @@ DOMAINS.update({
 for again, first in {"I1.4-capped": "I1.4-full", "I1.10-any-history": "I1.8-any-history", "I6.5-bare": "I6.2-memory", "I7.3-sliced": "I7.2-positioned",
                      "I7.8-from-start": "I7.1-from-start", "I7.9-positioned": "I7.2-positioned", "I7.10-sliced": "I7.2-positioned",
                      "I7.11-cut-short": "I7.4-cut-short", "I7.12-view-ignored": "I7.5-view-ignored", "I4.6-slice": "I4.1-slice", "I4.7-corrupt": "I4.2-corrupt",
-                     "I4.8-caller-bytes": "I4.3-caller-bytes"}.items():
+                     "I4.8-caller-bytes": "I4.3-caller-bytes", "I7.15-view-ignored": "I7.5-view-ignored"}.items():
     DOMAINS[again] = DOMAINS[first]
 
 
@@ -266,6 +266,15 @@ CASES["I4"]["checks"] += [
     follows(ROWS["I4.2-corrupt"], "I4.7-corrupt", params=PAYLOAD, guard=GIVEN, **NAMED),
     follows(ROWS["I4.3-caller-bytes"], "I4.8-caller-bytes", params=PAYLOAD, guard=GIVEN, **NAMED),
     follows(ROWS["I4.4-control"], "I4.9-control", **NAMED), follows(ROWS["I4.5-false"], "I4.10-false", **NAMED)]
+
+# Avro's mechanism once more. I7.12 stopped at an array made for a length that the input names, which is followed by its length
+# now, and Study compares the outcomes as text, which the checker does not format. Viewed compares values and exception classes.
+VIEWED = {row["id"]: row for row in CASES["I7"]["checks"]}["I7.12-view-ignored"]
+CASES["I7"]["checks"] += [
+    follows(VIEWED, "I7.15-view-ignored", "I7.12 stopped at an array of a size the input names, and then at the text of a number. The outcomes are compared by value and exception class.",
+            cls="Viewed"),
+    dict(control("I7.16-control", "control", "unscaled", 123, "A byte of magnitude and a scale decode to a value, and an empty array to an exception.", cls="Viewed"), **AVRO),
+    dict(control("I7.17-false", "alwaysDecodes", "unscaled", 123, "Every array taken to decode to a value.", cls="Viewed", parent=False, fix=False), **AVRO)]
 
 
 def sha(path):

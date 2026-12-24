@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-24T08:01:23.125Z",
-  "duration_seconds": 20251,
+  "ended": "2026-12-24T08:01:48.903Z",
+  "duration_seconds": 20277,
   "stats": {
     "turns": 1,
-    "api_calls": 648,
-    "tool_calls": 861,
+    "api_calls": 650,
+    "tool_calls": 863,
     "tool_errors": 11,
     "compactions": 5,
     "peak_context_tokens": 566547,
     "usage": {
-      "input_tokens": 1300,
-      "output_tokens": 1031652,
-      "cache_read_input_tokens": 209383320,
-      "cache_creation_input_tokens": 3151163
+      "input_tokens": 1304,
+      "output_tokens": 1033996,
+      "cache_read_input_tokens": 210253527,
+      "cache_creation_input_tokens": 3157218
     }
   },
   "tools": {
-    "Bash": 850,
+    "Bash": 852,
     "Read": 5,
     "TaskStop": 3,
     "ToolSearch": 2,
@@ -110,24 +110,24 @@
     {
       "index": 5,
       "started": "2026-12-24T07:36:38.214Z",
-      "ended": "2026-12-24T08:01:23.125Z",
+      "ended": "2026-12-24T08:01:48.903Z",
       "turns": 0,
-      "api_calls": 83,
+      "api_calls": 85,
       "usage": {
-        "input_tokens": 168,
-        "output_tokens": 102695,
-        "cache_read_input_tokens": 20744694,
-        "cache_creation_input_tokens": 419729
+        "input_tokens": 172,
+        "output_tokens": 105039,
+        "cache_read_input_tokens": 21614901,
+        "cache_creation_input_tokens": 425784
       },
-      "peak_context_tokens": 433846
+      "peak_context_tokens": 439901
     }
   ],
   "log": {
-    "sha256": "591ea9c5613da5ae1b81724fcd71cf6b9f455c5ecbd47ab3de811a573e481764",
-    "bytes": 8171469,
-    "lines": 5313,
+    "sha256": "e401b32fbd3f6e81782267922ba8486bcdccc41f65c89f94bcb973e16ea2da6b",
+    "bytes": 8185752,
+    "lines": 5324,
     "gzip_bytes": null,
-    "cutId": "1185fab2355c259c359932f9106e20addd89d3fa9cdb7da21fa5337dee7ddd67",
+    "cutId": "2f12a3eb49b66fe666bcd6ffc0007ddfb5ae1a5d9c3bae3c0f40b41e45642b36",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -236,6 +236,14 @@
       "summary": "Hold the checker to random programs whose answers a JVM gave",
       "body": "Two rules of the checker proved false claims this week, and no written test had asked the question that showed it. Both joined paths whose objects kept something outside their fields: what a thread local holds, the exceptions that another one suppressed, what a JDK call returned.\n\nThe new test makes small programs over such state, lets a JVM answer each for 104 inputs, and asks the checker about one claim that is false by construction and one that is true. A proof of the first or a refutation of the second is a defect whatever caused it. Its default set has a program for each of 22 features. With the old rule put back, that set shows two wrong proofs and two wrong refutations; five of 24 such sets show one. A longer search over other seeds is one command, in lib/README.md.\n\nThe tests that the change reaches pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "591ea9c5613da5ae1b81724fcd71cf6b9f455c5ecbd47ab3de811a573e481764"
+    },
+    {
+      "change_id": "olpwuurorzonuoulrvtkznmtzxlrmyrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register Avro's ignored view by value, and give each claim its time",
+      "body": "Avro's converter decodes what the whole array behind a buffer holds, whatever part of it the caller shows. The question that says so stopped the checker twice: at an array made for a length that the input names, and at the text of a number. Its successor compares the decoded values and exception classes and names the row it follows, with a control and a false claim of its own.\n\nEvery claim of the next measurement gets at least 240 seconds, so that a busy machine decides none of them, and the cases that need longer ask for it.\n\nThe three questions were tried once on the changed checker before this registration, which the registry says of all its later rows. Checked by registry.py: 67 questions in 7 cases.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e401b32fbd3f6e81782267922ba8486bcdccc41f65c89f94bcb973e16ea2da6b"
     }
   ],
   "logs": {
@@ -353,6 +361,15 @@
       "lines": 5313,
       "gzip_bytes": null,
       "cutId": "1185fab2355c259c359932f9106e20addd89d3fa9cdb7da21fa5337dee7ddd67",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "e401b32fbd3f6e81782267922ba8486bcdccc41f65c89f94bcb973e16ea2da6b": {
+      "url": null,
+      "bytes": 8185752,
+      "lines": 5324,
+      "gzip_bytes": null,
+      "cutId": "2f12a3eb49b66fe666bcd6ffc0007ddfb5ae1a5d9c3bae3c0f40b41e45642b36",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }

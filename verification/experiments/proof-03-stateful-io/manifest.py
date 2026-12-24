@@ -14,8 +14,15 @@ def key(prefix):
     return {"readiness": path.stem}
 
 
+# A claim that stays open uses its whole time, and the slices of I4 take minutes. Every claim gets at least this many seconds,
+# so that a busy machine decides none of them.
+SECONDS = 240
+LONGER = {"I1": "9m", "I2": "6m", "I4": "10m"}
+
 label, created, *cases = sys.argv[1:]
-rows = [dict(row=name, vars=dict(what=NAMES[name]), override=dict(needs=[key(CASES[name][k]) for k in ("readiness", "held") if k in CASES[name]]))
+rows = [dict(row=name, vars=dict(what=NAMES[name]),
+             override=dict(needs=[key(CASES[name][k]) for k in ("readiness", "held") if k in CASES[name]],
+                           resources=dict(cpus=4, memory="10G", duration=LONGER.get(name, "4m"), timeout="45m", disk="2G")))
         for name in (cases or CASES)]
 print(json.dumps(dict(
     schema="itl-job-batch/v1", batch=f"proof-03-{label}", created=created, title=f"Stateful I/O questions, {label}",
@@ -28,6 +35,6 @@ print(json.dumps(dict(
         labels=dict(capability=["jvmcontract:prove", "public:jvm"]), requires=["java", "javac", "jvmcontract"],
         resources=dict(cpus=4, memory="6G", duration="4m", timeout="25m", disk="2G"), environment=dict(network="none"),
         steps=[dict(name="Every JVM point, then the strict claims and replays", phase="proof",
-                    run=f"python3 {HERE}/measure.py {label} --case {{row}} --workers 4")],
+                    run=f"python3 {HERE}/measure.py {label} --case {{row}} --workers 4 --seconds {SECONDS}")],
         outputs=[f"{HERE}/runs/{label}/{{row}}"]),
     rows=rows), indent=1))
