@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-24T15:10:27Z",
-  "duration_seconds": 1267998,
+  "ended": "2026-12-24T15:20:26Z",
+  "duration_seconds": 1268597,
   "stats": {
     "turns": 71,
-    "api_calls": 3382,
-    "tool_calls": 7528,
+    "api_calls": 3385,
+    "tool_calls": 7546,
     "tool_errors": 188,
     "compactions": 42,
     "peak_context_tokens": 513739,
     "usage": {
-      "input_tokens": 36661437,
-      "output_tokens": 6571874,
-      "cache_read_input_tokens": 923613024,
+      "input_tokens": 36695566,
+      "output_tokens": 6584535,
+      "cache_read_input_tokens": 924681329,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4833,
+    "Bash": 4850,
     "Read": 1730,
-    "Edit": 740,
+    "Edit": 741,
     "manage_task": 82,
     "update_steps": 74,
     "Write": 38,
@@ -831,24 +831,24 @@
     {
       "index": 42,
       "started": "2026-12-24T13:29:32Z",
-      "ended": "2026-12-24T15:10:27Z",
+      "ended": "2026-12-24T15:20:26Z",
       "turns": 0,
-      "api_calls": 35,
+      "api_calls": 38,
       "usage": {
-        "input_tokens": 371658,
-        "output_tokens": 117779,
-        "cache_read_input_tokens": 6377404,
+        "input_tokens": 405787,
+        "output_tokens": 130440,
+        "cache_read_input_tokens": 7445709,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 349106
+      "peak_context_tokens": 381185
     }
   ],
   "log": {
-    "sha256": "694c946c02242c0fbb484ad5fe5c97088ba8711f28de27c8a5d0a233131be80c",
-    "bytes": 58813917,
-    "lines": 11676,
+    "sha256": "ee2cad7aa8edc4423489d97a676f7d2f1ec1aa3536c1f31c202d5234af8519c3",
+    "bytes": 58916402,
+    "lines": 11698,
     "gzip_bytes": null,
-    "cutId": "34ea8e2614339cc2ceeab3aaf9c207790d085936fd80e56c7d1609de8af08650",
+    "cutId": "32d73d483eefb37c9d53fd61ba1e7d9af91f2d7257617215d63977708d54af24",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -4708,6 +4708,14 @@
       "summary": "Accept a private setup handoff",
       "body": "The watcher accepted prep-proof-04-unicode-parsing-804ab4ccb529 for its brief's ordinary turn.",
       "log_sha256": "694c946c02242c0fbb484ad5fe5c97088ba8711f28de27c8a5d0a233131be80c"
+    },
+    {
+      "change_id": "wxtuzxpuwxssuzvkwxywmuszpzlvvkqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the cause of the memory growth and a Surefire bug",
+      "body": "AXE's reviewer found which change made the script grow without end: two jobs that supersede each other, listed again and again once the check for visited jobs is gone. The rules themselves are not affected.\n\nThe maintainers list gets one more row: Maven Surefire 3.6.0 runs no test when a part of the package name starts with java. The setup of brief 04 met it at JavaParser and got past it. The entry on shallow mirrors names the commit that fixes it.\n\nText only. The guide links and the quick tests that the change reaches pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ee2cad7aa8edc4423489d97a676f7d2f1ec1aa3536c1f31c202d5234af8519c3"
     }
   ],
   "logs": {
@@ -6730,6 +6738,15 @@
       "lines": 11676,
       "gzip_bytes": null,
       "cutId": "34ea8e2614339cc2ceeab3aaf9c207790d085936fd80e56c7d1609de8af08650",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "ee2cad7aa8edc4423489d97a676f7d2f1ec1aa3536c1f31c202d5234af8519c3": {
+      "url": null,
+      "bytes": 58916402,
+      "lines": 11698,
+      "gzip_bytes": null,
+      "cutId": "32d73d483eefb37c9d53fd61ba1e7d9af91f2d7257617215d63977708d54af24",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }
