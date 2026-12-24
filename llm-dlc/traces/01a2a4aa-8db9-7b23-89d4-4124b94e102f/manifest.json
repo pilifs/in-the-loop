@@ -12,34 +12,41 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-24T21:03:01.063Z",
-  "duration_seconds": 87124,
+  "ended": "2026-12-24T21:12:30.699Z",
+  "duration_seconds": 87694,
   "stats": {
-    "turns": 11,
-    "api_calls": 597,
-    "tool_calls": 1025,
+    "turns": 13,
+    "api_calls": 650,
+    "tool_calls": 1110,
     "tool_errors": 19,
     "compactions": 1,
-    "peak_context_tokens": 486204,
+    "peak_context_tokens": 542930,
     "usage": {
-      "input_tokens": 1156870,
-      "output_tokens": 161650,
-      "cache_read_input_tokens": 166205149,
+      "input_tokens": 1218321,
+      "output_tokens": 178960,
+      "cache_read_input_tokens": 193545547,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 503,
-    "Bash": 455,
-    "followup_task": 25,
-    "apply_patch": 19,
-    "send_message": 17,
+    "exec": 542,
+    "Bash": 490,
+    "followup_task": 30,
+    "apply_patch": 23,
+    "send_message": 18,
     "spawn_agent": 3,
+    "request_user_input_async": 2,
     "list_agents": 1,
-    "request_user_input_async": 1,
     "send_message_to_user_async": 1
   },
   "files_touched": [
+    "~/code/in-the-loop-inventory-next/factory/README.md",
+    "~/code/in-the-loop-inventory-next/factory/commands/jobs.py",
+    "~/code/in-the-loop-inventory-next/factory/commands/now.py",
+    "~/code/in-the-loop-inventory-next/factory/test_commands.py",
+    "~/code/in-the-loop-inventory-next/jobs/job_report.py",
+    "~/code/in-the-loop-inventory-next/jobs/pipeline.py",
+    "~/code/in-the-loop-inventory-next/jobs/test_job_report.py",
     "~/code/in-the-loop-inventory-next/lib/README.md",
     "~/code/in-the-loop-inventory-next/lib/tools/cost_inventory.py",
     "~/code/in-the-loop-inventory-next/lib/tools/cost_view.py",
@@ -76,24 +83,24 @@
     {
       "index": 1,
       "started": "2026-12-24T17:08:35.418Z",
-      "ended": "2026-12-24T21:03:01.063Z",
-      "turns": 8,
-      "api_calls": 405,
+      "ended": "2026-12-24T21:12:30.699Z",
+      "turns": 10,
+      "api_calls": 458,
       "usage": {
-        "input_tokens": 513161,
-        "output_tokens": 107776,
-        "cache_read_input_tokens": 127170672,
+        "input_tokens": 574612,
+        "output_tokens": 125086,
+        "cache_read_input_tokens": 154511070,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 486204
+      "peak_context_tokens": 542930
     }
   ],
   "log": {
-    "sha256": "2a21dfceb7160aebd55994717fa02e0ead473fdb5b638e6fc5d228e31fbd3fe9",
-    "bytes": 6770343,
-    "lines": 4729,
+    "sha256": "ce7214fe534b441f4587cb20752a9cb1a1c9c83fcd6121f086ec65acb85533ea",
+    "bytes": 7249292,
+    "lines": 5183,
     "gzip_bytes": null,
-    "cutId": "089c80b7813dc21548635f1731b0233542d4280394af04c9d4ad198613484d3a",
+    "cutId": "ffea77de5a9b591aa4e1d4ac7c6bb25bcf084d7c9c35e9a7d4b800665660a2de",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -194,6 +201,14 @@
       "summary": "Keep imported Rust helpers visible beside impl methods",
       "body": "An associated method may have the same name as an imported free function. Count module nesting separately from other braces so that method cannot hide the helper and its proof tools. Keep the short-name fallback when import resolution is uncertain.\n\nReproduced an overlooked TLC call with a same-named method in an impl block. The regression passes with the fix. The inventory and tags remained unchanged. Tier lint, 1,576 quick tests and 159 saved replays passed. Slow tests were not run.",
       "log_sha256": "2a21dfceb7160aebd55994717fa02e0ead473fdb5b638e6fc5d228e31fbd3fe9"
+    },
+    {
+      "change_id": "ywnvzuntqvyxvsznllorrpwooysrpllt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse Git reads within the factory now job report",
+      "body": "List each shared job tree once and reuse successful full commit ID resolutions within a single report. Small additions use direct file history. Retain source decisions, brief gates, diagnostics and first-head precedence. The runner, keeper and dark comparisons use their existing path.\n\nThe same 76 heads yielded 4,647 ordered jobs and identical factory output for 92 open jobs. In two paired reads the report went from 5.41 to 3.40 seconds and 8.19 to 4.69 seconds. The quick sweep passed 1,646 tests across 172 targets and 159 saved replays. Lint, links and the retired register passed. No slow tests ran.",
+      "log_sha256": "ce7214fe534b441f4587cb20752a9cb1a1c9c83fcd6121f086ec65acb85533ea"
     }
   ],
   "logs": {
@@ -284,6 +299,15 @@
       "lines": 4729,
       "gzip_bytes": null,
       "cutId": "089c80b7813dc21548635f1731b0233542d4280394af04c9d4ad198613484d3a",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "ce7214fe534b441f4587cb20752a9cb1a1c9c83fcd6121f086ec65acb85533ea": {
+      "url": null,
+      "bytes": 7249292,
+      "lines": 5183,
+      "gzip_bytes": null,
+      "cutId": "ffea77de5a9b591aa4e1d4ac7c6bb25bcf084d7c9c35e9a7d4b800665660a2de",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

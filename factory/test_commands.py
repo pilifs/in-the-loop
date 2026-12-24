@@ -116,13 +116,14 @@ class Jobs(unittest.TestCase):
         activity = [{"name": "a", "running": False, "needs": "sign in again"},
                     {"name": "b", "running": True, "workspace": "w", "started": LONG}]
         briefs = {"queue": [], "deadLetter": [], "needsAPerson": [{"run": "a", "reason": "sign in"}]}
-        with (mock.patch.object(queue, "view", return_value=briefs), mock.patch.object(jobs, "view", return_value=view),
+        with (mock.patch.object(queue, "view", return_value=briefs), mock.patch.object(jobs, "view", return_value=view) as report,
               mock.patch.object(changes, "line", return_value={"last": None, "maintenance": {"state": None}}),
               mock.patch("factory.services.backup.known", return_value=["itl-20200102T030405Z.tar.zst"]) as copies,
               mock.patch("factory.services.dark_run.known", return_value=None) as beside,
               mock.patch("factory.services.dark_run.given", return_value=[]) as given,
               mock.patch.object(runs, "known", return_value=activity) as known):
             answer = now.now()
+            report.assert_called_once_with(for_now=True)
             known.assert_called_once_with()
             self.assertFalse([s for s in answer.lines if s.startswith("Dark run")])
             given.side_effect = PermissionError("cannot read control")
@@ -161,11 +162,13 @@ class Jobs(unittest.TestCase):
             view.return_value = {"snapshot": {"views": {}}, "runner": {"atWork": False}, "jobs": [{**row, "steps": [no_path]}]}
             answer = jobs.show("j")
             self.assertTrue(view.call_args.kwargs["with_steps"])
+            self.assertFalse(view.call_args.kwargs["for_now"])
             self.assertEqual(answer.data["steps"], [no_path])
             self.assertIn("  step prove: failed, exit 1", answer.lines)
             self.assertFalse(any("log:" in line for line in answer.lines))
             jobs.listing()
             self.assertFalse(view.call_args.kwargs["with_steps"])
+            self.assertFalse(view.call_args.kwargs["for_now"])
         with mock.patch.object(jobs, "view", side_effect=AssertionError("an unknown state needs no look at the queue")):
             for state in ("blokced", "collected", ""):
                 with self.assertRaisesRegex(jobs.Refused, "no state of an open job. Choose .*blocked, .*finished"):
