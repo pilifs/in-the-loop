@@ -1,0 +1,91 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+  "status": "open",
+  "title": "MAT-V materialized view strategy",
+  "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.358"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-24T17:09:09.187Z",
+  "ended": "2026-12-24T18:07:26.069Z",
+  "duration_seconds": 3497,
+  "stats": {
+    "turns": 3,
+    "api_calls": 41,
+    "tool_calls": 84,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 248145,
+    "usage": {
+      "input_tokens": 86,
+      "output_tokens": 61563,
+      "cache_read_input_tokens": 7286987,
+      "cache_creation_input_tokens": 226594
+    }
+  },
+  "tools": {
+    "Bash": 78,
+    "TaskStop": 2,
+    "ToolSearch": 2,
+    "Monitor": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "~/.cache/in-the-loop/reports/mat-view-review-2026-12-24.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-24T17:09:09.187Z",
+      "ended": "2026-12-24T18:07:26.069Z",
+      "turns": 3,
+      "api_calls": 41,
+      "usage": {
+        "input_tokens": 86,
+        "output_tokens": 61563,
+        "cache_read_input_tokens": 7286987,
+        "cache_creation_input_tokens": 226594
+      },
+      "peak_context_tokens": 248145
+    }
+  ],
+  "log": {
+    "sha256": "ef6ae48e05f2c1c7aaf42980ae6a703ed72b46f9dabcbcd5e07ac83ee5271c16",
+    "bytes": 602779,
+    "lines": 560,
+    "gzip_bytes": null,
+    "cutId": "73af139339fbedc67f63ac9feae63595f3a71ec45141903911252783115781a4",
+    "generation": 1,
+    "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "wtnlnuruyvokyspmtqwssnlmktkopktw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read each test helper once in the cost inventory",
+      "body": "The estimate and the lint of the test inventory walked a helper function again for every test that reaches it, and the lint parsed each Python test file three times. A function's calls are now kept with its parsed file, and the lint uses the parsed file again unless a tier tag has to change. Nothing is saved between runs, so the lint stays a fresh check.\n\nBoth commands also run without Python's garbage collector, which went through the syntax trees many times and again at the exit, although all of them stay in use. This applies only when the commands are started from the command line.\n\nMeasured under the same load with the files already in memory: lint 31.9 s before and 10.8 s after, estimate 24.2 s and 9.4 s. The estimate has the same bytes. The tag edits of all 335 Python test files are the same with the recorded, altered and missing rows. Old and new code gave the same rows on random trees. The check before a commit passed with 44 of 44 tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ef6ae48e05f2c1c7aaf42980ae6a703ed72b46f9dabcbcd5e07ac83ee5271c16"
+    }
+  ],
+  "logs": {
+    "ef6ae48e05f2c1c7aaf42980ae6a703ed72b46f9dabcbcd5e07ac83ee5271c16": {
+      "url": null,
+      "bytes": 602779,
+      "lines": 560,
+      "gzip_bytes": null,
+      "cutId": "73af139339fbedc67f63ac9feae63595f3a71ec45141903911252783115781a4",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-mat-view-review"
+}

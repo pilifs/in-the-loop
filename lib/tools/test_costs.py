@@ -38,6 +38,7 @@ import argparse
 import atexit
 import contextlib
 import functools
+import gc
 import hashlib
 import importlib
 import json
@@ -1983,4 +1984,11 @@ if __name__ == "__main__":
         import factory_launch
         if sys.argv[1:2] != ["shadow"]:
             factory_launch.join(ROOT)
+    if sys.argv[1:2] in (["estimate"], ["lint"]):
+        # These read the syntax tree of every test once and end. All of it stays in use, so the garbage collector
+        # would go through it many times, and again at the exit, and find nothing.
+        gc.disable()
+        code = main()
+        gc.freeze()
+        sys.exit(code)
     sys.exit(main())

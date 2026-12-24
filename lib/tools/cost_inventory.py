@@ -17,6 +17,7 @@ Standard library only.
 from __future__ import annotations
 
 import ast
+import copy
 import functools
 import json
 import re
@@ -373,6 +374,7 @@ class PyModule:
         self.funcs = {n.name: n for n in body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
         self.classes = {n.name: n for n in body if isinstance(n, ast.ClassDef)}
         self.imports = {}
+        self._shows = {}
         for n in body:
             if isinstance(n, ast.Import):
                 for a in n.names:
@@ -384,6 +386,23 @@ class PyModule:
     def segment(self, node) -> str:
         """The lines of NODE's source."""
         return "\n".join(self.lines[node.lineno - 1:node.end_lineno])
+
+    def shows(self, node) -> tuple[frozenset[str], tuple[str, ...], tuple[str, ...]]:
+        """What a function here shows by itself: its PY_CALLS kinds, the names it calls on self or cls, and the plain
+        names it calls. Read once, since many tests reach the same helpers. The tree keeps its nodes, so an id stays
+        that node's."""
+        if (known := self._shows.get(id(node))) is None:
+            own, plain = {}, {}  # in the order of the source
+            for c in ast.walk(node):
+                if isinstance(c, ast.Call):
+                    f = c.func
+                    if isinstance(f, ast.Name):
+                        plain[f.id] = None
+                    elif isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) and f.value.id in ("self", "cls"):
+                        own[f.attr] = None
+            text = self.segment(node)
+            known = self._shows[id(node)] = (frozenset(k for k, rx in PY_CALLS if re.search(rx, text)), tuple(own), tuple(plain))
+        return known
 
     def module(self, dotted: str, root: Path, *, probe=None) -> "PyModule | None":
         """The repository file DOTTED names, imported as this file's directory or an ancestor up to ROOT would
@@ -513,23 +532,15 @@ def python_tests(root: Path = ROOT, files=None, *, probe=None) -> list[dict]:
         for cname, cls, mname, node, ms in python_cases(mod, root, probe=probe):
             setup = [ms[k] for k in ("setUp", "setUpClass", "tearDown", "asyncSetUp") if k in ms]
             setup += [(mod, mod.funcs[k]) for k in ("setUpModule",) if k in mod.funcs]
-            seen, todo, reach = set(), [(ms[mname][0], node), *setup], []
+            seen, todo, calls = set(), [(ms[mname][0], node), *setup], set()
             while todo:
                 m, n = todo.pop()
-                reach.append(m.segment(n))
-                for c in ast.walk(n):
-                    if isinstance(c, ast.Call):
-                        f = c.func
-                        name = f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else None
-                        if isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) and f.value.id in ("self", "cls"):
-                            target = ms.get(name)
-                        else:
-                            target = (m, m.funcs[name]) if isinstance(f, ast.Name) and name in m.funcs else None
-                        if target is not None and id(target[1]) not in seen:
-                            seen.add(id(target[1]))
-                            todo.append(target)
-            body = "\n".join(reach)
-            calls = {kind for kind, rx in PY_CALLS if re.search(rx, body)}
+                kinds, own, plain = m.shows(n)
+                calls |= kinds
+                for target in [ms[name] for name in own if name in ms] + [(m, m.funcs[name]) for name in plain if name in m.funcs]:
+                    if id(target[1]) not in seen:
+                        seen.add(id(target[1]))
+                        todo.append(target)
             if "process" not in calls:
                 calls -= PY_PROOF_CALLS
             out.append({"file": str(Path(path).resolve().relative_to(root)), "name": f"{cname}.{mname}",
@@ -571,7 +582,11 @@ def cost_decorators(src: str, rel: str, rows: dict, root: Path | None = ROOT) ->
     other, and the import of `cost` present exactly when a decorator is: (new source, test methods changed). A
     method a base class gives several TestCases takes the highest tag they ask for. REL is the file's path from the
     repository root."""
-    mod = PyModule(root / rel if root else None, src)
+    path = root / rel if root else None
+    if path and path.is_file() and path.read_text() == src:
+        mod = copy.copy(_py_module(path.resolve()))  # usually parsed already; a copy, so that `is not mod` stays as strict
+    else:
+        mod = PyModule(path, src)
     want, nodes = {}, {}
     for cname, _cls, mname, node, ms in python_cases(mod, root or ROOT):
         if ms[mname][0] is not mod:
@@ -594,7 +609,7 @@ def cost_decorators(src: str, rel: str, rows: dict, root: Path | None = ROOT) ->
     for first, n, text in sorted(edits, key=lambda e: (e[0], -e[1]), reverse=True):
         lines[first:first + n] = [text] if text else []
     src = "".join(lines)
-    tagged = any(cost_tag(n) is not None for n in ast.walk(ast.parse(src))
+    tagged = any(cost_tag(n) is not None for n in ast.walk(ast.parse(src) if edits else mod.tree)
                  if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)))
     block = COST_IMPORT_RX.search(src)
     if block and not tagged:
