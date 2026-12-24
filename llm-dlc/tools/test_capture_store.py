@@ -1032,12 +1032,16 @@ class Cuts(unittest.TestCase):
         from factory.landing import finding_numbers
         from factory.landing import writer_outputs
 
-        missing_auth = mock.Mock()
-        missing_auth.call.return_value = b""
-        self.assertIsNone(writer_projections.finding_outputs(missing_auth, "rev1", self.source.parent))
-        missing_auth.call.side_effect = WriterError("cannot read tree")
-        with self.assertRaisesRegex(WriterError, "cannot read tree"):
-            writer_projections.finding_outputs(missing_auth, "rev1", self.source.parent)
+        # A page that a commit has no use for is done. After a failed read nobody knows that.
+        for outputs in (writer_projections.finding_outputs, writer_projections.script_outputs, writer_projections.test_costs_outputs):
+            with self.subTest(outputs=outputs.__name__):
+                missing_auth = mock.Mock()
+                missing_auth.command.return_value = mock.Mock(returncode=128, stdout=b"", stderr=b"cannot read tree")
+                missing_auth.call.return_value = b""
+                self.assertIsNone(outputs(missing_auth, "rev1", self.source.parent))
+                missing_auth.call.side_effect = WriterError("cannot read tree")
+                with self.assertRaisesRegex(WriterError, "cannot read tree"):
+                    outputs(missing_auth, "rev1", self.source.parent)
 
         auth = mock.Mock()
         auth.command.return_value = mock.Mock(returncode=0, stdout=b"rev1:link.md\x00rev1:doc.md\x00")  # git grep

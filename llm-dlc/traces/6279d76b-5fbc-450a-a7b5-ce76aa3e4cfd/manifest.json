@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-24T17:36:39.102Z",
-  "duration_seconds": 148458,
+  "ended": "2026-12-24T17:37:15.392Z",
+  "duration_seconds": 148494,
   "stats": {
     "turns": 53,
-    "api_calls": 2279,
-    "tool_calls": 3571,
+    "api_calls": 2280,
+    "tool_calls": 3572,
     "tool_errors": 55,
     "compactions": 26,
     "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 4680,
-      "output_tokens": 4045176,
-      "cache_read_input_tokens": 782848652,
-      "cache_creation_input_tokens": 14272204
+      "input_tokens": 4682,
+      "output_tokens": 4046130,
+      "cache_read_input_tokens": 783336461,
+      "cache_creation_input_tokens": 14274610
     }
   },
   "tools": {
-    "Bash": 3448,
+    "Bash": 3449,
     "Read": 22,
     "Write": 20,
     "ToolSearch": 19,
@@ -426,24 +426,24 @@
     {
       "index": 26,
       "started": "2026-12-24T16:29:41.233Z",
-      "ended": "2026-12-24T17:36:39.102Z",
+      "ended": "2026-12-24T17:37:15.392Z",
       "turns": 4,
-      "api_calls": 116,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 242,
-        "output_tokens": 132295,
-        "cache_read_input_tokens": 33583748,
-        "cache_creation_input_tokens": 466260
+        "input_tokens": 244,
+        "output_tokens": 133249,
+        "cache_read_input_tokens": 34071557,
+        "cache_creation_input_tokens": 468666
       },
-      "peak_context_tokens": 487811
+      "peak_context_tokens": 490217
     }
   ],
   "log": {
-    "sha256": "f06d50a571d1748bd3d935f040d8d0b987d7ef804352d489b239c2eff857fc10",
-    "bytes": 32386504,
-    "lines": 24455,
+    "sha256": "8b2b1f83d6c4d492ebf83d541f9a9463176a33c5e29849db423edee259188aaa",
+    "bytes": 32394506,
+    "lines": 24463,
     "gzip_bytes": null,
-    "cutId": "08221218b3c0ffb751dd2862d561fcf1b29d0778d90ab450dbbd39934aeeef71",
+    "cutId": "993953daec4686ddf652ccdb1fdecf1dfa6981b12ac5557ad13ce1870d44c5b6",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1613,6 +1613,14 @@
       "summary": "Render a session's pages without a log nobody may read",
       "body": "The metrics pages haven't been rendered since 22:27 UTC on 23 December. The redaction rules refused the log of one subagent (1b91236f7fa3) after a rule change, which closes it to readers. The page of its session asked for it and stopped, and all other pages with it.\n\nA withdrawn or refused log now counts for nothing. The subagent is left out and named in the page. A commit shows no work and passes it on to the next one, also if its line count is known. A session whose current log is closed keeps its page. The manifest doesn't change, and a log that is simply missing still stops the render. The page check holds the named subagents against the manifest and against what this machine knows, so that a page can't excuse its own gaps, and its cache notices a later withdrawal. AXE-R found these last two, and that a page which stays as it was has to be checked as it was.\n\nChecked with nine made-up combinations of cause and known sizes, all of which stop the older renderer, and with a real render of the stuck session in a private checkout: 13 of its 14 subagents count.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f06d50a571d1748bd3d935f040d8d0b987d7ef804352d489b239c2eff857fc10"
+    },
+    {
+      "change_id": "xtmtrzxxxovypulwmovxknwnuyoutpvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the script and test-cost pages due after a failed read",
+      "body": "Both pages asked Git first whether the commit has their program. Any failure counted as \"no such file\", and the page was settled without being made. The numbering of findings had the same mistake, which is repaired already.\n\nNow the listing of the tree, which both read anyway, answers the question, and a failed read stops the page. It stays due. The test gives all three pages a tree without the file and a read that fails; before, two of the three were settled. On the main line's tree the script inventory is byte for byte what the older function makes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8b2b1f83d6c4d492ebf83d541f9a9463176a33c5e29849db423edee259188aaa"
     }
   ],
   "logs": {
@@ -2711,6 +2719,15 @@
       "lines": 24455,
       "gzip_bytes": null,
       "cutId": "08221218b3c0ffb751dd2862d561fcf1b29d0778d90ab450dbbd39934aeeef71",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "8b2b1f83d6c4d492ebf83d541f9a9463176a33c5e29849db423edee259188aaa": {
+      "url": null,
+      "bytes": 32394506,
+      "lines": 24463,
+      "gzip_bytes": null,
+      "cutId": "993953daec4686ddf652ccdb1fdecf1dfa6981b12ac5557ad13ce1870d44c5b6",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
