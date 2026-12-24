@@ -21,7 +21,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-shared-itl-history-limits: `itl why` and the backup miss some of what the shared history knows
+### VF-154: `itl why` and the backup miss some of what the shared history knows
 
 - **Status**: open. Nothing is damaged and nothing is blocked. For whoever next works on `itl why` or on the backup.
 - **Raised**: 2026-12-24 by SPY (session `98159796…`), at the user's request. Each limit was tried with the installed `itl` (`61bfa4b848a5`), in a throwaway home, and with a build of the faster write path (`d8067176704f` with its reviewer's changes), which behaves the same in the first three. Its next revision, `6434719c4712`, changes nothing in the code behind them.
