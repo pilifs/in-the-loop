@@ -28,6 +28,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -252,20 +253,22 @@ class Published:
     keeps what is asked for, and later answers from that alone."""
 
     def __init__(self, folder: Path):
-        self.door, self.known, self.failed = os.environ.get("ITL_READINESS_DOOR"), {}, False
+        self.door, self.folder, self.known, self.failed = os.environ.get("ITL_READINESS_DOOR"), folder, {}, False
         if not self.door:
             raise Problem("the published JARs come with a job's readiness: python3 factory result check CASE")
-        self.folder = Path(tempfile.mkdtemp(prefix="central-", dir=folder))    # this check's own, so that the next one asks again
+        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
     def file(self, path: str) -> Path | None:
         place = self.folder / path
         if not place.is_file():
             try:
-                with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(self.door + urllib.parse.quote(path), timeout=1800) as answer:
+                with self.opener.open(self.door + urllib.parse.quote(path), timeout=1800) as answer:
                     data = answer.read()
             except OSError as error:
-                if getattr(error, "code", None) in (404, 410):
-                    return None
+                if isinstance(error, urllib.error.HTTPError):
+                    error.close()
+                    if error.code in (404, 410):
+                        return None
                 self.failed = True
                 raise Problem(f"Maven Central did not give {path}: {error}") from None
             place.parent.mkdir(parents=True, exist_ok=True)
@@ -473,7 +476,13 @@ def parsed(named: str) -> tuple[str, str]:
 
 def fetch(root: Path, folder: Path, cases: list[str]) -> int:
     """Choose the releases and lay their JARs in FOLDER. A case that can't be checked says why, and the others go on."""
-    chosen, published = {}, Published(folder)
+    # A retry needs its own version lists and final answer from the door. Only share downloads within one check.
+    with tempfile.TemporaryDirectory(prefix="central-", dir=folder) as scratch:
+        return choose(root, folder, cases, Published(Path(scratch)))
+
+
+def choose(root: Path, folder: Path, cases: list[str], published: Published) -> int:
+    chosen = {}
     for case, job in map(parsed, cases):
         run_folder(root, case, job)    # without its records nothing could be prepared, and nobody would notice
         chosen[case] = answer = {}

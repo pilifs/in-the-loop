@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-24T00:43:46.885Z",
-  "duration_seconds": 182254,
+  "ended": "2026-12-24T00:45:24.196Z",
+  "duration_seconds": 182351,
   "stats": {
     "turns": 13,
-    "api_calls": 2496,
-    "tool_calls": 5024,
+    "api_calls": 2509,
+    "tool_calls": 5049,
     "tool_errors": 57,
     "compactions": 7,
     "peak_context_tokens": 550457,
     "usage": {
-      "input_tokens": 3721709,
-      "output_tokens": 838845,
-      "cache_read_input_tokens": 679906704,
+      "input_tokens": 3732361,
+      "output_tokens": 840626,
+      "cache_read_input_tokens": 681150000,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2467,
-    "Bash": 2375,
-    "apply_patch": 171,
+    "exec": 2480,
+    "Bash": 2386,
+    "apply_patch": 172,
     "sleep": 8,
     "send_message_to_user_async": 3
   },
@@ -316,24 +316,24 @@
     {
       "index": 7,
       "started": "2026-12-24T00:37:58.515Z",
-      "ended": "2026-12-24T00:43:46.885Z",
+      "ended": "2026-12-24T00:45:24.196Z",
       "turns": 0,
-      "api_calls": 41,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 88232,
-        "output_tokens": 11358,
-        "cache_read_input_tokens": 2687627,
+        "input_tokens": 98884,
+        "output_tokens": 13139,
+        "cache_read_input_tokens": 3930923,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 91056
+      "peak_context_tokens": 101526
     }
   ],
   "log": {
-    "sha256": "daa4e4a20a5ba3b22a35015f796145979c6c40e1a947bd90da3067cff61e0a44",
-    "bytes": 27033402,
-    "lines": 20711,
+    "sha256": "4938c06a77c67c34a2acf9661b28ccc51ba717e7f9b827a142144f13814a093f",
+    "bytes": 27140264,
+    "lines": 20817,
     "gzip_bytes": null,
-    "cutId": "44b1ff6d3195b6532b48c5df2c1bb47feca3b20094098864deda76ca0c170c71",
+    "cutId": "67dc11e4e5fb2f3fbbcc8cdfef90a3f33032d8575489df46dc86ce8e5c56080f",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -690,6 +690,14 @@
       "summary": "Keep resolver inputs with the selected requester",
       "body": "Two consumers can request the same operation from the same revision and use different collector inputs. Select the first matching requester's pins even if it has none, so a sibling cannot supply an unrelated result or staged review.\n\nA two-job fixture reproduced the wrong selection. Five combinations of revisions and inputs now match the selected consumer. All 1,709 quick tests and 77 replays passed. The inventory and links are clean.",
       "log_sha256": "daa4e4a20a5ba3b22a35015f796145979c6c40e1a947bd90da3067cff61e0a44"
+    },
+    {
+      "change_id": "zkmwwsvzyvrruyqnwrtwqkxuykuvxsou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release temporary downloads after each release check",
+      "body": "Keep staged JARs for the comparison and discard duplicate downloads when selection finishes, including on a failed final check. Reuse one opener during the check and close error responses promptly.\n\nThe retry fixture saw the next release, retained usable JARs and refused an incomplete final response. All nine release tests including the isolated job passed. The quick run passed 1,579 tests with all 77 replays. Checked the inventory and guide links.",
+      "log_sha256": "4938c06a77c67c34a2acf9661b28ccc51ba717e7f9b827a142144f13814a093f"
     }
   ],
   "logs": {
@@ -1086,6 +1094,15 @@
       "lines": 20711,
       "gzip_bytes": null,
       "cutId": "44b1ff6d3195b6532b48c5df2c1bb47feca3b20094098864deda76ca0c170c71",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "4938c06a77c67c34a2acf9661b28ccc51ba717e7f9b827a142144f13814a093f": {
+      "url": null,
+      "bytes": 27140264,
+      "lines": 20817,
+      "gzip_bytes": null,
+      "cutId": "67dc11e4e5fb2f3fbbcc8cdfef90a3f33032d8575489df46dc86ce8e5c56080f",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }

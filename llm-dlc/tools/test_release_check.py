@@ -147,6 +147,29 @@ class OnAMachine(unittest.TestCase):
                 rc.job(self.root, ["./" + CASE])
             self.assertNotIn("acme", str(caught.exception))
 
+    def test_a_retry_reads_its_own_versions_and_needs_a_new_final_answer(self):
+        source = {"plan": {"url": "https://github.com/acme/tool/pull/7"}, "held": ([], []),
+                  "entries": {"pins": [{"file": "tool-1.1-SNAPSHOT.jar", "own": True}]}}
+        self.write(CASE + "/runs/first/observations.json", {})
+        folder = self.root / "out"
+        folder.mkdir()
+        with (mock.patch.object(rc, "tested", return_value=source), contextlib.redirect_stdout(io.StringIO()),
+              mock.patch.dict(os.environ, ITL_READINESS_DOOR="http://local.invalid/"),
+              mock.patch.object(rc.urllib.request, "build_opener") as opener):
+            for version in ("1.1.1", "1.1.2"):
+                index = f"<versions><version>{version}</version></versions>"
+                opener.return_value.open.side_effect = [io.BytesIO(index.encode()), io.BytesIO(b"jar"), io.BytesIO(b"<project/>")]
+                self.assertEqual(rc.fetch(self.root, folder, [CASE + "@first"]), 0)
+                attempt = rc.load(folder / rc.CHOSEN)[CASE]["attempts"][0]
+                self.assertEqual(attempt["release"], version)
+                self.assertEqual((folder / attempt["paths"]["pins"][0]).read_bytes(), b"jar")
+            missing = rc.urllib.error.HTTPError("http://local.invalid/", 404, "missing", {}, io.BytesIO())
+            opener.return_value.open.side_effect = [io.BytesIO(index.encode()), io.BytesIO(b"jar"), missing]
+            with self.assertRaisesRegex(Problem, "did not answer"):
+                rc.fetch(self.root, folder, [CASE + "@first"])
+        self.assertFalse(list(folder.glob("central-*")))
+        self.assertTrue(missing.closed)
+
 
 CODE = ("factory", "llm-dlc/tools/factory", "llm-dlc/tools/release_check.py", "llm-dlc/tools/held_results.py", "llm-dlc/tools/cache_files.py",
         "examples/tools/targets")
