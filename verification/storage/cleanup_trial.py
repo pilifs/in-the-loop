@@ -45,6 +45,13 @@ def inventory(root):
 class Rehearsal(fixture.Export):
     durable = True
 
+    def setUp(self):
+        # The sandbox makes TMPDIR an isolated /tmp. The volume guard requires
+        # dedicated disk storage, so put both fixtures in the disposable job export.
+        if os.environ.get("VERIFY_JOB_ID"):
+            self.scratch = Path.cwd()
+        super().setUp()
+
     def runTest(self):
         n = self.count
         for i in range(n):

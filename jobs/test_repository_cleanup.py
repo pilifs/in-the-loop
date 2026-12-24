@@ -60,6 +60,7 @@ class Watching(unittest.TestCase):
 
 class Export(unittest.TestCase):
     durable = False   # The queued storage trial exercises real fsync and journal backup.
+    scratch = None
 
     def git(self, *args):
         return subprocess.check_output(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
@@ -71,7 +72,7 @@ class Export(unittest.TestCase):
 
     def setUp(self):
         stack = self.enterContext(contextlib.ExitStack())
-        base = Path(stack.enter_context(tempfile.TemporaryDirectory())).resolve()
+        base = Path(stack.enter_context(tempfile.TemporaryDirectory(dir=self.scratch))).resolve()
         self.repo, self.state = base / "repo", base / "state"
         self.repo.mkdir()
         self.git("init", "-q")

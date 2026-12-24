@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-24T18:14:43.922Z",
-  "duration_seconds": 2588,
+  "ended": "2026-12-24T18:20:28.396Z",
+  "duration_seconds": 2932,
   "stats": {
     "turns": 3,
-    "api_calls": 190,
-    "tool_calls": 334,
+    "api_calls": 227,
+    "tool_calls": 402,
     "tool_errors": 9,
     "compactions": 0,
-    "peak_context_tokens": 216309,
+    "peak_context_tokens": 239561,
     "usage": {
-      "input_tokens": 208029,
-      "output_tokens": 59107,
-      "cache_read_input_tokens": 27012014,
+      "input_tokens": 231882,
+      "output_tokens": 68237,
+      "cache_read_input_tokens": 35453416,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 182,
-    "Bash": 135,
-    "apply_patch": 11,
+    "exec": 219,
+    "Bash": 165,
+    "apply_patch": 12,
     "wait": 5,
     "request_user_input_async": 1
   },
@@ -42,30 +42,32 @@
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/repository_source.py",
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/storage.py",
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_job_copies_until_itl.py",
-    "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_repository_cleanup.py"
+    "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_repository_cleanup.py",
+    "~/code/in-the-loop-st/jobs/test_repository_cleanup.py",
+    "~/code/in-the-loop-st/verification/storage/cleanup_trial.py"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-24T17:31:35.909Z",
-      "ended": "2026-12-24T18:14:43.922Z",
+      "ended": "2026-12-24T18:20:28.396Z",
       "turns": 3,
-      "api_calls": 190,
+      "api_calls": 227,
       "usage": {
-        "input_tokens": 208029,
-        "output_tokens": 59107,
-        "cache_read_input_tokens": 27012014,
+        "input_tokens": 231882,
+        "output_tokens": 68237,
+        "cache_read_input_tokens": 35453416,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 216309
+      "peak_context_tokens": 239561
     }
   ],
   "log": {
-    "sha256": "3fc80e7662df7c2976804d54a6f1f447754cdc028b1c078fd1d797c71499dafc",
-    "bytes": 1875559,
-    "lines": 1508,
+    "sha256": "3c7cacddd215c87d273c8d6a079a6cef2a65b3d5ec194bc7fe854b2767a34d58",
+    "bytes": 2083764,
+    "lines": 1823,
     "gzip_bytes": null,
-    "cutId": "075a7d5c571cb6ac18b52ad7bd71f35b5b6a92ae8868c0eae3579fdd5975eb3e",
+    "cutId": "fd01db36352dd470c230803338f9f6eb25ef6c5df1fb6f00b4595f4942edf774",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -102,6 +104,14 @@
       "summary": "Rehearse full proof export recovery (verification pending)",
       "body": "Job 20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1 measures an automatic pass over a disposable 107,000-file export. It exercises streaming preparation, the real storage journal and recovery with independent file inventories, under a 12 GiB reservation. It never targets existing work allocations.\n\nThe small rehearsal restored 43 files with matching inventories. The four cleanup tests, 28 quick tests, 77 replays, guide checks and tier lint passed. Full-size timing and block counts are pending.",
       "log_sha256": "3fc80e7662df7c2976804d54a6f1f447754cdc028b1c078fd1d797c71499dafc"
+    },
+    {
+      "change_id": "lqqzsrmppkvlwpnzyyuktkkymowrqxvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the proof storage drill on disk (verification pending)",
+      "body": "Job 20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1 stopped before the trial because an isolated step has a temporary filesystem. The fixture now creates its own volume under the disposable job export. The original storage guard remains in force. The failed job is a replay of both the step error and missing output.\n\nThe small drill on a disposable job path restored 43 files with matching inventories. All 28 selected quick tests and 78 replays passed. Job 20261224-181829-measure-a-full-size-proof-export-trim-an supersedes the original measurement and exercises the full size.",
+      "log_sha256": "3c7cacddd215c87d273c8d6a079a6cef2a65b3d5ec194bc7fe854b2767a34d58"
     }
   ],
   "logs": {
@@ -138,6 +148,15 @@
       "lines": 1508,
       "gzip_bytes": null,
       "cutId": "075a7d5c571cb6ac18b52ad7bd71f35b5b6a92ae8868c0eae3579fdd5975eb3e",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "3c7cacddd215c87d273c8d6a079a6cef2a65b3d5ec194bc7fe854b2767a34d58": {
+      "url": null,
+      "bytes": 2083764,
+      "lines": 1823,
+      "gzip_bytes": null,
+      "cutId": "fd01db36352dd470c230803338f9f6eb25ef6c5df1fb6f00b4595f4942edf774",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
