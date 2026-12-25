@@ -12,29 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-25T03:53:53.920Z",
-  "duration_seconds": 32866,
+  "ended": "2026-12-25T14:31:27.601Z",
+  "duration_seconds": 71119,
   "stats": {
-    "turns": 27,
-    "api_calls": 282,
-    "tool_calls": 435,
+    "turns": 29,
+    "api_calls": 302,
+    "tool_calls": 463,
     "tool_errors": 4,
-    "compactions": 2,
+    "compactions": 3,
     "peak_context_tokens": 495607,
     "usage": {
-      "input_tokens": 626,
-      "output_tokens": 377210,
-      "cache_read_input_tokens": 82482312,
-      "cache_creation_input_tokens": 1982008
+      "input_tokens": 670,
+      "output_tokens": 390056,
+      "cache_read_input_tokens": 84889442,
+      "cache_creation_input_tokens": 2488613
     }
   },
   "tools": {
-    "Bash": 423,
+    "Bash": 450,
     "CronCreate": 3,
     "CronDelete": 3,
     "TaskStop": 2,
     "ToolSearch": 2,
     "Read": 1,
+    "Skill": 1,
     "Write": 1
   },
   "files_touched": [
@@ -72,24 +73,38 @@
     {
       "index": 2,
       "started": "2026-12-25T01:00:46.260Z",
-      "ended": "2026-12-25T03:53:53.920Z",
-      "turns": 11,
-      "api_calls": 77,
+      "ended": "2026-12-25T11:24:56.109Z",
+      "turns": 12,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 170,
-        "output_tokens": 112690,
-        "cache_read_input_tokens": 20748175,
-        "cache_creation_input_tokens": 749085
+        "input_tokens": 178,
+        "output_tokens": 114159,
+        "cache_read_input_tokens": 21603987,
+        "cache_creation_input_tokens": 1145851
       },
-      "peak_context_tokens": 415632
+      "peak_context_tokens": 418317
+    },
+    {
+      "index": 3,
+      "started": "2026-12-25T12:19:47.009Z",
+      "ended": "2026-12-25T14:31:27.601Z",
+      "turns": 1,
+      "api_calls": 17,
+      "usage": {
+        "input_tokens": 36,
+        "output_tokens": 11377,
+        "cache_read_input_tokens": 1551318,
+        "cache_creation_input_tokens": 109839
+      },
+      "peak_context_tokens": 131390
     }
   ],
   "log": {
-    "sha256": "b1cc156e8d352d2eabe7176e9c44c08ea823cd44271375252ef569a18ddcb41a",
-    "bytes": 3812422,
-    "lines": 3429,
+    "sha256": "2fbc535224999455d2d3b70733a377d69743dc22f060545950e7092cfb7ad15e",
+    "bytes": 4058274,
+    "lines": 3663,
     "gzip_bytes": null,
-    "cutId": "3048ff0d767215aa5fc32b2fda0b7a10fdff544dc4a8026b57ec5aa8f6668541",
+    "cutId": "cf95ed801c363488f423c14759c872a6be36651e36307e31db2b8950ffbf977f",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -302,6 +317,14 @@
       "summary": "Job results · 3 passed",
       "body": "3 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261225-023200-proof-03-buffers-law-u1-70c67676, 20261225-034600-proof-03-paced-laws-b2-1d753c1e, 20261225-034600-proof-03-paced-laws-b5-da46a60f. Collected by the shared verification keeper.",
       "log_sha256": "b1cc156e8d352d2eabe7176e9c44c08ea823cd44271375252ef569a18ddcb41a"
+    },
+    {
+      "change_id": "royqlwtxnkswmkyzmxznyllxwsnzypqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-checked · 9 passed",
+      "body": "Outputs applied for 9 of the 9 job(s). 20261225-130102-proof-01-checked-a5-nested-873b9f3f: passed: 2 passed step(s) in 8m19s, peak 115.5 MiB (estimated 11m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261225-130102-proof-01-checked-a6-search-50f6d883: passed: 2 passed step(s) in 1m01s, peak 133.8 MiB (estimated 3m00s, 4.0 GiB); 22 output file(s) changed Applied 22 output(s). 20261225-130102-proof-01-checked-a7-int-f5d4f96e: passed: 2 passed step(s) in 35.1s, peak 176.6 MiB (estimated 5m00s, 4.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261225-130102-proof-01-checked-a7-pairs-8aa160d3: passed: 2 passed step(s) in 4m18s, peak 597.4 MiB (estimated 7m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261225-130102-proof-01-checked-a7-points-026049b8: passed: 2 passed step(s) in 19.7s, peak 126.9 MiB (estimated 3m00s, 4.0 GiB); 26 output file(s) changed Applied 26 output(s). 20261225-130102-proof-01-checked-random-divisors-b5544cf0: passed: 1 passed step(s) in 24m21s, peak 664.0 MiB (estimated 40m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-ends-81a31c47: passed: 1 passed step(s) in 4m24s, peak 667.7 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-floats-3238f4f1: passed: 1 passed step(s) in 1m17s, peak 241.8 MiB (estimated 8m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-inputs-6fef6c4c: passed: 1 passed step(s) in 8m29s, peak 1.5 GiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "2fbc535224999455d2d3b70733a377d69743dc22f060545950e7092cfb7ad15e"
     }
   ],
   "logs": {
@@ -482,6 +505,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bda0432ed81783bef410ec300bed05a2fd16dedd274433c918da02e9aa1d6bd5",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "2fbc535224999455d2d3b70733a377d69743dc22f060545950e7092cfb7ad15e": {
+      "url": null,
+      "bytes": 4058274,
+      "lines": 3663,
+      "gzip_bytes": null,
+      "cutId": "cf95ed801c363488f423c14759c872a6be36651e36307e31db2b8950ffbf977f",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }
