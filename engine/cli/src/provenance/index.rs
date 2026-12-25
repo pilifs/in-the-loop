@@ -11,6 +11,8 @@ use std::{collections::{BTreeMap, BTreeSet, HashSet}, path::Path};
 #[derive(Deserialize, Serialize)]
 struct Cursor {
     first: String,
+    // A required field also makes older caches without line keys rebuild.
+    first_line: String,
     head: String,
     sequence: u64,
     restarted: bool,
@@ -53,7 +55,10 @@ fn add(rows: &mut Rows, position: Position, mut row: Record) -> Result<()> {
     let mut commits = BTreeSet::new();
     let candidate = row.data.candidate.clone();
     commits.extend(candidate.iter().cloned());
-    if row.kind == CommitLanded { commits.extend(row.data.line.iter().cloned()); }
+    if let (CommitLanded, Some(line)) = (row.kind, &row.data.line) {
+        commits.insert(line.clone());
+        rows.put(format!("line/{line}"), &true)?;
+    }
     if let Some(i) = row.integration.take().and_then(|v| serde_json::from_value::<Integration>(v).ok()) {
         for input in std::iter::once(i.incoming).chain(i.resolutions) {
             if let Some(c) = &candidate { rows.put(format!("select/{input}/{c}"), c)?; }
@@ -99,7 +104,8 @@ fn advance(root: &Path, head: &str, rows: &mut Rows) -> Result<()> {
         if row.kind == Kind::LandingRecordStarted {
             let restarted = cursor.is_some();
             if restarted { rows.clear()?; }
-            cursor = Some(Cursor { first: msg.id.clone(), head: msg.id, sequence: 0, restarted });
+            let first_line = row.data.line.map(|id| id.to_string()).unwrap_or_default();
+            cursor = Some(Cursor { first: msg.id.clone(), first_line, head: msg.id, sequence: 0, restarted });
         } else {
             let at = cursor.as_mut().ok_or("missing writer start")?;
             at.sequence = at.sequence.checked_add(1).ok_or("writer sequence overflow")?;
@@ -158,9 +164,26 @@ fn indexed(root: &Path, head: &str, wanted: &HashSet<&str>, windows: bool) -> Re
 
 pub(super) fn read(root: &Path, wanted: &HashSet<&str>, windows: bool) -> Result<(Vec<Message>, bool)> {
     let Some(head) = git::landing_head(root)? else { return Ok((vec![], false)); };
-    if let Ok(records) = indexed(root, &head, wanted, windows) { return Ok(records); }
+    at(root, &head, wanted, windows)
+}
+
+/// Reuse the report's original pin when a new source names a contributing commit.
+pub(super) fn at(root: &Path, head: &str, wanted: &HashSet<&str>, windows: bool) -> Result<(Vec<Message>, bool)> {
+    if let Ok(records) = indexed(root, head, wanted, windows) { return Ok(records); }
     // A busy or unavailable cache still permits a bounded, direct view.
     // Never advance the pin or fall back to a stale checkpoint here.
-    let (records, older) = git::landing_suffix(root, &head, None)?;
+    let (records, older) = git::landing_suffix(root, head, None)?;
     Ok((records, older.is_some()))
+}
+
+/// Match exact line positions only in the generation selected by this
+/// report. Do not walk through a previous landing to find a review.
+pub(super) fn boundaries<'a>(root: &Path, head: &str, ids: impl Iterator<Item=&'a String>) -> Result<BTreeSet<String>> {
+    let rows = Rows::open(&directory(root, true)?, "writer-v1")?;
+    let cursor = rows.cursor.as_ref().filter(|c| c.head == head).ok_or("writer pin unavailable")?;
+    let mut stops = BTreeSet::from([cursor.first_line.clone()]);
+    for id in ids {
+        if rows.get::<bool>(&format!("line/{id}"))? == Some(true) { stops.insert(id.clone()); }
+    }
+    Ok(stops)
 }

@@ -4,6 +4,8 @@
 mod changed;
 pub use changed::{changed_files, ChangedFile};
 mod nearest;
+mod ranges;
+pub use ranges::{outside, ranges};
 
 use crate::Commit;
 use std::env;

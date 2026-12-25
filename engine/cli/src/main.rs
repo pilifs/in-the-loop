@@ -156,6 +156,7 @@ const HELP: &str = "itl  ·  local agent history
   itl why [REV] [--tools] [--json]  Show the sessions that a commit names, what is linked to it, and how it came to land
                                     if this repository has a shared journal, see itl work
   itl why [REV] --origins [--json]  Inspect recorded turns, attempts and integration for this commit
+  itl why [REV] --collaboration    Show review ranges, later changes, advice and merge coverage
   itl why [REV] --json=v2 [--tools]  Pin writer, shared and private provenance in one report
   itl why FULL_ID --as-of REPORT    Replay a saved v2 answer in this repository
   itl why [REV] --changed           Look for outputs matching files changed since each parent
@@ -431,7 +432,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 [rev, "--changed"] if !rev.starts_with('-') => (*rev, Search::Changed),
                 ["--file", path] => ("HEAD", Search::File(path)),
                 [rev, "--file", path] if !rev.starts_with('-') => (*rev, Search::File(path)),
-                args if args.iter().any(|word| matches!(*word, "--json=v2" | "--as-of")) => {
+                args if args.iter().any(|word| matches!(*word, "--json=v2" | "--as-of" | "--collaboration")) => {
                     if selection.historical() { return Err("use --as-of for v2 provenance".into()); }
                     return provenance::live::run(args);
                 }

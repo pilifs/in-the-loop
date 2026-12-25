@@ -335,7 +335,8 @@ A live report defaults to HEAD. It includes Git tree and parents when available,
 ordered tool starts through each observed commit call, including its turn and launch. Later results do not
 extend that interval. Shared events identify the source journal, ID and sequence. A matching copy of a
 writer event adds evidence to the original row. A conflicting copy stays separate and gets a gap.
-The empty `reviews` and `contributions` arrays are reserved for later evidence. They cannot rule out a review.
+The [collaboration fields](#see-who-reviewed-a-change) use the same shared position. A later review
+can change the live answer without changing the earlier snapshot.
 
 `calls` follows commands that the shared journal recorded from a native session. A queued start is `pending`
 and has no inspectable event yet. Once normal capture files it, the next live query shows it once as `recorded`.
@@ -354,6 +355,45 @@ a different repository and damaged report input. A valid report with gaps succee
 
 Use [Events.provenance()](../python/events.md#pin-a-commit-report) in Python. The existing `--json`,
 `--at` and `--offline` commands keep their single-journal behavior.
+
+### See who reviewed a change
+
+Run `itl why REV --collaboration` for the pair history of a commit. Omit `REV` for HEAD.
+Use `itl why REV --json=v2` to save the same evidence with the rest of the private report.
+To read the earlier answer after work continues, run `itl why FULL_ID --collaboration --as-of REPORT`.
+Snapshots from before collaboration was recorded still replay as JSON.
+
+A review line gives the reviewer, round, phase, recorded state, shared sequence, event and full `base..head`.
+The base is excluded. An interior commit can be in a reviewed range without being the head.
+A `reviewed` report records completion. The pair events carry no approval verdict. For the report itself,
+follow the event ID in the shared journal. This reader never opens reports, releases advice or reads note text.
+
+* `coverage.review` says `reviewed`, `in reviewed range`, `not on record`, `unverified` or `unavailable`.
+  “Not on record” is limited to the pair events available here. The reader cannot account for a review
+  communicated elsewhere. A missing shared journal or an unreadable source leaves a gap in the evidence.
+* `reviews` records verified ranges and their relationship to this commit. Each row identifies the
+  assignment, session, report digest, any matching worker handoffs, and the recorded call if available.
+  Look up that session and call in `calls` for a pending start or a confirmed turn. A `working` status alone gives no coverage.
+  `review_activity` preserves blocked and incomplete reports. `review_history` keeps separate ranges in the
+  same round, including earlier objects after a line move. Identical patches never transfer a review.
+* `changes` lists the commits added after a reviewed head, which are still `uncovered` and which later
+  reports cover them. `followups` follows recorded descendants from an earlier commit. Parallel work
+  on a sibling branch is separate. Before the next worker handoff, the reader looks back up to 128
+  commits for a reviewed head, stopping at recorded writer baselines and landings. Either side of
+  a merge can carry the earlier review. `merges` checks each intermediate merge, recorded resolution and the writer's generated
+  merge independently. A reviewed incoming parent alone leaves the resolution open. A merge without
+  a recorded resolution has an unknown resolution method.
+* `advice` links the suggestion, delivery boundary, offer and decision by their IDs. The revision
+  discussed can differ from the one a decision names. An unscoped decision describes the assignment.
+  A held suggestion alone discloses nothing. `contributions` uses exact writer preparations to distinguish
+  reviewer and worker changes. An accepted fix requires the worker to adopt the reviewer's own prepared revision.
+  `corrections` links an adoption or adaptation to a later preparation by the recipient on the same ancestry.
+  These are recorded decisions and preparations. Whether the edit satisfies the suggestion is a human judgment.
+
+The reader uses existing [pair events](../../factory/pairs.md#review-and-handoff), checks assignments and
+report references, then verifies [local Git ranges](../adapters/README.md#local-history). It does not import
+review verdicts from case reviews or infer coverage from commit messages, time, or workspace moves.
+Look for a review gap when Git history is incomplete or a lookup exceeds its budget.
 
 ### Let a commit name its session
 

@@ -7,7 +7,7 @@ enables all three by default.
 
 | Feature | Interface | Runtime |
 | --- | --- | --- |
-| `git` | `git::root`, `git::resolve`, `git::log`, `git::merged`, `git::messages`, `git::file`, `git::changed_files` | Unix and Git 2.43 or later |
+| `git` | `git::root`, `git::resolve`, `git::log`, `git::merged`, `git::ranges`, `git::messages`, `git::file`, `git::changed_files` | Unix and Git 2.43 or later |
 | `jj` | `jj::resolve` | Includes `git` and requires an existing colocated jj repository |
 | `harness` | `harness::kind`, `harness::run`, `harness::run_with_env`, `harness::run_with_stdout` | Single-threaded Linux process, `libc` |
 
@@ -24,6 +24,15 @@ no link to an agent.
 
 `git::merged` returns a commit and, if it is a merge, the commits that it brings in. `git::messages` reads the
 messages of given commits and when each was made. A message says whatever its author wrote.
+
+`git::ranges` verifies up to 256 pairs of full IDs at a time, in input order.
+A successful result lists every commit reachable from the head and outside the base history,
+parents before children. The base must be an ancestor. The reader uses local parent IDs only
+and never fetches. A missing endpoint, incomplete walk, unrelated base or exhausted budget
+leaves that range unresolved. One range can hold 4,096 commits and one batch up to 16,384.
+A failed combined walk is retried in smaller batches so one very large branch cannot hide
+a short independent range. `git::outside` lists up to 128 candidate ancestors outside known landed
+histories. Only a verified range establishes membership for [commit reviews](../cli/README.md#see-who-reviewed-a-change).
 
 For an explicit content comparison, `git::file` takes the resolved commit ID,
 a literal repository-relative path and a byte limit. It checks the tree entry

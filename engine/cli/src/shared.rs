@@ -107,7 +107,7 @@ pub(crate) struct Snapshot {
     pub more: usize,
 }
 
-pub(crate) fn snapshot(commit: &Oid) -> Result<Option<Snapshot>> {
+pub(crate) fn snapshot<T>(commit: &Oid, extra: impl FnOnce(&Present, &work::View, &str) -> T) -> Result<Option<(Snapshot, T)>> {
     let shared = match Shared::find(false) {
         Shared::Here(shared) => shared,
         Shared::Absent => return Ok(None),
@@ -115,7 +115,8 @@ pub(crate) fn snapshot(commit: &Oid) -> Result<Option<Snapshot>> {
     };
     let (answer, _) = shared.read(|draft, view| {
         let Told { events, more, .. } = story(draft, &commit.to_string())?;
-        Ok(Snapshot { id: shared.id().to_owned(), head: view.head().to_owned(), count: view.count(), end: view.end(), events, more })
+        let snapshot = Snapshot { id: shared.id().to_owned(), head: view.head().to_owned(), count: view.count(), end: view.end(), events, more };
+        Ok((snapshot, extra(draft, view, shared.id())))
     }).map_err(|error| Trouble::from(error.fault))?;
     Ok(Some(answer))
 }
@@ -245,10 +246,13 @@ fn wanted(events: &[Shown]) -> HashMap<Id, (&str, HashSet<Id>)> {
     wanted
 }
 
-pub(crate) fn pending_in(root: &std::path::Path, events: &[Shown], streams: &[String]) -> hooks::Pending {
-    let targets = wanted(events);
+pub(crate) fn pending_in(root: &std::path::Path, targets: &BTreeMap<(Id, Id), String>, streams: &[String]) -> hooks::Pending {
     if targets.is_empty() { return hooks::Pending::default(); }
-    hooks::Queues::registered(root, streams).pending(&targets)
+    let mut wanted = HashMap::new();
+    for (&(session, call), name) in targets {
+        wanted.entry(session).or_insert_with(|| (name.as_str(), HashSet::new())).1.insert(call);
+    }
+    hooks::Queues::registered(root, streams).pending(&wanted)
 }
 
 /// Other checkouts of this repository can have a durable record or just a
