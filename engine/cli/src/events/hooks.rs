@@ -12,7 +12,7 @@ mod codex;
 mod pending;
 pub(crate) use pending::{Pending, Queues};
 pub(crate) use caller::{asker, caller, Asker, Caller};
-pub(super) use caller::caller_process;
+pub(super) use caller::{caller_process, parents};
 
 use super::{identity, stage, unpack, visit, Event, Events};
 use crate::{observed, Result};

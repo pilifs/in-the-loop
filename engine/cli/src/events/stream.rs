@@ -183,6 +183,19 @@ impl Format {
     }
 }
 
+// Parse exactly as an import, but do not create or modify a declaration.
+pub(super) fn worker_events(client: &str, invocation: Id, bytes: &[u8]) -> Result<Vec<Event>> {
+    let format = match client {
+        "opencode" => Format::OpenCodeWorker,
+        "pi" => Format::PiWorker,
+        _ => return Err("unsupported worker".into()),
+    };
+    let (_, source, mut stream) = format.stream();
+    let mut root = event(source, invocation.to_string(), "TurnImported", invocation);
+    root.data.insert("basis".into(), "declared".into());
+    stream.parse(root, invocation, bytes, MAX_RECORDS - 2)
+}
+
 enum Stream {
     Claude(claude::Parser),
     Codex(codex::Parser),

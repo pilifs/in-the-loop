@@ -46,6 +46,7 @@ fn object(report: &Value, out: &mut impl Write) -> Result<()> {
         write!(out, "Maker      {} {}  ·  {}", name(&caller["client"]), short(&caller["session"]), name(&caller["basis"]))?;
         if caller["call"].is_string() { write!(out, "  ·  call {}", short(&caller["call"]))?; }
         writeln!(out)?;
+        if caller["basis"] == "worker-checkpoint" { worker(caller, out)?; }
         for turn in rows(&origin["turns"]) { writeln!(out, "  Turn     {}", short(turn))?; }
     }
     if !known { writeln!(out, "Maker      not on record")?; }
@@ -142,7 +143,28 @@ fn changes(report: &Value, out: &mut impl Write) -> Result<()> {
     Ok(())
 }
 
+fn worker(caller: &Value, out: &mut impl Write) -> Result<()> {
+    writeln!(out, "  Worker   {}  ·  attempt {}  ·  checkpoint {}", short(&caller["launch"]),
+        short(&caller["attempt"]), short(&caller["checkpoint"]))?;
+    writeln!(out, "  Tool     {} → {}  ·  {}", short(&caller["call"]), short(&caller["finish"]), name(&caller["status"]))?;
+    Ok(())
+}
+
+fn submissions(report: &Value, out: &mut impl Write) -> Result<()> {
+    writeln!(out, "{}  ·  worker submissions", report["job"].as_str().unwrap_or_default())?;
+    if rows(&report["submissions"]).is_empty() { writeln!(out, "Submitter  not on record")?; }
+    for row in rows(&report["submissions"]) {
+        let caller = &row["caller"];
+        writeln!(out, "Submitter  {} {}  ·  turn {}  ·  {}  ·  submission {}", name(&caller["client"]),
+            short(&caller["session"]), short(&caller["turn"]), name(&row["action"]), short(&row["submission"]))?;
+        worker(caller, out)?;
+    }
+    for gap in rows(&report["gaps"]) { writeln!(out, "  Gap      {}", name(&gap["reason"]))?; }
+    Ok(())
+}
+
 pub(crate) fn print(report: &Value, out: &mut impl Write) -> Result<()> {
+    if report["job"].is_string() { return submissions(report, out); }
     writeln!(out, "{}  ·  collaboration", oid(&report["commit"]))?;
     if report["snapshot"]["rules"].as_u64().unwrap_or(0) >= 3 { object(report, out)?; }
     reviews(report, out)?;

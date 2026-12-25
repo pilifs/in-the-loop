@@ -136,11 +136,11 @@ class Follow(unittest.TestCase):
                           "native-tool-unknown", "native-turn-failed", "native-turn-stopped",
                           "delivery-blocked", "runner-interrupted", "test-run-verified-retry",
                           "plan-operation-blocked", "queue-transition", "review-java", "admission-refused"])
-        self.assertEqual(json.loads(self.output.read_bytes())["policy"]["builtin"], "v5")
-        # Reusing a v4 cursor would miss earlier Claude observations.
+        self.assertEqual(json.loads(self.output.read_bytes())["policy"]["builtin"], "v6")
+        # Reusing a v5 cursor would miss earlier OpenCode and Pi observations.
         state.pop("sha256")
         state.pop("liveStores")
-        state["policy"]["builtin"] = "v4"
+        state["policy"]["builtin"] = "v5"
         state["tags"] = []
         state["sha256"] = hashlib.sha256(json.dumps(state, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         self.output.write_text(json.dumps(state))

@@ -225,8 +225,9 @@ fn observe(args: &[&str], input: &mut impl Read) -> Result<()> {
     let process = git_process(&root, &git, args[0], action)?;
     if args == ["post-commit"] {
         let candidate = Slot::open(&root, process, false)?.consume()?;
-        let caller = Switch::of(&root, &git).is_ok_and(|s| s.is_on()).then(origin::capture)
-            .and_then(Result::ok).unwrap_or_else(|| json!({"version":1,"basis":"unavailable","gap":"unavailable"}));
+        let caller = super::worker::capture().ok().or_else(||
+            Switch::of(&root, &git).is_ok_and(|s| s.is_on()).then(origin::capture).and_then(Result::ok))
+            .unwrap_or_else(|| json!({"version":1,"basis":"unavailable","gap":"unavailable"}));
         return observations::commit(&root, &candidate, caller);
     }
     const LIMIT: u64 = 1024 * 1024;

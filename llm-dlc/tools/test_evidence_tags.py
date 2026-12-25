@@ -68,6 +68,27 @@ class Tags(unittest.TestCase):
             self.assertEqual(tags.update(new, later), advanced)
         self.assertEqual(tags.update(self.folder / "fresh.json", later), advanced)
 
+    def test_opencode_and_pi_streams_distinguish_tool_failures_from_cancellation(self):
+        for source in ("opencode-stream", "pi-stream"):
+            with self.subTest(source=source):
+                history = Snapshot(
+                    [event(1, source, "ToolFinished", status="failed"),
+                     event(2, source, "ToolFinished", status="cancelled", exit=130),
+                     event(3, source, "ToolFinished", exit=2)],
+                    [event(4, source, "ToolCaptureFailed"),
+                     event(5, source, "ToolFinished", status="completed", exit=0),
+                     event(6, source, "ToolFinished", exit=True),
+                     event(7, source, "ToolStarted", status="failed"),
+                     event(8, source + "-other", "ToolFinished", status="failed"),
+                     dict(event(9, source, "ToolFinished", status="failed"), version=2)])
+                path = self.folder / (source + ".json")
+                tags.update(path, [history.at(self.folder, group=1)])
+                state = tags.update(path, [history.at(self.folder)])
+                self.assertEqual([(t["event"], t["origin"], t["tag"]) for t in state["tags"]],
+                                 [(f"{i:032x}", "builtin", label) for i, label in enumerate(
+                                     ("tool-failed", "tool-cancelled", "tool-failed", "capture-failed"), 1)])
+                self.assertEqual(state, tags.update(self.folder / (source + "-fresh.json"), [history.at(self.folder)]))
+
     def test_rule_callback_and_standin_are_isolated_from_each_other_and_private_data(self):
         rule = self.folder / "rules.json"
         rule.write_text(json.dumps({"schema": "itl-tag-rules/v1", "rules": [

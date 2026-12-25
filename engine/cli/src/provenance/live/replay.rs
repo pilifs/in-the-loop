@@ -8,9 +8,9 @@ use std::io::Write;
 
 const MAX: u64 = 16 << 20;
 
-fn check(root: &Path, report: &Value, pins: Pins, commit: &Oid) -> Result<()> {
+fn check(root: &Path, report: &Value, pins: Pins, commit: Option<&Oid>) -> Result<()> {
     if let Some(object) = report["git"].as_object() {
-        let id = commit.to_string();
+        let id = commit.ok_or("unexpected Git object")?.to_string();
         let got = git::resolve(root, &id)?;
         if got.id != id || object["tree"] != git::tree(root, &id)? || object["parents"] != serde_json::json!(got.parents) {
             return Err("commit facts changed".into());
@@ -38,7 +38,7 @@ fn check(root: &Path, report: &Value, pins: Pins, commit: &Oid) -> Result<()> {
         let store = Lookup::registered(root, &stream)?.ok_or("private journal unavailable")?;
         if store.revision(&head.sha256)?.as_ref() != Some(&head) { return Err("journal boundary unavailable".into()); }
         if active.peek().is_some() {
-            let current = links::current(&cache::directory(root, false)?, &store, &stream, commit)?;
+            let current = links::current(&cache::directory(root, false)?, &store, &stream, commit.ok_or("unexpected commit assertion")?)?;
             if active.any(|old| !current.iter().any(|now| now.id == old.id && now.withdrawn_by.is_none())) {
                 return Err("assertions withheld after withdrawal".into());
             }
@@ -47,12 +47,13 @@ fn check(root: &Path, report: &Value, pins: Pins, commit: &Oid) -> Result<()> {
     Ok(())
 }
 
-fn replay(root: &Path, revision: &str, path: &str, tools: bool, text: bool) -> Result<i32> {
-    let commit = Oid::try_from(revision.to_owned())?;
+fn replay(root: &Path, revision: &str, path: &str, tools: bool, text: bool, job: bool) -> Result<i32> {
+    let commit = if job { None } else { Some(Oid::try_from(revision.to_owned())?) };
     let bytes = crate::capture::read_bounded(Path::new(path), MAX)?;
     let mut report: Value = serde_json::from_slice(&bytes)?;
-    if report["schema"] != SCHEMA || report["commit"] != revision || tools && report["tools"] != true {
-        return Err("expected a matching itl-provenance/v2 snapshot for this commit".into());
+    let subject = if job { "job" } else { "commit" };
+    if report["schema"] != SCHEMA || report[subject] != revision || tools && report["tools"] != true {
+        return Err("expected a matching itl-provenance/v2 snapshot for this subject".into());
     }
     let seal = report.as_object_mut().and_then(|row| row.remove("digest")).ok_or("missing report digest")?;
     let canonical = serde_json::to_vec(&report)?;
@@ -65,7 +66,7 @@ fn replay(root: &Path, revision: &str, path: &str, tools: bool, text: bool) -> R
         eprintln!("itl: private snapshot receipt unavailable");
         return Ok(3);
     }
-    if let Err(why) = check(root, &report, pins, &commit) {
+    if let Err(why) = check(root, &report, pins, commit.as_ref()) {
         eprintln!("itl: cannot reproduce saved boundary ({why})");
         return Ok(3);
     }
@@ -78,9 +79,11 @@ fn replay(root: &Path, revision: &str, path: &str, tools: bool, text: bool) -> R
 pub(crate) fn run(args: &[&str]) -> Result<i32> {
     let (mut rev, mut tools, mut json, mut saved) = (None, false, false, None);
     let mut text = false;
+    let mut job = None;
     let mut args = args.iter().copied();
     while let Some(arg) = args.next() {
         match arg {
+            "--job" if job.is_none() => job = Some(args.next().ok_or("missing job ID")?),
             "--json=v2" if !json => json = true,
             "--collaboration" if !text => text = true,
             "--tools" if !tools => tools = true,
@@ -89,11 +92,20 @@ pub(crate) fn run(args: &[&str]) -> Result<i32> {
             _ => return Err("expected why [REV] --json=v2 [--tools] or why FULL_OID --as-of REPORT".into()),
         }
     }
+    if let Some(name) = job {
+        if rev.is_some() || tools || name.len() > 255 || !name.as_bytes().first().is_some_and(u8::is_ascii_alphanumeric)
+            || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b)) {
+            return Err("expected why --job ID [--json=v2] [--as-of REPORT]".into());
+        }
+        if !json && saved.is_none() { text = true; }
+    }
     if text && (tools || json) { return Err("choose --collaboration or --json=v2 [--tools]".into()); }
-    let at = super::location(rev.unwrap_or("HEAD"))?;
+    let at = super::locate(job.is_none().then_some(rev.unwrap_or("HEAD")))?;
     let root = &at.root;
-    if let Some(path) = saved { return replay(root, rev.ok_or("replay requires a full commit ID")?, path, tools, text); }
-    let mut report = live(&at, tools)?;
+    if let Some(path) = saved {
+        return replay(root, job.or(rev).ok_or("replay requires a full commit ID")?, path, tools, text, job.is_some());
+    }
+    let mut report = match job { Some(name) => super::workers::job(&at, name)?, None => live(&at, tools)? };
     if text { display::print(&report, &mut crate::inference::stdout())?; return Ok(0); }
     let canonical = serde_json::to_vec(&report)?;
     report["digest"] = sha256_hex(&canonical).into();

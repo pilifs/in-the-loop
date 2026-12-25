@@ -410,6 +410,46 @@ a different repository and damaged report input. A valid report with gaps succee
 Use [Events.provenance()](../python/events.md#pin-a-commit-report) in Python. The existing `--json`,
 `--at` and `--offline` commands keep their single-journal behavior.
 
+### Trace an OpenCode or Pi action
+
+Run `itl why REV --collaboration` for a commit or `itl why --job ID` for the
+worker submissions that returned a job ID. Both have a `--json=v2` view.
+A job query is separate from the history of a commit. For example, to pin
+the answer for a job and replay it later in the same repository, use
+
+```sh
+itl why --job "$job" --json=v2 > "$report"
+itl why --job "$job" --as-of "$report"
+```
+
+Keep the file private. The answer is limited to this Git store's registered
+journals. In a job report, `coverage.submitter` summarizes the verified
+`submissions`. Each row identifies the request, returned result, action
+and physical submission attempt. A reuse identifies the later request.
+It gives no credit for creating or executing the earlier job.
+
+An [offline worker](../../factory/clients/README.md#import-worker-history-into-itl)
+needs one `itl run --events` invocation per prompt. The host records an
+attempt, delivery, binding, tool start and matching finish, then confirms
+the exact running and terminal checkpoints. Its confirmation covers the
+one-turn export. Import the same bytes with `--last-turn` on the exporter
+and `--checkpoints` on the importer. An earlier multi-turn import remains
+a declaration. A declaration alone never identifies a maker or submitter.
+
+The action must independently identify the open tool. For a commit this
+requires a writer receipt or an [observed Git commit](#trace-an-ordinary-git-commit).
+A job needs a guarded submission with a matching resolution. Without the
+complete chain the answer says “not on record”. The isolated fixtures can
+only inspect their sandbox. They do not make commits or submit jobs.
+
+In JSON, look for `basis` equal to `worker-checkpoint` in a commit's
+`origins[].receipt.caller` or a job's `submissions[].caller`. The
+`launch` is the ITL invocation. `attempt` names the worker delivery.
+`turn`, `call` and `finish` name the imported root and tool pair.
+`host_start`, `host_finish` and `receipt` identify the host observations.
+`running` and `checkpoint` are the corresponding checkpoint digests.
+The report includes no native tool ID, command, prompt or reply.
+
 ### See who reviewed a change
 
 Run `itl why REV --collaboration` for the pair history of a commit. Omit `REV` for HEAD.
@@ -699,6 +739,8 @@ use `--checkpoints` after the invocation ID and supply the output of
 payload digest, turn count and tool pairs before appending. One recording
 can include several prompts and manual compactions. Each worker turn belongs
 to one invocation. A second one that contains it is refused.
+To [trace an action](#trace-an-opencode-or-pi-action), export just the
+last prompt of a verified worker attempt and keep its host observations.
 
 * OpenCode 2.6.7 `run --format json` emits the tool at completion. A
   `tool_use` gives a finish without a recorded start. A nonzero shell exit

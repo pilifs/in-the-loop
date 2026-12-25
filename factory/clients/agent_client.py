@@ -974,7 +974,7 @@ def event_observer(env, turn, n, given, argv, *, prompt=None):
         nonlocal recording
         if recording:
             try:
-                getattr(recording, method)(*args)
+                return getattr(recording, method)(*args)
             except Exception:
                 recording = None
                 print("agent_client.py: ITL observation interrupted, continuing client", file=sys.stderr)

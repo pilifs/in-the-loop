@@ -12,6 +12,7 @@ use serde_json::{json, Value};
 use std::{collections::{BTreeMap, BTreeSet}, path::{Path, PathBuf}};
 
 mod replay;
+mod workers;
 pub(crate) use replay::run;
 
 const SCHEMA: &str = "itl-provenance/v2";
@@ -182,11 +183,13 @@ pub(crate) struct Location {
     internal_owner: Option<PathBuf>,
 }
 
-pub(crate) fn location(rev: &str) -> Result<Location> {
+pub(crate) fn location(rev: &str) -> Result<Location> { locate(Some(rev)) }
+
+fn locate(rev: Option<&str>) -> Result<Location> {
     let here = std::env::current_dir()?;
     #[cfg(feature = "jj")]
     if let Some(ws) = itl_adapters::jj::workspace(&here)? {
-        let revision = ws.revision(rev)?.to_owned();
+        let revision = rev.map(|rev| ws.revision(rev)).transpose()?.unwrap_or_default().to_owned();
         let (root, internal_owner) = if ws.internal { (ws.git_dir, Some(ws.owner)) } else { (ws.owner, None) };
         return Ok(Location { root, revision, internal_owner });
     }
@@ -195,7 +198,7 @@ pub(crate) fn location(rev: &str) -> Result<Location> {
     for at in here.ancestors().take_while(|at| *at != root) {
         if at.join(".jj").try_exists()? { return Err("a jj workspace requires jj support".into()); }
     }
-    Ok(Location { root, revision: rev.into(), internal_owner: None })
+    Ok(Location { root, revision: rev.unwrap_or_default().into(), internal_owner: None })
 }
 
 fn live(at: &Location, tools: bool) -> Result<Value> {
@@ -297,7 +300,7 @@ fn live(at: &Location, tools: bool) -> Result<Value> {
             let (journal, head) = match &caller.link {
                 Link::ObservedCall(start) => (&start.journal, &start.head),
                 Link::ObservedSession { journal, head, .. } | Link::ManagedAttempt { journal, head, .. } => (journal, head),
-                Link::Unavailable => continue,
+                Link::WorkerStart(_) | Link::Unavailable => continue,
             };
             if !covered(root, &pins, journal, head) {
                 found.behind("origin", journal, "source-unverified");
@@ -315,6 +318,12 @@ fn live(at: &Location, tools: bool) -> Result<Value> {
     let result = native::explain(root, &commit, git.as_mut(), &mut origins, &mut predecessors, records, tools,
         |stream, head| covered(root, &pins, stream, head));
     for gap in result { found.gap("git", "", gap); }
+    origins.retain_mut(|row| {
+        if row["receipt"]["caller"]["basis"] != "worker-start" { return true; }
+        if workers::complete(root, &pins, row, tools).is_ok() { return true; }
+        found.gap("origin", "", "worker-link-not-on-record");
+        false
+    });
     match native::replacements(root, &commit, pins.descriptor.as_deref(), &mut predecessors) {
         Ok(pin) => pins.control = pin,
         Err(_) => found.behind("rewrite", "", "writer-mapping-unavailable"),

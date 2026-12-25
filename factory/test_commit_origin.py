@@ -19,6 +19,21 @@ from cost_tier import cost  # noqa: E402
 
 
 class Managed(unittest.TestCase):
+    def test_worker_start_is_an_action_pointer_for_the_exact_launch(self):
+        pin = dict(version=1, basis="worker-start", client="opencode", offset=8, journal="a"*64, head="b"*64,
+                   session="c"*32, launch="d"*32, attempt="e"*32, call="f"*32)
+        for change in (dict(client="codex"), dict(attempt=None), dict(offset=True), dict(tool="extra"), dict(turn="a"*32)):
+            self.assertEqual(commit_origin.checked(pin | change), commit_origin.gap("invalid-observation"))
+        env = dict(ITL_EVENT_CLI="/outside/itl", ITL_EVENT_START="1"*64, ITL_EVENT_SESSION=pin["session"],
+                   ITL_EVENT_INVOCATION=pin["launch"], ITL_EVENT_INPUT=pin["call"])
+        actor = dict(kind="unknown")
+        with (patch.dict(os.environ, env, clear=True), patch.object(commit_origin.shutil,"which",return_value="/outside/itl"),
+              patch.object(commit_origin.subprocess,"run",return_value=Mock(returncode=0,stdout=json.dumps(pin).encode()))):
+            self.assertEqual(commit_origin.observe(ROOT,actor),pin)
+            self.assertEqual(commit_origin.observe(ROOT,dict(kind="service")),commit_origin.gap("service"))
+            os.environ["ITL_EVENT_INPUT"] = "1"*32
+            self.assertEqual(commit_origin.observe(ROOT,actor),commit_origin.gap("invalid-observation"))
+
     def test_managed_capture_never_upgrades_an_attempt_to_a_call(self):
         caller = dict(version=1, basis="managed-attempt", client="codex", gap="turn-unavailable", offset=12,
                       journal="1" * 64, head="2" * 64, session="3" * 32, launch="4" * 32, start="5" * 64,

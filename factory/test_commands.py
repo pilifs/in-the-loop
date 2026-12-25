@@ -548,7 +548,7 @@ class Parity(unittest.TestCase):
                 if row["by"] != "a person, by hand":
                     file, name = re.fullmatch(r"`(\S+)` `(\w+)`", row["by"]).groups()
                     text = texts.get(file) or texts.setdefault(file, (ROOT / file).read_text())
-                    self.assertTrue(re.search(rf"^\s*(def|class|pub\(crate\) fn) {name}\b|^{name}\(\)", text, re.M), row)
+                    self.assertTrue(re.search(rf"^\s*(def|class|pub\((?:crate|super|in crate(?:::\w+)+)\) fn) {name}\b|^{name}\(\)", text, re.M), row)
         self.assertIn(f" of {sum(map(len, known.values()))} actions", parity.show().lines[0])
         with self.assertRaisesRegex(Refused, "there is no area 9. The areas are 1 "):
             parity.show("9")

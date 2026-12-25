@@ -50,7 +50,7 @@ NATIVE_TAGS = {"SessionStarted": "native-session-started", "PromptSubmitted": "n
                "CompactionFinished": "compaction-finished"}
 ADVISORY = ("declared", "agent", "diagnostic")
 CLIENTS = ("agent-client/agy", "agent-client/codex", "agent-client/claude")
-STREAMS = ("agy-stream", "codex-exec", "claude-stream")
+STREAMS = ("agy-stream", "codex-exec", "claude-stream", "opencode-stream", "pi-stream")
 
 
 class TagError(ValueError):
@@ -324,8 +324,8 @@ def update(path, histories, *, rules=None, callback=None, callback_version=None,
     for func, version in ((callback, callback_version), (agent, agent_version)):
         _require((func is None and version is None) or (callable(func) and _label(version)),
                  "each supplied tagger requires a version")
-    # The previous policy could already have advanced past Claude stdout events.
-    policy = dict(builtin="v5", loop="v1", rules=digest, callback=callback_version, agent=agent_version)
+    # A v5 cursor can already be past untagged OpenCode and Pi tool events.
+    policy = dict(builtin="v6", loop="v1", rules=digest, callback=callback_version, agent=agent_version)
     directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         info = os.fstat(directory)

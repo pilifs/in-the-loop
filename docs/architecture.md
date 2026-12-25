@@ -43,6 +43,12 @@ can preserve the complete tree while changing the parents or the range reviewed.
 recorded predecessor to inspect earlier work. Keep authorship and reviews on the objects
 their own evidence identifies.
 
+A [declared worker stream](../engine/cli/README.md#trace-an-opencode-or-pi-action)
+can be replayed against a different launch. To identify a producer, require the
+same invocation, the host's checked attempt and checkpoint, an exact linked
+tool pair and the action's independent receipt. Missing evidence leaves the
+link open even when two export summaries agree.
+
 ## A result answers the question that was checked
 
 State the claim, domain, observations and independent controls before judging an answer.

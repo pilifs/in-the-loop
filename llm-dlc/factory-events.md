@@ -612,6 +612,14 @@ no journal access. These observations cannot authorize a job, a capture or a con
 The offline `workspace-write` policy means only the disposable `work/` directory
 in the fixture workspace. The checkout and its journal stay outside that grant.
 
+For [OpenCode and Pi action evidence](../engine/cli/README.md#trace-an-opencode-or-pi-action),
+the host records a running cut per command and verifies the terminal prompt before
+acknowledging the export. A guarded append can record a `WorkerJobObserved`
+receipt only for a new submission and its resolved job under the exact open tool.
+An invocation-scoped `WorkerCheckpointObserved` receipt connects that tool to its
+imported pair. A public application event of the same name cannot stand in for
+either receipt. The context-level job reader still excludes offline selections.
+
 For Codex and agy, the [client observer](tools/client_events.py) reads tool types and outcomes from the stream
 the adapter already processes. It saves no command text, arguments, file names, prompts or replies.
 Follow a tool start with `itl events --from ID` to find its matching finish. Ambiguous IDs stay
