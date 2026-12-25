@@ -102,12 +102,13 @@ def inventory(root, data):
     return [row for row, _ in submissions(root, data)]
 
 
-def submissions(root, data):
+def submissions(root, data, only=None):
     """Scan only submissions. A broken neighbor must not interrupt dispatch. Beside each row stands the digest of its
-    text, None where that can't be read. It stays out of the row, which is shown and tells one notice from another."""
+    text, None where that can't be read. It stays out of the row, which is shown and tells one notice from another.
+    ONLY is one draft as `locate` gives it. The files of the others aren't opened then."""
     known = {e["intake"]["sourceSha256"]: e for e in queue_state.everywhere(data)
              if e.get("intake", {}).get("sourceSha256")}
-    for mode, path in paths(root):
+    for mode, path in [only] if only else paths(root):
         row, sha = {"file": str(path.relative_to(root)), "mode": mode}, None
         try:
             raw, note = inputs(path)
