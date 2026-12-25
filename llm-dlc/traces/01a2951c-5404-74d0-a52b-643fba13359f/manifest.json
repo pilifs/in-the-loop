@@ -12,32 +12,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-25T18:23:46.891Z",
-  "duration_seconds": 425024,
+  "ended": "2026-12-25T18:30:49.506Z",
+  "duration_seconds": 425447,
   "stats": {
     "turns": 95,
-    "api_calls": 6157,
-    "tool_calls": 11347,
-    "tool_errors": 130,
+    "api_calls": 6194,
+    "tool_calls": 11416,
+    "tool_errors": 132,
     "compactions": 21,
     "peak_context_tokens": 550518,
     "usage": {
-      "input_tokens": 12248299,
-      "output_tokens": 2335885,
-      "cache_read_input_tokens": 1730672373,
+      "input_tokens": 12275031,
+      "output_tokens": 2351133,
+      "cache_read_input_tokens": 1739809595,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5662,
-    "Bash": 5377,
-    "apply_patch": 80,
+    "exec": 5698,
+    "Bash": 5406,
+    "apply_patch": 83,
     "followup_task": 65,
     "sleep": 46,
     "send_message": 42,
     "spawn_agent": 41,
     "request_user_input_async": 15,
-    "send_message_to_user_async": 12,
+    "send_message_to_user_async": 13,
     "list_agents": 6,
     "wait": 1
   },
@@ -114,6 +114,7 @@
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/git_objects.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/held_results.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/hold_impact.py",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/tools/review_attention.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/review_index.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_back.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_results.py",
@@ -418,24 +419,24 @@
     {
       "index": 21,
       "started": "2026-12-25T17:07:11.178Z",
-      "ended": "2026-12-25T18:23:46.891Z",
+      "ended": "2026-12-25T18:30:49.506Z",
       "turns": 2,
-      "api_calls": 172,
+      "api_calls": 209,
       "usage": {
-        "input_tokens": 426004,
-        "output_tokens": 60605,
-        "cache_read_input_tokens": 27205302,
+        "input_tokens": 452736,
+        "output_tokens": 75853,
+        "cache_read_input_tokens": 36342524,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 235473
+      "peak_context_tokens": 261849
     }
   ],
   "log": {
-    "sha256": "7c6ced43c8aff22e7f8312acc3e6d53e2524a8cc396610ee373b1b9831249963",
-    "bytes": 81330942,
-    "lines": 48910,
+    "sha256": "f25107ef60beec11ddc451c38cbb70475bd154ba131e12c833ffe7637dc86e41",
+    "bytes": 81577646,
+    "lines": 49206,
     "gzip_bytes": null,
-    "cutId": "4b0014b3ed38d2d4be2cdc126cf4b53ea9495ec3eda2ab73f6cf31991990678e",
+    "cutId": "6b781d0cbb4d76ece214544f8a89ecdc91172dc222705b33cfb337f26a3b5618",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1992,6 +1993,14 @@
       "summary": "Keep older review gaps visible and recheck withdrawals",
       "body": "Count open warnings from other scopes separately from current attention. Explain a damaged index and reject unrecognized filters. Verify a fresh withdrawal before reading any private evidence.\n\nFocused coverage includes a new hold after refresh, withholding, scope change, count limits and an unknown schema version. Changed quick checks passed 1,784 tests across 187 targets plus 192 replays. No slow tests or real evidence.",
       "log_sha256": "7c6ced43c8aff22e7f8312acc3e6d53e2524a8cc396610ee373b1b9831249963"
+    },
+    {
+      "change_id": "ppmurtsswlwmzxpukvsxmllsostorssr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make private review reminders and batch decisions reversible",
+      "body": "Preview exact versions outside the lock. Confirm a whole group atomically, retain receipts for retries and append inverse actions for undo and redo. New risks can interrupt reminders while hold and error blockers remain visible. Serialize first-time initialization of the private inventory.\n\nVerified on stand-ins with concurrent confirmations, rollback between members, a stale batch, a restored backup, a second workspace and the quick run of 1,761 tests and 192 replays. No live policy changes or slow tests.",
+      "log_sha256": "f25107ef60beec11ddc451c38cbb70475bd154ba131e12c833ffe7637dc86e41"
     }
   ],
   "logs": {
@@ -3612,6 +3621,15 @@
       "lines": 48910,
       "gzip_bytes": null,
       "cutId": "4b0014b3ed38d2d4be2cdc126cf4b53ea9495ec3eda2ab73f6cf31991990678e",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "f25107ef60beec11ddc451c38cbb70475bd154ba131e12c833ffe7637dc86e41": {
+      "url": null,
+      "bytes": 81577646,
+      "lines": 49206,
+      "gzip_bytes": null,
+      "cutId": "6b781d0cbb4d76ece214544f8a89ecdc91172dc222705b33cfb337f26a3b5618",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

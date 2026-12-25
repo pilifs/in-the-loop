@@ -25,8 +25,11 @@ def _reviews(*, ident=None, **filters):
             if result["earlier"]:
                 lines.append(f"Earlier       {result['earlier']} open in older workspaces. Use --all --state check.")
         for item in result["items"]:
-            status = "due" if item["due"] else item["attention"]
-            words = [status] if status != "open" else []
+            words = ["due"] if item["due"] else []
+            if item["attention"] != "open":
+                words.append(item["attention"])
+            if item["newEvidence"]:
+                words.append("new evidence")
             if item["historical"]:
                 words.append("historical")
             lines.append(f"{item['id']}  {item['kind']}  " + ", ".join(words + item["observed"]))
@@ -40,6 +43,10 @@ def _reviews(*, ident=None, **filters):
                           f"References  {item['available']} of {item['targets']} indexed for context",
                           f"Reminder  {item['reminder'] or 'none'}",
                           f"Private contexts  python3 llm-dlc/tools/sync.py review inspect {item['id']} --contexts 3"]
+                for action in item["history"]:
+                    old, new = action["before"], action["after"]
+                    lines.append(f"{action['id']}  {when(action['at'])}  {action['action']}  "
+                                 f"{old['attention']} -> {new['attention']} {new['reminder'] or ''}".rstrip())
         return Answer(lines, result)
     except FileNotFoundError:
         message = "Inventory not refreshed."

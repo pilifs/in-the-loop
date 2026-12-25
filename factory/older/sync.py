@@ -130,6 +130,12 @@ Commands:
                                 verify selected references and show masked examples in a private terminal
   sync.py review inspect --session [--digest SHA]
                                 prompt privately for a session and list its indexed items and current holds
+  sync.py review snooze R12 [R31 ...] --until YYYY-MM-DD
+                                preview and confirm one local reminder group, due on that UTC date
+  sync.py review seen R12 ...   mark as seen, without approving a value or changing a hold
+  sync.py review reopen R12 ... bring items back to the due list
+  sync.py review undo A17       preview an inverse action. Undo the inverse to redo
+  sync.py review retry A17      return a confirmed action's receipt without repeating it
   sync.py review --checkpoint REV
                                 the values a checkpoint of REV is refused for that the remote does not
                                 already hold, masked, with path and blob, and the refusals no acceptance clears
@@ -2996,7 +3002,7 @@ def cmd_review(args: list[str]) -> int:
     at a terminal; an agent is sent back to ask. With `--checkpoint REV` the findings are those a checkpoint of REV
     is refused for (checkpoint.reviewable): only values new to the remote's develop and main, worked out again for
     an acceptance, never one of a kind that is never waived, and never a refusal of another sort."""
-    if args[:1] in (["refresh"], ["inspect"]):
+    if args and args[0] in ("refresh", *REVIEW_INTERACTIVE):
         from factory.older.sync_commands import inventory
         return inventory.run(services(), args)
     from factory.older.sync_commands.review import run as command
@@ -4884,12 +4890,15 @@ def help_of(cmd: str) -> str:
     return "\n".join(said)
 
 
+REVIEW_INTERACTIVE = ("inspect", "snooze", "seen", "reopen", "undo", "retry")
+
+
 def locked(cmd: str, args: list[str]) -> int:
     """Run a command under the lock that LOCKING gives it, and commit the decisions it wrote once that lock is free. With the
     writer on, a commit takes its locks itself, the writer's own first and this one after. A command that still held this
     one would wait for itself. If the commit were let through instead, it and a landing could wait for each other."""
-    if cmd == "review" and args[:1] == ["inspect"]:
-        return run(cmd, args)  # An interactive reader must not wait for input under the repository lock.
+    if cmd == "review" and args and args[0] in REVIEW_INTERACTIVE:
+        return run(cmd, args)  # Interactive review must not wait for input under the repository lock.
     if cmd == "commit":
         from factory.landing.writer_workspace import configured
         if configured(REPO):

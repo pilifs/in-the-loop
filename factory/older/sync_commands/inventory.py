@@ -251,6 +251,9 @@ def run(services: Services, args: list[str]) -> int:
     try:
         if args[0] == "inspect":
             return inspect(services, args[1:])
+        if args[0] != "refresh":
+            import review_attention
+            return review_attention.run(index.file(services.repo.REPO, services.state.STATE), args)
         if args not in (["refresh"], ["refresh", "--full"]):
             return 2
         return refresh(services, "--full" in args)
@@ -259,5 +262,5 @@ def run(services: Services, args: list[str]) -> int:
     except (EOFError, KeyboardInterrupt):
         print("Cancelled.", file=sys.stderr)
     except Exception:
-        print("Review unavailable. Check local evidence and private storage. No partial refresh was accepted.", file=sys.stderr)
+        print("Review unavailable. Check private storage and the last recorded outcome before retrying.", file=sys.stderr)
     return 1

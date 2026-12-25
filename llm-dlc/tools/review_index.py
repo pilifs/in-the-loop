@@ -16,7 +16,8 @@ import stat
 import held_results
 
 STATES = {"warning", "masked", "error", "reviewed", "approved", "check", "unresolved", "restoration eligible",
-          "published", "withdrawn", "unpublished", "resealed", "withheld", "unknown", "open", "historical", "not checked"}
+          "published", "withdrawn", "unpublished", "resealed", "withheld", "unknown", "open", "historical", "not checked",
+          "seen", "snoozed", "reopened"}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS coverage(
@@ -41,6 +42,57 @@ PRAGMA user_version=1;
 
 class Missing(Exception):
     """A lookup failed without disclosing its input."""
+
+
+def _actions(db):
+    # Part 2 databases remain readable before the first action. No alteration to the observed items table.
+    db.execute("""CREATE TABLE IF NOT EXISTS actions(
+        id TEXT PRIMARY KEY, verb TEXT, inverse TEXT, request TEXT, at TEXT, actor INTEGER)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS action_items(
+        action TEXT REFERENCES actions(id), item INTEGER REFERENCES items(id), expected INTEGER,
+        before TEXT, after TEXT, PRIMARY KEY(action,item))""")
+    db.execute("CREATE INDEX IF NOT EXISTS history ON action_items(item,expected)")
+    db.execute("""CREATE TABLE IF NOT EXISTS attention(
+        item INTEGER PRIMARY KEY REFERENCES items(id), state TEXT, reminder TEXT, urgent INTEGER)""")
+
+
+def schedule(db, item):
+    row = db.execute("SELECT state,reminder,urgent FROM attention WHERE item=?", (item,)).fetchone()
+    return tuple(row) if row else ("open", None, False)
+
+
+def _history(db, item):
+    changes = []
+    for row in db.execute("""SELECT a.id,a.at,a.verb,a.inverse,m.before,m.after FROM action_items m
+                             JOIN actions a ON m.action=a.id WHERE m.item=? ORDER BY m.expected DESC""", (item,)):
+        if (not re.fullmatch(r"A[1-9][0-9]{0,22}", row["id"]) or row["verb"] not in ("undo", "seen", "reopen", "snooze")
+                or row["inverse"] and not re.fullmatch(r"A[1-9][0-9]{0,22}", row["inverse"])):
+            raise ValueError("invalid action")
+        changes.append(dict(id=row["id"], at=datetime.fromisoformat(row["at"]).isoformat(), action=row["verb"],
+                            undoOf=row["inverse"], before=_setting(json.loads(row["before"])),
+                            after=_setting(json.loads(row["after"]))))
+    return changes
+
+
+def _setting(setting):
+    mode, reminder, urgent = setting
+    if mode not in ("open", "reopened", "seen", "snoozed") or bool(reminder) != (mode == "snoozed"):
+        raise ValueError("invalid schedule")
+    return dict(attention=mode, reminder=datetime.strptime(reminder, "%Y-%m-%d").date().isoformat() if reminder else None,
+                newEvidence=bool(urgent))
+
+
+def _alert(previous, current, gaps):
+    """Repeating a cumulative snapshot is ordinary. Only a changed risk interrupts a reminder."""
+    if not previous:
+        return False
+    if (set(current["delivery"]) - set(previous["delivery"])) & {"published", "resealed", "withdrawn", "withheld"}:
+        return True
+    if previous["available"] and not current["available"] and (gaps.get("damaged") or gaps.get("missing")
+            or current["historical"] and not gaps.get("older") and not current["earlierCheck"]):
+        return True
+    return (not current["historical"] and (current["policy"] != previous["policy"] or
+            bool((set(current["observed"]) - set(previous["observed"])) & {"error", "warning"})))
 
 
 def now():
@@ -94,15 +146,20 @@ def connect(path, *, write=False, create=False):
         db.execute("PRAGMA foreign_keys=ON")
         if writable:
             db.execute("PRAGMA secure_delete=ON")
-        version = db.execute("PRAGMA user_version").fetchone()[0]
-        if create and version == 0 and not db.execute("SELECT 1 FROM sqlite_schema").fetchone():
-            db.executescript("BEGIN IMMEDIATE;\n" + SCHEMA + "COMMIT;")
-        elif version == 0 and not db.execute("SELECT 1 FROM sqlite_schema").fetchone():
-            raise FileNotFoundError
-        elif version != 1:
-            raise Missing("Unsupported review index. Use a compatible reader.")
         with db:
             db.execute("BEGIN IMMEDIATE" if writable else "BEGIN")
+            # Concurrent first refreshes must inspect schema and version in the same transaction.
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            if version == 0 and not db.execute("SELECT 1 FROM sqlite_schema").fetchone():
+                if not create:
+                    raise FileNotFoundError
+                for statement in SCHEMA.split(";"):
+                    if statement.strip():
+                        db.execute(statement)
+            elif version != 1:
+                raise Missing("Unsupported review index. Use a compatible reader.")
+            if writable:
+                _actions(db)
             yield db
     finally:
         db.close()
@@ -184,6 +241,8 @@ def replace(db, workspace, namespace, at, observations, omissions, stamp, cold, 
                                                           historical=True, policy=["not checked"], earlierCheck=None)
         result = json.dumps(facts, sort_keys=True)
         if result != item["facts"]:
+            if item["facts"] and _alert(json.loads(item["facts"]), facts, omissions):
+                db.execute("UPDATE attention SET urgent=1 WHERE item=?", (item["id"],))
             db.execute("UPDATE items SET facts=?,version=version+1 WHERE id=?", (result, item["id"]))
     db.execute("INSERT OR REPLACE INTO coverage VALUES(?,?,?,?,?,?)",
                (workspace, at, len(observations), json.dumps(omissions), stamp, cold))
@@ -216,7 +275,7 @@ def for_session(db, sid, sha=None):
     return [f"R{n}" for n, in db.execute(sql + " ORDER BY item", args)]
 
 
-def describe(item):
+def describe(item, setting=None):
     facts = json.loads(item["facts"])
     earlier = facts.pop("earlierCheck", None)
     if earlier:
@@ -233,9 +292,12 @@ def describe(item):
             type(facts[k]) is not int or facts[k] < 0 for k in ("sessions", "snapshots", "targets", "available")
     ) or type(facts["historical"]) is not bool:
         raise ValueError("bad report")
-    due = bool(set(facts["policy"]) & {"check", "restoration eligible"})
+    timing = _setting(setting or ("open", None, False))
+    due = (timing["newEvidence"] or timing["attention"] == "reopened" or
+           bool(timing["reminder"] and timing["reminder"] <= now()[:10]) or
+           bool(timing["attention"] == "open" and set(facts["policy"]) & {"check", "restoration eligible"}))
     return dict(id=f"R{item['id']}", kind=item["kind"], first=item["first"], last=item["last"],
-                due=due, attention="open", reminder=None, earlierCheck=earlier, **facts)
+                due=due, earlierCheck=earlier, history=[], **timing, **facts)
 
 
 def read(root, *, ident=None, include_all=False, kind=None, state=None, due=False, limit=20):
@@ -253,14 +315,17 @@ def read(root, *, ident=None, include_all=False, kind=None, state=None, due=Fals
         coverage = dict(at=latest["at"], here=here, targets=int(latest["targets"]), cold=bool(latest["cold"]),
                         workspaces=db.execute("SELECT count(*) FROM coverage").fetchone()[0],
                         stale=not here or latest["stamp"] != stamp(root, path), omissions=gaps)
+        actions = db.execute("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='attention'").fetchone()
         if ident:
             row = resolve(db, ident)
-            item = describe(row)
+            item = describe(row, schedule(db, row["id"]) if actions else None)
+            item["history"] = _history(db, row["id"]) if actions else []
             return dict(coverage=coverage, items=[item], count=1)
         results = []
         earlier = 0
+        settings = {n: (s, d, u) for n, s, d, u in db.execute("SELECT * FROM attention")} if actions else {}
         for row in db.execute("SELECT * FROM items" + (" WHERE kind=?" if kind else ""), (kind,) if kind else ()):
-            item = describe(row)
+            item = describe(row, settings.get(row["id"]))
             earlier += bool(item["earlierCheck"])
             states = {*item["observed"], *item["policy"], *item["delivery"], item["attention"]}
             if include_all:
@@ -271,7 +336,8 @@ def read(root, *, ident=None, include_all=False, kind=None, state=None, due=Fals
                 states.add("historical")
             if state and state not in states:
                 continue
-            if (due or not (include_all or state or kind)) and not item["due"]:
+            error = "error" in item["observed"] and "check" in item["policy"]
+            if (due or not (include_all or state or kind or error)) and not item["due"]:
                 continue
             results.append(item)
         results.sort(key=lambda x: (not x["due"], x["first"], x["id"]))

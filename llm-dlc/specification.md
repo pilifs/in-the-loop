@@ -358,6 +358,11 @@ in one transaction. Workspaces share review numbers. The index keeps source refe
 decision states and available delivery evidence. It excludes values, masks, reasons and excerpts. A repeated
 snapshot can include the same text as an earlier one. Publication checks never read this index.
 
+Attention belongs to the person. The preview releases its locks before confirmation. One local transaction
+checks every selected version and records the prior and requested schedule, actor, time and action number.
+Undo records the inverse and can itself be undone. A new warning, missing evidence, changed policy or a
+new indication of prior exposure can bring an item back before its date. No reminder confers approval.
+
 `python3 factory redaction impact [--rev REV]` checks only hold coverage against local `origin/develop` and
 `origin/main`. It includes every merge parent, counts each distinct path and blob pair once and reports
 the first affected step on the first-parent line. It never fetches or authorizes a push. A later checkpoint
