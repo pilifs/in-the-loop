@@ -1,0 +1,41 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "01a2adab-dde9-7d93-b725-4f462a191226",
+  "source": {"log_sha256":"e10a8a28b0977e1ff1583eb9830961944446e8b1254cfdd42d5f4a643323d159","log_lines":774,"redaction_policy":12},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":2,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":0,"peak_context_tokens":183232,"api_calls":96,"tool_calls":177,"input_tokens":174571,"output_tokens":47704,"thinking_tokens":4997,"cache_read_tokens":12023959,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":8.114314,"uncached_usd":99.4964,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":1807348,"agent_ms":1246687,"model_ms":1191469,"tool_ms":138642,"busy_ms":1246687,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gpt-6.3-astra","api_calls":96,"tool_calls":177,"input_tokens":174571,"output_tokens":47704,"thinking_tokens":4997,"cache_read_tokens":12023959,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":8.114314,"uncached_usd":99.4964,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"max","api_calls":96,"tool_calls":177,"input_tokens":174571,"output_tokens":47704,"thinking_tokens":4997,"cache_read_tokens":12023959,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":8.114314,"uncached_usd":99.4964,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"exec","calls":94,"errors":0,"no_result":0,"total_ms":77049,"median_ms":360,"max_ms":5668,"result_chars":400392},
+    {"name":"Bash","calls":83,"errors":0,"no_result":0,"total_ms":116722,"median_ms":1,"max_ms":24454,"result_chars":564372}
+  ],
+  "by_bash_family": [
+    {"family":"mkdir","calls":83,"errors":0,"no_result":0,"total_ms":116722,"median_ms":1,"max_ms":24454,"result_chars":564372}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-25","api_calls":96,"tool_calls":177,"input_tokens":174571,"output_tokens":47704,"thinking_tokens":4997,"cache_read_tokens":12023959,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":8.114314,"uncached_usd":99.4964,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-25T14:48:22.027Z","ended":"2026-12-25T15:18:29.081Z","prompts":2,"peak_context_tokens":183232,"api_calls":96,"tool_calls":177,"input_tokens":174571,"output_tokens":47704,"thinking_tokens":4997,"cache_read_tokens":12023959,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":8.114314,"uncached_usd":99.4964,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"yutqkmzlklmtttnyukkltlqntnsxmnro","summary":"Record the brief queue's handover","log_sha256":"e10a8a28b0977e1ff1583eb9830961944446e8b1254cfdd42d5f4a643323d159","log_lines":774,"log_bytes":1454920,"log_gzip_bytes":270524,"ts":"2026-12-25T15:18:29.260Z","api_calls":96,"tool_calls":177,"input_tokens":174571,"output_tokens":47704,"thinking_tokens":4997,"cache_read_tokens":12023959,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":8.114314,"uncached_usd":99.4964,"unpriced_calls":0,"prompts":2,"agent_ms":1246687,"tool_errors":0}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-25T14:48:22.027Z","end":"2026-12-25T15:06:51.640Z","line":14,"window":0,"commit":0,"chars":305,"text":"Extract all the info you can from the current proof-01 and proof-03 briefs (commits, scratch folders, decisions, etc.) I suspect there may be bugs introduced in the checker from them, and I would lik…","api_calls":95,"tool_calls":177,"input_tokens":174183,"output_tokens":40950,"thinking_tokens":4462,"cache_read_tokens":11841115,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":7.767912,"uncached_usd":97.760384,"unpriced_calls":0,"tool_errors":0,"models":["gpt-6.3-astra"],"agent_ms":1109613,"model_ms":1054395,"tool_ms":138642,"busy_ms":1109613,"peak_context_tokens":182847,"efforts":["max"],"by_model":[{"model":"gpt-6.3-astra","api_calls":95,"usd":7.767912}]},
+    {"index":1,"kind":"human","ts":"2026-12-25T15:16:12.007Z","end":"2026-12-25T15:18:29.081Z","line":765,"window":0,"commit":0,"chars":86,"text":"Put all this into a single message (with full paths to files) I can pass to a reviewer","api_calls":1,"tool_calls":0,"input_tokens":388,"output_tokens":6754,"thinking_tokens":535,"cache_read_tokens":182844,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.346402,"uncached_usd":1.736016,"unpriced_calls":0,"tool_errors":0,"models":["gpt-6.3-astra"],"agent_ms":137074,"model_ms":137074,"tool_ms":0,"busy_ms":137074,"peak_context_tokens":183232,"efforts":["max"],"by_model":[{"model":"gpt-6.3-astra","api_calls":1,"usd":0.346402}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":96,"tools":177,"bytes":104673,"sha256":"ed3eadf4bbc31cf2e9c0d864bee8a798aca441dbc580e145319878d0f4aef021"},
+  "cache_events": []
+}
