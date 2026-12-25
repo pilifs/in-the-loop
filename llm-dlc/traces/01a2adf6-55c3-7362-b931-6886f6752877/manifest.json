@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T18:36:20.854Z",
-  "duration_seconds": 8848,
+  "ended": "2026-12-25T18:37:26.875Z",
+  "duration_seconds": 8914,
   "stats": {
     "turns": 6,
-    "api_calls": 789,
-    "tool_calls": 1498,
+    "api_calls": 795,
+    "tool_calls": 1510,
     "tool_errors": 27,
     "compactions": 3,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1462309,
-      "output_tokens": 230269,
-      "cache_read_input_tokens": 204531553,
+      "input_tokens": 1467121,
+      "output_tokens": 231743,
+      "cache_read_input_tokens": 206060851,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 781,
-    "Bash": 681,
+    "exec": 787,
+    "Bash": 687,
     "apply_patch": 36
   },
   "files_touched": [
@@ -103,24 +103,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:59:19.005Z",
-      "ended": "2026-12-25T18:36:20.854Z",
+      "ended": "2026-12-25T18:37:26.875Z",
       "turns": 2,
-      "api_calls": 145,
+      "api_calls": 151,
       "usage": {
-        "input_tokens": 244374,
-        "output_tokens": 43285,
-        "cache_read_input_tokens": 24578066,
+        "input_tokens": 249186,
+        "output_tokens": 44759,
+        "cache_read_input_tokens": 26107364,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 252444
+      "peak_context_tokens": 257174
     }
   ],
   "log": {
-    "sha256": "1f4f93ff482fff4c95e29cd832257e1d3adac973d07b698a8fff7e4b3083c100",
-    "bytes": 11807658,
-    "lines": 6363,
+    "sha256": "dda5626c7acb60b87a0f37f66f8a92b7896e69baf6f4e03b0d939198405d2c8e",
+    "bytes": 11854225,
+    "lines": 6418,
     "gzip_bytes": null,
-    "cutId": "c333643fb53bf753c2e9709d56fd718a2cf782518fe104b3454a1e542248621e",
+    "cutId": "4658341e35cb58b9c87c8e43c4b81ed824c232f06ebca36644850b64a7e4d894",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -373,6 +373,14 @@
       "summary": "Distinguish signed zero in JVM equivalence harnesses",
       "body": "Canonicalize floating-point observations before comparing them, including array elements, record components and fields. Keep NaN agreement and leave explicit user result relations alone. Render the same comparison in the Java view.\n\nThe generated harness test checks both conversions in bytecode. Checked the Java witnesses, compilation, harness generation, the Python quick selection, inventory lint, links and saved replays. The paired executions follow in the queue.",
       "log_sha256": "1f4f93ff482fff4c95e29cd832257e1d3adac973d07b698a8fff7e4b3083c100"
+    },
+    {
+      "change_id": "rlomuolrsumpsmxnztvtqmwwwvtpnqxl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read large counterexample lengths from a satisfied solver",
+      "body": "Use the bounded SAT query when shortening a witness that exceeds the reporting limit. The arithmetic engine can provide a separate snapshot without a current SAT model. The old code aborted at a bound of 100000 and reported a stale length at the maximum bound.\n\nThe Java control crosses the threshold at length 70001. Checked the JVM, test compilation, quick Python checks, inventory lint and saved replays. The queued CLI regression requires exit 1 with the same open verdict and length at both bounds.",
+      "log_sha256": "dda5626c7acb60b87a0f37f66f8a92b7896e69baf6f4e03b0d939198405d2c8e"
     }
   ],
   "logs": {
@@ -652,6 +660,15 @@
       "lines": 6363,
       "gzip_bytes": null,
       "cutId": "c333643fb53bf753c2e9709d56fd718a2cf782518fe104b3454a1e542248621e",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "dda5626c7acb60b87a0f37f66f8a92b7896e69baf6f4e03b0d939198405d2c8e": {
+      "url": null,
+      "bytes": 11854225,
+      "lines": 6418,
+      "gzip_bytes": null,
+      "cutId": "4658341e35cb58b9c87c8e43c4b81ed824c232f06ebca36644850b64a7e4d894",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }

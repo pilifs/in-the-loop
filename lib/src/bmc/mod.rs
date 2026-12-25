@@ -2761,7 +2761,9 @@ impl<'a> Engine<'a> {
                 if found[n] >> k & 1 == 0 {
                     continue;
                 }
-                if self.within(&assumptions, SHORTER)? == Some(true) {
+                // eval reads the SAT model. A successful arithmetic probe only
+                // supplies a snapshot and can leave the solver unsatisfied.
+                if self.by_solver(&assumptions, SHORTER)? == Some(true) {
                     found = lengths.iter().map(|length| self.b.eval(length)).collect();
                 } else {
                     assumptions.pop();

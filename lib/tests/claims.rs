@@ -2229,3 +2229,24 @@ fn the_default_charset_is_not_a_constant() {
         }
     }
 }
+
+/// Exercise the process boundary. A read from a SAT solver without a current
+/// model used to abort the whole process, losing every outcome in the batch.
+#[test]
+fn oversized_witnesses_are_reported_without_reading_an_unset_model() {
+    jvmcontract::tool_tier!();
+    let Some(c) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(c).arg("claims.LongWitness").status().unwrap().success());
+    for bound in ["100000", "2147483647"] {
+        let out = Command::new(env!("CARGO_BIN_EXE_jvmcontract"))
+            .args(["prove", "claims.LongWitness#a1", "--engine", "native", "--json", "--assert", "result == 0",
+                   "--timeout", "20", "--max-array-length", bound, "--classes"])
+            .arg(c).output().unwrap();
+        assert_eq!(out.status.code(), Some(1), "{}", String::from_utf8_lossy(&out.stderr));
+        let rows: Vec<serde_json::Value> = serde_json::from_slice(&out.stdout).unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0]["verdict"], "unverifiable");
+        let reason = rows[0]["problem"].as_str().unwrap();
+        assert!(reason.starts_with(bmc::TOO_LONG) && reason.contains("One has arrays of 70001 elements"), "{reason}");
+    }
+}
