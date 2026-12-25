@@ -1910,6 +1910,22 @@
       "log_sha256": "98a82a9a5146d8522198386ebb87f7fa053d981d89ba860d26bfbfb84000355b"
     },
     {
+      "change_id": "ovpovzwtktqqpmzrsqquzlktnynuotyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give isolated Rust jobs the toolchain they declare",
+      "body": "The runner found a rustup launcher before masking its home. Resolve the installed toolchain during preparation, provide public crates.io downloads read-only and give Cargo private unpacking space. Include declared Java tools and the verification TLC jar. Preserve explicit readiness inputs and report missing Rust tools before launching a step.\n\nReplayed the failed timing job through command assembly. A tiny offline Cargo test passed through the runner with both network policies and both project lockfiles resolved offline. All 1,322 selected quick tests and 190 saved cases passed.",
+      "log_sha256": "9cf02f45bf889ffe2c7cb4e6d6960538fde119fea568a0b4cd3f0e628c801e52"
+    },
+    {
+      "change_id": "optostqvptqnuwwrzzzkrqmyrqzsqswp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Provide Java to isolated job steps independently of Rust",
+      "body": "Select one runner installation for the Java commands a job declares. Bind it read-only and provide the Java runtime for verification jobs that require the TLC jar. Preserve the separate views for readiness and service jobs. A job with no Rust requirement never consults rustup or receives the Cargo cache.\n\nThe recorded schedule job and nine other fast cases cover selection, rejection and isolation. Disposable jobs compiled and ran Java, detected jdk.jdi and started TLC help. Both Rust smoke checks still passed. All 1,331 selected quick tests and 190 saved replay cases passed.",
+      "log_sha256": "01cfe0153f3d35624024b27dfa83e226fa1a42f6af0fdc9897c5c40bcea4e718"
+    },
+    {
       "change_id": "prtukznqnzsyromxtnzzksukvpntqvun",
       "commit_id": null,
       "immutable": false,
@@ -1933,6 +1949,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "8a6f1ab27915294eefa92259fbd6b565916f28d90ce5040a6012149f299b1716",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "01cfe0153f3d35624024b27dfa83e226fa1a42f6af0fdc9897c5c40bcea4e718": {
+      "bytes": 78263599,
+      "lines": 46866,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1807ad4408ef656759049c0330467d783305c08af7e2928fba5d7053e36e4b8c",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
@@ -2320,6 +2345,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "10ed66bbc358ee24104122d2dc72fdb5e3ae86d220d455379f507bdb47466191",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "502053b1358d8227a6063024de51d5b7401a62de6fb41c724ef7ad336cf67021": {
+      "bytes": 77895090,
+      "lines": 46568,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f224f7a47012737f8616f84da7a8c5d816c1bdc389046a2b50f815ba79953360",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
@@ -2917,6 +2951,15 @@
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
+    "9cf02f45bf889ffe2c7cb4e6d6960538fde119fea568a0b4cd3f0e628c801e52": {
+      "bytes": 77835642,
+      "lines": 46472,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "872af051241d40d19d21d1b8e1e2918832d9fa0ce3aac4a4cad8dc7dfc4ff039",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
     "a03d58d45b7151fa7d8bf40b9805da1808c9359dd82c54e48d11bb26f412d1de": {
       "bytes": 27690333,
       "lines": 15814,
@@ -3166,6 +3209,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "7094c887e115413f8c0fce97cb75a0ddbe587e7955197f66797cbb09f14446d5",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "c45526197fbbf1dff725b06ac77ce6e1ad1d0ecd44de9fe63e1dcd6cc014d51d": {
+      "bytes": 78320669,
+      "lines": 46953,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "aefccccc2c9075efe0251dcbdae372b70048d70453d0403f03bb109ed7c68677",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
@@ -3481,24 +3533,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "69f1162c27f625ed9d3725e580a75d9727442c19c83d38d6abfc5bf5bf36e201",
-      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
-      "generation": 1
-    },
-    "502053b1358d8227a6063024de51d5b7401a62de6fb41c724ef7ad336cf67021": {
-      "url": null,
-      "bytes": 77895090,
-      "lines": 46568,
-      "gzip_bytes": null,
-      "cutId": "f224f7a47012737f8616f84da7a8c5d816c1bdc389046a2b50f815ba79953360",
-      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
-      "generation": 1
-    },
-    "c45526197fbbf1dff725b06ac77ce6e1ad1d0ecd44de9fe63e1dcd6cc014d51d": {
-      "url": null,
-      "bytes": 78320669,
-      "lines": 46953,
-      "gzip_bytes": null,
-      "cutId": "aefccccc2c9075efe0251dcbdae372b70048d70453d0403f03bb109ed7c68677",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
