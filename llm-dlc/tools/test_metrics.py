@@ -150,26 +150,33 @@ class Grouping(unittest.TestCase):
                    reply(at(1, 4), "a", usage(write=1000), [tool("x", command="jj log"), tool("y"), tool("z")],
                          requestStart=at(1, 1)),
                    result(at(1, 9), "x"), result(at(1, 11), "y", "Exit code 1", error=True),
-                   compact(at(2)), compact(at(3)), prompt(at(4), "/model"), prompt(at(5), "more"),
+                   prompt(at(1, 40), "again"), reply(at(1, 50), "a2", usage(read=1000), requestStart=at(1, 45)),
+                   compact(at(2)), compact(at(3)), prompt(at(4), "/model"), reply(at(4, 3), "a3", usage(read=90)),
+                   prompt(at(5), "more"),
                    reply(at(5, 1), "b", usage(write=55), model="m-new"), compact(at(6))]
         child = [reply(at(0), "first", usage(), [tool("early")]), result(at(0, 2), "early", error=True),
-                 reply(at(1, 2), "second", usage(fresh=5000), [tool("later")], model="m-b"),
+                 reply(at(1, 14), "second", usage(fresh=5000), [tool("later")], model="m-b", requestStart=at(1, 12)),
                  result(at(1, 30), "later", error=True), reply(at(5, 2), "third", usage())]
         commits = [{"change_id": k, "log_sha256": k} for k in ("a", "b", "c", "d")]
-        logs = {"a": {"lines": 1}, "b": {"lines": 1}, "c": {"withdrawn": "gone"}, "d": {"lines": 7}}
+        logs = {"a": {"lines": 1}, "b": {"lines": 1}, "c": {"withdrawn": "gone"}, "d": {"lines": 10}}
         whole = build(entries, commits, logs, [("child", child)])
-        self.assertEqual([c["commit"] for c in whole["calls"]], [3, None, None, 0, None])
-        self.assertEqual([w["api_calls"] for w in whole["windows"]], [1, 0, 1, 0])
+        self.assertEqual([c["commit"] for c in whole["calls"]], [3, 3, 3, None, None, 0, None])
+        self.assertEqual([w["api_calls"] for w in whole["windows"]], [2, 0, 2, 0])
+        first = whole["windows"][0]
+        self.assertEqual((first["started"], first["ended"]), (at(1, 1), at(1, 50)))
+        self.assertEqual(whole["commits"][3]["agent_ms"], 13_000)
+        self.assertEqual(whole["prompts"][0]["model_ms"], 3000)
         self.assertEqual(whole["prompts"][0]["tool_ms"], 7000)
 
-        # SHA-256 of the UTF-8 output saved on 1112e599380c, including field order and final newline.
+        # Digests cover the UTF-8 output, including field order and final newline. The reference
+        # metrics.py had SHA-256 64030849e835c5e22c047a5cc210782f674c3b0bf9572db3019fbd9cf39c0c86.
         bounded = metrics.bounded(whole)
         rollup = metrics.rollup([({"session_id": "s"}, bounded)], PRICING)
         for name, text, digest in (
-            ("whole", metrics.dumps(whole), "7e81c1e0b8fa70a81c352d1b263aa40bdac65125133a711e6918e4ba7418158e"),
-            ("bounded", metrics.dumps(bounded), "742abc2a34b6c5a8e5e9e1a0dade2a2d59eec139149be1cc7bef61f3fb4dd637"),
-            ("events", metrics.events(whole), "3933eaf6b4a2787c32adb596fd5dfb1b86dbf5c9d27ba6ae9131b2deb15c78ff"),
-            ("rollup", metrics.dumps(rollup), "0f5a03012eb9cbab11168a4da885159309bfb268eb069d7b0756f3575de1bdd3"),
+            ("whole", metrics.dumps(whole), "5d4eef67668ff9f18f01f5ea9418c0c9973dffe4762b8e78c2f6fc42aff3c5c1"),
+            ("bounded", metrics.dumps(bounded), "d7ffa1b6780ee8c305879a72fd7f78190164cf159259849cb1bd4a975de702af"),
+            ("events", metrics.events(whole), "b672fba38d6c1ede80ee65abc8f2ac07b27d0dcf5b2d849bf1cb66ea3d2102ce"),
+            ("rollup", metrics.dumps(rollup), "d61642d0846c91b0253a50d14385590386c8bf92144718eca4bb8307d732e069"),
         ):
             self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), digest, name)
 

@@ -5,6 +5,14 @@ and tools for every prompt. With 512 prompts, these two lists held 1,024 rows an
 Prepared revision `84c33a31951d8f36465180a02f0dd0b92181987e` visits each row once in that phase.
 The four serialized outputs matched byte for byte.
 
+The implementation commit is “Group session metrics by assigned prompt, commit and window”.
+The SHA-256 digests of `llm-dlc/tools/metrics.py` identify the measured versions across history rewrites.
+
+| Version | SHA-256 |
+| --- | --- |
+| Before | `64030849e835c5e22c047a5cc210782f674c3b0bf9572db3019fbd9cf39c0c86` |
+| After | `881d9c3940f7ff56d5a0047a77b7c47b176e9a0818cbc33d8ee4180cd8aa441f` |
+
 ## Source visits
 
 [The grouping tests](../tools/test_metrics.py) use one model call and one tool per prompt.
@@ -21,7 +29,7 @@ separately in each phase, excluding the destination table and subsequent work in
 then main calls by window. It consumes each group in source order and releases the index between phases.
 The commit table also reads prompts and tools once for counts and time. The window table reads prompts once.
 These traversals scale linearly at fixed density. Other work includes cut-point searches, interval sorting
-and cache-event analysis.
+and cache-event analysis. A large input still causes `cache_events` to scan later calls to price rereads.
 
 ## Output comparison
 
@@ -29,8 +37,14 @@ Before editing, I saved the UTF-8 whole document, bounded document, events and r
 fixture and the 512-prompt fixture. All eight files compared equal. The mixed fixture covers child calls
 before and after the first prompt, overlapping tools, an unfinished tool, a cut inside a prompt, duplicate
 cut points, a withdrawn log, empty windows, compactions, an unpriced model and work after the last commit.
-`Grouping.test_serialized_metrics_match_the_original_scans` keeps the four reference digests.
 In the order above, the mixed outputs were 11,701, 8,940, 3,726 and 4,344 bytes.
+
+Review exposed four mistakes the original fixture could miss. The expanded case has two main calls
+in one window, multiple prompts with measurable time in one commit and a child with its own model time.
+I saved its four outputs from the unchanged initial revision and compared them with the new code.
+`Grouping.test_serialized_metrics_match_the_original_scans` pins these digests for 13,082, 9,590,
+4,609 and 4,364 bytes. The test fails if a group is reversed, the first call supplies the window end,
+a commit loses the earlier prompt's time or child model time is added to the main agent's time.
 
 An additional scratch comparison used 256 seeded synthetic sessions with up to three child agents,
 repeated message blocks, out-of-order starts and overlapping tools. It included two-session rollups

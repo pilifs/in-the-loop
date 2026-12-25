@@ -260,6 +260,14 @@
       "log_sha256": "cb0bd6ce2475d2143ea91f6154e5ce6753fb0e5684a25ae072f3b49ead7f0eef"
     },
     {
+      "change_id": "xnxzxnqqzpqmxxwzluyrsoptqyrqrmsy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check call order and accumulated time in the metrics fixture",
+      "body": "Use multiple main calls per window, two timed prompts in a commit and an independently timed child. Pin the four outputs from the original metrics module and record source digests so the comparison can be verified after a history rewrite.\n\nThe expanded case detected reversed groups, wrong window ends, lost prompt time and child time charged to the parent. All 27 focused tests, 121 quick tests and 190 replays passed. Inventory lint and link checks passed.",
+      "log_sha256": "2d2392b7828c1e699a464be155dd0c3b6e9727cb906a48798f1a62517424e616"
+    },
+    {
       "change_id": "lxloqonqoyuvrxwzukquwttnrrktzzrl",
       "commit_id": null,
       "immutable": false,
@@ -337,6 +345,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "683cb7f38c3e970ca053dc9479e7de38c3ab0aeb179825e77b08113ed678108b",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "2d2392b7828c1e699a464be155dd0c3b6e9727cb906a48798f1a62517424e616": {
+      "bytes": 8479826,
+      "lines": 6064,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5a53ccc34b4100c4ac71e781fdb1d0ad123263cf756fd17a4be1ae50cde16d07",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     },
