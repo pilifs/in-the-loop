@@ -343,9 +343,12 @@ def turn_end(path: str | Path | None) -> tuple[list[dict], str | None]:
 
 
 def own_words(event: dict) -> str | None:
-    """What the agent says in a message of its stream. What the client adds there about an error of its own is not the agent's."""
+    """What the agent says in a message of its stream. A client also writes there about an error of its own. Claude Code marks
+    that message, as agent_client.turn_sign_in reads it too, and our wrapper of the other clients marks the text."""
     message = event.get("message")
-    content = message.get("content") if isinstance(message, dict) else None
+    if not isinstance(message, dict) or message.get("model") == "<synthetic>" or event.get("isApiErrorMessage") or event.get("error"):
+        return None
+    content = message.get("content")
     texts = [b.get("text") for b in content if isinstance(b, dict) and b.get("type") == "text"] if isinstance(content, list) else []
     return "\n".join(t for t in texts if isinstance(t, str) and t.strip() and not t.startswith("(the client reports:")).strip() or None
 

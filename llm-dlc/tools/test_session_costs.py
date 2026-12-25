@@ -206,9 +206,13 @@ class TheEndOfATurn(unittest.TestCase):
     def test_only_what_the_agent_says_is_its_closing_message(self):
         call = {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {}}]}}
         odd = [{"type": "assistant", "message": message} for message in (None, "text", {"content": "text"}, {"content": [None, {"type": "text"}]})]
-        error = says("(the client reports: at capacity)")
-        self.assertEqual(self.end(says("First."), says("Done.", " ", "Really."), call, error, *odd, result(1.0))[1], "Done.\nReally.")
-        self.assertEqual(self.end(call, error, {"type": "user", "message": says("No.")["message"]}), ([], None))
+        error = says("API error: at capacity")
+        clients = [says("(the client reports: at capacity)"), {**error, "isApiErrorMessage": True}, {**error, "error": "server_error"},
+                   {**error, "message": {**error["message"], "model": "<synthetic>"}}]
+        for its in clients:
+            self.assertEqual(self.end(says("First."), says("Done.", " ", "Really."), call, its, *odd, result(1.0))[1], "Done.\nReally.")
+        self.assertEqual(self.end(*clients, error)[1], "API error: at capacity", "an agent may write of errors")
+        self.assertEqual(self.end(call, *clients, {"type": "user", "message": says("No.")["message"]}), ([], None))
 
     def test_a_file_that_cannot_be_read_to_its_end_says_nothing(self):
         def halfway(*_, **__):

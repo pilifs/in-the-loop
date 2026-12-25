@@ -1280,7 +1280,7 @@ def assessment(run: Run, event: dict) -> dict:
     left = uncommitted(folder)
     client_error = (event.get("clientError") or "").strip() or None
     if client_error:  # the result event holds the client's error: the agent's own closing message is the report
-        report = closing or report
+        report = closing or ""
     queue = data.get("queue") or {}
     behind = waiting_behind(run.root, run.name)
     opened = open_domain(queue)
@@ -1304,8 +1304,9 @@ def assessment(run: Run, event: dict) -> dict:
         hint += f" {scratch} Another cycle can bring that in, a stop leaves it there."
     if client_error:
         hint += (" The client reported an error after this cycle's closing message. The cycle's commit stands and the report "
-                 "is the agent's own, so judge it as any cycle; a `continue` resumes the same session, and a client that is "
-                 "still failing stops the loop there, with nothing lost.")
+                 "is the agent's own, so judge it as any cycle;" if closing else
+                 " The client reported an error, and the agent left no message of its own. The cycle's commit stands, so judge it by that;")
+        hint += " a `continue` resumes the same session, and a client that is still failing stops the loop there, with nothing lost."
     if not opened:
         if stops:
             hint += (f" The run states its stopping point ({stops['from']}): judge the report against that, not against the "

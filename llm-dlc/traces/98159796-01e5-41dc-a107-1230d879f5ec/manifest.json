@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T19:52:18.021Z",
-  "duration_seconds": 342755,
+  "ended": "2026-12-25T19:54:09.179Z",
+  "duration_seconds": 342866,
   "stats": {
     "turns": 118,
-    "api_calls": 3110,
-    "tool_calls": 4945,
+    "api_calls": 3114,
+    "tool_calls": 4949,
     "tool_errors": 68,
     "compactions": 43,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6426,
-      "output_tokens": 7165588,
-      "cache_read_input_tokens": 1054985115,
-      "cache_creation_input_tokens": 21823917
+      "input_tokens": 6434,
+      "output_tokens": 7173897,
+      "cache_read_input_tokens": 1056842242,
+      "cache_creation_input_tokens": 21837112
     }
   },
   "tools": {
-    "Bash": 4791,
+    "Bash": 4795,
     "Write": 37,
     "Read": 31,
     "ToolSearch": 23,
@@ -684,24 +684,24 @@
     {
       "index": 43,
       "started": "2026-12-25T19:21:48.534Z",
-      "ended": "2026-12-25T19:52:18.021Z",
+      "ended": "2026-12-25T19:54:09.179Z",
       "turns": 1,
-      "api_calls": 62,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 128,
-        "output_tokens": 151714,
-        "cache_read_input_tokens": 19185276,
-        "cache_creation_input_tokens": 437589
+        "input_tokens": 136,
+        "output_tokens": 160023,
+        "cache_read_input_tokens": 21042403,
+        "cache_creation_input_tokens": 450784
       },
-      "peak_context_tokens": 459140
+      "peak_context_tokens": 472335
     }
   ],
   "log": {
-    "sha256": "a3f5486b89708fad9af1ae558ab5b00ea0e25a4c5a1bbf9b21e6d5ddbe73fe89",
-    "bytes": 45882406,
-    "lines": 38176,
+    "sha256": "479701424136a16e527973d720dc7eb2ef7a6e368088c67b934413adba195b07",
+    "bytes": 45919079,
+    "lines": 38209,
     "gzip_bytes": null,
-    "cutId": "5e55a7de472d680eb1b836c98a3878737d15c61494d81aafc290828fb338a99c",
+    "cutId": "4420f9dfc077648588b37c3f32138a397bd5b675fb7b153f6799ecfbb68d3db3",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2780,6 +2780,14 @@
       "summary": "Look at the queue after a summary that says nothing new",
       "body": "`wait` gives the watcher a summary of the run at a set interval, and leaves out one that would say nothing new. It also looks at the job queue every 30 seconds, but only in a pass without a summary. With a summary every one or two seconds each pass had one, so after the first look the queue was never looked at again. An unprinted summary now counts as a quiet pass, and the queue gets its look in the same one.\n\nA question, the end of a run, an overdue stop and a summary with news still come first. With a made-up clock and a job that finishes after 100 seconds, an interval of 1 second gave one look in five minutes and no result. Now `wait` looks every 30 seconds at any interval and tells the result at 120. All runs on record use 30 minutes, where it was seen at most one pass later. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a3f5486b89708fad9af1ae558ab5b00ea0e25a4c5a1bbf9b21e6d5ddbe73fe89"
+    },
+    {
+      "change_id": "wlrtmrqltuosxvspvwvmkxmsspmqlxkl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Don't take a client's error message for the agent's report",
+      "body": "If the client fails after a finished turn, the watcher gets the agent's last message as the report of the cycle. Claude Code writes its own error into the same stream as a message, and that one was taken for the agent's. It is marked, so the reader now leaves it out, by the same marks that the check for an expired login uses. Messages of the agent that only talk about errors stay.\n\nIf the agent left no message of its own, the report is empty and the hint says so. Before, the client's error text stood there under the words \"the report is the agent's own\".\n\nFound by sp-r in review, with a reproduction for each of the four forms. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "479701424136a16e527973d720dc7eb2ef7a6e368088c67b934413adba195b07"
     }
   ],
   "logs": {
@@ -4301,6 +4309,15 @@
       "lines": 38176,
       "gzip_bytes": null,
       "cutId": "5e55a7de472d680eb1b836c98a3878737d15c61494d81aafc290828fb338a99c",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "479701424136a16e527973d720dc7eb2ef7a6e368088c67b934413adba195b07": {
+      "url": null,
+      "bytes": 45919079,
+      "lines": 38209,
+      "gzip_bytes": null,
+      "cutId": "4420f9dfc077648588b37c3f32138a397bd5b675fb7b153f6799ecfbb68d3db3",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
