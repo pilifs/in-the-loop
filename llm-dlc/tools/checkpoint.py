@@ -461,14 +461,19 @@ def carried(s: Services, redact, oid: str, path: str, bases: list[str], strict: 
     return bool(new) and new <= known_at_bases(s, redact, path, bases, strict)
 
 
+def outgoing_commits(s, target, bases, *, first_parent=False):
+    """The checkpoint range. With first_parent, list the steps on the line from newest to oldest."""
+    r = git(s, "rev-list", *(["--first-parent"] if first_parent else []), target, "--not", *(b for b in bases if b))
+    if r.returncode:
+        raise RuntimeError(f"git rev-list: {r.stderr.decode(errors='replace').strip()[:300]}")
+    return r.stdout.decode().split()
+
+
 def outgoing(s: Services, target: str, bases: list[str]) -> tuple[list[str], list[tuple[str, int, str]]]:
     """(commits, blobs as (id, size, path)) that a push of `target` would expose and `bases` do not already hold.
     Every outgoing commit's tree is walked, merge parents included."""
     exclude = [b for b in bases if b]
-    r = git(s, "rev-list", target, "--not", *exclude)
-    if r.returncode:
-        raise RuntimeError(f"git rev-list: {r.stderr.decode(errors='replace').strip()[:300]}")
-    commits = r.stdout.decode().split()
+    commits = outgoing_commits(s, target, bases)
     listed = git(s, "rev-list", "--objects", target, "--not", *exclude, timeout=600)
     sized = git_objects.batch_check(partial(git, s), "%(objecttype) %(objectname) %(objectsize) %(rest)", listed.stdout)
     for r in (listed, sized):  # a list cut short would be scanned as the whole
@@ -497,7 +502,7 @@ def summary_max(path: str) -> int:
     return CATALOG_MAX if path.rsplit("/", 1)[-1].startswith("catalog-") else SUMMARY_MAX
 
 
-def placements(s: Services, target: str, bases: list[str]) -> list[tuple[str, str]]:
+def placements(s: Services, target: str, bases: list[str], *, strict=False) -> list[tuple[str, str]]:
     """(blob id, path) wherever an outgoing commit adds or changes a file, each pair once. `git rev-list --objects`
     names a new blob once and a blob the remote already holds never, so a path is not judged there when its content
     is not new: these are the paths themselves, read from every outgoing commit against each of its parents."""
@@ -509,12 +514,17 @@ def placements(s: Services, target: str, bases: list[str]) -> list[tuple[str, st
     found, fields, at = {}, r.stdout.split(b"\0"), 0
     while at + 1 < len(fields):
         meta = fields[at].lstrip(b"\n").split(b" ")
+        if strict and (len(meta) != 5 or not meta[0].startswith(b":") or not fields[at + 1]
+                       or not re.fullmatch(rb"[0-9a-f]{40}|[0-9a-f]{64}", meta[3])):
+            raise RuntimeError("incomplete placement record")
         if len(meta) != 5 or not meta[0].startswith(b":"):
             at += 1
             continue
         if meta[1] not in (b"160000", b"040000"):  # a submodule's commit and a tree are not blobs
             found[meta[3].decode(), fields[at + 1].decode(errors="surrogateescape")] = None
         at += 2  # the path is read with its line, so a name that begins like one is never taken for one
+    if strict and (at != len(fields) - 1 or fields[-1]):
+        raise RuntimeError("incomplete placement list")
     return list(found)
 
 

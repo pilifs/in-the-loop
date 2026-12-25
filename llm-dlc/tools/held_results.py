@@ -7,6 +7,7 @@ ends up in that agent's log.
 
     python3 llm-dlc/tools/held_results.py show                  what waits
     python3 llm-dlc/tools/held_results.py show H1               who saw it, and after Enter why it waits
+    python3 llm-dlc/tools/held_results.py show H1 --impact      also show affected paths and records locally
     python3 llm-dlc/tools/held_results.py clear H1 --why TEXT   it is no security problem: everything goes on
     python3 llm-dlc/tools/held_results.py keep H1 --why TEXT    it stays on this machine, and so do its sessions' logs
 
@@ -203,10 +204,14 @@ def turned_away(reason) -> bool:
     return isinstance(reason, str) and reason.startswith(f"candidate refused: {STOPPED} (H") and " | " not in reason
 
 
+def _blocks(row, path, free):
+    part = _part(path, row["case"])
+    return bool(part and not free(part) and not _let_go(part, row))
+
+
 def _stopped(rows, paths, free=lambda part: False) -> list[str]:
     """Why files at PATHS may not go on: they belong to a held case, and are neither FREE nor let go by a person."""
-    held = [row for row in rows if row["state"] != CLEARED and any(
-        (part := _part(path, row["case"])) and not free(part) and not _let_go(part, row) for path in paths)]
+    held = [row for row in rows if row["state"] != CLEARED and any(_blocks(row, path, free) for path in paths)]
     return [f"{STOPPED} ({_named(held)}). Only a person can let it go: "
             f"{TOOL} show {held[0]['id']}"] if held else []
 
@@ -222,14 +227,18 @@ def reasons(check):
     return asked
 
 
+def landing_stops(rows, paths):
+    """The local rule for one snapshot of holds. Kept results have fewer exceptions than waiting results."""
+    kept = _stopped([row for row in rows if row["state"] == KEPT], paths)
+    return kept or _stopped(rows, [path for path in paths if not path.startswith(experiment_results.FOLDER)], free=MEASURED.fullmatch)
+
+
 @reasons
 def before_landing(root, paths) -> list[str]:
     """Why a commit with files at PATHS may not reach the line. It names the hold, never the case or the reason. What a job
     measured may, and so may all of an experiment: the collector puts every result there at once, and refusing one would keep
     the others waiting."""
-    rows = holds(root)
-    kept = _stopped([row for row in rows if row["state"] == KEPT], paths)
-    return kept or _stopped(rows, [path for path in paths if not path.startswith(experiment_results.FOLDER)], free=MEASURED.fullmatch)
+    return landing_stops(holds(root), paths)
 
 
 @reasons
@@ -318,11 +327,11 @@ def _same_claim(root):
     return same
 
 
-def _in_record(rows, data: bytes) -> list[str]:
+def _record_stops(rows, data: bytes):
     """A job's own record repeats what its program said, so it leaves with the files it brought back or not at all."""
     # Most jobs mention no held case. A JSON escape can hide a path from a raw byte search.
     if b"\\/" not in data and b"\\u" not in data and not any(row["case"].encode() in data for row in rows):
-        return []
+        return
     record = json.loads(data)
     text = json.dumps(record, ensure_ascii=False)
     for row in rows:
@@ -330,8 +339,12 @@ def _in_record(rows, data: bytes) -> list[str]:
         if re.search(re.escape(row["case"]) + r"(?![\w.-])", text):
             brought = [output["path"] for output in record.get("outputs") or [] if _part(output["path"], row["case"])]
             if problems := _stopped([row], brought or [f"{row['case']}/runs/{record['id']}"]):
-                return problems
-    return []
+                yield row, problems
+
+
+def _in_record(rows, data: bytes) -> list[str]:
+    # Preserve the checkpoint's first refusal. The diagnostic also needs the other affected holds.
+    return next((problems for _, problems in _record_stops(rows, data)), [])
 
 
 @reasons
@@ -596,9 +609,9 @@ def reason(row) -> list[str]:
     return lines
 
 
-def show(row) -> int:
+def show(row, impact=()) -> int:
     """The reason comes only after an answer, because agents can read a normal window."""
-    print("\n".join(described(row)))
+    print("\n".join([*described(row), *impact]))
     print("\nThe reason comes next. Other agents can read a normal window, and what they read ends up in their logs.\n"
           "Go on only in your private terminal.")
     try:
@@ -616,6 +629,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("action", choices=("show", "clear", "keep"))
     parser.add_argument("id", nargs="?")
+    parser.add_argument("--impact", action="store_true", help="show ID: include private local checkpoint details")
     parser.add_argument("--why", default="")
     parser.add_argument("--session", action="append", default=[], help="keep: another session that saw it, such as the reviewer's or the watcher's")
     parser.add_argument("--may-go", action="append", default=[], metavar="PATH", help="keep: a file or folder of the case that may be published all the same")
@@ -623,6 +637,17 @@ def main(argv=None) -> int:
     try:
         if not person.at_terminal():
             raise Problem("only a person at their own terminal can do this")
+        if args.impact:
+            if args.action != "show" or not args.id:
+                raise Problem("--impact requires show and a hold number")
+            print("This shows private paths, records and session names. Use a private terminal.")
+            try:
+                if input("Press Enter alone to inspect the impact. Anything else stops. "):
+                    return 1
+            except (EOFError, KeyboardInterrupt):
+                return 1
+            import hold_impact
+            return show(*hold_impact.private_impact(ROOT, args.id))
         if args.action == "show":
             if args.id:
                 return show(_find(ROOT, args.id))

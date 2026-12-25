@@ -50,6 +50,36 @@ class Store(unittest.TestCase):
 
 
 class Holds(Store):
+    def test_explanation_shares_the_gates_and_counts_every_record_match(self):
+        import hold_impact
+
+        held.add(self.root, CASE, "private", sessions=["shared"])
+        other = CASE + "-2"
+        (self.root / other).mkdir()
+        held.add(self.root, other, "private", sessions=["shared"])
+        with self.person():
+            held.decide(self.root, "H2", held.KEPT, "private", may_go=["public"])
+        rows = held.holds(self.root)
+        paths = [CASE + "/comparison.json", CASE + "/runs/x/one", other + "/runs/y/two", other + "/public/doc"]
+        places = [(str(i), path) for i, path in enumerate(paths)]
+        text = json.dumps({"id": "example", "outputs": [{"path": p} for p in paths]}).encode()
+        detail = hold_impact.explain(rows, places + [("record", JOB)], lambda _: [text])
+        for ident, row in zip(("H1", "H2"), rows):
+            for oid, path in places:
+                self.assertEqual(bool(held.landing_stops([row], [path])), path in detail[ident].landing)
+                self.assertEqual(bool(held._stopped([row], [path])), (oid, path) in detail[ident].paths)
+            self.assertEqual(detail[ident].records, {("record", JOB)})
+        self.assertFalse(detail["H1"].landing)
+        self.assertEqual(detail["H2"].landing, {paths[2]})
+        self.assertEqual(detail["H2"].allowed, {paths[3]})
+        self.assertIn("H1", held._in_record(rows, text)[0])
+        self.assertNotIn("H2", held._in_record(rows, text)[0])
+        self.assertFalse(held._in_record(rows, json.dumps({"id": "example", "outputs": [{"path": paths[3]}]}).encode()))
+        self.assertRaises(ValueError, hold_impact.explain, rows, [("record", JOB)], lambda _: [])
+        with mock.patch.object(held, "_in_record", side_effect=AssertionError("late record check")), \
+                mock.patch.object(held, "unanswered", side_effect=AssertionError("late claim check")):
+            self.assertTrue(self.push({paths[1]: "data", JOB: "bad"}))
+
     def test_a_held_case_can_neither_land_nor_leave_and_no_refusal_says_which_it_is(self):
         self.assertEqual(held.before_landing(self.root, [CASE + "/plan.json"]), [])
         row = held.add(self.root, CASE, "a header skips the check")
@@ -483,6 +513,43 @@ class CasesAndExamples(Store):
 
 
 class Push(test_checkpoint.Sandbox):
+    @cost("tool")
+    def test_local_impact_agrees_with_the_checkpoint_without_answering_claims(self):
+        import hold_impact
+
+        self.enterContext(mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(self.root.parent / "xdg")}))
+        base = self.bootstrapped()
+        def git(*args):
+            return subprocess.check_output(["git", "-C", self.root, *args]).decode().strip()
+        for branch in ("develop", "main"):
+            git("update-ref", f"refs/remotes/origin/{branch}", base)
+        plan = CASE + "/plan.json"
+        earlier = self.commit("ordinary", {"other": "plain"})
+        self.jj("new", base)
+        self.commit("side", {plan: "one\n"})
+        side = self.commit("remove", {CASE + "/comparison.json": "{}"}, delete=[plan])
+        self.jj("new", earlier, side)
+        tip = self.commit("join")
+        git("update-ref", "refs/itl/writer/v1/line", tip)
+        held.add(self.root, CASE, "private", sessions=["participant"])
+        with mock.patch.object(held.person, "at_terminal", return_value=True):
+            held.decide(self.root, "H1", held.KEPT, "private")
+        before = git("show-ref")
+        report = hold_impact.report(self.root, compare=True)
+        self.assertEqual(git("show-ref"), before)
+        self.assertEqual((report["checkpoint"]["state"], report["checkpoint"]["earlier"]), ("blocked", 1))
+        self.assertEqual(report["checkpoint"]["total"]["atTip"], 0)
+        code, out, err = self.run_checkpoint("--dry-run", "--rev", tip)
+        self.assertEqual((code, "H1" in out, CASE in out + err), (1, True, False))
+        with mock.patch.object(held.person, "at_terminal", return_value=True):
+            held.decide(self.root, "H1", held.CLEARED, "private")
+        change = self.commit("claim", {CASE + "/review.json": json.dumps({"findings": [finding("RC-0000000001", "q")]})})
+        report = hold_impact.report(self.root, compare=True, rev=change)
+        self.assertEqual((report["checkpoint"]["state"], report["claims"]), ("no hold found", "not checked"))
+        code, out, err = self.run_checkpoint("--dry-run", "--rev", change)
+        self.assertEqual((code, "nobody has answered" in out), (1, True))
+        self.assertEqual(self.remote_ref(), base)
+
     @cost("tool")
     def test_the_real_push_and_the_check_before_landing_stop_at_a_held_case(self):
         from factory.landing import writer_checks

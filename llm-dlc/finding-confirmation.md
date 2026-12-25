@@ -57,6 +57,15 @@ machine. Only the user reads it and decides, in their private terminal, with [`h
 
 ### Before the next push
 
+Start with `python3 factory redaction list`, then `python3 factory redaction impact` for a new local comparison.
+A waiting hold pauses every public log upload for this repository. A kept hold covers its registered sessions,
+including sessions shared with a cleared hold. Private archive transfers and the runner operate independently.
+
+Use only the number in messages. In your own private terminal, `python3 llm-dlc/tools/held_results.py show H7 --impact`
+asks before showing paths, exceptions, job records and participants. Check for missing reviewers, helpers and
+watchers. Press Enter separately for the reason. A held ancestor still blocks a later revision that removed the file.
+Wait for the person’s decision or consider the earlier candidate with a full checkpoint check.
+
 What a job returned is on the line as soon as the job has finished, often before anyone has judged it. So a push asks the
 same question, and waits until somebody has answered for each claim that a job found false on the project's current code,
 or not as predicted. Do it as soon as you see the result.

@@ -11,6 +11,7 @@ from .problem import Problem
 PREFIX = "refs/itl/writer/v1/"
 LINE, JOURNAL, BASE = (PREFIX + name for name in ("line", "journal", "base"))
 CONTROL = PREFIX + "control"
+PLACES = (("the line", LINE), ("develop", "refs/remotes/origin/develop"), ("main", "refs/remotes/origin/main"))
 OID = r"(?:[0-9a-f]{40}|[0-9a-f]{64})"
 _ENCODED = json.JSONEncoder(ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False).encode
 
