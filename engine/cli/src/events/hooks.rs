@@ -633,6 +633,57 @@ pub(crate) fn during(store: &Store, session: Id, second: u64) -> Result<Option<D
     at(events, second)
 }
 
+/// The journal and event offset have been verified against the receipt.
+/// Count only this launch, agent and turn, up to the named start itself.
+pub(crate) fn through(store: &Store, marker: &super::window::Boundary) -> Result<Option<During>> {
+    let mut read = super::entries(store);
+    let (mut since, mut turn) = (None, None::<Turn>);
+    for (offset, id, cause, pin) in packs(store) {
+        if offset > marker.offset { break; }
+        if cause != marker.session { continue; }
+        let event = read(id, pin)?.event;
+        let Some(time) = event.occurred.as_ref() else { continue };
+        since.get_or_insert_with(|| time.clone());
+        if event.version != 1 || !event.inputs.starts_with(&[marker.launch])
+            || !client(&event.source).is_some_and(|c| c.name == marker.client)
+            || super::origin::handle(&event, "agent")? != marker.agent { continue; }
+        // agy reports the beginning of a turn without naming the turn.
+        // Reconstruct only up to the verified call in this launch.
+        let same = marker.turn.is_none() || super::origin::handle(&event, "turn")? == marker.turn;
+        match event.kind.as_str() {
+            "PromptSubmitted" | "TurnStarted" => {
+                turn = same.then(|| Turn { began: time.clone(), tool_calls: 0 });
+            }
+            "ToolStarted" if same => {
+                if let Some(t) = &mut turn { t.tool_calls += 1; }
+                if offset == marker.offset && id == marker.call {
+                    return Ok(since.map(|recorded_since| During { recorded_since, turn }));
+                }
+            }
+            kind if ENDS.contains(&kind) || kind == LOST => turn = None,
+            _ => (),
+        }
+    }
+    Ok(None)
+}
+
+/// Each journal already excludes turns that ended before the Git second.
+/// Two remaining candidates cannot be ordered by a whole-second timestamp,
+/// even if one was interrupted just before the other started.
+pub(crate) fn across(stores: &[&Store], session: Id, second: u64) -> Result<(Option<usize>, Option<During>)> {
+    let mut earliest: Option<String> = None;
+    let mut candidates = Vec::new();
+    for (index, store) in stores.iter().enumerate() {
+        if let Some(During { recorded_since, turn }) = during(store, session, second)? {
+            if earliest.as_ref().is_none_or(|first| recorded_since < *first) { earliest = Some(recorded_since); }
+            if let Some(turn) = turn { candidates.push((index, turn)); }
+        }
+    }
+    let selected = if candidates.len() == 1 { candidates.pop() } else { None };
+    let (index, turn) = selected.unzip();
+    Ok((index, earliest.map(|recorded_since| During { recorded_since, turn })))
+}
+
 fn at(events: impl Iterator<Item = Result<(Id, Event)>>, second: u64) -> Result<Option<During>> {
     // Git also takes dates after the year 9999. Their text does not sort like that of the times here.
     if second > 253_402_300_799 { return Ok(None); }

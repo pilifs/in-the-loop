@@ -753,13 +753,13 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
     let named = if suffix.is_empty() { named::behind(store, commit)? } else { vec![] };
     if json {
         let selected = rows.into_iter().map(|(row, _)| (row, steps[&row.id]));
-        let named = named.iter().map(|named| named.report(store)).collect();
+        let named = named.iter().map(|named| named.report()).collect();
         let report = contributions(store, &details, commit, head.as_deref(), selected, turns.as_ref(), named, shared.report(commit));
         serde_json::to_writer(&mut *out, &report)?;
         return Ok(writeln!(out)?);
     }
     let mut found = false;
-    for session in &named { session.write(store, commit, out)?; }
+    for session in &named { session.write(commit, out)?; }
     for claim in view.contributors(commit) {
         found = true;
         // itl withdraw only takes back the user's links. Name the source of any other.

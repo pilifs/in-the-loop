@@ -35,7 +35,9 @@ For evidence about who ran a commit command, use [`itl why REV --origins`](../en
 The writer asks the installed `itl events origin` once, before preparing the selected files. This can flush one batch of
 queued hook events through the caller's own tool start. If the command is unavailable, too old or takes more than two
 seconds, the commit proceeds with a gap. A lookup never retries the operation. Older receipts and existing recording
-preferences remain in force.
+preferences remain in force. A managed Codex command can identify its live attempt in the launch checkout
+through its selection, delivery and thread binding. Workspace landings record which incoming commit and
+resolutions were selected, including when the writer had to make a merge.
 
 ## Recorded job actions
 

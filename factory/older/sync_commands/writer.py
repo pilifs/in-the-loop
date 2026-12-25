@@ -87,6 +87,7 @@ def submit(
     selection=None,
     replaces=None,
     origin=None,
+    integration=None,
 ):
     candidate = full_sha(candidate)
     check = Evidence(authority, services, producer_root=producer_root)
@@ -109,6 +110,7 @@ def submit(
         selection=selection,
         replaces=replaces,
         origin=origin,
+        integration=integration,
     )
     def authorize(frozen):
         check_owners(authority, expected, candidate, phase)

@@ -12,15 +12,15 @@ The [procedure](../README.md#procedure-for-agents) says how traces are made, and
 |---|---|
 | Sessions | 718, plus 643 empty |
 | Period | 2026-10-24 14:07 UTC to 2026-12-25 11:12 UTC |
-| Prompts | 15,464 |
-| Model calls | 235,635 |
-| Tool calls | 374,121 (7,327 failed) |
-| Compactions | 1,768 |
+| Prompts | 15,467 |
+| Model calls | 236,250 |
+| Tool calls | 375,176 (7,330 failed) |
+| Compactions | 1,769 |
 | Subagents | 218 |
-| Tokens written | 167,515,463 |
-| Tokens read | 57,706,877,210 (98.8% from cache) |
-| Commits with a trace | 10,174 |
-| Log snapshots | 13,553 (139052.7 MB gzipped, 10,401 uploaded) |
+| Tokens written | 167,718,784 |
+| Tokens read | 57,902,217,961 (98.8% from cache) |
+| Commits with a trace | 10,193 |
+| Log snapshots | 13,572 (139052.7 MB gzipped, 10,401 uploaded) |
 | Rendered when `main` was | `c35673ddba71`, promotion `20261219T214416Z-c35673ddba71` |
 
 ## Sessions
@@ -733,17 +733,17 @@ Oldest first. *Elapsed* is the time from first to last message, so it includes p
 | 2026-12-24 17:08 UTC | [Tmux new window working directory](9da3a22c-e03d-40da-ab54-4879f67ce57e/summary.md) | open | 1 min | `claude-opus-5-6` | 4 | 5 | 3 | 0 | 0 | 61,088 | 1 |
 | 2026-12-24 17:09 UTC | [MAT-V materialized view strategy](1167654a-07b1-4880-bd64-40bfa24aea1f/summary.md) | open | 11 h 14 min | `claude-opus-5-6` | 103 | 603 | 771 | 13 | 5 | 519,823 | 58 |
 | 2026-12-24 17:17 UTC | [01a2a90c-8470-7a90-bf95-8dc5b2a3afe2](01a2a90c-8470-7a90-bf95-8dc5b2a3afe2/summary.md) | open | 7 h 18 min | `gpt-6.3-astra` | 8 | 376 | 702 | 11 | 0 | 406,940 | 6 |
-| 2026-12-24 17:28 UTC | [MAT-V strategic work oversight](162a5bb2-d3f8-4ec1-9831-ccbab6716ce9/summary.md) | open | 11 h 36 min | `claude-opus-5-6` | 24 | 214 | 267 | 3 | 1 | 460,141 | 24 |
+| 2026-12-24 17:28 UTC | [MAT-V strategic work oversight](162a5bb2-d3f8-4ec1-9831-ccbab6716ce9/summary.md) | open | 11 h 36 min | `claude-opus-5-6` | 24 | 214 | 267 | 3 | 1 | 460,141 | 26 |
 | 2026-12-24 17:31 UTC | [01a2a91b-323c-78b1-ae03-8e94c63bdd04](01a2a91b-323c-78b1-ae03-8e94c63bdd04/summary.md) | open | 8 h 54 min | `gpt-6.3-astra` | 8 | 558 | 1,015 | 13 | 2 | 286,693 | 5 |
 | 2026-12-24 17:32 UTC | [SET-T proof job disk usage](9885799a-bf32-45b8-a611-a1121b983774/summary.md) | open | 8 h 54 min | `claude-opus-5-6` | 21 | 163 | 279 | 6 | 2 | 379,651 | 8 |
-| 2026-12-24 18:33 UTC | [01a2a953-128c-7c01-8047-e80688a1c6af](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) | open | 7 h 31 min | `gpt-6.3-astra` | 14 | 769 | 1,456 | 34 | 1 | 550,633 | 24 |
+| 2026-12-24 18:33 UTC | [01a2a953-128c-7c01-8047-e80688a1c6af](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) | open | 7 h 31 min | `gpt-6.3-astra` | 14 | 769 | 1,456 | 34 | 1 | 550,633 | 27 |
 | 2026-12-24 18:43 UTC | [e3dfa478-9fee-4256-a6ed-3edc9f11baf3](e3dfa478-9fee-4256-a6ed-3edc9f11baf3/summary.md) | open | 7 h 24 min | `gemini-4-neon` | 16 | 328 | 636 | 22 | 3 | 509,475 | 28 |
-| 2026-12-24 18:46 UTC | [OCO main:29 OpenCode/Pi workers](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) | open | 9 h 7 min | `claude-opus-5-6` | 27 | 282 | 435 | 4 | 2 | 495,607 | 24 |
+| 2026-12-24 18:46 UTC | [OCO main:29 OpenCode/Pi workers](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) | open | 9 h 7 min | `claude-opus-5-6` | 27 | 282 | 435 | 4 | 2 | 495,607 | 26 |
 | 2026-12-24 18:57 UTC | [Slow timing tests report](564572ed-bc31-4967-9e96-f5789b319ca4/summary.md) | open | 2 h 31 min | `claude-opus-5-6` | 25 | 116 | 196 | 8 | 1 | 471,408 | 13 |
 | 2026-12-24 20:30 UTC | [9cb58e2d-c06e-46b0-a57b-ebfb23417a2d](9cb58e2d-c06e-46b0-a57b-ebfb23417a2d/summary.md) | open | 5 h 20 min | `gemini-4-neon` | 11 | 84 | 187 | 14 | 1 | 291,942 | 8 |
-| 2026-12-24 21:23 UTC | [01a2a8d5-c35d-7de3-b70a-473147fa2ad2](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) | open | 1 h 52 min | `gpt-6.3-astra` | 6 | 172 | 313 | 2 | 0 | 409,451 | 9 |
+| 2026-12-24 21:23 UTC | [01a2a8d5-c35d-7de3-b70a-473147fa2ad2](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) | open | 7 h 34 min | `gpt-6.3-astra` | 9 | 654 | 1,157 | 3 | 1 | 485,817 | 18 |
 | 2026-12-24 21:48 UTC | [Tmux agent monitor findings review](b5d66f34-18d6-4ccb-8bbc-f4298dc10098/summary.md) | open | 3 h 48 min | `claude-opus-5-6` | 8 | 60 | 153 | 2 | 1 | 323,736 | 3 |
-| 2026-12-25 00:41 UTC | [01a2aa9f-e107-74b2-ab0a-99cace6d752d](01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) | open | 1 h 16 min | `gpt-6.3-astra` | 5 | 226 | 355 | 5 | 0 | 352,197 | 7 |
+| 2026-12-25 00:41 UTC | [01a2aa9f-e107-74b2-ab0a-99cace6d752d](01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) | open | 3 h 12 min | `gpt-6.3-astra` | 5 | 359 | 566 | 7 | 0 | 469,071 | 10 |
 | 2026-12-25 00:41 UTC | [b849930f-3079-4855-858d-d433ad6435d3](b849930f-3079-4855-858d-d433ad6435d3/summary.md) | open | 1 h 40 min | `gemini-4-neon` | 4 | 176 | 268 | 7 | 1 | 495,367 | 10 |
 | 2026-12-25 01:34 UTC | [01a2aacb-c145-78b2-ab92-620c93827a7a](01a2aacb-c145-78b2-ab92-620c93827a7a/summary.md) | open | 15 min | `gpt-6.3-astra` | 1 | 61 | 108 | 2 | 0 | 169,016 | 2 |
 | 2026-12-25 02:02 UTC | [bccebfea-366d-4c22-a3ec-563bf0c457c6](bccebfea-366d-4c22-a3ec-563bf0c457c6/summary.md) | open | 2 h 3 min | `gemini-4-neon` | 2 | 66 | 139 | 17 | 0 | 378,599 | 3 |
@@ -1468,9 +1468,9 @@ Each model call re-reads its context, so tokens read far outnumber tokens writte
 | [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) | 377,210 | 626 | 1,982,008 | 82,482,312 | 97.7% | 224 |
 | [`564572ed`](564572ed-bc31-4967-9e96-f5789b319ca4/summary.md) | 138,055 | 276 | 605,153 | 34,071,378 | 98.3% | 251 |
 | [`9cb58e2d`](9cb58e2d-c06e-46b0-a57b-ebfb23417a2d/summary.md) | 115,057 | 688,888 | 0 | 13,560,230 | 95.2% | 124 |
-| [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) | 83,241 | 401,184 | 0 | 41,680,240 | 99.0% | 506 |
+| [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) | 248,238 | 881,903 | 0 | 180,672,283 | 99.5% | 731 |
 | [`b5d66f34`](b5d66f34-18d6-4ccb-8bbc-f4298dc10098/summary.md) | 106,237 | 128 | 876,473 | 12,384,184 | 93.4% | 125 |
-| [`01a2aa9f`](01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) | 57,712 | 370,114 | 0 | 50,530,928 | 99.3% | 882 |
+| [`01a2aa9f`](01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) | 96,036 | 500,543 | 0 | 106,268,488 | 99.5% | 1,112 |
 | [`b849930f`](b849930f-3079-4855-858d-d433ad6435d3/summary.md) | 234,021 | 1,385,763 | 0 | 51,475,546 | 97.4% | 226 |
 | [`01a2aacb`](01a2aacb-c145-78b2-ab92-620c93827a7a/summary.md) | 31,591 | 165,057 | 0 | 6,231,635 | 97.4% | 202 |
 | [`bccebfea`](bccebfea-366d-4c22-a3ec-563bf0c457c6/summary.md) | 107,937 | 566,125 | 0 | 16,409,780 | 96.7% | 157 |
@@ -1479,26 +1479,26 @@ Each model call re-reads its context, so tokens read far outnumber tokens writte
 
 | Tool | Calls | Share | Sessions |
 | --- | ---: | ---: | ---: |
-| `Bash` | 237,295 | 63.4% | 464 |
-| `exec` | 105,971 | 28.3% | 148 |
+| `Bash` | 237,746 | 63.4% | 464 |
+| `exec` | 106,550 | 28.4% | 148 |
 | `Read` | 9,673 | 2.6% | 184 |
 | `apply_patch` | 6,830 | 1.8% | 95 |
 | `Edit` | 3,677 | 1.0% | 141 |
 | `Write` | 1,837 | 0.5% | 197 |
-| `wait` | 1,285 | 0.3% | 44 |
+| `wait` | 1,303 | 0.3% | 45 |
 | `spawn_agent` | 1,071 | 0.3% | 70 |
-| `send_message` | 943 | 0.3% | 32 |
+| `send_message` | 945 | 0.3% | 32 |
 | `manage_task` | 939 | 0.3% | 26 |
 | `SendMessage` | 750 | 0.2% | 19 |
 | `sleep` | 663 | 0.2% | 21 |
-| `followup_task` | 634 | 0.2% | 62 |
+| `followup_task` | 637 | 0.2% | 62 |
 | `ToolSearch` | 529 | 0.1% | 90 |
 | `update_steps` | 370 | 0.1% | 15 |
 | `TaskStop` | 281 | 0.1% | 61 |
 | `Monitor` | 229 | 0.1% | 70 |
 | `Agent` | 210 | 0.1% | 29 |
 | `AskUserQuestion` | 185 | 0.0% | 28 |
-| `send_message_to_user_async` | 92 | 0.0% | 28 |
+| `send_message_to_user_async` | 94 | 0.0% | 28 |
 | `ListAgents` | 80 | 0.0% | 12 |
 | `list_agents` | 64 | 0.0% | 21 |
 | `CronCreate` | 56 | 0.0% | 5 |
@@ -11677,38 +11677,57 @@ Every commit with a trace, oldest first, with the sessions it carries a trace fo
 | 10140 | change `rxqsvkpu` | Coordinate interactive agent pairs through ITL work | [`01a2a90c`](01a2a90c-8470-7a90-bf95-8dc5b2a3afe2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a90c-8470-7a90-bf95-8dc5b2a3afe2/4adb1b0994157e5cc714c5b1246794230974b4ba6bb9496b6a96d6d5a1f08c93.jsonl.gz)) |
 | 10141 | change `ptwlqstz` | Group pair commands in factory help and keep the overview short | [`01a2a90c`](01a2a90c-8470-7a90-bf95-8dc5b2a3afe2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a90c-8470-7a90-bf95-8dc5b2a3afe2/fbdbd69faf1e9febc6799a7fb20b9bcf4a001b5519d4670849b1028862868e17.jsonl.gz)) |
 | 10142 | change `zyqrtqxn` | Keep a pair from waiting on notes nobody collects | [`162a5bb2`](162a5bb2-d3f8-4ec1-9831-ccbab6716ce9/summary.md) ([log](https://terminalvalue.net/raw-traces/162a5bb2-d3f8-4ec1-9831-ccbab6716ce9/624c932ae8fc47265dbdc432c04a52efe63a002a62577bf25888ab3a89c6c2f9.jsonl.gz)) |
-| 10143 | change `qlzqlswz` | Check private OpenCode and Pi session continuity offline | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/5291bdb45cddb8c466d017dce6d04d1461abbbf55b20dff0f78638397c634761.jsonl.gz)) |
-| 10144 | change `mzoxwxxn` | Test OpenCode and Pi worker continuity (verification pending) | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/023c0d991894fd0d48a458b4f0e997786f7ae444d29a162ec7a98485247a9256.jsonl.gz)) |
-| 10145 | change `xqmmozou` | Verify OpenCode message history across an in-flight shell call | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/a55f890f7dc06e90b25ac1fc5fd263064204d3ab6c156989875fd9d17f0099da.jsonl.gz)) |
-| 10146 | change `kpnvslyn` | Update the offline client adapter for the pinned release | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/cdbafb085e52f862584f9290ee8db680ca500eb6a0fec74e0d6263384c570ac9.jsonl.gz)) |
-| 10147 | change `umxkxzqw` | Match the offline provider's compaction response to the request | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/891463913808556d78ddcc5f43569b9882672e740ef8bb286ccb9d38e0118595.jsonl.gz)) |
-| 10148 | change `squqyvum` | Document both passing offline stock client trials | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/f5d7b9a86963dc7273716e586d783504b025b5cb23ef2d5db0d84f2add2ee8d5.jsonl.gz)) |
-| 10149 | change `xsuxnvwp` | Run OpenCode and Pi offline through the factory client adapter | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/f9142ccc0802d90e23f3079ceb92f1e8d430df84ef82da6bab1a218bc7dbe3fd.jsonl.gz)) |
-| 10150 | change `nxwoposl` | Recover verified offline worker attempts without a second delivery | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/a5c1496399dfd5e401ec2b82531ccab670d74233d8a393939672cc18f742296e.jsonl.gz)) |
-| 10151 | change `wlyqtpll` | Limit offline worker resources and verify selected skills | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/c6e11a7cf979dd3afe07cf9f1a802bf197015acf8d2f42b2b80921b1483db2d0.jsonl.gz)) |
-| 10152 | change `rszwukpz` | Check that denied skills stay out of offline model requests | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/8ac94da28f2934afabc5bd8f50794f5a46cdec33114567ef81af7f90562cacf5.jsonl.gz)) |
-| 10153 | change `lmtqnonl` | Reclaim abandoned offline preflights and bound page rereads | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/a3fa90a1dd6b1babcf7030fbce1cbbb1f22d1227e8f65364d5047cc5da94fe50.jsonl.gz)) |
-| 10154 | change `xswrmwyy` | Capture private OpenCode and Pi transcripts across offline restarts | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/8da6831dcdd47711e03e4c5dca80f3a67bb3d63e070185049df539b0c82f5cbc.jsonl.gz)) |
-| 10155 | change `ywowppmo` | Recover an unissued first turn before its private store moves | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/4db9483084dd7299b580cee1142cacdb0a8d34591a07492ba5fc8658a97d179a.jsonl.gz)) |
-| 10156 | change `qqusomyz` | Add timing cost tier, case-level Python retries, and timing fixes | [`e3dfa478`](e3dfa478-9fee-4256-a6ed-3edc9f11baf3/summary.md) ([log](https://terminalvalue.net/raw-traces/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/131a2e56303649c598779d6044f900d59c76616a11379ea88af4aff57876f9a5.jsonl.gz)) |
-| 10157 | change `pxpvssrk` | Capture published runner notices in keeper shadow looks | [`e3dfa478`](e3dfa478-9fee-4256-a6ed-3edc9f11baf3/summary.md) ([log](https://terminalvalue.net/raw-traces/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/5139977060ff3d259ec55a05290a63c43aab429fc13a235755998d3908b94c5e.jsonl.gz)) |
-| 10158 | change `lynwwnnw` | Reuse committed result indexes across identical revisions within one batch | [`e3dfa478`](e3dfa478-9fee-4256-a6ed-3edc9f11baf3/summary.md) ([log](https://terminalvalue.net/raw-traces/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/e8b422c2fea33f248ba2a574a0367567539a859bf54381e2eb425fad0c9eaa52.jsonl.gz)) |
-| 10159 | change `rnmpnqrs` | Reuse parsed unchanged job specifications within one dark-queue batch | [`e3dfa478`](e3dfa478-9fee-4256-a6ed-3edc9f11baf3/summary.md) ([log](https://terminalvalue.net/raw-traces/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/91d2876dbfbf0c14cbd46637de31e51da3cf944d38d8dabe844a4bbe0b812bab.jsonl.gz)) |
-| 10160 | change `umvltnzy` | Read OpenCode and Pi results as the pinned clients write them | [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) ([log](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/59ac3e0b1557915f59aa19cae3b9cfacbc10a0727e2c82303e55da51d73ad11c.jsonl.gz)) |
-| 10161 | change `ukxlomkv` | Refuse a second compaction before it can block the session | [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) ([log](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/159f6aa223e07186087df46c8aecfade5cd461a82a9696d642acfc9b0cfa8150.jsonl.gz)) |
-| 10162 | change `xkokrwku` | Accept OpenCode's own skills and make every cancel reach the client | [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) ([log](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/bdae1d6bf5c12494d71107daf72a92a302091ffd1cb74ea6c972f8591155d416.jsonl.gz)) |
-| 10163 | change `lktwktkt` | Read OpenCode's messages again when a page has gone stale | [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) ([log](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/76c85dc7fe4057f5c417cd6c17569c60b8f3275ca47b6b024ef7a3847dddc1fb.jsonl.gz)) |
-| 10164 | change `ylwkqwzm` | Notice late denied skills and wait for a neighbour's clean-up | [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) ([log](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/8c2e5d127055cb1ee6b104bb5e98bb5b4e9b9ebeb7445ee8f8a44ada79104e40.jsonl.gz)) |
-| 10165 | change `umzmwwon` | Rebuild offline context the way the pinned clients do | [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) ([log](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/9802d2d257fe380d24b369fe68db4cf3eb318cdbcfa08534a28a8ad47c6f3781.jsonl.gz)) |
-| 10166 | change `qzvvnmvl` | Bound streaming writes and match refusals to work requests | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/b5bb89812eab0d26c665c6b7da02b627d5385e5962098dd1e683d93637f81a51.jsonl.gz)) |
-| 10167 | change `truxykln` | Refuse a stale journal head after failed recovery | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/ab79b687bd20b1a2b8d2a5cb305355ef71979b0f615586c0884f34f2c77bc7d4.jsonl.gz)) |
-| 10168 | change `pkptsnov` | Keep journal data past a stale end in a flagged backup | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/8901a678a04fe5fb1f3ca26401c90e9dd65f281cd34d8702afc62fe26fa40188.jsonl.gz)) |
-| 10169 | change `vylxlqrm` | Keep invalid stream input distinct from a lost reply | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/169f92d2de33dc328b19c7c8619b032e20ac1d66db342b243ecac5a646204b98.jsonl.gz)) |
-| 10170 | change `ntykuylt` | Find moved payloads for readers opened before packing | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/3c1535aa32026b9a18f7bb9fdb5fe2811c6b5bde60ad0a43653db1c2bd9535bb.jsonl.gz)) |
-| 10171 | change `wtrmruln` | Bind writer commits to native calls and show their recorded turns | [`01a2aa9f`](01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/378578402794bd1eeaaaab06f9ce2d0d19fd5a100e9c09d165da6a9ee35df8b7.jsonl.gz)) |
-| 10172 | change `qkmtwuum` | Keep turn intervals accurate across retries and missing calls | [`01a2aa9f`](01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/37e36dbe9b00dbb5e7b4b1f456984edfc7c95ab68d99127691223c9ba9986363.jsonl.gz)) |
-| 10173 | change `vszumzmt` | Keep agy call evidence when the client runs outside the project | [`01a2aa9f`](01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/c5562fbb3ac2ee163ee0040acf9e99edfda4d8ea4ea5470851a3b3518360842d.jsonl.gz)) |
-| 10174 | change `xptlquor` | Merge the commit provenance preview onto the writer line | [`01a2aa9f`](01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/7b095e2b780ce8d6b7ad2cf7cfeb1c496fa5b74603c1bffb90e57abc2661d579.jsonl.gz)) |
+| 10143 | change `vzprrzut` | Say how to go on when a pair move is refused | [`162a5bb2`](162a5bb2-d3f8-4ec1-9831-ccbab6716ce9/summary.md) ([log](https://terminalvalue.net/raw-traces/162a5bb2-d3f8-4ec1-9831-ccbab6716ce9/54d1b2b5bbb3232428b25a293353844d1b0892c4be102ad54b4228d7cc8504dc.jsonl.gz)) |
+| 10144 | change `vzptqxlp` | Let a reviewer look once more before it stops | [`162a5bb2`](162a5bb2-d3f8-4ec1-9831-ccbab6716ce9/summary.md) ([log](https://terminalvalue.net/raw-traces/162a5bb2-d3f8-4ec1-9831-ccbab6716ce9/2fefbbbda64fc0f7b251af19f2033fcc145b0e302ee858e2184ec4e5bb710001.jsonl.gz)) |
+| 10145 | change `qlzqlswz` | Check private OpenCode and Pi session continuity offline | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/5291bdb45cddb8c466d017dce6d04d1461abbbf55b20dff0f78638397c634761.jsonl.gz)) |
+| 10146 | change `mzoxwxxn` | Test OpenCode and Pi worker continuity (verification pending) | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/023c0d991894fd0d48a458b4f0e997786f7ae444d29a162ec7a98485247a9256.jsonl.gz)) |
+| 10147 | change `xqmmozou` | Verify OpenCode message history across an in-flight shell call | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/a55f890f7dc06e90b25ac1fc5fd263064204d3ab6c156989875fd9d17f0099da.jsonl.gz)) |
+| 10148 | change `kpnvslyn` | Update the offline client adapter for the pinned release | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/cdbafb085e52f862584f9290ee8db680ca500eb6a0fec74e0d6263384c570ac9.jsonl.gz)) |
+| 10149 | change `umxkxzqw` | Match the offline provider's compaction response to the request | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/891463913808556d78ddcc5f43569b9882672e740ef8bb286ccb9d38e0118595.jsonl.gz)) |
+| 10150 | change `squqyvum` | Document both passing offline stock client trials | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/f5d7b9a86963dc7273716e586d783504b025b5cb23ef2d5db0d84f2add2ee8d5.jsonl.gz)) |
+| 10151 | change `xsuxnvwp` | Run OpenCode and Pi offline through the factory client adapter | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/f9142ccc0802d90e23f3079ceb92f1e8d430df84ef82da6bab1a218bc7dbe3fd.jsonl.gz)) |
+| 10152 | change `nxwoposl` | Recover verified offline worker attempts without a second delivery | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/a5c1496399dfd5e401ec2b82531ccab670d74233d8a393939672cc18f742296e.jsonl.gz)) |
+| 10153 | change `wlyqtpll` | Limit offline worker resources and verify selected skills | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/c6e11a7cf979dd3afe07cf9f1a802bf197015acf8d2f42b2b80921b1483db2d0.jsonl.gz)) |
+| 10154 | change `rszwukpz` | Check that denied skills stay out of offline model requests | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/8ac94da28f2934afabc5bd8f50794f5a46cdec33114567ef81af7f90562cacf5.jsonl.gz)) |
+| 10155 | change `lmtqnonl` | Reclaim abandoned offline preflights and bound page rereads | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/a3fa90a1dd6b1babcf7030fbce1cbbb1f22d1227e8f65364d5047cc5da94fe50.jsonl.gz)) |
+| 10156 | change `xswrmwyy` | Capture private OpenCode and Pi transcripts across offline restarts | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/8da6831dcdd47711e03e4c5dca80f3a67bb3d63e070185049df539b0c82f5cbc.jsonl.gz)) |
+| 10157 | change `ywowppmo` | Recover an unissued first turn before its private store moves | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/4db9483084dd7299b580cee1142cacdb0a8d34591a07492ba5fc8658a97d179a.jsonl.gz)) |
+| 10158 | change `pxnwmtwp` | Recover unissued first turns immediately after the store move | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/f29bf00e7fc00f58814d6fb86e4602fd9fafad131b60b27d40ef24a2a2bac757.jsonl.gz)) |
+| 10159 | change `nmvnnqox` | Keep the newest exchange in scripted OpenCode compaction | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/fa7d6ece9e4f002869061ac11fc190fb5e12dfe2f98f9d347580114da1d1b76b.jsonl.gz)) |
+| 10160 | change `mrnwnynr` | Merge the offline Pi and OpenCode compaction fixes | [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/95e23b190508f4e6fd6442134e76c71e23b2d09d57918e401a21f1392675d528.jsonl.gz)) |
+| 10161 | change `qqusomyz` | Add timing cost tier, case-level Python retries, and timing fixes | [`e3dfa478`](e3dfa478-9fee-4256-a6ed-3edc9f11baf3/summary.md) ([log](https://terminalvalue.net/raw-traces/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/131a2e56303649c598779d6044f900d59c76616a11379ea88af4aff57876f9a5.jsonl.gz)) |
+| 10162 | change `pxpvssrk` | Capture published runner notices in keeper shadow looks | [`e3dfa478`](e3dfa478-9fee-4256-a6ed-3edc9f11baf3/summary.md) ([log](https://terminalvalue.net/raw-traces/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/5139977060ff3d259ec55a05290a63c43aab429fc13a235755998d3908b94c5e.jsonl.gz)) |
+| 10163 | change `lynwwnnw` | Reuse committed result indexes across identical revisions within one batch | [`e3dfa478`](e3dfa478-9fee-4256-a6ed-3edc9f11baf3/summary.md) ([log](https://terminalvalue.net/raw-traces/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/e8b422c2fea33f248ba2a574a0367567539a859bf54381e2eb425fad0c9eaa52.jsonl.gz)) |
+| 10164 | change `rnmpnqrs` | Reuse parsed unchanged job specifications within one dark-queue batch | [`e3dfa478`](e3dfa478-9fee-4256-a6ed-3edc9f11baf3/summary.md) ([log](https://terminalvalue.net/raw-traces/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/91d2876dbfbf0c14cbd46637de31e51da3cf944d38d8dabe844a4bbe0b812bab.jsonl.gz)) |
+| 10165 | change `umvltnzy` | Read OpenCode and Pi results as the pinned clients write them | [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) ([log](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/59ac3e0b1557915f59aa19cae3b9cfacbc10a0727e2c82303e55da51d73ad11c.jsonl.gz)) |
+| 10166 | change `ukxlomkv` | Refuse a second compaction before it can block the session | [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) ([log](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/159f6aa223e07186087df46c8aecfade5cd461a82a9696d642acfc9b0cfa8150.jsonl.gz)) |
+| 10167 | change `xkokrwku` | Accept OpenCode's own skills and make every cancel reach the client | [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) ([log](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/bdae1d6bf5c12494d71107daf72a92a302091ffd1cb74ea6c972f8591155d416.jsonl.gz)) |
+| 10168 | change `lktwktkt` | Read OpenCode's messages again when a page has gone stale | [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) ([log](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/76c85dc7fe4057f5c417cd6c17569c60b8f3275ca47b6b024ef7a3847dddc1fb.jsonl.gz)) |
+| 10169 | change `ylwkqwzm` | Notice late denied skills and wait for a neighbour's clean-up | [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) ([log](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/8c2e5d127055cb1ee6b104bb5e98bb5b4e9b9ebeb7445ee8f8a44ada79104e40.jsonl.gz)) |
+| 10170 | change `umzmwwon` | Rebuild offline context the way the pinned clients do | [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) ([log](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/9802d2d257fe380d24b369fe68db4cf3eb318cdbcfa08534a28a8ad47c6f3781.jsonl.gz)) |
+| 10171 | change `krnssnno` | Answer both requests of one Pi compaction in the offline fixture | [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) ([log](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/65a3614612e675e720645d3347c47722db670e51cbde7717ed29c1bdee91aff5.jsonl.gz)) |
+| 10172 | change `yowssqyz` | Summarize the whole conversation in the scripted OpenCode | [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) ([log](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/122b7b91f403c41554f97b1237ef1c2fd2daea8bf79f703b1b380476f837c2b0.jsonl.gz)) |
+| 10173 | change `qzvvnmvl` | Bound streaming writes and match refusals to work requests | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/b5bb89812eab0d26c665c6b7da02b627d5385e5962098dd1e683d93637f81a51.jsonl.gz)) |
+| 10174 | change `truxykln` | Refuse a stale journal head after failed recovery | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/ab79b687bd20b1a2b8d2a5cb305355ef71979b0f615586c0884f34f2c77bc7d4.jsonl.gz)) |
+| 10175 | change `pkptsnov` | Keep journal data past a stale end in a flagged backup | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/8901a678a04fe5fb1f3ca26401c90e9dd65f281cd34d8702afc62fe26fa40188.jsonl.gz)) |
+| 10176 | change `vylxlqrm` | Keep invalid stream input distinct from a lost reply | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/169f92d2de33dc328b19c7c8619b032e20ac1d66db342b243ecac5a646204b98.jsonl.gz)) |
+| 10177 | change `ntykuylt` | Find moved payloads for readers opened before packing | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/3c1535aa32026b9a18f7bb9fdb5fe2811c6b5bde60ad0a43653db1c2bd9535bb.jsonl.gz)) |
+| 10178 | change `twkpvrny` | Time one quick checker commit check (verification pending) | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/271f8f2b7991391f74bd47d10a4a3fe833bd59d1f7c7e9ecb182ff404ac082a7.jsonl.gz)) |
+| 10179 | change `yovxmmkp` | Find Cargo in the timing job (verification pending) | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/dd0165126123498aac29386a40fcd7e509410bd75d3ce2b3fd7060e963a403f7.jsonl.gz)) |
+| 10180 | change `uswuqpqn` | Declare inputs for the offline timing job (verification pending) | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/21ef101d81ce617415a8fb016ffe3062ed6f3c560ab35213a92ee0ed90fd112c.jsonl.gz)) |
+| 10181 | change `rymytsko` | Reuse javac outputs in quick checker tests (verification pending) | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/a0108deef31f3e0cf1d6c97bcc45a51a52b2ffe447a5b7df7bf2993541eb230f.jsonl.gz)) |
+| 10182 | change `xyumvmlw` | Replay checker claims against JVM records (verification pending) | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/01d46b112f0b16f1185074f4d8ab248f4e775deddf9f89caf8fd82251c378142.jsonl.gz)) |
+| 10183 | change `qoxyynvo` | Handle recorded checker gaps and class paths (verification pending) | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/cce566a07bedbbe4ded1d7683c0e8b8a61dab75c3db7c036fd3c51a74c2d1329.jsonl.gz)) |
+| 10184 | change `ltnunmlv` | Exercise conflicting defaults and array bounds (verification pending) | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/021df7bd931dcd88332ef74ed241c2ce226f00e83eb66d9dab103d99edd45bd7.jsonl.gz)) |
+| 10185 | change `qqpswlpu` | Replay the known false proof of agreement (verification pending) | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/88e763c4445534099e3238d82b9359ee3f2c1a7a54727f587d78f632240dbe8d.jsonl.gz)) |
+| 10186 | change `sruqxqrp` | Check replay tiers on the whole export (verification pending) | [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/ff6a8816c9e45d4d15a609940c8b19522410b37f3245fb0854eb48055173ad71.jsonl.gz)) |
+| 10187 | change `wtrmruln` | Bind writer commits to native calls and show their recorded turns | [`01a2aa9f`](01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/378578402794bd1eeaaaab06f9ce2d0d19fd5a100e9c09d165da6a9ee35df8b7.jsonl.gz)) |
+| 10188 | change `qkmtwuum` | Keep turn intervals accurate across retries and missing calls | [`01a2aa9f`](01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/37e36dbe9b00dbb5e7b4b1f456984edfc7c95ab68d99127691223c9ba9986363.jsonl.gz)) |
+| 10189 | change `vszumzmt` | Keep agy call evidence when the client runs outside the project | [`01a2aa9f`](01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/c5562fbb3ac2ee163ee0040acf9e99edfda4d8ea4ea5470851a3b3518360842d.jsonl.gz)) |
+| 10190 | change `xptlquor` | Merge the commit provenance preview onto the writer line | [`01a2aa9f`](01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/7b095e2b780ce8d6b7ad2cf7cfeb1c496fa5b74603c1bffb90e57abc2661d579.jsonl.gz)) |
+| 10191 | change `wuunytys` | Trace committing turns across checkouts and verified resumes | [`01a2aa9f`](01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/27644fdc056c9b28677be5740715e5b822cc1c941aebaeca310a49115093e62a.jsonl.gz)) |
+| 10192 | change `trqmlxwn` | Resolve incoming calls and withhold ambiguous turn estimates | [`01a2aa9f`](01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/323a3701b35c11c6323ad2c21f4ddf7696357949d69f5bc3e2d2e86f4d32654c.jsonl.gz)) |
+| 10193 | change `svlqyynn` | Merge the reviewed turn lookup with the VF-154 backup fix | [`01a2aa9f`](01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/56d46085a3df4012b59018074435bc13703f81369a267b08e29a40fcc25d3a32.jsonl.gz)) |
 
 ## Logs
 
@@ -12420,17 +12439,17 @@ Logs are immutable snapshots: each commit points at the log as it stood when the
 | [`9da3a22c`](9da3a22c-e03d-40da-ab54-4879f67ce57e/summary.md) | 1 | 0 | 0.0 MB | `41f410fc0eca`, not uploaded |
 | [`1167654a`](1167654a-07b1-4880-bd64-40bfa24aea1f/summary.md) | 46 | 0 | 36.9 MB | `61cc568db6d2`, not uploaded |
 | [`01a2a90c`](01a2a90c-8470-7a90-bf95-8dc5b2a3afe2/summary.md) | 5 | 0 | 2.8 MB | `863bf52c83e6`, not uploaded |
-| [`162a5bb2`](162a5bb2-d3f8-4ec1-9831-ccbab6716ce9/summary.md) | 16 | 0 | 5.7 MB | `82e6a72bb9d5`, not uploaded |
+| [`162a5bb2`](162a5bb2-d3f8-4ec1-9831-ccbab6716ce9/summary.md) | 18 | 0 | 5.7 MB | `82e6a72bb9d5`, not uploaded |
 | [`01a2a91b`](01a2a91b-323c-78b1-ae03-8e94c63bdd04/summary.md) | 4 | 0 | 2.4 MB | `a0e66ea8868f`, not uploaded |
 | [`9885799a`](9885799a-bf32-45b8-a611-a1121b983774/summary.md) | 7 | 0 | 2.6 MB | `486628b20f7e`, not uploaded |
-| [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) | 20 | 0 | 19.8 MB | `beb714dfe677`, not uploaded |
+| [`01a2a953`](01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) | 23 | 0 | 19.8 MB | `beb714dfe677`, not uploaded |
 | [`e3dfa478`](e3dfa478-9fee-4256-a6ed-3edc9f11baf3/summary.md) | 20 | 0 | 17.0 MB | `ed2a9fda4f3c`, not uploaded |
-| [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) | 18 | 0 | 8.5 MB | `b1cc156e8d35`, not uploaded |
+| [`76a8c58f`](76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) | 20 | 0 | 8.5 MB | `b1cc156e8d35`, not uploaded |
 | [`564572ed`](564572ed-bc31-4967-9e96-f5789b319ca4/summary.md) | 9 | 0 | 2.9 MB | `be5b18ea7047`, not uploaded |
 | [`9cb58e2d`](9cb58e2d-c06e-46b0-a57b-ebfb23417a2d/summary.md) | 7 | 0 | 1.2 MB | `0e948a322dc3`, not uploaded |
-| [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) | 9 | 0 | 3.9 MB | `58cc82b9e8dc`, not uploaded |
+| [`01a2a8d5`](01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) | 18 | 0 | 3.9 MB | `ff6a8816c9e4`, not uploaded |
 | [`b5d66f34`](b5d66f34-18d6-4ccb-8bbc-f4298dc10098/summary.md) | 3 | 0 | 1.0 MB | `8c8273ee7ad3`, not uploaded |
-| [`01a2aa9f`](01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) | 7 | 0 | 3.0 MB | `1e23a93d54b4`, not uploaded |
+| [`01a2aa9f`](01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) | 10 | 0 | 3.0 MB | `56d46085a3df`, not uploaded |
 | [`b849930f`](b849930f-3079-4855-858d-d433ad6435d3/summary.md) | 8 | 0 | 2.8 MB | `60755b5bb099`, not uploaded |
 | [`01a2aacb`](01a2aacb-c145-78b2-ab92-620c93827a7a/summary.md) | 1 | 0 | 0.3 MB | `acd20c30d91b`, not uploaded |
 | [`bccebfea`](bccebfea-366d-4c22-a3ec-563bf0c457c6/summary.md) | 2 | 0 | 0.4 MB | `589b9249112f`, not uploaded |

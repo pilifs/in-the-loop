@@ -533,11 +533,12 @@ class Authority:
 
     def request(
         self, submission, expected, candidate, *, paths=None, attempt=None, producer=None, policy=None, phase=None, predecessor=None, selection=None,
-        prepared=False, replaces=None, because=(), origin=None
+        prepared=False, replaces=None, because=(), origin=None, integration=None
     ):
         """Freeze a request in Git, with a record of who asks and when. `prepared` is a private commit that nobody wants
         to land yet. `replaces` names the attempt before this one if it had another submission. `because` names the commits
-        of the line whose landing led to this request."""
+        of the line whose landing led to this request. `integration` names the incoming head and any
+        committed resolutions selected before making the candidate."""
         base = self.baseline()
         expected, candidate = full_sha(expected), full_sha(candidate)
         tree, *parents = self.call("show", "-s", "--format=%T %P", candidate).decode().strip().split()
@@ -582,7 +583,8 @@ class Authority:
             if previous and attempt is None and ended and (ended["kind"] == "LandingGivenUp" or expected == records.oid(LINE)):
                 # An attempt that has ended stays that way. If the same inputs could still land, they are a new attempt.
                 return self.request(submission, expected, candidate, paths=request["paths"], producer=producer, policy=policy,
-                                    phase=phase, predecessor=request["attempt"], selection=selection, prepared=prepared, because=because, origin=origin)
+                                    phase=phase, predecessor=request["attempt"], selection=selection, prepared=prepared, because=because,
+                                    origin=origin, integration=integration)
             if not previous:
                 if retired := self.retired_attempt(request["attempt"]):
                     if retired[0] != request:
@@ -591,7 +593,7 @@ class Authority:
                 if barrier and barrier["mode"] != "active":
                     raise WriterError("writer intake is paused at the cutover barrier")
                 records.objects.append(frozen)
-                records.ask(request, oid, replaces=replaces, prepared=prepared, because=causes, origin=origin)
+                records.ask(request, oid, replaces=replaces, prepared=prepared, because=causes, origin=origin, integration=integration)
                 self.transaction([f"create {name} {oid}", f"create {by_submission} {oid}", f"create {by_candidate} {oid}",
                                   *records.lines()])
                 self.record.asked(records, request["attempt"])
