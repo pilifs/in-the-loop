@@ -116,7 +116,7 @@ class Policy(unittest.TestCase):
 
 @cost("tool")
 @unittest.skipUnless(shutil.which("itl"), "requires the installed ITL client")
-class Journal(unittest.TestCase):
+class Sandbox(unittest.TestCase):
     def setUp(self):
         self.top = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(patch.dict(os.environ, XDG_STATE_HOME=str(self.top / "state"), ITL_HOOKS="off"))
@@ -138,6 +138,9 @@ class Journal(unittest.TestCase):
     def room(self, name, folder=None):
         return pairs.Pairs(folder or self.root, actor=itl.agent("codex", name))
 
+
+@cost("tool")
+class Journal(Sandbox):
     def observer(self, name):
         a = self.room(name)
         a.join(name, "advisor", "desk", "first")
