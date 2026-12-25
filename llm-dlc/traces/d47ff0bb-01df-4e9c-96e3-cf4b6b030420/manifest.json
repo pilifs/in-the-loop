@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-24T23:04:00.361Z",
-  "duration_seconds": 140895,
+  "ended": "2026-12-25T01:02:06.688Z",
+  "duration_seconds": 147981,
   "stats": {
-    "turns": 33,
-    "api_calls": 1027,
-    "tool_calls": 1436,
+    "turns": 36,
+    "api_calls": 1045,
+    "tool_calls": 1488,
     "tool_errors": 15,
-    "compactions": 10,
+    "compactions": 11,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2146,
-      "output_tokens": 1857557,
-      "cache_read_input_tokens": 353846057,
-      "cache_creation_input_tokens": 5453183
+      "input_tokens": 2184,
+      "output_tokens": 1897159,
+      "cache_read_input_tokens": 356741959,
+      "cache_creation_input_tokens": 5720521
     }
   },
   "tools": {
-    "Bash": 1366,
+    "Bash": 1417,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -37,7 +37,8 @@
     "ListAgents": 5,
     "AskUserQuestion": 4,
     "Read": 4,
-    "TaskStop": 4
+    "TaskStop": 4,
+    "Skill": 1
   },
   "files_touched": [
     "engine/work/src/facts.rs",
@@ -206,14 +207,28 @@
         "cache_creation_input_tokens": 363895
       },
       "peak_context_tokens": 385446
+    },
+    {
+      "index": 11,
+      "started": "2026-12-25T00:51:20.544Z",
+      "ended": "2026-12-25T01:02:06.688Z",
+      "turns": 3,
+      "api_calls": 18,
+      "usage": {
+        "input_tokens": 38,
+        "output_tokens": 39602,
+        "cache_read_input_tokens": 2895902,
+        "cache_creation_input_tokens": 267338
+      },
+      "peak_context_tokens": 288889
     }
   ],
   "log": {
-    "sha256": "1ebc29bec2ea85727625762da33d6118d989a3526324bd98e2d6a8791ae18ad8",
-    "bytes": 13336426,
-    "lines": 11291,
+    "sha256": "c2104d02b535400f337d06b3fce3b63a5caca0cbf82b896dc3ebf5dcb4054ed6",
+    "bytes": 13999570,
+    "lines": 11654,
     "gzip_bytes": null,
-    "cutId": "a5d7bcfa6a0d767e830f88a741726e7db9c7c0bd616bf4e22adfe55a4a73ff5c",
+    "cutId": "70e4e5b1bf7b97b07c1632ff3c2952f8af536f15ac8e1e5c2257d061fa595429",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1273,6 +1288,14 @@
       "summary": "Job results · 2 passed",
       "body": "Outputs applied for 2 of the 2 job(s). 20261223-233000-setup-three-builds-t-u16-landed-tests-7ac68282: passed: 1 passed step(s) in 0.4s, peak 38.0 MiB (estimated 2m00s, 1.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261224-230748-resolve-001c8e621a84: passed: 1 passed step(s) in 0.4s, peak 36.0 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "1ebc29bec2ea85727625762da33d6118d989a3526324bd98e2d6a8791ae18ad8"
+    },
+    {
+      "change_id": "spkzlrkvwxnrnoormlouzyvvuzkuszyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say why a recording of the writer's history failed",
+      "body": "The maintenance service kept only the type of an error, so WriterError on 24 December 23:53 and 25 December 00:39 UTC could not be explained. A failed recording now also keeps where it arose and the reason. The reason is only as much of the message as the code itself spells out, so it never holds a path, a value or another program's words. The last failure stays in the health record as itlLastGap with its time, and the service's log has one line for it.\n\nThe 15 second limit was not the cause. A call that takes too long raises TimeoutError, not WriterError. The likely cause is a write to the ledger while the service copies it, which the copy refuses. At 00:39 a landing wrote four deliveries. Measured at a load of 54: the copy takes 0.03 s (0.07 s at most), the ledger's files changed at 7 separate moments in 55 s, and the journal read takes 2.5 s. The limit stays as it is.\n\nQuick tests: 175 of 175 files. A new test changes a ledger during its copy and gets that WriterError, and gets TimeoutError from a slow program. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c2104d02b535400f337d06b3fce3b63a5caca0cbf82b896dc3ebf5dcb4054ed6"
     }
   ],
   "logs": {
@@ -2110,6 +2133,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "fc604fa1a66ca40f5fff86a0495e957e73908c8a4d8f6a6c2250c372c4517ad1",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "c2104d02b535400f337d06b3fce3b63a5caca0cbf82b896dc3ebf5dcb4054ed6": {
+      "url": null,
+      "bytes": 13999570,
+      "lines": 11654,
+      "gzip_bytes": null,
+      "cutId": "70e4e5b1bf7b97b07c1632ff3c2952f8af536f15ac8e1e5c2257d061fa595429",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

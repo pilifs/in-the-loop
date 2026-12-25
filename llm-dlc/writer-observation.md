@@ -29,9 +29,20 @@ An operator who owns the [maintenance service](../factory/services/writer_servic
 its next normal launch. This opts in only that service's worktree. A separate
 worker samples after a delivery pass, at most one sample in flight. A one-pass
 service waits for its sample. The health record's `itl` section holds a completed
-scan ID, counts and the pending flag, or a gap category. Observation failure does
+scan ID, counts and the pending flag, or why the sample failed. Observation failure does
 not change the delivery result. Choose either this sampler or the standalone
 follower per destination. Leave the variable unset for ordinary operation.
+
+A failed sample leaves `gap` (the type of the error), `where` (the functions it came
+through) and `reason`. The reason is as much of the message as the code itself spells
+out, so it never holds a path, a value or another program's words. The next sample
+replaces it half a minute later. `itlLastGap` keeps the last failure with its time,
+and the service's log has a line for it.
+
+| `gap` | `reason` | What it means |
+|---|---|---|
+| `WriterError` | the command ledger changed while taking the preview | Somebody wrote to the ledger while it was copied. The next sample catches up. |
+| `TimeoutError` | ITL page timed out, or ITL command timed out | An ITL call took longer than the service's limit of 15 seconds. |
 
 To include accepted queue history on that maintenance launch, also set
 `ITL_EVENT_WRITER_QUEUE=1` in the service environment. A wrapper that clears
@@ -46,7 +57,7 @@ read of any queue shard. Any change, previous gap or service restart
 requires a fresh replay. The service keeps only fingerprints and counts in
 memory between passes. Inspect `health.itl.queue` for checked, added and
 skipped counts, the gap count and whether the check was reused. A sample
-failure reports only an error category. A completed core writer scan can
+failure reports the same three fields. A completed core writer scan can
 have incomplete queue evidence.
 
 ## What a complete scan means

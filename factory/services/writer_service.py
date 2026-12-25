@@ -12,6 +12,7 @@ import subprocess
 import sys
 import time
 
+from factory.base.problem import shown
 from factory.landing.commit_writer import Authority, LINE, WriterError, key
 from git_objects import git_blob_id
 from factory.landing import writer_maintenance as control
@@ -244,12 +245,23 @@ class Service:
             summary = {k: result[k] for k in ("scan", "through", "records", "added", "journalPending")}
             if "queue" in result:
                 q = result["queue"]
-                summary["queue"] = ({"gap": q["gap"]} if "gap" in q else
+                summary["queue"] = ({k: q[k] for k in ("gap", "reason", "where") if k in q} if "gap" in q else
                                     dict(added=q["added"], checked=q["checked"], skipped=q["skipped"],
                                          gaps=len(q["gaps"]), cached=q.get("cached", False)))
             return summary
         except Exception as exc:
-            return {"gap": type(exc).__name__}
+            return shown(exc)
+
+    def recorded(self, answer, log):
+        """The next recording, half a minute later, replaces this answer. The last failure stays beside it with its time,
+        and one line of the log keeps it for good. A failure that goes on is told once."""
+        failed, before = (next((part for part in (said, said.get("queue") or {}) if "gap" in part), None)
+                          for said in (answer, self.report.get("itl") or {}))
+        self.report["itl"] = answer
+        if failed:
+            self.report["itlLastGap"] = {**failed, "at": self.clock()}
+            if failed != before:
+                log("history not recorded: " + ", ".join(failed.values()))
 
     def run(self, services, argv, *, once, log):
         from factory.briefs import queue_state
@@ -311,15 +323,15 @@ class Service:
                     # the delivery loop never wait behind an observation.
                     if observers:
                         if sample and sample.done():
-                            self.report["itl"] = sample.result()
+                            self.recorded(sample.result(), log)
                             sample = None
                         if once:
-                            self.report["itl"] = self._record_history(auth.root, recorder, queue_cache)
+                            self.recorded(self._record_history(auth.root, recorder, queue_cache), log)
                         elif sample is None and time.monotonic() >= due:
                             try:
                                 sample = observers.submit(self._record_history, auth.root, recorder, queue_cache)
                             except RuntimeError:
-                                self.report["itl"] = {"gap": "unavailable"}
+                                self.recorded({"gap": "unavailable"}, log)
                             due = time.monotonic() + max(30, self.interval)
                     if once:
                         writer_upcoming.refresh(auth, wait=True)
