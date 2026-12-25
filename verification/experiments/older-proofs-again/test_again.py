@@ -587,6 +587,11 @@ class Compare(unittest.TestCase):
                 (example / "records/written").rename(root / "results/experiments/123-sample/written.stored")
                 self.assertEqual(again.main(["experiments", "123"]), 0)
                 self.assertEqual({k: v for k, v in tree(example).items() if k != "target.json"}, before)
+                # The same when the killed script had already written part of its new outputs there.
+                (example / "records/written").rename(root / "results/experiments/123-sample/written.stored")
+                write(example / "records/written", {"jvm.stdout": "half a run"})
+                self.assertEqual(again.main(["experiments", "123"]), 0)
+                self.assertEqual({k: v for k, v in tree(example).items() if k != "target.json"}, before)
                 with self.assertRaises(SystemExit):
                     again.main(["experiments", "124"])
             self.assertEqual(calls[:2], [["-B", "script.py", "--output", str(root / "results/experiments/123-sample/given")], ["-B", "other.py"]])
