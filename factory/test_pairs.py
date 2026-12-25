@@ -1,6 +1,8 @@
 """Interactive pairs use the real shared journal in a stand-in repository."""
 from __future__ import annotations
 
+import contextlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -128,6 +130,19 @@ class Policy(unittest.TestCase):
         del journal[after]
         with self.assertRaises(Problem):
             room.decide(first, **right)
+
+    def test_a_draft_moves_only_past_a_line_that_leaves_its_exact_paths_alone(self):
+        changed = {"line": [" a", " shared", "\nx", "top", "old"], "free": ["shared", "\rx", "topmost"], "same-name": [" shared"],
+                   "below-a-file": ["top/x"], "moved-away": ["old", "new"], "empty": []}
+
+        def jj(root, *args, snapshot):
+            names = changed[args[args.index("--to") + 1]] if args[0] == "diff" else []
+            return SimpleNamespace(returncode=0, stderr="", stdout="".join(json.dumps(n) + "\n" for n in names))
+        with patch.object(moves.run_common, "jj", side_effect=jj):
+            for draft in changed:
+                way = contextlib.nullcontext() if draft in ("free", "empty") else self.assertRaisesRegex(Problem, "overlaps")
+                with self.subTest(draft), way:
+                    moves.draft_allowed(ROOT, moves.Snapshot(draft, "", "base", True), "line")
 
     def test_edits_after_an_interruption_do_not_strand_the_workspace(self):
         room = SimpleNamespace(root=ROOT, work=unittest.mock.Mock(), record=unittest.mock.Mock())
