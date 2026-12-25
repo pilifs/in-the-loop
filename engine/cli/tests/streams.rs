@@ -18,7 +18,10 @@ impl Place {
     fn repo(&self) -> PathBuf { self.home.path().join("repo") }
 
     fn run(&self, program: &str, args: &[&str]) -> Command {
-        let mut command = Command::new(program);
+        self.isolated(Command::new(program), args)
+    }
+
+    fn isolated(&self, mut command: Command, args: &[&str]) -> Command {
         command.args(args).current_dir(self.repo()).env_clear().env("PATH", "/usr/bin:/bin").env("HOME", self.home.path())
             .env("GIT_CONFIG_NOSYSTEM", "1").env("GIT_CONFIG_GLOBAL", "/dev/null");
         command
@@ -116,6 +119,30 @@ fn a_stream_keeps_the_order_of_many_lines_and_ends_at_one_that_is_too_long() {
     for (n, (answer, event)) in said.iter().zip(&events).enumerate() {
         assert_eq!((&answer["added"], event["key"].as_str().unwrap()), (&json!([event["id"]]), n.to_string().as_str()));
     }
+}
+
+#[test]
+fn a_complete_oversized_event_line_stops_before_the_next_batch() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    const LIMIT: usize = 8 << 20;
+    let place = Place::new(false);
+    // A regular file delivers the extra byte and the LF in the same read.
+    // Waiting for a sleep between pipe writes cannot force that boundary.
+    let mut input = tempfile::tempfile_in(place.home.path()).unwrap();
+    writeln!(input, "[{}]", event("before", "{}")).unwrap();
+    writeln!(input, "[]{}", " ".repeat(LIMIT - 2)).unwrap();
+    writeln!(input, "[]{}", " ".repeat(LIMIT - 1)).unwrap();
+    writeln!(input, "[{}]", event("after", "{}")).unwrap();
+    input.rewind().unwrap();
+    let done = place.isolated(Command::new(env!("CARGO_BIN_EXE_itl")), &["events", "append", "--stream"])
+        .stdin(input).output().unwrap();
+    assert_eq!(done.status.code(), Some(3));
+    assert_eq!(done.stderr, b"itl: invalid event payload: event batch exceeds 8 MiB\n");
+    let answers: Vec<Value> = String::from_utf8(done.stdout).unwrap().lines().map(|s| serde_json::from_str(s).unwrap()).collect();
+    let events = place.events();
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0]["key"], "before");
+    assert_eq!(answers, [json!({"added":[events[0]["id"]]}), json!({"added":[]})]);
 }
 
 /// As if no file could get larger than 16 KB. Whoever writes more gets an error then, like on a full disk.
