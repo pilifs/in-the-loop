@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T22:05:11.513Z",
-  "duration_seconds": 223705,
+  "ended": "2026-12-25T22:07:53.379Z",
+  "duration_seconds": 223867,
   "stats": {
     "turns": 77,
-    "api_calls": 1353,
-    "tool_calls": 1852,
-    "tool_errors": 28,
+    "api_calls": 1359,
+    "tool_calls": 1858,
+    "tool_errors": 29,
     "compactions": 13,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2850,
-      "output_tokens": 2108620,
-      "cache_read_input_tokens": 431572706,
-      "cache_creation_input_tokens": 7424529
+      "input_tokens": 2862,
+      "output_tokens": 2121914,
+      "cache_read_input_tokens": 433123341,
+      "cache_creation_input_tokens": 7446634
     }
   },
   "tools": {
-    "Bash": 1813,
+    "Bash": 1819,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Skill": 4,
@@ -231,24 +231,24 @@
     {
       "index": 13,
       "started": "2026-12-25T20:48:25.532Z",
-      "ended": "2026-12-25T22:05:11.513Z",
+      "ended": "2026-12-25T22:07:53.379Z",
       "turns": 1,
-      "api_calls": 27,
+      "api_calls": 33,
       "usage": {
-        "input_tokens": 54,
-        "output_tokens": 53280,
-        "cache_read_input_tokens": 4370930,
-        "cache_creation_input_tokens": 226579
+        "input_tokens": 66,
+        "output_tokens": 66574,
+        "cache_read_input_tokens": 5921565,
+        "cache_creation_input_tokens": 248684
       },
-      "peak_context_tokens": 248130
+      "peak_context_tokens": 270235
     }
   ],
   "log": {
-    "sha256": "bea3e588b7843fbd247e085a550c46322e68dd0cf22adcd5e5802e6c49e0f9e6",
-    "bytes": 15940841,
-    "lines": 14623,
+    "sha256": "7af482be3beed596d6108818a6d3fb297d99811c90fd326d8ed77efc334566c2",
+    "bytes": 16004126,
+    "lines": 14676,
     "gzip_bytes": null,
-    "cutId": "7dc77abd9dc4a3eba98ea34a7b4325f37581ede9fe61096cef53c77d2fd795bf",
+    "cutId": "d35cd0e68941cabe48786949610589b003140e8b2aa90c802a545ca948796f38",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1269,6 +1269,14 @@
       "summary": "Count a command that comes as a list like its text",
       "body": "A turn's time split asks for each tool call whether it was a test, a wait on jobs or something else. A command given as a list of words ended that with a TypeError. The loop's display passed over the call, so its time counted as the rest, and tool_time.py split stopped. The list is now turned into text first, for the split and for the report on tool time.\n\nA test file that is itself the command, such as ./test_x.py, now counts as a test. As a word of another command (cat ./test_x.py) it still doesn't. Splits on record stay as they are.\n\nTested with made-up calls and logs. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "bea3e588b7843fbd247e085a550c46322e68dd0cf22adcd5e5802e6c49e0f9e6"
+    },
+    {
+      "change_id": "qrnoqolzlkpqzvktyrrvvoopllsskwqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a damaged recovery plan and its queue decisions",
+      "body": "A change to the queue first writes a plan with its log rows and their file names, then the queue, then the rows. After an interruption recover_audit paired rows and names without counting them. With one name missing it wrote one decision, lost the other and deleted the plan. It could also write under a wrong name or over another row.\n\nThe whole plan is now checked before the first row is written: one name for each row, in order, each the name that the row would get, and no file there that holds something else. If anything is wrong, nothing is written, the plan stays, and every change to the queue stops with a message that names the plan. Plans from before the names were kept are carried out as before.\n\n1,500 sound made-up plans, cut off at random places, all went through and gave the same files as the old code. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7af482be3beed596d6108818a6d3fb297d99811c90fd326d8ed77efc334566c2"
     }
   ],
   "logs": {
@@ -2286,6 +2294,15 @@
       "lines": 14623,
       "gzip_bytes": null,
       "cutId": "7dc77abd9dc4a3eba98ea34a7b4325f37581ede9fe61096cef53c77d2fd795bf",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "7af482be3beed596d6108818a6d3fb297d99811c90fd326d8ed77efc334566c2": {
+      "url": null,
+      "bytes": 16004126,
+      "lines": 14676,
+      "gzip_bytes": null,
+      "cutId": "d35cd0e68941cabe48786949610589b003140e8b2aa90c802a545ca948796f38",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

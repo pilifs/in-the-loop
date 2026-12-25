@@ -1113,6 +1113,12 @@ def journal_name(micros: int, raw: bytes) -> str:
             f"{hashlib.sha256(raw).hexdigest()[:12]}.json")
 
 
+def _micros(name: re.Match) -> int:
+    """The time in a line's name, in microseconds."""
+    at = datetime.strptime(name[2], "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc)
+    return int(at.timestamp()) * 1_000_000 + int(name[3])
+
+
 def _newest(root: Path) -> int:
     """The time of the folder's last line, in microseconds; 0 when it has none. Only the last day that has a line is
     listed, not the whole log."""
@@ -1121,9 +1127,7 @@ def _newest(root: Path) -> int:
     for day in days:
         names = [m for p in day.iterdir() if p.is_file() and (m := JOURNAL_NAME.fullmatch(f"{day.name}/{p.name}"))]
         if names:
-            m = max(names, key=lambda m: m[0])
-            at = datetime.strptime(m[2], "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc)
-            return int(at.timestamp()) * 1_000_000 + int(m[3])
+            return _micros(max(names, key=lambda m: m[0]))
     return 0
 
 
@@ -1134,6 +1138,34 @@ def planned(root: Path, raws: list[bytes]) -> list[str]:
         last = max(time.time_ns() // 1000, last + 1)
         names.append(journal_name(last, raw))
     return names
+
+
+def _agreed(root: Path, names, raws: list[bytes]) -> list[tuple[str, bytes]]:
+    """These lines with the files that a plan names for them. Names that `planned` can't have given, and a file that holds
+    something else, stop here, before the first line is written. Call with journal_lock held."""
+    def stop(why):
+        return Problem(f"the queue is saved, but its last {len(raws)} decision(s) can't be added to its log: {why}. Nothing was written. "
+                       f"Keep {intent(root)}, which holds them. A person has to look at it before the queue can change again")
+    if not isinstance(names, list) or len(names) != len(raws):
+        raise stop(f"the recovery plan names {len(names) if isinstance(names, list) else 'no'} file(s) for them")
+    last = 0
+    for n, (name, raw) in enumerate(zip(names, raws), 1):
+        try:
+            at = _micros(JOURNAL_NAME.fullmatch(name.removeprefix(JOURNAL_DIR + "/")))
+        except (AttributeError, TypeError, ValueError):  # no text, not such a name, or no such time
+            at = 0
+        if at <= last or name != journal_name(at, raw):
+            raise stop(f"the file name in the recovery plan for decision {n} is not its own")
+        last = at
+        try:
+            there = (root / name).read_bytes()
+        except FileNotFoundError:
+            continue
+        except OSError as e:
+            raise stop(f"{name} can't be read ({e.strerror})") from None
+        if there != raw:
+            raise stop(f"{name} already holds something else")
+    return list(zip(names, raws))
 
 
 def _put(root: Path, name: str, raw: bytes) -> None:
@@ -1182,7 +1214,7 @@ def recover_audit(root):
         raws = [row_bytes(row) for row in plan["rows"]]
         with journal_lock(root):
             if "files" in plan:
-                named = list(zip(plan["files"], raws))
+                named = _agreed(root, plan["files"], raws)
             else:
                 # An intent written before the log was a folder: its rows the log does not have yet go into the
                 # folder, after everything in it.

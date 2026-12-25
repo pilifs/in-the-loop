@@ -267,6 +267,68 @@ class DurableQueue(unittest.TestCase):
                 self.assertFalse((root / q.JOURNAL).exists(), "the frozen log is never written")
                 self.assertFalse(q.intent(root).exists())
 
+    def cut_after_the_state(self, root):
+        """A queue whose last change, of two decisions, is saved and not yet in its log. The plan for that."""
+        doc = {"version": 1, "entries": [], "defaults": {}}
+        q.write(root, doc)
+        with mock.patch.object(q, "recover_audit", side_effect=[None, InterruptedError]), self.assertRaises(InterruptedError):
+            q.write(root, {**doc, "entries": [q.new_entry("one"), q.new_entry("two")]}, before=doc)
+        return json.loads(q.intent(root).read_bytes())
+
+    def test_a_damaged_plan_stops_before_its_first_row_and_stays(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            plan = self.cut_after_the_state(root)
+            one, two = plan["files"]
+            queue, target = (root / q.QUEUE).read_bytes(), root / two
+
+            def refused(why, files, rows=()):
+                q.intent(root).write_text(json.dumps({**plan, "files": files}))
+                kept = q.intent(root).read_bytes()
+                with self.subTest(files=files), self.assertRaisesRegex(q.Problem, f"{why}.*Nothing was written.*transition-intent"):
+                    q.recover_audit(root)
+                self.assertEqual((q.journal_rows(root), q.intent(root).read_bytes(), (root / q.QUEUE).read_bytes()), (list(rows), kept, queue))
+            day, name = two.rsplit("/", 2)[1:]
+            for files, why in (([one], "names 1 file"), ([one, two, two], "names 3 file"), ([], "names 0 file"), (None, "names no file"), ("ab", "names no file"),
+                               ([one, one], "decision 2"), ([two, one], "decision 1"), ([one, two[:-17] + "0" * 12 + ".json"], "decision 2"),
+                               ([one, two.replace(f"{day}/", "2020-01-01/")], "decision 2"), ([one, two.replace(f"/{name[:8]}T", "/20261399T")], "decision 2"),
+                               ([one, "../" + two], "decision 2"), ([one, 7], "decision 2")):
+                refused(why, files)
+            target.parent.mkdir(parents=True)
+            target.write_text('{"action": "another"}\n')
+            refused("already holds something else", plan["files"], [{"action": "another"}])
+            target.unlink()
+            target.mkdir()
+            refused("can't be read", plan["files"])
+            target.rmdir()
+            # The first row is there already. That makes a plan without names no older one.
+            (root / one).write_bytes(q.row_bytes(plan["rows"][0]))
+            refused("names 0 file", [], plan["rows"][:1])
+            q.intent(root).write_text(json.dumps(plan))
+            q.recover_audit(root)
+            self.assertEqual((q.journal_rows(root), q.intent(root).exists()), (plan["rows"], False))
+
+    def test_a_recovery_that_is_cut_off_goes_on_with_the_same_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            plan, put = self.cut_after_the_state(root), q._put
+
+            def one_row(root, name, raw):
+                if name != plan["files"][0]:
+                    raise InterruptedError
+                put(root, name, raw)
+            with mock.patch.object(q, "_put", one_row), self.assertRaises(InterruptedError):
+                q.recover_audit(root)
+            self.assertEqual(q.journal_rows(root), plan["rows"][:1])
+            with mock.patch.object(Path, "unlink", side_effect=InterruptedError), self.assertRaises(InterruptedError):
+                q.recover_audit(root)
+            q.append_command(root, {"action": "set", "name": "later"})
+            for _ in range(2):
+                q.recover_audit(root)
+                self.assertEqual(q.journal_rows(root), [*plan["rows"], {"action": "set", "name": "later"}])
+            self.assertEqual([str(p.relative_to(root)) for p in q.journal_files(root)][:2], plan["files"])
+            self.assertFalse(q.intent(root).exists())
+
     def test_an_intent_from_before_the_folder_writes_only_the_rows_the_log_lacks(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

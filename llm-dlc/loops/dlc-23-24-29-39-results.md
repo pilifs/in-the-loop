@@ -78,3 +78,36 @@ with a `TypeError`. The loop's display passed over the call, so its time counted
 
 A test file counts when it is the command itself, by a path that begins with `.`, `~`, `/` or a variable. `llm-dlc/tools/test_x.py` without `./`
 still counts as other. Splits that are on record already stay as they are.
+
+## A damaged recovery plan loses no queue decision (23)
+
+A change to the queue first writes a plan with its log rows and the file name of each, then the queue, then the rows. After an interruption
+[`recover_audit`](../../factory/briefs/queue_state.py) carries the plan out and deletes it. It paired rows and names without counting them. It now
+checks the whole plan before it writes the first row. If something is wrong, it writes nothing, keeps the plan and says what to do.
+
+| Plan with two decisions, in a made-up queue | Before | After |
+| --- | --- | --- |
+| Sound | both in the log, plan deleted | the same |
+| One name missing, or the same name twice | **one lost, plan deleted** | stops, plan kept |
+| Empty list of names | **both lost, plan deleted** | stops, plan kept |
+| One name too many, names swapped, another day or fingerprint in a name | written under wrong names | stops, plan kept |
+| A name outside the log's folder | written there | stops, plan kept |
+| A file with another row under a planned name | **that row overwritten** | stops, both kept |
+| Cut off after the first row, then repeated | both in the log once | the same |
+
+- Until a person has looked at the plan, every command that changes the queue stops with the same message. Reading still works.
+- Plans from before 7 December 2026 have no field for names. They are carried out as before. An empty list is not such a plan, even if the
+  log already has the first row.
+- A false stop would block the queue. 1,500 sound plans with 4,632 rows of odd text and numbers, cut off at random places, all went through
+  and gave the same files as the old code.
+- A plan that lost a row together with its name can't be told from a sound one.
+
+## Found on the way, not changed
+
+A decision whose text holds the rare line separator U+2028 is written to the queue's log in full, but its readers skip it, because
+`journal_lines` splits there too. It was so before.
+
+## Checks and stopping point
+
+The quick tests that the series reaches pass (`python3 lib/tools/test_costs.py run --changed --from` the base), and so do the replays, lint and
+guide links. The slower tests that this selection leaves out haven't been judged. No real session, run, queue or log was read or changed.
