@@ -277,6 +277,14 @@
       "log_sha256": "2346120e7af79e6aaa90095754a36bf25bc0d3950dc949848ea21c942c35000f"
     },
     {
+      "change_id": "lynwwnnwttrqrusqmsuullnzxwmsyvny",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse committed result indexes across identical revisions within one batch",
+      "body": "Stage 1 of bounded queue-input reuse (rule-versions.md): reuse only committed results (dark_jobs.results), bounded to one entry, keyed by the exact ordered revisions, and scoped to a single comparison or replay batch.\n\nWhat changed:\n- factory/services/dark_queue.py: add _CommittedResults (one-entry MappingProxyType-backed cache returning fresh dicts, keyed by tuple(revs), cleared before reading a miss, on missing commits, on any read error, and on batch exit). Pass a per-batch instance from decide() and recorded() into asked(). dark_jobs.read(), nearby()/ended() status merging, missing-commit checks (gone()), and all decisions remain uncached and computed afresh.\n- factory/test_dark_queue.py: add CommittedResultsReuse covering exact head ordering, 1-entry eviction, mutation isolation, empty-result caching, invalidation/recovery on failed results() and read() calls, fresh nearby/ended merging, gone() invalidation, batch isolation, and uncached dark_jobs.read()/due()/answer().\n- factory/README.md, lib/tests/costs.json: document the batch-scoped committed-results cache and update test cost inventory.\n\nLive counts:\n- Landing does NOT restart starts or keeper live counts under the current watched-file rule: dark_jobs.py and all modules in RULES['starts'] and RULES['keeper'] are untouched and FORM stays 4.\n\nMeasurement (pinned real 20-row interleaved batch: 17 keeper/act, 3 jobs/start; 16 hits / 4 misses = 80.0% hit rate; 3 interleaved before/after runs in fresh subprocesses; full details in ~/.cache/in-the-loop/reports/axe-passive-review-2026-12-24/stage1-results-reuse-benchmark.json):\n- Total batch wall time (median): 339.574s -> 161.048s (-52.6%, 2.11x faster)\n- dark_jobs.results() time (median): 222.270s (20 calls) -> 47.401s (4 calls) (-78.7%, 4.69x faster)\n- dark_jobs.read() time (median): 108.281s (20 calls) -> 104.419s (20 calls, uncached)\n- Peak memory (median): tracemalloc 143.12 MiB -> 143.21 MiB (+0.09 MiB); peak RSS 289.57 MiB -> 287.58 MiB\n- Decision and status parity: byte-for-byte identical across all 6 runs (SHA-256 b9b699d82912a289f3680c3c42a79c515e265305917185d5c522b192206c85e4)\n\nVerification (quick tests only; slow suites and mutation campaigns not run):\n- factory.test_dark_queue (CommittedResultsReuse, JobsAtWork, SavedRows), factory/test_dark_jobs.py, factory/test_borders.py: 25/25 OK\n- test_costs.py run --changed: 4/5 targets clean (40/40 tests; only verification/test_workflow_replay.py failed 1 case on sandbox bwrap namespace restriction)\n- replay.py run: 168/168 saved cases across 15 components agree\n- dark_box.nothing_late(), test_costs.py estimate + lint, doc_links.py --changed: all clean",
+      "log_sha256": "e8b422c2fea33f248ba2a574a0367567539a859bf54381e2eb425fad0c9eaa52"
+    },
+    {
       "change_id": "zwzumkrluuklzkwxmywotnqmomnusumw",
       "commit_id": null,
       "immutable": false,
@@ -330,12 +338,30 @@
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     },
+    "706796ba8676a200c9efe9ab27ca0a047988474868bd1326dd87de0541132d51": {
+      "bytes": 4177599,
+      "lines": 950,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ab9dbde43d8fccd2ba050e72603bba60df1c3a620853f33f13851a7d685f3c71",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
     "7dc574808756bb9b8e37235711d8e4b65492c7e135cf9629d3674bb120fa923d": {
       "bytes": 2002577,
       "lines": 414,
       "gzip_bytes": null,
       "url": null,
       "cutId": "cc7e6b7265b0e8896f2cc5d67d15131bc22ad409acb1a2bf84c2d770ec6dfe84",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
+    "9cd0fb5422b3f0ec56bcfc931d6468460e88381288641ec892022cb3ea37d34a": {
+      "bytes": 4141884,
+      "lines": 936,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ccd0605c5ed2aa430821a00218e4f36f9fe60f8f80ab1b78b8f7b33ee16e1dae",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     },
@@ -366,6 +392,15 @@
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     },
+    "e8b422c2fea33f248ba2a574a0367567539a859bf54381e2eb425fad0c9eaa52": {
+      "bytes": 4169126,
+      "lines": 944,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "89f1d122cd74d261af5876ecb84aef950e10a3a0dbe5f4e001ea3807c9eb0732",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
     "ec5ffb01ebeae82e584eb3f93f476d19b9aa60ebe17603e7c5b9c128f461368a": {
       "bytes": 3896663,
       "lines": 852,
@@ -381,24 +416,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "525477b6503a555f5e36f5f98873720e025be2c592cb495f89fa8ab4bef700d3",
-      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
-      "generation": 1
-    },
-    "9cd0fb5422b3f0ec56bcfc931d6468460e88381288641ec892022cb3ea37d34a": {
-      "url": null,
-      "bytes": 4141884,
-      "lines": 936,
-      "gzip_bytes": null,
-      "cutId": "ccd0605c5ed2aa430821a00218e4f36f9fe60f8f80ab1b78b8f7b33ee16e1dae",
-      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
-      "generation": 1
-    },
-    "706796ba8676a200c9efe9ab27ca0a047988474868bd1326dd87de0541132d51": {
-      "url": null,
-      "bytes": 4177599,
-      "lines": 950,
-      "gzip_bytes": null,
-      "cutId": "ab9dbde43d8fccd2ba050e72603bba60df1c3a620853f33f13851a7d685f3c71",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     }
