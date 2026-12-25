@@ -186,6 +186,9 @@ class LoopEnvironment(unittest.TestCase):
             self.assertEqual((cycle["cost"], cycle["report"], len(looks)), (cost, report, 1))
             self.assertEqual((run.dir / "turns.jsonl").exists() or (root / "state").exists(), not fails)
             self.assertIn("the report is the agent's own" if report else "the agent left no closing message of its own", cycle["hint"])
+        asked = run.update(cycleCosts={})
+        run.update(legs=[{}, {}])  # started again since the question was read
+        self.assertEqual((single_run.assessment(run, {"cycle": 1, "turn": str(turn)}, asked)["cost"], run.read()["cycleCosts"]), (1.5, {"1.1": 1.5}))
 
     def test_open_messages_keep_ownership_and_ask_for_the_next_direction(self):
         queue = dict(phase="domain", kind="product", settings={"proofMode": "single-parent"})
@@ -651,7 +654,8 @@ class ControllerEnd(unittest.TestCase):
                 ask = lambda: conductor.append_event(run.dir, type="run", needsVerdict=True, deadline=time.time() + 60)
                 ask()
 
-                def slow(run, event):
+                def slow(run, event, data):
+                    self.assertEqual(data["legs"], [{}], "the record that was read with the question")
                     if meanwhile == "another answer":
                         conductor.verdict_path(run.dir, 1).write_text('{"verdict": "continue"}')
                     elif meanwhile == "the next start asks":

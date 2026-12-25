@@ -1258,9 +1258,10 @@ def open_flags(folder: Path, entry: str) -> list[str]:
         return []
 
 
-def assessment(run: Run, event: dict) -> dict:
-    """What the watcher needs beside a `run` question: what the cycle did, by its own report and by the repository."""
-    data = run.read()
+def assessment(run: Run, event: dict, data: dict | None = None) -> dict:
+    """What the watcher needs beside a `run` question: what the cycle did, by its own report and by the repository. DATA is the
+    run's record that was read with the question. A restart since then doesn't move the cycle's cost to the next start."""
+    data = data or run.read()
     folder = Path(data["folder"])
     results, closing = session_costs.turn_end(event.get("turn"))  # one look, over before anything is booked
     result = results[-1] if results else {}
@@ -1561,7 +1562,7 @@ def next_thing(run: Run, interval: float) -> dict | None:
         out = {"kind": "question", "event": {**event, "secondsLeft": int(event["deadline"] - time.time())},
                "answer": answer_command(run, data, event) + " [--confidence medium]"}
         if event.get("type") == "run":
-            out["cycle"] = assessment(run, event)  # takes seconds
+            out["cycle"] = assessment(run, event, data)  # takes seconds
             with conductor.command_lock(run.dir):
                 if conductor.pending(run.dir) != event:  # closed meanwhile: its number may be the next start's question by now
                     return None
