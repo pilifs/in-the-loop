@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T01:15:52.943Z",
-  "duration_seconds": 24118,
+  "ended": "2026-12-25T02:05:16.129Z",
+  "duration_seconds": 27081,
   "stats": {
-    "turns": 12,
-    "api_calls": 700,
-    "tool_calls": 1322,
-    "tool_errors": 32,
+    "turns": 14,
+    "api_calls": 769,
+    "tool_calls": 1456,
+    "tool_errors": 34,
     "compactions": 1,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 1132314,
-      "output_tokens": 279082,
-      "cache_read_input_tokens": 185109686,
+      "input_tokens": 1194563,
+      "output_tokens": 299353,
+      "cache_read_input_tokens": 210321002,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 686,
-    "Bash": 566,
-    "apply_patch": 68,
+    "exec": 752,
+    "Bash": 626,
+    "apply_patch": 76,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
   },
@@ -81,24 +81,24 @@
     {
       "index": 1,
       "started": "2026-12-24T22:01:07.025Z",
-      "ended": "2026-12-25T01:15:52.943Z",
-      "turns": 3,
-      "api_calls": 208,
+      "ended": "2026-12-25T02:05:16.129Z",
+      "turns": 5,
+      "api_calls": 277,
       "usage": {
-        "input_tokens": 326193,
-        "output_tokens": 102492,
-        "cache_read_input_tokens": 40224088,
+        "input_tokens": 388442,
+        "output_tokens": 122763,
+        "cache_read_input_tokens": 65435404,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 330085
+      "peak_context_tokens": 392790
     }
   ],
   "log": {
-    "sha256": "4db9483084dd7299b580cee1142cacdb0a8d34591a07492ba5fc8658a97d179a",
-    "bytes": 8746382,
-    "lines": 5843,
+    "sha256": "beb714dfe677b4c5d8a01d6ed5090e0ce95aab75ac98263b63c42984df1a5785",
+    "bytes": 9729668,
+    "lines": 6416,
     "gzip_bytes": null,
-    "cutId": "5a916253f8bd9a92f010b5e8ed0240f88b248a7b4266c7b2a9a644d22da19ec1",
+    "cutId": "870222ffc19034bff021c7af6c02830930c8c69c0d263ad973c469c877c8d401",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -287,6 +287,14 @@
       "summary": "Recover an unissued first turn before its private store moves",
       "body": "Link the host intent to the provisional store before the atomic rename. An interrupted launch can prove the client never received authorization by matching both the reservation and the session lock in that provisional folder. Release only that exact intent. Keep ambiguous attempts blocked.\n\nExercise the interrupted state, a failed rename and a copied reservation. The combined changed run passed 1,444 quick tests and 163 replays. Guide links and inventory lint passed. The slow lifecycle tests now check numbered transcript replay but were not run. Stock clients were not run.",
       "log_sha256": "4db9483084dd7299b580cee1142cacdb0a8d34591a07492ba5fc8658a97d179a"
+    },
+    {
+      "change_id": "qpqolzyyomsxyotulrmoyovuyqmprqzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-final random-pairs-programs · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261224-235943-proof-01-final-random-pairs-program-31a88a45: passed: 1 passed step(s) in 1h02m, peak 726.2 MiB (estimated 50m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "beb714dfe677b4c5d8a01d6ed5090e0ce95aab75ac98263b63c42984df1a5785"
     }
   ],
   "logs": {
@@ -458,6 +466,15 @@
       "lines": 5843,
       "gzip_bytes": null,
       "cutId": "5a916253f8bd9a92f010b5e8ed0240f88b248a7b4266c7b2a9a644d22da19ec1",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "beb714dfe677b4c5d8a01d6ed5090e0ce95aab75ac98263b63c42984df1a5785": {
+      "url": null,
+      "bytes": 9729668,
+      "lines": 6416,
+      "gzip_bytes": null,
+      "cutId": "870222ffc19034bff021c7af6c02830930c8c69c0d263ad973c469c877c8d401",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

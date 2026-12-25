@@ -1,0 +1,418 @@
+Binary file verification/experiments/proof-03-stateful-io/runs/buffers/T6/raw.tar.gz changed
+--- /dev/null
++++ b/verification/experiments/proof-03-stateful-io/runs/buffers/T6/result.json
+@@ -0,0 +1,414 @@
++{
++ "schema": "stateful-io-run/v1",
++ "label": "buffers",
++ "case": "T6",
++ "registrationSha256": "3deb638e437a660ae5acfd8fda5bc981f1ff32bb3656c61414876de4a92a2ea1",
++ "checkerSha256": "cb9faced697e9ca3d78f7a18b4ddc92feaf2f3071654dc334050b232853a4788",
++ "leastSeconds": 240,
++ "job": "20261225-023200-proof-03-buffers-t6-03f20629",
++ "source": "5f6cad3a0f8dd1c26a9e98e2f078a3044881e9ab",
++ "deployments": {
++  "parent": {
++   "archives": [
++    {
++     "file": "commons-csv-1.15.0-SNAPSHOT.jar",
++     "sha256": "3c034886171f488376197877d35fb27840f622bf153c9c6812d68e515a72c65a"
++    },
++    {
++     "file": "commons-io-2.22.0.jar",
++     "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
++    },
++    {
++     "file": "commons-codec-1.22.0.jar",
++     "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++    }
++   ],
++   "subjectFrom": "commons-csv-1.15.0-SNAPSHOT.jar"
++  },
++  "fix": {
++   "archives": [
++    {
++     "file": "commons-csv-1.15.0-SNAPSHOT.jar",
++     "sha256": "d7a2f6c9f7310fe301c78143d0a8f2f683ca4fa0e2a449074e232dd137fada10"
++    },
++    {
++     "file": "commons-io-2.22.0.jar",
++     "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
++    },
++    {
++     "file": "commons-codec-1.22.0.jar",
++     "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++    }
++   ],
++   "subjectFrom": "commons-csv-1.15.0-SNAPSHOT.jar"
++  }
++ },
++ "answers": {
++  "T6.1-bulk": {
++   "parent": {
++    "jvm": {
++     "points": 2256,
++     "false": 1337,
++     "threw": 103,
++     "first": [
++      "\"A\" 1 0 1 -> false",
++      "\"A\" 1 0 2 -> false",
++      "\"A\" 1 0 3 -> false",
++      "\"A\" 1 1 0 -> false",
++      "\"A\" 1 1 1 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.421,
++     "output": "T6.1-bulk.parent.json",
++     "sha256": "815ef596068e4c9f20af166072a89f5843d793aef42d0d58131a73133e186609",
++     "paths": 69,
++     "solver_calls": 599,
++     "verdict": "refuted",
++     "witness": "33792,2,3,3",
++     "replayed": {
++      "parent": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "\"\u8400\" 2 3 3 -> false"
++       ]
++      },
++      "fix": {
++       "points": 1,
++       "false": 0,
++       "threw": 0,
++       "first": []
++      }
++     }
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 2256,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 22.544,
++     "output": "T6.1-bulk.fix.json",
++     "sha256": "16bbc80f6e144b0e37705d3bf95f06e815004ac79e77ff7a2e746415de2060a5",
++     "paths": 1387,
++     "merges": 869,
++     "solver_calls": 9118,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 3 && off >= 0 && off <= 2 && first >= 0 && first <= 3 && second >= 0 && second <= 3",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "T6.2-single": {
++   "parent": {
++    "jvm": {
++     "points": 47,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.518,
++     "output": "T6.2-single.parent.json",
++     "sha256": "0442191e52ef03bf8ee0718b98afe932149cbe8f76ff81903ac517a838eb9683",
++     "paths": 308,
++     "solver_calls": 2451,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 3",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 47,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.454,
++     "output": "T6.2-single.fix.json",
++     "sha256": "55bfff05d443a4a82149728f1db8d0e371c49ca0079ed879cebf4fcffcc0e00b",
++     "paths": 308,
++     "solver_calls": 2451,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 3",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "T6.3-at-end": {
++   "parent": {
++    "jvm": {
++     "points": 47,
++     "false": 47,
++     "threw": 0,
++     "first": [
++      "\"\" -> false",
++      "\"A\" -> false",
++      "\"\u00e9\" -> false",
++      "\"\u20ac\" -> false",
++      "\"AA\" -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.118,
++     "output": "T6.3-at-end.parent.json",
++     "sha256": "e169bd44b13861d172ea24b5966a9074d1a3686e8b50fc315a31a33315796dfd",
++     "paths": 1,
++     "solver_calls": 6,
++     "verdict": "refuted",
++     "witness": "",
++     "replayed": {
++      "parent": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "\"\" -> false"
++       ]
++      },
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "\"\" -> false"
++       ]
++      }
++     }
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 47,
++     "false": 47,
++     "threw": 0,
++     "first": [
++      "\"\" -> false",
++      "\"A\" -> false",
++      "\"\u00e9\" -> false",
++      "\"\u20ac\" -> false",
++      "\"AA\" -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.17,
++     "output": "T6.3-at-end.fix.json",
++     "sha256": "bdc9b99bbb5b0b3b3b652808177f022eee5f02e68a1d7f70cf93d2ce4d8a23aa",
++     "paths": 1,
++     "solver_calls": 6,
++     "verdict": "refuted",
++     "witness": "",
++     "replayed": {
++      "parent": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "\"\" -> false"
++       ]
++      },
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "\"\" -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "T6.4-control": {
++   "parent": {
++    "jvm": {
++     "points": 1,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.044,
++     "output": "T6.4-control.parent.json",
++     "sha256": "a6b55344e0606fd53f308afe10846de937c1df89fc9391b17a0b51933bf03e75",
++     "paths": 2,
++     "solver_calls": 16,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "asked == 2",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.053,
++     "output": "T6.4-control.fix.json",
++     "sha256": "7fcc3967b51b26af59c3bbd665303c0b6e420bcd1be7add36d5a547dcf6920dc",
++     "paths": 2,
++     "solver_calls": 16,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "asked == 2",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "T6.5-false": {
++   "parent": {
++    "jvm": {
++     "points": 1,
++     "false": 1,
++     "threw": 0,
++     "first": [
++      "2 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.179,
++     "output": "T6.5-false.parent.json",
++     "sha256": "1b721afb89c0e0a37c46e5571233dae6265bb9ca600993a7e58af416a1009b52",
++     "paths": 1,
++     "solver_calls": 19,
++     "verdict": "refuted",
++     "witness": "2",
++     "replayed": {
++      "parent": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "2 -> false"
++       ]
++      },
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "2 -> false"
++       ]
++      }
++     }
++    }
++   },
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 1,
++     "threw": 0,
++     "first": [
++      "2 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.167,
++     "output": "T6.5-false.fix.json",
++     "sha256": "db202f46a013167ae3e2843ef18aea2110a4034f27c6ce6190a75a87811ec814",
++     "paths": 1,
++     "solver_calls": 19,
++     "verdict": "refuted",
++     "witness": "2",
++     "replayed": {
++      "parent": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "2 -> false"
++       ]
++      },
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "2 -> false"
++       ]
++      }
++     }
++    }
++   }
++  }
++ }
++}

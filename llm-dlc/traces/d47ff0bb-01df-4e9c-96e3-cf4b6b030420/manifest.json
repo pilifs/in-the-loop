@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T01:33:13.297Z",
-  "duration_seconds": 149848,
+  "ended": "2026-12-25T02:11:49.959Z",
+  "duration_seconds": 152165,
   "stats": {
-    "turns": 38,
-    "api_calls": 1091,
-    "tool_calls": 1545,
-    "tool_errors": 15,
-    "compactions": 11,
+    "turns": 45,
+    "api_calls": 1140,
+    "tool_calls": 1620,
+    "tool_errors": 16,
+    "compactions": 12,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2280,
-      "output_tokens": 2014723,
-      "cache_read_input_tokens": 376918212,
-      "cache_creation_input_tokens": 5950550
+      "input_tokens": 2388,
+      "output_tokens": 2062790,
+      "cache_read_input_tokens": 388260364,
+      "cache_creation_input_tokens": 6213266
     }
   },
   "tools": {
-    "Bash": 1474,
+    "Bash": 1548,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -38,7 +38,7 @@
     "AskUserQuestion": 4,
     "Read": 4,
     "TaskStop": 4,
-    "Skill": 1
+    "Skill": 2
   },
   "files_touched": [
     "engine/work/src/facts.rs",
@@ -211,24 +211,38 @@
     {
       "index": 11,
       "started": "2026-12-25T00:51:20.544Z",
-      "ended": "2026-12-25T01:33:13.297Z",
-      "turns": 5,
-      "api_calls": 64,
+      "ended": "2026-12-25T01:54:34.948Z",
+      "turns": 6,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 134,
-        "output_tokens": 157166,
-        "cache_read_input_tokens": 23072155,
-        "cache_creation_input_tokens": 497367
+        "input_tokens": 144,
+        "output_tokens": 159615,
+        "cache_read_input_tokens": 25152971,
+        "cache_creation_input_tokens": 501306
       },
-      "peak_context_tokens": 518918
+      "peak_context_tokens": 522857
+    },
+    {
+      "index": 12,
+      "started": "2026-12-25T01:55:29.151Z",
+      "ended": "2026-12-25T02:11:49.959Z",
+      "turns": 6,
+      "api_calls": 45,
+      "usage": {
+        "input_tokens": 98,
+        "output_tokens": 45618,
+        "cache_read_input_tokens": 9261336,
+        "cache_creation_input_tokens": 258777
+      },
+      "peak_context_tokens": 280328
     }
   ],
   "log": {
-    "sha256": "f2049c7ea1e2be1dffd4ff2616e4cfe5d1b3350740bdb2d90ee969e0155499f4",
-    "bytes": 14639017,
-    "lines": 12120,
+    "sha256": "02b1c784c66799b27afb6437002c5200c25059eb3145ecd059b3fd35d492c28a",
+    "bytes": 15352119,
+    "lines": 12723,
     "gzip_bytes": null,
-    "cutId": "05f4d1176508e328d4fcb4bab15f7d269f99fe25a0dbd95f1a5588b3ed4aa686",
+    "cutId": "9c4a2aff9f7b7cc9c77250b2667f98273f5517ab227f03e7221607a40521930f",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1344,9 +1358,100 @@
       "summary": "proof-01-final · 9 passed",
       "body": "Outputs applied for 9 of the 9 job(s). 20261224-235943-proof-01-final-random-calendar-f8b28f8e: passed: 1 passed step(s) in 37m48s, peak 1.1 GiB (estimated 40m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-collections-a692c375: passed: 1 passed step(s) in 8m11s, peak 566.1 MiB (estimated 35m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-cut-pairs-f22da8f3: passed: 1 passed step(s) in 30m12s, peak 547.1 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-ends-3a9a5761: passed: 1 passed step(s) in 6m15s, peak 583.7 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-floats-6e5baaf3: passed: 1 passed step(s) in 4m14s, peak 473.1 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-identities-1309df75: passed: 1 passed step(s) in 9m30s, peak 863.6 MiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-inputs-559082af: passed: 1 passed step(s) in 32m03s, peak 832.6 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-library-0e2c20cb: passed: 1 passed step(s) in 13m51s, peak 591.7 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-objects-40d7e70d: passed: 1 passed step(s) in 5m38s, peak 502.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "f2049c7ea1e2be1dffd4ff2616e4cfe5d1b3350740bdb2d90ee969e0155499f4"
+    },
+    {
+      "change_id": "tywuskzxytmkqnqmxpvnvzpnzooxrtys",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Judge S10.5 and bring VF-113 and VF-134 up to date",
+      "body": "Seven reviews of the backlog pilot can be published now (VF-134). They were frozen, prepared and rendered again on the line 1244d48c3109, in a scratch folder. S10 of Commons Lang #1758 brings one new result into the list of findings, a remaining defect. The first review of that pull request observed the same two results and they were judged harmless, so the case now holds the same judgment. After the publication nothing is left to judge there.\n\nVF-113 still said that 61 claims wait to be classified. In fact 138 of 139 results are judged since 2026-12-24, among them 56 of the 57 claims whose two revisions differ. The 139 'to-classify' in the summary of review_candidates.py say what was known before the judgments. The last open result, RC-f9513f7408, is the decoder that our own Example 341 gets wrong on purpose. Its decision is prepared outside the repository and waits for the integration writer.\n\nVerified: a scratch copy with the seven reviews published, the judgment recorded and the prepared decision applied lists 140 results and none to judge. Quick tests, replays and guide links pass. No slower tests were run, by the user's decision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "048420be3d7a36b36e845e4188f389d22d02cc2ed0e28729f6d7df7d69c62cef"
+    },
+    {
+      "change_id": "xpxuyomwonsxywsuomxxsmuryomyvzkz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say where the 35 reports for the user come from",
+      "body": "VF-113 read as if all 35 things the user can file came from its 138 judged results. 23 do. The other 12 were noticed beside the claims. VF-134 now says only what the seven publications add. Both points came from the review by in-r.\n\nVerified: counted again from factory upstream --json. Quick tests, replays and guide links pass. No slower tests were run, by the user's decision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "765387b6ae32bb0a6f3bb9a5b201f0039629f39fef882ec443fc7d3c6cddd7c1"
+    },
+    {
+      "change_id": "zrvotylvypnukrukmqsruurmnqmkqvyo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-015426-measure-where-one-quick-checker-commit-c: failed: 1 failed step(s) in 0.4s, peak 29.8 MiB (estimated 10m00s, 12.0 GiB); not fulfilled: 0 test(s) executed, and the step promised at least 600 (the log has no per-file summary from the required repository test runner) (and 1 more) Collected by the shared verification keeper.",
+      "log_sha256": "a3afd17461e47cf8ffc5a92f7d95982274011ea90375cd1f3f49ee1ea0ff997f"
+    },
+    {
+      "change_id": "qlxwzpuvlupoouwkyynyspqxmnuqmzvr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261225-020156-resolve-4399f3821fec-read-the-checker-to. Each resolves a waiting request. 4399f3821fec for 20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e. Admitted by the watcher of the proof-01-arithmetic run.",
+      "log_sha256": "0145be068772db6fb38ec4af74168abaa509b6b7706e9d2d98fb7fb083637531"
+    },
+    {
+      "change_id": "qpqolzyyomsxyotulrmoyovuyqmprqzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-final random-pairs-programs · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261224-235943-proof-01-final-random-pairs-program-31a88a45: passed: 1 passed step(s) in 1h02m, peak 726.2 MiB (estimated 50m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "02b1c784c66799b27afb6437002c5200c25059eb3145ecd059b3fd35d492c28a"
+    },
+    {
+      "change_id": "nuvvkrxwmzwluzoszykrxrtvwvlovpkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "spring-04-batch-pin · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261225-020923-match-released-inputs-for-j09-of-the-set: passed: 1 passed step(s) in 5.3s, peak 59.0 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-020924-match-released-inputs-for-j09-parent-rel: passed: 1 passed step(s) in 2.9s, peak 55.4 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-020925-match-released-inputs-for-j10-parent-rel: passed: 1 passed step(s) in 1.9s, peak 83.5 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "02b1c784c66799b27afb6437002c5200c25059eb3145ecd059b3fd35d492c28a"
+    },
+    {
+      "change_id": "lpvroyowsxwultwmwmmwqsplqvnlzwum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "spring-04-batch-pin · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-020924-match-released-inputs-for-j10-of-the-set: failed: 1 failed step(s) in 4.3s, peak 59.7 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
+      "log_sha256": "02b1c784c66799b27afb6437002c5200c25059eb3145ecd059b3fd35d492c28a"
+    },
+    {
+      "change_id": "ukqksurnvwmuryrsvqrzmykrpquqyynp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e: failed: 1 failed step(s) in 11m30s, peak 9.6 GiB (estimated 10m00s, 12.0 GiB); 1 output file(s) changed; not fulfilled: 1 report(s) could not be read: run 01f65ece4a23446794d01a39fce0aad6 has unresolved failures (and 1 more); signals: cargo:tests×69 Collected by the shared verification keeper.",
+      "log_sha256": "02b1c784c66799b27afb6437002c5200c25059eb3145ecd059b3fd35d492c28a"
     }
   ],
   "logs": {
+    "0145be068772db6fb38ec4af74168abaa509b6b7706e9d2d98fb7fb083637531": {
+      "bytes": 15157911,
+      "lines": 12505,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e4daa3a2e720cd1bced2444f4071b0e86b88ae99749604a21e7e623836d1ffba",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "02b1c784c66799b27afb6437002c5200c25059eb3145ecd059b3fd35d492c28a": {
+      "bytes": 15352119,
+      "lines": 12723,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9c4a2aff9f7b7cc9c77250b2667f98273f5517ab227f03e7221607a40521930f",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "048420be3d7a36b36e845e4188f389d22d02cc2ed0e28729f6d7df7d69c62cef": {
+      "bytes": 15261452,
+      "lines": 12586,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3a8dd7949bce28c5ce18a3d17d13e91a1deb3ea750f8fa0a9b5a5db5cd6f942b",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "0592b5acca617baa5ba08478d24a31315f29a0158ece2eb30a7a6cffc2ec7923": {
       "bytes": 739815,
       "lines": 345,
@@ -1734,6 +1839,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "765387b6ae32bb0a6f3bb9a5b201f0039629f39fef882ec443fc7d3c6cddd7c1": {
+      "bytes": 15293249,
+      "lines": 12629,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8d0f7c573681475f92144dbb8652440d727e12891ec01431a9a6a19242ff2160",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "78b723d149ae5df2d5c36d42568c80246c6a0919c72dbed52eed65ffa7af8296": {
       "bytes": 5399212,
       "lines": 3877,
@@ -1848,6 +1962,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "40246a8b5fe0dce0b85ffd178cd3efe1e017f90db0bcbcee02d790f90c77c0e1",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "a3afd17461e47cf8ffc5a92f7d95982274011ea90375cd1f3f49ee1ea0ff997f": {
+      "bytes": 14802126,
+      "lines": 12284,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2e354b4255631507f37eac910b2e90a725c0a730795454b41fbbcc57273b333b",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },

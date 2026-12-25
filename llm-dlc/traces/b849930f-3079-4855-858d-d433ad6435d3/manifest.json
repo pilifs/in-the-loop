@@ -12,60 +12,84 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T00:41:35Z",
-  "ended": "2026-12-25T01:49:33Z",
-  "duration_seconds": 4078,
+  "ended": "2026-12-25T02:22:04Z",
+  "duration_seconds": 6029,
   "stats": {
-    "turns": 3,
-    "api_calls": 118,
-    "tool_calls": 154,
-    "tool_errors": 4,
-    "compactions": 0,
-    "peak_context_tokens": 465471,
+    "turns": 4,
+    "api_calls": 176,
+    "tool_calls": 268,
+    "tool_errors": 7,
+    "compactions": 1,
+    "peak_context_tokens": 495367,
     "usage": {
-      "input_tokens": 977857,
-      "output_tokens": 139398,
-      "cache_read_input_tokens": 34294623,
+      "input_tokens": 1385763,
+      "output_tokens": 234021,
+      "cache_read_input_tokens": 51475546,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 82,
-    "Read": 53,
-    "Write": 11,
-    "Edit": 8
+    "Bash": 133,
+    "Read": 104,
+    "Write": 20,
+    "Edit": 8,
+    "manage_task": 3
   },
   "files_touched": [
     "~/.cache/in-the-loop/sh-r/adopt-provenance.txt",
+    "~/.cache/in-the-loop/sh-r/adopt-sha-2-phase-one.txt",
+    "~/.cache/in-the-loop/sh-r/disprove_sha2.py",
+    "~/.cache/in-the-loop/sh-r/disprove_sha2_p2.py",
+    "~/.cache/in-the-loop/sh-r/note-across-ambiguity.txt",
     "~/.cache/in-the-loop/sh-r/note-agy-external-cwd.txt",
     "~/.cache/in-the-loop/sh-r/note-agy-subagent.txt",
     "~/.cache/in-the-loop/sh-r/note-capture-edges.txt",
+    "~/.cache/in-the-loop/sh-r/note-fork-after-incomplete.txt",
     "~/.cache/in-the-loop/sh-r/note-intervening-boundary.txt",
+    "~/.cache/in-the-loop/sh-r/note-invalid-integration-interrupt.txt",
+    "~/.cache/in-the-loop/sh-r/note-managed-leg-phase.txt",
+    "~/.cache/in-the-loop/sh-r/note-named-through-and-merge.txt",
     "~/.cache/in-the-loop/sh-r/note-retry-successful.txt",
     "~/.cache/in-the-loop/sh-r/repro.py",
-    "~/.cache/in-the-loop/sh-r/sha-1-report.md"
+    "~/.cache/in-the-loop/sh-r/sha-1-report.md",
+    "~/.cache/in-the-loop/sh-r/sha-2-report.md"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-25T00:41:35Z",
-      "ended": "2026-12-25T01:49:33Z",
-      "turns": 3,
-      "api_calls": 118,
+      "ended": "2026-12-25T02:03:26Z",
+      "turns": 4,
+      "api_calls": 136,
       "usage": {
-        "input_tokens": 977857,
-        "output_tokens": 139398,
-        "cache_read_input_tokens": 34294623,
+        "input_tokens": 1035192,
+        "output_tokens": 147287,
+        "cache_read_input_tokens": 42861702,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 465471
+      "peak_context_tokens": 495367
+    },
+    {
+      "index": 1,
+      "started": "2026-12-25T02:03:26Z",
+      "ended": "2026-12-25T02:22:04Z",
+      "turns": 0,
+      "api_calls": 40,
+      "usage": {
+        "input_tokens": 350571,
+        "output_tokens": 86734,
+        "cache_read_input_tokens": 8613844,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 332989
     }
   ],
   "log": {
-    "sha256": "b3c3671002b6f8347131ee925ce981c3f6081ceac70344a0fb5726b634f294ef",
-    "bytes": 1111349,
-    "lines": 305,
+    "sha256": "60755b5bb0993db9e3e4fc83e09ba5216ad500b11e67a56347bac4790dccebd4",
+    "bytes": 2149726,
+    "lines": 498,
     "gzip_bytes": null,
-    "cutId": "5c04442af307c566bdd01781254bb879e72094512d4a246fa9b6035ad7a1898a",
+    "cutId": "8c296011e56835ca90ed2ce147aced58fb747805029f5b6ec9627c38b6911ae3",
     "generation": 1,
     "stream": "b849930f-3079-4855-858d-d433ad6435d3"
   },
@@ -94,6 +118,62 @@
       "summary": "Job results · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13: failed: 1 failed step(s) in 0.8s, peak 30.8 MiB (estimated 10m00s, 12.0 GiB); not fulfilled: 0 test(s) executed, and the step promised at least 600 (the log has no per-file summary from the required repository test runner) (and 1 more) Collected by the shared verification keeper.",
       "log_sha256": "b3c3671002b6f8347131ee925ce981c3f6081ceac70344a0fb5726b634f294ef"
+    },
+    {
+      "change_id": "zrvotylvypnukrukmqsruurmnqmkqvyo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-015426-measure-where-one-quick-checker-commit-c: failed: 1 failed step(s) in 0.4s, peak 29.8 MiB (estimated 10m00s, 12.0 GiB); not fulfilled: 0 test(s) executed, and the step promised at least 600 (the log has no per-file summary from the required repository test runner) (and 1 more) Collected by the shared verification keeper.",
+      "log_sha256": "7423eb374137a0299795f5dd06b2f56708eaee163e45243678774fddd4fb9a63"
+    },
+    {
+      "change_id": "qlxwzpuvlupoouwkyynyspqxmnuqmzvr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261225-020156-resolve-4399f3821fec-read-the-checker-to. Each resolves a waiting request. 4399f3821fec for 20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e. Admitted by the watcher of the proof-01-arithmetic run.",
+      "log_sha256": "4032171ae11febdf526c074a67ccfab1a75b2e9d88db6f538e44f358474d1fc4"
+    },
+    {
+      "change_id": "yruuwlmvvxkzxymwwlmmtuztlzwtunux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261225-020156-resolve-4399f3821fec-read-the-checker-to: passed: 1 passed step(s) in 1.2s, peak 192.9 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "0c1fa67949fff152b6fa244e366a101dff1d14b61d5a4e427223f44bc8434f8a"
+    },
+    {
+      "change_id": "nuvvkrxwmzwluzoszykrxrtvwvlovpkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "spring-04-batch-pin · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261225-020923-match-released-inputs-for-j09-of-the-set: passed: 1 passed step(s) in 5.3s, peak 59.0 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-020924-match-released-inputs-for-j09-parent-rel: passed: 1 passed step(s) in 2.9s, peak 55.4 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-020925-match-released-inputs-for-j10-parent-rel: passed: 1 passed step(s) in 1.9s, peak 83.5 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "e9c0653558d75c23feb2e983bcfad25a2230a51458ece0e2ce48d19e4f47d961"
+    },
+    {
+      "change_id": "lpvroyowsxwultwmwmmwqsplqvnlzwum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "spring-04-batch-pin · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-020924-match-released-inputs-for-j10-of-the-set: failed: 1 failed step(s) in 4.3s, peak 59.7 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
+      "log_sha256": "e9c0653558d75c23feb2e983bcfad25a2230a51458ece0e2ce48d19e4f47d961"
+    },
+    {
+      "change_id": "ukqksurnvwmuryrsvqrzmykrpquqyynp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e: failed: 1 failed step(s) in 11m30s, peak 9.6 GiB (estimated 10m00s, 12.0 GiB); 1 output file(s) changed; not fulfilled: 1 report(s) could not be read: run 01f65ece4a23446794d01a39fce0aad6 has unresolved failures (and 1 more); signals: cargo:tests×69 Collected by the shared verification keeper.",
+      "log_sha256": "e9c0653558d75c23feb2e983bcfad25a2230a51458ece0e2ce48d19e4f47d961"
+    },
+    {
+      "change_id": "qqutzmplpuqrmzuorqxsnmxqvmwwmxvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-final random-pairs-numbers · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261224-235943-proof-01-final-random-pairs-numbers-84768050: passed: 1 passed step(s) in 1h02m, peak 679.9 MiB (estimated 1h05m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "60755b5bb0993db9e3e4fc83e09ba5216ad500b11e67a56347bac4790dccebd4"
     }
   ],
   "logs": {
@@ -121,6 +201,51 @@
       "lines": 305,
       "gzip_bytes": null,
       "cutId": "5c04442af307c566bdd01781254bb879e72094512d4a246fa9b6035ad7a1898a",
+      "stream": "b849930f-3079-4855-858d-d433ad6435d3",
+      "generation": 1
+    },
+    "7423eb374137a0299795f5dd06b2f56708eaee163e45243678774fddd4fb9a63": {
+      "url": null,
+      "bytes": 1160061,
+      "lines": 334,
+      "gzip_bytes": null,
+      "cutId": "3b48c79c40a96a9e6ba9a626635f13b0e3eb0471a95626331d79c115a44da52f",
+      "stream": "b849930f-3079-4855-858d-d433ad6435d3",
+      "generation": 1
+    },
+    "4032171ae11febdf526c074a67ccfab1a75b2e9d88db6f538e44f358474d1fc4": {
+      "url": null,
+      "bytes": 1161965,
+      "lines": 337,
+      "gzip_bytes": null,
+      "cutId": "97933e037e8637ff37f9ffcae8147c579218fabd725855dc35e8b1ffe107ec53",
+      "stream": "b849930f-3079-4855-858d-d433ad6435d3",
+      "generation": 1
+    },
+    "0c1fa67949fff152b6fa244e366a101dff1d14b61d5a4e427223f44bc8434f8a": {
+      "url": null,
+      "bytes": 1307311,
+      "lines": 362,
+      "gzip_bytes": null,
+      "cutId": "2e08000be90739a38bcb0f2047fe116b088af2516636234dcc9b8c605d86fef9",
+      "stream": "b849930f-3079-4855-858d-d433ad6435d3",
+      "generation": 1
+    },
+    "e9c0653558d75c23feb2e983bcfad25a2230a51458ece0e2ce48d19e4f47d961": {
+      "url": null,
+      "bytes": 2045010,
+      "lines": 476,
+      "gzip_bytes": null,
+      "cutId": "2050e1cea9839f7f66f5a08a3cfc370d3415bb1b8ebb972b0bd0b0f2390c6e60",
+      "stream": "b849930f-3079-4855-858d-d433ad6435d3",
+      "generation": 1
+    },
+    "60755b5bb0993db9e3e4fc83e09ba5216ad500b11e67a56347bac4790dccebd4": {
+      "url": null,
+      "bytes": 2149726,
+      "lines": 498,
+      "gzip_bytes": null,
+      "cutId": "8c296011e56835ca90ed2ce147aced58fb747805029f5b6ec9627c38b6911ae3",
       "stream": "b849930f-3079-4855-858d-d433ad6435d3",
       "generation": 1
     }

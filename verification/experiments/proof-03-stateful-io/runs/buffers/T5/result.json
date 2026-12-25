@@ -1,0 +1,550 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "buffers",
+ "case": "T5",
+ "registrationSha256": "3deb638e437a660ae5acfd8fda5bc981f1ff32bb3656c61414876de4a92a2ea1",
+ "checkerSha256": "cb9faced697e9ca3d78f7a18b4ddc92feaf2f3071654dc334050b232853a4788",
+ "leastSeconds": 240,
+ "job": "20261225-023200-proof-03-buffers-t5-a8c4f898",
+ "source": "5f6cad3a0f8dd1c26a9e98e2f078a3044881e9ab",
+ "deployments": {
+  "parent": {
+   "archives": [
+    {
+     "file": "fastutil-8.5.19.jar",
+     "sha256": "39192ea4f289399af2dceb8c1b4210e4903d936c293411b479087396cb6011ba"
+    }
+   ],
+   "subjectFrom": "fastutil-8.5.19.jar"
+  },
+  "fix": {
+   "archives": [
+    {
+     "file": "fastutil-8.5.19.jar",
+     "sha256": "7cc54ed66ebdf7f122bdccf42de453146ee588a12497fccf4c4a8b5e1e10d2f1"
+    }
+   ],
+   "subjectFrom": "fastutil-8.5.19.jar"
+  }
+ },
+ "answers": {
+  "T5.1-over": {
+   "parent": {
+    "jvm": {
+     "points": 1800,
+     "false": 486,
+     "threw": 0,
+     "first": [
+      "[1] 0 0 [11] 0 1 77 -> false",
+      "[1] 0 0 [11,12] 0 1 77 -> false",
+      "[1] 0 0 [11,12] 1 1 77 -> false",
+      "[1] 0 0 [11,12,13] 0 1 77 -> false",
+      "[1] 0 0 [11,12,13] 1 1 77 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 1.6,
+     "output": "T5.1-over.parent.json",
+     "sha256": "bab23e8d36b625770ab2d5865b3fa843d4f37e2ec2a5358a1a597007834ee3f5",
+     "paths": 33,
+     "solver_calls": 932,
+     "verdict": "refuted",
+     "witness": "20,4,0,20.20.20,0,1,20",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[20] 4 0 [20,20,20] 0 1 20 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1800,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 7.773,
+     "output": "T5.1-over.fix.json",
+     "sha256": "283a889bc054329a9162bd6f93dddb6dc679f1fd2423eca6b309f7532e90f4b6",
+     "paths": 318,
+     "solver_calls": 10038,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "first.length <= 4 && capacity >= 0 && capacity <= 5 && back >= 0 && back <= first.length && second.length <= 3 && off >= 0 && len >= 0 && off <= second.length && len <= second.length - off",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T5.2-history": {
+   "parent": {
+    "jvm": {
+     "points": 960,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": false
+    },
+    "strict": {
+     "seconds": 10.841,
+     "output": "T5.2-history.parent.json",
+     "sha256": "497bc83e37ac66b6077573e565c7bbf41ec36d11bf363aaa57501b508e3da9ba",
+     "paths": 124,
+     "loops": [
+      "Study.history at pc 24"
+     ],
+     "relations": [
+      "Study.history at pc 24: FastByteArrayOutputStream.length <= 64 * history's local 7",
+      "Study.history at pc 24: FastByteArrayOutputStream.length <= the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = FastByteArrayOutputStream.position or FastByteArrayOutputStream.length > history's local 1",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = FastByteArrayOutputStream.position or FastByteArrayOutputStream.length > the length of history's local 4",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = FastByteArrayOutputStream.position or FastByteArrayOutputStream.position < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = FastByteArrayOutputStream.position or FastByteArrayOutputStream.position > history's local 1",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = FastByteArrayOutputStream.position or FastByteArrayOutputStream.position > the length of history's local 4",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = FastByteArrayOutputStream.position or history's local 5 < FastByteArrayOutputStream.length",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = FastByteArrayOutputStream.position or history's local 6 > FastByteArrayOutputStream.position",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = the length of FastByteArrayOutputStream.array or FastByteArrayOutputStream.position < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = the length of FastByteArrayOutputStream.array or history's local 5 < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = the length of FastByteArrayOutputStream.array or history's local 6 < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: FastByteArrayOutputStream.length >= FastByteArrayOutputStream.position",
+      "Study.history at pc 24: FastByteArrayOutputStream.position <= 64 * history's local 7",
+      "Study.history at pc 24: FastByteArrayOutputStream.position <= the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: FastByteArrayOutputStream.position = the length of FastByteArrayOutputStream.array or history's local 5 < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 5 - FastByteArrayOutputStream.position stays what it was",
+      "Study.history at pc 24: history's local 5 <= 64 * history's local 7",
+      "Study.history at pc 24: history's local 5 <= FastByteArrayOutputStream.length",
+      "Study.history at pc 24: history's local 5 <= history's local 6",
+      "Study.history at pc 24: history's local 5 <= the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 5 = FastByteArrayOutputStream.length or FastByteArrayOutputStream.length > FastByteArrayOutputStream.position",
+      "Study.history at pc 24: history's local 5 = FastByteArrayOutputStream.length or FastByteArrayOutputStream.length > history's local 1",
+      "Study.history at pc 24: history's local 5 = FastByteArrayOutputStream.length or FastByteArrayOutputStream.length > the length of history's local 4",
+      "Study.history at pc 24: history's local 5 = FastByteArrayOutputStream.length or history's local 5 < history's local 6",
+      "Study.history at pc 24: history's local 5 = FastByteArrayOutputStream.length or history's local 5 < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 5 = FastByteArrayOutputStream.length or history's local 5 > history's local 1",
+      "Study.history at pc 24: history's local 5 = FastByteArrayOutputStream.length or history's local 5 > the length of history's local 4",
+      "Study.history at pc 24: history's local 5 = FastByteArrayOutputStream.position",
+      "Study.history at pc 24: history's local 5 = history's local 6 or history's local 5 < FastByteArrayOutputStream.length",
+      "Study.history at pc 24: history's local 5 = history's local 6 or history's local 5 < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 5 = history's local 6 or history's local 5 > history's local 1",
+      "Study.history at pc 24: history's local 5 = history's local 6 or history's local 5 > the length of history's local 4",
+      "Study.history at pc 24: history's local 5 = history's local 6 or history's local 6 > FastByteArrayOutputStream.position",
+      "Study.history at pc 24: history's local 5 = history's local 6 or history's local 6 > history's local 1",
+      "Study.history at pc 24: history's local 5 = history's local 6 or history's local 6 > the length of history's local 4",
+      "Study.history at pc 24: history's local 5 = the length of FastByteArrayOutputStream.array or FastByteArrayOutputStream.position < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 6 <= 64 * history's local 7",
+      "Study.history at pc 24: history's local 6 <= the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 6 = FastByteArrayOutputStream.length",
+      "Study.history at pc 24: history's local 6 = FastByteArrayOutputStream.position or FastByteArrayOutputStream.length > FastByteArrayOutputStream.position",
+      "Study.history at pc 24: history's local 6 = FastByteArrayOutputStream.position or FastByteArrayOutputStream.position < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 6 = FastByteArrayOutputStream.position or FastByteArrayOutputStream.position > history's local 1",
+      "Study.history at pc 24: history's local 6 = FastByteArrayOutputStream.position or FastByteArrayOutputStream.position > the length of history's local 4",
+      "Study.history at pc 24: history's local 6 = FastByteArrayOutputStream.position or history's local 5 < history's local 6",
+      "Study.history at pc 24: history's local 6 = FastByteArrayOutputStream.position or history's local 6 > history's local 1",
+      "Study.history at pc 24: history's local 6 = FastByteArrayOutputStream.position or history's local 6 > the length of history's local 4",
+      "Study.history at pc 24: history's local 6 = the length of FastByteArrayOutputStream.array or FastByteArrayOutputStream.length < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 6 = the length of FastByteArrayOutputStream.array or FastByteArrayOutputStream.position < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 6 = the length of FastByteArrayOutputStream.array or history's local 5 < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 6 >= FastByteArrayOutputStream.position",
+      "Study.history at pc 24: history's local 7 <= history's local 1"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Study",
+       "method": "history",
+       "pc": 24,
+       "line": 47,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 1030,
+     "verdict": "open",
+     "blocker": "the unwinding of 1 loop was exhausted at --unwind 1, and that is the first stop: Study.history (line 47, pc 24), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation. A larger --unwind follows more iterations exactly, and what follows may not be reached then. The candidate was history(capacity=0, steps=3, script=2112), and on a JVM (JDK 21.0.13) the property holds on it"
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 960,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 2.062,
+     "output": "T5.2-history.fix.json",
+     "sha256": "71bcb6caadc80b37e2de0796c1b5786ca3995da7bbc2546af2e4ac7e07f9f59f",
+     "paths": 84,
+     "loops": [
+      "Study.history at pc 24"
+     ],
+     "relations": [
+      "Study.history at pc 24: FastByteArrayOutputStream.length <= 64 * history's local 7",
+      "Study.history at pc 24: FastByteArrayOutputStream.length <= the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = FastByteArrayOutputStream.position or FastByteArrayOutputStream.length > history's local 1",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = FastByteArrayOutputStream.position or FastByteArrayOutputStream.length > the length of history's local 4",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = FastByteArrayOutputStream.position or FastByteArrayOutputStream.position < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = FastByteArrayOutputStream.position or FastByteArrayOutputStream.position > history's local 1",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = FastByteArrayOutputStream.position or FastByteArrayOutputStream.position > the length of history's local 4",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = FastByteArrayOutputStream.position or history's local 5 < FastByteArrayOutputStream.length",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = FastByteArrayOutputStream.position or history's local 6 > FastByteArrayOutputStream.position",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = the length of FastByteArrayOutputStream.array or FastByteArrayOutputStream.position < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = the length of FastByteArrayOutputStream.array or history's local 5 < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: FastByteArrayOutputStream.length = the length of FastByteArrayOutputStream.array or history's local 6 < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: FastByteArrayOutputStream.length >= FastByteArrayOutputStream.position",
+      "Study.history at pc 24: FastByteArrayOutputStream.position <= 64 * history's local 7",
+      "Study.history at pc 24: FastByteArrayOutputStream.position <= the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: FastByteArrayOutputStream.position = the length of FastByteArrayOutputStream.array or history's local 5 < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 5 <= 64 * history's local 7",
+      "Study.history at pc 24: history's local 5 <= FastByteArrayOutputStream.length",
+      "Study.history at pc 24: history's local 5 <= history's local 6",
+      "Study.history at pc 24: history's local 5 <= the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 5 = FastByteArrayOutputStream.length or FastByteArrayOutputStream.length > FastByteArrayOutputStream.position",
+      "Study.history at pc 24: history's local 5 = FastByteArrayOutputStream.length or FastByteArrayOutputStream.length > history's local 1",
+      "Study.history at pc 24: history's local 5 = FastByteArrayOutputStream.length or FastByteArrayOutputStream.length > the length of history's local 4",
+      "Study.history at pc 24: history's local 5 = FastByteArrayOutputStream.length or history's local 5 < history's local 6",
+      "Study.history at pc 24: history's local 5 = FastByteArrayOutputStream.length or history's local 5 < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 5 = FastByteArrayOutputStream.length or history's local 5 > history's local 1",
+      "Study.history at pc 24: history's local 5 = FastByteArrayOutputStream.length or history's local 5 > the length of history's local 4",
+      "Study.history at pc 24: history's local 5 = FastByteArrayOutputStream.position",
+      "Study.history at pc 24: history's local 5 = history's local 6 or history's local 5 < FastByteArrayOutputStream.length",
+      "Study.history at pc 24: history's local 5 = history's local 6 or history's local 5 < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 5 = history's local 6 or history's local 5 > history's local 1",
+      "Study.history at pc 24: history's local 5 = history's local 6 or history's local 5 > the length of history's local 4",
+      "Study.history at pc 24: history's local 5 = history's local 6 or history's local 6 > FastByteArrayOutputStream.position",
+      "Study.history at pc 24: history's local 5 = history's local 6 or history's local 6 > history's local 1",
+      "Study.history at pc 24: history's local 5 = history's local 6 or history's local 6 > the length of history's local 4",
+      "Study.history at pc 24: history's local 5 = the length of FastByteArrayOutputStream.array or FastByteArrayOutputStream.position < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 6 <= 64 * history's local 7",
+      "Study.history at pc 24: history's local 6 <= the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 6 = FastByteArrayOutputStream.length",
+      "Study.history at pc 24: history's local 6 = FastByteArrayOutputStream.position or FastByteArrayOutputStream.length > FastByteArrayOutputStream.position",
+      "Study.history at pc 24: history's local 6 = FastByteArrayOutputStream.position or FastByteArrayOutputStream.position < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 6 = FastByteArrayOutputStream.position or FastByteArrayOutputStream.position > history's local 1",
+      "Study.history at pc 24: history's local 6 = FastByteArrayOutputStream.position or FastByteArrayOutputStream.position > the length of history's local 4",
+      "Study.history at pc 24: history's local 6 = FastByteArrayOutputStream.position or history's local 5 < history's local 6",
+      "Study.history at pc 24: history's local 6 = FastByteArrayOutputStream.position or history's local 6 > history's local 1",
+      "Study.history at pc 24: history's local 6 = FastByteArrayOutputStream.position or history's local 6 > the length of history's local 4",
+      "Study.history at pc 24: history's local 6 = the length of FastByteArrayOutputStream.array or FastByteArrayOutputStream.length < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 6 = the length of FastByteArrayOutputStream.array or FastByteArrayOutputStream.position < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 6 = the length of FastByteArrayOutputStream.array or history's local 5 < the length of FastByteArrayOutputStream.array",
+      "Study.history at pc 24: history's local 6 >= FastByteArrayOutputStream.position",
+      "Study.history at pc 24: history's local 7 <= history's local 1"
+     ],
+     "solver_calls": 807,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "capacity >= 0 && capacity <= 100 && steps >= 0 && steps <= 1000",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "the JVM has the memory for every array of up to 2147483645 elements that is asked for",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T5.3-control": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.089,
+     "output": "T5.3-control.parent.json",
+     "sha256": "062179aa7bf0223ec8061bc2fdd0f0d53d3e0224783b8bcec2444be62e44c8d7",
+     "paths": 3,
+     "solver_calls": 124,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "back == 3",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.077,
+     "output": "T5.3-control.fix.json",
+     "sha256": "d47baf7d1d4acba74a1ae528a88a93a486191703408521d7e59b54f0f73fe5a0",
+     "paths": 3,
+     "solver_calls": 124,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "back == 3",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T5.4-false": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.067,
+     "output": "T5.4-false.parent.json",
+     "sha256": "1415c7d9889c1a4bae4befbd4d91793ef79c6c2c01ecf565c070b1a91620c53a",
+     "paths": 2,
+     "solver_calls": 15,
+     "verdict": "refuted",
+     "witness": "0",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "0 -> false"
+       ]
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "0 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.089,
+     "output": "T5.4-false.fix.json",
+     "sha256": "b98fcc661a8d27fe0a08517fef5013bca598972b8e67989311cada29dc7c70f2",
+     "paths": 2,
+     "solver_calls": 15,
+     "verdict": "refuted",
+     "witness": "0",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "0 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "T5.5-any-place": {
+   "parent": {
+    "jvm": {
+     "points": 960,
+     "false": 308,
+     "threw": 0,
+     "first": [
+      "0 40 1 -> false",
+      "0 40 2 -> false",
+      "0 40 3 -> false",
+      "0 40 4 -> false",
+      "0 40 5 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 3.96,
+     "output": "T5.5-any-place.parent.json",
+     "sha256": "f005d21193192d8fa8676551f20d1a671e58db526140c3c46ac977111fc215ca",
+     "paths": 132,
+     "exhausted_unwinding": [
+      {
+       "class": "Again",
+       "method": "history",
+       "pc": 24,
+       "line": 13,
+       "unwind": 2
+      }
+     ],
+     "solver_calls": 634,
+     "verdict": "refuted",
+     "witness": "96,352,44448",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "96 352 44448 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 960,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 1.145,
+     "output": "T5.5-any-place.fix.json",
+     "sha256": "fca00ad1541d3aa919dfbd40d9b224fbd538dd8a39b06901eb56538580fd6046",
+     "paths": 73,
+     "loops": [
+      "Again.history at pc 24"
+     ],
+     "relations": [
+      "Again.history at pc 24: FastByteArrayOutputStream.length <= 64 * history's local 7",
+      "Again.history at pc 24: FastByteArrayOutputStream.length <= the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: FastByteArrayOutputStream.length = FastByteArrayOutputStream.position or FastByteArrayOutputStream.position < the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: FastByteArrayOutputStream.length = FastByteArrayOutputStream.position or history's local 5 < FastByteArrayOutputStream.length",
+      "Again.history at pc 24: FastByteArrayOutputStream.length = FastByteArrayOutputStream.position or history's local 5 < the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: FastByteArrayOutputStream.length = FastByteArrayOutputStream.position or history's local 6 > FastByteArrayOutputStream.position",
+      "Again.history at pc 24: FastByteArrayOutputStream.length = the length of FastByteArrayOutputStream.array or FastByteArrayOutputStream.position < the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: FastByteArrayOutputStream.length = the length of FastByteArrayOutputStream.array or history's local 5 < the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: FastByteArrayOutputStream.length = the length of FastByteArrayOutputStream.array or history's local 6 < the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: FastByteArrayOutputStream.length >= FastByteArrayOutputStream.position",
+      "Again.history at pc 24: FastByteArrayOutputStream.position <= 64 * history's local 7",
+      "Again.history at pc 24: FastByteArrayOutputStream.position <= the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: FastByteArrayOutputStream.position = the length of FastByteArrayOutputStream.array or history's local 5 < the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: history's local 5 <= 64 * history's local 7",
+      "Again.history at pc 24: history's local 5 <= FastByteArrayOutputStream.length",
+      "Again.history at pc 24: history's local 5 <= history's local 6",
+      "Again.history at pc 24: history's local 5 <= the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: history's local 5 = FastByteArrayOutputStream.length or FastByteArrayOutputStream.length > FastByteArrayOutputStream.position",
+      "Again.history at pc 24: history's local 5 = FastByteArrayOutputStream.length or FastByteArrayOutputStream.position < the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: history's local 5 = FastByteArrayOutputStream.length or history's local 5 < history's local 6",
+      "Again.history at pc 24: history's local 5 = FastByteArrayOutputStream.length or history's local 5 < the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: history's local 5 = FastByteArrayOutputStream.position",
+      "Again.history at pc 24: history's local 5 = history's local 6 or FastByteArrayOutputStream.position < the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: history's local 5 = history's local 6 or history's local 5 < FastByteArrayOutputStream.length",
+      "Again.history at pc 24: history's local 5 = history's local 6 or history's local 5 < the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: history's local 5 = history's local 6 or history's local 6 > FastByteArrayOutputStream.position",
+      "Again.history at pc 24: history's local 5 = the length of FastByteArrayOutputStream.array or FastByteArrayOutputStream.position < the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: history's local 6 <= 64 * history's local 7",
+      "Again.history at pc 24: history's local 6 <= the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: history's local 6 = FastByteArrayOutputStream.length",
+      "Again.history at pc 24: history's local 6 = FastByteArrayOutputStream.position or FastByteArrayOutputStream.length > FastByteArrayOutputStream.position",
+      "Again.history at pc 24: history's local 6 = FastByteArrayOutputStream.position or FastByteArrayOutputStream.position < the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: history's local 6 = FastByteArrayOutputStream.position or history's local 5 < history's local 6",
+      "Again.history at pc 24: history's local 6 = FastByteArrayOutputStream.position or history's local 5 < the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: history's local 6 = the length of FastByteArrayOutputStream.array or FastByteArrayOutputStream.length < the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: history's local 6 = the length of FastByteArrayOutputStream.array or FastByteArrayOutputStream.position < the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: history's local 6 = the length of FastByteArrayOutputStream.array or history's local 5 < the length of FastByteArrayOutputStream.array",
+      "Again.history at pc 24: history's local 6 >= FastByteArrayOutputStream.position",
+      "Again.history at pc 24: history's local 7 <= history's local 1"
+     ],
+     "solver_calls": 672,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "capacity >= 0 && capacity <= 100 && steps >= 0 && steps <= 1000",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "the JVM has the memory for every array of up to 2147483645 elements that is asked for",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  }
+ }
+}
