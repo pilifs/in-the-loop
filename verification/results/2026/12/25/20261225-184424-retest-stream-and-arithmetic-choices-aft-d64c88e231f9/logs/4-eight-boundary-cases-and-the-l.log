@@ -1,0 +1,35 @@
+   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261225-184424-retest-stream-and-arithmetic-choices-aft-d64c88e231f9/20261225-184424-retest-stream-and-arithmetic-choices-aft-d64c88e231f9.001.304570/work/lib)
+    Finished `test-fast` profile [optimized + debuginfo] target(s) in 1.19s
+     Running tests/loop_countermodels.rs (target/test-fast/deps/loop_countermodels-43d629a2bcc99f3b)
+
+running 10 tests
+late=1 callee=1 aliased=9 twoCells=102 boxed=7 nested=1 large=4 apart=1 wraps=1 overtakes=1 excused=1 latched=1 initialized=1 joined=2 written=2
+test a_loop_that_turns_back_is_not_shown_to_end ... ok
+test each_loop_is_what_a_jvm_says_it_is ... ok
+test loop_and_array_rules_cannot_prove_the_false_boundary_cases ... ok
+late=1 callee=1 aliased=9 twoCells=102 boxed=7 nested=1 large=4 apart=1 wraps=1 overtakes=1 excused=1 latched=1 initialized=1 joined=2 written=2
+test a_continue_to_an_outer_loop_cannot_hide_a_write_or_a_throw ... ok
+late: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.008), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.046), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.007), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.006)]
+callee: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.005), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.027), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.005), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.007)]
+aliased: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.005), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.031), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.004), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.004)]
+twoCells: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.003), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.035), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: true }), "violation", 0.005)]
+test loop_exits_survive_a_weaker_entry_and_a_backwards_test ... ok
+boxed: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.004), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.047), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.003), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.003)]
+nested: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.003), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 1.299), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.006), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.008)]
+large: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.004), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.091), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: true }), "violation", 0.007)]
+apart: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.005), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.129), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.006), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.005)]
+wraps: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.003), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: true }), "violation", 0.067)]
+overtakes: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.006), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.106), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.003), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.003)]
+excused: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.004), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.175), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.006), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.008)]
+latched: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.003), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.176), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.003), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.004)]
+joined: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.003), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.025), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.003), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.003)]
+written: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.003), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.104), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.003), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.003)]
+initialized: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.002), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: true }), "violation", 0.044)]
+test no_invariant_keeps_what_a_later_iteration_breaks ... ok
+test what_a_late_iteration_breaks_is_not_proved ... ok
+test what_a_late_iteration_breaks_is_not_proved_of_merged_paths ... ok
+test what_every_iteration_keeps_is_proved_of_merged_paths ... ok
+test what_every_iteration_keeps_is_proved ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.26s
+

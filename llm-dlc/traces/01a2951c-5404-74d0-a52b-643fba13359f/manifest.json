@@ -12,32 +12,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-25T18:23:46.891Z",
-  "duration_seconds": 425024,
+  "ended": "2026-12-25T18:57:31.112Z",
+  "duration_seconds": 427049,
   "stats": {
     "turns": 95,
-    "api_calls": 6157,
-    "tool_calls": 11347,
-    "tool_errors": 130,
+    "api_calls": 6295,
+    "tool_calls": 11607,
+    "tool_errors": 134,
     "compactions": 21,
     "peak_context_tokens": 550518,
     "usage": {
-      "input_tokens": 12248299,
-      "output_tokens": 2335885,
-      "cache_read_input_tokens": 1730672373,
+      "input_tokens": 12351942,
+      "output_tokens": 2384169,
+      "cache_read_input_tokens": 1770378868,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5662,
-    "Bash": 5377,
-    "apply_patch": 80,
+    "exec": 5797,
+    "Bash": 5492,
+    "apply_patch": 88,
     "followup_task": 65,
     "sleep": 46,
     "send_message": 42,
     "spawn_agent": 41,
     "request_user_input_async": 15,
-    "send_message_to_user_async": 12,
+    "send_message_to_user_async": 14,
     "list_agents": 6,
     "wait": 1
   },
@@ -112,11 +112,14 @@
     "~/code/in-the-loop-zip-held-review/llm-dlc/loops/itl-redaction-implementation-brief-results.md",
     "~/code/in-the-loop-zip-held-review/llm-dlc/specification.md",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/git_objects.py",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/tools/held_policy.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/held_results.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/hold_impact.py",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/tools/review_attention.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/review_index.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_back.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_results.py",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_review_actions.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_review_inventory.py",
     "~/code/in-the-loop-zip-jbmc-review/lib/src/jbmc.rs"
   ],
@@ -418,24 +421,24 @@
     {
       "index": 21,
       "started": "2026-12-25T17:07:11.178Z",
-      "ended": "2026-12-25T18:23:46.891Z",
+      "ended": "2026-12-25T18:57:31.112Z",
       "turns": 2,
-      "api_calls": 172,
+      "api_calls": 310,
       "usage": {
-        "input_tokens": 426004,
-        "output_tokens": 60605,
-        "cache_read_input_tokens": 27205302,
+        "input_tokens": 529647,
+        "output_tokens": 108889,
+        "cache_read_input_tokens": 66911797,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 235473
+      "peak_context_tokens": 338013
     }
   ],
   "log": {
-    "sha256": "7c6ced43c8aff22e7f8312acc3e6d53e2524a8cc396610ee373b1b9831249963",
-    "bytes": 81330942,
-    "lines": 48910,
+    "sha256": "2cd753c13c3656f0e22f6894886068d72b60be2738a7abf88f3ce5db6a49edbd",
+    "bytes": 82350079,
+    "lines": 50003,
     "gzip_bytes": null,
-    "cutId": "4b0014b3ed38d2d4be2cdc126cf4b53ea9495ec3eda2ab73f6cf31991990678e",
+    "cutId": "bf41a79a753ef4202c4b38c7927596ec6a08605d647fece247802cc18d58bbcd",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1992,6 +1995,14 @@
       "summary": "Keep older review gaps visible and recheck withdrawals",
       "body": "Count open warnings from other scopes separately from current attention. Explain a damaged index and reject unrecognized filters. Verify a fresh withdrawal before reading any private evidence.\n\nFocused coverage includes a new hold after refresh, withholding, scope change, count limits and an unknown schema version. Changed quick checks passed 1,784 tests across 187 targets plus 192 replays. No slow tests or real evidence.",
       "log_sha256": "7c6ced43c8aff22e7f8312acc3e6d53e2524a8cc396610ee373b1b9831249963"
+    },
+    {
+      "change_id": "oqxnotxtkpmnrxlxmluoousywonyvtqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-184424-retest-stream-and-arithmetic-choices-aft-d64c88e231f9: failed: 8 passed, 1 failed step(s) in 7m44s, peak 3.0 GiB (estimated 8m00s, 6.0 GiB); not fulfilled: 1 test(s) failed and 0 ended in an error; signals: cargo:tests×1 Collected by the shared verification keeper.",
+      "log_sha256": "2cd753c13c3656f0e22f6894886068d72b60be2738a7abf88f3ce5db6a49edbd"
     }
   ],
   "logs": {
@@ -3612,6 +3623,15 @@
       "lines": 48910,
       "gzip_bytes": null,
       "cutId": "4b0014b3ed38d2d4be2cdc126cf4b53ea9495ec3eda2ab73f6cf31991990678e",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "2cd753c13c3656f0e22f6894886068d72b60be2738a7abf88f3ce5db6a49edbd": {
+      "url": null,
+      "bytes": 82350079,
+      "lines": 50003,
+      "gzip_bytes": null,
+      "cutId": "bf41a79a753ef4202c4b38c7927596ec6a08605d647fece247802cc18d58bbcd",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
