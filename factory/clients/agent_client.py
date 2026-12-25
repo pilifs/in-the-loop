@@ -1445,6 +1445,10 @@ def main(argv: list[str] | None = None) -> int:
     recover = sub.add_parser("reconcile", help="recover a verified offline completion without starting a client")
     common(recover, client=False)
     recover.add_argument("--client", choices=OFFLINE_CLIENTS, required=True)
+    transcript = sub.add_parser("transcript", help="verify a private offline transcript and print counts and digests")
+    common(transcript, client=False)
+    transcript.add_argument("--client", choices=OFFLINE_CLIENTS, required=True)
+    transcript.add_argument("--cut", type=int, help="one-based saved checkpoint number, default latest")
     common(sub.add_parser("exists"))
     common(sub.add_parser("binding"), client=False)
     common(sub.add_parser("thread"), client=False)
@@ -1499,6 +1503,10 @@ def main(argv: list[str] | None = None) -> int:
                 raise Problem("expected a loop session UUID")
             if a.command == "reconcile":
                 print(json.dumps(managed_worker.reconcile(a.client, a.session, cwd, state_dir(cwd), now)))
+                return 0
+            if a.command == "transcript":
+                from factory.clients.offline_transcript import describe
+                print(json.dumps(describe(a.client, a.session, cwd, state_dir(cwd), a.cut)))
                 return 0
             if a.command == "exists":
                 bound = binding(a.session, cwd) or {}

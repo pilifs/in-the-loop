@@ -91,6 +91,48 @@ opaque handle. `exists --client CLIENT --session ID` checks the local binding
 and private checkpoint without launching a client. Dispatch also verifies the
 build, instructions and native history under lock.
 
+### Check a private transcript
+
+The offline adapter saves a checkpoint while the fixed command is running,
+before letting it finish. It saves another after the answer settles. A
+manual compaction adds one checkpoint. In the three-command example above,
+the first and fourth checkpoints are partial, the third is the compaction,
+and the fifth includes the resumed reply.
+
+```sh
+python3 "$adapter" transcript --client "$client" --session "$session"
+python3 "$adapter" transcript --client "$client" --session "$session" --cut 1
+```
+
+Both commands work without the client or release archive. The first checks
+the latest capture and the second checks just the chosen prefix. They print
+counts, digests and the checkpoint's phase. They never print the conversation,
+native session ID, file path or compaction summary. A changed binding, missing
+prefix or mismatched hash stops the read. An incomplete later write cannot
+change the answer for an earlier checkpoint.
+
+- [OpenCode](../../llm-dlc/tools/opencode_transcript.py) appends verified
+  messages to a private JSONL file beside the native binding. It records
+  the running command and later result separately so the first record stays
+  unchanged. It checks every previously captured byte before appending.
+- [Pi](../../llm-dlc/tools/pi_transcript.py) keeps the native file as its
+  source. Each checkpoint records the exact byte range that agreed with
+  RPC and the selected leaf. Replay follows parents, branch summaries,
+  the retained compaction range and context edits. The managed worker
+  continues to refuse unrequested branch changes.
+
+The [reader](offline_transcript.py) separates chronological history from
+reconstructed context. The history uses the existing trace reader's message
+format. Context can include private summaries and fingerprints of Pi's
+system and tool settings. It does not establish the exact provider request.
+These files stay in the private offline store. Automatic publication, job
+attribution and commit linking remain disabled.
+
+A capture failure reports a gap separately from the client's outcome.
+Inspect an earlier checkpoint by number if needed. Never repeat an attempt
+to fill a gap. A session created before transcript capture can have no
+saved checkpoints.
+
 ### An interrupted attempt
 
 An isolation or startup failure before the client is ready to receive a

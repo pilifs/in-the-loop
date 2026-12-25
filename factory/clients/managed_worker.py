@@ -444,6 +444,9 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                             raise Problem("unexpected offline record")
             require(done, "no confirmed offline result")
             require(completion(store.resolve(), record) == done["checkpoint"], "changed private checkpoint")
+            if done.get("transcriptGap"):
+                print("offline transcript has a gap", file=sys.stderr)
+                common["transcriptGap"] = True
             record.update(checkpoint=done["checkpoint"], status="ready", updated=now())
             persist(path, record)
             if compact:

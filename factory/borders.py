@@ -25,7 +25,7 @@ AREAS = {
         disclosure experiment_results held_results metrics policy_client profile_rules promotion promotion_records redaction_rules redactor release_delivery
         served_logs session_table sync_interfaces trace_cut trace_literals trace_publication trace_publisher trace_store
         trace_uploader transfer_budget transfers""",
-    "clients": "agy_guard",    # Antigravity's hook calls it by its path
+    "clients": "agy_guard opencode_transcript pi_transcript",  # The offline readers use the clients' native checks.
     "landing": "",
     "jobs": """
         raw_logs_until_itl vm_inventory""",

@@ -108,7 +108,12 @@ def pi():
             add("message", message=dict(role="system", content="", sections={}))
         add("message", message=dict(role="user", content=[dict(type="text", text=prompt)]))
         say("agent_start")
-        messages = [dict(role="system", content=e["summary"]) for e in entries if e["type"] == "compaction"]
+        summary = next((e for e in reversed(entries) if e["type"] == "compaction"), None)
+        messages = []
+        if summary:
+            messages.append(dict(role="system", content=summary["summary"]))
+            retained = next(e for e in entries if e["id"] == summary["firstKeptEntryId"])
+            messages.append(retained["message"])
         messages.append(dict(role="user", content=prompt))
         response = model(messages)
         base = dict(role="assistant", provider="fixture", model="local")
@@ -150,7 +155,9 @@ def pi():
                 continue
             messages = [e["message"] for e in entries if e["type"] == "message"][:-1]  # the newest stays as it is
             data = dict(summary=model(messages)["content"])
-            add("compaction", **data)
+            system = next(e["message"] for e in reversed(entries)
+                          if e["type"] == "message" and e["message"]["role"] == "system")
+            add("compaction", firstKeptEntryId=entries[-1]["id"], systemMessage=system, **data)
         elif kind == "prompt":
             data = dict(disposition="started")
         elif kind in ("clear_queue", "abort_retry", "abort"):
@@ -190,7 +197,8 @@ def execute(request, compact):
         require("## Work State" in summary.splitlines(), "invalid fixture summary format")
         row.update(status="completed", summary=summary, model=info["model"])
     else:
-        messages = [dict(role="system", content=e["summary"]) for e in history if e["type"] == "compaction"]
+        summary = next((e for e in reversed(history) if e["type"] == "compaction"), None)
+        messages = [dict(role="system", content=summary["summary"])] if summary else []
         messages.append(dict(role="user", content=request["text"]))
         history.append(dict(id=mid, type="user", text=request["text"], time=dict(created=started)))
         save(session)

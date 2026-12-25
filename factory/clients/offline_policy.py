@@ -23,9 +23,10 @@ MODES = {"auto": "read-only", "read-only": "read-only", "workspace-write": "work
 SOURCES = (
     "factory/__init__.py", "factory/base/__init__.py", "factory/base/problem.py",
     "factory/harness_fixture.py", "factory/harness_trial.py", "llm-dlc/tools/cache_files.py",
+    "llm-dlc/tools/opencode_transcript.py", "llm-dlc/tools/pi_transcript.py",
     *("factory/clients/" + name + ".py" for name in (
         "__init__", "managed_worker", "offline_policy", "continuity", "harness_standin",
-        "pi_client", "opencode_client", "opencode_messages", "trial_transport")),
+        "pi_client", "opencode_client", "opencode_messages", "trial_transport", "offline_transcript", "transcript_rows")),
 )
 
 

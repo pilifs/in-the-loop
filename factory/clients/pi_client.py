@@ -24,15 +24,42 @@ def check_state(state, record):
             and state.get("pendingMessageCount") == 0, "Pi is not idle")
 
 
+def read_session(native):
+    path = Path(native["file"])
+    require(path == path.resolve() and path.is_file(), "missing or moved Pi session")
+    return path.read_bytes()
+
+
 def history(native, cwd, previous=None, *, live=None):
     """Check bytes before launching --session. Check the RPC leaf separately before sending.
 
     Saved sessions have no reliable on-disk indicator of an in-memory branch
     selection. The last appended entry is a cursor, never a substitute for leafId.
     """
-    path = Path(native["file"])
-    require(path == path.resolve() and path.is_file(), "missing or moved Pi session")
-    raw = path.read_bytes()
+    raw = read_session(native)
+    entries, parents = parse(raw, native, cwd)
+    count = 0
+    if previous:
+        count = previous["count"]
+        require(0 < count <= len(entries) and entries[count-1]["id"] == previous["cursor"]
+                and sha256(raw[:previous["bytes"]]) == previous["sha256"], "changed Pi prefix")
+    if live is None:
+        if previous and len(entries) > count:
+            require(entries[count]["parentId"] == previous["leaf"], "Pi changed branch before resume")
+        require(previous and len(raw) == previous["bytes"], "unexpected Pi append before resume")
+        return
+    require(live.get("entries") == entries and live.get("leafId") in parents, "Pi disk and RPC disagree")
+    branch = lineage(parents, live["leafId"])
+    prior = previous["branch"] if previous else []
+    added = entries[count:]
+    require(branch == prior + [row["id"] for row in added], "Pi changed branch")
+    checkpoint = dict(bytes=len(raw), sha256=sha256(raw), count=len(entries), cursor=entries[-1]["id"],
+                      leaf=live["leafId"], branch=branch)
+    return checkpoint, added
+
+
+def parse(raw, native, cwd):
+    """Validate one complete prefix, including the native header and all parent links."""
     require(raw.endswith(b"\n"), "empty or partial Pi session")
     try:
         header, *entries = [json.loads(line) for line in raw[:-1].split(b"\n")]
@@ -47,29 +74,17 @@ def history(native, cwd, previous=None, *, live=None):
                 and entry["id"] not in parents and "parentId" in entry
                 and (entry["parentId"] is None or entry["parentId"] in parents), "broken Pi lineage")
         parents[entry["id"]] = entry["parentId"]
-    count = 0
-    if previous:
-        count = previous["count"]
-        require(0 < count <= len(entries) and entries[count-1]["id"] == previous["cursor"]
-                and sha256(raw[:previous["bytes"]]) == previous["sha256"], "changed Pi prefix")
-    if live is None:
-        if previous and len(entries) > count:
-            require(entries[count]["parentId"] == previous["leaf"], "Pi changed branch before resume")
-        require(previous and len(raw) == previous["bytes"], "unexpected Pi append before resume")
-        return
-    require(live.get("entries") == entries and live.get("leafId") in parents, "Pi disk and RPC disagree")
-    leaf = live["leafId"]
+    return entries, parents
+
+
+def lineage(parents, leaf):
+    require(leaf in parents, "unknown Pi leaf")
     branch = []
     while leaf is not None:
         branch.append(leaf)
         leaf = parents[leaf]
     branch.reverse()
-    prior = previous["branch"] if previous else []
-    added = entries[count:]
-    require(branch == prior + [row["id"] for row in added], "Pi changed branch")
-    checkpoint = dict(bytes=len(raw), sha256=sha256(raw), count=len(entries), cursor=entries[-1]["id"],
-                      leaf=live["leafId"], branch=branch)
-    return checkpoint, added
+    return branch
 
 
 def observe(entries, pending, events):

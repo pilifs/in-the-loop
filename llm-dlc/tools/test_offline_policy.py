@@ -232,6 +232,7 @@ INSPECT = """
 import json, os, sys
 sys.path.insert(0, '/src')
 from factory.clients import offline_policy as policy
+from factory.clients import offline_transcript
 from factory.clients.trial_transport import TREE, isolated
 isolated()
 request = json.loads(sys.stdin.buffer.readline())
