@@ -5,12 +5,19 @@ On 2026-11-23 two faults of the checker were fixed that could let it prove a fal
 
     again.py list                              the decided tasks that no later checker has decided, by example
     again.py run NNN TASK,TASK [SECONDS]       run them, compare, write results/NNN.json (SECONDS: the checker's limit)
+    again.py run NNN                           the same for an example of the older layout, which has no tasks
     again.py manifest CREATED                  the batch that runs them all, a job an example
     again.py beside CREATED                    the batch for the answers beside the route: the job each rests on, once more
+    again.py layout CREATED [REVISION]         the batch for the older layout, a job an example (REVISION: the checker to use)
 
 `run` exits 1 if the build failed, a task gave no verdict, or the source claim, revisions, engine, verdict or
 obligations changed. The report records the build exit code separately. Full receipts are kept for tasks with
 changed or missing results. All of them together would take 107 MB.
+
+An example of the older layout keeps one result.json in its own folder. `run NNN` keeps the whole new record in
+results/older-layout, also when nothing changed, because its statistics show which rules a proof used. (The effect and
+joint runs, 170 to 172 and 190 to 195, record none.) It then puts the example's own files back, so that a second run
+compares with the stored answer too.
 """
 import collections
 import functools
@@ -23,11 +30,20 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / "examples/tools"))
+import result_format  # noqa: E402
+
 FIXES = ("20db45cd35", "45faa5d32e")
 DECIDED = ("established", "refuted")
 BESIDE = "older-answers-beside-the-route"
 AFTER_BRIEFS = ["proof-01-arithmetic", "proof-02-collections", "proof-03-stateful-io", "proof-04-unicode-parsing"]
 REQUIRES = ["java", "javac", "git", "python3", "jvmcontract"]
+LAYOUT = "older-layout"
+# The user, 2026-12-25: after these two and before the other two of AFTER_BRIEFS start.
+LAYOUT_AFTER = ["proof-01-arithmetic", "proof-03-stateful-io"]
+# What the text of a domain says since November and always held: the harness reads every array's length first and makes
+# each array on its own.
+SAID_SINCE = (", not null", "; no two the same array")
 
 
 def receipts(task: Path) -> dict[str, dict]:
@@ -83,6 +99,84 @@ def old() -> dict[str, dict[str, dict]]:
     return dict(rows)
 
 
+def answer(record: dict) -> dict:
+    """What an example of the older layout asked and what the checker said, in one shape for both stored formats."""
+    flat = result_format.view(record)
+    proofs = [flat.get("proof"), *(p.get("proof") for p in flat.get("properties") or [])]
+    domain = flat.get("domain") or ""
+    for words in SAID_SINCE:
+        domain = domain.replace(words, "")
+    return {"before": flat["before"], "after": flat["after"], "domain": domain,
+            # The oldest records don't name an engine, only the checker in the words of the proof.
+            "engine": (flat.get("attempt") or {}).get("engine") or ("native" if any("jvmcontract's own checker" in (p or "") for p in proofs) else None),
+            "status": result_format.CONCLUSION.get(flat["verdict"]), "vacuous": bool((flat.get("coverage") or {}).get("vacuous")),
+            "obligations": [{k: o[k] for k in ("kind", "name", "statement", "status")} for o in result_format.obligations(flat)],
+            # A joint run checks more than the example's subject, and a helper can be proved on its own.
+            "parts": [{k: p[k] for k in ("kind", "subject", "symbol", "verdict")} for p in (flat.get("joint") or {}).get("parts") or []],
+            "helpers": [{k: h[k] for k in ("callee", "shared")} for h in flat.get("helpers") or []]}
+
+
+def compare_layout(before: dict, after: dict | None) -> dict:
+    """The line of an example of the older layout. A record with a claim ID is also held to it: the ID covers the
+    statement, its scope, the patch and the sources."""
+    def line(record):
+        attempt = record.get("attempt") or {}
+        return {**answer(record), "claim": (record.get("claim") or {}).get("id"), "attempt": attempt.get("id"),
+                "checker": (attempt.get("tools") or {}).get("jvmcontract")}
+    row = {"before": line(before), "after": after and line(after)}
+    same = bool(after) and answer(before) == answer(after) and row["before"]["claim"] in (None, row["after"]["claim"])
+    return {**row, "same": same}
+
+
+def old_layout() -> dict[str, dict]:
+    """{example folder: its record} where the tool's own checker decided an example of the older layout, without both
+    fixes. The oldest records name no commit. They are from 4 November."""
+    rows = {}
+    for path in sorted(ROOT.glob("examples/[0-9]*/result.json")):
+        record = json.loads(path.read_text())
+        said = answer(record)
+        if (said["engine"] == "native" and said["status"] in DECIDED
+                and not fixed(((record.get("attempt") or {}).get("pipeline") or {}).get("sourceCommit"))):
+            rows[path.parent.name] = record
+    return rows
+
+
+def report(folder: Path, build: subprocess.CompletedProcess, rows: dict[str, dict]) -> int:
+    changed = [t for t, r in rows.items() if not r["same"]]
+    (HERE / "results" / f"{folder.name[:3]}.json").write_text(json.dumps(
+        {"example": folder.name, "buildExit": build.returncode, "tasks": rows, "changed": changed}, indent=1) + "\n")
+    print(f"{folder.name}: {len(rows) - len(changed)} of {len(rows)} verdicts are the same" + (f"; changed or missing: {', '.join(changed)}" if changed else ""))
+    if build.returncode:
+        print(f"build.py exited {build.returncode}", file=sys.stderr)
+    return int(bool(changed or build.returncode))
+
+
+def run_layout(number: str) -> int:
+    folder = next(ROOT.glob(f"examples/{number}-*"))
+    # build.py writes the example's folder and the index beside it.
+    kept = {f: f.read_bytes() for d in (folder, folder.parent) for f in d.iterdir() if f.is_file()}
+    before = json.loads(kept[folder / "result.json"])
+    out = HERE / "results" / LAYOUT / folder.name
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    try:
+        build = subprocess.run([sys.executable, "examples/tools/build.py", number], cwd=ROOT, stdout=subprocess.PIPE, text=True)
+        print(build.stdout, flush=True)
+        after = json.loads((folder / "result.json").read_text())
+        if (after.get("attempt") or {}).get("id") in (None, (before.get("attempt") or {}).get("id")):
+            after = None  # a build that stops early leaves the stored record
+        else:
+            for name in ("result.json", *(a["path"] for a in after["bundle"]["artifacts"])):
+                shutil.copyfile(folder / name, out / name)
+    finally:
+        for f in folder.iterdir():
+            if f.is_file() and f not in kept:
+                f.unlink()
+        for f, content in kept.items():
+            f.write_bytes(content)
+    return report(folder, build, {LAYOUT: compare_layout(before, after)})
+
+
 def run(number: str, tasks: list[str], seconds: str | None) -> int:
     folder = next(ROOT.glob(f"examples/{number}-*"))
     before = {t: receipts(folder / "receipts" / t) for t in tasks}
@@ -101,13 +195,7 @@ def run(number: str, tasks: list[str], seconds: str | None) -> int:
             rows[task]["said"] = [line for line in said.splitlines() if f"task {task}" in line and "running" not in line]
             for attempt in new:
                 shutil.copytree(here / attempt, out / "changed" / folder.name / task / attempt)
-    changed = [t for t, r in rows.items() if not r["same"]]
-    report = {"example": folder.name, "buildExit": build.returncode, "tasks": rows, "changed": changed}
-    (out / f"{number}.json").write_text(json.dumps(report, indent=1) + "\n")
-    print(f"{folder.name}: {len(tasks) - len(changed)} of {len(tasks)} verdicts are the same" + (f"; changed or missing: {', '.join(changed)}" if changed else ""))
-    if build.returncode:
-        print(f"build.py exited {build.returncode}", file=sys.stderr)
-    return int(bool(changed or build.returncode))
+    return report(folder, build, rows)
 
 
 def manifest(created: str) -> dict:
@@ -177,17 +265,44 @@ def beside(created: str) -> dict:
             "rows": list(rows.values())}
 
 
+def layout(created: str, revision: str | None = None) -> dict:
+    """A job an example. All of them together took the checker less than a minute in November."""
+    where = HERE.relative_to(ROOT)
+    links = {"findings": ["VF-055"], "examples": ["{row}"]}
+    return {"schema": "itl-job-batch/v1", "batch": "older-layout-answers", "title": "Older answers of the first example layout on today's checker",
+            "created": created, "submitted": {"by": "the recheck of older proofs"},
+            "template": {
+                "title": "Decide example {row} again",
+                "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs {example}, which only "
+                               "an older checker has decided, with the current one. The stored answer is: {status}.",
+                "purpose": "verify", "workload": "verification",
+                "priority": -1, "labels": {"capability": ["jvmcontract:prove"]},
+                **({"links": links, "source": {"revision": revision}} if revision else {"links": {**links, "afterBriefs": LAYOUT_AFTER}}),
+                "expected": "the question, the verdict and every part of the answer are the same as in the stored record, and the script exits 0",
+                "requires": REQUIRES, "resources": {"cpus": 2.0, "memory": "3G", "duration": "4m", "timeout": "20m"},
+                "steps": [{"name": "run and compare", "run": f"python3 {where}/again.py run {{row}}"}],
+                "outputs": [f"{where}/results/{{row}}.json", {"path": f"{where}/results/{LAYOUT}/{{example}}", "required": False}]},
+            "rows": [{"row": example[:3], "vars": {"example": example, "status": answer(record)["status"]}} for example, record in old_layout().items()]}
+
+
 def main(argv: list[str]) -> int:
     if argv[:1] == ["list"]:
         rows = old()
         for example, tasks in rows.items():
             print(f"{example}: {', '.join(tasks)}")
         print(f"{sum(map(len, rows.values()))} tasks of {len(rows)} examples")
+        older = [example[:3] for example in old_layout()]
+        print(f"{len(older)} examples of the older layout: {', '.join(older)}")
         return 0
+    if argv[:1] == ["run"] and len(argv) == 2:
+        return run_layout(argv[1])
     if argv[:1] == ["run"] and len(argv) in (3, 4):
         return run(argv[1], argv[2].split(","), argv[3] if len(argv) == 4 else None)
     if argv[:1] in (["manifest"], ["beside"]) and len(argv) == 2:
         print(json.dumps((manifest if argv[0] == "manifest" else beside)(argv[1]), indent=1))
+        return 0
+    if argv[:1] == ["layout"] and len(argv) in (2, 3):
+        print(json.dumps(layout(*argv[1:]), indent=1))
         return 0
     print(__doc__, file=sys.stderr)
     return 2

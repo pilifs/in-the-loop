@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T18:45:23.564Z",
-  "duration_seconds": 211778,
+  "ended": "2026-12-25T18:48:49.488Z",
+  "duration_seconds": 211984,
   "stats": {
     "turns": 64,
-    "api_calls": 1312,
-    "tool_calls": 1845,
+    "api_calls": 1319,
+    "tool_calls": 1853,
     "tool_errors": 18,
     "compactions": 14,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2764,
-      "output_tokens": 2327649,
-      "cache_read_input_tokens": 438919149,
-      "cache_creation_input_tokens": 7554176
+      "input_tokens": 2778,
+      "output_tokens": 2342948,
+      "cache_read_input_tokens": 440535602,
+      "cache_creation_input_tokens": 7576623
     }
   },
   "tools": {
-    "Bash": 1771,
+    "Bash": 1779,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -253,24 +253,24 @@
     {
       "index": 14,
       "started": "2026-12-25T18:40:31.079Z",
-      "ended": "2026-12-25T18:45:23.564Z",
+      "ended": "2026-12-25T18:48:49.488Z",
       "turns": 3,
-      "api_calls": 16,
+      "api_calls": 23,
       "usage": {
-        "input_tokens": 32,
-        "output_tokens": 28401,
-        "cache_read_input_tokens": 2235036,
-        "cache_creation_input_tokens": 199228
+        "input_tokens": 46,
+        "output_tokens": 43700,
+        "cache_read_input_tokens": 3851489,
+        "cache_creation_input_tokens": 221675
       },
-      "peak_context_tokens": 220779
+      "peak_context_tokens": 243226
     }
   ],
   "log": {
-    "sha256": "c0b86aa60ae88e8740fb3b0c4ad376f04f8a780cb770792b410d306a5f576cba",
-    "bytes": 17558938,
-    "lines": 14555,
+    "sha256": "ac923009a76dfc512e5272ea29dcdc86b276ce06cd37884b8484b00c720653c8",
+    "bytes": 17631236,
+    "lines": 14623,
     "gzip_bytes": null,
-    "cutId": "c08a73ecfdce090f69b2cb2ad95d11019505a3c63af8259b11b26b8c064e4e10",
+    "cutId": "28d6eccdde23a2bb5725593c6a1fa28fe3f403c2d6a517202ac19955bdf4d432",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1650,6 +1650,14 @@
       "summary": "Record two decisions of the user on moves and file names",
       "body": "On 25 December 2026 the user confirmed two points of VF-156 that INK had built and asked about. In a merge, sync.py commit --only commits a move right away if both ends are named and nothing from the other side is in it. File names with letters such as é are accepted in ordinary commits too.\n\nThe operating notes and the finding now say so. The finding still called the first point INK's own reading, and gave a reason that was too broad: only a commit with such a move would have waited. Text only. The quick tests and the link check pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c0b86aa60ae88e8740fb3b0c4ad376f04f8a780cb770792b410d306a5f576cba"
+    },
+    {
+      "change_id": "qxlrxkllplzxlmttxuumvuqrnqovkomn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare the 30 older-layout answers with a new run",
+      "body": "The recheck of older proofs (VF-055) missed 30 answers of the tool's own checker, because again.py read only receipts/ and besideRoute. Examples of the older layout keep one result.json in their own folder.\n\nagain.py run NNN now runs such an example through build.py and compares it with the stored record: the source excerpts, the input domain, the engine, the verdict, vacuity, the obligations, the parts of a joint run and the helpers proved on their own. 20 records also have a claim ID, which must be the same. The ten oldest have none. Two phrases that the domain's text has had since then are left out of the comparison, because the harness always worked that way. A build that publishes no new record counts as no answer. The new record is kept for every example, and the example's own files are put back.\n\nagain.py layout writes the batch, one job an example, in older-layout.json. Nothing is submitted. By the user's decision the jobs run with the 61 others once proof-01-arithmetic and proof-03-stateful-io are done. With a revision, the batch names the checker instead of waiting for the two landings.\n\nThe selection gives exactly the 30 examples of the report. The batch passes the submission's dry run. Examples 137, 142 and 190, each run once by hand on a checker built from fa694bb5b603, gave the stored answer. The quick tests pass. Slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ac923009a76dfc512e5272ea29dcdc86b276ce06cd37884b8484b00c720653c8"
     }
   ],
   "logs": {
@@ -2784,6 +2792,15 @@
       "lines": 14555,
       "gzip_bytes": null,
       "cutId": "c08a73ecfdce090f69b2cb2ad95d11019505a3c63af8259b11b26b8c064e4e10",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "ac923009a76dfc512e5272ea29dcdc86b276ce06cd37884b8484b00c720653c8": {
+      "url": null,
+      "bytes": 17631236,
+      "lines": 14623,
+      "gzip_bytes": null,
+      "cutId": "28d6eccdde23a2bb5725593c6a1fa28fe3f403c2d6a517202ac19955bdf4d432",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

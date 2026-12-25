@@ -17,6 +17,79 @@ def receipt(status="established", at="2026-11-20", obligation="established", vac
                            "obligations": [{"kind": "property", "name": "p", "statement": "x", "status": obligation}]}}
 
 
+def oldest(verdict="verified", proof="jvmcontract's own checker (CaDiCaL): 1 properties proved"):
+    """A record of the first days: flat, with neither a claim nor an attempt."""
+    return {"verdict": verdict, "before": {"code": "a"}, "after": {"code": "b"}, "domain": "x: int[] of length ≤ 8 × y: int[] of length ≤ 8", "proof": proof}
+
+
+def second(status="established", attempt="new", claim="c", commit="new", vacuous=False, obligation="established", **evidence):
+    return {"format": 2, "claim": {"id": claim}, "bundle": {"artifacts": [{"path": "verifier-output.txt"}]},
+            "attempt": {"id": attempt, "engine": evidence.pop("engine", "native"), "execution": {}, "pipeline": {"sourceCommit": commit}},
+            "conclusion": {"status": status, "label": "", "vacuous": vacuous, "expectation": "yes", "obligationKeys": {"property": "properties"},
+                           "obligations": [{"kind": "property", "name": "p", "statement": "x", "status": obligation,
+                                            "evidence": {"harness": "p", "assert": "x", "verdict": {"established": "verified"}.get(obligation, "violation")}}]},
+            "evidence": {**oldest(), "coverage": {"vacuous": vacuous}, "domain": "x: int[] of length ≤ 8, not null × y: int[] of length ≤ 8, not null; no two the same array",
+                         "joint": {"parts": [{"kind": "kernel", "subject": "k", "symbol": "k", "verdict": "verified", "reused": True}]},
+                         "helpers": [{"callee": "h", "shared": True, "note": ""}], **evidence}}
+
+
+class OlderLayout(unittest.TestCase):
+    def test_an_answer_is_the_same_only_with_its_question_and_all_its_parts(self):
+        stored = second(attempt="old", commit="old")
+        self.assertTrue(again.compare_layout(stored, second())["same"])
+        part = {"kind": "kernel", "subject": "k", "symbol": "k", "verdict": "violation"}
+        for now in (None, second("refuted"), second(claim="d"), second(vacuous=True), second(obligation="refuted"), second(engine="jbmc"),
+                    second(after={"code": "c"}), second(domain="x: int[] of length ≤ 4"), second(joint={"parts": [part]}),
+                    second(helpers=[{"callee": "h", "shared": False}])):
+            self.assertFalse(again.compare_layout(stored, now)["same"])
+
+        # The oldest records have no claim ID and less to say of the domain, in which the same always held.
+        plain = second(joint=None, helpers=None)
+        plain["conclusion"].update(obligations=[], obligationKeys={})
+        self.assertTrue(again.compare_layout(oldest(), plain)["same"])
+        self.assertFalse(again.compare_layout(oldest("violation"), plain)["same"])
+        self.assertFalse(again.compare_layout({**oldest(), "after": {"code": "c"}}, plain)["same"])
+
+    def test_a_run_keeps_the_new_record_and_leaves_the_example_as_it_was(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            def put(name, record):
+                (root / "examples" / name).mkdir(parents=True)
+                (root / "examples" / name / "result.json").write_text(json.dumps(record))
+            put("121-another-checker", oldest(proof="JBMC 6.11.0: 2 properties proved"))
+            put("122-first-days", oldest())
+            put("123-sample", second(attempt="old", commit="old"))
+            put("124-no-answer", second("unresolved", commit="old"))
+            put("125-asked-since", second())
+            page, index = root / "examples/123-sample/result.json", root / "examples/index.json"
+            index.write_text("old")
+            before = page.read_text()
+
+            def build(*args, **kwargs):
+                if answers:
+                    page.write_text(json.dumps(answers.pop()))
+                    (page.parent / "verifier-output.txt").write_text("said")
+                index.write_text("new")
+                return subprocess.CompletedProcess([], 0 if answered else 1, stdout="")
+
+            with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again, "fixed", lambda commit: commit == "new"),
+                  patch.object(again.subprocess, "run", build), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
+                self.assertEqual(list(again.old_layout()), ["122-first-days", "123-sample"])
+                batch, pinned = again.layout("now"), again.layout("now", "abcd")
+                for answers, expected in (([second()], 0), ([second("refuted")], 1), ([], 1)):
+                    answered = bool(answers)
+                    self.assertEqual(again.main(["run", "123"]), expected)
+                    said = json.loads((root / "results/123.json").read_text())["tasks"][again.LAYOUT]
+                    self.assertEqual(said["after"] is not None, answered)
+                    kept = {f.name for f in (root / "results" / again.LAYOUT / "123-sample").iterdir()}
+                    self.assertEqual(kept, {"result.json", "verifier-output.txt"} if answered else set())
+                    self.assertEqual((page.read_text(), index.read_text(), [f.name for f in page.parent.iterdir()]), (before, "old", ["result.json"]))
+        self.assertEqual([r["row"] for r in batch["rows"]], ["122", "123"])
+        self.assertEqual(batch["template"]["links"]["afterBriefs"], again.LAYOUT_AFTER)
+        self.assertNotIn("afterBriefs", pinned["template"]["links"])  # a job can't have both
+        self.assertEqual(pinned["template"]["source"], {"revision": "abcd"})
+
+
 class Compare(unittest.TestCase):
     def test_a_verdict_is_the_same_only_with_its_obligations_and_a_task_without_one_is_not(self):
         self.assertTrue(again.compare(receipt(), receipt(at="2026-12-24"))["same"])
