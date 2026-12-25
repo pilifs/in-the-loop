@@ -1,6 +1,6 @@
 """Capture inputs and JVM answers for tests/recorded_claims.rs. Never invokes the checker.
 
-Run from the checkout root with JDK 25. The three historical trees are the
+Run from the checkout root with JDK 25. The historical trees are the
 ones the failed attempts recorded. Use --repo for a colocated Git checkout.
 """
 import argparse
@@ -34,6 +34,13 @@ CALLS = {
     "loops.Cursors#together": [[9, 12, 2, 6, 3]],
     "loops.Cursors#parted": [[9, 12, 1, 0, 2]],
     "loops.Cursors#pastTheEnd": [[9, 5, 2, 12, 1]],
+    "Slips#storesAt": [[2, 1], [2, 2], [2, -1]],
+    "Slips#storesReferenceAt": [[1, 0], [1, 1]],
+    "Slips#storesType": [[0], [1]],
+    "Slips#sized": [[3], [-1]],
+    "Slips#sizedReferences": [[-1]],
+    "Slips#product": [[46340, 46340], [46341, 46341]],
+    "Slips#longProduct": [[3, 5], [65536, 65536]],
     "DefaultDispatch#dispatch": [[0, 2147483647], [1, 2], [2, -1]],
     "DefaultDispatch#firstDeclared": [[1]],
     "conformance.Conformance#flags": [[0], [1]],
@@ -45,7 +52,7 @@ def sample_methods(calls, cp, dest):
     classes = {"values.Samples": [], "Samples": []}
     for i, c in enumerate(calls):
         target = c["target"]
-        owner = "Samples" if target.startswith("DefaultDispatch#") else "values.Samples"
+        owner = "Samples" if target.startswith(("DefaultDispatch#", "Slips#")) else "values.Samples"
         c["check"] = f"{owner.replace('.', '/')}#c{i}"
         call = target.replace("#", ".") + "(" + ", ".join(map(str, c["args"])) + ")"
         kind, expected = c["expected"].split()
@@ -103,6 +110,7 @@ def record(repo, dest):
         (BASE, "examples/382-refined-default-dispatch/adapter/DefaultDispatch.java"),
     ]
     dest.mkdir(parents=True, exist_ok=True)
+    sources["slips"] = []
     hashes = {}
     with tempfile.TemporaryDirectory() as tmp:
         for group, files in sources.items():
@@ -114,7 +122,15 @@ def record(repo, dest):
                 path = root / Path(name).name
                 path.write_bytes(read(tree, name))
                 inputs.append(path)
-            subprocess.run(["javac", "-J-Xmx256m", "-g", "-parameters", "-proc:none", "-d", classes, *inputs], check=True)
+            compile_java = ["javac", "-J-Xmx256m", "-g", "-parameters", "-proc:none", "-d", classes]
+            if group == "slips":
+                subprocess.run([*compile_java, OUTPUT / "Slips.java"], check=True)
+                # Binary evolution. The receiver inherited a unique default at
+                # compile time. Introduce an unrelated one after compilation.
+                right = root / "Right.java"
+                right.write_text("interface Right { default int side() { return 2; } }\n")
+                inputs.append(right)
+            subprocess.run([*compile_java, *inputs], check=True)
             jar = dest / (group + ".jar")
             with zipfile.ZipFile(jar, "w") as archive:
                 for path in sorted(classes.rglob("*.class")):
@@ -123,10 +139,24 @@ def record(repo, dest):
 
     calls = [{"target": target, "args": args} for target, inputs in CALLS.items() for args in inputs]
     lines = "".join(c["target"].replace("#", " ") + " " + " ".join(map(str, c["args"])) + "\n" for c in calls)
-    cp = ":".join(str(dest / f"{g}.jar") for g in ("failures", "conformance"))
+    cp = ":".join(str(dest / f"{g}.jar") for g in ("failures", "conformance", "slips"))
+    domain = [(length, index) for length in range(5) for index in range(-1, 6)]
+    lines += "".join(f"Slips storesAt {length} {index}\n" for length, index in domain)
+    lines += "Slips conflict\n"
     answers = subprocess.run(["java", "-Xmx128m", "-cp", cp, "ValuesRunner"], input=lines, text=True,
                              stdout=subprocess.PIPE, check=True).stdout.splitlines()
-    for c, answer in zip(calls, answers, strict=True):
+    conflict = answers.pop()
+    if conflict != "throws java.lang.IncompatibleClassChangeError":
+        raise ValueError(f"Competing defaults gave {conflict}")
+    for (length, index), answer in zip(domain, answers[len(calls):], strict=True):
+        expect = f"int {length}" if 0 <= index < length else "throws java.lang.ArrayIndexOutOfBoundsException"
+        if answer != expect:
+            raise ValueError(f"storesAt({length}, {index}) gave {answer}")
+    cases.append(dict(id="slips/storesAt/1", kind="property", classes="slips", target="Slips#storesAt",
+                      assume="0 <= length && length <= 4 && -1 <= index && index <= 5",
+                      throws=["java.lang.ArrayIndexOutOfBoundsException when index < 0 || index >= length"],
+                      **{"assert": "result == length"}, expected="verified", basis="35 JVM calls cover the stated domain"))
+    for c, answer in zip(calls, answers[:len(calls)], strict=True):
         c["expected"] = answer
         # Coverage gaps on the original line. Keep the JVM result as the
         # oracle, even when one or both native consumers lack the operation.
@@ -140,9 +170,9 @@ def record(repo, dest):
             c["unwind"] = 65  # Table.fill writes cells 62 through 126 inclusive.
     sample_methods(calls, cp, dest / "samples.jar")
     hashes["samples"] = hashlib.sha256((dest / "samples.jar").read_bytes()).hexdigest()
-    saved = dict(classes=hashes, cases=cases, calls=calls)
+    saved = dict(classes=hashes, cases=cases, calls=calls, conflict=conflict)
     (dest / "cases.json").write_text(json.dumps(saved, ensure_ascii=False, indent=2) + "\n")
-    print(f"{len(cases)} claims from benchmark records, {len(calls)} concrete JVM results")
+    print(f"{len(cases)} claims, {len(calls)} concrete JVM results and one default conflict")
 
 
 if __name__ == "__main__":

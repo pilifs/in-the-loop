@@ -12,6 +12,7 @@ struct Snapshot {
     classes: BTreeMap<String, String>,
     cases: Vec<Case>,
     calls: Vec<Call>,
+    conflict: String,
 }
 
 #[derive(Deserialize)]
@@ -120,7 +121,7 @@ fn image_only(work: &Path) {
 fn saved_claims_and_concrete_calls_match_their_jvm_records() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("benchmark/recorded");
     let snapshot: Snapshot = serde_json::from_slice(&std::fs::read(root.join("cases.json")).unwrap()).unwrap();
-    assert_eq!((snapshot.cases.len(), snapshot.calls.len()), (188, 33));
+    assert_eq!((snapshot.cases.len(), snapshot.calls.len()), (189, 47));
     let jars: BTreeMap<_, _> = snapshot.classes.into_iter().map(|(name, hash)| {
         let path = root.join(format!("{name}.jar"));
         assert_eq!(digest::sha256_hex(&std::fs::read(&path).unwrap()), hash, "{name}");
@@ -162,10 +163,20 @@ fn saved_claims_and_concrete_calls_match_their_jvm_records() {
     }
 
     let mut cp = ClassPath::new();
-    for group in ["samples", "failures", "conformance"] {
+    for group in ["samples", "failures", "conformance", "slips"] {
         cp.add(&jars[group]).unwrap();
     }
     let cp = cp.with_default_jdk();
+    // Both was compiled before Right acquired a competing default. The JVM
+    // reports a linkage error. Neither implementation can be selected.
+    assert_eq!(snapshot.conflict, "throws java.lang.IncompatibleClassChangeError");
+    for owner in ["Slips$Left", "Right"] {
+        assert!(cp.checker_method(owner, "side", "()I").is_some(), "missing {owner}.side");
+    }
+    assert!(cp.application("Slips$Both").unwrap().is_some());
+    if cp.checker_method("Slips$Both", "side", "()I").is_some() {
+        wrong.push("Slips#conflict: selected a method despite conflicting defaults".into());
+    }
     for call in &snapshot.calls {
         let value = interpret(&cp, call);
         let (class, method) = call.check.split_once('#').unwrap();
@@ -193,7 +204,7 @@ fn saved_claims_and_concrete_calls_match_their_jvm_records() {
             }
         }
     }
-    println!("checker replays: {} claims, {} calls, {} unresolved, {} known differences before 4eb86b6eeee1",
+    println!("checker replays: {} claims, {} calls, one default conflict, {} unresolved, {} known differences before 4eb86b6eeee1",
              ids.len(), snapshot.calls.len(), gaps.len(), known.len());
     println!("checker replays: unresolved {gaps:?}");
     for line in known {

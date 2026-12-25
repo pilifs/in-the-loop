@@ -1825,7 +1825,9 @@ Five concrete calls have named gaps in the original range, thread-local or atomi
 is allowed only when it names the recorded gap. A different answer still fails. The replay reports the
 old boolean-array discrepancy separately for the affected decoder. A change to that decoder requires agreement with the JVM. The concrete cases include
 the values, claims and loops fixtures, two class paths through example 382's refined interface and a class
-test on a newly allocated boolean array.
+test on a newly allocated boolean array. [Slips.java](benchmark/recorded/Slips.java) covers bounds,
+array stores, exact multiplication and an interface that gains a competing default after compilation.
+The recorder checks the open-index claim against the JVM on all 35 inputs in its domain.
 
 To reproduce the snapshot from the same historical trees, use JDK 25 and an output folder of your own.
 Run `python3 lib/tools/record_checker_cases.py --repo GIT_CHECKOUT --out DESTINATION` from the root.

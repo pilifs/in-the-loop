@@ -1,0 +1,37 @@
+{
+  "schema": "itl-readiness-operation/v1",
+  "title": "Make offline inputs readable for history comparison",
+  "describes": {
+    "project": "in-the-loop",
+    "module": "lib",
+    "task": "checker-comparison-history",
+    "cargoLock": "15fdde75ae828f724291917322ea6951626c2fbab865d0353b5d3155659eb038",
+    "platform": "x86_64-unknown-linux-gnu"
+  },
+  "level": "readable",
+  "base": {
+    "path": "~/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f"
+  },
+  "view": {
+    "env": "ITL_CHECKER_CRATES"
+  },
+  "reads": [
+    "~/.cargo/registry/index/index.crates.io-1949cf8c6b5b557f",
+    "~/.rustup/toolchains/stable-x86_64-unknown-linux-gnu",
+    "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "~/tools/jj/jj",
+    "~/.cache/in-the-loop/python-case-seconds.json",
+    {
+      "path": "~/.cache/in-the-loop/checker-comparisons-20261225/trees.zip",
+      "sha256": "c3c75b85d713131ba7eb04da696bc11cf3ebc077e3ea5ba069c13b94e0055959"
+    }
+  ],
+  "task": {
+    "steps": [
+      {
+        "name": "Read locked Cargo inputs and check the tools in the empty home",
+        "run": "set -eu\nexport JAVA_HOME=\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\nexport PATH=\"$HOME/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin:$JAVA_HOME/bin:$HOME/tools/jj:$PATH\"\nexport TMPDIR=\"$HOME/.cache/in-the-loop/checker-timing\"\nexport CARGO_HOME=\"$TMPDIR/cargo\" XDG_CACHE_HOME=\"$TMPDIR/cache\" CARGO_NET_OFFLINE=true\nregistry=index.crates.io-1949cf8c6b5b557f\nmkdir -p \"$CARGO_HOME/registry/index\" \"$CARGO_HOME/registry/cache/$registry\" \"$XDG_CACHE_HOME/in-the-loop\"\ncp -R \"$HOME/.cargo/registry/index/$registry\" \"$CARGO_HOME/registry/index/\"\ncp -L \"$ITL_CHECKER_CRATES\"/*.crate \"$CARGO_HOME/registry/cache/$registry/\"\ncp \"$HOME/.cache/in-the-loop/python-case-seconds.json\" \"$XDG_CACHE_HOME/in-the-loop/\"\nrustc --version\ncargo --version\njava -version\njavac -version\njj --version\ncargo metadata --manifest-path lib/Cargo.toml --frozen --format-version 1 > /dev/null\ntest -r \"$HOME/.cache/in-the-loop/checker-comparisons-20261225/trees.zip\"\n"
+      }
+    ]
+  }
+}

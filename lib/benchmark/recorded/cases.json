@@ -7,7 +7,8 @@
     "v3": "872a6ee47ea03f881e7b0ebb14596153c248164ca12e9e4e84d306997e918aa0",
     "conformance": "ea9c968fe9a8b788a88c1c625a318d58ec6d212e18fb37f55848cf56e4624c84",
     "failures": "ab6c9f089d77c09ef1f606028921e8e6362e6b155965fb37dc0a0b19e2824a72",
-    "samples": "5c9184eb79463b032882984abe1795aa68352d93d3c4ffdd3651af4ec1a94a6a"
+    "slips": "6abcba123abd50cf9fd01e637812903245767122f8eda21118673dda6b8d766d",
+    "samples": "4e843a52b0c24e31f7b1a368f91ff33d6a577cd4531d68d33a5fa2209ad9f608"
   },
   "cases": [
     {
@@ -2528,6 +2529,19 @@
         -2147483648,
         2147483647
       ]
+    },
+    {
+      "id": "slips/storesAt/1",
+      "kind": "property",
+      "classes": "slips",
+      "target": "Slips#storesAt",
+      "assume": "0 <= length && length <= 4 && -1 <= index && index <= 5",
+      "throws": [
+        "java.lang.ArrayIndexOutOfBoundsException when index < 0 || index >= length"
+      ],
+      "assert": "result == length",
+      "expected": "verified",
+      "basis": "35 JVM calls cover the stated domain"
     }
   ],
   "calls": [
@@ -2799,13 +2813,134 @@
       "check": "values/Samples#c26"
     },
     {
+      "target": "Slips#storesAt",
+      "args": [
+        2,
+        1
+      ],
+      "expected": "int 2",
+      "check": "Samples#c27"
+    },
+    {
+      "target": "Slips#storesAt",
+      "args": [
+        2,
+        2
+      ],
+      "expected": "throws java.lang.ArrayIndexOutOfBoundsException",
+      "check": "Samples#c28"
+    },
+    {
+      "target": "Slips#storesAt",
+      "args": [
+        2,
+        -1
+      ],
+      "expected": "throws java.lang.ArrayIndexOutOfBoundsException",
+      "check": "Samples#c29"
+    },
+    {
+      "target": "Slips#storesReferenceAt",
+      "args": [
+        1,
+        0
+      ],
+      "expected": "int 1",
+      "check": "Samples#c30"
+    },
+    {
+      "target": "Slips#storesReferenceAt",
+      "args": [
+        1,
+        1
+      ],
+      "expected": "throws java.lang.ArrayIndexOutOfBoundsException",
+      "check": "Samples#c31"
+    },
+    {
+      "target": "Slips#storesType",
+      "args": [
+        0
+      ],
+      "expected": "throws java.lang.ArrayStoreException",
+      "check": "Samples#c32"
+    },
+    {
+      "target": "Slips#storesType",
+      "args": [
+        1
+      ],
+      "expected": "int 1",
+      "check": "Samples#c33"
+    },
+    {
+      "target": "Slips#sized",
+      "args": [
+        3
+      ],
+      "expected": "int 3",
+      "check": "Samples#c34"
+    },
+    {
+      "target": "Slips#sized",
+      "args": [
+        -1
+      ],
+      "expected": "throws java.lang.NegativeArraySizeException",
+      "check": "Samples#c35"
+    },
+    {
+      "target": "Slips#sizedReferences",
+      "args": [
+        -1
+      ],
+      "expected": "throws java.lang.NegativeArraySizeException",
+      "check": "Samples#c36"
+    },
+    {
+      "target": "Slips#product",
+      "args": [
+        46340,
+        46340
+      ],
+      "expected": "int 2147395600",
+      "check": "Samples#c37"
+    },
+    {
+      "target": "Slips#product",
+      "args": [
+        46341,
+        46341
+      ],
+      "expected": "throws java.lang.ArithmeticException",
+      "check": "Samples#c38"
+    },
+    {
+      "target": "Slips#longProduct",
+      "args": [
+        3,
+        5
+      ],
+      "expected": "int 15",
+      "check": "Samples#c39"
+    },
+    {
+      "target": "Slips#longProduct",
+      "args": [
+        65536,
+        65536
+      ],
+      "expected": "throws java.lang.ArithmeticException",
+      "check": "Samples#c40"
+    },
+    {
       "target": "DefaultDispatch#dispatch",
       "args": [
         0,
         2147483647
       ],
       "expected": "bool true",
-      "check": "Samples#c27"
+      "check": "Samples#c41"
     },
     {
       "target": "DefaultDispatch#dispatch",
@@ -2814,7 +2949,7 @@
         2
       ],
       "expected": "bool true",
-      "check": "Samples#c28"
+      "check": "Samples#c42"
     },
     {
       "target": "DefaultDispatch#dispatch",
@@ -2823,7 +2958,7 @@
         -1
       ],
       "expected": "bool true",
-      "check": "Samples#c29"
+      "check": "Samples#c43"
     },
     {
       "target": "DefaultDispatch#firstDeclared",
@@ -2831,7 +2966,7 @@
         1
       ],
       "expected": "bool false",
-      "check": "Samples#c30"
+      "check": "Samples#c44"
     },
     {
       "target": "conformance.Conformance#flags",
@@ -2839,7 +2974,7 @@
         0
       ],
       "expected": "int 6",
-      "check": "values/Samples#c31"
+      "check": "values/Samples#c45"
     },
     {
       "target": "conformance.Conformance#flags",
@@ -2847,7 +2982,8 @@
         1
       ],
       "expected": "int 7",
-      "check": "values/Samples#c32"
+      "check": "values/Samples#c46"
     }
-  ]
+  ],
+  "conflict": "throws java.lang.IncompatibleClassChangeError"
 }
