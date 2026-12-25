@@ -2,7 +2,35 @@
 
 Round ink-9, 25 December 2026. INK built, in-r reviewed. The limit itself is from round ink-8
 ([VF-152](../../verification/findings.md#vf-152-an-agents-own-script-without-a-memory-limit-took-down-its-whole-window-and-other-sessions-work)).
-**Nothing here has been measured on a real agent yet.** The limit is off until the user switches it on.
+The user switched the limit on for INK, a Claude agent, on 25 December before 22:47 UTC.
+This page says nothing about other agents: INK looked only at itself.
+
+## One hour of a real agent
+
+INK measured its own scripts from 22:47 to 23:47 UTC while it ran quick tests, checks and small read-only scripts.
+
+| | |
+| --- | --- |
+| Python programs seen to start | 50 |
+| got the limit | 50 |
+| ran without it | 0 of those seen |
+| stopped at the limit | 0 |
+| time between two looks | 21 ms as a rule, 222 ms once |
+
+The memory of these 50, each with all that it started:
+
+| | up to 64 MiB | up to 256 MiB | up to 1 GiB | up to 4 GiB | largest |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| exact peak, with the files that were read | 44 | 1 | 4 | 1 | 1.3 GiB |
+| own memory, the most that was seen (33 of 50) | 27 | 3 | 3 | 0 | 971 MiB |
+
+- systemd notes no peak up to 64 MiB, so the 44 are the ones without a note. The other 17 of the second row ended before a look.
+- The first script after the switch ran in a scope of its own with 16 GiB, no swap, and score 500 in the kill order.
+- A quick test run (174 files, 1,570 tests) passed under the limit in 8.8 s. There is no run without the limit to compare it with.
+
+**What this shows:** the limit reaches the ordinary scripts of one Claude agent, and 16 GiB is far above what they used.
+**What it doesn't show:** other agents and clients, heavier work such as checker builds, and a real script that is stopped at
+its limit. An hour with 50 starts is a small sample.
 
 ## Corrected texts
 
@@ -72,5 +100,5 @@ The measurement took 2.3 % of one processor, with 40 other programs in the windo
 
 ## Next
 
-The user can switch the limit on for INK (`python3 -m factory.services.python_limit on INK`). INK then measures its own
-scripts, and the numbers go here.
+The user decides whether the limit is switched on for another agent. A Claude agent can then measure itself in the same way.
+For agents on the shared Codex service only the user's report (`python3 factory memory-limit`) says whether it works.
