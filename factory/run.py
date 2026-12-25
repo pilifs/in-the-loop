@@ -29,6 +29,7 @@ NO = 1         # the answer is no, or it failed
 WRONG = 2      # asked in a way the command does not know
 LATER = 3      # not now: something else has to happen first
 PERSONS = 4    # only a person may do this
+STOPPED = 130  # Ctrl-C ended a command that keeps answering, as a shell counts it
 
 LINES = 15     # an answer is no longer than this unless --full asks for all of it
 CALL = "python3 factory"  # how it is typed, from the top of a checkout
@@ -191,7 +192,7 @@ def run(argv: list[str], *, record=lambda call: None, out=print, err=lambda line
     if "--help" in rest or "-h" in rest:
         out("\n".join(explain(entry)))
         return DONE
-    began, said = time.monotonic(), 0
+    began, said, streaming = time.monotonic(), 0, False
     try:
         answers = _answer(entry, rest)
         streaming = isinstance(answers, Iterator)
@@ -210,6 +211,10 @@ def run(argv: list[str], *, record=lambda call: None, out=print, err=lambda line
             said += len(text)
             if streaming and out is print:
                 sys.stdout.flush()
+    except KeyboardInterrupt:
+        if not streaming:    # what an action was doing when it was cut off is worth seeing
+            raise
+        code = STOPPED
     except Problem as no:    # an area's own no counts like a command's
         code, then = getattr(no, "code", NO), getattr(no, "next", "")
         err(f"factory {entry.name}: {no}" + (f"\nuse: {CALL} {entry.use}" if code == WRONG else "") + (f"\nnext: {CALL} {then}" if then else ""))

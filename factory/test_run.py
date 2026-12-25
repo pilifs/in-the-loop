@@ -89,6 +89,29 @@ class MadeUp(unittest.TestCase):
         self.assertEqual(self.ask("thing", "shwo"), (2, "", "factory: no command `thing shwo`. There is: thing show, thing list, thing allow, thing change"))
         self.assertEqual(self.ask("nothing")[2], "factory: no command `nothing`. There is: thing")
 
+    def test_ctrl_c_ends_a_command_that_keeps_answering_without_a_traceback(self):
+        ended = []
+
+        @run.command("thing follow")
+        def follow():
+            """All things to come."""
+            def pages():
+                try:
+                    yield Answer(["one"])
+                    raise KeyboardInterrupt
+                finally:
+                    ended.append(True)
+            return pages()
+
+        @run.command("thing once")
+        def once():
+            """One thing, slowly."""
+            raise KeyboardInterrupt
+
+        self.assertEqual(self.ask("thing", "follow"), (run.STOPPED, "one", ""))
+        self.assertEqual((ended, self.kept[-1]["code"]), ([True], run.STOPPED))
+        self.assertRaises(KeyboardInterrupt, self.ask, "thing", "once")
+
     def test_the_line_kept_of_a_call_holds_no_argument_and_no_answer(self):
         self.ask("thing", "show", "secret-name")
         self.ask("thing", "show", "x")

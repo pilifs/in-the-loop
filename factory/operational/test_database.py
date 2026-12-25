@@ -133,6 +133,27 @@ class Database(unittest.TestCase):
                 self.assertIn("SEARCH actions USING INDEX actions_" + field, str(plan))
                 self.assertNotIn("TEMP B-TREE", str(plan))
 
+    def test_a_stopped_init_can_be_repeated_and_never_replaces_a_finished_one(self):
+        real = store.uuid.uuid4
+
+        def stop():
+            self.assertFalse(self.path.exists())
+            raise KeyboardInterrupt
+
+        def overtaken():
+            with patch.object(store.uuid, "uuid4", real):
+                store.init(self.cfg)
+            return real()
+
+        with patch.object(store.uuid, "uuid4", side_effect=stop), self.assertRaises(KeyboardInterrupt):
+            store.init(self.cfg)
+        self.assertEqual(os.listdir(self.path.parent), [])
+        with patch.object(store.uuid, "uuid4", side_effect=overtaken), self.refusal("exists"):
+            store.init(self.cfg)
+        self.assertEqual(os.listdir(self.path.parent), [self.path.name])
+        with store.reader(self.cfg) as db:
+            self.assertRegex(store.instance(db), r"^[0-9a-f]{32}$")
+
     def test_empty_corrupt_and_foreign_database_are_never_reinitialized(self):
         self.path.parent.mkdir(mode=0o700, parents=True)
         self.path.touch(mode=0o600)
