@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-25T22:51:26.350Z",
-  "duration_seconds": 349257,
+  "ended": "2026-12-25T23:14:24.274Z",
+  "duration_seconds": 350635,
   "stats": {
     "turns": 139,
-    "api_calls": 2331,
-    "tool_calls": 3702,
+    "api_calls": 2340,
+    "tool_calls": 3713,
     "tool_errors": 54,
     "compactions": 35,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 4924,
-      "output_tokens": 4147384,
-      "cache_read_input_tokens": 692163505,
-      "cache_creation_input_tokens": 17335644
+      "input_tokens": 4942,
+      "output_tokens": 4162360,
+      "cache_read_input_tokens": 695657814,
+      "cache_creation_input_tokens": 17368851
     }
   },
   "tools": {
-    "Bash": 3596,
+    "Bash": 3606,
     "Read": 30,
-    "Write": 20,
+    "Write": 21,
     "TaskStop": 15,
     "ToolSearch": 13,
     "SendMessage": 7,
@@ -57,6 +57,7 @@
     "~/.claude/projects/-home-user-code-in-the-loop/memory/multi-brief-orchestration.md",
     "~/.claude/settings.json",
     "~/code/in-the-loop-held-results/llm-dlc/loops/dlc-21-25-28-results.md",
+    "~/code/in-the-loop-held-results/llm-dlc/loops/dlc-33-38-results.md",
     "~/code/in-the-loop-held-results/llm-dlc/tools/test_held_back.py",
     "~/code/in-the-loop-replay-foundation/jobs/job_copies_until_itl.py",
     "~/code/in-the-loop-replay-foundation/lib/tools/replay.py",
@@ -557,24 +558,24 @@
     {
       "index": 35,
       "started": "2026-12-25T20:54:00.856Z",
-      "ended": "2026-12-25T22:51:26.350Z",
+      "ended": "2026-12-25T23:14:24.274Z",
       "turns": 3,
-      "api_calls": 70,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 146,
-        "output_tokens": 92267,
-        "cache_read_input_tokens": 16313790,
-        "cache_creation_input_tokens": 348224
+        "input_tokens": 164,
+        "output_tokens": 107243,
+        "cache_read_input_tokens": 19808099,
+        "cache_creation_input_tokens": 381431
       },
-      "peak_context_tokens": 369775
+      "peak_context_tokens": 402982
     }
   ],
   "log": {
-    "sha256": "90364350410653c3a2c84f955c34830a80ea9c81ee1661c609f5ea43e8ecaf51",
-    "bytes": 37569470,
-    "lines": 28646,
+    "sha256": "cb360a6c1371094973920579636e3f0f22b5349179ea391fdf9e97c068bd8284",
+    "bytes": 37675201,
+    "lines": 28729,
     "gzip_bytes": null,
-    "cutId": "8b09517474f489f1d30949f4ee96d0b11893a2e13af848f359ec65cbee64e5d2",
+    "cutId": "14aa9ff3ed29b1ac8f9c2b6559d67c465ec8d7c9a4a70c534e4209481d76a6f6",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1797,6 +1798,14 @@
       "summary": "Expect one nudge for a new job seen twice",
       "body": "The keeper tells a running runner once about each new job, and remembers that in a small file. The quick test looked only once at the second job, so it also passed when nothing was remembered and every look would have sent another nudge. It now looks twice.\n\nSuggested by the reviewer. The deliberate fault of not remembering a nudge is noticed now. The quick tests pass. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "90364350410653c3a2c84f955c34830a80ea9c81ee1661c609f5ea43e8ecaf51"
+    },
+    {
+      "change_id": "uxvrztzynukzuzwskwrvknoqlwnrkuzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the historical queue test a fixed input",
+      "body": "One test replays which brief the queue started between 12 and 22 December 2026 against today's order. It read the whole log for that, 2,300 files and more with every decision, and took 0.3 s or, on a busy computer, up to 3.4 s. The quick runs therefore left it out. Its input is now one file with only the fields it reads. A run takes 7 ms, and a new decision adds nothing.\n\nThe user allowed reading the committed log for this. The old and the new way were compared once: the same 88 decisions, with the same queue and the same states at each one, 84 that agree with history and the same four that don't. The expectations and the two exclusions stay in the test. Writing the file again from its revision gives the same bytes, and the function for that stands beside the test.\n\nThree deliberate faults in the placement and turn rules are noticed. Quick tests 4 of 4 files. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cb360a6c1371094973920579636e3f0f22b5349179ea391fdf9e97c068bd8284"
     }
   ],
   "logs": {
@@ -2715,6 +2724,15 @@
       "lines": 28646,
       "gzip_bytes": null,
       "cutId": "8b09517474f489f1d30949f4ee96d0b11893a2e13af848f359ec65cbee64e5d2",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "cb360a6c1371094973920579636e3f0f22b5349179ea391fdf9e97c068bd8284": {
+      "url": null,
+      "bytes": 37675201,
+      "lines": 28729,
+      "gzip_bytes": null,
+      "cutId": "14aa9ff3ed29b1ac8f9c2b6559d67c465ec8d7c9a4a70c534e4209481d76a6f6",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }
