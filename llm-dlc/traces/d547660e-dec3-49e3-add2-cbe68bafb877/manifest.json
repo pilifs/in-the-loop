@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T19:31:01Z",
-  "ended": "2026-12-25T23:18:51Z",
-  "duration_seconds": 13670,
+  "ended": "2026-12-25T23:24:14Z",
+  "duration_seconds": 13993,
   "stats": {
-    "turns": 4,
-    "api_calls": 253,
-    "tool_calls": 475,
-    "tool_errors": 18,
-    "compactions": 2,
-    "peak_context_tokens": 507390,
+    "turns": 5,
+    "api_calls": 265,
+    "tool_calls": 502,
+    "tool_errors": 20,
+    "compactions": 3,
+    "peak_context_tokens": 507860,
     "usage": {
-      "input_tokens": 1901654,
-      "output_tokens": 401066,
-      "cache_read_input_tokens": 72019798,
+      "input_tokens": 1981946,
+      "output_tokens": 406855,
+      "cache_read_input_tokens": 73476580,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 246,
-    "Read": 180,
-    "manage_task": 29,
+    "Bash": 259,
+    "Read": 191,
+    "manage_task": 32,
     "Write": 11,
     "update_steps": 8,
     "Edit": 1
@@ -81,24 +81,38 @@
     {
       "index": 2,
       "started": "2026-12-25T22:31:02Z",
-      "ended": "2026-12-25T23:18:51Z",
-      "turns": 1,
-      "api_calls": 78,
+      "ended": "2026-12-25T23:22:11Z",
+      "turns": 2,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 540221,
-        "output_tokens": 121310,
-        "cache_read_input_tokens": 23255688,
+        "input_tokens": 548907,
+        "output_tokens": 122547,
+        "cache_read_input_tokens": 24257050,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 501466
+      "peak_context_tokens": 507860
+    },
+    {
+      "index": 3,
+      "started": "2026-12-25T23:22:11Z",
+      "ended": "2026-12-25T23:24:14Z",
+      "turns": 0,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 71606,
+        "output_tokens": 4552,
+        "cache_read_input_tokens": 455420,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 69544
     }
   ],
   "log": {
-    "sha256": "d3ce3909d12edd3c79ef446b6a56aed88a8f1c50b2affa9237fd551365838006",
-    "bytes": 4329392,
-    "lines": 779,
+    "sha256": "daaf40aee19f7afc69e16f7c852b8995d51b83f03c7654919e844cc4bc6ac2f5",
+    "bytes": 4569676,
+    "lines": 821,
     "gzip_bytes": null,
-    "cutId": "c0b4645d496d21c3147fe34eeedf4fe54a0a6f820adb96c62594fae55599a31b",
+    "cutId": "53a56f385a10af3a5e8c8c97f4ea1abe3ed65d7f546348a99f0aa6d57a3f5153",
     "generation": 1,
     "stream": "d547660e-dec3-49e3-add2-cbe68bafb877"
   },
@@ -127,6 +141,14 @@
       "summary": "Name the fault records in six more tests that guard them",
       "body": "The check of 5b8648b53aef wants a test and the record of the fault it guards against to name each other. Three records of 41c34c4d6f4a and 91cff33429ce come from branches that started before that check, so the quick tests refused to start on the merged line. Each of the six tests now has its \"guards: ID\" line. Nothing in what the tests do has changed.\n\nVerified on the merged line in a separate workspace: 190 of 190 quick tests and 207 replays. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d3ce3909d12edd3c79ef446b6a56aed88a8f1c50b2affa9237fd551365838006"
+    },
+    {
+      "change_id": "lrrottvwksuwrpqxppmslylystplnkyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
+      "log_sha256": "daaf40aee19f7afc69e16f7c852b8995d51b83f03c7654919e844cc4bc6ac2f5"
     }
   ],
   "logs": {
@@ -154,6 +176,15 @@
       "lines": 779,
       "gzip_bytes": null,
       "cutId": "c0b4645d496d21c3147fe34eeedf4fe54a0a6f820adb96c62594fae55599a31b",
+      "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
+      "generation": 1
+    },
+    "daaf40aee19f7afc69e16f7c852b8995d51b83f03c7654919e844cc4bc6ac2f5": {
+      "url": null,
+      "bytes": 4569676,
+      "lines": 821,
+      "gzip_bytes": null,
+      "cutId": "53a56f385a10af3a5e8c8c97f4ea1abe3ed65d7f546348a99f0aa6d57a3f5153",
       "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
       "generation": 1
     }

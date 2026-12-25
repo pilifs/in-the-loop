@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T16:35:05.231Z",
-  "ended": "2026-12-25T23:19:25.573Z",
-  "duration_seconds": 110660,
+  "ended": "2026-12-25T23:23:27.394Z",
+  "duration_seconds": 110902,
   "stats": {
-    "turns": 140,
-    "api_calls": 648,
-    "tool_calls": 1283,
+    "turns": 142,
+    "api_calls": 653,
+    "tool_calls": 1291,
     "tool_errors": 15,
     "compactions": 9,
     "peak_context_tokens": 565214,
     "usage": {
-      "input_tokens": 1550,
-      "output_tokens": 1173787,
-      "cache_read_input_tokens": 201336574,
-      "cache_creation_input_tokens": 5366890
+      "input_tokens": 1564,
+      "output_tokens": 1179754,
+      "cache_read_input_tokens": 203654434,
+      "cache_creation_input_tokens": 5375918
     }
   },
   "tools": {
-    "Bash": 1270,
+    "Bash": 1278,
     "TaskStop": 4,
     "ToolSearch": 4,
     "Read": 3,
@@ -169,24 +169,24 @@
     {
       "index": 9,
       "started": "2026-12-25T20:52:50.533Z",
-      "ended": "2026-12-25T23:19:25.573Z",
-      "turns": 11,
-      "api_calls": 65,
+      "ended": "2026-12-25T23:23:27.394Z",
+      "turns": 13,
+      "api_calls": 70,
       "usage": {
-        "input_tokens": 154,
-        "output_tokens": 121114,
-        "cache_read_input_tokens": 19148489,
-        "cache_creation_input_tokens": 436835
+        "input_tokens": 168,
+        "output_tokens": 127081,
+        "cache_read_input_tokens": 21466349,
+        "cache_creation_input_tokens": 445863
       },
-      "peak_context_tokens": 458866
+      "peak_context_tokens": 468915
     }
   ],
   "log": {
-    "sha256": "6fda94481aa6dbbd5600fcae2ee57caedb5040daa06cdae9573363c3b616a3ed",
-    "bytes": 13153372,
-    "lines": 9798,
+    "sha256": "bd2a320b7dc2f947e7576366d4e90272a814c58b7a0f02a5543adc6fc48848d4",
+    "bytes": 13214058,
+    "lines": 9853,
     "gzip_bytes": null,
-    "cutId": "6207de8eea3f75cacfd7a625b70e5b17d566a3b3309826e8e9ffda34ceb60768",
+    "cutId": "7d4e54430f155a792f25d017c4a6f2b112fbce8b7a7f66dddf16cbd05ed04eb4",
     "generation": 1,
     "stream": "958866b1-0186-43e6-b061-34473f3de2be"
   },
@@ -751,6 +751,14 @@
       "summary": "Name the fault records in six more tests that guard them",
       "body": "The check of 5b8648b53aef wants a test and the record of the fault it guards against to name each other. Three records of 41c34c4d6f4a and 91cff33429ce come from branches that started before that check, so the quick tests refused to start on the merged line. Each of the six tests now has its \"guards: ID\" line. Nothing in what the tests do has changed.\n\nVerified on the merged line in a separate workspace: 190 of 190 quick tests and 207 replays. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6fda94481aa6dbbd5600fcae2ee57caedb5040daa06cdae9573363c3b616a3ed"
+    },
+    {
+      "change_id": "lrrottvwksuwrpqxppmslylystplnkyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
+      "log_sha256": "bd2a320b7dc2f947e7576366d4e90272a814c58b7a0f02a5543adc6fc48848d4"
     }
   ],
   "logs": {
@@ -1201,6 +1209,15 @@
       "lines": 9798,
       "gzip_bytes": null,
       "cutId": "6207de8eea3f75cacfd7a625b70e5b17d566a3b3309826e8e9ffda34ceb60768",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "bd2a320b7dc2f947e7576366d4e90272a814c58b7a0f02a5543adc6fc48848d4": {
+      "url": null,
+      "bytes": 13214058,
+      "lines": 9853,
+      "gzip_bytes": null,
+      "cutId": "7d4e54430f155a792f25d017c4a6f2b112fbce8b7a7f66dddf16cbd05ed04eb4",
       "stream": "958866b1-0186-43e6-b061-34473f3de2be",
       "generation": 1
     }

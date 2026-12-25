@@ -404,6 +404,7 @@ Not yet executed.
 | setup | 3 | original | established | ? / ? (?) | `—` | $6.02 | `0248f17af32e` |
 | domain | 1 | original | running | claude / claude-opus-5-6 (max) | `25d88f00-6f3` | unknown | `nvumpwqqoqws` |
 | review | 1 | original | running | codex / gpt-6.3-astra (max) | `f6435dc2-55f` | unknown | `wmwtlnzurlzp` |
+| final | 1 | original | running | claude / claude-opus-5-6 (max) | `25d88f00-6f3` | unknown | `ktsrnpusrrur` |
 
 ### Runtime Bindings
 
@@ -414,6 +415,7 @@ Not yet executed.
 | setup | completed | — | — | `—` | — |
 | domain | running | new | phase-start | `25d88f00-6f35-47d4-b509-99811b8a4ca5` | — |
 | review | running | previous | phase-start | `f6435dc2-55f8-49e8-8bc5-2530c232d64c` | — |
+| final | running | fixed | phase-start | `25d88f00-6f35-47d4-b509-99811b8a4ca5` | — |
 
 ### Durable Changelog
 
@@ -464,6 +466,15 @@ Not yet executed.
       ],
       "kind": "run-recorded"
     },
+    "launch-bind-048002ebc61d05": {
+      "at": "2026-12-25T23:23:30Z",
+      "causalOrder": [
+        "2026-12-25T23:23:30Z",
+        "0-launch",
+        "048002ebc61d05"
+      ],
+      "kind": "runtime-binding"
+    },
     "launch-bind-4c13439d6dd870": {
       "at": "2026-12-25T16:08:49Z",
       "causalOrder": [
@@ -490,6 +501,15 @@ Not yet executed.
         "bb6c125edb02bd"
       ],
       "kind": "runtime-binding"
+    },
+    "launch-run-048002ebc61d05": {
+      "at": "2026-12-25T23:23:30Z",
+      "causalOrder": [
+        "2026-12-25T23:23:30Z",
+        "0-launch",
+        "048002ebc61d05"
+      ],
+      "kind": "run-recorded"
     },
     "launch-run-4c13439d6dd870": {
       "at": "2026-12-25T16:08:49Z",
@@ -672,6 +692,29 @@ Not yet executed.
       "startedAt": "2026-12-25T16:08:49Z",
       "status": "running",
       "workspace": "stream-3"
+    },
+    {
+      "at": "2026-12-25T23:23:30Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "ktsrnpusrrurwlrknoxrymzoltrkwzpz",
+      "briefRevision": 1,
+      "causalOrder": [
+        "2026-12-25T23:23:30Z",
+        "0-launch",
+        "048002ebc61d05"
+      ],
+      "client": "claude",
+      "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "effort": "max",
+      "eventId": "launch-run-048002ebc61d05",
+      "model": "claude-opus-5-6",
+      "phase": "final",
+      "runId": "proof-03-stateful-io-final",
+      "session": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "startedAt": "2026-12-25T23:23:30Z",
+      "status": "running",
+      "workspace": "stream-3"
     }
   ],
   "runtimeBindings": [
@@ -811,6 +854,44 @@ Not yet executed.
       "revision": 1,
       "run": "proof-03-stateful-io-review",
       "selectionRule": "previous",
+      "state": "running",
+      "workspace": "stream-3"
+    },
+    {
+      "at": "2026-12-25T23:23:30Z",
+      "attempt": 1,
+      "baseRevision": "ktsrnpusrrurwlrknoxrymzoltrkwzpz",
+      "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-25T23:23:30Z",
+        "0-launch",
+        "048002ebc61d05"
+      ],
+      "client": "claude",
+      "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "effort": "max",
+      "eventId": "launch-bind-048002ebc61d05",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 1,
+          "memory": "12G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "1",
+          "memory": "12G"
+        }
+      },
+      "model": "claude-opus-5-6",
+      "phase": "final",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "client": "claude",
+        "session": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
+      },
+      "revision": 1,
+      "run": "proof-03-stateful-io-final",
+      "selectionRule": "fixed",
       "state": "running",
       "workspace": "stream-3"
     }

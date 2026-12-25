@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-24T18:43:07Z",
-  "ended": "2026-12-25T23:19:57Z",
-  "duration_seconds": 103010,
+  "ended": "2026-12-25T23:24:08Z",
+  "duration_seconds": 103261,
   "stats": {
     "turns": 26,
-    "api_calls": 743,
-    "tool_calls": 1189,
+    "api_calls": 757,
+    "tool_calls": 1203,
     "tool_errors": 40,
     "compactions": 6,
     "peak_context_tokens": 510923,
     "usage": {
-      "input_tokens": 6340750,
-      "output_tokens": 894217,
-      "cache_read_input_tokens": 183456439,
+      "input_tokens": 6379547,
+      "output_tokens": 900850,
+      "cache_read_input_tokens": 188583759,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 579,
-    "Read": 385,
+    "Bash": 590,
+    "Read": 387,
     "Edit": 82,
-    "update_steps": 64,
+    "update_steps": 65,
     "manage_task": 43,
     "Write": 30,
     "schedule": 6
@@ -196,24 +196,24 @@
     {
       "index": 6,
       "started": "2026-12-25T22:14:15Z",
-      "ended": "2026-12-25T23:19:57Z",
+      "ended": "2026-12-25T23:24:08Z",
       "turns": 1,
-      "api_calls": 134,
+      "api_calls": 148,
       "usage": {
-        "input_tokens": 509716,
-        "output_tokens": 104088,
-        "cache_read_input_tokens": 30514997,
+        "input_tokens": 548513,
+        "output_tokens": 110721,
+        "cache_read_input_tokens": 35642317,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 360397
+      "peak_context_tokens": 384207
     }
   ],
   "log": {
-    "sha256": "12bb780aca68f5fbe83288849c8625c28cd89154c77c8b70d6addb05006bb751",
-    "bytes": 7673638,
-    "lines": 2131,
+    "sha256": "5b9532d50e164d8979321e4e57b92854219310b000e772516594a52a220a4fc7",
+    "bytes": 7727002,
+    "lines": 2164,
     "gzip_bytes": null,
-    "cutId": "90f43fb356521e9d4aa9cd758b255efd1bb4f300db1e218affaeb94370653802",
+    "cutId": "fb58a60b82bf378d51910dd2000403756379d6fe99c2f03c751c94aaf8613830",
     "generation": 1,
     "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3"
   },
@@ -610,6 +610,14 @@
       "summary": "Name the fault records in six more tests that guard them",
       "body": "The check of 5b8648b53aef wants a test and the record of the fault it guards against to name each other. Three records of 41c34c4d6f4a and 91cff33429ce come from branches that started before that check, so the quick tests refused to start on the merged line. Each of the six tests now has its \"guards: ID\" line. Nothing in what the tests do has changed.\n\nVerified on the merged line in a separate workspace: 190 of 190 quick tests and 207 replays. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "12bb780aca68f5fbe83288849c8625c28cd89154c77c8b70d6addb05006bb751"
+    },
+    {
+      "change_id": "lrrottvwksuwrpqxppmslylystplnkyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
+      "log_sha256": "5b9532d50e164d8979321e4e57b92854219310b000e772516594a52a220a4fc7"
     }
   ],
   "logs": {
@@ -907,6 +915,15 @@
       "lines": 2131,
       "gzip_bytes": null,
       "cutId": "90f43fb356521e9d4aa9cd758b255efd1bb4f300db1e218affaeb94370653802",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
+    "5b9532d50e164d8979321e4e57b92854219310b000e772516594a52a220a4fc7": {
+      "url": null,
+      "bytes": 7727002,
+      "lines": 2164,
+      "gzip_bytes": null,
+      "cutId": "fb58a60b82bf378d51910dd2000403756379d6fe99c2f03c751c94aaf8613830",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     }
