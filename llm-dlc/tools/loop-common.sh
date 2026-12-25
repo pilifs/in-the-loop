@@ -106,10 +106,7 @@ def compacted(e):
     boundary = recording.boundary(meta) if recording else None
     say("compacted (%s)%s" % (trigger, at))
     if watch is not None:
-        try:
-            watch.compacted(trigger, tokens, at, tool_uses, boundary)
-        except Exception as err:
-            say("the conductor could not be asked (%s)" % err)
+        watch.compacted(trigger, tokens, at, tool_uses, boundary)
 
 def event(e):
     global tool_uses

@@ -244,6 +244,11 @@ summarizes. A long tool call delays that, and `status` says whether the agent wa
 be told during its turn, nor can one whose loop started before 2026-12-25. `stop` says so then, and the run ends when the
 cycle does, which can take many hours. `cycles NAME 0` lets any cycle come to its own end.
 
+The loop copies the agent's scratch, its `TMPDIR`, at each compaction and at the end of each turn, and `stop NAME --now`
+does so before it interrupts. `single_run.py scratch NAME` lists the copies and restores one into an empty folder. **A copy
+can hold details of a possible security problem**: nothing from it goes into the repository, an artifact or a report. It is
+released only once the run has landed and the user agrees.
+
 Fix what is small yourself (a runner that died, a workspace jj
 calls stale: `python3 llm-dlc/tools/unstale.py` from that workspace), say what you did, and leave the rest to the
 user.

@@ -349,6 +349,10 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   says so. `wait` reports a turn that still runs after 30 minutes. `stop NAME --now` interrupts it,
   and `start NAME` on a run that has ended continues its session, the first cycle taking the continue message as
   it stands (or a new `--prompt` of the user's). `cycles NAME +N` changes the count.
+- **Scratch.** The loop copies the agent's scratch, which is its `TMPDIR`, at each compaction and at the end of each turn,
+  and `stop NAME --now` copies it before it interrupts ([scratch_copy.py](../factory/briefs/scratch_copy.py)).
+  `scratch NAME` lists the copies and restores one into an empty folder. They lie in a private folder of the
+  [proof storage](../jobs/storage.md), because they can hold details of a possible security problem.
 - **A setup phase** (`--setup`; `single_run.py setup NAME --brief FILE`). Before a brief's domain run, a setup agent
   does only the setup, through the `/run-setup` skill
   ([`jobs/README.md`](../jobs/README.md#setup-as-a-tool)): it writes one request for what the brief needs (the

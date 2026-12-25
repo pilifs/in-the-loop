@@ -897,6 +897,8 @@ while :; do
     fi
   fi
   unset LOOP_WATCH_BASE LOOP_WATCH_PID LOOP_WATCH_MARK LOOP_WATCH_NOTES LOOP_WATCH_STOP LOOP_WATCH_CYCLE LOOP_WATCH_SESSION LOOP_WATCH_TRANSCRIPT
+  # What the agent has only in its scratch is copied before anybody judges the cycle.
+  python3 -B -m factory.briefs.scratch_copy "$LOOP_CONDUCTOR" "the end of cycle $cycle" || true
   if rm "$LOOP_CONDUCTOR/stop.given" 2>/dev/null; then echo "a stop was asked during the cycle, and the agent was told" >>"$STATE.notes"; fi
   if [[ -s "$STATE.compacted" ]]; then
     compacted=$(<"$STATE.compacted")

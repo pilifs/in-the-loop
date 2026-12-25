@@ -2,7 +2,7 @@
 
 A turn can compact many times and go on for days, so every compaction of its own asks, after a commit too. The turn goes
 on while the watcher judges, and silence leaves it running. One question is open at a time: a compaction meanwhile asks
-nothing, and the next question covers both. `stop` reaches the agent itself, which then ends the turn (conductor.py,
+nothing, and the next question covers both. Before it asks, the scratch is copied (scratch_copy.py). `stop` reaches the agent itself, which then ends the turn (conductor.py,
 STOPPING). Where the client takes no such text, the turn is ended from here.
 
 The display of a turn (loop-common.sh) tells a `Watch` of each compaction and of the turn's end. When to ask (`asks`), what to
@@ -18,8 +18,7 @@ import subprocess
 import threading
 import time
 
-from factory.briefs import conductor
-import run_common
+from factory.briefs import conductor, scratch_copy
 
 
 LOOK = 1  # seconds between two looks for an answer
@@ -33,6 +32,7 @@ def asks(trigger: str, waiting: bool) -> bool:
 def question(commit: dict | None, seen: str, first: bool, elapsed: int, calls: int, now: float) -> dict:
     """What the event says. COMMIT is the last one of the run's workspace, None if it couldn't be read, and SEEN the one
     at the question before, or at the start of the cycle if this is the FIRST."""
+    import run_common
     made = None if commit is None else commit["change"] != seen
     since, old = "the cycle began" if first else "the last question", commit and run_common.span(now - commit["at"])
     commits = ("The last commit couldn't be read." if commit is None else
@@ -85,10 +85,27 @@ class Watch:
         self.began, self.first, self.over, self.waiter = time.monotonic(), True, threading.Event(), None
 
     def compacted(self, trigger: str, tokens: int | None, at: str, calls: int, boundary=None) -> None:
-        if not asks(trigger, self.waiter is not None and self.waiter.is_alive()):
+        if trigger == "manual":
             return
+        elapsed = int(time.monotonic() - self.began)
+        asking = asks(trigger, self.waiter is not None and self.waiter.is_alive())
+        thread = threading.Thread(target=self._look, args=(asking, tokens, at, calls, elapsed, boundary), daemon=True)
+        if asking:
+            self.waiter = thread
+        thread.start()
+
+    def _look(self, asking: bool, *compaction) -> None:
+        """Beside the turn, whose display goes on meanwhile."""
+        try:
+            scratch_copy.now(self.directory, "a compaction")
+            if asking and not self.over.is_set():
+                self._ask(*compaction)
+        except Exception as err:
+            self.say(f"the conductor could not be asked ({err})")
+
+    def _ask(self, tokens: int | None, at: str, calls: int, elapsed: int, boundary) -> None:
         commit = last_commit()
-        said = question(commit, self.seen, self.first, int(time.monotonic() - self.began), calls, time.time())
+        said = question(commit, self.seen, self.first, elapsed, calls, time.time())
         event = conductor.append_event(
             self.directory, type="compaction", needsVerdict=True, tokens=tokens, takesStop=self.takes_stop,
             compactFirst=self.environ.get("LOOP_WATCH_HANDOVER") or "unknown", cycle=self.environ.get("LOOP_WATCH_CYCLE"),
@@ -97,9 +114,7 @@ class Watch:
         self.seen, self.first = commit["change"] if commit else self.seen, False
         what = {True: "compacted after a commit", False: "compacted with no commit", None: "compacted"}[said["commitSince"]] + at
         self.say(f"{what}: asking the conductor (event {event['n']}), for up to {self.patience} s")
-        asked = self.history.question(boundary, event["n"], said["commitSince"]) if self.history else None
-        self.waiter = threading.Thread(target=self._settle, args=(event, what, asked), daemon=True)
-        self.waiter.start()
+        self._settle(event, what, self.history.question(boundary, event["n"], said["commitSince"]) if self.history else None)
 
     def _settle(self, event: dict, what: str, asked) -> None:
         verdict = conductor.read_verdict(self.directory, event["n"])

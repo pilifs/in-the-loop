@@ -49,7 +49,12 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
                                         (conductor.py, STOPPING): commit what is tested, write down the rest, end
                                         the turn. `status` says whether it was told, and `wait` when the turn still
                                         runs after 30 minutes. `cycles NAME 0` lets the cycle end by itself.
-                                        --now interrupts it mid-cycle instead. `start` continues it.
+                                        --now interrupts it mid-cycle instead, after a copy of its scratch.
+                                        `start` continues it.
+    single_run.py scratch NAME [--restore FOLDER [--copy COPY]]
+                                        list the copies of the run's scratch (its agent's TMPDIR), which the loop
+                                        makes at each compaction and at the end of each turn (scratch_copy.py), or put
+                                        one into an empty folder
     single_run.py collect NAME          collect and commit the verification results that are back, as `wait` does
     single_run.py jobs NAME [--timeout SECONDS]
                                         block until no verification job is queued, running or back and not collected,
@@ -126,6 +131,7 @@ import doctor
 from factory.base import decided, person
 from factory.landing import landing
 from factory.briefs import queue_keeping
+from factory.briefs import scratch_copy
 import managed_recording
 import run_common
 from factory.briefs.run_record import (single_parent, unfinished_setup, record_gaps, NAME, Problem,
@@ -1405,6 +1411,7 @@ def state(run: Run, *, jobs: bool = True) -> dict:
             "cycle": under_way,
             "question": {k: asked.get(k) for k in ("n", "type", "cycle")} if asked and asked.get("needsVerdict") else None,
             **({"stop": stop} if (stop := stopping(run, data)) else {}),
+            **({"scratch": {k: v for k, v in kept.items() if k not in ("n", "type")}} if (kept := latest(events, "scratch-copy")) else {}),
             "commits": run_common.commits(folder, data["base"]) if data.get("base") and folder.is_dir() else [],
             **({} if folder.is_dir() else {"workspaceGone": True}),     # its commits can't be asked for any more
             # What the run's turns reported, every one of them (its cycles, and the compactions and summaries
@@ -1433,6 +1440,7 @@ def summary_fingerprint(s: dict) -> str:
         "preservationReview": s.get("preservationReview"),
         "question": s.get("question"),
         "stop": s.get("stop"),
+        "scratch": (s.get("scratch") or {}).get("failed"),
         "cycle": {"cycle": c.get("cycle"), "state": c.get("state"), "toolCalls": c.get("toolCalls")} if c else None,
         "commits": list(s.get("commits") or []),
         "spent": s.get("spent"),
@@ -1461,6 +1469,8 @@ def summary(s: dict) -> str:
         lines.append(f"- a question is open ({s['question']['type']}, event {s['question']['n']}): the loop waits for its answer")
     if stop := s.get("stop"):
         lines.append(f"- a stop was asked at {stop['asked']}. The agent {stop['agent']}")
+    if (scratch := s.get("scratch") or {}).get("failed"):
+        lines.append(f"- its scratch was not copied at {scratch['time']} ({scratch['when']}): {scratch['failed']}")
     commits = s["commits"]
     lines.append(f"- commits this run: {len(commits)}" + (f", the last: {commits[-1]}" if commits else ""))
     if (turns := s.get("turnCosts")) and turns["turns"] == turns["unknownTurns"]:
@@ -1744,6 +1754,8 @@ def cmd_stop(run: Run, now: bool, reason: str | None = None) -> int:
         else:
             print(f"the run {run.name} is not under way")
         return 0
+    if now:
+        scratch_copy.now(run.dir, "before stop --now")  # a minute at most
     # The dispatcher needs the fact that this leg was asked to stop even
     # when the loop has applied the command and ended with status zero.
     queue_command(run, data, None if now else "stop", stop={"now": bool(now), **({"reason": reason} if reason else {})})
@@ -1758,6 +1770,19 @@ def cmd_stop(run: Run, now: bool, reason: str | None = None) -> int:
     asked = conductor.pending(run.dir)
     if asked and asked.get("type") == "run":
         print(f"a question is open (event {asked['n']}): answer it `stop`, which ends the run now")
+    return 0
+
+
+def cmd_scratch(run: Run, target: Path | None, copy: str | None) -> int:
+    """List the copies of the run's scratch, or restore one. What they hold can be sensitive, so the answer names no file."""
+    if target:
+        print(json.dumps(scratch_copy.restore(run, target, copy), indent=1))
+        return 0
+    kept = run.read().get("scratch")
+    done = f"storage review {kept['id']} --disposition TEXT` and `storage release {kept['id']} --generation {kept['generation']}" if kept else ""
+    print(json.dumps({"scratch": str(scratch_copy.folder_of(run)), "copies": scratch_copy.copies(run), **({
+        "next": f"`single_run.py scratch {run.name} --restore FOLDER [--copy COPY]` puts one into an empty folder outside every checkout. "
+                f"Once the run has landed and the user agrees, `python3 jobs/pipeline.py {done}` set the copies aside"} if kept else {})}, indent=1))
     return 0
 
 
@@ -2361,6 +2386,9 @@ def build_parser() -> argparse.ArgumentParser:
     t = named("stop", "end the run with the cycle under way, and tell a Claude Code agent during its turn")
     t.add_argument("--now", action="store_true")
     t.add_argument("--reason", help="why, for the run's private record")
+    s = named("scratch", "list the copies of the run's scratch, or restore one")
+    s.add_argument("--restore", type=Path, metavar="FOLDER", help="an empty folder outside every checkout")
+    s.add_argument("--copy", help="which one, the latest without it")
     named("collect", "collect and commit the verification results that are back")
     j = named("jobs", "block until the verification queue is clear, keeping it meanwhile")
     j.add_argument("--timeout", type=float, default=3300)
@@ -2429,6 +2457,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             return cmd_cycles(run, args.line)
         if args.command == "stop":
             return cmd_stop(run, args.now, args.reason)
+        if args.command == "scratch":
+            return cmd_scratch(run, args.restore, args.copy)
         if args.command == "collect":
             return cmd_collect(run)
         if args.command == "jobs":

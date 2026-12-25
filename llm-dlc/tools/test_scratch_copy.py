@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Tests for scratch_copy.py: made-up scratch and a throwaway store. No test reaches the real proof storage."""
+from concurrent.futures import ThreadPoolExecutor
+import contextlib
+import fcntl
+import io
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from factory.briefs import conductor, run_record, scratch_copy
+import storage
+
+
+def tree(folder):
+    """Every file and link of FOLDER, with what it holds and whether it can be run."""
+    return {str(p.relative_to(folder)): os.readlink(p) if p.is_symlink() else (p.read_bytes(), bool(p.stat().st_mode & 0o100))
+            for p in folder.rglob("*") if p.is_symlink() or p.is_file()}
+
+
+class Scratch(unittest.TestCase):
+    def setUp(self):
+        self.base = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.enterContext(mock.patch.dict(os.environ, XDG_CACHE_HOME=str(self.base / "cache")))
+        self.enterContext(mock.patch.object(storage, "check_folder"))  # a fixture can lie in /tmp
+        self.run_ = run_record.Run(self.base / "checkout", "made-up")
+        self.run_.dir.mkdir(parents=True)
+        self.scratch = scratch_copy.folder_of(self.run_)
+        self.scratch.mkdir(parents=True)
+
+    def store(self):
+        self.enterContext(mock.patch.object(scratch_copy, "store_of", lambda run, make=False: scratch_copy.Store(self.base / "store")))
+        (self.base / "store").mkdir()
+
+    def write(self, **files):
+        for name, text in files.items():
+            (self.scratch / name).write_text(text)
+
+    def back(self, copy=None):
+        with mock.patch.object(os, "umask"):
+            return scratch_copy.restore(self.run_, self.base / f"back-{copy}", copy)
+
+    def test_a_copy_holds_every_file_as_it_was_and_lists_what_it_leaves_out(self):
+        self.store()
+        scratch = self.scratch
+        (scratch / "dev/src").mkdir(parents=True)
+        (scratch / "dev/.gitattributes").write_text("* text=auto eol=crlf\n*.id ident\n")
+        (scratch / "dev/src/windows.txt").write_bytes(b"one\r\ntwo\n")
+        (scratch / "dev/mark.id").write_text("$Id$\n")
+        (scratch / "dev/src/a name\nin two lines").write_text("x")
+        (scratch / "run.sh").write_text("#!/bin/sh\n")
+        (scratch / "run.sh").chmod(0o755)
+        (scratch / "link").symlink_to("/nowhere")
+        copied = tree(scratch)
+        for folder, file in (("dev/target", "CACHEDIR.TAG"), ("dev/.git", "HEAD"), ("dev/__pycache__", "m.pyc")):
+            (scratch / folder).mkdir()
+            (scratch / folder / file).write_text("12345")
+        (scratch / "A.class").write_text("compiled")
+        (scratch / "tool").write_bytes(b"\x7fELF")
+        (scratch / "tool").chmod(0o755)
+        (scratch / "large").touch()
+        os.truncate(scratch / "large", 20_000_001)
+        (scratch / "closed").write_text("x")
+        (scratch / "closed").chmod(0)
+        (scratch / "feature-loop.x1").write_text("the loop's own")
+        done = scratch_copy.copy(self.run_, "one")
+        self.assertEqual((done["files"], done["changed"], done["leftOut"]), (len(copied), len(copied), 7))
+        out = self.back()
+        self.assertEqual(tree(Path(out["to"])), copied)
+        self.assertEqual([line.split("\t") for line in Path(out["leftOut"]).read_text().splitlines()],
+                         [["20000001", "over 20 MB", "'large'"], ["8", "compiled", "'A.class'"], ["5", "repository", "'dev/.git'"],
+                          ["5", "compiled", "'dev/__pycache__'"], ["5", "build folder", "'dev/target'"], ["4", "program", "'tool'"],
+                          ["1", "unreadable", "'closed'"]])
+
+    def test_the_next_copy_holds_what_changed_and_the_one_before_stays(self):
+        self.store()
+        self.write(stays="1", changes="1", goes="1", turns="a file")
+        first, before = scratch_copy.copy(self.run_, "one")["copy"], tree(self.scratch)
+        self.write(changes="2")
+        (self.scratch / "goes").unlink(), (self.scratch / "turns").unlink(), (self.scratch / "turns").mkdir()
+        self.write(**{"turns/into": "a folder"})
+        done = scratch_copy.copy(self.run_, "two")
+        self.assertEqual((done["files"], done["changed"]), (3, 4))
+        again = scratch_copy.copy(self.run_, "three")
+        self.assertEqual((again["changed"], again["copy"]), (0, done["copy"]), "nothing new, no copy")
+        self.assertEqual([row["when"] for row in scratch_copy.copies(self.run_)], ["two", "one"])
+        self.assertEqual(tree(Path(self.back(first)["to"])), before)
+        self.assertEqual(tree(Path(self.back()["to"])), tree(self.scratch))
+        with self.assertRaisesRegex(scratch_copy.Problem, "not empty"):
+            self.back()
+        with self.assertRaisesRegex(scratch_copy.Problem, "no such copy"):
+            self.back("0" * 40)
+
+    def test_two_copies_never_overlap(self):
+        self.store()
+        self.write(one="1")
+        with (self.run_.dir / "scratch.lock").open("a") as other, ThreadPoolExecutor(1) as pool:
+            fcntl.flock(other, fcntl.LOCK_EX)
+            copy = pool.submit(scratch_copy.copy, self.run_, "one")
+            with self.assertRaises(TimeoutError):
+                copy.result(0.03)
+            self.assertFalse((self.base / "store/HEAD").exists())
+            fcntl.flock(other, fcntl.LOCK_UN)
+            self.assertEqual(copy.result(5)["files"], 1)
+
+    def test_a_file_that_fails_while_it_is_read_costs_only_itself(self):
+        self.store()
+        self.write(good="1", shrinks="1")
+        (self.scratch / "shrinks").chmod(0)  # Git stops at either in the same way
+        with mock.patch.object(scratch_copy, "look", lambda folder: (["good", "shrinks"], [])):
+            done = scratch_copy.copy(self.run_, "one")
+        self.assertEqual((done["files"], done["leftOut"]), (1, 1))
+        self.assertIn("changed while it was read", (Path(self.back()["leftOut"])).read_text())
+
+    def test_a_copy_that_fails_or_takes_long_is_said_without_a_name_and_holds_nothing_up(self):
+        (self.run_.root / "jobs").mkdir()
+        (self.run_.root / "jobs/storage.py").touch()
+        secret = OSError(13, "Permission denied", "a-telling-name")
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            with mock.patch.object(subprocess, "Popen") as start:
+                start.return_value.wait.side_effect = subprocess.TimeoutExpired("x", 60)
+                scratch_copy.now(self.run_.dir, "a compaction")
+                start.return_value.wait.assert_called_once_with(60)
+                start.side_effect = secret
+                scratch_copy.now(self.run_.dir, "a compaction")
+            with mock.patch.object(scratch_copy, "copy", side_effect=secret), mock.patch.object(scratch_copy.signal, "alarm") as alarm, \
+                    mock.patch.object(scratch_copy.signal, "signal"), mock.patch.object(os, "nice"):
+                self.assertEqual(scratch_copy.work(self.run_.dir, "the end of cycle 1"), 1)
+            alarm.assert_called_once_with(900)
+        why = [e["failed"] for e in conductor.read_events(self.run_.dir)]
+        self.assertEqual(why, ["it takes over 60 s and goes on in the background", "PermissionError: Permission denied"] + ["PermissionError: Permission denied"])
+        self.assertNotIn("a-telling-name", said.getvalue())
+
+    def test_a_made_up_checkout_never_reaches_the_storage(self):
+        with mock.patch.object(subprocess, "Popen", side_effect=AssertionError):
+            scratch_copy.now(self.run_.dir, "a compaction")
+
+    def test_the_storage_registers_one_folder_for_a_run_and_a_released_one_is_replaced(self):
+        os.environ.update(ITL_STORAGE_VOLUME=str(self.base / "volume"), ITL_STORAGE_JOURNAL=str(self.base / "journal"))
+        connect = storage.sqlite3.connect
+
+        def quick(*args, **more):  # the real register, without waiting for the disk
+            db = connect(*args, **more)
+            db.execute("PRAGMA synchronous=OFF")
+            return db
+        self.enterContext(mock.patch.object(storage.sqlite3, "connect", quick))
+        self.enterContext(mock.patch.object(os, "fsync"))
+        volume = storage.configured()
+        volume.initialize()
+        self.assertIsNone(scratch_copy.copy(self.run_, "nothing there yet"))
+        self.assertEqual(volume.plan(), [])
+        self.write(one="1")
+        with mock.patch.object(scratch_copy, "SPARE", 0):
+            scratch_copy.copy(self.run_, "one"), scratch_copy.copy(self.run_, "two")
+            row, = volume.plan()
+            self.assertEqual((row["owner"], row["references"]), ("single-made-up", ["producer review"]), "held until somebody has looked")
+            self.assertEqual(scratch_copy.store_of(self.run_).path.stat().st_mode & 0o777, 0o700)
+            volume.record_review(row["id"], "made up")
+            volume.release(row["id"], row["generation"])
+            self.assertEqual(scratch_copy.copies(self.run_), [])
+            scratch_copy.copy(self.run_, "three")
+        self.assertEqual([row["when"] for row in scratch_copy.copies(self.run_)], ["three"])
+        self.assertEqual(sorted(row["state"] for row in volume.plan()), ["live", "quarantined"], "a folder of its own, registered again")
+        with mock.patch.object(scratch_copy, "SPARE", 10**18), self.assertRaisesRegex(scratch_copy.Problem, "30 GB"):
+            scratch_copy.copy(self.run_, "four")
+        (self.base / "volume").rename(self.base / "unmounted")
+        with self.assertRaisesRegex(scratch_copy.Problem, "the proof storage: "):
+            scratch_copy.copies(self.run_)
+
+
+if __name__ == "__main__":
+    unittest.main()

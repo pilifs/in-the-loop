@@ -346,6 +346,15 @@ class ControllerEnd(unittest.TestCase):
                 self.assertEqual((run.read().get("stopAsked") or {}).get("reason"), "it goes round in circles" if told else None)
                 self.assertEqual("is told after its next tool call" in said.getvalue(), told)
 
+    def test_stop_now_copies_the_scratch_before_it_interrupts(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            run, done = single_run.Run(Path(tmp), "fixture"), []
+            run.update(loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
+            with mock.patch.object(single_run.scratch_copy, "now", lambda *args: done.append(args)), \
+                    mock.patch.object(os, "killpg", lambda *args: done.append("interrupted")):
+                self.assertEqual(single_run.cmd_stop(run, True), 0)
+            self.assertEqual(done, [(run.dir, "before stop --now"), "interrupted"])
+
     def test_an_answer_that_comes_too_late_stops_nothing(self):
         answer = conductor.cmd_decide
         for late in ("another answer", "the turn ended"):

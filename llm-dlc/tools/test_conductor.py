@@ -309,6 +309,7 @@ class Compactions(unittest.TestCase):
         self.commit.return_value = {"change": "a", "at": 0}
         self.files = {f"LOOP_WATCH_{name}": str(self.dir / name) for name in ("NOTES", "MARK", "PID")}
         self.history = mock.Mock()
+        self.copied = self.enterContext(mock.patch.object(compaction_watch.scratch_copy, "now"))
 
     def watch(self, **environ):
         watch = compaction_watch.Watch(self.dir, "a", lambda text: None, self.history, {**self.files, **environ})
@@ -317,8 +318,11 @@ class Compactions(unittest.TestCase):
 
     def ask(self, watch, answer=None, trigger="auto"):
         """One compaction. Its question, answered with ANSWER, or None if it asked nothing."""
-        before = len(conductor.read_events(self.dir))
+        before, waiter = len(conductor.read_events(self.dir)), watch.waiter
         watch.compacted(trigger, 600000, " at 600000 tokens", 7)
+        until = time.time() + 2
+        while watch.waiter is not waiter and len(conductor.read_events(self.dir)) == before and time.time() < until:
+            time.sleep(0.001)
         asked, = conductor.read_events(self.dir)[before:] or [None]
         if asked and answer:
             conductor.verdict_path(self.dir, asked["n"]).write_text(json.dumps({"verdict": answer, "reason": "so it is"}))
@@ -343,6 +347,7 @@ class Compactions(unittest.TestCase):
         self.assertIsNotNone(self.ask(watch))
         self.assertIsNone(self.ask(watch), "one question is open")
         watch.turn_ended()
+        self.assertEqual(self.copied.call_args_list, [mock.call(self.dir, "a compaction")] * 7, "the scratch is copied each time")
         self.assertEqual(conductor.read_events(self.dir)[-1]["type"], "withdrawn")
         self.assertEqual([call.args[2] for call in self.history.question.call_args_list], [False, True, False, None, True, False])
         self.assertEqual([call.args[1] for call in self.history.decision.call_args_list], ["continue"] * 5 + ["withdrawn"])
