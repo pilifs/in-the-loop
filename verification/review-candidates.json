@@ -25849,6 +25849,124 @@
     }
    ]
   },
+  "RC-f9513f7408": {
+   "assessments": [
+    {
+     "actor": "Claude Code session d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+     "at": "2026-12-25T02:03:20.400908+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "archive",
+      "assessor": "Claude Code session d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "attack": "no: the wrong decoder exists only in this example, and nothing that is released uses it",
+      "basis": "The example says that a separate decoder for each chunk loses the state of a character. The review calls this sibling deliberately incorrect. No other project wrote or uses it.",
+      "checks": [
+       {
+        "detail": "Returned 00e9 at selector 3. All 5578 splits gave the right characters.",
+        "evidence": "verification/experiments/formal-verification-opportunities/comparison.json",
+        "result": "absent",
+        "target": "Streaming sibling"
+       },
+       {
+        "detail": "Returned fffdfffd at selector 3. 5448 of 5578 splits gave wrong characters, and none a wrong end.",
+        "evidence": "verification/experiments/formal-verification-opportunities/comparison.json",
+        "result": "reproduced",
+        "target": "Separate sibling"
+       },
+       {
+        "detail": "The summary names the loss of state as the purpose of the separate decoder.",
+        "evidence": "examples/341-utf8-chunk-boundaries/example.json",
+        "result": "source-only",
+        "target": "Example's own description"
+       }
+      ],
+      "control": "The streaming sibling returns 00e9 for the same split, and both read the end of the input again.",
+      "date": "2026-12-25",
+      "fixes": [],
+      "id": "RC-f9513f7408",
+      "impact": "not-demonstrated",
+      "inputs": [
+       "examples/341-utf8-chunk-boundaries/separate/chunks/Decoder.java",
+       "verification/projects/pilifs/in-the-loop/fixtures/341-utf8-reader-and-per-chunk-decoder/plan.json",
+       "verification/projects/pilifs/in-the-loop/fixtures/341-utf8-reader-and-per-chunk-decoder/review.json"
+      ],
+      "interpretation": "intended",
+      "issues": [],
+      "lastTested": "2026-12-05",
+      "limits": "The words have at most three characters from A, é and 😀. The two sides are two programs of one revision, not a change.",
+      "obligation": "Does the decoder return the same characters for every way to split the bytes into chunks?",
+      "origin": "proposal-only",
+      "prediction": "The stream sibling keeps 00e9, and the separate one gives fffdfffd at selector 3. Registered before the run. Both did as predicted.",
+      "public": true,
+      "rationale": "Nothing to report. The prediction shows that the question notices a decoder that loses its state.",
+      "reach": "Nobody. The class is part of the example and of nothing that is released.",
+      "review": "reviewed",
+      "revisit": "The example's claim or its decoders change.",
+      "scope": "Example 341's two decoders at 0682e7c7e6f8, for every way to split the listed words into chunks.",
+      "search": "Not searched, because no other project is concerned.",
+      "subject": "Example 341 · units-separate · RC-f9513f7408 · stream and separate siblings at 0682e7c7e6f8",
+      "summary": "The example contains this decoder as its negative control. It decodes each chunk on its own, so é split in two gives two replacement characters. The reader beside it returns é.",
+      "surface": "none",
+      "title": "Example 341's wrong decoder loses a character that is split between two chunks",
+      "upstream": "unchecked"
+     },
+     "binding": {
+      "id": "RC-f9513f7408",
+      "revisions": {
+       "parent": "0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f",
+       "fix": "0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f"
+      },
+      "url": "https://github.com/pilifs/in-the-loop/tree/0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f/examples/341-utf8-chunk-boundaries",
+      "pullRequest": "fixture",
+      "assessment": "stream-partitions",
+      "review": "verification/projects/pilifs/in-the-loop/fixtures/341-utf8-reader-and-per-chunk-decoder/review.json",
+      "claim": "units-separate",
+      "kind": "remaining-defect",
+      "statement": "The stream sibling keeps 00e9; separate yields fffdfffd at code 3, EOF true on both.",
+      "question": null,
+      "domain": "Every cut of each zero-to-three scalar word over A, é, 😀; one empty word",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": "00e9",
+       "fix": "fffdfffd"
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/pilifs/in-the-loop/fixtures/341-utf8-reader-and-per-chunk-decoder/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "76f5f7d7bd4999a2dd236b4ee6ed773c7fc0d7f54311dd7d18e89b5b741329ad",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "b94617ee6b67e3403d64457c5f28d1e5956ef8de773e26ed82757ae713884ea9",
+      "controls": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "deployment": "45bd60b60110971acfc2bf6ee66dcd54d8ee5a01b41b3cee87fff6e83ea2851b",
+      "receipts": {
+       "parent": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af/result.json",
+       "fix": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/result.json"
+      },
+      "original": "verification/projects/pilifs/in-the-loop/fixtures/341-utf8-reader-and-per-chunk-decoder/review.json",
+      "files": {
+       "examples/341-utf8-chunk-boundaries/example.json": "2e4d1ed4929423f49e57a77d38e0e35da9d31b20af28534143095ccec58ee709",
+       "examples/341-utf8-chunk-boundaries/separate/chunks/Decoder.java": "7e9587ae904e5a372bf3a369eb96487a04ccacbe5c4b03e8af6b264ce148d95f",
+       "verification/experiments/formal-verification-opportunities/comparison.json": "2c89babee0aafb4b28fd77513fd42d538031dcdad3be65f0a420cf2442f0194a",
+       "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/result.json": "45aad0ed3d3abb0e4c22ef1fa9a33fad3f43bb23ac664f817f417d65a86b3835",
+       "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af/result.json": "ab2c13fe5d75d60a429e9f2423b6172f827f3e95c0b0a1e1e52774dafe968691",
+       "verification/projects/pilifs/in-the-loop/fixtures/341-utf8-reader-and-per-chunk-decoder/plan.json": "20c39f06ee5d348a15b5353ec835a3becb5134e461d5089cf2621d81a6a99441",
+       "verification/projects/pilifs/in-the-loop/fixtures/341-utf8-reader-and-per-chunk-decoder/review.json": "30c348ed06482a14c4c4e0b39e097dab06d929c4d693633ed3505f2765f468a5"
+      }
+     },
+     "evidenceSha256": "92c621e751ac67bd1f549d682f78757b4989100165dd0c561098f05b1fcba561",
+     "revision": "db8cb3737fdc33641a1799fc1f6edeac53202fd15dd8924c6d295f6e1b4ce338"
+    }
+   ]
+  },
   "RC-fb2635c92b": {
    "assessments": [
     {
