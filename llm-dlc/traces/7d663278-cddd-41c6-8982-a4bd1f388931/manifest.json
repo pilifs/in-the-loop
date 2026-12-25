@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-25T00:10:15.608Z",
-  "duration_seconds": 267586,
+  "ended": "2026-12-25T00:39:24.766Z",
+  "duration_seconds": 269335,
   "stats": {
-    "turns": 74,
-    "api_calls": 1869,
-    "tool_calls": 3059,
+    "turns": 75,
+    "api_calls": 1889,
+    "tool_calls": 3082,
     "tool_errors": 38,
     "compactions": 30,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 3872,
-      "output_tokens": 3619939,
-      "cache_read_input_tokens": 560147552,
-      "cache_creation_input_tokens": 14591513
+      "input_tokens": 3914,
+      "output_tokens": 3648404,
+      "cache_read_input_tokens": 569983651,
+      "cache_creation_input_tokens": 14641726
     }
   },
   "tools": {
-    "Bash": 2972,
+    "Bash": 2995,
     "Read": 26,
     "Write": 17,
     "TaskStop": 11,
@@ -484,24 +484,24 @@
     {
       "index": 30,
       "started": "2026-12-24T21:55:41.346Z",
-      "ended": "2026-12-25T00:10:15.608Z",
-      "turns": 5,
-      "api_calls": 83,
+      "ended": "2026-12-25T00:39:24.766Z",
+      "turns": 6,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 178,
-        "output_tokens": 174618,
-        "cache_read_input_tokens": 26730174,
-        "cache_creation_input_tokens": 447012
+        "input_tokens": 220,
+        "output_tokens": 203083,
+        "cache_read_input_tokens": 36566273,
+        "cache_creation_input_tokens": 497225
       },
-      "peak_context_tokens": 468563
+      "peak_context_tokens": 518776
     }
   ],
   "log": {
-    "sha256": "9167819dac61ad9181b04d77a80393eecad73298e7565551538bb60e964f8923",
-    "bytes": 31988067,
-    "lines": 23531,
+    "sha256": "18bbe5674c32f4f296aad069c4627667985532666e78e637bf946e62dd4e85fc",
+    "bytes": 32165029,
+    "lines": 23722,
     "gzip_bytes": null,
-    "cutId": "ed79c378845d8f3bda5d8b9f270fc4fb94c1a5adaece89d163e91fa5c262f2bb",
+    "cutId": "18ece83de32bc37decba25b42ade40d22533c5cf5bfb9cab248815b87513c802",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1332,6 +1332,86 @@
       "summary": "Job results · 2 passed",
       "body": "Outputs applied for 2 of the 2 job(s). 20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47: passed: 1 passed step(s) in 0.6s, peak 38.8 MiB (estimated 2m00s, 1.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars: passed: 1 passed step(s) in 29m10s, peak 9.0 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "9167819dac61ad9181b04d77a80393eecad73298e7565551538bb60e964f8923"
+    },
+    {
+      "change_id": "rutomrvvktxrppowqnxzmvprprluwmst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add what a session finds out later to a held result's reason",
+      "body": "A second session that held the same case joined the hold, and its reason was dropped without a word. So nobody could add what they found out later, such as what the project's own security policy says.\n\n`factory result hold` on a held case now adds the text to the reason, with the session and the time, under the lock that decisions use. A text that is there already is skipped. The answer says which of the two happened and never repeats the text. It goes into the existing `why`, because a workspace on older code takes a new field for a damaged hold and stops every landing and upload.\n\nThe guide asks for a look at the project's security policy after the hold: in or out of scope with the sentence and its link, how reports are wanted, or \"no policy found\". It is never a reason not to hold.\n\nVerified with two new tests: a second text is kept, a repeated one changes nothing and no answer holds any of it, and twelve sessions at once lose nothing (without the lock it fails). test_costs.py run --changed passes, 168 of 168 targets. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5026d29ec8027faecd3fec84300f8bcf626a82a65ad201b3d9cc1f046f9fda71"
+    },
+    {
+      "change_id": "xwqsouzuzyvnvnnqwszuxnzwlmrytkzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask before showing why a result is held",
+      "body": "`held_results.py show H1` printed the reason at once, in any terminal, and `factory now` suggests that command. Agents read normal windows, and what they read ends up in their logs.\n\nIt now first prints the number, the time, the sessions that saw the case and what waits. Then it says that the reason comes next and belongs in a private terminal. Enter shows it, and Ctrl+C stops without it. After the reason it says what `clear` and `keep` do to the case and to the sessions' logs. Without a number, `show` lists only numbers, times and cases. `factory now` and the guide name the private terminal. Everything still needs a person's own terminal.\n\nVerified with a new test: nothing of the reason is on the screen before the answer or after Ctrl+C, and the sessions and both consequences are shown. test_costs.py run --changed passes, 168 of 168 targets. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8d338369b5e75384c3413373cae4e0861d472aaf630b4c3fa60e7b489ebef994"
+    },
+    {
+      "change_id": "lsrwpwlpslulmxvkpwvsrskvozzoxpto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let other jobs' results land while one is held",
+      "body": "While a person looks at a held result, the writer refuses every commit with a file of it. The keeper collected all finished jobs into one commit, so one held result stopped the results of all others, and its refused request then stayed uncertain until somebody repaired it by hand.\n\nA collect now leaves out each job that would bring a held file (jobs/held_back.py). If such a result is in the checkout already, it comes out again with its outputs, its row in the day's index and what was generated from them. Every other result that no commit has yet comes out too and is collected anew, because it can rest on what the held one wrote. The staged copy is first compared byte for byte, is never released while the job is held, and nothing is changed if something can't be put back exactly. The keeper asks the writer's question before it hands anything over, and starts over when the writer refused only for a held result. The writer's own check is unchanged. After clear the result is collected like any other. After keep it rests, and neither the keeper nor a run waits for it. hold.json has no new field.\n\nA commit that went stale is asked for again as well. That is why a resolution was stuck on 24 December from 20:09 to about 21:30 UTC: somebody else landed while the keeper's commit was made. The keeper asks up to three times in one look, on the new tip. If the line changed one of the same files, the results are taken out and collected anew, so that nothing of the other commit is undone. If another commit has brought exactly these files, the request is settled. A resolution that was edited since, any other refusal and a lost answer stay uncertain, as before.\n\nVerified with 19 new tests on made-up jobs, with the real collector, keeper and writer's journal in a small repository, and with 28 faults built in on purpose, each of which a test notices. The quick tests pass (173 targets, 163 replays agree). 1,292 slower tests have not run. Of these only test_collector_reopens_only_the_pinned_readiness_output_after_unlock ran by name, because its stand-in needed the collector's new argument.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3ff26546d29d05aabae10be72e6836f3ff2012a26b64be34e37c4b501c79441a"
+    },
+    {
+      "change_id": "yupzwyysuywsnwlvsnqyntywvwpwwqrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop a collection only for edits that would be lost",
+      "body": "A result that comes out of the checkout is first compared with what the collector wrote, so that nobody's edits are lost. Some of these checks also stopped when nobody had edited anything, and then no result is collected until a person has looked. This happened after a collect that was cut off, because the saved checksums were older than the files, and when another session had made the examples table again.\n\nAn index now counts as unchanged if it matches its checksum or what the receipts give. The summary of a large diff is made again from the staged diff and compared, and needs no checksum. What the hooks generate is no longer checked, because every collect makes it again from the checkout anyway. The checksums of results that came out are dropped, so that they can't be compared with the next receipts. The checks of outputs, receipts and links stay as they are.\n\nA keeper's request whose answer was lost is settled once the line has exactly its files, for example because somebody committed them by hand. Until now it stayed uncertain for good if the writer had no attempt of it.\n\nVerified with two new tests and a longer one. All three failed before. All 49 tests of the two hold files pass, and a test notices each of 45 faults built in on purpose. The quick tests pass (164 targets, 163 replays agree). 1,386 slower tests have not run. On a busy machine more tests count as slow.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "695635c5e56c314587ec678c099b5bc9f1279e0f9bc10ab920dd8eb7015af1b1"
+    },
+    {
+      "change_id": "skzoyolwnurktzvlypsupusxvmyppsut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Never write through a link when a result comes out",
+      "body": "The commit before this one no longer compared the files that the hooks generate, and with that it lost the check that each is a regular file of its own. The hooks write in place, so a table that had become a link changed another file. An index that somebody had deleted was brought back as well, because a deleted file and a missing checksum were both None. Both were found in the review and are regressions of that commit.\n\nNow every index and every file that the hooks generate is checked for links before anything is written. Generated files may still differ. A deleted index stops the collection, and a checksum counts only if both the file and the checksum exist.\n\nA way out that was cut off now also writes down whose results it removes. Its next run then drops their old checksums too. They stayed before, and could stop a later collection though nobody had edited anything.\n\nVerified with two new tests and a longer one. All three failed before. The 27 tests of the file pass, and a test notices each of 12 faults built into these checks on purpose. The quick tests pass (164 targets, 163 replays agree). 1,410 slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3f4cc2feb0a23173d16b76c1384b3c234b2d7e8b31cfda49f01787300a2c082d"
+    },
+    {
+      "change_id": "syrzupxrlvuumuwpzuvuqpsovsopxsyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Finish a removal that was cut off, whatever step it reached",
+      "body": "A result that comes out of the checkout takes many small steps. The review cut them off and found three places where the next run reported success but left files or marks behind. It also found writes that could change another file through a link: the third file of the examples hook, temporary files with a name that can be guessed, and the list of results that no commit has yet.\n\nThe record of an unfinished removal now also says which jobs have their outputs back. The next run checks what is left of their folders against the staged copy and removes it with their marks. An unfinished removal makes a collection due at once, because a generated file could still tell of the held job.\n\nThe collector's own files are written to a new temporary file that replaces the old one, so that no link is followed and no half-written file stays. examples/gap-inventory.md belongs to a collection now, like the table and the index that the same hook writes. It was regenerated before, but the keeper never committed it. A local pipeline-error.json with an empty value no longer counts as the staged one.\n\nVerified by cutting a removal off before each of its steps in four situations. Every file is then the same as after a removal that was not cut off. The real examples hook runs in a test, which compares the files it writes with the declared ones. All 34 tests of the file pass, and a test notices each of 19 faults built in on purpose. The quick tests pass (168 targets, 163 replays agree). 1,459 slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7f978403f920c033cbabc205c7a0e4d4c0ac126b514a4290d4b6836c361c5263"
+    },
+    {
+      "change_id": "qsskrutmpkourvysunpqosqsklsusxux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave what others did while a removal was cut off",
+      "body": "The next run finished a removal from its record and trusted that nothing had changed in the checkout since. The review showed two cases where that was wrong. Somebody else had landed the very same files, and the next run removed the landed receipt. And somebody had written an output again that was back already, and the next run took it out a second time.\n\nThe next run now looks at every job anew. What has landed since stays, with the marks that its release needs. Outputs that are back are not touched again, and if one of them has changed since, the collection stops. Two needless stops are gone as well: a file that a staying result had written too, and an output that Git ignores and that no commit can hold. The queue view reads the record once, so another process can finish it meanwhile.\n\nVerified by landing the files after a cut before each step, once finished by hand and once by the keeper, and by the four situations without a change in between. A new test covers an earlier result of the same job in a commit. All 38 tests of the file pass, and a test notices each of 11 faults built in on purpose. The quick tests pass (164 targets, 163 replays agree). 1,426 slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e84ef8102d3309167c63ab006ed4b56f5d369c2ce1aa9c84cfb43cfbea8185a6"
+    },
+    {
+      "change_id": "qxwnoqutvsyvlqxlqtqzpxxlzmknqonz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put back only the very files that a removal was about",
+      "body": "The record of a removal said which outputs were back. A run that was cut off just before that note could not tell the original file from one that somebody had written again with the same bytes, and took the new one out. The record now says for each output which file it is, by its inode and times, and which commit has the version before it. It is written once, before anything changes. The next run touches a file only if it is still that one. If it was changed, written again or deleted since, the collection stops and leaves it alone.\n\nA job that lands while the list of pending results is read is no longer taken out. An applied output that Git ignores is in no commit, so it could be missing for good if somebody landed the job after its outputs had been taken out. Releasing a staged copy now puts such an output back first, if nothing is in its place.\n\nVerified by writing the outputs again, and by deleting one, after a cut before each step, and by landing the files after each such cut, now with the ignored output. All 43 tests of the file pass, and a test notices each of 14 faults built in on purpose. The quick tests pass (168 targets, 163 replays agree). 1,477 slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c6e4bfe69da2a0ad4c24c6dee457fb8b1ba46e02e49c76a586c4a46d0042501f"
+    },
+    {
+      "change_id": "zxtyymkuoqktmwnxwqnqyvumzxtvnoyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line into the held-results work",
+      "body": "The line had gained the runner's published notices in the keeper's look (e05d30bf8d88), in the same place where this work adds the finished jobs that a held result keeps back. Both keys stay. The dark run reads each on its own. The test costs were estimated again from the merged tests, and the two session manifests were merged by the tool.\n\nVerified on the merged state: all 67 tests of the two hold files pass, and the quick tests pass (223 targets, 168 replays agree). 1,694 slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "44fa28d60b8a7b4f3b8e601bc9e9de6d561d74b0ffe71d8ea515c2e70c34ed74"
+    },
+    {
+      "change_id": "xwlkvsmntslyyvvyoknootusworlqtwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Never take a failed Git read for a missing file",
+      "body": "When results come out of the checkout, a file that the commit does not have is deleted. The reader said None both for such a file and for a read that failed, so a short Git failure could delete a tracked file and report success. The review reproduced it. Versions are now read by a reader that raises an error if Git fails. All of them are read before anything changes, each once, so Git isn't needed after that.\n\nRight before each change the removal looks once more whether the file, the index or the folder is still what it checked. If somebody edited it meanwhile, it stops there and leaves the edit alone. An ignored output that is put back before a staged copy goes is compared with its checksum first, and it never replaces a file that somebody has written in the meantime.\n\nVerified with three new tests: Git failing from the start, on resuming and once the first file is written, an edit of an index, an output and a folder right after the record is written, and a damaged or overtaken ignored output. All 70 tests of the two hold files pass, and a test notices each of 10 faults built in on purpose. The quick tests pass (173 targets, 168 replays agree). 1,483 slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "18bbe5674c32f4f296aad069c4627667985532666e78e637bf946e62dd4e85fc"
     }
   ],
   "logs": {
@@ -1443,6 +1523,24 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
+    "3f4cc2feb0a23173d16b76c1384b3c234b2d7e8b31cfda49f01787300a2c082d": {
+      "bytes": 31618496,
+      "lines": 23143,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "db1061c83e5ee234bdbf06f61b6e5950e82d9429815a59488ae7c8622907c6ae",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "3ff26546d29d05aabae10be72e6836f3ff2012a26b64be34e37c4b501c79441a": {
+      "bytes": 31276684,
+      "lines": 22818,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d05ee70816c393bca835b13216e5ee38f696376832e1c6dc58510d07bbdee2af",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
     "46c371e45fa7cf71b744c012fbe7ac26aff19594e45657cdcead13f8b3259acb": {
       "bytes": 1788099,
       "lines": 819,
@@ -1458,6 +1556,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "964f3502e0c0b3a32f5f3a4416c597c3a89c56044cb58037ecb4dfd47abc6107",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "5026d29ec8027faecd3fec84300f8bcf626a82a65ad201b3d9cc1f046f9fda71": {
+      "bytes": 30726684,
+      "lines": 22395,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c739a0828e80028e3e21b56cc613d2786937f7c88e0ab7f579c9cc34bb39b38e",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
@@ -1515,6 +1622,15 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
+    "695635c5e56c314587ec678c099b5bc9f1279e0f9bc10ab920dd8eb7015af1b1": {
+      "bytes": 31541557,
+      "lines": 23055,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b79e494c5eebc8262d7b5993de6fa8438767756ed60eeef1828a23b9e712e675",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
     "7049e2597135f7731d78a2c9bd48f0ed1d6548fc132abbbefe0caadc0a654a60": {
       "bytes": 17082721,
       "lines": 9640,
@@ -1560,6 +1676,15 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
+    "7f978403f920c033cbabc205c7a0e4d4c0ac126b514a4290d4b6836c361c5263": {
+      "bytes": 31801914,
+      "lines": 23319,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f5d40df32f4c6989fadb91a8353932a7028e96fd56ff2a31307791ac43b89c3f",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
     "8bf37a212a0c6eb5f0b9c04f6a4813efe39c9d6cec09aaa80477e79905e4e01d": {
       "bytes": 15751938,
       "lines": 8507,
@@ -1569,12 +1694,30 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
+    "8d338369b5e75384c3413373cae4e0861d472aaf630b4c3fa60e7b489ebef994": {
+      "bytes": 30752978,
+      "lines": 22419,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f06d70db9f18babbfc1b2c1a1a708e7164078000fb4d5a25594e8cc2fc0419a9",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
     "8f7a758a93c1581f676e732884f5add36e0f0af522dbe4a58a0e06dd87a04c7f": {
       "bytes": 21291349,
       "lines": 12871,
       "gzip_bytes": null,
       "url": null,
       "cutId": "e7846b6df6f631e51ee05fea3be841c284269ad723a75bf73e3f89dc3cd0f443",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "9167819dac61ad9181b04d77a80393eecad73298e7565551538bb60e964f8923": {
+      "bytes": 31988067,
+      "lines": 23531,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ed79c378845d8f3bda5d8b9f270fc4fb94c1a5adaece89d163e91fa5c262f2bb",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
@@ -1740,6 +1883,15 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
+    "c6e4bfe69da2a0ad4c24c6dee457fb8b1ba46e02e49c76a586c4a46d0042501f": {
+      "bytes": 32025178,
+      "lines": 23572,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "122fffbebeb1e438bfc2ed69d5299899e227b5336eb20887750e97bb7edc5b4c",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
     "c6ed770b3af2d3ecc39976cddbb178a9a1d2ffd3d84364a3cf23aef449d13a5a": {
       "bytes": 28268336,
       "lines": 18588,
@@ -1821,6 +1973,15 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
+    "e84ef8102d3309167c63ab006ed4b56f5d369c2ce1aa9c84cfb43cfbea8185a6": {
+      "bytes": 31933844,
+      "lines": 23467,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "420215f99af0d0754022a34800a16662758008a9368874d4610f4e2eef677719",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
     "ecaa3b78b0f4737f0996821aa55aa344759f2ca87d2bf37ef965114de72453f3": {
       "bytes": 30220851,
       "lines": 22194,
@@ -1884,12 +2045,21 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
-    "9167819dac61ad9181b04d77a80393eecad73298e7565551538bb60e964f8923": {
+    "44fa28d60b8a7b4f3b8e601bc9e9de6d561d74b0ffe71d8ea515c2e70c34ed74": {
       "url": null,
-      "bytes": 31988067,
-      "lines": 23531,
+      "bytes": 32075725,
+      "lines": 23620,
       "gzip_bytes": null,
-      "cutId": "ed79c378845d8f3bda5d8b9f270fc4fb94c1a5adaece89d163e91fa5c262f2bb",
+      "cutId": "5edf66ba78db68c0ca2270a3b0b1b30e1fdf90a0dba63382903efbdd5066afc6",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "18bbe5674c32f4f296aad069c4627667985532666e78e637bf946e62dd4e85fc": {
+      "url": null,
+      "bytes": 32165029,
+      "lines": 23722,
+      "gzip_bytes": null,
+      "cutId": "18ece83de32bc37decba25b42ade40d22533c5cf5bfb9cab248815b87513c802",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

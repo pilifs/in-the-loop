@@ -14,11 +14,20 @@ def hold(case, *, why):
     """Stop a case that might be a security problem until a person has looked at it.
 
     CASE is its folder, WHY is for that person alone. Until they decide, the case can't land, what its jobs measured
-    isn't pushed, and no session log is uploaded.
+    isn't pushed, and no session log is uploaded. For a case already held, use its original path to add a new note
+    even after its files have left the workspace. Repeating a note still registers your session.
     """
-    row = load("held_results").add(ROOT, case, why)
-    return Answer([f"{row['id']} waits for a person. Go on with the other cases.",
-                   f"Take this one's files out of the workspace, or leave them uncommitted. A copy is kept.",
+    held = load("held_results")
+    row = held.add(ROOT, case, why)
+    state = "stays private" if row["state"] == held.KEPT else "waits for a person"
+    joined = {True: ["Your reason was added to the one that is there."], False: ["The reason says this already."]}.get(row.get("added"), [])
+    if row["case"].startswith("verification/results/"):
+        files = "Leave its files where they are. The next collect takes them out of the main checkout and keeps a copy."
+    elif joined:
+        files = "The original copy is kept. Leave any newer files uncommitted."
+    else:
+        files = "Take this one's files out of the workspace, or leave them uncommitted. A copy is kept."
+    return Answer([f"{row['id']} {state}. Go on with the other cases.", *joined, files,
                    f"Commits, notes and messages say no more about it than {row['id']}."], {"id": row["id"], "at": row["at"]})
 
 
@@ -48,7 +57,7 @@ def waiting():
 
 
 def said(rows):
-    return [f"needs a person: {row['id']} might be a security problem: {load('held_results').TOOL} show {row['id']}" for row in rows]
+    return [f"needs a person: {row['id']} might be a security problem. In your private terminal: {load('held_results').TOOL} show {row['id']}" for row in rows]
 
 
 @command("result judge", CHANGE, replaces=["review_candidates.py worklist --case CASE --prepare", "review_candidates.py preview FILE --prepare CASE"])

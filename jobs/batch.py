@@ -71,7 +71,8 @@ COLLECTION_WINDOW = 30 * 60
 
 
 def local_finish(row):
-    return row["state"] == "finished" and (row.get("result") or {}).get("where") != STAGED_ELSEWHERE
+    """Whether a collect here brings its result. `heldBack` is held_back.mark's: a person looks at something first."""
+    return row["state"] == "finished" and (row.get("result") or {}).get("where") != STAGED_ELSEWHERE and not row.get("heldBack")
 
 
 def collection_window_end(status, *, now=None):

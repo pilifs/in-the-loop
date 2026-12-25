@@ -5,11 +5,12 @@ While a case waits, the writer takes no commit that holds it, a push takes nothi
 session log is uploaded, since any of them may describe it. What refuses names only its number: whatever an agent reads
 ends up in that agent's log.
 
-    python3 llm-dlc/tools/held_results.py show                  what waits, and why
+    python3 llm-dlc/tools/held_results.py show                  what waits
+    python3 llm-dlc/tools/held_results.py show H1               who saw it, and after Enter why it waits
     python3 llm-dlc/tools/held_results.py clear H1 --why TEXT   it is no security problem: everything goes on
     python3 llm-dlc/tools/held_results.py keep H1 --why TEXT    it stays on this machine, and so do its sessions' logs
 
-These are a person's, at their own terminal. An agent stops a case with `python3 factory result hold CASE --why TEXT`.
+These are a person's, in their private terminal. An agent stops a case with `python3 factory result hold CASE --why TEXT`.
 
 A push also waits for an answer to each new finding, and to each claim that a job found false on the current code. Such a result is
 on the line hours before its author's files, and an experiment has no review that could hold the answer. So these answers are
@@ -53,6 +54,9 @@ PINS = {"comparison.json", "routing.json", "handoff.json"}
 JUDGMENTS, CANDIDATES = "verification/review-candidates.json", "verification/review-candidates.md"
 REVIEW = re.compile(r"verification/projects/.+/review\.json")
 RESULT = re.compile(r"verification/results/.+/result\.json")
+# A job's own folder, and that of one whose result is only staged: below its day, where the collect will put it (verification/layout.py).
+JOB = re.compile(r"(verification/results/(?:(?:\d{4}/\d\d/\d\d|undated)/)?(?!\d{4}/|undated/)[^/]+)/.+")
+STAGED = re.compile(r"verification/results/(\d{4})/(\d\d)/(\d\d)/(\1\2\3-[^/]+)")
 JUDGED = re.compile(r"verification/(projects|noticed)/.+/judgments\.json")
 MEASURED = re.compile(r"(?:assessments/[^/]+/)?(?:callers/[^/]+/)?runs/[^/]+/.+")
 # Judged as our own doing, so there is nothing in the project that somebody could use.
@@ -191,11 +195,19 @@ def _let_go(part: str, row) -> bool:
     return any(part == one or part.startswith(one + "/") for one in named)
 
 
+STOPPED = "it holds something of a case that waits for a person or stays private"
+
+
+def turned_away(reason) -> bool:
+    """writer_checks separates independent problems with ' | '. Only a hold alone permits a new selection."""
+    return isinstance(reason, str) and reason.startswith(f"candidate refused: {STOPPED} (H") and " | " not in reason
+
+
 def _stopped(rows, paths, free=lambda part: False) -> list[str]:
     """Why files at PATHS may not go on: they belong to a held case, and are neither FREE nor let go by a person."""
     held = [row for row in rows if row["state"] != CLEARED and any(
         (part := _part(path, row["case"])) and not free(part) and not _let_go(part, row) for path in paths)]
-    return [f"it holds something of a case that waits for a person or stays private ({_named(held)}). Only a person can let it go: "
+    return [f"{STOPPED} ({_named(held)}). Only a person can let it go: "
             f"{TOOL} show {held[0]['id']}"] if held else []
 
 
@@ -438,8 +450,13 @@ def _write(folder: Path, row) -> dict:
     return row
 
 
-def _update(previous, sessions, decision=None):
-    """Serialize decisions and new reporting sessions so neither can overwrite the other."""
+# The separator written by _update. A note may itself span several paragraphs.
+ADDITION = re.compile(r"\n\nAdded \d{4}-\d{2}-\d{2}T\S+ by [^\n]+:\n")
+
+
+def _update(previous, sessions, decision=None, more="", by=None):
+    """Serialize decisions, new reporting sessions and what they add to the reason, so that none overwrites another. MORE goes into
+    the reason itself: a workspace on older code takes a hold with a new field for damaged, and then stops everything."""
     folder = home() / previous["id"]
     try:
         with (folder / ".lock").open("a") as lock:
@@ -447,36 +464,58 @@ def _update(previous, sessions, decision=None):
             current = _read(folder)
             if current["repository"] != previous["repository"] or current["case"] != previous["case"]:
                 raise ValueError("changed hold")
+            added = False
             if decision:
                 current.update(decision)
-            elif current["state"] == CLEARED or set(sessions).issubset(current["sessions"]):
+            elif current["state"] == CLEARED:
                 return current
-            current["sessions"] = sorted({*current["sessions"], *sessions})
-            return _write(folder, current)
+            elif more and more not in ADDITION.split(current["why"]):
+                current["why"] += f"\n\nAdded {now()} by {by}:\n{more}"
+                added = True
+            if decision or added or not set(sessions).issubset(current["sessions"]):
+                current["sessions"] = sorted({*current["sessions"], *sessions})
+                _write(folder, current)
+            # Only the locked read tells which caller added it. Keep the reply flag out of the shared record.
+            return current if decision else {**current, "added": added}
     except (OSError, ValueError, TypeError):
         raise Problem(f"cannot update {previous['id']}. Ask a person to check the held results") from None
 
 
 def add(root, case, why, *, by=None, sessions=None) -> dict:
-    """Stop CASE, a file or folder of this checkout. Its content is copied, so that it can leave the workspace."""
+    """Stop CASE, a file or folder of this checkout. Its content is copied, so that it can leave the workspace. For a case that is held
+    already, WHY is added to the reason, and `added` in the answer says whether it was new."""
     root = Path(root).resolve()
     source = (root / case).resolve()
     name = source.relative_to(root).as_posix() if source.is_relative_to(root) else ""
-    if not source.exists():  # what a job brought back is in the main checkout first, and in its author's workspace later
-        source = Path(repository(root)) / name
-    if name.count("/") < 1 or not source.exists():
-        raise Problem("name the case's folder, as it lies in this checkout. What a job brought back that did not pass is in the "
-                      "job's own folder, verification/results/YEAR/MONTH/DAY/JOB")
-    if not why.strip():
+    if inside := JOB.fullmatch(name):    # its record, its row in the index and the commit message tell of each file in it
+        name, source = inside[1], root / inside[1]
+    why, by = why.strip(), by or person.session()
+    if not why:
         raise Problem("say why it might be a security problem. Only a person reads it")
     own = next((os.environ[mark] for mark, _ in person.SESSIONS if os.environ.get(mark)), None)
     sessions = sorted(set(filter(None, sessions if sessions is not None else [own])))
-    for old in holds(root):
-        if old["case"] == name and old["state"] != CLEARED:
-            updated = _update(old, sessions)
-            if updated["state"] != CLEARED:
-                return updated
-    row = {"schema": SCHEMA, "repository": repository(root), "case": name, "why": why.strip(), "by": by or person.session(),
+
+    def join():
+        for old in holds(root):
+            if old["case"] == name and old["state"] != CLEARED:
+                updated = _update(old, sessions, more=why, by=by)
+                if updated["state"] != CLEARED:
+                    return updated
+
+    # Once the copy is held, a session can still join after the source leaves the workspace.
+    if joined := join():
+        return joined
+    # What a job brought back is in the main checkout first, and in its author's workspace later. Before that it is staged, and only a
+    # name that will be its folder's may stand for it: any other would hold nothing.
+    main = Path(repository(root))
+    places = [source, main / name]
+    if (job := STAGED.fullmatch(name)) and not (main / f"verification/jobs/{job[4]}.json").exists():
+        places.append(main / "verification/.state/results" / job[4])
+    source = next((place for place in places if place.exists()), None)
+    if name.count("/") < 1 or not source:
+        raise Problem("name the case's folder, as it lies in this checkout. What a job brought back that did not pass is in the "
+                      "job's own folder, verification/results/YEAR/MONTH/DAY/JOB")
+    row = {"schema": SCHEMA, "repository": str(main), "case": name, "why": why, "by": by,
            "at": now(), "sessions": sessions, "state": WAITS, "decided": None}
     try:
         home().mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -486,6 +525,9 @@ def add(root, case, why, *, by=None, sessions=None) -> dict:
             new.mkdir(mode=0o700)
             shutil.copytree(source, new / "case", symlinks=True) if source.is_dir() else shutil.copy2(source, new / "case")
             for number in itertools.count(max((int(p.name[1:]) for p in home().glob("H*")), default=0) + 1):
+                # Another session may have held the same case during the copy or won the previous number.
+                if joined := join():
+                    return joined
                 row["id"] = f"H{number}"
                 _write(new, row)
                 try:
@@ -498,14 +540,19 @@ def add(root, case, why, *, by=None, sessions=None) -> dict:
         raise Problem("cannot hold it here. Leave the case uncommitted, and tell the watcher only that it has to wait for a person") from None
 
 
+def _find(root, ident) -> dict:
+    row = next((row for row in holds(root) if row["id"].lower() == ident.lower()), None)
+    if not row:
+        raise Problem(f"there is no held case {ident}")
+    return row
+
+
 def decide(root, ident, state, why, sessions=(), may_go=()) -> dict:
     """A person's word on a held case. It can be changed: `keep` after `clear` stops what has not left yet. MAY_GO names the
     files or folders of a kept case that may leave all the same."""
     if not person.at_terminal():
         raise Problem("only a person at their own terminal decides this")
-    row = next((row for row in holds(root) if row["id"].lower() == ident.lower()), None)
-    if not row:
-        raise Problem(f"there is no held case {ident}")
+    row = _find(root, ident)
     if not why.strip():
         raise Problem("say why, for your own record. It stays on this machine")
     parts = [os.path.normpath(part.removeprefix(row["case"] + "/")) for part in may_go]
@@ -515,22 +562,52 @@ def decide(root, ident, state, why, sessions=(), may_go=()) -> dict:
 
 
 def described(row) -> list[str]:
-    """What a person needs to decide. For their own terminal only."""
-    copy = home() / row["id"] / "case"
-    try:
-        url = json.loads((copy / "comparison.json").read_text()).get("url")
-    except (OSError, ValueError):
-        url = None
-    lines = [f"{row['id']}  {row['state']} since {(row['decided'] or row)['at']}", *([f"  change  {url}"] if url else []),
-             f"  case    {row['case']}", f"  copy    {copy}", f"  by      {row['by']}", f"  why     {row['why']}"]
-    if row["decided"]:
-        lines.append(f"  you     {row['decided']['why']}")
+    """What waits, without the reason. A window that agents read may show it."""
+    state = {WAITS: "waits", CLEARED: "was cleared", KEPT: "stays private"}[row["state"]]
+    lines = [f"{row['id']}  {state} since {(row['decided'] or row)['at']}", f"  case    {row['case']}",
+             f"  seen by {', '.join(row['sessions']) or 'no session that is known'}"]
+    if row["state"] == WAITS:
+        lines.append("  waits   the landing of this case, each push with something of it, and the upload of every session's log")
     if row["state"] == KEPT:
         lines.append(f"  may go  {', '.join(row['decided'].get('mayGo', [])) or 'nothing'}")
-    if row["state"] != CLEARED:
-        lines += ["", f"  No security problem:  {TOOL} clear {row['id']} --why TEXT", f"  Keep it private:      {TOOL} keep {row['id']} --why TEXT",
-                  f"  Except these files:   {TOOL} keep {row['id']} --why TEXT --may-go runs"]
     return lines
+
+
+def reason(row) -> list[str]:
+    """Why it is held, and what each choice does. For a person's private terminal only."""
+    copy = home() / row["id"] / "case"
+    try:
+        comparison = json.loads((copy / "comparison.json").read_text())
+        url = comparison.get("url") if isinstance(comparison, dict) else None
+    except (OSError, ValueError):
+        url = None
+    lines = [*([f"  change  {url}"] if url else []), f"  copy    {copy}", f"  by      {row['by']}",
+             "  why     " + row["why"].replace("\n", "\n          ")]
+    if row["decided"]:
+        lines.append(f"  you     {row['decided']['why']}")
+    if row["state"] != CLEARED:
+        lines += ["", f"  It is no security problem:  {TOOL} clear {row['id']} --why TEXT",
+                  "    The case can land. The logs of all sessions that saw it can be uploaded, with the reason if it is in them.",
+                  f"  Keep it private:  {TOOL} keep {row['id']} --why TEXT",
+                  "    The case and the logs of the sessions listed above stay on this machine. Name every other session that saw it with",
+                  "    --session, such as the reviewer's and the watcher's. --may-go runs lets these files of the case go all the same."]
+    return lines
+
+
+def show(row) -> int:
+    """The reason comes only after an answer, because agents can read a normal window."""
+    print("\n".join(described(row)))
+    print("\nThe reason comes next. Other agents can read a normal window, and what they read ends up in their logs.\n"
+          "Go on only in your private terminal.")
+    try:
+        confirmed = input("Press Enter alone to show the reason. Ctrl+C or any other answer stops. ") == ""
+    except (KeyboardInterrupt, EOFError):
+        confirmed = False
+    if not confirmed:
+        print("\nStopped. The reason was not shown.")
+        return 1
+    print("\n".join(reason(row)))
+    return 0
 
 
 def main(argv=None) -> int:
@@ -545,8 +622,9 @@ def main(argv=None) -> int:
         if not person.at_terminal():
             raise Problem("only a person at their own terminal can do this")
         if args.action == "show":
-            rows = [row for row in holds(ROOT) if (row["id"].lower() == args.id.lower() if args.id else row["state"] == WAITS)]
-            print("\n\n".join("\n".join(described(row)) for row in rows) or "nothing waits")
+            if args.id:
+                return show(_find(ROOT, args.id))
+            print("\n".join(f"{row['id']}  {row['at']}  {row['case']}" for row in waiting(ROOT)) or "nothing waits")
         elif not args.id:
             raise Problem(f"say which one, as in {TOOL} {args.action} H1 --why TEXT")
         elif args.action == "clear":

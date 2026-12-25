@@ -232,8 +232,9 @@ def comparable(started: list, jobs: dict, order: list, sources: dict) -> dict:
 
 
 def nearby(look: dict) -> dict:
-    """How jobs ended whose results the keeper saw on this machine, and that no commit has yet."""
-    return {job: status for job, status in {**{job: row[0] for job, row in look["finished"].items()}, **look["uncommitted"], **look["toRelease"]}.items() if status}
+    """How jobs ended whose results the keeper saw on this machine, and that no commit has yet. It leaves the `resting` ones alone."""
+    return {job: status for job, status in {**{job: row[0] for job, row in look["finished"].items()}, **look.get("resting", {}), **look["uncommitted"],
+                                            **look["toRelease"]}.items() if status}
 
 
 def _published_notices(look: dict) -> tuple[dict, dict, str | None, int, int, bool, bool]:

@@ -25,14 +25,32 @@ reads or writes what it shouldn't, mixes up users, or makes the program hang or 
 python3 factory result hold "$case" --why "what somebody could do, and how"
 ```
 
+Then look up what the project's own security policy says, usually `SECURITY.md`, at the version you tested. Run the same
+command again with what you found. It adds your text to the reason, with your session and the time:
+
+- **Is this in scope?** Give the sentence that puts it in or out of scope, and its link.
+- **How does the project want reports?** Say so if it refuses reports written by AI. Some projects ban the sender, and that
+  would be the user.
+- **Or write** `no policy found`.
+
+The policy helps the user decide. It is never a reason not to hold: if in doubt, hold first. Open only the policy file, in a
+local copy of the source if there is one. Never search the web for the finding itself.
+
 While a case waits it can't land, nothing its jobs measured is pushed, and no session log is uploaded. The command
 answers with a number such as `H1`. Say no more than that in commits, notes and messages. The reason stays on this
-machine. Only the user reads it and decides, at their own terminal, with [`held_results.py`](tools/held_results.py).
+machine. Only the user reads it and decides, in their private terminal, with [`held_results.py`](tools/held_results.py):
+`show` lists what waits. At the `show H1` prompt, press Enter alone to read the reason. Any other answer cancels.
 
-- **Every session that saw the case runs the command.** It joins the hold that is there, and its log stays here too.
+- **Every session that saw the case runs the command.** Use the original case path even after its files have left the
+  workspace. The session joins the hold and its log stays here too. Repeating a note adds the session only.
 - **A hold covers all that lies below the case,** its assessments and the caller's input included, in every commit that
   would go out, even if a later one takes the file away. Only its registration can go on with the brief:
   its own `comparison.json`, `routing.json` and `handoff.json`.
+- **The results of other jobs go on.** A collect leaves out each job that would bring a held file, together with its row in the
+  day's index and its line in the commit message. If its files are in the main checkout already, the next collect takes them out
+  again and keeps a copy, so leave them there. Once the user clears the case, its result is collected like any other.
+- **A job's own folder goes only as a whole.** Whoever holds a file in it holds the folder. If the user keeps it, `--may-go` has to
+  name everything in it before its result is collected.
 - **A case the user keeps stays private.** They can name parts that may be published all the same, such as `runs`.
   Check those files and their history first. Collected outputs can include claim text, arguments and source
   files. Permission covers the named paths across outgoing commits and can also release the job's result record.

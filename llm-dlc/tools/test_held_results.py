@@ -1,7 +1,10 @@
 """A result that might be a security problem leaves this machine only after a person has looked at it."""
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import subprocess
 import sys
@@ -87,6 +90,8 @@ class Holds(Store):
             self.assertEqual([bool(held.before_an_upload(self.root, s)) for s in ("s1", "reviewer", "other")], [True, True, False])
             repeated = held.add(self.root, CASE, "another observation", sessions=["second"])
             self.assertEqual((repeated["id"], repeated["state"]), ("H1", held.KEPT))
+            with mock.patch.object(results, "ROOT", self.root):
+                self.assertIn("stays private", results.hold(CASE, why="another observation").lines[0])
             self.assertTrue(held.before_an_upload(self.root, "second"))
             self.assertTrue(held.before_an_upload(self.root, "reviewer"))
             self.assertTrue(held.before_landing(self.root, [CASE + "/plan.json"]))
@@ -131,6 +136,106 @@ class Holds(Store):
         self.assertEqual([(row["id"], row["case"]) for row in held.waiting(self.root)], [("H1", other), ("H2", CASE)])
         with mock.patch.object(held, "home", return_value=Path("/proc/nowhere")), self.assertRaisesRegex(Problem, "tell the watcher only"):
             held.add(self.root, CASE, "a header skips the check")
+
+    def test_what_a_session_finds_out_later_is_added_to_the_reason_and_no_answer_repeats_it(self):
+        case, first, later = self.root / CASE, "a header skips the check", "the policy counts headers as in scope"
+        with mock.patch.object(results, "ROOT", self.root):
+            said = [results.hold(str(case.relative_to(self.root)), why=why) for why in (first, later, f" {later} ", first)]
+        row, = held.waiting(self.root)
+        self.assertEqual(set(row), held.FIELDS, "older code takes a new field for a damaged hold")
+        self.assertRegex(row["why"], rf"(?s)^{first}\n\nAdded 20\S+ by .*s1.*:\n{later}$")
+        self.assertEqual(["was added" in " ".join(one.lines) for one in said], [False, True, False, False])
+        self.assertEqual(["says this already" in " ".join(one.lines) for one in said], [False, False, True, True])
+        for one in said:
+            self.assertFalse(re.search("header|policy", json.dumps([one.lines, one.data])))
+
+    def test_sessions_that_add_at_the_same_time_all_keep_their_text(self):
+        held.add(self.root, CASE, "a header skips the check")
+        texts, start = [f"observation number {n}." for n in range(12)], threading.Barrier(12)
+
+        def add(text):
+            start.wait()
+            held.add(self.root, CASE, text, sessions=[text])
+        threads = [threading.Thread(target=add, args=(text,)) for text in texts]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        row, = held.waiting(self.root)
+        self.assertEqual([text for text in texts if row["why"].count(text) != 1 or text not in row["sessions"]], [])
+
+    def test_duplicate_replies_compare_whole_notes_under_the_lock(self):
+        first = held.add(self.root, CASE, "initial note\nno policy found locally")
+        # Two callers saw the same first note before either got the lock.
+        with mock.patch.object(held, "holds", return_value=[first]):
+            one, two = [held.add(self.root, CASE, "no policy found", sessions=[session]) for session in ("s2", "s3")]
+        self.assertEqual((one["added"], two["added"]), (True, False))
+        row, = held.waiting(self.root)
+        self.assertEqual(row["sessions"], ["s1", "s2", "s3"])
+        self.assertTrue(row["why"].endswith("\nno policy found"))
+        self.assertEqual(set(row), held.FIELDS)
+        self.assertFalse(held.add(self.root, CASE, first["why"])["added"])
+
+    def test_two_first_reports_join_one_hold_even_when_both_copied_the_case(self):
+        rename = Path.rename
+
+        def late(path, target):
+            with mock.patch.object(Path, "rename", rename):
+                held.add(self.root, CASE, "from the second session", sessions=["s2"])
+            return rename(path, target)
+
+        with mock.patch.object(Path, "rename", late):
+            held.add(self.root, CASE, "from the first session")
+        row, = held.waiting(self.root)
+        self.assertEqual(row["sessions"], ["s1", "s2"])
+        self.assertIn("from the first session", row["why"])
+        self.assertIn("from the second session", row["why"])
+
+    def test_a_session_can_join_after_the_case_has_left_the_workspace(self):
+        first = held.add(self.root, CASE, "first observation")
+        case = self.root / CASE
+        for file in case.iterdir():
+            file.unlink()
+        case.rmdir()
+        joined = held.add(self.root, CASE, "later observation", sessions=["s2"])
+        self.assertEqual((joined["id"], joined["added"], joined["sessions"]), (first["id"], True, ["s1", "s2"]))
+        self.assertTrue((held.home() / first["id"] / "case/plan.json").is_file())
+        with self.assertRaisesRegex(Problem, "name the case"):
+            held.add(self.root, CASE + "-missing", "a different case")
+
+    def test_the_reason_is_shown_only_after_an_answer_and_each_choice_says_what_it_does(self):
+        # An optional comparison with no URL must not prevent reading the reason.
+        (self.root / CASE / "comparison.json").write_text("[]")
+        held.add(self.root, CASE, "a header skips the check", sessions=["s1", "s2"])
+        said = io.StringIO()
+
+        def run(*args, answer=lambda: ""):
+            """What is on the screen when it asks, or None if it doesn't, and all of it at the end."""
+            asked = []
+            said.seek(0), said.truncate()
+            with (self.person(), mock.patch.object(held, "ROOT", self.root), contextlib.redirect_stdout(said),
+                  mock.patch("builtins.input", side_effect=lambda text: asked.append(said.getvalue() + text) or answer())):
+                code = held.main(["show", *args])
+            return code, asked[0] if asked else None, said.getvalue()
+
+        def stop():
+            raise KeyboardInterrupt
+        listed = f"H1  {held.waiting(self.root)[0]['at']}  {CASE}\n"
+        self.assertEqual(run(), (0, None, listed))
+        code, before, all_ = run("H1")
+        self.assertNotIn("header", before)
+        for word in ("H1", CASE, "s1, s2", "every session's log", "private terminal"):
+            self.assertIn(word, before)
+        for word in ("a header skips the check", "logs of all sessions that saw it can be uploaded, with the reason", "stay on this machine", "--session"):
+            self.assertIn(word, all_)
+        self.assertEqual(code, 0)
+        code, before, all_ = run("h1", answer=stop)
+        self.assertEqual((code, "header" in all_, all_.startswith(before.partition("Press Enter")[0])), (1, False, True))
+        code, _, all_ = run("H1", answer=lambda: "no")
+        self.assertEqual((code, "header" in all_), (1, False))
+        self.assertIn("private terminal: python3 llm-dlc/tools/held_results.py show H1", results.said([{"id": "H1"}])[0])
+        with contextlib.redirect_stderr(said):
+            self.assertEqual((held.main(["show", "H1"]), "header" in said.getvalue()), (1, False), "an agent has no terminal")
 
     def test_an_upload_asks_before_each_log(self):
         uploader = SimpleNamespace(stopped=threading.Event(), services=SimpleNamespace(repo=SimpleNamespace(REPO=self.root)))

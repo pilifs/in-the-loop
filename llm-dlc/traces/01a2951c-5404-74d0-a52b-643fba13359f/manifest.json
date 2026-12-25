@@ -1736,6 +1736,30 @@
       "log_sha256": "b5bb78efd14060d0603abb85f2d1f5cd6dc4ad7fecc50e89899c06f2f536838b"
     },
     {
+      "change_id": "lnlxkpxmxtxxnlptoxnylmzxuxolkntv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep concurrent hold notes together and require Enter to reveal them",
+      "body": "Compare whole notes and report additions from the locked record. Join the existing hold after a competing first report or when a session has already removed its workspace copy. Keep the stored format and tell a session when the case stays private. Cancel disclosure on any nonempty reply and tolerate missing comparison metadata.\n\nVerified with synthetic cases, including five regressions seen on the parent. All 168 changed-quick suites, 163 saved cases, cost lint, guide checks and whitespace checks passed. Slower tests and full historical replay remain for the integrated line.",
+      "log_sha256": "b7e1dd8cf4bce8502c774e9ed8c2f8ed26dc58270d48d33bfda0449161261a70"
+    },
+    {
+      "change_id": "plqnnzxrruwnnttymupputoklsuyqzoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve local edits when withdrawing a held collection",
+      "body": "Combine hold notes and the private prompt with staged collection. Check the collector's saved file digests, the prior contents of applied outputs and the shape of the files before undoing any writes. Preserve the original queue view when marking held jobs.\n\nOnly an overlapping edit calls for taking results out during refresh. Preserve uncertainty for a missing reply and for refusals with multiple causes. The changed-quick selection passed all 173 suites with 1,675 tests, zero retries and 163 matching replays. Also checked the cost register, guide links and disposable recovery cases. Slower tests and full historical replay remain for the integrated line.",
+      "log_sha256": "1e2b7d30c8792f2ac32aa88f46ed21950b1937a2857289f1bbb4d228d05580d2"
+    },
+    {
+      "change_id": "upsszvxmqnotsrvvnxoyqvwvtsxmlorn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Protect pre-existing outputs when a receipt folder disappears",
+      "body": "Keep a private record of which jobs matched pre-existing local bytes. When a completed job has lost its checkout receipt, stop before undoing outputs if their ownership is unclear. Preserve this evidence across partial collection. A known job write can still be restored.\n\nVerified with removed receipts, unstamped records and partial collections in disposable checkouts. All 173 changed-quick suites, 163 saved cases, cost lint, guide checks and whitespace checks passed. Slow tests and full historical replay remain for the integrated line.",
+      "log_sha256": "02dbf44d5ee076445a42c5459ec785b0102b2c295b38ed0e8e1155b761903873"
+    },
+    {
       "change_id": "ouvsvkkzvkmxlkqsyrqknokstyntoxmx",
       "commit_id": null,
       "immutable": false,
@@ -1799,6 +1823,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "8a6f1ab27915294eefa92259fbd6b565916f28d90ce5040a6012149f299b1716",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "02dbf44d5ee076445a42c5459ec785b0102b2c295b38ed0e8e1155b761903873": {
+      "bytes": 73482316,
+      "lines": 43511,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9f7782739fdbf2d9abfdaf96a6c6b2d0b695eb20daf1ba7e896f84e31d1004c3",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
@@ -1907,6 +1940,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d82b26ed34471ea657df3dfc353581fe99dfc14b2108bcf6a9c593fbca0aa710",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "1e2b7d30c8792f2ac32aa88f46ed21950b1937a2857289f1bbb4d228d05580d2": {
+      "bytes": 73379290,
+      "lines": 43328,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a8b600def4f7f454b6d74aa304c37f56ac0d1391a2423094c01ab35fbf179ba2",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
@@ -2855,6 +2897,15 @@
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
+    "b7e1dd8cf4bce8502c774e9ed8c2f8ed26dc58270d48d33bfda0449161261a70": {
+      "bytes": 72128241,
+      "lines": 42337,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b51e40d020f00c87df3d68c577a7f98a05813de189342e766180dacf0b569a1f",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
     "b8f8272216a9688c4d22d5a6f5221108d144494cea1d92874a32f90fea1accad": {
       "bytes": 39796864,
       "lines": 21389,
@@ -2924,6 +2975,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "e77b78083adc945dd3eeafdc9bbe7c92ad99615db03078516d433c11cf359145",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "c03078e064cfd3a2f517631d2a9cca31020d366cf428ccd6e54c601a4b7cc384": {
+      "bytes": 74556581,
+      "lines": 44123,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "44ef5111bb9fec2c1184c6790f122f628bb6584c1575a0819ceb9379e853c0ce",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
@@ -3098,6 +3158,15 @@
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
+    "e3878cec2bba5d1e40dd77281817bc3e07d66d863e8b44b4b6a1ffd98f778fba": {
+      "bytes": 74853539,
+      "lines": 44280,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d57b58b71f27ce9a9abc9dd4d869aa35ab018ff792df01a62dfb604340f462e9",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
     "e6516032194b0943cfb4ea715da844832007eb2f8cffb00996dc366b05cc44f3": {
       "bytes": 71725019,
       "lines": 42040,
@@ -3224,39 +3293,21 @@
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
+    "fce2935499f334bcfd96f2323aacfc6dc320f81a92d1aed64837d4eb4032dab2": {
+      "bytes": 73733252,
+      "lines": 43709,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ff760fd1e6de35fc1d4e8ac9b975400df3c6889c0757625957cc9f2e5ac012c7",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
     "ff2f04639f0a9771607a4c2b9e96f299c175dc7ef191fd423353972baec1a71e": {
       "bytes": 64350170,
       "lines": 37029,
       "gzip_bytes": null,
       "url": null,
       "cutId": "69f1162c27f625ed9d3725e580a75d9727442c19c83d38d6abfc5bf5bf36e201",
-      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
-      "generation": 1
-    },
-    "fce2935499f334bcfd96f2323aacfc6dc320f81a92d1aed64837d4eb4032dab2": {
-      "url": null,
-      "bytes": 73733252,
-      "lines": 43709,
-      "gzip_bytes": null,
-      "cutId": "ff760fd1e6de35fc1d4e8ac9b975400df3c6889c0757625957cc9f2e5ac012c7",
-      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
-      "generation": 1
-    },
-    "c03078e064cfd3a2f517631d2a9cca31020d366cf428ccd6e54c601a4b7cc384": {
-      "url": null,
-      "bytes": 74556581,
-      "lines": 44123,
-      "gzip_bytes": null,
-      "cutId": "44ef5111bb9fec2c1184c6790f122f628bb6584c1575a0819ceb9379e853c0ce",
-      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
-      "generation": 1
-    },
-    "e3878cec2bba5d1e40dd77281817bc3e07d66d863e8b44b4b6a1ffd98f778fba": {
-      "url": null,
-      "bytes": 74853539,
-      "lines": 44280,
-      "gzip_bytes": null,
-      "cutId": "d57b58b71f27ce9a9abc9dd4d869aa35ab018ff792df01a62dfb604340f462e9",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

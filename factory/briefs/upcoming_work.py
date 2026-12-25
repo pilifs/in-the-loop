@@ -429,6 +429,8 @@ def job_rows(root, view, now, owners, runs, service):
             if (group == "attention" and reasons == ["outputs-unapplied"] and batch_row == "pin"
                     and _consumed_pin(root, job, owner, producer)):
                 group, reason = "settled", "outputs-unapplied · pin verified in landed lock"
+        elif state == "finished" and job.get("heldBack"):
+            group, reason = "settled", name(result.get("status")) or state    # and no word of why: agents read this
         elif state == "finished":
             if location == "staged-elsewhere":
                 who, reason = "other workspace", "collect there"

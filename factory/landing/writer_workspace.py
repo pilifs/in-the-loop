@@ -158,6 +158,10 @@ def _matches_tip_file(authority, tip, rel):
     return authority.call("cat-file", "blob", oid) == data
 
 
+class OverlappingEdits(WriterError):
+    """A refresh stopped before moving the checkout because the line and this checkout changed the same files."""
+
+
 def refresh(authority):
     """Call under the integration-workspace lock. Admission itself needs no filesystem changes here."""
     root, tip = authority.root, authority.ref(LINE)
@@ -170,7 +174,7 @@ def refresh(authority):
     overlapping = sorted(dirty.intersection(authority.changes(parents[0], tip)))
     conflicts = [path for path in overlapping if not _matches_tip_file(authority, tip, path)]
     if conflicts:
-        raise WriterError("integration workspace has overlapping uncommitted edits: " + ", ".join(conflicts[:8]))
+        raise OverlappingEdits("integration workspace has overlapping uncommitted edits: " + ", ".join(conflicts[:8]))
     # jj merges identical edits itself. Restoring old files first leaves a window for
     # an interruption to erase an addition or overwrite a concurrent edit.
     jj(root, "rebase", "-r", "@", "-d", tip, snapshot=True)
