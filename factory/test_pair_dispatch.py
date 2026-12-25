@@ -289,6 +289,110 @@ class Batch(unittest.TestCase):
             d.release(raw, proof)
         self.assertFalse(list(d.work.events(kind="DispatchDelivery")))
 
+    def approved(self, n=3):
+        from factory.services.dispatch_delivery import Deliveries
+        lab = self.lab(n)
+        d = lab.dispatch
+        m = d.review(lab.draft(), int(d.clock()) + 60)
+        raw = rules.canonical(m)
+        batch = d.release(raw, lab.sign(raw))
+        return lab, Deliveries(d), batch, m
+
+    @cost("tool")
+    def test_crash_and_duplicate_couriers_cannot_repeat_an_attempt(self):
+        from concurrent.futures import ThreadPoolExecutor
+        lab, desk, batch, m = self.approved()
+        one, _, two = [t["delivery"] for t in m["recipients"]]
+        calls = []
+
+        def lost(notice):
+            calls.append(notice.delivery)
+            raise TimeoutError()
+
+        with ThreadPoolExecutor(2) as pool:
+            list(pool.map(lambda _: desk.queue(one, lost), range(2)))
+        self.assertEqual(calls, [one])
+        self.assertTrue(desk.begin(two, "queue"))
+        # Termination between the durable attempt and any knowledge of its result.
+        desk.queue(two, lost)
+        self.assertEqual(calls, [one])
+        self.assertEqual([row["state"] for row in desk.status(batch)], ["unknown", "waiting", "unknown"])
+        desk.read(one, lab.actors["Birch-W"])
+        self.assertEqual(desk.status(batch)[0]["state"], "read")
+
+    @cost("tool")
+    def test_only_the_current_recipient_can_read_then_ack_the_exact_bytes(self):
+        from engine.python import itl_work as itl
+        lab, desk, batch, m = self.approved()
+        delivery = m["recipients"][0]["delivery"]
+        who = lab.actors["Birch-W"]
+        lab.packet.write_text("new contents")
+        desk.queue(delivery, lambda notice: True)
+        self.assertEqual(desk.status(batch)[0]["state"], "accepted")
+        with self.assertRaises(Problem):
+            desk.read(delivery, lab.actors["Cedar-W"])
+        with self.assertRaises(Problem):
+            desk.read(delivery, who, acknowledge=True)
+        self.assertEqual(desk.inbox(who), [delivery])
+        text = desk.read(delivery, who)
+        self.assertIn("Birch tree", text)
+        self.assertNotIn("Cedar tree", text)
+        self.assertNotIn("From Filip", text)
+        desk.read(delivery, who, acknowledge=True)
+        self.assertEqual(desk.inbox(who), [])
+        self.assertEqual(desk.read(delivery, who), text)
+        self.assertEqual(desk.status(batch)[0]["state"], "acknowledged")
+        lab.dispatch.work.apply(itl.put("pairs/owner/Birch-W", "new-owner", 1))
+        with self.assertRaises(Problem):
+            desk.read(delivery, who)
+        self.assertEqual(desk.status(batch)[0]["availability"], "stale")
+
+    @cost("tool")
+    def test_pause_expiry_cancellation_and_local_stop_block_late_effects(self):
+        from engine.python import itl_work as itl
+        lab, desk, batch, m = self.approved(1)
+        d = lab.dispatch
+        delivery = m["recipients"][0]["delivery"]
+        d.clock = lambda: m["expires"]
+        with self.assertRaises(Problem):
+            desk.queue(delivery, self.fail)
+        self.assertEqual(desk.status(batch)[0]["availability"], "expired")
+        d.clock = lambda: m["expires"] - 10
+        d.close(m["draft"])
+        with self.assertRaises(Problem):
+            desk.read(delivery, lab.actors["Birch-W"])
+        self.assertEqual(desk.status(batch)[0]["availability"], "cancelled")
+        new = d.review(lab.draft(), m["expires"])
+        raw = rules.canonical(new)
+        batch = d.release(raw, lab.sign(raw))
+        other = new["recipients"][0]["delivery"]
+        d.work.apply(itl.PAUSE)
+        with self.assertRaises(Problem):
+            desk.queue(other, self.fail)
+        d.work.apply(itl.ACTIVATE)
+        desk.stop()
+        self.assertFalse(d.work.status()["paused"])
+        with self.assertRaises(Problem):
+            desk.queue(other, self.fail)
+        self.assertEqual(desk.status(batch)[0]["availability"], "paused")
+
+    @cost("tool")
+    def test_an_unconfirmed_relay_is_unknown_even_if_the_relay_starts_again(self):
+        from factory.services.dispatch_lab import ADVISOR
+        lab, desk, batch, m = self.approved(2)
+        relay = lab.actors[ADVISOR]
+        delivery = m["recipients"][1]["delivery"]
+        with self.assertRaises(Problem):
+            desk.begin(delivery, "relay", relay=lab.actors["Birch-R"])
+        notice = desk.begin(delivery, "relay", relay=relay)
+        self.assertIn(delivery, notice.line)
+        self.assertNotIn(m["message"], notice.line)
+        self.assertIsNone(desk.begin(delivery, "relay", relay=relay))
+        self.assertEqual(desk.status(batch)[1]["state"], "unknown")
+        desk.finish(delivery, "accepted", relay=relay)
+        self.assertEqual(desk.status(batch)[1]["state"], "accepted")
+
+
 
 if __name__ == "__main__":
     unittest.main()

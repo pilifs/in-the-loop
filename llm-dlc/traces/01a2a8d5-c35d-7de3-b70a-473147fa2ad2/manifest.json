@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-25T17:54:15.030Z",
-  "duration_seconds": 73833,
+  "ended": "2026-12-25T17:57:11.097Z",
+  "duration_seconds": 74009,
   "stats": {
     "turns": 16,
-    "api_calls": 1007,
-    "tool_calls": 1761,
-    "tool_errors": 9,
+    "api_calls": 1017,
+    "tool_calls": 1778,
+    "tool_errors": 10,
     "compactions": 3,
     "peak_context_tokens": 515306,
     "usage": {
-      "input_tokens": 1852927,
-      "output_tokens": 385101,
-      "cache_read_input_tokens": 247247235,
+      "input_tokens": 1864751,
+      "output_tokens": 392001,
+      "cache_read_input_tokens": 249933029,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 985,
-    "Bash": 770,
+    "exec": 995,
+    "Bash": 777,
     "send_message_to_user_async": 3,
     "wait": 2,
     "sleep": 1
@@ -82,24 +82,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:03:59.187Z",
-      "ended": "2026-12-25T17:54:15.030Z",
+      "ended": "2026-12-25T17:57:11.097Z",
       "turns": 2,
-      "api_calls": 181,
+      "api_calls": 191,
       "usage": {
-        "input_tokens": 253159,
-        "output_tokens": 69940,
-        "cache_read_input_tokens": 29434714,
+        "input_tokens": 264983,
+        "output_tokens": 76840,
+        "cache_read_input_tokens": 32120508,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 262904
+      "peak_context_tokens": 274603
     }
   ],
   "log": {
-    "sha256": "b98abd9265760cda7b24fc4a4b67e67e06d7dabd19d2cfbb87978fccd63fce16",
-    "bytes": 11323198,
-    "lines": 8088,
+    "sha256": "e75f03c83bd5468096cfc379f13545ce6eda8b71d93e02fa5d021a17b49f23c0",
+    "bytes": 11420198,
+    "lines": 8177,
     "gzip_bytes": null,
-    "cutId": "bedc0415fe3dccb2144ece14453d769efac1644fb4ed7cd740b97c1788325d80",
+    "cutId": "4e3bd63ab129980795d57d2e31caa945053e1a69e5784045c9e7f59caa620be7",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -360,6 +360,14 @@
       "summary": "Commit one signed Pairs decision and its deliveries atomically",
       "body": "Bind each retained seat to its assignment, owner, session and workspace. Check the source again after signing. Changes to an unrelated seat or a completed sync need no new signature. A replacement or a move in progress blocks the entire batch.\n\nExercise concurrent signed edits, wrong owners, changed files, withdrawal and expiry with a temporary Git repository and ITL journal. The quick gate passed 40 tests and 192 replays. No declarations were installed in the shared journal.",
       "log_sha256": "b98abd9265760cda7b24fc4a4b67e67e06d7dabd19d2cfbb87978fccd63fce16"
+    },
+    {
+      "change_id": "ystqkppsuynwqnslwtqltoyrtqozqsut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reserve each Pairs notice once and verify recipient reads",
+      "body": "Check current ownership, the signed bytes, expiry, cancellation and the pause before attempting delivery. A lost response stays unknown. Reading and explicitly acknowledging the message leave separate receipts. Status and inbox queries perform no sending.\n\nDisposable journals covered concurrent couriers, interrupted attempts, mismatched recipients, edited files, user cancellation and the local stop switch. The quick gate passed 40 tests and 192 replays.",
+      "log_sha256": "e75f03c83bd5468096cfc379f13545ce6eda8b71d93e02fa5d021a17b49f23c0"
     }
   ],
   "logs": {
@@ -639,6 +647,15 @@
       "lines": 8088,
       "gzip_bytes": null,
       "cutId": "bedc0415fe3dccb2144ece14453d769efac1644fb4ed7cd740b97c1788325d80",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "e75f03c83bd5468096cfc379f13545ce6eda8b71d93e02fa5d021a17b49f23c0": {
+      "url": null,
+      "bytes": 11420198,
+      "lines": 8177,
+      "gzip_bytes": null,
+      "cutId": "4e3bd63ab129980795d57d2e31caa945053e1a69e5784045c9e7f59caa620be7",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
