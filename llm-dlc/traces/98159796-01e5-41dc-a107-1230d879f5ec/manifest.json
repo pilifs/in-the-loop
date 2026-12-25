@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T19:57:09.451Z",
-  "duration_seconds": 343046,
+  "ended": "2026-12-25T19:58:51.691Z",
+  "duration_seconds": 343148,
   "stats": {
     "turns": 118,
-    "api_calls": 3123,
-    "tool_calls": 4958,
+    "api_calls": 3126,
+    "tool_calls": 4962,
     "tool_errors": 68,
     "compactions": 43,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6452,
-      "output_tokens": 7191100,
-      "cache_read_input_tokens": 1061187577,
-      "cache_creation_input_tokens": 21862987
+      "input_tokens": 6458,
+      "output_tokens": 7199207,
+      "cache_read_input_tokens": 1062690886,
+      "cache_creation_input_tokens": 21881683
     }
   },
   "tools": {
-    "Bash": 4804,
-    "Write": 37,
+    "Bash": 4807,
+    "Write": 38,
     "Read": 31,
     "ToolSearch": 23,
     "Agent": 21,
@@ -72,6 +72,7 @@
     "~/code/in-the-loop-itl-init/engine/release-test/test_run.py",
     "~/code/in-the-loop-itl-init/factory/base/own_lock.py",
     "~/code/in-the-loop-itl-init/factory/services/backup.py",
+    "~/code/in-the-loop-itl-init/llm-dlc/loops/dlc-11-12-13-15-results.md",
     "~/code/in-the-loop-itl-init/llm-dlc/tools/experiment_results.py",
     "~/code/in-the-loop-itl-init/llm-dlc/tools/held_results.py",
     "~/code/in-the-loop-itl-init/llm-dlc/tools/judged_results.py",
@@ -684,24 +685,24 @@
     {
       "index": 43,
       "started": "2026-12-25T19:21:48.534Z",
-      "ended": "2026-12-25T19:57:09.451Z",
+      "ended": "2026-12-25T19:58:51.691Z",
       "turns": 1,
-      "api_calls": 75,
+      "api_calls": 78,
       "usage": {
-        "input_tokens": 154,
-        "output_tokens": 177226,
-        "cache_read_input_tokens": 25387738,
-        "cache_creation_input_tokens": 476659
+        "input_tokens": 160,
+        "output_tokens": 185333,
+        "cache_read_input_tokens": 26891047,
+        "cache_creation_input_tokens": 495355
       },
-      "peak_context_tokens": 498210
+      "peak_context_tokens": 516906
     }
   ],
   "log": {
-    "sha256": "52c134d849a3d1508afe6a8640bd8f50a10df3bf5320d15f1a785df415129aaa",
-    "bytes": 45995217,
-    "lines": 38277,
+    "sha256": "925737f7b72ee62117d92cc47565760db45f7f59967079b92189737a86c69149",
+    "bytes": 46049506,
+    "lines": 38313,
     "gzip_bytes": null,
-    "cutId": "7b9a322a89ec53b1bf6517fd35fc90b18bec1f916fe81029753867f39de9fd27",
+    "cutId": "d47a87654b02bbb6c783460958ebbc51800986317b28e5bb14ebcac1c092d9e9",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2796,6 +2797,14 @@
       "summary": "Never count a run as landed whose state can't be read",
       "body": "`brief_queue.py next --finished RUN` lands the workspace of a run that has finished. If the run's watch.json was cut off, the queue took it for a run without a workspace: it landed nothing, counted the landing as done and went on to the next brief. The work stayed in its workspace, and nothing said so. The step now reads the state strictly, so the queue stops there and passes the refusal on.\n\nThis was so before the changes of this round and isn't one of its tasks. It came up while checking who acts on a run's state. The commit also tightens three tests of the round, so that each of 44 deliberate faults in the new code fails a quick test. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "52c134d849a3d1508afe6a8640bd8f50a10df3bf5320d15f1a785df415129aaa"
+    },
+    {
+      "change_id": "kpvkpznmovxmqpmyymoxyqszrnssrnsk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write down what damaged run files cost and what holds now",
+      "body": "The results page for the tasks 11, 12, 13 and 15: each forced case before and after, the checks, what wasn't tested, and three gaps that were found next to them and left as they are. Each of 45 deliberate faults in the new code fails a quick test. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "925737f7b72ee62117d92cc47565760db45f7f59967079b92189737a86c69149"
     }
   ],
   "logs": {
@@ -4335,6 +4344,15 @@
       "lines": 38277,
       "gzip_bytes": null,
       "cutId": "7b9a322a89ec53b1bf6517fd35fc90b18bec1f916fe81029753867f39de9fd27",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "925737f7b72ee62117d92cc47565760db45f7f59967079b92189737a86c69149": {
+      "url": null,
+      "bytes": 46049506,
+      "lines": 38313,
+      "gzip_bytes": null,
+      "cutId": "d47a87654b02bbb6c783460958ebbc51800986317b28e5bb14ebcac1c092d9e9",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
