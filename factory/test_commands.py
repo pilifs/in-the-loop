@@ -521,6 +521,18 @@ class Checks(unittest.TestCase):
             self.assertEqual((result.code, result.data["log"]), (1, "/tag"))
             self.assertIn("tagging failed", result.lines[0])
 
+    def test_named_test_files_are_a_choice_of_their_own_and_what_is_left_out_is_said(self):
+        done = Said(0, "running\n  7 tests that take over 0.2 s are left out\n" + test_run("1 of 1 passed").text, Path("/run"))
+        for files, more, words in (((), {}, ["--changed"]), ((), {"from_": "abc", "slow": True}, ["--changed", "--from", "abc", "--slow"]),
+                                   (("a/test_x.py", "b/test_y.py"), {}, ["a/test_x.py", "b/test_y.py"])):
+            with self.subTest(files=files, more=more), mock.patch.object(tests, "tool", return_value=done) as tool:
+                self.assertEqual(tests.run_tests(*files, **more).lines[1], "  7 tests that take over 0.2 s are left out")
+                tool.assert_called_once_with(tests.RUNNER, "run", *words, slow=True)
+        for more in ({"slow": True}, {"from_": "abc"}):
+            with self.subTest(more), mock.patch.object(tests, "tool") as tool, self.assertRaisesRegex(Refused, "name test files, or"):
+                tests.run_tests("a/test_x.py", **more)
+            tool.assert_not_called()
+
     def test_every_check_is_one_line_unless_it_stops_the_commit(self):
         self.assertEqual(changes.said_check("guides", Said(0, "x", Path("/l"))), ["ok    guides"])
         self.assertEqual(changes.said_check("guides", Said(1, "a.md: no such page", Path("/l"))), ["STOP  guides", "  a.md: no such page", "  all it said: /l"])

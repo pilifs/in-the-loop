@@ -1,7 +1,8 @@
 """Which tests are quick enough for every commit, by what each took on this machine the last three times.
 
 A test's time includes its share of what its class and module set up. The least of the three times counts, because a busy
-machine only adds to it. A test without a time runs, and so does one whose own text has changed.
+machine only adds to it. A test without three times runs: once left out it gets no new time, so one slow start would keep it
+out for good. A test whose own text has changed runs too.
 """
 import ast
 from collections import defaultdict
@@ -16,6 +17,7 @@ import run_evidence
 from unittest_evidence import name
 
 LIMIT = 0.2  # seconds. A test that takes longer waits for `test_costs.py run --changed --slow`.
+TRIES = 3  # times that are kept, and that a test needs before it can count as slow
 TIMES = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop/python-case-seconds.json"
 PART = 10  # seconds. A test file that takes less isn't worth a second process.
 # These read the whole repository, so no import tells when a change concerns them. They run whole with every change.
@@ -33,7 +35,7 @@ def times(path=TIMES):
 
     # This is a scheduling hint. An invalid sample must never suppress a test.
     def valid(samples):
-        return (isinstance(samples, list) and 1 <= len(samples) <= 3
+        return (isinstance(samples, list) and 1 <= len(samples) <= TRIES
                 and all(type(t) in (int, float) and 0 <= t < math.inf for t in samples))
 
     return {file: {key: values for key, values in tests.items() if valid(values)}
@@ -48,7 +50,7 @@ def save(rows, path=TIMES):
         known = times(path)
         for row in rows:
             old = known.get(row["target"], {})
-            took = {name(c["name"]): [*old.get(name(c["name"]), []), round(c["seconds"] + row["setup"].get(c["name"].rpartition(".")[0], 0), 3)][-3:]
+            took = {name(c["name"]): [*old.get(name(c["name"]), []), round(c["seconds"] + row["setup"].get(c["name"].rpartition(".")[0], 0), 3)][-TRIES:]
                     for c in row["cases"] if c["status"] == "passed"}
             known[row["target"]] = {**old, **took} if row["leftOut"] else took  # a whole run also tells what is gone
         run_evidence.save(path, known)
@@ -77,7 +79,7 @@ def only(runs, inventory, changed, parents, root, known):
     for row in inventory["python"]:
         names[row["file"]].add(row["name"])
     for label, argv, env, cwd in runs:
-        slow = {test for test, took in known.get(label, {}).items() if min(took) > LIMIT} if label not in EVERYWHERE else set()
+        slow = {test for test, took in known.get(label, {}).items() if len(took) == TRIES and min(took) > LIMIT} if label not in EVERYWHERE else set()
         if slow and label in changed:
             try:
                 slow -= rewritten(root, label, parents)

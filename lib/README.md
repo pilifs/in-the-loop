@@ -1736,10 +1736,11 @@ The runner starts every test off what is this machine's and not the tests' ([`to
 Every test, Rust and Python, has a cost tier, listed in [`tests/costs.json`](tests/costs.json) (see below): **unit** (in process, no subprocess, under 1 s), **tool** (spawns `javac`, `java`, the binary, a stand-in script or another process; under 10 s and 1 GB) and **proof** (JBMC, TLC, or over the tool tier's limits). [`tools/test_costs.py`](tools/test_costs.py) `run` is the one way to run each tier, from the repository root: `cargo test` in `lib/` and the [engine workspace](../engine/guide.md) separately, beside each Python test file the inventory lists (a new one once `estimate` has listed it), each in its own process (`python3 -m unittest MODULE`, one line each, and the output in full when it fails). The Python files run several at a time too (`--python-jobs N`, up to 14 by default and 2 in a job with a memory limit), the longest first by what their tests last took here. Cargo only builds the test binaries; they then run several at a time (`--rust-jobs N`, by default half the run's CPUs and at most 4), each as cargo would run it and the longest first by the inventory, since cargo itself runs one binary after another and a run otherwise waits for the sum of them. Each binary's `Running` line and result are printed as it ends, and its output in full if it failed. `--rust-jobs 1` is plain `cargo test` beside the Python files, and `--serial` runs it after them. The proof tier always runs one binary at a time. A named failure gets one verified retry unless the caller supplies `--no-retry`. The run reports `FLAKY` only for a recovery supported by both attempts. A missing target, an abnormal exit or a failed assertion absent from the retry keeps the run incomplete. `--only rust` or `--only python` keeps one language, and `--dry-run` prints the commands.
 
 ```bash
-python3 lib/tools/test_costs.py run               # the default run: the unit and tool tiers and the retier-pending tests
+python3 lib/tools/test_costs.py run               # the default run: the unit and tool tiers and the retier-pending tests. An agent's session has to add --whole
 python3 lib/tools/test_costs.py run --tier unit   # the unit tier alone
 python3 lib/tools/test_costs.py run --tier timing # the timing tier alone (load/wall-clock-sensitive tests; nothing runs it automatically yet)
 python3 lib/tools/test_costs.py run --changed      # the quick tests that what changed in @ reaches (for a merge, against any parent); --from REV for a line of commits
+python3 lib/tools/test_costs.py run FILE ...       # the quick tests of these Python test files, whatever changed (factory test run FILE ...)
 python3 lib/tools/test_costs.py run --changed --from BASE --slow   # and the slower ones with the whole recorded history: only when the user says so
 ```
 
@@ -1770,7 +1771,7 @@ A change reaches a Python test file in one of these ways:
 The checks for area imports, queue and credential ownership, and workflow replays run in full with every change
 ([quick_tests.py](tools/quick_tests.py)). Of the other tests only
 the quick tests run without `--slow`. A test is quick when it took at most 0.2 seconds in one of its last three runs here,
-its share of its class's set-up included. A test without a time also runs, and so does one whose own text changed.
+its share of its class's set-up included. A test that hasn't run three times yet also runs, and so does one whose own text changed.
 
 A long test file is divided, so that the others don't wait for it: if it takes more than its fair share of the run (the time of
 all files by the number of processes, and at least 10 seconds), groups of its tests run side by side, each in a process of its

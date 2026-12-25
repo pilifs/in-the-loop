@@ -88,7 +88,7 @@ class TestsLeaveNothing(unittest.TestCase):
         status, said, asked = self.check(lambda: None)
         self.assertEqual(status, 0, said)
         self.assertIn("the test run left nothing for the next commit to sync", said)
-        self.assertEqual(asked[0][1:5], [str(self.root / "lib/tools/test_costs.py"), "run", "--only", "python"])
+        self.assertEqual(asked[0][1:6], [str(self.root / "lib/tools/test_costs.py"), "run", "--whole", "--only", "python"])
         self.assertEqual(
             asked[1], ["llm-dlc/tools/test_made_up.py", "0 rust"], "the default: the tests beside the session tools"
         )

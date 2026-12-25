@@ -12,6 +12,7 @@
     python3 lib/tools/test_costs.py shadow REV             # compare a private view with a fresh estimate at a Git commit
     python3 lib/tools/test_costs.py tag FILE ...           # give FILE's tests the tier tag their row asks for
     python3 lib/tools/test_costs.py run --changed          # before a commit: the quick tests of what changed, and replays
+    python3 lib/tools/test_costs.py run FILE ...           # the quick tests of these Python test files, whatever changed
     python3 lib/tools/test_costs.py run [--tier unit]      # the default run (or the unit tier alone), Rust and Python
     python3 lib/tools/test_costs.py run --tier proof       # the proof tier: a pipeline job, never inline
     python3 lib/tools/test_costs.py lint                   # the tier tags, the sources and the inventory agree
@@ -58,6 +59,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cost_observations
+from factory.base import person
 import quick_tests
 import run_evidence
 import rust_test_run
@@ -1077,11 +1079,12 @@ def _wrappers(text):
 
 
 def _imports(path, loaders, cache):
-    """What a Python file imports, as (name, of) pairs, and the files it loads by path, as the path each call names.
+    """What a Python file imports, as (name, of, within), and the files it loads by path, as the path each call names.
 
     OF is None for a name that can only be a module (`import a.b` gives a and b, `from a.b import c` gives a and b),
     and for the c of `from a.b import c` it is b, the module the name is taken from: c is then a module of the
-    package b, or one of the things the module b defines.
+    package b, or one of the things the module b defines. WITHIN is where the import says the name lies: `a.b` for that c,
+    `a` for b, with the dots of a relative import in front, and nothing for a name that stands first.
 
     A load by path is a call of one of LOADERS: the strings ending in `.py` among its arguments, and, where an
     argument is a name, among what the file assigns to that name (`SCRIPT = HERE / "tool.py"`, then
@@ -1092,7 +1095,7 @@ def _imports(path, loaders, cache):
     path = Path(path)
     if (path, loaders) not in cache:
         names, loads = _facts(cache).of(path, "imports " + " ".join(sorted(loaders)), lambda text: _imported(text, loaders))
-        cache[path, loaders] = {(name, of) for name, of in names}, set(loads)
+        cache[path, loaders] = {tuple(row) for row in names}, set(loads)
     return cache[path, loaders]
 
 
@@ -1109,11 +1112,13 @@ def _imported(text, loaders):
     nodes = list(ast.walk(tree))
     for node in nodes:
         if isinstance(node, ast.Import):
-            names |= {(part, None) for a in node.names for part in a.name.split(".") if part}
+            for a in node.names:
+                parts = a.name.split(".")
+                names |= {(part, None, ".".join(parts[:i])) for i, part in enumerate(parts)}
         elif isinstance(node, ast.ImportFrom):
-            parts = [part for part in (node.module or "").split(".") if part]
-            names |= {(part, None) for part in parts}
-            names |= {(a.name, parts[-1] if parts else None) for a in node.names if a.name}
+            parts, up = [part for part in (node.module or "").split(".") if part], "." * node.level
+            names |= {(part, None, up + ".".join(parts[:i])) for i, part in enumerate(parts)}
+            names |= {(a.name, parts[-1] if parts else None, up + ".".join(parts)) for a in node.names if a.name}
     calls = [node for node in nodes if isinstance(node, ast.Call) and _called(node) in loaders]
     for node in nodes if calls else ():  # what the file assigns to each name: read only where something is loaded
         if isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value is not None:
@@ -1127,7 +1132,7 @@ def _imported(text, loaders):
             for n in ast.walk(arg):
                 if isinstance(n, (ast.Name, ast.Attribute)):
                     loads |= assigned.get(n.id if isinstance(n, ast.Name) else n.attr, set())
-    return sorted(names, key=lambda pair: (pair[0], pair[1] or "")), sorted(loads)
+    return sorted(names, key=lambda row: (row[0], row[1] or "", row[2])), sorted(loads)
 
 
 def _named_folders(path, cache):
@@ -1137,6 +1142,20 @@ def _named_folders(path, cache):
     if key not in cache:
         cache[key] = set(re.split(r"[\s/\\]+", _strings(path, cache)))
     return cache[key]
+
+
+def _home(module):
+    """The folder that a module or a package lies in."""
+    return module.parent.parent if module.name == "__init__.py" else module.parent
+
+
+def _said(path, within, found):
+    """Of the files FOUND, the ones that lie where an import in PATH says (WITHIN, see `_imports`): none if it says nothing, or
+    if the repository has no such file."""
+    parts = tuple(part for part in within.split(".") if part)
+    if up := len(within) - len(within.lstrip(".")):
+        return [m for m in found if up <= len(path.parents) and _home(m) == path.parents[up - 1].joinpath(*parts)]
+    return [m for m in found if parts and _home(m).parts[-len(parts):] == parts]
 
 
 def _meant(path, found, cache):
@@ -1153,17 +1172,18 @@ def _meant(path, found, cache):
     names the folder. Where neither shows, nothing is known and every file of the name is kept."""
     if len(found) < 2:
         return found
-    home = lambda m: m.parent.parent if m.name == "__init__.py" else m.parent
     words = _named_folders(path, cache)
-    near = [m for m in found if home(m) == path.parent or home(m).name in words]
+    near = [m for m in found if _home(m) == path.parent or _home(m).name in words]
     return near or found
 
 
 def _direct(path, modules, cache, root=None):
     """The repository's Python files PATH imports itself (resolved, in a stable order): by name, by a load by path
-    (`_imports`), and its own package's `__init__.py`. Which files a name means is narrowed three ways, each of which
+    (`_imports`), and the `__init__.py` of the packages it is in. Which files a name means is narrowed four ways, each of which
     keeps what Python would really load:
 
+    - a name whose package the import names. `from pkg.same import x` means the `same.py` in a folder `pkg` where there is
+      one, and not a neighbour of that name (`_said`);
     - a name taken from a plain module. `from project_environment import qualify` takes a function, and was read as
       an import of every `qualify.py`. Where the repository has a file `OF.py` for the module the name is taken from,
       the name means only a file in a folder called OF (a module of a package of that name, with or without an
@@ -1181,16 +1201,18 @@ def _direct(path, modules, cache, root=None):
         own, found = case_of(path, root) if root is not None else None, {}
         shared = lambda m: root is None or case_of(m, root) in (None, own)
         names, loads = _imports(path, _loaders(modules, cache), cache)
-        for name, of in sorted(names, key=lambda pair: (pair[0], pair[1] or "")):
-            plain = of is not None and any(f.name != "__init__.py" for f in modules.get(of, []))
-            files = [m.resolve() for m in modules.get(name, [])]
-            if plain:
+        for name, of, within in sorted(names, key=lambda row: (row[0], row[1] or "", row[2])):
+            files = [m for m in map(Path.resolve, modules.get(name, [])) if shared(m)]
+            if said := _said(path, within, files):
+                files = said
+            elif of is not None and any(f.name != "__init__.py" for f in modules.get(of, [])):
                 files = [m for m in files if m.parent.name == of or (m.name == "__init__.py" and m.parent.parent.name == of)]
-            found.update(dict.fromkeys(_meant(path, [m for m in files if shared(m)], cache)))
+            found.update(dict.fromkeys(_meant(path, files, cache)))
         for load in sorted(loads):
             found.update(dict.fromkeys(_by_path(path, load, modules, shared, cache)))
-        if path.name != "__init__.py" and (path.parent / "__init__.py").is_file():
-            found[(path.parent / "__init__.py").resolve()] = None
+        folder = _home(path)
+        while (package := folder / "__init__.py").is_file():  # Python runs that of every package above a module
+            found[package.resolve()], folder = None, folder.parent
         found.pop(path.resolve(), None)
         cache[path] = list(found)
     return cache[path]
@@ -1342,7 +1364,7 @@ def changed_selection(root, doc, changed):
         only_tests = all(re.fullmatch(r"lib/tests/[^/]+\.rs", c) or TIERS_READS.fullmatch(c) for c in rust_changed)
         rust = sorted({"tiers" if TIERS_READS.fullmatch(c) else Path(c).stem for c in rust_changed
                        if TIERS_READS.fullmatch(c) or (root / c).is_file()}) if only_tests else []
-    modules, cache, chosen, real = _python_modules(root), {}, {}, root.resolve()
+    cache, chosen, real, everywhere = {}, {}, root.resolve(), "it reads the whole repository"
     changed_abs = {(root / c).resolve(): c for c in changed}
     named = [(c, CASE_LOCAL.match(c)) for c in changed if not NOT_BY_NAME.search(c)]
     cases = {m[1]: c for c, m in reversed(named) if m}  # each case with a changed file: the first one, to say why
@@ -1357,15 +1379,18 @@ def changed_selection(root, doc, changed):
         if deleted:
             names, loads = _imports(file, _loaders(modules, cache), cache)
             # A deleted short name like util.py no longer resolves in _direct. The loader still names it.
-            named = {module for module, _ in names} | {Path(path).name for path in loads}
+            named = {module for module, *_ in names} | {Path(path).name for path in loads}
             used = [*used, *(real / c for c in deleted if c.name in named or (c.parent.name if c.name == "__init__.py" else c.stem) in named
-                             or real / c == file.with_name("__init__.py"))]
+                             or c.name == "__init__.py" and (real / c).parent in file.parents)]
         return used
 
-    if keep := FACTS_KEPT if real == ROOT else None:
-        _facts(cache).load(keep)
     tests = {rel: test for rel in sorted({r["file"] for r in doc["python"]} | new_tests) if (test := (root / rel).resolve()).exists()}
     python = [f for f in changed_abs if f.suffix == ".py"]
+    if not (named or python or new_tests or tests.keys() & set(changed)):  # records alone, which no test imports or is taken to name
+        return rust, {rel: everywhere for rel in tests if rel in quick_tests.EVERYWHERE}
+    modules = _python_modules(root)
+    if keep := FACTS_KEPT if real == ROOT else None:
+        _facts(cache).load(keep)
     users = importers(python, tests.values(), direct_of) if python else {}
     scripts = {}  # for each test that nothing else chose, the scripts it runs as commands
     for rel, test in tests.items():
@@ -1373,7 +1398,7 @@ def changed_selection(root, doc, changed):
         if test in changed_abs:
             why = "it changed"
         elif rel in quick_tests.EVERYWHERE:
-            why = "it reads the whole repository"
+            why = everywhere
         elif hit := next((changed_abs[f] for f in python if test in users[f]), None):  # the first, as CHANGED lists them
             why = f"it imports {hit}" + ("" if (root / hit).exists() else ", which is gone")
         elif case_of(rel) in cases:
@@ -1457,11 +1482,21 @@ def rust_seconds(doc):
     return out
 
 
-def selected_runs(tier, doc, root, only, tests, test_threads, changed, reasons=False):
-    """Resolve the candidate tests against the working tree, including unregistered tests."""
-    if changed is not None:
+def named_suite(name, root):
+    """The repository path of a Python test file that somebody names, from the root or from where they are."""
+    root = Path(root).resolve()
+    path = next((p.resolve() for p in (root / name, Path(name)) if p.is_file()), root)
+    rel = path.relative_to(root).as_posix() if path.is_relative_to(root) else ""
+    if not unregistered_suite(root, rel):
+        raise SystemExit(f"{name}: no Python test file of this checkout")
+    return rel
+
+
+def selected_runs(tier, doc, root, only, tests, test_threads, changed, reasons=False, files=()):
+    """Resolve the candidate tests against the working tree, including unregistered tests. With FILES, only theirs."""
+    if files or changed is not None:
         known = {r["file"] for r in doc["python"]}
-        for rel in changed:
+        for rel in files or changed:
             if rel not in known and unregistered_suite(root, rel):
                 if tier in ("proof", "timing"):
                     import cost_inventory
@@ -1473,7 +1508,17 @@ def selected_runs(tier, doc, root, only, tests, test_threads, changed, reasons=F
                     )
                 else:
                     doc["python"].append({"file": rel, "name": "", "tier": "unit"})
+    if files:
+        registered = {(r["file"], r["name"]) for r in doc["python"]}
+        for rel in files:  # a new test beside slow ones is a reason to start the file, and so is an error in it
+            try:
+                names = quick_tests.texts((root / rel).read_text())
+            except (SyntaxError, ValueError):
+                names = [""]
+            doc["python"] += [{"file": rel, "name": name, "tier": "unit"} for name in names if (rel, name) not in registered]
     runs = tier_runs(tier, doc, root, only, tests, test_threads)
+    if files:
+        return [r for r in runs if r[0] in files]
     if changed is not None:  # only the tests of what changed (CHANGED: repository paths)
         rust, chosen = changed_selection(root, doc, changed)
         engine = any(c.startswith("engine/") and not c.endswith(".md") for c in changed)
@@ -1609,11 +1654,12 @@ def run_tier(
     workload="ordinary",
     slow=False,
     parents=(),
+    files=(),
 ):
     """Run one tier and report a verified retry separately from a clean pass.
 
-    With CHANGED, what differs from the revisions PARENTS, only the quick tests run (quick_tests.py), unless SLOW. The
-    default tier of this repository also asks the recorded runs (replay.py), and its whole history where slow tests run.
+    With CHANGED, what differs from the revisions PARENTS, only the quick tests run (quick_tests.py), unless SLOW. With
+    FILES, only the quick tests of these. The default tier of this repository also asks the recorded runs (replay.py), and its whole history where slow tests run.
 
     Discover Rust executables before scheduling them so one failure never hides unstarted targets.
     Each executable can retry an identified case once. A long Python file can run in parts side by side. Python
@@ -1622,17 +1668,18 @@ def run_tier(
     """
     selection_start = time.monotonic()
     doc = json.loads(Path(path).read_text())
-    runs = selected_runs(tier, doc, root, only, tests, test_threads, changed, dry_run)
-    changed_scope = "changed" if slow else "changed-quick"
+    runs = selected_runs(tier, doc, root, only, tests, test_threads, changed, dry_run, files)
+    changed_scope = "files-quick" if files else "changed" if slow else "changed-quick"
+    part = bool(files) or changed is not None
     here = Path(root).resolve() == ROOT
-    replay_selected = here and tier == "default" and only != "rust" and not tests
+    replay_selected = here and tier == "default" and only != "rust" and not tests and not files
     replay_only = replay_selected and any(f.startswith(("replays/", "llm-dlc/regressions/")) for f in changed or ())
     known = quick_tests.times() if here else {}
-    if tier == "default" and changed is not None and not slow:
-        runs, left = quick_tests.only(runs, doc, changed, parents, Path(root), known)
+    if tier == "default" and part and not slow:
+        runs, left = quick_tests.only(runs, doc, changed or (), parents, Path(root), known)
         if left:
-            print(f"  {left} tests that take over {quick_tests.LIMIT} s are left for --slow")
-    if changed is not None:
+            print(f"  {left} tests that take over {quick_tests.LIMIT} s are left {'out' if files else 'for --slow'}")
+    if part:
         if not runs and not replay_only:
             if not dry_run:
                 import default_run
@@ -1645,7 +1692,7 @@ def run_tier(
                 empty.finish([], [], [])
                 if evidence is not None:
                     evidence.update(empty.doc)
-            print(f"{tier} tier: nothing to run for what changed")
+            print(f"{tier} tier: nothing to run " + ("in these files" if files else "for what changed"))
             return 0
     if tier in ("proof", "timing") and not any(label not in CARGO_RUNS for label, *_ in runs) and only != "rust":
         print(f"python: no {tier}-tier tests")
@@ -1672,7 +1719,7 @@ def run_tier(
 
     identity = default_run.tree_of("@", root)
     scope = tier + "-selection"
-    if changed is not None:
+    if part:
         scope = changed_scope
     elif tier == "default" and not only and not tests and Path(path) == INVENTORY:
         scope = "full-default"
@@ -1962,6 +2009,7 @@ def main(argv=None):
     t.add_argument("--path", default=str(INVENTORY))
     r = sub.add_parser("run", help="run one tier: default (what runs inline), unit (the unit tier alone), proof "
                                    "(a pipeline job, never inline) or timing (load/timing-sensitive tests)")
+    r.add_argument("files", nargs="*", metavar="FILE", help="only the quick tests of these Python test files, whatever changed")
     r.add_argument("--tier", choices=RUN_TIERS, default="default")
     r.add_argument("--only", choices=("rust", "python"), help="one language")
     r.add_argument("--test", action="append", default=[], metavar="NAME", help="a Rust test binary (repeatable)")
@@ -1982,6 +2030,8 @@ def main(argv=None):
     r.add_argument("--from", dest="since", metavar="REV", help="with --changed: what changed since REV, not only in @")
     r.add_argument("--slow", "--indirect", action="store_true", help=f"with --changed: also the tests that take over "
                    f"{quick_tests.LIMIT} s, and all recorded runs. Only when the user says so (once called --indirect)")
+    r.add_argument("--whole", action="store_true", help="every test of the default tier. An agent's session has to say so, "
+                   "and only when the user asked for it")
     r.add_argument("--path", default=str(INVENTORY))
     lt = sub.add_parser("lint", help="check that the tests' tier tags, their sources and the inventory agree")
     lt.add_argument("--only", choices=("rust", "python"), help="one language")
@@ -2046,6 +2096,19 @@ def main(argv=None):
     if a.command == "run":
         if a.slow and not (a.changed or a.since):
             p.error("--slow needs --changed or --from")
+        if a.files and (a.changed or a.since or a.only or a.test or a.tier != "default"):
+            p.error("test files are a choice of their own: leave out --changed, --from, --only, --test and --tier")
+        if a.whole and (a.changed or a.since or a.files):
+            p.error("--whole is the run of everything: leave out --changed, --from and files")
+        files = [named_suite(name, ROOT) for name in a.files]
+        # A queued job and a promotion have been decided on. An older commit's runner, which a promotion can start, has no --whole.
+        decided = a.whole or os.environ.get("VERIFY_JOB_ID") or os.environ.get("ITL_TEST_CONTEXT") == "promotion"
+        some = a.changed or a.since or files or a.test and a.only == "rust"  # --test alone leaves every Python test in
+        if a.tier == "default" and not (some or a.dry_run or decided) and person.in_agent_session():
+            print("this runs every test, also the slow ones, and only the user decides when. For the quick ones use `run --changed` or "
+                  "`run FILE ...`, for one Rust binary `run --only rust --test NAME`. If the user asked for all of them, add --whole",
+                  file=sys.stderr)
+            return 2
         join_kill_order()
         changed = changed_paths(ROOT, a.since) if a.changed or a.since else None
         parents = [a.since] if a.since else parents_of(ROOT) if changed else []
@@ -2060,7 +2123,7 @@ def main(argv=None):
                 return 1
         if a.dry_run:
             return run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, True, a.serial, not a.no_retry,
-                            changed, a.rust_jobs, a.python_jobs, slow=a.slow, parents=parents)
+                            changed, a.rust_jobs, a.python_jobs, slow=a.slow, parents=parents, files=files)
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import default_run  # the lock, one run at a time, and the record a push's gate reads
         observation = None
@@ -2075,11 +2138,11 @@ def main(argv=None):
         held = default_run.lock(ROOT)
         wait=time.monotonic()-before_lock
         # The whole default run, as it is run before a push, is recorded when it passes; a part of it is not.
-        whole = a.tier == "default" and changed is None and not a.only and not a.test and Path(a.path) == INVENTORY
+        whole = a.tier == "default" and changed is None and not (a.only or a.test or files) and Path(a.path) == INVENTORY
         started = default_run.Started(ROOT) if whole else None
         code = run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, False, a.serial, not a.no_retry, changed,
                         a.rust_jobs, a.python_jobs, tally=(tally := []), evidence=(record := {}), lock_wait=wait,
-                        workload=os.getenv("ITL_TEST_WORKLOAD","ordinary"), slow=a.slow, parents=parents)
+                        workload=os.getenv("ITL_TEST_WORKLOAD","ordinary"), slow=a.slow, parents=parents, files=files)
         if started and code == 0:
             started.passed(tally[-1] if tally else "passed", evidence=record)
         if whole:

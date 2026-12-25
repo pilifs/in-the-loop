@@ -15,6 +15,7 @@ from unittest import mock
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2] / "llm-dlc/tools")]
 import experiment
 import replay
+import run_evidence
 from cost_tier import cost  # noqa: E402
 
 SHOP = '''
@@ -207,6 +208,39 @@ class Replays(unittest.TestCase):
                 with self.subTest(unchanged=unchanged), self.assertRaises(SystemExit):
                     replay.tests_that_notice(["test_m.py"], [change], jobs=1)
 
+    def test_a_comparison_runs_each_test_on_the_unchanged_code_once(self):
+        first, second = [SimpleNamespace(file=self.folder / f"{name}.py", module=lambda name=name: name, line=1) for name in ("first", "second")]
+        noticed, started, broken = {}, [], set()
+
+        def run(argv, **_):
+            test, show = argv[-1], argv[argv.index("--chdir") - 1]
+            change = Path(show).stem if "changed.py" in " ".join(argv) else None
+            started.append((test, change))
+            failed = test in broken or change in noticed.get(test, ())
+            Path(argv[-2]).with_name("events.jsonl").write_text(json.dumps({"end": {"name": test + ".T.test_it", "status": "failed" if failed else "passed"}}))
+            return SimpleNamespace(returncode=int(failed), stderr="")
+
+        def compare(tests, kept, missed):
+            started.clear()
+            found = replay.only_these(tests, kept, missed)
+            return {test: [change.file.stem for change in some] for (test, _), some in found.items()}
+        tests, kept = ["test_a0.py", "test_a1.py"], ["test_k0.py", "test_k1.py"]
+        once, changed = [(name[:-3], None) for name in (*tests, *kept)], [(name[:-3], c) for name in tests for c in ("first", "second")]
+        with mock.patch.object(replay.subprocess, "run", side_effect=run):
+            self.assertEqual(compare(tests, kept, []), {name: [] for name in tests})
+            self.assertCountEqual(started, once)  # also the kept ones, although there is nothing left to notice
+            noticed.update(test_a0=["first", "second"], test_a1=["second"], test_k0=["first", "second"])
+            self.assertEqual(compare(tests, kept, [first, second]), {name: [] for name in tests})
+            self.assertCountEqual(started, [*once, *changed, ("test_k0", "first"), ("test_k0", "second")])  # the others have nothing to do
+            noticed["test_k0"] = ["second"]
+            self.assertEqual(compare(tests, kept, [first, second]), {"test_a0.py": ["first"], "test_a1.py": []})
+            self.assertCountEqual(started, [*once, *changed, ("test_k0", "first"), ("test_k0", "second"), ("test_k1", "first")])
+            with self.assertRaisesRegex(SystemExit, "to remove and as one to keep"):
+                compare(tests, ["./test_a0.py"], [first])
+            broken.add("test_k1")
+            with self.assertRaisesRegex(SystemExit, "test_k1.py: its tests must run and pass"):
+                compare(tests, kept, [])
+
     def test_a_replay_may_not_act_and_code_that_never_ends_is_given_up(self):
         for given in ({"count": 1, "each": 1, "start": True}, {"count": 1, "each": 1, "write": str(self.folder / "shop.py")}):
             with self.assertRaisesRegex(replay.Refused, "may not start a process, use the network or change a file"):
@@ -260,6 +294,22 @@ class Replays(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(replay.main(["run"]), 1)
 
+    def test_a_history_that_can_not_be_read_is_no_success(self):
+        replay.save(self.shop)
+        component, unread = self.folder / "replays/shop/component.py", 'def history():\n    raise RuntimeError("no ledger")\n    yield\n'
+        for text, code, said in ((COMPONENT, 0, "shop: 4 records agree"), (COMPONENT + unread, 3, "shop: not run, RuntimeError: no ledger")):
+            component.write_text(text)
+            with self.subTest(said), mock.patch.object(replay, "ProcessPoolExecutor", return_value=contextlib.nullcontext(SimpleNamespace(map=map))), \
+                    contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(replay.main(["run", "--history", "--outcomes", str(self.folder / "outcomes.json")]), code)
+            self.assertIn(said, out.getvalue())
+            run = SimpleNamespace(doc={})
+            run_evidence.Run.saved_replays(run, self.folder / "outcomes.json", code)
+            self.assertEqual((run.doc["replaySummary"]["complete"], run.doc["replaySummary"]["history"]), (True, "incomplete" if code else "complete"),
+                             "the saved cases were all asked")
+        run_evidence.Run.saved_replays(run, self.folder / "outcomes.json", -9)
+        self.assertFalse(run.doc["replaySummary"]["complete"], "any other end says nothing about them")
+
     def test_records_that_only_this_machine_had_are_missed_when_they_are_gone(self):
         replay.save(self.shop)
         self.shop.OUTSIDE_GIT = True
@@ -280,6 +330,29 @@ class Replays(unittest.TestCase):
         self.assertNotEqual(pin, replay.agreement(observed, {"subtype": "no"}))
         self.assertEqual(replay.difference({"rows": [{"state": "open"}, 2]}, {"rows": [{"state": "closed"}, 2]}), ["rows[0].state: open → closed"])
         self.assertEqual(json.loads(json.dumps(replay.plain({1: ("a",)}))), {"1": ["a"]})
+
+    def test_a_list_says_every_change_of_an_entry_s_type_or_number(self):
+        for old, new, says in (([1, {"a": True}, 2], [1, {"a": 1}, 3], ['rows: - {"a": true}', "rows: - 2", 'rows: + {"a": 1}', "rows: + 3"]),
+                               ([1, 1, 2], [1, 2, 3], ["rows[1]: 1 → 3"]), ([1, 1], [1], ["rows: - 1"]), ([None], [None, None], ["rows: + null"]),
+                               ([0, 5], [False, 5], ["rows[0]: 0 → false"]), ([7, 1], [7, 1.0], ["rows[1]: 1 → 1.0"]), ([None], [0], ["rows[0]: null → 0"]),
+                               ([4, {"a": 1, "b": [1, 2]}], [{"b": [1, True], "a": 1}, 4], ["rows[1].b[1]: 2 → true"]),
+                               ([[1], [2], [2]], [[2], [1], [2]], ["rows: another order"]), ([{"a": 1, "b": 2}], [{"b": 2, "a": 1}], []), ([], [], []),
+                               ([None], ["null"], ['rows[0]: null → "null"']), ([1, "a"], ["1", "b"], ["rows: - 1", "rows: - a", 'rows: + "1"', "rows: + b"])):
+            with self.subTest(old=old, new=new):
+                self.assertEqual(replay.difference({"rows": old}, {"rows": new}), says)
+        for size in (20, 40):  # the work grows with the lists, not with their product
+            compared = mock.Mock()
+
+            class Entry(int):
+                __hash__ = int.__hash__
+
+                def __eq__(self, other):
+                    compared()
+                    return int(self) == int(other)
+
+            with mock.patch.object(replay, "_written", wraps=replay._written) as written:
+                lines = replay.difference([Entry(i) for i in range(size)], [Entry(i + size) for i in range(size)])
+            self.assertEqual((len(lines), written.call_count, compared.call_count), (2 * size, 2 * size + 2, 0))
 
 
 class ExperimentLimits(unittest.TestCase):
