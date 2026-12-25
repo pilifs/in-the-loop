@@ -102,6 +102,8 @@ class Dispatch:
         entry = pairing.event(self.work, identity(ref), "DispatchDraft")
         data = entry["data"]
         doc = rules.decode(self.vault.read(data["document"]))
+        rules.validate_packet(doc["packet"])
+        rules.label(doc["author"])
         require(doc["scope"] == data["scope"] == self.scope and doc["draft"] == ref
                 and doc["origin"]["owner"] == data["author"] == pairing.session(entry["actor"]).split("/")[-1],
                 "wrong draft scope or author")

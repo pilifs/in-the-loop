@@ -394,5 +394,41 @@ class Batch(unittest.TestCase):
 
 
 
+class Review(unittest.TestCase):
+    def test_partial_group_edited_bytes_and_expiry_are_visible(self):
+        from factory.services.dispatch_terminal import audience, choose, preview
+        doc = proposal()
+        self.assertEqual(choose(doc, "#1"), {"Birch", "Elm"})
+        self.assertEqual(choose(doc, "Elm"), {"Elm"})
+        for bad in ("#0", "Pines", "#-1", "#3"):
+            with self.assertRaises(Problem):
+                choose(doc, bad)
+        doc["packet"]["sections"].append(dict(members=["Ash"], text="Outside"))
+        self.assertIn("Outside the proposed audience · Ash", audience(doc))
+        answer = "\n".join(preview(doc, rules.select(doc, 300, exclude=["Elm"], edit="first\n second\n"),
+                                   "Trial"))
+        for part in ["2 selected", "Excluded · Elm", "00:05:00", "edited by operator", "partial group",
+                     "  | first\n  |  second\n  | ", "Try green."]:
+            self.assertIn(part, answer)
+        self.assertNotIn("Outside", answer)
+
+    def test_no_confirmation_or_a_late_answer_never_invokes_the_signer(self):
+        from factory.services.dispatch_terminal import review
+        from unittest.mock import Mock
+        dispatch, sign = Mock(), Mock()
+        dispatch.proposal.return_value = proposal()
+        dispatch.clock.return_value = 123
+        dispatch.review.return_value = rules.select(proposal(), 300)
+        for last in ["", "approve 2", "approve 3 ", EOFError(), KeyboardInterrupt()]:
+            ask = Mock(side_effect=["", "", "", last])
+            with self.assertRaises((Problem, EOFError, KeyboardInterrupt)):
+                review(dispatch, key("first"), sign, ask=ask, show=Mock())
+        dispatch.expiry.side_effect = Problem("expired")
+        with self.assertRaises(Problem):
+            review(dispatch, key("first"), sign, ask=Mock(side_effect=["", "", "", "approve 3"]), show=Mock())
+        sign.assert_not_called()
+        dispatch.release.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

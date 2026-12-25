@@ -80,7 +80,10 @@ def names(values):
 def packet(raw):
     """Audience and sections are independent. Never replace a missing seat with an extra one."""
     require(len(raw) <= PACKET, "packet exceeds 128 KiB")
-    doc = decode(raw)
+    return validate_packet(decode(raw))
+
+
+def validate_packet(doc):
     require(isinstance(doc, dict) and set(doc) == {"seats", "message", "everybody", "sections"})
     audience = names(doc["seats"])
     prose(doc["message"], MESSAGE)

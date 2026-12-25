@@ -1,0 +1,110 @@
+"""One foreground review of a private packet. The signer receives only the bytes shown."""
+from __future__ import annotations
+
+from collections import Counter
+from datetime import datetime, timezone
+from functools import partial
+
+from factory.base.problem import Problem
+from factory.rules.pair_dispatch import MESSAGE, canonical, identity, require
+from . import dispatch_signing
+from .dispatch_files import read_file
+
+OPERATOR = "python3 -m factory.services.dispatch_terminal"
+
+
+def quoted(text):
+    """Indent every line, including a trailing blank one. Do not let the body impersonate the prompt."""
+    return "\n".join("  | " + line for line in text.split("\n"))
+
+
+def audience(doc):
+    groups = doc["packet"]["sections"]
+    names = doc["packet"]["seats"]
+    outside = sorted({n for group in groups for n in group["members"]} - set(names))
+    rows = ["Proposed recipients by section"]
+    for i, group in enumerate(groups, 1):
+        selected = [n for n in group["members"] if n in names]
+        if selected:
+            rows.append(f"  {i:2}  " + "  ".join(selected))
+    if outside:
+        rows.append("Outside the proposed audience · " + ", ".join(outside))
+    return rows
+
+
+def preview(doc, manifest, sender):
+    expires = datetime.fromtimestamp(manifest["expires"], timezone.utc).isoformat()
+    keep = {s["name"] for s in manifest["recipients"]}
+    removed = [s for s in doc["packet"]["seats"] if s not in keep]
+    edited = " · edited by operator" if manifest["edited"] else ""
+    lines = [f"Review · {len(keep)} selected · {len(removed)} excluded · expires {expires}",
+             f"Drafted by {manifest['author']}{edited} · signer {sender}",
+             "Message only · no landing, push, publication or permissions"]
+    if removed:
+        lines.append("Excluded · " + ", ".join(removed))
+    for seat in manifest["recipients"]:
+        lines.append(f"  {seat['name']}  {seat['role']}  {seat['team']}/{seat['round']}  "
+                     f"{seat['client']} via {seat['route']}  session {seat['owner'][:12]}")
+    lines.extend(["Message", quoted(manifest["message"]), "Everybody", quoted(manifest["everybody"])])
+    for group in manifest["sections"]:
+        members = group["members"]
+        full = next(s["members"] for s in doc["packet"]["sections"] if members[0] in s["members"])
+        suffix = " · partial group" if full != members else ""
+        lines.extend([" / ".join(members) + suffix, quoted(group["text"])])
+    return lines
+
+
+def choose(doc, words):
+    groups = doc["packet"]["sections"]
+    names = set(doc["packet"]["seats"])
+    exclude = set()
+    for word in words.split():
+        if word.startswith("#") and word[1:].isascii() and word[1:].isdigit() and len(word) <= 4:
+            position = int(word[1:])
+            require(1 <= position <= len(groups), "unknown group")
+            exclude.update(names.intersection(groups[position-1]["members"]))
+        else:
+            require(word in names, "unknown recipient")
+            exclude.add(word)
+    return exclude
+
+
+def review(dispatch, draft, sign, *, ask=input, show=print):
+    """Approve the final selection once. No answer, partial answer or stale answer releases it."""
+    if not dispatch.verifier.rehearsal:
+        dispatch_signing.terminal()
+    doc = dispatch.proposal(identity(draft))
+    show("\n".join(audience(doc)))
+    show("Proposed message\n" + quoted(doc["packet"]["message"]))
+    omit = choose(doc, ask("Exclude #group or individual names, separated by spaces [none] > "))
+    path = ask("Replacement message file [keep] > ")
+    edit = read_file(path, MESSAGE).decode("utf-8") if path else None
+    minutes = ask("Minutes until expiry [30] > ") or "30"
+    require(minutes.isascii() and minutes.isdigit() and len(minutes) <= 4 and 1 <= int(minutes) <= 1440,
+            "enter 1 to 1440 minutes")
+    expires = int(dispatch.clock()) + 60 * int(minutes)
+    manifest = dispatch.review(draft, expires, exclude=omit, edit=edit)
+    payload = canonical(manifest)
+    show("\n".join(preview(doc, manifest, dispatch.verifier.sender)))
+    phrase = f"approve {len(manifest['recipients'])}"
+    if ask(f"Type {phrase} to confirm, anything else cancels > ") != phrase:
+        raise Problem("cancelled before signing")
+    dispatch.expiry(expires)
+    if not dispatch.verifier.rehearsal:
+        dispatch_signing.terminal()
+    return dispatch.release(payload, sign(payload))
+
+
+def operator_review(dispatch, draft, key_file):
+    dispatch_signing.terminal()
+    require(not dispatch.verifier.rehearsal, "never use an operator key for rehearsal")
+    return review(dispatch, draft, partial(dispatch_signing.ssh_sign, key_file=key_file, verifier=dispatch.verifier))
+
+
+def progress(rows):
+    counts = Counter(row["state"] for row in rows)
+    lines = [" · ".join(f"{n} {state}" for state, n in sorted(counts.items()))]
+    for row in rows:
+        at = datetime.fromtimestamp(row["at"]/1000, timezone.utc).isoformat() if row["at"] else "unavailable"
+        lines.append(f"{row['name']}  {row['route']}  {row['state']}  {row['availability']}  {at}")
+    return lines
