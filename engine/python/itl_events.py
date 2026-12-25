@@ -476,6 +476,15 @@ class Events:
             args.extend(("--as-of", str(Path(as_of).resolve())))
         return self._call(*args, command="why")
 
+    def job_provenance(self, job, *, as_of=None):
+        """Return worker submission receipts for this returned job ID, or replay a pinned answer."""
+        if not isinstance(job, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,254}", job):
+            raise ValueError("expected a job ID")
+        args = ["--job", job, "--json=v2"]
+        if as_of is not None:
+            args.extend(("--as-of", str(Path(as_of).resolve())))
+        return self._call(*args, command="why")
+
     def tools(self, selector=None, *, offline=None, at=None):
         """Read recorded tool calls for a session number, session ID or invocation ID.
 

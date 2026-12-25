@@ -15,6 +15,7 @@ mod reactions;
 pub(crate) mod stream;
 mod turns;
 pub(crate) mod window;
+pub(crate) mod worker;
 pub use turns::{tools, ToolDetails, Turns};
 
 use crate::{lines::{at_once, lines, LONGEST}, Result};
@@ -318,24 +319,31 @@ pub fn status(error: &(dyn std::error::Error + 'static)) -> i32 {
 
 fn answer(root: &Path, store: &mut Lookup, asked: Asked<&Batch>) -> Option<Reply> {
     let reply = match asked {
-        Asked::Own(Batch { launch, caller, events, .. }) => record(root, store, *launch, caller.as_ref(), events),
+        Asked::Own(Batch { launch, caller, events, tool }) => record(root, store, *launch, caller.as_ref(), *tool, events),
         Asked::Other(text) => {
             // Another version of itl can ask in a way that this one does not know.
             let posted: Posted = serde_json::from_slice(text).ok().filter(|posted: &Posted| posted.version == 1)?;
             let launch = posted.launch.as_ref().map(|(id, at)| (*id, at.as_str()));
             serde_json::from_str(posted.events.get()).map_err(Into::into).and_then(Events::of)
-                .and_then(|events| record(root, store, launch, posted.caller.as_ref(), &events))
+                .and_then(|events| record(root, store, launch, posted.caller.as_ref(), posted.tool, &events))
         }
     };
     Some(reply.unwrap_or_else(Reply::from))
 }
 
 /// Events to record, and what only the `itl` that got them can know.
-struct Batch<'a> { launch: Option<(Id, &'a str)>, caller: Option<hooks::Caller>, events: Events }
+struct Batch<'a> { launch: Option<(Id, &'a str)>, caller: Option<hooks::Caller>, tool: Option<(Id, Id)>, events: Events }
 
 /// The same for another `itl`.
 #[derive(Serialize, Deserialize)]
-struct Posted { version: u32, launch: Option<(Id, String)>, caller: Option<hooks::Caller>, events: Box<RawValue> }
+struct Posted {
+    version: u32,
+    launch: Option<(Id, String)>,
+    caller: Option<hooks::Caller>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    tool: Option<(Id, Id)>,
+    events: Box<RawValue>,
+}
 
 impl<'a> Batch<'a> {
     /// Refuse what can be refused without the history.
@@ -346,13 +354,17 @@ impl<'a> Batch<'a> {
         if events.len() >= itl_local::MAX_RECORDS {
             return Err("at most 4095 application events per group".into());
         }
-        Ok(Self { launch, caller, events: Events::of(events)? })
+        let tool = launch.and_then(|(id, head)| {
+            events.iter().any(|e| matches!(e.source.as_str(), "jobs/direct" | "jobs/batch"))
+                .then(|| worker::action(id, head)).flatten()
+        });
+        Ok(Self { launch, caller, tool, events: Events::of(events)? })
     }
 
     fn posted(&self) -> Vec<u8> {
         let launch = self.launch.map(|(id, at)| (id, at.to_owned()));
         let events = RawValue::from_string(self.events.text.clone()).expect("events are JSON");
-        serde_json::to_vec(&Posted { version: 1, launch, caller: self.caller, events }).expect("a request always encodes")
+        serde_json::to_vec(&Posted { version: 1, launch, caller: self.caller, tool: self.tool, events }).expect("a request always encodes")
     }
 }
 
@@ -383,7 +395,7 @@ impl From<Box<dyn std::error::Error>> for Reply {
     }
 }
 
-fn record(root: &Path, store: &mut Lookup, launch: Option<(Id, &str)>, caller: Option<&hooks::Caller>, events: &Events) -> Result<Reply> {
+fn record(root: &Path, store: &mut Lookup, launch: Option<(Id, &str)>, caller: Option<&hooks::Caller>, tool: Option<(Id, Id)>, events: &Events) -> Result<Reply> {
     if let Some((id, at)) = launch {
         // An ID supplied with --once can occur in several worktrees.
         // Check its particular start under the same lock as the append.
@@ -392,7 +404,14 @@ fn record(root: &Path, store: &mut Lookup, launch: Option<(Id, &str)>, caller: O
             return Err(LaunchUnavailable.into());
         }
     }
-    let (added, rows) = records(root, store, caller, events)?;
+    let (added, mut rows) = records(root, store, caller, events)?;
+    if let (Some((id, _)), Some((session, start))) = (launch, tool) {
+        // Keep the ordinary job observation even if its optional link fails.
+        if store.invocation(id).is_ok_and(|step| step.is_some_and(|s| s.session == session)) {
+            let before = rows.len();
+            if worker::jobs::stage(store, id, start, events, &mut rows).is_err() { rows.truncate(before); }
+        }
+    }
     if !rows.is_empty() { store.prepare(rows)?; }
     Ok(Reply::Added(added))
 }
@@ -552,6 +571,9 @@ fn visit(store: &impl Known, attachments: impl Iterator<Item = (u64, Id, Id, [u8
         };
         last = Some((cause, stdout));
         let Entry { recorded_ms, session, call, event } = entry;
+        // A host observation carries the invocation cause, but the host
+        // did not read it from the invoked program's stdout.
+        let stdout = stdout.filter(|_| !matches!(event.source.as_str(), "worker/checkpoint" | "worker-job"));
         accept(Export { stdout, offset, id, recorded_ms, session, call, event })?;
     }
     Ok(())
@@ -1053,6 +1075,7 @@ fn changes(mut args: &[&str]) -> Result<()> {
 }
 
 pub fn run(mut args: &[&str]) -> Result<()> {
+    if args == ["worker-checkpoint"] { return worker::checkpoint(); }
     if args == ["origin"] { return origin::run(); }
     if let ["inputs", tail @ ..] = args {
         let usage = "expected events inputs ID [--at HEAD] [--offline DIRECTORY]";

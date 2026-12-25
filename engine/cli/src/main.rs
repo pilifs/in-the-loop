@@ -84,6 +84,7 @@ const HELP: &str = "itl  ·  local agent history
   itl events import-pi INVOCATION [--checkpoints]
                                    Read one saved Pi --mode json stream
       --checkpoints                Read agent_client transcript --stream output instead
+  itl events worker-checkpoint    Receive one verified offline host checkpoint under its live --events launch
   itl events append [--launch INVOCATION HEAD]
                                    Record a JSON array from stdin, optionally checking its launch
                                    Use [] to reconcile an interrupted write without adding work
@@ -165,6 +166,7 @@ const HELP: &str = "itl  ·  local agent history
   itl why [REV] --collaboration    Show Git facts, makers, rewrites and pair review coverage
                                     In a registered jj workspace without .git, use jj:@- or a full ID
   itl why [REV] --json=v2 [--tools]  Pin writer, shared and private provenance in one report
+  itl why --job ID [--json=v2]     Show verified worker submissions of a returned job
   itl why FULL_ID --as-of REPORT    Replay a saved v2 answer in this repository
   itl why [REV] --changed           Look for outputs matching files changed since each parent
   itl why [REV] --file PATH         Find possible contributions by committed file bytes
@@ -440,7 +442,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 [rev, "--changed"] if !rev.starts_with('-') => (*rev, Search::Changed),
                 ["--file", path] => ("HEAD", Search::File(path)),
                 [rev, "--file", path] if !rev.starts_with('-') => (*rev, Search::File(path)),
-                args if args.iter().any(|word| matches!(*word, "--json=v2" | "--as-of" | "--collaboration")) => {
+                args if args.iter().any(|word| matches!(*word, "--json=v2" | "--as-of" | "--collaboration" | "--job")) => {
                     if selection.historical() { return Err("use --as-of for v2 provenance".into()); }
                     return provenance::live::run(args);
                 }

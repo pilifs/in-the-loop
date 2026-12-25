@@ -139,6 +139,11 @@ class Snapshots(unittest.TestCase):
             self.assertEqual(run.call_args.kwargs["cwd"], history.root)
             with self.assertRaises(ValueError):
                 history.provenance("--at")
+            history.job_provenance("job-17", as_of="job.json")
+            self.assertEqual(run.call_args.args[0], ["itl", "why", "--job", "job-17", "--json=v2", "--as-of",
+                                                     os.path.abspath("job.json")])
+            with self.assertRaises(ValueError):
+                history.job_provenance("--at")
 
     def test_offline_reads_keep_the_executable_relative_to_the_configured_root(self):
         result = subprocess.CompletedProcess([], 0, stdout=b"{}")

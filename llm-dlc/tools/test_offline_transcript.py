@@ -7,6 +7,7 @@ import os
 import sqlite3
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 import uuid
@@ -20,6 +21,7 @@ from factory.older.sync_commands import writer
 from cache_files import sha256
 from capture_store import CaptureStore, ProviderPrefix
 import capture_store
+import client_events
 import metrics
 import redactor
 import pi_transcript
@@ -326,11 +328,11 @@ class Conversation(unittest.TestCase):
     endings = dict(shell=dict(status="completed", exit=17), signal=dict(status="completed", signal="SIGKILL"),
                    lost=dict(status="completed", killed=True), background=dict(status="running", shellID="sh_fixture"))
 
-    def operation(self, operation, prompt=""):
+    def operation(self, operation, prompt="", *, attempt=None):
         # Each invocation starts with just the persisted binding, not the previous transport object.
         binding = continuity.Binding(self.path, json.loads(self.path.read_bytes()))
         recorder = transcript.Recorder(binding)
-        attempt = str(uuid.uuid4())
+        attempt = attempt or str(uuid.uuid4())
         self.public.update(status="pending", operation=operation, attemptId=attempt, promptSha256=sha256(prompt.encode()))
         continuity.persist(self.host, self.public)
 
@@ -522,6 +524,150 @@ class Conversation(unittest.TestCase):
 
     def test_two_commands_and_a_failed_second_result_in_opencode(self):
         self.two_commands("opencode")
+
+    def worker_delivery(self, client, *, failed=False, fallback=False):
+        """The host and observer run normally. Only the transport and journal are stand-ins."""
+        self.initialize(client)
+        self.public.update(managed_worker.plan(client, managed_worker.MODEL, "low"), attempts=1)
+        self.operation("prompt", "previous")
+        self.examples = {"command": managed_worker.CHECK, "reply": "private reply", "tool-output": "private output"}
+        self.twice = True
+        self.fault = "shell" if failed else None
+        args = SimpleNamespace(client=client, session=self.trace, command="run", skill=[], archive=None,
+                               sandbox="auto", offline_commands="ok,fail" if failed else "ok,ok",
+                               model=managed_worker.MODEL, effort="low", require_thread=True, compact_at=None)
+        prompt = "private prompt"
+        rows, starts, durable = [], [], []
+
+        def event_id(row):
+            return client_events.identity(row["source"], row["key"])
+
+        def observer(*args, **kwargs):
+            observe = agent_client.event_observer(*args, **kwargs)
+            def record(method, *values):
+                result = observe(method, *values)
+                if method == "item" and values[0] == "item.started":
+                    durable.append(result)
+            return record
+
+        def exchange(argv, request, timeout):
+            yield dict(kind="prepared", reservation=request["reservation"])
+            yield dict(kind="submitted", sha256=sha256(prompt.encode()), operation="prompt")
+            self.public = json.loads(self.host.read_bytes())
+            self.assertEqual(self.public["attemptId"], request["attemptId"])
+            self.assertEqual(rows[0]["data"]["attempt"], uuid.UUID(request["attemptId"]).hex)
+            try:
+                self.operation("prompt", prompt, attempt=request["attemptId"])
+            except continuity.ClientFailure:
+                self.assertTrue(failed)
+            for step in json.loads(self.path.read_bytes())["transcript"][-3:-1]:
+                starts.append(step["workerCall"])
+                yield dict(kind="tool", id=starts[-1])
+                self.assertEqual(rows[-1]["kind"], "ToolStarted")
+                self.assertEqual(durable[-1], event_id(rows[-1]))
+                self.assertEqual(rows[-1]["data"]["workerCall"], starts[-1])
+            if failed:
+                yield dict(kind="error", subtype="error_provider", reason="failed command")
+                return
+            receipt = dict(reservation=request["reservation"], checkpoint=self.public["checkpoint"])
+            continuity.persist(self.path.with_suffix(".settled"), receipt)
+            yield dict(kind="completed", build={}, tools=starts, operation="prompt", compacted=False, reply="ok",
+                       checkpoint=self.public["checkpoint"])
+
+        cli = str(self.cwd / "itl")
+        launch = dict(ITL_EVENT_CLI=cli, ITL_EVENT_INVOCATION="1" * 32, ITL_EVENT_SESSION="2" * 32,
+                      ITL_EVENT_START="3" * 64)
+        with (patch.dict(os.environ, launch, clear=True),
+              patch.object(managed_worker.shutil, "which", return_value="/bin/bwrap"),
+              patch.object(managed_worker, "instructions", return_value=dict(problems=[], sources=[dict(sha256="doc")])),
+              patch.object(managed_worker, "build_of", return_value={}),
+              patch.object(managed_worker, "command_for", return_value=[]),
+              patch.object(managed_worker, "exchange", exchange),
+              patch.object(client_events.Events, "append", side_effect=rows.extend),
+              patch.object(client_events.subprocess, "run") as send):
+            code = managed_worker.run(args, self.cwd, self.state, prompt, emit=Mock(), observer=observer,
+                                      resume=lambda *_: self.public,
+                                      attempt_path=lambda *_: self.cwd / "attempt", now=lambda: "now")
+        self.assertEqual(code, int(failed))
+        self.assertEqual(rows[-1]["kind"], "ClientAttempt")
+        if fallback:
+            send.assert_not_called()
+            self.assertEqual([row["kind"] for row in rows[-3:-1]], ["ToolFinished"] * 2)
+            return
+        send.assert_called_once()
+        self.assertEqual(send.call_args.args, ([cli, "events", "worker-checkpoint"],))
+        self.assertEqual(send.call_args.kwargs["cwd"], self.cwd)
+        wire = send.call_args.kwargs["input"].decode()
+        self.assertFalse(any(value in wire for value in ("private", prompt, self.trace, self.public["attemptId"],
+                                                       self.public["thread"], cli, managed_worker.CHECK)))
+        first, second, terminal = json.loads(self.path.read_bytes())["transcript"][-3:]
+        attempt = rows[0]["data"]["attempt"]
+        links = []
+        for step, start, finish in zip((first, second), rows[-5:-3], rows[-3:-1], strict=True):
+            self.assertEqual(finish["kind"], "ToolFinished")
+            self.assertIn(event_id(start), finish["inputs"])
+            links.append(dict(call=step["workerCall"], running=step["id"], start=event_id(start), finish=event_id(finish)))
+        stream = transcript.event_stream(client, self.trace, self.cwd, self.state, last_turn=True)
+        self.assertEqual(json.loads(wire), dict(client=client, attempt=attempt, checkpoint=terminal["id"],
+                                                stream=stream, tools=links))
+
+    def test_pi_worker_checkpoint_joins_durable_starts_and_results(self):
+        self.worker_delivery("pi")
+
+    def test_opencode_worker_checkpoint_keeps_verified_failed_commands(self):
+        self.worker_delivery("opencode", failed=True)
+
+    def test_worker_fallback_finishes_never_seal_a_checkpoint(self):
+        with patch.object(transcript, "result_fields", return_value={}):
+            self.worker_delivery("pi", fallback=True)
+
+    def test_worker_checkpoint_rejects_reassigned_calls_and_changed_delivery(self):
+        self.initialize("pi")
+        self.twice = True
+        self.examples = {"command": managed_worker.CHECK}
+        self.public.update(commands=["ok", "ok"], attempts=1)
+        self.operation("prompt", "fixture")
+        private = json.loads(self.path.read_bytes())
+        running = private["transcript"][:-1]
+        tools = {step["workerCall"]: dict(start=str(i)*32, finish=str(i+2)*32, status="completed", exit=None)
+                 for i, step in enumerate(running, 1)}
+        args = self.client, self.trace, self.cwd, self.state
+        expected = dict(number=1, attempt=self.public["attemptId"], prompt=self.public["promptSha256"],
+                        thread=self.public["thread"], commands=self.public["commands"], tools=tools)
+        receipt = transcript.worker_checkpoint(*args, **expected)
+        for change in (dict(number=2), dict(attempt=str(uuid.uuid4())), dict(commands=["ok", "fail"]),
+                       dict(tools=dict(reversed(tools.items())))):
+            with self.assertRaises(Problem):
+                transcript.worker_checkpoint(*args, **dict(expected, **change))
+        for change in (dict(status="failed"), dict(finish=None), dict(finish="1"*32)):
+            with patch.dict(next(iter(tools.values())), change), self.assertRaises(Problem):
+                transcript.worker_checkpoint(*args, **expected)
+        export = transcript.event_stream
+        def advance(*args, **kwargs):
+            result = export(*args, **kwargs)
+            continuity.persist(self.host, dict(self.public, attempts=2))
+            return result
+        with patch.object(transcript, "event_stream", advance), self.assertRaises(Problem):
+            transcript.worker_checkpoint(*args, **expected)
+
+        # Even a self-consistent older chain cannot substitute ordinals for exact calls.
+        for field in ("streamCall", "sha256", "legacy"):
+            record = deepcopy(private)
+            first, second, _ = record["transcript"]
+            if field == "legacy":
+                for step in (first, second):
+                    del step["workerCall"], step["streamCall"]
+            else:
+                first[field] = second[field]
+            prior = None
+            for step in record["transcript"]:
+                del step["id"]
+                prior = step["id"] = transcript.identifier(record, prior, step)
+            continuity.persist(self.path, record)
+            continuity.persist(self.host, dict(self.public, checkpoint=sha256(self.path.read_bytes())))
+            self.assertEqual(export(*args, last_turn=True).splitlines()[1:], receipt["stream"].splitlines()[1:])
+            with self.assertRaises(Problem):
+                transcript.worker_checkpoint(*args, **expected)
 
     def failed_attempt(self, client, fault):
         self.prepare_capture(client)

@@ -33,6 +33,15 @@ def checked(value):
     common = {"version", "basis", "gap"}
     if value.get("basis") == "unavailable":
         return value if value.keys() == common else bad
+    if value.get("basis") == "worker-start":
+        widths = dict(journal=64, head=64, session=32, launch=32, call=32, attempt=32)
+        if (value.get("client") not in ("opencode", "pi") or type(value.get("offset")) is not int
+                or not 0 < value["offset"] < 2**64
+                or value.keys() != widths.keys() | {"version", "client", "basis", "offset"}
+                or any(not isinstance(value[k], str) or not re.fullmatch(r"[0-9a-f]{%d}" % n, value[k])
+                       for k, n in widths.items())):
+            return bad
+        return value
     if value.get("client") not in ("codex", "claude", "agy"):
         return bad
     widths = {"journal": 64, "head": 64, "session": 32}
@@ -65,7 +74,8 @@ def observe(root, actor):
     # The controller disables native hooks for a leg with its own recorder.
     managed = any(k in os.environ for k in MANAGED.values())
     if managed:
-        if (actor.get("client") != "codex" or not os.path.isabs(os.environ.get("ITL_EVENT_CLI", ""))
+        if (actor.get("client") != "codex" and actor.get("kind") != "unknown"
+                or not os.path.isabs(os.environ.get("ITL_EVENT_CLI", ""))
                 or not all(os.environ.get(k) for k in MANAGED.values())):
             return gap("managed")
     elif os.environ.get("ITL_HOOKS") == "off":
@@ -80,8 +90,14 @@ def observe(root, actor):
     if reply.returncode or len(reply.stdout) > 2048:
         return gap("unavailable")
     caller = checked(json.loads(reply.stdout))
-    if caller["basis"] == "managed-attempt":
-        if not managed or any(caller[field] != os.environ.get(k) for field, k in MANAGED.items()):
+    if caller["basis"] == "worker-start":
+        if (not managed or actor.get("kind") != "unknown"
+                or caller["launch"] != os.environ.get(MANAGED["launch"])
+                or caller["session"] != os.environ.get(MANAGED["wrapper_session"])
+                or caller["call"] != os.environ.get(MANAGED["selection"])):
+            return gap("invalid-observation")
+    elif caller["basis"] == "managed-attempt":
+        if actor.get("client") != "codex" or not managed or any(caller[field] != os.environ.get(k) for field, k in MANAGED.items()):
             return gap("invalid-observation")
     elif managed and caller["basis"] != "unavailable":
         return gap("managed")

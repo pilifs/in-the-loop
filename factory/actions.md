@@ -81,6 +81,7 @@ An action changes something: a file, a store, a process or something outside thi
 | End a runner | `jobs/pipeline.py` `cmd_run` | nowhere | missing |
 | Remove a dead runner's claim | `jobs/pipeline.py` `_release_dead_owners` | nowhere | missing |
 | Hold, block, postpone or refuse a job | `jobs/pipeline.py` `cmd_run` | decision files | in part |
+| Bind a returned job to a guarded worker command | `engine/cli/src/events/worker/jobs.rs` `stage` | submission and returned job | in part |
 | Admit a job | `jobs/pipeline.py` `permit_claim` | attempt file | copied |
 | Open an attempt | `jobs/attempts.py` `begin` | attempt file | in part |
 | Allocate and lease the attempt's storage | `jobs/storage.py` `allocate` | storage journal | missing |
@@ -202,6 +203,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Run an isolated OpenCode or Pi turn | `factory/clients/managed_worker.py` `run` | private session binding | in part |
 | Compact an isolated OpenCode or Pi session | `factory/clients/managed_worker.py` `run` | private session binding | missing |
 | Reconcile an interrupted offline attempt | `factory/clients/managed_worker.py` `reconcile` | private session binding and completion | missing |
+| Confirm a worker checkpoint and its tool pairs | `llm-dlc/tools/client_events.py` `worker_checkpoint` | private checkpoint and session binding | in part |
 | Capture a verified offline transcript prefix | `factory/clients/offline_transcript.py` `capture` | private transcript and session binding | missing |
 | Write the closing summary | `llm-dlc/tools/feature-loop.sh` `summarize` | run folder | itself |
 | Stop a turn | `llm-dlc/tools/feature-loop.sh` `interrupted` | nowhere | in part |

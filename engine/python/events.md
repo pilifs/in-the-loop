@@ -129,6 +129,10 @@ Read `report["coverage"]["review"]` alongside `report["reviews"]`. The
 work, delivered decisions and the evidence behind each preparation. A later withdrawal can prevent replay.
 The client never runs a handler for either read.
 
+Use `Events().job_provenance(job_id)` for [worker submission receipts](../cli/README.md#trace-an-opencode-or-pi-action).
+The same job ID and `as_of=path` replay a saved job report. A worker's `attempt`
+in the caller is distinct from the physical submission attempt on the row.
+
 ## Follow mixed event inputs
 
 An event can cite a command and another event together. Use

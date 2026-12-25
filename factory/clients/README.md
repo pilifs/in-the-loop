@@ -231,6 +231,26 @@ reveals neither.
 For saved command-line output, use the [native JSON stream import](../../engine/cli/README.md#read-saved-opencode-and-pi-streams).
 Pi RPC replies and raw session files do not have that format.
 
+### Verify a worker action
+
+Keep one guarded ITL invocation per prompt. With `itl run --events`,
+the host can acknowledge the exact one-turn export through
+`itl events worker-checkpoint` while the wrapper is active. The observer
+uses the same UUID for the physical worker attempt and the selected
+context. It validates the running cuts, terminal checkpoint, tool pairs
+and exported turn digest. An incomplete fallback result cannot close
+that chain. The receipt supports up to 256 commands in one prompt.
+A failure of the observer leaves the worker result alone.
+
+For [commit and job queries](../../engine/cli/README.md#trace-an-opencode-or-pi-action)
+import that prompt with `--last-turn`. An action recorder needs the
+specific durable start ID returned by the host observer, supplied as
+`ITL_EVENT_INPUT` for that action under the same launch. Never forward
+the surrounding selection as the tool. These records confer no additional
+permissions. The isolated worker still has only the fixed inspection
+command. Previous runs without this acknowledgement and independent
+action evidence have no attributable commit or submission.
+
 ### Usage and cost
 
 The `transcript` answer has `turn` for the request ending at this checkpoint

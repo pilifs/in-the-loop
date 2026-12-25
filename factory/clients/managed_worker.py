@@ -434,9 +434,10 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                 thread = str(uuid.uuid4())
             number = (before or {}).get("attempts", 0) + 1
             attempt = attempt_path(trace, cwd, number)
+            worker_attempt = uuid.uuid4()
             common.update(model=MODEL, attempt=str(attempt), thread_id=thread)
             given = dict(client=client, model=MODEL, effort=selected["effort"], started=now(),
-                         commands=commands,
+                         commands=commands, workerAttempt=worker_attempt.hex,
                          prompt=dict(sha256=stamp, chars=len(prompt)), resumed=thread if before else None,
                          operation=operation, selection=selected, build=build, instructionsSha256=doc)
             persist(attempt.with_suffix(".given.json"), given)
@@ -445,7 +446,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                                    number, given, None, prompt=prompt)
                 observe("policy", client, [], args.sandbox, False, None)
             record = dict(selection, thread=thread, attempts=number, attempt=str(attempt), status="pending", commands=commands,
-                          operation=operation, updated=now(), attemptId=str(uuid.uuid4()), promptSha256=stamp)
+                          operation=operation, updated=now(), attemptId=str(worker_attempt), promptSha256=stamp)
             request = dict(session=trace, thread=thread, fresh=before is None, prompt=prompt, operation=operation,
                            build=build, instructionsSha256=doc, reservation=digest(record),
                            attemptId=record["attemptId"], timeout=timeout, skills=selected["skills"],
@@ -536,6 +537,10 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                 observe("item", "item.completed", dict(tool, **results[i]))
             elif not code:
                 observe("item", "item.completed", dict(tool, status="completed"))
+        # The fallback above is useful for progress, but only actual results
+        # from a complete checkpoint can bind a tool to this delivery.
+        if tools and len(results) == len(tools) == len(commands):
+            observe("worker_checkpoint", state, record["attemptId"])
         observe("finished", code, subtype)
     else:
         observe("failed")
