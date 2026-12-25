@@ -419,6 +419,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | 2026-12-23T22:33:31Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Settings confirmed by the user on 2026-12-23: two streams side by side, early setup, the user's own texts |
 | 2026-12-24T02:23:16Z | 1 → 1 | setup-handoff | proof-03-stateful-io-setup | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/proof-03-stateful-io-setup.md |
+| 2026-12-25T16:34:06Z | 1 → 1 | review-notes | proof-03-stateful-io-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from proof-03-stateful-io-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -437,6 +438,18 @@ Not yet executed.
       "kind": "setup-annotation",
       "record": "llm-dlc/loops/proof-03-stateful-io-setup.md",
       "setupRun": "proof-03-stateful-io-setup"
+    },
+    {
+      "at": "2026-12-25T16:34:06Z",
+      "causalOrder": [
+        "2026-12-25T16:34:06Z",
+        "review-notes-proof-03-stateful-io-review-11b130408c7a"
+      ],
+      "eventId": "review-notes-proof-03-stateful-io-review-11b130408c7a",
+      "kind": "review-notes",
+      "reviewRun": "proof-03-stateful-io-review",
+      "sha256": "11b130408c7a69846ee34486993816bd428dae63127f9299f5780d5ff3bf4f77",
+      "text": "## Review & Fixer Notes\n\n### Fixes applied\n\n- `1d0bdffbeca0` keeps one copy of each array history per loop sample in `lib/src/bmc/fills.rs`. A self-copy previously doubled the work. The new regression failed before the fix and all six array history tests passed afterwards.\n- `0081cdde652c` checks the target, guard, assertion and strict proof mode in `verification/experiments/proof-03-stateful-io/measure.py`. A failed JVM call can no longer refute an inverted control. `report.py` checks incomplete measurements and disagreements across batches before updating a page. Four unit tests passed. The 140 available measurement files matched their frozen registrations and all 611 recorded refutations had matching JVM replays, including repeat measurements.\n- `0ccf911fb68a` corrects the scope, timings, scale controls and transfer counts in `llm-dlc/loops/proof-03-stateful-io-results.md`. `fa443c8414d3` corrects the retry budget in `lib/README.md`. Quick checks, inventory lint, link checks and the frozen registration check passed.\n\n### Notes / follow-ups\n\n- `python3 lib/tools/test_costs.py run --changed --from 0dad3736c209 --slow` passed 181 of 183 suites. All 70 Rust targets passed. The two failures persisted on retry. `factory/test_dark_run.py` passed with the newer full-disk fixture (`7ec0cfe20547`). `jobs/test_script_inventory.py` passed against this workspace with the current guarded writer, which also prepared the review commits. The older writer cannot read the current barrier. Both changes are outside this review.\n- `python3 lib/tools/replay.py review --from 0dad3736c209` found all 70 saved cases in agreement and no changed acceptances or removals. Three historical landing differences concern `judgments.json` and `release.json`. All three matched with the current `factory/rules/landings.py`. No expectations changed.\n- Under `verification/experiments/proof-03-stateful-io/`, I1.4 covers the I1.1 input but lacks a separate point result. Register successors for arbitrary positive chunk partitions in `cases/I2/Study.java` and `cases/I4/Named.java`, and for 12.30 plus separate direct and read-only buffers in `cases/I7/Study.java`. The positive scale control actually uses 1.23. `cases/I6/Study.java` defines `route`, but the measurements do not record it. `shared/Sweep.java` retains only five failure details, so later startup errors can escape classification. Keep the frozen callers intact.\n- Check reference identity in `lib/src/bmc/runtime.rs` before relying on clock-dependent identity proofs. `clock_instant` always allocates. The selected JDK 21 and 25 bytecode returns `Instant.EPOCH` at zero seconds and nanos. In `lib/tests/random_programs.rs`, the refill test can pass with every claim open. Establish a stable minimum for its default seed.\n- H2 stays private."
     }
   ],
   "appliedEvents": {
@@ -479,6 +492,14 @@ Not yet executed.
         "bb6c125edb02bd"
       ],
       "kind": "run-recorded"
+    },
+    "review-notes-proof-03-stateful-io-review-11b130408c7a": {
+      "at": "2026-12-25T16:34:06Z",
+      "causalOrder": [
+        "2026-12-25T16:34:06Z",
+        "review-notes-proof-03-stateful-io-review-11b130408c7a"
+      ],
+      "kind": "annotation"
     },
     "setup-ann-5f507ca469eaf66f": {
       "at": "2026-12-24T02:23:16Z",
@@ -527,6 +548,26 @@ Not yet executed.
       "priorDefinitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
       "priorRevision": 1,
       "reason": "Attached setup record annotation from llm-dlc/loops/proof-03-stateful-io-setup.md"
+    },
+    {
+      "actor": "proof-03-stateful-io-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-25T16:34:06Z",
+      "causalOrder": [
+        "2026-12-25T16:34:06Z",
+        "review-notes-proof-03-stateful-io-review-11b130408c7a"
+      ],
+      "changes": [],
+      "eventId": "review-notes-proof-03-stateful-io-review-11b130408c7a",
+      "eventRef": "proof-03-stateful-io-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "newRevision": 1,
+      "priorDefinitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "priorRevision": 1,
+      "reason": "Recorded pre-landing review & fixer notes from proof-03-stateful-io-review"
     }
   ],
   "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
